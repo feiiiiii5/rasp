@@ -1,0 +1,25 @@
+---
+import Docs from "../../../layouts/Docs.astro";
+import { reference } from "../../../data/site";
+
+const label = (value: string) => (value === "warn" ? "warning" : value);
+---
+<Docs title="Rules" description="Every native rasp rule with its default levels and autofix support.">
+  <h1>Rules</h1>
+  <p class="lead">rasp ships {reference.rules.length} native rules. Each page is generated from <code>rasp rules --json</code> and <code>rasp explain</code>.</p>
+  <table>
+    <thead><tr><th>Rule</th><th>recommended</th><th>strict</th><th></th><th>Summary</th></tr></thead>
+    <tbody>
+      {reference.rules.map((rule) => (
+        <tr>
+          <td><a href={`/docs/rules/${rule.id}/`}><code>{rule.id}</code></a></td>
+          <td>{label(rule.recommended)}</td>
+          <td>{label(rule.strict)}</td>
+          <td>{rule.fixable && <span class="badge fix">fix</span>}</td>
+          <td>{rule.summary}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p>Change any level in <a href="/docs/configuration/"><code>rasp.toml</code></a>, or add your own regex rules under <code>[[custom]]</code>.</p>
+</Docs>

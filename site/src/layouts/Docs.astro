@@ -1,0 +1,50 @@
+---
+import Base from "./Base.astro";
+import { docsNav } from "../lib/nav";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+---
+<Base title={`${title} | rasp`} description={description} type="article">
+  <div class="wrap docs">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        {docsNav.map((group) => (
+          <div class="group">
+            <p>{group.title}</p>
+            <ul>
+              {group.items.map((item) => (
+                <li><a href={item.href} aria-current={item.href === path ? "page" : undefined}>{item.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </details>
+    </nav>
+    <article class="prose">
+      <slot />
+    </article>
+  </div>
+</Base>
+
+<style>
+  .docs { display: grid; grid-template-columns: 1fr; gap: 24px; padding-top: 24px; }
+  .docs-nav summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 8px 0; }
+  .docs-nav .group p { margin: 18px 0 6px; font-size: 12px; font-weight: 500; color: var(--faint); text-transform: uppercase; letter-spacing: 0.06em; }
+  .docs-nav ul { list-style: none; margin: 0; padding: 0; }
+  .docs-nav a { display: block; padding: 4px 10px; margin-left: -10px; border-radius: 6px; text-decoration: none; color: var(--muted); font-size: 14px; }
+  .docs-nav a:hover { color: var(--text); }
+  .docs-nav a[aria-current="page"] { color: var(--text); background: var(--bg-3); }
+  @media (min-width: 900px) {
+    .docs { grid-template-columns: 220px minmax(0, 1fr); gap: 56px; padding-top: 40px; }
+    .docs-nav > details { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; }
+    .docs-nav summary { display: none; }
+    .docs-nav details::details-content { content-visibility: visible; display: block; }
+  }
+</style>

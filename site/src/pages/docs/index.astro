@@ -1,0 +1,41 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import Install from "../../components/Install.astro";
+import { reference } from "../../data/site";
+---
+<Docs title="Getting started" description="Install rasp and run your first check in under a minute.">
+  <h1>Getting started</h1>
+  <p class="lead">rasp is one binary that checks a whole repository for the problems that slip past formatters and linters. This page takes you from install to a clean run.</p>
+
+  <h2>Install</h2>
+  <Install />
+  <p>The install scripts download the right archive from the latest <a href="https://github.com/pulkitxm/rasp/releases">GitHub release</a>, verify it against the release <code>SHA256SUMS</code> and install to <code>~/.rasp/bin</code>. Set <code>RASP_INSTALL_DIR</code> to choose another directory, or <code>RASP_VERSION</code> (such as <code>v{reference.version}</code>) to pin a release.</p>
+  <p>Package manager channels marked <span class="badge coming">coming</span> are wired into the release pipeline but not published yet. Until then, use the install script or download a binary from the release page.</p>
+
+  <h2>Check a project</h2>
+  <p>Run rasp from anywhere inside a repository. It finds the project root, walks every file that git would track and runs each enabled rule once per file.</p>
+  <pre><code>rasp</code></pre>
+  <p>Problems print grouped by file with the offending source underlined. The exit code is <code>1</code> when any error is found, and <code>0</code> otherwise. Add <code>--deny-warnings</code> to fail on warnings too.</p>
+
+  <h2>Fix what can be fixed</h2>
+  <pre><code>rasp --fix</code></pre>
+  <p>Fixable rules rewrite files in place: trailing whitespace, final newlines, line endings, invisible Unicode, em-dashes and smart quotes. Everything else is reported for you to resolve.</p>
+
+  <h2>Scope a run</h2>
+  <pre><code>rasp --changed          # files changed since HEAD, plus untracked files
+rasp --changed main     # files changed since main
+rasp --staged           # staged files only, ideal for pre-commit
+rasp src docs           # only these paths
+rasp --rule secrets     # only one rule</code></pre>
+
+  <h2>Pick an output</h2>
+  <p><code>--format</code> accepts <code>pretty</code>, <code>compact</code>, <code>json</code>, <code>sarif</code> and <code>github</code>. Inside GitHub Actions the default switches to <code>github</code> so findings appear as annotations on the pull request.</p>
+
+  <h2>Next steps</h2>
+  <ul>
+    <li><a href="/docs/configuration/">Configure rules and presets</a> in <code>rasp.toml</code>.</li>
+    <li><a href="/docs/agents/">Wire rasp into a coding agent</a> with one command.</li>
+    <li><a href="/docs/ci/">Run rasp in CI</a> on every pull request.</li>
+    <li><a href="/docs/rules/">Read about every rule</a>.</li>
+  </ul>
+</Docs>

@@ -1,0 +1,55 @@
+---
+import Docs from "../../layouts/Docs.astro";
+
+const workflow = `name: rasp
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rasp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install rasp
+        run: |
+          curl -fsSL https://rasp.pulkit.page/install.sh | sh
+          echo "$HOME/.rasp/bin" >> "$GITHUB_PATH"
+      - name: Check
+        run: rasp --deny-warnings`;
+
+const sarif = `      - run: rasp --format sarif > rasp.sarif || true
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: rasp.sarif`;
+---
+<Docs title="CI" description="Run rasp on every pull request with GitHub Actions annotations or SARIF.">
+  <h1>CI</h1>
+  <p class="lead">rasp exits non-zero on errors, so any CI system can gate on it. Inside GitHub Actions it prints findings as annotations on the pull request diff automatically.</p>
+
+  <h2>GitHub Actions</h2>
+  <p>Save this as <code>.github/workflows/rasp.yml</code>:</p>
+  <pre><code>{workflow}</code></pre>
+  <p>Pin a version with <code>RASP_VERSION</code> for reproducible runs, for example <code>RASP_VERSION=v0.1.1 sh</code> in the install step.</p>
+
+  <h2>Only what changed</h2>
+  <p>On pull requests, check only the files the branch touches:</p>
+  <pre><code>rasp --changed origin/main</code></pre>
+  <p>Fetch enough history for the base ref with <code>fetch-depth: 0</code> on the checkout step.</p>
+
+  <h2>Code scanning</h2>
+  <p>Upload SARIF to see findings in the Security tab:</p>
+  <pre><code>{sarif}</code></pre>
+
+  <h2>Pre-commit</h2>
+  <pre><code>rasp --staged</code></pre>
+  <p>Fast enough for a git pre-commit hook: it reads only staged files.</p>
+
+  <h2>Coming</h2>
+  <p>A dedicated <code>pulkitxm/rasp</code> GitHub Action with caching, a reusable workflow and a required-check gate are <span class="badge coming">coming</span>.</p>
+</Docs>

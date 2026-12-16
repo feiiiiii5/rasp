@@ -1,0 +1,26 @@
+---
+import Docs from "../../layouts/Docs.astro";
+
+const pillars = [
+  { title: "Bundled engines", body: "Formatters, linters, spell check and structural search compiled into the binary: Ruff, oxc, dprint, typos, ast-grep and more. Heavy tools such as Chrome or a JRE fetched on demand, pinned and checksummed." },
+  { title: "Speed", body: "A content-hash cache, a warm daemon for hooks and editors, and published benchmarks on pinned corpora." },
+  { title: "Monorepo native", body: "Workspaces for pnpm, npm, yarn, bun, Cargo, go.work and uv, with affected-only runs and package boundaries." },
+  { title: "Pipelines and CI", body: "Tasks and pipelines in rasp.toml, a GitHub Action, and JUnit and Code Quality output for other CI systems." },
+  { title: "Env and schema validation", body: "Typed .env schemas, example file sync, and validation for JSON, YAML, TOML and OpenAPI files." },
+  { title: "Dead code", body: "Unused exports, dependencies and files for JS and TS, Python and Rust, with fixes that remove them." },
+  { title: "Web audits", body: "Lighthouse-style scores and accessibility checks with budgets and baselines." },
+  { title: "Every ecosystem", body: "Mobile, JVM, .NET, PHP, Ruby, C and C++, infrastructure and more." },
+  { title: "More agents", body: "Hooks for Codex, Cursor, Gemini, Windsurf, Cline and Zed, plus MCP resources and prompts." },
+];
+---
+<Docs title="Roadmap" description="What rasp is growing into: one binary with every check compiled in.">
+  <h1>Roadmap</h1>
+  <p class="lead">Today rasp is a fast native policy checker with agent hooks. The goal is one binary with every formatter, linter and audit compiled in. Everything on this page is <span class="badge coming">coming</span> and not built yet.</p>
+  {pillars.map((pillar) => (
+    <>
+      <h2>{pillar.title}</h2>
+      <p>{pillar.body}</p>
+    </>
+  ))}
+  <p>Follow progress on <a href="https://github.com/pulkitxm/rasp">GitHub</a>.</p>
+</Docs>

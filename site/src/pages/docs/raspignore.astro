@@ -1,0 +1,20 @@
+---
+import Docs from "../../layouts/Docs.astro";
+---
+<Docs title=".raspignore" description="Exclude files from rasp with a .raspignore file using gitignore syntax.">
+  <h1>.raspignore</h1>
+  <p class="lead">A <code>.raspignore</code> file hides paths from rasp without hiding them from git. It uses exactly the same syntax as <code>.gitignore</code>.</p>
+  <pre><code>fixtures/
+*.min.js
+docs/legacy/**
+!docs/legacy/README.md</code></pre>
+  <h2>How files are chosen</h2>
+  <ul>
+    <li>Files ignored by <code>.gitignore</code>, <code>.git/info/exclude</code> and <code>.ignore</code> are skipped, inside or outside a git repository.</li>
+    <li><code>.raspignore</code> files apply to their own directory and everything below it, and can be nested.</li>
+    <li>Hidden files such as <code>.github/workflows</code> are checked; <code>.git</code> itself is not.</li>
+    <li>Build and dependency directories such as <code>node_modules</code>, <code>target</code>, <code>dist</code> and <code>build</code> are always skipped.</li>
+    <li>Binary files and files that are not valid UTF-8 are skipped.</li>
+  </ul>
+  <p>For globs that belong with the rest of your settings, use <a href="/docs/configuration/"><code>files.exclude</code></a> in <code>rasp.toml</code> instead.</p>
+</Docs>

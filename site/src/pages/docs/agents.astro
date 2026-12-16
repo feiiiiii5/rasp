@@ -1,0 +1,47 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import { reference } from "../../data/site";
+---
+<Docs title="Coding agents" description="Wire rasp into Claude Code with hooks and an MCP server so every agent edit is checked.">
+  <h1>Coding agents</h1>
+  <p class="lead">Agents write code fast and leave the same small messes behind: debug prints, trailing whitespace, em-dashes, stray comments. rasp catches them as the agent works, not in review.</p>
+
+  <h2>One command setup</h2>
+  <pre><code>rasp init --agents</code></pre>
+  <p>In a fresh project it prints:</p>
+  <pre><code>{reference.init.output}</code></pre>
+  <p>Existing keys in both files are kept, and running it again changes nothing.</p>
+
+  <h2>Claude Code hooks</h2>
+  <table>
+    <thead><tr><th>Event</th><th>Command</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>PostToolUse</td><td><code>rasp hook claude post-tool</code></td><td>After every Edit, Write or MultiEdit, checks that file, applies safe fixes and reports remaining errors back to the agent.</td></tr>
+      <tr><td>Stop</td><td><code>rasp hook claude stop</code></td><td>Checks changed files and asks the agent to fix any errors before finishing.</td></tr>
+      <tr><td>SessionStart</td><td><code>rasp hook claude session-start</code></td><td>Prints a short project summary so the agent starts with context.</td></tr>
+    </tbody>
+  </table>
+  <p>The generated <code>.claude/settings.json</code>:</p>
+  <pre><code>{reference.init.settings}</code></pre>
+  <p>Set <code>autofix = false</code> under <code>[agents]</code> in <code>rasp.toml</code> to report fixable problems instead of fixing them.</p>
+
+  <h2>MCP server</h2>
+  <p><code>rasp mcp</code> speaks the Model Context Protocol over stdio. Any MCP client can use it. The generated <code>.mcp.json</code>:</p>
+  <pre><code>{reference.init.mcp}</code></pre>
+  <p>Tools, as listed by the server itself:</p>
+  <table>
+    <thead><tr><th>Tool</th><th>Description</th><th>Arguments</th></tr></thead>
+    <tbody>
+      {reference.mcpTools.map((tool) => (
+        <tr>
+          <td><code>{tool.name}</code></td>
+          <td>{tool.description}</td>
+          <td>{Object.keys(tool.inputSchema?.properties ?? {}).map((name) => <code>{name}</code>).reduce((list: any[], item, index) => (index ? [...list, " ", item] : [item]), [])}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>Other agents</h2>
+  <p>Any agent that can call an MCP server can use <code>rasp mcp</code> today. Native hooks for Codex, Cursor, Gemini, Windsurf, Cline and Zed are <span class="badge coming">coming</span>.</p>
+</Docs>

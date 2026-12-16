@@ -1,0 +1,105 @@
+---
+import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/geist-mono/wght.css";
+import geistLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import "../styles/global.css";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { siteName, siteUrl } from "../data/site";
+
+interface Props {
+  title: string;
+  description: string;
+  type?: "website" | "article";
+  noindex?: boolean;
+}
+
+const { title, description, type = "website", noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const image = new URL("/og.png", siteUrl).href;
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+{noindex && <meta name="robots" content="noindex">}
+<script is:inline>
+  try {
+    if (localStorage.getItem("rasp-theme") === "light") document.documentElement.dataset.theme = "light";
+  } catch {}
+</script>
+<meta name="theme-color" content="#000000">
+<link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="sitemap" href="/sitemap-index.xml">
+<meta property="og:type" content={type}>
+<meta property="og:site_name" content={siteName}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+<meta property="og:image" content={image}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="rasp: one fast binary that keeps any project clean">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={title}>
+<meta name="twitter:description" content={description}>
+<meta name="twitter:image" content={image}>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<Header />
+<main id="main">
+<slot />
+</main>
+<Footer />
+<script>
+  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    const root = document.documentElement;
+    const light = root.dataset.theme !== "light";
+    if (light) root.dataset.theme = "light";
+    else delete root.dataset.theme;
+    try {
+      localStorage.setItem("rasp-theme", light ? "light" : "dark");
+    } catch {}
+  });
+
+  const copyText = async (button: HTMLButtonElement, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Select and copy";
+    }
+    setTimeout(() => {
+      button.textContent = "Copy";
+    }, 1400);
+  };
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    button.addEventListener("click", () => copyText(button, button.dataset.copy ?? ""));
+  }
+
+  for (const pre of document.querySelectorAll<HTMLPreElement>(".prose pre")) {
+    const block = document.createElement("div");
+    block.className = "code-block";
+    pre.before(block);
+    block.append(pre);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.textContent = "Copy";
+    button.setAttribute("aria-label", "Copy code to clipboard");
+    button.addEventListener("click", () => copyText(button, pre.innerText.replace(/\n$/, "")));
+    block.append(button);
+  }
+</script>
+</body>
+</html>

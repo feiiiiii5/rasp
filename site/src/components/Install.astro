@@ -1,0 +1,44 @@
+---
+import { installOptions } from "../data/install";
+---
+<div class="install">
+  {installOptions.map((option, index) => (
+    <input type="radio" name="install" id={`install-${option.id}`} checked={index === 0} class="visually-hidden" />
+  ))}
+  <div class="install-tabs" role="presentation">
+    {installOptions.map((option) => (
+      <label for={`install-${option.id}`} class={`tab tab-${option.id}`}>{option.label}{option.coming && <span class="soon">soon</span>}</label>
+    ))}
+  </div>
+  {installOptions.map((option) => (
+    <div class={`install-cmd cmd-${option.id}`}>
+      <code><span class="dollar">$ </span>{option.command}</code>
+      {option.coming ? <span class="badge coming">coming</span> : <button type="button" class="copy" data-copy={option.command} aria-label={`Copy ${option.label} install command`}>Copy</button>}
+    </div>
+  ))}
+</div>
+
+<style is:global>
+  .install { max-width: 640px; text-align: left; }
+  .install-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .install .tab {
+    font-size: 13px; color: var(--muted); padding: 8px 12px; cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; gap: 5px; align-items: center;
+  }
+  .install .tab:hover { color: var(--text); }
+  .install .soon { font-size: 10px; color: var(--faint); }
+  .install-cmd {
+    display: none; align-items: center; justify-content: space-between; gap: 12px;
+    border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px;
+    background: var(--bg-2); padding: 12px 14px; font-size: 13px;
+  }
+  .install-cmd code { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .install .dollar { color: var(--faint); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #install-curl:checked ~ .cmd-curl, #install-powershell:checked ~ .cmd-powershell, #install-brew:checked ~ .cmd-brew,
+  #install-npm:checked ~ .cmd-npm, #install-cargo:checked ~ .cmd-cargo, #install-pypi:checked ~ .cmd-pypi { display: flex; }
+  #install-curl:checked ~ .install-tabs .tab-curl, #install-powershell:checked ~ .install-tabs .tab-powershell,
+  #install-brew:checked ~ .install-tabs .tab-brew, #install-npm:checked ~ .install-tabs .tab-npm,
+  #install-cargo:checked ~ .install-tabs .tab-cargo, #install-pypi:checked ~ .install-tabs .tab-pypi { color: var(--text); border-bottom-color: var(--text); }
+  .install input:focus-visible ~ .install-tabs { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
+</style>

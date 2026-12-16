@@ -1,0 +1,18 @@
+{
+  "name": "rasp-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "reference": "node scripts/reference.mjs",
+    "dev": "node scripts/reference.mjs && astro dev",
+    "build": "node scripts/reference.mjs && astro build",
+    "preview": "astro preview",
+    "deploy": "npm run build && npx wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.7",
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "astro": "7.4.14"
+  }
+}

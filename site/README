@@ -1,0 +1,1 @@
+Deploy: npm run deploy (needs Cloudflare credentials); CI deploys from main via .github/workflows/site.yml.

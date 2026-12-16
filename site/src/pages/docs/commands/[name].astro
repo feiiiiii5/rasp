@@ -1,0 +1,35 @@
+---
+import Docs from "../../../layouts/Docs.astro";
+import { commandGuides } from "../../../data/commands";
+import { reference } from "../../../data/site";
+
+export function getStaticPaths() {
+  return reference.commands.map((command) => ({ params: { name: command.name }, props: { command } }));
+}
+
+const { command } = Astro.props;
+const guide = commandGuides[command.name];
+const related: Record<string, { href: string; label: string }> = {
+  check: { href: "/docs/configuration/", label: "Configuration" },
+  init: { href: "/docs/agents/", label: "Coding agents" },
+  mcp: { href: "/docs/agents/", label: "Coding agents" },
+  hook: { href: "/docs/agents/", label: "Coding agents" },
+  rules: { href: "/docs/rules/", label: "All rules" },
+  explain: { href: "/docs/rules/", label: "All rules" },
+  schema: { href: "/docs/configuration/", label: "Configuration" },
+};
+const link = related[command.name];
+---
+<Docs title={`rasp ${command.name}`} description={command.summary}>
+  <h1>rasp {command.name}</h1>
+  <p class="lead">{guide?.intro ?? command.summary}</p>
+  {guide && (
+    <>
+      <h2>Examples</h2>
+      <pre><code>{guide.examples}</code></pre>
+    </>
+  )}
+  <h2>Usage</h2>
+  <pre><code>{command.help}</code></pre>
+  {link && <p>See also: <a href={link.href}>{link.label}</a>.</p>}
+</Docs>

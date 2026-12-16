@@ -1,0 +1,20 @@
+---
+import { reference } from "../data/site";
+
+type Row = { kind: "prompt"; command: string } | { kind: "output"; segments: { text: string; classes: string[] }[] };
+
+const rows: Row[] = reference.demo.flatMap((step, index) => [
+  ...(index > 0 ? [{ kind: "output" as const, segments: [] }] : []),
+  { kind: "prompt" as const, command: step.command },
+  ...step.lines.map((segments) => ({ kind: "output" as const, segments })),
+]);
+---
+<figure class="term" aria-label="A recorded rasp run on a sample project">
+  <div class="term-bar"><i></i><i></i><i></i><span>~/shop</span></div>
+  <pre><code style={`--rows:${rows.length}`}>{rows.map((row) =>
+    row.kind === "prompt" ? (
+      <span class="line"><span class="prompt">$ </span>{row.command}</span>
+    ) : (
+      <span class="line">{row.segments.map((segment) => <span class={segment.classes.join(" ") || undefined}>{segment.text}</span>)}</span>
+    ))}</code></pre>
+</figure>

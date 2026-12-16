@@ -1,0 +1,75 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import { reference } from "../../data/site";
+
+const level = (value: string) => (value === "warn" ? "warning" : value);
+---
+<Docs title="Configuration" description="Configure rasp with rasp.toml: presets, rule levels, options, overrides, custom rules and agent settings.">
+  <h1>Configuration</h1>
+  <p class="lead">rasp works with no configuration. To change it, add a <code>rasp.toml</code> (or <code>.rasp.toml</code>) at the project root. Unknown keys are rejected, so typos fail loudly.</p>
+
+  <h2>A complete example</h2>
+  <pre><code>preset = "strict"
+
+[files]
+exclude = ["fixtures/**", "*.snap"]
+
+[rules]
+no-em-dash = "error"
+todo-comments = "off"
+max-lines = {"{"} level = "warn", max = 1200 {"}"}
+
+[[overrides]]
+files = ["tests/**"]
+rules = {"{"} debug-leftovers = "off" {"}"}
+
+[[custom]]
+id = "no-lodash"
+pattern = "from ['\"]lodash['\"]"
+message = "import the function from lodash-es instead"
+files = ["src/**/*.ts"]
+level = "error"
+
+[agents]
+autofix = true</code></pre>
+
+  <h2>preset</h2>
+  <p>The starting level for every rule. <code>recommended</code> is the default, <code>strict</code> turns almost everything into an error, and <code>none</code> starts with every rule off so you can enable rules one by one.</p>
+
+  <h2>rules</h2>
+  <p>Set a rule to <code>"error"</code>, <code>"warn"</code> or <code>"off"</code>. Rules with options take a table with <code>level</code> plus the options. The levels below come straight from <code>rasp rules --json</code>.</p>
+  <table>
+    <thead><tr><th>Rule</th><th>recommended</th><th>strict</th><th>Autofix</th></tr></thead>
+    <tbody>
+      {reference.rules.map((rule) => (
+        <tr>
+          <td><a href={`/docs/rules/${rule.id}/`}><code>{rule.id}</code></a></td>
+          <td>{level(rule.recommended)}</td>
+          <td>{level(rule.strict)}</td>
+          <td>{rule.fixable ? "yes" : "no"}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>files.exclude</h2>
+  <p>Glob patterns to skip, relative to the project root. rasp already honors <code>.gitignore</code> and <a href="/docs/raspignore/"><code>.raspignore</code></a>, and never enters common build and dependency directories such as <code>node_modules</code>, <code>target</code>, <code>dist</code>, <code>build</code>, <code>.next</code>, <code>vendor</code> and <code>.venv</code>.</p>
+
+  <h2>overrides</h2>
+  <p>An array of tables. Each applies its <code>rules</code> to files matching any of its <code>files</code> globs. Later overrides win.</p>
+
+  <h2>custom</h2>
+  <p>Project-specific regex rules. Each needs an <code>id</code>, a <code>pattern</code> and a <code>message</code>. <code>files</code> limits it to matching globs, <code>level</code> defaults to <code>error</code>, and an optional <code>replace</code> string makes the rule fixable with <code>--fix</code>. Invalid patterns are reported when the config loads.</p>
+
+  <h2>agents</h2>
+  <p><code>autofix</code> (default <code>true</code>) controls whether the <a href="/docs/agents/">agent hooks</a> apply safe fixes or only report them.</p>
+
+  <h2>Suppressing a finding</h2>
+  <p>Add a <code>rasp-ignore</code> comment on the line to silence every rule there, or name rules to silence only those. <code>rasp-ignore-next-line</code> applies to the following line.</p>
+  <pre><code>const sample = "  ";  // rasp-ignore trailing-whitespace
+# rasp-ignore-next-line secrets
+TOKEN = "fixture-not-a-real-key"</code></pre>
+
+  <h2>Editor support</h2>
+  <p><code>rasp schema</code> prints a JSON Schema for <code>rasp.toml</code>. A typed schema for editors is <span class="badge coming">coming</span>.</p>
+</Docs>

@@ -1,0 +1,131 @@
+---
+import Base from "../layouts/Base.astro";
+import Install from "../components/Install.astro";
+import Terminal from "../components/Terminal.astro";
+import { description, reference, repoUrl, tagline } from "../data/site";
+
+const features = [
+  { title: "One binary", body: "A single Rust executable. No Node, Python or plugins needed to check a repository." },
+  { title: "Every language", body: "A language-aware comment lexer means strings and docstrings never trip the comment rules." },
+  { title: "Parallel walk", body: "Files are discovered with ripgrep's walker across every core, honoring .gitignore and .raspignore." },
+  { title: "Safe autofix", body: `${reference.rules.filter((rule) => rule.fixable).length} rules fix themselves with --fix, rewriting files in place and nothing else.` },
+  { title: "Changed files only", body: "--changed and --staged scope a run to your diff, so pre-commit and CI stay quick." },
+  { title: "CI native output", body: "Pretty, compact, JSON, SARIF and GitHub annotations, picked automatically inside Actions." },
+];
+
+const commands = reference.commands.filter((command) => ["check", "grep", "files", "loc", "init", "mcp"].includes(command.name));
+const roadmap = [
+  "Bundled formatters and linters: Ruff, oxc, dprint, typos and ast-grep compiled in",
+  "Monorepo awareness with affected-only runs",
+  "Pipelines and a GitHub Action",
+  "Env and schema validation",
+  "Dead code analysis for JS, TS, Python and Rust",
+  "Web audits in the spirit of Lighthouse",
+  "Hooks for Codex, Cursor, Gemini and more agents",
+];
+---
+<Base title="rasp: one fast binary that keeps any project clean" description={description}>
+  <section class="hero wrap">
+    <p class="eyebrow"><a href={`${repoUrl}/releases`}>rasp {reference.version} is out</a></p>
+    <h1>{tagline}</h1>
+    <p class="sub">{description}</p>
+    <Install />
+    <div class="ctas">
+      <a class="btn primary" href="/docs/">Get started</a>
+      <a class="btn" href="/docs/rules/">Browse {reference.rules.length} rules</a>
+    </div>
+  </section>
+
+  <section class="wrap demo" aria-labelledby="demo-title">
+    <h2 id="demo-title" class="visually-hidden">A real run</h2>
+    <Terminal />
+    <p class="note">Recorded from the rasp {reference.version} binary on a sample project when this site was built.</p>
+  </section>
+
+  <section class="wrap section" aria-labelledby="features-title">
+    <h2 id="features-title">Built to stay out of the way</h2>
+    <div class="grid">
+      {features.map((feature) => (
+        <div class="cell"><h3>{feature.title}</h3><p>{feature.body}</p></div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="rules-title">
+    <h2 id="rules-title">{reference.rules.length} native rules</h2>
+    <p class="section-sub">Sensible by default with <code>preset = "recommended"</code>, unforgiving with <code>preset = "strict"</code>.</p>
+    <div class="rules">
+      {reference.rules.map((rule) => (
+        <a class="rule" href={`/docs/rules/${rule.id}/`}>
+          <code>{rule.id}</code>
+          <span>{rule.summary}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="commands-title">
+    <h2 id="commands-title">More than a checker</h2>
+    <div class="grid">
+      {commands.map((command) => (
+        <a class="cell link" href={`/docs/commands/${command.name}/`}><h3><code>rasp {command.name}</code></h3><p>{command.summary}</p></a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section split" aria-labelledby="agents-title">
+    <div>
+      <h2 id="agents-title">Made for coding agents</h2>
+      <p class="section-sub">One command wires rasp into Claude Code. Every edit is checked and safely fixed, and the agent cannot stop while errors remain.</p>
+      <a class="btn" href="/docs/agents/">Agent docs</a>
+    </div>
+    <pre><code><span class="d">$</span> rasp init --agents
+<span class="d"># .claude/settings.json</span>
+PostToolUse   rasp hook claude post-tool
+Stop          rasp hook claude stop
+SessionStart  rasp hook claude session-start
+<span class="d"># .mcp.json</span>
+rasp mcp      {reference.mcpTools.map((tool) => tool.name).join(", ")}</code></pre>
+  </section>
+
+  <section class="wrap section" aria-labelledby="roadmap-title">
+    <h2 id="roadmap-title">Coming next <span class="badge coming">coming</span></h2>
+    <p class="section-sub">The plan is one binary with every check compiled in. These are not built yet.</p>
+    <ul class="roadmap">
+      {roadmap.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .hero { text-align: center; padding-top: 88px; padding-bottom: 48px; display: flex; flex-direction: column; align-items: center; }
+  .eyebrow a { font-size: 13px; color: var(--muted); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
+  .eyebrow a:hover { color: var(--text); border-color: var(--line-2); }
+  h1 { font-size: clamp(36px, 7vw, 68px); max-width: 900px; margin: 22px 0 18px; letter-spacing: -0.05em; }
+  .sub { color: var(--muted); font-size: 17px; max-width: 680px; margin: 0 0 36px; }
+  .hero :global(.install) { width: 100%; }
+  .ctas { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; justify-content: center; }
+  .demo { max-width: 920px; }
+  .note { color: var(--faint); font-size: 13px; text-align: center; margin-top: 12px; }
+  .section { padding-top: 96px; }
+  .section h2 { font-size: clamp(26px, 4vw, 36px); margin: 0 0 12px; }
+  .section-sub { color: var(--muted); max-width: 620px; margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin-top: 28px; }
+  .cell { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 26px; text-decoration: none; }
+  .cell h3 { font-size: 16px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .cell h3 code { font-size: 14px; }
+  .cell p { color: var(--muted); margin: 0; font-size: 14px; }
+  .cell.link:hover { background: var(--bg-2); }
+  .rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+  .rule { display: grid; gap: 2px; padding: 14px 4px; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .rule code, .cell h3 code { font-size: 13px; background: none; border: 0; padding: 0; }
+  .rule span { color: var(--muted); font-size: 13px; }
+  .rule:hover code { text-decoration: underline; }
+  @media (min-width: 720px) { .rule:nth-child(odd) { padding-right: 24px; } }
+  .split { display: grid; gap: 32px; align-items: center; }
+  @media (min-width: 900px) { .split { grid-template-columns: 1fr 1.2fr; } }
+  .split pre { font-size: 13px; }
+  .split .d { color: var(--faint); }
+  .roadmap { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .roadmap li { padding: 12px 0; border-bottom: 1px dashed var(--line-2); color: var(--muted); font-size: 14px; }
+</style>

@@ -1,0 +1,35 @@
+import { reference } from "../data/site";
+
+export type NavItem = { href: string; label: string };
+export type NavGroup = { title: string; items: NavItem[] };
+
+export const docsNav: NavGroup[] = [
+  {
+    title: "Start",
+    items: [
+      { href: "/docs/", label: "Getting started" },
+      { href: "/docs/configuration/", label: "Configuration" },
+      { href: "/docs/raspignore/", label: ".raspignore" },
+    ],
+  },
+  {
+    title: "Use",
+    items: [
+      { href: "/docs/commands/", label: "Commands" },
+      { href: "/docs/agents/", label: "Coding agents" },
+      { href: "/docs/ci/", label: "CI" },
+      { href: "/docs/roadmap/", label: "Roadmap" },
+    ],
+  },
+  {
+    title: "Commands",
+    items: reference.commands.map((command) => ({ href: `/docs/commands/${command.name}/`, label: `rasp ${command.name}` })),
+  },
+  {
+    title: "Rules",
+    items: [
+      { href: "/docs/rules/", label: "All rules" },
+      ...reference.rules.map((rule) => ({ href: `/docs/rules/${rule.id}/`, label: rule.id })),
+    ],
+  },
+];

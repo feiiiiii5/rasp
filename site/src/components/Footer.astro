@@ -1,0 +1,14 @@
+---
+import { repoUrl, version } from "../data/site";
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <span>rasp {version}, MIT licensed.</span>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a>
+      <a href="/docs/rules/">Rules</a>
+      <a href={`${repoUrl}/releases`}>Releases</a>
+      <a href={repoUrl}>GitHub</a>
+    </nav>
+  </div>
+</footer>

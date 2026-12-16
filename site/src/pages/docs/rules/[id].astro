@@ -1,0 +1,46 @@
+---
+import Docs from "../../../layouts/Docs.astro";
+import { reference } from "../../../data/site";
+
+export function getStaticPaths() {
+  return reference.rules.map((rule, index) => ({
+    params: { id: rule.id },
+    props: { rule, previous: reference.rules[index - 1], next: reference.rules[index + 1] },
+  }));
+}
+
+const { rule, previous, next } = Astro.props;
+const label = (value: string) => (value === "warn" ? "warning" : value);
+const badge = (value: string) => (value === "error" ? "error" : value === "warn" ? "warn" : "");
+---
+<Docs title={rule.id} description={rule.summary}>
+  <h1><code class="title">{rule.id}</code></h1>
+  <p class="lead">{rule.summary}.</p>
+  <table>
+    <tbody>
+      <tr><th>recommended preset</th><td><span class={`badge ${badge(rule.recommended)}`}>{label(rule.recommended)}</span></td></tr>
+      <tr><th>strict preset</th><td><span class={`badge ${badge(rule.strict)}`}>{label(rule.strict)}</span></td></tr>
+      <tr><th>autofix</th><td>{rule.fixable ? <span class="badge fix">rasp --fix</span> : "no"}</td></tr>
+    </tbody>
+  </table>
+  <h2>Configure</h2>
+  <pre><code>[rules]
+{rule.id} = "error"</code></pre>
+  <h2>Suppress one line</h2>
+  <pre><code>rasp-ignore {rule.id}</code></pre>
+  <p>Put this in a comment on the line, or use <code>rasp-ignore-next-line {rule.id}</code> on the line above.</p>
+  <h2>rasp explain {rule.id}</h2>
+  <pre><code>{rule.explain}</code></pre>
+  <nav class="pager" aria-label="Rule pages">
+    {previous ? <a href={`/docs/rules/${previous.id}/`}>Previous: {previous.id}</a> : <span></span>}
+    {next && <a href={`/docs/rules/${next.id}/`}>Next: {next.id}</a>}
+  </nav>
+</Docs>
+
+<style>
+  .title { font-size: inherit; background: none; border: 0; padding: 0; }
+  .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; }
+  .pager a { text-decoration: none; color: var(--muted); }
+  .pager a:hover { color: var(--text); }
+  th { width: 200px; }
+</style>

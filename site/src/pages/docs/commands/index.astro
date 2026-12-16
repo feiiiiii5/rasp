@@ -1,0 +1,18 @@
+---
+import Docs from "../../../layouts/Docs.astro";
+import { reference } from "../../../data/site";
+---
+<Docs title="Commands" description="Every rasp command, generated from the binary's own help.">
+  <h1>Commands</h1>
+  <p class="lead">Every command below is documented from <code>rasp --help</code> at build time, so this page always matches rasp {reference.version}.</p>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      {reference.commands.map((command) => (
+        <tr><td><a href={`/docs/commands/${command.name}/`}><code>rasp {command.name}</code></a></td><td>{command.summary}</td></tr>
+      ))}
+    </tbody>
+  </table>
+  <h2>Global help</h2>
+  <pre><code>{reference.help}</code></pre>
+</Docs>
