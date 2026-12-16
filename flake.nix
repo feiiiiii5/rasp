@@ -65,6 +65,7 @@
             lockFile = ./Cargo.lock;
             allowBuiltinFetchGit = true;
           };
+          buildInputs = [ pkgs.rust-jemalloc-sys ];
           doCheck = false;
           meta = {
             description = manifest.description;

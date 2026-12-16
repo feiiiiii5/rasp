@@ -67,6 +67,23 @@ jobs:
           curl -sSfL -o "ripgrep.$ext" "https://github.com/BurntSushi/ripgrep/releases/download/$RG_VERSION/$name.$ext"
           if [ "$ext" = zip ]; then 7z x -y "ripgrep.$ext" > /dev/null; else tar xzf "ripgrep.$ext"; fi
           echo "RASP_PARITY_RG=$RUNNER_TEMP/$name/$exe" >> "$GITHUB_ENV"
+      - name: Install ruff for the ruff parity tests
+        shell: bash
+        env:
+          RUFF_VERSION: 0.17.7
+        run: |
+          case "$RUNNER_OS" in
+            Linux) target=x86_64-unknown-linux-gnu; ext=tar.gz; exe=ruff ;;
+            macOS) target=aarch64-apple-darwin; ext=tar.gz; exe=ruff ;;
+            Windows) target=x86_64-pc-windows-msvc; ext=zip; exe=ruff.exe ;;
+          esac
+          name="ruff-$target"
+          mkdir -p "$RUNNER_TEMP/ruff"
+          cd "$RUNNER_TEMP/ruff"
+          curl -sSfL -o "ruff.$ext" "https://github.com/astral-sh/ruff/releases/download/$RUFF_VERSION/$name.$ext"
+          if [ "$ext" = zip ]; then 7z x -y "ruff.$ext" > /dev/null; else tar xzf "ruff.$ext"; fi
+          found=$(find "$RUNNER_TEMP/ruff" -name "$exe" -type f | head -n 1)
+          echo "RASP_PARITY_RUFF=$found" >> "$GITHUB_ENV"
       - run: cargo test --workspace --locked
 
   dogfood:

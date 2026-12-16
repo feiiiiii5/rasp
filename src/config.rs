@@ -223,6 +223,15 @@ pub(crate) struct Config {
     pub(crate) fmt: FmtConfig,
     #[serde(default)]
     pub(crate) loc: crate::loc::LocConfig,
+    #[serde(default)]
+    pub(crate) lint: LintConfig,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct LintConfig {
+    #[serde(default)]
+    pub(crate) python: toml::Table,
 }
 
 #[derive(Debug)]

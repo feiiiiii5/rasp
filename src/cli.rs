@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::ffi::OsString;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -16,6 +17,7 @@ use crate::lint;
 use crate::loc::{self, LocArgs};
 use crate::output::{self, Format};
 use crate::progress::Spinner;
+use crate::python;
 use crate::rules::{self, CATALOG};
 use crate::spell;
 use crate::style::Style;
@@ -46,10 +48,22 @@ enum Command {
     },
     #[command(about = "Explain one rule")]
     Explain { rule: String },
-    #[command(about = "Format files with the bundled formatters")]
-    Fmt(FmtArgs),
-    #[command(about = "Lint files with the bundled linters")]
-    Lint(CheckArgs),
+    #[command(
+        about = "Format files: Python through ruff format with full parity, everything else with the bundled formatters",
+        disable_help_flag = true
+    )]
+    Fmt {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
+    },
+    #[command(
+        about = "Lint files: Python through ruff check with full parity, JS and TS through oxlint",
+        disable_help_flag = true
+    )]
+    Lint {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
+    },
     #[command(about = "Find misspelled words")]
     Spell(CheckArgs),
     #[command(about = "Print the JSON Schema for rasp.toml")]
@@ -77,7 +91,7 @@ enum Command {
     )]
     Grep {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
-        args: Vec<std::ffi::OsString>,
+        args: Vec<OsString>,
     },
     #[command(
         about = "Find files and directories by name, like fd",
@@ -86,22 +100,6 @@ enum Command {
     Files(Box<FilesArgs>),
     #[command(about = "Count lines of code per language, like tokei")]
     Loc(LocArgs),
-}
-
-#[derive(Debug, Args, Clone)]
-pub(crate) struct FmtArgs {
-    #[arg(help = "Files or directories to format, defaults to the project root")]
-    paths: Vec<PathBuf>,
-    #[arg(long, help = "Report unformatted files without writing them")]
-    check: bool,
-    #[arg(long, num_args = 0..=1, default_missing_value = "HEAD", value_name = "REF", help = "Only format files changed since REF (default HEAD) plus untracked files")]
-    changed: Option<String>,
-    #[arg(long, help = "Only format files staged in git")]
-    staged: bool,
-    #[arg(long, help = "Path to a rasp.toml")]
-    config: Option<PathBuf>,
-    #[arg(long, short, help = "Print only the summary line")]
-    quiet: bool,
 }
 
 #[derive(Debug, Args, Clone)]
@@ -139,9 +137,9 @@ pub(crate) fn run() -> Result<ExitCode> {
     match cli.command {
         None => diagnose(&cli.check, "checking files", engine::run),
         Some(Command::Check(args)) => diagnose(&args, "checking files", engine::run),
-        Some(Command::Lint(args)) => diagnose(&args, "linting files", lint::run),
+        Some(Command::Lint { args }) => lint_files(args),
         Some(Command::Spell(args)) => diagnose(&args, "spell checking", spell::run),
-        Some(Command::Fmt(args)) => format_files(&args),
+        Some(Command::Fmt { args }) => format_files(args),
         Some(Command::Rules { json }) => list_rules(json),
         Some(Command::Explain { rule }) => explain(&rule),
         Some(Command::Mcp) => agents::mcp::serve(),
@@ -307,32 +305,191 @@ fn diagnose(args: &CheckArgs, label: &str, run: Engine) -> Result<ExitCode> {
     })
 }
 
-fn format_files(args: &FmtArgs) -> Result<ExitCode> {
-    let scope = scope(
-        args.config.as_deref(),
-        &args.paths,
-        args.staged,
-        args.changed.as_deref(),
-    )?;
-    let spinner = Spinner::start("formatting files", !args.quiet);
+#[derive(Debug, Default)]
+struct Extras {
+    staged: bool,
+    changed: Option<String>,
+    rest: Vec<OsString>,
+}
+
+fn extras(raw: Vec<OsString>) -> Extras {
+    let mut out = Extras::default();
+    let mut passthrough = false;
+    for arg in raw {
+        if passthrough {
+            out.rest.push(arg);
+            continue;
+        }
+        match arg.to_str() {
+            Some("--") => {
+                passthrough = true;
+                out.rest.push(arg);
+            }
+            Some("--staged") => out.staged = true,
+            Some("--changed") => out.changed = Some("HEAD".to_owned()),
+            Some(text) if let Some(base) = text.strip_prefix("--changed=") => {
+                out.changed = Some(base.to_owned());
+            }
+            _ => out.rest.push(arg),
+        }
+    }
+    out
+}
+
+#[derive(Debug)]
+struct Prepared {
+    root: PathBuf,
+    config: config::Config,
+    paths: Vec<PathBuf>,
+    only: Option<HashSet<PathBuf>>,
+    invocation: Option<python::Invocation>,
+}
+
+fn prepare(mode: python::Mode, raw: Vec<OsString>) -> Result<Prepared> {
+    let extras = extras(raw);
+    let cwd = std::env::current_dir()?.canonicalize()?;
+    let loaded = config::load(&cwd, None)?;
+    let root = loaded.root.canonicalize().unwrap_or(loaded.root);
+    let overrides = python::overrides(&loaded.config);
+    let first = python::parse(mode, &extras.rest, &overrides).unwrap_or_else(|error| error.exit());
+    let paths = if first.stdin {
+        Vec::new()
+    } else {
+        first
+            .files
+            .iter()
+            .map(|p| {
+                cwd.join(p)
+                    .canonicalize()
+                    .with_context(|| format!("no such path {}", p.display()))
+            })
+            .collect::<Result<Vec<_>>>()?
+    };
+    let only = selection(&root, extras.staged, extras.changed.as_deref())?;
+    let invocation = match &only {
+        None => Some(first),
+        Some(selected) => {
+            let picked: Vec<&PathBuf> = selected
+                .iter()
+                .filter(|file| python::is_python(file))
+                .filter(|file| paths.is_empty() || paths.iter().any(|p| file.starts_with(p)))
+                .collect();
+            if picked.is_empty() {
+                None
+            } else {
+                let mut args: Vec<OsString> = extras
+                    .rest
+                    .iter()
+                    .filter(|arg| !first.files.iter().any(|f| f.as_os_str() == arg.as_os_str()))
+                    .cloned()
+                    .collect();
+                args.push("--force-exclude".into());
+                args.extend(picked.into_iter().map(|p| p.as_os_str().to_owned()));
+                Some(python::parse(mode, &args, &overrides).unwrap_or_else(|error| error.exit()))
+            }
+        }
+    };
+    Ok(Prepared {
+        root,
+        config: loaded.config,
+        paths,
+        only,
+        invocation,
+    })
+}
+
+fn combine(codes: &[u8]) -> ExitCode {
+    ExitCode::from(codes.iter().copied().max().unwrap_or(0))
+}
+
+fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
+    if let Some(at) = raw.iter().position(|arg| arg == "--explain") {
+        let Some(rule) = raw.get(at + 1).and_then(|r| r.to_str()) else {
+            bail!("--explain needs a rule code, like `rasp lint --explain F401`");
+        };
+        let rest: Vec<OsString> = raw
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| *i != at && *i != at + 1)
+            .map(|(_, a)| a.clone())
+            .collect();
+        return python::explain(rule, &rest);
+    }
+    let mut prepared = prepare(python::Mode::Check, raw)?;
+    let mut codes = Vec::new();
+    let mut native = true;
+    let mut fix = false;
+    let mut quiet = false;
+    if let Some(invocation) = prepared.invocation.take() {
+        native = !invocation.stdin && !invocation.machine_output;
+        fix = invocation.fix;
+        quiet = invocation.quiet;
+        codes.push(python::run(invocation)?);
+    }
+    if native {
+        codes.push(lint_scripts(&prepared, fix, quiet)?);
+    }
+    Ok(combine(&codes))
+}
+
+fn lint_scripts(prepared: &Prepared, fix: bool, quiet: bool) -> Result<u8> {
     let request = Request {
-        root: &scope.root,
-        config: &scope.config,
-        paths: scope.paths,
-        only: scope.only,
-        fix: false,
+        root: &prepared.root,
+        config: &prepared.config,
+        paths: prepared.paths.clone(),
+        only: prepared.only.clone(),
+        fix,
         rule_filter: Vec::new(),
     };
-    let report = fmt::run(&request, !args.check, &|done| spinner.files(done))?;
-    spinner.finish();
-    let mut out = std::io::stdout().lock();
-    output::fmt_report(&mut out, &report, args.check, args.quiet, Style::stdout())?;
-    let failed = !report.failed.is_empty() || (args.check && !report.changed.is_empty());
-    Ok(if failed {
-        ExitCode::from(1)
+    let outcome = lint::run(&request, &|_| {})?;
+    if outcome.files_checked == 0 {
+        return Ok(0);
+    }
+    let format = if std::env::var_os("GITHUB_ACTIONS").is_some() {
+        Format::Github
     } else {
-        ExitCode::SUCCESS
-    })
+        Format::Pretty
+    };
+    let mut out = std::io::stdout().lock();
+    if quiet {
+        output::summary(&mut out, &outcome, Style::stdout())?;
+    } else {
+        output::render(&mut out, format, &outcome, &prepared.root.to_string_lossy())?;
+    }
+    Ok(u8::from(outcome.count(Severity::Error) > 0))
+}
+
+fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
+    let mut prepared = prepare(python::Mode::Format, raw)?;
+    let mut codes = Vec::new();
+    let mut native = true;
+    let mut check = false;
+    let mut quiet = false;
+    if let Some(invocation) = prepared.invocation.take() {
+        native = !invocation.stdin && invocation.range.is_none();
+        check = invocation.check || invocation.diff;
+        quiet = invocation.quiet;
+        codes.push(python::run(invocation)?);
+    }
+    if native {
+        let request = Request {
+            root: &prepared.root,
+            config: &prepared.config,
+            paths: prepared.paths.clone(),
+            only: prepared.only.clone(),
+            fix: false,
+            rule_filter: Vec::new(),
+        };
+        let report = fmt::run(&request, !check, &|_| {})?;
+        if report.files > 0 {
+            let mut out = std::io::stdout().lock();
+            output::fmt_report(&mut out, &report, check, quiet, Style::stdout())?;
+            codes.push(u8::from(
+                !report.failed.is_empty() || (check && !report.changed.is_empty()),
+            ));
+        }
+    }
+    Ok(combine(&codes))
 }
 
 fn list_rules(json: bool) -> Result<ExitCode> {

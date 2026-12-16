@@ -1,5 +1,3 @@
-#[cfg(feature = "python")]
-mod python;
 #[cfg(feature = "js")]
 mod script;
 
@@ -22,8 +20,6 @@ pub(crate) struct Linted {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Linter {
-    #[cfg(feature = "python")]
-    Python,
     #[cfg(feature = "js")]
     Script,
 }
@@ -31,8 +27,6 @@ enum Linter {
 impl Linter {
     fn detect(rel: &str) -> Option<Self> {
         match crate::fmt::extension(rel).as_str() {
-            #[cfg(feature = "python")]
-            "py" | "pyi" => Some(Self::Python),
             #[cfg(feature = "js")]
             "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts" => Some(Self::Script),
             _ => None,
@@ -41,8 +35,6 @@ impl Linter {
 
     fn lint(self, path: &Path, text: &str, fix: bool) -> Linted {
         match self {
-            #[cfg(feature = "python")]
-            Self::Python => python::lint(path, text, fix),
             #[cfg(feature = "js")]
             Self::Script => script::lint(path, text, fix),
         }

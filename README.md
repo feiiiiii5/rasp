@@ -39,8 +39,8 @@ The install scripts verify the download against the release `SHA256SUMS` and ins
 
 Formatters, linters and a spell checker are compiled into the binary and run in process on the same file walk, with no Node, Python or subprocesses.
 
-- `rasp fmt` formats files in place; `rasp fmt --check` lists unformatted files with a line diff summary and exits 1.
-- `rasp lint` runs ruff's default rules on Python and oxlint's correctness rules on JS, TS, JSX and TSX. Rule ids look like `ruff/F401` and `oxc/no-debugger`; `--fix` applies safe fixes and the output formats match `rasp check`.
+- `rasp fmt` takes every `ruff format` flag and formats Python, notebooks included, exactly like ruff: same config discovery, options, `--check`, `--diff`, `--range` and stdin. Other languages use the bundled formatters; `--check` lists their unformatted files with a line diff summary and exits 1.
+- `rasp lint` takes every `ruff check` flag and lints Python exactly like ruff: all rules, `select`/`ignore` and the other rule settings, `ruff.toml`, `.ruff.toml` and `pyproject.toml` discovery, noqa, `--fix`, `--add-noqa`, `--statistics` and every `--output-format`. `rasp lint --explain F401` prints the rule docs. A `[lint.python]` table in rasp.toml, written like a ruff.toml, overrides the discovered settings. JS, TS, JSX and TSX get oxlint's correctness rules. `--staged` and `--changed[=REF]` limit both to git changes.
 - `rasp spell` finds misspelled words with the typos dictionary; `--fix` applies unambiguous corrections.
 
 | Language | Formatter |

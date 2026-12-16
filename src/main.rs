@@ -26,6 +26,11 @@ mod lint;
 mod loc;
 mod output;
 mod progress;
+#[cfg(feature = "python")]
+mod python;
+#[cfg(not(feature = "python"))]
+#[path = "python_lean.rs"]
+mod python;
 mod rules;
 mod spell;
 mod style;

@@ -104,6 +104,14 @@ impl Kind {
         Some(kind)
     }
 
+    const fn native(self) -> bool {
+        match self {
+            #[cfg(feature = "python")]
+            Self::Python => false,
+            _ => true,
+        }
+    }
+
     const fn section(self) -> FmtSection {
         match self {
             #[cfg(feature = "python")]
@@ -238,7 +246,9 @@ pub(crate) fn run(
         .into_iter()
         .filter_map(|path| {
             let rel = engine::relative(request.root, &path);
-            Kind::detect(&rel).map(|kind| (path, rel, kind))
+            Kind::detect(&rel)
+                .filter(|kind| kind.native())
+                .map(|kind| (path, rel, kind))
         })
         .collect();
     let done = AtomicUsize::new(0);

@@ -69,20 +69,16 @@ oxc_parser = { version = "0.163.0", git = "https://github.com/oxc-project/oxc", 
 oxc_semantic = { version = "0.163.0", git = "https://github.com/oxc-project/oxc", tag = "crates_v0.163.0", optional = true }
 oxc_span = { version = "0.163.0", git = "https://github.com/oxc-project/oxc", tag = "crates_v0.163.0", optional = true }
 pretty_yaml = { version = "0.6.0", optional = true }
-ruff_db = { version = "0.0.24", default-features = false, optional = true }
-ruff_diagnostics = { version = "0.0.24", optional = true }
+ruff = { version = "=0.17.7", optional = true }
 ruff_formatter = { version = "0.0.24", optional = true }
-ruff_linter = { version = "0.17.7", optional = true }
-ruff_python_ast = { version = "0.0.24", optional = true }
 ruff_python_formatter = { version = "0.0.24", optional = true }
-ruff_text_size = { version = "0.0.24", optional = true }
 taplo = { version = "0.14.0", default-features = false, optional = true }
 typos = { version = "0.10.45", optional = true }
 typos-cli = { version = "1.53.0", optional = true }
 
 [features]
 default = ["python", "js", "json", "markdown", "css", "markup", "yaml", "toml-fmt", "spell"]
-python = ["dep:ruff_db", "dep:ruff_diagnostics", "dep:ruff_formatter", "dep:ruff_linter", "dep:ruff_python_ast", "dep:ruff_python_formatter", "dep:ruff_text_size"]
+python = ["dep:ruff", "dep:ruff_formatter", "dep:ruff_python_formatter"]
 js = ["dep:dprint-plugin-typescript", "dep:oxc_allocator", "dep:oxc_diagnostics", "dep:oxc_linter", "dep:oxc_parser", "dep:oxc_semantic", "dep:oxc_span"]
 json = ["dep:dprint-plugin-json"]
 markdown = ["dep:dprint-plugin-markdown"]
@@ -99,7 +95,7 @@ nix = { version = "0.31", default-features = false, features = ["user", "hostnam
 serde_json = "1.0"
 
 [target.'cfg(all(target_env = "musl", target_pointer_width = "64"))'.dependencies]
-tikv-jemallocator = "0.7.0"
+tikv-jemallocator = "0.6.0"
 
 [dev-dependencies]
 flate2 = "1.1"

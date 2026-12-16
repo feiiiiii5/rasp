@@ -1,0 +1,337 @@
+use std::ffi::OsString;
+use std::hash::{Hash, Hasher};
+use std::io::Write;
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use anyhow::Result;
+use clap::parser::ValueSource;
+use clap::{CommandFactory, FromArgMatches};
+use ruff::args::Args;
+use serde::Serialize;
+
+use crate::config::Config;
+
+static SOURCE_PREFIX: std::sync::LazyLock<Option<regex::Regex>> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(r#""file": "[^"]*?ruff_linter-[0-9.]+(/|\\\\)"#).ok()
+});
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Mode {
+    Check,
+    Format,
+}
+
+impl Mode {
+    const fn subcommand(self) -> &'static str {
+        match self {
+            Self::Check => "check",
+            Self::Format => "format",
+        }
+    }
+}
+
+#[derive(Debug)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each flag mirrors an independent ruff option"
+)]
+pub(crate) struct Invocation {
+    args: Args,
+    mode: Mode,
+    user_args: Vec<OsString>,
+    notebook_stdout: bool,
+    pub(crate) files: Vec<PathBuf>,
+    pub(crate) stdin: bool,
+    pub(crate) machine_output: bool,
+    pub(crate) fix: bool,
+    pub(crate) check: bool,
+    pub(crate) diff: bool,
+    pub(crate) range: Option<String>,
+    pub(crate) quiet: bool,
+}
+
+pub(crate) fn is_python(path: &std::path::Path) -> bool {
+    path.extension()
+        .and_then(|ext| ext.to_str())
+        .is_some_and(|ext| matches!(ext, "py" | "pyi" | "ipynb"))
+}
+
+pub(crate) fn overrides(config: &Config) -> Vec<String> {
+    let python = config.fmt.python;
+    let top = [
+        ("line-length", python.line_width.map(i64::from)),
+        ("indent-width", python.indent_width.map(i64::from)),
+    ]
+    .into_iter()
+    .filter_map(|(key, value)| Some((key.to_owned(), toml::Value::Integer(value?))));
+    let format: toml::Table = [
+        (
+            "indent-style",
+            python
+                .use_tabs
+                .map(|tabs| if tabs { "tab" } else { "space" }),
+        ),
+        (
+            "quote-style",
+            python.quote_style.map(|quote| match quote {
+                crate::config::QuoteStyle::Double => "double",
+                crate::config::QuoteStyle::Single => "single",
+            }),
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(key, value)| Some((key.to_owned(), toml::Value::String(value?.to_owned()))))
+    .collect();
+    let mut table: toml::Table = top.collect();
+    if !format.is_empty() {
+        table.extend([("format".to_owned(), toml::Value::Table(format))]);
+    }
+    let mut values: Vec<String> = Vec::new();
+    if !table.is_empty() {
+        values.push(table.to_string());
+    }
+    if !config.lint.python.is_empty() {
+        values.push(config.lint.python.to_string());
+    }
+    values
+}
+
+pub(crate) fn parse(
+    mode: Mode,
+    user_args: &[OsString],
+    overrides: &[String],
+) -> Result<Invocation, clap::Error> {
+    let mut command_line: Vec<OsString> = vec!["rasp".into(), mode.subcommand().into()];
+    for value in overrides {
+        command_line.push("--config".into());
+        command_line.push(value.into());
+    }
+    command_line.extend(user_args.iter().cloned());
+    let matches = Args::command()
+        .bin_name("rasp")
+        .try_get_matches_from(command_line)?;
+    let args = Args::from_arg_matches(&matches)?;
+    let sub = matches
+        .subcommand_matches(mode.subcommand())
+        .ok_or_else(|| clap::Error::new(clap::error::ErrorKind::MissingSubcommand))?;
+    let files: Vec<PathBuf> = sub
+        .get_many::<PathBuf>("files")
+        .map_or_default(|values| values.cloned().collect());
+    let stdin = sub.get_one::<PathBuf>("stdin_filename").is_some()
+        || files.iter().any(|file| file.as_os_str() == "-");
+    let explicit = |id: &str| {
+        matches!(
+            sub.value_source(id),
+            Some(ValueSource::CommandLine | ValueSource::EnvVariable)
+        )
+    };
+    let flag = |id: &str| explicit(id) && sub.get_flag(id);
+    let machine_output = match mode {
+        Mode::Check => [
+            "output_format",
+            "output_file",
+            "show_settings",
+            "show_files",
+            "statistics",
+            "add_noqa",
+            "add_ignore",
+            "diff",
+            "watch",
+        ]
+        .iter()
+        .any(|id| sub.try_contains_id(id).unwrap_or(false) && explicit(id)),
+        Mode::Format => ["diff", "range", "output_format"]
+            .iter()
+            .any(|id| sub.try_contains_id(id).unwrap_or(false) && explicit(id)),
+    };
+    let fix = mode == Mode::Check && (flag("fix") || flag("fix_only"));
+    let check = mode == Mode::Format && flag("check");
+    let diff = flag("diff");
+    let range = (mode == Mode::Format && explicit("range")).then(String::new);
+    let notebook_stdout = sub
+        .get_one::<PathBuf>("stdin_filename")
+        .is_some_and(|name| name.extension().is_some_and(|ext| ext == "ipynb"))
+        && !diff
+        && match mode {
+            Mode::Check => fix,
+            Mode::Format => !check,
+        };
+    let quiet = matches!(
+        matches.value_source("quiet"),
+        Some(ValueSource::CommandLine)
+    ) && matches.get_flag("quiet");
+    Ok(Invocation {
+        args,
+        mode,
+        user_args: user_args.to_vec(),
+        notebook_stdout,
+        files,
+        stdin,
+        machine_output,
+        fix,
+        check,
+        diff,
+        range,
+        quiet,
+    })
+}
+
+const CHILD: &str = "RASP_RUFF_CHILD";
+
+pub(crate) fn run(invocation: Invocation) -> Result<u8> {
+    if invocation.notebook_stdout && std::env::var_os(CHILD).is_none() {
+        return relay(invocation.mode, &invocation.user_args);
+    }
+    let roots = if invocation.stdin {
+        Vec::new()
+    } else if invocation.files.is_empty() {
+        vec![PathBuf::from(".")]
+    } else {
+        invocation.files.clone()
+    };
+    let before = notebooks(&roots);
+    let status = code(ruff::run(invocation.args)?);
+    for (path, digest) in before {
+        let Ok(bytes) = std::fs::read(&path) else {
+            continue;
+        };
+        if hash(&bytes) != digest
+            && let Some(sorted) = sort_notebook(&bytes)
+            && sorted != bytes
+        {
+            std::fs::write(&path, sorted)?;
+        }
+    }
+    Ok(status)
+}
+
+fn relay(mode: Mode, user_args: &[OsString]) -> Result<u8> {
+    let command = match mode {
+        Mode::Check => "lint",
+        Mode::Format => "fmt",
+    };
+    let output = std::process::Command::new(std::env::current_exe()?)
+        .arg(command)
+        .args(user_args)
+        .env(CHILD, "1")
+        .stdin(std::process::Stdio::inherit())
+        .stderr(std::process::Stdio::inherit())
+        .output()?;
+    let stdout = sort_notebook(&output.stdout).unwrap_or(output.stdout);
+    std::io::stdout().lock().write_all(&stdout)?;
+    Ok(output
+        .status
+        .code()
+        .and_then(|code| u8::try_from(code).ok())
+        .unwrap_or(2))
+}
+
+fn hash(bytes: &[u8]) -> u64 {
+    let mut hasher = std::hash::DefaultHasher::new();
+    bytes.hash(&mut hasher);
+    hasher.finish()
+}
+
+fn notebooks(roots: &[PathBuf]) -> Vec<(PathBuf, u64)> {
+    roots
+        .iter()
+        .flat_map(|root| {
+            ignore::WalkBuilder::new(root)
+                .standard_filters(false)
+                .build()
+                .filter_map(Result::ok)
+                .map(ignore::DirEntry::into_path)
+                .filter(|path| path.extension().is_some_and(|ext| ext == "ipynb"))
+        })
+        .filter_map(|path| {
+            let bytes = std::fs::read(&path).ok()?;
+            Some((path, hash(&bytes)))
+        })
+        .collect()
+}
+
+fn sorted(value: serde_json::Value) -> serde_json::Value {
+    match value {
+        serde_json::Value::Object(map) => {
+            let mut entries: Vec<_> = map.into_iter().collect();
+            entries.sort_by(|a, b| a.0.cmp(&b.0));
+            serde_json::Value::Object(
+                entries
+                    .into_iter()
+                    .map(|(key, value)| (key, sorted(value)))
+                    .collect(),
+            )
+        }
+        serde_json::Value::Array(items) => {
+            serde_json::Value::Array(items.into_iter().map(sorted).collect())
+        }
+        other => other,
+    }
+}
+
+fn sort_notebook(bytes: &[u8]) -> Option<Vec<u8>> {
+    let value: serde_json::Value = serde_json::from_slice(bytes).ok()?;
+    if !value.get("cells").is_some_and(serde_json::Value::is_array) {
+        return None;
+    }
+    let mut out = Vec::with_capacity(bytes.len());
+    let formatter = serde_json::ser::PrettyFormatter::with_indent(b" ");
+    let mut serializer = serde_json::Serializer::with_formatter(&mut out, formatter);
+    sorted(value).serialize(&mut serializer).ok()?;
+    if bytes.ends_with(b"\n") {
+        out.push(b'\n');
+    }
+    Some(out)
+}
+
+const fn code(status: ruff::ExitStatus) -> u8 {
+    match status {
+        ruff::ExitStatus::Success => 0,
+        ruff::ExitStatus::Failure => 1,
+        ruff::ExitStatus::Error => 2,
+    }
+}
+
+pub(crate) fn explain(rule: &str, rest: &[OsString]) -> Result<ExitCode> {
+    let json = rest
+        .windows(2)
+        .any(|pair| matches!(pair, [flag, value] if flag == "--output-format" && value == "json"))
+        || rest.iter().any(|arg| arg == "--output-format=json");
+    if json && std::env::var_os(CHILD).is_none() {
+        let output = std::process::Command::new(std::env::current_exe()?)
+            .args(["lint", "--explain", rule])
+            .args(rest)
+            .env(CHILD, "1")
+            .stderr(std::process::Stdio::inherit())
+            .output()?;
+        let text = String::from_utf8_lossy(&output.stdout);
+        let relative = SOURCE_PREFIX.as_ref().map_or_else(
+            || text.to_string(),
+            |pattern| {
+                pattern
+                    .replace_all(&text, |caps: &regex::Captures<'_>| {
+                        let sep = caps.get(1).map_or("/", |m| m.as_str());
+                        format!("\"file\": \"crates{sep}ruff_linter{sep}")
+                    })
+                    .into_owned()
+            },
+        );
+        std::io::stdout().lock().write_all(relative.as_bytes())?;
+        return Ok(ExitCode::from(
+            output
+                .status
+                .code()
+                .and_then(|code| u8::try_from(code).ok())
+                .unwrap_or(2),
+        ));
+    }
+    let mut command_line: Vec<OsString> = vec!["rasp".into(), "rule".into(), rule.into()];
+    command_line.extend(rest.iter().cloned());
+    let parsed = Args::command()
+        .bin_name("rasp")
+        .try_get_matches_from(command_line)
+        .and_then(|matches| Args::from_arg_matches(&matches))
+        .unwrap_or_else(|error| error.exit());
+    Ok(ExitCode::from(code(ruff::run(parsed)?)))
+}

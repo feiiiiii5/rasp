@@ -26,30 +26,6 @@ fn rules(rel: &str, text: &str) -> Vec<String> {
 }
 
 #[test]
-#[cfg(feature = "python")]
-fn ruff_reports_default_rules() {
-    let found = rules("unused.py", fixture!("unused.py"));
-    assert!(
-        found.contains(&"ruff/F401".to_owned()),
-        "unused import: {found:?}"
-    );
-    assert!(
-        found.contains(&"ruff/F841".to_owned()),
-        "unused variable: {found:?}"
-    );
-}
-
-#[test]
-#[cfg(feature = "python")]
-fn ruff_fix_removes_unused_import() {
-    let linted =
-        lint_text("unused.py", fixture!("unused.py"), true).unwrap_or_else(|| panic!("python"));
-    let fixed = linted.rewritten.unwrap_or_default();
-    assert!(!fixed.contains("import os"), "import removed: {fixed}");
-    assert!(linted.fixes >= 1, "fix counted");
-}
-
-#[test]
 #[cfg(feature = "js")]
 fn oxc_reports_correctness_rules() {
     let found = rules("debug.js", fixture!("debug.js"));
