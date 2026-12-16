@@ -30,6 +30,17 @@ The install scripts verify the download against the release `SHA256SUMS` and ins
 - `rasp explain no-em-dash` explains one rule.
 - `rasp schema` prints the JSON Schema for `rasp.toml`.
 
+## Coding agents
+
+`rasp init --agents` wires rasp into Claude Code. It merges hooks into `.claude/settings.json` and adds a `rasp` server to `.mcp.json`, keeping existing keys, and is safe to rerun.
+
+- After every Edit, Write or MultiEdit, `rasp hook claude post-tool` checks that file, applies safe fixes, and reports remaining errors back to the agent.
+- On Stop, `rasp hook claude stop` checks changed files and asks the agent to fix any errors before finishing.
+- On SessionStart, `rasp hook claude session-start` prints a short project summary.
+- `rasp mcp` serves the `check`, `fix`, `explain`, `rules` and `context` tools over stdio.
+
+Set `autofix = false` under `[agents]` in `rasp.toml` to report fixable problems instead of fixing them.
+
 ## Rules
 
 `rasp rules` lists every rule with its default and strict levels:

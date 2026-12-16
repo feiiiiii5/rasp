@@ -6,6 +6,7 @@ use std::process::ExitCode;
 use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand};
 
+use crate::agents::{self, hook};
 use crate::config;
 use crate::diagnostic::Severity;
 use crate::engine::{self, Request};
@@ -45,6 +46,23 @@ enum Command {
     Explain { rule: String },
     #[command(about = "Print the JSON Schema for rasp.toml")]
     Schema,
+    #[command(about = "Run an MCP server over stdio for coding agents")]
+    Mcp,
+    #[command(about = "Run as a coding agent hook, reading the hook payload on stdin")]
+    Hook {
+        #[arg(value_enum)]
+        agent: hook::Agent,
+        #[arg(value_enum)]
+        event: hook::Event,
+    },
+    #[command(about = "Set up rasp in this project")]
+    Init {
+        #[arg(
+            long,
+            help = "Wire Claude Code hooks into .claude/settings.json and add rasp to .mcp.json"
+        )]
+        agents: bool,
+    },
     #[command(about = "Search file contents with a regex, like ripgrep")]
     Grep(GrepArgs),
     #[command(about = "Find files and directories by name, like fd")]
@@ -90,6 +108,16 @@ pub(crate) fn run() -> Result<ExitCode> {
         Some(Command::Check(args)) => check(&args),
         Some(Command::Rules { json }) => list_rules(json),
         Some(Command::Explain { rule }) => explain(&rule),
+        Some(Command::Mcp) => agents::mcp::serve(),
+        Some(Command::Hook { agent, event }) => hook::run(agent, event),
+        Some(Command::Init { agents: true }) => {
+            let cwd = std::env::current_dir()?;
+            let root = git_toplevel(&cwd).unwrap_or(cwd);
+            agents::setup::run(&root)
+        }
+        Some(Command::Init { agents: false }) => {
+            bail!("nothing to set up; run `rasp init --agents` to wire Claude Code hooks and MCP")
+        }
         Some(Command::Schema) => {
             let mut out = std::io::stdout().lock();
             out.write_all(SCHEMA.as_bytes())?;
@@ -103,7 +131,7 @@ pub(crate) fn run() -> Result<ExitCode> {
 
 pub(crate) const SCHEMA: &str = include_str!("../schema/rasp.schema.json");
 
-fn git_files(root: &Path, args: &[&str]) -> Result<Vec<PathBuf>> {
+pub(crate) fn git_files(root: &Path, args: &[&str]) -> Result<Vec<PathBuf>> {
     let output = std::process::Command::new("git")
         .args(args)
         .current_dir(root)
@@ -123,7 +151,7 @@ fn git_files(root: &Path, args: &[&str]) -> Result<Vec<PathBuf>> {
         .collect())
 }
 
-fn git_toplevel(dir: &Path) -> Result<PathBuf> {
+pub(crate) fn git_toplevel(dir: &Path) -> Result<PathBuf> {
     let output = std::process::Command::new("git")
         .args(["rev-parse", "--show-toplevel"])
         .current_dir(dir)

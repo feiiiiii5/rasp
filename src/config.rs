@@ -60,6 +60,23 @@ pub(crate) struct CustomRule {
     pub(crate) replace: Option<String>,
 }
 
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Agents {
+    #[serde(default = "default_true")]
+    pub(crate) autofix: bool,
+}
+
+impl Default for Agents {
+    fn default() -> Self {
+        Self { autofix: true }
+    }
+}
+
+const fn default_true() -> bool {
+    true
+}
+
 const fn default_error() -> Severity {
     Severity::Error
 }
@@ -79,6 +96,8 @@ pub(crate) struct Config {
     pub(crate) overrides: Vec<Override>,
     #[serde(default)]
     pub(crate) custom: Vec<CustomRule>,
+    #[serde(default)]
+    pub(crate) agents: Agents,
 }
 
 #[derive(Debug)]
@@ -215,6 +234,9 @@ files = ["*.ts"]
         assert_eq!(max, Some(500), "option");
         assert_eq!(config.overrides.len(), 1, "override");
         assert_eq!(config.custom.len(), 1, "custom");
+        assert!(config.agents.autofix, "autofix defaults on");
+        let off = Config::parse("[agents]\nautofix = false", Path::new("x")).unwrap();
+        assert!(!off.agents.autofix, "autofix off");
     }
 
     #[test]

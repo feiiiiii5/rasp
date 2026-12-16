@@ -528,6 +528,22 @@ fn analyze(rel: &str, text: &str, lang: Lang, plan: &Plan) -> Vec<(String, Sever
     out
 }
 
+pub(crate) fn preview_fix(path: &Path, rel: &str, plan: &Plan) -> Option<(String, String)> {
+    if skip_by_name(rel) {
+        return None;
+    }
+    let text = std::fs::read_to_string(path).ok()?;
+    let edits: Vec<Fix> = analyze(rel, &text, Lang::detect(rel), plan)
+        .into_iter()
+        .filter_map(|(_, _, finding)| finding.fix)
+        .collect();
+    if edits.is_empty() {
+        return None;
+    }
+    let updated = apply_fixes(&text, edits)?;
+    Some((text, updated))
+}
+
 pub(crate) fn apply_fixes(text: &str, mut edits: Vec<Fix>) -> Option<String> {
     edits.sort_by(|a, b| b.start.cmp(&a.start).then(b.end.cmp(&a.end)));
     let mut result = text.to_owned();
