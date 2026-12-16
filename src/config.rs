@@ -1,0 +1,229 @@
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use anyhow::{Context, Result, bail};
+use globset::{Glob, GlobSet, GlobSetBuilder};
+use serde::Deserialize;
+
+use crate::diagnostic::Severity;
+
+pub(crate) const FILE_NAMES: [&str; 2] = ["rasp.toml", ".rasp.toml"];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Preset {
+    #[default]
+    Recommended,
+    Strict,
+    None,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(untagged)]
+pub(crate) enum RuleSetting {
+    Level(Severity),
+    Table(RuleTable),
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+pub(crate) struct RuleTable {
+    pub(crate) level: Option<Severity>,
+    #[serde(flatten)]
+    pub(crate) options: toml::Table,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Files {
+    #[serde(default)]
+    pub(crate) exclude: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Override {
+    pub(crate) files: Vec<String>,
+    #[serde(default)]
+    pub(crate) rules: BTreeMap<String, RuleSetting>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CustomRule {
+    pub(crate) id: String,
+    pub(crate) pattern: String,
+    pub(crate) message: String,
+    #[serde(default)]
+    pub(crate) files: Vec<String>,
+    #[serde(default = "default_error")]
+    pub(crate) level: Severity,
+    pub(crate) replace: Option<String>,
+}
+
+const fn default_error() -> Severity {
+    Severity::Error
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Config {
+    #[serde(rename = "$schema", default)]
+    _schema: Option<String>,
+    #[serde(default)]
+    pub(crate) preset: Preset,
+    #[serde(default)]
+    pub(crate) files: Files,
+    #[serde(default)]
+    pub(crate) rules: BTreeMap<String, RuleSetting>,
+    #[serde(default)]
+    pub(crate) overrides: Vec<Override>,
+    #[serde(default)]
+    pub(crate) custom: Vec<CustomRule>,
+}
+
+#[derive(Debug)]
+pub(crate) struct Loaded {
+    pub(crate) config: Config,
+    pub(crate) root: PathBuf,
+}
+
+impl Config {
+    pub(crate) fn parse(text: &str, origin: &Path) -> Result<Self> {
+        let config: Self =
+            toml::from_str(text).with_context(|| format!("invalid config {}", origin.display()))?;
+        for custom in &config.custom {
+            if regex::Regex::new(&custom.pattern).is_err() {
+                bail!("custom rule `{}` has an invalid pattern", custom.id);
+            }
+        }
+        Ok(config)
+    }
+
+    pub(crate) fn setting(&self, rule: &str) -> Option<&RuleSetting> {
+        self.rules.get(rule)
+    }
+}
+
+impl RuleSetting {
+    pub(crate) const fn level(&self) -> Option<Severity> {
+        match self {
+            Self::Level(level) => Some(*level),
+            Self::Table(table) => table.level,
+        }
+    }
+
+    pub(crate) const fn options(&self) -> Option<&toml::Table> {
+        match self {
+            Self::Level(_) => None,
+            Self::Table(table) => Some(&table.options),
+        }
+    }
+}
+
+pub(crate) fn load(start: &Path, explicit: Option<&Path>) -> Result<Loaded> {
+    if let Some(path) = explicit {
+        let text = std::fs::read_to_string(path)
+            .with_context(|| format!("cannot read {}", path.display()))?;
+        let root = path
+            .parent()
+            .map_or_else(|| start.to_path_buf(), Path::to_path_buf);
+        return Ok(Loaded {
+            config: Config::parse(&text, path)?,
+            root,
+        });
+    }
+    let mut dir = Some(start);
+    while let Some(current) = dir {
+        for name in FILE_NAMES {
+            let candidate = current.join(name);
+            if candidate.is_file() {
+                let text = std::fs::read_to_string(&candidate)
+                    .with_context(|| format!("cannot read {}", candidate.display()))?;
+                return Ok(Loaded {
+                    config: Config::parse(&text, &candidate)?,
+                    root: current.to_path_buf(),
+                });
+            }
+        }
+        if current.join(".git").exists() {
+            return Ok(Loaded {
+                config: Config::default(),
+                root: current.to_path_buf(),
+            });
+        }
+        dir = current.parent();
+    }
+    Ok(Loaded {
+        config: Config::default(),
+        root: start.to_path_buf(),
+    })
+}
+
+pub(crate) fn globset(patterns: &[String]) -> Result<GlobSet> {
+    let mut builder = GlobSetBuilder::new();
+    for pattern in patterns {
+        let normalized = if pattern.contains('/') || pattern.starts_with("**") {
+            pattern.trim_start_matches("./").to_owned()
+        } else {
+            format!("**/{pattern}")
+        };
+        _ = builder.add(Glob::new(&normalized).with_context(|| format!("bad glob `{pattern}`"))?);
+        if !normalized.ends_with("/**") && !normalized.contains('*') {
+            _ = builder.add(Glob::new(&format!("{normalized}/**"))?);
+        }
+    }
+    Ok(builder.build()?)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use super::{Config, Preset, RuleSetting};
+    use crate::diagnostic::Severity;
+
+    #[test]
+    fn parses_levels_tables_and_overrides() {
+        let text = r#"
+preset = "strict"
+[rules]
+no-em-dash = "error"
+max-lines = { level = "warn", max = 500 }
+[[overrides]]
+files = ["tests/**"]
+rules = { debug-leftovers = "off" }
+[[custom]]
+id = "no-any"
+pattern = "as any"
+message = "avoid any"
+files = ["*.ts"]
+"#;
+        let config = Config::parse(text, Path::new("rasp.toml")).unwrap();
+        assert_eq!(config.preset, Preset::Strict, "preset");
+        assert!(
+            matches!(
+                config.setting("no-em-dash"),
+                Some(RuleSetting::Level(Severity::Error))
+            ),
+            "level"
+        );
+        let max = config
+            .setting("max-lines")
+            .and_then(RuleSetting::options)
+            .and_then(|o| o.get("max"))
+            .and_then(toml::Value::as_integer);
+        assert_eq!(max, Some(500), "option");
+        assert_eq!(config.overrides.len(), 1, "override");
+        assert_eq!(config.custom.len(), 1, "custom");
+    }
+
+    #[test]
+    fn rejects_unknown_keys_and_bad_patterns() {
+        assert!(
+            Config::parse("nope = 1", Path::new("x")).is_err(),
+            "unknown key"
+        );
+        let bad = "[[custom]]\nid='x'\npattern='('\nmessage='m'";
+        assert!(Config::parse(bad, Path::new("x")).is_err(), "bad regex");
+    }
+}

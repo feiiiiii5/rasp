@@ -1,0 +1,254 @@
+use std::collections::HashSet;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use anyhow::{Context, Result, bail};
+use clap::{Args, Parser, Subcommand};
+
+use crate::config;
+use crate::diagnostic::Severity;
+use crate::engine::{self, Request};
+use crate::output::{self, Format};
+use crate::progress::Spinner;
+use crate::rules::{self, CATALOG};
+use crate::style::Style;
+
+#[derive(Debug, Parser)]
+#[command(
+    name = "rasp",
+    version,
+    about = "One fast binary that keeps any project clean",
+    propagate_version = true
+)]
+pub(crate) struct Cli {
+    #[command(subcommand)]
+    command: Option<Command>,
+    #[command(flatten)]
+    check: CheckArgs,
+}
+
+#[derive(Debug, Subcommand)]
+enum Command {
+    #[command(about = "Run the native checks (the default command)")]
+    Check(CheckArgs),
+    #[command(about = "List every rule with its default levels")]
+    Rules {
+        #[arg(long)]
+        json: bool,
+    },
+    #[command(about = "Explain one rule")]
+    Explain { rule: String },
+    #[command(about = "Print the JSON Schema for rasp.toml")]
+    Schema,
+}
+
+#[derive(Debug, Args, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent CLI flags map naturally to bools"
+)]
+pub(crate) struct CheckArgs {
+    #[arg(help = "Files or directories to check, defaults to the project root")]
+    paths: Vec<PathBuf>,
+    #[arg(long, help = "Apply safe fixes in place")]
+    fix: bool,
+    #[arg(
+        long,
+        value_enum,
+        help = "Output format, defaults to pretty, or github inside GitHub Actions"
+    )]
+    format: Option<Format>,
+    #[arg(long, num_args = 0..=1, default_missing_value = "HEAD", value_name = "REF", help = "Only check files changed since REF (default HEAD) plus untracked files")]
+    changed: Option<String>,
+    #[arg(long, help = "Only check files staged in git")]
+    staged: bool,
+    #[arg(long = "rule", value_name = "ID", help = "Only run these rules")]
+    rules: Vec<String>,
+    #[arg(long, help = "Path to a rasp.toml")]
+    config: Option<PathBuf>,
+    #[arg(long, help = "Exit non-zero when warnings are found")]
+    deny_warnings: bool,
+    #[arg(long, short, help = "Print only the summary line")]
+    quiet: bool,
+}
+
+pub(crate) fn run() -> Result<ExitCode> {
+    let cli = Cli::parse();
+    match cli.command {
+        None => check(&cli.check),
+        Some(Command::Check(args)) => check(&args),
+        Some(Command::Rules { json }) => list_rules(json),
+        Some(Command::Explain { rule }) => explain(&rule),
+        Some(Command::Schema) => {
+            let mut out = std::io::stdout().lock();
+            out.write_all(SCHEMA.as_bytes())?;
+            Ok(ExitCode::SUCCESS)
+        }
+    }
+}
+
+pub(crate) const SCHEMA: &str = include_str!("../schema/rasp.schema.json");
+
+fn git_files(root: &Path, args: &[&str]) -> Result<Vec<PathBuf>> {
+    let output = std::process::Command::new("git")
+        .args(args)
+        .current_dir(root)
+        .output()
+        .context("cannot run git")?;
+    if !output.status.success() {
+        bail!(
+            "git {} failed: {}",
+            args.join(" "),
+            String::from_utf8_lossy(&output.stderr).trim()
+        );
+    }
+    Ok(String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .filter(|l| !l.is_empty())
+        .map(|l| root.join(l))
+        .collect())
+}
+
+fn git_toplevel(dir: &Path) -> Result<PathBuf> {
+    let output = std::process::Command::new("git")
+        .args(["rev-parse", "--show-toplevel"])
+        .current_dir(dir)
+        .output()
+        .context("cannot run git")?;
+    if !output.status.success() {
+        bail!("not inside a git repository");
+    }
+    Ok(PathBuf::from(
+        String::from_utf8_lossy(&output.stdout).trim(),
+    ))
+}
+
+fn selection(root: &Path, args: &CheckArgs) -> Result<Option<HashSet<PathBuf>>> {
+    if !args.staged && args.changed.is_none() {
+        return Ok(None);
+    }
+    let top = git_toplevel(root)?;
+    let mut files = Vec::new();
+    if args.staged {
+        files.extend(git_files(
+            &top,
+            &["diff", "--cached", "--name-only", "--diff-filter=d"],
+        )?);
+    }
+    if let Some(base) = &args.changed {
+        files.extend(git_files(
+            &top,
+            &["diff", "--name-only", "--diff-filter=d", base],
+        )?);
+        files.extend(git_files(
+            &top,
+            &["ls-files", "--others", "--exclude-standard"],
+        )?);
+    }
+    Ok(Some(
+        files
+            .into_iter()
+            .filter_map(|p| p.canonicalize().ok())
+            .collect(),
+    ))
+}
+
+fn check(args: &CheckArgs) -> Result<ExitCode> {
+    let cwd = std::env::current_dir()?.canonicalize()?;
+    let loaded = config::load(&cwd, args.config.as_deref())?;
+    let root = loaded.root.canonicalize().unwrap_or(loaded.root);
+    let paths = args
+        .paths
+        .iter()
+        .map(|p| {
+            cwd.join(p)
+                .canonicalize()
+                .with_context(|| format!("no such path {}", p.display()))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let only = selection(&root, args)?;
+    let format = args.format.unwrap_or_else(|| {
+        if std::env::var_os("GITHUB_ACTIONS").is_some() {
+            Format::Github
+        } else {
+            Format::Pretty
+        }
+    });
+    let spinner = Spinner::start("checking files", format == Format::Pretty && !args.quiet);
+    let request = Request {
+        root: &root,
+        config: &loaded.config,
+        paths,
+        only,
+        fix: args.fix,
+        rule_filter: args.rules.clone(),
+    };
+    let outcome = engine::run(&request, &|done| spinner.files(done))?;
+    spinner.finish();
+    let mut out = std::io::stdout().lock();
+    if args.quiet {
+        output::summary(&mut out, &outcome, Style::stdout())?;
+    } else {
+        output::render(&mut out, format, &outcome, &root.to_string_lossy())?;
+    }
+    let failed = outcome.count(Severity::Error) > 0
+        || (args.deny_warnings && outcome.count(Severity::Warn) > 0);
+    Ok(if failed {
+        ExitCode::from(1)
+    } else {
+        ExitCode::SUCCESS
+    })
+}
+
+fn list_rules(json: bool) -> Result<ExitCode> {
+    let mut out = std::io::stdout().lock();
+    if json {
+        let rows: Vec<_> = CATALOG
+            .iter()
+            .map(|m| serde_json::json!({ "id": m.id, "summary": m.summary, "recommended": m.recommended, "strict": m.strict, "fixable": m.fixable }))
+            .collect();
+        serde_json::to_writer_pretty(&mut out, &rows)?;
+        writeln!(out)?;
+        return Ok(ExitCode::SUCCESS);
+    }
+    let style = Style::stdout();
+    for m in CATALOG {
+        let fix = if m.fixable {
+            style.green(" fix")
+        } else {
+            "    ".to_owned()
+        };
+        writeln!(
+            out,
+            "{:<22}{:<9}{:<9}{}  {}",
+            style.bold(m.id),
+            m.recommended.label(),
+            m.strict.label(),
+            fix,
+            style.dim(m.summary)
+        )?;
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn explain(rule: &str) -> Result<ExitCode> {
+    let Some(meta) = rules::meta(rule) else {
+        bail!("unknown rule `{rule}`; run `rasp rules` to list them");
+    };
+    let mut out = std::io::stdout().lock();
+    writeln!(out, "{}\n\n{}\n", meta.id, meta.summary)?;
+    writeln!(
+        out,
+        "recommended preset: {}\nstrict preset:      {}\nautofix:            {}",
+        meta.recommended.label(),
+        meta.strict.label(),
+        if meta.fixable { "yes" } else { "no" }
+    )?;
+    writeln!(
+        out,
+        "\nConfigure in rasp.toml:\n\n[rules]\n{} = \"error\"\n\nSuppress one line with a `rasp-ignore {}` comment.",
+        meta.id, meta.id
+    )?;
+    Ok(ExitCode::SUCCESS)
+}
