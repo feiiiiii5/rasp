@@ -1,0 +1,23 @@
+name: rasp
+arch: ${RASP_ARCH}
+platform: linux
+version: ${RASP_VERSION}
+release: 1
+section: devel
+priority: optional
+maintainer: Pulkit <pulkitxm@users.noreply.github.com>
+description: One fast binary that keeps any project clean: policy checks, formatters, linters and type checkers across every language
+vendor: Pulkit
+homepage: https://rasp.pulkit.page
+license: MIT
+contents:
+  - src: ./rasp
+    dst: /usr/bin/rasp
+    file_info:
+      mode: 0755
+  - src: ./LICENSE
+    dst: /usr/share/licenses/rasp/LICENSE
+    file_info:
+      mode: 0644
+archlinux:
+  packager: Pulkit <pulkitxm@users.noreply.github.com>

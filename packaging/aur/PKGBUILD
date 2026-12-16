@@ -1,0 +1,17 @@
+pkgname=rasp-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="One fast binary that keeps any project clean: policy checks, formatters, linters and type checkers across every language"
+arch=('x86_64' 'aarch64')
+url="https://rasp.pulkit.page"
+license=('MIT')
+provides=('rasp')
+conflicts=('rasp')
+source_x86_64=("rasp-$pkgver-x86_64.tar.xz::https://github.com/pulkitxm/rasp/releases/download/v$pkgver/rasp-x86_64-unknown-linux-musl.tar.xz")
+source_aarch64=("rasp-$pkgver-aarch64.tar.xz::https://github.com/pulkitxm/rasp/releases/download/v$pkgver/rasp-aarch64-unknown-linux-musl.tar.xz")
+sha256sums_x86_64=('@SHA256_LINUX_X86_64@')
+sha256sums_aarch64=('@SHA256_LINUX_AARCH64@')
+
+package() {
+  install -Dm755 rasp "$pkgdir/usr/bin/rasp"
+}

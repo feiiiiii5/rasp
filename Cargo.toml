@@ -11,7 +11,7 @@ license = "MIT"
 rust-version = "1.88"
 keywords = ["lint", "monorepo", "ci", "formatter", "code-quality"]
 categories = ["command-line-utilities", "development-tools"]
-exclude = [".github/", "site/", "bench/", "assets/"]
+exclude = [".github/", "site/", "bench/", "assets/", "npm/", "packaging/", "scripts/", "flake.*", "install.*"]
 
 [[bin]]
 name = "rasp"

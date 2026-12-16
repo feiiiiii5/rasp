@@ -82,3 +82,337 @@ jobs:
         run: |
           gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes \
             || gh release upload "$TAG" release/* --repo "$GITHUB_REPOSITORY" --clobber
+
+  packages:
+    name: Packages and manifests
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install nfpm
+        run: |
+          curl -fsSL -o nfpm.tar.gz https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz
+          echo "2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7  nfpm.tar.gz" | sha256sum -c -
+          tar -xzf nfpm.tar.gz -C "$RUNNER_TEMP" nfpm
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Build packages and manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: scripts/package.sh "$TAG" dist
+      - name: Install the Debian package
+        run: |
+          sudo dpkg -i dist/rasp-x86_64.deb
+          rasp --version
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd dist && sha256sum ./* | sed 's# \./# #' > "$RUNNER_TEMP/extra.sums"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir "$RUNNER_TEMP/old"
+          cat "$RUNNER_TEMP/old/SHA256SUMS" "$RUNNER_TEMP/extra.sums" | sort -u -k2,2 > SHA256SUMS
+          gh release upload "$TAG" ./* --repo "$GITHUB_REPOSITORY" --clobber
+          echo "Packages: deb, rpm, apk, pkg.tar.zst, Homebrew formula, Scoop manifest, WinGet and Chocolatey sources uploaded" >> "$GITHUB_STEP_SUMMARY"
+
+  crates:
+    name: crates.io
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: Check whether the version exists
+        id: check
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' -A rasp-release "https://crates.io/api/v1/crates/rasp-cli/${TAG#v}")
+          echo "exists=$([ "$status" = 200 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: oidc
+        if: steps.check.outputs.exists == 'false'
+        continue-on-error: true
+      - name: Publish
+        if: steps.check.outputs.exists == 'false'
+        env:
+          TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+          OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
+        run: |
+          token="${TOKEN:-$OIDC_TOKEN}"
+          if [ -z "$token" ]; then
+            echo "::notice::crates.io skipped: set CARGO_REGISTRY_TOKEN or configure trusted publishing"
+            echo "crates.io: skipped, no CARGO_REGISTRY_TOKEN and no trusted publisher" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          CARGO_REGISTRY_TOKEN="$token" cargo publish --locked
+          echo "crates.io: published rasp-cli" >> "$GITHUB_STEP_SUMMARY"
+
+  npm:
+    name: npm
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+      - name: Publish packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_PROVENANCE: '1'
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::notice::npm skipped: NPM_TOKEN is not set"
+            echo "npm: skipped, NPM_TOKEN is not set" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          scripts/publish-npm.sh "${TAG#v}"
+          echo "npm: published @pulkitxm/rasp" >> "$GITHUB_STEP_SUMMARY"
+
+  pypi:
+    name: PyPI
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+      - name: Build the wheels from the release binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          scripts/fetch-binaries.sh "$TAG" bin
+          python3 scripts/build-wheels.py "$TAG" bin dist
+          uvx --from twine twine check --strict dist/*.whl
+          uvx --from "$(ls dist/*manylinux*x86_64*.whl)" rasp --version
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        id: publish
+        continue-on-error: true
+        with:
+          skip-existing: true
+      - name: Summary
+        env:
+          OUTCOME: ${{ steps.publish.outcome }}
+        run: |
+          if [ "$OUTCOME" = success ]; then
+            echo "PyPI: published rasp-cli" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::notice::PyPI skipped: add a trusted publisher for rasp-cli on pypi.org"
+            echo "PyPI: skipped, no trusted publisher for rasp-cli" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  image:
+    name: Container image
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Stage the Linux binaries
+        id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          scripts/fetch-binaries.sh "$TAG" bin
+          mkdir -p context/linux-amd64 context/linux-arm64
+          install -m 755 bin/x86_64-unknown-linux-musl/rasp context/linux-amd64/rasp
+          install -m 755 bin/aarch64-unknown-linux-musl/rasp context/linux-arm64/rasp
+          cp packaging/docker/Dockerfile context/Dockerfile
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Log in to Docker Hub
+        id: hub
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          VERSION: ${{ steps.stage.outputs.version }}
+        run: |
+          tags="ghcr.io/pulkitxm/rasp:$VERSION,ghcr.io/pulkitxm/rasp:latest"
+          if [ -n "$DOCKERHUB_TOKEN" ]; then
+            printf '%s' "$DOCKERHUB_TOKEN" | docker login docker.io --username pulkitxm --password-stdin
+            tags="$tags,docker.io/pulkitxm/rasp:$VERSION,docker.io/pulkitxm/rasp:latest"
+            echo "Docker: pushed to GHCR and Docker Hub" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::notice::Docker Hub skipped: DOCKERHUB_TOKEN is not set, pushing to GHCR only"
+            echo "Docker: GHCR only, DOCKERHUB_TOKEN is not set" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: context
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.hub.outputs.tags }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/pulkitxm/rasp
+            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.version=${{ steps.stage.outputs.version }}
+      - name: Run the published image
+        env:
+          TAGS: ${{ steps.hub.outputs.tags }}
+        run: |
+          for image in ${TAGS//,/ }; do
+            docker run --rm "$image" --version
+          done
+
+  winget:
+    name: WinGet
+    needs: packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open the WinGet pull request
+        env:
+          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::WinGet skipped: WINGET_TOKEN is not set"
+            echo "WinGet: skipped, WINGET_TOKEN is not set" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          curl -fsSL -o "$RUNNER_TEMP/pukbot" https://github.com/pulkitxm/pukbot/releases/download/v0.3.37/pukbot-linux-x86_64
+          echo "a16ec77ffd424cd2a3f81c72c5546dca410d84d52e4f7fad67edcf7ffa2983af  $RUNNER_TEMP/pukbot" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/pukbot"
+          export PATH="$RUNNER_TEMP:$PATH"
+          git config --global user.name Pulkit
+          git config --global user.email 65671483+pulkitxm@users.noreply.github.com
+          scripts/submit-winget.sh "$TAG"
+          echo "WinGet: pull request opened for Pulkitxm.Rasp" >> "$GITHUB_STEP_SUMMARY"
+
+  chocolatey:
+    name: Chocolatey
+    needs: packages
+    runs-on: windows-latest
+    steps:
+      - name: Pack, install and push
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: |
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern rasp-chocolatey.zip --dir .
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Expand-Archive rasp-chocolatey.zip -DestinationPath chocolatey
+          Set-Location chocolatey
+          choco pack rasp.nuspec --out "$PWD"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          choco install rasp --source "$PWD" --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "$env:ChocolateyInstall\bin\rasp.exe" --version
+          if (-not $env:CHOCOLATEY_API_KEY) {
+            Write-Output "::notice::Chocolatey skipped: CHOCOLATEY_API_KEY is not set"
+            "Chocolatey: skipped, CHOCOLATEY_API_KEY is not set" >> $env:GITHUB_STEP_SUMMARY
+            exit 0
+          }
+          $package = Get-ChildItem *.nupkg | Select-Object -First 1
+          $output = choco push $package.FullName --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY 2>&1 | Out-String
+          $output
+          if ($LASTEXITCODE -eq 0 -or $output -match '409|already exists') {
+            "Chocolatey: pushed, awaiting moderation" >> $env:GITHUB_STEP_SUMMARY
+            exit 0
+          }
+          if ($output -match '403') {
+            Write-Output "::warning::Chocolatey refused $env:TAG with 403, usually because an earlier version is still in moderation"
+            exit 0
+          }
+          exit 1
+
+  snap:
+    name: Snap (${{ matrix.platform }})
+    needs: release
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, platform: amd64, target: x86_64-unknown-linux-musl }
+          - { os: ubuntu-24.04-arm, platform: arm64, target: aarch64-unknown-linux-musl }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, install and upload the snap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          TARGET: ${{ matrix.target }}
+          PLATFORM: ${{ matrix.platform }}
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          if [ -z "$SNAPCRAFT_STORE_CREDENTIALS" ]; then
+            echo "::notice::Snap skipped: SNAPCRAFT_STORE_CREDENTIALS is not set"
+            echo "Snap ($PLATFORM): skipped, SNAPCRAFT_STORE_CREDENTIALS is not set" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          scripts/fetch-binaries.sh "$TAG" bin
+          sudo snap install snapcraft --classic
+          scripts/build-snap.sh "$TAG" "bin/$TARGET/rasp" "$PLATFORM" snaps
+          sudo snap install --dangerous snaps/*.snap
+          rasp --version
+          snapcraft upload --release=stable snaps/*.snap
+          echo "Snap ($PLATFORM): uploaded to stable" >> "$GITHUB_STEP_SUMMARY"
+
+  aur:
+    name: AUR
+    needs: packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Push rasp-bin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        run: |
+          if [ -z "$AUR_SSH_PRIVATE_KEY" ]; then
+            echo "::notice::AUR skipped: AUR_SSH_PRIVATE_KEY is not set"
+            echo "AUR: skipped, AUR_SSH_PRIVATE_KEY is not set" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$AUR_SSH_PRIVATE_KEY" > ~/.ssh/aur
+          chmod 600 ~/.ssh/aur
+          ssh-keyscan -t ed25519,rsa aur.archlinux.org >> ~/.ssh/known_hosts
+          printf 'Host aur.archlinux.org\n  User aur\n  IdentityFile ~/.ssh/aur\n' > ~/.ssh/config
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern rasp-bin.PKGBUILD --dir "$RUNNER_TEMP"
+          scripts/publish-aur.sh "$RUNNER_TEMP/rasp-bin.PKGBUILD"
+          echo "AUR: rasp-bin updated" >> "$GITHUB_STEP_SUMMARY"

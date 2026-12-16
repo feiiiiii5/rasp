@@ -4,19 +4,24 @@ One fast binary that keeps any project clean. rasp walks your repository in para
 
 ## Install
 
-| Channel | Command | Status |
-| --- | --- | --- |
-| Shell (macOS, Linux) | `curl -fsSL https://raw.githubusercontent.com/pulkitxm/rasp/main/install.sh \| sh` | available with the first release |
-| PowerShell (Windows) | `irm https://raw.githubusercontent.com/pulkitxm/rasp/main/install.ps1 \| iex` | available with the first release |
-| Cargo | `cargo install rasp-cli` | coming |
-| cargo-binstall | `cargo binstall rasp-cli` | coming |
-| Homebrew | `brew install pulkitxm/tap/rasp` | coming |
-| npm | `npm i -g @pulkitxm/rasp` | coming |
-| PyPI | `pipx install rasp-cli` | coming |
-| Scoop | `scoop install rasp` | coming |
-| WinGet | `winget install Pulkitxm.Rasp` | coming |
-| AUR | `yay -S rasp-bin` | coming |
-| Docker | `docker run --rm -v "$PWD:/src" -w /src pulkitxm/rasp` | coming |
+| Channel | Command |
+| --- | --- |
+| Shell (macOS, Linux) | `curl -fsSL https://raw.githubusercontent.com/pulkitxm/rasp/main/install.sh \| sh` |
+| PowerShell (Windows) | `irm https://raw.githubusercontent.com/pulkitxm/rasp/main/install.ps1 \| iex` |
+| Cargo | `cargo install rasp-cli` |
+| cargo-binstall | `cargo binstall rasp-cli` |
+| Homebrew | `brew install pulkitxm/tap/rasp` |
+| npm | `npm i -g @pulkitxm/rasp` or `npx @pulkitxm/rasp` |
+| PyPI | `pipx install rasp-cli` or `uvx --from rasp-cli rasp` |
+| mise | `mise use -g github:pulkitxm/rasp` |
+| Nix | `nix profile install github:pulkitxm/rasp` |
+| Scoop | `scoop bucket add pulkitxm https://github.com/pulkitxm/scoop-bucket; scoop install rasp` |
+| WinGet | `winget install Pulkitxm.Rasp` |
+| Chocolatey | `choco install rasp` |
+| AUR | `yay -S rasp-bin` |
+| Snap | `sudo snap install rasp` |
+| Debian, Fedora, Alpine | `.deb`, `.rpm` and `.apk` packages on each GitHub release |
+| Docker | `docker run --rm -v "$PWD:/work" ghcr.io/pulkitxm/rasp` |
 
 The install scripts verify the download against the release `SHA256SUMS` and install to `~/.rasp/bin`. Set `RASP_INSTALL_DIR` to choose another directory, or `RASP_VERSION` (such as `v0.1.0`) to pin a release.
 

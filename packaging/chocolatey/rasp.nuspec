@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>rasp</id>
+    <version>@VERSION@</version>
+    <title>Rasp</title>
+    <authors>Pulkit</authors>
+    <owners>pulkitxm</owners>
+    <projectUrl>https://rasp.pulkit.page</projectUrl>
+    <licenseUrl>https://github.com/pulkitxm/rasp/blob/v@VERSION@/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/pulkitxm/rasp</projectSourceUrl>
+    <docsUrl>https://rasp.pulkit.page/docs</docsUrl>
+    <bugTrackerUrl>https://github.com/pulkitxm/rasp/issues</bugTrackerUrl>
+    <packageSourceUrl>https://github.com/pulkitxm/rasp/tree/main/packaging/chocolatey</packageSourceUrl>
+    <releaseNotes>https://github.com/pulkitxm/rasp/releases/tag/v@VERSION@</releaseNotes>
+    <tags>rasp cli lint formatter monorepo ci code-quality portable</tags>
+    <summary>One fast binary that keeps any project clean: policy checks, formatters, linters and type checkers across every language</summary>
+    <description>Rasp runs policy checks, formatters, linters and type checkers across every language in a project from one fast native binary.</description>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

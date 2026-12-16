@@ -1,0 +1,30 @@
+name: Nix
+
+on:
+  push:
+    branches: [main]
+    paths: ['flake.nix', 'flake.lock', 'Cargo.toml', 'Cargo.lock', '.github/workflows/nix.yml']
+  pull_request:
+    paths: ['flake.nix', 'flake.lock', 'Cargo.toml', 'Cargo.lock', '.github/workflows/nix.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the flake (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+      - name: Install and run
+        run: |
+          nix profile install .
+          rasp --version

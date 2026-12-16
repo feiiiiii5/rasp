@@ -1,0 +1,30 @@
+name: rasp
+base: core24
+version: '@VERSION@'
+title: Rasp
+summary: Policy checks, formatters, linters and type checkers in one binary
+description: |
+  Rasp keeps any project clean: policy checks, formatters, linters and type
+  checkers across every language, from one fast native binary.
+license: MIT
+website: https://rasp.pulkit.page
+source-code: https://github.com/pulkitxm/rasp
+issues: https://github.com/pulkitxm/rasp/issues
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  rasp:
+    command: rasp
+    plugs:
+      - home
+      - removable-media
+
+parts:
+  rasp:
+    plugin: dump
+    source: binary

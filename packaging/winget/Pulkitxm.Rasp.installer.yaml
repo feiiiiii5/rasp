@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+PackageIdentifier: Pulkitxm.Rasp
+PackageVersion: "@VERSION@"
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: rasp.exe
+    PortableCommandAlias: rasp
+Commands:
+  - rasp
+ReleaseDate: "@RELEASE_DATE@"
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/pulkitxm/rasp/releases/download/v@VERSION@/rasp-x86_64-pc-windows-msvc.zip
+    InstallerSha256: "@SHA256_WINDOWS_X86_64_UPPER@"
+ManifestType: installer
+ManifestVersion: 1.12.0

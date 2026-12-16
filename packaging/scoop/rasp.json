@@ -1,0 +1,25 @@
+{
+  "version": "@VERSION@",
+  "description": "One fast binary that keeps any project clean: policy checks, formatters, linters and type checkers across every language",
+  "homepage": "https://rasp.pulkit.page",
+  "license": "MIT",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/pulkitxm/rasp/releases/download/v@VERSION@/rasp-x86_64-pc-windows-msvc.zip",
+      "hash": "@SHA256_WINDOWS_X86_64@"
+    }
+  },
+  "bin": "rasp.exe",
+  "checkver": "github",
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/pulkitxm/rasp/releases/download/v$version/rasp-x86_64-pc-windows-msvc.zip"
+      }
+    },
+    "hash": {
+      "url": "https://github.com/pulkitxm/rasp/releases/download/v$version/SHA256SUMS",
+      "regex": "$sha256\\s+rasp-x86_64-pc-windows-msvc\\.zip"
+    }
+  }
+}
