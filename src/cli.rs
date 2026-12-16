@@ -70,8 +70,11 @@ enum Command {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<std::ffi::OsString>,
     },
-    #[command(about = "Find files and directories by name, like fd")]
-    Files(FilesArgs),
+    #[command(
+        about = "Find files and directories by name, like fd",
+        args_override_self = true
+    )]
+    Files(Box<FilesArgs>),
     #[command(about = "Count lines of code per language, like tokei")]
     Loc(LocArgs),
 }
@@ -129,7 +132,7 @@ pub(crate) fn run() -> Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
         Some(Command::Grep { args }) => Ok(rasp_grep::main(args)),
-        Some(Command::Files(args)) => files::run(&args),
+        Some(Command::Files(args)) => Ok(files::run(*args)),
         Some(Command::Loc(args)) => loc::run(&args),
     }
 }

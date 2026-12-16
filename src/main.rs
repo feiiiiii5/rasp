@@ -5,7 +5,6 @@ mod config;
 mod diagnostic;
 mod engine;
 mod files;
-mod grep;
 mod lang;
 mod loc;
 mod output;
@@ -19,6 +18,10 @@ use std::process::ExitCode;
 #[cfg(all(target_env = "musl", target_pointer_width = "64"))]
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
+#[cfg(not(all(target_env = "musl", target_pointer_width = "64")))]
+#[global_allocator]
+static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os();
