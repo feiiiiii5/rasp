@@ -87,6 +87,10 @@ pub(crate) fn plural(n: usize, word: &str) -> String {
     }
 }
 
+pub(crate) fn timing(style: Style, label: &str, elapsed: std::time::Duration) -> String {
+    style.dim(&format!("{label} in")) + " " + &style.bold(&style.cyan(&duration(elapsed)))
+}
+
 pub(crate) fn in_ci() -> bool {
     std::env::var_os("CI").is_some_and(|v| v != "false" && v != "0")
         || std::env::var_os("GITHUB_ACTIONS").is_some()

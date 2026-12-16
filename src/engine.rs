@@ -225,16 +225,40 @@ pub(crate) fn collect_files(
     } else {
         paths.to_vec()
     };
+    let mut files: Vec<PathBuf> = walk(&starts, true)
+        .into_iter()
+        .filter(|entry| !entry.is_dir)
+        .map(|entry| entry.path)
+        .collect();
+    files.retain(|path| {
+        let rel = relative(root, path);
+        !excludes.is_match(&rel)
+    });
+    files.sort_unstable();
+    files.dedup();
+    Ok(files)
+}
+
+#[derive(Debug)]
+pub(crate) struct WalkEntry {
+    pub(crate) path: PathBuf,
+    pub(crate) is_dir: bool,
+}
+
+pub(crate) fn walk(starts: &[PathBuf], include_hidden: bool) -> Vec<WalkEntry> {
     let found = Mutex::new(Vec::new());
     for start in starts {
         if start.is_file() {
             if let Ok(mut guard) = found.lock() {
-                guard.push(start);
+                guard.push(WalkEntry {
+                    path: start.clone(),
+                    is_dir: false,
+                });
             }
             continue;
         }
-        let walker = ignore::WalkBuilder::new(&start)
-            .hidden(false)
+        let walker = ignore::WalkBuilder::new(start)
+            .hidden(!include_hidden)
             .add_custom_ignore_filename(".raspignore")
             .git_global(false)
             .require_git(false)
@@ -247,23 +271,21 @@ pub(crate) fn collect_files(
         walker.run(|| {
             Box::new(|entry| {
                 if let Ok(entry) = entry
-                    && entry.file_type().is_some_and(is_regular_file)
+                    && entry.depth() > 0
+                    && let Some(file_type) = entry.file_type()
+                    && (file_type.is_dir() || is_regular_file(file_type))
                     && let Ok(mut guard) = found.lock()
                 {
-                    guard.push(entry.into_path());
+                    guard.push(WalkEntry {
+                        is_dir: file_type.is_dir(),
+                        path: entry.into_path(),
+                    });
                 }
                 ignore::WalkState::Continue
             })
         });
     }
-    let mut files = found.into_inner().unwrap_or_default();
-    files.retain(|path| {
-        let rel = relative(root, path);
-        !excludes.is_match(&rel)
-    });
-    files.sort_unstable();
-    files.dedup();
-    Ok(files)
+    found.into_inner().unwrap_or_default()
 }
 
 #[expect(

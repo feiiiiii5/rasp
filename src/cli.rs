@@ -9,6 +9,9 @@ use clap::{Args, Parser, Subcommand};
 use crate::config;
 use crate::diagnostic::Severity;
 use crate::engine::{self, Request};
+use crate::files::{self, FilesArgs};
+use crate::grep::{self, GrepArgs};
+use crate::loc::{self, LocArgs};
 use crate::output::{self, Format};
 use crate::progress::Spinner;
 use crate::rules::{self, CATALOG};
@@ -19,7 +22,8 @@ use crate::style::Style;
     name = "rasp",
     version,
     about = "One fast binary that keeps any project clean",
-    propagate_version = true
+    propagate_version = true,
+    args_conflicts_with_subcommands = true
 )]
 pub(crate) struct Cli {
     #[command(subcommand)]
@@ -41,6 +45,12 @@ enum Command {
     Explain { rule: String },
     #[command(about = "Print the JSON Schema for rasp.toml")]
     Schema,
+    #[command(about = "Search file contents with a regex, like ripgrep")]
+    Grep(GrepArgs),
+    #[command(about = "Find files and directories by name, like fd")]
+    Files(FilesArgs),
+    #[command(about = "Count lines of code per language, like tokei")]
+    Loc(LocArgs),
 }
 
 #[derive(Debug, Args, Clone)]
@@ -85,6 +95,9 @@ pub(crate) fn run() -> Result<ExitCode> {
             out.write_all(SCHEMA.as_bytes())?;
             Ok(ExitCode::SUCCESS)
         }
+        Some(Command::Grep(args)) => grep::run(&args),
+        Some(Command::Files(args)) => files::run(&args),
+        Some(Command::Loc(args)) => loc::run(&args),
     }
 }
 

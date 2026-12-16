@@ -8,7 +8,7 @@ use serde_json::json;
 use crate::diagnostic::{Diagnostic, Severity};
 use crate::engine::Outcome;
 use crate::rules;
-use crate::style::{Style, duration, plural, thousands};
+use crate::style::{Style, duration, plural, thousands, timing};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
 pub(crate) enum Format {
@@ -133,11 +133,11 @@ pub(crate) fn summary(out: &mut dyn Write, outcome: &Outcome, style: Style) -> R
     writeln!(
         out,
         "{}",
-        style.dim(&format!(
-            "Checked {} in",
-            plural(outcome.files_checked, "file")
-        )) + " "
-            + &style.bold(&style.cyan(&duration(outcome.duration)))
+        timing(
+            style,
+            &format!("Checked {}", plural(outcome.files_checked, "file")),
+            outcome.duration
+        )
     )?;
     Ok(())
 }
