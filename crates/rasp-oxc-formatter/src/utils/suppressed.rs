@@ -1,0 +1,87 @@
+use oxc_ast::Comment;
+use oxc_formatter_core::normalize_newlines_in;
+use oxc_span::Span;
+
+use crate::{
+    Format,
+    formatter::{prelude::*, trivia::FormatTrailingComments},
+    print::write_comments_before_closing_paren,
+    utils::typecast::{format_leading_comments_and_open_paren, write_suppressed_cast_target},
+    write,
+};
+
+/// Prints a suppressed expression (`oxfmt-ignore` / `prettier-ignore`):
+/// the single owner of the whole suppressed sequence for expression-shaped nodes
+/// (leading comments, formatter-added parens, the verbatim range),
+/// called by the generated `fmt` before anything of the node is printed,
+/// so the cast decision is made once, with every comment still unprinted.
+///
+/// A cast target keeps its source cast parentheses (see `write_suppressed_cast_target`).
+///
+/// `needs_parentheses` promises a PARENTHESIZED output, not a formatter pair:
+/// on the cast path the kept source parens satisfy it (a formatter pair on top would print `((x))`),
+/// so callers must not add parens of their own around this call.
+pub fn write_suppressed_expression(
+    span: Span,
+    leading_comments_start: u32,
+    needs_parentheses: bool,
+    f: &mut JsFormatter<'_, '_>,
+) {
+    if write_suppressed_cast_target(span, f) {
+        return;
+    }
+
+    format_leading_comments_and_open_paren(span, leading_comments_start, needs_parentheses, f);
+    FormatSuppressedNode(span).fmt(f);
+    if needs_parentheses {
+        // The trailing run before a surviving source `)` prints inside the pair (the verbatim node is one line, no group breaks for it);
+        // a line comment there forces the `)` onto the next line, as it forces a body's `{`.
+        // ```ts
+        // type T = (A | B // prettier-ignore
+        // ) & C;
+        // ```
+        let run = write_comments_before_closing_paren(f, span.end);
+        if run.and_then(<[_]>::last).is_some_and(Comment::is_line) {
+            write!(f, [hard_line_break()]);
+        }
+        write!(f, ")");
+    }
+}
+
+/// Prints a suppressed node whose terminator the formatter owns: the source text up to `content_end`,
+/// the caller's `terminator` (per `semi`), then the same-line comments right after the content
+/// (they stay on the content's line, behind the terminator as when not suppressed: `c; /* c */`);
+/// the ones after a source `;` are the caller's trailing pass.
+/// Without a content end (no terminator of its own) the whole span prints and nothing follows.
+pub fn write_suppressed_content<'a>(
+    span: Span,
+    content_end: Option<u32>,
+    terminator: impl Format<'a, JsFormatContext<'a>>,
+    f: &mut JsFormatter<'_, 'a>,
+) {
+    let Some(content_end) = content_end else {
+        FormatSuppressedNode(span).fmt(f);
+        return;
+    };
+    FormatSuppressedNode(Span::new(span.start, content_end)).fmt(f);
+    terminator.fmt(f);
+    let comments = f.context().comments().end_of_line_comments_after(content_end);
+    FormatTrailingComments::Comments(comments).fmt(f);
+}
+
+pub struct FormatSuppressedNode(pub Span);
+
+impl<'a> Format<'a, JsFormatContext<'a>> for FormatSuppressedNode {
+    fn fmt(&self, f: &mut JsFormatter<'_, 'a>) {
+        // The IR only supports `\n` as a line break. Normalize CRLF / CR to LF;
+        // the printer will re-emit the configured `LineEnding` at the final stage.
+        // LS / PS stay as written, as Prettier keeps them: a line break would end a string they're in.
+        // As the host wrote it where it masks its syntax (`host_markup::verbatim`)
+        let raw = crate::print::host_markup::verbatim(self.0, f);
+        let normalized = normalize_newlines_in(raw, f.allocator());
+        write!(f, [text(normalized)]);
+
+        // The suppressed node contains comments that should be marked as printed.
+        f.context_mut().comments_mut().skip_comments_before(self.0.end);
+    }
+}

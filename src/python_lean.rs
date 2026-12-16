@@ -13,17 +13,10 @@ pub(crate) enum Mode {
 }
 
 #[derive(Debug)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "each flag mirrors an independent ruff option"
-)]
 pub(crate) struct Invocation {
     pub(crate) files: Vec<PathBuf>,
     pub(crate) stdin: bool,
-    pub(crate) machine_output: bool,
-    pub(crate) fix: bool,
     pub(crate) range: Option<String>,
-    pub(crate) quiet: bool,
 }
 
 pub(crate) fn is_python(_: &Path) -> bool {
@@ -39,7 +32,6 @@ pub(crate) fn parse(
     user_args: &[OsString],
     _: &[String],
 ) -> Result<Invocation, clap::Error> {
-    let flag = |name: &str| user_args.iter().any(|arg| arg == name);
     Ok(Invocation {
         files: user_args
             .iter()
@@ -47,10 +39,7 @@ pub(crate) fn parse(
             .map(PathBuf::from)
             .collect(),
         stdin: false,
-        machine_output: false,
-        fix: flag("--fix"),
         range: None,
-        quiet: flag("--quiet") || flag("-q"),
     })
 }
 

@@ -1,5 +1,5 @@
 [files]
-extend-exclude = ["Cargo.lock", "target/", "data/languages.json", "tests/fixtures/"]
+extend-exclude = ["Cargo.lock", "target/", "data/languages.json", "tests/fixtures/", "crates/rasp-oxc-*/", "crates/rasp-oxlint/"]
 
 [default]
 locale = "en"

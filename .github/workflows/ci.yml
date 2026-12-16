@@ -28,7 +28,8 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo fmt --all -- --check
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo clippy --workspace --all-targets --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint -- -D warnings
+      - run: cargo clippy --locked -p 'rasp-oxc-*' -p rasp-oxlint -- -D warnings
       - run: cargo test --locked --no-default-features --bin rasp
 
   test:
@@ -84,7 +85,25 @@ jobs:
           if [ "$ext" = zip ]; then 7z x -y "ruff.$ext" > /dev/null; else tar xzf "ruff.$ext"; fi
           found=$(find "$RUNNER_TEMP/ruff" -name "$exe" -type f | head -n 1)
           echo "RASP_PARITY_RUFF=$found" >> "$GITHUB_ENV"
-      - run: cargo test --workspace --locked
+      - name: Install oxlint for the oxlint parity tests
+        shell: bash
+        env:
+          OXLINT_VERSION: 1.98.0
+        run: |
+          case "$RUNNER_OS" in
+            Linux) target=x86_64-unknown-linux-gnu; ext=tar.gz; exe=oxlint ;;
+            macOS) target=aarch64-apple-darwin; ext=tar.gz; exe=oxlint ;;
+            Windows) target=x86_64-pc-windows-msvc; ext=zip; exe=oxlint.exe ;;
+          esac
+          mkdir -p "$RUNNER_TEMP/oxlint"
+          cd "$RUNNER_TEMP/oxlint"
+          curl -sSfL -o "oxlint.$ext" "https://github.com/oxc-project/oxc/releases/download/oxlint_v$OXLINT_VERSION/oxlint-$target.$ext"
+          if [ "$ext" = zip ]; then 7z x -y "oxlint.$ext" > /dev/null; else tar xzf "oxlint.$ext"; fi
+          found=$(find "$RUNNER_TEMP/oxlint" -name "oxlint-$target*" -type f ! -name "*.$ext" | head -n 1)
+          cp "$found" "$RUNNER_TEMP/oxlint/$exe"
+          chmod +x "$RUNNER_TEMP/oxlint/$exe"
+          echo "RASP_PARITY_OXLINT=$RUNNER_TEMP/oxlint/$exe" >> "$GITHUB_ENV"
+      - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint
 
   dogfood:
     name: rasp checks itself

@@ -17,9 +17,13 @@ mod engine;
 mod files;
 mod fmt;
 mod lang;
-mod lint;
 mod loc;
 mod output;
+#[cfg(feature = "js")]
+mod oxlint;
+#[cfg(not(feature = "js"))]
+#[path = "oxlint_lean.rs"]
+mod oxlint;
 mod progress;
 #[cfg(feature = "python")]
 mod python;

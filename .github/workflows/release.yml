@@ -156,12 +156,14 @@ jobs:
             echo "crates.io: skipped, no CARGO_REGISTRY_TOKEN and no trusted publisher" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          grep_version=$(sed -n 's/^version = "\(.*\)"/\1/p' crates/rasp-grep/Cargo.toml | head -n 1)
-          grep_status=$(curl -s -o /dev/null -w '%{http_code}' -A rasp-release "https://crates.io/api/v1/crates/rasp-grep/$grep_version")
-          if [ "$grep_status" != 200 ]; then
-            CARGO_REGISTRY_TOKEN="$token" cargo publish --locked -p rasp-grep
-            echo "crates.io: published rasp-grep $grep_version" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          for crate in rasp-grep rasp-oxc-macros rasp-oxc-config rasp-oxc-linter rasp-oxc-language-server rasp-oxlint rasp-oxc-formatter-core rasp-oxc-formatter-css rasp-oxc-formatter-graphql rasp-oxc-formatter-htmlish rasp-oxc-formatter-json rasp-oxc-formatter-markdown rasp-oxc-formatter-toml rasp-oxc-formatter-yaml rasp-oxc-formatter; do
+            version=$(sed -n 's/^version = "\(.*\)"/\1/p' "crates/$crate/Cargo.toml" | head -n 1)
+            status=$(curl -s -o /dev/null -w '%{http_code}' -A rasp-release "https://crates.io/api/v1/crates/$crate/$version")
+            if [ "$status" != 200 ]; then
+              CARGO_REGISTRY_TOKEN="$token" cargo publish --locked -p "$crate"
+              echo "crates.io: published $crate $version" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
           CARGO_REGISTRY_TOKEN="$token" cargo publish --locked -p rasp-cli
           echo "crates.io: published rasp-cli" >> "$GITHUB_STEP_SUMMARY"
 

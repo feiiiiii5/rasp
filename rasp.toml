@@ -1,2 +1,2 @@
 [files]
-exclude = ["tests/fixtures/**"]
+exclude = ["tests/fixtures/**", "crates/rasp-oxc-*/**", "crates/rasp-oxlint/**"]

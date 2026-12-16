@@ -40,7 +40,7 @@ The install scripts verify the download against the release `SHA256SUMS` and ins
 Formatters, linters and a spell checker are compiled into the binary and run in process on the same file walk, with no Node, Python or subprocesses.
 
 - `rasp fmt` formats Python exactly like `ruff format`, taking every ruff flag, and every other language with Prettier-compatible engines. `--check` lists unformatted files and exits 1, `--diff` prints a unified diff, `-l` prints only the paths, `--stdin-filepath` formats stdin, and `--range 10-20` or `--range-start`/`--range-end` limit changes to part of one file.
-- `rasp lint` takes every `ruff check` flag and lints Python exactly like ruff: all rules, `select`/`ignore` and the other rule settings, `ruff.toml`, `.ruff.toml` and `pyproject.toml` discovery, noqa, `--fix`, `--add-noqa`, `--statistics` and every `--output-format`. `rasp lint --explain F401` prints the rule docs. A `[lint.python]` table in rasp.toml, written like a ruff.toml, overrides the discovered settings. JS, TS, JSX and TSX get oxlint's correctness rules. `--staged` and `--changed[=REF]` limit both to git changes.
+- `rasp lint` takes every `ruff check` flag and lints Python exactly like ruff: all rules, `select`/`ignore` and the other rule settings, `ruff.toml`, `.ruff.toml` and `pyproject.toml` discovery, noqa, `--fix`, `--add-noqa`, `--statistics` and every `--output-format`. `rasp lint --explain F401` prints the rule docs. A `[lint.python]` table in rasp.toml, written like a ruff.toml, overrides the discovered settings. JS, TS, JSX, TSX, Vue, Svelte and Astro go through oxlint 1.98 with full CLI parity: every rule and plugin, `-A`/`-W`/`-D` with rules or categories, `.oxlintrc.json` discovery with overrides, extends, ignorePatterns, globals, env, settings and plugins, nested configs, `eslint-disable` and `oxlint-disable` directives, `--fix`, `--fix-suggestions`, `--fix-dangerously`, every `--format`, `--max-warnings`, `--deny-warnings`, `--quiet`, `--type-aware`, `--rules`, `--print-config`, `--init` and `--lsp`. Flags only ruff knows run ruff alone, flags only oxlint knows run oxlint alone, and shared flags lint both languages. `--staged` and `--changed[=REF]` limit both to git changes.
 - `rasp spell` finds misspelled words with the typos dictionary; `--fix` applies unambiguous corrections.
 
 | Language | Formatter |
@@ -72,7 +72,7 @@ options = { semi = false }
 
 Measured parity with Prettier and Biome per language is on the [fmt docs page](https://rasp.pulkit.page/docs/commands/fmt/).
 
-Engine rules are configured like native ones: `[rules]` accepts `"ruff/E501" = "off"` or a whole family such as `oxc = "warn"`. Each engine is a cargo feature (`python`, `js` for the oxc linter and formatters, `markup`, `spell`), all on by default; `cargo build --release --no-default-features` builds the lean binary.
+Engine rules are configured like native ones: `[rules]` accepts `"ruff/E501" = "off"` or a whole family such as `ruff = "warn"`. Each engine is a cargo feature (`python`, `js` for the oxc linter and formatters, `markup`, `spell`), all on by default; `cargo build --release --no-default-features` builds the lean binary.
 
 ## Coding agents
 

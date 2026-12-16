@@ -13,9 +13,9 @@ use crate::diagnostic::Severity;
 use crate::engine::{self, Request};
 use crate::files::{self, FilesArgs};
 use crate::fmt;
-use crate::lint;
 use crate::loc::{self, LocArgs};
 use crate::output::{self, Format};
+use crate::oxlint;
 use crate::progress::Spinner;
 use crate::python;
 use crate::rules::{self, CATALOG};
@@ -345,13 +345,45 @@ struct Prepared {
     invocation: Option<python::Invocation>,
 }
 
-fn prepare(mode: python::Mode, raw: Vec<OsString>) -> Result<Prepared> {
+#[derive(Debug)]
+struct Setup {
+    extras: Extras,
+    cwd: PathBuf,
+    root: PathBuf,
+    config: config::Config,
+    overrides: Vec<String>,
+}
+
+fn setup(raw: Vec<OsString>) -> Result<Setup> {
     let extras = extras(raw);
     let cwd = std::env::current_dir()?.canonicalize()?;
     let loaded = config::load(&cwd, None)?;
     let root = loaded.root.canonicalize().unwrap_or(loaded.root);
     let overrides = python::overrides(&loaded.config);
-    let first = python::parse(mode, &extras.rest, &overrides).unwrap_or_else(|error| error.exit());
+    Ok(Setup {
+        extras,
+        cwd,
+        root,
+        config: loaded.config,
+        overrides,
+    })
+}
+
+fn prepare(mode: python::Mode, raw: Vec<OsString>) -> Result<Prepared> {
+    let setup = setup(raw)?;
+    let first = python::parse(mode, &setup.extras.rest, &setup.overrides)
+        .unwrap_or_else(|error| error.exit());
+    prepare_parsed(mode, setup, first)
+}
+
+fn prepare_parsed(mode: python::Mode, setup: Setup, first: python::Invocation) -> Result<Prepared> {
+    let Setup {
+        extras,
+        cwd,
+        root,
+        config,
+        overrides,
+    } = setup;
     let paths = if first.stdin {
         Vec::new()
     } else {
@@ -391,7 +423,7 @@ fn prepare(mode: python::Mode, raw: Vec<OsString>) -> Result<Prepared> {
     };
     Ok(Prepared {
         root,
-        config: loaded.config,
+        config,
         paths,
         only,
         invocation,
@@ -415,48 +447,96 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
             .collect();
         return python::explain(rule, &rest);
     }
-    let mut prepared = prepare(python::Mode::Check, raw)?;
-    let mut codes = Vec::new();
-    let mut native = true;
-    let mut fix = false;
-    let mut quiet = false;
-    if let Some(invocation) = prepared.invocation.take() {
-        native = !invocation.stdin && !invocation.machine_output;
-        fix = invocation.fix;
-        quiet = invocation.quiet;
-        codes.push(python::run(invocation)?);
+    let setup = setup(raw)?;
+    let ruff = python::parse(python::Mode::Check, &setup.extras.rest, &setup.overrides);
+    let script = oxlint::parse(&setup.extras.rest);
+    let (ruff, mut script) = match (ruff, script) {
+        (Err(error), Err(rejected)) => {
+            let (python, scripts) = languages(std::slice::from_ref(&setup.cwd));
+            if scripts && !python {
+                return Ok(rejected.report());
+            }
+            error.exit()
+        }
+        (ruff, script) => (ruff.ok(), script.ok()),
+    };
+    if script.as_ref().is_some_and(oxlint::Invocation::standalone) {
+        return script.map_or(Ok(ExitCode::SUCCESS), |s| Ok(combine(&[oxlint::run(s)?])));
     }
-    if native {
-        codes.push(lint_scripts(&prepared, fix, quiet)?);
+    if let (Some(python), Some(scripts)) = (&ruff, &script) {
+        let targets: Vec<PathBuf> = if scripts.paths().is_empty() {
+            vec![setup.cwd.clone()]
+        } else {
+            scripts.paths().iter().map(|p| setup.cwd.join(p)).collect()
+        };
+        let (has_python, has_scripts) = languages(&targets);
+        if !has_scripts {
+            script = None;
+        } else if !has_python && !python.stdin {
+            return finish_lint(setup, None, script);
+        }
+    }
+    finish_lint(setup, ruff, script)
+}
+
+fn finish_lint(
+    setup: Setup,
+    ruff: Option<python::Invocation>,
+    script: Option<oxlint::Invocation>,
+) -> Result<ExitCode> {
+    let only = selection(
+        &setup.root,
+        setup.extras.staged,
+        setup.extras.changed.as_deref(),
+    )?;
+    let mut codes = Vec::new();
+    if let Some(mut script) = script {
+        let run = only.as_ref().is_none_or(|selected| {
+            let roots: Vec<PathBuf> = script
+                .paths()
+                .iter()
+                .filter_map(|p| setup.cwd.join(p).canonicalize().ok())
+                .collect();
+            let picked: Vec<PathBuf> = selected
+                .iter()
+                .filter(|file| oxlint::is_lintable(file))
+                .filter(|file| roots.is_empty() || roots.iter().any(|p| file.starts_with(p)))
+                .cloned()
+                .collect();
+            let found = !picked.is_empty();
+            script.replace_paths(picked);
+            found
+        });
+        if run {
+            codes.push(oxlint::run(script)?);
+        }
+    }
+    if let Some(first) = ruff {
+        let mut prepared = prepare_parsed(python::Mode::Check, setup, first)?;
+        if let Some(invocation) = prepared.invocation.take() {
+            codes.push(python::run(invocation)?);
+        }
     }
     Ok(combine(&codes))
 }
 
-fn lint_scripts(prepared: &Prepared, fix: bool, quiet: bool) -> Result<u8> {
-    let request = Request {
-        root: &prepared.root,
-        config: &prepared.config,
-        paths: prepared.paths.clone(),
-        only: prepared.only.clone(),
-        fix,
-        rule_filter: Vec::new(),
-    };
-    let outcome = lint::run(&request, &|_| {})?;
-    if outcome.files_checked == 0 {
-        return Ok(0);
+fn languages(targets: &[PathBuf]) -> (bool, bool) {
+    let mut python = false;
+    let mut scripts = false;
+    for target in targets {
+        for entry in ignore::WalkBuilder::new(target)
+            .build()
+            .filter_map(Result::ok)
+        {
+            let path = entry.path();
+            python |= python::is_python(path);
+            scripts |= oxlint::is_lintable(path);
+            if python && scripts {
+                return (true, true);
+            }
+        }
     }
-    let format = if std::env::var_os("GITHUB_ACTIONS").is_some() {
-        Format::Github
-    } else {
-        Format::Pretty
-    };
-    let mut out = std::io::stdout().lock();
-    if quiet {
-        output::summary(&mut out, &outcome, Style::stdout())?;
-    } else {
-        output::render(&mut out, format, &outcome, &prepared.root.to_string_lossy())?;
-    }
-    Ok(u8::from(outcome.count(Severity::Error) > 0))
+    (python, scripts)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

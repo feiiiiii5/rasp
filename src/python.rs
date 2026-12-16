@@ -32,10 +32,6 @@ impl Mode {
 }
 
 #[derive(Debug)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "each flag mirrors an independent ruff option"
-)]
 pub(crate) struct Invocation {
     args: Args,
     mode: Mode,
@@ -43,10 +39,7 @@ pub(crate) struct Invocation {
     notebook_stdout: bool,
     pub(crate) files: Vec<PathBuf>,
     pub(crate) stdin: bool,
-    pub(crate) machine_output: bool,
-    pub(crate) fix: bool,
     pub(crate) range: Option<String>,
-    pub(crate) quiet: bool,
 }
 
 pub(crate) fn is_python(path: &std::path::Path) -> bool {
@@ -138,24 +131,6 @@ pub(crate) fn parse(
         )
     };
     let flag = |id: &str| explicit(id) && sub.get_flag(id);
-    let machine_output = match mode {
-        Mode::Check => [
-            "output_format",
-            "output_file",
-            "show_settings",
-            "show_files",
-            "statistics",
-            "add_noqa",
-            "add_ignore",
-            "diff",
-            "watch",
-        ]
-        .iter()
-        .any(|id| sub.try_contains_id(id).unwrap_or(false) && explicit(id)),
-        Mode::Format => ["diff", "range", "output_format"]
-            .iter()
-            .any(|id| sub.try_contains_id(id).unwrap_or(false) && explicit(id)),
-    };
     let fix = mode == Mode::Check && (flag("fix") || flag("fix_only"));
     let check = mode == Mode::Format && flag("check");
     let diff = flag("diff");
@@ -168,10 +143,6 @@ pub(crate) fn parse(
             Mode::Check => fix,
             Mode::Format => !check,
         };
-    let quiet = matches!(
-        matches.value_source("quiet"),
-        Some(ValueSource::CommandLine)
-    ) && matches.get_flag("quiet");
     Ok(Invocation {
         args,
         mode,
@@ -179,10 +150,7 @@ pub(crate) fn parse(
         notebook_stdout,
         files,
         stdin,
-        machine_output,
-        fix,
         range,
-        quiet,
     })
 }
 

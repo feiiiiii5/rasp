@@ -1,0 +1,110 @@
+[package]
+name = "rasp-oxc-macros"
+version = "1.98.0"
+edition = "2024"
+description = "Procedural macros of the oxc linter, vendored from oxc for rasp"
+repository = "https://github.com/pulkitxm/rasp"
+license = "MIT"
+rust-version = "1.98"
+authors = ["Boshen <boshenc@gmail.com>", "Oxc contributors"]
+keywords = ["javascript", "typescript", "linter", "oxc"]
+categories = ["development-tools"]
+
+[lib]
+name = "oxc_macros"
+path = "src/lib.rs"
+proc-macro = true
+test = false
+doctest = false
+
+[dependencies]
+convert_case = { version = "0.12.0" }
+itertools = { version = "0.16.0" }
+proc-macro2 = { version = "1" }
+quote = { version = "1" }
+syn = { version = "3", default-features = false, features = ["derive", "parsing", "printing", "proc-macro"] }
+
+[features]
+ruledocs = []
+
+[lints.rust]
+absolute_paths_not_starting_with_crate = "warn"
+non_ascii_idents = "warn"
+unit_bindings = "warn"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage)', 'cfg(coverage_nightly)'] }
+tail_expr_drop_order = "warn"
+unsafe_op_in_unsafe_fn = "warn"
+unused_unsafe = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+print_stdout = "warn" # Must be opt-in
+print_stderr = "warn" # Must be opt-in
+allow_attributes = "warn"
+clone_on_ref_ptr = "warn"
+self_named_module_files = "warn" # "-Wclippy::mod_module_files"
+empty_drop = "warn"
+empty_structs_with_brackets = "warn"
+empty_enum_variants_with_brackets = "warn"
+exit = "warn"
+format_push_string = "warn"
+fn_to_numeric_cast_any = "warn"
+unnecessary_self_imports = "warn"
+try_err = "warn"
+error_impl_error = "warn"
+filetype_is_file = "warn"
+get_unwrap = "warn"
+rc_buffer = "warn"
+rc_mutex = "warn"
+rest_pat_in_fully_bound_structs = "warn"
+unnecessary_safety_comment = "warn"
+undocumented_unsafe_blocks = "warn"
+infinite_loop = "warn"
+map_with_unused_argument_over_ranges = "warn"
+unused_result_ok = "warn"
+pathbuf_init_then_push = "warn"
+pub_underscore_fields = "warn"
+non_zero_suggestions = "warn"
+precedence_bits = "warn"
+pedantic = { level = "warn", priority = -1 }
+struct_excessive_bools = "allow"
+too_many_lines = "allow"
+must_use_candidate = "allow"
+wildcard_imports = "allow"
+doc_markdown = "allow"
+similar_names = "allow"
+fn_params_excessive_bools = "allow"
+complexity = { level = "warn", priority = -1 }
+too_many_arguments = "allow"
+non_std_lazy_statics = "allow"
+result_large_err = "allow"
+nursery = { level = "warn", priority = -1 }
+missing_const_for_fn = "allow"
+option_if_let_else = "allow"
+or_fun_call = "allow"
+cognitive_complexity = "allow"
+non_send_fields_in_send_ty = "allow"
+use_self = "allow"
+significant_drop_tightening = "allow"
+branches_sharing_code = "allow"
+fallible_impl_from = "allow"
+empty_enums = "allow"
+useless_let_if_seq = "allow"
+impl_trait_in_params = "allow"
+significant_drop_in_scrutinee = "warn"
+iter_on_single_items = "warn"
+unused_peekable = "warn"
+too_long_first_doc_paragraph = "warn"
+suspicious_operation_groupings = "warn"
+redundant_clone = "warn"
+byte_char_slices = "allow"
+question_mark = "allow"
+cargo = { level = "warn", priority = -1 }
+multiple_crate_versions = "allow"
+
+[lints.cargo]
+unused_dependencies = "allow"
+unused_workspace_dependencies = "allow"
