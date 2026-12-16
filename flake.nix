@@ -55,6 +55,7 @@
               ./Cargo.toml
               ./Cargo.lock
               ./build.rs
+              ./crates
               ./data
               ./src
               ./schema

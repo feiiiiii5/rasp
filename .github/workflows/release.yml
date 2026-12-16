@@ -154,7 +154,13 @@ jobs:
             echo "crates.io: skipped, no CARGO_REGISTRY_TOKEN and no trusted publisher" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          CARGO_REGISTRY_TOKEN="$token" cargo publish --locked
+          grep_version=$(sed -n 's/^version = "\(.*\)"/\1/p' crates/rasp-grep/Cargo.toml | head -n 1)
+          grep_status=$(curl -s -o /dev/null -w '%{http_code}' -A rasp-release "https://crates.io/api/v1/crates/rasp-grep/$grep_version")
+          if [ "$grep_status" != 200 ]; then
+            CARGO_REGISTRY_TOKEN="$token" cargo publish --locked -p rasp-grep
+            echo "crates.io: published rasp-grep $grep_version" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          CARGO_REGISTRY_TOKEN="$token" cargo publish --locked -p rasp-cli
           echo "crates.io: published rasp-cli" >> "$GITHUB_STEP_SUMMARY"
 
   npm:

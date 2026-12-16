@@ -11,7 +11,6 @@ use crate::config;
 use crate::diagnostic::Severity;
 use crate::engine::{self, Request};
 use crate::files::{self, FilesArgs};
-use crate::grep::{self, GrepArgs};
 use crate::loc::{self, LocArgs};
 use crate::output::{self, Format};
 use crate::progress::Spinner;
@@ -63,8 +62,14 @@ enum Command {
         )]
         agents: bool,
     },
-    #[command(about = "Search file contents with a regex, like ripgrep")]
-    Grep(GrepArgs),
+    #[command(
+        about = "Search file contents with a regex, with full ripgrep parity",
+        disable_help_flag = true
+    )]
+    Grep {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<std::ffi::OsString>,
+    },
     #[command(about = "Find files and directories by name, like fd")]
     Files(FilesArgs),
     #[command(about = "Count lines of code per language, like tokei")]
@@ -123,7 +128,7 @@ pub(crate) fn run() -> Result<ExitCode> {
             out.write_all(SCHEMA.as_bytes())?;
             Ok(ExitCode::SUCCESS)
         }
-        Some(Command::Grep(args)) => grep::run(&args),
+        Some(Command::Grep { args }) => Ok(rasp_grep::main(args)),
         Some(Command::Files(args)) => files::run(&args),
         Some(Command::Loc(args)) => loc::run(&args),
     }

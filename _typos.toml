@@ -3,3 +3,6 @@ extend-exclude = ["Cargo.lock", "target/", "data/languages.json", "tests/fixture
 
 [default]
 locale = "en"
+
+[default.extend-words]
+abd = "abd"

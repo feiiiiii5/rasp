@@ -34,26 +34,30 @@ fn fixture() -> tempfile::TempDir {
 }
 
 #[test]
-fn grep_reports_matches_and_respects_ignores() {
+fn grep_respects_raspignore_with_ripgrep_output() {
     let dir = fixture();
-    let out = rasp(dir.path(), &["grep", "needle"]);
-    assert!(out.status.success(), "grep exit code");
-    let text = stdout(&out);
-    assert!(
-        text.contains("src/main.rs:3:9:     let needle = 1;"),
-        "{text}"
-    );
-    assert!(text.contains("src/util.py:2:1: needle = 2"), "{text}");
-    assert!(!text.contains("node_modules"), "default excludes: {text}");
-    assert!(!text.contains("secret"), "hidden skipped: {text}");
-    assert!(!text.contains("ignored.log"), "raspignore: {text}");
-    let files = stdout(&rasp(
+    let out = rasp(
         dir.path(),
-        &["grep", "-l", "-g", "*.py", "NEEDLE", "-i"],
-    ));
-    assert_eq!(files, "src/util.py\n", "files with matches");
+        &[
+            "grep",
+            "--sort",
+            "path",
+            "--path-separator",
+            "/",
+            "-n",
+            "needle",
+        ],
+    );
+    assert!(out.status.success(), "grep exit code");
+    assert_eq!(
+        stdout(&out),
+        "node_modules/pkg/index.js:1:needle\nsrc/main.rs:3:    let needle = 1;\nsrc/util.py:2:needle = 2\n",
+        "ripgrep formatted matches without raspignored or hidden files"
+    );
     let missing = rasp(dir.path(), &["grep", "-F", "nee.le"]);
     assert_eq!(missing.status.code(), Some(1), "no match exit code");
+    let invalid = rasp(dir.path(), &["grep", "(unclosed"]);
+    assert_eq!(invalid.status.code(), Some(2), "error exit code");
 }
 
 #[test]
@@ -87,24 +91,6 @@ fn loc_counts_per_language() {
         .map(|reports| reports.as_array().unwrap().len())
         .sum();
     assert_eq!(files, 3, "total files: {out}");
-}
-
-#[test]
-fn grep_word_count_and_json_modes() {
-    let dir = fixture();
-    std::fs::write(dir.path().join("src/words.txt"), "needles\nneedle needle\n").unwrap();
-    let counts = stdout(&rasp(
-        dir.path(),
-        &["grep", "-c", "-w", "needle", "-g", "*.txt"],
-    ));
-    assert_eq!(counts, "src/words.txt:1\n", "word count: {counts}");
-    let loose = stdout(&rasp(dir.path(), &["grep", "-c", "needle", "-g", "*.txt"]));
-    assert_eq!(loose, "src/words.txt:2\n", "substring count: {loose}");
-    let json = stdout(&rasp(dir.path(), &["grep", "--json", "-F", "needle = 2"]));
-    let value: serde_json::Value = serde_json::from_str(&json).unwrap();
-    assert_eq!(value[0]["path"], "src/util.py", "json path: {json}");
-    assert_eq!(value[0]["matches"][0]["line"], 2, "json line: {json}");
-    assert_eq!(value[0]["matches"][0]["column"], 1, "json column: {json}");
 }
 
 #[test]

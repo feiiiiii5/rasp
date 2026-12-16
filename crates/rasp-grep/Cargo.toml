@@ -1,0 +1,25 @@
+[package]
+name = "rasp-grep"
+version = "0.1.0"
+edition = "2024"
+description = "The ripgrep search engine behind rasp grep, wired exactly as ripgrep wires it"
+repository = "https://github.com/pulkitxm/rasp"
+license = "Unlicense OR MIT"
+rust-version = "1.88"
+keywords = ["grep", "search", "regex", "ripgrep"]
+categories = ["command-line-utilities", "text-processing"]
+
+[dependencies]
+anyhow = "1.0.75"
+bstr = "1.7.0"
+grep = "0.4.2"
+ignore = "0.4.35"
+lexopt = "0.3.0"
+log = "0.4.5"
+serde_json = "1.0.23"
+termcolor = "1.4.0"
+textwrap = { version = "0.16.0", default-features = false }
+
+[features]
+default = ["pcre2"]
+pcre2 = ["grep/pcre2"]

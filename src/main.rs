@@ -16,7 +16,15 @@ mod style;
 use std::io::Write;
 use std::process::ExitCode;
 
+#[cfg(all(target_env = "musl", target_pointer_width = "64"))]
+#[global_allocator]
+static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
 fn main() -> ExitCode {
+    let mut args = std::env::args_os();
+    if args.nth(1).is_some_and(|command| command == "grep") {
+        return rasp_grep::main(args.collect());
+    }
     match cli::run() {
         Ok(code) => code,
         Err(error) => {
