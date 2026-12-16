@@ -74,13 +74,19 @@ fn files_lists_by_name_and_type() {
 #[test]
 fn loc_counts_per_language() {
     let dir = fixture();
-    let out = stdout(&rasp(dir.path(), &["loc", "--json"]));
+    let out = stdout(&rasp(dir.path(), &["loc", "-o", "json"]));
     let value: serde_json::Value = serde_json::from_str(&out).unwrap();
-    let rust = &value["languages"]["Rust"];
+    let rust = &value["Rust"];
     assert_eq!(rust["code"], 3, "rust code: {out}");
     assert_eq!(rust["comments"], 1, "rust comments: {out}");
     assert_eq!(rust["blanks"], 1, "rust blanks: {out}");
-    assert_eq!(value["total"]["files"], 2, "total files: {out}");
+    let files: usize = value["Total"]["children"]
+        .as_object()
+        .unwrap()
+        .values()
+        .map(|reports| reports.as_array().unwrap().len())
+        .sum();
+    assert_eq!(files, 3, "total files: {out}");
 }
 
 #[test]

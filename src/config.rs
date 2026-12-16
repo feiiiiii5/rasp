@@ -98,6 +98,8 @@ pub(crate) struct Config {
     pub(crate) custom: Vec<CustomRule>,
     #[serde(default)]
     pub(crate) agents: Agents,
+    #[serde(default)]
+    pub(crate) loc: crate::loc::LocConfig,
 }
 
 #[derive(Debug)]
