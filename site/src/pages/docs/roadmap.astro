@@ -15,7 +15,7 @@ const pillars = [
 ---
 <Docs title="Roadmap" description="What rasp is growing into: one binary with every check compiled in.">
   <h1>Roadmap</h1>
-  <p class="lead">Today rasp is a fast native policy checker with agent hooks. The goal is one binary with every formatter, linter and audit compiled in. Everything on this page is <span class="badge coming">coming</span> and not built yet.</p>
+  <p class="lead">Shipped today: native policy checks, Claude Code hooks and an MCP server, and <code>rasp grep</code>, <code>rasp files</code> and <code>rasp loc</code> with full ripgrep, fd and tokei parity, each verified against the original tool in CI. Everything below is <span class="badge coming">coming</span> and not built yet.</p>
   {pillars.map((pillar) => (
     <>
       <h2>{pillar.title}</h2>
