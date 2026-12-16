@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 use std::ffi::OsString;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -459,37 +459,378 @@ fn lint_scripts(prepared: &Prepared, fix: bool, quiet: bool) -> Result<u8> {
     Ok(u8::from(outcome.count(Severity::Error) > 0))
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum LogLevel {
+    Silent,
+    Error,
+    Warn,
+    Log,
+    Debug,
+}
+
+#[derive(Debug, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent CLI flags map naturally to bools"
+)]
+struct WebFlags {
+    check: bool,
+    diff: bool,
+    list_different: bool,
+    quiet: bool,
+    no_config: bool,
+    stdin_filepath: Option<PathBuf>,
+    range: Option<fmt::Span>,
+    range_start: Option<usize>,
+    range_end: Option<usize>,
+    formatter_config: Option<PathBuf>,
+    ignore_path: Vec<PathBuf>,
+    log_level: Option<LogLevel>,
+}
+
+impl WebFlags {
+    const fn dry(&self) -> bool {
+        self.check || self.diff || self.list_different
+    }
+
+    fn level(&self) -> LogLevel {
+        let level = self.log_level.unwrap_or(LogLevel::Log);
+        if self.quiet {
+            level.min(LogLevel::Error)
+        } else {
+            level
+        }
+    }
+
+    fn span(&self) -> Result<Option<fmt::Span>> {
+        match (self.range, self.range_start, self.range_end) {
+            (Some(span), None, None) => Ok(Some(span)),
+            (None, Some(start), Some(end)) if start <= end => {
+                Ok(Some(fmt::Span::Bytes(start, end)))
+            }
+            (None, None, None) => Ok(None),
+            _ => {
+                bail!("use either --range or both --range-start and --range-end, with start <= end")
+            }
+        }
+    }
+}
+
+fn parse_log_level(value: &str) -> Result<LogLevel> {
+    Ok(match value {
+        "silent" => LogLevel::Silent,
+        "error" => LogLevel::Error,
+        "warn" => LogLevel::Warn,
+        "log" => LogLevel::Log,
+        "debug" => LogLevel::Debug,
+        other => bail!("--log-level must be silent, error, warn, log or debug, not `{other}`"),
+    })
+}
+
+fn parse_line_range(value: &str) -> Result<fmt::Span> {
+    let line = |part: &str| -> Result<usize> {
+        let line = part.split(':').next().unwrap_or(part);
+        line.parse::<usize>()
+            .ok()
+            .filter(|line| *line > 0)
+            .with_context(|| format!("invalid line in --range `{value}`"))
+    };
+    let (start, end) = value.split_once('-').with_context(|| {
+        format!("--range takes START-END lines, like 10-20 or 10:1-20:5, not `{value}`")
+    })?;
+    let (start, end) = (line(start)?, line(end)?);
+    if end < start {
+        bail!("--range end line comes before its start line");
+    }
+    Ok(fmt::Span::Lines(start, end))
+}
+
+fn parse_offset(flag: &str, value: &str) -> Result<usize> {
+    value
+        .parse()
+        .with_context(|| format!("{flag} takes a byte offset, not `{value}`"))
+}
+
+fn web_flags(raw: Vec<OsString>) -> Result<(WebFlags, Vec<OsString>)> {
+    let mut flags = WebFlags::default();
+    let mut rest = Vec::with_capacity(raw.len());
+    let mut args = raw.into_iter();
+    while let Some(arg) = args.next() {
+        let Some(text) = arg.to_str().map(str::to_owned) else {
+            rest.push(arg);
+            continue;
+        };
+        if text == "--" {
+            rest.push(arg);
+            rest.extend(args.by_ref());
+            break;
+        }
+        let (name, inline) = match text.split_once('=') {
+            Some((name, value)) if name.starts_with("--") => {
+                (name.to_owned(), Some(value.to_owned()))
+            }
+            _ => (text.clone(), None),
+        };
+        let mut value = |flag: &str| -> Result<String> {
+            if let Some(value) = inline.clone() {
+                return Ok(value);
+            }
+            args.next()
+                .and_then(|value| value.into_string().ok())
+                .with_context(|| format!("{flag} needs a value"))
+        };
+        match name.as_str() {
+            "-l" | "--list-different" => flags.list_different = true,
+            "--no-config" => flags.no_config = true,
+            "--stdin-filepath" | "--stdin-filename" => {
+                flags.stdin_filepath = Some(PathBuf::from(value(&name)?));
+            }
+            "--range-start" => flags.range_start = Some(parse_offset(&name, &value(&name)?)?),
+            "--range-end" => flags.range_end = Some(parse_offset(&name, &value(&name)?)?),
+            "--ignore-path" => flags.ignore_path.push(PathBuf::from(value(&name)?)),
+            "--log-level" => flags.log_level = Some(parse_log_level(&value(&name)?)?),
+            "--range" => {
+                let range = value(&name)?;
+                flags.range = Some(parse_line_range(&range)?);
+                rest.push(format!("--range={range}").into());
+            }
+            "--config" => {
+                let config = value(&name)?;
+                if fmt::is_formatter_config(Path::new(&config)) {
+                    flags.formatter_config = Some(PathBuf::from(config));
+                } else {
+                    rest.push("--config".into());
+                    rest.push(config.into());
+                }
+            }
+            _ => {
+                match name.as_str() {
+                    "--check" => flags.check = true,
+                    "--diff" => flags.diff = true,
+                    "-q" | "--quiet" => flags.quiet = true,
+                    "-s" | "--silent" => flags.log_level = Some(LogLevel::Silent),
+                    _ => {}
+                }
+                rest.push(arg);
+            }
+        }
+    }
+    Ok((flags, rest))
+}
+
+fn python_targets(
+    invocation: python::Invocation,
+    flags: &WebFlags,
+    rest: &[OsString],
+    config: &config::Config,
+) -> Option<python::Invocation> {
+    if flags.stdin_filepath.is_some() || invocation.stdin {
+        return invocation.stdin.then_some(invocation);
+    }
+    if invocation.files.is_empty() {
+        return Some(invocation);
+    }
+    let kept: Vec<&PathBuf> = invocation
+        .files
+        .iter()
+        .filter(|file| file.is_dir() || python::is_python(file))
+        .collect();
+    if kept.is_empty() {
+        return None;
+    }
+    if kept.len() == invocation.files.len() {
+        return Some(invocation);
+    }
+    let dropped: Vec<&PathBuf> = invocation
+        .files
+        .iter()
+        .filter(|file| !kept.contains(file))
+        .collect();
+    let args: Vec<OsString> = rest
+        .iter()
+        .filter(|arg| {
+            !dropped
+                .iter()
+                .any(|file| file.as_os_str() == arg.as_os_str())
+        })
+        .cloned()
+        .collect();
+    Some(
+        python::parse(python::Mode::Format, &args, &python::overrides(config))
+            .unwrap_or_else(|error| error.exit()),
+    )
+}
+
 fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
-    let mut prepared = prepare(python::Mode::Format, raw)?;
+    let (flags, mut rest) = web_flags(raw)?;
+    if let Some(path) = flags
+        .stdin_filepath
+        .as_ref()
+        .filter(|path| python::is_python(path))
+    {
+        rest.insert(0, path.as_os_str().to_owned());
+        rest.insert(0, "--stdin-filename".into());
+    }
+    if flags.no_config {
+        rest.insert(0, "--isolated".into());
+    }
+    if flags.list_different && !flags.check && !flags.diff {
+        rest.insert(0, "--check".into());
+    }
+    let mut prepared = prepare(python::Mode::Format, rest.clone())?;
+    let range = flags.span()?;
     let mut codes = Vec::new();
     let mut native = true;
-    let mut check = false;
-    let mut quiet = false;
-    if let Some(invocation) = prepared.invocation.take() {
+    if let Some(invocation) = prepared.invocation.take()
+        && let Some(invocation) = python_targets(invocation, &flags, &rest, &prepared.config)
+    {
         native = !invocation.stdin && invocation.range.is_none();
-        check = invocation.check || invocation.diff;
-        quiet = invocation.quiet;
         codes.push(python::run(invocation)?);
     }
     if native {
-        let request = Request {
-            root: &prepared.root,
-            config: &prepared.config,
-            paths: prepared.paths.clone(),
-            only: prepared.only.clone(),
-            fix: false,
-            rule_filter: Vec::new(),
-        };
-        let report = fmt::run(&request, !check, &|_| {})?;
-        if report.files > 0 {
-            let mut out = std::io::stdout().lock();
-            output::fmt_report(&mut out, &report, check, quiet, Style::stdout())?;
-            codes.push(u8::from(
-                !report.failed.is_empty() || (check && !report.changed.is_empty()),
-            ));
-        }
+        codes.push(format_web(&prepared, &flags, range)?);
     }
     Ok(combine(&codes))
+}
+
+fn format_web(prepared: &Prepared, flags: &WebFlags, range: Option<fmt::Span>) -> Result<u8> {
+    let level = flags.level();
+    let discovery = if flags.no_config {
+        fmt::Discovery::Off
+    } else if let Some(path) = &flags.formatter_config {
+        fmt::Discovery::Fixed(fmt::Resolver::explicit(
+            &std::env::current_dir()?.join(path),
+        )?)
+    } else {
+        fmt::Discovery::Auto
+    };
+    let resolver = fmt::Resolver::new(
+        &prepared.root,
+        &prepared.config.fmt,
+        discovery,
+        &flags.ignore_path,
+    )?;
+    if let Some(path) = flags
+        .stdin_filepath
+        .as_ref()
+        .filter(|path| !python::is_python(path))
+    {
+        return format_stdin(flags, &resolver, &prepared.root, path, range, level);
+    }
+    let single_file = matches!(prepared.paths.as_slice(), [only] if only.is_file());
+    if range.is_some() && !single_file {
+        bail!("--range needs exactly one file or --stdin-filepath");
+    }
+    let dry = flags.dry();
+    let mode = fmt::Mode {
+        write: !dry,
+        diff: flags.diff,
+        range,
+        trace: level >= LogLevel::Debug,
+    };
+    let request = Request {
+        root: &prepared.root,
+        config: &prepared.config,
+        paths: prepared.paths.clone(),
+        only: prepared.only.clone(),
+        fix: false,
+        rule_filter: Vec::new(),
+    };
+    let report = fmt::run(&request, &resolver, &mode, &|_| {})?;
+    let mut out = std::io::stdout().lock();
+    let mut err = std::io::stderr().lock();
+    if level >= LogLevel::Warn {
+        for note in &report.notes {
+            writeln!(err, "warning: {note}")?;
+        }
+    }
+    if level >= LogLevel::Debug {
+        for (path, source) in &report.sources {
+            writeln!(err, "debug: {path} uses {source}")?;
+        }
+    }
+    if flags.list_different {
+        for changed in &report.changed {
+            writeln!(out, "{}", changed.path)?;
+        }
+        if level >= LogLevel::Error {
+            for failed in &report.failed {
+                writeln!(err, "error: {}: {}", failed.path, failed.message)?;
+            }
+        }
+    } else if report.files > 0 && level >= LogLevel::Error {
+        if flags.diff {
+            for changed in &report.changed {
+                if let Some(diff) = &changed.diff {
+                    write!(out, "{diff}")?;
+                }
+            }
+        }
+        output::fmt_report(
+            &mut out,
+            &report,
+            dry,
+            level < LogLevel::Log,
+            Style::stdout(),
+        )?;
+    }
+    Ok(u8::from(
+        !report.failed.is_empty() || (dry && !report.changed.is_empty()),
+    ))
+}
+
+fn format_stdin(
+    flags: &WebFlags,
+    resolver: &fmt::Resolver,
+    root: &Path,
+    path: &Path,
+    range: Option<fmt::Span>,
+    level: LogLevel,
+) -> Result<u8> {
+    let mut text = String::new();
+    _ = std::io::stdin().read_to_string(&mut text)?;
+    let absolute = std::env::current_dir()?.join(path);
+    let rel = engine::relative(root, &absolute);
+    let formatted = if resolver.ignored(&absolute) {
+        None
+    } else {
+        match fmt::format_file(resolver, &absolute, &rel, &text, range) {
+            Ok(formatted) => formatted,
+            Err(error) => {
+                if level >= LogLevel::Error {
+                    writeln!(
+                        std::io::stderr().lock(),
+                        "error: {}: {error:#}",
+                        path.display()
+                    )?;
+                }
+                return Ok(2);
+            }
+        }
+    };
+    let formatted = formatted.unwrap_or_else(|| text.clone());
+    if level >= LogLevel::Warn {
+        let mut err = std::io::stderr().lock();
+        for note in resolver.notes() {
+            writeln!(err, "warning: {note}")?;
+        }
+    }
+    let differs = formatted != text;
+    let mut out = std::io::stdout().lock();
+    if flags.list_different {
+        if differs {
+            writeln!(out, "{}", path.display())?;
+        }
+    } else if flags.diff {
+        write!(out, "{}", fmt::unified_diff(&rel, &text, &formatted))?;
+    } else if flags.check {
+        if differs && level >= LogLevel::Log {
+            writeln!(out, "{} is not formatted", path.display())?;
+        }
+    } else {
+        out.write_all(formatted.as_bytes())?;
+    }
+    Ok(u8::from(flags.dry() && differs))
 }
 
 fn list_rules(json: bool) -> Result<ExitCode> {

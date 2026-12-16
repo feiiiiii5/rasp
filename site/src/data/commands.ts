@@ -3,6 +3,10 @@ export const commandGuides: Record<string, { intro: string; examples: string }> 
     intro: "Runs every enabled rule over the project. It is the default command, so `rasp` and `rasp check` are the same.",
     examples: "rasp\nrasp --fix\nrasp --changed main --format github\nrasp --staged --deny-warnings\nrasp --format sarif > rasp.sarif",
   },
+  fmt: {
+    intro: "Formats every supported file in place with Prettier-compatible engines, reading rasp.toml, Prettier, Biome and EditorConfig settings.",
+    examples: "rasp fmt\nrasp fmt --check\nrasp fmt --diff src\nrasp fmt --list-different\nrasp fmt --range 10-20 src/app.ts\ncat a.ts | rasp fmt --stdin-filepath a.ts\nrasp fmt --config .prettierrc.json --log-level warn",
+  },
   grep: {
     intro: "Searches file contents with a regular expression using ripgrep's engine and the same file walker as checks, so ignore files apply.",
     examples: 'rasp grep "fn main"\nrasp grep -i todo src\nrasp grep -F "a.b" -g "*.ts"\nrasp grep -l unsafe --json',

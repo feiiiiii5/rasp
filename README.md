@@ -39,33 +39,40 @@ The install scripts verify the download against the release `SHA256SUMS` and ins
 
 Formatters, linters and a spell checker are compiled into the binary and run in process on the same file walk, with no Node, Python or subprocesses.
 
-- `rasp fmt` takes every `ruff format` flag and formats Python, notebooks included, exactly like ruff: same config discovery, options, `--check`, `--diff`, `--range` and stdin. Other languages use the bundled formatters; `--check` lists their unformatted files with a line diff summary and exits 1.
+- `rasp fmt` formats Python exactly like `ruff format`, taking every ruff flag, and every other language with Prettier-compatible engines. `--check` lists unformatted files and exits 1, `--diff` prints a unified diff, `-l` prints only the paths, `--stdin-filepath` formats stdin, and `--range 10-20` or `--range-start`/`--range-end` limit changes to part of one file.
 - `rasp lint` takes every `ruff check` flag and lints Python exactly like ruff: all rules, `select`/`ignore` and the other rule settings, `ruff.toml`, `.ruff.toml` and `pyproject.toml` discovery, noqa, `--fix`, `--add-noqa`, `--statistics` and every `--output-format`. `rasp lint --explain F401` prints the rule docs. A `[lint.python]` table in rasp.toml, written like a ruff.toml, overrides the discovered settings. JS, TS, JSX and TSX get oxlint's correctness rules. `--staged` and `--changed[=REF]` limit both to git changes.
 - `rasp spell` finds misspelled words with the typos dictionary; `--fix` applies unambiguous corrections.
 
 | Language | Formatter |
 | --- | --- |
 | Python | ruff |
-| JS, TS, JSX, TSX | dprint-plugin-typescript |
-| JSON, JSONC | dprint-plugin-json |
-| Markdown | dprint-plugin-markdown |
-| CSS, SCSS, Less | malva |
-| HTML, Vue, Svelte, Astro | markup_fmt |
-| YAML | pretty_yaml |
-| TOML | taplo |
+| JS, TS, JSX, TSX | oxc_formatter |
+| JSON, JSONC, JSON5 | oxc_formatter_json |
+| Markdown | oxc_formatter_markdown |
+| CSS, SCSS, Less | oxc_formatter_css |
+| HTML, Vue, Astro | oxc_formatter_htmlish |
+| Svelte | markup_fmt |
+| YAML | oxc_formatter_yaml |
+| TOML | oxc_formatter_toml |
 
-Formatting defaults follow Prettier (80 columns, 2 spaces, double quotes) and Black for Python (88 columns, 4 spaces). Override them in `rasp.toml`, globally or per language (`python`, `javascript`, `json`, `markdown`, `css`, `html`, `yaml`, `toml`):
+Formatting defaults follow Prettier (80 columns, 2 spaces, double quotes) and Black for Python (88 columns, 4 spaces). `rasp fmt` reads the project's Prettier config (every `.prettierrc` format, `prettier.config.*` read statically, `package.json`, overrides, `.prettierignore`), its `biome.json`, and `.editorconfig`. `[fmt]` in `rasp.toml` takes Prettier's options in snake case, globally, per language (`python`, `javascript`, `json`, `markdown`, `css`, `html`, `yaml`, `toml`) or per glob, and wins over the other sources:
 
 ```toml
 [fmt]
-line_width = 100
-quote_style = "single"
+print_width = 100
+single_quote = true
 
 [fmt.python]
-line_width = 88
+print_width = 88
+
+[[fmt.overrides]]
+files = ["legacy/**"]
+options = { semi = false }
 ```
 
-Engine rules are configured like native ones: `[rules]` accepts `"ruff/E501" = "off"` or a whole family such as `oxc = "warn"`. Each engine is a cargo feature (`python`, `js`, `json`, `markdown`, `css`, `markup`, `yaml`, `toml-fmt`, `spell`), all on by default; `cargo build --release --no-default-features` builds the lean binary.
+Measured parity with Prettier and Biome per language is on the [fmt docs page](https://rasp.pulkit.page/docs/commands/fmt/).
+
+Engine rules are configured like native ones: `[rules]` accepts `"ruff/E501" = "off"` or a whole family such as `oxc = "warn"`. Each engine is a cargo feature (`python`, `js` for the oxc linter and formatters, `markup`, `spell`), all on by default; `cargo build --release --no-default-features` builds the lean binary.
 
 ## Coding agents
 

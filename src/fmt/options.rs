@@ -1,0 +1,491 @@
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum EndOfLine {
+    Lf,
+    Crlf,
+    Cr,
+    Auto,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub(crate) enum QuoteProps {
+    AsNeeded,
+    Consistent,
+    Preserve,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum TrailingComma {
+    All,
+    Es5,
+    None,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum ObjectWrap {
+    Preserve,
+    Collapse,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum ArrowParens {
+    Always,
+    Avoid,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum ProseWrap {
+    Always,
+    Never,
+    Preserve,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum WhitespaceSensitivity {
+    Css,
+    Strict,
+    Ignore,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum EmbeddedFormatting {
+    Auto,
+    Off,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum OperatorPosition {
+    Start,
+    End,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Options {
+    pub(crate) print_width: Option<u16>,
+    pub(crate) tab_width: Option<u8>,
+    pub(crate) use_tabs: Option<bool>,
+    pub(crate) end_of_line: Option<EndOfLine>,
+    pub(crate) semi: Option<bool>,
+    pub(crate) single_quote: Option<bool>,
+    pub(crate) jsx_single_quote: Option<bool>,
+    pub(crate) quote_props: Option<QuoteProps>,
+    pub(crate) trailing_comma: Option<TrailingComma>,
+    pub(crate) bracket_spacing: Option<bool>,
+    pub(crate) object_wrap: Option<ObjectWrap>,
+    pub(crate) bracket_same_line: Option<bool>,
+    pub(crate) arrow_parens: Option<ArrowParens>,
+    pub(crate) prose_wrap: Option<ProseWrap>,
+    pub(crate) html_whitespace_sensitivity: Option<WhitespaceSensitivity>,
+    pub(crate) vue_indent_script_and_style: Option<bool>,
+    pub(crate) embedded_language_formatting: Option<EmbeddedFormatting>,
+    pub(crate) single_attribute_per_line: Option<bool>,
+    pub(crate) experimental_ternaries: Option<bool>,
+    pub(crate) experimental_operator_position: Option<OperatorPosition>,
+    pub(crate) require_pragma: Option<bool>,
+    pub(crate) insert_pragma: Option<bool>,
+}
+
+const IGNORED_KEYS: &[&str] = &["$schema", "overrides", "filepath", "editorconfig"];
+
+pub(crate) const PRETTIER_KEYS: &[&str] = &[
+    "printWidth",
+    "tabWidth",
+    "useTabs",
+    "endOfLine",
+    "semi",
+    "singleQuote",
+    "jsxSingleQuote",
+    "quoteProps",
+    "trailingComma",
+    "bracketSpacing",
+    "objectWrap",
+    "bracketSameLine",
+    "arrowParens",
+    "proseWrap",
+    "htmlWhitespaceSensitivity",
+    "vueIndentScriptAndStyle",
+    "embeddedLanguageFormatting",
+    "singleAttributePerLine",
+    "experimentalTernaries",
+    "experimentalOperatorPosition",
+    "requirePragma",
+    "insertPragma",
+];
+
+impl Options {
+    pub(crate) fn from_json(map: &serde_json::Map<String, Value>, notes: &mut Vec<String>) -> Self {
+        let mut known = serde_json::Map::new();
+        for (key, value) in map {
+            if PRETTIER_KEYS.contains(&key.as_str()) {
+                drop(known.insert(key.clone(), value.clone()));
+            } else if !IGNORED_KEYS.contains(&key.as_str()) {
+                notes.push(format!("option `{key}` is not supported and was ignored"));
+            }
+        }
+        let mut options = Self::default();
+        for (key, value) in known {
+            let single = serde_json::Map::from_iter([(key.clone(), value.clone())]);
+            match serde_json::from_value::<Self>(Value::Object(single)) {
+                Ok(parsed) => options.layer(&parsed),
+                Err(_) => notes.push(format!("option `{key}` has an invalid value {value}")),
+            }
+        }
+        options.note_unsupported(notes);
+        options
+    }
+
+    fn note_unsupported(&self, notes: &mut Vec<String>) {
+        if self.experimental_ternaries == Some(true) {
+            notes.push(
+                "option `experimentalTernaries` is not supported by the oxc formatter and was ignored"
+                    .to_owned(),
+            );
+        }
+        if self.insert_pragma == Some(true) {
+            notes.push("option `insertPragma` is not supported and was ignored".to_owned());
+        }
+    }
+
+    pub(crate) const fn layer(&mut self, over: &Self) {
+        macro_rules! take {
+            ($($field:ident),*) => {
+                $(if over.$field.is_some() { self.$field = over.$field; })*
+            };
+        }
+        take!(
+            print_width,
+            tab_width,
+            use_tabs,
+            end_of_line,
+            semi,
+            single_quote,
+            jsx_single_quote,
+            quote_props,
+            trailing_comma,
+            bracket_spacing,
+            object_wrap,
+            bracket_same_line,
+            arrow_parens,
+            prose_wrap,
+            html_whitespace_sensitivity,
+            vue_indent_script_and_style,
+            embedded_language_formatting,
+            single_attribute_per_line,
+            experimental_ternaries,
+            experimental_operator_position,
+            require_pragma,
+            insert_pragma
+        );
+    }
+
+    pub(crate) fn from_toml(table: &BTreeMap<String, Value>, notes: &mut Vec<String>) -> Self {
+        let map = table
+            .iter()
+            .map(|(key, value)| (camel_case(key), value.clone()))
+            .collect();
+        Self::from_json(&map, notes)
+    }
+
+    pub(crate) fn print_width_or(&self, fallback: u16) -> u16 {
+        self.print_width.unwrap_or(fallback)
+    }
+
+    pub(crate) fn tab_width_or(&self, fallback: u8) -> u8 {
+        self.tab_width.unwrap_or(fallback)
+    }
+
+    pub(crate) fn tabs(&self) -> bool {
+        self.use_tabs.unwrap_or(false)
+    }
+
+    pub(crate) fn single_quote(&self) -> bool {
+        self.single_quote.unwrap_or(false)
+    }
+
+    pub(crate) fn embedded_formatting(&self) -> bool {
+        self.embedded_language_formatting != Some(EmbeddedFormatting::Off)
+    }
+
+    pub(crate) fn line_ending_for(&self, text: &str) -> EndOfLine {
+        match self.end_of_line.unwrap_or(EndOfLine::Lf) {
+            EndOfLine::Auto => {
+                let bytes = text.as_bytes();
+                match memchr::memchr2(b'\r', b'\n', bytes) {
+                    Some(at) if bytes.get(at) == Some(&b'\r') => {
+                        if bytes.get(at + 1) == Some(&b'\n') {
+                            EndOfLine::Crlf
+                        } else {
+                            EndOfLine::Cr
+                        }
+                    }
+                    _ => EndOfLine::Lf,
+                }
+            }
+            other => other,
+        }
+    }
+}
+
+pub(crate) fn camel_case(key: &str) -> String {
+    let mut out = String::with_capacity(key.len());
+    let mut upper = false;
+    for ch in key.chars() {
+        if ch == '_' || ch == '-' {
+            upper = true;
+        } else if upper {
+            out.extend(ch.to_uppercase());
+            upper = false;
+        } else {
+            out.push(ch);
+        }
+    }
+    out
+}
+
+#[cfg(feature = "js")]
+mod oxc_mapping {
+    use oxc_formatter::{
+        ArrowParentheses, BracketSpacing, JsFormatOptions, QuoteProperties, QuoteStyle, Semicolons,
+        TrailingCommas,
+    };
+    use oxc_formatter_core::{
+        CoreFormatOptions, FormatOptions, IndentStyle, IndentWidth, LineEnding, LineWidth,
+    };
+    use oxc_formatter_css::CssFormatOptions;
+    use oxc_formatter_graphql::GraphqlFormatOptions;
+    use oxc_formatter_htmlish::{HtmlishFormatOptions, WhitespaceSensitivity as Sensitivity};
+    use oxc_formatter_json::{JsonFormatOptions, JsonVariant};
+    use oxc_formatter_markdown::MarkdownFormatOptions;
+    use oxc_formatter_toml::TomlFormatOptions;
+    use oxc_formatter_yaml::YamlFormatOptions;
+
+    use super::{
+        ArrowParens, EndOfLine, ObjectWrap, OperatorPosition, Options, ProseWrap, QuoteProps,
+        TrailingComma, WhitespaceSensitivity,
+    };
+
+    impl Options {
+        pub(crate) fn core(&self, line_ending: EndOfLine) -> CoreFormatOptions {
+            CoreFormatOptions {
+                indent_style: if self.tabs() {
+                    IndentStyle::Tab
+                } else {
+                    IndentStyle::Space
+                },
+                indent_width: IndentWidth::try_from(self.tab_width_or(2).clamp(1, 24))
+                    .unwrap_or_default(),
+                line_width: LineWidth::try_from(self.print_width_or(80).clamp(1, 320))
+                    .unwrap_or_default(),
+                line_ending: match line_ending {
+                    EndOfLine::Crlf => LineEnding::Crlf,
+                    EndOfLine::Cr => LineEnding::Cr,
+                    EndOfLine::Lf | EndOfLine::Auto => LineEnding::Lf,
+                },
+            }
+        }
+
+        fn trailing(&self) -> TrailingComma {
+            self.trailing_comma.unwrap_or(TrailingComma::All)
+        }
+
+        pub(crate) fn js(&self, core: CoreFormatOptions) -> JsFormatOptions {
+            let mut options = JsFormatOptions::default();
+            options.apply_core(core);
+            let quote = |single| {
+                if single {
+                    QuoteStyle::Single
+                } else {
+                    QuoteStyle::Double
+                }
+            };
+            options.quote_style = quote(self.single_quote());
+            options.jsx_quote_style = quote(self.jsx_single_quote.unwrap_or(false));
+            options.quote_properties = match self.quote_props.unwrap_or(QuoteProps::AsNeeded) {
+                QuoteProps::AsNeeded => QuoteProperties::AsNeeded,
+                QuoteProps::Consistent => QuoteProperties::Consistent,
+                QuoteProps::Preserve => QuoteProperties::Preserve,
+            };
+            options.trailing_commas = match self.trailing() {
+                TrailingComma::All => TrailingCommas::All,
+                TrailingComma::Es5 => TrailingCommas::Es5,
+                TrailingComma::None => TrailingCommas::None,
+            };
+            options.semicolons = if self.semi.unwrap_or(true) {
+                Semicolons::Always
+            } else {
+                Semicolons::AsNeeded
+            };
+            options.arrow_parentheses = match self.arrow_parens.unwrap_or(ArrowParens::Always) {
+                ArrowParens::Always => ArrowParentheses::Always,
+                ArrowParens::Avoid => ArrowParentheses::AsNeeded,
+            };
+            options.bracket_spacing = BracketSpacing::from(self.bracket_spacing.unwrap_or(true));
+            options.bracket_same_line = self.bracket_same_line.unwrap_or(false);
+            options.single_attribute_per_line = self.single_attribute_per_line.unwrap_or(false);
+            options.object_wrap = match self.object_wrap.unwrap_or(ObjectWrap::Preserve) {
+                ObjectWrap::Preserve => oxc_formatter::ObjectWrap::Preserve,
+                ObjectWrap::Collapse => oxc_formatter::ObjectWrap::Collapse,
+            };
+            options.operator_position = match self
+                .experimental_operator_position
+                .unwrap_or(OperatorPosition::End)
+            {
+                OperatorPosition::Start => oxc_formatter::OperatorPosition::Start,
+                OperatorPosition::End => oxc_formatter::OperatorPosition::End,
+            };
+            options.html_whitespace_sensitivity_ignore =
+                self.html_whitespace_sensitivity == Some(WhitespaceSensitivity::Ignore);
+            options
+        }
+
+        pub(crate) fn css(
+            &self,
+            core: CoreFormatOptions,
+            variant: oxc_formatter_css::CssVariant,
+        ) -> CssFormatOptions {
+            let mut options = CssFormatOptions {
+                variant,
+                ..CssFormatOptions::default()
+            };
+            options.apply_core(core);
+            options.quote_style = if self.single_quote() {
+                oxc_formatter_css::QuoteStyle::Single
+            } else {
+                oxc_formatter_css::QuoteStyle::Double
+            };
+            options.trailing_commas = match self.trailing() {
+                TrailingComma::All | TrailingComma::Es5 => {
+                    oxc_formatter_css::TrailingCommas::Always
+                }
+                TrailingComma::None => oxc_formatter_css::TrailingCommas::Never,
+            };
+            options
+        }
+
+        pub(crate) fn json(
+            &self,
+            core: CoreFormatOptions,
+            variant: JsonVariant,
+        ) -> JsonFormatOptions {
+            let mut options = JsonFormatOptions {
+                variant,
+                ..JsonFormatOptions::default()
+            };
+            options.apply_core(core);
+            options.trailing_commas = match self.trailing() {
+                TrailingComma::All | TrailingComma::Es5 => {
+                    oxc_formatter_json::TrailingCommas::Always
+                }
+                TrailingComma::None => oxc_formatter_json::TrailingCommas::Never,
+            };
+            options.bracket_spacing =
+                oxc_formatter_json::BracketSpacing::from(self.bracket_spacing.unwrap_or(true));
+            options.object_wrap = match self.object_wrap.unwrap_or(ObjectWrap::Preserve) {
+                ObjectWrap::Preserve => oxc_formatter_json::ObjectWrap::Preserve,
+                ObjectWrap::Collapse => oxc_formatter_json::ObjectWrap::Collapse,
+            };
+            options.quote_style = if self.single_quote() {
+                oxc_formatter_json::QuoteStyle::Single
+            } else {
+                oxc_formatter_json::QuoteStyle::Double
+            };
+            options.quote_properties = match self.quote_props.unwrap_or(QuoteProps::AsNeeded) {
+                QuoteProps::AsNeeded => oxc_formatter_json::QuoteProperties::AsNeeded,
+                QuoteProps::Consistent => oxc_formatter_json::QuoteProperties::Consistent,
+                QuoteProps::Preserve => oxc_formatter_json::QuoteProperties::Preserve,
+            };
+            options
+        }
+
+        pub(crate) fn yaml(&self, core: CoreFormatOptions) -> YamlFormatOptions {
+            let mut options = YamlFormatOptions::default();
+            options.apply_core(core);
+            options.prose_wrap = match self.prose_wrap.unwrap_or(ProseWrap::Preserve) {
+                ProseWrap::Preserve => oxc_formatter_yaml::ProseWrap::Preserve,
+                ProseWrap::Always => oxc_formatter_yaml::ProseWrap::Always,
+                ProseWrap::Never => oxc_formatter_yaml::ProseWrap::Never,
+            };
+            options.quote_style = if self.single_quote() {
+                oxc_formatter_yaml::QuoteStyle::Single
+            } else {
+                oxc_formatter_yaml::QuoteStyle::Double
+            };
+            options.bracket_spacing =
+                oxc_formatter_yaml::BracketSpacing::from(self.bracket_spacing.unwrap_or(true));
+            options.trailing_commas = match self.trailing() {
+                TrailingComma::All | TrailingComma::Es5 => {
+                    oxc_formatter_yaml::TrailingCommas::Always
+                }
+                TrailingComma::None => oxc_formatter_yaml::TrailingCommas::Never,
+            };
+            options
+        }
+
+        pub(crate) fn markdown(&self, core: CoreFormatOptions) -> MarkdownFormatOptions {
+            let mut options = MarkdownFormatOptions::default();
+            options.apply_core(core);
+            options.prose_wrap = match self.prose_wrap.unwrap_or(ProseWrap::Preserve) {
+                ProseWrap::Preserve => oxc_formatter_markdown::ProseWrap::Preserve,
+                ProseWrap::Always => oxc_formatter_markdown::ProseWrap::Always,
+                ProseWrap::Never => oxc_formatter_markdown::ProseWrap::Never,
+            };
+            options.quote_style = if self.single_quote() {
+                oxc_formatter_markdown::QuoteStyle::Single
+            } else {
+                oxc_formatter_markdown::QuoteStyle::Double
+            };
+            options
+        }
+
+        pub(crate) fn toml(&self, core: CoreFormatOptions) -> TomlFormatOptions {
+            let mut options = TomlFormatOptions::default();
+            options.apply_core(core);
+            options.trailing_commas = match self.trailing() {
+                TrailingComma::All | TrailingComma::Es5 => {
+                    oxc_formatter_toml::TrailingCommas::Always
+                }
+                TrailingComma::None => oxc_formatter_toml::TrailingCommas::Never,
+            };
+            options
+        }
+
+        pub(crate) fn graphql(&self, core: CoreFormatOptions) -> GraphqlFormatOptions {
+            let mut options = GraphqlFormatOptions::default();
+            options.apply_core(core);
+            options.bracket_spacing =
+                oxc_formatter_graphql::BracketSpacing::from(self.bracket_spacing.unwrap_or(true));
+            options
+        }
+
+        pub(crate) fn htmlish(&self, core: CoreFormatOptions) -> HtmlishFormatOptions {
+            let mut options = HtmlishFormatOptions::default();
+            options.apply_core(core);
+            options.whitespace_sensitivity = match self
+                .html_whitespace_sensitivity
+                .unwrap_or(WhitespaceSensitivity::Css)
+            {
+                WhitespaceSensitivity::Css => Sensitivity::Css,
+                WhitespaceSensitivity::Strict => Sensitivity::Strict,
+                WhitespaceSensitivity::Ignore => Sensitivity::Ignore,
+            };
+            options.bracket_same_line = self.bracket_same_line.unwrap_or(false);
+            options.single_attribute_per_line = self.single_attribute_per_line.unwrap_or(false);
+            options.vue_indent_script_and_style = self.vue_indent_script_and_style.unwrap_or(false);
+            options
+        }
+    }
+}

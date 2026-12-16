@@ -1,0 +1,1 @@
+{"name":"demo","version":"1.0.0","private":true,"workspaces":["packages/*"],"settings":{"retries":3,"endpoints":[{"url":"https://example.test/a","weight":1},{"url":"https://example.test/b","weight":2}]},"empty":{},"list":[]}

@@ -1,40 +1,48 @@
 use std::borrow::Cow;
+use std::num::NonZeroUsize;
 
 use anyhow::{Result, anyhow};
 use markup_fmt::Language;
-use markup_fmt::config::{FormatOptions, LanguageOptions, LayoutOptions, Quotes};
+use markup_fmt::config::{
+    FormatOptions, LanguageOptions, LayoutOptions, LineBreak, Quotes, WhitespaceSensitivity,
+};
 
-use super::MarkupLang;
-use crate::config::{FmtStyle, QuoteStyle};
+use super::options::{EndOfLine, Options, WhitespaceSensitivity as Sensitivity};
 
-pub(super) fn format(
+pub(super) fn format_svelte(
     text: &str,
-    lang: MarkupLang,
-    style: FmtStyle,
+    options: &Options,
     embedded: &dyn Fn(&str, &str) -> Option<String>,
 ) -> Result<String> {
-    let language = match lang {
-        MarkupLang::Html => Language::Html,
-        MarkupLang::Vue => Language::Vue,
-        MarkupLang::Svelte => Language::Svelte,
-        MarkupLang::Astro => Language::Astro,
-    };
-    let options = FormatOptions {
+    let indent = options.vue_indent_script_and_style.unwrap_or(false);
+    let format = FormatOptions {
         layout: LayoutOptions {
-            print_width: usize::from(style.line_width),
-            use_tabs: style.use_tabs,
-            indent_width: usize::from(style.indent_width),
-            ..LayoutOptions::default()
+            print_width: usize::from(options.print_width_or(80)),
+            use_tabs: options.tabs(),
+            indent_width: usize::from(options.tab_width_or(2)),
+            line_break: match options.line_ending_for(text) {
+                EndOfLine::Crlf => LineBreak::Crlf,
+                _ => LineBreak::Lf,
+            },
         },
         language: LanguageOptions {
-            quotes: match style.quote_style {
-                QuoteStyle::Double => Quotes::Double,
-                QuoteStyle::Single => Quotes::Single,
+            quotes: Quotes::Double,
+            script_indent: indent,
+            style_indent: indent,
+            closing_bracket_same_line: options.bracket_same_line.unwrap_or(false),
+            max_attrs_per_line: options
+                .single_attribute_per_line
+                .unwrap_or(false)
+                .then_some(NonZeroUsize::MIN),
+            whitespace_sensitivity: match options.html_whitespace_sensitivity {
+                Some(Sensitivity::Strict) => WhitespaceSensitivity::Strict,
+                Some(Sensitivity::Ignore) => WhitespaceSensitivity::Ignore,
+                _ => WhitespaceSensitivity::Css,
             },
             ..LanguageOptions::default()
         },
     };
-    markup_fmt::format_text(text, language, &options, |code, hints| {
+    markup_fmt::format_text(text, Language::Svelte, &format, |code, hints| {
         Ok(embedded(hints.ext, code).map_or(Cow::Borrowed(code), Cow::Owned))
     })
     .map_err(|e| anyhow!("{e:?}"))

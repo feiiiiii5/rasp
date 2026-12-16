@@ -45,8 +45,6 @@ pub(crate) struct Invocation {
     pub(crate) stdin: bool,
     pub(crate) machine_output: bool,
     pub(crate) fix: bool,
-    pub(crate) check: bool,
-    pub(crate) diff: bool,
     pub(crate) range: Option<String>,
     pub(crate) quiet: bool,
 }
@@ -58,10 +56,15 @@ pub(crate) fn is_python(path: &std::path::Path) -> bool {
 }
 
 pub(crate) fn overrides(config: &Config) -> Vec<String> {
-    let python = config.fmt.python;
+    let mut notes = Vec::new();
+    let mut python = crate::fmt::Options::from_toml(&config.fmt.options, &mut notes);
+    python.layer(&crate::fmt::Options::from_toml(
+        &config.fmt.python,
+        &mut notes,
+    ));
     let top = [
-        ("line-length", python.line_width.map(i64::from)),
-        ("indent-width", python.indent_width.map(i64::from)),
+        ("line-length", python.print_width.map(i64::from)),
+        ("indent-width", python.tab_width.map(i64::from)),
     ]
     .into_iter()
     .filter_map(|(key, value)| Some((key.to_owned(), toml::Value::Integer(value?))));
@@ -74,9 +77,17 @@ pub(crate) fn overrides(config: &Config) -> Vec<String> {
         ),
         (
             "quote-style",
-            python.quote_style.map(|quote| match quote {
-                crate::config::QuoteStyle::Double => "double",
-                crate::config::QuoteStyle::Single => "single",
+            python
+                .single_quote
+                .map(|single| if single { "single" } else { "double" }),
+        ),
+        (
+            "line-ending",
+            python.end_of_line.and_then(|ending| match ending {
+                crate::fmt::EndOfLine::Lf => Some("lf"),
+                crate::fmt::EndOfLine::Crlf => Some("cr-lf"),
+                crate::fmt::EndOfLine::Auto => Some("auto"),
+                crate::fmt::EndOfLine::Cr => None,
             }),
         ),
     ]
@@ -170,8 +181,6 @@ pub(crate) fn parse(
         stdin,
         machine_output,
         fix,
-        check,
-        diff,
         range,
         quiet,
     })

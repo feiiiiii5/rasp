@@ -2,12 +2,7 @@
     not(all(
         feature = "python",
         feature = "js",
-        feature = "json",
-        feature = "markdown",
-        feature = "css",
         feature = "markup",
-        feature = "yaml",
-        feature = "toml-fmt",
         feature = "spell"
     )),
     allow(unused, unreachable_code, reason = "a lean build compiles engines out")

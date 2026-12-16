@@ -22,8 +22,6 @@ pub(crate) struct Invocation {
     pub(crate) stdin: bool,
     pub(crate) machine_output: bool,
     pub(crate) fix: bool,
-    pub(crate) check: bool,
-    pub(crate) diff: bool,
     pub(crate) range: Option<String>,
     pub(crate) quiet: bool,
 }
@@ -51,8 +49,6 @@ pub(crate) fn parse(
         stdin: false,
         machine_output: false,
         fix: flag("--fix"),
-        check: flag("--check"),
-        diff: false,
         range: None,
         quiet: flag("--quiet") || flag("-q"),
     })

@@ -1,0 +1,912 @@
+use std::collections::{BTreeSet, HashMap};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
+
+use anyhow::{Context, Result, bail};
+use globset::{GlobBuilder, GlobMatcher};
+use ignore::gitignore::{Gitignore, GitignoreBuilder};
+use serde_json::{Map, Value};
+
+use super::options::{
+    ArrowParens, EmbeddedFormatting, EndOfLine, ObjectWrap, OperatorPosition, Options, QuoteProps,
+    TrailingComma, WhitespaceSensitivity,
+};
+use crate::config::FmtConfig;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) enum Group {
+    Script,
+    Json,
+    Css,
+    Html,
+    Svelte,
+    Markdown,
+    Yaml,
+    Toml,
+    Graphql,
+    Python,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Origin {
+    Defaults,
+    Prettier,
+    Biome,
+}
+
+const PRETTIER_FILES: &[&str] = &[
+    "package.json",
+    "package.yaml",
+    ".prettierrc",
+    ".prettierrc.json",
+    ".prettierrc.yaml",
+    ".prettierrc.yml",
+    ".prettierrc.json5",
+    ".prettierrc.js",
+    ".prettierrc.ts",
+    ".prettierrc.mjs",
+    ".prettierrc.mts",
+    ".prettierrc.cjs",
+    ".prettierrc.cts",
+    "prettier.config.js",
+    "prettier.config.ts",
+    "prettier.config.mjs",
+    "prettier.config.mts",
+    "prettier.config.cjs",
+    "prettier.config.cts",
+    ".prettierrc.toml",
+];
+
+const BIOME_FILES: &[&str] = &["biome.json", "biome.jsonc", ".biome.json", ".biome.jsonc"];
+
+pub(crate) fn is_formatter_config(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| {
+            PRETTIER_FILES.contains(&name)
+                || BIOME_FILES.contains(&name)
+                || name.starts_with(".prettierrc")
+                || name.starts_with("prettier.config.")
+        })
+}
+
+#[derive(Debug)]
+struct Rule {
+    negated: bool,
+    glob: GlobMatcher,
+    base_name: bool,
+}
+
+#[derive(Debug)]
+struct Matcher {
+    dir: PathBuf,
+    rules: Vec<Rule>,
+    folders: bool,
+}
+
+impl Matcher {
+    fn new(dir: &Path, patterns: &[(bool, String)], folders: bool) -> Result<Self> {
+        let mut rules = Vec::new();
+        for (negated, pattern) in patterns {
+            let pattern = pattern.trim_start_matches("./");
+            let base_name = !folders && !pattern.contains('/');
+            let glob = GlobBuilder::new(pattern.trim_end_matches('/'))
+                .literal_separator(true)
+                .backslash_escape(true)
+                .build()
+                .with_context(|| format!("invalid glob `{pattern}`"))?
+                .compile_matcher();
+            rules.push(Rule {
+                negated: *negated,
+                glob,
+                base_name,
+            });
+        }
+        Ok(Self {
+            dir: dir.to_path_buf(),
+            rules,
+            folders,
+        })
+    }
+
+    fn matches(&self, path: &Path) -> bool {
+        let Ok(rel) = path.strip_prefix(&self.dir) else {
+            return false;
+        };
+        let rel = rel.to_string_lossy().replace('\\', "/");
+        let name = rel.rsplit('/').next().unwrap_or(&rel).to_owned();
+        let mut candidates = vec![rel.clone()];
+        if self.folders {
+            let mut prefix = String::new();
+            let mut parts = rel.split('/').peekable();
+            while let Some(part) = parts.next() {
+                if parts.peek().is_none() {
+                    break;
+                }
+                if !prefix.is_empty() {
+                    prefix.push('/');
+                }
+                prefix.push_str(part);
+                candidates.push(prefix.clone());
+            }
+        }
+        let mut state = self.rules.first().is_some_and(|rule| rule.negated);
+        for rule in &self.rules {
+            let hit = if rule.base_name {
+                rule.glob.is_match(&name) || rule.glob.is_match(&rel)
+            } else {
+                candidates.iter().any(|c| rule.glob.is_match(c))
+            };
+            if hit {
+                state = !rule.negated;
+            }
+        }
+        state
+    }
+}
+
+#[derive(Debug)]
+struct Layer {
+    groups: Option<Vec<Group>>,
+    matcher: Option<Matcher>,
+    options: Options,
+    enabled: Option<bool>,
+}
+
+#[derive(Debug)]
+pub(crate) struct External {
+    origin: Origin,
+    path: PathBuf,
+    base: Options,
+    layers: Vec<Layer>,
+    includes: Vec<Matcher>,
+    editorconfig: bool,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct Resolved {
+    pub(crate) options: Options,
+    pub(crate) skip: bool,
+    pub(crate) origin: Origin,
+    pub(crate) source: Option<PathBuf>,
+}
+
+#[derive(Debug)]
+struct RaspLayers {
+    global: Options,
+    sections: HashMap<Group, Options>,
+    overrides: Vec<(Matcher, Options)>,
+}
+
+#[derive(Debug)]
+pub(crate) enum Discovery {
+    Auto,
+    Off,
+    Fixed(Arc<External>),
+}
+
+#[derive(Debug)]
+pub(crate) struct Resolver {
+    discovery: Discovery,
+    rasp: Option<RaspLayers>,
+    cache: Mutex<HashMap<PathBuf, Option<Arc<External>>>>,
+    editorconfig_dirs: Mutex<HashMap<PathBuf, bool>>,
+    ignores: Vec<Gitignore>,
+    notes: Mutex<BTreeSet<String>>,
+}
+
+impl Resolver {
+    pub(crate) fn new(
+        root: &Path,
+        fmt: &FmtConfig,
+        discovery: Discovery,
+        ignore_paths: &[PathBuf],
+    ) -> Result<Self> {
+        let mut notes = Vec::new();
+        let rasp = if matches!(discovery, Discovery::Off) {
+            None
+        } else {
+            Some(rasp_layers(root, fmt, &mut notes)?)
+        };
+        let mut ignores = Vec::new();
+        let defaults = [root.join(".prettierignore")];
+        let paths = if ignore_paths.is_empty() {
+            &defaults[..]
+        } else {
+            ignore_paths
+        };
+        for path in paths {
+            let path = if path.is_absolute() {
+                path.clone()
+            } else {
+                root.join(path)
+            };
+            if path.is_file() {
+                let dir = path.parent().unwrap_or(root);
+                let mut builder = GitignoreBuilder::new(dir);
+                if let Some(error) = builder.add(&path) {
+                    bail!("invalid ignore file {}: {error}", path.display());
+                }
+                ignores.push(builder.build()?);
+            }
+        }
+        Ok(Self {
+            discovery,
+            rasp,
+            cache: Mutex::new(HashMap::new()),
+            editorconfig_dirs: Mutex::new(HashMap::new()),
+            ignores,
+            notes: Mutex::new(notes.into_iter().collect()),
+        })
+    }
+
+    pub(crate) fn explicit(path: &Path) -> Result<Arc<External>> {
+        let mut notes = Vec::new();
+        let external = load(path, &mut notes)?
+            .with_context(|| format!("{} holds no formatter configuration", path.display()))?;
+        Ok(Arc::new(external))
+    }
+
+    pub(crate) fn notes(&self) -> Vec<String> {
+        self.notes
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .cloned()
+            .collect()
+    }
+
+    fn note(&self, more: Vec<String>, origin: &Path) {
+        if more.is_empty() {
+            return;
+        }
+        self.notes
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .extend(
+                more.into_iter()
+                    .map(|note| format!("{}: {note}", origin.display())),
+            );
+    }
+
+    pub(crate) fn ignored(&self, path: &Path) -> bool {
+        self.ignores.iter().any(|ignore| {
+            path.strip_prefix(ignore.path())
+                .is_ok_and(|_| ignore.matched_path_or_any_parents(path, false).is_ignore())
+        })
+    }
+
+    fn external_for(&self, dir: &Path) -> Result<Option<Arc<External>>> {
+        if let Some(found) = self
+            .cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(dir)
+        {
+            return Ok(found.clone());
+        }
+        let mut notes = Vec::new();
+        let mut found = None;
+        for name in PRETTIER_FILES.iter().chain(BIOME_FILES) {
+            let candidate = dir.join(name);
+            if candidate.is_file()
+                && let Some(external) = load(&candidate, &mut notes)?
+            {
+                found = Some(Arc::new(external));
+                break;
+            }
+        }
+        self.note(notes, dir);
+        let found = match found {
+            Some(found) => Some(found),
+            None => match dir.parent() {
+                Some(parent) => self.external_for(parent)?,
+                None => None,
+            },
+        };
+        drop(
+            self.cache
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .insert(dir.to_path_buf(), found.clone()),
+        );
+        Ok(found)
+    }
+
+    fn has_editorconfig(&self, dir: &Path) -> bool {
+        if let Some(&found) = self
+            .editorconfig_dirs
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(dir)
+        {
+            return found;
+        }
+        let found = dir.join(".editorconfig").is_file()
+            || dir
+                .parent()
+                .is_some_and(|parent| self.has_editorconfig(parent));
+        _ = self
+            .editorconfig_dirs
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(dir.to_path_buf(), found);
+        found
+    }
+
+    pub(crate) fn resolve(&self, path: &Path, group: Group) -> Result<Resolved> {
+        let mut options = Options::default();
+        if group == Group::Python {
+            options.print_width = Some(88);
+            options.tab_width = Some(4);
+        }
+        let dir = path.parent().unwrap_or(path);
+        let external = match &self.discovery {
+            Discovery::Off => None,
+            Discovery::Fixed(external) => Some(Arc::clone(external)),
+            Discovery::Auto => self.external_for(dir)?,
+        };
+        let mut skip = false;
+        let mut origin = Origin::Defaults;
+        let mut source = None;
+        let editorconfig = external.as_ref().map_or_else(
+            || !matches!(self.discovery, Discovery::Off),
+            |external| external.editorconfig,
+        );
+        if let Some(external) = external.as_ref().filter(|_| group != Group::Python) {
+            origin = external.origin;
+            source = Some(external.path.clone());
+            options.layer(&external.base);
+        }
+        let pinned = external
+            .as_ref()
+            .filter(|e| e.origin == Origin::Biome)
+            .map(|e| e.path.with_file_name(".editorconfig"));
+        if editorconfig {
+            match pinned {
+                Some(file) => {
+                    if file.is_file() {
+                        options.layer(&editorconfig_options(path, Some(&file)));
+                    }
+                }
+                None => {
+                    if self.has_editorconfig(dir) {
+                        options.layer(&editorconfig_options(path, None));
+                    }
+                }
+            }
+        }
+        if let Some(external) = external.as_ref().filter(|_| group != Group::Python) {
+            if external.origin == Origin::Biome && !biome_formats(group) {
+                skip = true;
+            }
+            if !external.includes.iter().all(|m| m.matches(path)) {
+                skip = true;
+            }
+            let mut enabled = true;
+            for layer in &external.layers {
+                let in_group = layer
+                    .groups
+                    .as_ref()
+                    .is_none_or(|groups| groups.contains(&group));
+                let in_files = layer.matcher.as_ref().is_none_or(|m| m.matches(path));
+                if in_group && in_files {
+                    options.layer(&layer.options);
+                    enabled = layer.enabled.unwrap_or(enabled);
+                }
+            }
+            skip |= !enabled;
+        }
+        if let Some(rasp) = &self.rasp {
+            options.layer(&rasp.global);
+            if let Some(section) = rasp.sections.get(&group) {
+                options.layer(section);
+            }
+            for (matcher, layer) in &rasp.overrides {
+                if matcher.matches(path) {
+                    options.layer(layer);
+                }
+            }
+        }
+        Ok(Resolved {
+            options,
+            skip,
+            origin,
+            source,
+        })
+    }
+}
+
+const fn biome_formats(group: Group) -> bool {
+    matches!(
+        group,
+        Group::Script | Group::Json | Group::Css | Group::Graphql | Group::Html | Group::Svelte
+    )
+}
+
+fn rasp_layers(root: &Path, fmt: &FmtConfig, notes: &mut Vec<String>) -> Result<RaspLayers> {
+    let sections = [
+        (Group::Python, &fmt.python),
+        (Group::Script, &fmt.javascript),
+        (Group::Json, &fmt.json),
+        (Group::Markdown, &fmt.markdown),
+        (Group::Css, &fmt.css),
+        (Group::Html, &fmt.html),
+        (Group::Svelte, &fmt.html),
+        (Group::Yaml, &fmt.yaml),
+        (Group::Toml, &fmt.toml),
+        (Group::Graphql, &fmt.graphql),
+    ]
+    .into_iter()
+    .map(|(group, table)| (group, Options::from_toml(table, notes)))
+    .collect();
+    let mut overrides = Vec::new();
+    for entry in &fmt.overrides {
+        let patterns = entry
+            .files
+            .iter()
+            .map(|p| (false, p.clone()))
+            .chain(entry.exclude_files.iter().map(|p| (true, p.clone())))
+            .collect::<Vec<_>>();
+        overrides.push((
+            Matcher::new(root, &patterns, false)?,
+            Options::from_toml(&entry.options, notes),
+        ));
+    }
+    Ok(RaspLayers {
+        global: Options::from_toml(&fmt.options, notes),
+        sections,
+        overrides,
+    })
+}
+
+fn editorconfig_options(path: &Path, file: Option<&Path>) -> Options {
+    let mut options = Options::default();
+    let Ok(mut props) = ec4rs::properties_from_config_of(path, file) else {
+        return options;
+    };
+    props.use_fallbacks();
+    let raw = |key: &str| {
+        props
+            .get_raw_for_key(key)
+            .into_option()
+            .map(str::to_ascii_lowercase)
+    };
+    let style = raw("indent_style");
+    match style.as_deref() {
+        Some("tab") => options.use_tabs = Some(true),
+        Some("space") => options.use_tabs = Some(false),
+        _ => {}
+    }
+    let tab_width = raw("tab_width").and_then(|v| v.parse().ok());
+    let indent_size = raw("indent_size").and_then(|v| v.parse().ok());
+    options.tab_width = if style.as_deref() == Some("tab") {
+        tab_width.or(indent_size)
+    } else {
+        indent_size.or(tab_width)
+    };
+    options.print_width = raw("max_line_length").and_then(|v| v.parse().ok());
+    options.end_of_line = match raw("end_of_line").as_deref() {
+        Some("lf") => Some(EndOfLine::Lf),
+        Some("crlf") => Some(EndOfLine::Crlf),
+        Some("cr") => Some(EndOfLine::Cr),
+        _ => None,
+    };
+    options.single_quote = match raw("quote_type").as_deref() {
+        Some("single") => Some(true),
+        Some("double") => Some(false),
+        _ => None,
+    };
+    options
+}
+
+fn load(path: &Path, notes: &mut Vec<String>) -> Result<Option<External>> {
+    let name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or_default();
+    let dir = path.parent().unwrap_or(path);
+    if BIOME_FILES.contains(&name) {
+        let value = read_biome(path, &mut Vec::new())?;
+        return biome(path, dir, &value, notes).map(Some);
+    }
+    let value = if name == "package.json" || name == "package.yaml" {
+        let text = std::fs::read_to_string(path)?;
+        let package: Value = if name == "package.json" {
+            serde_json::from_str(&text).with_context(|| format!("invalid {}", path.display()))?
+        } else {
+            serde_yaml_ng::from_str(&text).with_context(|| format!("invalid {}", path.display()))?
+        };
+        match package.get("prettier") {
+            Some(value) => value.clone(),
+            None => return Ok(None),
+        }
+    } else {
+        read_value(path)?
+    };
+    let value = match value {
+        Value::String(shared) => read_value(&shared_config(dir, &shared)?)?,
+        other => other,
+    };
+    prettier(path, dir, &value, notes).map(Some)
+}
+
+fn read_value(path: &Path) -> Result<Value> {
+    let text =
+        std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
+    let name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or_default();
+    let ext = name.rsplit_once('.').map_or("", |(_, ext)| ext);
+    let parsed = match ext {
+        "json" => serde_json::from_str(&text).map_err(anyhow::Error::from),
+        "json5" | "jsonc" => json5::from_str(&text).map_err(anyhow::Error::from),
+        "yaml" | "yml" => serde_yaml_ng::from_str(&text).map_err(anyhow::Error::from),
+        "toml" => toml::from_str(&text).map_err(anyhow::Error::from),
+        "js" | "cjs" | "mjs" | "ts" | "cts" | "mts" => script_value(path, &text),
+        _ => serde_json::from_str(&text)
+            .map_err(anyhow::Error::from)
+            .or_else(|_| serde_yaml_ng::from_str(&text).map_err(anyhow::Error::from)),
+    };
+    parsed.with_context(|| format!("invalid config {}", path.display()))
+}
+
+#[cfg(feature = "js")]
+fn script_value(path: &Path, text: &str) -> Result<Value> {
+    super::static_config::evaluate(path, text)
+}
+
+#[cfg(not(feature = "js"))]
+fn script_value(path: &Path, _text: &str) -> Result<Value> {
+    bail!(
+        "{} needs the js feature to be read statically",
+        path.display()
+    )
+}
+
+fn shared_config(dir: &Path, name: &str) -> Result<PathBuf> {
+    if name.starts_with('.') || Path::new(name).is_absolute() {
+        return Ok(dir.join(name));
+    }
+    for base in dir.ancestors() {
+        let package = base.join("node_modules").join(name);
+        if package.is_file() {
+            return Ok(package);
+        }
+        if package.is_dir() {
+            let manifest = package.join("package.json");
+            if let Ok(text) = std::fs::read_to_string(&manifest)
+                && let Ok(json) = serde_json::from_str::<Value>(&text)
+            {
+                let entry = json
+                    .pointer("/exports/./default")
+                    .or_else(|| json.pointer("/exports/."))
+                    .or_else(|| json.get("exports"))
+                    .or_else(|| json.get("main"))
+                    .and_then(Value::as_str);
+                if let Some(entry) = entry {
+                    return Ok(package.join(entry));
+                }
+            }
+            for index in ["index.json", "index.js", "index.cjs", "index.mjs"] {
+                if package.join(index).is_file() {
+                    return Ok(package.join(index));
+                }
+            }
+        }
+    }
+    bail!("shared config `{name}` was not found in node_modules")
+}
+
+fn strings(value: Option<&Value>) -> Vec<String> {
+    match value {
+        Some(Value::String(s)) => vec![s.clone()],
+        Some(Value::Array(items)) => items
+            .iter()
+            .filter_map(|v| v.as_str().map(str::to_owned))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn prettier(path: &Path, dir: &Path, value: &Value, notes: &mut Vec<String>) -> Result<External> {
+    let empty = Map::new();
+    let map = value.as_object().unwrap_or(&empty);
+    let mut layers = Vec::new();
+    if let Some(Value::Array(overrides)) = map.get("overrides") {
+        for entry in overrides {
+            let patterns = strings(entry.get("files"))
+                .into_iter()
+                .map(|p| (false, p))
+                .chain(
+                    strings(entry.get("excludeFiles"))
+                        .into_iter()
+                        .map(|p| (true, p)),
+                )
+                .collect::<Vec<_>>();
+            let options = entry
+                .get("options")
+                .and_then(Value::as_object)
+                .unwrap_or(&empty);
+            layers.push(Layer {
+                groups: None,
+                matcher: Some(Matcher::new(dir, &patterns, false)?),
+                options: Options::from_json(options, notes),
+                enabled: None,
+            });
+        }
+    }
+    for key in ["plugins", "parser"] {
+        if map.contains_key(key) {
+            notes.push(format!(
+                "prettier option `{key}` is not supported and was ignored"
+            ));
+        }
+    }
+    layers.insert(
+        0,
+        Layer {
+            groups: None,
+            matcher: None,
+            options: Options::from_json(map, notes),
+            enabled: None,
+        },
+    );
+    Ok(External {
+        origin: Origin::Prettier,
+        path: path.to_path_buf(),
+        base: Options::default(),
+        layers,
+        includes: Vec::new(),
+        editorconfig: true,
+    })
+}
+
+fn read_biome(path: &Path, seen: &mut Vec<PathBuf>) -> Result<Value> {
+    if seen.contains(&path.to_path_buf()) {
+        bail!("biome config {} extends itself", path.display());
+    }
+    seen.push(path.to_path_buf());
+    let text =
+        std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
+    let mut value: Value =
+        json5::from_str(&text).with_context(|| format!("invalid {}", path.display()))?;
+    let dir = path.parent().unwrap_or(path);
+    let mut merged = Value::Object(Map::new());
+    for parent in strings(value.get("extends")) {
+        let parent_path = if parent == "//" {
+            dir.ancestors()
+                .skip(1)
+                .flat_map(|d| BIOME_FILES.iter().map(move |n| d.join(n)))
+                .find(|p| p.is_file())
+        } else {
+            Some(dir.join(&parent)).filter(|p| p.is_file())
+        };
+        if let Some(parent_path) = parent_path {
+            deep_merge(&mut merged, read_biome(&parent_path, seen)?);
+        }
+    }
+    if let Some(object) = value.as_object_mut() {
+        drop(object.remove("extends"));
+    }
+    deep_merge(&mut merged, value);
+    Ok(merged)
+}
+
+fn deep_merge(base: &mut Value, over: Value) {
+    match (base, over) {
+        (Value::Object(base), Value::Object(over)) => {
+            for (key, value) in over {
+                deep_merge(base.entry(key).or_insert(Value::Null), value);
+            }
+        }
+        (slot, value) => *slot = value,
+    }
+}
+
+fn biome_options(
+    section: Option<&Value>,
+    json: bool,
+    notes: &mut Vec<String>,
+) -> (Options, Option<bool>) {
+    let mut options = Options::default();
+    let Some(map) = section.and_then(Value::as_object) else {
+        return (options, None);
+    };
+    let text = |key: &str| map.get(key).and_then(Value::as_str);
+    let flag = |key: &str| map.get(key).and_then(Value::as_bool);
+    let number = |key: &str| map.get(key).and_then(Value::as_u64);
+    for (key, value) in map {
+        match key.as_str() {
+            "enabled" | "includes" | "include" | "ignore" | "useEditorconfig"
+            | "formatWithErrors" => {}
+            "indentStyle" => options.use_tabs = text(key).map(|v| v == "tab"),
+            "indentWidth" | "indentSize" => {
+                options.tab_width = number(key).and_then(|v| u8::try_from(v).ok());
+            }
+            "lineWidth" => options.print_width = number(key).and_then(|v| u16::try_from(v).ok()),
+            "lineEnding" => {
+                options.end_of_line = match text(key) {
+                    Some("crlf") => Some(EndOfLine::Crlf),
+                    Some("cr") => Some(EndOfLine::Cr),
+                    Some("auto") => Some(EndOfLine::Auto),
+                    _ => Some(EndOfLine::Lf),
+                };
+            }
+            "bracketSpacing" => options.bracket_spacing = flag(key),
+            "bracketSameLine" => options.bracket_same_line = flag(key),
+            "attributePosition" => {
+                options.single_attribute_per_line = Some(text(key) == Some("multiline"));
+            }
+            "expand" => match text(key) {
+                Some("never") => options.object_wrap = Some(ObjectWrap::Collapse),
+                Some("auto") => options.object_wrap = Some(ObjectWrap::Preserve),
+                _ => notes.push(format!(
+                    "biome option `expand: {value}` cannot be expressed by the oxc formatter and was ignored"
+                )),
+            },
+            "quoteStyle" => options.single_quote = text(key).map(|v| v == "single"),
+            "jsxQuoteStyle" => options.jsx_single_quote = text(key).map(|v| v == "single"),
+            "quoteProperties" => {
+                options.quote_props = match text(key) {
+                    Some("preserve") => Some(QuoteProps::Preserve),
+                    _ => Some(QuoteProps::AsNeeded),
+                };
+            }
+            "trailingCommas" | "trailingComma" => {
+                options.trailing_comma = match text(key) {
+                    Some("none") => Some(TrailingComma::None),
+                    Some("es5") => Some(TrailingComma::Es5),
+                    _ => Some(TrailingComma::All),
+                };
+                if json && text(key) == Some("all") {
+                    notes.push("biome option `json.formatter.trailingCommas: all` only applies to .jsonc and .json5 files".to_owned());
+                }
+            }
+            "semicolons" => options.semi = text(key).map(|v| v == "always"),
+            "arrowParentheses" => {
+                options.arrow_parens = match text(key) {
+                    Some("asNeeded") => Some(ArrowParens::Avoid),
+                    _ => Some(ArrowParens::Always),
+                };
+            }
+            "operatorLinebreak" => {
+                options.experimental_operator_position = match text(key) {
+                    Some("before") => Some(OperatorPosition::Start),
+                    _ => Some(OperatorPosition::End),
+                };
+            }
+            "whitespaceSensitivity" => {
+                options.html_whitespace_sensitivity = match text(key) {
+                    Some("strict") => Some(WhitespaceSensitivity::Strict),
+                    Some("ignore") => Some(WhitespaceSensitivity::Ignore),
+                    _ => Some(WhitespaceSensitivity::Css),
+                };
+            }
+            "indentScriptAndStyle" => options.vue_indent_script_and_style = flag(key),
+            other => notes.push(format!(
+                "biome formatter option `{other}` cannot be expressed by the oxc formatter and was ignored"
+            )),
+        }
+    }
+    (options, flag("enabled"))
+}
+
+fn biome_patterns(map: Option<&Value>) -> Option<Vec<(bool, String)>> {
+    let map = map?.as_object()?;
+    let mut patterns = Vec::new();
+    if let Some(includes) = map.get("includes") {
+        for pattern in strings(Some(includes)) {
+            match pattern.strip_prefix('!') {
+                Some(rest) => patterns.push((true, rest.trim_start_matches('!').to_owned())),
+                None => patterns.push((false, pattern)),
+            }
+        }
+    }
+    let include = strings(map.get("include"));
+    let ignore = strings(map.get("ignore"));
+    if !include.is_empty() || !ignore.is_empty() {
+        if include.is_empty() {
+            patterns.push((false, "**".to_owned()));
+        }
+        patterns.extend(include.into_iter().map(|p| (false, p)));
+        patterns.extend(ignore.into_iter().map(|p| (true, p)));
+    }
+    (!patterns.is_empty()).then_some(patterns)
+}
+
+const BIOME_SECTIONS: &[(&str, &[Group])] = &[
+    ("javascript", &[Group::Script]),
+    ("json", &[Group::Json]),
+    ("css", &[Group::Css]),
+    ("graphql", &[Group::Graphql]),
+    ("html", &[Group::Html, Group::Svelte]),
+];
+
+fn biome_layers(
+    entry: &Map<String, Value>,
+    matcher: Option<&(PathBuf, Vec<(bool, String)>)>,
+    layers: &mut Vec<Layer>,
+    notes: &mut Vec<String>,
+) -> Result<()> {
+    let build = |matcher: Option<&(PathBuf, Vec<(bool, String)>)>| {
+        matcher
+            .map(|(dir, patterns)| Matcher::new(dir, patterns, true))
+            .transpose()
+    };
+    let (options, enabled) = biome_options(entry.get("formatter"), false, notes);
+    layers.push(Layer {
+        groups: None,
+        matcher: build(matcher)?,
+        options,
+        enabled,
+    });
+    for (section, groups) in BIOME_SECTIONS {
+        let formatter = entry.get(*section).and_then(|s| s.get("formatter"));
+        let (options, mut enabled) = biome_options(formatter, *section == "json", notes);
+        if *section == "html" && matcher.is_none() && enabled.is_none() {
+            enabled = Some(false);
+        }
+        layers.push(Layer {
+            groups: Some(groups.to_vec()),
+            matcher: build(matcher)?,
+            options,
+            enabled,
+        });
+    }
+    Ok(())
+}
+
+fn biome(path: &Path, dir: &Path, value: &Value, notes: &mut Vec<String>) -> Result<External> {
+    let empty = Map::new();
+    let root = value.as_object().unwrap_or(&empty);
+    let mut layers = vec![Layer {
+        groups: Some(vec![Group::Json]),
+        matcher: None,
+        options: Options {
+            trailing_comma: Some(TrailingComma::None),
+            ..Options::default()
+        },
+        enabled: None,
+    }];
+    biome_layers(root, None, &mut layers, notes)?;
+    if let Some(Value::Array(overrides)) = root.get("overrides") {
+        for entry in overrides {
+            let Some(entry) = entry.as_object() else {
+                continue;
+            };
+            let patterns = biome_patterns(Some(&Value::Object(entry.clone())))
+                .unwrap_or_else(|| vec![(false, "**".to_owned())]);
+            biome_layers(
+                entry,
+                Some(&(dir.to_path_buf(), patterns)),
+                &mut layers,
+                notes,
+            )?;
+        }
+    }
+    let mut includes = Vec::new();
+    for section in [root.get("files"), root.get("formatter")] {
+        if let Some(patterns) = biome_patterns(section) {
+            includes.push(Matcher::new(dir, &patterns, true)?);
+        }
+    }
+    let editorconfig = root
+        .get("formatter")
+        .and_then(|f| f.get("useEditorconfig"))
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
+    Ok(External {
+        origin: Origin::Biome,
+        path: path.to_path_buf(),
+        base: Options {
+            use_tabs: Some(true),
+            embedded_language_formatting: Some(EmbeddedFormatting::Off),
+            ..Options::default()
+        },
+        layers,
+        includes,
+        editorconfig,
+    })
+}

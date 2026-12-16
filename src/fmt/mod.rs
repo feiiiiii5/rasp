@@ -1,28 +1,23 @@
-#[cfg(feature = "css")]
-mod css;
-#[cfg(feature = "json")]
-mod json;
-#[cfg(feature = "markdown")]
-mod markdown;
+pub(crate) mod discover;
 #[cfg(feature = "markup")]
 mod markup;
+pub(crate) mod options;
+#[cfg(feature = "js")]
+mod oxc;
 #[cfg(feature = "python")]
 mod python;
 #[cfg(feature = "js")]
-mod script;
-#[cfg(feature = "toml-fmt")]
-mod toml;
-#[cfg(feature = "yaml")]
-mod yaml;
+mod static_config;
 
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 use rayon::prelude::*;
 
-use crate::config::{FmtConfig, FmtSection};
+pub(crate) use self::discover::{Discovery, Group, Resolver, is_formatter_config};
+pub(crate) use self::options::{EndOfLine, Options};
 use crate::engine::{self, Request};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,34 +25,9 @@ pub(crate) enum Kind {
     #[cfg(feature = "python")]
     Python,
     #[cfg(feature = "js")]
-    Script,
-    #[cfg(feature = "json")]
-    Json,
-    #[cfg(feature = "markdown")]
-    Markdown,
-    #[cfg(feature = "css")]
-    Css(CssSyntax),
+    Oxc(oxc::Language),
     #[cfg(feature = "markup")]
-    Markup(MarkupLang),
-    #[cfg(feature = "yaml")]
-    Yaml,
-    #[cfg(feature = "toml-fmt")]
-    Toml,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum CssSyntax {
-    Css,
-    Scss,
-    Less,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum MarkupLang {
-    Html,
-    Vue,
     Svelte,
-    Astro,
 }
 
 pub(crate) fn extension(rel: &str) -> String {
@@ -66,136 +36,248 @@ pub(crate) fn extension(rel: &str) -> String {
         .map_or_default(|(_, ext)| ext.to_ascii_lowercase())
 }
 
+const EXCLUDED_NAMES: &[&str] = &[
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "bun.lock",
+    "deno.lock",
+    "composer.lock",
+    "Pipfile.lock",
+    "flake.lock",
+    "Cargo.lock",
+    "poetry.lock",
+    "uv.lock",
+    "pdm.lock",
+];
+
 impl Kind {
     pub(crate) fn detect(rel: &str) -> Option<Self> {
-        Self::from_extension(&extension(rel))
-    }
-
-    pub(crate) fn from_extension(ext: &str) -> Option<Self> {
-        let kind = match ext {
-            #[cfg(feature = "python")]
-            "py" | "pyi" => Self::Python,
-            #[cfg(feature = "js")]
-            "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts" => Self::Script,
-            #[cfg(feature = "json")]
-            "json" | "jsonc" | "json5" => Self::Json,
-            #[cfg(feature = "markdown")]
-            "md" | "markdown" => Self::Markdown,
-            #[cfg(feature = "css")]
-            "css" => Self::Css(CssSyntax::Css),
-            #[cfg(feature = "css")]
-            "scss" => Self::Css(CssSyntax::Scss),
-            #[cfg(feature = "css")]
-            "less" => Self::Css(CssSyntax::Less),
-            #[cfg(feature = "markup")]
-            "html" | "htm" => Self::Markup(MarkupLang::Html),
-            #[cfg(feature = "markup")]
-            "vue" => Self::Markup(MarkupLang::Vue),
-            #[cfg(feature = "markup")]
-            "svelte" => Self::Markup(MarkupLang::Svelte),
-            #[cfg(feature = "markup")]
-            "astro" => Self::Markup(MarkupLang::Astro),
-            #[cfg(feature = "yaml")]
-            "yaml" | "yml" => Self::Yaml,
-            #[cfg(feature = "toml-fmt")]
-            "toml" => Self::Toml,
-            _ => return None,
-        };
-        Some(kind)
+        let name = rel.rsplit('/').next().unwrap_or(rel);
+        if EXCLUDED_NAMES.contains(&name) {
+            return None;
+        }
+        let ext = extension(name);
+        #[cfg(feature = "python")]
+        if matches!(ext.as_str(), "py" | "pyi") {
+            return Some(Self::Python);
+        }
+        #[cfg(feature = "markup")]
+        if ext == "svelte" {
+            return Some(Self::Svelte);
+        }
+        #[cfg(feature = "js")]
+        if let Some(language) = web_language(name, &ext) {
+            return Some(Self::Oxc(language));
+        }
+        None
     }
 
     const fn native(self) -> bool {
         match self {
             #[cfg(feature = "python")]
             Self::Python => false,
+            #[cfg(any(feature = "js", feature = "markup"))]
             _ => true,
         }
     }
 
-    const fn section(self) -> FmtSection {
+    pub(crate) const fn group(self) -> Group {
         match self {
             #[cfg(feature = "python")]
-            Self::Python => FmtSection::Python,
-            #[cfg(feature = "js")]
-            Self::Script => FmtSection::JavaScript,
-            #[cfg(feature = "json")]
-            Self::Json => FmtSection::Json,
-            #[cfg(feature = "markdown")]
-            Self::Markdown => FmtSection::Markdown,
-            #[cfg(feature = "css")]
-            Self::Css(_) => FmtSection::Css,
+            Self::Python => Group::Python,
             #[cfg(feature = "markup")]
-            Self::Markup(_) => FmtSection::Html,
-            #[cfg(feature = "yaml")]
-            Self::Yaml => FmtSection::Yaml,
-            #[cfg(feature = "toml-fmt")]
-            Self::Toml => FmtSection::Toml,
+            Self::Svelte => Group::Svelte,
+            #[cfg(feature = "js")]
+            Self::Oxc(language) => match language {
+                oxc::Language::Js(_) => Group::Script,
+                oxc::Language::Json(_) => Group::Json,
+                oxc::Language::Css(_) => Group::Css,
+                oxc::Language::Yaml => Group::Yaml,
+                oxc::Language::Markdown => Group::Markdown,
+                oxc::Language::Toml => Group::Toml,
+                oxc::Language::Graphql => Group::Graphql,
+                oxc::Language::Html(_) => Group::Html,
+            },
         }
     }
 }
 
-#[derive(Debug)]
-pub(crate) struct Formatter<'a> {
-    config: &'a FmtConfig,
+#[cfg(feature = "js")]
+fn web_language(name: &str, ext: &str) -> Option<oxc::Language> {
+    use oxc_formatter::SourceType;
+    use oxc_formatter_css::CssVariant;
+    use oxc_formatter_htmlish::HtmlishVariant;
+    use oxc_formatter_json::JsonVariant;
+
+    use self::oxc::Language;
+
+    Some(match ext {
+        "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts" => {
+            Language::Js(SourceType::from_path(name).ok()?)
+        }
+        "toml" => Language::Toml,
+        "graphql" | "gql" | "graphqls" => Language::Graphql,
+        _ if name == "Pipfile" => Language::Toml,
+        _ if matches!(name, "package.json" | "composer.json") => {
+            Language::Json(JsonVariant::JsonStringify)
+        }
+        "json" | "4dform" | "4dproject" | "avsc" | "geojson" | "gltf" | "har" | "ice"
+        | "json-tmlanguage" | "mcmeta" | "tfstate" | "topojson" | "webapp" | "webmanifest"
+        | "yy" | "yyp" | "importmap" => Language::Json(JsonVariant::Json),
+        _ if matches!(
+            name,
+            ".all-contributorsrc"
+                | ".arcconfig"
+                | ".c8rc"
+                | ".htmlhintrc"
+                | ".imgbotconfig"
+                | ".nycrc"
+                | ".tern-config"
+                | ".tern-project"
+                | ".watchmanconfig"
+                | ".babelrc"
+                | ".jscsrc"
+                | ".jshintrc"
+                | ".jslintrc"
+                | ".swcrc"
+        ) =>
+        {
+            Language::Json(JsonVariant::Json)
+        }
+        "jsonc" | "code-snippets" | "code-workspace" | "sublime-settings" | "sublime-project" => {
+            Language::Json(JsonVariant::Jsonc)
+        }
+        "json5" => Language::Json(JsonVariant::Json5),
+        "css" | "wxss" | "pcss" | "postcss" => Language::Css(CssVariant::Css),
+        "scss" => Language::Css(CssVariant::Scss),
+        "less" => Language::Css(CssVariant::Less),
+        "yml" | "yaml" | "mir" | "reek" | "rviz" | "sublime-syntax" | "syntax" => Language::Yaml,
+        _ if matches!(
+            name,
+            ".clang-format" | ".clang-tidy" | ".gemrc" | "CITATION.cff" | "glide.lock"
+        ) =>
+        {
+            Language::Yaml
+        }
+        "md" | "markdown" | "livemd" | "mdown" | "mdwn" | "mkd" | "mkdn" | "mkdown" | "ronn"
+        | "scd" | "workbook" => Language::Markdown,
+        "html" | "htm" | "hta" | "inc" => Language::Html(HtmlishVariant::Html),
+        "xhtml" | "xht" => Language::Html(HtmlishVariant::Xhtml),
+        "vue" => Language::Html(HtmlishVariant::Vue),
+        "astro" => Language::Html(HtmlishVariant::Astro),
+        _ => return None,
+    })
+}
+
+pub(crate) fn format_text(
+    path: &Path,
+    kind: Kind,
+    text: &str,
+    options: &Options,
+) -> Result<String> {
+    if options.require_pragma == Some(true) && !has_pragma(text) {
+        return Ok(text.to_owned());
+    }
+    match kind {
+        #[cfg(feature = "python")]
+        Kind::Python => python::format(path, text, options),
+        #[cfg(feature = "js")]
+        Kind::Oxc(language) => {
+            let _ = path;
+            oxc::format(options, language, text)
+        }
+        #[cfg(feature = "markup")]
+        Kind::Svelte => {
+            let _ = path;
+            markup::format_svelte(text, options, &|ext, code| embedded(options, ext, code))
+        }
+    }
+}
+
+#[cfg(feature = "markup")]
+fn embedded(options: &Options, ext: &str, code: &str) -> Option<String> {
     #[cfg(feature = "js")]
-    script: script::Engine,
-    #[cfg(feature = "json")]
-    json: json::Engine,
-    #[cfg(feature = "markdown")]
-    markdown: markdown::Engine,
+    {
+        let language = oxc::Language::embedded(ext)?;
+        oxc::format(options, language, code).ok()
+    }
+    #[cfg(not(feature = "js"))]
+    {
+        let _ = (options, ext, code);
+        None
+    }
 }
 
-impl<'a> Formatter<'a> {
-    pub(crate) fn new(config: &'a FmtConfig) -> Self {
-        Self {
-            config,
-            #[cfg(feature = "js")]
-            script: script::Engine::new(config.style(FmtSection::JavaScript)),
-            #[cfg(feature = "json")]
-            json: json::Engine::new(config.style(FmtSection::Json)),
-            #[cfg(feature = "markdown")]
-            markdown: markdown::Engine::new(config.style(FmtSection::Markdown)),
-        }
-    }
+fn has_pragma(text: &str) -> bool {
+    let head = text.trim_start();
+    let end = head
+        .find("*/")
+        .or_else(|| head.find("-->"))
+        .unwrap_or_else(|| head.len().min(512));
+    let block = head.get(..end).unwrap_or(head);
+    let leading_comment = head.starts_with("/*")
+        || head.starts_with("//")
+        || head.starts_with('#')
+        || head.starts_with("<!--");
+    leading_comment && (block.contains("@format") || block.contains("@prettier"))
+}
 
-    pub(crate) fn format(&self, path: &Path, kind: Kind, text: &str) -> Result<String> {
-        let style = self.config.style(kind.section());
-        match kind {
-            #[cfg(feature = "python")]
-            Kind::Python => python::format(path, text, style),
-            #[cfg(feature = "js")]
-            Kind::Script => self.script.format(path, text),
-            #[cfg(feature = "json")]
-            Kind::Json => self.json.format(path, text),
-            #[cfg(feature = "markdown")]
-            Kind::Markdown => self
-                .markdown
-                .format(text, &|tag, code| self.embedded(tag, code)),
-            #[cfg(feature = "css")]
-            Kind::Css(syntax) => css::format(text, syntax, style),
-            #[cfg(feature = "markup")]
-            Kind::Markup(lang) => {
-                markup::format(text, lang, style, &|ext, code| self.embedded(ext, code))
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Span {
+    Lines(usize, usize),
+    Bytes(usize, usize),
+}
+
+impl Span {
+    fn lines(self, text: &str) -> (usize, usize) {
+        match self {
+            Self::Lines(start, end) => (start.saturating_sub(1), end.saturating_sub(1)),
+            Self::Bytes(start, end) => {
+                let line = |at: usize| {
+                    text.as_bytes()
+                        .get(..at.min(text.len()))
+                        .map_or(0, |head| memchr::memchr_iter(b'\n', head).count())
+                };
+                (line(start), line(end))
             }
-            #[cfg(feature = "yaml")]
-            Kind::Yaml => yaml::format(text, style),
-            #[cfg(feature = "toml-fmt")]
-            Kind::Toml => toml::format(text, style),
         }
     }
+}
 
-    #[cfg(any(feature = "markdown", feature = "markup"))]
-    fn embedded(&self, ext: &str, code: &str) -> Option<String> {
-        let ext = match ext {
-            "javascript" => "js",
-            "typescript" => "ts",
-            "python" => "py",
-            other => other,
+pub(crate) fn splice_range(original: &str, formatted: &str, span: Span) -> String {
+    let (start, end) = span.lines(original);
+    let old: Vec<&str> = original.split_inclusive('\n').collect();
+    let new: Vec<&str> = formatted.split_inclusive('\n').collect();
+    let diff = similar::capture_diff_slices(similar::Algorithm::Myers, &old, &new);
+    let mut out = String::with_capacity(original.len());
+    for op in diff {
+        let old_range = op.old_range();
+        let new_range = op.new_range();
+        if matches!(op.tag(), similar::DiffTag::Replace) && old_range.len() == new_range.len() {
+            for (line, replacement) in old_range.zip(new_range) {
+                let pick = if (start..=end).contains(&line) {
+                    new.get(replacement)
+                } else {
+                    old.get(line)
+                };
+                out.extend(pick.copied());
+            }
+            continue;
+        }
+        let touches = if old_range.is_empty() {
+            old_range.start >= start && old_range.start <= end + 1
+        } else {
+            old_range.start <= end && old_range.end > start
         };
-        let kind = Kind::from_extension(ext)?;
-        let fake = format!("embedded.{ext}");
-        self.format(Path::new(&fake), kind, code).ok()
+        let lines = if matches!(op.tag(), similar::DiffTag::Equal) || !touches {
+            old.get(old_range)
+        } else {
+            new.get(new_range)
+        };
+        out.extend(lines.unwrap_or_default().iter().copied());
     }
+    out
 }
 
 #[derive(Debug)]
@@ -203,6 +285,7 @@ pub(crate) struct Changed {
     pub(crate) path: String,
     pub(crate) added: usize,
     pub(crate) removed: usize,
+    pub(crate) diff: Option<String>,
 }
 
 #[derive(Debug)]
@@ -217,10 +300,21 @@ pub(crate) struct Report {
     pub(crate) failed: Vec<Failed>,
     pub(crate) files: usize,
     pub(crate) duration: Duration,
+    pub(crate) notes: Vec<String>,
+    pub(crate) sources: Vec<(String, String)>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Mode {
+    pub(crate) write: bool,
+    pub(crate) diff: bool,
+    pub(crate) range: Option<Span>,
+    pub(crate) trace: bool,
 }
 
 enum FileOutcome {
     Clean,
+    Skipped,
     Changed(Changed),
     Failed(Failed),
 }
@@ -235,15 +329,45 @@ pub(crate) fn line_changes(before: &str, after: &str) -> (usize, usize) {
         })
 }
 
+pub(crate) fn unified_diff(rel: &str, before: &str, after: &str) -> String {
+    similar::TextDiff::from_lines(before, after)
+        .unified_diff()
+        .context_radius(3)
+        .header(&format!("a/{rel}"), &format!("b/{rel}"))
+        .to_string()
+}
+
+pub(crate) fn format_file(
+    resolver: &Resolver,
+    path: &Path,
+    rel: &str,
+    text: &str,
+    range: Option<Span>,
+) -> Result<Option<String>> {
+    let Some(kind) = Kind::detect(rel) else {
+        bail!("no formatter handles {rel}");
+    };
+    let settings = resolver.resolve(path, kind.group())?;
+    if settings.skip {
+        return Ok(None);
+    }
+    let formatted = format_text(path, kind, text, &settings.options)?;
+    Ok(Some(match range {
+        Some(span) => splice_range(text, &formatted, span),
+        None => formatted,
+    }))
+}
+
 pub(crate) fn run(
     request: &Request<'_>,
-    write: bool,
+    resolver: &Resolver,
+    mode: &Mode,
     progress: &(dyn Fn(usize) + Sync),
 ) -> Result<Report> {
     let started = Instant::now();
-    let engines = Formatter::new(&request.config.fmt);
     let files: Vec<_> = engine::select_files(request)?
         .into_iter()
+        .filter(|path| !resolver.ignored(path))
         .filter_map(|path| {
             let rel = engine::relative(request.root, &path);
             Kind::detect(&rel)
@@ -252,7 +376,7 @@ pub(crate) fn run(
         })
         .collect();
     let done = AtomicUsize::new(0);
-    let outcomes: Vec<FileOutcome> = files
+    let outcomes: Vec<(FileOutcome, Option<(String, String)>)> = files
         .par_iter()
         .filter_map(|(path, rel, kind)| {
             let count = done.fetch_add(1, Ordering::Relaxed) + 1;
@@ -260,45 +384,87 @@ pub(crate) fn run(
                 progress(count);
             }
             let text = engine::read_source(path, rel)?;
-            Some(match engines.format(path, *kind, &text) {
-                Ok(formatted) if formatted == text => FileOutcome::Clean,
-                Ok(formatted) => {
-                    let (added, removed) = line_changes(&text, &formatted);
-                    if write && let Err(error) = std::fs::write(path, &formatted) {
-                        return Some(FileOutcome::Failed(Failed {
+            let settings = match resolver.resolve(path, kind.group()) {
+                Ok(settings) => settings,
+                Err(error) => {
+                    return Some((
+                        FileOutcome::Failed(Failed {
                             path: rel.clone(),
-                            message: error.to_string(),
-                        }));
+                            message: format!("{error:#}"),
+                        }),
+                        None,
+                    ));
+                }
+            };
+            let trace = mode.trace.then(|| {
+                let source = settings
+                    .source
+                    .as_ref()
+                    .map_or_else(|| "defaults".to_owned(), |p| p.display().to_string());
+                let source = format!("{source} ({:?})", settings.origin);
+                (rel.clone(), source)
+            });
+            if settings.skip {
+                return Some((FileOutcome::Skipped, trace));
+            }
+            let outcome = match format_text(path, *kind, &text, &settings.options) {
+                Ok(formatted) => {
+                    let formatted = match mode.range {
+                        Some(span) => splice_range(&text, &formatted, span),
+                        None => formatted,
+                    };
+                    if formatted == text {
+                        FileOutcome::Clean
+                    } else {
+                        changed(path, rel, &text, &formatted, mode)
                     }
-                    FileOutcome::Changed(Changed {
-                        path: rel.clone(),
-                        added,
-                        removed,
-                    })
                 }
                 Err(error) => FileOutcome::Failed(Failed {
                     path: rel.clone(),
                     message: format!("{error:#}"),
                 }),
-            })
+            };
+            Some((outcome, trace))
         })
         .collect();
     progress(files.len());
     let mut report = Report {
-        files: files.len(),
+        notes: resolver.notes(),
         ..Report::default()
     };
-    for outcome in outcomes {
+    for (outcome, trace) in outcomes {
+        report.sources.extend(trace);
         match outcome {
+            FileOutcome::Skipped => continue,
             FileOutcome::Clean => {}
             FileOutcome::Changed(changed) => report.changed.push(changed),
             FileOutcome::Failed(failed) => report.failed.push(failed),
         }
+        report.files += 1;
     }
     report.changed.sort_by(|a, b| a.path.cmp(&b.path));
     report.failed.sort_by(|a, b| a.path.cmp(&b.path));
+    report.sources.sort();
     report.duration = started.elapsed();
     Ok(report)
+}
+
+fn changed(path: &Path, rel: &str, text: &str, formatted: &str, mode: &Mode) -> FileOutcome {
+    let (added, removed) = line_changes(text, formatted);
+    if mode.write
+        && let Err(error) = std::fs::write(path, formatted)
+    {
+        return FileOutcome::Failed(Failed {
+            path: rel.to_owned(),
+            message: error.to_string(),
+        });
+    }
+    FileOutcome::Changed(Changed {
+        path: rel.to_owned(),
+        added,
+        removed,
+        diff: mode.diff.then(|| unified_diff(rel, text, formatted)),
+    })
 }
 
 #[cfg(test)]

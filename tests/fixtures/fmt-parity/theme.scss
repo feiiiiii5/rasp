@@ -1,0 +1,4 @@
+$colors:(primary:#336699,secondary:#999,danger:#c00);
+@mixin button($color){background:$color;&:hover{background:darken($color,10%)}}
+@each $name,$color in $colors{.btn-#{$name}{@include button($color)}}
+.nav{ul{margin:0;padding:0;li{display:inline-block;a{padding:4px}}}}

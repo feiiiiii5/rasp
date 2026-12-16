@@ -2,6 +2,7 @@
 import Docs from "../../../layouts/Docs.astro";
 import { commandGuides } from "../../../data/commands";
 import { reference } from "../../../data/site";
+import { biomeOptions, engines, parity, prettierOptions, sources } from "../../../data/fmt";
 
 export function getStaticPaths() {
   return reference.commands.map((command) => ({ params: { name: command.name }, props: { command } }));
@@ -31,5 +32,41 @@ const link = related[command.name];
   )}
   <h2>Usage</h2>
   <pre><code>{command.help}</code></pre>
+  {command.name === "fmt" && (
+    <>
+      <h2>Engines</h2>
+      <table>
+        <thead><tr><th>Files</th><th>Engine</th></tr></thead>
+        <tbody>{engines.map((row) => <tr><td>{row.files}</td><td><code>{row.engine}</code></td></tr>)}</tbody>
+      </table>
+      <h2>Configuration</h2>
+      <p>Settings are resolved per file from the nearest config, lowest to highest precedence:</p>
+      <ol>{[...sources].reverse().map((source) => <li>{source}</li>)}</ol>
+      <p><code>--config</code> takes a rasp.toml or a Prettier or Biome config that then applies to every file, and <code>--no-config</code> uses the defaults only.</p>
+      <h3>Prettier options</h3>
+      <table>
+        <thead><tr><th>Option</th><th>Supported by</th></tr></thead>
+        <tbody>{prettierOptions.map((row) => <tr><td><code>{row.option}</code></td><td>{row.support}</td></tr>)}</tbody>
+      </table>
+      <h3>Biome formatter options</h3>
+      <table>
+        <thead><tr><th>Option</th><th>Handling</th></tr></thead>
+        <tbody>{biomeOptions.map((row) => <tr><td><code>{row.option}</code></td><td>{row.support}</td></tr>)}</tbody>
+      </table>
+      <p>Python files go straight to <code>ruff format</code>, so every ruff flag works and the output matches ruff exactly. For the other languages, <code>--range START-END</code> (ruff syntax, lines) and <code>--range-start</code>/<code>--range-end</code> (bytes) format the whole file and keep only the changed lines that touch the range, since none of the web engines format a range natively.</p>
+      <h2>Parity</h2>
+      <p>Measured by <code>scripts/fmt-parity.mjs</code> over {parity.corpus}: a file matches when rasp's output is byte for byte what Prettier {parity.prettier} prints with default options, or what Biome {parity.biome} prints with a default biome.json.</p>
+      <table>
+        <thead><tr><th>Language</th><th>Files</th><th>Same as Prettier</th></tr></thead>
+        <tbody>{Object.entries(parity.againstPrettier).map(([language, row]) => <tr><td>{language}</td><td>{row.files}</td><td>{row.percent}%</td></tr>)}</tbody>
+      </table>
+      {parity.againstBiome && (
+        <table>
+          <thead><tr><th>Language</th><th>Files</th><th>Same as Biome</th></tr></thead>
+          <tbody>{Object.entries(parity.againstBiome).map(([language, row]) => <tr><td>{language}</td><td>{row.files}</td><td>{row.percent}%</td></tr>)}</tbody>
+        </table>
+      )}
+    </>
+  )}
   {link && <p>See also: <a href={link.href}>{link.label}</a>.</p>}
 </Docs>
