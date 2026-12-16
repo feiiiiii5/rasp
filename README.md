@@ -1,0 +1,58 @@
+# rasp
+
+One fast binary that keeps any project clean. rasp walks your repository in parallel and runs native policy checks across every language: em-dashes, code comments, committed secrets, conflict markers, invisible Unicode, debug leftovers, whitespace, line endings, file budgets and broken JSON or TOML.
+
+## Install
+
+| Channel | Command | Status |
+| --- | --- | --- |
+| Shell (macOS, Linux) | `curl -fsSL https://raw.githubusercontent.com/pulkitxm/rasp/main/install.sh \| sh` | available with the first release |
+| PowerShell (Windows) | `irm https://raw.githubusercontent.com/pulkitxm/rasp/main/install.ps1 \| iex` | available with the first release |
+| Cargo | `cargo install rasp-cli` | coming |
+| cargo-binstall | `cargo binstall rasp-cli` | coming |
+| Homebrew | `brew install pulkitxm/tap/rasp` | coming |
+| npm | `npm i -g @pulkitxm/rasp` | coming |
+| PyPI | `pipx install rasp-cli` | coming |
+| Scoop | `scoop install rasp` | coming |
+| WinGet | `winget install Pulkitxm.Rasp` | coming |
+| AUR | `yay -S rasp-bin` | coming |
+| Docker | `docker run --rm -v "$PWD:/src" -w /src pulkitxm/rasp` | coming |
+
+The install scripts verify the download against the release `SHA256SUMS` and install to `~/.rasp/bin`. Set `RASP_INSTALL_DIR` to choose another directory, or `RASP_VERSION` (such as `v0.1.0`) to pin a release.
+
+## Usage
+
+- `rasp` checks the project.
+- `rasp --fix` applies safe fixes in place.
+- `rasp --changed` checks files changed since HEAD, plus untracked files.
+- `rasp --staged` checks staged files only.
+- `rasp --format sarif` picks the output: pretty, compact, json, sarif or github.
+- `rasp explain no-em-dash` explains one rule.
+- `rasp schema` prints the JSON Schema for `rasp.toml`.
+
+## Rules
+
+`rasp rules` lists every rule with its default and strict levels:
+
+```text
+no-em-dash            warning  error     fix  Forbids the em-dash character (U+2014) in code, docs and strings
+no-comments           off      error          Forbids code comments in every language, except machine-read directives and license blocks
+secrets               error    error          Finds committed API keys, tokens and private keys
+conflict-markers      error    error          Finds leftover git merge conflict markers
+invisible-unicode     error    error     fix  Finds bidi control and zero-width characters (Trojan Source)
+debug-leftovers       warning  error          Finds console.log, debugger, dbg!, breakpoint() and pdb leftovers
+trailing-whitespace   warning  error     fix  Finds spaces and tabs at the end of lines
+final-newline         warning  error     fix  Requires text files to end with exactly one newline
+no-crlf               off      error     fix  Forbids Windows CRLF line endings
+max-lines             off      warning        Keeps files under a line budget (option: max, default 800)
+max-file-size         warning  error          Keeps text files under a byte budget (option: max_bytes, default 1 MiB)
+json-syntax           error    error          Reports JSON files that do not parse
+toml-syntax           error    error          Reports TOML files that do not parse
+lockfile-conflict     error    error          Reports directories with lockfiles from more than one package manager
+todo-comments         off      warning        Finds TODO, FIXME, XXX and HACK markers
+no-smart-quotes       off      warning   fix  Forbids curly quotes in code files
+```
+
+## License
+
+MIT

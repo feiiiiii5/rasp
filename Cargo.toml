@@ -18,9 +18,12 @@ name = "rasp"
 path = "src/main.rs"
 
 [package.metadata.binstall]
-pkg-fmt = "tgz"
-pkg-url = "{ repo }/releases/download/v{ version }/rasp-{ target }.tar.gz"
+pkg-fmt = "txz"
+pkg-url = "{ repo }/releases/download/v{ version }/rasp-{ target }{ archive-suffix }"
 bin-dir = "rasp{ binary-ext }"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"
 
 [dependencies]
 anyhow = "1.0"
