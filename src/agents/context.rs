@@ -144,16 +144,14 @@ fn summarize(root: &Path, config: &Config) -> ConfigSummary {
 }
 
 fn top_level_dirs(root: &Path) -> Vec<String> {
-    let mut dirs: Vec<String> = std::fs::read_dir(root)
-        .map(|entries| {
-            entries
-                .filter_map(Result::ok)
-                .filter(|entry| entry.file_type().is_ok_and(|t| t.is_dir()))
-                .map(|entry| entry.file_name().to_string_lossy().into_owned())
-                .filter(|name| !name.starts_with('.') && !DEFAULT_EXCLUDES.contains(&name.as_str()))
-                .collect()
-        })
-        .unwrap_or_default();
+    let mut dirs: Vec<String> = std::fs::read_dir(root).map_or_default(|entries| {
+        entries
+            .filter_map(Result::ok)
+            .filter(|entry| entry.file_type().is_ok_and(|t| t.is_dir()))
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .filter(|name| !name.starts_with('.') && !DEFAULT_EXCLUDES.contains(&name.as_str()))
+            .collect()
+    });
     dirs.sort_unstable();
     dirs.truncate(MAX_DIRS);
     dirs

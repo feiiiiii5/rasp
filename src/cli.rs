@@ -11,10 +11,13 @@ use crate::config;
 use crate::diagnostic::Severity;
 use crate::engine::{self, Request};
 use crate::files::{self, FilesArgs};
+use crate::fmt;
+use crate::lint;
 use crate::loc::{self, LocArgs};
 use crate::output::{self, Format};
 use crate::progress::Spinner;
 use crate::rules::{self, CATALOG};
+use crate::spell;
 use crate::style::Style;
 
 #[derive(Debug, Parser)]
@@ -43,6 +46,12 @@ enum Command {
     },
     #[command(about = "Explain one rule")]
     Explain { rule: String },
+    #[command(about = "Format files with the bundled formatters")]
+    Fmt(FmtArgs),
+    #[command(about = "Lint files with the bundled linters")]
+    Lint(CheckArgs),
+    #[command(about = "Find misspelled words")]
+    Spell(CheckArgs),
     #[command(about = "Print the JSON Schema for rasp.toml")]
     Schema,
     #[command(about = "Run an MCP server over stdio for coding agents")]
@@ -80,6 +89,22 @@ enum Command {
 }
 
 #[derive(Debug, Args, Clone)]
+pub(crate) struct FmtArgs {
+    #[arg(help = "Files or directories to format, defaults to the project root")]
+    paths: Vec<PathBuf>,
+    #[arg(long, help = "Report unformatted files without writing them")]
+    check: bool,
+    #[arg(long, num_args = 0..=1, default_missing_value = "HEAD", value_name = "REF", help = "Only format files changed since REF (default HEAD) plus untracked files")]
+    changed: Option<String>,
+    #[arg(long, help = "Only format files staged in git")]
+    staged: bool,
+    #[arg(long, help = "Path to a rasp.toml")]
+    config: Option<PathBuf>,
+    #[arg(long, short, help = "Print only the summary line")]
+    quiet: bool,
+}
+
+#[derive(Debug, Args, Clone)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "independent CLI flags map naturally to bools"
@@ -112,8 +137,11 @@ pub(crate) struct CheckArgs {
 pub(crate) fn run() -> Result<ExitCode> {
     let cli = Cli::parse();
     match cli.command {
-        None => check(&cli.check),
-        Some(Command::Check(args)) => check(&args),
+        None => diagnose(&cli.check, "checking files", engine::run),
+        Some(Command::Check(args)) => diagnose(&args, "checking files", engine::run),
+        Some(Command::Lint(args)) => diagnose(&args, "linting files", lint::run),
+        Some(Command::Spell(args)) => diagnose(&args, "spell checking", spell::run),
+        Some(Command::Fmt(args)) => format_files(&args),
         Some(Command::Rules { json }) => list_rules(json),
         Some(Command::Explain { rule }) => explain(&rule),
         Some(Command::Mcp) => agents::mcp::serve(),
@@ -173,19 +201,19 @@ pub(crate) fn git_toplevel(dir: &Path) -> Result<PathBuf> {
     ))
 }
 
-fn selection(root: &Path, args: &CheckArgs) -> Result<Option<HashSet<PathBuf>>> {
-    if !args.staged && args.changed.is_none() {
+fn selection(root: &Path, staged: bool, changed: Option<&str>) -> Result<Option<HashSet<PathBuf>>> {
+    if !staged && changed.is_none() {
         return Ok(None);
     }
     let top = git_toplevel(root)?;
     let mut files = Vec::new();
-    if args.staged {
+    if staged {
         files.extend(git_files(
             &top,
             &["diff", "--cached", "--name-only", "--diff-filter=d"],
         )?);
     }
-    if let Some(base) = &args.changed {
+    if let Some(base) = changed {
         files.extend(git_files(
             &top,
             &["diff", "--name-only", "--diff-filter=d", base],
@@ -203,12 +231,24 @@ fn selection(root: &Path, args: &CheckArgs) -> Result<Option<HashSet<PathBuf>>> 
     ))
 }
 
-fn check(args: &CheckArgs) -> Result<ExitCode> {
+#[derive(Debug)]
+struct Scope {
+    root: PathBuf,
+    config: config::Config,
+    paths: Vec<PathBuf>,
+    only: Option<HashSet<PathBuf>>,
+}
+
+fn scope(
+    config_path: Option<&Path>,
+    paths: &[PathBuf],
+    staged: bool,
+    changed: Option<&str>,
+) -> Result<Scope> {
     let cwd = std::env::current_dir()?.canonicalize()?;
-    let loaded = config::load(&cwd, args.config.as_deref())?;
+    let loaded = config::load(&cwd, config_path)?;
     let root = loaded.root.canonicalize().unwrap_or(loaded.root);
-    let paths = args
-        .paths
+    let paths = paths
         .iter()
         .map(|p| {
             cwd.join(p)
@@ -216,7 +256,24 @@ fn check(args: &CheckArgs) -> Result<ExitCode> {
                 .with_context(|| format!("no such path {}", p.display()))
         })
         .collect::<Result<Vec<_>>>()?;
-    let only = selection(&root, args)?;
+    let only = selection(&root, staged, changed)?;
+    Ok(Scope {
+        root,
+        config: loaded.config,
+        paths,
+        only,
+    })
+}
+
+type Engine = fn(&Request<'_>, &(dyn Fn(usize) + Sync)) -> Result<engine::Outcome>;
+
+fn diagnose(args: &CheckArgs, label: &str, run: Engine) -> Result<ExitCode> {
+    let scope = scope(
+        args.config.as_deref(),
+        &args.paths,
+        args.staged,
+        args.changed.as_deref(),
+    )?;
     let format = args.format.unwrap_or_else(|| {
         if std::env::var_os("GITHUB_ACTIONS").is_some() {
             Format::Github
@@ -224,25 +281,53 @@ fn check(args: &CheckArgs) -> Result<ExitCode> {
             Format::Pretty
         }
     });
-    let spinner = Spinner::start("checking files", format == Format::Pretty && !args.quiet);
+    let spinner = Spinner::start(label, format == Format::Pretty && !args.quiet);
     let request = Request {
-        root: &root,
-        config: &loaded.config,
-        paths,
-        only,
+        root: &scope.root,
+        config: &scope.config,
+        paths: scope.paths,
+        only: scope.only,
         fix: args.fix,
         rule_filter: args.rules.clone(),
     };
-    let outcome = engine::run(&request, &|done| spinner.files(done))?;
+    let outcome = run(&request, &|done| spinner.files(done))?;
     spinner.finish();
     let mut out = std::io::stdout().lock();
     if args.quiet {
         output::summary(&mut out, &outcome, Style::stdout())?;
     } else {
-        output::render(&mut out, format, &outcome, &root.to_string_lossy())?;
+        output::render(&mut out, format, &outcome, &scope.root.to_string_lossy())?;
     }
     let failed = outcome.count(Severity::Error) > 0
         || (args.deny_warnings && outcome.count(Severity::Warn) > 0);
+    Ok(if failed {
+        ExitCode::from(1)
+    } else {
+        ExitCode::SUCCESS
+    })
+}
+
+fn format_files(args: &FmtArgs) -> Result<ExitCode> {
+    let scope = scope(
+        args.config.as_deref(),
+        &args.paths,
+        args.staged,
+        args.changed.as_deref(),
+    )?;
+    let spinner = Spinner::start("formatting files", !args.quiet);
+    let request = Request {
+        root: &scope.root,
+        config: &scope.config,
+        paths: scope.paths,
+        only: scope.only,
+        fix: false,
+        rule_filter: Vec::new(),
+    };
+    let report = fmt::run(&request, !args.check, &|done| spinner.files(done))?;
+    spinner.finish();
+    let mut out = std::io::stdout().lock();
+    output::fmt_report(&mut out, &report, args.check, args.quiet, Style::stdout())?;
+    let failed = !report.failed.is_empty() || (args.check && !report.changed.is_empty());
     Ok(if failed {
         ExitCode::from(1)
     } else {

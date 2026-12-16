@@ -288,3 +288,57 @@ pub(crate) fn github(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
     }
     Ok(())
 }
+
+pub(crate) fn fmt_report(
+    out: &mut dyn Write,
+    report: &crate::fmt::Report,
+    check: bool,
+    quiet: bool,
+    style: Style,
+) -> Result<()> {
+    if !quiet {
+        for changed in &report.changed {
+            let verb = if check { "would reformat" } else { "formatted" };
+            writeln!(
+                out,
+                "{} {}  {} {}",
+                style.dim(verb),
+                style.bold(&changed.path),
+                style.green(&format!("+{}", changed.added)),
+                style.red(&format!("-{}", changed.removed))
+            )?;
+        }
+        for failed in &report.failed {
+            writeln!(
+                out,
+                "{} {}  {}",
+                style.red("failed"),
+                style.bold(&failed.path),
+                style.dim(&failed.message)
+            )?;
+        }
+    }
+    let changed = report.changed.len();
+    let failed = report.failed.len();
+    let mark = if failed > 0 || (check && changed > 0) {
+        style.red("✗")
+    } else {
+        style.green("✓")
+    };
+    let mut line = if check {
+        format!("{mark} {} need formatting", plural(changed, "file"))
+    } else {
+        format!("{mark} formatted {}", plural(changed, "file"))
+    };
+    if failed > 0 {
+        _ = write!(line, ", {} could not be parsed", plural(failed, "file"));
+    }
+    writeln!(out, "{line}")?;
+    writeln!(
+        out,
+        "{} {}",
+        style.dim(&format!("Scanned {} in", plural(report.files, "file"))),
+        style.bold(&style.cyan(&duration(report.duration)))
+    )?;
+    Ok(())
+}

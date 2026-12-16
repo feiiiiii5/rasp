@@ -128,6 +128,8 @@ struct OverrideCompiled {
 #[derive(Debug)]
 pub(crate) struct Plan {
     levels: BTreeMap<&'static str, Severity>,
+    engine_levels: BTreeMap<String, Severity>,
+    rule_filter: Vec<String>,
     overrides: Vec<OverrideCompiled>,
     custom: Vec<CustomCompiled>,
     options: Options,
@@ -177,8 +179,16 @@ impl Plan {
                 })
             })
             .collect::<Result<Vec<_>>>()?;
+        let engine_levels = config
+            .rules
+            .iter()
+            .filter(|(id, _)| rules::meta(id).is_none())
+            .filter_map(|(id, setting)| setting.level().map(|level| (id.clone(), level)))
+            .collect();
         Ok(Self {
             levels,
+            engine_levels,
+            rule_filter: rule_filter.to_vec(),
             overrides,
             custom,
             options: Options::from_config(config),
@@ -189,6 +199,28 @@ impl Plan {
         let mut level = self.levels.get(rule).copied().unwrap_or(Severity::Off);
         for o in &self.overrides {
             if let Some(l) = o.rules.get(rule)
+                && o.files.is_match(path)
+            {
+                level = *l;
+            }
+        }
+        level
+    }
+
+    pub(crate) fn engine_level(&self, rule: &str, path: &str) -> Severity {
+        let family = rule.split_once('/').map_or(rule, |(family, _)| family);
+        let keys = [rule, family];
+        if !self.rule_filter.is_empty()
+            && !self.rule_filter.iter().any(|r| keys.contains(&r.as_str()))
+        {
+            return Severity::Off;
+        }
+        let mut level = keys
+            .iter()
+            .find_map(|key| self.engine_levels.get(*key).copied())
+            .unwrap_or(Severity::Error);
+        for o in &self.overrides {
+            if let Some(l) = keys.iter().find_map(|key| o.rules.get(*key))
                 && o.files.is_match(path)
             {
                 level = *l;
@@ -324,13 +356,39 @@ fn skip_by_name(rel: &str) -> bool {
         .is_some_and(|(_, ext)| BINARY_EXTENSIONS.contains(&ext))
 }
 
-pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> Result<Outcome> {
-    let started = Instant::now();
-    let plan = Plan::new(request.config, &request.rule_filter)?;
+pub(crate) fn sort(diagnostics: &mut [Diagnostic]) {
+    diagnostics.sort_by(|a, b| {
+        (&a.path, a.line, a.column, &a.rule).cmp(&(&b.path, b.line, b.column, &b.rule))
+    });
+}
+
+pub(crate) fn select_files(request: &Request<'_>) -> Result<Vec<PathBuf>> {
     let mut files = collect_files(request.root, &request.paths, request.config)?;
     if let Some(only) = &request.only {
         files.retain(|path| only.contains(path));
     }
+    Ok(files)
+}
+
+pub(crate) fn read_source(path: &Path, rel: &str) -> Option<String> {
+    if skip_by_name(rel) {
+        return None;
+    }
+    decode(std::fs::read(path).ok()?)
+}
+
+fn decode(bytes: Vec<u8>) -> Option<String> {
+    let probe = bytes.get(..bytes.len().min(8192)).unwrap_or(&[]);
+    if memchr::memchr(0, probe).is_some() {
+        return None;
+    }
+    String::from_utf8(bytes).ok()
+}
+
+pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> Result<Outcome> {
+    let started = Instant::now();
+    let plan = Plan::new(request.config, &request.rule_filter)?;
+    let files = select_files(request)?;
     let checked = AtomicUsize::new(0);
     let fixed_files = AtomicUsize::new(0);
     let fixes_applied = AtomicUsize::new(0);
@@ -356,9 +414,7 @@ pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> R
         })
         .collect();
     diagnostics.extend(lockfile_conflicts(request.root, &files, &plan));
-    diagnostics.sort_by(|a, b| {
-        (&a.path, a.line, a.column, &a.rule).cmp(&(&b.path, b.line, b.column, &b.rule))
-    });
+    sort(&mut diagnostics);
     progress(files.len());
     Ok(Outcome {
         diagnostics,
@@ -406,12 +462,7 @@ fn check_file(path: &Path, rel: &str, plan: &Plan, fix: bool) -> Option<FileResu
             fixes: 0,
         });
     }
-    let bytes = std::fs::read(path).ok()?;
-    let probe = bytes.get(..bytes.len().min(8192)).unwrap_or(&[]);
-    if memchr::memchr(0, probe).is_some() {
-        return None;
-    }
-    let text = String::from_utf8(bytes).ok()?;
+    let text = decode(std::fs::read(path).ok()?)?;
     let lang = Lang::detect(rel);
     let mut found = analyze(rel, &text, lang, plan);
     let mut fixes = 0;
@@ -428,17 +479,27 @@ fn check_file(path: &Path, rel: &str, plan: &Plan, fix: bool) -> Option<FileResu
             }
         }
     }
-    let index = LineIndex::new(&current);
-    let suppressed = suppressions(&current, &index);
+    diagnostics.extend(to_diagnostics(rel, &current, found));
+    Some(FileResult { diagnostics, fixes })
+}
+
+pub(crate) fn to_diagnostics(
+    rel: &str,
+    text: &str,
+    found: Vec<(String, Severity, Finding)>,
+) -> Vec<Diagnostic> {
+    let index = LineIndex::new(text);
+    let suppressed = suppressions(text, &index);
+    let mut diagnostics = Vec::with_capacity(found.len());
     for (rule, severity, finding) in found {
-        let (line, column) = index.position(&current, finding.start);
-        let (end_line, end_column) = index.position(&current, finding.end);
+        let (line, column) = index.position(text, finding.start);
+        let (end_line, end_column) = index.position(text, finding.end);
         if is_suppressed(&suppressed, line, &rule) {
             continue;
         }
         let source = Some(
             index
-                .line_text(&current, line)
+                .line_text(text, line)
                 .chars()
                 .take(240)
                 .collect::<String>(),
@@ -456,7 +517,7 @@ fn check_file(path: &Path, rel: &str, plan: &Plan, fix: bool) -> Option<FileResu
             source,
         });
     }
-    Some(FileResult { diagnostics, fixes })
+    diagnostics
 }
 
 fn analyze(rel: &str, text: &str, lang: Lang, plan: &Plan) -> Vec<(String, Severity, Finding)> {

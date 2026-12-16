@@ -36,6 +36,8 @@ jobs:
           targets: ${{ matrix.target }}
       - if: contains(matrix.target, 'musl')
         run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - run: cargo build --release --locked --target ${{ matrix.target }}
       - name: Package
         shell: bash

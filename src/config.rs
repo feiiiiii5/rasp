@@ -81,6 +81,127 @@ const fn default_error() -> Severity {
     Severity::Error
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum QuoteStyle {
+    Double,
+    Single,
+}
+
+#[derive(Debug, Clone, Copy, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FmtSettings {
+    pub(crate) line_width: Option<u16>,
+    pub(crate) indent_width: Option<u8>,
+    pub(crate) use_tabs: Option<bool>,
+    pub(crate) quote_style: Option<QuoteStyle>,
+}
+
+impl FmtSettings {
+    const fn or(self, fallback: Self) -> Self {
+        Self {
+            line_width: match self.line_width {
+                Some(v) => Some(v),
+                None => fallback.line_width,
+            },
+            indent_width: match self.indent_width {
+                Some(v) => Some(v),
+                None => fallback.indent_width,
+            },
+            use_tabs: match self.use_tabs {
+                Some(v) => Some(v),
+                None => fallback.use_tabs,
+            },
+            quote_style: match self.quote_style {
+                Some(v) => Some(v),
+                None => fallback.quote_style,
+            },
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FmtConfig {
+    pub(crate) line_width: Option<u16>,
+    pub(crate) indent_width: Option<u8>,
+    pub(crate) use_tabs: Option<bool>,
+    pub(crate) quote_style: Option<QuoteStyle>,
+    #[serde(default)]
+    pub(crate) python: FmtSettings,
+    #[serde(default)]
+    pub(crate) javascript: FmtSettings,
+    #[serde(default)]
+    pub(crate) json: FmtSettings,
+    #[serde(default)]
+    pub(crate) markdown: FmtSettings,
+    #[serde(default)]
+    pub(crate) css: FmtSettings,
+    #[serde(default)]
+    pub(crate) html: FmtSettings,
+    #[serde(default)]
+    pub(crate) yaml: FmtSettings,
+    #[serde(default)]
+    pub(crate) toml: FmtSettings,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct FmtStyle {
+    pub(crate) line_width: u16,
+    pub(crate) indent_width: u8,
+    pub(crate) use_tabs: bool,
+    pub(crate) quote_style: QuoteStyle,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum FmtSection {
+    Python,
+    JavaScript,
+    Json,
+    Markdown,
+    Css,
+    Html,
+    Yaml,
+    Toml,
+}
+
+impl FmtConfig {
+    pub(crate) const fn style(&self, section: FmtSection) -> FmtStyle {
+        let (specific, line_width, indent_width) = match section {
+            FmtSection::Python => (self.python, 88, 4),
+            FmtSection::JavaScript => (self.javascript, 80, 2),
+            FmtSection::Json => (self.json, 80, 2),
+            FmtSection::Markdown => (self.markdown, 80, 2),
+            FmtSection::Css => (self.css, 80, 2),
+            FmtSection::Html => (self.html, 80, 2),
+            FmtSection::Yaml => (self.yaml, 80, 2),
+            FmtSection::Toml => (self.toml, 80, 2),
+        };
+        let global = FmtSettings {
+            line_width: self.line_width,
+            indent_width: self.indent_width,
+            use_tabs: self.use_tabs,
+            quote_style: self.quote_style,
+        };
+        let merged = specific.or(global);
+        FmtStyle {
+            line_width: match merged.line_width {
+                Some(v) => v,
+                None => line_width,
+            },
+            indent_width: match merged.indent_width {
+                Some(v) => v,
+                None => indent_width,
+            },
+            use_tabs: matches!(merged.use_tabs, Some(true)),
+            quote_style: match merged.quote_style {
+                Some(v) => v,
+                None => QuoteStyle::Double,
+            },
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Config {
@@ -98,6 +219,8 @@ pub(crate) struct Config {
     pub(crate) custom: Vec<CustomRule>,
     #[serde(default)]
     pub(crate) agents: Agents,
+    #[serde(default)]
+    pub(crate) fmt: FmtConfig,
     #[serde(default)]
     pub(crate) loc: crate::loc::LocConfig,
 }

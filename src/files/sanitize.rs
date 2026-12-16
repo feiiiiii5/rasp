@@ -1,7 +1,7 @@
 use std::fmt::{Display, Formatter, Write};
 
 #[inline]
-fn needs_escape(c: char) -> bool {
+const fn needs_escape(c: char) -> bool {
     if c == '\t' {
         return false;
     }

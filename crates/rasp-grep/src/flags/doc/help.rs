@@ -146,7 +146,10 @@ fn generate_long_flag(flag: &dyn Flag, out: &mut String) {
         write!(cleaned, "\n\nThis flag can be disabled with --{negated}.");
     }
     let indent = " ".repeat(8);
-    let wrapopts = textwrap::Options::new(71).word_splitter(textwrap::WordSplitter::NoHyphenation);
+    let wrapopts = textwrap::Options::new(71)
+        .wrap_algorithm(textwrap::WrapAlgorithm::FirstFit)
+        .word_separator(textwrap::WordSeparator::AsciiSpace)
+        .word_splitter(textwrap::WordSplitter::NoHyphenation);
     for (i, paragraph) in cleaned.split("\n\n").enumerate() {
         if i > 0 {
             write!(out, "\n\n");

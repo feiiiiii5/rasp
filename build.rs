@@ -9,20 +9,19 @@ const SOURCE: &str = "data/languages.json";
 fn strings(def: &Value, key: &str) -> Vec<String> {
     def.get(key)
         .and_then(Value::as_array)
-        .map(|items| {
+        .map_or_default(|items| {
             items
                 .iter()
                 .filter_map(Value::as_str)
                 .map(str::to_owned)
                 .collect()
         })
-        .unwrap_or_default()
 }
 
 fn pairs(def: &Value, key: &str) -> Vec<(String, String)> {
     def.get(key)
         .and_then(Value::as_array)
-        .map(|items| {
+        .map_or_default(|items| {
             items
                 .iter()
                 .filter_map(Value::as_array)
@@ -34,7 +33,6 @@ fn pairs(def: &Value, key: &str) -> Vec<(String, String)> {
                 })
                 .collect()
         })
-        .unwrap_or_default()
 }
 
 fn longest_first(mut items: Vec<(String, String)>) -> Vec<(String, String)> {

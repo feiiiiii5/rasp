@@ -5,7 +5,7 @@ edition = "2024"
 description = "The ripgrep search engine behind rasp grep, wired exactly as ripgrep wires it"
 repository = "https://github.com/pulkitxm/rasp"
 license = "Unlicense OR MIT"
-rust-version = "1.88"
+rust-version = "1.98"
 keywords = ["grep", "search", "regex", "ripgrep"]
 categories = ["command-line-utilities", "text-processing"]
 

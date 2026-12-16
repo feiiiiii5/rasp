@@ -35,6 +35,38 @@ The install scripts verify the download against the release `SHA256SUMS` and ins
 - `rasp explain no-em-dash` explains one rule.
 - `rasp schema` prints the JSON Schema for `rasp.toml`.
 
+## Bundled engines
+
+Formatters, linters and a spell checker are compiled into the binary and run in process on the same file walk, with no Node, Python or subprocesses.
+
+- `rasp fmt` formats files in place; `rasp fmt --check` lists unformatted files with a line diff summary and exits 1.
+- `rasp lint` runs ruff's default rules on Python and oxlint's correctness rules on JS, TS, JSX and TSX. Rule ids look like `ruff/F401` and `oxc/no-debugger`; `--fix` applies safe fixes and the output formats match `rasp check`.
+- `rasp spell` finds misspelled words with the typos dictionary; `--fix` applies unambiguous corrections.
+
+| Language | Formatter |
+| --- | --- |
+| Python | ruff |
+| JS, TS, JSX, TSX | dprint-plugin-typescript |
+| JSON, JSONC | dprint-plugin-json |
+| Markdown | dprint-plugin-markdown |
+| CSS, SCSS, Less | malva |
+| HTML, Vue, Svelte, Astro | markup_fmt |
+| YAML | pretty_yaml |
+| TOML | taplo |
+
+Formatting defaults follow Prettier (80 columns, 2 spaces, double quotes) and Black for Python (88 columns, 4 spaces). Override them in `rasp.toml`, globally or per language (`python`, `javascript`, `json`, `markdown`, `css`, `html`, `yaml`, `toml`):
+
+```toml
+[fmt]
+line_width = 100
+quote_style = "single"
+
+[fmt.python]
+line_width = 88
+```
+
+Engine rules are configured like native ones: `[rules]` accepts `"ruff/E501" = "off"` or a whole family such as `oxc = "warn"`. Each engine is a cargo feature (`python`, `js`, `json`, `markdown`, `css`, `markup`, `yaml`, `toml-fmt`, `spell`), all on by default; `cargo build --release --no-default-features` builds the lean binary.
+
 ## Coding agents
 
 `rasp init --agents` wires rasp into Claude Code. It merges hooks into `.claude/settings.json` and adds a `rasp` server to `.mcp.json`, keeping existing keys, and is safe to rerun.

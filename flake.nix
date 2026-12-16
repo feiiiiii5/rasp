@@ -61,7 +61,10 @@
               ./schema
             ];
           };
-          cargoLock.lockFile = ./Cargo.lock;
+          cargoLock = {
+            lockFile = ./Cargo.lock;
+            allowBuiltinFetchGit = true;
+          };
           doCheck = false;
           meta = {
             description = manifest.description;

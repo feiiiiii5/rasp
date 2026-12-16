@@ -58,8 +58,7 @@ fn print_trailing_slash<W: Write>(
             stdout,
             "{}",
             style
-                .map(Style::to_nu_ansi_term_style)
-                .unwrap_or_default()
+                .map_or_default(Style::to_nu_ansi_term_style)
                 .paint(&config.actual_path_separator)
         )?;
     }
@@ -134,8 +133,7 @@ fn print_entry_colorized<W: Write>(
 
         let style = ls_colors
             .style_for_indicator(Indicator::Directory)
-            .map(Style::to_nu_ansi_term_style)
-            .unwrap_or_default();
+            .map_or_default(Style::to_nu_ansi_term_style);
         let safe_parent = sanitize_for_term(&parent_str, config.interactive_terminal);
         write!(
             stdout,
@@ -148,8 +146,7 @@ fn print_entry_colorized<W: Write>(
 
     let style = entry
         .style(ls_colors)
-        .map(Style::to_nu_ansi_term_style)
-        .unwrap_or_default();
+        .map_or_default(Style::to_nu_ansi_term_style);
     let safe_basename = sanitize_for_term(
         path_str.get(offset..).unwrap_or_default(),
         config.interactive_terminal,

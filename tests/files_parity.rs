@@ -41,9 +41,8 @@ fn fd_binary() -> Option<PathBuf> {
     if let Some(path) = std::env::var_os("FD_BIN") {
         return Some(PathBuf::from(path));
     }
-    let mut candidates: Vec<PathBuf> = std::env::var_os("PATH")
-        .map(|paths| std::env::split_paths(&paths).collect())
-        .unwrap_or_default();
+    let mut candidates: Vec<PathBuf> =
+        std::env::var_os("PATH").map_or_default(|paths| std::env::split_paths(&paths).collect());
     if let Some(home) = std::env::var_os("HOME") {
         candidates.push(Path::new(&home).join(".cargo/bin"));
     }

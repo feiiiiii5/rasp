@@ -7,13 +7,11 @@ fn ripgrep() -> PathBuf {
         return PathBuf::from(path);
     }
     let name = if cfg!(windows) { "rg.exe" } else { "rg" };
-    let mut candidates: Vec<PathBuf> = std::env::var_os("PATH")
-        .map(|paths| {
-            std::env::split_paths(&paths)
-                .map(|dir| dir.join(name))
-                .collect()
-        })
-        .unwrap_or_default();
+    let mut candidates: Vec<PathBuf> = std::env::var_os("PATH").map_or_default(|paths| {
+        std::env::split_paths(&paths)
+            .map(|dir| dir.join(name))
+            .collect()
+    });
     if let Some(home) = std::env::var_os("HOME") {
         candidates.push(Path::new(&home).join(".cargo/bin").join(name));
     }

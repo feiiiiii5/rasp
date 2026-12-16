@@ -176,27 +176,25 @@ impl Options {
             .and_then(RuleSetting::options)
             .and_then(|options| options.get("allow"))
             .and_then(toml::Value::as_array)
-            .map(|values| {
+            .map_or_default(|values| {
                 values
                     .iter()
                     .filter_map(toml::Value::as_str)
                     .filter_map(|p| Regex::new(p).ok())
                     .collect()
-            })
-            .unwrap_or_default();
+            });
         let debug_allow_paths = config
             .setting("debug-leftovers")
             .and_then(RuleSetting::options)
             .and_then(|options| options.get("allow_paths"))
             .and_then(toml::Value::as_array)
-            .map(|values| {
+            .map_or_default(|values| {
                 values
                     .iter()
                     .filter_map(toml::Value::as_str)
                     .map(str::to_owned)
                     .collect()
-            })
-            .unwrap_or_default();
+            });
         Self {
             max_lines: int_option(config, "max-lines", "max")
                 .and_then(|v| usize::try_from(v).ok())
