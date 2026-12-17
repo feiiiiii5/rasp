@@ -252,7 +252,8 @@ fn collect(
     config: &Config,
     files: &[PathBuf],
     options: LintOptions,
-) -> Result<Vec<Found>> {
+    failures: &mut Vec<anyhow::Error>,
+) -> Vec<Found> {
     let mut by_linter: BTreeMap<Linter, Vec<PathBuf>> = BTreeMap::new();
     for file in files {
         if let Some(linter) = linter(file) {
@@ -261,27 +262,31 @@ fn collect(
     }
     let mut found = Vec::new();
     for (linter, files) in by_linter {
-        found.extend(match linter {
-            Linter::Shellcheck => shell::lint(root, &files)?,
-            Linter::Hadolint => docker::lint(root, &files)?,
-            Linter::Actionlint => actions::lint(root, &files)?,
-            Linter::Govet => golang::lint(root, &files)?,
-            Linter::Swiftlint => swift::lint(root, &files)?,
-            Linter::Ktlint => kotlin::lint(root, &files)?,
-            Linter::Dart => dart::lint(root, &files)?,
-            Linter::Clippy => rust::lint(root, &files)?,
-            Linter::Buf => proto::lint(root, &files)?,
-            Linter::Mago => php::lint(root, &files)?,
-            Linter::Rubocop => ruby::lint(root, &files)?,
-            Linter::Lychee => links::lint(root, &files, &config.lint.links, options.online)?,
-            Linter::ClangTidy => cfamily::lint(root, &files, &config.lint.cpp)?,
-            Linter::Java => java::lint(root, &files, &config.lint.java)?,
-            Linter::Tflint => terraform::lint(root, &files, &config.lint.terraform)?,
+        let result = match linter {
+            Linter::Shellcheck => shell::lint(root, &files),
+            Linter::Hadolint => docker::lint(root, &files),
+            Linter::Actionlint => actions::lint(root, &files),
+            Linter::Govet => golang::lint(root, &files),
+            Linter::Swiftlint => swift::lint(root, &files),
+            Linter::Ktlint => kotlin::lint(root, &files),
+            Linter::Dart => dart::lint(root, &files),
+            Linter::Clippy => rust::lint(root, &files),
+            Linter::Buf => proto::lint(root, &files),
+            Linter::Mago => php::lint(root, &files),
+            Linter::Rubocop => ruby::lint(root, &files),
+            Linter::Lychee => links::lint(root, &files, &config.lint.links, options.online),
+            Linter::ClangTidy => cfamily::lint(root, &files, &config.lint.cpp),
+            Linter::Java => java::lint(root, &files, &config.lint.java),
+            Linter::Tflint => terraform::lint(root, &files, &config.lint.terraform),
             #[cfg(feature = "sql")]
-            Linter::Sqruff => sql::lint(root, &files)?,
-        });
+            Linter::Sqruff => sql::lint(root, &files),
+        };
+        match result {
+            Ok(items) => found.extend(items),
+            Err(error) => failures.push(error),
+        }
     }
-    Ok(found)
+    found
 }
 
 type Fixer = fn(&Path, &[PathBuf]) -> Result<usize>;
@@ -291,7 +296,7 @@ pub(crate) fn lint(
     config: &Config,
     files: &[PathBuf],
     options: LintOptions,
-) -> Result<Outcome> {
+) -> Result<(Outcome, Vec<anyhow::Error>)> {
     let fix = options.fix;
     let started = Instant::now();
     let plan = Plan::new(config, &[])?;
@@ -325,7 +330,8 @@ pub(crate) fn lint(
             }
         }
     }
-    let mut found = collect(root, config, files, options)?;
+    let mut failures = Vec::new();
+    let mut found = collect(root, config, files, options, &mut failures);
     if fix {
         let mut edits: BTreeMap<String, Vec<Fix>> = BTreeMap::new();
         for item in &mut found {
@@ -347,7 +353,8 @@ pub(crate) fn lint(
             }
         }
         if outcome.files_fixed > 0 {
-            found = collect(root, config, files, options)?;
+            failures.clear();
+            found = collect(root, config, files, options, &mut failures);
         }
     }
     let mut texts: BTreeMap<String, (String, LineIndex)> = BTreeMap::new();
@@ -381,7 +388,7 @@ pub(crate) fn lint(
     engine::sort(&mut outcome.diagnostics);
     outcome.files_checked = files.iter().filter(|f| linter(f).is_some()).count();
     outcome.duration = started.elapsed();
-    Ok(outcome)
+    Ok((outcome, failures))
 }
 
 #[derive(Debug, Clone, Copy)]
