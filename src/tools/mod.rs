@@ -1,5 +1,6 @@
 mod actions;
 mod docker;
+mod golang;
 pub(crate) mod managed;
 pub(crate) mod shell;
 #[cfg(feature = "sql")]
@@ -20,6 +21,7 @@ use crate::engine::{self, Outcome, Plan};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Formatter {
     Shfmt,
+    Gofmt,
     #[cfg(feature = "sql")]
     Sqruff,
 }
@@ -29,6 +31,7 @@ pub(crate) enum Linter {
     Shellcheck,
     Hadolint,
     Actionlint,
+    Govet,
     #[cfg(feature = "sql")]
     Sqruff,
 }
@@ -85,6 +88,9 @@ pub(crate) fn formatter(name: &str) -> Option<Formatter> {
     if sql::is_sql(name) {
         return Some(Formatter::Sqruff);
     }
+    if golang::is_go(name) {
+        return Some(Formatter::Gofmt);
+    }
     shell::is_shell(name).then_some(Formatter::Shfmt)
 }
 
@@ -96,6 +102,7 @@ pub(crate) fn format(
 ) -> Result<String> {
     match formatter {
         Formatter::Shfmt => shell::format(path, text, &config.shell),
+        Formatter::Gofmt => golang::format(path, text, &config.go),
         #[cfg(feature = "sql")]
         Formatter::Sqruff => sql::format(path, text),
     }
@@ -108,6 +115,9 @@ pub(crate) fn linter(path: &Path) -> Option<Linter> {
     let name = path.file_name()?.to_str()?;
     if shell::is_shell(name) {
         return Some(Linter::Shellcheck);
+    }
+    if golang::is_go(name) || golang::is_go_mod(name) {
+        return Some(Linter::Govet);
     }
     #[cfg(feature = "sql")]
     if sql::is_sql(name) {
@@ -139,6 +149,7 @@ fn collect(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
             Linter::Shellcheck => shell::lint(root, &files)?,
             Linter::Hadolint => docker::lint(root, &files)?,
             Linter::Actionlint => actions::lint(root, &files)?,
+            Linter::Govet => golang::lint(root, &files)?,
             #[cfg(feature = "sql")]
             Linter::Sqruff => sql::lint(root, &files)?,
         });
@@ -234,6 +245,10 @@ const ECOSYSTEMS: &[Ecosystem] = &[
         tools: &[&docker::HADOLINT],
     },
     Ecosystem {
+        name: "go",
+        tools: &[&golang::GOFMT],
+    },
+    Ecosystem {
         name: "github-actions",
         tools: &[&actions::ACTIONLINT, &shell::SHELLCHECK],
     },
@@ -244,6 +259,7 @@ fn ecosystem(path: &Path) -> Option<&'static str> {
         Linter::Shellcheck => "shell",
         Linter::Hadolint => "dockerfile",
         Linter::Actionlint => "github-actions",
+        Linter::Govet => "go",
         #[cfg(feature = "sql")]
         Linter::Sqruff => "sql",
     })

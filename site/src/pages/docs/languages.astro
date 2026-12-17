@@ -12,7 +12,7 @@ import Docs from "../../layouts/Docs.astro";
     <tbody>
       <tr><td><code>RASP_TOOLS_DIR</code></td><td>Cache directory for managed tools</td></tr>
       <tr><td><code>RASP_OFFLINE</code></td><td>Never download; fail when a tool is not cached</td></tr>
-      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code>, <code>RASP_HADOLINT</code>, <code>RASP_ACTIONLINT</code></td><td>Use this binary instead of the managed one</td></tr>
+      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code>, <code>RASP_HADOLINT</code>, <code>RASP_ACTIONLINT</code>, <code>RASP_GOFMT</code></td><td>Use this binary instead of the managed one</td></tr>
     </tbody>
   </table>
   <p><code>rasp init</code> with no flags lists the ecosystems it finds in the project and installs their pinned tools, so CI can cache them.</p>
@@ -62,6 +62,13 @@ exclude_rules = LT05
 [sqruff:rules:capitalisation.keywords]
 capitalisation_policy = upper</code></pre>
   <p>Levels set in <code>[rules]</code>, such as <code>"sqruff/LT01" = "warn"</code> or <code>sqruff = "off"</code>, apply on top. Build without the <code>sql</code> cargo feature to leave sqruff out.</p>
+
+  <h2>Go</h2>
+  <p><code>rasp fmt</code> formats <code>.go</code> files with gofmt from Go 1.27.5, extracted from the official Go release and checksum-verified, so the output is byte for byte gofmt's. <code>[fmt.go]</code> takes <code>simplify = true</code>, the same as <code>gofmt -s</code>. A syntax error fails the file, as it does with gofmt.</p>
+  <p>When a Go toolchain is on <code>PATH</code> (or named by <code>RASP_GO</code>), <code>rasp lint</code> runs <code>go vet</code> in every module that holds a linted file and reports each finding as <code>govet/printf</code>, <code>govet/assign</code> and so on, and runs <code>go mod tidy -diff</code> to report an untidy <code>go.mod</code> or <code>go.sum</code> as <code>gomod/tidy</code>. Vet needs the module's dependencies, so it uses your toolchain and module cache rather than a managed copy.</p>
+  <pre><code>[rules]
+"govet/composites" = "off"
+gomod = "warn"</code></pre>
 
   <h2>Parity</h2>
   <p>CI downloads each official tool independently and checks that <code>rasp fmt</code> writes the same bytes and <code>rasp lint</code> reports the same findings, at the same positions, on Linux, macOS and Windows.</p>

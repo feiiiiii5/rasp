@@ -116,6 +116,8 @@ pub(crate) struct FmtConfig {
     #[serde(default)]
     pub(crate) shell: FmtTable,
     #[serde(default)]
+    pub(crate) go: FmtTable,
+    #[serde(default)]
     pub(crate) overrides: Vec<FmtOverride>,
     #[serde(flatten)]
     pub(crate) options: FmtTable,
