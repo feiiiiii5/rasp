@@ -61,6 +61,9 @@ pub(crate) enum Linter {
     Mago,
     Rubocop,
     Lychee,
+    ClangTidy,
+    Java,
+    Tflint,
     #[cfg(feature = "sql")]
     Sqruff,
 }
@@ -212,6 +215,15 @@ pub(crate) fn linter(path: &Path) -> Option<Linter> {
     if links::is_markdown(name) {
         return Some(Linter::Lychee);
     }
+    if cfamily::is_c_family(name) {
+        return Some(Linter::ClangTidy);
+    }
+    if java::is_java(name) {
+        return Some(Linter::Java);
+    }
+    if terraform::is_terraform(name) {
+        return Some(Linter::Tflint);
+    }
     #[cfg(feature = "sql")]
     if sql::is_sql(name) {
         return Some(Linter::Sqruff);
@@ -229,7 +241,18 @@ fn configured(config: &Config, rule: &str) -> bool {
             .any(|o| keys.iter().any(|key| o.rules.contains_key(*key)))
 }
 
-fn collect(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct LintOptions {
+    pub(crate) fix: bool,
+    pub(crate) online: bool,
+}
+
+fn collect(
+    root: &Path,
+    config: &Config,
+    files: &[PathBuf],
+    options: LintOptions,
+) -> Result<Vec<Found>> {
     let mut by_linter: BTreeMap<Linter, Vec<PathBuf>> = BTreeMap::new();
     for file in files {
         if let Some(linter) = linter(file) {
@@ -250,7 +273,10 @@ fn collect(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
             Linter::Buf => proto::lint(root, &files)?,
             Linter::Mago => php::lint(root, &files)?,
             Linter::Rubocop => ruby::lint(root, &files)?,
-            Linter::Lychee => links::lint(root, &files)?,
+            Linter::Lychee => links::lint(root, &files, &config.lint.links, options.online)?,
+            Linter::ClangTidy => cfamily::lint(root, &files, &config.lint.cpp)?,
+            Linter::Java => java::lint(root, &files, &config.lint.java)?,
+            Linter::Tflint => terraform::lint(root, &files, &config.lint.terraform)?,
             #[cfg(feature = "sql")]
             Linter::Sqruff => sql::lint(root, &files)?,
         });
@@ -260,7 +286,13 @@ fn collect(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
 
 type Fixer = fn(&Path, &[PathBuf]) -> Result<usize>;
 
-pub(crate) fn lint(root: &Path, config: &Config, files: &[PathBuf], fix: bool) -> Result<Outcome> {
+pub(crate) fn lint(
+    root: &Path,
+    config: &Config,
+    files: &[PathBuf],
+    options: LintOptions,
+) -> Result<Outcome> {
+    let fix = options.fix;
     let started = Instant::now();
     let plan = Plan::new(config, &[])?;
     let mut outcome = Outcome::default();
@@ -293,7 +325,7 @@ pub(crate) fn lint(root: &Path, config: &Config, files: &[PathBuf], fix: bool) -
             }
         }
     }
-    let mut found = collect(root, files)?;
+    let mut found = collect(root, config, files, options)?;
     if fix {
         let mut edits: BTreeMap<String, Vec<Fix>> = BTreeMap::new();
         for item in &mut found {
@@ -315,7 +347,7 @@ pub(crate) fn lint(root: &Path, config: &Config, files: &[PathBuf], fix: bool) -
             }
         }
         if outcome.files_fixed > 0 {
-            found = collect(root, files)?;
+            found = collect(root, config, files, options)?;
         }
     }
     let mut texts: BTreeMap<String, (String, LineIndex)> = BTreeMap::new();
@@ -381,15 +413,15 @@ const ECOSYSTEMS: &[Ecosystem] = &[
     },
     Ecosystem {
         name: "terraform",
-        tools: &[&terraform::TERRAFORM],
+        tools: &[&terraform::TERRAFORM, &terraform::TFLINT],
     },
     Ecosystem {
         name: "c-family",
-        tools: &[&cfamily::CLANG_FORMAT],
+        tools: &[&cfamily::CLANG_FORMAT, &cfamily::CLANG_TIDY],
     },
     Ecosystem {
         name: "java",
-        tools: &[&java::GOOGLE_JAVA_FORMAT],
+        tools: &[&java::GOOGLE_JAVA_FORMAT, &java::CHECKSTYLE],
     },
     Ecosystem {
         name: "protobuf",
@@ -410,35 +442,25 @@ const ECOSYSTEMS: &[Ecosystem] = &[
 ];
 
 fn ecosystem(path: &Path) -> Option<&'static str> {
-    linter(path)
-        .map(|linter| match linter {
-            Linter::Shellcheck => "shell",
-            Linter::Hadolint => "dockerfile",
-            Linter::Actionlint => "github-actions",
-            Linter::Govet => "go",
-            Linter::Swiftlint => "swift",
-            Linter::Ktlint => "kotlin",
-            Linter::Dart => "dart",
-            Linter::Clippy => "rust",
-            Linter::Buf => "protobuf",
-            Linter::Mago => "php",
-            Linter::Rubocop => "ruby",
-            Linter::Lychee => "markdown",
-            #[cfg(feature = "sql")]
-            Linter::Sqruff => "sql",
-        })
-        .or_else(|| {
-            let name = path.file_name()?.to_str()?;
-            if terraform::is_terraform(name) {
-                Some("terraform")
-            } else if cfamily::is_c_family(name) {
-                Some("c-family")
-            } else if java::is_java(name) {
-                Some("java")
-            } else {
-                None
-            }
-        })
+    linter(path).map(|linter| match linter {
+        Linter::Shellcheck => "shell",
+        Linter::Hadolint => "dockerfile",
+        Linter::Actionlint => "github-actions",
+        Linter::Govet => "go",
+        Linter::Swiftlint => "swift",
+        Linter::Ktlint => "kotlin",
+        Linter::Dart => "dart",
+        Linter::Clippy => "rust",
+        Linter::Buf => "protobuf",
+        Linter::Mago => "php",
+        Linter::Rubocop => "ruby",
+        Linter::Lychee => "markdown",
+        Linter::ClangTidy => "c-family",
+        Linter::Java => "java",
+        Linter::Tflint => "terraform",
+        #[cfg(feature = "sql")]
+        Linter::Sqruff => "sql",
+    })
 }
 
 const TOOLCHAINS: &[(&str, &str)] = &[
@@ -448,6 +470,7 @@ const TOOLCHAINS: &[(&str, &str)] = &[
     ("dart", "dart format and dart analyze from your Dart SDK"),
     ("rust", "rustfmt and cargo clippy from your Rust toolchain"),
     ("ruby", "your RuboCop"),
+    ("java", "your Java to run Checkstyle or PMD"),
     ("sql", "sqruff, compiled into rasp"),
 ];
 
@@ -485,7 +508,7 @@ pub(crate) fn init(root: &Path) -> Result<ExitCode> {
         writeln!(out, "{name}: uses {uses}")?;
     }
     for eco in ECOSYSTEMS.iter().filter(|eco| found.contains(&eco.name)) {
-        for tool in eco.tools {
+        for tool in eco.tools.iter().filter(|tool| tool.native()) {
             let path = tool.binary()?;
             writeln!(
                 out,

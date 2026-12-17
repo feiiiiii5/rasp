@@ -61,7 +61,7 @@ pub(crate) fn is_kotlin(name: &str) -> bool {
         .is_some_and(|(_, ext)| ext == "kt" || ext == "kts")
 }
 
-fn java() -> Option<&'static PathBuf> {
+pub(crate) fn java() -> Option<&'static PathBuf> {
     static FOUND: OnceLock<Option<PathBuf>> = OnceLock::new();
     FOUND
         .get_or_init(|| {

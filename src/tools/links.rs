@@ -1,11 +1,12 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Result, bail};
+use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
 
 use super::managed::{Archive, Asset, Tool};
 use super::{Found, run_tool};
+use crate::config::FmtTable;
 use crate::diagnostic::Severity;
 
 pub(crate) static LYCHEE: Tool = Tool {
@@ -126,16 +127,60 @@ fn target(root: &Path, url: &str) -> String {
     )
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
+const ONLINE_DEFAULTS: &[(&str, &str)] = &[
+    ("max_cache_age", "1d"),
+    ("max_concurrency", "16"),
+    ("host_concurrency", "4"),
+    ("host_request_interval", "100ms"),
+    ("max_retries", "2"),
+    ("timeout", "20"),
+];
+
+pub(crate) fn lychee_args(table: &FmtTable, online: bool) -> Result<Vec<String>> {
+    let online = online
+        || table
+            .get("online")
+            .map(|value| {
+                value
+                    .as_bool()
+                    .context("lint.links.online must be a boolean")
+            })
+            .transpose()?
+            .unwrap_or(false);
+    for key in table.keys() {
+        if key != "online" && !ONLINE_DEFAULTS.iter().any(|(name, _)| name == key) {
+            bail!("unknown option lint.links.{key}");
+        }
+    }
+    let mut args = Vec::new();
+    if online {
+        args.push("--cache".to_owned());
+        for (key, default) in ONLINE_DEFAULTS {
+            let value = match table.get(*key) {
+                Some(serde_json::Value::String(text)) => text.clone(),
+                Some(serde_json::Value::Number(number)) => number.to_string(),
+                Some(_) => bail!("lint.links.{key} must be a string or a number"),
+                None => (*default).to_owned(),
+            };
+            args.push(format!("--{}={value}", key.replace('_', "-")));
+        }
+    } else {
+        args.push("--offline".to_owned());
+    }
+    args.extend(["--include-fragments", "--no-progress", "--format", "json"].map(str::to_owned));
+    Ok(args)
+}
+
+pub(crate) fn lint(
+    root: &Path,
+    files: &[PathBuf],
+    table: &FmtTable,
+    online: bool,
+) -> Result<Vec<Found>> {
+    let base = lychee_args(table, online)?;
     let mut found = Vec::new();
     for chunk in files.chunks(256) {
-        let mut args = vec![
-            "--offline".to_owned(),
-            "--include-fragments".to_owned(),
-            "--no-progress".to_owned(),
-            "--format".to_owned(),
-            "json".to_owned(),
-        ];
+        let mut args = base.clone();
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
         let output = run_tool(&LYCHEE, &args, None, Some(root))?;
         let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {

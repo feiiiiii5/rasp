@@ -1,0 +1,214 @@
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+type Key = (String, u64, u64, String);
+
+const CHECKS: &str = "--checks=clang-diagnostic-*,clang-analyzer-*,bugprone-*";
+
+fn official() -> Option<PathBuf> {
+    if let Some(path) = std::env::var_os("RASP_PARITY_CLANG_TIDY") {
+        return Some(PathBuf::from(path));
+    }
+    assert!(
+        std::env::var_os("CI").is_none(),
+        "RASP_PARITY_CLANG_TIDY must point at the official clang-tidy binary in CI"
+    );
+    None
+}
+
+const FILES: &[(&str, &str)] = &[
+    (
+        "src/null.c",
+        "#include <stddef.h>\n\nint first(int *p) {\n  if (p == NULL) {\n    return *p;\n  }\n  return 0;\n}\n",
+    ),
+    (
+        "src/flag.c",
+        "#ifdef FEATURE\nint garbage(void) {\n  int x;\n  return x;\n}\n#endif\nint keep(void) { return 1; }\n",
+    ),
+    (
+        "src/copy.cpp",
+        "#include <cstring>\n\nvoid copy(char *dst, const char *src) {\n  char buf[4];\n  std::strcpy(buf, src);\n  int n = sizeof(buf) / sizeof(char *);\n  (void)n;\n  dst[0] = buf[0];\n}\n",
+    ),
+];
+
+fn project(database: bool) -> (tempfile::TempDir, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    for (rel, text) in FILES {
+        let path = root.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    if database {
+        let entries: Vec<serde_json::Value> = FILES
+            .iter()
+            .map(|(rel, _)| {
+                let compiler = if Path::new(rel)
+                    .extension()
+                    .is_some_and(|extension| extension.eq_ignore_ascii_case("cpp"))
+                {
+                    "clang++"
+                } else {
+                    "clang"
+                };
+                serde_json::json!({
+                    "directory": root.to_string_lossy(),
+                    "file": rel,
+                    "arguments": [compiler, "-DFEATURE", "-c", rel],
+                })
+            })
+            .collect();
+        std::fs::create_dir_all(root.join("build")).unwrap();
+        std::fs::write(
+            root.join("build/compile_commands.json"),
+            serde_json::to_string(&entries).unwrap(),
+        )
+        .unwrap();
+    }
+    (dir, root)
+}
+
+fn tidy_findings(tidy: &Path, root: &Path, database: bool) -> BTreeSet<Key> {
+    let mut command = Command::new(tidy);
+    _ = command.args(["--quiet", CHECKS]);
+    if database {
+        _ = command.arg("-p").arg(root.join("build"));
+    }
+    _ = command.args(FILES.iter().map(|(rel, _)| *rel));
+    if !database {
+        _ = command.arg("--");
+        if cfg!(target_os = "macos") {
+            let sdk = Command::new("xcrun")
+                .arg("--show-sdk-path")
+                .output()
+                .unwrap();
+            _ = command
+                .arg("-isysroot")
+                .arg(String::from_utf8_lossy(&sdk.stdout).trim());
+        }
+    }
+    let output = command.current_dir(root).output().unwrap();
+    parse_tidy(root, &output.stdout)
+}
+
+fn parse_tidy(root: &Path, stdout: &[u8]) -> BTreeSet<Key> {
+    let pattern =
+        regex::Regex::new(r"^(.+?):(\d+):(\d+): (?:warning|error): .* \[([^\]]+)\]$").unwrap();
+    String::from_utf8_lossy(stdout)
+        .lines()
+        .filter_map(|line| pattern.captures(line))
+        .map(|caps| {
+            let path = root.join(&caps[1]);
+            let rel = path
+                .strip_prefix(root)
+                .unwrap_or(&path)
+                .to_string_lossy()
+                .replace('\\', "/");
+            (
+                rel,
+                caps[2].parse().unwrap(),
+                caps[3].parse().unwrap(),
+                format!("clang-tidy/{}", &caps[4]),
+            )
+        })
+        .collect()
+}
+
+fn rasp_findings(root: &Path) -> BTreeSet<Key> {
+    let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(["lint", "--output-format", "json", "."])
+        .current_dir(root)
+        .env_remove("RASP_CLANG_TIDY")
+        .env_remove("GITHUB_ACTIONS")
+        .output()
+        .unwrap();
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
+        panic!(
+            "rasp lint printed invalid JSON ({e}): {}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )
+    });
+    value["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|d| d["rule"].as_str().unwrap().starts_with("clang-tidy/"))
+        .map(|d| {
+            (
+                d["path"].as_str().unwrap().to_owned(),
+                d["line"].as_u64().unwrap(),
+                d["column"].as_u64().unwrap(),
+                d["rule"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn lint_matches_clang_tidy_with_a_compile_database() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let (_dir, root) = project(true);
+    let want = tidy_findings(&tidy, &root, true);
+    assert!(
+        want.iter().any(|(path, ..)| path == "src/flag.c"),
+        "the database defines FEATURE: {want:?}"
+    );
+    assert!(want.len() >= 3, "{want:?}");
+    assert_eq!(rasp_findings(&root), want);
+}
+
+#[test]
+fn lint_matches_clang_tidy_without_a_compile_database() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let (_dir, root) = project(false);
+    let want = tidy_findings(&tidy, &root, false);
+    assert!(
+        !want.iter().any(|(path, ..)| path == "src/flag.c"),
+        "FEATURE is undefined: {want:?}"
+    );
+    assert!(!want.is_empty(), "{want:?}");
+    assert_eq!(rasp_findings(&root), want);
+}
+
+#[test]
+fn clang_tidy_file_replaces_the_default_checks() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let (_dir, root) = project(true);
+    std::fs::write(
+        root.join(".clang-tidy"),
+        "Checks: '-*,bugprone-sizeof-expression'\n",
+    )
+    .unwrap();
+    let output = Command::new(&tidy)
+        .args(["--quiet", "-p"])
+        .arg(root.join("build"))
+        .args(FILES.iter().map(|(rel, _)| *rel))
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    let want = parse_tidy(&root, &output.stdout);
+    let checks: BTreeSet<&str> = want
+        .iter()
+        .map(|(_, _, _, rule)| rule.as_str())
+        .filter(|rule| *rule != "clang-tidy/clang-diagnostic-error")
+        .collect();
+    assert_eq!(
+        checks,
+        BTreeSet::from(["clang-tidy/bugprone-sizeof-expression"]),
+        "{want:?}"
+    );
+    assert_eq!(rasp_findings(&root), want);
+}

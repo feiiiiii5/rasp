@@ -1,9 +1,12 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use anyhow::{Result, bail};
+use anyhow::{Context as _, Result, bail};
+use serde::Deserialize;
 
 use super::managed::{Archive, Asset, Tool};
-use super::run_tool;
+use super::{Found, run_tool};
+use crate::config::FmtTable;
+use crate::diagnostic::Severity;
 
 pub(crate) static TERRAFORM: Tool = Tool {
     name: "terraform",
@@ -48,6 +51,49 @@ pub(crate) static TERRAFORM: Tool = Tool {
     ],
 };
 
+pub(crate) static TFLINT: Tool = Tool {
+    name: "tflint",
+    version: "0.66.0",
+    env: "RASP_TFLINT",
+    assets: &[
+        Asset {
+            target: "linux-x86_64",
+            url: "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_amd64.zip",
+            sha256: "22be11cadc25cd02401e94c0ccc91aa63467debb8485c2a755d98f4c0a9d1e2e",
+            archive: Archive::Zip,
+            member: "tflint",
+        },
+        Asset {
+            target: "linux-aarch64",
+            url: "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_arm64.zip",
+            sha256: "1105a0a5ddee7cdac7957a3475571a946b839192ea1bc0c722c6c4686001067e",
+            archive: Archive::Zip,
+            member: "tflint",
+        },
+        Asset {
+            target: "macos-x86_64",
+            url: "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_darwin_amd64.zip",
+            sha256: "e2d98b60adb2602a252ee9efb036e237edf13c8fda91f4d513d3357e1a01a889",
+            archive: Archive::Zip,
+            member: "tflint",
+        },
+        Asset {
+            target: "macos-aarch64",
+            url: "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_darwin_arm64.zip",
+            sha256: "859b26af07ead7e65cee7eec9d050b2e2571dc28395b7a39191cae088cd67803",
+            archive: Archive::Zip,
+            member: "tflint",
+        },
+        Asset {
+            target: "windows-x86_64",
+            url: "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_windows_amd64.zip",
+            sha256: "e3acd1d89c735ce6e09108c9277f26076ebeb385c1f77a73c1cbf1826ed626a7",
+            archive: Archive::Zip,
+            member: "tflint.exe",
+        },
+    ],
+};
+
 pub(crate) fn is_terraform(name: &str) -> bool {
     name.rsplit_once('.')
         .is_some_and(|(_, ext)| matches!(ext, "tf" | "tfvars"))
@@ -64,4 +110,177 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
         bail!("{message}");
     }
     Ok(String::from_utf8(output.stdout)?)
+}
+
+#[derive(Deserialize)]
+struct Report {
+    #[serde(default)]
+    issues: Vec<Issue>,
+    #[serde(default)]
+    errors: Vec<Problem>,
+}
+
+#[derive(Deserialize)]
+struct Issue {
+    rule: Rule,
+    message: String,
+    range: Range,
+}
+
+#[derive(Deserialize)]
+struct Rule {
+    name: String,
+    severity: String,
+}
+
+#[derive(Deserialize)]
+struct Problem {
+    message: String,
+    range: Option<Range>,
+}
+
+#[derive(Deserialize)]
+struct Range {
+    filename: String,
+    start: Position,
+    end: Position,
+}
+
+#[derive(Deserialize)]
+struct Position {
+    line: usize,
+    column: usize,
+}
+
+fn config_file(root: &Path, table: &FmtTable) -> Result<Option<PathBuf>> {
+    for key in table.keys() {
+        if key != "config" {
+            bail!("unknown option lint.terraform.{key}");
+        }
+    }
+    if let Some(value) = table.get("config") {
+        let path = root.join(
+            value
+                .as_str()
+                .context("lint.terraform.config must be a string")?,
+        );
+        if !path.is_file() {
+            bail!("tflint config {} does not exist", path.display());
+        }
+        return Ok(Some(path));
+    }
+    let default = root.join(".tflint.hcl");
+    Ok(default.is_file().then_some(default))
+}
+
+pub(crate) fn tflint_args(root: &Path, table: &FmtTable) -> Result<Vec<String>> {
+    let mut args = vec![
+        "--recursive".to_owned(),
+        "--format=json".to_owned(),
+        "--force".to_owned(),
+    ];
+    if let Some(config) = config_file(root, table)? {
+        args.push(format!("--config={}", config.display()));
+    }
+    Ok(args)
+}
+
+fn init_plugins(root: &Path, table: &FmtTable) -> Result<()> {
+    let Some(config) = config_file(root, table)? else {
+        return Ok(());
+    };
+    let text = std::fs::read_to_string(&config)?;
+    if !text.contains("plugin ") {
+        return Ok(());
+    }
+    let args = [
+        "--init".to_owned(),
+        format!("--config={}", config.display()),
+    ];
+    let output = run_tool(&TFLINT, &args, None, Some(root))?;
+    if !output.status.success() {
+        bail!(
+            "tflint --init failed: {}{}",
+            String::from_utf8_lossy(&output.stdout).trim(),
+            String::from_utf8_lossy(&output.stderr).trim()
+        );
+    }
+    Ok(())
+}
+
+fn position(root: &Path, range: &Range) -> (String, usize, usize, usize, usize) {
+    (
+        crate::engine::relative(root, &root.join(&range.filename)),
+        range.start.line.max(1),
+        range.start.column.max(1),
+        range.end.line.max(1),
+        range.end.column.max(1),
+    )
+}
+
+pub(crate) fn lint(root: &Path, files: &[PathBuf], table: &FmtTable) -> Result<Vec<Found>> {
+    init_plugins(root, table)?;
+    let args = tflint_args(root, table)?;
+    let output = run_tool(&TFLINT, &args, None, Some(root))?;
+    let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
+        bail!(
+            "tflint failed: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        );
+    };
+    let selected: std::collections::HashSet<String> = files
+        .iter()
+        .map(|file| crate::engine::relative(root, file))
+        .collect();
+    let modules: std::collections::HashSet<String> = selected
+        .iter()
+        .map(|file| file.rsplit_once('/').map_or("", |(dir, _)| dir).to_owned())
+        .collect();
+    let wanted = |path: &str| {
+        selected.contains(path)
+            || (!root.join(path).exists()
+                && modules.contains(path.rsplit_once('/').map_or("", |(dir, _)| dir)))
+    };
+    let mut found = Vec::new();
+    for issue in report.issues {
+        let (path, line, column, end_line, end_column) = position(root, &issue.range);
+        if !wanted(&path) {
+            continue;
+        }
+        found.push(Found {
+            rule: format!("tflint/{}", issue.rule.name),
+            severity: match issue.rule.severity.as_str() {
+                "error" => Severity::Error,
+                _ => Severity::Warn,
+            },
+            path,
+            line,
+            column,
+            end_line,
+            end_column,
+            message: issue.message,
+            fixes: Vec::new(),
+        });
+    }
+    for problem in report.errors {
+        let Some(range) = problem.range.as_ref() else {
+            bail!("tflint failed: {}", problem.message);
+        };
+        let (path, line, column, end_line, end_column) = position(root, range);
+        if !wanted(&path) {
+            continue;
+        }
+        found.push(Found {
+            rule: "tflint/error".to_owned(),
+            severity: Severity::Error,
+            path,
+            line,
+            column,
+            end_line,
+            end_column,
+            message: problem.message,
+            fixes: Vec::new(),
+        });
+    }
+    Ok(found)
 }

@@ -13,6 +13,7 @@ pub(crate) enum Archive {
     Raw,
     TarGz,
     Zip,
+    ZipTree(&'static [&'static str]),
 }
 
 #[derive(Debug)]
@@ -54,9 +55,21 @@ fn executable(name: &str) -> String {
 
 impl Tool {
     pub(crate) fn installed_path(&self) -> Result<PathBuf> {
-        Ok(tools_dir()?
-            .join(format!("{}-{}", self.name, self.version))
-            .join(executable(self.name)))
+        let dir = tools_dir()?.join(format!("{}-{}", self.name, self.version));
+        if let Some(asset) = self.tree_asset() {
+            return Ok(dir.join(asset.member));
+        }
+        Ok(dir.join(executable(self.name)))
+    }
+
+    pub(crate) fn native(&self) -> bool {
+        std::env::var_os(self.env).is_some() || self.asset().is_ok()
+    }
+
+    fn tree_asset(&self) -> Option<&'static Asset> {
+        self.asset()
+            .ok()
+            .filter(|asset| matches!(asset.archive, Archive::ZipTree(_)))
     }
 
     fn asset(&self) -> Result<&'static Asset> {
@@ -107,6 +120,9 @@ impl Tool {
                 asset.sha256
             );
         }
+        if let Archive::ZipTree(keep) = asset.archive {
+            return self.install_tree(&bytes, keep, path, asset);
+        }
         let binary = extract(&bytes, asset)?;
         let dir = path.parent().context("tool path has no parent")?;
         std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
@@ -127,6 +143,51 @@ impl Tool {
         });
         drop(std::fs::remove_file(&staging));
         installed.with_context(|| format!("cannot install {}", path.display()))
+    }
+}
+
+impl Tool {
+    fn install_tree(&self, bytes: &[u8], keep: &[&str], path: &Path, asset: &Asset) -> Result<()> {
+        let dir = tools_dir()?.join(format!("{}-{}", self.name, self.version));
+        let parent = dir.parent().context("tool directory has no parent")?;
+        std::fs::create_dir_all(parent)
+            .with_context(|| format!("cannot create {}", parent.display()))?;
+        let staging = parent.join(format!(".{}.{}.tmp", self.name, std::process::id()));
+        drop(std::fs::remove_dir_all(&staging));
+        let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes))?;
+        for index in 0..archive.len() {
+            let mut entry = archive.by_index(index)?;
+            let Some(relative) = entry.enclosed_name() else {
+                continue;
+            };
+            let name = relative.to_string_lossy().replace('\\', "/");
+            if entry.is_dir() || !keep.iter().any(|prefix| name.starts_with(prefix)) {
+                continue;
+            }
+            let target = staging.join(&relative);
+            if let Some(folder) = target.parent() {
+                std::fs::create_dir_all(folder)?;
+            }
+            let mut out = Vec::new();
+            _ = entry.read_to_end(&mut out)?;
+            std::fs::write(&target, out)
+                .with_context(|| format!("cannot write {}", target.display()))?;
+            #[cfg(unix)]
+            if name == asset.member || entry.unix_mode().is_some_and(|mode| mode & 0o111 != 0) {
+                use std::os::unix::fs::PermissionsExt as _;
+                std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o755))?;
+            }
+        }
+        if !staging.join(asset.member).is_file() {
+            drop(std::fs::remove_dir_all(&staging));
+            bail!("{} is missing from {}", asset.member, asset.url);
+        }
+        let installed = std::fs::rename(&staging, &dir);
+        drop(std::fs::remove_dir_all(&staging));
+        if path.is_file() {
+            return Ok(());
+        }
+        installed.with_context(|| format!("cannot install {}", dir.display()))
     }
 }
 
@@ -158,5 +219,6 @@ fn extract(bytes: &[u8], asset: &Asset) -> Result<Vec<u8>> {
             _ = file.read_to_end(&mut out)?;
             Ok(out)
         }
+        Archive::ZipTree(_) => bail!("{} unpacks as a tree", asset.url),
     }
 }

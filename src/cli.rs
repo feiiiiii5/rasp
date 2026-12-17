@@ -448,6 +448,7 @@ struct Extras {
     staged: bool,
     changed: Option<String>,
     affected: Option<String>,
+    online: bool,
     rest: Vec<OsString>,
 }
 
@@ -465,6 +466,7 @@ fn extras(raw: Vec<OsString>) -> Extras {
                 out.rest.push(arg);
             }
             Some("--staged") => out.staged = true,
+            Some("--online") => out.online = true,
             Some("--changed") => out.changed = Some("HEAD".to_owned()),
             Some(text) if let Some(base) = text.strip_prefix("--changed=") => {
                 out.changed = Some(base.to_owned());
@@ -733,8 +735,11 @@ fn lint_external(setup: &Setup) -> Result<u8> {
     if files.is_empty() {
         return Ok(0);
     }
-    let fix = setup.extras.rest.iter().any(|arg| arg == "--fix");
-    let outcome = tools::lint(&setup.root, &setup.config, &files, fix)?;
+    let options = tools::LintOptions {
+        fix: setup.extras.rest.iter().any(|arg| arg == "--fix"),
+        online: setup.extras.online,
+    };
+    let outcome = tools::lint(&setup.root, &setup.config, &files, options)?;
     let mut out = std::io::stdout().lock();
     output::render(
         &mut out,

@@ -16,7 +16,7 @@ pub fn init_tracing() {
     TRACING_INIT.get_or_init(|| {
         // Usage without the `regex` feature.
         // <https://github.com/tokio-rs/tracing/issues/1436#issuecomment-918528013>
-        tracing_subscriber::registry()
+        let subscriber = tracing_subscriber::registry()
             .with(std::env::var("OXC_LOG").map_or_else(
                 |_| Targets::new(),
                 |env_var| {
@@ -28,8 +28,7 @@ pub fn init_tracing() {
                 tracing_subscriber::fmt::layer()
                     // https://github.com/tokio-rs/tracing/issues/2492
                     .with_writer(std::io::stderr),
-            )
-            .try_init()
-            .unwrap();
+            );
+        tracing::subscriber::set_global_default(subscriber).unwrap();
     });
 }

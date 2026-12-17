@@ -43,6 +43,13 @@ pub(crate) static SWIFTLINT: Tool = Tool {
             archive: Archive::Zip,
             member: "swiftlint",
         },
+        Asset {
+            target: "windows-x86_64",
+            url: "https://github.com/realm/SwiftLint/releases/download/0.65.1/SwiftLint.amd64.zip",
+            sha256: "7bc65a2eb0829cb16c358ec1725577b9dbd2bb987e924193f1e12f45b458e074",
+            archive: Archive::Zip,
+            member: "swiftlint.exe",
+        },
     ],
 };
 
@@ -101,6 +108,17 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     Ok(String::from_utf8(output.stdout)?)
 }
 
+fn failure(stderr: &[u8]) -> String {
+    let message = String::from_utf8_lossy(stderr).trim().to_owned();
+    if message.contains("sourcekitdInProc") {
+        format!(
+            "{message}\nSwiftLint needs SourceKit from a Swift toolchain; install Swift from https://www.swift.org/install so sourcekitdInProc is on PATH"
+        )
+    } else {
+        message
+    }
+}
+
 #[derive(Debug, Deserialize)]
 struct Violation {
     character: Option<usize>,
@@ -118,10 +136,7 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
         let output = run_tool(&SWIFTLINT, &args, None, Some(root))?;
         if output.status.code().is_none_or(|code| code > 2) {
-            bail!(
-                "swiftlint --fix failed: {}",
-                String::from_utf8_lossy(&output.stderr).trim()
-            );
+            bail!("swiftlint --fix failed: {}", failure(&output.stderr));
         }
     }
     Ok(files
@@ -143,10 +158,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
         let output = run_tool(&SWIFTLINT, &args, None, Some(root))?;
         if output.stdout.is_empty() && output.status.code().is_none_or(|code| code > 2) {
-            bail!(
-                "swiftlint failed: {}",
-                String::from_utf8_lossy(&output.stderr).trim()
-            );
+            bail!("swiftlint failed: {}", failure(&output.stderr));
         }
         let violations: Vec<Violation> =
             serde_json::from_slice(&output.stdout).context("swiftlint printed invalid JSON")?;

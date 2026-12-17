@@ -12,7 +12,7 @@ import Docs from "../../layouts/Docs.astro";
     <tbody>
       <tr><td><code>RASP_TOOLS_DIR</code></td><td>Cache directory for managed tools</td></tr>
       <tr><td><code>RASP_OFFLINE</code></td><td>Never download; fail when a tool is not cached</td></tr>
-      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code>, <code>RASP_HADOLINT</code>, <code>RASP_ACTIONLINT</code>, <code>RASP_GOFMT</code>, <code>RASP_SWIFTLINT</code>, <code>RASP_KTLINT</code>, <code>RASP_TERRAFORM</code>, <code>RASP_CLANG_FORMAT</code>, <code>RASP_GOOGLE_JAVA_FORMAT</code>, <code>RASP_BUF</code>, <code>RASP_MAGO</code>, <code>RASP_LYCHEE</code></td><td>Use this binary instead of the managed one</td></tr>
+      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code>, <code>RASP_HADOLINT</code>, <code>RASP_ACTIONLINT</code>, <code>RASP_GOFMT</code>, <code>RASP_SWIFTLINT</code>, <code>RASP_KTLINT</code>, <code>RASP_TERRAFORM</code>, <code>RASP_TFLINT</code>, <code>RASP_CLANG_FORMAT</code>, <code>RASP_CLANG_TIDY</code>, <code>RASP_GOOGLE_JAVA_FORMAT</code>, <code>RASP_GOOGLE_JAVA_FORMAT_JAR</code>, <code>RASP_CHECKSTYLE</code>, <code>RASP_PMD</code>, <code>RASP_BUF</code>, <code>RASP_MAGO</code>, <code>RASP_LYCHEE</code></td><td>Use this binary instead of the managed one</td></tr>
     </tbody>
   </table>
   <p><code>rasp init</code> with no flags lists the ecosystems it finds in the project, installs their pinned tools so CI can cache them, and names the toolchain each of the others relies on.</p>
@@ -71,7 +71,7 @@ capitalisation_policy = upper</code></pre>
 gomod = "warn"</code></pre>
 
   <h2>Swift</h2>
-  <p><code>rasp lint</code> runs SwiftLint 0.65.1, managed and checksum-verified, over <code>.swift</code> files. It reads your <code>.swiftlint.yml</code>, reports each violation as <code>swiftlint/colon</code>, <code>swiftlint/identifier_name</code> and so on, and <code>rasp lint --fix</code> applies <code>swiftlint --fix</code>. On Linux the static build runs without SourceKit, so the few rules that need it are skipped, as they are in SwiftLint's own static build. SwiftLint has no standalone Windows build, so on Windows point <code>RASP_SWIFTLINT</code> at the one from your Swift toolchain.</p>
+  <p><code>rasp lint</code> runs SwiftLint 0.65.1, managed and checksum-verified, over <code>.swift</code> files. It reads your <code>.swiftlint.yml</code>, reports each violation as <code>swiftlint/colon</code>, <code>swiftlint/identifier_name</code> and so on, and <code>rasp lint --fix</code> applies <code>swiftlint --fix</code>. On Linux the static build runs without SourceKit, so the few rules that need it are skipped, as they are in SwiftLint's own static build. On Windows rasp uses SwiftLint's official standalone <code>swiftlint.exe</code>, so no Swift toolchain is needed to lint.</p>
   <p><code>rasp fmt</code> formats Swift with swift-format from your Swift toolchain (<code>swift-format</code> or <code>swift format</code> on <code>PATH</code>, or <code>RASP_SWIFT_FORMAT</code>) and honours <code>.swift-format</code>. swift-format ships with the toolchain rather than as a standalone release, so rasp does not download it, and leaves Swift files alone when no toolchain is installed.</p>
 
   <h2>Kotlin</h2>
@@ -84,21 +84,33 @@ gomod = "warn"</code></pre>
 
   <h2>Terraform</h2>
   <p><code>rasp fmt</code> formats <code>.tf</code>, <code>.tfvars</code> and <code>.tftest.hcl</code> files with the official <code>terraform fmt</code> from Terraform 1.17.3, downloaded from HashiCorp and checksum-verified. A file that does not parse fails with Terraform's own error.</p>
+  <p><code>rasp lint</code> runs tflint 0.66.0, managed and checksum-verified, over every module in the project (<code>tflint --recursive</code>) and reports findings as <code>tflint/terraform_unused_declarations</code> and the like. It reads <code>.tflint.hcl</code> from the project root, or the file named by <code>lint.terraform.config</code>; when that file declares <code>plugin</code> blocks, rasp runs <code>tflint --init</code> first so the plugins are installed into tflint's own plugin cache.</p>
+  <pre><code>[lint.terraform]
+config = "ci/tflint.hcl"</code></pre>
 
   <h2>Rust</h2>
   <p>rasp uses your Rust toolchain. <code>rasp fmt</code> runs <code>rustfmt</code> with the edition from <code>Cargo.toml</code>, inherited workspace editions included, and your <code>rustfmt.toml</code>, so the result is what <code>cargo fmt</code> writes. <code>rasp lint</code> runs <code>cargo clippy --workspace --all-targets</code> in each workspace that holds a linted file and reports clippy lints as <code>clippy/needless_return</code> and compiler lints as <code>rustc/unused_variables</code>; <code>rasp lint --fix</code> runs <code>cargo clippy --fix</code>. Your <code>[lints]</code> tables and <code>clippy.toml</code> apply as they do under cargo.</p>
 
   <h2>C, C++ and Objective-C++</h2>
   <p><code>rasp fmt</code> formats C and C++ sources and headers (<code>.c</code>, <code>.h</code>, <code>.cc</code>, <code>.cpp</code>, <code>.hpp</code>, <code>.mm</code>, <code>.cu</code> and the rest) with clang-format 23.1.8, taken from the official LLVM-built wheel and checksum-verified. It reads the nearest <code>.clang-format</code> exactly as clang-format does.</p>
+  <p><code>rasp lint</code> runs clang-tidy 23.1.7 from the same official wheel, with its builtin headers, and reports checks as <code>clang-tidy/bugprone-sizeof-expression</code>, <code>clang-tidy/clang-analyzer-core.NullDereference</code> and so on. A <code>.clang-tidy</code> file applies as usual; without one, rasp enables <code>clang-diagnostic-*,clang-analyzer-*,bugprone-*</code>, since clang-tidy 23 enables no checks by default. Compile flags come from <code>compile_commands.json</code>: rasp looks in the project root, then in each top-level folder (<code>build/</code>, <code>out/</code> and so on), and <code>lint.cpp.compile_commands</code> names it explicitly. Without one, files are checked with no extra flags.</p>
+  <pre><code>[lint.cpp]
+compile_commands = "cmake-build-debug"
+checks = "-*,bugprone-*,performance-*"</code></pre>
 
   <h2>Java</h2>
-  <p><code>rasp fmt</code> formats <code>.java</code> files with the native google-java-format 2.0.0 build, so no JVM is needed. Builds exist for Linux, Apple silicon and Windows; on an Intel Mac point <code>RASP_GOOGLE_JAVA_FORMAT</code> at your own copy.</p>
+  <p><code>rasp fmt</code> formats <code>.java</code> files with the native google-java-format 2.0.0 build, so no JVM is needed on Linux, Apple silicon and Windows. On an Intel Mac, which has no native build, rasp runs the official <code>google-java-format-2.0.0-all-deps.jar</code> on your JDK instead (<code>RASP_JAVA</code>, then <code>JAVA_HOME</code>, then <code>java</code> on <code>PATH</code>); the jar needs a full JDK, not a JRE, because it uses the Java compiler. <code>runtime = "jvm"</code> picks the jar on any platform.</p>
   <pre><code>[fmt.java]
 style = "aosp"
 sort_imports = true
 remove_unused_imports = true
 reflow_long_strings = true
-format_javadoc = true</code></pre>
+format_javadoc = true
+runtime = "native"</code></pre>
+  <p><code>rasp lint</code> runs Checkstyle 14.5.0, the most widely used Java linter, on your Java, with findings named <code>checkstyle/WhitespaceAround</code> and the like. It reads <code>checkstyle.xml</code> or <code>config/checkstyle/checkstyle.xml</code>, and falls back to Checkstyle's bundled Google style. Set <code>engine = "pmd"</code> to run PMD 7.30.0 instead, with findings named <code>pmd/UnnecessaryImport</code>; it reads <code>pmd.xml</code>, <code>pmd-ruleset.xml</code> or <code>config/pmd/pmd.xml</code>, and falls back to PMD's quickstart rules. <code>config</code> names the file for either engine. Both are official, checksum-verified downloads. Without Java, Java files are not linted.</p>
+  <pre><code>[lint.java]
+engine = "pmd"
+config = "tools/pmd-rules.xml"</code></pre>
 
   <h2>Protocol Buffers</h2>
   <p><code>.proto</code> files go through buf 1.76.0: <code>rasp fmt</code> matches <code>buf format</code>, and <code>rasp lint</code> runs <code>buf lint</code> in the module that holds each file, honouring <code>buf.yaml</code>, with findings named <code>buf/FIELD_LOWER_SNAKE_CASE</code> and so on.</p>
@@ -111,6 +123,15 @@ format_javadoc = true</code></pre>
 
   <h2>Markdown links</h2>
   <p><code>rasp lint</code> checks the links in <code>.md</code>, <code>.markdown</code> and <code>.mdx</code> files with lychee 0.24.2, managed and checksum-verified, offline: every relative link must point at a file or folder that exists, and every <code>#fragment</code> must match a heading in its target. A missing file is <code>links/missing-file</code> and a missing heading is <code>links/missing-fragment</code>. Web links are left alone, so the check needs no network. <code>lychee.toml</code> applies for excludes and remaps.</p>
+  <p><code>rasp lint --online</code>, or <code>online = true</code> under <code>[lint.links]</code>, checks web links too. A dead link is <code>links/broken</code>. Responses are cached in <code>.lycheecache</code> for a day, so repeated runs do not hit the same sites again, and requests are rate limited per host. The limits can be tuned:</p>
+  <pre><code>[lint.links]
+online = true
+max_cache_age = "1d"
+max_concurrency = 16
+host_concurrency = 4
+host_request_interval = "100ms"
+max_retries = 2
+timeout = 20</code></pre>
 
   <h2>Parity</h2>
   <p>CI downloads each official tool independently and checks that <code>rasp fmt</code> writes the same bytes and <code>rasp lint</code> reports the same findings, at the same positions, on Linux, macOS and Windows.</p>
