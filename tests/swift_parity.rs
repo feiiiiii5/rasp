@@ -1,0 +1,230 @@
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn official() -> Option<PathBuf> {
+    if cfg!(windows) {
+        return None;
+    }
+    if let Some(path) = std::env::var_os("RASP_PARITY_SWIFTLINT") {
+        return Some(PathBuf::from(path));
+    }
+    assert!(
+        std::env::var_os("CI").is_none(),
+        "RASP_PARITY_SWIFTLINT must point at the official SwiftLint binary in CI"
+    );
+    None
+}
+
+const FILES: &[(&str, &str)] = &[
+    (
+        "Sources/App/main.swift",
+        "import Foundation\nlet x : Int = 1\nfunc f(){\n  print( x )\n}\nvar list = [Int]()\nif list.count == 0 { print(\"empty\") }\n",
+    ),
+    (
+        "Sources/App/Model.swift",
+        "class model {\n    var Name: String = \"\"\n    func doThing() -> Void {\n        let y = Name as! NSString\n        _ = y\n    }\n}\n",
+    ),
+];
+
+type Key = (String, u64, u64, String);
+
+fn project() -> (tempfile::TempDir, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    for (rel, text) in FILES {
+        let path = root.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    (dir, root)
+}
+
+fn swiftlint_findings(swiftlint: &Path, root: &Path) -> BTreeSet<Key> {
+    let output = Command::new(swiftlint)
+        .args(["lint", "--reporter", "json", "--quiet"])
+        .args(FILES.iter().map(|(rel, _)| *rel))
+        .current_dir(root)
+        .output()
+        .unwrap();
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    value
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| {
+            let file = PathBuf::from(v["file"].as_str().unwrap());
+            let rel = file
+                .strip_prefix(root)
+                .unwrap_or(&file)
+                .to_string_lossy()
+                .replace('\\', "/");
+            (
+                rel,
+                v["line"].as_u64().unwrap(),
+                v["character"].as_u64().unwrap_or(1),
+                format!("swiftlint/{}", v["rule_id"].as_str().unwrap()),
+            )
+        })
+        .collect()
+}
+
+fn rasp(root: &Path, args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(args)
+        .current_dir(root)
+        .env_remove("RASP_SWIFTLINT")
+        .env_remove("GITHUB_ACTIONS")
+        .output()
+        .unwrap()
+}
+
+fn rasp_findings(root: &Path) -> BTreeSet<Key> {
+    let output = rasp(root, &["lint", "--output-format", "json", "."]);
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
+        panic!(
+            "rasp lint printed invalid JSON ({e}): {}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )
+    });
+    value["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| {
+            (
+                d["path"].as_str().unwrap().to_owned(),
+                d["line"].as_u64().unwrap(),
+                d["column"].as_u64().unwrap(),
+                d["rule"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn lint_matches_swiftlint() {
+    let Some(swiftlint) = official() else {
+        return;
+    };
+    let (_dir, root) = project();
+    let want = swiftlint_findings(&swiftlint, &root);
+    assert!(want.len() > 4, "the corpus triggers SwiftLint");
+    assert_eq!(rasp_findings(&root), want);
+}
+
+#[test]
+fn lint_respects_swiftlint_config_and_rasp_rules() {
+    let Some(swiftlint) = official() else {
+        return;
+    };
+    let (_dir, root) = project();
+    std::fs::write(
+        root.join(".swiftlint.yml"),
+        "disabled_rules:\n  - identifier_name\nopt_in_rules:\n  - empty_count\n",
+    )
+    .unwrap();
+    let want = swiftlint_findings(&swiftlint, &root);
+    assert!(
+        want.iter().all(|k| k.3 != "swiftlint/identifier_name"),
+        "config applies"
+    );
+    assert!(
+        want.iter().any(|k| k.3 == "swiftlint/empty_count"),
+        "opt-in rules apply"
+    );
+    assert_eq!(rasp_findings(&root), want);
+    std::fs::write(
+        root.join("rasp.toml"),
+        "[rules]\n\"swiftlint/colon\" = \"off\"\n",
+    )
+    .unwrap();
+    let filtered: BTreeSet<Key> = want
+        .into_iter()
+        .filter(|k| k.3 != "swiftlint/colon")
+        .collect();
+    assert_eq!(rasp_findings(&root), filtered);
+}
+
+#[test]
+fn lint_fix_matches_swiftlint_fix() {
+    let Some(swiftlint) = official() else {
+        return;
+    };
+    let (_expected_dir, expected) = project();
+    _ = Command::new(&swiftlint)
+        .args(["--fix", "--quiet"])
+        .args(FILES.iter().map(|(rel, _)| *rel))
+        .current_dir(&expected)
+        .status()
+        .unwrap();
+    let (_dir, root) = project();
+    drop(rasp(&root, &["lint", "--fix", "."]));
+    let mut changed = 0;
+    for (rel, original) in FILES {
+        let got = std::fs::read_to_string(root.join(rel)).unwrap();
+        changed += usize::from(got != *original);
+        assert_eq!(
+            got,
+            std::fs::read_to_string(expected.join(rel)).unwrap(),
+            "{rel} differs from swiftlint --fix"
+        );
+    }
+    assert!(changed > 0, "SwiftLint fixed something");
+}
+
+fn official_format() -> Option<PathBuf> {
+    if let Some(path) = std::env::var_os("RASP_PARITY_SWIFT_FORMAT") {
+        return Some(PathBuf::from(path));
+    }
+    assert!(
+        std::env::var_os("CI").is_none() || cfg!(windows),
+        "RASP_PARITY_SWIFT_FORMAT must point at swift-format in CI"
+    );
+    None
+}
+
+#[test]
+fn fmt_matches_swift_format() {
+    let Some(swift_format) = official_format() else {
+        return;
+    };
+    let (_dir, root) = project();
+    std::fs::write(
+        root.join(".swift-format"),
+        "{\n  \"version\": 1,\n  \"indentation\": { \"spaces\": 4 },\n  \"lineLength\": 60\n}\n",
+    )
+    .unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(["fmt", "."])
+        .current_dir(&root)
+        .env("RASP_SWIFT_FORMAT", &swift_format)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "rasp fmt failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    for (rel, original) in FILES {
+        let want = Command::new(&swift_format)
+            .args(["format", rel])
+            .current_dir(&root)
+            .output()
+            .unwrap();
+        assert!(want.status.success(), "swift-format failed on {rel}");
+        let got = std::fs::read_to_string(root.join(rel)).unwrap();
+        assert_ne!(got, *original, "{rel} was reformatted");
+        assert_eq!(
+            got.as_bytes(),
+            want.stdout,
+            "{rel} differs from swift-format"
+        );
+    }
+}

@@ -1,10 +1,12 @@
 mod actions;
 mod docker;
 mod golang;
+mod kotlin;
 pub(crate) mod managed;
 pub(crate) mod shell;
 #[cfg(feature = "sql")]
 mod sql;
+mod swift;
 
 use std::collections::BTreeMap;
 use std::io::Write as _;
@@ -22,6 +24,8 @@ use crate::engine::{self, Outcome, Plan};
 pub(crate) enum Formatter {
     Shfmt,
     Gofmt,
+    SwiftFormat,
+    Ktlint,
     #[cfg(feature = "sql")]
     Sqruff,
 }
@@ -32,6 +36,8 @@ pub(crate) enum Linter {
     Hadolint,
     Actionlint,
     Govet,
+    Swiftlint,
+    Ktlint,
     #[cfg(feature = "sql")]
     Sqruff,
 }
@@ -91,6 +97,12 @@ pub(crate) fn formatter(name: &str) -> Option<Formatter> {
     if golang::is_go(name) {
         return Some(Formatter::Gofmt);
     }
+    if kotlin::is_kotlin(name) && kotlin::available() {
+        return Some(Formatter::Ktlint);
+    }
+    if swift::is_swift(name) && swift::can_format() {
+        return Some(Formatter::SwiftFormat);
+    }
     shell::is_shell(name).then_some(Formatter::Shfmt)
 }
 
@@ -103,6 +115,8 @@ pub(crate) fn format(
     match formatter {
         Formatter::Shfmt => shell::format(path, text, &config.shell),
         Formatter::Gofmt => golang::format(path, text, &config.go),
+        Formatter::SwiftFormat => swift::format(path, text),
+        Formatter::Ktlint => kotlin::format(path, text),
         #[cfg(feature = "sql")]
         Formatter::Sqruff => sql::format(path, text),
     }
@@ -118,6 +132,12 @@ pub(crate) fn linter(path: &Path) -> Option<Linter> {
     }
     if golang::is_go(name) || golang::is_go_mod(name) {
         return Some(Linter::Govet);
+    }
+    if swift::is_swift(name) {
+        return Some(Linter::Swiftlint);
+    }
+    if kotlin::is_kotlin(name) {
+        return Some(Linter::Ktlint);
     }
     #[cfg(feature = "sql")]
     if sql::is_sql(name) {
@@ -150,12 +170,16 @@ fn collect(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
             Linter::Hadolint => docker::lint(root, &files)?,
             Linter::Actionlint => actions::lint(root, &files)?,
             Linter::Govet => golang::lint(root, &files)?,
+            Linter::Swiftlint => swift::lint(root, &files)?,
+            Linter::Ktlint => kotlin::lint(root, &files)?,
             #[cfg(feature = "sql")]
             Linter::Sqruff => sql::lint(root, &files)?,
         });
     }
     Ok(found)
 }
+
+type Fixer = fn(&Path, &[PathBuf]) -> Result<usize>;
 
 pub(crate) fn lint(root: &Path, config: &Config, files: &[PathBuf], fix: bool) -> Result<Outcome> {
     let started = Instant::now();
@@ -169,6 +193,22 @@ pub(crate) fn lint(root: &Path, config: &Config, files: &[PathBuf], fix: bool) -
             .cloned()
             .collect();
         outcome.files_fixed += sql::fix(root, &queries)?;
+    }
+    if fix {
+        let fixers: [(Linter, Fixer); 2] = [
+            (Linter::Swiftlint, swift::fix),
+            (Linter::Ktlint, kotlin::fix),
+        ];
+        for (fixer, run) in fixers {
+            let sources: Vec<PathBuf> = files
+                .iter()
+                .filter(|file| linter(file) == Some(fixer))
+                .cloned()
+                .collect();
+            if !sources.is_empty() {
+                outcome.files_fixed += run(root, &sources)?;
+            }
+        }
     }
     let mut found = collect(root, files)?;
     if fix {
@@ -249,6 +289,14 @@ const ECOSYSTEMS: &[Ecosystem] = &[
         tools: &[&golang::GOFMT],
     },
     Ecosystem {
+        name: "swift",
+        tools: &[&swift::SWIFTLINT],
+    },
+    Ecosystem {
+        name: "kotlin",
+        tools: &[&kotlin::KTLINT],
+    },
+    Ecosystem {
         name: "github-actions",
         tools: &[&actions::ACTIONLINT, &shell::SHELLCHECK],
     },
@@ -260,6 +308,8 @@ fn ecosystem(path: &Path) -> Option<&'static str> {
         Linter::Hadolint => "dockerfile",
         Linter::Actionlint => "github-actions",
         Linter::Govet => "go",
+        Linter::Swiftlint => "swift",
+        Linter::Ktlint => "kotlin",
         #[cfg(feature = "sql")]
         Linter::Sqruff => "sql",
     })

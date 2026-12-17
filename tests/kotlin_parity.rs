@@ -1,0 +1,188 @@
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn official() -> Option<(PathBuf, PathBuf)> {
+    if let (Some(java), Some(jar)) = (
+        std::env::var_os("RASP_PARITY_JAVA"),
+        std::env::var_os("RASP_PARITY_KTLINT"),
+    ) {
+        return Some((PathBuf::from(java), PathBuf::from(jar)));
+    }
+    assert!(
+        std::env::var_os("CI").is_none(),
+        "RASP_PARITY_JAVA and RASP_PARITY_KTLINT must point at Java and the official ktlint in CI"
+    );
+    None
+}
+
+const FILES: &[(&str, &str)] = &[
+    (
+        "src/main/kotlin/App.kt",
+        "package demo\nimport java.io.File\nfun main( ) {\n  val x=1\n    println( x )\n}\n",
+    ),
+    (
+        "src/main/kotlin/Model.kt",
+        "package demo\n\nclass Model(val name:String,val age:Int){\n    fun greet():String{ return \"hi \"+name }\n}\n",
+    ),
+    (
+        "build.gradle.kts",
+        "plugins {\n  kotlin(\"jvm\") version \"2.3.0\"\n}\n",
+    ),
+];
+
+type Key = (String, u64, u64, String);
+
+fn project(extra: &[(&str, &str)]) -> (tempfile::TempDir, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    for (rel, text) in FILES.iter().chain(extra) {
+        let path = root.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    (dir, root)
+}
+
+fn ktlint(java: &Path, jar: &Path, root: &Path, args: &[&str]) -> std::process::Output {
+    Command::new(java)
+        .arg("-jar")
+        .arg(jar)
+        .args(args)
+        .args(FILES.iter().map(|(rel, _)| *rel))
+        .current_dir(root)
+        .output()
+        .unwrap()
+}
+
+fn ktlint_findings(java: &Path, jar: &Path, root: &Path) -> BTreeSet<Key> {
+    let output = ktlint(java, jar, root, &["--reporter=json", "--log-level=error"]);
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    let mut keys = BTreeSet::new();
+    for report in value.as_array().unwrap() {
+        let file = PathBuf::from(report["file"].as_str().unwrap());
+        let rel = file
+            .strip_prefix(root)
+            .unwrap_or(&file)
+            .to_string_lossy()
+            .replace('\\', "/");
+        for error in report["errors"].as_array().unwrap() {
+            _ = keys.insert((
+                rel.clone(),
+                error["line"].as_u64().unwrap(),
+                error["column"].as_u64().unwrap(),
+                format!(
+                    "ktlint/{}",
+                    error["rule"].as_str().unwrap().replace(':', "/")
+                ),
+            ));
+        }
+    }
+    keys
+}
+
+fn rasp(root: &Path, java: &Path, args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(args)
+        .current_dir(root)
+        .env("RASP_JAVA", java)
+        .env_remove("RASP_KTLINT")
+        .env_remove("GITHUB_ACTIONS")
+        .output()
+        .unwrap()
+}
+
+fn rasp_findings(root: &Path, java: &Path) -> BTreeSet<Key> {
+    let output = rasp(root, java, &["lint", "--output-format", "json", "."]);
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
+        panic!(
+            "rasp lint printed invalid JSON ({e}): {}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )
+    });
+    value["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| {
+            (
+                d["path"].as_str().unwrap().to_owned(),
+                d["line"].as_u64().unwrap(),
+                d["column"].as_u64().unwrap(),
+                d["rule"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn lint_matches_ktlint() {
+    let Some((java, jar)) = official() else {
+        return;
+    };
+    let (_dir, root) = project(&[]);
+    let want = ktlint_findings(&java, &jar, &root);
+    assert!(want.len() > 5, "the corpus triggers ktlint");
+    assert_eq!(rasp_findings(&root, &java), want);
+}
+
+#[test]
+fn lint_respects_editorconfig_and_rasp_rules() {
+    let Some((java, jar)) = official() else {
+        return;
+    };
+    let (_dir, root) = project(&[(
+        ".editorconfig",
+        "root = true\n\n[*.{kt,kts}]\nindent_size = 2\nktlint_standard_no-unused-imports = disabled\n",
+    )]);
+    let want = ktlint_findings(&java, &jar, &root);
+    assert!(
+        want.iter()
+            .all(|k| k.3 != "ktlint/standard/no-unused-imports"),
+        "editorconfig applies"
+    );
+    assert_eq!(rasp_findings(&root, &java), want);
+    std::fs::write(
+        root.join("rasp.toml"),
+        "[rules]\n\"ktlint/standard/paren-spacing\" = \"off\"\n",
+    )
+    .unwrap();
+    let filtered: BTreeSet<Key> = want
+        .into_iter()
+        .filter(|k| k.3 != "ktlint/standard/paren-spacing")
+        .collect();
+    assert_eq!(rasp_findings(&root, &java), filtered);
+}
+
+#[test]
+fn fmt_and_fix_match_ktlint_format() {
+    let Some((java, jar)) = official() else {
+        return;
+    };
+    let (_expected_dir, expected) = project(&[]);
+    drop(ktlint(
+        &java,
+        &jar,
+        &expected,
+        &["--format", "--log-level=error"],
+    ));
+    for args in [&["fmt", "."][..], &["lint", "--fix", "."][..]] {
+        let (_dir, root) = project(&[]);
+        drop(rasp(&root, &java, args));
+        for (rel, original) in FILES {
+            let got = std::fs::read_to_string(root.join(rel)).unwrap();
+            assert_ne!(got, *original, "{rel} was rewritten by rasp {args:?}");
+            assert_eq!(
+                got,
+                std::fs::read_to_string(expected.join(rel)).unwrap(),
+                "{rel} differs from ktlint --format after rasp {args:?}"
+            );
+        }
+    }
+}

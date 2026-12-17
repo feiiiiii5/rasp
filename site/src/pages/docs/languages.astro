@@ -12,7 +12,7 @@ import Docs from "../../layouts/Docs.astro";
     <tbody>
       <tr><td><code>RASP_TOOLS_DIR</code></td><td>Cache directory for managed tools</td></tr>
       <tr><td><code>RASP_OFFLINE</code></td><td>Never download; fail when a tool is not cached</td></tr>
-      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code>, <code>RASP_HADOLINT</code>, <code>RASP_ACTIONLINT</code>, <code>RASP_GOFMT</code></td><td>Use this binary instead of the managed one</td></tr>
+      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code>, <code>RASP_HADOLINT</code>, <code>RASP_ACTIONLINT</code>, <code>RASP_GOFMT</code>, <code>RASP_SWIFTLINT</code>, <code>RASP_KTLINT</code></td><td>Use this binary instead of the managed one</td></tr>
     </tbody>
   </table>
   <p><code>rasp init</code> with no flags lists the ecosystems it finds in the project and installs their pinned tools, so CI can cache them.</p>
@@ -69,6 +69,15 @@ capitalisation_policy = upper</code></pre>
   <pre><code>[rules]
 "govet/composites" = "off"
 gomod = "warn"</code></pre>
+
+  <h2>Swift</h2>
+  <p><code>rasp lint</code> runs SwiftLint 0.65.1, managed and checksum-verified, over <code>.swift</code> files. It reads your <code>.swiftlint.yml</code>, reports each violation as <code>swiftlint/colon</code>, <code>swiftlint/identifier_name</code> and so on, and <code>rasp lint --fix</code> applies <code>swiftlint --fix</code>. On Linux the static build runs without SourceKit, so the few rules that need it are skipped, as they are in SwiftLint's own static build. SwiftLint has no standalone Windows build, so on Windows point <code>RASP_SWIFTLINT</code> at the one from your Swift toolchain.</p>
+  <p><code>rasp fmt</code> formats Swift with swift-format from your Swift toolchain (<code>swift-format</code> or <code>swift format</code> on <code>PATH</code>, or <code>RASP_SWIFT_FORMAT</code>) and honours <code>.swift-format</code>. swift-format ships with the toolchain rather than as a standalone release, so rasp does not download it, and leaves Swift files alone when no toolchain is installed.</p>
+
+  <h2>Kotlin</h2>
+  <p><code>.kt</code> and <code>.kts</code> files go through ktlint 2.0.0. rasp downloads the official ktlint jar, verifies its checksum and runs it on your Java (<code>RASP_JAVA</code>, then <code>JAVA_HOME</code>, then <code>java</code> on <code>PATH</code>). <code>rasp fmt</code> gives the output of <code>ktlint --format</code>, <code>rasp lint</code> reports findings as <code>ktlint/standard/indent</code> and the like, and <code>rasp lint --fix</code> applies ktlint's fixes. Configure ktlint as usual in <code>.editorconfig</code>. Without Java, Kotlin files are skipped.</p>
+  <pre><code>[rules]
+"ktlint/standard/filename" = "off"</code></pre>
 
   <h2>Parity</h2>
   <p>CI downloads each official tool independently and checks that <code>rasp fmt</code> writes the same bytes and <code>rasp lint</code> reports the same findings, at the same positions, on Linux, macOS and Windows.</p>

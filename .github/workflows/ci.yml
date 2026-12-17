@@ -189,6 +189,38 @@ jobs:
           case "$asset" in *.zip) 7z x -y "go.$asset" > /dev/null ;; *) tar xzf "go.$asset" ;; esac
           echo "RASP_PARITY_GO=$dir/go/bin/go$exe" >> "$GITHUB_ENV"
           echo "RASP_PARITY_GOFMT=$dir/go/bin/gofmt$exe" >> "$GITHUB_ENV"
+      - name: Install SwiftLint for the Swift parity tests
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          SWIFTLINT_VERSION: 0.65.1
+        run: |
+          base="https://github.com/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION"
+          dir="$RUNNER_TEMP/swiftlint"
+          mkdir -p "$dir"
+          cd "$dir"
+          case "$RUNNER_OS" in
+            Linux) curl -sSfL -o s.zip "$base/swiftlint_linux_amd64.zip"; unzip -q s.zip; exe="$dir/swiftlint-static" ;;
+            macOS) curl -sSfL -o s.zip "$base/portable_swiftlint.zip"; unzip -q s.zip; exe="$dir/swiftlint" ;;
+          esac
+          echo "RASP_PARITY_SWIFTLINT=$exe" >> "$GITHUB_ENV"
+          if command -v swift-format > /dev/null; then
+            echo "RASP_PARITY_SWIFT_FORMAT=$(command -v swift-format)" >> "$GITHUB_ENV"
+          else
+            echo "RASP_PARITY_SWIFT_FORMAT=$(xcrun --find swift-format 2> /dev/null || command -v swift)" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install ktlint for the Kotlin parity tests
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/ktlint"
+          mkdir -p "$dir"
+          curl -sSfL -o "$dir/ktlint" https://github.com/pinterest/ktlint/releases/download/2.0.0/ktlint
+          echo "RASP_PARITY_KTLINT=$dir/ktlint" >> "$GITHUB_ENV"
+          echo "RASP_PARITY_JAVA=$JAVA_HOME/bin/java" >> "$GITHUB_ENV"
       - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint
       - name: The action installs a verified release
         id: release
