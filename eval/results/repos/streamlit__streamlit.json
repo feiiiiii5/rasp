@@ -1,0 +1,263 @@
+{
+ "category": "python",
+ "url": "https://github.com/streamlit/streamlit",
+ "commit": "1a87e704163ca3de8a53dc295712b60545c6e5d1",
+ "name": "streamlit/streamlit",
+ "languages": {
+  "Autoconf": 1,
+  "CSS": 3,
+  "HTML": 3,
+  "INI": 1,
+  "JavaScript": 10,
+  "JSON": 23,
+  "Makefile": 1,
+  "Markdown": 107,
+  "Protocol Buffers": 92,
+  "Python": 1320,
+  "Shell": 4,
+  "SVG": 5,
+  "Plain Text": 10,
+  "TOML": 7,
+  "TSX": 422,
+  "TypeScript": 666,
+  "YAML": 1
+ },
+ "code_lines": 630545,
+ "has_js": true,
+ "has_py": true,
+ "config_files": {
+  "ruff": [
+   "pyproject.toml [tool.ruff]",
+   "lib/streamlit/.agents/skills/developing-with-streamlit/assets/templates/project-starter/pyproject.toml [tool.ruff]"
+  ],
+  "knip": [
+   "frontend/knip.json"
+  ],
+  "eslint": [
+   "frontend/eslint.config.mjs",
+   "frontend/app/eslint.config.mjs"
+  ],
+  "oxlint": [
+   "frontend/.oxlintrc.json"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.504996124014724,
+    "rss_mb": 49.125,
+    "stderr": "",
+    "median_s": 0.584803123,
+    "mean_s": 0.5827782990000001,
+    "stddev_s": 0.08271912048655422,
+    "runs": 5
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.8961096470011398,
+    "rss_mb": 116.25,
+    "stderr": "",
+    "median_s": 1.279607778,
+    "mean_s": 1.299844285,
+    "stddev_s": 0.09407006297431629,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 188.297577586025,
+    "rss_mb": 618.28125,
+    "stderr": "\n[warn] specs/2026-11-22-button-size/product-spec.md\n[warn] specs/AGENTS.md\n[warn] specs/YYYY-MM-DD-template/product-spec.md\n[warn] wiki/accessibility-theme.md\n[warn] wiki/accessibility-wcag.md\n[warn] wiki/new-feature-guide.md\n[warn] wiki/pull-requests.md\n[warn] wiki/release-process.md\n[warn] wiki/running-e2e-tests.md\n[warn] Code style issues found in 1229 files. Run Prettier with --write to fix.\n",
+    "median_s": 188.297577586025,
+    "mean_s": 188.297577586025,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 3.4979718910180964,
+    "rss_mb": 198.0703125,
+    "stderr": "                                                      |\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1264.\nChecked 1389 files in 2s. No fixes applied.\nFound 1284 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 3.609734078,
+    "mean_s": 3.7416229969999995,
+    "stddev_s": 0.3836233248963883,
+    "runs": 5
+   },
+   "ruff format": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.8662298110430129,
+    "rss_mb": 21.125,
+    "stderr": "",
+    "median_s": 0.11815314700000001,
+    "mean_s": 0.13979099,
+    "stddev_s": 0.042218424083412566,
+    "runs": 5
+   },
+   "black": {
+    "exit": 123,
+    "status": "error",
+    "probe_s": 135.5054292550194,
+    "rss_mb": 102.984375,
+    "stderr": "error: cannot parse for target version Python 3.15: $RASP_EVAL_CACHE/repos/streamlit__streamlit/e2e_playwright/compilation_error_dialog.py:20:4\n    123 foo # noqa: E999\n       ^\nParseError: bad input\n",
+    "median_s": null
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.42118603602284566,
+    "rss_mb": 72.25,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n",
+    "median_s": null
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 89.82428782002535,
+    "rss_mb": 937.9375,
+    "stderr": "",
+    "median_s": 89.82428782002535,
+    "mean_s": 89.82428782002535,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.7448581230128184,
+    "rss_mb": 204.3984375,
+    "stderr": "",
+    "median_s": 0.611966408,
+    "mean_s": 0.6589136492000001,
+    "stddev_s": 0.08241222732928308,
+    "runs": 5
+   },
+   "ruff check": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 1.2217903060372919,
+    "rss_mb": 21.0,
+    "stderr": "",
+    "median_s": 0.10016346200000001,
+    "mean_s": 0.09775935760000001,
+    "stddev_s": 0.0049779427120444355,
+    "runs": 5
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 75.79452749801567,
+    "rss_mb": 4841.69921875,
+    "stderr": "",
+    "median_s": 75.79452749801567,
+    "mean_s": 75.79452749801567,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.9095709049724974,
+    "rss_mb": 39.375,
+    "stderr": "",
+    "median_s": 1.888680214,
+    "mean_s": 1.8792995179999998,
+    "stddev_s": 0.10538403630530693,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 1.8861703890142962,
+    "rss_mb": 45.9453125,
+    "stderr": "",
+    "median_s": 2.211361568,
+    "mean_s": 2.1753448470000003,
+    "stddev_s": 0.21184622657266738,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.20017695700516924,
+    "rss_mb": 29.25,
+    "stderr": "",
+    "median_s": 0.20303730350000002,
+    "mean_s": 0.2014789048,
+    "stddev_s": 0.04050787996144111,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.19659783801762387,
+    "rss_mb": 8.875,
+    "stderr": "",
+    "median_s": 0.1108637985,
+    "mean_s": 0.12977101380000003,
+    "stddev_s": 0.038257697308910606,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09191787504823878,
+    "rss_mb": 33.25,
+    "stderr": "",
+    "median_s": 0.09314293600000001,
+    "mean_s": 0.07998571709999999,
+    "stddev_s": 0.029571458386719783,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.020289060019422323,
+    "rss_mb": 12.875,
+    "stderr": "",
+    "median_s": 0.0494322915,
+    "mean_s": 0.051516670900000006,
+    "stddev_s": 0.037183885078881866,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.2921609419863671,
+    "rss_mb": 39.125,
+    "stderr": "",
+    "median_s": 0.193491233,
+    "mean_s": 0.18821900200000002,
+    "stddev_s": 0.04470817044665963,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.4743874490377493,
+    "rss_mb": 11.421875,
+    "stderr": "",
+    "median_s": 0.5450025395,
+    "mean_s": 0.5278898602,
+    "stddev_s": 0.10068893564231948,
+    "runs": 10
+   }
+  }
+ }
+}

@@ -1,0 +1,161 @@
+{
+ "category": "kotlin",
+ "url": "https://github.com/square/okhttp",
+ "commit": "86886b5856552ad9f2a1276521b39ca8d767da8a",
+ "name": "square/okhttp",
+ "languages": {
+  "Batch": 2,
+  "CSS": 1,
+  "Java": 71,
+  "JSON": 7,
+  "Kotlin": 622,
+  "Markdown": 52,
+  "Prolog": 4,
+  "Shell": 7,
+  "Plain Text": 10,
+  "TOML": 1,
+  "XML": 13,
+  "YAML": 1
+ },
+ "code_lines": 113843,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.10020556196104735,
+    "rss_mb": 34.125,
+    "stderr": "",
+    "median_s": 0.1010696025,
+    "mean_s": 0.1086829295,
+    "stddev_s": 0.02168218651620851,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.1008295199717395,
+    "rss_mb": 41.75,
+    "stderr": "",
+    "median_s": 0.17904060800000002,
+    "mean_s": 0.159008003,
+    "stddev_s": 0.038407133639646596,
+    "runs": 10
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.19959476799704134,
+    "rss_mb": 31.875,
+    "stderr": "warning: No Python files found under the given path(s)\n",
+    "median_s": 0.1460719755,
+    "mean_s": 0.14875711120000001,
+    "stddev_s": 0.04064586770881811,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.482598420989234,
+    "rss_mb": 32.625,
+    "stderr": "",
+    "median_s": 0.48728672500000003,
+    "mean_s": 0.4691134592,
+    "stddev_s": 0.061045631675008004,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.5102296830154955,
+    "rss_mb": 24.42578125,
+    "stderr": "",
+    "median_s": 0.399181037,
+    "mean_s": 0.4187215204,
+    "stddev_s": 0.0809750705202259,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08876985899405554,
+    "rss_mb": 26.25,
+    "stderr": "",
+    "median_s": 0.04273092,
+    "mean_s": 0.0485668737,
+    "stddev_s": 0.03230271054990341,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06673936900915578,
+    "rss_mb": 6.625,
+    "stderr": "",
+    "median_s": 0.0089275805,
+    "mean_s": 0.0200621279,
+    "stddev_s": 0.023695023581442765,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.01832876802654937,
+    "rss_mb": 28.25,
+    "stderr": "",
+    "median_s": 0.0175635635,
+    "mean_s": 0.03565428329999999,
+    "stddev_s": 0.029959682311550773,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.009279574966058135,
+    "rss_mb": 8.75,
+    "stderr": "",
+    "median_s": 0.008509624,
+    "mean_s": 0.0198345155,
+    "stddev_s": 0.02425202464110971,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.028438587964046746,
+    "rss_mb": 33.5,
+    "stderr": "",
+    "median_s": 0.08788991400000001,
+    "mean_s": 0.07230052590000001,
+    "stddev_s": 0.03270383429092931,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.028349305037409067,
+    "rss_mb": 8.0703125,
+    "stderr": "",
+    "median_s": 0.086857421,
+    "mean_s": 0.0698140697,
+    "stddev_s": 0.031020022999064097,
+    "runs": 10
+   }
+  }
+ }
+}

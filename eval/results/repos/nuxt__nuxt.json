@@ -1,0 +1,211 @@
+{
+ "category": "js",
+ "url": "https://github.com/nuxt/nuxt",
+ "commit": "007acc4c272896fa6e76796694e00105ed074e69",
+ "name": "nuxt/nuxt",
+ "languages": {
+  "CSS": 26,
+  "GLSL": 2,
+  "HTML": 9,
+  "JavaScript": 34,
+  "JSON": 152,
+  "Markdown": 295,
+  "PostCSS": 1,
+  "SVG": 24,
+  "Plain Text": 12,
+  "TOML": 2,
+  "TSX": 3,
+  "TypeScript": 1813,
+  "Vue": 768,
+  "YAML": 2
+ },
+ "code_lines": 220041,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "knip": [
+   "knip.json"
+  ],
+  "eslint": [
+   "eslint.config.mjs"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.10258620703825727,
+    "rss_mb": 34.125,
+    "stderr": "",
+    "median_s": 0.0995570815,
+    "mean_s": 0.09981841440000001,
+    "stddev_s": 0.0010958987538183954,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.9037659239838831,
+    "rss_mb": 92.375,
+    "stderr": "",
+    "median_s": 0.824273279,
+    "mean_s": 0.8417278308,
+    "stddev_s": 0.04345106895730183,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 160.97574295697268,
+    "rss_mb": 618.90625,
+    "stderr": "/vite-server-dev-error.test.ts\n[warn] test/vite-server-generate.test.ts\n[warn] test/vite-server-netlify.test.ts\n[warn] test/vite-server-spa.test.ts\n[warn] test/vite-server-ssr.test.ts\n[warn] test/vite-server-universal-deploy-netlify.test.ts\n[warn] test/vite-server-universal-deploy.test.ts\n[warn] test/worker-assets.test.ts\n[warn] tsconfig.json\n[warn] tsconfig.nitropack.json\n[warn] vitest.config.ts\n",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.925324757990893,
+    "rss_mb": 199.625,
+    "stderr": "ropack-server/dist\"]\n    11  9 \u2502   }\n    12 10 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2772.\nChecked 3122 files in 1495ms. No fixes applied.\nFound 2792 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 1.926424913,
+    "mean_s": 1.9379736528000002,
+    "stddev_s": 0.08272844239214182,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.28827706002630293,
+    "rss_mb": 63.875,
+    "stderr": "",
+    "median_s": 0.3013629835,
+    "mean_s": 0.31007063470000007,
+    "stddev_s": 0.02634950136329051,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 84.57206095795846,
+    "rss_mb": 720.9375,
+    "stderr": "",
+    "median_s": 84.57206095795846,
+    "mean_s": 84.57206095795846,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.3826049310155213,
+    "rss_mb": 179.234375,
+    "stderr": "",
+    "median_s": 0.40545171,
+    "mean_s": 0.42139666500000006,
+    "stddev_s": 0.034065106250329644,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.47179126902483404,
+    "rss_mb": 33.25,
+    "stderr": "",
+    "median_s": 0.490654593,
+    "mean_s": 0.47995713120000005,
+    "stddev_s": 0.03563700803474688,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.5830650189891458,
+    "rss_mb": 23.0,
+    "stderr": "",
+    "median_s": 0.501375733,
+    "mean_s": 0.5223061778,
+    "stddev_s": 0.043363133877378356,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.029141869978047907,
+    "rss_mb": 26.875,
+    "stderr": "",
+    "median_s": 0.0777360135,
+    "mean_s": 0.0604339259,
+    "stddev_s": 0.031097591937073045,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.014472732960712165,
+    "rss_mb": 6.875,
+    "stderr": "",
+    "median_s": 0.013893977500000002,
+    "mean_s": 0.031487665100000006,
+    "stddev_s": 0.029232877449837238,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07873490103520453,
+    "rss_mb": 30.0,
+    "stderr": "",
+    "median_s": 0.020744173,
+    "mean_s": 0.040094458099999994,
+    "stddev_s": 0.02697672740952497,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.012622289010323584,
+    "rss_mb": 10.25,
+    "stderr": "",
+    "median_s": 0.009983709,
+    "mean_s": 0.0199780201,
+    "stddev_s": 0.021703989493322706,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.03719588601961732,
+    "rss_mb": 37.625,
+    "stderr": "",
+    "median_s": 0.100203206,
+    "mean_s": 0.1006977666,
+    "stddev_s": 0.03332242222524629,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.17673735902644694,
+    "rss_mb": 10.6015625,
+    "stderr": "",
+    "median_s": 0.1866261915,
+    "mean_s": 0.17092091660000003,
+    "stddev_s": 0.038182475800015776,
+    "runs": 10
+   }
+  }
+ }
+}

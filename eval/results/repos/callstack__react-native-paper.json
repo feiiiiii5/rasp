@@ -1,0 +1,208 @@
+{
+ "category": "react-native",
+ "url": "https://github.com/callstack/react-native-paper",
+ "commit": "fac35b7b020ea4617025a11f741bdc5d3c3a959f",
+ "name": "callstack/react-native-paper",
+ "languages": {
+  "CSS": 6,
+  "HTML": 295,
+  "JavaScript": 34,
+  "JSON": 20,
+  "Markdown": 40,
+  "MDX": 11,
+  "SVG": 14,
+  "TSX": 292,
+  "TypeScript": 106,
+  "YAML": 2
+ },
+ "code_lines": 98616,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "prettier": [
+   ".prettierrc",
+   ".prettierignore"
+  ],
+  "eslint": [
+   "eslint.config.mjs"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.1257633920176886,
+    "rss_mb": 36.0,
+    "stderr": "",
+    "median_s": 0.18139027750000003,
+    "mean_s": 0.1618358226,
+    "stddev_s": 0.04111529785746297,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.6022522479761392,
+    "rss_mb": 295.75,
+    "stderr": "",
+    "median_s": 1.485102924,
+    "mean_s": 1.4806456157999999,
+    "stddev_s": 0.12212010947369661,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 178.97599443799118,
+    "rss_mb": 1153.19140625,
+    "stderr": "n] greenkeeper.json\n[warn] README.md\n[warn] src/babel/__fixtures__/rewrite-imports/output.js\n[warn] src/components/Avatar/AvatarImage.tsx\n[warn] src/components/Button/utils.tsx\n[warn] src/components/FAB/Menu.tsx\n[warn] src/components/TextInput/TextInput.tsx\n[warn] src/components/TouchableRipple/TouchableRipple.tsx\n[warn] src/components/Typography/types.tsx\n[warn] src/theme/tokens/sys/elevation.ts\n",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.574749134015292,
+    "rss_mb": 144.41796875,
+    "stderr": "modules\"]\n    5 5 \u2502   }\n    6 6 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 482.\nChecked 521 files in 1010ms. No fixes applied.\nFound 498 errors.\nFound 3 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 1.589647191,
+    "mean_s": 1.6177389134000002,
+    "stddev_s": 0.18207149831847955,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 2.279225076956209,
+    "rss_mb": 269.125,
+    "stderr": "",
+    "median_s": 2.506794332,
+    "mean_s": 2.4401563289999997,
+    "stddev_s": 0.18881051683886685,
+    "runs": 5
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 206.67050682299305,
+    "rss_mb": 3326.81640625,
+    "stderr": "",
+    "median_s": 206.67050682299305,
+    "mean_s": 206.67050682299305,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 5.154877100023441,
+    "rss_mb": 378.5703125,
+    "stderr": "",
+    "median_s": 1.987528498,
+    "mean_s": 1.9364813143333333,
+    "stddev_s": 0.09439714182474643,
+    "runs": 3
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.1140545569942333,
+    "rss_mb": 39.5,
+    "stderr": "",
+    "median_s": 2.596749054,
+    "mean_s": 2.5776258866,
+    "stddev_s": 0.3103393864452689,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 42.987206236983184,
+    "rss_mb": 95.28125,
+    "stderr": "",
+    "median_s": 42.987206236983184,
+    "mean_s": 42.987206236983184,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.19245233299443498,
+    "rss_mb": 73.875,
+    "stderr": "",
+    "median_s": 0.20104586100000002,
+    "mean_s": 0.291422655,
+    "stddev_s": 0.21727434907166845,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.16860501701012254,
+    "rss_mb": 36.125,
+    "stderr": "",
+    "median_s": 0.0951080285,
+    "mean_s": 0.0815482429,
+    "stddev_s": 0.02984039308053158,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.019282109977211803,
+    "rss_mb": 28.75,
+    "stderr": "",
+    "median_s": 0.046683260500000004,
+    "mean_s": 0.0513697027,
+    "stddev_s": 0.03585372561846887,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.062415375956334174,
+    "rss_mb": 8.875,
+    "stderr": "",
+    "median_s": 0.008112895000000002,
+    "mean_s": 0.0213098385,
+    "stddev_s": 0.028200060820836495,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10545820201514289,
+    "rss_mb": 40.0,
+    "stderr": "",
+    "median_s": 0.10325098500000002,
+    "mean_s": 0.12041898180000002,
+    "stddev_s": 0.03543968138479303,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.30545726598938927,
+    "rss_mb": 12.60546875,
+    "stderr": "",
+    "median_s": 0.29735534500000005,
+    "mean_s": 0.2917712745,
+    "stddev_s": 0.026137159405467736,
+    "runs": 10
+   }
+  }
+ }
+}

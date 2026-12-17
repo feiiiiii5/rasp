@@ -1,0 +1,170 @@
+{
+ "category": "rust",
+ "url": "https://github.com/starship/starship",
+ "commit": "735dc45d8c8734e2638c3fe9646a16191f09c67e",
+ "name": "starship/starship",
+ "languages": {
+  "BASH": 1,
+  "Elvish": 1,
+  "Fish": 1,
+  "HTML": 3,
+  "JSON": 2,
+  "Lua": 1,
+  "Markdown": 446,
+  "Nushell": 1,
+  "Pest": 1,
+  "PowerShell": 4,
+  "Rust": 262,
+  "Shell": 5,
+  "SVG": 2,
+  "Plain Text": 1,
+  "TOML": 17,
+  "YAML": 1,
+  "Zsh": 1
+ },
+ "code_lines": 75498,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {
+  "typos": [
+   "typos.toml"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.19445974298287183,
+    "rss_mb": 39.0,
+    "stderr": "",
+    "median_s": 0.19529878650000002,
+    "mean_s": 0.17038479730000003,
+    "stddev_s": 0.04363744196911437,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.7963874230044894,
+    "rss_mb": 100.0,
+    "stderr": "",
+    "median_s": 0.5171693500000001,
+    "mean_s": 0.5228960512,
+    "stddev_s": 0.03423473339115602,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09277983504580334,
+    "rss_mb": 31.875,
+    "stderr": "warning: No Python files found under the given path(s)\n",
+    "median_s": 0.1003452,
+    "mean_s": 0.0989018062,
+    "stddev_s": 0.03560287859830219,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.6037844679667614,
+    "rss_mb": 39.125,
+    "stderr": "",
+    "median_s": 0.699963906,
+    "mean_s": 0.700360944,
+    "stddev_s": 0.057810693373740854,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.19909839000320062,
+    "rss_mb": 24.84765625,
+    "stderr": "",
+    "median_s": 0.29412966549999997,
+    "mean_s": 0.2983576337,
+    "stddev_s": 0.07729750848784044,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09484416199848056,
+    "rss_mb": 26.5,
+    "stderr": "",
+    "median_s": 0.086959464,
+    "mean_s": 0.0712342178,
+    "stddev_s": 0.034001619113376645,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.012221609998960048,
+    "rss_mb": 6.75,
+    "stderr": "",
+    "median_s": 0.010856111000000002,
+    "mean_s": 0.031058877500000005,
+    "stddev_s": 0.032958588444304146,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0847538819652982,
+    "rss_mb": 28.0,
+    "stderr": "",
+    "median_s": 0.08072430300000001,
+    "mean_s": 0.05899494210000002,
+    "stddev_s": 0.034967652666323,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07442109502153471,
+    "rss_mb": 8.375,
+    "stderr": "",
+    "median_s": 0.008616684000000001,
+    "mean_s": 0.0213305101,
+    "stddev_s": 0.02680990986603154,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.16861667000921443,
+    "rss_mb": 36.75,
+    "stderr": "",
+    "median_s": 0.1001923145,
+    "mean_s": 0.10022994290000001,
+    "stddev_s": 0.003195008048288921,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.11592981102876365,
+    "rss_mb": 11.6875,
+    "stderr": "",
+    "median_s": 0.1056007605,
+    "mean_s": 0.127908175,
+    "stddev_s": 0.04024902872385202,
+    "runs": 10
+   }
+  }
+ }
+}

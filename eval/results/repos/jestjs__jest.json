@@ -1,0 +1,215 @@
+{
+ "category": "js",
+ "url": "https://github.com/jestjs/jest",
+ "commit": "a47fa649a8f20e79f7740d59941e2388cfe89a51",
+ "name": "jestjs/jest",
+ "languages": {
+  "BASH": 1,
+  "CSS": 11,
+  "Handlebars": 1,
+  "JavaScript": 1338,
+  "JSON": 573,
+  "JSX": 11,
+  "Markdown": 271,
+  "Sass": 1,
+  "Shell": 1,
+  "SVG": 11,
+  "Plain Text": 4,
+  "TOML": 1,
+  "TSX": 5,
+  "TypeScript": 971,
+  "XML": 1,
+  "YAML": 2
+ },
+ "code_lines": 163450,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "prettier": [
+   ".prettierignore",
+   "package.json [prettier]"
+  ],
+  "eslint": [
+   "eslint.config.mjs",
+   "packages/jest-haste-map/src/__tests__/test_dotfiles_root/.eslintrc.js"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09668659197632223,
+    "rss_mb": 36.75,
+    "stderr": "",
+    "median_s": 0.10016374850000001,
+    "mean_s": 0.10070567729999999,
+    "stddev_s": 0.002650677485589006,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.6041951450170018,
+    "rss_mb": 83.625,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/jestjs__jest: option `parser` is not supported and was ignored\n",
+    "median_s": 0.49457027800000003,
+    "mean_s": 0.4952161486000001,
+    "stddev_s": 0.003890358845868514,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 134.59915924503002,
+    "rss_mb": 512.19140625,
+    "stderr": "       ^\n[error]    9 |\n[error]   10 | test('supports static import', () => {\n[error]   11 |   expect(json).toHaveProperty('jest.testEnvironment', 'node');\n[error] packages/jest-runtime/src/__tests__/test_esm_sync_graph_root/syntax-error.mjs: SyntaxError: Unexpected token (8:22)\n[error]   6 |  */\n[error]   7 |\n[error] > 8 | export const broken =;\n[error]     |                      ^\n[error]   9 |\n",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.6368963120039552,
+    "rss_mb": 173.93359375,
+    "stderr": "ue\n       26 \u2502 + \u2192 }\n    27 27 \u2502   }\n    28 28 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2997.\nChecked 3143 files in 1286ms. No fixes applied.\nFound 2988 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 1.617440018,
+    "mean_s": 1.6656987092000002,
+    "stddev_s": 0.08045053878419321,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.008767616993282,
+    "rss_mb": 175.75,
+    "stderr": "",
+    "median_s": 2.003685629,
+    "mean_s": 2.0210747626,
+    "stddev_s": 0.07667866495534052,
+    "runs": 5
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 148.2947054199758,
+    "rss_mb": 3019.046875,
+    "stderr": "",
+    "median_s": 148.2947054199758,
+    "mean_s": 148.2947054199758,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.784438360016793,
+    "rss_mb": 291.4921875,
+    "stderr": "",
+    "median_s": 1.697906176,
+    "mean_s": 1.7003061115999998,
+    "stddev_s": 0.013369181417245826,
+    "runs": 5
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.8717243230203167,
+    "rss_mb": 38.26171875,
+    "stderr": "",
+    "median_s": 1.9121960100000002,
+    "mean_s": 1.9378953028,
+    "stddev_s": 0.05173128336864451,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.701724392012693,
+    "rss_mb": 30.4453125,
+    "stderr": "",
+    "median_s": 0.508757675,
+    "mean_s": 0.5576391668,
+    "stddev_s": 0.08615390061639985,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08257055800640956,
+    "rss_mb": 27.5,
+    "stderr": "",
+    "median_s": 0.085041688,
+    "mean_s": 0.0701103113,
+    "stddev_s": 0.030594923279700828,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.017424329998902977,
+    "rss_mb": 7.5,
+    "stderr": "",
+    "median_s": 0.014977031500000001,
+    "mean_s": 0.03995840190000001,
+    "stddev_s": 0.032981908225786935,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02434097504010424,
+    "rss_mb": 30.875,
+    "stderr": "",
+    "median_s": 0.0422013315,
+    "mean_s": 0.049336927800000006,
+    "stddev_s": 0.029891065285646983,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.014634225983172655,
+    "rss_mb": 11.0,
+    "stderr": "",
+    "median_s": 0.0114964915,
+    "mean_s": 0.028996398899999998,
+    "stddev_s": 0.02909480960230706,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09877937898272648,
+    "rss_mb": 35.5,
+    "stderr": "",
+    "median_s": 0.0967853115,
+    "mean_s": 0.0901624972,
+    "stddev_s": 0.02099502538286332,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10466030397219583,
+    "rss_mb": 8.5703125,
+    "stderr": "",
+    "median_s": 0.14793251699999999,
+    "mean_s": 0.16111802420000002,
+    "stddev_s": 0.0639570143843469,
+    "runs": 10
+   }
+  }
+ }
+}

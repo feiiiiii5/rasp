@@ -1,0 +1,206 @@
+{
+ "category": "js",
+ "url": "https://github.com/drizzle-team/drizzle-orm",
+ "commit": "3bcb6a27ec1f4f1602aeeb0af2f5aec61010d72d",
+ "name": "drizzle-team/drizzle-orm",
+ "languages": {
+  "JavaScript": 29,
+  "JSON": 71,
+  "Markdown": 295,
+  "SQL": 15,
+  "SVG": 2,
+  "TOML": 1,
+  "TypeScript": 943,
+  "YAML": 3
+ },
+ "code_lines": 407705,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "eslint": [
+   ".eslintrc.yaml",
+   ".eslintignore"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.1087627750239335,
+    "rss_mb": 37.625,
+    "stderr": "",
+    "median_s": 0.10994158000000001,
+    "mean_s": 0.1301186541,
+    "stddev_s": 0.04054742879764444,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.7177940710098483,
+    "rss_mb": 170.125,
+    "stderr": "",
+    "median_s": 0.775305035,
+    "mean_s": 0.7310156056,
+    "stddev_s": 0.07178065670929515,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 117.30282969999826,
+    "rss_mb": 533.4765625,
+    "stderr": "on-tests/type-tests/join-nodenext/sqlite.ts\n[warn] integration-tests/type-tests/join-nodenext/tsconfig.json\n[warn] integration-tests/vitest-ci.config.ts\n[warn] integration-tests/vitest.config.ts\n[warn] package.json\n[warn] pnpm-lock.yaml\n[warn] pnpm-workspace.yaml\n[warn] README.md\n[warn] tsconfig.json\n[warn] turbo.json\n[warn] Code style issues found in 1223 files. Run Prettier with --write to fix.\n",
+    "median_s": 117.30282969999826,
+    "mean_s": 117.30282969999826,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.806083366042003,
+    "rss_mb": 208.10546875,
+    "stderr": "   38 38 \u2502       \"allowImportingTsExtensions\": true\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1172.\nChecked 1354 files in 1386ms. No fixes applied.\nFound 1181 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 1.722703395,
+    "mean_s": 1.7443071652,
+    "stddev_s": 0.045636593173317586,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.11823947704397142,
+    "rss_mb": 88.375,
+    "stderr": "",
+    "median_s": 0.245416766,
+    "mean_s": 0.22714670080000002,
+    "stddev_s": 0.06244656046404416,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 87.89838325197343,
+    "rss_mb": 1051.671875,
+    "stderr": "(node:287957) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+    "median_s": 87.89838325197343,
+    "mean_s": 87.89838325197343,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.37276726198615506,
+    "rss_mb": 198.8515625,
+    "stderr": "",
+    "median_s": 0.32849311150000005,
+    "mean_s": 0.3405397909,
+    "stddev_s": 0.037740327998802066,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.40218279900727794,
+    "rss_mb": 37.375,
+    "stderr": "",
+    "median_s": 0.40468287000000003,
+    "mean_s": 0.42926105580000007,
+    "stddev_s": 0.04647200732112058,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.49082432698924094,
+    "rss_mb": 27.88671875,
+    "stderr": "",
+    "median_s": 0.49170492450000003,
+    "mean_s": 0.4788890078,
+    "stddev_s": 0.054953387014364884,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02110910799819976,
+    "rss_mb": 26.25,
+    "stderr": "",
+    "median_s": 0.0197716295,
+    "mean_s": 0.033299660999999994,
+    "stddev_s": 0.024462162013725874,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.050060364010278136,
+    "rss_mb": 6.75,
+    "stderr": "",
+    "median_s": 0.009889086000000002,
+    "mean_s": 0.018612583800000002,
+    "stddev_s": 0.019564875219033027,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.020340796967502683,
+    "rss_mb": 28.625,
+    "stderr": "",
+    "median_s": 0.018353016,
+    "mean_s": 0.03955896629999999,
+    "stddev_s": 0.028714374280353904,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.010623717971611768,
+    "rss_mb": 8.875,
+    "stderr": "",
+    "median_s": 0.007603223000000001,
+    "mean_s": 0.011911516899999999,
+    "stddev_s": 0.01404492683085554,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0496557749575004,
+    "rss_mb": 35.875,
+    "stderr": "",
+    "median_s": 0.08641907200000001,
+    "mean_s": 0.0733543676,
+    "stddev_s": 0.03063484744951021,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.1016103369765915,
+    "rss_mb": 9.43359375,
+    "stderr": "",
+    "median_s": 0.10177435400000001,
+    "mean_s": 0.1092702829,
+    "stddev_s": 0.024380170479174866,
+    "runs": 10
+   }
+  }
+ }
+}

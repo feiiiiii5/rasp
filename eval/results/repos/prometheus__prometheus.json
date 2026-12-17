@@ -1,0 +1,222 @@
+{
+ "category": "go",
+ "url": "https://github.com/prometheus/prometheus",
+ "commit": "dd1907f32a13abbbf594e6206514d1bf70c25c93",
+ "name": "prometheus/prometheus",
+ "languages": {
+  "CSS": 22,
+  "Dockerfile": 1,
+  "Go": 787,
+  "Happy": 1,
+  "HTML": 3,
+  "JavaScript": 21,
+  "JSON": 60,
+  "Jsonnet": 6,
+  "Lex": 3,
+  "Makefile": 4,
+  "Markdown": 67,
+  "Protocol Buffers": 4,
+  "Sass": 6,
+  "Shell": 18,
+  "Snakemake": 1,
+  "SVG": 6,
+  "Templ": 1,
+  "Plain Text": 15,
+  "TSX": 149,
+  "TypeScript": 101,
+  "XML": 2,
+  "YAML": 372
+ },
+ "code_lines": 510840,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "prettier": [
+   "web/ui/react-app/package.json [prettier]",
+   "web/ui/module/codemirror-promql/package.json [prettier]"
+  ],
+  "eslint": [
+   "web/ui/react-app/eslint.config.mjs",
+   "web/ui/module/codemirror-promql/eslint.config.mjs",
+   "web/ui/mantine-ui/eslint.config.mjs"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09509551903465763,
+    "rss_mb": 39.625,
+    "stderr": "",
+    "median_s": 0.1036740025,
+    "mean_s": 0.1112617834,
+    "stddev_s": 0.023462225019227068,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.29186286096228287,
+    "rss_mb": 115.5,
+    "stderr": "",
+    "median_s": 0.30100022150000005,
+    "mean_s": 0.3004145245,
+    "stddev_s": 0.04485961176481386,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 64.57912137301173,
+    "rss_mb": 785.76953125,
+    "stderr": "dor/flot/jquery.flot.crosshair.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.heatmap.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.selection.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.stack.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.time.js\n[warn] web/ui/react-app/tsconfig.json\n[warn] web/ui/README.md\n",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.6988748770090751,
+    "rss_mb": 103.890625,
+    "stderr": " 26 26 \u2502       runs-on: ubuntu-latest\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 483.\nChecked 816 files in 398ms. No fixes applied.\nFound 497 errors.\nFound 2 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.7233366720000001,
+    "mean_s": 0.781504771,
+    "stddev_s": 0.11182138876632083,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0741594530409202,
+    "rss_mb": 47.25,
+    "stderr": "",
+    "median_s": 0.1038015015,
+    "mean_s": 0.10127027229999999,
+    "stddev_s": 0.02910741620036715,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 17.756116645003203,
+    "rss_mb": 598.6015625,
+    "stderr": "",
+    "median_s": 17.756116645003203,
+    "mean_s": 17.756116645003203,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.19438511499902233,
+    "rss_mb": 161.98046875,
+    "stderr": "",
+    "median_s": 0.28424166900000003,
+    "mean_s": 0.2803016352,
+    "stddev_s": 0.051293612737684686,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.38347097102087,
+    "rss_mb": 48.875,
+    "stderr": "",
+    "median_s": 1.8210738260000001,
+    "mean_s": 1.841100713,
+    "stddev_s": 0.17254659027631183,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 1.9640504330163822,
+    "rss_mb": 34.53515625,
+    "stderr": "",
+    "median_s": 1.797912479,
+    "mean_s": 1.7796573374000002,
+    "stddev_s": 0.14645578655439526,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08702895505120978,
+    "rss_mb": 26.625,
+    "stderr": "",
+    "median_s": 0.050361031,
+    "mean_s": 0.05406975470000001,
+    "stddev_s": 0.03276894579187484,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.015819565975107253,
+    "rss_mb": 7.0,
+    "stderr": "",
+    "median_s": 0.014046124,
+    "mean_s": 0.028433016000000005,
+    "stddev_s": 0.024836475846151805,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07385516999056563,
+    "rss_mb": 29.25,
+    "stderr": "",
+    "median_s": 0.0190899565,
+    "mean_s": 0.028326752499999996,
+    "stddev_s": 0.016230773864820497,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.010552463005296886,
+    "rss_mb": 9.125,
+    "stderr": "",
+    "median_s": 0.0081040655,
+    "mean_s": 0.0276382752,
+    "stddev_s": 0.0318718245391619,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.1995115579920821,
+    "rss_mb": 50.75,
+    "stderr": "",
+    "median_s": 0.20303638400000001,
+    "mean_s": 0.21992627329999997,
+    "stddev_s": 0.04055062983693368,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.28086477698525414,
+    "rss_mb": 21.16796875,
+    "stderr": "",
+    "median_s": 0.29418079150000004,
+    "mean_s": 0.2800021783,
+    "stddev_s": 0.036263762057941566,
+    "runs": 10
+   }
+  }
+ }
+}

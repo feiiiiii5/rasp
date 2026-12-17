@@ -1,0 +1,204 @@
+{
+ "category": "python",
+ "url": "https://github.com/Textualize/rich",
+ "commit": "7d1483398facc2a90e7dd247cf5a355980fb2d97",
+ "name": "Textualize/rich",
+ "languages": {
+  "Batch": 2,
+  "INI": 2,
+  "JSON": 180,
+  "Makefile": 2,
+  "Markdown": 40,
+  "Python": 212,
+  "ReStructuredText": 63,
+  "SVG": 4,
+  "Plain Text": 2,
+  "TOML": 1,
+  "YAML": 1
+ },
+ "code_lines": 54771,
+ "has_js": false,
+ "has_py": true,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.1098507089773193,
+    "rss_mb": 32.875,
+    "stderr": "",
+    "median_s": 0.14790815350000003,
+    "mean_s": 0.15020395580000007,
+    "stddev_s": 0.042647942220187904,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.38953047402901575,
+    "rss_mb": 52.5,
+    "stderr": "",
+    "median_s": 0.342666312,
+    "mean_s": 0.3384882254,
+    "stddev_s": 0.0655352221915798,
+    "runs": 10
+   },
+   "ruff format": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.19493680400773883,
+    "rss_mb": 26.296875,
+    "stderr": "",
+    "median_s": 0.107485649,
+    "mean_s": 0.1221524391,
+    "stddev_s": 0.03318593719525924,
+    "runs": 10
+   },
+   "black": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 8.801979486015625,
+    "rss_mb": 32.0,
+    "stderr": "",
+    "median_s": 1.9912671830000002,
+    "mean_s": 1.9330974120000002,
+    "stddev_s": 0.1206259005264018,
+    "runs": 3
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.2966152629815042,
+    "rss_mb": 54.375,
+    "stderr": "",
+    "median_s": 0.20709346500000003,
+    "mean_s": 0.2215234347,
+    "stddev_s": 0.03388992651855727,
+    "runs": 10
+   },
+   "ruff check": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.20787120098248124,
+    "rss_mb": 35.15625,
+    "stderr": "",
+    "median_s": 0.199315658,
+    "mean_s": 0.20085833279999998,
+    "stddev_s": 0.035940137302688524,
+    "runs": 10
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 5.600384237011895,
+    "rss_mb": 42.90625,
+    "stderr": "",
+    "median_s": 5.80343034,
+    "mean_s": 6.097859933,
+    "stddev_s": 0.5964838477674861,
+    "runs": 3
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.38552141800755635,
+    "rss_mb": 32.5,
+    "stderr": "",
+    "median_s": 0.3997206635,
+    "mean_s": 0.3898046316,
+    "stddev_s": 0.09614980569161431,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.4868794360081665,
+    "rss_mb": 27.78515625,
+    "stderr": "",
+    "median_s": 0.3905223735000001,
+    "mean_s": 0.36933300430000005,
+    "stddev_s": 0.046720511236780435,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09262531797867268,
+    "rss_mb": 27.0,
+    "stderr": "",
+    "median_s": 0.086339044,
+    "mean_s": 0.06238194520000001,
+    "stddev_s": 0.0367309912510603,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07882373203756288,
+    "rss_mb": 7.375,
+    "stderr": "",
+    "median_s": 0.0122635945,
+    "mean_s": 0.03749643100000001,
+    "stddev_s": 0.03360035343237417,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09719072701409459,
+    "rss_mb": 28.0,
+    "stderr": "",
+    "median_s": 0.044001636,
+    "mean_s": 0.051126516600000005,
+    "stddev_s": 0.034034171291054294,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.010827768011949956,
+    "rss_mb": 7.75,
+    "stderr": "",
+    "median_s": 0.009384064000000001,
+    "mean_s": 0.0225587738,
+    "stddev_s": 0.028732528280202348,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08455278899054974,
+    "rss_mb": 33.125,
+    "stderr": "",
+    "median_s": 0.08764583349999999,
+    "mean_s": 0.07959435440000001,
+    "stddev_s": 0.04128302856177457,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.18330726999556646,
+    "rss_mb": 8.0625,
+    "stderr": "",
+    "median_s": 0.096616907,
+    "mean_s": 0.09095758610000002,
+    "stddev_s": 0.0393406756619341,
+    "runs": 10
+   }
+  }
+ }
+}

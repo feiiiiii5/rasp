@@ -1,0 +1,14 @@
+{
+ "cpu": "Intel Xeon Processor (Cascadelake)",
+ "cores": 8,
+ "memory_gb": 31,
+ "rasp": "rasp 0.1.1",
+ "hyperfine": "hyperfine 2.0.0",
+ "startup_s": {
+  "rasp": 0.043350068000000005,
+  "rg": 0.0016652440000000002,
+  "fd": 0.0022455500000000002,
+  "tokei": 0.001570369,
+  "typos": 0.0101107945
+ }
+}

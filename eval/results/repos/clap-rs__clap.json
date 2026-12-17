@@ -1,0 +1,165 @@
+{
+ "category": "rust",
+ "url": "https://github.com/clap-rs/clap",
+ "commit": "275db34ea9ac56b0f07bba784ab77a535bb492cc",
+ "name": "clap-rs/clap",
+ "languages": {
+  "BASH": 16,
+  "Elvish": 2,
+  "Fish": 20,
+  "Makefile": 1,
+  "Markdown": 73,
+  "Nushell": 9,
+  "PowerShell": 16,
+  "Rust": 337,
+  "SVG": 7,
+  "Plain Text": 1,
+  "TOML": 19,
+  "Zsh": 15
+ },
+ "code_lines": 73659,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {
+  "typos": [
+   "typos.toml"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.2092292089946568,
+    "rss_mb": 33.125,
+    "stderr": "",
+    "median_s": 0.154275651,
+    "mean_s": 0.1562155249,
+    "stddev_s": 0.0355295681634984,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.2141183020430617,
+    "rss_mb": 41.5,
+    "stderr": "",
+    "median_s": 0.19663631250000002,
+    "mean_s": 0.190090349,
+    "stddev_s": 0.02788015917922267,
+    "runs": 10
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09509526495821774,
+    "rss_mb": 37.0,
+    "stderr": "",
+    "median_s": 0.10386715500000002,
+    "mean_s": 0.10970904040000003,
+    "stddev_s": 0.02137594220680169,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.28754414001014084,
+    "rss_mb": 29.875,
+    "stderr": "",
+    "median_s": 0.30906902750000004,
+    "mean_s": 0.3189832997,
+    "stddev_s": 0.03303110368700981,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.2927545109996572,
+    "rss_mb": 22.5,
+    "stderr": "",
+    "median_s": 0.20657943150000002,
+    "mean_s": 0.22065704760000004,
+    "stddev_s": 0.03323520531928866,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09784524503629655,
+    "rss_mb": 26.125,
+    "stderr": "",
+    "median_s": 0.08272379700000002,
+    "mean_s": 0.060796869200000006,
+    "stddev_s": 0.036255541383706756,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.01188612199621275,
+    "rss_mb": 6.5,
+    "stderr": "",
+    "median_s": 0.008476851,
+    "mean_s": 0.022482702700000003,
+    "stddev_s": 0.029274464860008845,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07901164202485234,
+    "rss_mb": 27.875,
+    "stderr": "",
+    "median_s": 0.0746605805,
+    "mean_s": 0.0572692682,
+    "stddev_s": 0.03326552462815082,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.013196053041610867,
+    "rss_mb": 7.875,
+    "stderr": "",
+    "median_s": 0.0090104155,
+    "mean_s": 0.0221820463,
+    "stddev_s": 0.028314348132652222,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07795523101231083,
+    "rss_mb": 32.625,
+    "stderr": "",
+    "median_s": 0.098417603,
+    "mean_s": 0.09919552750000002,
+    "stddev_s": 0.0335862302538099,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.088962858018931,
+    "rss_mb": 7.55078125,
+    "stderr": "",
+    "median_s": 0.0940273405,
+    "mean_s": 0.08081031490000001,
+    "stddev_s": 0.02988251510605415,
+    "runs": 10
+   }
+  }
+ }
+}

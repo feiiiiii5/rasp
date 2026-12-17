@@ -1,0 +1,205 @@
+{
+ "category": "kotlin",
+ "url": "https://github.com/Kotlin/kotlinx.coroutines",
+ "commit": "8de702c6c9d4767607f43e6228825c60ae1c6841",
+ "name": "Kotlin/kotlinx.coroutines",
+ "languages": {
+  "Batch": 2,
+  "Forge Config": 1,
+  "Java": 22,
+  "JSON": 1,
+  "Kotlin": 1082,
+  "Markdown": 70,
+  "Prolog": 12,
+  "Python": 1,
+  "Shell": 3,
+  "SVG": 12,
+  "Plain Text": 28,
+  "XML": 2
+ },
+ "code_lines": 86237,
+ "has_js": false,
+ "has_py": true,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10320330003742129,
+    "rss_mb": 32.625,
+    "stderr": "",
+    "median_s": 0.09960309450000002,
+    "mean_s": 0.099942882,
+    "stddev_s": 0.0315248576171574,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.20157615904463455,
+    "rss_mb": 46.5,
+    "stderr": "",
+    "median_s": 0.1224305635,
+    "mean_s": 0.13805616210000002,
+    "stddev_s": 0.037379218039687384,
+    "runs": 10
+   },
+   "ruff format": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.02075066202087328,
+    "rss_mb": 16.99609375,
+    "stderr": "",
+    "median_s": 0.04990934000000001,
+    "mean_s": 0.04991079550000001,
+    "stddev_s": 0.03558562911607443,
+    "runs": 10
+   },
+   "black": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 4.291056863032281,
+    "rss_mb": 30.625,
+    "stderr": "",
+    "median_s": 4.105364827,
+    "mean_s": 4.1019246108,
+    "stddev_s": 0.1254924803258765,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.11196269898209721,
+    "rss_mb": 38.0,
+    "stderr": "",
+    "median_s": 0.1475360805,
+    "mean_s": 0.1505315307,
+    "stddev_s": 0.04189323056925058,
+    "runs": 10
+   },
+   "ruff check": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.02693708403967321,
+    "rss_mb": 18.26953125,
+    "stderr": "",
+    "median_s": 0.02800029,
+    "mean_s": 0.0427648573,
+    "stddev_s": 0.02783065731571732,
+    "runs": 10
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.6980160649982281,
+    "rss_mb": 20.875,
+    "stderr": "",
+    "median_s": 0.795637774,
+    "mean_s": 0.8188618867999999,
+    "stddev_s": 0.1027827857020053,
+    "runs": 5
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.3250375189818442,
+    "rss_mb": 31.5,
+    "stderr": "",
+    "median_s": 0.38772604050000004,
+    "mean_s": 0.36641861440000006,
+    "stddev_s": 0.040568042155864466,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.5058712030295283,
+    "rss_mb": 24.3125,
+    "stderr": "",
+    "median_s": 0.398458758,
+    "mean_s": 0.38315968400000006,
+    "stddev_s": 0.06528393537026927,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09438905597198755,
+    "rss_mb": 26.25,
+    "stderr": "",
+    "median_s": 0.086771243,
+    "mean_s": 0.0695369794,
+    "stddev_s": 0.03296829762438303,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06164069299120456,
+    "rss_mb": 6.75,
+    "stderr": "",
+    "median_s": 0.0116795035,
+    "mean_s": 0.030919703900000005,
+    "stddev_s": 0.031853619636235904,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.023233363986946642,
+    "rss_mb": 28.75,
+    "stderr": "",
+    "median_s": 0.07436347300000001,
+    "mean_s": 0.057297296,
+    "stddev_s": 0.034411994874750385,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.011050464992877096,
+    "rss_mb": 9.0,
+    "stderr": "",
+    "median_s": 0.008402009,
+    "mean_s": 0.021416375300000002,
+    "stddev_s": 0.02722733143253229,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09940977499354631,
+    "rss_mb": 32.625,
+    "stderr": "",
+    "median_s": 0.084971164,
+    "mean_s": 0.0707034695,
+    "stddev_s": 0.031789664435200364,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07537990098353475,
+    "rss_mb": 7.1796875,
+    "stderr": "",
+    "median_s": 0.09236046,
+    "mean_s": 0.0803840161,
+    "stddev_s": 0.028921575541082302,
+    "runs": 10
+   }
+  }
+ }
+}

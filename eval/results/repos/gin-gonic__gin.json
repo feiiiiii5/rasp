@@ -1,0 +1,156 @@
+{
+ "category": "go",
+ "url": "https://github.com/gin-gonic/gin",
+ "commit": "c46982bef4e631cd6e8af239a581325625c73dcc",
+ "name": "gin-gonic/gin",
+ "languages": {
+  "Go": 99,
+  "Makefile": 1,
+  "Markdown": 8,
+  "Protocol Buffers": 1,
+  "Templ": 2,
+  "Plain Text": 1,
+  "YAML": 1
+ },
+ "code_lines": 21023,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.02786127699073404,
+    "rss_mb": 29.75,
+    "stderr": "",
+    "median_s": 0.0909514465,
+    "mean_s": 0.10005773110000002,
+    "stddev_s": 0.07589947750984961,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09113856800831854,
+    "rss_mb": 37.5,
+    "stderr": "",
+    "median_s": 0.10015365200000001,
+    "mean_s": 0.11129039100000002,
+    "stddev_s": 0.06370208797075755,
+    "runs": 10
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08035121503053233,
+    "rss_mb": 31.125,
+    "stderr": "warning: No Python files found under the given path(s)\n",
+    "median_s": 0.08637538350000001,
+    "mean_s": 0.0694542972,
+    "stddev_s": 0.03607306459257708,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.08508345898007974,
+    "rss_mb": 28.625,
+    "stderr": "",
+    "median_s": 0.10257093750000001,
+    "mean_s": 0.10994280500000002,
+    "stddev_s": 0.02792158062260437,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.09481403394602239,
+    "rss_mb": 22.125,
+    "stderr": "",
+    "median_s": 0.257397894,
+    "mean_s": 0.2713330352000001,
+    "stddev_s": 0.16735339054105097,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09401722904294729,
+    "rss_mb": 25.625,
+    "stderr": "",
+    "median_s": 0.048197535,
+    "mean_s": 0.05036181520000001,
+    "stddev_s": 0.036366892649920164,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.059250271995551884,
+    "rss_mb": 6.25,
+    "stderr": "",
+    "median_s": 0.005744837500000001,
+    "mean_s": 0.0120503781,
+    "stddev_s": 0.019603756288317897,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06853143102489412,
+    "rss_mb": 26.75,
+    "stderr": "",
+    "median_s": 0.048586327,
+    "mean_s": 0.0498453811,
+    "stddev_s": 0.03690649733727211,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.00808090897044167,
+    "rss_mb": 7.0,
+    "stderr": "",
+    "median_s": 0.0061710655000000005,
+    "mean_s": 0.016659014500000003,
+    "stddev_s": 0.02242827839183897,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02082965400768444,
+    "rss_mb": 30.75,
+    "stderr": "",
+    "median_s": 0.08053138800000001,
+    "mean_s": 0.05950386010000001,
+    "stddev_s": 0.03630780131628878,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08612520399037749,
+    "rss_mb": 6.69921875,
+    "stderr": "",
+    "median_s": 0.008624655,
+    "mean_s": 0.021196247100000003,
+    "stddev_s": 0.02679654483947681,
+    "runs": 10
+   }
+  }
+ }
+}

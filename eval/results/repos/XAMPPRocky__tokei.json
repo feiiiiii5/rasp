@@ -1,0 +1,154 @@
+{
+ "category": "rust",
+ "url": "https://github.com/XAMPPRocky/tokei",
+ "commit": "c14f744716272fadeb27a74443cdffa0af35f82f",
+ "name": "XAMPPRocky/tokei",
+ "languages": {
+  "BASH": 4,
+  "HTML": 1,
+  "JSON": 1,
+  "Markdown": 5,
+  "Rust": 24,
+  "Shell": 1,
+  "TOML": 3
+ },
+ "code_lines": 6253,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {
+  "tokei": [
+   ".tokeignore"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.08574141899589449,
+    "rss_mb": 31.125,
+    "stderr": "",
+    "median_s": 0.04962364150000001,
+    "mean_s": 0.05143889180000001,
+    "stddev_s": 0.030554361828631662,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.0875010960153304,
+    "rss_mb": 45.25,
+    "stderr": "",
+    "median_s": null
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.10379051201744005,
+    "rss_mb": 34.875,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n",
+    "median_s": null
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.08411137101938948,
+    "rss_mb": 28.625,
+    "stderr": "",
+    "median_s": 0.0968068185,
+    "mean_s": 0.08933534790000001,
+    "stddev_s": 0.02137772073152679,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.17621375498129055,
+    "rss_mb": 22.375,
+    "stderr": "",
+    "median_s": 0.100645095,
+    "mean_s": 0.10871904240000001,
+    "stddev_s": 0.025781424654930885,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.019332766009029,
+    "rss_mb": 26.0,
+    "stderr": "",
+    "median_s": 0.047931680500000004,
+    "mean_s": 0.0523745115,
+    "stddev_s": 0.03635538471665327,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.061576104955747724,
+    "rss_mb": 6.625,
+    "stderr": "",
+    "median_s": 0.0077476045000000006,
+    "mean_s": 0.022431018100000002,
+    "stddev_s": 0.031329022573585705,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.05972863297211006,
+    "rss_mb": 27.125,
+    "stderr": "",
+    "median_s": 0.0468249805,
+    "mean_s": 0.0503251212,
+    "stddev_s": 0.035457512020843455,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.009693442028947175,
+    "rss_mb": 7.375,
+    "stderr": "",
+    "median_s": 0.008054224,
+    "mean_s": 0.019448559400000003,
+    "stddev_s": 0.025044267967337424,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08407098095631227,
+    "rss_mb": 30.625,
+    "stderr": "",
+    "median_s": 0.087108196,
+    "mean_s": 0.06842532800000001,
+    "stddev_s": 0.03397963662217484,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.012261762050911784,
+    "rss_mb": 6.3203125,
+    "stderr": "",
+    "median_s": 0.0090190635,
+    "mean_s": 0.030746243099999997,
+    "stddev_s": 0.03572466709258163,
+    "runs": 10
+   }
+  }
+ }
+}

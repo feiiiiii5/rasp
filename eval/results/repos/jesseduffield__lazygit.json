@@ -1,0 +1,212 @@
+{
+ "category": "go",
+ "url": "https://github.com/jesseduffield/lazygit",
+ "commit": "94f5b54d1f434b8195311b9b2a27dc7b3b5a2ac3",
+ "name": "jesseduffield/lazygit",
+ "languages": {
+  "GNU Style Assembly": 40,
+  "BASH": 4,
+  "C": 2,
+  "Dockerfile": 3,
+  "Forge Config": 1,
+  "Go": 2437,
+  "HTML": 1,
+  "JSON": 13,
+  "Just": 1,
+  "Makefile": 5,
+  "Markdown": 155,
+  "Nix": 4,
+  "PowerShell": 1,
+  "Python": 1,
+  "Shell": 28,
+  "Templ": 2,
+  "Plain Text": 3,
+  "YAML": 6,
+  "Zsh": 1
+ },
+ "code_lines": 514046,
+ "has_js": false,
+ "has_py": true,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.08409430301981047,
+    "rss_mb": 33.375,
+    "stderr": "",
+    "median_s": 0.100088861,
+    "mean_s": 0.10987928799999999,
+    "stddev_s": 0.024901060835545972,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.18467990099452436,
+    "rss_mb": 53.75,
+    "stderr": "",
+    "median_s": 0.1948158915,
+    "mean_s": 0.17024454809999998,
+    "stddev_s": 0.04405930456575736,
+    "runs": 10
+   },
+   "ruff format": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09284278098493814,
+    "rss_mb": 15.03125,
+    "stderr": "",
+    "median_s": 0.017166312500000003,
+    "mean_s": 0.040582912799999996,
+    "stddev_s": 0.03163854081231562,
+    "runs": 10
+   },
+   "black": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 7.2998566690366715,
+    "rss_mb": 28.5,
+    "stderr": "",
+    "median_s": 7.201626919,
+    "mean_s": 7.22826174,
+    "stddev_s": 0.052267349605458396,
+    "runs": 3
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09015169198391959,
+    "rss_mb": 33.0,
+    "stderr": "",
+    "median_s": 0.1001209655,
+    "mean_s": 0.1002300505,
+    "stddev_s": 0.004260860478261542,
+    "runs": 10
+   },
+   "ruff check": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.016532419016584754,
+    "rss_mb": 15.22265625,
+    "stderr": "",
+    "median_s": 0.013699135000000001,
+    "mean_s": 0.0217048959,
+    "stddev_s": 0.017315668284354945,
+    "runs": 10
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.7735673850402236,
+    "rss_mb": 20.625,
+    "stderr": "",
+    "median_s": 0.891657428,
+    "mean_s": 0.8611711274000001,
+    "stddev_s": 0.049848040055083885,
+    "runs": 5
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.31740335701033473,
+    "rss_mb": 32.25,
+    "stderr": "",
+    "median_s": 0.39136337050000003,
+    "mean_s": 0.3705816357,
+    "stddev_s": 0.04072949519524,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.9106161459931172,
+    "rss_mb": 26.67578125,
+    "stderr": "",
+    "median_s": 0.915754668,
+    "mean_s": 0.9610376262000001,
+    "stddev_s": 0.083945560707948,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.078576049010735,
+    "rss_mb": 29.375,
+    "stderr": "",
+    "median_s": 0.023808594000000002,
+    "mean_s": 0.040978856200000004,
+    "stddev_s": 0.02330852947334936,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.016286491008941084,
+    "rss_mb": 9.0,
+    "stderr": "",
+    "median_s": 0.012930344,
+    "mean_s": 0.023306438000000002,
+    "stddev_s": 0.022017232223419676,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.021258542023133487,
+    "rss_mb": 30.25,
+    "stderr": "",
+    "median_s": 0.0200892665,
+    "mean_s": 0.037668642200000005,
+    "stddev_s": 0.023826816169998623,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.011883926985319704,
+    "rss_mb": 9.9921875,
+    "stderr": "",
+    "median_s": 0.009241753500000002,
+    "mean_s": 0.0186142437,
+    "stddev_s": 0.020751456995646865,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.1074697749572806,
+    "rss_mb": 41.375,
+    "stderr": "",
+    "median_s": 0.09756083,
+    "mean_s": 0.09340444919999999,
+    "stddev_s": 0.03552080490621656,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10916134802391753,
+    "rss_mb": 13.40234375,
+    "stderr": "",
+    "median_s": 0.1066239845,
+    "mean_s": 0.13050523009999998,
+    "stddev_s": 0.04207647194840932,
+    "runs": 10
+   }
+  }
+ }
+}

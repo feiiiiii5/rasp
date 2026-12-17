@@ -12,6 +12,7 @@ const current = (prefix: string) => (path.startsWith(prefix) ? "page" : undefine
       <a href="/docs/" aria-current={path.startsWith("/docs/") && !path.startsWith("/docs/rules/") ? "page" : undefined}>Docs</a>
       <a href="/docs/rules/" aria-current={current("/docs/rules/")}>Rules</a>
       <a class="wide" href="/docs/agents/" aria-current={current("/docs/agents/")}>Agents</a>
+      <a class="wide" href="/report/" aria-current={current("/report/")}>Report</a>
       <a href={repoUrl}>GitHub</a>
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle light and dark theme">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>

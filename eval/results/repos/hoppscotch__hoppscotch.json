@@ -1,0 +1,235 @@
+{
+ "category": "js",
+ "url": "https://github.com/hoppscotch/hoppscotch",
+ "commit": "f690151d3f262c97305f87ddf141c6c39699b21e",
+ "name": "hoppscotch/hoppscotch",
+ "languages": {
+  "CSS": 2,
+  "Dockerfile": 4,
+  "Go": 7,
+  "GraphQL": 229,
+  "Handlebars": 2,
+  "HTML": 5,
+  "JavaScript": 54,
+  "JSON": 186,
+  "Markdown": 27,
+  "Nix": 4,
+  "Rust": 108,
+  "Sass": 11,
+  "Shell": 1,
+  "Snakemake": 1,
+  "SQL": 22,
+  "Svelte": 2,
+  "SVG": 92,
+  "Plain Text": 1,
+  "TOML": 42,
+  "TypeScript": 1123,
+  "Vue": 407,
+  "YAML": 13
+ },
+ "code_lines": 394505,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "prettier": [
+   ".prettierignore",
+   ".prettierrc.js",
+   "packages/hoppscotch-cli/.prettierrc",
+   "packages/hoppscotch-backend/.prettierrc",
+   "packages/hoppscotch-js-sandbox/.prettierignore",
+   "packages/hoppscotch-js-sandbox/.prettierrc.cjs",
+   "packages/hoppscotch-sh-admin/.prettierignore",
+   "packages/hoppscotch-sh-admin/package.json [prettier]",
+   "packages/hoppscotch-sh-admin/.prettierrc.cjs",
+   "packages/hoppscotch-common/.prettierignore",
+   "packages/hoppscotch-common/.prettierrc.js"
+  ],
+  "eslint": [
+   "packages/hoppscotch-backend/eslint.config.js",
+   "packages/hoppscotch-desktop/eslint.config.mjs",
+   "packages/hoppscotch-kernel/eslint.config.mjs",
+   "packages/hoppscotch-js-sandbox/eslint.config.cjs",
+   "packages/hoppscotch-selfhost-web/eslint.config.mjs",
+   "packages/hoppscotch-agent/eslint.config.mjs",
+   "packages/hoppscotch-common/eslint.config.mjs"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.19458537903847173,
+    "rss_mb": 39.25,
+    "stderr": "",
+    "median_s": 0.1973287755,
+    "mean_s": 0.20984478680000002,
+    "stddev_s": 0.08405083830117957,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.8828148960019462,
+    "rss_mb": 104.125,
+    "stderr": "",
+    "median_s": 0.607853595,
+    "mean_s": 0.6189051922,
+    "stddev_s": 0.11946786166476119,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 143.98179147503106,
+    "rss_mb": 570.62890625,
+    "stderr": "otch-sh-admin/src/pages/_.vue\n[warn] packages/hoppscotch-sh-admin/src/pages/onboarding.vue\n[warn] packages/hoppscotch-sh-admin/src/pages/settings.vue\n[warn] packages/hoppscotch-sh-admin/src/pages/setup.vue\n[warn] packages/hoppscotch-sh-admin/src/pages/users/index.vue\n[warn] packages/hoppscotch-sh-admin/src/pages/users/invited.vue\n[warn] pnpm-lock.yaml\n[warn] pnpm-workspace.yaml\n[warn] SECURITY.md\n",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.608147298975382,
+    "rss_mb": 187.31640625,
+    "stderr": "Body\u00b7Types**:\u00b7\n       \u2502                              -\n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 3023.\nChecked 2068 files in 1299ms. No fixes applied.\nFound 3001 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 1.5890242090000002,
+    "mean_s": 1.5722931536,
+    "stddev_s": 0.061058694008599625,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.29233987000770867,
+    "rss_mb": 62.0,
+    "stderr": "",
+    "median_s": 0.29865724400000004,
+    "mean_s": 0.3079823676000001,
+    "stddev_s": 0.026009343213804652,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 57.28580096102087,
+    "rss_mb": 739.33984375,
+    "stderr": "",
+    "median_s": 57.28580096102087,
+    "mean_s": 57.28580096102087,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.38650194101501256,
+    "rss_mb": 179.1875,
+    "stderr": "",
+    "median_s": 0.37758876500000005,
+    "mean_s": 0.3597571046,
+    "stddev_s": 0.042421604027403054,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.4109319800045341,
+    "rss_mb": 37.5,
+    "stderr": "",
+    "median_s": 0.5856374525000001,
+    "mean_s": 0.5601364678999999,
+    "stddev_s": 0.048877514407288464,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.5747613509884104,
+    "rss_mb": 25.6796875,
+    "stderr": "",
+    "median_s": 0.597903672,
+    "mean_s": 0.5963189402,
+    "stddev_s": 0.08309412462022482,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06910075404448435,
+    "rss_mb": 27.375,
+    "stderr": "",
+    "median_s": 0.0453694975,
+    "mean_s": 0.049596707600000005,
+    "stddev_s": 0.02863424028921524,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.05158196098636836,
+    "rss_mb": 7.75,
+    "stderr": "",
+    "median_s": 0.012649971500000001,
+    "mean_s": 0.028976196599999997,
+    "stddev_s": 0.02678196533321151,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02044649503659457,
+    "rss_mb": 30.5,
+    "stderr": "",
+    "median_s": 0.020353815000000004,
+    "mean_s": 0.0405462472,
+    "stddev_s": 0.027736457264667478,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.012961589032784104,
+    "rss_mb": 10.625,
+    "stderr": "",
+    "median_s": 0.010160301,
+    "mean_s": 0.020965674600000005,
+    "stddev_s": 0.023377783383076674,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09608543699141592,
+    "rss_mb": 38.75,
+    "stderr": "",
+    "median_s": 0.09950694900000001,
+    "mean_s": 0.09949185549999999,
+    "stddev_s": 0.03419236690412666,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0889493059949018,
+    "rss_mb": 11.30859375,
+    "stderr": "",
+    "median_s": 0.19146925250000002,
+    "mean_s": 0.1700705293,
+    "stddev_s": 0.04128246475728052,
+    "runs": 10
+   }
+  }
+ }
+}

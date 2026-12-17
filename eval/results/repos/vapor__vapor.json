@@ -1,0 +1,157 @@
+{
+ "category": "swift",
+ "url": "https://github.com/vapor/vapor",
+ "commit": "0740c65b45c0dd9db20286e252d59359e4d20059",
+ "name": "vapor/vapor",
+ "languages": {
+  "C Header": 1,
+  "HTML": 3,
+  "JSON": 578,
+  "Markdown": 7,
+  "Shell": 1,
+  "SVG": 2,
+  "Swift": 305,
+  "Plain Text": 4
+ },
+ "code_lines": 41772,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09938947996124625,
+    "rss_mb": 31.375,
+    "stderr": "",
+    "median_s": 0.08505933300000001,
+    "mean_s": 0.07252943380000001,
+    "stddev_s": 0.031311421564641034,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09024868503911421,
+    "rss_mb": 40.625,
+    "stderr": "",
+    "median_s": 0.087790501,
+    "mean_s": 0.0791813247,
+    "stddev_s": 0.02705817154055655,
+    "runs": 10
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02459652494871989,
+    "rss_mb": 31.75,
+    "stderr": "warning: No Python files found under the given path(s)\n",
+    "median_s": 0.07088727900000001,
+    "mean_s": 0.061782453599999995,
+    "stddev_s": 0.03464077828111136,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.0867533020209521,
+    "rss_mb": 29.125,
+    "stderr": "",
+    "median_s": 0.19301363100000002,
+    "mean_s": 0.1784813606,
+    "stddev_s": 0.056775657510515054,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.20850051997695118,
+    "rss_mb": 22.75,
+    "stderr": "",
+    "median_s": 0.192666581,
+    "mean_s": 0.18015881520000002,
+    "stddev_s": 0.03584586568249245,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08718888199655339,
+    "rss_mb": 26.25,
+    "stderr": "",
+    "median_s": 0.049748041500000006,
+    "mean_s": 0.051845546500000006,
+    "stddev_s": 0.03489301064537009,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.010338710970245302,
+    "rss_mb": 6.75,
+    "stderr": "",
+    "median_s": 0.008064154,
+    "mean_s": 0.020771965700000002,
+    "stddev_s": 0.027010013500955922,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09323937102453783,
+    "rss_mb": 28.125,
+    "stderr": "",
+    "median_s": 0.049925434000000005,
+    "mean_s": 0.050943663500000014,
+    "stddev_s": 0.03272001236337931,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06626155402045697,
+    "rss_mb": 8.25,
+    "stderr": "",
+    "median_s": 0.0089129415,
+    "mean_s": 0.020305403700000002,
+    "stddev_s": 0.024407986787955152,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07891554303932935,
+    "rss_mb": 31.5,
+    "stderr": "",
+    "median_s": 0.04597786250000001,
+    "mean_s": 0.0528622393,
+    "stddev_s": 0.03331288640592807,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.058650819992180914,
+    "rss_mb": 6.65625,
+    "stderr": "",
+    "median_s": 0.0132497525,
+    "mean_s": 0.030803995599999995,
+    "stddev_s": 0.028818239331513264,
+    "runs": 10
+   }
+  }
+ }
+}

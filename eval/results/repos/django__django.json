@@ -1,0 +1,255 @@
+{
+ "category": "python",
+ "url": "https://github.com/django/django",
+ "commit": "7045038d1c888baf7efa694770e04b04fbfbce6b",
+ "name": "django/django",
+ "languages": {
+  "Autoconf": 2,
+  "Batch": 1,
+  "CSS": 44,
+  "HTML": 371,
+  "INI": 1,
+  "JavaScript": 111,
+  "JSON": 57,
+  "Makefile": 1,
+  "Markdown": 4,
+  "Modelica": 1263,
+  "Pan": 2,
+  "PO File": 1274,
+  "Python": 2941,
+  "ReStructuredText": 4,
+  "Shell": 2,
+  "SVG": 36,
+  "Plain Text": 734,
+  "TOML": 2,
+  "XML": 16,
+  "YAML": 2
+ },
+ "code_lines": 740328,
+ "has_js": true,
+ "has_py": true,
+ "config_files": {
+  "flake8": [
+   ".flake8"
+  ],
+  "black": [
+   "pyproject.toml [tool.black]"
+  ],
+  "biome": [
+   "biome.json"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.2164807880180888,
+    "rss_mb": 41.875,
+    "stderr": "",
+    "median_s": 0.286449555,
+    "mean_s": 0.27047446070000003,
+    "stddev_s": 0.041554131835168456,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.9127544169896282,
+    "rss_mb": 116.125,
+    "stderr": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 62.69375981402118,
+    "rss_mb": 363.27734375,
+    "stderr": "_templates/404.html\n[warn] tests/test_client_regress/templates/unicode.html\n[warn] tests/test_utils/fixtures/person.json\n[warn] tests/utils_tests/files/strip_tags1.html\n[warn] tests/view_tests/templates/debug/template_error.html\n[warn] tests/view_tests/templates/debug/template_exception.html\n[warn] tests/view_tests/templates/jsi18n-multi-catalogs.html\n[warn] tests/view_tests/templates/jsi18n.html\n",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.3165300179971382,
+    "rss_mb": 48.5,
+    "stderr": "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    14 \u2502 \u00b7\u00b7\u00b7\u00b7input[type=\"submit\"].unset-password\u00b7{\n       \u2502 ++++                                     \n\nChecked 48 files in 166ms. No fixes applied.\nFound 1 error.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.34861359199999997,
+    "mean_s": 0.35030552299999995,
+    "stddev_s": 0.04936348186044814,
+    "runs": 10
+   },
+   "ruff format": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.7113243049825542,
+    "rss_mb": 73.97265625,
+    "stderr": "",
+    "median_s": null
+   },
+   "black": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 82.1017316809739,
+    "rss_mb": 80.85546875,
+    "stderr": "",
+    "median_s": 82.1017316809739,
+    "mean_s": 82.1017316809739,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.40732477203710005,
+    "rss_mb": 52.875,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n",
+    "median_s": null
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 7.003879665979184,
+    "rss_mb": 307.09765625,
+    "stderr": "",
+    "median_s": 6.701739281,
+    "mean_s": 6.601156787,
+    "stddev_s": 0.3818736134174683,
+    "runs": 3
+   },
+   "oxlint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.4181743289809674,
+    "rss_mb": 168.75,
+    "stderr": "",
+    "median_s": 0.392317636,
+    "mean_s": 0.36909427210000006,
+    "stddev_s": 0.04393959077997825,
+    "runs": 10
+   },
+   "ruff check": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.8235007539624348,
+    "rss_mb": 80.265625,
+    "stderr": "",
+    "median_s": 1.602218912,
+    "mean_s": 1.6045360164000002,
+    "stddev_s": 0.06254903642006757,
+    "runs": 5
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 40.715289557003416,
+    "rss_mb": 54.1875,
+    "stderr": "",
+    "median_s": 40.715289557003416,
+    "mean_s": 40.715289557003416,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.716235723986756,
+    "rss_mb": 40.51953125,
+    "stderr": "",
+    "median_s": 1.6926860760000002,
+    "mean_s": 1.6979395750000001,
+    "stddev_s": 0.015120040895738077,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 1.72031785704894,
+    "rss_mb": 25.4296875,
+    "stderr": "",
+    "median_s": 1.8846328,
+    "mean_s": 1.8604717788000003,
+    "stddev_s": 0.05651479384924734,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09372733195777982,
+    "rss_mb": 27.125,
+    "stderr": "",
+    "median_s": 0.1000147185,
+    "mean_s": 0.1097452985,
+    "stddev_s": 0.025953544161908742,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0893756999867037,
+    "rss_mb": 7.375,
+    "stderr": "",
+    "median_s": 0.08848012250000001,
+    "mean_s": 0.07092812360000002,
+    "stddev_s": 0.03238277037006515,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08279863902134821,
+    "rss_mb": 30.375,
+    "stderr": "",
+    "median_s": 0.082803502,
+    "mean_s": 0.07012995849999999,
+    "stddev_s": 0.029745002905830733,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.01929629099322483,
+    "rss_mb": 11.375,
+    "stderr": "",
+    "median_s": 0.0484291685,
+    "mean_s": 0.050751784900000006,
+    "stddev_s": 0.03530783060316223,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.2922604880295694,
+    "rss_mb": 42.375,
+    "stderr": "",
+    "median_s": 0.1963061175,
+    "mean_s": 0.19901014720000004,
+    "stddev_s": 0.04077501661930969,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.40891915798420087,
+    "rss_mb": 11.8125,
+    "stderr": "",
+    "median_s": 0.49679345,
+    "mean_s": 0.47992918539999996,
+    "stddev_s": 0.03815252564389343,
+    "runs": 10
+   }
+  }
+ }
+}

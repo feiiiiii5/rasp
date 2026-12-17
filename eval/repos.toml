@@ -1,0 +1,599 @@
+[[repo]]
+name = "facebook/react"
+category = "js"
+url = "https://github.com/facebook/react"
+commit = "e1dc39a000fdca480a56ed38ea9fbb25c1729037"
+
+[[repo]]
+name = "vuejs/core"
+category = "js"
+url = "https://github.com/vuejs/core"
+commit = "ede97e29f65bf635c08136a35b2b36d0eb6eb23e"
+
+[[repo]]
+name = "sveltejs/svelte"
+category = "js"
+url = "https://github.com/sveltejs/svelte"
+commit = "5732c5a28ffa2abe51a9fe214044e9eac0405b5d"
+
+[[repo]]
+name = "vitejs/vite"
+category = "js"
+url = "https://github.com/vitejs/vite"
+commit = "2ac12eba2a23c2424092156227db8e1bef7a2c46"
+
+[[repo]]
+name = "vercel/swr"
+category = "js"
+url = "https://github.com/vercel/swr"
+commit = "8148ef012fd5b317d1e8ec2da4b2ca0673f63c0f"
+
+[[repo]]
+name = "TanStack/query"
+category = "js"
+url = "https://github.com/TanStack/query"
+commit = "cc65113e3e72b826564659d594241e283c5d5aa4"
+
+[[repo]]
+name = "trpc/trpc"
+category = "js"
+url = "https://github.com/trpc/trpc"
+commit = "5f78df5dc8a689833d593c1fad25422e1b9914b0"
+
+[[repo]]
+name = "colinhacks/zod"
+category = "js"
+url = "https://github.com/colinhacks/zod"
+commit = "e3309646b9165cffa3e0af305d9c01f6167bc2da"
+
+[[repo]]
+name = "expressjs/express"
+category = "js"
+url = "https://github.com/expressjs/express"
+commit = "43fca52d28a422c8be48fd489cbd4f2d6152bab6"
+
+[[repo]]
+name = "fastify/fastify"
+category = "js"
+url = "https://github.com/fastify/fastify"
+commit = "87b14fe8c2320ec9cbb3c1c3e09a62f07640916f"
+
+[[repo]]
+name = "nestjs/nest"
+category = "js"
+url = "https://github.com/nestjs/nest"
+commit = "f91d8be8b4ea8e2d2bb1746ed9f64cd138c79722"
+
+[[repo]]
+name = "remix-run/react-router"
+category = "js"
+url = "https://github.com/remix-run/react-router"
+commit = "76e71b6e8a005d9a47e11934edb7fc95fe1e1223"
+
+[[repo]]
+name = "withastro/astro"
+category = "js"
+url = "https://github.com/withastro/astro"
+commit = "69bc31a931bbba03b0d45e2640a7801c01cab0b2"
+
+[[repo]]
+name = "shadcn-ui/ui"
+category = "js"
+url = "https://github.com/shadcn-ui/ui"
+commit = "a934a52d241f9c6648a153680ea52bd13eb924a1"
+
+[[repo]]
+name = "excalidraw/excalidraw"
+category = "js"
+url = "https://github.com/excalidraw/excalidraw"
+commit = "0d0121807d4ba7ec50b87f70f2cfcb9dc8817a91"
+
+[[repo]]
+name = "calcom/cal.com"
+category = "js"
+url = "https://github.com/calcom/cal.com"
+commit = "ae027bb70e694e2d2c44569f398d6cbcee0389b1"
+
+[[repo]]
+name = "outline/outline"
+category = "js"
+url = "https://github.com/outline/outline"
+commit = "9ec8babb8d2df425148f14b6779425e134430f58"
+
+[[repo]]
+name = "mermaid-js/mermaid"
+category = "js"
+url = "https://github.com/mermaid-js/mermaid"
+commit = "379a81594423911642be55c3917b8adc044b9c70"
+
+[[repo]]
+name = "axios/axios"
+category = "js"
+url = "https://github.com/axios/axios"
+commit = "d0b4227ce75fd93ff069aecda4b45361db4371cb"
+
+[[repo]]
+name = "date-fns/date-fns"
+category = "js"
+url = "https://github.com/date-fns/date-fns"
+commit = "a9739fb3e5384a810e90d7376446f6d84ecc5029"
+
+[[repo]]
+name = "chartjs/Chart.js"
+category = "js"
+url = "https://github.com/chartjs/Chart.js"
+commit = "027cc91d6ef936d545bb4eb630aecf298240c02a"
+
+[[repo]]
+name = "pmndrs/zustand"
+category = "js"
+url = "https://github.com/pmndrs/zustand"
+commit = "e76346b36c1e29e4de747996748fda3b22cda6d9"
+
+[[repo]]
+name = "reduxjs/redux-toolkit"
+category = "js"
+url = "https://github.com/reduxjs/redux-toolkit"
+commit = "53d701b699b402b5baf1bae740f7c5c82a48f171"
+
+[[repo]]
+name = "jestjs/jest"
+category = "js"
+url = "https://github.com/jestjs/jest"
+commit = "a47fa649a8f20e79f7740d59941e2388cfe89a51"
+
+[[repo]]
+name = "hoppscotch/hoppscotch"
+category = "js"
+url = "https://github.com/hoppscotch/hoppscotch"
+commit = "f690151d3f262c97305f87ddf141c6c39699b21e"
+
+[[repo]]
+name = "nuxt/nuxt"
+category = "js"
+url = "https://github.com/nuxt/nuxt"
+commit = "007acc4c272896fa6e76796694e00105ed074e69"
+
+[[repo]]
+name = "honojs/hono"
+category = "js"
+url = "https://github.com/honojs/hono"
+commit = "aa9467bcdbb4fc82e2b94c12d6d7cf2692c432d6"
+
+[[repo]]
+name = "drizzle-team/drizzle-orm"
+category = "js"
+url = "https://github.com/drizzle-team/drizzle-orm"
+commit = "3bcb6a27ec1f4f1602aeeb0af2f5aec61010d72d"
+
+[[repo]]
+name = "t3-oss/create-t3-app"
+category = "js"
+url = "https://github.com/t3-oss/create-t3-app"
+commit = "4709861f7e67a15564c0460c13e7b4b6cfcae40d"
+
+[[repo]]
+name = "socketio/socket.io"
+category = "js"
+url = "https://github.com/socketio/socket.io"
+commit = "be68fad6bd041cf0d7d1a10062e8eb421bacf147"
+
+[[repo]]
+name = "typeorm/typeorm"
+category = "js"
+url = "https://github.com/typeorm/typeorm"
+commit = "a68efbacdfceca3f2b76ffcbdf7de7c1ab8b09a5"
+
+[[repo]]
+name = "vercel/next.js"
+category = "js"
+url = "https://github.com/vercel/next.js"
+commit = "7a59e1732a803cebe26b04451a6b94b87a85bbec"
+
+[[repo]]
+name = "django/django"
+category = "python"
+url = "https://github.com/django/django"
+commit = "7045038d1c888baf7efa694770e04b04fbfbce6b"
+
+[[repo]]
+name = "pallets/flask"
+category = "python"
+url = "https://github.com/pallets/flask"
+commit = "49943b5a94413a530761350f04e896f76e8d620e"
+
+[[repo]]
+name = "fastapi/fastapi"
+category = "python"
+url = "https://github.com/fastapi/fastapi"
+commit = "fa942656050bc6f5db4b0191f8edb54cabc8a7af"
+
+[[repo]]
+name = "psf/requests"
+category = "python"
+url = "https://github.com/psf/requests"
+commit = "76dfda3dbbe33933fa68700320ad889a3b97aa6a"
+
+[[repo]]
+name = "encode/httpx"
+category = "python"
+url = "https://github.com/encode/httpx"
+commit = "e347fb5e93b91f7cf63a575f595f33db8d90fe20"
+
+[[repo]]
+name = "pydantic/pydantic"
+category = "python"
+url = "https://github.com/pydantic/pydantic"
+commit = "7ca24548dc4edc11b5162bd68c8cdac95261b095"
+
+[[repo]]
+name = "fastapi/sqlmodel"
+category = "python"
+url = "https://github.com/fastapi/sqlmodel"
+commit = "318bac7ad67e81a2df743cd2a5a2c196af2fe5e6"
+
+[[repo]]
+name = "python-poetry/poetry"
+category = "python"
+url = "https://github.com/python-poetry/poetry"
+commit = "3e3f1827b91d1c9b11be8fe6a8bcdb59732d2bfe"
+
+[[repo]]
+name = "pypa/pip"
+category = "python"
+url = "https://github.com/pypa/pip"
+commit = "4a58567566995695d5b3ca5c7699316cc92a30c0"
+
+[[repo]]
+name = "scrapy/scrapy"
+category = "python"
+url = "https://github.com/scrapy/scrapy"
+commit = "585bfeca02fe6a089d431439958ff8b7c7ac610c"
+
+[[repo]]
+name = "sqlalchemy/sqlalchemy"
+category = "python"
+url = "https://github.com/sqlalchemy/sqlalchemy"
+commit = "9f43c7299ec2aa8a73b2d98cfaaae5f0d952220b"
+
+[[repo]]
+name = "pytest-dev/pytest"
+category = "python"
+url = "https://github.com/pytest-dev/pytest"
+commit = "40d0459c6248051c3a76e9e9760b88bf466caf1e"
+
+[[repo]]
+name = "celery/celery"
+category = "python"
+url = "https://github.com/celery/celery"
+commit = "0e500e09c40ad4fde502b5f3c9c45914fcee4e5c"
+
+[[repo]]
+name = "psf/black"
+category = "python"
+url = "https://github.com/psf/black"
+commit = "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1"
+
+[[repo]]
+name = "encode/starlette"
+category = "python"
+url = "https://github.com/encode/starlette"
+commit = "2cbdcfb54fa54032862ba05df12b2921c897118b"
+
+[[repo]]
+name = "Textualize/rich"
+category = "python"
+url = "https://github.com/Textualize/rich"
+commit = "7d1483398facc2a90e7dd247cf5a355980fb2d97"
+
+[[repo]]
+name = "Textualize/textual"
+category = "python"
+url = "https://github.com/Textualize/textual"
+commit = "f69e7d783f28bea326823a6a8d03ac7c2f4e6a18"
+
+[[repo]]
+name = "streamlit/streamlit"
+category = "python"
+url = "https://github.com/streamlit/streamlit"
+commit = "1a87e704163ca3de8a53dc295712b60545c6e5d1"
+
+[[repo]]
+name = "gin-gonic/gin"
+category = "go"
+url = "https://github.com/gin-gonic/gin"
+commit = "c46982bef4e631cd6e8af239a581325625c73dcc"
+
+[[repo]]
+name = "gohugoio/hugo"
+category = "go"
+url = "https://github.com/gohugoio/hugo"
+commit = "5d9ab126504211538076c166bf2294d3e73f144a"
+
+[[repo]]
+name = "junegunn/fzf"
+category = "go"
+url = "https://github.com/junegunn/fzf"
+commit = "22bf713b9a5bfebcb22c37125ee4672b1e125310"
+
+[[repo]]
+name = "spf13/cobra"
+category = "go"
+url = "https://github.com/spf13/cobra"
+commit = "27be41434d8149d6d08273b751ec070ad9bf6479"
+
+[[repo]]
+name = "prometheus/prometheus"
+category = "go"
+url = "https://github.com/prometheus/prometheus"
+commit = "dd1907f32a13abbbf594e6206514d1bf70c25c93"
+
+[[repo]]
+name = "caddyserver/caddy"
+category = "go"
+url = "https://github.com/caddyserver/caddy"
+commit = "23ef0d17ecbf79da414e48e2918886d4d1356d34"
+
+[[repo]]
+name = "go-gitea/gitea"
+category = "go"
+url = "https://github.com/go-gitea/gitea"
+commit = "da51aab5ed3301c3ec5d50551dde01f5b8d91a2b"
+
+[[repo]]
+name = "traefik/traefik"
+category = "go"
+url = "https://github.com/traefik/traefik"
+commit = "65afa7ef5788e1bbbb4f2185d05ab6d473f06ee5"
+
+[[repo]]
+name = "charmbracelet/bubbletea"
+category = "go"
+url = "https://github.com/charmbracelet/bubbletea"
+commit = "5fa601554ac54b88b389c6a313866229d1f07bac"
+
+[[repo]]
+name = "jesseduffield/lazygit"
+category = "go"
+url = "https://github.com/jesseduffield/lazygit"
+commit = "94f5b54d1f434b8195311b9b2a27dc7b3b5a2ac3"
+
+[[repo]]
+name = "BurntSushi/ripgrep"
+category = "rust"
+url = "https://github.com/BurntSushi/ripgrep"
+commit = "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f"
+
+[[repo]]
+name = "sharkdp/fd"
+category = "rust"
+url = "https://github.com/sharkdp/fd"
+commit = "d5e53849ce96ee1dd8a9a8daa50942bc820d7811"
+
+[[repo]]
+name = "sharkdp/bat"
+category = "rust"
+url = "https://github.com/sharkdp/bat"
+commit = "b6818f5a163832963cb0b9ce928c12c41956333a"
+
+[[repo]]
+name = "tokio-rs/tokio"
+category = "rust"
+url = "https://github.com/tokio-rs/tokio"
+commit = "c0187b1b035d88c25f42d1fc3e60011791ad8196"
+
+[[repo]]
+name = "serde-rs/serde"
+category = "rust"
+url = "https://github.com/serde-rs/serde"
+commit = "0233d417233589e5429d6235cacdb93d738d543a"
+
+[[repo]]
+name = "alacritty/alacritty"
+category = "rust"
+url = "https://github.com/alacritty/alacritty"
+commit = "3eb15387addf2861e07fbc02c3aa628725199333"
+
+[[repo]]
+name = "helix-editor/helix"
+category = "rust"
+url = "https://github.com/helix-editor/helix"
+commit = "ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4"
+
+[[repo]]
+name = "XAMPPRocky/tokei"
+category = "rust"
+url = "https://github.com/XAMPPRocky/tokei"
+commit = "c14f744716272fadeb27a74443cdffa0af35f82f"
+
+[[repo]]
+name = "starship/starship"
+category = "rust"
+url = "https://github.com/starship/starship"
+commit = "735dc45d8c8734e2638c3fe9646a16191f09c67e"
+
+[[repo]]
+name = "clap-rs/clap"
+category = "rust"
+url = "https://github.com/clap-rs/clap"
+commit = "275db34ea9ac56b0f07bba784ab77a535bb492cc"
+
+[[repo]]
+name = "facebook/react-native"
+category = "react-native"
+url = "https://github.com/facebook/react-native"
+commit = "8d7ae46ce8496dd7b2bbf7a2ba42979a12c890e9"
+
+[[repo]]
+name = "mattermost/mattermost-mobile"
+category = "react-native"
+url = "https://github.com/mattermost/mattermost-mobile"
+commit = "e483d90b80e7ddb892767a4a647d530badcb0067"
+
+[[repo]]
+name = "bluesky-social/social-app"
+category = "react-native"
+url = "https://github.com/bluesky-social/social-app"
+commit = "cc71349c9ff3efc78f05d964dff13d5c1a76c105"
+
+[[repo]]
+name = "infinitered/ignite"
+category = "react-native"
+url = "https://github.com/infinitered/ignite"
+commit = "9433d3e7d532b8b2902f5108ae9e42d0255c1338"
+
+[[repo]]
+name = "software-mansion/react-native-reanimated"
+category = "react-native"
+url = "https://github.com/software-mansion/react-native-reanimated"
+commit = "726ddce52fdb28327ab5b80df47d07df5296784b"
+
+[[repo]]
+name = "callstack/react-native-paper"
+category = "react-native"
+url = "https://github.com/callstack/react-native-paper"
+commit = "fac35b7b020ea4617025a11f741bdc5d3c3a959f"
+
+[[repo]]
+name = "flutter/samples"
+category = "flutter"
+url = "https://github.com/flutter/samples"
+commit = "6e54d9000b5d39be3e29c4938a248da570579347"
+
+[[repo]]
+name = "localsend/localsend"
+category = "flutter"
+url = "https://github.com/localsend/localsend"
+commit = "c9c3e3fc01fbf96a835838b067a30f51787344bc"
+
+[[repo]]
+name = "felangel/bloc"
+category = "flutter"
+url = "https://github.com/felangel/bloc"
+commit = "9b5cc1fefefebcab55968913a840ad223cd137a9"
+
+[[repo]]
+name = "AppFlowy-IO/AppFlowy"
+category = "flutter"
+url = "https://github.com/AppFlowy-IO/AppFlowy"
+commit = "8fcee27d9bd93aad4ee0191d5d8d915d6a9a4e93"
+
+[[repo]]
+name = "immich-app/immich"
+category = "flutter"
+url = "https://github.com/immich-app/immich"
+commit = "b4a369daf9d9e7b7c356e7b0f7f5434e2f1820fa"
+
+[[repo]]
+name = "Alamofire/Alamofire"
+category = "swift"
+url = "https://github.com/Alamofire/Alamofire"
+commit = "e2b7fd322870326a017e5612c99d66862e4256d2"
+
+[[repo]]
+name = "ReactiveX/RxSwift"
+category = "swift"
+url = "https://github.com/ReactiveX/RxSwift"
+commit = "3e33f90c1bcd3cdea25bdb49bd4a594a50c3ab84"
+
+[[repo]]
+name = "pointfreeco/swift-composable-architecture"
+category = "swift"
+url = "https://github.com/pointfreeco/swift-composable-architecture"
+commit = "6bb56dad8d624d7ffdfc8e5929cb8585c63d18f0"
+
+[[repo]]
+name = "kean/Nuke"
+category = "swift"
+url = "https://github.com/kean/Nuke"
+commit = "c240552c973374c25dc32dd4b8a426754449b5d3"
+
+[[repo]]
+name = "vapor/vapor"
+category = "swift"
+url = "https://github.com/vapor/vapor"
+commit = "0740c65b45c0dd9db20286e252d59359e4d20059"
+
+[[repo]]
+name = "onevcat/Kingfisher"
+category = "swift"
+url = "https://github.com/onevcat/Kingfisher"
+commit = "899f161f7eaae851b967d328e285fd5740d239e7"
+
+[[repo]]
+name = "android/nowinandroid"
+category = "kotlin"
+url = "https://github.com/android/nowinandroid"
+commit = "2982e63cb691ad49cd009aab43dc206fee6699c2"
+
+[[repo]]
+name = "square/okhttp"
+category = "kotlin"
+url = "https://github.com/square/okhttp"
+commit = "86886b5856552ad9f2a1276521b39ca8d767da8a"
+
+[[repo]]
+name = "square/retrofit"
+category = "kotlin"
+url = "https://github.com/square/retrofit"
+commit = "83c289313688eb1b85843b6de5e4855b8a4bddc5"
+
+[[repo]]
+name = "coil-kt/coil"
+category = "kotlin"
+url = "https://github.com/coil-kt/coil"
+commit = "7a0dd412e27f452c515b10679bcc3c6feb4b6465"
+
+[[repo]]
+name = "android/architecture-samples"
+category = "kotlin"
+url = "https://github.com/android/architecture-samples"
+commit = "ee66e1526b84c026615df032c705842b7d2a521f"
+
+[[repo]]
+name = "Kotlin/kotlinx.coroutines"
+category = "kotlin"
+url = "https://github.com/Kotlin/kotlinx.coroutines"
+commit = "8de702c6c9d4767607f43e6228825c60ae1c6841"
+
+[[repo]]
+name = "facebook/docusaurus"
+category = "docs"
+url = "https://github.com/facebook/docusaurus"
+commit = "30c5a951c4da388c5b29107f9c9641dae108381c"
+
+[[repo]]
+name = "withastro/docs"
+category = "docs"
+url = "https://github.com/withastro/docs"
+commit = "83d45e8deef04b641e77e1e1df98211cf85eb12f"
+
+[[repo]]
+name = "reactjs/react.dev"
+category = "docs"
+url = "https://github.com/reactjs/react.dev"
+commit = "3d9862bce9612a3aefb110d6e1f623e907e8bce2"
+
+[[repo]]
+name = "vuejs/docs"
+category = "docs"
+url = "https://github.com/vuejs/docs"
+commit = "f66b5825d64a722ea6abc6eaae9974aa09c0c109"
+
+[[repo]]
+name = "nodejs/nodejs.org"
+category = "docs"
+url = "https://github.com/nodejs/nodejs.org"
+commit = "fd2e7cd4afaad569155ba7b689422648fda27c65"
+
+[[repo]]
+name = "tailwindlabs/tailwindcss.com"
+category = "docs"
+url = "https://github.com/tailwindlabs/tailwindcss.com"
+commit = "7f92c2213315c195dae583d68752da4042da3ade"
+
+[[repo]]
+name = "vercel/turborepo"
+category = "docs"
+url = "https://github.com/vercel/turborepo"
+commit = "e43eabcd7920dfd268a9e06245e4031836cbc820"

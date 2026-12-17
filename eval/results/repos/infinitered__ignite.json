@@ -1,0 +1,214 @@
+{
+ "category": "react-native",
+ "url": "https://github.com/infinitered/ignite",
+ "commit": "9433d3e7d532b8b2902f5108ae9e42d0255c1338",
+ "name": "infinitered/ignite",
+ "languages": {
+  "JavaScript": 5,
+  "JSON": 26,
+  "Markdown": 69,
+  "MDX": 1,
+  "Plain Text": 2,
+  "TSX": 47,
+  "TypeScript": 94,
+  "YAML": 1
+ },
+ "code_lines": 23849,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "prettier": [
+   ".prettierrc",
+   ".prettierignore",
+   "boilerplate/.prettierrc",
+   "boilerplate/.prettierignore"
+  ],
+  "eslint": [
+   ".eslintrc.js",
+   ".eslintignore",
+   "boilerplate/.eslintrc.js",
+   "boilerplate/.eslintignore"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08880736900027841,
+    "rss_mb": 30.625,
+    "stderr": "",
+    "median_s": 0.0723452235,
+    "mean_s": 0.0588813217,
+    "stddev_s": 0.030424634323151796,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.11690733698196709,
+    "rss_mb": 44.875,
+    "stderr": "",
+    "median_s": 0.102164751,
+    "mean_s": 0.109555335,
+    "stddev_s": 0.024212217128638996,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 22.370212403999176,
+    "rss_mb": 395.03125,
+    "stderr": "[warn] .github/ISSUE_TEMPLATE/bug_report.yml\n[warn] boilerplate/app/i18n/demo-ar.ts\n[warn] boilerplate/app/i18n/demo-hi.ts\n[warn] boilerplate/app/i18n/hi.ts\n[warn] boilerplate/app/theme/types.ts\n[warn] pnpm-lock.yaml\n[warn] Code style issues found in 6 files. Run Prettier with --write to fix.\n",
+    "median_s": 22.370212403999176,
+    "mean_s": 22.370212403999176,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.5090301590389572,
+    "rss_mb": 53.875,
+    "stderr": "lates\",\u00b7\"**/**.test.ts\"]\n    19 19 \u2502   }\n    20 20 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 217.\nChecked 256 files in 170ms. No fixes applied.\nFound 237 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.490776723,
+    "mean_s": 0.46221956340000003,
+    "stddev_s": 0.04160521300829355,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07858214498264715,
+    "rss_mb": 40.25,
+    "stderr": "",
+    "median_s": 0.09949571200000001,
+    "mean_s": 0.1002394347,
+    "stddev_s": 0.008395541361017328,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 9.59174665302271,
+    "rss_mb": 392.98046875,
+    "stderr": "(node:511648) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+    "median_s": 9.69743297,
+    "mean_s": 9.700625957666666,
+    "stddev_s": 0.4966766661003256,
+    "runs": 3
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.3126369579695165,
+    "rss_mb": 138.12109375,
+    "stderr": "",
+    "median_s": 0.1955313715,
+    "mean_s": 0.1889061282,
+    "stddev_s": 0.027111758485030158,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.08828015701146796,
+    "rss_mb": 29.0,
+    "stderr": "",
+    "median_s": 0.08435177,
+    "mean_s": 0.07266266260000001,
+    "stddev_s": 0.03056160268960255,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.09715003398014233,
+    "rss_mb": 22.5,
+    "stderr": "",
+    "median_s": 0.09995501450000001,
+    "mean_s": 0.09962161700000002,
+    "stddev_s": 0.0012234924534500042,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.020944026997312903,
+    "rss_mb": 26.5,
+    "stderr": "",
+    "median_s": 0.0203778655,
+    "mean_s": 0.03606864920000001,
+    "stddev_s": 0.023115068339262752,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07899875903967768,
+    "rss_mb": 6.75,
+    "stderr": "",
+    "median_s": 0.008129039000000001,
+    "mean_s": 0.011469281300000002,
+    "stddev_s": 0.011017375803566888,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06502231699414551,
+    "rss_mb": 27.75,
+    "stderr": "",
+    "median_s": 0.0198536645,
+    "mean_s": 0.029399819799999997,
+    "stddev_s": 0.021385750515019505,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.00927460502134636,
+    "rss_mb": 7.875,
+    "stderr": "",
+    "median_s": 0.007672092,
+    "mean_s": 0.016223187,
+    "stddev_s": 0.018656504435985467,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.023797917005140334,
+    "rss_mb": 31.0,
+    "stderr": "",
+    "median_s": 0.019883167,
+    "mean_s": 0.0378540189,
+    "stddev_s": 0.02530916313893117,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.060074339038692415,
+    "rss_mb": 6.296875,
+    "stderr": "",
+    "median_s": 0.010586133000000001,
+    "mean_s": 0.0197098011,
+    "stddev_s": 0.019566873639638504,
+    "runs": 10
+   }
+  }
+ }
+}

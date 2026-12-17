@@ -1,0 +1,200 @@
+{
+ "category": "swift",
+ "url": "https://github.com/Alamofire/Alamofire",
+ "commit": "e2b7fd322870326a017e5612c99d66862e4256d2",
+ "name": "Alamofire/Alamofire",
+ "languages": {
+  "CSS": 4,
+  "HTML": 332,
+  "JavaScript": 10,
+  "JSON": 23,
+  "Markdown": 9,
+  "SVG": 2,
+  "Swift": 102,
+  "Plain Text": 3,
+  "TOML": 1,
+  "XML": 1
+ },
+ "code_lines": 328121,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.31029917299747467,
+    "rss_mb": 38.625,
+    "stderr": "",
+    "median_s": 0.3165863135,
+    "mean_s": 0.3403118208,
+    "stddev_s": 0.049317611278828055,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.1840165600297041,
+    "rss_mb": 104.0,
+    "stderr": "",
+    "median_s": 0.902198695,
+    "mean_s": 1.0368482828,
+    "stddev_s": 0.3031382442870671,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 116.17653918400174,
+    "rss_mb": 328.53125,
+    "stderr": "s/Complication.complicationset/Modular.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Utilitarian.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Preview Content/Preview Assets.xcassets/Contents.json\n",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.7114874779945239,
+    "rss_mb": 81.375,
+    "stderr": "uthor\":\u00b7\"xcode\"\n      5 \u2502 + \u2192 }\n      6 \u2502 + }\n      7 \u2502 + \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 42.\nChecked 54 files in 387ms. No fixes applied.\nFound 60 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 1.099822608,
+    "mean_s": 1.0171434129999999,
+    "stddev_s": 0.19753367653855472,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.31778774701524526,
+    "rss_mb": 38.125,
+    "stderr": "",
+    "median_s": 0.21135472800000002,
+    "mean_s": 0.24155496260000003,
+    "stddev_s": 0.04594979567223815,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 6.938361066975631,
+    "rss_mb": 283.7890625,
+    "stderr": "",
+    "median_s": 5.108423729,
+    "mean_s": 5.232747019333333,
+    "stddev_s": 0.31561543306169165,
+    "runs": 3
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.1983054740121588,
+    "rss_mb": 121.9921875,
+    "stderr": "",
+    "median_s": 0.257022161,
+    "mean_s": 0.25269633950000003,
+    "stddev_s": 0.04313481648417387,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.1736625249614008,
+    "rss_mb": 35.25,
+    "stderr": "",
+    "median_s": 1.107021996,
+    "mean_s": 1.121977731,
+    "stddev_s": 0.03399960918626642,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 1.200545176048763,
+    "rss_mb": 24.84765625,
+    "stderr": "",
+    "median_s": 1.1900589400000001,
+    "mean_s": 1.2554790376,
+    "stddev_s": 0.13070678727571364,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.023984319996088743,
+    "rss_mb": 28.0,
+    "stderr": "",
+    "median_s": 0.07748855800000001,
+    "mean_s": 0.06121480850000001,
+    "stddev_s": 0.033777300565564335,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.01373923203209415,
+    "rss_mb": 7.875,
+    "stderr": "",
+    "median_s": 0.012536561000000002,
+    "mean_s": 0.038347589700000004,
+    "stddev_s": 0.034933134980668655,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08554663299582899,
+    "rss_mb": 28.0,
+    "stderr": "",
+    "median_s": 0.040452291,
+    "mean_s": 0.04866387230000001,
+    "stddev_s": 0.03281009563914831,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.012419470003806055,
+    "rss_mb": 8.0,
+    "stderr": "",
+    "median_s": 0.009891848,
+    "mean_s": 0.030910354100000002,
+    "stddev_s": 0.0348021699893956,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.2801469200057909,
+    "rss_mb": 37.125,
+    "stderr": "",
+    "median_s": 0.3873915385,
+    "mean_s": 0.369494361,
+    "stddev_s": 0.05765602721609469,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.6021207449957728,
+    "rss_mb": 9.5234375,
+    "stderr": "",
+    "median_s": 0.498659634,
+    "mean_s": 0.5010133394,
+    "stddev_s": 0.010070404862616249,
+    "runs": 5
+   }
+  }
+ }
+}

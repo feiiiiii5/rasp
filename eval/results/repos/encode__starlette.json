@@ -1,0 +1,207 @@
+{
+ "category": "python",
+ "url": "https://github.com/encode/starlette",
+ "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b",
+ "name": "encode/starlette",
+ "languages": {
+  "Bazel": 1,
+  "CSS": 1,
+  "HTML": 3,
+  "Markdown": 31,
+  "Python": 84,
+  "Shell": 6,
+  "SVG": 2,
+  "Plain Text": 1,
+  "TOML": 2,
+  "YAML": 1
+ },
+ "code_lines": 19702,
+ "has_js": false,
+ "has_py": true,
+ "config_files": {
+  "ruff": [
+   "pyproject.toml [tool.ruff]"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02341193798929453,
+    "rss_mb": 30.625,
+    "stderr": "",
+    "median_s": 0.022410599000000003,
+    "mean_s": 0.0375069144,
+    "stddev_s": 0.023466149194148484,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.05283059400971979,
+    "rss_mb": 47.36328125,
+    "stderr": "",
+    "median_s": 0.0919105255,
+    "mean_s": 0.08778886230000002,
+    "stddev_s": 0.038597396094155356,
+    "runs": 10
+   },
+   "ruff format": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.030997985042631626,
+    "rss_mb": 21.62890625,
+    "stderr": "",
+    "median_s": 0.0205828015,
+    "mean_s": 0.03185913350000001,
+    "stddev_s": 0.019140176879643773,
+    "runs": 10
+   },
+   "black": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 9.868389232025947,
+    "rss_mb": 52.01171875,
+    "stderr": "",
+    "median_s": 10.408999649,
+    "mean_s": 10.430880461,
+    "stddev_s": 0.3641501860509011,
+    "runs": 3
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09281766298227012,
+    "rss_mb": 33.125,
+    "stderr": "",
+    "median_s": 0.04739903100000001,
+    "mean_s": 0.051419455200000005,
+    "stddev_s": 0.02980067906410345,
+    "runs": 10
+   },
+   "ruff check": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08321501302998513,
+    "rss_mb": 16.234375,
+    "stderr": "",
+    "median_s": 0.0144259375,
+    "mean_s": 0.028663353699999998,
+    "stddev_s": 0.023423597437031683,
+    "runs": 10
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 3.085195036022924,
+    "rss_mb": 25.83984375,
+    "stderr": "",
+    "median_s": 4.102223705,
+    "mean_s": 4.2004008586,
+    "stddev_s": 0.17497868485396811,
+    "runs": 5
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.1755677520413883,
+    "rss_mb": 28.5,
+    "stderr": "",
+    "median_s": 0.1105399375,
+    "mean_s": 0.1305020467,
+    "stddev_s": 0.03719634135943635,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.18452916899695992,
+    "rss_mb": 23.6796875,
+    "stderr": "",
+    "median_s": 0.18973074750000002,
+    "mean_s": 0.1611114293,
+    "stddev_s": 0.03979599733433052,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08607807999942452,
+    "rss_mb": 25.625,
+    "stderr": "",
+    "median_s": 0.047979095,
+    "mean_s": 0.05944995249999999,
+    "stddev_s": 0.04994360319906179,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.011398841976188123,
+    "rss_mb": 6.625,
+    "stderr": "",
+    "median_s": 0.007155243,
+    "mean_s": 0.018985678400000004,
+    "stddev_s": 0.0254336938775932,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08412699704058468,
+    "rss_mb": 27.125,
+    "stderr": "",
+    "median_s": 0.041403325500000004,
+    "mean_s": 0.04706829060000001,
+    "stddev_s": 0.03139401870406271,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.00992547400528565,
+    "rss_mb": 7.125,
+    "stderr": "",
+    "median_s": 0.006402114,
+    "mean_s": 0.0197038858,
+    "stddev_s": 0.02744811747995639,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02427069703117013,
+    "rss_mb": 30.75,
+    "stderr": "",
+    "median_s": 0.06858404300000001,
+    "mean_s": 0.057633351500000006,
+    "stddev_s": 0.03198617416573878,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0718744220212102,
+    "rss_mb": 6.625,
+    "stderr": "",
+    "median_s": 0.047522844,
+    "mean_s": 0.04902972769999999,
+    "stddev_s": 0.038989791259642595,
+    "runs": 10
+   }
+  }
+ }
+}

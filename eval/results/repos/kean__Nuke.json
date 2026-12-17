@@ -1,0 +1,154 @@
+{
+ "category": "swift",
+ "url": "https://github.com/kean/Nuke",
+ "commit": "c240552c973374c25dc32dd4b8a426754449b5d3",
+ "name": "kean/Nuke",
+ "languages": {
+  "JSON": 7,
+  "Makefile": 1,
+  "Markdown": 52,
+  "Swift": 353,
+  "Plain Text": 3
+ },
+ "code_lines": 66029,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.21000007697148249,
+    "rss_mb": 32.0,
+    "stderr": "",
+    "median_s": 0.1041635845,
+    "mean_s": 0.13189549890000002,
+    "stddev_s": 0.04810275761633279,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.18677071103593335,
+    "rss_mb": 44.25,
+    "stderr": "",
+    "median_s": 0.1174355935,
+    "mean_s": 0.1398582055,
+    "stddev_s": 0.03454271141434105,
+    "runs": 10
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.08984020299976692,
+    "rss_mb": 38.875,
+    "stderr": "",
+    "median_s": 0.096986973,
+    "mean_s": 0.0831523499,
+    "stddev_s": 0.029328313227448374,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.2931379229994491,
+    "rss_mb": 29.625,
+    "stderr": "",
+    "median_s": 0.39286856550000004,
+    "mean_s": 0.39836531100000006,
+    "stddev_s": 0.06313578435347025,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.3925637570209801,
+    "rss_mb": 26.125,
+    "stderr": "",
+    "median_s": 0.3037367485,
+    "mean_s": 0.30978721400000003,
+    "stddev_s": 0.046354692117498215,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09362211299594492,
+    "rss_mb": 25.875,
+    "stderr": "",
+    "median_s": 0.044192118,
+    "mean_s": 0.049388436000000015,
+    "stddev_s": 0.03368271694349581,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.06370169500587508,
+    "rss_mb": 6.375,
+    "stderr": "",
+    "median_s": 0.007570018,
+    "mean_s": 0.0195834774,
+    "stddev_s": 0.02605736664713461,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.01996061799582094,
+    "rss_mb": 27.25,
+    "stderr": "",
+    "median_s": 0.018318341000000002,
+    "mean_s": 0.0410109668,
+    "stddev_s": 0.03158240198356524,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.008770128013566136,
+    "rss_mb": 7.5,
+    "stderr": "",
+    "median_s": 0.007307294000000001,
+    "mean_s": 0.016563645000000002,
+    "stddev_s": 0.019740400953683467,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0928290500305593,
+    "rss_mb": 31.875,
+    "stderr": "",
+    "median_s": 0.076872576,
+    "mean_s": 0.058965557700000004,
+    "stddev_s": 0.032594146946515856,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07301315502263606,
+    "rss_mb": 6.64453125,
+    "stderr": "",
+    "median_s": 0.04740422100000001,
+    "mean_s": 0.048282551199999996,
+    "stddev_s": 0.035679849863167586,
+    "runs": 10
+   }
+  }
+ }
+}

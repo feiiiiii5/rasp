@@ -1,0 +1,337 @@
+{
+ "category": "js",
+ "url": "https://github.com/vercel/next.js",
+ "commit": "7a59e1732a803cebe26b04451a6b94b87a85bbec",
+ "name": "vercel/next.js",
+ "languages": {
+  "GNU Style Assembly": 2,
+  "BASH": 1,
+  "Batch": 1,
+  "Bitbake": 1,
+  "C Header": 1,
+  "C++": 4,
+  "CSS": 798,
+  "Dockerfile": 11,
+  "EdgeDB Schema Definition": 1,
+  "EdgeQL": 1,
+  "GLSL": 3,
+  "Go": 73,
+  "GraphQL": 4,
+  "HTML": 15,
+  "JavaScript": 11660,
+  "JSON": 1538,
+  "JSX": 294,
+  "LESS": 2,
+  "Makefile": 1,
+  "Markdown": 575,
+  "MDX": 789,
+  "PO File": 2,
+  "Pug": 1,
+  "Python": 1,
+  "ReStructuredText": 2,
+  "Rust": 1177,
+  "Sass": 217,
+  "Shell": 22,
+  "Stylus": 1,
+  "SVG": 213,
+  "Plain Text": 318,
+  "TOML": 78,
+  "TSX": 8666,
+  "TypeScript": 7214,
+  "WebAssembly": 1,
+  "XML": 31,
+  "YAML": 48
+ },
+ "code_lines": 1619827,
+ "has_js": true,
+ "has_py": true,
+ "config_files": {
+  "eslint": [
+   "eslint.config.mjs",
+   "packages/create-next-app/templates/app-empty/js/eslint.config.mjs",
+   "packages/create-next-app/templates/app-empty/ts/eslint.config.mjs",
+   "packages/create-next-app/templates/default-empty/js/eslint.config.mjs",
+   "packages/create-next-app/templates/default-empty/ts/eslint.config.mjs",
+   "packages/create-next-app/templates/app-tw-empty/js/eslint.config.mjs",
+   "packages/create-next-app/templates/app-tw-empty/ts/eslint.config.mjs",
+   "packages/create-next-app/templates/default-tw/js/eslint.config.mjs",
+   "packages/create-next-app/templates/default-tw/ts/eslint.config.mjs",
+   "packages/create-next-app/templates/default-tw-empty/js/eslint.config.mjs",
+   "packages/create-next-app/templates/default-tw-empty/ts/eslint.config.mjs",
+   "packages/create-next-app/templates/default/js/eslint.config.mjs",
+   "packages/create-next-app/templates/default/ts/eslint.config.mjs",
+   "packages/create-next-app/templates/app-tw/js/eslint.config.mjs",
+   "packages/create-next-app/templates/app-tw/ts/eslint.config.mjs",
+   "packages/create-next-app/templates/app/js/eslint.config.mjs",
+   "packages/create-next-app/templates/app/ts/eslint.config.mjs",
+   "packages/next-codemod/transforms/__testfixtures__/next-lint-to-eslint-cli/legacy-config/.eslintrc.json",
+   "packages/next-codemod/transforms/__testfixtures__/next-lint-to-eslint-cli/legacy-config/.eslintignore",
+   "packages/next-codemod/transforms/__testfixtures__/next-lint-to-eslint-cli/flat-config-flat-compat-with-other-compat/eslint.config.mjs",
+   "packages/next-codemod/transforms/__testfixtures__/next-lint-to-eslint-cli/flat-config/eslint.config.mjs",
+   "packages/next-codemod/transforms/__testfixtures__/next-lint-to-eslint-cli/flat-config-flat-compat/eslint.config.mjs",
+   "bench/heavy-npm-deps/.eslintrc.json",
+   "test/production/eslint-config-next/fixture/eslint.config.mjs",
+   "test/production/eslint-config-next/fixture/typescript/eslint.config.mjs",
+   "test/unit/eslint-config-next/core-web-vitals/eslint.config.mjs",
+   "test/unit/eslint-config-next/default/eslint.config.mjs",
+   "test/unit/eslint-config-next/typescript/eslint.config.mjs",
+   "examples/cms-sanity/.eslintignore",
+   "examples/cms-sanity/.eslintrc",
+   "examples/with-jest-babel/.eslintrc.json",
+   "examples/with-flow/.eslintrc.json",
+   "examples/with-react-intl/.eslintrc",
+   "examples/with-eslint/.eslintrc",
+   "examples/with-edgedb/.eslintignore",
+   "examples/with-supabase/eslint.config.mjs",
+   "evals/next-upgrade/apps/member-dashboard/next-13/.eslintrc.json"
+  ],
+  "typos": [
+   ".typos.toml"
+  ],
+  "biome": [
+   "packages/create-next-app/templates/app-empty/js/biome.json",
+   "packages/create-next-app/templates/app-empty/ts/biome.json",
+   "packages/create-next-app/templates/app-api/js/biome.json",
+   "packages/create-next-app/templates/app-api/ts/biome.json",
+   "packages/create-next-app/templates/default-empty/js/biome.json",
+   "packages/create-next-app/templates/default-empty/ts/biome.json",
+   "packages/create-next-app/templates/app-tw-empty/js/biome.json",
+   "packages/create-next-app/templates/app-tw-empty/ts/biome.json",
+   "packages/create-next-app/templates/default-tw/js/biome.json",
+   "packages/create-next-app/templates/default-tw/ts/biome.json",
+   "packages/create-next-app/templates/default-tw-empty/js/biome.json",
+   "packages/create-next-app/templates/default-tw-empty/ts/biome.json",
+   "packages/create-next-app/templates/default/js/biome.json",
+   "packages/create-next-app/templates/default/ts/biome.json",
+   "packages/create-next-app/templates/app-tw/js/biome.json",
+   "packages/create-next-app/templates/app-tw/ts/biome.json",
+   "packages/create-next-app/templates/app/js/biome.json",
+   "packages/create-next-app/templates/app/ts/biome.json",
+   "examples/with-biome/biome.json"
+  ],
+  "prettier": [
+   "examples/cms-sanity/.prettierignore",
+   "examples/convex/.prettierignore",
+   "examples/with-mantine/prettier.config.js"
+  ],
+  "oxlint": [
+   "examples/with-oxlint/.oxlintrc.json"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.3119122220086865,
+    "rss_mb": 59.375,
+    "stderr": "",
+    "median_s": 1.3146237840000001,
+    "mean_s": 1.3406669776000002,
+    "stddev_s": 0.057995247780300255,
+    "runs": 5
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 5.108976304996759,
+    "rss_mb": 160.95703125,
+    "stderr": "",
+    "median_s": 4.298477585,
+    "mean_s": 4.298117904666667,
+    "stddev_s": 0.1060798278332543,
+    "runs": 3
+   },
+   "prettier": {
+    "exit": 124,
+    "status": "timeout",
+    "probe_s": 600.5888476630207,
+    "rss_mb": 1612.78125,
+    "stderr": "\n[warn] test/development/app-dir/app-page-entry-prefetch-performance/app/(dashboard)/emails/page.tsx\n[warn] test/development/app-dir/app-page-entry-prefetch-performance/app/(dashboard)/integrations/page.tsx\n[warn] test/development/app-dir/app-page-entry-prefetch-performance/app/(dashboard)/layout.tsx\n[warn] test/development/app-dir/app-page-entry-prefetch-performance/app/(dashboard)/logs/page.tsx\n",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.6147353790001944,
+    "rss_mb": 56.125,
+    "stderr": "The other configuration was found in $RASP_EVAL_CACHE/repos/vercel__next.js.\n  \n  i Use the migration command from the root of the project to update the configuration.\n  \n  $ biome migrate --write\n  \n\nconfiguration \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Biome exited because the configuration resulted in errors. Please fix them.\n  \n\n",
+    "median_s": 0.590869394,
+    "mean_s": 0.5628202918000001,
+    "stddev_s": 0.047610383434314923,
+    "runs": 5
+   },
+   "ruff format": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.39907003403641284,
+    "rss_mb": 18.96484375,
+    "stderr": "",
+    "median_s": 0.301304471,
+    "mean_s": 0.3093740206,
+    "stddev_s": 0.025967970471126544,
+    "runs": 10
+   },
+   "black": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 165.1996656859992,
+    "rss_mb": 33.29296875,
+    "stderr": "",
+    "median_s": 165.1996656859992,
+    "mean_s": 165.1996656859992,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 6.431596057023853,
+    "rss_mb": 258.53125,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n",
+    "median_s": null
+   },
+   "eslint": {
+    "exit": 124,
+    "status": "timeout",
+    "probe_s": 601.5061751729809,
+    "rss_mb": 3549.68359375,
+    "stderr": "",
+    "median_s": null
+   },
+   "oxlint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.5033341579837725,
+    "rss_mb": 128.6796875,
+    "stderr": "",
+    "median_s": 0.50285301,
+    "mean_s": 0.5235265708,
+    "stddev_s": 0.04284096932670808,
+    "runs": 5
+   },
+   "ruff check": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.3067628229619004,
+    "rss_mb": 19.8359375,
+    "stderr": "",
+    "median_s": 0.39194084300000004,
+    "mean_s": 0.3901344603,
+    "stddev_s": 0.09425759748200344,
+    "runs": 10
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 6.491314482991584,
+    "rss_mb": 20.625,
+    "stderr": "",
+    "median_s": 5.803534973,
+    "mean_s": 5.797636269999999,
+    "stddev_s": 0.30451715071376073,
+    "runs": 3
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 5.216382461017929,
+    "rss_mb": 56.6796875,
+    "stderr": "",
+    "median_s": 3.788245109,
+    "mean_s": 3.9972887689999994,
+    "stddev_s": 0.4493731175406653,
+    "runs": 3
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 1.4881962460349314,
+    "rss_mb": 31.9375,
+    "stderr": "",
+    "median_s": 1.427385889,
+    "mean_s": 1.503156637,
+    "stddev_s": 0.164850450669844,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.3122161260107532,
+    "rss_mb": 30.0,
+    "stderr": "",
+    "median_s": 0.4095972055,
+    "mean_s": 0.44885216260000005,
+    "stddev_s": 0.09336292057454766,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.30597911099903286,
+    "rss_mb": 9.625,
+    "stderr": "",
+    "median_s": 0.40190577150000006,
+    "mean_s": 0.4001425307,
+    "stddev_s": 0.03929505788047148,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.21365720796165988,
+    "rss_mb": 34.0,
+    "stderr": "",
+    "median_s": 0.2491265185,
+    "mean_s": 0.2506202377,
+    "stddev_s": 0.04777564641730474,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.11883822095114738,
+    "rss_mb": 15.0,
+    "stderr": "",
+    "median_s": 0.20026370100000002,
+    "mean_s": 0.2004553409,
+    "stddev_s": 0.0379190563482947,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.6107471539871767,
+    "rss_mb": 60.875,
+    "stderr": "",
+    "median_s": 0.6940426310000001,
+    "mean_s": 0.7157662942,
+    "stddev_s": 0.07677400356691708,
+    "runs": 5
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 1.620002098963596,
+    "rss_mb": 35.734375,
+    "stderr": "",
+    "median_s": 1.8052442929999999,
+    "mean_s": 1.7782441211999997,
+    "stddev_s": 0.07594620693216755,
+    "runs": 5
+   }
+  }
+ }
+}

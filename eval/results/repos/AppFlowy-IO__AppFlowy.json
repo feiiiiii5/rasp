@@ -1,0 +1,216 @@
+{
+ "category": "flutter",
+ "url": "https://github.com/AppFlowy-IO/AppFlowy",
+ "commit": "8fcee27d9bd93aad4ee0191d5d8d915d6a9a4e93",
+ "name": "AppFlowy-IO/AppFlowy",
+ "languages": {
+  "BASH": 4,
+  "Batch": 4,
+  "C Header": 38,
+  "CMake": 22,
+  "C++": 27,
+  "Dart": 1976,
+  "Dockerfile": 1,
+  "HTML": 18,
+  "Java": 3,
+  "JavaScript": 1,
+  "JSON": 81,
+  "Kotlin": 7,
+  "Makefile": 1,
+  "Markdown": 40,
+  "Objective-C": 2,
+  "Rust": 745,
+  "Shell": 24,
+  "SQL": 65,
+  "SVG": 772,
+  "Swift": 20,
+  "Tera": 5,
+  "Plain Text": 15,
+  "TOML": 58,
+  "Xcode Config": 38,
+  "XML": 37,
+  "YAML": 39
+ },
+ "code_lines": 444975,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.28326017601648346,
+    "rss_mb": 41.25,
+    "stderr": "",
+    "median_s": 0.2784190355,
+    "mean_s": 0.2704134734,
+    "stddev_s": 0.06469239575454487,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.38696393999271095,
+    "rss_mb": 77.75,
+    "stderr": "",
+    "median_s": 0.389330616,
+    "mean_s": 0.36697021420000003,
+    "stddev_s": 0.04498393510904118,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 42.30289008602267,
+    "rss_mb": 307.73828125,
+    "stderr": "n/range_2.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/simple.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/todo_list.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/toggle_list.json\n[warn] frontend/scripts/flatpack-buildfiles/io.appflowy.AppFlowy.yml\n[warn] project.inlang.json\n[warn] project.inlang/settings.json\n[warn] README.md\n[warn] ROADMAP.md\n",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.1134923010249622,
+    "rss_mb": 81.64453125,
+    "stderr": "\u2502 + \u2192 }\n    50 48 \u2502   }\n    51 49 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 115.\nChecked 197 files in 466ms. No fixes applied.\nFound 133 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 1.012363939,
+    "mean_s": 0.9760427161999999,
+    "stddev_s": 0.1831004356267835,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.39774766500340775,
+    "rss_mb": 38.125,
+    "stderr": "",
+    "median_s": 0.306901179,
+    "mean_s": 0.3309286290000001,
+    "stddev_s": 0.04275083213701533,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 3.495234813017305,
+    "rss_mb": 193.3828125,
+    "stderr": "",
+    "median_s": 3.7942890780000003,
+    "mean_s": 3.739266792,
+    "stddev_s": 0.5221228531076799,
+    "runs": 5
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.2119270100374706,
+    "rss_mb": 117.17578125,
+    "stderr": "",
+    "median_s": 0.205713773,
+    "mean_s": 0.2124079912,
+    "stddev_s": 0.02495147482847714,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.090577284048777,
+    "rss_mb": 41.0,
+    "stderr": "",
+    "median_s": 1.183643805,
+    "mean_s": 1.1193402581999998,
+    "stddev_s": 0.2269708184630185,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 2.1916387749952264,
+    "rss_mb": 30.31640625,
+    "stderr": "",
+    "median_s": 2.513643344,
+    "mean_s": 2.4391722838,
+    "stddev_s": 0.20260630819500028,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09007799701066688,
+    "rss_mb": 34.125,
+    "stderr": "",
+    "median_s": 0.10379456950000002,
+    "mean_s": 0.11966058270000002,
+    "stddev_s": 0.035731403789266286,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.18218187300954014,
+    "rss_mb": 12.5,
+    "stderr": "",
+    "median_s": 0.10155690550000002,
+    "mean_s": 0.10975617220000003,
+    "stddev_s": 0.024918800798126136,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.18200806097593158,
+    "rss_mb": 33.0,
+    "stderr": "",
+    "median_s": 0.1000163295,
+    "mean_s": 0.09984877960000002,
+    "stddev_s": 0.0018367263568917144,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.022538168996106833,
+    "rss_mb": 13.0,
+    "stderr": "",
+    "median_s": 0.08264857850000001,
+    "mean_s": 0.05984211210000001,
+    "stddev_s": 0.03572715811111,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.20338711701333523,
+    "rss_mb": 41.625,
+    "stderr": "",
+    "median_s": 0.19928284350000003,
+    "mean_s": 0.20004615610000004,
+    "stddev_s": 0.0026068715983120247,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.2983195590204559,
+    "rss_mb": 14.19140625,
+    "stderr": "",
+    "median_s": 0.29798489,
+    "mean_s": 0.29986073840000005,
+    "stddev_s": 0.039393905982489714,
+    "runs": 10
+   }
+  }
+ }
+}

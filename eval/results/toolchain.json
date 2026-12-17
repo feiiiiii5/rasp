@@ -1,0 +1,135 @@
+{
+ "prettier": {
+  "ecosystem": "npm",
+  "packages": [
+   "prettier@3.10.3"
+  ],
+  "install_cold_s": 2.8268224399653263,
+  "install_cached_s": 2.4219789830385707,
+  "installed_bytes": 11495430,
+  "dependencies": 0
+ },
+ "biome": {
+  "ecosystem": "npm",
+  "packages": [
+   "@biomejs/biome@2.6.11"
+  ],
+  "install_cold_s": 10.494041339028627,
+  "install_cached_s": 5.308328424987849,
+  "installed_bytes": 89279456,
+  "dependencies": 1
+ },
+ "eslint": {
+  "ecosystem": "npm",
+  "packages": [
+   "eslint@10.17.0",
+   "@eslint/js@10.0.1",
+   "typescript-eslint@8.76.0"
+  ],
+  "install_cold_s": 28.381801316980273,
+  "install_cached_s": 17.516095690021757,
+  "installed_bytes": 40923106,
+  "dependencies": 92
+ },
+ "oxlint": {
+  "ecosystem": "npm",
+  "packages": [
+   "oxlint@1.98.0"
+  ],
+  "install_cold_s": 15.18231460195966,
+  "install_cached_s": 7.89656985498732,
+  "installed_bytes": 19435753,
+  "dependencies": 1
+ },
+ "knip": {
+  "ecosystem": "npm",
+  "packages": [
+   "knip@6.56.2",
+   "typescript@6.0.3"
+  ],
+  "install_cold_s": 14.291588172025513,
+  "install_cached_s": 9.517096359049901,
+  "installed_bytes": 44386534,
+  "dependencies": 22
+ },
+ "ruff": {
+  "ecosystem": "pip",
+  "packages": [
+   "ruff==0.17.7"
+  ],
+  "install_cold_s": 6.786862762994133,
+  "install_cached_s": 7.296127093024552,
+  "installed_bytes": 25216534,
+  "dependencies": 0
+ },
+ "black": {
+  "ecosystem": "pip",
+  "packages": [
+   "black==26.12.0"
+  ],
+  "install_cold_s": 7.487786284997128,
+  "install_cached_s": 5.993692826014012,
+  "installed_bytes": 11162511,
+  "dependencies": 6
+ },
+ "flake8": {
+  "ecosystem": "pip",
+  "packages": [
+   "flake8"
+  ],
+  "install_cold_s": 4.396735705027822,
+  "install_cached_s": 3.179140915046446,
+  "installed_bytes": 1386868,
+  "dependencies": 3
+ },
+ "rg": {
+  "ecosystem": "binary",
+  "packages": [
+   "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz"
+  ],
+  "install_cold_s": 0.768335183034651,
+  "install_cached_s": 0.1943289460032247,
+  "installed_bytes": 5220648,
+  "dependencies": 0
+ },
+ "fd": {
+  "ecosystem": "binary",
+  "packages": [
+   "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-unknown-linux-musl.tar.gz"
+  ],
+  "install_cold_s": 0.617621825018432,
+  "install_cached_s": 0.18959910603007302,
+  "installed_bytes": 4237440,
+  "dependencies": 0
+ },
+ "typos": {
+  "ecosystem": "binary",
+  "packages": [
+   "https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-x86_64-unknown-linux-musl.tar.gz"
+  ],
+  "install_cold_s": 1.5059028399991803,
+  "install_cached_s": 0.7961646890034899,
+  "installed_bytes": 33752784,
+  "dependencies": 0
+ },
+ "tokei": {
+  "ecosystem": "binary",
+  "packages": [
+   "https://github.com/XAMPPRocky/tokei/releases/download/v12.1.2/tokei-x86_64-unknown-linux-musl.tar.gz"
+  ],
+  "install_cold_s": 0.8181951799779199,
+  "install_cached_s": 0.18499573896406218,
+  "installed_bytes": 6435616,
+  "dependencies": 0
+ },
+ "rasp": {
+  "ecosystem": "binary",
+  "packages": [
+   "https://github.com/pulkitxm/rasp/releases/latest/download/rasp-x86_64-unknown-linux-musl.tar.xz"
+  ],
+  "install_cold_s": 1.6995347279589623,
+  "install_cached_s": 0.4883948539500125,
+  "installed_bytes": 73355456,
+  "dependencies": 0
+ }
+}

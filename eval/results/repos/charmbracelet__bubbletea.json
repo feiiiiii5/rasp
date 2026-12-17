@@ -1,0 +1,152 @@
+{
+ "category": "go",
+ "url": "https://github.com/charmbracelet/bubbletea",
+ "commit": "5fa601554ac54b88b389c6a313866229d1f07bac",
+ "name": "charmbracelet/bubbletea",
+ "languages": {
+  "Go": 137,
+  "Markdown": 42,
+  "YAML": 1
+ },
+ "code_lines": 17695,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09113665402401239,
+    "rss_mb": 29.375,
+    "stderr": "",
+    "median_s": 0.045970856000000004,
+    "mean_s": 0.0494422657,
+    "stddev_s": 0.03149738892161661,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.10373160499148071,
+    "rss_mb": 36.125,
+    "stderr": "",
+    "median_s": 0.08818556,
+    "mean_s": 0.0769189027,
+    "stddev_s": 0.026692627973276283,
+    "runs": 10
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09272549295565113,
+    "rss_mb": 31.25,
+    "stderr": "warning: No Python files found under the given path(s)\n",
+    "median_s": 0.0703800135,
+    "mean_s": 0.05929028250000001,
+    "stddev_s": 0.03338940287935153,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.07839395699556917,
+    "rss_mb": 27.75,
+    "stderr": "",
+    "median_s": 0.09424605550000001,
+    "mean_s": 0.0825260734,
+    "stddev_s": 0.027956514726452168,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.08339392696507275,
+    "rss_mb": 22.875,
+    "stderr": "",
+    "median_s": 0.0972845365,
+    "mean_s": 0.09914527870000002,
+    "stddev_s": 0.0054791543396185164,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.01914013596251607,
+    "rss_mb": 25.75,
+    "stderr": "",
+    "median_s": 0.019827446999999998,
+    "mean_s": 0.0312741464,
+    "stddev_s": 0.023480158526782684,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.009256944991648197,
+    "rss_mb": 6.5,
+    "stderr": "",
+    "median_s": 0.0072999715,
+    "mean_s": 0.0105585341,
+    "stddev_s": 0.011143706017780872,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02275342302164063,
+    "rss_mb": 27.125,
+    "stderr": "",
+    "median_s": 0.017555824,
+    "mean_s": 0.0237761461,
+    "stddev_s": 0.013796190547252651,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.010878494998905808,
+    "rss_mb": 7.125,
+    "stderr": "",
+    "median_s": 0.0079624425,
+    "mean_s": 0.011441802099999999,
+    "stddev_s": 0.012602017469066307,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06158772500930354,
+    "rss_mb": 30.25,
+    "stderr": "",
+    "median_s": 0.018832645500000002,
+    "mean_s": 0.030255344400000005,
+    "stddev_s": 0.019318329229244303,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.01073402602924034,
+    "rss_mb": 5.89453125,
+    "stderr": "",
+    "median_s": 0.008521223500000001,
+    "mean_s": 0.0133607156,
+    "stddev_s": 0.01576212929446504,
+    "runs": 10
+   }
+  }
+ }
+}

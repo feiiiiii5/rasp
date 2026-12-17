@@ -1,0 +1,214 @@
+{
+ "category": "go",
+ "url": "https://github.com/go-gitea/gitea",
+ "commit": "da51aab5ed3301c3ec5d50551dde01f5b8d91a2b",
+ "name": "go-gitea/gitea",
+ "languages": {
+  "BASH": 81,
+  "CSS": 94,
+  "Dockerfile": 1,
+  "Go": 3268,
+  "INI": 2,
+  "JavaScript": 3,
+  "JSON": 51,
+  "Jsonnet": 7,
+  "Jupyter Notebooks": 1,
+  "LESS": 1,
+  "Makefile": 2,
+  "Markdown": 25,
+  "Nix": 1,
+  "Protocol Buffers": 1,
+  "Shell": 21,
+  "SVG": 67,
+  "Templ": 610,
+  "Plain Text": 1,
+  "TOML": 2,
+  "TypeScript": 278,
+  "Vue": 26,
+  "XML": 1,
+  "YAML": 158
+ },
+ "code_lines": 669760,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "eslint": [
+   "eslint.config.ts"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.18902703298954293,
+    "rss_mb": 42.875,
+    "stderr": "",
+    "median_s": 0.2015561575,
+    "mean_s": 0.20945920450000002,
+    "stddev_s": 0.031019208003723816,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.40168820205144584,
+    "rss_mb": 119.875,
+    "stderr": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 81.97641737101367,
+    "rss_mb": 444.9140625,
+    "stderr": "ts\n[warn] web_src/js/vitest.setup.ts\n[warn] web_src/js/webcomponents/index.ts\n[warn] web_src/js/webcomponents/overflow-menu.ts\n[warn] web_src/js/webcomponents/polyfill.test.ts\n[warn] web_src/js/webcomponents/README.md\n[warn] web_src/js/webcomponents/relative-time.test.ts\n[warn] web_src/js/webcomponents/relative-time.ts\n[warn] Code style issues found in 507 files. Run Prettier with --write to fix.\n",
+    "median_s": 81.97641737101367,
+    "mean_s": 81.97641737101367,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.925508264976088,
+    "rss_mb": 145.46875,
+    "stderr": "\u2502 + \u2192 }\n    49 49 \u2502   }\n    50 50 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 559.\nChecked 674 files in 589ms. No fixes applied.\nFound 577 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.906410877,
+    "mean_s": 0.9373895950000002,
+    "stddev_s": 0.05334645878971275,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.2042523970012553,
+    "rss_mb": 47.375,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n",
+    "median_s": null
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 16.66797052999027,
+    "rss_mb": 514.91796875,
+    "stderr": "",
+    "median_s": 16.66797052999027,
+    "mean_s": 16.66797052999027,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.2725533560151234,
+    "rss_mb": 165.96875,
+    "stderr": "",
+    "median_s": 0.281448281,
+    "mean_s": 0.2638167093,
+    "stddev_s": 0.03953791703944473,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.5982472040341236,
+    "rss_mb": 41.80078125,
+    "stderr": "",
+    "median_s": 1.386237699,
+    "mean_s": 1.5377810996,
+    "stddev_s": 0.3132385007371014,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 1.2920125179807656,
+    "rss_mb": 27.33984375,
+    "stderr": "",
+    "median_s": 1.487721201,
+    "mean_s": 1.5609224657999998,
+    "stddev_s": 0.17868216345099527,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08533701999112964,
+    "rss_mb": 27.375,
+    "stderr": "",
+    "median_s": 0.071956784,
+    "mean_s": 0.0597230174,
+    "stddev_s": 0.028303494024198052,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07666993699967861,
+    "rss_mb": 7.375,
+    "stderr": "",
+    "median_s": 0.077380894,
+    "mean_s": 0.0578912756,
+    "stddev_s": 0.032822964124907296,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.054356304986868054,
+    "rss_mb": 30.875,
+    "stderr": "",
+    "median_s": 0.0637037725,
+    "mean_s": 0.0571729277,
+    "stddev_s": 0.029248284974974982,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.01329375198110938,
+    "rss_mb": 11.125,
+    "stderr": "",
+    "median_s": 0.014042535000000002,
+    "mean_s": 0.0363501815,
+    "stddev_s": 0.030687723336073763,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09035514097195119,
+    "rss_mb": 42.75,
+    "stderr": "",
+    "median_s": 0.11334717700000001,
+    "mean_s": 0.13054691080000003,
+    "stddev_s": 0.035326667025617445,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.28282326098997146,
+    "rss_mb": 13.24609375,
+    "stderr": "",
+    "median_s": 0.2994717445,
+    "mean_s": 0.2994453987,
+    "stddev_s": 0.005889459195176115,
+    "runs": 10
+   }
+  }
+ }
+}

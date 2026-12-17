@@ -1,0 +1,158 @@
+{
+ "category": "rust",
+ "url": "https://github.com/sharkdp/fd",
+ "commit": "d5e53849ce96ee1dd8a9a8daa50942bc820d7811",
+ "name": "sharkdp/fd",
+ "languages": {
+  "AWK": 1,
+  "BASH": 1,
+  "Fish": 1,
+  "Makefile": 1,
+  "Markdown": 6,
+  "Rust": 25,
+  "Shell": 4,
+  "SVG": 2,
+  "TOML": 3
+ },
+ "code_lines": 8691,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10255004098871723,
+    "rss_mb": 29.875,
+    "stderr": "",
+    "median_s": 0.086787047,
+    "mean_s": 0.0681675503,
+    "stddev_s": 0.03216454843154562,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09198955196188763,
+    "rss_mb": 36.5,
+    "stderr": "",
+    "median_s": 0.09257524650000001,
+    "mean_s": 0.08343063949999999,
+    "stddev_s": 0.02778590483195111,
+    "runs": 10
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07184715796029195,
+    "rss_mb": 31.25,
+    "stderr": "warning: No Python files found under the given path(s)\n",
+    "median_s": 0.07477074750000001,
+    "mean_s": 0.0613818741,
+    "stddev_s": 0.03418338628573109,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.10573127999668941,
+    "rss_mb": 28.375,
+    "stderr": "",
+    "median_s": 0.10400477250000001,
+    "mean_s": 0.1183239309,
+    "stddev_s": 0.03568664087113644,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.18469896499300376,
+    "rss_mb": 22.25,
+    "stderr": "",
+    "median_s": 0.1115480475,
+    "mean_s": 0.1405140455,
+    "stddev_s": 0.043209979086992076,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0776137969805859,
+    "rss_mb": 26.0,
+    "stderr": "",
+    "median_s": 0.044608857,
+    "mean_s": 0.04824704120000001,
+    "stddev_s": 0.032607751945882245,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.00845174299320206,
+    "rss_mb": 6.625,
+    "stderr": "",
+    "median_s": 0.008755071,
+    "mean_s": 0.016834082800000004,
+    "stddev_s": 0.017872818022052893,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02419934398494661,
+    "rss_mb": 26.875,
+    "stderr": "",
+    "median_s": 0.0658191525,
+    "mean_s": 0.0550204881,
+    "stddev_s": 0.0338314864826531,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.010606402007397264,
+    "rss_mb": 7.0,
+    "stderr": "",
+    "median_s": 0.008048145,
+    "mean_s": 0.019191792800000003,
+    "stddev_s": 0.023917940738528033,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07638169795973226,
+    "rss_mb": 30.5,
+    "stderr": "",
+    "median_s": 0.08176007500000002,
+    "mean_s": 0.06696252850000001,
+    "stddev_s": 0.031665193931713846,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.011779700987972319,
+    "rss_mb": 6.01171875,
+    "stderr": "",
+    "median_s": 0.0102767885,
+    "mean_s": 0.028874671300000005,
+    "stddev_s": 0.03040360962387489,
+    "runs": 10
+   }
+  }
+ }
+}

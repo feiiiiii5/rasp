@@ -1,0 +1,153 @@
+{
+ "category": "swift",
+ "url": "https://github.com/onevcat/Kingfisher",
+ "commit": "899f161f7eaae851b967d328e285fd5740d239e7",
+ "name": "onevcat/Kingfisher",
+ "languages": {
+  "JSON": 22,
+  "Markdown": 31,
+  "Ruby": 6,
+  "Swift": 181
+ },
+ "code_lines": 32374,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.032409240026026964,
+    "rss_mb": 32.25,
+    "stderr": "",
+    "median_s": 0.0847566215,
+    "mean_s": 0.0797179121,
+    "stddev_s": 0.04521495549195351,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.10025743598816916,
+    "rss_mb": 39.625,
+    "stderr": "",
+    "median_s": 0.10530469950000002,
+    "mean_s": 0.111495496,
+    "stddev_s": 0.022657090375629064,
+    "runs": 10
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06048701499821618,
+    "rss_mb": 32.0,
+    "stderr": "warning: No Python files found under the given path(s)\n",
+    "median_s": 0.065822782,
+    "mean_s": 0.056864969200000004,
+    "stddev_s": 0.029186634035313755,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.11069336597574875,
+    "rss_mb": 30.625,
+    "stderr": "",
+    "median_s": 0.152697639,
+    "mean_s": 0.1521064477,
+    "stddev_s": 0.04386640330307571,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.1921849189675413,
+    "rss_mb": 23.0,
+    "stderr": "",
+    "median_s": 0.20638947700000002,
+    "mean_s": 0.21916866210000002,
+    "stddev_s": 0.03387450093226535,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08335949899628758,
+    "rss_mb": 26.125,
+    "stderr": "",
+    "median_s": 0.0762013695,
+    "mean_s": 0.0585311876,
+    "stddev_s": 0.03398951497635243,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.01507025200407952,
+    "rss_mb": 6.75,
+    "stderr": "",
+    "median_s": 0.012081233,
+    "mean_s": 0.0319628772,
+    "stddev_s": 0.034937672692646096,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08357668400276452,
+    "rss_mb": 27.875,
+    "stderr": "",
+    "median_s": 0.07208107500000001,
+    "mean_s": 0.05665604390000001,
+    "stddev_s": 0.03169537780940646,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.01695591298630461,
+    "rss_mb": 7.625,
+    "stderr": "",
+    "median_s": 0.009070861500000001,
+    "mean_s": 0.028765172000000006,
+    "stddev_s": 0.03263821295903694,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10200066899415106,
+    "rss_mb": 31.625,
+    "stderr": "",
+    "median_s": 0.09364127650000001,
+    "mean_s": 0.0811322767,
+    "stddev_s": 0.03046727117244919,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0878546679741703,
+    "rss_mb": 6.515625,
+    "stderr": "",
+    "median_s": 0.04962364550000001,
+    "mean_s": 0.05011925660000001,
+    "stddev_s": 0.03609154228383935,
+    "runs": 10
+   }
+  }
+ }
+}

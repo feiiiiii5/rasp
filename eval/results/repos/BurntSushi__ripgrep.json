@@ -1,0 +1,204 @@
+{
+ "category": "rust",
+ "url": "https://github.com/BurntSushi/ripgrep",
+ "commit": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
+ "name": "BurntSushi/ripgrep",
+ "languages": {
+  "Fish": 1,
+  "Markdown": 23,
+  "Python": 2,
+  "Ruby": 1,
+  "Rust": 105,
+  "Shell": 4,
+  "Plain Text": 1,
+  "TOML": 13,
+  "XML": 1,
+  "YAML": 6,
+  "Zsh": 1
+ },
+ "code_lines": 45840,
+ "has_js": false,
+ "has_py": true,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06827295798575506,
+    "rss_mb": 32.375,
+    "stderr": "",
+    "median_s": 0.0968551445,
+    "mean_s": 0.07969355440000002,
+    "stddev_s": 0.03011385189733083,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.19084583997027948,
+    "rss_mb": 39.125,
+    "stderr": "",
+    "median_s": 0.10685544550000001,
+    "mean_s": 0.11085170600000001,
+    "stddev_s": 0.023723561091037505,
+    "runs": 10
+   },
+   "ruff format": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08461077499669045,
+    "rss_mb": 14.5,
+    "stderr": "",
+    "median_s": 0.057669783,
+    "mean_s": 0.052013149999999994,
+    "stddev_s": 0.034393928571704965,
+    "runs": 10
+   },
+   "black": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 1.3978754459531046,
+    "rss_mb": 27.75,
+    "stderr": "",
+    "median_s": 1.2783149169999999,
+    "mean_s": 1.2392378804,
+    "stddev_s": 0.07839851832182589,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10251447698101401,
+    "rss_mb": 31.625,
+    "stderr": "warning: No Python files found under the given path(s)\n",
+    "median_s": 0.0842045955,
+    "mean_s": 0.0762430119,
+    "stddev_s": 0.028959809040030073,
+    "runs": 10
+   },
+   "ruff check": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.014670530974399298,
+    "rss_mb": 13.25,
+    "stderr": "",
+    "median_s": 0.010391540500000001,
+    "mean_s": 0.0298366919,
+    "stddev_s": 0.03205943896333409,
+    "runs": 10
+   },
+   "flake8": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.5920922950026579,
+    "rss_mb": 20.125,
+    "stderr": "",
+    "median_s": 0.59925048,
+    "mean_s": 0.5807330754000001,
+    "stddev_s": 0.07329200096216262,
+    "runs": 5
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.31207578198518604,
+    "rss_mb": 31.125,
+    "stderr": "",
+    "median_s": 0.252158981,
+    "mean_s": 0.25176718470000004,
+    "stddev_s": 0.045410021065474454,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.3747047560173087,
+    "rss_mb": 22.99609375,
+    "stderr": "",
+    "median_s": 0.30644417450000005,
+    "mean_s": 0.319307685,
+    "stddev_s": 0.06670707909071537,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09163019899278879,
+    "rss_mb": 26.0,
+    "stderr": "",
+    "median_s": 0.083601593,
+    "mean_s": 0.059029564199999995,
+    "stddev_s": 0.035883890602652,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0833699379581958,
+    "rss_mb": 6.625,
+    "stderr": "",
+    "median_s": 0.0071904895,
+    "mean_s": 0.0207847295,
+    "stddev_s": 0.028953799957610663,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07725092198234051,
+    "rss_mb": 27.375,
+    "stderr": "",
+    "median_s": 0.041525308000000004,
+    "mean_s": 0.0492256374,
+    "stddev_s": 0.03445365254815101,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07476807996863499,
+    "rss_mb": 7.375,
+    "stderr": "",
+    "median_s": 0.008232054,
+    "mean_s": 0.020097783000000004,
+    "stddev_s": 0.02515474034013679,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09217042103409767,
+    "rss_mb": 32.375,
+    "stderr": "",
+    "median_s": 0.09169874550000001,
+    "mean_s": 0.07961249690000001,
+    "stddev_s": 0.029828951234114023,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07870850496692583,
+    "rss_mb": 7.0390625,
+    "stderr": "",
+    "median_s": 0.0821298865,
+    "mean_s": 0.05783883520000001,
+    "stddev_s": 0.03451759978277795,
+    "runs": 10
+   }
+  }
+ }
+}

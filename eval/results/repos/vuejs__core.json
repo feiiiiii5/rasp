@@ -1,0 +1,213 @@
+{
+ "category": "js",
+ "url": "https://github.com/vuejs/core",
+ "commit": "ede97e29f65bf635c08136a35b2b36d0eb6eb23e",
+ "name": "vuejs/core",
+ "languages": {
+  "CSS": 1,
+  "HTML": 25,
+  "JavaScript": 36,
+  "JSON": 30,
+  "Markdown": 27,
+  "Sass": 1,
+  "SVG": 1,
+  "TOML": 1,
+  "TSX": 5,
+  "TypeScript": 488,
+  "Vue": 11,
+  "YAML": 2
+ },
+ "code_lines": 157477,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "prettier": [
+   ".prettierrc",
+   ".prettierignore"
+  ],
+  "eslint": [
+   "eslint.config.js"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.1819395810016431,
+    "rss_mb": 33.875,
+    "stderr": "",
+    "median_s": 0.099756591,
+    "mean_s": 0.09951572710000002,
+    "stddev_s": 0.0016377526351560373,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.321158894977998,
+    "rss_mb": 78.875,
+    "stderr": "",
+    "median_s": 0.3116541325,
+    "mean_s": 0.32974638069999995,
+    "stddev_s": 0.03802149913857139,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 57.78279761696467,
+    "rss_mb": 450.1796875,
+    "stderr": "",
+    "median_s": 60.112350477,
+    "mean_s": 60.112350477,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.684070941992104,
+    "rss_mb": 123.45703125,
+    "stderr": "nd/src/vue-dev-proxy*\"]\n    41 41 \u2502   }\n    42 42 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 568.\nChecked 619 files in 1093ms. No fixes applied.\nFound 588 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 1.283854988,
+    "mean_s": 1.3038505604000001,
+    "stddev_s": 0.16409478168273692,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.16873910400317982,
+    "rss_mb": 61.375,
+    "stderr": "",
+    "median_s": 0.2001531165,
+    "mean_s": 0.2103711529,
+    "stddev_s": 0.030682499408045117,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 50.102048208005726,
+    "rss_mb": 839.83984375,
+    "stderr": "",
+    "median_s": 49.012222782,
+    "mean_s": 49.012222782,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.3237168209743686,
+    "rss_mb": 174.6015625,
+    "stderr": "",
+    "median_s": 0.31647955950000006,
+    "mean_s": 0.3493855871,
+    "stddev_s": 0.06379984557320416,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.295419868954923,
+    "rss_mb": 31.375,
+    "stderr": "",
+    "median_s": 0.2991295435,
+    "mean_s": 0.2994045544,
+    "stddev_s": 0.05731673270356294,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.47980397701030597,
+    "rss_mb": 23.046875,
+    "stderr": "",
+    "median_s": 0.31411148600000005,
+    "mean_s": 0.3290048607,
+    "stddev_s": 0.05556941737629751,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08422806899761781,
+    "rss_mb": 25.875,
+    "stderr": "",
+    "median_s": 0.04571883,
+    "mean_s": 0.048838827999999994,
+    "stddev_s": 0.03221397005628775,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.008771023014560342,
+    "rss_mb": 6.375,
+    "stderr": "",
+    "median_s": 0.008055248000000001,
+    "mean_s": 0.018085797000000004,
+    "stddev_s": 0.021960119289431226,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.021632592019159347,
+    "rss_mb": 27.625,
+    "stderr": "",
+    "median_s": 0.045078654499999996,
+    "mean_s": 0.0505209177,
+    "stddev_s": 0.034658320699514474,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.010801256052218378,
+    "rss_mb": 7.875,
+    "stderr": "",
+    "median_s": 0.007454064000000001,
+    "mean_s": 0.018511589000000002,
+    "stddev_s": 0.023336946499436365,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07792547502322122,
+    "rss_mb": 34.25,
+    "stderr": "",
+    "median_s": 0.08663122300000001,
+    "mean_s": 0.07036325759999999,
+    "stddev_s": 0.031332938673010804,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08567113504977897,
+    "rss_mb": 8.1953125,
+    "stderr": "",
+    "median_s": 0.088149956,
+    "mean_s": 0.0696037373,
+    "stddev_s": 0.03280257668126524,
+    "runs": 10
+   }
+  }
+ }
+}

@@ -1,0 +1,221 @@
+{
+ "category": "react-native",
+ "url": "https://github.com/bluesky-social/social-app",
+ "commit": "cc71349c9ff3efc78f05d964dff13d5c1a76c105",
+ "name": "bluesky-social/social-app",
+ "languages": {
+  "C Header": 2,
+  "CSS": 2,
+  "Dockerfile": 1,
+  "Go": 36,
+  "HTML": 17,
+  "JavaScript": 81,
+  "JSON": 390,
+  "Kotlin": 32,
+  "Makefile": 1,
+  "Markdown": 83,
+  "Objective-C++": 1,
+  "PO File": 53,
+  "Shell": 17,
+  "SVG": 620,
+  "Swift": 31,
+  "Plain Text": 6,
+  "TSX": 1401,
+  "TypeScript": 1032,
+  "XML": 16,
+  "YAML": 70
+ },
+ "code_lines": 815457,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "prettier": [
+   "prettier.config.ts",
+   ".prettierignore"
+  ],
+  "oxlint": [
+   ".oxlintrc.json"
+  ],
+  "eslint": [
+   "bskyembed/eslint.config.mjs"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.2126722559914924,
+    "rss_mb": 46.875,
+    "stderr": "",
+    "median_s": 0.9865648800000001,
+    "mean_s": 0.9832025896000001,
+    "stddev_s": 0.1509073130597482,
+    "runs": 5
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.89586732594762,
+    "rss_mb": 67.625,
+    "stderr": "",
+    "median_s": 1.6931736179999999,
+    "mean_s": 1.6389366758000001,
+    "stddev_s": 0.09076516851122104,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 1.8059654629905708,
+    "rss_mb": 91.4296875,
+    "stderr": "[error] Invalid configuration for file \"$RASP_EVAL_CACHE/repos/bluesky-social__social-app/__e2e__/setupServer.js\":\n[error] Cannot find package 'prettier' imported from $RASP_EVAL_CACHE/repos/bluesky-social__social-app/prettier.config.ts\n",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 4.48942432901822,
+    "rss_mb": 210.17578125,
+    "stderr": "d\",\u00b7\"web-build\",\u00b7\"dist\"]\n    41 41 \u2502   }\n    42 42 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2949.\nChecked 3061 files in 3s. No fixes applied.\nFound 2969 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 4.593224154,
+    "mean_s": 5.019781055599999,
+    "stddev_s": 0.8170388556580187,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.41306560998782516,
+    "rss_mb": 35.625,
+    "stderr": "",
+    "median_s": 0.5075656420000001,
+    "mean_s": 0.5013575866,
+    "stddev_s": 0.09947765976542372,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 111.40904121700441,
+    "rss_mb": 725.85546875,
+    "stderr": "",
+    "median_s": 111.40904121700441,
+    "mean_s": 111.40904121700441,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.305299511004705,
+    "rss_mb": 109.83984375,
+    "stderr": "",
+    "median_s": 0.198814352,
+    "mean_s": 0.20196411740000003,
+    "stddev_s": 0.008691525983193097,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 3.5035444459645078,
+    "rss_mb": 56.890625,
+    "stderr": "",
+    "median_s": 3.716118029,
+    "mean_s": 3.8000131484,
+    "stddev_s": 0.1614772442290161,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 34.38817645102972,
+    "rss_mb": 42.421875,
+    "stderr": "",
+    "median_s": 34.38817645102972,
+    "mean_s": 34.38817645102972,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07881587999872863,
+    "rss_mb": 30.125,
+    "stderr": "",
+    "median_s": 0.0930135955,
+    "mean_s": 0.0875323365,
+    "stddev_s": 0.02148775214871053,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0676190520171076,
+    "rss_mb": 9.375,
+    "stderr": "",
+    "median_s": 0.084642456,
+    "mean_s": 0.068810446,
+    "stddev_s": 0.0328586998668935,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.022836062009446323,
+    "rss_mb": 31.25,
+    "stderr": "",
+    "median_s": 0.0209375495,
+    "mean_s": 0.04134069450000001,
+    "stddev_s": 0.028675239331283076,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.013459627982228994,
+    "rss_mb": 11.0,
+    "stderr": "",
+    "median_s": 0.010027564000000001,
+    "mean_s": 0.0204257207,
+    "stddev_s": 0.021892105797148415,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.17506936204154044,
+    "rss_mb": 47.875,
+    "stderr": "",
+    "median_s": 0.19730496200000003,
+    "mean_s": 0.1895712259,
+    "stddev_s": 0.04224009689702481,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.3751380110043101,
+    "rss_mb": 19.078125,
+    "stderr": "",
+    "median_s": 0.30090139250000003,
+    "mean_s": 0.3084647481,
+    "stddev_s": 0.044233550998429634,
+    "runs": 10
+   }
+  }
+ }
+}

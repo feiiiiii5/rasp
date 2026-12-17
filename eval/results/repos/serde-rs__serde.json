@@ -1,0 +1,152 @@
+{
+ "category": "rust",
+ "url": "https://github.com/serde-rs/serde",
+ "commit": "0233d417233589e5429d6235cacdb93d738d543a",
+ "name": "serde-rs/serde",
+ "languages": {
+  "Markdown": 4,
+  "Rust": 208,
+  "TOML": 7
+ },
+ "code_lines": 33463,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10508306999690831,
+    "rss_mb": 30.75,
+    "stderr": "",
+    "median_s": 0.09450964950000001,
+    "mean_s": 0.09319394360000002,
+    "stddev_s": 0.01544479537628826,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.11436652997508645,
+    "rss_mb": 35.125,
+    "stderr": "",
+    "median_s": 0.10065019150000001,
+    "mean_s": 0.10168866309999999,
+    "stddev_s": 0.03410545748291801,
+    "runs": 10
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.024003283004276454,
+    "rss_mb": 31.25,
+    "stderr": "warning: No Python files found under the given path(s)\n",
+    "median_s": 0.095666709,
+    "mean_s": 0.08212859450000001,
+    "stddev_s": 0.03133796822464036,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.18523580295732245,
+    "rss_mb": 28.75,
+    "stderr": "",
+    "median_s": 0.197895796,
+    "mean_s": 0.18984843199999998,
+    "stddev_s": 0.051046938054640965,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.11856324499240145,
+    "rss_mb": 22.375,
+    "stderr": "",
+    "median_s": 0.207887341,
+    "mean_s": 0.21942318280000003,
+    "stddev_s": 0.03542617693322846,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.28812607197323814,
+    "rss_mb": 25.75,
+    "stderr": "",
+    "median_s": 0.0956104515,
+    "mean_s": 0.0979861531,
+    "stddev_s": 0.04177640220662284,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08558528398862109,
+    "rss_mb": 6.5,
+    "stderr": "",
+    "median_s": 0.015016751500000002,
+    "mean_s": 0.03959866200000001,
+    "stddev_s": 0.03684113899696173,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09325565997278318,
+    "rss_mb": 27.375,
+    "stderr": "",
+    "median_s": 0.0961704195,
+    "mean_s": 0.0890591671,
+    "stddev_s": 0.024312467601153222,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09368608298245817,
+    "rss_mb": 7.375,
+    "stderr": "",
+    "median_s": 0.0468047865,
+    "mean_s": 0.0486482222,
+    "stddev_s": 0.03934240599762128,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10453200701158494,
+    "rss_mb": 31.0,
+    "stderr": "",
+    "median_s": 0.09759897650000002,
+    "mean_s": 0.09066318970000001,
+    "stddev_s": 0.023931307166488704,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.019311038020532578,
+    "rss_mb": 6.4609375,
+    "stderr": "",
+    "median_s": 0.07714419350000001,
+    "mean_s": 0.0608843912,
+    "stddev_s": 0.03770730778879961,
+    "runs": 10
+   }
+  }
+ }
+}

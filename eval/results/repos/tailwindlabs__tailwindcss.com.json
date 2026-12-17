@@ -1,0 +1,211 @@
+{
+ "category": "docs",
+ "url": "https://github.com/tailwindlabs/tailwindcss.com",
+ "commit": "7f92c2213315c195dae583d68752da4042da3ade",
+ "name": "tailwindlabs/tailwindcss.com",
+ "languages": {
+  "CSS": 3,
+  "JavaScript": 1,
+  "JSON": 7,
+  "Markdown": 1,
+  "MDX": 263,
+  "SVG": 33,
+  "TSX": 141,
+  "TypeScript": 12,
+  "XML": 1,
+  "YAML": 1
+ },
+ "code_lines": 44662,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "prettier": [
+   ".prettierignore",
+   "package.json [prettier]"
+  ],
+  "eslint": [
+   "eslint.config.mjs"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.3175400940235704,
+    "rss_mb": 33.125,
+    "stderr": "",
+    "median_s": 0.343719918,
+    "mean_s": 0.33865759300000003,
+    "stddev_s": 0.09410249793843212,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.4002918289625086,
+    "rss_mb": 58.125,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com: option `tailwindStylesheet` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com: prettier option `plugins` is not supported and was ignored\n",
+    "median_s": 0.4943402965,
+    "mean_s": 0.4690669811000001,
+    "stddev_s": 0.07832310692342932,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.0089600500068627,
+    "rss_mb": 66.2890625,
+    "stderr": "[error] Cannot find package 'prettier-plugin-svelte' imported from $RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com/noop.js\n",
+    "median_s": 0.805980896,
+    "mean_s": 0.8229454962,
+    "stddev_s": 0.08143076749243731,
+    "runs": 5
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.2958144739968702,
+    "rss_mb": 64.375,
+    "stderr": "clude\":\u00b7[\"node_modules\"]\n    27 34 \u2502   }\n    28 35 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 185.\nChecked 168 files in 480ms. No fixes applied.\nFound 202 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 1.101605764,
+    "mean_s": 1.2220602478,
+    "stddev_s": 0.27069379814653594,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.47646291297860444,
+    "rss_mb": 45.875,
+    "stderr": "",
+    "median_s": 0.35102450550000003,
+    "mean_s": 0.3415739711,
+    "stddev_s": 0.08246738417132281,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 17.99175833305344,
+    "rss_mb": 443.78515625,
+    "stderr": "",
+    "median_s": 17.99175833305344,
+    "mean_s": 17.99175833305344,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 1.284350354981143,
+    "rss_mb": 145.82421875,
+    "stderr": "",
+    "median_s": 0.40703475,
+    "mean_s": 0.4195209008,
+    "stddev_s": 0.07032728682249281,
+    "runs": 5
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.7154509139945731,
+    "rss_mb": 31.25,
+    "stderr": "",
+    "median_s": 0.692469334,
+    "mean_s": 0.6618176760000001,
+    "stddev_s": 0.056493910793763626,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.8003801900194958,
+    "rss_mb": 86.68359375,
+    "stderr": "",
+    "median_s": 0.994019787,
+    "mean_s": 0.9223605416000001,
+    "stddev_s": 0.12323038185822453,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09753460204228759,
+    "rss_mb": 26.5,
+    "stderr": "",
+    "median_s": 0.0950171555,
+    "mean_s": 0.0812905054,
+    "stddev_s": 0.030902503663832587,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08300575503380969,
+    "rss_mb": 6.875,
+    "stderr": "",
+    "median_s": 0.049894125000000004,
+    "mean_s": 0.0605030689,
+    "stddev_s": 0.056378616453420266,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10047072899760678,
+    "rss_mb": 28.5,
+    "stderr": "",
+    "median_s": 0.0954442365,
+    "mean_s": 0.0887723073,
+    "stddev_s": 0.020488091809010664,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.027871863974723965,
+    "rss_mb": 8.25,
+    "stderr": "",
+    "median_s": 0.014294653000000001,
+    "mean_s": 0.040531294300000006,
+    "stddev_s": 0.03701886982494154,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0890255980193615,
+    "rss_mb": 32.75,
+    "stderr": "",
+    "median_s": 0.0999577605,
+    "mean_s": 0.0914807133,
+    "stddev_s": 0.02365881860828414,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.1015811919933185,
+    "rss_mb": 8.9453125,
+    "stderr": "",
+    "median_s": 0.14836943700000002,
+    "mean_s": 0.14926421529999997,
+    "stddev_s": 0.045149027621036404,
+    "runs": 10
+   }
+  }
+ }
+}

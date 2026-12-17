@@ -1,0 +1,1815 @@
+{
+ "environment": {
+  "cpu": "Intel Xeon Processor (Cascadelake)",
+  "cores": 8,
+  "memory_gb": 31,
+  "rasp": "rasp 0.1.1",
+  "hyperfine": "hyperfine 2.0.0",
+  "startup_s": {
+   "rasp": 0.043350068000000005,
+   "rg": 0.0016652440000000002,
+   "fd": 0.0022455500000000002,
+   "tokei": 0.001570369,
+   "typos": 0.0101107945
+  }
+ },
+ "repo_count": 100,
+ "comparisons": [
+  {
+   "task": "fmt",
+   "tool": "biome",
+   "repos": 66,
+   "median_speedup": 2.6459102623542368,
+   "geomean_speedup": 2.5781289799486644,
+   "min_speedup": 0.046775710716332554,
+   "max_speedup": 290.83922209145936,
+   "total_rasp_s": 49.233974955566104,
+   "total_tool_s": 312.52248185696476,
+   "median_rss_ratio": 1.3288971945646582,
+   "rasp_slower": [
+    {
+     "repo": "calcom/cal.com",
+     "speedup": 0.046775710716332554
+    },
+    {
+     "repo": "vercel/next.js",
+     "speedup": 0.13746015474453152
+    },
+    {
+     "repo": "colinhacks/zod",
+     "speedup": 0.2925957992029423
+    },
+    {
+     "repo": "django/django",
+     "speedup": 0.38193580388224113
+    },
+    {
+     "repo": "vercel/turborepo",
+     "speedup": 0.6814053241439915
+    }
+   ],
+   "failed_tool": 0,
+   "failed_rasp": 1
+  },
+  {
+   "task": "fmt",
+   "tool": "black",
+   "repos": 28,
+   "median_speedup": 39.34967510077129,
+   "geomean_speedup": 43.53531192152665,
+   "min_speedup": 0.8252289245544224,
+   "max_speedup": 585.1902216612272,
+   "total_rasp_s": 21.051915979529888,
+   "total_tool_s": 931.9545499109603,
+   "median_rss_ratio": 0.7027723887205659,
+   "rasp_slower": [
+    {
+     "repo": "psf/black",
+     "speedup": 0.8252289245544224
+    }
+   ],
+   "failed_tool": 2,
+   "failed_rasp": 0
+  },
+  {
+   "task": "fmt",
+   "tool": "prettier",
+   "repos": 63,
+   "median_speedup": 123.39699989473439,
+   "geomean_speedup": 68.22730138206063,
+   "min_speedup": 0.6568925568234559,
+   "max_speedup": 377.6608847173245,
+   "total_rasp_s": 43.047368781066105,
+   "total_tool_s": 4914.492844938033,
+   "median_rss_ratio": 5.318548387096774,
+   "rasp_slower": [
+    {
+     "repo": "facebook/react",
+     "speedup": 0.6568925568234559
+    },
+    {
+     "repo": "immich-app/immich",
+     "speedup": 0.6763449845958195
+    },
+    {
+     "repo": "shadcn-ui/ui",
+     "speedup": 0.7906197184086019
+    },
+    {
+     "repo": "nodejs/nodejs.org",
+     "speedup": 0.8543514666113196
+    }
+   ],
+   "failed_tool": 3,
+   "failed_rasp": 1
+  },
+  {
+   "task": "fmt",
+   "tool": "ruff format",
+   "repos": 27,
+   "median_speedup": 0.25139408021355275,
+   "geomean_speedup": 0.2414006694813539,
+   "min_speedup": 0.04474322196201973,
+   "max_speedup": 1.0836315852972884,
+   "total_rasp_s": 20.1116906065,
+   "total_tool_s": 6.3502348175000005,
+   "median_rss_ratio": 0.3706070287539936,
+   "rasp_slower": [
+    {
+     "repo": "mattermost/mattermost-mobile",
+     "speedup": 0.04474322196201973
+    },
+    {
+     "repo": "vercel/next.js",
+     "speedup": 0.07009562456517963
+    },
+    {
+     "repo": "mermaid-js/mermaid",
+     "speedup": 0.07848902721721761
+    },
+    {
+     "repo": "jesseduffield/lazygit",
+     "speedup": 0.08811556576738507
+    },
+    {
+     "repo": "streamlit/streamlit",
+     "speedup": 0.09233543983662783
+    },
+    {
+     "repo": "immich-app/immich",
+     "speedup": 0.09279834105219174
+    },
+    {
+     "repo": "facebook/react-native",
+     "speedup": 0.11582464670250589
+    },
+    {
+     "repo": "fastapi/sqlmodel",
+     "speedup": 0.16468226457488264
+    },
+    {
+     "repo": "pallets/flask",
+     "speedup": 0.19852439256085402
+    },
+    {
+     "repo": "psf/requests",
+     "speedup": 0.19906220262084506
+    },
+    {
+     "repo": "vercel/turborepo",
+     "speedup": 0.2070281077875287
+    },
+    {
+     "repo": "fastapi/fastapi",
+     "speedup": 0.21291530822509092
+    },
+    {
+     "repo": "encode/starlette",
+     "speedup": 0.22394389965706377
+    },
+    {
+     "repo": "encode/httpx",
+     "speedup": 0.25139408021355275
+    },
+    {
+     "repo": "flutter/samples",
+     "speedup": 0.2630970110553352
+    },
+    {
+     "repo": "python-poetry/poetry",
+     "speedup": 0.2800123677772762
+    },
+    {
+     "repo": "helix-editor/helix",
+     "speedup": 0.29472944961370146
+    },
+    {
+     "repo": "Textualize/rich",
+     "speedup": 0.3136743976163026
+    },
+    {
+     "repo": "Kotlin/kotlinx.coroutines",
+     "speedup": 0.40765425375176034
+    },
+    {
+     "repo": "pydantic/pydantic",
+     "speedup": 0.4621051598781821
+    },
+    {
+     "repo": "scrapy/scrapy",
+     "speedup": 0.4655091890189247
+    },
+    {
+     "repo": "pytest-dev/pytest",
+     "speedup": 0.5133667453194245
+    },
+    {
+     "repo": "BurntSushi/ripgrep",
+     "speedup": 0.5396990553934848
+    },
+    {
+     "repo": "pypa/pip",
+     "speedup": 0.564322142960034
+    },
+    {
+     "repo": "Textualize/textual",
+     "speedup": 0.6545905165577349
+    },
+    {
+     "repo": "celery/celery",
+     "speedup": 0.9368168674339057
+    }
+   ],
+   "failed_tool": 3,
+   "failed_rasp": 0
+  },
+  {
+   "task": "lint",
+   "tool": "eslint",
+   "repos": 50,
+   "median_speedup": 121.85525255901058,
+   "geomean_speedup": 125.55009385673867,
+   "min_speedup": 12.363227441364765,
+   "max_speedup": 709.3441991627631,
+   "total_rasp_s": 20.5579864525,
+   "total_tool_s": 2786.5372984938567,
+   "median_rss_ratio": 11.912471135776453,
+   "rasp_slower": [],
+   "failed_tool": 1,
+   "failed_rasp": 16
+  },
+  {
+   "task": "lint",
+   "tool": "flake8",
+   "repos": 14,
+   "median_speedup": 26.903337365379905,
+   "geomean_speedup": 21.472053661785747,
+   "min_speedup": 0.6229249277969175,
+   "max_speedup": 112.96829047919134,
+   "total_rasp_s": 7.9024715080000005,
+   "total_tool_s": 106.8356293010227,
+   "median_rss_ratio": 0.7822425895947305,
+   "rasp_slower": [
+    {
+     "repo": "psf/black",
+     "speedup": 0.6229249277969175
+    }
+   ],
+   "failed_tool": 0,
+   "failed_rasp": 16
+  },
+  {
+   "task": "lint",
+   "tool": "oxlint",
+   "repos": 50,
+   "median_speedup": 1.522130870492135,
+   "geomean_speedup": 1.567127996272873,
+   "min_speedup": 0.39170175352412834,
+   "max_speedup": 7.21649013895486,
+   "total_rasp_s": 20.5579864525,
+   "total_tool_s": 28.003206649,
+   "median_rss_ratio": 3.0476756475232083,
+   "rasp_slower": [
+    {
+     "repo": "bluesky-social/social-app",
+     "speedup": 0.39170175352412834
+    },
+    {
+     "repo": "facebook/docusaurus",
+     "speedup": 0.6138347907328251
+    },
+    {
+     "repo": "withastro/astro",
+     "speedup": 0.6558401156887186
+    },
+    {
+     "repo": "AppFlowy-IO/AppFlowy",
+     "speedup": 0.670293198841051
+    },
+    {
+     "repo": "felangel/bloc",
+     "speedup": 0.7556027557710173
+    },
+    {
+     "repo": "callstack/react-native-paper",
+     "speedup": 0.7928566267398118
+    },
+    {
+     "repo": "jestjs/jest",
+     "speedup": 0.8473915026517366
+    },
+    {
+     "repo": "sveltejs/svelte",
+     "speedup": 0.9558158236331432
+    },
+    {
+     "repo": "square/retrofit",
+     "speedup": 0.977004471100288
+    },
+    {
+     "repo": "typeorm/typeorm",
+     "speedup": 0.9891854569369667
+    }
+   ],
+   "failed_tool": 0,
+   "failed_rasp": 17
+  },
+  {
+   "task": "lint",
+   "tool": "ruff check",
+   "repos": 14,
+   "median_speedup": 0.2720734715289591,
+   "geomean_speedup": 0.33468770205360404,
+   "min_speedup": 0.1234082348866577,
+   "max_speedup": 1.1394180074566507,
+   "total_rasp_s": 7.9024715080000005,
+   "total_tool_s": 7.609726763,
+   "median_rss_ratio": 0.5189108385939837,
+   "rasp_slower": [
+    {
+     "repo": "BurntSushi/ripgrep",
+     "speedup": 0.1234082348866577
+    },
+    {
+     "repo": "jesseduffield/lazygit",
+     "speedup": 0.13682583794100547
+    },
+    {
+     "repo": "encode/httpx",
+     "speedup": 0.15515032096111195
+    },
+    {
+     "repo": "Kotlin/kotlinx.coroutines",
+     "speedup": 0.18978605033498908
+    },
+    {
+     "repo": "python-poetry/poetry",
+     "speedup": 0.1906815518085892
+    },
+    {
+     "repo": "scrapy/scrapy",
+     "speedup": 0.21651458833448198
+    },
+    {
+     "repo": "pytest-dev/pytest",
+     "speedup": 0.23979604820523664
+    },
+    {
+     "repo": "encode/starlette",
+     "speedup": 0.30435089485268163
+    },
+    {
+     "repo": "psf/requests",
+     "speedup": 0.33274560852312796
+    },
+    {
+     "repo": "pallets/flask",
+     "speedup": 0.4693852096704549
+    },
+    {
+     "repo": "celery/celery",
+     "speedup": 0.8387425824673916
+    },
+    {
+     "repo": "Textualize/rich",
+     "speedup": 0.9624430109371147
+    }
+   ],
+   "failed_tool": 0,
+   "failed_rasp": 16
+  },
+  {
+   "task": "spell",
+   "tool": "typos",
+   "repos": 100,
+   "median_speedup": 1.0969704742505497,
+   "geomean_speedup": 1.2127787561612782,
+   "min_speedup": 0.2660593748441092,
+   "max_speedup": 44.10915710301998,
+   "total_rasp_s": 115.75646540851683,
+   "total_tool_s": 270.80627136057126,
+   "median_rss_ratio": 0.7661521018663875,
+   "rasp_slower": [
+    {
+     "repo": "jestjs/jest",
+     "speedup": 0.2660593748441092
+    },
+    {
+     "repo": "fastapi/fastapi",
+     "speedup": 0.3326585845136953
+    },
+    {
+     "repo": "mermaid-js/mermaid",
+     "speedup": 0.3389821883884692
+    },
+    {
+     "repo": "vercel/next.js",
+     "speedup": 0.3767934354640514
+    },
+    {
+     "repo": "starship/starship",
+     "speedup": 0.4202069034971068
+    },
+    {
+     "repo": "flutter/samples",
+     "speedup": 0.45978181481956676
+    },
+    {
+     "repo": "software-mansion/react-native-reanimated",
+     "speedup": 0.46810773353663077
+    },
+    {
+     "repo": "fastapi/sqlmodel",
+     "speedup": 0.5460792531690892
+    },
+    {
+     "repo": "clap-rs/clap",
+     "speedup": 0.6683925373272804
+    },
+    {
+     "repo": "kean/Nuke",
+     "speedup": 0.7731256078313039
+    },
+    {
+     "repo": "square/okhttp",
+     "speedup": 0.81919128209372
+    },
+    {
+     "repo": "pointfreeco/swift-composable-architecture",
+     "speedup": 0.8625547445147677
+    },
+    {
+     "repo": "ReactiveX/RxSwift",
+     "speedup": 0.8739921802529662
+    },
+    {
+     "repo": "calcom/cal.com",
+     "speedup": 0.8935704423452232
+    },
+    {
+     "repo": "celery/celery",
+     "speedup": 0.905362174981273
+    },
+    {
+     "repo": "pytest-dev/pytest",
+     "speedup": 0.975280902291385
+    },
+    {
+     "repo": "Textualize/rich",
+     "speedup": 0.9769882049142552
+    },
+    {
+     "repo": "vercel/turborepo",
+     "speedup": 0.9771607072699551
+    },
+    {
+     "repo": "spf13/cobra",
+     "speedup": 0.9811522847618713
+    },
+    {
+     "repo": "prometheus/prometheus",
+     "speedup": 0.9872814892678601
+    },
+    {
+     "repo": "TanStack/query",
+     "speedup": 0.9894351640896328
+    },
+    {
+     "repo": "Textualize/textual",
+     "speedup": 0.9903989359637314
+    },
+    {
+     "repo": "shadcn-ui/ui",
+     "speedup": 0.9935377806749188
+    },
+    {
+     "repo": "remix-run/react-router",
+     "speedup": 0.9981220088059195
+    },
+    {
+     "repo": "vapor/vapor",
+     "speedup": 0.998201940462951
+    }
+   ],
+   "failed_tool": 0,
+   "failed_rasp": 0
+  },
+  {
+   "task": "grep",
+   "tool": "rg",
+   "repos": 100,
+   "median_speedup": 0.3496657182152447,
+   "geomean_speedup": 0.3285617099679313,
+   "min_speedup": 0.0860090010485805,
+   "max_speedup": 1.0753801059258015,
+   "total_rasp_s": 8.5411585635,
+   "total_tool_s": 4.7324483705,
+   "median_rss_ratio": 0.26217752702528097,
+   "rasp_slower": [
+    {
+     "repo": "BurntSushi/ripgrep",
+     "speedup": 0.0860090010485805
+    },
+    {
+     "repo": "clap-rs/clap",
+     "speedup": 0.10247173494707937
+    },
+    {
+     "repo": "vuejs/docs",
+     "speedup": 0.10405892662426484
+    },
+    {
+     "repo": "gin-gonic/gin",
+     "speedup": 0.11919359568907416
+    },
+    {
+     "repo": "android/nowinandroid",
+     "speedup": 0.12008404049129019
+    },
+    {
+     "repo": "fastify/fastify",
+     "speedup": 0.12415119823144494
+    },
+    {
+     "repo": "starship/starship",
+     "speedup": 0.12484105237815175
+    },
+    {
+     "repo": "python-poetry/poetry",
+     "speedup": 0.12796793492177636
+    },
+    {
+     "repo": "Kotlin/kotlinx.coroutines",
+     "speedup": 0.13460108552323033
+    },
+    {
+     "repo": "coil-kt/coil",
+     "speedup": 0.13641455990542664
+    },
+    {
+     "repo": "outline/outline",
+     "speedup": 0.1391108783271334
+    },
+    {
+     "repo": "reactjs/react.dev",
+     "speedup": 0.1417791344767385
+    },
+    {
+     "repo": "Textualize/rich",
+     "speedup": 0.14203996166554728
+    },
+    {
+     "repo": "sharkdp/bat",
+     "speedup": 0.14459531719316943
+    },
+    {
+     "repo": "excalidraw/excalidraw",
+     "speedup": 0.14802288064057176
+    },
+    {
+     "repo": "encode/starlette",
+     "speedup": 0.14913251281625883
+    },
+    {
+     "repo": "square/retrofit",
+     "speedup": 0.1524170770040466
+    },
+    {
+     "repo": "psf/requests",
+     "speedup": 0.1546119931429796
+    },
+    {
+     "repo": "serde-rs/serde",
+     "speedup": 0.1570618197530424
+    },
+    {
+     "repo": "onevcat/Kingfisher",
+     "speedup": 0.15854351541542833
+    },
+    {
+     "repo": "trpc/trpc",
+     "speedup": 0.16089381125725064
+    },
+    {
+     "repo": "XAMPPRocky/tokei",
+     "speedup": 0.1616384908515778
+    },
+    {
+     "repo": "Alamofire/Alamofire",
+     "speedup": 0.1617859632902189
+    },
+    {
+     "repo": "vapor/vapor",
+     "speedup": 0.16209992909972143
+    },
+    {
+     "repo": "date-fns/date-fns",
+     "speedup": 0.16771831735591045
+    },
+    {
+     "repo": "kean/Nuke",
+     "speedup": 0.17129792240326658
+    },
+    {
+     "repo": "spf13/cobra",
+     "speedup": 0.17548604676353208
+    },
+    {
+     "repo": "jestjs/jest",
+     "speedup": 0.17611399599688096
+    },
+    {
+     "repo": "vuejs/core",
+     "speedup": 0.17619103550987636
+    },
+    {
+     "repo": "nuxt/nuxt",
+     "speedup": 0.17873282761020412
+    },
+    {
+     "repo": "fastapi/fastapi",
+     "speedup": 0.18666168871686342
+    },
+    {
+     "repo": "traefik/traefik",
+     "speedup": 0.18667722293077801
+    },
+    {
+     "repo": "nestjs/nest",
+     "speedup": 0.18925285746197898
+    },
+    {
+     "repo": "typeorm/typeorm",
+     "speedup": 0.19331430260057306
+    },
+    {
+     "repo": "sharkdp/fd",
+     "speedup": 0.1962630649783293
+    },
+    {
+     "repo": "vitejs/vite",
+     "speedup": 0.20326212516370484
+    },
+    {
+     "repo": "square/okhttp",
+     "speedup": 0.20892553916461432
+    },
+    {
+     "repo": "pydantic/pydantic",
+     "speedup": 0.21644529986246094
+    },
+    {
+     "repo": "remix-run/react-router",
+     "speedup": 0.22007363641445488
+    },
+    {
+     "repo": "pointfreeco/swift-composable-architecture",
+     "speedup": 0.22216948741727968
+    },
+    {
+     "repo": "sqlalchemy/sqlalchemy",
+     "speedup": 0.24085289853617287
+    },
+    {
+     "repo": "chartjs/Chart.js",
+     "speedup": 0.2417652695745976
+    },
+    {
+     "repo": "pypa/pip",
+     "speedup": 0.24952013604488618
+    },
+    {
+     "repo": "reduxjs/redux-toolkit",
+     "speedup": 0.2550064183118265
+    },
+    {
+     "repo": "pmndrs/zustand",
+     "speedup": 0.26058882972538755
+    },
+    {
+     "repo": "hoppscotch/hoppscotch",
+     "speedup": 0.27882106254317673
+    },
+    {
+     "repo": "prometheus/prometheus",
+     "speedup": 0.27890858707797306
+    },
+    {
+     "repo": "fastapi/sqlmodel",
+     "speedup": 0.2876476985167092
+    },
+    {
+     "repo": "pytest-dev/pytest",
+     "speedup": 0.2956636929227935
+    },
+    {
+     "repo": "junegunn/fzf",
+     "speedup": 0.3397478132480084
+    },
+    {
+     "repo": "axios/axios",
+     "speedup": 0.359583623182481
+    },
+    {
+     "repo": "encode/httpx",
+     "speedup": 0.3632096106098934
+    },
+    {
+     "repo": "charmbracelet/bubbletea",
+     "speedup": 0.3681750605612513
+    },
+    {
+     "repo": "celery/celery",
+     "speedup": 0.3718462886470024
+    },
+    {
+     "repo": "expressjs/express",
+     "speedup": 0.3720306483724584
+    },
+    {
+     "repo": "pallets/flask",
+     "speedup": 0.37603714953755263
+    },
+    {
+     "repo": "tokio-rs/tokio",
+     "speedup": 0.3943753923762661
+    },
+    {
+     "repo": "honojs/hono",
+     "speedup": 0.3980637894058704
+    },
+    {
+     "repo": "infinitered/ignite",
+     "speedup": 0.39891513662213546
+    },
+    {
+     "repo": "android/architecture-samples",
+     "speedup": 0.3992511831047195
+    },
+    {
+     "repo": "vercel/swr",
+     "speedup": 0.39969058833239784
+    },
+    {
+     "repo": "colinhacks/zod",
+     "speedup": 0.4133831590672713
+    },
+    {
+     "repo": "t3-oss/create-t3-app",
+     "speedup": 0.4201134997042106
+    },
+    {
+     "repo": "psf/black",
+     "speedup": 0.4242938883227974
+    },
+    {
+     "repo": "caddyserver/caddy",
+     "speedup": 0.44936692396445216
+    },
+    {
+     "repo": "callstack/react-native-paper",
+     "speedup": 0.47306633435243906
+    },
+    {
+     "repo": "scrapy/scrapy",
+     "speedup": 0.47679858064247205
+    },
+    {
+     "repo": "drizzle-team/drizzle-orm",
+     "speedup": 0.5001654517145389
+    },
+    {
+     "repo": "helix-editor/helix",
+     "speedup": 0.5111729901517803
+    },
+    {
+     "repo": "gohugoio/hugo",
+     "speedup": 0.524473626494841
+    },
+    {
+     "repo": "tailwindlabs/tailwindcss.com",
+     "speedup": 0.5251064898485621
+    },
+    {
+     "repo": "Textualize/textual",
+     "speedup": 0.5293584026072241
+    },
+    {
+     "repo": "socketio/socket.io",
+     "speedup": 0.535002077404151
+    },
+    {
+     "repo": "jesseduffield/lazygit",
+     "speedup": 0.543095656971596
+    },
+    {
+     "repo": "streamlit/streamlit",
+     "speedup": 0.5460267477399787
+    },
+    {
+     "repo": "ReactiveX/RxSwift",
+     "speedup": 0.5498532369917265
+    },
+    {
+     "repo": "mattermost/mattermost-mobile",
+     "speedup": 0.5771329930369121
+    },
+    {
+     "repo": "flutter/samples",
+     "speedup": 0.6201463321356344
+    },
+    {
+     "repo": "sveltejs/svelte",
+     "speedup": 0.7877912526453346
+    },
+    {
+     "repo": "facebook/docusaurus",
+     "speedup": 0.8399905315343895
+    },
+    {
+     "repo": "vercel/turborepo",
+     "speedup": 0.8516190224667727
+    },
+    {
+     "repo": "withastro/docs",
+     "speedup": 0.8700857069475766
+    },
+    {
+     "repo": "nodejs/nodejs.org",
+     "speedup": 0.8799936458788729
+    },
+    {
+     "repo": "localsend/localsend",
+     "speedup": 0.8804793714503186
+    },
+    {
+     "repo": "django/django",
+     "speedup": 0.884671014696702
+    },
+    {
+     "repo": "withastro/astro",
+     "speedup": 0.8923073213282876
+    },
+    {
+     "repo": "shadcn-ui/ui",
+     "speedup": 0.9047519040244865
+    },
+    {
+     "repo": "alacritty/alacritty",
+     "speedup": 0.9071122266196515
+    },
+    {
+     "repo": "bluesky-social/social-app",
+     "speedup": 0.9100009041151409
+    },
+    {
+     "repo": "software-mansion/react-native-reanimated",
+     "speedup": 0.9403293456241159
+    },
+    {
+     "repo": "felangel/bloc",
+     "speedup": 0.9529267499428563
+    },
+    {
+     "repo": "calcom/cal.com",
+     "speedup": 0.9590316134169957
+    },
+    {
+     "repo": "facebook/react-native",
+     "speedup": 0.9617922677447532
+    },
+    {
+     "repo": "facebook/react",
+     "speedup": 0.9663229152491329
+    },
+    {
+     "repo": "mermaid-js/mermaid",
+     "speedup": 0.9670604509569772
+    },
+    {
+     "repo": "AppFlowy-IO/AppFlowy",
+     "speedup": 0.9784414154730898
+    },
+    {
+     "repo": "vercel/next.js",
+     "speedup": 0.9812219568475549
+    },
+    {
+     "repo": "TanStack/query",
+     "speedup": 0.9829708673398849
+    }
+   ],
+   "failed_tool": 0,
+   "failed_rasp": 0
+  },
+  {
+   "task": "files",
+   "tool": "fd",
+   "repos": 100,
+   "median_speedup": 0.2900102933476356,
+   "geomean_speedup": 0.2856169939822526,
+   "min_speedup": 0.08541255229792698,
+   "max_speedup": 0.9702348608954591,
+   "total_rasp_s": 5.9971332105,
+   "total_tool_s": 2.408851111,
+   "median_rss_ratio": 0.3092150827241247,
+   "rasp_slower": [
+    {
+     "repo": "coil-kt/coil",
+     "speedup": 0.08541255229792698
+    },
+    {
+     "repo": "fastify/fastify",
+     "speedup": 0.1008169019999347
+    },
+    {
+     "repo": "Textualize/textual",
+     "speedup": 0.10293234218253132
+    },
+    {
+     "repo": "localsend/localsend",
+     "speedup": 0.1050610512439615
+    },
+    {
+     "repo": "starship/starship",
+     "speedup": 0.10674212944272805
+    },
+    {
+     "repo": "vercel/swr",
+     "speedup": 0.10765293747912512
+    },
+    {
+     "repo": "python-poetry/poetry",
+     "speedup": 0.10885594921160492
+    },
+    {
+     "repo": "outline/outline",
+     "speedup": 0.10999079370333245
+    },
+    {
+     "repo": "android/nowinandroid",
+     "speedup": 0.11035874879199101
+    },
+    {
+     "repo": "Kotlin/kotlinx.coroutines",
+     "speedup": 0.11298569930965971
+    },
+    {
+     "repo": "clap-rs/clap",
+     "speedup": 0.12068504476736557
+    },
+    {
+     "repo": "sharkdp/fd",
+     "speedup": 0.12227664280545088
+    },
+    {
+     "repo": "alacritty/alacritty",
+     "speedup": 0.12473586370096298
+    },
+    {
+     "repo": "onevcat/Kingfisher",
+     "speedup": 0.12584248362000705
+    },
+    {
+     "repo": "gin-gonic/gin",
+     "speedup": 0.1270123897202602
+    },
+    {
+     "repo": "tokio-rs/tokio",
+     "speedup": 0.1298723103787592
+    },
+    {
+     "repo": "ReactiveX/RxSwift",
+     "speedup": 0.13095806648448083
+    },
+    {
+     "repo": "vitejs/vite",
+     "speedup": 0.13254314943934398
+    },
+    {
+     "repo": "reactjs/react.dev",
+     "speedup": 0.1386268437045129
+    },
+    {
+     "repo": "junegunn/fzf",
+     "speedup": 0.13879797624955598
+    },
+    {
+     "repo": "square/retrofit",
+     "speedup": 0.14445858870711162
+    },
+    {
+     "repo": "android/architecture-samples",
+     "speedup": 0.14536158319265624
+    },
+    {
+     "repo": "tailwindlabs/tailwindcss.com",
+     "speedup": 0.14976968253080428
+    },
+    {
+     "repo": "vuejs/docs",
+     "speedup": 0.15378953108223542
+    },
+    {
+     "repo": "encode/starlette",
+     "speedup": 0.15462801411930063
+    },
+    {
+     "repo": "helix-editor/helix",
+     "speedup": 0.156886246692704
+    },
+    {
+     "repo": "vuejs/core",
+     "speedup": 0.16535684311518217
+    },
+    {
+     "repo": "axios/axios",
+     "speedup": 0.1711382973648526
+    },
+    {
+     "repo": "XAMPPRocky/tokei",
+     "speedup": 0.17200699101198771
+    },
+    {
+     "repo": "callstack/react-native-paper",
+     "speedup": 0.17378595481778744
+    },
+    {
+     "repo": "vapor/vapor",
+     "speedup": 0.17852506800441634
+    },
+    {
+     "repo": "felangel/bloc",
+     "speedup": 0.19263000331338648
+    },
+    {
+     "repo": "facebook/react",
+     "speedup": 0.19445021823976544
+    },
+    {
+     "repo": "BurntSushi/ripgrep",
+     "speedup": 0.19824185289607002
+    },
+    {
+     "repo": "sharkdp/bat",
+     "speedup": 0.20222778119859194
+    },
+    {
+     "repo": "trpc/trpc",
+     "speedup": 0.20306361689759705
+    },
+    {
+     "repo": "traefik/traefik",
+     "speedup": 0.20335531705003823
+    },
+    {
+     "repo": "fastapi/fastapi",
+     "speedup": 0.2036766486275031
+    },
+    {
+     "repo": "Textualize/rich",
+     "speedup": 0.21326625219116857
+    },
+    {
+     "repo": "go-gitea/gitea",
+     "speedup": 0.22043490438497973
+    },
+    {
+     "repo": "reduxjs/redux-toolkit",
+     "speedup": 0.2216234244096086
+    },
+    {
+     "repo": "gohugoio/hugo",
+     "speedup": 0.22378279571267876
+    },
+    {
+     "repo": "pointfreeco/swift-composable-architecture",
+     "speedup": 0.2344612995262025
+    },
+    {
+     "repo": "pydantic/pydantic",
+     "speedup": 0.2364800391143585
+    },
+    {
+     "repo": "shadcn-ui/ui",
+     "speedup": 0.240662703611382
+    },
+    {
+     "repo": "Alamofire/Alamofire",
+     "speedup": 0.24453121826894797
+    },
+    {
+     "repo": "colinhacks/zod",
+     "speedup": 0.24753083685765806
+    },
+    {
+     "repo": "date-fns/date-fns",
+     "speedup": 0.2550945554829812
+    },
+    {
+     "repo": "jestjs/jest",
+     "speedup": 0.2724201130952468
+    },
+    {
+     "repo": "excalidraw/excalidraw",
+     "speedup": 0.27887699197623045
+    },
+    {
+     "repo": "typeorm/typeorm",
+     "speedup": 0.30114359471904084
+    },
+    {
+     "repo": "pallets/flask",
+     "speedup": 0.31876721972172317
+    },
+    {
+     "repo": "psf/requests",
+     "speedup": 0.34907345946477086
+    },
+    {
+     "repo": "encode/httpx",
+     "speedup": 0.3507185001160287
+    },
+    {
+     "repo": "pmndrs/zustand",
+     "speedup": 0.356516215095249
+    },
+    {
+     "repo": "chartjs/Chart.js",
+     "speedup": 0.36719289505647096
+    },
+    {
+     "repo": "pytest-dev/pytest",
+     "speedup": 0.37054726739677557
+    },
+    {
+     "repo": "expressjs/express",
+     "speedup": 0.37702246835697256
+    },
+    {
+     "repo": "infinitered/ignite",
+     "speedup": 0.3864320362621218
+    },
+    {
+     "repo": "pypa/pip",
+     "speedup": 0.3865520527419673
+    },
+    {
+     "repo": "spf13/cobra",
+     "speedup": 0.3903454464717457
+    },
+    {
+     "repo": "fastapi/sqlmodel",
+     "speedup": 0.3910920286601678
+    },
+    {
+     "repo": "kean/Nuke",
+     "speedup": 0.3989058834530922
+    },
+    {
+     "repo": "socketio/socket.io",
+     "speedup": 0.4051275100907967
+    },
+    {
+     "repo": "remix-run/react-router",
+     "speedup": 0.41386544017762206
+    },
+    {
+     "repo": "drizzle-team/drizzle-orm",
+     "speedup": 0.41427648730868
+    },
+    {
+     "repo": "honojs/hono",
+     "speedup": 0.41575572586129683
+    },
+    {
+     "repo": "psf/black",
+     "speedup": 0.417652209626457
+    },
+    {
+     "repo": "prometheus/prometheus",
+     "speedup": 0.4245198515774512
+    },
+    {
+     "repo": "scrapy/scrapy",
+     "speedup": 0.4327055149310249
+    },
+    {
+     "repo": "caddyserver/caddy",
+     "speedup": 0.44369271186776393
+    },
+    {
+     "repo": "charmbracelet/bubbletea",
+     "speedup": 0.4535499159709051
+    },
+    {
+     "repo": "sqlalchemy/sqlalchemy",
+     "speedup": 0.45567042985263695
+    },
+    {
+     "repo": "jesseduffield/lazygit",
+     "speedup": 0.46003439199733853
+    },
+    {
+     "repo": "celery/celery",
+     "speedup": 0.4732597782496727
+    },
+    {
+     "repo": "bluesky-social/social-app",
+     "speedup": 0.4789272975808368
+    },
+    {
+     "repo": "nestjs/nest",
+     "speedup": 0.47907471925693346
+    },
+    {
+     "repo": "nuxt/nuxt",
+     "speedup": 0.48127775448074017
+    },
+    {
+     "repo": "square/okhttp",
+     "speedup": 0.48450441164744273
+    },
+    {
+     "repo": "serde-rs/serde",
+     "speedup": 0.4866858930567522
+    },
+    {
+     "repo": "t3-oss/create-t3-app",
+     "speedup": 0.4915725339770834
+    },
+    {
+     "repo": "hoppscotch/hoppscotch",
+     "speedup": 0.499184108728511
+    },
+    {
+     "repo": "vercel/turborepo",
+     "speedup": 0.5134277284868465
+    },
+    {
+     "repo": "TanStack/query",
+     "speedup": 0.5162582423249551
+    },
+    {
+     "repo": "withastro/astro",
+     "speedup": 0.5208731212527842
+    },
+    {
+     "repo": "streamlit/streamlit",
+     "speedup": 0.5307143367265125
+    },
+    {
+     "repo": "django/django",
+     "speedup": 0.5848686025380907
+    },
+    {
+     "repo": "facebook/docusaurus",
+     "speedup": 0.585024082403585
+    },
+    {
+     "repo": "immich-app/immich",
+     "speedup": 0.6804336956754459
+    },
+    {
+     "repo": "mattermost/mattermost-mobile",
+     "speedup": 0.762286698403124
+    },
+    {
+     "repo": "vercel/next.js",
+     "speedup": 0.8038634433852935
+    },
+    {
+     "repo": "AppFlowy-IO/AppFlowy",
+     "speedup": 0.8263508460385962
+    },
+    {
+     "repo": "software-mansion/react-native-reanimated",
+     "speedup": 0.8529931057096204
+    },
+    {
+     "repo": "nodejs/nodejs.org",
+     "speedup": 0.8903155843908778
+    },
+    {
+     "repo": "withastro/docs",
+     "speedup": 0.8964869359966149
+    },
+    {
+     "repo": "mermaid-js/mermaid",
+     "speedup": 0.9004749696439729
+    },
+    {
+     "repo": "flutter/samples",
+     "speedup": 0.9100927722727026
+    },
+    {
+     "repo": "sveltejs/svelte",
+     "speedup": 0.9148194102275187
+    },
+    {
+     "repo": "calcom/cal.com",
+     "speedup": 0.9624304969971059
+    },
+    {
+     "repo": "facebook/react-native",
+     "speedup": 0.9702348608954591
+    }
+   ],
+   "failed_tool": 0,
+   "failed_rasp": 0
+  },
+  {
+   "task": "loc",
+   "tool": "tokei",
+   "repos": 100,
+   "median_speedup": 1.1460658027584625,
+   "geomean_speedup": 1.0395391769812425,
+   "min_speedup": 0.10353863257597483,
+   "max_speedup": 3.7020022500804943,
+   "total_rasp_s": 13.208443152500001,
+   "total_tool_s": 20.199238310000002,
+   "median_rss_ratio": 0.2578670476696793,
+   "rasp_slower": [
+    {
+     "repo": "XAMPPRocky/tokei",
+     "speedup": 0.10353863257597483
+    },
+    {
+     "repo": "gin-gonic/gin",
+     "speedup": 0.1070968129842739
+    },
+    {
+     "repo": "sharkdp/fd",
+     "speedup": 0.12569446028516973
+    },
+    {
+     "repo": "android/architecture-samples",
+     "speedup": 0.1464185398725951
+    },
+    {
+     "repo": "vercel/swr",
+     "speedup": 0.16091220066837186
+    },
+    {
+     "repo": "axios/axios",
+     "speedup": 0.2060511697496134
+    },
+    {
+     "repo": "fastify/fastify",
+     "speedup": 0.21940614788506702
+    },
+    {
+     "repo": "caddyserver/caddy",
+     "speedup": 0.22025759593512792
+    },
+    {
+     "repo": "vapor/vapor",
+     "speedup": 0.2881767829028589
+    },
+    {
+     "repo": "spf13/cobra",
+     "speedup": 0.3088576293120864
+    },
+    {
+     "repo": "encode/httpx",
+     "speedup": 0.3984108147856452
+    },
+    {
+     "repo": "pmndrs/zustand",
+     "speedup": 0.44625116310559904
+    },
+    {
+     "repo": "charmbracelet/bubbletea",
+     "speedup": 0.4524708703299279
+    },
+    {
+     "repo": "expressjs/express",
+     "speedup": 0.467150385459224
+    },
+    {
+     "repo": "pallets/flask",
+     "speedup": 0.5143894883346123
+    },
+    {
+     "repo": "onevcat/Kingfisher",
+     "speedup": 0.5299334583504957
+    },
+    {
+     "repo": "infinitered/ignite",
+     "speedup": 0.532416842850035
+    },
+    {
+     "repo": "scrapy/scrapy",
+     "speedup": 0.5845070629262535
+    },
+    {
+     "repo": "kean/Nuke",
+     "speedup": 0.6166597175044585
+    },
+    {
+     "repo": "t3-oss/create-t3-app",
+     "speedup": 0.6400464604098933
+    },
+    {
+     "repo": "encode/starlette",
+     "speedup": 0.6929140062506959
+    },
+    {
+     "repo": "serde-rs/serde",
+     "speedup": 0.7904201075305334
+    },
+    {
+     "repo": "psf/requests",
+     "speedup": 0.8357088601069571
+    },
+    {
+     "repo": "withastro/docs",
+     "speedup": 0.8567017371874442
+    },
+    {
+     "repo": "pointfreeco/swift-composable-architecture",
+     "speedup": 0.8599294865250114
+    },
+    {
+     "repo": "BurntSushi/ripgrep",
+     "speedup": 0.8956489650122856
+    },
+    {
+     "repo": "coil-kt/coil",
+     "speedup": 0.9141497337286627
+    },
+    {
+     "repo": "honojs/hono",
+     "speedup": 0.9219090121408703
+    },
+    {
+     "repo": "clap-rs/clap",
+     "speedup": 0.9553914912965316
+    },
+    {
+     "repo": "tokio-rs/tokio",
+     "speedup": 0.9703355033313242
+    },
+    {
+     "repo": "square/okhttp",
+     "speedup": 0.9882524290557388
+    },
+    {
+     "repo": "python-poetry/poetry",
+     "speedup": 0.9896840279865781
+    },
+    {
+     "repo": "sharkdp/bat",
+     "speedup": 0.9950665383333474
+    },
+    {
+     "repo": "reactjs/react.dev",
+     "speedup": 0.998668023079111
+    }
+   ],
+   "failed_tool": 0,
+   "failed_rasp": 0
+  }
+ ],
+ "toolchain": {
+  "tools": {
+   "prettier": {
+    "ecosystem": "npm",
+    "packages": [
+     "prettier@3.10.3"
+    ],
+    "install_cold_s": 2.8268224399653263,
+    "install_cached_s": 2.4219789830385707,
+    "installed_bytes": 11495430,
+    "dependencies": 0
+   },
+   "biome": {
+    "ecosystem": "npm",
+    "packages": [
+     "@biomejs/biome@2.6.11"
+    ],
+    "install_cold_s": 10.494041339028627,
+    "install_cached_s": 5.308328424987849,
+    "installed_bytes": 89279456,
+    "dependencies": 1
+   },
+   "eslint": {
+    "ecosystem": "npm",
+    "packages": [
+     "eslint@10.17.0",
+     "@eslint/js@10.0.1",
+     "typescript-eslint@8.76.0"
+    ],
+    "install_cold_s": 28.381801316980273,
+    "install_cached_s": 17.516095690021757,
+    "installed_bytes": 40923106,
+    "dependencies": 92
+   },
+   "oxlint": {
+    "ecosystem": "npm",
+    "packages": [
+     "oxlint@1.98.0"
+    ],
+    "install_cold_s": 15.18231460195966,
+    "install_cached_s": 7.89656985498732,
+    "installed_bytes": 19435753,
+    "dependencies": 1
+   },
+   "knip": {
+    "ecosystem": "npm",
+    "packages": [
+     "knip@6.56.2",
+     "typescript@6.0.3"
+    ],
+    "install_cold_s": 14.291588172025513,
+    "install_cached_s": 9.517096359049901,
+    "installed_bytes": 44386534,
+    "dependencies": 22
+   },
+   "ruff": {
+    "ecosystem": "pip",
+    "packages": [
+     "ruff==0.17.7"
+    ],
+    "install_cold_s": 6.786862762994133,
+    "install_cached_s": 7.296127093024552,
+    "installed_bytes": 25216534,
+    "dependencies": 0
+   },
+   "black": {
+    "ecosystem": "pip",
+    "packages": [
+     "black==26.12.0"
+    ],
+    "install_cold_s": 7.487786284997128,
+    "install_cached_s": 5.993692826014012,
+    "installed_bytes": 11162511,
+    "dependencies": 6
+   },
+   "flake8": {
+    "ecosystem": "pip",
+    "packages": [
+     "flake8"
+    ],
+    "install_cold_s": 4.396735705027822,
+    "install_cached_s": 3.179140915046446,
+    "installed_bytes": 1386868,
+    "dependencies": 3
+   },
+   "rg": {
+    "ecosystem": "binary",
+    "packages": [
+     "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz"
+    ],
+    "install_cold_s": 0.768335183034651,
+    "install_cached_s": 0.1943289460032247,
+    "installed_bytes": 5220648,
+    "dependencies": 0
+   },
+   "fd": {
+    "ecosystem": "binary",
+    "packages": [
+     "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-unknown-linux-musl.tar.gz"
+    ],
+    "install_cold_s": 0.617621825018432,
+    "install_cached_s": 0.18959910603007302,
+    "installed_bytes": 4237440,
+    "dependencies": 0
+   },
+   "typos": {
+    "ecosystem": "binary",
+    "packages": [
+     "https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-x86_64-unknown-linux-musl.tar.gz"
+    ],
+    "install_cold_s": 1.5059028399991803,
+    "install_cached_s": 0.7961646890034899,
+    "installed_bytes": 33752784,
+    "dependencies": 0
+   },
+   "tokei": {
+    "ecosystem": "binary",
+    "packages": [
+     "https://github.com/XAMPPRocky/tokei/releases/download/v12.1.2/tokei-x86_64-unknown-linux-musl.tar.gz"
+    ],
+    "install_cold_s": 0.8181951799779199,
+    "install_cached_s": 0.18499573896406218,
+    "installed_bytes": 6435616,
+    "dependencies": 0
+   },
+   "rasp": {
+    "ecosystem": "binary",
+    "packages": [
+     "https://github.com/pulkitxm/rasp/releases/latest/download/rasp-x86_64-unknown-linux-musl.tar.xz"
+    ],
+    "install_cold_s": 1.6995347279589623,
+    "install_cached_s": 0.4883948539500125,
+    "installed_bytes": 73355456,
+    "dependencies": 0
+   }
+  },
+  "replaced_bytes": 248546146,
+  "replaced_dependencies": 103,
+  "replaced_tools": [
+   "prettier",
+   "biome",
+   "eslint",
+   "oxlint",
+   "ruff",
+   "black",
+   "flake8",
+   "rg",
+   "fd",
+   "typos",
+   "tokei"
+  ],
+  "rasp_bytes": 73355456
+ },
+ "ci": {
+  "classic": {
+   "repos": 78,
+   "median_cold_s": 64.51579281769828,
+   "median_cached_s": 54.26183902033293,
+   "median_run_s": 39.15079581301545,
+   "total_cold_s": 8210.138662718029,
+   "total_cached_s": 7589.81133276122
+  },
+  "modern": {
+   "repos": 78,
+   "median_cold_s": 28.27063511973747,
+   "median_cached_s": 15.180538810978657,
+   "median_run_s": 1.4798877422499999,
+   "total_cold_s": 1693.1281977082897,
+   "total_cached_s": 1058.2305481534047
+  },
+  "rasp": {
+   "repos": 78,
+   "median_cold_s": 2.655076189958962,
+   "median_cached_s": 1.4439363159500125,
+   "median_run_s": 0.955541462,
+   "total_cold_s": 266.656361662279,
+   "total_cached_s": 172.1874514895809
+  }
+ },
+ "config_files": {
+  "total": 704,
+  "repos_with_any": 71,
+  "median": 2.0,
+  "max": 191
+ },
+ "rasp_failures": {
+  "lint": [
+   {
+    "repo": "Textualize/textual",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "XAMPPRocky/tokei",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "django/django",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "facebook/react-native",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "fastapi/fastapi",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "fastapi/sqlmodel",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "flutter/samples",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "go-gitea/gitea",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "helix-editor/helix",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "immich-app/immich",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "mattermost/mattermost-mobile",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "mermaid-js/mermaid",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "pydantic/pydantic",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "pypa/pip",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "sharkdp/bat",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "streamlit/streamlit",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "vercel/next.js",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   },
+   {
+    "repo": "vercel/turborepo",
+    "status": "error",
+    "exit": 2,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n"
+   }
+  ],
+  "fmt": [
+   {
+    "repo": "XAMPPRocky/tokei",
+    "status": "partial",
+    "exit": 2,
+    "stderr": ""
+   },
+   {
+    "repo": "django/django",
+    "status": "partial",
+    "exit": 2,
+    "stderr": ""
+   },
+   {
+    "repo": "go-gitea/gitea",
+    "status": "partial",
+    "exit": 2,
+    "stderr": ""
+   },
+   {
+    "repo": "psf/black",
+    "status": "partial",
+    "exit": 2,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/psf__black: option `parser` is not supported and was ignored\n"
+   },
+   {
+    "repo": "reduxjs/redux-toolkit",
+    "status": "partial",
+    "exit": 2,
+    "stderr": ""
+   },
+   {
+    "repo": "sharkdp/bat",
+    "status": "partial",
+    "exit": 2,
+    "stderr": ""
+   },
+   {
+    "repo": "sveltejs/svelte",
+    "status": "error",
+    "exit": 139,
+    "stderr": "timeout: the monitored command dumped core\n"
+   }
+  ]
+ }
+}

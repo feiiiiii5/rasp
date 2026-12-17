@@ -1,0 +1,207 @@
+{
+ "category": "python",
+ "url": "https://github.com/sqlalchemy/sqlalchemy",
+ "commit": "9f43c7299ec2aa8a73b2d98cfaaae5f0d952220b",
+ "name": "sqlalchemy/sqlalchemy",
+ "languages": {
+  "Autoconf": 1,
+  "Cython": 2,
+  "Forge Config": 1,
+  "INI": 1,
+  "Makefile": 2,
+  "Python": 682,
+  "ReStructuredText": 194,
+  "TeX": 1,
+  "Plain Text": 10,
+  "TOML": 1
+ },
+ "code_lines": 656951,
+ "has_js": false,
+ "has_py": true,
+ "config_files": {
+  "black": [
+   "pyproject.toml [tool.black]"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.11374304798664525,
+    "rss_mb": 39.5,
+    "stderr": "",
+    "median_s": 0.187078656,
+    "mean_s": 0.1612445174,
+    "stddev_s": 0.040086706069130146,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.423431756964419,
+    "rss_mb": 178.24609375,
+    "stderr": "",
+    "median_s": 2.396781088,
+    "mean_s": 2.377765586,
+    "stddev_s": 0.07827090690157126,
+    "runs": 5
+   },
+   "ruff format": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.414782674983144,
+    "rss_mb": 148.421875,
+    "stderr": "",
+    "median_s": 2.59722769,
+    "mean_s": 2.6061475092,
+    "stddev_s": 0.09927837573331386,
+    "runs": 5
+   },
+   "black": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 77.6571905319579,
+    "rss_mb": 68.25390625,
+    "stderr": "",
+    "median_s": 77.6571905319579,
+    "mean_s": 77.6571905319579,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 3.2937702339841053,
+    "rss_mb": 129.0,
+    "stderr": "n lib/sqlalchemy/sql/functions.py:338: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\nwarning: Invalid `# noqa` directive on lib/sqlalchemy/sql/functions.py:393: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\nwarning: Invalid `# noqa` directive on test/sql/test_functions.py:1942: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+    "median_s": 3.396062572,
+    "mean_s": 3.3575018925999998,
+    "stddev_s": 0.13648590887246873,
+    "runs": 5
+   },
+   "ruff check": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 3.2921491550514475,
+    "rss_mb": 97.80078125,
+    "stderr": "",
+    "median_s": 3.491902045,
+    "mean_s": 3.4401989381999996,
+    "stddev_s": 0.19109492403868705,
+    "runs": 5
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 44.680795821012,
+    "rss_mb": 49.31640625,
+    "stderr": "",
+    "median_s": 44.680795821012,
+    "mean_s": 44.680795821012,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.7945783509640023,
+    "rss_mb": 38.25,
+    "stderr": "",
+    "median_s": 0.7938807250000001,
+    "mean_s": 0.7797368940000001,
+    "stddev_s": 0.03171567903167899,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 1.1778977690264583,
+    "rss_mb": 25.75,
+    "stderr": "",
+    "median_s": 1.388047529,
+    "mean_s": 1.3386355682000002,
+    "stddev_s": 0.12643755258531164,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02350608102278784,
+    "rss_mb": 26.5,
+    "stderr": "",
+    "median_s": 0.042277737,
+    "mean_s": 0.06348808600000003,
+    "stddev_s": 0.054871730150933044,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06328985502477735,
+    "rss_mb": 6.625,
+    "stderr": "",
+    "median_s": 0.010182715500000002,
+    "mean_s": 0.021092155600000002,
+    "stddev_s": 0.023725561420627705,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06565817899536341,
+    "rss_mb": 28.625,
+    "stderr": "",
+    "median_s": 0.018652369000000002,
+    "mean_s": 0.0281813,
+    "stddev_s": 0.016304142928452586,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.01054196001496166,
+    "rss_mb": 8.25,
+    "stderr": "",
+    "median_s": 0.008499333000000001,
+    "mean_s": 0.011110863100000002,
+    "stddev_s": 0.00855928561792118,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09980526700383052,
+    "rss_mb": 40.375,
+    "stderr": "",
+    "median_s": 0.10683463750000001,
+    "mean_s": 0.16995751070000004,
+    "stddev_s": 0.10435614550262731,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.5099637800012715,
+    "rss_mb": 9.15625,
+    "stderr": "",
+    "median_s": 0.197232294,
+    "mean_s": 0.22038815640000003,
+    "stddev_s": 0.051784328422744316,
+    "runs": 5
+   }
+  }
+ }
+}

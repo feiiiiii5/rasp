@@ -1,0 +1,153 @@
+{
+ "category": "swift",
+ "url": "https://github.com/pointfreeco/swift-composable-architecture",
+ "commit": "6bb56dad8d624d7ffdfc8e5929cb8585c63d18f0",
+ "name": "pointfreeco/swift-composable-architecture",
+ "languages": {
+  "JSON": 41,
+  "Makefile": 1,
+  "Markdown": 83,
+  "Swift": 797
+ },
+ "code_lines": 76683,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.2821825270075351,
+    "rss_mb": 33.125,
+    "stderr": "",
+    "median_s": 0.1910904175,
+    "mean_s": 0.1797084989,
+    "stddev_s": 0.033813058648892946,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.10630831000162289,
+    "rss_mb": 40.625,
+    "stderr": "",
+    "median_s": 0.19712737000000002,
+    "mean_s": 0.18136694750000001,
+    "stddev_s": 0.0332722550240874,
+    "runs": 10
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09957010298967361,
+    "rss_mb": 31.875,
+    "stderr": "warning: No Python files found under the given path(s)\n",
+    "median_s": 0.109752671,
+    "mean_s": 0.1509922864,
+    "stddev_s": 0.0912259168493969,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.3937980029731989,
+    "rss_mb": 30.75,
+    "stderr": "",
+    "median_s": 0.40288705350000004,
+    "mean_s": 0.4102244067000001,
+    "stddev_s": 0.09440091988363782,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.40356172499014065,
+    "rss_mb": 31.05078125,
+    "stderr": "",
+    "median_s": 0.34751213950000004,
+    "mean_s": 0.35856175120000006,
+    "stddev_s": 0.06605868601674961,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02305822301423177,
+    "rss_mb": 26.25,
+    "stderr": "",
+    "median_s": 0.048040168,
+    "mean_s": 0.050300514399999996,
+    "stddev_s": 0.03106180199566588,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0645807150285691,
+    "rss_mb": 6.75,
+    "stderr": "",
+    "median_s": 0.010673059500000002,
+    "mean_s": 0.021784272600000005,
+    "stddev_s": 0.02422115684599631,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09197383798891678,
+    "rss_mb": 28.375,
+    "stderr": "",
+    "median_s": 0.041594775,
+    "mean_s": 0.0490941233,
+    "stddev_s": 0.032055049216370986,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.012845086981542408,
+    "rss_mb": 8.875,
+    "stderr": "",
+    "median_s": 0.009752365,
+    "mean_s": 0.022734943400000002,
+    "stddev_s": 0.02789745576566653,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07916455599479377,
+    "rss_mb": 31.75,
+    "stderr": "",
+    "median_s": 0.09626514650000001,
+    "mean_s": 0.0883211947,
+    "stddev_s": 0.022490195826015063,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08484903600765392,
+    "rss_mb": 6.86328125,
+    "stderr": "",
+    "median_s": 0.08278123800000001,
+    "mean_s": 0.05913674910000001,
+    "stddev_s": 0.03505617789087069,
+    "runs": 10
+   }
+  }
+ }
+}

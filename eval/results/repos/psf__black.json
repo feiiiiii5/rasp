@@ -1,0 +1,210 @@
+{
+ "category": "python",
+ "url": "https://github.com/psf/black",
+ "commit": "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1",
+ "name": "psf/black",
+ "languages": {
+  "Batch": 1,
+  "Dockerfile": 1,
+  "INI": 1,
+  "JSON": 1,
+  "Jupyter Notebooks": 6,
+  "Makefile": 1,
+  "Markdown": 33,
+  "Python": 463,
+  "SVG": 2,
+  "Plain Text": 2,
+  "TOML": 15,
+  "Vim Script": 2,
+  "YAML": 1
+ },
+ "code_lines": 133801,
+ "has_js": false,
+ "has_py": true,
+ "config_files": {
+  "flake8": [
+   ".flake8"
+  ],
+  "black": [
+   "pyproject.toml [tool.black]"
+  ],
+  "prettier": [
+   ".prettierrc.yaml"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08816774096339941,
+    "rss_mb": 33.5,
+    "stderr": "",
+    "median_s": 0.062040204,
+    "mean_s": 0.06008578529999999,
+    "stddev_s": 0.027981333705823612,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 1.3070787340402603,
+    "rss_mb": 127.375,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/psf__black: option `parser` is not supported and was ignored\n",
+    "median_s": null
+   },
+   "ruff format": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 1.2921903239912353,
+    "rss_mb": 106.72265625,
+    "stderr": "",
+    "median_s": null
+   },
+   "black": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 6.979648957960308,
+    "rss_mb": 31.375,
+    "stderr": "",
+    "median_s": 1.078639178,
+    "mean_s": 1.059857635,
+    "stddev_s": 0.052499840597229654,
+    "runs": 3
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.8035090540070087,
+    "rss_mb": 125.125,
+    "stderr": "",
+    "median_s": 2.892068703,
+    "mean_s": 2.9426900696,
+    "stddev_s": 0.11030863287294213,
+    "runs": 5
+   },
+   "ruff check": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 3.3728520779986866,
+    "rss_mb": 105.7890625,
+    "stderr": "",
+    "median_s": 3.295275159,
+    "mean_s": 3.3393469384,
+    "stddev_s": 0.14553595358626442,
+    "runs": 5
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.9974654859979637,
+    "rss_mb": 36.5,
+    "stderr": "_parallel()\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.12/site-packages/flake8/checker.py\", line 203, in run_parallel\n    self.results = list(pool.imap_unordered(_mp_run, self.filenames))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/multiprocessing/pool.py\", line 873, in next\n    raise value\nIndexError: string index out of range\n",
+    "median_s": 1.801541688,
+    "mean_s": 1.8236500096000001,
+    "stddev_s": 0.16263393679149246,
+    "runs": 5
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.27761411195388064,
+    "rss_mb": 34.625,
+    "stderr": "",
+    "median_s": 0.20247940050000002,
+    "mean_s": 0.21015940130000002,
+    "stddev_s": 0.026351350157729055,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.17440583102870733,
+    "rss_mb": 25.921875,
+    "stderr": "",
+    "median_s": 0.21072503650000002,
+    "mean_s": 0.23155024010000003,
+    "stddev_s": 0.043002983124443124,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.021111375011969358,
+    "rss_mb": 26.5,
+    "stderr": "",
+    "median_s": 0.020660188000000003,
+    "mean_s": 0.04000458660000001,
+    "stddev_s": 0.026307262484701905,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.011578564997762442,
+    "rss_mb": 6.75,
+    "stderr": "",
+    "median_s": 0.0087659915,
+    "mean_s": 0.010761704100000002,
+    "stddev_s": 0.0063135730715281006,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.021607665985357016,
+    "rss_mb": 27.875,
+    "stderr": "",
+    "median_s": 0.018901679,
+    "mean_s": 0.024153734899999998,
+    "stddev_s": 0.01730078453067416,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.009687811019830406,
+    "rss_mb": 7.875,
+    "stderr": "",
+    "median_s": 0.007894328,
+    "mean_s": 0.013391261900000001,
+    "stddev_s": 0.017028152222318533,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.05189532699296251,
+    "rss_mb": 36.25,
+    "stderr": "",
+    "median_s": 0.063823518,
+    "mean_s": 0.05563371130000001,
+    "stddev_s": 0.026476316140336797,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09947295900201425,
+    "rss_mb": 11.7421875,
+    "stderr": "",
+    "median_s": 0.107426012,
+    "mean_s": 0.1310937277,
+    "stddev_s": 0.04612930571485504,
+    "runs": 10
+   }
+  }
+ }
+}

@@ -1,0 +1,226 @@
+{
+ "category": "js",
+ "url": "https://github.com/withastro/astro",
+ "commit": "69bc31a931bbba03b0d45e2640a7801c01cab0b2",
+ "name": "withastro/astro",
+ "languages": {
+  "Astro": 1730,
+  "CSS": 122,
+  "HTML": 9,
+  "JavaScript": 687,
+  "JSON": 926,
+  "JSX": 164,
+  "Markdown": 343,
+  "MDX": 137,
+  "Sass": 21,
+  "SQL": 1,
+  "Svelte": 86,
+  "SVG": 58,
+  "Plain Text": 14,
+  "TOML": 19,
+  "TSX": 94,
+  "TypeScript": 2547,
+  "Vue": 76,
+  "YAML": 33
+ },
+ "code_lines": 308473,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "knip": [
+   "knip.js"
+  ],
+  "prettier": [
+   "prettier.config.mjs",
+   ".prettierignore",
+   "packages/language-tools/language-server/test/fixture/.prettierignore"
+  ],
+  "eslint": [
+   "eslint.config.js"
+  ],
+  "biome": [
+   "biome.jsonc"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.30732088501099497,
+    "rss_mb": 41.25,
+    "stderr": "",
+    "median_s": 0.29916682650000004,
+    "mean_s": 0.2893635548,
+    "stddev_s": 0.04815891247013889,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.499736851954367,
+    "rss_mb": 65.625,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/withastro__astro: option `parser` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/withastro__astro: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/withastro__astro: prettier option `plugins` is not supported and was ignored\n",
+    "median_s": 0.45119524600000005,
+    "mean_s": 0.45839989910000006,
+    "stddev_s": 0.06268790050762708,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.9689945729915053,
+    "rss_mb": 80.73828125,
+    "stderr": "[error] Cannot find package 'prettier-plugin-astro' imported from $RASP_EVAL_CACHE/repos/withastro__astro/noop.js\n",
+    "median_s": 1.087451847,
+    "mean_s": 1.0226615902,
+    "stddev_s": 0.10200939111916524,
+    "runs": 5
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.326345652982127,
+    "rss_mb": 183.69140625,
+    "stderr": "-\u00b7'@algolia/client-common@4.27.0'\n    114     \u2502 - \u00b7\u00b7-\u00b7'@algolia/logger-console@4.27.0'\n    115     \u2502 - \u00b7\u00b7-\u00b7'@algolia/client-personalization@4.27.0'\n  24 more lines truncated\n  \n\nChecked 2787 files in 1794ms. No fixes applied.\nFound 17 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 2.607691118,
+    "mean_s": 2.5745555112000003,
+    "stddev_s": 0.17517406086588183,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.8057929759961553,
+    "rss_mb": 56.375,
+    "stderr": "",
+    "median_s": 0.794959449,
+    "mean_s": 0.7787597082000001,
+    "stddev_s": 0.034691147599869666,
+    "runs": 5
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 95.41474320797715,
+    "rss_mb": 733.5625,
+    "stderr": "",
+    "median_s": 95.41474320797715,
+    "mean_s": 95.41474320797715,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.3920415920438245,
+    "rss_mb": 171.90625,
+    "stderr": "",
+    "median_s": 0.521366297,
+    "mean_s": 0.5616916368,
+    "stddev_s": 0.07477167752784401,
+    "runs": 5
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.811491136031691,
+    "rss_mb": 37.875,
+    "stderr": "",
+    "median_s": 0.8133964690000001,
+    "mean_s": 0.86236929,
+    "stddev_s": 0.0773578493522781,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.8024682049872354,
+    "rss_mb": 40.18359375,
+    "stderr": "",
+    "median_s": 0.90617104,
+    "mean_s": 0.9018153300000001,
+    "stddev_s": 0.06644546814729099,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08664497698191553,
+    "rss_mb": 28.25,
+    "stderr": "",
+    "median_s": 0.1049405135,
+    "mean_s": 0.11098694350000002,
+    "stddev_s": 0.02387283824076527,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09530594100942835,
+    "rss_mb": 8.375,
+    "stderr": "",
+    "median_s": 0.0936391885,
+    "mean_s": 0.07957008709999999,
+    "stddev_s": 0.029074856671822608,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.03076656599296257,
+    "rss_mb": 32.25,
+    "stderr": "",
+    "median_s": 0.095818971,
+    "mean_s": 0.0820631875,
+    "stddev_s": 0.026707725132201803,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02238634502282366,
+    "rss_mb": 12.875,
+    "stderr": "",
+    "median_s": 0.04990952650000001,
+    "mean_s": 0.0495253093,
+    "stddev_s": 0.03378991662232078,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.19670694397063926,
+    "rss_mb": 40.25,
+    "stderr": "",
+    "median_s": 0.103348204,
+    "mean_s": 0.12076853300000001,
+    "stddev_s": 0.036982494068088276,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.3886882399674505,
+    "rss_mb": 12.8515625,
+    "stderr": "",
+    "median_s": 0.31281414900000004,
+    "mean_s": 0.33172201460000006,
+    "stddev_s": 0.04138172638878719,
+    "runs": 10
+   }
+  }
+ }
+}

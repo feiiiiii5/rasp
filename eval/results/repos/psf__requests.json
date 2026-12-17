@@ -1,0 +1,209 @@
+{
+ "category": "python",
+ "url": "https://github.com/psf/requests",
+ "commit": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+ "name": "psf/requests",
+ "languages": {
+  "Autoconf": 1,
+  "Batch": 1,
+  "CSS": 1,
+  "HTML": 1,
+  "INI": 1,
+  "Makefile": 8,
+  "Markdown": 5,
+  "Python": 37,
+  "ReStructuredText": 16,
+  "SVG": 1,
+  "Plain Text": 2,
+  "TOML": 1
+ },
+ "code_lines": 12027,
+ "has_js": false,
+ "has_py": true,
+ "config_files": {
+  "ruff": [
+   "pyproject.toml [tool.ruff]"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.08951282396446913,
+    "rss_mb": 31.25,
+    "stderr": "",
+    "median_s": 0.0419384645,
+    "mean_s": 0.04624032909999999,
+    "stddev_s": 0.02697563341896617,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.18709880398819223,
+    "rss_mb": 44.0,
+    "stderr": "",
+    "median_s": 0.0886079465,
+    "mean_s": 0.07862106940000001,
+    "stddev_s": 0.02214118186667314,
+    "runs": 10
+   },
+   "ruff format": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09271244599949569,
+    "rss_mb": 20.6484375,
+    "stderr": "",
+    "median_s": 0.017638493,
+    "mean_s": 0.029721993300000006,
+    "stddev_s": 0.021173638103486943,
+    "runs": 10
+   },
+   "black": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 4.157579844992142,
+    "rss_mb": 36.7734375,
+    "stderr": "",
+    "median_s": 3.29891858,
+    "mean_s": 3.380362696,
+    "stddev_s": 0.26018019244703455,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08469272102229297,
+    "rss_mb": 33.375,
+    "stderr": "",
+    "median_s": 0.043759709,
+    "mean_s": 0.049722421700000005,
+    "stddev_s": 0.02800730115001572,
+    "runs": 10
+   },
+   "ruff check": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0674753570347093,
+    "rss_mb": 17.046875,
+    "stderr": "",
+    "median_s": 0.014560851,
+    "mean_s": 0.0207685048,
+    "stddev_s": 0.013527915432372006,
+    "runs": 10
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.7807200599927455,
+    "rss_mb": 34.62890625,
+    "stderr": "",
+    "median_s": 2.60935697,
+    "mean_s": 2.6594933554,
+    "stddev_s": 0.0925990881311689,
+    "runs": 5
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.39155256701633334,
+    "rss_mb": 30.5,
+    "stderr": "",
+    "median_s": 0.38944263100000004,
+    "mean_s": 0.36941412400000007,
+    "stddev_s": 0.043872724421444846,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.39920247095869854,
+    "rss_mb": 24.71484375,
+    "stderr": "",
+    "median_s": 0.399203423,
+    "mean_s": 0.41047480270000003,
+    "stddev_s": 0.0523389985218052,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08174178597982973,
+    "rss_mb": 28.125,
+    "stderr": "",
+    "median_s": 0.0460651975,
+    "mean_s": 0.049863096800000006,
+    "stddev_s": 0.03355809719854517,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.009469667973462492,
+    "rss_mb": 8.125,
+    "stderr": "",
+    "median_s": 0.007122232000000001,
+    "mean_s": 0.0106907548,
+    "stddev_s": 0.01116753619335747,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.03858653601491824,
+    "rss_mb": 26.625,
+    "stderr": "",
+    "median_s": 0.017880977,
+    "mean_s": 0.03932024120000001,
+    "stddev_s": 0.030653815245302866,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.008417708973865956,
+    "rss_mb": 7.0,
+    "stderr": "",
+    "median_s": 0.0062417745,
+    "mean_s": 0.009165767700000002,
+    "stddev_s": 0.009645327083439422,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02192466298583895,
+    "rss_mb": 31.625,
+    "stderr": "",
+    "median_s": 0.021066766,
+    "mean_s": 0.0421094585,
+    "stddev_s": 0.029690835963343275,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06991457898402587,
+    "rss_mb": 7.98828125,
+    "stderr": "",
+    "median_s": 0.017605683,
+    "mean_s": 0.0330983434,
+    "stddev_s": 0.026161177389340234,
+    "runs": 10
+   }
+  }
+ }
+}

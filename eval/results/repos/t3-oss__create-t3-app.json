@@ -1,0 +1,217 @@
+{
+ "category": "js",
+ "url": "https://github.com/t3-oss/create-t3-app",
+ "commit": "4709861f7e67a15564c0460c13e7b4b6cfcae40d",
+ "name": "t3-oss/create-t3-app",
+ "languages": {
+  "Astro": 62,
+  "CSS": 9,
+  "JavaScript": 23,
+  "JSON": 11,
+  "Markdown": 147,
+  "MDX": 66,
+  "Shell": 2,
+  "SVG": 6,
+  "Plain Text": 1,
+  "TSX": 48,
+  "TypeScript": 106,
+  "YAML": 2
+ },
+ "code_lines": 25277,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "prettier": [
+   "prettier.config.mjs",
+   "cli/prettier.config.mjs",
+   "www/prettier.config.mjs"
+  ],
+  "eslint": [
+   "cli/eslint.config.js"
+  ],
+  "biome": [
+   "cli/template/extras/config/biome.jsonc"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.051042215956840664,
+    "rss_mb": 31.0,
+    "stderr": "",
+    "median_s": 0.0280578195,
+    "mean_s": 0.040385981800000005,
+    "stddev_s": 0.02013071836103705,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09080701397033408,
+    "rss_mb": 42.625,
+    "stderr": "",
+    "median_s": 0.100060077,
+    "mean_s": 0.0997214277,
+    "stddev_s": 0.0012951075779866529,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.8012547499965876,
+    "rss_mb": 108.1484375,
+    "stderr": "[warn] .github/scripts/generate-matrix.js\n[warn] .gitpod.yml\n[error] Cannot find package '@ianvs/prettier-plugin-sort-imports' imported from $RASP_EVAL_CACHE/repos/t3-oss__create-t3-app/noop.js\n",
+    "median_s": 1.814852227,
+    "mean_s": 1.8440694766,
+    "stddev_s": 0.054899125191231656,
+    "runs": 5
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.13985098496777937,
+    "rss_mb": 46.9375,
+    "stderr": "  - useVueValidDefineOptions\n  - useVueValidDefineProps\n  - useVueValidNextTick\n  - useVueValidVIs\n  - useVueValidVMemo\n  - useVueValidVModel\n  - useVueValidVShow\n  - useVueValidVSlot\n  - useWhileLoopCondition\n  \n\nconfiguration \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Biome exited because the configuration resulted in errors. Please fix them.\n  \n\n",
+    "median_s": 0.18672826600000003,
+    "mean_s": 0.1964461808,
+    "stddev_s": 0.037229581735837375,
+    "runs": 10
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.11268335103522986,
+    "rss_mb": 38.125,
+    "stderr": "",
+    "median_s": 0.0591945675,
+    "mean_s": 0.06045117530000001,
+    "stddev_s": 0.02246497440907583,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 8.608041527972091,
+    "rss_mb": 370.58984375,
+    "stderr": "",
+    "median_s": 8.190422253,
+    "mean_s": 8.136370316666667,
+    "stddev_s": 0.31828241844800065,
+    "runs": 3
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.20288309099851176,
+    "rss_mb": 127.6328125,
+    "stderr": "",
+    "median_s": 0.20500523400000004,
+    "mean_s": 0.21761389280000004,
+    "stddev_s": 0.03291041531435307,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.08921639202162623,
+    "rss_mb": 29.5,
+    "stderr": "",
+    "median_s": 0.0995091575,
+    "mean_s": 0.0998383306,
+    "stddev_s": 0.002211451796155395,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.09114754997426644,
+    "rss_mb": 23.11328125,
+    "stderr": "",
+    "median_s": 0.1510292735,
+    "mean_s": 0.14959695970000003,
+    "stddev_s": 0.047824809211441936,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.020043189986608922,
+    "rss_mb": 26.125,
+    "stderr": "",
+    "median_s": 0.018436259500000003,
+    "mean_s": 0.021291035500000003,
+    "stddev_s": 0.009161756552871924,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.010444118990562856,
+    "rss_mb": 6.625,
+    "stderr": "",
+    "median_s": 0.007745321500000001,
+    "mean_s": 0.0115131064,
+    "stddev_s": 0.011815305070074878,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.021287140029016882,
+    "rss_mb": 28.0,
+    "stderr": "",
+    "median_s": 0.0179057085,
+    "mean_s": 0.0226910217,
+    "stddev_s": 0.016362282121332235,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.009564042964484543,
+    "rss_mb": 7.875,
+    "stderr": "",
+    "median_s": 0.0088019545,
+    "mean_s": 0.015373518499999999,
+    "stddev_s": 0.01499418763050944,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.024538510013371706,
+    "rss_mb": 31.875,
+    "stderr": "",
+    "median_s": 0.0213020075,
+    "mean_s": 0.0350776042,
+    "stddev_s": 0.024249689984072283,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.016043438052292913,
+    "rss_mb": 7.65234375,
+    "stderr": "",
+    "median_s": 0.013634274500000002,
+    "mean_s": 0.020806032600000003,
+    "stddev_s": 0.015356927272152555,
+    "runs": 10
+   }
+  }
+ }
+}

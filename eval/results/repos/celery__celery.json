@@ -1,0 +1,216 @@
+{
+ "category": "python",
+ "url": "https://github.com/celery/celery",
+ "commit": "0e500e09c40ad4fde502b5f3c9c45914fcee4e5c",
+ "name": "celery/celery",
+ "languages": {
+  "Autoconf": 1,
+  "BASH": 3,
+  "Batch": 3,
+  "Dockerfile": 2,
+  "Forge Config": 1,
+  "HTML": 4,
+  "INI": 1,
+  "JSON": 1,
+  "Makefile": 2,
+  "Markdown": 1,
+  "Pan": 1,
+  "Python": 462,
+  "ReStructuredText": 246,
+  "Shell": 8,
+  "SVG": 3,
+  "Plain Text": 61,
+  "TOML": 1,
+  "YAML": 7,
+  "Zsh": 1
+ },
+ "code_lines": 153409,
+ "has_js": false,
+ "has_py": true,
+ "config_files": {
+  "flake8": [
+   "setup.cfg [flake8]"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09140628902241588,
+    "rss_mb": 34.875,
+    "stderr": "",
+    "median_s": 0.0998137915,
+    "mean_s": 0.0998472091,
+    "stddev_s": 0.03146469074181423,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.6763485199771821,
+    "rss_mb": 96.81640625,
+    "stderr": "",
+    "median_s": 1.611078588,
+    "mean_s": 1.6263852662000002,
+    "stddev_s": 0.11917639370895217,
+    "runs": 5
+   },
+   "ruff format": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.564230682037305,
+    "rss_mb": 69.0625,
+    "stderr": "",
+    "median_s": 1.509285596,
+    "mean_s": 1.5610742748,
+    "stddev_s": 0.08945393629326254,
+    "runs": 5
+   },
+   "black": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 63.29322721000062,
+    "rss_mb": 88.68359375,
+    "stderr": "",
+    "median_s": 63.29322721000062,
+    "mean_s": 63.29322721000062,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.5907412590458989,
+    "rss_mb": 79.5,
+    "stderr": "",
+    "median_s": 0.499659583,
+    "mean_s": 0.5194185412000001,
+    "stddev_s": 0.05191413157500639,
+    "runs": 5
+   },
+   "ruff check": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.5866678869933821,
+    "rss_mb": 55.45703125,
+    "stderr": "",
+    "median_s": 0.41908576900000005,
+    "mean_s": 0.4403054838000001,
+    "stddev_s": 0.04331404429032576,
+    "runs": 5
+   },
+   "flake8": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 12.88293911702931,
+    "rss_mb": 39.6484375,
+    "stderr": "",
+    "median_s": 12.88293911702931,
+    "mean_s": 12.88293911702931,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.3784197469940409,
+    "rss_mb": 33.375,
+    "stderr": "",
+    "median_s": 0.385795616,
+    "mean_s": 0.35984303,
+    "stddev_s": 0.04228939028542626,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.3845910049858503,
+    "rss_mb": 23.5,
+    "stderr": "",
+    "median_s": 0.34928475800000003,
+    "mean_s": 0.3486975036,
+    "stddev_s": 0.04590578157801918,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.024729543016292155,
+    "rss_mb": 26.375,
+    "stderr": "",
+    "median_s": 0.022155761000000003,
+    "mean_s": 0.04293886940000001,
+    "stddev_s": 0.031116038370805812,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.05044314102269709,
+    "rss_mb": 6.625,
+    "stderr": "",
+    "median_s": 0.0082385375,
+    "mean_s": 0.012607880499999998,
+    "stddev_s": 0.013160802122625895,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.05379228194942698,
+    "rss_mb": 28.75,
+    "stderr": "",
+    "median_s": 0.018745226000000004,
+    "mean_s": 0.030681735199999997,
+    "stddev_s": 0.019961036888455325,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0103792340378277,
+    "rss_mb": 8.375,
+    "stderr": "",
+    "median_s": 0.008871361500000001,
+    "mean_s": 0.011602125000000001,
+    "stddev_s": 0.009139304240234472,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02442000899463892,
+    "rss_mb": 33.625,
+    "stderr": "",
+    "median_s": 0.0245767275,
+    "mean_s": 0.0408590179,
+    "stddev_s": 0.023553709920056527,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07736190903233364,
+    "rss_mb": 7.10546875,
+    "stderr": "",
+    "median_s": 0.0497991085,
+    "mean_s": 0.050265106200000007,
+    "stddev_s": 0.03348676474996719,
+    "runs": 10
+   }
+  }
+ }
+}

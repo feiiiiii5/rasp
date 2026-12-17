@@ -1,0 +1,153 @@
+{
+ "category": "go",
+ "url": "https://github.com/spf13/cobra",
+ "commit": "27be41434d8149d6d08273b751ec070ad9bf6479",
+ "name": "spf13/cobra",
+ "languages": {
+  "Go": 36,
+  "Makefile": 1,
+  "Markdown": 17,
+  "Plain Text": 1
+ },
+ "code_lines": 13413,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.025802855961956084,
+    "rss_mb": 29.375,
+    "stderr": "",
+    "median_s": 0.046143034,
+    "mean_s": 0.0507568943,
+    "stddev_s": 0.03430433855096329,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09927984396927059,
+    "rss_mb": 36.375,
+    "stderr": "",
+    "median_s": 0.07852051900000001,
+    "mean_s": 0.06956415090000001,
+    "stddev_s": 0.030204064912648508,
+    "runs": 10
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07537772500654683,
+    "rss_mb": 31.125,
+    "stderr": "warning: No Python files found under the given path(s)\n",
+    "median_s": 0.0818617335,
+    "mean_s": 0.0608755827,
+    "stddev_s": 0.0349895488251782,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.029033322003670037,
+    "rss_mb": 28.5,
+    "stderr": "",
+    "median_s": 0.100409173,
+    "mean_s": 0.09840841780000001,
+    "stddev_s": 0.0059783974543393004,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.1105214690323919,
+    "rss_mb": 22.25,
+    "stderr": "",
+    "median_s": 0.0985166895,
+    "mean_s": 0.0995736166,
+    "stddev_s": 0.036878571424536995,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.019005470967385918,
+    "rss_mb": 25.75,
+    "stderr": "",
+    "median_s": 0.044484428500000006,
+    "mean_s": 0.04872766170000001,
+    "stddev_s": 0.03419322342420949,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.009620167023967952,
+    "rss_mb": 6.625,
+    "stderr": "",
+    "median_s": 0.0078063965,
+    "mean_s": 0.0193420908,
+    "stddev_s": 0.025390418158410213,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08014247298706323,
+    "rss_mb": 27.0,
+    "stderr": "",
+    "median_s": 0.01670968,
+    "mean_s": 0.03952555380000001,
+    "stddev_s": 0.031334729948314884,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.009291994967497885,
+    "rss_mb": 6.875,
+    "stderr": "",
+    "median_s": 0.0065225475,
+    "mean_s": 0.009285673900000001,
+    "stddev_s": 0.00887846805524039,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.059929982002358884,
+    "rss_mb": 30.5,
+    "stderr": "",
+    "median_s": 0.0220155465,
+    "mean_s": 0.0386170066,
+    "stddev_s": 0.028434931721987317,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.008725263993255794,
+    "rss_mb": 5.859375,
+    "stderr": "",
+    "median_s": 0.006799669500000001,
+    "mean_s": 0.0108550525,
+    "stddev_s": 0.01309184618500247,
+    "runs": 10
+   }
+  }
+ }
+}

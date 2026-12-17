@@ -1,0 +1,212 @@
+{
+ "category": "docs",
+ "url": "https://github.com/reactjs/react.dev",
+ "commit": "3d9862bce9612a3aefb110d6e1f623e907e8bce2",
+ "name": "reactjs/react.dev",
+ "languages": {
+  "CSS": 4,
+  "HTML": 1,
+  "JavaScript": 42,
+  "JSON": 9,
+  "Markdown": 241,
+  "SVG": 10,
+  "Plain Text": 1,
+  "TSX": 110,
+  "TypeScript": 10,
+  "XML": 1
+ },
+ "code_lines": 64026,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "prettier": [
+   ".prettierrc",
+   ".prettierignore"
+  ],
+  "eslint": [
+   ".eslintignore",
+   ".eslintrc"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.29224964597960934,
+    "rss_mb": 35.0,
+    "stderr": "",
+    "median_s": 0.29905101450000005,
+    "mean_s": 0.2906545693,
+    "stddev_s": 0.08280720713671304,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.892113342997618,
+    "rss_mb": 71.25,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/reactjs__react.dev: option `parser` is not supported and was ignored\n",
+    "median_s": 0.799537472,
+    "mean_s": 0.8207749268000001,
+    "stddev_s": 0.14814439882576133,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 35.13325565302512,
+    "rss_mb": 392.328125,
+    "stderr": "rc/components/Layout/getRouteMeta.tsx\n[warn] src/components/MDX/Sandpack/sandpack-rsc/sandbox-code/src/rsc-client.js\n[warn] src/components/MDX/Sandpack/sandpack-rsc/sandbox-code/src/worker-bundle.dist.js\n[warn] src/styles/index.css\n[warn] src/styles/sandpack.css\n[warn] src/utils/forwardRefWithAs.tsx\n[warn] tsconfig.json\n[warn] Code style issues found in 42 files. Run Prettier with --write to fix.\n",
+    "median_s": 35.13325565302512,
+    "mean_s": 35.13325565302512,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.8078824899857864,
+    "rss_mb": 175.046875,
+    "stderr": "lude\":\u00b7[\"node_modules\"]\n    42 36 \u2502   }\n    43 37 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 516.\nChecked 441 files in 1384ms. No fixes applied.\nFound 532 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 2.121042321,
+    "mean_s": 2.2198771396000003,
+    "stddev_s": 0.3385335831818261,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.2889010710059665,
+    "rss_mb": 39.625,
+    "stderr": "",
+    "median_s": 0.29699731250000005,
+    "mean_s": 0.29970797670000004,
+    "stddev_s": 0.09712986488646135,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 28.281574109976646,
+    "rss_mb": 617.53515625,
+    "stderr": "(node:619081) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+    "median_s": 28.281574109976646,
+    "mean_s": 28.281574109976646,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.304783345956821,
+    "rss_mb": 137.66015625,
+    "stderr": "",
+    "median_s": 0.3010845255,
+    "mean_s": 0.31141486279999997,
+    "stddev_s": 0.04542003303055615,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.42732945701573044,
+    "rss_mb": 33.375,
+    "stderr": "",
+    "median_s": 0.4479017015000001,
+    "mean_s": 0.44795821150000004,
+    "stddev_s": 0.042730250336088224,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.41453387500951067,
+    "rss_mb": 26.3359375,
+    "stderr": "",
+    "median_s": 0.593438719,
+    "mean_s": 0.5896630028000001,
+    "stddev_s": 0.08774977471806893,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08241433696821332,
+    "rss_mb": 26.375,
+    "stderr": "",
+    "median_s": 0.0889713465,
+    "mean_s": 0.077322891,
+    "stddev_s": 0.030275411779688073,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.012343396025244147,
+    "rss_mb": 6.875,
+    "stderr": "",
+    "median_s": 0.0126142805,
+    "mean_s": 0.0315647921,
+    "stddev_s": 0.03212928272047938,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.021058543992694467,
+    "rss_mb": 28.5,
+    "stderr": "",
+    "median_s": 0.07353184800000001,
+    "mean_s": 0.059046606099999996,
+    "stddev_s": 0.03337070321121025,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08850525703746825,
+    "rss_mb": 8.25,
+    "stderr": "",
+    "median_s": 0.010193488,
+    "mean_s": 0.0308513672,
+    "stddev_s": 0.03385620042719589,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09794079803396016,
+    "rss_mb": 34.125,
+    "stderr": "",
+    "median_s": 0.0982449455,
+    "mean_s": 0.0914843762,
+    "stddev_s": 0.022092267349138807,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08822767098899931,
+    "rss_mb": 9.50390625,
+    "stderr": "",
+    "median_s": 0.0981140855,
+    "mean_s": 0.09849086750000002,
+    "stddev_s": 0.03441634495213763,
+    "runs": 10
+   }
+  }
+ }
+}

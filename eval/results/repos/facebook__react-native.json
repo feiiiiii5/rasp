@@ -1,0 +1,276 @@
+{
+ "category": "react-native",
+ "url": "https://github.com/facebook/react-native",
+ "commit": "8d7ae46ce8496dd7b2bbf7a2ba42979a12c890e9",
+ "name": "facebook/react-native",
+ "languages": {
+  "GNU Style Assembly": 12,
+  "Autoconf": 1,
+  "Batch": 3,
+  "C": 1,
+  "C Header": 1445,
+  "CMake": 149,
+  "C++": 713,
+  "CSS": 2,
+  "HTML": 12,
+  "Java": 15,
+  "JavaScript": 2517,
+  "JSON": 83,
+  "Kotlin": 1061,
+  "Markdown": 301,
+  "Module-Definition": 1,
+  "Objective-C": 88,
+  "Objective-C++": 279,
+  "Pan": 1,
+  "Prolog": 4,
+  "Python": 54,
+  "Ruby": 51,
+  "Shell": 33,
+  "SVG": 279,
+  "Swift": 6,
+  "TOML": 2,
+  "TSX": 10,
+  "TypeScript": 120,
+  "Xcode Config": 1,
+  "XML": 260,
+  "YAML": 15
+ },
+ "code_lines": 852789,
+ "has_js": true,
+ "has_py": true,
+ "config_files": {
+  "prettier": [
+   ".prettierignore",
+   ".prettierrc.js",
+   "private/helloworld/.prettierrc.js"
+  ],
+  "eslint": [
+   ".eslintrc.js",
+   ".eslintignore",
+   "packages/rn-tester/.eslintrc",
+   "private/core-cli-utils/.eslintrc.json"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.5045995189575478,
+    "rss_mb": 49.375,
+    "stderr": "",
+    "median_s": 0.589420426,
+    "mean_s": 0.5830065452000002,
+    "stddev_s": 0.07316400618979087,
+    "runs": 5
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.8999482350191101,
+    "rss_mb": 74.125,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/facebook__react-native/private/helloworld: option `parser` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/facebook__react-native: option `parser` is not supported and was ignored\n",
+    "median_s": 0.99982665,
+    "mean_s": 0.9756341034,
+    "stddev_s": 0.10742499498162039,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 190.39203476300463,
+    "rss_mb": 485.0546875,
+    "stderr": "age/__test_utils__/resources/RawPropsKey.cpp.functions.json\n[warn] private/react-native-fantom/runner/coverage/__test_utils__/resources/RawPropsKey.cpp.json\n[warn] private/react-native-fantom/runner/coverage/__test_utils__/resources/RawPropsKey.cpp.lcov.json\n[warn] scripts/js-api/build-types/templates/api-extractor.json\n[warn] Code style issues found in 35 files. Run Prettier with --write to fix.\n",
+    "median_s": 190.39203476300463,
+    "mean_s": 190.39203476300463,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 6.206807061971631,
+    "rss_mb": 531.51953125,
+    "stderr": "-UNNAMED\",\n  25 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 43095.\nChecked 3254 files in 5s. No fixes applied.\nFound 41499 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 6.912809442,
+    "mean_s": 7.0684294130000005,
+    "stddev_s": 0.38103773093709614,
+    "runs": 3
+   },
+   "ruff format": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.4878025020007044,
+    "rss_mb": 17.88671875,
+    "stderr": "",
+    "median_s": 0.11580456850000001,
+    "mean_s": 0.1385346314,
+    "stddev_s": 0.03859748292847193,
+    "runs": 10
+   },
+   "black": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 39.40627350599971,
+    "rss_mb": 36.328125,
+    "stderr": "",
+    "median_s": 39.40627350599971,
+    "mean_s": 39.40627350599971,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.700026324018836,
+    "rss_mb": 55.25,
+    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n",
+    "median_s": null
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 107.59345551399747,
+    "rss_mb": 1708.14453125,
+    "stderr": "(node:459859) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+    "median_s": 107.59345551399747,
+    "mean_s": 107.59345551399747,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.6920348829589784,
+    "rss_mb": 179.26171875,
+    "stderr": "",
+    "median_s": 0.511113527,
+    "mean_s": 0.5210095378,
+    "stddev_s": 0.06863765278784155,
+    "runs": 5
+   },
+   "ruff check": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.11851844395278022,
+    "rss_mb": 23.10546875,
+    "stderr": "",
+    "median_s": 0.1464821515,
+    "mean_s": 0.15021500540000002,
+    "stddev_s": 0.04264652779778756,
+    "runs": 10
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.6954054789966904,
+    "rss_mb": 22.16015625,
+    "stderr": "",
+    "median_s": 2.700648813,
+    "mean_s": 2.6785963741999996,
+    "stddev_s": 0.12178544331504743,
+    "runs": 5
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.7197104080114514,
+    "rss_mb": 45.02734375,
+    "stderr": "",
+    "median_s": 2.504802774,
+    "mean_s": 2.6180942428,
+    "stddev_s": 0.3559557594309683,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 18.902385571040213,
+    "rss_mb": 32.1640625,
+    "stderr": "",
+    "median_s": 18.902385571040213,
+    "mean_s": 18.902385571040213,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.18039565096842125,
+    "rss_mb": 37.375,
+    "stderr": "",
+    "median_s": 0.20695567450000002,
+    "mean_s": 0.22105280940000002,
+    "stddev_s": 0.051471953798775026,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.19798128900583833,
+    "rss_mb": 15.0,
+    "stderr": "",
+    "median_s": 0.19904836750000002,
+    "mean_s": 0.199051996,
+    "stddev_s": 0.007177779716577261,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.18799003696767613,
+    "rss_mb": 33.125,
+    "stderr": "",
+    "median_s": 0.099852851,
+    "mean_s": 0.0999112172,
+    "stddev_s": 0.0012181479570011922,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10467738599982113,
+    "rss_mb": 12.75,
+    "stderr": "",
+    "median_s": 0.096880717,
+    "mean_s": 0.08967213430000001,
+    "stddev_s": 0.02290867434681872,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.4021748820086941,
+    "rss_mb": 49.0,
+    "stderr": "",
+    "median_s": 0.350584236,
+    "mean_s": 0.34846680780000006,
+    "stddev_s": 0.04174588252244083,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.8957474969793111,
+    "rss_mb": 18.2734375,
+    "stderr": "",
+    "median_s": 0.8151195320000001,
+    "mean_s": 0.83778792,
+    "stddev_s": 0.0465643844620349,
+    "runs": 5
+   }
+  }
+ }
+}

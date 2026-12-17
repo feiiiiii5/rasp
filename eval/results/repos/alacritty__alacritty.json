@@ -1,0 +1,160 @@
+{
+ "category": "rust",
+ "url": "https://github.com/alacritty/alacritty",
+ "commit": "3eb15387addf2861e07fbc02c3aa628725199333",
+ "name": "alacritty/alacritty",
+ "languages": {
+  "BASH": 1,
+  "Fish": 1,
+  "GLSL": 6,
+  "JSON": 135,
+  "Makefile": 1,
+  "Markdown": 7,
+  "Rust": 88,
+  "Shell": 4,
+  "SVG": 6,
+  "TOML": 6,
+  "XML": 1
+ },
+ "code_lines": 29486,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {},
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.21322454401524737,
+    "rss_mb": 40.875,
+    "stderr": "",
+    "median_s": 0.1961217425,
+    "mean_s": 0.1941219705,
+    "stddev_s": 0.08473545847212341,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 7.010043443005998,
+    "rss_mb": 1172.90234375,
+    "stderr": "",
+    "median_s": 6.6337414500000005,
+    "mean_s": 6.737217040333334,
+    "stddev_s": 0.29982732575520293,
+    "runs": 3
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08772565302206203,
+    "rss_mb": 31.25,
+    "stderr": "warning: No Python files found under the given path(s)\n",
+    "median_s": 0.0996111495,
+    "mean_s": 0.0901420717,
+    "stddev_s": 0.024377433049122592,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 3.398687217035331,
+    "rss_mb": 67.125,
+    "stderr": "",
+    "median_s": 3.593853558,
+    "mean_s": 3.5198648882,
+    "stddev_s": 0.19213800918050172,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 3.7734416789608076,
+    "rss_mb": 55.234375,
+    "stderr": "",
+    "median_s": 4.2933676720000005,
+    "mean_s": 4.219662287,
+    "stddev_s": 0.40344324189351466,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.40171835297951475,
+    "rss_mb": 131.125,
+    "stderr": "",
+    "median_s": 0.314537559,
+    "mean_s": 0.3417744973,
+    "stddev_s": 0.058828476877551966,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.21381453302456066,
+    "rss_mb": 75.0,
+    "stderr": "",
+    "median_s": 0.2853208655,
+    "mean_s": 0.2605373608,
+    "stddev_s": 0.04298397174500345,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.021429168002214283,
+    "rss_mb": 27.625,
+    "stderr": "",
+    "median_s": 0.07595557700000001,
+    "mean_s": 0.05952248189999999,
+    "stddev_s": 0.034822611355510694,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02283478301251307,
+    "rss_mb": 7.375,
+    "stderr": "",
+    "median_s": 0.0094743845,
+    "mean_s": 0.0219787321,
+    "stddev_s": 0.027117806195176796,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.47043270495487377,
+    "rss_mb": 68.75,
+    "stderr": "",
+    "median_s": 0.482683536,
+    "mean_s": 0.4593757639000001,
+    "stddev_s": 0.044083531518201366,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.4763031309703365,
+    "rss_mb": 45.01171875,
+    "stderr": "",
+    "median_s": 0.49424777000000003,
+    "mean_s": 0.4814807057,
+    "stddev_s": 0.03548387570188838,
+    "runs": 10
+   }
+  }
+ }
+}

@@ -1,0 +1,168 @@
+{
+ "category": "go",
+ "url": "https://github.com/junegunn/fzf",
+ "commit": "22bf713b9a5bfebcb22c37125ee4672b1e125310",
+ "name": "junegunn/fzf",
+ "languages": {
+  "GNU Style Assembly": 2,
+  "BASH": 5,
+  "Dockerfile": 1,
+  "Fish": 3,
+  "Go": 92,
+  "Makefile": 1,
+  "Markdown": 8,
+  "Nushell": 3,
+  "PowerShell": 1,
+  "Ruby": 11,
+  "Shell": 4,
+  "Plain Text": 1,
+  "TOML": 1,
+  "Vim Script": 1,
+  "Zsh": 2
+ },
+ "code_lines": 44167,
+ "has_js": false,
+ "has_py": false,
+ "config_files": {
+  "typos": [
+   "typos.toml"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02379944099811837,
+    "rss_mb": 31.0,
+    "stderr": "",
+    "median_s": 0.078016213,
+    "mean_s": 0.058324930399999995,
+    "stddev_s": 0.03076580905800576,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.10074708500178531,
+    "rss_mb": 38.875,
+    "stderr": "",
+    "median_s": 0.09358319749999999,
+    "mean_s": 0.09157924340000001,
+    "stddev_s": 0.048258609602699884,
+    "runs": 10
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02136688301106915,
+    "rss_mb": 31.125,
+    "stderr": "warning: No Python files found under the given path(s)\n",
+    "median_s": 0.041636597500000004,
+    "mean_s": 0.047974281900000006,
+    "stddev_s": 0.0319695618728116,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.08918558398727328,
+    "rss_mb": 29.25,
+    "stderr": "",
+    "median_s": 0.2054479715,
+    "mean_s": 0.21838798100000006,
+    "stddev_s": 0.04080144811352217,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.2183977430104278,
+    "rss_mb": 22.375,
+    "stderr": "",
+    "median_s": 0.20661317,
+    "mean_s": 0.2214389041,
+    "stddev_s": 0.06773648266067192,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10330575401894748,
+    "rss_mb": 25.875,
+    "stderr": "",
+    "median_s": 0.018003642,
+    "mean_s": 0.04315940020000001,
+    "stddev_s": 0.03580192978866817,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.007406899007037282,
+    "rss_mb": 6.5,
+    "stderr": "",
+    "median_s": 0.006116698,
+    "mean_s": 0.012034271400000001,
+    "stddev_s": 0.018582402388818055,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06394560699118301,
+    "rss_mb": 26.625,
+    "stderr": "",
+    "median_s": 0.04602128700000001,
+    "mean_s": 0.0491960194,
+    "stddev_s": 0.035205915298689716,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07380890700733289,
+    "rss_mb": 7.0,
+    "stderr": "",
+    "median_s": 0.006387661500000001,
+    "mean_s": 0.012023189100000001,
+    "stddev_s": 0.017886860404958408,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07021862803958356,
+    "rss_mb": 31.375,
+    "stderr": "",
+    "median_s": 0.0889901645,
+    "mean_s": 0.0899219205,
+    "stddev_s": 0.06082222233273569,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.19601110403891653,
+    "rss_mb": 6.5859375,
+    "stderr": "",
+    "median_s": 0.1022646685,
+    "mean_s": 0.11001813590000001,
+    "stddev_s": 0.06449444259722967,
+    "runs": 10
+   }
+  }
+ }
+}

@@ -1,0 +1,269 @@
+{
+ "category": "js",
+ "url": "https://github.com/shadcn-ui/ui",
+ "commit": "a934a52d241f9c6648a153680ea52bd13eb924a1",
+ "name": "shadcn-ui/ui",
+ "languages": {
+  "Astro": 4,
+  "CSS": 71,
+  "Dockerfile": 3,
+  "HTML": 5,
+  "JavaScript": 116,
+  "JSON": 1033,
+  "JSX": 1,
+  "Markdown": 69,
+  "MDX": 387,
+  "Shell": 2,
+  "SQL": 1,
+  "SVG": 15,
+  "Plain Text": 3,
+  "TOML": 2,
+  "TSX": 3831,
+  "TypeScript": 643,
+  "YAML": 27
+ },
+ "code_lines": 766052,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "eslint": [
+   ".eslintrc.json",
+   ".eslintignore",
+   "templates/start-app/eslint.config.js",
+   "templates/astro-monorepo/packages/ui/eslint.config.js",
+   "templates/astro-monorepo/apps/web/eslint.config.js",
+   "templates/vite-monorepo/packages/ui/eslint.config.js",
+   "templates/vite-monorepo/apps/web/eslint.config.js",
+   "templates/start-monorepo/packages/ui/eslint.config.js",
+   "templates/start-monorepo/packages/ui/eslint.config.ts",
+   "templates/start-monorepo/apps/web/eslint.config.js",
+   "templates/next-app/eslint.config.mjs",
+   "templates/astro-app/eslint.config.js",
+   "templates/next-monorepo/.eslintrc.js",
+   "templates/next-monorepo/packages/ui/eslint.config.js",
+   "templates/next-monorepo/apps/web/eslint.config.js",
+   "templates/vite-app/eslint.config.js",
+   "packages/tests/.eslintignore",
+   "packages/tests/fixtures/vite-app/eslint.config.js",
+   "packages/registry/test/fixtures/frameworks/t3-pages/.eslintrc.cjs",
+   "packages/registry/test/fixtures/frameworks/vite/eslint.config.js",
+   "packages/registry/test/fixtures/frameworks/remix-indie-stack/.eslintrc.js",
+   "packages/registry/test/fixtures/frameworks/remix-indie-stack/cypress/.eslintrc.js",
+   "packages/registry/test/fixtures/vite-with-tailwind/.eslintrc.cjs",
+   "apps/v4/eslint.config.mjs"
+  ],
+  "prettier": [
+   ".prettierignore",
+   "prettier.config.cjs",
+   "templates/react-router-app/.prettierrc",
+   "templates/react-router-app/.prettierignore",
+   "templates/start-app/.prettierrc",
+   "templates/start-app/.prettierignore",
+   "templates/astro-monorepo/.prettierrc",
+   "templates/astro-monorepo/.prettierignore",
+   "templates/vite-monorepo/.prettierrc",
+   "templates/vite-monorepo/.prettierignore",
+   "templates/start-monorepo/.prettierrc",
+   "templates/start-monorepo/.prettierignore",
+   "templates/next-app/.prettierrc",
+   "templates/next-app/.prettierignore",
+   "templates/astro-app/.prettierrc",
+   "templates/astro-app/.prettierignore",
+   "templates/next-monorepo/.prettierrc",
+   "templates/next-monorepo/.prettierignore",
+   "templates/vite-app/.prettierrc",
+   "templates/vite-app/.prettierignore",
+   "templates/react-router-monorepo/.prettierrc",
+   "templates/react-router-monorepo/.prettierignore",
+   "packages/shadcn/.prettierignore",
+   "packages/tests/.prettierignore",
+   "packages/registry/.prettierignore",
+   "packages/registry/test/fixtures/frameworks/remix-indie-stack/.prettierignore",
+   "packages/registry/test/fixtures/frameworks/remix-indie-stack/prettier.config.js",
+   "packages/registry/test/fixtures/frameworks/t3-app/prettier.config.js",
+   "apps/v4/.prettierignore",
+   "apps/v4/package.json [prettier]"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.2911766089964658,
+    "rss_mb": 39.375,
+    "stderr": "",
+    "median_s": 0.2939340115,
+    "mean_s": 0.2705744081,
+    "stddev_s": 0.041434499144354854,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.8106654289877042,
+    "rss_mb": 133.625,
+    "stderr": "ugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/shadcn-ui__ui: option `tailwindFunctions` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/shadcn-ui__ui: option `tailwindStylesheet` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/shadcn-ui__ui: prettier option `plugins` is not supported and was ignored\n",
+    "median_s": 0.997898806,
+    "mean_s": 1.0360281704000003,
+    "stddev_s": 0.19950846134225872,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.8853187380009331,
+    "rss_mb": 74.8046875,
+    "stderr": "[error] Cannot find package '@ianvs/prettier-plugin-sort-imports' imported from $RASP_EVAL_CACHE/repos/shadcn-ui__ui/noop.js\n",
+    "median_s": 0.7889584730000001,
+    "mean_s": 0.75673666,
+    "stddev_s": 0.11903806293433548,
+    "runs": 5
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 3.679732786025852,
+    "rss_mb": 308.89453125,
+    "stderr": "ules\"]\n    20 20 \u2502   }\n    21 21 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 9380.\nChecked 5826 files in 2s. No fixes applied.\nFound 9375 errors.\nFound 2 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 2.823761297,
+    "mean_s": 2.8581628399999994,
+    "stddev_s": 0.08074548236115113,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.46794981899438426,
+    "rss_mb": 84.0,
+    "stderr": "",
+    "median_s": 0.49731571250000006,
+    "mean_s": 0.49933896010000006,
+    "stddev_s": 0.0055430160649298935,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 145.46018385700881,
+    "rss_mb": 858.55859375,
+    "stderr": "(node:222501) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+    "median_s": 145.46018385700881,
+    "mean_s": 145.46018385700881,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.6956451699952595,
+    "rss_mb": 203.359375,
+    "stderr": "",
+    "median_s": 0.5969249200000001,
+    "mean_s": 0.9604526306000001,
+    "stddev_s": 0.9254057990573771,
+    "runs": 5
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.4654187590349466,
+    "rss_mb": 38.75,
+    "stderr": "",
+    "median_s": 1.521717773,
+    "mean_s": 1.5267163498,
+    "stddev_s": 0.09528960099174852,
+    "runs": 5
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 1.2095996019779705,
+    "rss_mb": 27.546875,
+    "stderr": "",
+    "median_s": 1.511884099,
+    "mean_s": 1.4788809162,
+    "stddev_s": 0.1355296861800311,
+    "runs": 5
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09103377297287807,
+    "rss_mb": 28.875,
+    "stderr": "",
+    "median_s": 0.099783118,
+    "mean_s": 0.0999510155,
+    "stddev_s": 0.002149132167854905,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07627317000878975,
+    "rss_mb": 8.75,
+    "stderr": "",
+    "median_s": 0.09027896600000002,
+    "mean_s": 0.07032618780000002,
+    "stddev_s": 0.03421657026744136,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06998876604484394,
+    "rss_mb": 31.75,
+    "stderr": "",
+    "median_s": 0.0498977815,
+    "mean_s": 0.0515590557,
+    "stddev_s": 0.031373407380296994,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06981358700431883,
+    "rss_mb": 12.125,
+    "stderr": "",
+    "median_s": 0.012008535,
+    "mean_s": 0.029964181200000006,
+    "stddev_s": 0.02974963009849026,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10259249794762582,
+    "rss_mb": 42.875,
+    "stderr": "",
+    "median_s": 0.18230781350000003,
+    "mean_s": 0.16098334009999998,
+    "stddev_s": 0.038910847316796913,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.4058381220092997,
+    "rss_mb": 17.0546875,
+    "stderr": "",
+    "median_s": 0.3900932395,
+    "mean_s": 0.3692294791000001,
+    "stddev_s": 0.039674219263379974,
+    "runs": 10
+   }
+  }
+ }
+}

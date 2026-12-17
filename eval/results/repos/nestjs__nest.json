@@ -1,0 +1,226 @@
+{
+ "category": "js",
+ "url": "https://github.com/nestjs/nest",
+ "commit": "f91d8be8b4ea8e2d2bb1746ed9f64cd138c79722",
+ "name": "nestjs/nest",
+ "languages": {
+  "GraphQL": 8,
+  "Handlebars": 2,
+  "HTML": 4,
+  "JavaScript": 11,
+  "JSON": 250,
+  "Markdown": 45,
+  "Pan": 5,
+  "Protocol Buffers": 14,
+  "Shell": 4,
+  "SQL": 6,
+  "SVG": 1,
+  "Plain Text": 3,
+  "TypeScript": 2387,
+  "YAML": 11
+ },
+ "code_lines": 272842,
+ "has_js": true,
+ "has_py": false,
+ "config_files": {
+  "prettier": [
+   ".prettierrc",
+   ".prettierignore",
+   "sample/31-graphql-federation-code-first/posts-application/.prettierrc",
+   "sample/31-graphql-federation-code-first/users-application/.prettierrc",
+   "sample/31-graphql-federation-code-first/gateway/.prettierrc",
+   "sample/30-event-emitter/.prettierrc",
+   "sample/25-dynamic-modules/.prettierrc",
+   "sample/27-scheduling/.prettierrc",
+   "sample/26-queues/.prettierrc",
+   "sample/28-sse/.prettierrc",
+   "sample/32-graphql-federation-schema-first/posts-application/.prettierrc",
+   "sample/32-graphql-federation-schema-first/users-application/.prettierrc",
+   "sample/32-graphql-federation-schema-first/gateway/.prettierrc"
+  ],
+  "oxlint": [
+   ".oxlintrc.json"
+  ]
+ },
+ "commands": {
+  "check": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09358395601157099,
+    "rss_mb": 34.25,
+    "stderr": "",
+    "median_s": 0.107875368,
+    "mean_s": 0.140256828,
+    "stddev_s": 0.0450810120890828,
+    "runs": 10
+   }
+  },
+  "fmt": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.6077118200482801,
+    "rss_mb": 83.375,
+    "stderr": "",
+    "median_s": 0.5855129330000001,
+    "mean_s": 0.5588330192,
+    "stddev_s": 0.043297956541755125,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 108.81280361698009,
+    "rss_mb": 457.50390625,
+    "stderr": "l.json\n[warn] sample/38-webhooks/drizzle/meta/0000_snapshot.json\n[warn] sample/38-webhooks/drizzle/meta/0001_snapshot.json\n[warn] sample/38-webhooks/README.md\n[warn] sample/38-webhooks/tsconfig.json\n[warn] sample/39-file-storage/README.md\n[warn] sample/39-file-storage/tsconfig.json\n[warn] tools/benchmarks/tsconfig.json\n[warn] Code style issues found in 222 files. Run Prettier with --write to fix.\n",
+    "median_s": 108.81280361698009,
+    "mean_s": 108.81280361698009,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.7423644189839251,
+    "rss_mb": 172.9609375,
+    "stderr": "pescriptSource()],\n    66 66 \u2502   });\n    67 67 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 3606.\nChecked 2726 files in 1288ms. No fixes applied.\nFound 3345 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 1.856190784,
+    "mean_s": 1.8147783642,
+    "stddev_s": 0.11071630816833737,
+    "runs": 5
+   }
+  },
+  "lint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.40020167600596324,
+    "rss_mb": 65.875,
+    "stderr": "",
+    "median_s": 0.325970784,
+    "mean_s": 0.3323771114,
+    "stddev_s": 0.05758614435495081,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 82.49551695998525,
+    "rss_mb": 686.58984375,
+    "stderr": "",
+    "median_s": 82.49551695998525,
+    "mean_s": 82.49551695998525,
+    "stddev_s": null,
+    "runs": 1
+   },
+   "oxlint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.37966992397559807,
+    "rss_mb": 175.72265625,
+    "stderr": "",
+    "median_s": 0.40219491500000004,
+    "mean_s": 0.4003681814000001,
+    "stddev_s": 0.038442673952945414,
+    "runs": 10
+   }
+  },
+  "spell": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.3971338299452327,
+    "rss_mb": 33.375,
+    "stderr": "",
+    "median_s": 0.41077276700000004,
+    "mean_s": 0.44924037550000007,
+    "stddev_s": 0.06251050845972181,
+    "runs": 10
+   },
+   "typos": {
+    "exit": 2,
+    "status": "ok",
+    "probe_s": 0.47788693296024576,
+    "rss_mb": 23.7421875,
+    "stderr": "",
+    "median_s": 0.48959503700000007,
+    "mean_s": 0.46951663730000004,
+    "stddev_s": 0.0441348884880157,
+    "runs": 10
+   }
+  },
+  "grep": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08498266205424443,
+    "rss_mb": 27.0,
+    "stderr": "",
+    "median_s": 0.076616505,
+    "mean_s": 0.059387973000000004,
+    "stddev_s": 0.030686115526874745,
+    "runs": 10
+   },
+   "rg": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.01886755198938772,
+    "rss_mb": 7.375,
+    "stderr": "",
+    "median_s": 0.0144998925,
+    "mean_s": 0.031306345,
+    "stddev_s": 0.02810287592159253,
+    "runs": 10
+   }
+  },
+  "files": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06517317797988653,
+    "rss_mb": 30.5,
+    "stderr": "",
+    "median_s": 0.022593078000000003,
+    "mean_s": 0.042437437700000004,
+    "stddev_s": 0.02729703650665445,
+    "runs": 10
+   },
+   "fd": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.012236448004841805,
+    "rss_mb": 10.25,
+    "stderr": "",
+    "median_s": 0.0108237725,
+    "mean_s": 0.028973541999999998,
+    "stddev_s": 0.029731361544115372,
+    "runs": 10
+   }
+  },
+  "loc": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09120907395845279,
+    "rss_mb": 35.625,
+    "stderr": "",
+    "median_s": 0.09622092500000001,
+    "mean_s": 0.08975177799999999,
+    "stddev_s": 0.03780354664389626,
+    "runs": 10
+   },
+   "tokei": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09199748799437657,
+    "rss_mb": 9.234375,
+    "stderr": "",
+    "median_s": 0.1505462545,
+    "mean_s": 0.15094581310000002,
+    "stddev_s": 0.041480771935643784,
+    "runs": 10
+   }
+  }
+ }
+}
