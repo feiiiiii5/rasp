@@ -45,6 +45,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: clippy, rustfmt
       - if: runner.os == 'Windows'
         run: git config --global core.longpaths true
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -221,6 +223,26 @@ jobs:
           curl -sSfL -o "$dir/ktlint" https://github.com/pinterest/ktlint/releases/download/2.0.0/ktlint
           echo "RASP_PARITY_KTLINT=$dir/ktlint" >> "$GITHUB_ENV"
           echo "RASP_PARITY_JAVA=$JAVA_HOME/bin/java" >> "$GITHUB_ENV"
+      - name: Install Dart and Terraform for their parity tests
+        shell: bash
+        env:
+          DART_VERSION: 3.14.4
+          TERRAFORM_VERSION: 1.17.3
+        run: |
+          case "$RUNNER_OS" in
+            Linux) dart=linux-x64; tf=linux_amd64; exe= ;;
+            macOS) dart=macos-arm64; tf=darwin_arm64; exe= ;;
+            Windows) dart=windows-x64; tf=windows_amd64; exe=.exe ;;
+          esac
+          dir="$RUNNER_TEMP/langs"
+          mkdir -p "$dir"
+          cd "$dir"
+          curl -sSfL -o dart.zip "https://storage.googleapis.com/dart-archive/channels/stable/release/$DART_VERSION/sdk/dartsdk-$dart-release.zip"
+          curl -sSfL -o tf.zip "https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION/terraform_${TERRAFORM_VERSION}_$tf.zip"
+          7z x -y dart.zip > /dev/null
+          7z x -y -otf tf.zip > /dev/null
+          echo "RASP_PARITY_DART=$dir/dart-sdk/bin/dart$exe" >> "$GITHUB_ENV"
+          echo "RASP_PARITY_TERRAFORM=$dir/tf/terraform$exe" >> "$GITHUB_ENV"
       - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint
       - name: The action installs a verified release
         id: release

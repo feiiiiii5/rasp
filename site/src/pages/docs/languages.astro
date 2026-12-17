@@ -12,7 +12,7 @@ import Docs from "../../layouts/Docs.astro";
     <tbody>
       <tr><td><code>RASP_TOOLS_DIR</code></td><td>Cache directory for managed tools</td></tr>
       <tr><td><code>RASP_OFFLINE</code></td><td>Never download; fail when a tool is not cached</td></tr>
-      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code>, <code>RASP_HADOLINT</code>, <code>RASP_ACTIONLINT</code>, <code>RASP_GOFMT</code>, <code>RASP_SWIFTLINT</code>, <code>RASP_KTLINT</code></td><td>Use this binary instead of the managed one</td></tr>
+      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code>, <code>RASP_HADOLINT</code>, <code>RASP_ACTIONLINT</code>, <code>RASP_GOFMT</code>, <code>RASP_SWIFTLINT</code>, <code>RASP_KTLINT</code>, <code>RASP_TERRAFORM</code></td><td>Use this binary instead of the managed one</td></tr>
     </tbody>
   </table>
   <p><code>rasp init</code> with no flags lists the ecosystems it finds in the project and installs their pinned tools, so CI can cache them.</p>
@@ -78,6 +78,15 @@ gomod = "warn"</code></pre>
   <p><code>.kt</code> and <code>.kts</code> files go through ktlint 2.0.0. rasp downloads the official ktlint jar, verifies its checksum and runs it on your Java (<code>RASP_JAVA</code>, then <code>JAVA_HOME</code>, then <code>java</code> on <code>PATH</code>). <code>rasp fmt</code> gives the output of <code>ktlint --format</code>, <code>rasp lint</code> reports findings as <code>ktlint/standard/indent</code> and the like, and <code>rasp lint --fix</code> applies ktlint's fixes. Configure ktlint as usual in <code>.editorconfig</code>. Without Java, Kotlin files are skipped.</p>
   <pre><code>[rules]
 "ktlint/standard/filename" = "off"</code></pre>
+
+  <h2>Dart and Flutter</h2>
+  <p>With the Dart SDK on <code>PATH</code> (Flutter's <code>dart</code> works too, or set <code>RASP_DART</code>), <code>rasp fmt</code> formats <code>.dart</code> files exactly as <code>dart format</code> does, page width and language version included. <code>rasp lint</code> runs <code>dart analyze</code> in every package that holds a linted file, honours <code>analysis_options.yaml</code>, and reports findings as <code>dart/unused_import</code>, <code>dart/prefer_single_quotes</code> and so on. <code>rasp lint --fix</code> runs <code>dart fix --apply</code>. The SDK is too large to download per project, so rasp uses yours and skips Dart files without it.</p>
+
+  <h2>Terraform</h2>
+  <p><code>rasp fmt</code> formats <code>.tf</code>, <code>.tfvars</code> and <code>.tftest.hcl</code> files with the official <code>terraform fmt</code> from Terraform 1.17.3, downloaded from HashiCorp and checksum-verified. A file that does not parse fails with Terraform's own error.</p>
+
+  <h2>Rust</h2>
+  <p>rasp uses your Rust toolchain. <code>rasp fmt</code> runs <code>rustfmt</code> with the edition from <code>Cargo.toml</code>, inherited workspace editions included, and your <code>rustfmt.toml</code>, so the result is what <code>cargo fmt</code> writes. <code>rasp lint</code> runs <code>cargo clippy --workspace --all-targets</code> in each workspace that holds a linted file and reports clippy lints as <code>clippy/needless_return</code> and compiler lints as <code>rustc/unused_variables</code>; <code>rasp lint --fix</code> runs <code>cargo clippy --fix</code>. Your <code>[lints]</code> tables and <code>clippy.toml</code> apply as they do under cargo.</p>
 
   <h2>Parity</h2>
   <p>CI downloads each official tool independently and checks that <code>rasp fmt</code> writes the same bytes and <code>rasp lint</code> reports the same findings, at the same positions, on Linux, macOS and Windows.</p>

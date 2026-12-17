@@ -1,0 +1,102 @@
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn official() -> Option<PathBuf> {
+    if let Some(path) = std::env::var_os("RASP_PARITY_TERRAFORM") {
+        return Some(PathBuf::from(path));
+    }
+    assert!(
+        std::env::var_os("CI").is_none(),
+        "RASP_PARITY_TERRAFORM must point at the official terraform binary in CI"
+    );
+    None
+}
+
+const FILES: &[(&str, &str)] = &[
+    (
+        "main.tf",
+        "terraform {\nrequired_version=\">= 1.5\"\n}\n\nresource \"aws_s3_bucket\" \"logs\" {\nbucket=\"demo-logs\"\n  tags = {\n  team=\"platform\"\n  environment = \"dev\"\n}\n}\n\nvariable \"region\" {\n    type=string\n    default    = \"eu-west-1\"\n}\n",
+    ),
+    (
+        "modules/net/outputs.tf",
+        "output \"id\" {\n value=aws_vpc.main.id\n  description=\"the vpc\"\n}\n",
+    ),
+    ("dev.tfvars", "region=\"us-east-1\"\nreplicas    =   3\n"),
+    (
+        "tests/main.tftest.hcl",
+        "run \"plan\" {\ncommand=plan\n  assert {\n  condition=var.region!=\"\"\n  error_message=\"region\"\n  }\n}\n",
+    ),
+];
+
+fn project() -> (tempfile::TempDir, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    for (rel, text) in FILES {
+        let path = root.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    (dir, root)
+}
+
+fn rasp(root: &Path, args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(args)
+        .current_dir(root)
+        .env_remove("RASP_TERRAFORM")
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn fmt_matches_terraform_fmt() {
+    let Some(terraform) = official() else {
+        return;
+    };
+    let (_expected_dir, expected) = project();
+    let status = Command::new(&terraform)
+        .args(["fmt", "-recursive"])
+        .current_dir(&expected)
+        .status()
+        .unwrap();
+    assert!(status.success(), "terraform fmt failed");
+    let (_dir, root) = project();
+    let output = rasp(&root, &["fmt", "."]);
+    assert!(
+        output.status.success(),
+        "rasp fmt failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    for (rel, original) in FILES {
+        let got = std::fs::read_to_string(root.join(rel)).unwrap();
+        assert_ne!(got, *original, "{rel} was reformatted");
+        assert_eq!(
+            got,
+            std::fs::read_to_string(expected.join(rel)).unwrap(),
+            "{rel} differs from terraform fmt"
+        );
+    }
+    assert!(rasp(&root, &["fmt", "--check", "."]).status.success());
+}
+
+#[test]
+fn fmt_reports_syntax_errors() {
+    if official().is_none() {
+        return;
+    }
+    let (_dir, root) = project();
+    std::fs::write(root.join("broken.tf"), "resource \"x\" \"y\" {\n").unwrap();
+    let output = rasp(&root, &["fmt", "--check", "broken.tf"]);
+    assert!(!output.status.success(), "syntax errors fail");
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(text.contains("Unclosed configuration block"), "{text}");
+}

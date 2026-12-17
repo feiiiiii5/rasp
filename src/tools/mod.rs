@@ -1,12 +1,15 @@
 mod actions;
+mod dart;
 mod docker;
 mod golang;
 mod kotlin;
 pub(crate) mod managed;
+mod rust;
 pub(crate) mod shell;
 #[cfg(feature = "sql")]
 mod sql;
 mod swift;
+mod terraform;
 
 use std::collections::BTreeMap;
 use std::io::Write as _;
@@ -26,6 +29,9 @@ pub(crate) enum Formatter {
     Gofmt,
     SwiftFormat,
     Ktlint,
+    Dart,
+    Terraform,
+    Rustfmt,
     #[cfg(feature = "sql")]
     Sqruff,
 }
@@ -38,6 +44,8 @@ pub(crate) enum Linter {
     Govet,
     Swiftlint,
     Ktlint,
+    Dart,
+    Clippy,
     #[cfg(feature = "sql")]
     Sqruff,
 }
@@ -97,6 +105,15 @@ pub(crate) fn formatter(name: &str) -> Option<Formatter> {
     if golang::is_go(name) {
         return Some(Formatter::Gofmt);
     }
+    if terraform::is_terraform(name) {
+        return Some(Formatter::Terraform);
+    }
+    if rust::is_rust(name) && rust::can_format() {
+        return Some(Formatter::Rustfmt);
+    }
+    if dart::is_dart(name) && dart::available() {
+        return Some(Formatter::Dart);
+    }
     if kotlin::is_kotlin(name) && kotlin::available() {
         return Some(Formatter::Ktlint);
     }
@@ -117,6 +134,9 @@ pub(crate) fn format(
         Formatter::Gofmt => golang::format(path, text, &config.go),
         Formatter::SwiftFormat => swift::format(path, text),
         Formatter::Ktlint => kotlin::format(path, text),
+        Formatter::Dart => dart::format(path, text),
+        Formatter::Terraform => terraform::format(path, text),
+        Formatter::Rustfmt => rust::format(path, text),
         #[cfg(feature = "sql")]
         Formatter::Sqruff => sql::format(path, text),
     }
@@ -138,6 +158,12 @@ pub(crate) fn linter(path: &Path) -> Option<Linter> {
     }
     if kotlin::is_kotlin(name) {
         return Some(Linter::Ktlint);
+    }
+    if dart::is_dart(name) {
+        return Some(Linter::Dart);
+    }
+    if rust::is_rust(name) {
+        return Some(Linter::Clippy);
     }
     #[cfg(feature = "sql")]
     if sql::is_sql(name) {
@@ -172,6 +198,8 @@ fn collect(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
             Linter::Govet => golang::lint(root, &files)?,
             Linter::Swiftlint => swift::lint(root, &files)?,
             Linter::Ktlint => kotlin::lint(root, &files)?,
+            Linter::Dart => dart::lint(root, &files)?,
+            Linter::Clippy => rust::lint(root, &files)?,
             #[cfg(feature = "sql")]
             Linter::Sqruff => sql::lint(root, &files)?,
         });
@@ -195,9 +223,11 @@ pub(crate) fn lint(root: &Path, config: &Config, files: &[PathBuf], fix: bool) -
         outcome.files_fixed += sql::fix(root, &queries)?;
     }
     if fix {
-        let fixers: [(Linter, Fixer); 2] = [
+        let fixers: [(Linter, Fixer); 4] = [
             (Linter::Swiftlint, swift::fix),
             (Linter::Ktlint, kotlin::fix),
+            (Linter::Dart, dart::fix),
+            (Linter::Clippy, rust::fix),
         ];
         for (fixer, run) in fixers {
             let sources: Vec<PathBuf> = files
@@ -297,22 +327,35 @@ const ECOSYSTEMS: &[Ecosystem] = &[
         tools: &[&kotlin::KTLINT],
     },
     Ecosystem {
+        name: "terraform",
+        tools: &[&terraform::TERRAFORM],
+    },
+    Ecosystem {
         name: "github-actions",
         tools: &[&actions::ACTIONLINT, &shell::SHELLCHECK],
     },
 ];
 
 fn ecosystem(path: &Path) -> Option<&'static str> {
-    linter(path).map(|linter| match linter {
-        Linter::Shellcheck => "shell",
-        Linter::Hadolint => "dockerfile",
-        Linter::Actionlint => "github-actions",
-        Linter::Govet => "go",
-        Linter::Swiftlint => "swift",
-        Linter::Ktlint => "kotlin",
-        #[cfg(feature = "sql")]
-        Linter::Sqruff => "sql",
-    })
+    linter(path)
+        .map(|linter| match linter {
+            Linter::Shellcheck => "shell",
+            Linter::Hadolint => "dockerfile",
+            Linter::Actionlint => "github-actions",
+            Linter::Govet => "go",
+            Linter::Swiftlint => "swift",
+            Linter::Ktlint => "kotlin",
+            Linter::Dart => "dart",
+            Linter::Clippy => "rust",
+            #[cfg(feature = "sql")]
+            Linter::Sqruff => "sql",
+        })
+        .or_else(|| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .filter(|name| terraform::is_terraform(name))
+                .map(|_| "terraform")
+        })
 }
 
 pub(crate) fn walk(root: &Path) -> impl Iterator<Item = ignore::DirEntry> {
@@ -325,10 +368,7 @@ pub(crate) fn walk(root: &Path) -> impl Iterator<Item = ignore::DirEntry> {
 
 pub(crate) fn detect(root: &Path) -> Vec<&'static str> {
     let mut found = Vec::new();
-    for entry in ignore::WalkBuilder::new(root)
-        .build()
-        .filter_map(Result::ok)
-    {
+    for entry in walk(root) {
         if let Some(name) = ecosystem(entry.path())
             && !found.contains(&name)
         {

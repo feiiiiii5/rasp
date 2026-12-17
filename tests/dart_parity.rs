@@ -1,0 +1,213 @@
+use std::collections::BTreeSet;
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+fn official() -> Option<PathBuf> {
+    if let Some(path) = std::env::var_os("RASP_PARITY_DART") {
+        return Some(PathBuf::from(path));
+    }
+    assert!(
+        std::env::var_os("CI").is_none(),
+        "RASP_PARITY_DART must point at the official dart binary in CI"
+    );
+    None
+}
+
+const FILES: &[(&str, &str)] = &[
+    ("pubspec.yaml", "name: demo\nenvironment:\n  sdk: ^3.10.0\n"),
+    (
+        "analysis_options.yaml",
+        "linter:\n  rules:\n    - prefer_single_quotes\n    - unnecessary_new\nformatter:\n  page_width: 60\n",
+    ),
+    (
+        "lib/main.dart",
+        "import \"dart:io\";\nvoid main( ){\nvar names=new List<String>.empty(growable: true);names.add(\"a\");\nint count = \"x\";\nprint( names );}\n",
+    ),
+    (
+        "lib/src/model.dart",
+        "class Model{final String name;Model(this.name);String greet()=>\"hello, \"+name+\" and welcome to the demo app\";}\n",
+    ),
+];
+
+type Key = (String, u64, u64, String);
+
+fn project() -> (tempfile::TempDir, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    for (rel, text) in FILES {
+        let path = root.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    (dir, root)
+}
+
+fn rasp(root: &Path, dart: &Path, args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(args)
+        .current_dir(root)
+        .env("RASP_DART", dart)
+        .env_remove("GITHUB_ACTIONS")
+        .output()
+        .unwrap()
+}
+
+fn dart_format(dart: &Path, root: &Path, rel: &str, text: &str) -> String {
+    let mut child = Command::new(dart)
+        .args(["format", "--output=show", &format!("--stdin-name={rel}")])
+        .current_dir(root)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(text.as_bytes())
+        .unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert!(output.status.success(), "dart format failed on {rel}");
+    String::from_utf8(output.stdout).unwrap()
+}
+
+#[test]
+fn fmt_matches_dart_format() {
+    let Some(dart) = official() else {
+        return;
+    };
+    let (_dir, root) = project();
+    let output = rasp(&root, &dart, &["fmt", "."]);
+    assert!(
+        output.status.success(),
+        "rasp fmt failed: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let (_expected_dir, expected) = project();
+    for (rel, original) in FILES.iter().filter(|(rel, _)| rel.starts_with("lib/")) {
+        let got = std::fs::read_to_string(root.join(rel)).unwrap();
+        assert_ne!(got, *original, "{rel} was reformatted");
+        assert_eq!(
+            got,
+            dart_format(&dart, &expected, rel, original),
+            "{rel} differs from dart format"
+        );
+    }
+}
+
+fn analyze_findings(dart: &Path, root: &Path) -> BTreeSet<Key> {
+    let output = Command::new(dart)
+        .args(["analyze", "--format=machine"])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&output.stderr).into_owned()
+        + &String::from_utf8_lossy(&output.stdout);
+    let prefix = root
+        .to_string_lossy()
+        .trim_start_matches(r"\\?\")
+        .to_owned();
+    text.lines()
+        .filter_map(|line| {
+            let mut fields = vec![String::new()];
+            let mut chars = line.chars();
+            while let Some(c) = chars.next() {
+                match c {
+                    '\\' => fields.last_mut().unwrap().extend(chars.next()),
+                    '|' => fields.push(String::new()),
+                    _ => fields.last_mut().unwrap().push(c),
+                }
+            }
+            let [_, _, code, file, line, column, _, _] = &fields[..] else {
+                return None;
+            };
+            let rel = file
+                .strip_prefix(&prefix)
+                .unwrap_or(file)
+                .trim_start_matches(['/', '\\'])
+                .replace('\\', "/");
+            Some((
+                rel,
+                line.parse().ok()?,
+                column.parse().ok()?,
+                format!("dart/{}", code.to_ascii_lowercase()),
+            ))
+        })
+        .collect()
+}
+
+fn rasp_findings(root: &Path, dart: &Path) -> BTreeSet<Key> {
+    let output = rasp(root, dart, &["lint", "--output-format", "json", "."]);
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
+        panic!(
+            "rasp lint printed invalid JSON ({e}): {}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )
+    });
+    value["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| {
+            (
+                d["path"].as_str().unwrap().to_owned(),
+                d["line"].as_u64().unwrap(),
+                d["column"].as_u64().unwrap(),
+                d["rule"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn lint_matches_dart_analyze() {
+    let Some(dart) = official() else {
+        return;
+    };
+    let (_dir, root) = project();
+    let want = analyze_findings(&dart, &root);
+    assert!(
+        want.iter().any(|k| k.3 == "dart/prefer_single_quotes"),
+        "analysis_options applies: {want:?}"
+    );
+    assert!(
+        want.iter().any(|k| k.3 == "dart/invalid_assignment"),
+        "errors are reported: {want:?}"
+    );
+    assert_eq!(rasp_findings(&root, &dart), want);
+}
+
+#[test]
+fn lint_fix_matches_dart_fix() {
+    let Some(dart) = official() else {
+        return;
+    };
+    let (_expected_dir, expected) = project();
+    let status = Command::new(&dart)
+        .args(["fix", "--apply"])
+        .current_dir(&expected)
+        .status()
+        .unwrap();
+    assert!(status.success(), "dart fix failed");
+    let (_dir, root) = project();
+    drop(rasp(&root, &dart, &["lint", "--fix", "."]));
+    let mut changed = 0;
+    for (rel, original) in FILES {
+        let got = std::fs::read_to_string(root.join(rel)).unwrap();
+        changed += usize::from(got != *original);
+        assert_eq!(
+            got,
+            std::fs::read_to_string(expected.join(rel)).unwrap(),
+            "{rel} differs from dart fix --apply"
+        );
+    }
+    assert!(changed > 0, "dart fix changed something");
+}

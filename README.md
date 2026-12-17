@@ -45,6 +45,8 @@ Formatters, linters and a spell checker are compiled into the binary and run in 
 - Go formats with the official gofmt, managed like the tools below, and `rasp lint` runs `go vet` and `go mod tidy -diff` through the Go toolchain on `PATH`, reported as `govet/printf` or `gomod/tidy`.
 - Swift lints with a managed SwiftLint (`swiftlint/<rule>`, `--fix` included) and formats with the toolchain's swift-format.
 - Kotlin formats and lints with a managed ktlint jar on your Java (`ktlint/standard/<rule>`).
+- Dart formats with `dart format` and lints with `dart analyze` from your SDK (`dart/<code>`, `--fix` runs `dart fix`); Terraform formats with a managed `terraform fmt`.
+- Rust formats with rustfmt as `cargo fmt` would and lints through `cargo clippy` (`clippy/<lint>`, `rustc/<lint>`, `--fix` included).
 - Shell scripts format with shfmt and lint with ShellCheck, Dockerfiles lint with hadolint, and GitHub Actions workflows lint with actionlint. These run as the official release binaries at a pinned version, downloaded on first use, verified against a SHA-256 built into rasp and cached under the user cache directory, so the output matches the tools exactly and is reported in rasp's format. `[fmt.shell]` takes shfmt's options and `[rules]` sets levels such as `"shellcheck/SC2086" = "off"` or `"hadolint/DL3008" = "warn"`. `rasp init` lists the ecosystems it finds and installs their tools. See the [languages docs](https://rasp.pulkit.page/docs/languages/).
 - `rasp spell` finds misspelled words with the typos dictionary; `--fix` applies unambiguous corrections.
 
@@ -64,6 +66,9 @@ Formatters, linters and a spell checker are compiled into the binary and run in 
 | Go | gofmt (managed) |
 | Swift | swift-format (toolchain) |
 | Kotlin | ktlint (managed jar) |
+| Dart | dart format (SDK) |
+| Terraform | terraform fmt (managed) |
+| Rust | rustfmt (toolchain) |
 
 Formatting defaults follow Prettier (80 columns, 2 spaces, double quotes) and Black for Python (88 columns, 4 spaces). `rasp fmt` reads the project's Prettier config (every `.prettierrc` format, `prettier.config.*` read statically, `package.json`, overrides, `.prettierignore`), its `biome.json`, and `.editorconfig`. `[fmt]` in `rasp.toml` takes Prettier's options in snake case, globally, per language (`python`, `javascript`, `json`, `markdown`, `css`, `html`, `yaml`, `toml`) or per glob, and wins over the other sources:
 
