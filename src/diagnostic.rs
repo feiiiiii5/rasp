@@ -53,7 +53,7 @@ impl Finding {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Diagnostic {
     pub(crate) rule: String,
     pub(crate) severity: Severity,
@@ -63,8 +63,9 @@ pub(crate) struct Diagnostic {
     pub(crate) end_line: usize,
     pub(crate) end_column: usize,
     pub(crate) message: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) source: Option<String>,
+    #[serde(default)]
     pub(crate) fixable: bool,
 }
 

@@ -74,6 +74,33 @@ Measured parity with Prettier and Biome per language is on the [fmt docs page](h
 
 Engine rules are configured like native ones: `[rules]` accepts `"ruff/E501" = "off"` or a whole family such as `ruff = "warn"`. Each engine is a cargo feature (`python`, `js` for the oxc linter and formatters, `markup`, `spell`), all on by default; `cargo build --release --no-default-features` builds the lean binary.
 
+## Pipelines and CI
+
+Tasks and pipelines live in `rasp.toml`. A task runs a shell command or a built-in step (`check`, `lint`, `fmt`, `spell`, `loc`, `env`, `schema`), waits for its `deps`, and is restored from a content-hash cache under `.rasp/cache` when its `inputs` have not changed, outputs included. `workspaces = true` runs a task in every monorepo package, `"^build"` depends on the same task in upstream packages, and `--affected` limits a run to changed packages and their dependents.
+
+```toml
+[tasks.build]
+run = "npm run build"
+deps = ["^build"]
+workspaces = true
+inputs = ["src/**", "package.json"]
+outputs = ["dist/**"]
+
+[pipelines.ci]
+tasks = ["check", "fmt", "lint", "build"]
+parallel = 4
+```
+
+- `rasp run` runs the `ci` pipeline (built in as check, fmt and lint until you define one); `rasp run <task|pipeline>` runs any other.
+- `rasp plan` prints the task graph and what is cached; `--json` for scripts.
+- `--report junit=rasp.xml`, `sarif=`, `gitlab=`, `json=` and `markdown=` write CI reports. Inside GitHub Actions findings become annotations and the run goes to the job summary.
+- `rasp init --ci github` writes a workflow that uses the `pulkitxm/rasp` action, which installs a checksum-verified release, caches `.rasp/cache` and runs a pipeline. A reusable workflow lives at `pulkitxm/rasp/.github/workflows/rasp.yml`.
+
+## Env and schema validation
+
+- `rasp env check` validates `.env` and `.env.*` against a typed schema in `[env.vars]` or `.env.schema` (string, int, float, bool, url, email, enum, regex, json, with required, defaults and secrets), reports missing variables and keeps `.env.example` in sync. It never prints a value.
+- `rasp schema validate` checks JSON, YAML and TOML files against JSON Schema (draft 2020-12 and older drafts) found through `$schema`, `[[schema.mappings]]`, the SchemaStore catalog, or Zod-like `[[schema.rules]]` written in `rasp.toml`.
+
 ## Coding agents
 
 `rasp init --agents` wires rasp into Claude Code. It merges hooks into `.claude/settings.json` and adds a `rasp` server to `.mcp.json`, keeping existing keys, and is safe to rerun.

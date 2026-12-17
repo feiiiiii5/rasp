@@ -433,7 +433,7 @@ fn plan(
     }))
 }
 
-fn shell() -> PathBuf {
+pub(crate) fn shell() -> PathBuf {
     if !cfg!(windows) {
         return PathBuf::from("sh");
     }

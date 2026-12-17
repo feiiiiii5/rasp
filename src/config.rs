@@ -146,6 +146,14 @@ pub(crate) struct Config {
     pub(crate) lint: LintConfig,
     #[serde(default)]
     pub(crate) hooks: crate::hooks::config::Hooks,
+    #[serde(default)]
+    pub(crate) tasks: BTreeMap<String, crate::pipeline::config::Task>,
+    #[serde(default)]
+    pub(crate) pipelines: BTreeMap<String, crate::pipeline::config::Pipeline>,
+    #[serde(default)]
+    pub(crate) env: crate::env::EnvConfig,
+    #[serde(default)]
+    pub(crate) schema: crate::schema::SchemaConfig,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -257,7 +265,14 @@ fn table(text: &str, origin: &Path) -> Result<toml::Table> {
         .with_context(|| format!("invalid config {}", origin.display()))
 }
 
-const CONCATENATED: &[&str] = &["overrides", "custom", "files.exclude", "fmt.overrides"];
+const CONCATENATED: &[&str] = &[
+    "overrides",
+    "custom",
+    "files.exclude",
+    "fmt.overrides",
+    "schema.mappings",
+    "schema.rules",
+];
 
 fn merge(base: &mut toml::Table, layer: toml::Table, prefix: &str) {
     for (key, value) in layer {

@@ -1,0 +1,186 @@
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Deserializer, Serialize};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Step {
+    Check,
+    Lint,
+    Fmt,
+    Spell,
+    Loc,
+    Env,
+    Schema,
+}
+
+impl Step {
+    pub(crate) const ALL: [Self; 7] = [
+        Self::Check,
+        Self::Lint,
+        Self::Fmt,
+        Self::Spell,
+        Self::Loc,
+        Self::Env,
+        Self::Schema,
+    ];
+
+    pub(crate) const fn name(self) -> &'static str {
+        match self {
+            Self::Check => "check",
+            Self::Lint => "lint",
+            Self::Fmt => "fmt",
+            Self::Spell => "spell",
+            Self::Loc => "loc",
+            Self::Env => "env",
+            Self::Schema => "schema",
+        }
+    }
+
+    pub(crate) fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|step| step.name() == name)
+    }
+
+    pub(crate) const fn description(self) -> &'static str {
+        match self {
+            Self::Check => "rasp check",
+            Self::Lint => "rasp lint",
+            Self::Fmt => "rasp fmt --check",
+            Self::Spell => "rasp spell",
+            Self::Loc => "rasp loc",
+            Self::Env => "rasp env check",
+            Self::Schema => "rasp schema validate",
+        }
+    }
+
+    pub(crate) const fn honors_affected(self) -> bool {
+        matches!(self, Self::Check | Self::Lint | Self::Fmt | Self::Spell)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(untagged)]
+pub(crate) enum Workspaces {
+    All(bool),
+    Only(Vec<String>),
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Task {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) run: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) step: Option<Step>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) args: Vec<String>,
+    #[serde(
+        default,
+        deserialize_with = "one_or_many",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub(crate) deps: Vec<String>,
+    #[serde(
+        default,
+        deserialize_with = "maybe_one_or_many",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub(crate) inputs: Option<Vec<String>>,
+    #[serde(
+        default,
+        deserialize_with = "one_or_many",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub(crate) outputs: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) cache: Option<bool>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) env: BTreeMap<String, String>,
+    #[serde(
+        default,
+        deserialize_with = "one_or_many",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub(crate) pass_env: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) cwd: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) workspaces: Option<Workspaces>,
+}
+
+impl Task {
+    pub(crate) fn builtin(step: Step) -> Self {
+        Self {
+            step: Some(step),
+            ..Self::default()
+        }
+    }
+
+    pub(crate) const fn per_package(&self) -> bool {
+        match &self.workspaces {
+            None | Some(Workspaces::All(false)) => false,
+            Some(Workspaces::All(true) | Workspaces::Only(_)) => true,
+        }
+    }
+
+    pub(crate) fn command_label(&self) -> String {
+        if let Some(run) = &self.run {
+            return run.lines().next().unwrap_or_default().trim().to_owned();
+        }
+        if let Some(step) = self.step {
+            let mut label = step.description().to_owned();
+            for arg in &self.args {
+                label.push(' ');
+                label.push_str(arg);
+            }
+            return label;
+        }
+        String::new()
+    }
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Pipeline {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) description: Option<String>,
+    pub(crate) tasks: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) parallel: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) fail_fast: Option<bool>,
+}
+
+pub(crate) const DEFAULT_PIPELINE: &str = "ci";
+
+pub(crate) fn default_ci() -> Pipeline {
+    Pipeline {
+        description: Some(
+            "The default CI pipeline: rasp check, rasp fmt --check and rasp lint".to_owned(),
+        ),
+        tasks: vec!["check".to_owned(), "fmt".to_owned(), "lint".to_owned()],
+        parallel: None,
+        fail_fast: Some(false),
+    }
+}
+
+fn one_or_many<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<String>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum OneOrMany {
+        One(String),
+        Many(Vec<String>),
+    }
+    Ok(match OneOrMany::deserialize(deserializer)? {
+        OneOrMany::One(one) => vec![one],
+        OneOrMany::Many(many) => many,
+    })
+}
+
+fn maybe_one_or_many<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<Vec<String>>, D::Error> {
+    one_or_many(deserializer).map(Some)
+}

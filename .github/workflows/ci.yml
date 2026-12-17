@@ -104,6 +104,34 @@ jobs:
           chmod +x "$RUNNER_TEMP/oxlint/$exe"
           echo "RASP_PARITY_OXLINT=$RUNNER_TEMP/oxlint/$exe" >> "$GITHUB_ENV"
       - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint
+      - name: The action installs a verified release
+        id: release
+        uses: ./
+        with:
+          version: v0.1.1
+          run: "false"
+      - name: The released binary is on PATH
+        shell: bash
+        env:
+          INSTALLED: ${{ steps.release.outputs.version }}
+        run: |
+          rasp --version
+          test "$INSTALLED" = 0.1.1
+      - name: The action runs a pipeline with this build
+        uses: ./
+        with:
+          binary: target/debug/rasp${{ runner.os == 'Windows' && '.exe' || '' }}
+          pipeline: smoke
+          working-directory: tests/fixtures/action
+          args: --report junit=out/rasp.xml
+      - name: The second run is served from the cache
+        shell: bash
+        working-directory: tests/fixtures/action
+        run: |
+          rasp run smoke | tee run.log
+          grep -q "3 passed (3 cached)" run.log
+          grep -q "<testcase" out/rasp.xml
+          grep -q "hello from rasp" dist/greeting.txt
 
   dogfood:
     name: rasp checks itself

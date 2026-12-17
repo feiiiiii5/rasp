@@ -17,6 +17,7 @@ use crate::hooks;
 use crate::loc::{self, LocArgs};
 use crate::output::{self, Format};
 use crate::oxlint;
+use crate::pipeline;
 use crate::progress::Spinner;
 use crate::python;
 use crate::rules::{self, CATALOG};
@@ -68,8 +69,18 @@ enum Command {
     },
     #[command(about = "Find misspelled words")]
     Spell(CheckArgs),
-    #[command(about = "Print the JSON Schema for rasp.toml")]
-    Schema,
+    #[command(
+        about = "Print the JSON Schema for rasp.toml, or validate JSON, YAML and TOML files with `rasp schema validate`"
+    )]
+    Schema {
+        #[command(subcommand)]
+        command: Option<crate::schema::SchemaCommand>,
+    },
+    #[command(about = "Check environment files against a typed schema")]
+    Env {
+        #[command(subcommand)]
+        command: crate::env::EnvCommand,
+    },
     #[command(about = "Run an MCP server over stdio for coding agents")]
     Mcp,
     #[command(about = "Run as a coding agent hook, reading the hook payload on stdin")]
@@ -86,6 +97,28 @@ enum Command {
             help = "Wire Claude Code hooks into .claude/settings.json and add rasp to .mcp.json"
         )]
         agents: bool,
+        #[arg(
+            long,
+            value_enum,
+            value_name = "PROVIDER",
+            help = "Write a CI workflow that runs a rasp pipeline with the rasp GitHub Action"
+        )]
+        ci: Option<pipeline::init::Provider>,
+        #[arg(
+            long,
+            default_value = "ci",
+            requires = "ci",
+            help = "Pipeline the CI workflow runs"
+        )]
+        pipeline: String,
+        #[arg(
+            long,
+            requires = "ci",
+            help = "Call the reusable rasp workflow instead of the action"
+        )]
+        reusable: bool,
+        #[arg(long, requires = "ci", help = "Replace an existing workflow file")]
+        force: bool,
     },
     #[command(
         about = "Search file contents with a regex, with full ripgrep parity",
@@ -118,6 +151,25 @@ enum Command {
         #[command(subcommand)]
         command: workspaces::NewCommand,
     },
+    #[command(
+        about = "Run a task or pipeline from rasp.toml with dependencies, caching and parallelism (default: the ci pipeline)"
+    )]
+    Run(pipeline::RunArgs),
+    #[command(about = "Print the task graph a run would execute and what is cached")]
+    Plan(pipeline::PlanArgs),
+    #[command(about = "List the tasks and pipelines defined in rasp.toml and the built-in steps")]
+    Tasks,
+    #[command(about = "Manage the task cache under .rasp/cache")]
+    Cache {
+        #[command(subcommand)]
+        command: CacheCommand,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum CacheCommand {
+    #[command(about = "Delete every cached task result and output")]
+    Clean,
 }
 
 #[derive(Debug, Args, Clone)]
@@ -164,15 +216,35 @@ pub(crate) fn run() -> Result<ExitCode> {
         Some(Command::Explain { rule }) => explain(&rule),
         Some(Command::Mcp) => agents::mcp::serve(),
         Some(Command::Hook { agent, event }) => hook::run(agent, event),
-        Some(Command::Init { agents: true }) => {
+        Some(Command::Init {
+            agents,
+            ci,
+            pipeline,
+            reusable,
+            force,
+        }) => {
             let cwd = std::env::current_dir()?;
             let root = git_toplevel(&cwd).unwrap_or(cwd);
-            agents::setup::run(&root)
+            if !agents && ci.is_none() {
+                bail!(
+                    "nothing to set up; run `rasp init --agents` to wire Claude Code hooks and MCP, or `rasp init --ci github` to add a CI workflow"
+                );
+            }
+            let agents_code = if agents {
+                agents::setup::run(&root)?
+            } else {
+                ExitCode::SUCCESS
+            };
+            ci.map_or_else(
+                || Ok(agents_code),
+                |provider| pipeline::init::run(&root, provider, &pipeline, reusable, force),
+            )
         }
-        Some(Command::Init { agents: false }) => {
-            bail!("nothing to set up; run `rasp init --agents` to wire Claude Code hooks and MCP")
-        }
-        Some(Command::Schema) => {
+        Some(Command::Schema {
+            command: Some(command),
+        }) => crate::schema::command(command),
+        Some(Command::Env { command }) => crate::env::command(command),
+        Some(Command::Schema { command: None }) => {
             let mut out = std::io::stdout().lock();
             out.write_all(SCHEMA.as_bytes())?;
             Ok(ExitCode::SUCCESS)
@@ -183,6 +255,12 @@ pub(crate) fn run() -> Result<ExitCode> {
         Some(Command::Hooks { command }) => hooks::command(command),
         Some(Command::Workspaces(args)) => workspaces::run(&args),
         Some(Command::New { command }) => workspaces::new_command(command),
+        Some(Command::Run(args)) => pipeline::run(&args),
+        Some(Command::Plan(args)) => pipeline::plan(&args),
+        Some(Command::Tasks) => pipeline::list(),
+        Some(Command::Cache {
+            command: CacheCommand::Clean,
+        }) => pipeline::clean(),
     }
 }
 

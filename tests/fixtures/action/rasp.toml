@@ -1,0 +1,19 @@
+root = true
+
+[tasks.greet]
+run = "mkdir -p dist && cat greeting.txt > dist/greeting.txt"
+inputs = ["greeting.txt"]
+outputs = ["dist/**"]
+
+[tasks.verify]
+run = "grep -q rasp dist/greeting.txt"
+deps = ["greet"]
+inputs = ["dist/**"]
+
+[tasks.policy]
+step = "check"
+args = ["greeting.txt", "rasp.toml"]
+inputs = ["greeting.txt", "rasp.toml"]
+
+[pipelines.smoke]
+tasks = ["verify", "policy"]

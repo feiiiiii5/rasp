@@ -23,6 +23,8 @@ allow = [
   "ISC",
   "CC0-1.0",
   "WTFPL",
+  "MIT-0",
+  "CDLA-Permissive-2.0",
 ]
 
 [bans]

@@ -3,7 +3,7 @@ pub(crate) mod config;
 mod git;
 mod install;
 mod migrate;
-mod run;
+pub(crate) mod run;
 
 use std::process::ExitCode;
 

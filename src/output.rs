@@ -17,6 +17,8 @@ pub(crate) enum Format {
     Json,
     Sarif,
     Github,
+    Junit,
+    Gitlab,
 }
 
 pub(crate) fn render(
@@ -34,6 +36,8 @@ pub(crate) fn render(
             github(out, outcome)?;
             pretty(out, outcome, Style { color: false })
         }
+        Format::Junit => junit(out, outcome),
+        Format::Gitlab => gitlab(out, &outcome.diagnostics),
     }
 }
 
@@ -238,8 +242,8 @@ fn escape_property(text: &str) -> String {
     escape_data(text).replace(':', "%3A").replace(',', "%2C")
 }
 
-pub(crate) fn github(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
-    for d in &outcome.diagnostics {
+pub(crate) fn annotations(out: &mut dyn Write, diagnostics: &[Diagnostic]) -> Result<()> {
+    for d in diagnostics {
         let kind = if d.severity == Severity::Error {
             "error"
         } else {
@@ -257,7 +261,38 @@ pub(crate) fn github(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
             escape_data(&d.message)
         )?;
     }
+    Ok(())
+}
+
+pub(crate) fn annotation(
+    out: &mut dyn Write,
+    kind: &str,
+    title: &str,
+    message: &str,
+) -> Result<()> {
+    writeln!(
+        out,
+        "::{kind} title={}::{}",
+        escape_property(title),
+        escape_data(message)
+    )?;
+    Ok(())
+}
+
+pub(crate) fn append_step_summary(markdown: &str) -> Result<()> {
     if let Some(path) = std::env::var_os("GITHUB_STEP_SUMMARY") {
+        let mut file = std::fs::OpenOptions::new()
+            .append(true)
+            .create(true)
+            .open(path)?;
+        file.write_all(markdown.as_bytes())?;
+    }
+    Ok(())
+}
+
+pub(crate) fn github(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
+    annotations(out, &outcome.diagnostics)?;
+    if std::env::var_os("GITHUB_STEP_SUMMARY").is_some() {
         let mut table = String::from("### rasp\n\n");
         writeln!(
             table,
@@ -278,15 +313,159 @@ pub(crate) fn github(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
                 writeln!(table, "| `{rule}` | {count} |")?;
             }
         }
-        if let Ok(mut file) = std::fs::OpenOptions::new()
-            .append(true)
-            .create(true)
-            .open(path)
-        {
-            file.write_all(table.as_bytes())?;
-        }
+        append_step_summary(&table)?;
     }
     Ok(())
+}
+
+pub(crate) fn xml_escape(text: &str) -> String {
+    let mut escaped = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '&' => escaped.push_str("&amp;"),
+            '<' => escaped.push_str("&lt;"),
+            '>' => escaped.push_str("&gt;"),
+            '"' => escaped.push_str("&quot;"),
+            '\'' => escaped.push_str("&apos;"),
+            '\t' | '\n' | '\r' => escaped.push(c),
+            c if c.is_control() => {}
+            c => escaped.push(c),
+        }
+    }
+    escaped
+}
+
+pub(crate) fn diagnostic_line(d: &Diagnostic) -> String {
+    format!(
+        "{}:{}:{}: {} [{}] {}",
+        d.path,
+        d.line,
+        d.column,
+        d.severity.label(),
+        d.rule,
+        d.message
+    )
+}
+
+fn junit(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
+    let mut by_file: BTreeMap<&str, Vec<&Diagnostic>> = BTreeMap::new();
+    for d in &outcome.diagnostics {
+        by_file.entry(d.path.as_str()).or_default().push(d);
+    }
+    let seconds = outcome.duration.as_secs_f64();
+    let failures = by_file
+        .values()
+        .filter(|ds| ds.iter().any(|d| d.severity == Severity::Error))
+        .count();
+    let tests = by_file.len().max(1);
+    writeln!(out, r#"<?xml version="1.0" encoding="UTF-8"?>"#)?;
+    writeln!(
+        out,
+        r#"<testsuites name="rasp" tests="{tests}" failures="{failures}" errors="0" time="{seconds:.3}">"#
+    )?;
+    writeln!(
+        out,
+        r#"  <testsuite name="rasp" tests="{tests}" failures="{failures}" errors="0" skipped="0" time="{seconds:.3}">"#
+    )?;
+    if by_file.is_empty() {
+        writeln!(
+            out,
+            r#"    <testcase classname="rasp" name="{} files checked" time="{seconds:.3}"/>"#,
+            outcome.files_checked
+        )?;
+    }
+    for (path, diagnostics) in &by_file {
+        let path = xml_escape(path);
+        let errors = diagnostics
+            .iter()
+            .filter(|d| d.severity == Severity::Error)
+            .count();
+        let body: Vec<String> = diagnostics.iter().map(|d| diagnostic_line(d)).collect();
+        writeln!(
+            out,
+            r#"    <testcase classname="rasp" name="{path}" file="{path}">"#
+        )?;
+        if errors > 0 {
+            writeln!(
+                out,
+                r#"      <failure message="{}" type="rasp">{}</failure>"#,
+                xml_escape(&format!("{} in {path}", plural(errors, "error"))),
+                xml_escape(&body.join("\n"))
+            )?;
+        } else {
+            writeln!(
+                out,
+                "      <system-out>{}</system-out>",
+                xml_escape(&body.join("\n"))
+            )?;
+        }
+        writeln!(out, "    </testcase>")?;
+    }
+    writeln!(out, "  </testsuite>")?;
+    writeln!(out, "</testsuites>")?;
+    Ok(())
+}
+
+pub(crate) fn fingerprint(d: &Diagnostic) -> String {
+    use sha2::Digest as _;
+    let mut hasher = sha2::Sha256::new();
+    for part in [
+        d.rule.as_str(),
+        d.path.as_str(),
+        &d.line.to_string(),
+        &d.column.to_string(),
+        d.message.as_str(),
+    ] {
+        hasher.update(part.as_bytes());
+        hasher.update([0]);
+    }
+    hex(&hasher.finalize())
+}
+
+pub(crate) fn hex(bytes: &[u8]) -> String {
+    let mut text = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        _ = write!(text, "{byte:02x}");
+    }
+    text
+}
+
+pub(crate) fn gitlab_value(diagnostics: &[Diagnostic]) -> serde_json::Value {
+    serde_json::Value::Array(
+        diagnostics
+            .iter()
+            .map(|d| {
+                json!({
+                    "description": format!("{}: {}", d.rule, d.message),
+                    "check_name": d.rule,
+                    "fingerprint": fingerprint(d),
+                    "severity": if d.severity == Severity::Error { "major" } else { "minor" },
+                    "location": {
+                        "path": d.path,
+                        "lines": { "begin": d.line, "end": d.end_line.max(d.line) },
+                    },
+                })
+            })
+            .collect(),
+    )
+}
+
+fn gitlab(out: &mut dyn Write, diagnostics: &[Diagnostic]) -> Result<()> {
+    serde_json::to_writer_pretty(&mut *out, &gitlab_value(diagnostics))?;
+    writeln!(out)?;
+    Ok(())
+}
+
+pub(crate) fn sarif_value(diagnostics: &[Diagnostic]) -> serde_json::Value {
+    let mut buffer = Vec::new();
+    let outcome = Outcome {
+        diagnostics: diagnostics.to_vec(),
+        ..Outcome::default()
+    };
+    if sarif(&mut buffer, &outcome).is_err() {
+        return serde_json::Value::Null;
+    }
+    serde_json::from_slice(&buffer).unwrap_or(serde_json::Value::Null)
 }
 
 pub(crate) fn fmt_report(

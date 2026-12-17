@@ -1,0 +1,154 @@
+name: rasp
+description: Install the rasp binary for this runner, restore the task cache and run a rasp pipeline with annotations and a job summary
+author: pulkitxm
+branding:
+  icon: check-circle
+  color: orange
+
+inputs:
+  version:
+    description: Release to install, such as v0.2.0, or latest
+    required: false
+    default: latest
+  pipeline:
+    description: Task or pipeline to run with `rasp run`
+    required: false
+    default: ci
+  args:
+    description: Extra arguments for `rasp run`, such as --affected=origin/main or --report junit=rasp.xml
+    required: false
+    default: ""
+  working-directory:
+    description: Directory to run rasp in
+    required: false
+    default: .
+  cache:
+    description: Restore and save .rasp/cache between runs
+    required: false
+    default: "true"
+  run:
+    description: Run the pipeline; set to false to only install rasp
+    required: false
+    default: "true"
+  binary:
+    description: Use this rasp binary instead of downloading a release
+    required: false
+    default: ""
+  repository:
+    description: Repository to download releases from
+    required: false
+    default: pulkitxm/rasp
+
+outputs:
+  version:
+    description: The rasp version that was installed
+    value: ${{ steps.install.outputs.version }}
+  path:
+    description: Path to the installed rasp binary
+    value: ${{ steps.install.outputs.path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install rasp
+      id: install
+      shell: bash
+      env:
+        RASP_VERSION: ${{ inputs.version }}
+        RASP_BINARY: ${{ inputs.binary }}
+        RASP_REPOSITORY: ${{ inputs.repository }}
+      run: |
+        set -euo pipefail
+        bin="$RUNNER_TEMP/rasp-bin"
+        mkdir -p "$bin"
+        exe=rasp
+        if [ "$RUNNER_OS" = Windows ]; then exe=rasp.exe; fi
+        if [ -n "$RASP_BINARY" ]; then
+          cp "$RASP_BINARY" "$bin/$exe"
+          chmod +x "$bin/$exe"
+        else
+          case "$RUNNER_OS-$RUNNER_ARCH" in
+            Linux-X64) target=x86_64-unknown-linux-musl ;;
+            Linux-ARM64) target=aarch64-unknown-linux-musl ;;
+            macOS-ARM64) target=aarch64-apple-darwin ;;
+            macOS-X64) target=x86_64-apple-darwin ;;
+            Windows-X64 | Windows-ARM64) target=x86_64-pc-windows-msvc ;;
+            *) echo "::error title=rasp::no rasp release for $RUNNER_OS $RUNNER_ARCH"; exit 1 ;;
+          esac
+          if [ "$RUNNER_OS" = Windows ]; then asset="rasp-$target.zip"; else asset="rasp-$target.tar.xz"; fi
+          if [ "$RASP_VERSION" = latest ]; then
+            base="https://github.com/$RASP_REPOSITORY/releases/latest/download"
+          else
+            tag="$RASP_VERSION"
+            case "$tag" in v*) ;; *) tag="v$tag" ;; esac
+            base="https://github.com/$RASP_REPOSITORY/releases/download/$tag"
+          fi
+          work="$RUNNER_TEMP/rasp-download"
+          rm -rf "$work"
+          mkdir -p "$work"
+          curl -fsSL --retry 3 -o "$work/$asset" "$base/$asset"
+          curl -fsSL --retry 3 -o "$work/SHA256SUMS" "$base/SHA256SUMS"
+          expected=$(awk -v name="$asset" '$2 == name || $2 == "*" name { print $1 }' "$work/SHA256SUMS")
+          if [ -z "$expected" ]; then
+            echo "::error title=rasp::$asset is not listed in SHA256SUMS"
+            exit 1
+          fi
+          if command -v sha256sum > /dev/null; then
+            actual=$(sha256sum < "$work/$asset" | awk '{ print $1 }')
+          else
+            actual=$(shasum -a 256 < "$work/$asset" | awk '{ print $1 }')
+          fi
+          actual=${actual#\\}
+          if [ "$actual" != "$expected" ]; then
+            echo "::error title=rasp::checksum mismatch for $asset: expected $expected, got $actual"
+            exit 1
+          fi
+          echo "verified $asset against SHA256SUMS"
+          if [ "$RUNNER_OS" = Windows ]; then
+            if command -v unzip > /dev/null; then
+              unzip -o -q "$work/$asset" -d "$work/out"
+            else
+              7z x -y "-o$work/out" "$work/$asset" > /dev/null
+            fi
+          else
+            mkdir -p "$work/out"
+            tar -xJf "$work/$asset" -C "$work/out"
+          fi
+          found=$(find "$work/out" -type f -name "$exe" | head -n 1)
+          cp "$found" "$bin/$exe"
+          chmod +x "$bin/$exe"
+        fi
+        echo "$bin" >> "$GITHUB_PATH"
+        version=$("$bin/$exe" --version | awk '{ print $NF }')
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "path=$bin/$exe" >> "$GITHUB_OUTPUT"
+        echo "installed rasp $version"
+
+    - name: Locate the rasp cache
+      id: cache-dir
+      if: inputs.cache == 'true' && inputs.run == 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: echo "dir=$(pwd)/.rasp/cache" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the rasp cache
+      if: inputs.cache == 'true' && inputs.run == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.cache-dir.outputs.dir }}
+        key: rasp-${{ runner.os }}-${{ inputs.pipeline }}-${{ steps.install.outputs.version }}-${{ github.sha }}
+        restore-keys: |
+          rasp-${{ runner.os }}-${{ inputs.pipeline }}-${{ steps.install.outputs.version }}-
+          rasp-${{ runner.os }}-${{ inputs.pipeline }}-
+
+    - name: rasp run ${{ inputs.pipeline }}
+      if: inputs.run == 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        RASP_PIPELINE: ${{ inputs.pipeline }}
+        RASP_ARGS: ${{ inputs.args }}
+      run: |
+        set -euo pipefail
+        read -r -a extra <<< "$RASP_ARGS"
+        rasp run "$RASP_PIPELINE" ${extra[@]+"${extra[@]}"}

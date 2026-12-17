@@ -40,12 +40,32 @@ export const commandGuides: Record<string, { intro: string; examples: string }> 
     examples: "rasp explain no-em-dash\nrasp explain secrets",
   },
   schema: {
-    intro: "Prints the JSON Schema for rasp.toml.",
-    examples: "rasp schema",
+    intro: "Prints the JSON Schema for rasp.toml. `rasp schema validate` checks JSON, YAML and TOML files against JSON Schema from $schema, [schema] mappings, typed rules in rasp.toml or the SchemaStore catalog.",
+    examples: "rasp schema\nrasp schema validate\nrasp schema validate config/ --format github\nrasp schema validate data.json --schema schemas/data.json\nrasp schema validate --offline",
+  },
+  env: {
+    intro: "Checks .env and .env.* files against a typed schema from rasp.toml or .env.schema, reports missing required variables and keeps .env.example in sync. Values are never printed.",
+    examples: "rasp env check\nrasp env check .env.production\nrasp env check --process --format github\nrasp env check --deny-warnings",
+  },
+  run: {
+    intro: "Runs a task or pipeline from rasp.toml: dependencies first, independent tasks in parallel, and tasks whose inputs have not changed restored from the cache. With no target it runs the ci pipeline.",
+    examples: "rasp run\nrasp run release\nrasp run build#web\nrasp run --affected=origin/main -j 4\nrasp run --report junit=rasp.xml --report gitlab=gl-code-quality.json\nrasp run lint --force",
+  },
+  plan: {
+    intro: "Prints the task graph a run would execute, level by level, with what would run and what is cached. Nothing is run.",
+    examples: "rasp plan\nrasp plan release --json\nrasp plan build --affected=origin/main",
+  },
+  tasks: {
+    intro: "Lists the pipelines and tasks from rasp.toml together with the built-in steps.",
+    examples: "rasp tasks",
+  },
+  cache: {
+    intro: "Manages the task cache under .rasp/cache.",
+    examples: "rasp cache clean",
   },
   init: {
-    intro: "Sets up rasp in the current project. With --agents it merges Claude Code hooks into .claude/settings.json and adds rasp to .mcp.json, keeping existing keys. It is safe to rerun.",
-    examples: "rasp init --agents",
+    intro: "Sets up rasp in the current project. With --agents it merges Claude Code hooks into .claude/settings.json and adds rasp to .mcp.json, keeping existing keys. With --ci github it writes a workflow that runs a rasp pipeline with the rasp GitHub Action, or the reusable workflow with --reusable.",
+    examples: "rasp init --agents\nrasp init --ci github\nrasp init --ci github --pipeline release --reusable",
   },
   mcp: {
     intro: "Runs a Model Context Protocol server over stdio so coding agents can call rasp as tools.",

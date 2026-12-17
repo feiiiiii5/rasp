@@ -16,40 +16,93 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Install rasp
-        run: |
-          curl -fsSL https://rasp.pulkit.page/install.sh | sh
-          echo "$HOME/.rasp/bin" >> "$GITHUB_PATH"
-      - name: Check
-        run: rasp --deny-warnings`;
+        with:
+          fetch-depth: 0
+      - uses: pulkitxm/rasp@main
+        with:
+          pipeline: ci`;
 
-const sarif = `      - run: rasp --format sarif > rasp.sarif || true
-      - uses: github/codeql-action/upload-sarif@v3
+const reusable = `jobs:
+  rasp:
+    uses: pulkitxm/rasp/.github/workflows/rasp.yml@main
+    with:
+      pipeline: ci
+      args: --affected=origin/main`;
+
+const matrix = `    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: \${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pulkitxm/rasp@main
+        with:
+          version: v0.2.0
+          pipeline: release
+          args: --report junit=rasp.xml`;
+
+const gitlab = `rasp:
+  image: ghcr.io/pulkitxm/rasp
+  script:
+    - rasp run ci --report junit=rasp.xml --report gitlab=gl-code-quality.json
+  cache:
+    key: rasp
+    paths: [.rasp/cache]
+  artifacts:
+    when: always
+    reports:
+      junit: rasp.xml
+      codequality: gl-code-quality.json`;
+
+const sarif = `      - uses: pulkitxm/rasp@main
+        with:
+          args: --report sarif=rasp.sarif
+      - if: always()
+        uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: rasp.sarif`;
 ---
-<Docs title="CI" description="Run rasp on every pull request with GitHub Actions annotations or SARIF.">
+<Docs title="CI" description="Run rasp pipelines in CI with the rasp GitHub Action, a reusable workflow, JUnit, SARIF and GitLab Code Quality reports.">
   <h1>CI</h1>
-  <p class="lead">rasp exits non-zero on errors, so any CI system can gate on it. Inside GitHub Actions it prints findings as annotations on the pull request diff automatically.</p>
+  <p class="lead">Run a <a href="/docs/pipelines/">rasp pipeline</a> in CI with one step. Inside GitHub Actions findings become annotations on the pull request diff and the run is summarised in the job summary; other systems read JUnit, SARIF or GitLab Code Quality reports.</p>
 
-  <h2>GitHub Actions</h2>
-  <p>Save this as <code>.github/workflows/rasp.yml</code>:</p>
+  <h2>Set up GitHub Actions</h2>
+  <pre><code>rasp init --ci github</code></pre>
+  <p>This writes <code>.github/workflows/rasp.yml</code> and adds <code>.rasp/cache/</code> to <code>.gitignore</code>. <code>--pipeline NAME</code> picks the pipeline, <code>--reusable</code> calls the reusable workflow instead, and <code>--force</code> replaces an existing file. The workflow looks like this:</p>
   <pre><code>{workflow}</code></pre>
-  <p>Pin a version with <code>RASP_VERSION</code> for reproducible runs, for example <code>RASP_VERSION=v0.1.1 sh</code> in the install step.</p>
+
+  <h2>The rasp action</h2>
+  <p><code>pulkitxm/rasp</code> is a composite action. It downloads the release built for the runner's OS and architecture (Linux and macOS on x64 and ARM64, Windows), verifies it against the release's <code>SHA256SUMS</code>, puts it on <code>PATH</code>, restores <code>.rasp/cache</code> with <code>actions/cache</code> so unchanged tasks are skipped, and runs <code>rasp run</code>.</p>
+  <table>
+    <thead><tr><th>Input</th><th>Default</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>pipeline</code></td><td><code>ci</code></td><td>Task or pipeline to run</td></tr>
+      <tr><td><code>args</code></td><td></td><td>Extra <code>rasp run</code> arguments, such as <code>--affected=origin/main</code> or <code>--report junit=rasp.xml</code></td></tr>
+      <tr><td><code>version</code></td><td><code>latest</code></td><td>Release tag to install</td></tr>
+      <tr><td><code>working-directory</code></td><td><code>.</code></td><td>Where to run</td></tr>
+      <tr><td><code>cache</code></td><td><code>true</code></td><td>Restore and save <code>.rasp/cache</code></td></tr>
+      <tr><td><code>run</code></td><td><code>true</code></td><td><code>false</code> only installs rasp for later steps</td></tr>
+      <tr><td><code>binary</code></td><td></td><td>Use an existing rasp binary instead of downloading one</td></tr>
+    </tbody>
+  </table>
+  <p>Outputs are <code>version</code> and <code>path</code>. Pin <code>version</code> for reproducible runs:</p>
+  <pre><code>{matrix}</code></pre>
+
+  <h2>Reusable workflow</h2>
+  <pre><code>{reusable}</code></pre>
+  <p>Inputs: <code>pipeline</code>, <code>version</code>, <code>args</code>, <code>runs-on</code>, <code>working-directory</code>, <code>fetch-depth</code> (default 0, so <code>--affected</code> works) and <code>cache</code>.</p>
 
   <h2>Only what changed</h2>
-  <p>On pull requests, check only the files the branch touches:</p>
-  <pre><code>rasp --changed origin/main</code></pre>
-  <p>Fetch enough history for the base ref with <code>fetch-depth: 0</code> on the checkout step.</p>
+  <p><code>--affected=origin/main</code> limits workspace tasks to changed packages and their dependents and passes <code>--affected</code> to the built-in steps. Check out full history with <code>fetch-depth: 0</code>.</p>
 
   <h2>Code scanning</h2>
-  <p>Upload SARIF to see findings in the Security tab:</p>
   <pre><code>{sarif}</code></pre>
+
+  <h2>GitLab CI and others</h2>
+  <pre><code>{gitlab}</code></pre>
+  <p><code>rasp check</code>, <code>rasp env check</code> and <code>rasp schema validate</code> also print <code>--format junit</code>, <code>gitlab</code>, <code>sarif</code> and <code>github</code> directly.</p>
 
   <h2>Pre-commit</h2>
   <pre><code>rasp --staged</code></pre>
-  <p>Fast enough for a git pre-commit hook: it reads only staged files.</p>
-
-  <h2>Coming</h2>
-  <p>A dedicated <code>pulkitxm/rasp</code> GitHub Action with caching, a reusable workflow and a required-check gate are <span class="badge coming">coming</span>.</p>
+  <p>Fast enough for a git pre-commit hook: it reads only staged files. See <a href="/docs/hooks/">Git hooks</a>.</p>
 </Docs>

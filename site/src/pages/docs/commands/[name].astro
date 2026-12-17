@@ -20,7 +20,12 @@ const related: Record<string, { href: string; label: string }> = {
   hook: { href: "/docs/agents/", label: "Coding agents" },
   rules: { href: "/docs/rules/", label: "All rules" },
   explain: { href: "/docs/rules/", label: "All rules" },
-  schema: { href: "/docs/configuration/", label: "Configuration" },
+  schema: { href: "/docs/schemas/", label: "Schema validation" },
+  run: { href: "/docs/pipelines/", label: "Pipelines" },
+  plan: { href: "/docs/pipelines/", label: "Pipelines" },
+  tasks: { href: "/docs/pipelines/", label: "Pipelines" },
+  cache: { href: "/docs/pipelines/", label: "Pipelines" },
+  env: { href: "/docs/env/", label: "Env validation" },
 };
 const link = related[command.name];
 ---

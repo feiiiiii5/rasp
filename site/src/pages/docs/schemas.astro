@@ -1,0 +1,68 @@
+---
+import Docs from "../../layouts/Docs.astro";
+---
+<Docs title="Schema validation" description="Validate JSON, YAML and TOML files against JSON Schema, SchemaStore and typed rules in rasp.toml.">
+  <h1>Schema validation</h1>
+  <p class="lead"><code>rasp schema validate</code> checks JSON, JSONC, JSON5, YAML and TOML files against JSON Schema (draft 2020-12 by default, and every older draft a schema declares), with errors pointing at the line of the offending key.</p>
+  <pre><code>rasp schema validate                       # every file in the project that has a schema
+rasp schema validate config/ deploy.yaml
+rasp schema validate data.json --schema schemas/data.json
+rasp schema validate --offline --format sarif</code></pre>
+
+  <h2>Where schemas come from</h2>
+  <ol>
+    <li><code>--schema PATH_OR_URL</code> applies one schema to every file given.</li>
+    <li><code>[[schema.mappings]]</code> and <code>[[schema.rules]]</code> in <code>rasp.toml</code>, matched by glob.</li>
+    <li>The file itself: a top-level <code>"$schema"</code> key in JSON, YAML or TOML, a <code># yaml-language-server: $schema=...</code> comment in YAML, or a <code>#:schema ...</code> comment in TOML. Relative paths resolve from the file. Turn this off with <code>discover = false</code>.</li>
+    <li>The SchemaStore catalog, when <code>catalog</code> is set: its <code>fileMatch</code> globs pick a schema for files nothing else covers.</li>
+  </ol>
+  <pre><code>[schema]
+catalog = true                          # https://www.schemastore.org/api/json/catalog.json, or a URL or path to your own catalog
+exclude = ["fixtures/**"]
+
+[[schema.mappings]]
+files = ["services/*.yaml", "services/*.toml"]
+schema = "schemas/service.json"
+
+[[schema.mappings]]
+files = ".github/workflows/*.yml"
+schema = "https://json.schemastore.org/github-workflow.json"</code></pre>
+  <p>Remote schemas and every <code>$ref</code> they reach are fetched once and kept under <code>.rasp/cache/schemas</code>. <code>--offline</code> uses only the cache and <code>--refresh</code> fetches again. Formats such as <code>email</code>, <code>uri</code> and <code>date-time</code> are validated. YAML files with several documents are validated document by document.</p>
+
+  <h2>Typed rules in rasp.toml</h2>
+  <p>For config files without a published schema, describe the shape in <code>rasp.toml</code> the way you would with Zod. rasp compiles it to JSON Schema and validates with the same engine:</p>
+  <pre><code>[[schema.rules]]
+name = "app config"
+files = "config/*.yaml"
+strict = true                           # unknown keys are errors
+
+[schema.rules.shape]
+name = "string"
+region = "string?"                      # ? makes a key optional
+tags = "string[]"                       # [] makes an array
+replicas = &lbrace; type = "int", min = 1, max = 10 &rbrace;
+port = "port"
+mode = &lbrace; type = "enum", values = ["blue", "green"] &rbrace;
+owners = &lbrace; type = "array", items = "email", min = 1 &rbrace;
+db = &lbrace; type = "object", strict = true, shape = &lbrace; url = "url", pool = "int?" &rbrace; &rbrace;
+labels = &lbrace; type = "record", items = "string" &rbrace;
+retry = &lbrace; type = "union", of = ["int", "bool"] &rbrace;
+version = &lbrace; type = "literal", value = 2 &rbrace;
+token = &lbrace; type = "string", regex = "^[a-z0-9]&lbrace;32&rbrace;$", nullable = true &rbrace;</code></pre>
+  <table>
+    <thead><tr><th>Type</th><th>Options</th></tr></thead>
+    <tbody>
+      <tr><td><code>string</code>, <code>email</code>, <code>url</code>, <code>uuid</code>, <code>datetime</code>, <code>date</code>, <code>time</code>, <code>ipv4</code>, <code>ipv6</code>, <code>hostname</code></td><td><code>min</code>, <code>max</code>, <code>length</code>, <code>nonempty</code>, <code>regex</code>, <code>starts_with</code>, <code>ends_with</code>, <code>includes</code></td></tr>
+      <tr><td><code>int</code>, <code>number</code>, <code>port</code></td><td><code>min</code>, <code>max</code>, <code>gt</code>, <code>lt</code>, <code>multiple_of</code></td></tr>
+      <tr><td><code>bool</code>, <code>null</code>, <code>any</code></td><td></td></tr>
+      <tr><td><code>enum</code>, <code>literal</code></td><td><code>values</code>, <code>value</code></td></tr>
+      <tr><td><code>array</code>, <code>tuple</code></td><td><code>items</code>, <code>of</code>, <code>min</code>, <code>max</code>, <code>length</code>, <code>nonempty</code>, <code>unique</code></td></tr>
+      <tr><td><code>object</code>, <code>record</code></td><td><code>shape</code>, <code>strict</code>, <code>items</code>, <code>keys</code>, <code>min</code>, <code>max</code></td></tr>
+      <tr><td><code>union</code>, <code>intersection</code></td><td><code>of</code></td></tr>
+    </tbody>
+  </table>
+  <p>Every type also takes <code>optional</code>, <code>nullable</code> and <code>description</code>.</p>
+
+  <h2>Findings</h2>
+  <p><code>schema</code> reports a validation error with its JSON pointer and the schema it came from, <code>schema-parse</code> a file that does not parse, <code>schema-load</code> a schema that cannot be fetched or compiled, and <code>schema-missing</code> (a warning) a file you named that no schema covers. Output formats match <code>rasp check</code>, and the built-in <code>schema</code> step runs it in a pipeline.</p>
+</Docs>

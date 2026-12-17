@@ -11,7 +11,7 @@ license = "MIT"
 rust-version = "1.98"
 keywords = ["lint", "monorepo", "ci", "formatter", "code-quality"]
 categories = ["command-line-utilities", "development-tools"]
-exclude = [".github/", "site/", "bench/", "assets/", "npm/", "packaging/", "scripts/", "flake.*", "install.*", "tests/fixtures/"]
+exclude = [".github/", "site/", "bench/", "assets/", "npm/", "packaging/", "scripts/", "/flake.*", "/install.*", "tests/fixtures/"]
 
 [workspace]
 members = [
@@ -113,6 +113,11 @@ ruff_formatter = { version = "0.0.24", optional = true }
 ruff_python_formatter = { version = "0.0.24", optional = true }
 typos = { version = "0.10.45", optional = true }
 typos-cli = { version = "1.53.0", optional = true }
+sha2 = "0.11.3"
+jsonschema = { version = "0.66.1", default-features = false }
+ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-provider", "platform-verifier", "gzip"] }
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
+url = "2.5.9"
 
 [features]
 default = ["python", "js", "markup", "spell"]

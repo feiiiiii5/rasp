@@ -1,0 +1,77 @@
+---
+import Docs from "../../layouts/Docs.astro";
+---
+<Docs title="Pipelines" description="Tasks and pipelines in rasp.toml with dependencies, content-hash caching, parallelism and CI reports.">
+  <h1>Pipelines</h1>
+  <p class="lead">Define tasks and pipelines in <code>rasp.toml</code> and run them with <code>rasp run</code>. Tasks run shell commands or rasp's built-in steps, wait for their dependencies, run in parallel, and are skipped when their inputs have not changed since the last passing run.</p>
+  <pre><code>[tasks.codegen]
+run = "node scripts/codegen.mjs"
+inputs = ["schema/**", "scripts/codegen.mjs"]
+outputs = ["src/generated/**"]
+
+[tasks.build]
+run = "npm run build"
+deps = ["codegen", "^build"]
+workspaces = true
+inputs = ["src/**", "package.json"]
+outputs = ["dist/**"]
+
+[tasks.typos]
+step = "spell"
+
+[pipelines.ci]
+tasks = ["check", "fmt", "lint", "build", "typos"]
+parallel = 4
+
+[pipelines.release]
+description = "build and package"
+tasks = ["build"]
+fail_fast = true</code></pre>
+  <pre><code>rasp run              # the ci pipeline
+rasp run release
+rasp run build#web    # one package's task and its dependencies
+rasp run --affected=origin/main --report junit=rasp.xml
+rasp plan --json</code></pre>
+
+  <h2>Tasks</h2>
+  <table>
+    <thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>run</code></td><td>A shell command, run with <code>sh -c</code> (Git's <code>sh.exe</code> on Windows) in the task directory.</td></tr>
+      <tr><td><code>step</code></td><td>A built-in step instead of a command: <code>check</code>, <code>lint</code>, <code>fmt</code> (as <code>fmt --check</code>), <code>spell</code>, <code>loc</code>, <code>env</code> (<code>env check</code>) or <code>schema</code> (<code>schema validate</code>). <code>args</code> adds arguments.</td></tr>
+      <tr><td><code>deps</code></td><td>Tasks that must pass first. <code>"^build"</code> means <code>build</code> in every workspace package this package depends on, and <code>"build#web"</code> names one package's task.</td></tr>
+      <tr><td><code>inputs</code></td><td>Globs, relative to the task directory, whose contents decide the cache key. <code>!pattern</code> excludes. Files ignored by git are left out.</td></tr>
+      <tr><td><code>outputs</code></td><td>Globs of files the task writes. They are stored with the cache entry and restored on a cache hit.</td></tr>
+      <tr><td><code>cache</code></td><td><code>false</code> always runs the task. A <code>run</code> task without <code>inputs</code> runs every time unless <code>cache = true</code>, which hashes the whole directory.</td></tr>
+      <tr><td><code>env</code>, <code>pass_env</code></td><td>Variables to set, and variables from the environment whose values join the cache key.</td></tr>
+      <tr><td><code>cwd</code></td><td>Directory to run in, relative to the project root.</td></tr>
+      <tr><td><code>workspaces</code></td><td><code>true</code> runs the task once in every workspace package, or a list of package names or globs. Instances are named <code>task#package</code>.</td></tr>
+      <tr><td><code>description</code></td><td>Shown by <code>rasp tasks</code>.</td></tr>
+    </tbody>
+  </table>
+  <p>The built-in steps are tasks too, so <code>rasp run lint</code> works without any configuration, and a task named like a step replaces it. Commands see <code>RASP_TASK</code>, <code>RASP_TASK_ID</code>, <code>RASP_ROOT</code> and, in workspace tasks, <code>RASP_PACKAGE</code> and <code>RASP_PACKAGE_DIR</code>.</p>
+
+  <h2>Pipelines</h2>
+  <p>A pipeline lists the tasks to run; their dependencies are added automatically. <code>parallel</code> caps how many tasks run at once (default: the number of CPUs, or <code>-j N</code>), and <code>fail_fast</code> (default <code>true</code>) stops starting new tasks after the first failure. Tasks that depend on a failed task are always skipped.</p>
+  <p>Without a <code>[pipelines.ci]</code> table, <code>ci</code> is the built-in default: <code>check</code>, <code>fmt</code> and <code>lint</code>, with <code>fail_fast = false</code> so every problem is reported. <code>rasp run</code> with no target runs <code>ci</code>.</p>
+
+  <h2>Caching</h2>
+  <p>Each task's key is a SHA-256 of its definition, the contents of its inputs, the keys of its dependencies, <code>rasp.toml</code>, the rasp version and the <code>pass_env</code> values. Passing results, their logs and findings, and their outputs are stored under <code>.rasp/cache</code> (which ignores itself in git; <code>RASP_CACHE_DIR</code> moves it). A hit replays the log and restores outputs. Built-in steps hash the whole directory by default. <code>--force</code> ignores hits, <code>--no-cache</code> neither reads nor writes, and <code>rasp cache clean</code> deletes everything.</p>
+
+  <h2>Affected packages</h2>
+  <p><code>--affected[=REF]</code> runs workspace tasks only for packages changed since <code>REF</code> and the packages that depend on them, using the same graph as <a href="/docs/monorepos/">rasp workspaces</a>. Dependencies of those packages still run, so the build stays correct, and are usually cache hits. Built-in <code>check</code>, <code>lint</code>, <code>fmt</code> and <code>spell</code> steps get <code>--affected</code> too.</p>
+
+  <h2>Plan</h2>
+  <p><code>rasp plan [target]</code> prints the graph level by level and whether each task would run or is cached, without running anything. <code>--json</code> prints every node with its id, package, directory, command, dependencies, level, inputs, outputs, cache key and status.</p>
+
+  <h2>CI reports</h2>
+  <p><code>--report FORMAT=PATH</code> writes a report and can repeat:</p>
+  <ul>
+    <li><code>junit</code>: a test case per task, with findings and the log tail in failures.</li>
+    <li><code>sarif</code>: SARIF 2.1.0 for code scanning.</li>
+    <li><code>gitlab</code>: GitLab Code Quality JSON with stable fingerprints.</li>
+    <li><code>json</code>: every task's status, timing, log and findings.</li>
+    <li><code>markdown</code>: the summary table.</li>
+  </ul>
+  <p>Findings come from the built-in steps: rasp rules, ruff and oxlint diagnostics, unformatted files, env and schema problems. Inside GitHub Actions every finding becomes an annotation on the diff, each task's log is a collapsible group, failed tasks get an error annotation, and the summary table goes to the job summary. <code>rasp check</code>, <code>rasp env check</code> and <code>rasp schema validate</code> take <code>--format junit</code> and <code>--format gitlab</code> as well.</p>
+</Docs>

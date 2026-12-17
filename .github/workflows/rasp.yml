@@ -1,0 +1,53 @@
+name: rasp (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      pipeline:
+        description: Task or pipeline to run with `rasp run`
+        type: string
+        default: ci
+      version:
+        description: rasp release to install, such as v0.2.0, or latest
+        type: string
+        default: latest
+      args:
+        description: Extra arguments for `rasp run`
+        type: string
+        default: ""
+      runs-on:
+        description: Runner label
+        type: string
+        default: ubuntu-latest
+      working-directory:
+        description: Directory to run rasp in
+        type: string
+        default: .
+      fetch-depth:
+        description: Git history to fetch; 0 keeps --affected and --changed working
+        type: number
+        default: 0
+      cache:
+        description: Restore and save .rasp/cache between runs
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  rasp:
+    name: rasp run ${{ inputs.pipeline }}
+    runs-on: ${{ inputs.runs-on }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ inputs.fetch-depth }}
+      - uses: pulkitxm/rasp@main
+        with:
+          version: ${{ inputs.version }}
+          pipeline: ${{ inputs.pipeline }}
+          args: ${{ inputs.args }}
+          working-directory: ${{ inputs.working-directory }}
+          cache: ${{ inputs.cache }}

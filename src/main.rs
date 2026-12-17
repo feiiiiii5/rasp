@@ -14,6 +14,7 @@ mod comments;
 mod config;
 mod diagnostic;
 mod engine;
+mod env;
 mod files;
 mod fmt;
 mod hooks;
@@ -25,6 +26,7 @@ mod oxlint;
 #[cfg(not(feature = "js"))]
 #[path = "oxlint_lean.rs"]
 mod oxlint;
+mod pipeline;
 mod progress;
 #[cfg(feature = "python")]
 mod python;
@@ -32,6 +34,7 @@ mod python;
 #[path = "python_lean.rs"]
 mod python;
 mod rules;
+mod schema;
 mod spell;
 mod style;
 mod workspaces;
