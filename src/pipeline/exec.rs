@@ -188,6 +188,14 @@ fn builtin(step: Step, node: &Node, ctx: &Context<'_>) -> Result<StepResult> {
                 .try_fold(0, |worst, code| code.map(|c| worst.max(c)));
             Ok((code, log, diagnostics))
         }
+        Step::Audit => {
+            let mut command = rasp(node, ctx)?;
+            _ = command
+                .args(["audit", "web", "--format", "pretty"])
+                .args(&node.spec.args);
+            let captured = capture(command)?;
+            Ok((captured.code, captured.output, Vec::new()))
+        }
         Step::Lint | Step::Loc => {
             let mut command = rasp(node, ctx)?;
             _ = command.arg(step.name());

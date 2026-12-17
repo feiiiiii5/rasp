@@ -1,2 +1,20 @@
 [files]
 exclude = ["tests/fixtures/**", "crates/rasp-oxc-*/**", "crates/rasp-oxlint/**"]
+
+[audit.web]
+dir = "site/dist"
+pages = ["/", "/docs/", "/docs/audit/"]
+
+[audit.web.budgets]
+accessibility = 0.95
+best-practices = 0.95
+seo = 0.95
+cls = 0.1
+
+[audit.web.budgets.desktop]
+performance = 0.9
+lcp = 2500
+
+[audit.web.budgets.resources]
+total = { size = "500 KB", count = 30 }
+script = { size = "100 KB" }

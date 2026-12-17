@@ -59,6 +59,7 @@
               ./data
               ./src
               ./schema
+              ./plugin
             ];
           };
           cargoLock = {

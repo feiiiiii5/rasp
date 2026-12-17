@@ -1,4 +1,4 @@
-mod fetch;
+pub(crate) mod fetch;
 mod locate;
 pub(crate) mod zod;
 

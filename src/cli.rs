@@ -158,6 +158,13 @@ enum Command {
         #[command(subcommand)]
         command: i18n::I18nCommand,
     },
+    #[command(
+        about = "Audit built output: Lighthouse budgets and regressions plus an offline static pass"
+    )]
+    Audit {
+        #[command(subcommand)]
+        command: crate::audit::AuditCommand,
+    },
     #[command(about = "Create new things in this project")]
     New {
         #[command(subcommand)]
@@ -274,6 +281,7 @@ pub(crate) fn run() -> Result<ExitCode> {
             command: CacheCommand::Clean,
         }) => pipeline::clean(),
         Some(Command::I18n { command }) => i18n::command(command),
+        Some(Command::Audit { command }) => crate::audit::command(command),
     }
 }
 

@@ -35,6 +35,10 @@ export const commandGuides: Record<string, { intro: string; examples: string }> 
     intro: "Checks every locale against the source locale, extracts hardcoded strings from components, splits large catalogs into namespaces and hands missing translations to a coding agent, validating its reply before writing.",
     examples: "rasp i18n check\nrasp i18n check --format github --deny-warnings\nrasp i18n extract --write\nrasp i18n split messages/en.json --all-locales\nrasp i18n merge messages/en\nrasp i18n translate\nrasp i18n translate --agent claude --locale fr --yes\nrasp i18n translate --print-prompt > prompt.md",
   },
+  audit: {
+    intro: "Runs real Lighthouse against URLs or a built static directory that rasp serves itself, on mobile and desktop, takes the median of several runs, and checks category scores, Core Web Vitals and resource sizes against budgets and a saved baseline. An offline static audit of the HTML and assets runs alongside it.",
+    examples: "rasp audit web site/dist\nrasp audit web https://example.com --runs 5\nrasp audit web --static-only dist\nrasp audit web dist --page / --page /docs/ --form-factor mobile\nrasp audit web dist --update-baseline\nrasp audit web --format markdown --report-dir .rasp/audit",
+  },
   rules: {
     intro: "Lists every built-in rule with its level in the recommended and strict presets and whether it autofixes.",
     examples: "rasp rules\nrasp rules --json",

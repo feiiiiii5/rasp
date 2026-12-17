@@ -9,6 +9,7 @@
 )]
 
 mod agents;
+mod audit;
 mod cli;
 mod comments;
 mod config;

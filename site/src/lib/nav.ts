@@ -19,6 +19,7 @@ export const docsNav: NavGroup[] = [
       { href: "/docs/hooks/", label: "Git hooks" },
       { href: "/docs/monorepos/", label: "Monorepos" },
       { href: "/docs/i18n/", label: "Translations" },
+      { href: "/docs/audit/", label: "Web audits" },
       { href: "/docs/agents/", label: "Coding agents" },
       { href: "/docs/pipelines/", label: "Pipelines" },
       { href: "/docs/ci/", label: "CI" },

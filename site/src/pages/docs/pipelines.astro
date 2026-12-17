@@ -38,7 +38,7 @@ rasp plan --json</code></pre>
     <thead><tr><th>Key</th><th>Meaning</th></tr></thead>
     <tbody>
       <tr><td><code>run</code></td><td>A shell command, run with <code>sh -c</code> (Git's <code>sh.exe</code> on Windows) in the task directory.</td></tr>
-      <tr><td><code>step</code></td><td>A built-in step instead of a command: <code>check</code>, <code>lint</code>, <code>fmt</code> (as <code>fmt --check</code>), <code>spell</code>, <code>loc</code>, <code>env</code> (<code>env check</code>) or <code>schema</code> (<code>schema validate</code>). <code>args</code> adds arguments.</td></tr>
+      <tr><td><code>step</code></td><td>A built-in step instead of a command: <code>check</code>, <code>lint</code>, <code>fmt</code> (as <code>fmt --check</code>), <code>spell</code>, <code>loc</code>, <code>env</code> (<code>env check</code>), <code>schema</code> (<code>schema validate</code>) or <code>audit</code> (<code>audit web</code>). <code>args</code> adds arguments.</td></tr>
       <tr><td><code>deps</code></td><td>Tasks that must pass first. <code>"^build"</code> means <code>build</code> in every workspace package this package depends on, and <code>"build#web"</code> names one package's task.</td></tr>
       <tr><td><code>inputs</code></td><td>Globs, relative to the task directory, whose contents decide the cache key. <code>!pattern</code> excludes. Files ignored by git are left out.</td></tr>
       <tr><td><code>outputs</code></td><td>Globs of files the task writes. They are stored with the cache entry and restored on a cache hit.</td></tr>

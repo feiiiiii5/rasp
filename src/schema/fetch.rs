@@ -15,27 +15,44 @@ pub(crate) struct Fetcher {
     pub(crate) refresh: bool,
 }
 
+fn build_agent(timeout: Duration) -> ureq::Agent {
+    #[expect(
+        deprecated,
+        reason = "ring builds on every release target without extra toolchains"
+    )]
+    let provider = rustls::crypto::ring::default_provider();
+    let crypto = Arc::new(provider);
+    let tls = ureq::tls::TlsConfig::builder()
+        .provider(ureq::tls::TlsProvider::Rustls)
+        .root_certs(ureq::tls::RootCerts::PlatformVerifier)
+        .unversioned_rustls_crypto_provider(crypto)
+        .build();
+    ureq::Agent::config_builder()
+        .tls_config(tls)
+        .timeout_global(Some(timeout))
+        .user_agent(concat!("rasp/", env!("CARGO_PKG_VERSION")))
+        .build()
+        .into()
+}
+
 fn agent() -> &'static ureq::Agent {
     static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
-    AGENT.get_or_init(|| {
-        #[expect(
-            deprecated,
-            reason = "ring builds on every release target without extra toolchains"
-        )]
-        let provider = rustls::crypto::ring::default_provider();
-        let crypto = Arc::new(provider);
-        let tls = ureq::tls::TlsConfig::builder()
-            .provider(ureq::tls::TlsProvider::Rustls)
-            .root_certs(ureq::tls::RootCerts::PlatformVerifier)
-            .unversioned_rustls_crypto_provider(crypto)
-            .build();
-        ureq::Agent::config_builder()
-            .tls_config(tls)
-            .timeout_global(Some(Duration::from_secs(30)))
-            .user_agent(concat!("rasp/", env!("CARGO_PKG_VERSION")))
-            .build()
-            .into()
-    })
+    AGENT.get_or_init(|| build_agent(Duration::from_secs(30)))
+}
+
+pub(crate) fn download(url: &str, limit: u64) -> Result<Vec<u8>> {
+    static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
+    let agent = AGENT.get_or_init(|| build_agent(Duration::from_mins(15)));
+    let mut response = agent
+        .get(url)
+        .call()
+        .with_context(|| format!("cannot download {url}"))?;
+    response
+        .body_mut()
+        .with_config()
+        .limit(limit)
+        .read_to_vec()
+        .with_context(|| format!("cannot read the download from {url}"))
 }
 
 pub(crate) fn is_remote(location: &str) -> bool {

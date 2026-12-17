@@ -156,6 +156,8 @@ pub(crate) struct Config {
     pub(crate) schema: crate::schema::SchemaConfig,
     #[serde(default)]
     pub(crate) i18n: crate::i18n::config::I18nConfig,
+    #[serde(default)]
+    pub(crate) audit: crate::audit::config::AuditConfig,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]

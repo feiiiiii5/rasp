@@ -83,6 +83,15 @@ Engine rules are configured like native ones: `[rules]` accepts `"ruff/E501" = "
 
 Settings live under `[i18n]` in `rasp.toml`; see the [translations docs](https://rasp.pulkit.page/docs/i18n/).
 
+## Web audits
+
+- `rasp audit web` runs real Lighthouse against URLs or a built static directory it serves itself, on mobile and desktop, several runs each, and keeps the median. It uses a system Chrome or downloads a pinned Chrome for Testing, and installs a pinned Lighthouse release into the user cache, verifying both against pinned checksums.
+- Budgets in `[audit.web.budgets]` cover category scores, LCP, CLS, INP, TBT, FCP, Speed Index, and transfer size and request count per resource type. `--update-baseline` saves the medians and later runs fail on regressions.
+- Reports come out as pretty text, JSON, markdown, HTML or GitHub annotations, with the markdown table appended to the GitHub job summary, and the `audit` pipeline step runs it from `rasp run`.
+- An offline static pass checks every page and asset for missing alt text, `lang`, viewport and title, render-blocking scripts and CSS, images without dimensions and oversized assets. `--static-only` runs it without a browser.
+
+See the [web audit docs](https://rasp.pulkit.page/docs/audit/).
+
 ## Pipelines and CI
 
 Tasks and pipelines live in `rasp.toml`. A task runs a shell command or a built-in step (`check`, `lint`, `fmt`, `spell`, `loc`, `env`, `schema`), waits for its `deps`, and is restored from a content-hash cache under `.rasp/cache` when its `inputs` have not changed, outputs included. `workspaces = true` runs a task in every monorepo package, `"^build"` depends on the same task in upstream packages, and `--affected` limits a run to changed packages and their dependents.
