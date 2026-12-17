@@ -1,3 +1,5 @@
+#[cfg(feature = "js")]
+mod biome;
 pub(crate) mod discover;
 #[cfg(feature = "markup")]
 mod markup;
@@ -184,7 +186,11 @@ pub(crate) fn format_text(
         Kind::Python => python::format(path, text, options),
         #[cfg(feature = "js")]
         Kind::Oxc(language) => {
-            let _ = path;
+            let name = path.to_string_lossy();
+            let group = kind.group();
+            if options.biome == Some(true) && biome::handles(group, &extension(&name)) {
+                return biome::format(&name, group, options, text);
+            }
             oxc::format(options, language, text)
         }
         #[cfg(feature = "markup")]

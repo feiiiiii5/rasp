@@ -72,9 +72,25 @@ pub(crate) enum OperatorPosition {
     End,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Expand {
+    Auto,
+    Always,
+    Never,
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Options {
+    #[serde(skip)]
+    pub(crate) biome: Option<bool>,
+    #[serde(skip)]
+    pub(crate) expand: Option<Expand>,
+    #[serde(skip)]
+    pub(crate) css_modules: Option<bool>,
+    #[serde(skip)]
+    pub(crate) css_tailwind: Option<bool>,
     pub(crate) print_width: Option<u16>,
     pub(crate) tab_width: Option<u8>,
     pub(crate) use_tabs: Option<bool>,
@@ -167,6 +183,10 @@ impl Options {
             };
         }
         take!(
+            biome,
+            expand,
+            css_modules,
+            css_tailwind,
             print_width,
             tab_width,
             use_tabs,

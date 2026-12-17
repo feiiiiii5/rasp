@@ -20,8 +20,8 @@
     },
     "scss": {
       "files": 95,
-      "matched": 70,
-      "percent": 73.7
+      "matched": 72,
+      "percent": 75.8
     },
     "less": {
       "files": 45,
@@ -62,18 +62,18 @@
   "againstBiome": {
     "javascript": {
       "files": 881,
-      "matched": 695,
-      "percent": 78.9
+      "matched": 880,
+      "percent": 99.9
     },
     "typescript": {
       "files": 614,
-      "matched": 489,
-      "percent": 79.6
+      "matched": 613,
+      "percent": 99.8
     },
     "css": {
       "files": 114,
-      "matched": 76,
-      "percent": 66.7
+      "matched": 114,
+      "percent": 100
     },
     "json": {
       "files": 9,

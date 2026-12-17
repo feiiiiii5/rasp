@@ -8,8 +8,8 @@ use ignore::gitignore::{Gitignore, GitignoreBuilder};
 use serde_json::{Map, Value};
 
 use super::options::{
-    ArrowParens, EmbeddedFormatting, EndOfLine, ObjectWrap, OperatorPosition, Options, QuoteProps,
-    TrailingComma, WhitespaceSensitivity,
+    ArrowParens, EmbeddedFormatting, EndOfLine, Expand, ObjectWrap, OperatorPosition, Options,
+    QuoteProps, TrailingComma, WhitespaceSensitivity,
 };
 use crate::config::FmtConfig;
 
@@ -717,7 +717,7 @@ fn biome_options(
     let text = |key: &str| map.get(key).and_then(Value::as_str);
     let flag = |key: &str| map.get(key).and_then(Value::as_bool);
     let number = |key: &str| map.get(key).and_then(Value::as_u64);
-    for (key, value) in map {
+    for key in map.keys() {
         match key.as_str() {
             "enabled" | "includes" | "include" | "ignore" | "useEditorconfig"
             | "formatWithErrors" => {}
@@ -740,11 +740,15 @@ fn biome_options(
                 options.single_attribute_per_line = Some(text(key) == Some("multiline"));
             }
             "expand" => match text(key) {
-                Some("never") => options.object_wrap = Some(ObjectWrap::Collapse),
-                Some("auto") => options.object_wrap = Some(ObjectWrap::Preserve),
-                _ => notes.push(format!(
-                    "biome option `expand: {value}` cannot be expressed by the oxc formatter and was ignored"
-                )),
+                Some("never") => {
+                    options.expand = Some(Expand::Never);
+                    options.object_wrap = Some(ObjectWrap::Collapse);
+                }
+                Some("always") => options.expand = Some(Expand::Always),
+                _ => {
+                    options.expand = Some(Expand::Auto);
+                    options.object_wrap = Some(ObjectWrap::Preserve);
+                }
             },
             "quoteStyle" => options.single_quote = text(key).map(|v| v == "single"),
             "jsxQuoteStyle" => options.jsx_single_quote = text(key).map(|v| v == "single"),
@@ -786,7 +790,7 @@ fn biome_options(
             }
             "indentScriptAndStyle" => options.vue_indent_script_and_style = flag(key),
             other => notes.push(format!(
-                "biome formatter option `{other}` cannot be expressed by the oxc formatter and was ignored"
+                "biome formatter option `{other}` is not supported and was ignored"
             )),
         }
     }
@@ -844,7 +848,13 @@ fn biome_layers(
     });
     for (section, groups) in BIOME_SECTIONS {
         let formatter = entry.get(*section).and_then(|s| s.get("formatter"));
-        let (options, mut enabled) = biome_options(formatter, *section == "json", notes);
+        let (mut options, mut enabled) = biome_options(formatter, *section == "json", notes);
+        if *section == "css" {
+            let parser = entry.get("css").and_then(|s| s.get("parser"));
+            let flag = |key: &str| parser.and_then(|p| p.get(key)).and_then(Value::as_bool);
+            options.css_modules = flag("cssModules");
+            options.css_tailwind = flag("tailwindDirectives");
+        }
         if *section == "html" && matcher.is_none() && enabled.is_none() {
             enabled = Some(false);
         }
@@ -901,6 +911,7 @@ fn biome(path: &Path, dir: &Path, value: &Value, notes: &mut Vec<String>) -> Res
         origin: Origin::Biome,
         path: path.to_path_buf(),
         base: Options {
+            biome: Some(true),
             use_tabs: Some(true),
             embedded_language_formatting: Some(EmbeddedFormatting::Off),
             ..Options::default()

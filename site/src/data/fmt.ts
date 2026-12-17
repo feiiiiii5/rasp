@@ -12,6 +12,7 @@ export const engines = [
   { files: "TOML", engine: "oxc_formatter_toml" },
   { files: "GraphQL", engine: "oxc_formatter_graphql" },
   { files: "Svelte", engine: "markup_fmt" },
+  { files: "JS, TS, JSON, CSS and GraphQL in a project configured by biome.json", engine: "Biome's own formatter crates (biome_js_formatter and friends), so output matches the Biome CLI" },
   { files: "Python", engine: "ruff format, with ruff.toml and pyproject.toml discovery" },
 ];
 
@@ -53,12 +54,13 @@ export const biomeOptions: { option: string; support: string }[] = [
   { option: "indentStyle, indentWidth, lineWidth, lineEnding", support: "all languages, Biome's tab default included" },
   { option: "bracketSpacing, bracketSameLine", support: "mapped to the Prettier options" },
   { option: "attributePosition", support: "multiline maps to singleAttributePerLine" },
-  { option: "expand", support: "auto and never map to objectWrap preserve and collapse, always is reported and ignored" },
+  { option: "expand", support: "auto, always and never, as in Biome; package.json expands by default" },
   { option: "quoteStyle, jsxQuoteStyle, quoteProperties", support: "mapped to singleQuote, jsxSingleQuote and quoteProps" },
   { option: "trailingCommas, semicolons, arrowParentheses", support: "mapped to trailingComma, semi and arrowParens" },
   { option: "operatorLinebreak", support: "mapped to experimentalOperatorPosition" },
   { option: "whitespaceSensitivity, indentScriptAndStyle", support: "mapped to the HTML options" },
   { option: "enabled per language, includes", support: "decide which files are formatted" },
+  { option: "css.parser.cssModules, css.parser.tailwindDirectives", support: "passed to the Biome CSS parser" },
   { option: "useEditorconfig", support: "turns .editorconfig on or off" },
   { option: "selfCloseVoidElements and anything else", support: "reported and ignored" },
 ];

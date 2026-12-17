@@ -137,9 +137,11 @@ pub(super) fn write_top_level_value<'a>(
     f: &mut CssFormatter<'_, 'a>,
 ) {
     let (elements, comma_spans, keep_trailing_comma) = match value {
-        ComponentValue::SassList(list) => {
-            (list.elements, list.comma_spans, is_single_item_list(list))
-        }
+        ComponentValue::SassList(list) => (
+            list.elements,
+            list.comma_spans,
+            is_single_item_list(list) && ctx.decl_prop != Some("$"),
+        ),
         ComponentValue::LessList(list) => (list.elements, list.comma_spans, false),
         _ => {
             value::write_component_value(value, ctx, f);
