@@ -118,8 +118,12 @@ impl Tool {
             use std::os::unix::fs::PermissionsExt as _;
             std::fs::set_permissions(&staging, std::fs::Permissions::from_mode(0o755))?;
         }
-        std::fs::rename(&staging, path)
-            .with_context(|| format!("cannot install {}", path.display()))?;
+        if let Err(error) = std::fs::rename(&staging, path) {
+            drop(std::fs::remove_file(&staging));
+            if !path.is_file() {
+                return Err(error).with_context(|| format!("cannot install {}", path.display()));
+            }
+        }
         Ok(())
     }
 }

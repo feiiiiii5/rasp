@@ -1,3 +1,4 @@
+mod docker;
 pub(crate) mod managed;
 pub(crate) mod shell;
 
@@ -21,6 +22,7 @@ pub(crate) enum Formatter {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Linter {
     Shellcheck,
+    Hadolint,
 }
 
 #[derive(Debug)]
@@ -87,7 +89,10 @@ pub(crate) fn format(
 
 pub(crate) fn linter(path: &Path) -> Option<Linter> {
     let name = path.file_name()?.to_str()?;
-    shell::is_shell(name).then_some(Linter::Shellcheck)
+    if shell::is_shell(name) {
+        return Some(Linter::Shellcheck);
+    }
+    docker::is_dockerfile(name).then_some(Linter::Hadolint)
 }
 
 fn configured(config: &Config, rule: &str) -> bool {
@@ -111,6 +116,7 @@ fn collect(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
     for (linter, files) in by_linter {
         found.extend(match linter {
             Linter::Shellcheck => shell::lint(root, &files)?,
+            Linter::Hadolint => docker::lint(root, &files)?,
         });
     }
     Ok(found)
@@ -185,14 +191,21 @@ struct Ecosystem {
     tools: &'static [&'static managed::Tool],
 }
 
-const ECOSYSTEMS: &[Ecosystem] = &[Ecosystem {
-    name: "shell",
-    tools: &[&shell::SHFMT, &shell::SHELLCHECK],
-}];
+const ECOSYSTEMS: &[Ecosystem] = &[
+    Ecosystem {
+        name: "shell",
+        tools: &[&shell::SHFMT, &shell::SHELLCHECK],
+    },
+    Ecosystem {
+        name: "dockerfile",
+        tools: &[&docker::HADOLINT],
+    },
+];
 
 fn ecosystem(path: &Path) -> Option<&'static str> {
     linter(path).map(|linter| match linter {
         Linter::Shellcheck => "shell",
+        Linter::Hadolint => "dockerfile",
     })
 }
 

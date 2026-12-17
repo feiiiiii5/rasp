@@ -124,6 +124,21 @@ jobs:
           found=$(find "$dir" -name "shellcheck$exe" -type f | head -n 1)
           echo "RASP_PARITY_SHFMT=$dir/shfmt$exe" >> "$GITHUB_ENV"
           echo "RASP_PARITY_SHELLCHECK=$found" >> "$GITHUB_ENV"
+      - name: Install hadolint for the Dockerfile parity tests
+        shell: bash
+        env:
+          HADOLINT_VERSION: 2.16.1
+        run: |
+          case "$RUNNER_OS" in
+            Linux) asset=hadolint-linux-x86_64; exe= ;;
+            macOS) asset=hadolint-macos-arm64; exe= ;;
+            Windows) asset=hadolint-windows-x86_64.exe; exe=.exe ;;
+          esac
+          dir="$RUNNER_TEMP/hadolint"
+          mkdir -p "$dir"
+          curl -sSfL -o "$dir/hadolint$exe" "https://github.com/hadolint/hadolint/releases/download/v$HADOLINT_VERSION/$asset"
+          chmod +x "$dir/hadolint$exe"
+          echo "RASP_PARITY_HADOLINT=$dir/hadolint$exe" >> "$GITHUB_ENV"
       - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint
       - name: The action installs a verified release
         id: release

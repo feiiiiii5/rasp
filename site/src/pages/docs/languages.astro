@@ -12,7 +12,7 @@ import Docs from "../../layouts/Docs.astro";
     <tbody>
       <tr><td><code>RASP_TOOLS_DIR</code></td><td>Cache directory for managed tools</td></tr>
       <tr><td><code>RASP_OFFLINE</code></td><td>Never download; fail when a tool is not cached</td></tr>
-      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code></td><td>Use this binary instead of the managed one</td></tr>
+      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code>, <code>RASP_HADOLINT</code></td><td>Use this binary instead of the managed one</td></tr>
     </tbody>
   </table>
   <p><code>rasp init</code> with no flags lists the ecosystems it finds in the project and installs their pinned tools, so CI can cache them.</p>
@@ -41,6 +41,12 @@ language_dialect = "bash"  # -ln</code></pre>
 "shellcheck/SC2034" = "off"
 shellcheck = "warn"</code></pre>
   <p><code>rasp lint --fix</code> applies ShellCheck's own fixes, <code>--output-format</code> picks json, github, sarif, junit, gitlab or concise output, and <code>--staged</code> and <code>--changed</code> limit the run to git changes.</p>
+
+  <h2>Dockerfile</h2>
+  <p><code>rasp lint</code> runs hadolint 2.16.1 on <code>Dockerfile</code>, <code>Containerfile</code>, <code>Dockerfile.*</code> and <code>*.dockerfile</code>. hadolint reads <code>.hadolint.yaml</code> from the project root, including <code>ignored</code>, <code>override</code> and <code>trustedRegistries</code>, and honours <code># hadolint ignore=</code> comments. Findings are named <code>hadolint/DL3008</code>, and the ShellCheck findings hadolint reports inside <code>RUN</code> are named <code>hadolint/SC2086</code>. <code>error</code> and <code>warning</code> are errors, <code>info</code> and <code>style</code> are warnings, and <code>[rules]</code> sets levels:</p>
+  <pre><code>[rules]
+"hadolint/DL3008" = "off"
+hadolint = "warn"</code></pre>
 
   <h2>Parity</h2>
   <p>CI downloads each official tool independently and checks that <code>rasp fmt</code> writes the same bytes and <code>rasp lint</code> reports the same findings, at the same positions, on Linux, macOS and Windows.</p>
