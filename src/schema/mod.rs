@@ -123,6 +123,11 @@ pub(crate) struct ValidateArgs {
     config: Option<PathBuf>,
     #[arg(long, short, help = "Print only the summary line")]
     quiet: bool,
+    #[arg(
+        long,
+        help = "Show offending values in messages; values of secret keys stay masked"
+    )]
+    show_values: bool,
 }
 
 pub(crate) fn command(command: SchemaCommand) -> Result<ExitCode> {
@@ -327,6 +332,113 @@ struct Loader {
     fetcher: Fetcher,
     compiled: std::sync::Mutex<HashMap<Source, Compiled>>,
     rules: Vec<Value>,
+    show_values: bool,
+}
+
+const SECRET_WORDS: &[&str] = &["password", "passwd", "token", "secret", "key", "credential"];
+
+fn secret_name(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    SECRET_WORDS.iter().any(|word| lower.contains(word))
+}
+
+fn holds_secret(value: &Value) -> bool {
+    match value {
+        Value::Object(map) => map
+            .iter()
+            .any(|(name, item)| secret_name(name) || holds_secret(item)),
+        Value::Array(items) => items.iter().any(holds_secret),
+        _ => false,
+    }
+}
+
+fn marks_secret(node: &Value) -> bool {
+    [("secret", true), ("x-secret", true), ("writeOnly", true)]
+        .iter()
+        .any(|(name, flag)| node.get(name).and_then(Value::as_bool) == Some(*flag))
+        || node.get("format").and_then(Value::as_str) == Some("password")
+}
+
+fn resolve<'v>(root: &'v Value, node: &'v Value) -> &'v Value {
+    let mut current = node;
+    for _ in 0..16 {
+        let Some(reference) = current.get("$ref").and_then(Value::as_str) else {
+            break;
+        };
+        let Some(pointer) = reference.strip_prefix('#') else {
+            break;
+        };
+        match root.pointer(pointer) {
+            Some(next) => current = next,
+            None => break,
+        }
+    }
+    current
+}
+
+fn secret_in_schema(root: &Value, node: &Value, segments: &[String], depth: usize) -> bool {
+    let node = resolve(root, node);
+    if marks_secret(node) {
+        return true;
+    }
+    if depth > 32 {
+        return false;
+    }
+    let branches = ["allOf", "anyOf", "oneOf"].iter().any(|combinator| {
+        node.get(combinator)
+            .and_then(Value::as_array)
+            .is_some_and(|items| {
+                items
+                    .iter()
+                    .any(|branch| secret_in_schema(root, branch, segments, depth + 1))
+            })
+    });
+    if branches {
+        return true;
+    }
+    let Some((first, rest)) = segments.split_first() else {
+        return false;
+    };
+    let child = node
+        .get("properties")
+        .and_then(|p| p.get(first))
+        .or_else(|| {
+            first
+                .parse::<usize>()
+                .ok()
+                .and_then(|_| node.get("items").filter(|i| i.is_object()))
+        })
+        .or_else(|| node.get("additionalProperties").filter(|a| a.is_object()));
+    child.is_some_and(|child| secret_in_schema(root, child, rest, depth + 1))
+}
+
+impl Loader {
+    fn schema_value(&self, source: &Source) -> Option<Value> {
+        match source {
+            Source::Rule(index) => self.rules.get(*index).cloned(),
+            Source::Location(location) => self.fetcher.value(location).ok(),
+        }
+    }
+
+    fn message(&self, source: &Source, error: &jsonschema::ValidationError<'_>) -> String {
+        let segments: Vec<String> = error
+            .instance_path()
+            .to_string()
+            .split('/')
+            .skip(1)
+            .map(|s| s.replace("~1", "/").replace("~0", "~"))
+            .collect();
+        let secret = segments.iter().any(|s| secret_name(s))
+            || holds_secret(error.instance())
+            || self
+                .schema_value(source)
+                .is_some_and(|schema| secret_in_schema(&schema, &schema, &segments, 0));
+        if self.show_values && !secret {
+            error.to_string()
+        } else {
+            error.masked_with("***").to_string()
+        }
+    }
 }
 
 impl Loader {
@@ -513,6 +625,7 @@ pub(crate) fn validate(args: &ValidateArgs) -> Result<ExitCode> {
         fetcher,
         compiled: std::sync::Mutex::new(HashMap::new()),
         rules,
+        show_values: args.show_values,
     };
     let results: Vec<(bool, Vec<Diagnostic>)> = files
         .par_iter()
@@ -695,7 +808,11 @@ fn check_file(
                     line,
                     "schema",
                     Severity::Error,
-                    format!("{at}: {error} ({})", schema.label),
+                    format!(
+                        "{at}: {} ({})",
+                        loader.message(&schema.source, &error),
+                        schema.label
+                    ),
                 ));
             }
         }

@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use anyhow::Result;
+use rayon::prelude::*;
 use regex::Regex;
 use serde::Serialize;
 
@@ -168,36 +169,159 @@ pub(crate) struct Report {
     pub(crate) bundles: Vec<LoadedBundle>,
 }
 
-struct Sink<'a> {
-    diagnostics: Vec<Diagnostic>,
-    levels: &'a HashMap<&'static str, Severity>,
-    root_files: &'a HashMap<String, String>,
+struct Pending {
+    rule: &'static str,
+    rel: String,
+    line: usize,
+    key: String,
+    columns: Option<(usize, usize)>,
+    message: String,
 }
 
-impl Sink<'_> {
-    fn emit(&mut self, rule: &str, rel: &str, line: usize, message: String) {
-        let Some(level) = self.levels.get(rule).copied() else {
-            return;
-        };
-        if level == Severity::Off {
-            return;
+enum Resolution<'u> {
+    Prefixes(Vec<&'u str>),
+    Used(Vec<&'u str>, bool),
+    Undefined(&'u usage::Usage),
+}
+
+type TargetResult<'t> = (&'t String, Vec<Pending>, (usize, usize, usize));
+
+struct Sink<'a> {
+    pending: Vec<Pending>,
+    levels: &'a HashMap<&'static str, Severity>,
+}
+
+fn locate(line: &str, key: &str, separator: &str) -> Option<(usize, usize)> {
+    if key.is_empty() {
+        return None;
+    }
+    let leaf = key.rsplit(separator).next().unwrap_or(key);
+    let leaf = leaf.rsplit(':').next().unwrap_or(leaf);
+    for needle in [key, leaf] {
+        if needle.is_empty() {
+            continue;
         }
-        let source = self.root_files.get(rel).and_then(|text| {
-            let index = crate::diagnostic::LineIndex::new(text);
-            Some(index.line_text(text, line).to_owned()).filter(|s| !s.is_empty())
-        });
-        self.diagnostics.push(Diagnostic {
-            rule: format!("i18n/{rule}"),
-            severity: level,
-            path: rel.to_owned(),
-            line: line.max(1),
-            column: 1,
-            end_line: line.max(1),
-            end_column: 1,
-            message,
-            source,
-            fixable: false,
-        });
+        for quote in ['"', '\'', '`'] {
+            let quoted = format!("{quote}{needle}{quote}");
+            if let Some(at) = line.find(&quoted) {
+                return Some((at + 1, needle.chars().count()));
+            }
+        }
+    }
+    for needle in [key, leaf] {
+        let mut from = 0;
+        while let Some(found) = line.get(from..).and_then(|r| r.find(needle)) {
+            let at = from + found;
+            let before = line.get(..at).and_then(|p| p.chars().next_back());
+            let after = line.get(at + needle.len()..).and_then(|r| r.chars().next());
+            let word = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || c == '_');
+            if !word(before) && !word(after) {
+                return Some((at, needle.chars().count()));
+            }
+            from = at + needle.len().max(1);
+        }
+    }
+    None
+}
+
+impl<'a> Sink<'a> {
+    const fn new(levels: &'a HashMap<&'static str, Severity>) -> Self {
+        Self {
+            pending: Vec::new(),
+            levels,
+        }
+    }
+
+    fn enabled(&self, rule: &str) -> bool {
+        self.levels
+            .get(rule)
+            .is_some_and(|level| *level != Severity::Off)
+    }
+
+    fn emit(&mut self, rule: &'static str, rel: &str, line: usize, key: &str, message: String) {
+        if self.enabled(rule) {
+            self.pending.push(Pending {
+                rule,
+                rel: rel.to_owned(),
+                line,
+                key: key.to_owned(),
+                columns: None,
+                message,
+            });
+        }
+    }
+
+    fn emit_at(
+        &mut self,
+        rule: &'static str,
+        rel: &str,
+        line: usize,
+        columns: (usize, usize),
+        message: String,
+    ) {
+        if self.enabled(rule) {
+            self.pending.push(Pending {
+                rule,
+                rel: rel.to_owned(),
+                line,
+                key: String::new(),
+                columns: Some(columns),
+                message,
+            });
+        }
+    }
+
+    fn finish(self, root_files: &HashMap<String, String>, separator: &str) -> Vec<Diagnostic> {
+        let indexes: HashMap<&str, crate::diagnostic::LineIndex> = self
+            .pending
+            .iter()
+            .map(|p| p.rel.as_str())
+            .collect::<HashSet<_>>()
+            .into_par_iter()
+            .filter_map(|rel| {
+                root_files
+                    .get_key_value(rel)
+                    .map(|(rel, text)| (rel.as_str(), crate::diagnostic::LineIndex::new(text)))
+            })
+            .collect();
+        let levels = self.levels;
+        self.pending
+            .into_par_iter()
+            .filter_map(|pending| {
+                let severity = levels.get(pending.rule).copied()?;
+                let line = pending.line.max(1);
+                let text = root_files.get(&pending.rel);
+                let source = text
+                    .zip(indexes.get(pending.rel.as_str()))
+                    .map(|(text, index)| index.line_text(text, line))
+                    .filter(|s| !s.is_empty());
+                let (column, end_column) = pending.columns.unwrap_or_else(|| {
+                    source
+                        .and_then(|source| {
+                            let (byte, width) =
+                                locate(source, &pending.key, separator).or_else(|| {
+                                    let indent = source.len() - source.trim_start().len();
+                                    (indent < source.len()).then_some((indent, 0))
+                                })?;
+                            let column = source.get(..byte).map_or(0, |p| p.chars().count()) + 1;
+                            Some((column, column + width))
+                        })
+                        .unwrap_or((1, 1))
+                });
+                Some(Diagnostic {
+                    rule: format!("i18n/{}", pending.rule),
+                    severity,
+                    path: pending.rel,
+                    line,
+                    column: column.max(1),
+                    end_line: line,
+                    end_column: end_column.max(column.max(1)),
+                    message: pending.message,
+                    source: source.map(str::to_owned),
+                    fixable: false,
+                })
+            })
+            .collect()
     }
 }
 
@@ -221,24 +345,32 @@ pub(crate) fn load(
     for bundle in &project.bundles {
         let mut locales: BTreeMap<String, BTreeMap<String, Namespace>> = BTreeMap::new();
         let mut doc_source = None;
-        for file in &bundle.files {
-            let text = match formats::read_text(&file.path) {
-                Ok(text) => text,
+        let parsed: Vec<_> = bundle
+            .files
+            .par_iter()
+            .map(|file| {
+                let hint = file
+                    .locale
+                    .as_deref()
+                    .filter(|l| *l != SOURCE_MARKER && *l != TEMPLATE_MARKER);
+                formats::read_text(&file.path).map(|text| {
+                    formats::parse(
+                        bundle.kind,
+                        &text,
+                        hint.or_else(|| file.locale.as_deref().filter(|_| bundle.kind == Kind::Po)),
+                        separator,
+                    )
+                })
+            })
+            .collect();
+        for (file, doc) in bundle.files.iter().zip(parsed) {
+            let doc = match doc {
+                Ok(doc) => doc,
                 Err(error) => {
                     errors.push((file.rel.clone(), 1, format!("{error:#}")));
                     continue;
                 }
             };
-            let hint = file
-                .locale
-                .as_deref()
-                .filter(|l| *l != SOURCE_MARKER && *l != TEMPLATE_MARKER);
-            let doc = formats::parse(
-                bundle.kind,
-                &text,
-                hint.or_else(|| file.locale.as_deref().filter(|_| bundle.kind == Kind::Po)),
-                separator,
-            );
             if let Some((line, message)) = doc.error {
                 errors.push((file.rel.clone(), line, message));
                 continue;
@@ -680,23 +812,22 @@ pub(crate) fn run(
     let mut errors = Vec::new();
     let bundles = load(&project, i18n, &mut errors);
     let level_map = levels(i18n);
-    let mut texts: HashMap<String, String> = HashMap::new();
-    for bundle in &bundles {
-        for file in &bundle.bundle.files {
-            if let Ok(text) = formats::read_text(&file.path) {
-                drop(texts.insert(file.rel.clone(), text));
-            }
-        }
-    }
-    let mut sink = Sink {
-        diagnostics: Vec::new(),
-        levels: &level_map,
-        root_files: &texts,
-    };
+    let texts: HashMap<String, String> = bundles
+        .iter()
+        .flat_map(|bundle| &bundle.bundle.files)
+        .collect::<Vec<_>>()
+        .par_iter()
+        .filter_map(|file| {
+            formats::read_text(&file.path)
+                .ok()
+                .map(|text| (file.rel.clone(), text))
+        })
+        .collect();
+    let mut sink = Sink::new(&level_map);
     for (rel, line, message) in errors {
         match message.strip_prefix('\u{1}') {
-            Some(dup) => sink.emit("duplicate-key", &rel, line, dup.to_owned()),
-            None => sink.emit("parse-error", &rel, line, message),
+            Some(dup) => sink.emit("duplicate-key", &rel, line, "", dup.to_owned()),
+            None => sink.emit("parse-error", &rel, line, "", message),
         }
     }
     let checker = Checker {
@@ -709,9 +840,9 @@ pub(crate) fn run(
         check_bundle(bundle, &checker, &mut sink, &mut stats);
     }
     if scan_usage && i18n.usage.enabled {
-        check_usage(root, config, &bundles, &mut sink)?;
+        check_usage(config, &project.files, &bundles, &mut sink)?;
     }
-    let mut diagnostics = sink.diagnostics;
+    let mut diagnostics = sink.finish(&texts, i18n.separator());
     diagnostics.sort_by(|a, b| {
         (&a.path, a.line, &a.rule, &a.message).cmp(&(&b.path, b.line, &b.rule, &b.message))
     });
@@ -756,51 +887,19 @@ fn source_namespace(bundle: &LoadedBundle, namespace: &str) -> Option<Namespace>
     (!synthesized.entries.is_empty()).then_some(synthesized)
 }
 
-fn check_source_text(
-    sink: &mut Sink<'_>,
-    rel: &str,
-    line: usize,
-    key: &str,
-    text: &str,
-    locale: Option<&str>,
-) {
+fn check_source_text(sink: &mut Sink<'_>, rel: &str, line: usize, key: &str, text: &str) {
     let analysis = message::analyze(text);
     if let Some(error) = analysis.error {
         sink.emit(
             "invalid-message",
             rel,
             line,
+            key,
             format!("`{key}` is not valid ICU MessageFormat: {error}"),
         );
     }
-    let Some(locale) = locale else {
-        return;
-    };
-    for branching in analysis.branchings.iter().filter(|b| b.kind == "plural") {
-        let missing: Vec<&str> = plural::categories(locale)
-            .iter()
-            .copied()
-            .filter(|c| !plural::covered(c, &branching.selectors))
-            .collect();
-        if !missing.is_empty() {
-            sink.emit(
-                "plural-forms",
-                rel,
-                line,
-                format!(
-                    "`{key}`: plural `{}` lacks `{}` required by {locale}",
-                    branching.name,
-                    missing.join("`, `")
-                ),
-            );
-        }
-    }
 }
 
-#[expect(
-    clippy::too_many_lines,
-    reason = "walks every source and target entry once, emitting each per-bundle rule in order"
-)]
 fn check_bundle(
     bundle: &LoadedBundle,
     checker: &Checker<'_>,
@@ -813,7 +912,6 @@ fn check_bundle(
         .values()
         .flat_map(|n| n.keys().cloned())
         .collect();
-    let source_locale = LoadedBundle::plural_locale(&bundle.source, config).to_owned();
     let targets = bundle.targets(config);
     let mut totals: BTreeMap<String, (usize, usize, usize)> = BTreeMap::new();
     for namespace in &namespaces {
@@ -826,215 +924,46 @@ fn check_bundle(
             .is_some_and(|n| n.contains_key(namespace));
         let keys: BTreeSet<&str> = source.entries.keys().map(String::as_str).collect();
         let groups = plural_groups(&keys);
+        let levels = sink.levels;
         if has_source_file {
-            for (key, located) in &source.entries {
-                let rel = &located.rel;
-                if located.entry.message.is_empty() {
-                    sink.emit(
-                        "empty-value",
-                        rel,
-                        located.entry.line,
-                        format!("`{key}` has an empty source message"),
-                    );
-                }
-                let locale = (bundle.source != TEMPLATE_MARKER).then_some(source_locale.as_str());
-                for text in located.entry.message.texts() {
-                    check_source_text(sink, rel, located.entry.line, key, text, locale);
-                }
-                if let Message::Plural(forms) = &located.entry.message
-                    && !forms.keys().all(|k| k.chars().all(|c| c.is_ascii_digit()))
-                {
-                    let missing: Vec<&str> = plural::categories(&source_locale)
-                        .iter()
-                        .copied()
-                        .filter(|c| !forms.contains_key(*c))
-                        .collect();
-                    if !missing.is_empty() && bundle.source != TEMPLATE_MARKER {
-                        sink.emit(
-                            "plural-forms",
-                            rel,
-                            located.entry.line,
-                            format!(
-                                "`{key}` lacks plural `{}` required by {source_locale}",
-                                missing.join("`, `")
-                            ),
-                        );
-                    }
-                }
-                if bundle.bundle.kind.key_based()
-                    && let Some(problem) = checker.naming(key)
-                {
-                    sink.emit("key-naming", rel, located.entry.line, problem);
-                }
-            }
-            for base in &groups {
-                let missing: Vec<&str> = plural::categories(&source_locale)
-                    .iter()
-                    .copied()
-                    .filter(|c| !keys.contains(format!("{base}_{c}").as_str()))
-                    .collect();
-                if !missing.is_empty()
-                    && let Some(other) = source.entries.get(&format!("{base}_other"))
-                {
-                    sink.emit(
-                        "plural-forms",
-                        &other.rel,
-                        other.entry.line,
-                        format!(
-                            "`{base}` lacks plural keys `{}` required by {source_locale}",
-                            missing
-                                .iter()
-                                .map(|c| format!("{base}_{c}"))
-                                .collect::<Vec<_>>()
-                                .join("`, `")
-                        ),
-                    );
-                }
-            }
-        }
-        for target in &targets {
-            let locale = LoadedBundle::plural_locale(target, config).to_owned();
-            let display = LoadedBundle::display_locale(target);
-            let tally = totals.entry(target.clone()).or_default();
-            let Some(translated) = bundle.locales.get(target).and_then(|n| n.get(namespace)) else {
-                tally.0 += source.entries.len();
-                tally.2 += source.entries.len();
-                if !bundle.bundle.kind.multi_locale() {
-                    let expected = bundle.bundle.expected_path(target, namespace);
-                    sink.emit(
-                        "missing-file",
-                        &expected,
-                        1,
-                        format!(
-                            "{display} has no file for {} ({} keys)",
-                            if namespace.is_empty() {
-                                "this bundle".to_owned()
-                            } else {
-                                format!("namespace `{namespace}`")
-                            },
-                            source.entries.len()
-                        ),
-                    );
-                }
-                continue;
-            };
-            let target_rel = translated.files.first().map_or_default(|(r, _)| r.clone());
-            let required: BTreeSet<String> = groups
-                .iter()
-                .flat_map(|base| {
-                    plural::categories(&locale)
-                        .iter()
-                        .map(move |c| format!("{base}_{c}"))
+            let found: Vec<Vec<Pending>> = source
+                .entries
+                .par_iter()
+                .map(|(key, located)| {
+                    let mut local = Sink::new(levels);
+                    check_source_entry(bundle, checker, &mut local, key, located);
+                    local.pending
                 })
                 .collect();
-            let plural_member =
-                |key: &str| plural_suffix(key).is_some_and(|(base, _)| groups.contains(base));
-            for (key, located) in &source.entries {
-                if plural_member(key) {
-                    continue;
-                }
-                tally.0 += 1;
-                match translated.entries.get(key) {
-                    None => {
-                        tally.2 += 1;
-                        let line = if bundle.bundle.kind.multi_locale() {
-                            located.entry.line
-                        } else {
-                            1
-                        };
-                        let rel = if bundle.bundle.kind == Kind::Xcstrings {
-                            &located.rel
-                        } else {
-                            &target_rel
-                        };
-                        sink.emit(
-                            "missing-key",
-                            rel,
-                            line,
-                            format!(
-                                "{display} is missing `{key}` ({}: \"{}\")",
-                                LoadedBundle::display_locale(&bundle.source),
-                                preview(&located.entry.message)
-                            ),
-                        );
-                    }
-                    Some(t) => {
-                        if !t.entry.message.is_empty() {
-                            tally.1 += 1;
-                        }
-                        compare_entry(
-                            bundle,
-                            checker,
-                            sink,
-                            key,
-                            located,
-                            t,
-                            &locale,
-                            translated.nplurals,
-                        );
-                    }
-                }
-            }
-            for key in &required {
-                tally.0 += 1;
-                match translated.entries.get(key) {
-                    None => {
-                        tally.2 += 1;
-                        sink.emit(
-                            "missing-key",
-                            &target_rel,
-                            1,
-                            format!("{display} is missing plural key `{key}` required by {locale}"),
-                        );
-                    }
-                    Some(t) => {
-                        if !t.entry.message.is_empty() {
-                            tally.1 += 1;
-                        }
-                        let base = plural_suffix(key).map_or(key.as_str(), |(b, _)| b);
-                        let reference = source
-                            .entries
-                            .get(key)
-                            .or_else(|| source.entries.get(&format!("{base}_other")));
-                        if let Some(reference) = reference {
-                            compare_entry(
-                                bundle,
-                                checker,
-                                sink,
-                                key,
-                                reference,
-                                t,
-                                &locale,
-                                translated.nplurals,
-                            );
-                        }
-                    }
-                }
-            }
-            for (key, located) in &translated.entries {
-                if source.entries.contains_key(key) && !plural_member(key) || required.contains(key)
-                {
-                    continue;
-                }
-                if plural_member(key) {
-                    sink.emit(
-                        "plural-forms",
-                        &located.rel,
-                        located.entry.line,
-                        format!("`{key}` is not a plural category of {locale}"),
-                    );
-                } else if has_source_file || bundle.bundle.kind.key_based() {
-                    sink.emit(
-                        "extra-key",
-                        &located.rel,
-                        located.entry.line,
-                        format!(
-                            "`{key}` is not in the source locale {}",
-                            LoadedBundle::display_locale(&bundle.source)
-                        ),
-                    );
-                }
-            }
+            sink.pending.extend(found.into_iter().flatten());
+        }
+        let found: Vec<TargetResult<'_>> = targets
+            .par_iter()
+            .map(|target| {
+                let mut local = Sink::new(levels);
+                let mut tally = (0, 0, 0);
+                check_target(
+                    bundle,
+                    checker,
+                    &mut local,
+                    &mut tally,
+                    &Scope {
+                        namespace,
+                        source: &source,
+                        groups: &groups,
+                        has_source_file,
+                    },
+                    target,
+                );
+                (target, local.pending, tally)
+            })
+            .collect();
+        for (target, pending, (total, translated, missing)) in found {
+            sink.pending.extend(pending);
+            let tally = totals.entry(target.clone()).or_default();
+            tally.0 += total;
+            tally.1 += translated;
+            tally.2 += missing;
         }
     }
     for (locale, (total, translated, missing)) in totals {
@@ -1045,6 +974,206 @@ fn check_bundle(
             translated,
             missing,
         });
+    }
+}
+
+fn check_source_entry(
+    bundle: &LoadedBundle,
+    checker: &Checker<'_>,
+    sink: &mut Sink<'_>,
+    key: &str,
+    located: &Located,
+) {
+    let rel = &located.rel;
+    if located.entry.message.is_empty() {
+        sink.emit(
+            "empty-value",
+            rel,
+            located.entry.line,
+            key,
+            format!("`{key}` has an empty source message"),
+        );
+    }
+    for text in located.entry.message.texts() {
+        check_source_text(sink, rel, located.entry.line, key, text);
+    }
+    if bundle.bundle.kind.key_based()
+        && let Some(problem) = checker.naming(key)
+    {
+        sink.emit("key-naming", rel, located.entry.line, key, problem);
+    }
+}
+
+struct Scope<'s> {
+    namespace: &'s str,
+    source: &'s Namespace,
+    groups: &'s BTreeSet<String>,
+    has_source_file: bool,
+}
+
+#[expect(
+    clippy::too_many_lines,
+    reason = "walks every source and target entry once, emitting each per-target rule in order"
+)]
+fn check_target(
+    bundle: &LoadedBundle,
+    checker: &Checker<'_>,
+    sink: &mut Sink<'_>,
+    tally: &mut (usize, usize, usize),
+    scope: &Scope<'_>,
+    target: &str,
+) {
+    let config = checker.config;
+    let Scope {
+        namespace,
+        source,
+        groups,
+        has_source_file,
+    } = *scope;
+    let locale = LoadedBundle::plural_locale(target, config).to_owned();
+    let display = LoadedBundle::display_locale(target);
+    let Some(translated) = bundle.locales.get(target).and_then(|n| n.get(namespace)) else {
+        tally.0 += source.entries.len();
+        tally.2 += source.entries.len();
+        if !bundle.bundle.kind.multi_locale() {
+            let expected = bundle.bundle.expected_path(target, namespace);
+            sink.emit(
+                "missing-file",
+                &expected,
+                1,
+                "",
+                format!(
+                    "{display} has no file for {} ({} keys)",
+                    if namespace.is_empty() {
+                        "this bundle".to_owned()
+                    } else {
+                        format!("namespace `{namespace}`")
+                    },
+                    source.entries.len()
+                ),
+            );
+        }
+        return;
+    };
+    let target_rel = translated.files.first().map_or_default(|(r, _)| r.clone());
+    let required: BTreeSet<String> = groups
+        .iter()
+        .flat_map(|base| {
+            plural::categories(&locale)
+                .iter()
+                .map(move |c| format!("{base}_{c}"))
+        })
+        .collect();
+    let plural_member =
+        |key: &str| plural_suffix(key).is_some_and(|(base, _)| groups.contains(base));
+    for (key, located) in &source.entries {
+        if plural_member(key) {
+            continue;
+        }
+        tally.0 += 1;
+        match translated.entries.get(key) {
+            None => {
+                tally.2 += 1;
+                let line = if bundle.bundle.kind.multi_locale() {
+                    located.entry.line
+                } else {
+                    1
+                };
+                let rel = if bundle.bundle.kind == Kind::Xcstrings {
+                    &located.rel
+                } else {
+                    &target_rel
+                };
+                sink.emit(
+                    "missing-key",
+                    rel,
+                    line,
+                    key,
+                    format!(
+                        "{display} is missing `{key}` ({}: \"{}\")",
+                        LoadedBundle::display_locale(&bundle.source),
+                        preview(&located.entry.message)
+                    ),
+                );
+            }
+            Some(t) => {
+                if !t.entry.message.is_empty() {
+                    tally.1 += 1;
+                }
+                compare_entry(
+                    bundle,
+                    checker,
+                    sink,
+                    key,
+                    located,
+                    t,
+                    &locale,
+                    translated.nplurals,
+                );
+            }
+        }
+    }
+    for key in &required {
+        tally.0 += 1;
+        match translated.entries.get(key) {
+            None => {
+                tally.2 += 1;
+                sink.emit(
+                    "missing-key",
+                    &target_rel,
+                    1,
+                    "",
+                    format!("{display} is missing plural key `{key}` required by {locale}"),
+                );
+            }
+            Some(t) => {
+                if !t.entry.message.is_empty() {
+                    tally.1 += 1;
+                }
+                let base = plural_suffix(key).map_or(key.as_str(), |(b, _)| b);
+                let reference = source
+                    .entries
+                    .get(key)
+                    .or_else(|| source.entries.get(&format!("{base}_other")));
+                if let Some(reference) = reference {
+                    compare_entry(
+                        bundle,
+                        checker,
+                        sink,
+                        key,
+                        reference,
+                        t,
+                        &locale,
+                        translated.nplurals,
+                    );
+                }
+            }
+        }
+    }
+    for (key, located) in &translated.entries {
+        if source.entries.contains_key(key) && !plural_member(key) || required.contains(key) {
+            continue;
+        }
+        if plural_member(key) {
+            sink.emit(
+                "plural-forms",
+                &located.rel,
+                located.entry.line,
+                key,
+                format!("`{key}` is not a plural category of {locale}"),
+            );
+        } else if has_source_file || bundle.bundle.kind.key_based() {
+            sink.emit(
+                "extra-key",
+                &located.rel,
+                located.entry.line,
+                key,
+                format!(
+                    "`{key}` is not in the source locale {}",
+                    LoadedBundle::display_locale(&bundle.source)
+                ),
+            );
+        }
     }
 }
 
@@ -1073,6 +1202,7 @@ fn compare_entry(
             "fuzzy",
             &target.rel,
             target.entry.line,
+            key,
             format!("`{key}` is marked fuzzy or needs review"),
         );
     }
@@ -1097,6 +1227,7 @@ fn compare_entry(
             finding.rule,
             &target.rel,
             target.entry.line,
+            key,
             format!("`{key}`: {}", finding.message),
         );
     }
@@ -1124,8 +1255,8 @@ pub(crate) fn defined_keys(
     reason = "resolves every usage and then reports unused keys in one pass over shared indexes"
 )]
 fn check_usage(
-    root: &std::path::Path,
     config: &crate::config::Config,
+    files: &[(PathBuf, String)],
     bundles: &[LoadedBundle],
     sink: &mut Sink<'_>,
 ) -> Result<()> {
@@ -1138,16 +1269,7 @@ fn check_usage(
     if keyed.is_empty() {
         return Ok(());
     }
-    let files = discover::code_files(root, config)?;
-    let include = crate::config::globset(&i18n.usage.include)?;
-    let usages = usage::scan(
-        &files,
-        &i18n.usage.functions,
-        separator,
-        &include,
-        i18n.usage.include.is_empty(),
-    );
-    let mut defined: BTreeSet<String> = BTreeSet::new();
+    let mut defined: HashSet<String> = HashSet::new();
     let mut entries = Vec::new();
     for bundle in &keyed {
         for (namespace, key, located) in defined_keys(bundle, separator) {
@@ -1160,74 +1282,134 @@ fn check_usage(
             entries.push((namespace, key, located));
         }
     }
-    let parents: HashSet<String> = defined
-        .iter()
-        .flat_map(|k| {
-            let parts: Vec<&str> = k.split(separator).collect();
-            (1..parts.len()).map(move |n| parts.get(..n).map_or_default(|p| p.join(separator)))
+    let segments: HashSet<String> = distinct(
+        defined
+            .par_iter()
+            .flat_map_iter(|k| {
+                let base = plural_suffix(k).map(|(b, _)| b);
+                k.split(separator)
+                    .chain(base.into_iter().flat_map(|b| b.split(separator)))
+                    .flat_map(|part| part.split(':'))
+            })
+            .collect(),
+    )
+    .into_iter()
+    .map(str::to_owned)
+    .collect();
+    let include = crate::config::globset(&i18n.usage.include)?;
+    let usages = usage::scan(
+        files,
+        &i18n.usage.functions,
+        separator,
+        &include,
+        i18n.usage.include.is_empty(),
+        Some(segments),
+    );
+    let parents = distinct(
+        defined
+            .par_iter()
+            .flat_map_iter(|k| k.match_indices(separator).filter_map(|(at, _)| k.get(..at)))
+            .collect(),
+    );
+    let bases = distinct(
+        defined
+            .par_iter()
+            .filter_map(|k| plural_suffix(k).map(|(b, _)| b))
+            .collect(),
+    );
+    let mut suffixes: Vec<(&str, &str)> = defined
+        .par_iter()
+        .flat_map_iter(|full| {
+            full.match_indices(separator)
+                .filter_map(|(at, _)| full.get(at + separator.len()..))
+                .map(move |tail| (tail, full.as_str()))
         })
         .collect();
-    let bases: HashSet<String> = defined
-        .iter()
-        .filter_map(|k| plural_suffix(k).map(|(b, _)| b.to_owned()))
-        .collect();
-    let mut suffixes: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
-    for full in &defined {
-        for (at, _) in full.match_indices(separator) {
-            if let Some(tail) = full.get(at + separator.len()..) {
-                suffixes.entry(tail).or_default().push(full);
-            }
-        }
-    }
+    suffixes.par_sort_unstable();
     let resolves = |key: &str| {
         let plain = key.split_once(':').map_or(key, |(_, rest)| rest);
         [key, plain]
             .iter()
             .any(|k| defined.contains(*k) || parents.contains(*k) || bases.contains(*k))
     };
-    let mut matched_any = false;
-    let mut used: HashSet<String> = HashSet::new();
-    let mut prefixes: Vec<String> = Vec::new();
-    for usage in &usages {
-        let names = std::iter::once(&usage.key).chain(usage.alternatives.iter());
-        if usage.dynamic {
-            prefixes.extend(names.filter(|n| !n.is_empty()).cloned());
-            continue;
-        }
-        let mut found = false;
-        let leaf_only = usage.soft && usage.unbound;
-        for name in names {
-            let plain = name.split_once(':').map_or(name.as_str(), |(_, rest)| rest);
-            let hit = if leaf_only {
-                defined.contains(name.as_str()) || defined.contains(plain)
-            } else {
-                resolves(name)
-            };
-            if hit {
-                found = true;
-                _ = used.insert(name.clone());
-                if let Some((_, rest)) = name.split_once(':') {
-                    _ = used.insert(rest.to_owned());
+    let outcomes: Vec<Resolution<'_>> = usages
+        .par_iter()
+        .map(|usage| {
+            let names = std::iter::once(&usage.key).chain(usage.alternatives.iter());
+            if usage.dynamic {
+                return Resolution::Prefixes(
+                    names
+                        .filter(|n| !n.is_empty())
+                        .map(String::as_str)
+                        .collect(),
+                );
+            }
+            let mut used = Vec::new();
+            let leaf_only = usage.soft && usage.unbound;
+            for name in names {
+                let plain = name.split_once(':').map_or(name.as_str(), |(_, rest)| rest);
+                let hit = if leaf_only {
+                    defined.contains(name.as_str()) || defined.contains(plain)
+                } else {
+                    resolves(name)
+                };
+                if hit {
+                    used.push(name.as_str());
+                    if let Some((_, rest)) = name.split_once(':') {
+                        used.push(rest);
+                    }
                 }
             }
-        }
-        if !found
-            && usage.unbound
-            && let Some(fulls) = suffixes.get(usage.key.as_str())
+            if used.is_empty() && usage.unbound {
+                let key = usage.key.as_str();
+                let start = suffixes.partition_point(|(tail, _)| *tail < key);
+                used.extend(
+                    suffixes
+                        .iter()
+                        .skip(start)
+                        .take_while(|(tail, _)| *tail == key)
+                        .map(|(_, full)| *full),
+                );
+            }
+            if !used.is_empty() || usage.soft {
+                Resolution::Used(used, !usage.soft)
+            } else {
+                Resolution::Undefined(usage)
+            }
+        })
+        .collect();
+    let matched_any = outcomes
+        .par_iter()
+        .any(|r| matches!(r, Resolution::Used(names, true) if !names.is_empty()));
+    let used = distinct(
+        outcomes
+            .par_iter()
+            .flat_map_iter(|r| match r {
+                Resolution::Used(names, _) => names.as_slice(),
+                _ => &[],
+            })
+            .copied()
+            .collect(),
+    );
+    let prefixes = distinct(
+        outcomes
+            .par_iter()
+            .flat_map_iter(|r| match r {
+                Resolution::Prefixes(names) => names.as_slice(),
+                _ => &[],
+            })
+            .copied()
+            .collect(),
+    );
+    for resolution in &outcomes {
+        if let Resolution::Undefined(usage) = resolution
+            && looks_like_key(&usage.key, separator)
         {
-            found = true;
-            used.extend(fulls.iter().map(|f| (*f).to_owned()));
-        }
-        if usage.soft {
-            continue;
-        }
-        if found {
-            matched_any = true;
-        } else if looks_like_key(&usage.key, separator) {
-            sink.emit(
+            sink.emit_at(
                 "undefined-key",
                 &usage.rel,
                 usage.line,
+                (usage.column, usage.column + usage.key.chars().count()),
                 format!(
                     "`{}` is used here but not defined in any source locale",
                     usage.key
@@ -1239,36 +1421,47 @@ fn check_usage(
         return Ok(());
     }
     let ignore = crate::config::globset(&i18n.usage.ignore_unused)?;
-    for (namespace, key, located) in entries {
-        let ns = namespace.replace('/', separator);
-        let names = [
-            key.clone(),
-            format!("{ns}{separator}{key}"),
-            format!("{ns}:{key}"),
-        ];
-        let base = plural_suffix(&key).map(|(b, _)| b.to_owned());
-        let is_used = names.iter().any(|n| {
-            used.contains(n)
-                || n.match_indices(separator)
-                    .any(|(at, _)| n.get(..at).is_some_and(|parent| used.contains(parent)))
-                || prefixes
-                    .iter()
-                    .any(|p| !p.is_empty() && n.starts_with(p.as_str()))
-        }) || base.as_ref().is_some_and(|b| {
-            used.contains(b)
-                || used.contains(&format!("{ns}{separator}{b}"))
-                || used.contains(&format!("{ns}:{b}"))
-        });
-        if !is_used && !ignore.is_match(&key) {
-            sink.emit(
-                "unused-key",
-                &located.rel,
-                located.entry.line,
-                format!("`{key}` is not used in code"),
-            );
-        }
+    let unused: Vec<&(String, String, Located)> = entries
+        .par_iter()
+        .filter(|(namespace, key, _)| {
+            let ns = namespace.replace('/', separator);
+            let names = [
+                key.clone(),
+                format!("{ns}{separator}{key}"),
+                format!("{ns}:{key}"),
+            ];
+            let base = plural_suffix(key).map(|(b, _)| b);
+            let is_used = names.iter().any(|n| {
+                used.contains(n.as_str())
+                    || n.match_indices(separator)
+                        .any(|(at, _)| n.get(..at).is_some_and(|parent| used.contains(parent)))
+                    || n.char_indices()
+                        .map(|(at, c)| at + c.len_utf8())
+                        .any(|end| n.get(..end).is_some_and(|p| prefixes.contains(p)))
+            }) || base.is_some_and(|b| {
+                used.contains(b)
+                    || used.contains(format!("{ns}{separator}{b}").as_str())
+                    || used.contains(format!("{ns}:{b}").as_str())
+            });
+            !is_used && !ignore.is_match(key)
+        })
+        .collect();
+    for (_, key, located) in unused {
+        sink.emit(
+            "unused-key",
+            &located.rel,
+            located.entry.line,
+            key,
+            format!("`{key}` is not used in code"),
+        );
     }
     Ok(())
+}
+
+fn distinct(mut items: Vec<&str>) -> HashSet<&str> {
+    items.par_sort_unstable();
+    items.dedup();
+    items.into_iter().collect()
 }
 
 fn looks_like_key(key: &str, separator: &str) -> bool {

@@ -949,3 +949,150 @@ fn mcp_exposes_i18n_tools() {
     assert_eq!(applied["written"], 2, "{applied}");
     drop(code(d, &["i18n", "check"], 0));
 }
+
+fn positions(dir: &Path, rule: &str) -> Vec<(String, usize, usize, String)> {
+    let out = code(dir, &["i18n", "check", "--format", "json"], 1);
+    let value: Value = serde_json::from_str(&out).unwrap_or_else(|e| panic!("{e}: {out}"));
+    value["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|d| d["rule"].as_str() == Some(&format!("i18n/{rule}")))
+        .map(|d| {
+            (
+                d["path"].as_str().unwrap().to_owned(),
+                usize::try_from(d["line"].as_u64().unwrap()).unwrap(),
+                usize::try_from(d["column"].as_u64().unwrap()).unwrap(),
+                d["message"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn usage_scan_follows_the_syntax_tree() {
+    let dir = project();
+    let d = dir.path();
+    write(
+        d,
+        "messages/en.json",
+        r#"{
+  "Home": { "title": "T", "sub": "S", "menu": { "a": "A", "b": "B" } },
+  "Shop": { "cart": "C" },
+  "auth": { "login": "L", "logout": "O" },
+  "cart": { "empty": "E" },
+  "app": { "hello": "H", "bye": "B" },
+  "nav": { "vue": "V", "svelte": "S", "template": "T" },
+  "rows": { "one": "R" },
+  "stale": { "never": "N" },
+  "plans": { "free": "F", "pro": "P" }
+}
+"#,
+    );
+    write(
+        d,
+        "src/app/page.tsx",
+        "import { useTranslations } from 'next-intl';\nimport { getTranslations } from 'next-intl/server';\n// t('stale.never')\nexport default async function Page({ id }: { id: string }) {\n  const t = useTranslations('Home');\n  const s = await getTranslations({ locale: 'en', namespace: 'Shop' });\n  const labels = (t: Translator) => t('rows.one');\n  return <div>{t('title')}{t.rich('sub')}{t(`menu.${id}`)}{s('cart')}{s('gone')}{i18n.t('auth.login')}\n  <Trans i18nKey=\"cart.empty\" /><FormattedMessage id=\"app.hello\" /></div>;\n}\nconst messages = defineMessages({ bye: { id: 'app.bye', defaultMessage: 'Bye' } });\nconst ghost = 'nope';\nfunction Plans({ plan }) { const p = useTranslations('plans'); return p(plan); }\n",
+    );
+    write(
+        d,
+        "src/components/Nav.vue",
+        "<template>\n  <p>{{ $t('nav.template') }}</p>\n</template>\n<script setup lang=\"ts\">\nconst { t } = useI18n();\nconst label = t('nav.vue');\nconst bad = t('nav.missing');\n</script>\n",
+    );
+    write(
+        d,
+        "src/components/Nav.svelte",
+        "<script>\n  import { _ } from 'svelte-i18n';\n  const x = $t('nav.svelte');\n</script>\n<p>{x}</p>\n",
+    );
+    let unused = positions(d, "unused-key");
+    let unused_keys: Vec<&str> = unused.iter().map(|u| u.3.as_str()).collect();
+    assert_eq!(
+        unused_keys,
+        [
+            "`auth.logout` is not used in code",
+            "`stale.never` is not used in code"
+        ],
+        "{unused:#?}"
+    );
+    let logout = unused.iter().find(|u| u.3.contains("logout")).unwrap();
+    assert_eq!((logout.1, logout.2), (4, 28), "{logout:?}");
+    let undefined = positions(d, "undefined-key");
+    let found: Vec<(&str, usize, usize, &str)> = undefined
+        .iter()
+        .map(|(p, l, c, m)| (p.as_str(), *l, *c, m.as_str()))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            (
+                "src/app/page.tsx",
+                8,
+                74,
+                "`Shop.gone` is used here but not defined in any source locale"
+            ),
+            (
+                "src/components/Nav.vue",
+                7,
+                16,
+                "`nav.missing` is used here but not defined in any source locale"
+            ),
+        ],
+        "{undefined:#?}"
+    );
+}
+
+#[test]
+fn icu_source_plurals_are_valid_and_targets_follow_cldr() {
+    let dir = project();
+    let d = dir.path();
+    write(
+        d,
+        "package.json",
+        r#"{"dependencies":{"next-intl":"4.0.0"}}"#,
+    );
+    write(
+        d,
+        "messages/en.json",
+        "{\n  \"items\": \"{n, plural, =0 {No items} other {# items}}\"\n}\n",
+    );
+    write(
+        d,
+        "messages/fr.json",
+        "{\n  \"items\": \"{n, plural, =0 {Aucun} other {# articles}}\"\n}\n",
+    );
+    write(
+        d,
+        "messages/ja.json",
+        "{\n  \"items\": \"{n, plural, other {# 個}}\"\n}\n",
+    );
+    let found = diagnostics(d, &["--no-usage"], 1);
+    assert_eq!(
+        found.iter().filter(|f| f.0 == "plural-forms").count(),
+        1,
+        "{found:#?}"
+    );
+    assert!(
+        has(
+            &found,
+            "plural-forms",
+            "messages/fr.json",
+            "`one`, `many` required by fr"
+        ),
+        "{found:#?}"
+    );
+}
+
+#[test]
+fn merge_restores_the_original_key_order() {
+    let dir = project();
+    let d = dir.path();
+    let original = "{\n  \"zeta\": {\n    \"b\": \"B\",\n    \"a\": \"A\"\n  },\n  \"ok\": \"OK\",\n  \"alpha\": {\n    \"y\": \"Y\",\n    \"x\": \"X\"\n  },\n  \"mid\": \"M\",\n  \"zeta2\": {\n    \"q\": \"Q\"\n  }\n}\n";
+    write(d, "messages/en.json", original);
+    drop(code(d, &["i18n", "split", "messages/en.json"], 0));
+    drop(code(
+        d,
+        &["i18n", "merge", "messages/en", "--out", "merged.json"],
+        0,
+    ));
+    assert_eq!(read(d, "merged.json"), original);
+}

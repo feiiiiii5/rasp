@@ -7,6 +7,7 @@ use serde_json::{Map, Value};
 use super::write::{indent_of, insert_path, json_string};
 
 pub(crate) const ROOT_FILE: &str = "_root";
+pub(crate) const ORDER_FILE: &str = ".rasp-split.json";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
 pub(crate) enum By {
@@ -83,6 +84,8 @@ pub(crate) fn route_of(rel: &str) -> Option<String> {
 pub(crate) struct SplitPlan {
     pub(crate) outputs: BTreeMap<PathBuf, Value>,
     pub(crate) counts: BTreeMap<String, usize>,
+    pub(crate) order: Vec<String>,
+    pub(crate) dir: PathBuf,
 }
 
 pub(crate) fn plan(
@@ -96,6 +99,7 @@ pub(crate) fn plan(
     flatten(value, "", separator, &mut flat);
     let mut buckets: BTreeMap<String, Map<String, Value>> = BTreeMap::new();
     let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    let order: Vec<String> = flat.iter().map(|(key, _)| key.clone()).collect();
     for (key, item) in flat {
         let group = groups(&key);
         let name = group.clone().unwrap_or_else(|| ROOT_FILE.to_owned());
@@ -119,7 +123,12 @@ pub(crate) fn plan(
         .into_iter()
         .map(|(name, map)| (out_dir.join(format!("{name}.json")), Value::Object(map)))
         .collect();
-    SplitPlan { outputs, counts }
+    SplitPlan {
+        outputs,
+        counts,
+        order,
+        dir: out_dir.to_path_buf(),
+    }
 }
 
 pub(crate) fn merge(dir: &Path, separator: &str, prefixed: bool) -> Result<(Value, String)> {
@@ -128,9 +137,25 @@ pub(crate) fn merge(dir: &Path, separator: &str, prefixed: bool) -> Result<(Valu
         .build()
         .flatten()
         .map(ignore::DirEntry::into_path)
-        .filter(|p| p.is_file() && p.extension().is_some_and(|e| e == "json"))
+        .filter(|p| {
+            p.is_file()
+                && p.extension().is_some_and(|e| e == "json")
+                && p.file_name().is_none_or(|n| n != ORDER_FILE)
+        })
         .collect();
     files.sort();
+    let order: Vec<String> = std::fs::read_to_string(dir.join(ORDER_FILE))
+        .ok()
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .and_then(|v| v.get("order").cloned())
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default();
+    let rank: std::collections::HashMap<&str, usize> = order
+        .iter()
+        .enumerate()
+        .map(|(at, key)| (key.as_str(), at))
+        .collect();
+    let mut merged: Vec<(String, Value)> = Vec::new();
     if files.is_empty() {
         bail!("no JSON files under {}", dir.display());
     }
@@ -159,8 +184,12 @@ pub(crate) fn merge(dir: &Path, separator: &str, prefixed: bool) -> Result<(Valu
                     dir.display()
                 );
             }
-            insert_path(&mut root, &full, separator, item, false);
+            merged.push((full, item));
         }
+    }
+    merged.sort_by_key(|(key, _)| rank.get(key.as_str()).copied().unwrap_or(usize::MAX));
+    for (key, item) in merged {
+        insert_path(&mut root, &key, separator, item, false);
     }
     Ok((
         Value::Object(root),
@@ -176,6 +205,10 @@ pub(crate) fn write_plan(plan: &SplitPlan, indent: &str) -> Result<()> {
         std::fs::write(path, json_string(value, indent)?)
             .with_context(|| format!("cannot write {}", path.display()))?;
     }
+    std::fs::create_dir_all(&plan.dir)?;
+    let order = serde_json::json!({ "order": plan.order });
+    std::fs::write(plan.dir.join(ORDER_FILE), json_string(&order, indent)?)
+        .with_context(|| format!("cannot write {}", plan.dir.join(ORDER_FILE).display()))?;
     Ok(())
 }
 

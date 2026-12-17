@@ -89,6 +89,7 @@ impl Bundle {
 #[derive(Debug, Clone)]
 pub(crate) struct Project {
     pub(crate) bundles: Vec<Bundle>,
+    pub(crate) files: Vec<(PathBuf, String)>,
     pub(crate) source_hint: Option<String>,
 }
 
@@ -324,16 +325,28 @@ fn walk(root: &Path, excluded: &globset::GlobSet) -> Vec<(PathBuf, String)> {
             !(entry.file_type().is_some_and(|t| t.is_dir())
                 && SKIPPED_DIRS.contains(&name.as_ref()))
         });
-    let mut out: Vec<(PathBuf, String)> = builder
-        .build()
-        .flatten()
-        .filter(|entry| entry.file_type().is_some_and(|t| !t.is_dir()))
-        .filter_map(|entry| {
-            let path = entry.into_path();
-            let rel = normalize(path.strip_prefix(root).ok()?);
-            (!excluded.is_match(&rel)).then_some((path, rel))
+    let found = std::sync::Mutex::new(Vec::new());
+    builder.build_parallel().run(|| {
+        let found = &found;
+        Box::new(move |entry| {
+            let Ok(entry) = entry else {
+                return ignore::WalkState::Continue;
+            };
+            if entry.file_type().is_some_and(|t| !t.is_dir())
+                && entry.file_name() != super::split::ORDER_FILE
+            {
+                let path = entry.into_path();
+                if let Some(rel) = path.strip_prefix(root).ok().map(normalize)
+                    && !excluded.is_match(&rel)
+                    && let Ok(mut found) = found.lock()
+                {
+                    found.push((path, rel));
+                }
+            }
+            ignore::WalkState::Continue
         })
-        .collect();
+    });
+    let mut out = found.into_inner().unwrap_or_default();
     out.sort_by(|a, b| a.1.cmp(&b.1));
     out
 }
@@ -433,6 +446,7 @@ pub(crate) fn discover(root: &Path, config: &crate::config::Config) -> Result<Pr
         .collect();
     Ok(Project {
         bundles,
+        files,
         source_hint,
     })
 }

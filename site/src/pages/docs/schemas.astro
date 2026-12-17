@@ -28,6 +28,7 @@ schema = "schemas/service.json"
 files = ".github/workflows/*.yml"
 schema = "https://json.schemastore.org/github-workflow.json"</code></pre>
   <p>Remote schemas and every <code>$ref</code> they reach are fetched once and kept under <code>.rasp/cache/schemas</code>. <code>--offline</code> uses only the cache and <code>--refresh</code> fetches again. Formats such as <code>email</code>, <code>uri</code> and <code>date-time</code> are validated. YAML files with several documents are validated document by document.</p>
+  <p>Messages mask the offending value by default; <code>--show-values</code> prints it. Values of keys whose name contains <code>password</code>, <code>token</code>, <code>secret</code>, <code>key</code> or <code>credential</code>, and of properties the schema marks with <code>"secret": true</code>, <code>"writeOnly": true</code> or <code>"format": "password"</code>, are never printed.</p>
 
   <h2>Typed rules in rasp.toml</h2>
   <p>For config files without a published schema, describe the shape in <code>rasp.toml</code> the way you would with Zod. rasp compiles it to JSON Schema and validates with the same engine:</p>

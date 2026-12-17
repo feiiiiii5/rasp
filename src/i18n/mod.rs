@@ -1,3 +1,5 @@
+#[cfg(feature = "js")]
+mod ast;
 pub(crate) mod check;
 pub(crate) mod config;
 pub(crate) mod discover;
@@ -555,6 +557,7 @@ fn run_split(args: &SplitArgs) -> Result<ExitCode> {
             &separator,
             &all,
             true,
+            None,
         );
         let mut routes: std::collections::HashMap<String, std::collections::BTreeSet<String>> =
             std::collections::HashMap::new();

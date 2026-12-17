@@ -83,6 +83,135 @@ static GETTEXT: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 
+pub(crate) struct Matcher {
+    regex: Regex,
+    #[cfg(feature = "js")]
+    names: std::collections::HashSet<String>,
+    #[cfg(feature = "js")]
+    segments: Option<std::collections::HashSet<String>>,
+}
+
+impl Matcher {
+    pub(crate) fn new(extra: &[String]) -> Self {
+        let mut functions: Vec<String> =
+            DEFAULT_FUNCTIONS.iter().map(|s| (*s).to_owned()).collect();
+        functions.extend(extra.iter().cloned());
+        functions.sort_by_key(|f| std::cmp::Reverse(f.len()));
+        Self {
+            regex: call_regex(&functions),
+            #[cfg(feature = "js")]
+            names: functions.into_iter().collect(),
+            #[cfg(feature = "js")]
+            segments: None,
+        }
+    }
+}
+
+#[cfg(feature = "js")]
+const SCRIPT_EXTS: &[&str] = &["js", "jsx", "ts", "tsx", "mjs", "cjs", "mts", "cts"];
+
+#[cfg(feature = "js")]
+fn script_blocks(text: &str) -> Vec<(usize, usize, bool)> {
+    let lower = text.to_ascii_lowercase();
+    let mut blocks = Vec::new();
+    let mut cursor = 0;
+    while let Some(open) = lower
+        .get(cursor..)
+        .and_then(|r| r.find("<script"))
+        .map(|i| cursor + i)
+    {
+        let Some(body) = lower
+            .get(open..)
+            .and_then(|r| r.find('>'))
+            .map(|i| open + i + 1)
+        else {
+            break;
+        };
+        let Some(end) = lower
+            .get(body..)
+            .and_then(|r| r.find("</script"))
+            .map(|i| body + i)
+        else {
+            break;
+        };
+        let attributes = lower.get(open..body).unwrap_or_default();
+        let typescript = attributes.contains("lang=\"ts\"")
+            || attributes.contains("lang='ts'")
+            || attributes.contains("lang=\"typescript\"");
+        blocks.push((body, end, typescript));
+        cursor = end;
+    }
+    blocks
+}
+
+#[cfg(feature = "js")]
+fn scan_ast(rel: &str, text: &str, matcher: &Matcher, separator: &str) -> Option<Vec<Usage>> {
+    use super::ast::{Block, scan_blocks, source_type};
+    let ext = Path::new(rel)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("");
+    if SCRIPT_EXTS.contains(&ext) {
+        let block = Block {
+            offset: 0,
+            source: text,
+            source_type: source_type(ext)?,
+        };
+        return scan_blocks(
+            rel,
+            text,
+            &[block],
+            separator,
+            &matcher.names,
+            matcher.segments.as_ref(),
+        );
+    }
+    if !matches!(ext, "vue" | "svelte") {
+        return None;
+    }
+    let ranges = script_blocks(text);
+    let blocks: Vec<Block<'_>> = ranges
+        .iter()
+        .filter_map(|(start, end, typescript)| {
+            Some(Block {
+                offset: *start,
+                source: text.get(*start..*end)?,
+                source_type: source_type(if *typescript { "ts" } else { "js" })?,
+            })
+        })
+        .collect();
+    let mut found = scan_blocks(
+        rel,
+        text,
+        &blocks,
+        separator,
+        &matcher.names,
+        matcher.segments.as_ref(),
+    )?;
+    let mut template = text.to_owned();
+    for (start, end, _) in &ranges {
+        if let Some(slice) = text.get(*start..*end) {
+            let blank: String = slice
+                .chars()
+                .map(|c| if c == '\n' { '\n' } else { ' ' })
+                .collect();
+            template.replace_range(*start..*end, &blank);
+        }
+    }
+    found.extend(scan_regex(rel, &template, &matcher.regex, separator));
+    Some(found)
+}
+
+#[cfg(not(feature = "js"))]
+fn scan_ast(_: &str, _: &str, _: &Matcher, _: &str) -> Option<Vec<Usage>> {
+    None
+}
+
+pub(crate) fn scan_file(rel: &str, text: &str, matcher: &Matcher, separator: &str) -> Vec<Usage> {
+    scan_ast(rel, text, matcher, separator)
+        .unwrap_or_else(|| scan_regex(rel, text, &matcher.regex, separator))
+}
+
 fn call_regex(functions: &[String]) -> Regex {
     let names: Vec<String> = functions.iter().map(|f| regex::escape(f)).collect();
     pattern(&format!(
@@ -149,7 +278,7 @@ fn rails_scope(rel: &str) -> Option<String> {
     clippy::too_many_lines,
     reason = "one pass per call syntax over the same file text and offsets"
 )]
-pub(crate) fn scan_file(rel: &str, text: &str, functions: &Regex, separator: &str) -> Vec<Usage> {
+fn scan_regex(rel: &str, text: &str, functions: &Regex, separator: &str) -> Vec<Usage> {
     let mut found = Vec::new();
     let mut push = |key: String,
                     dynamic: bool,
@@ -401,11 +530,19 @@ pub(crate) fn scan(
     separator: &str,
     include: &globset::GlobSet,
     include_all: bool,
+    segments: Option<std::collections::HashSet<String>>,
 ) -> Vec<Usage> {
-    let mut functions: Vec<String> = DEFAULT_FUNCTIONS.iter().map(|s| (*s).to_owned()).collect();
-    functions.extend(extra_functions.iter().cloned());
-    functions.sort_by_key(|f| std::cmp::Reverse(f.len()));
-    let re = call_regex(&functions);
+    #[cfg_attr(
+        not(feature = "js"),
+        expect(unused_mut, reason = "segments only filter the AST scan")
+    )]
+    let mut matcher = Matcher::new(extra_functions);
+    #[cfg(feature = "js")]
+    {
+        matcher.segments = segments;
+    }
+    #[cfg(not(feature = "js"))]
+    drop(segments);
     let mut usages: Vec<Usage> = files
         .par_iter()
         .filter(|(path, rel)| {
@@ -419,21 +556,22 @@ pub(crate) fn scan(
             is_code && (include_all || include.is_match(rel))
         })
         .flat_map_iter(|(path, rel)| {
-            std::fs::read_to_string(path)
-                .map_or_else(|_| Vec::new(), |text| scan_file(rel, &text, &re, separator))
+            std::fs::read_to_string(path).map_or_else(
+                |_| Vec::new(),
+                |text| scan_file(rel, &text, &matcher, separator),
+            )
         })
         .collect();
-    usages.sort_by(|a, b| (&a.rel, a.line, a.column).cmp(&(&b.rel, b.line, b.column)));
+    usages.par_sort_by(|a, b| (&a.rel, a.line, a.column).cmp(&(&b.rel, b.line, b.column)));
     usages
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{DEFAULT_FUNCTIONS, call_regex, scan_file};
+    use super::{Matcher, scan_file};
 
     fn keys(rel: &str, text: &str) -> Vec<(String, bool)> {
-        let functions: Vec<String> = DEFAULT_FUNCTIONS.iter().map(|s| (*s).to_owned()).collect();
-        scan_file(rel, text, &call_regex(&functions), ".")
+        scan_file(rel, text, &Matcher::new(&[]), ".")
             .into_iter()
             .filter(|u| !u.soft)
             .map(|u| (u.key, u.dynamic))
@@ -483,11 +621,10 @@ mod tests {
         );
         assert!(scoped.contains(&("plans.".into(), true)), "{scoped:?}");
         assert!(!scoped.iter().any(|(k, _)| k == "title"), "{scoped:?}");
-        let functions: Vec<String> = DEFAULT_FUNCTIONS.iter().map(|s| (*s).to_owned()).collect();
         let soft: Vec<_> = scan_file(
             "b.tsx",
             "const u = useTranslations('about.origin');\nconst KEYS = ['p1', 'p2'];\nconst s = `${ctx.t(\"ratio\")}`;",
-            &call_regex(&functions),
+            &Matcher::new(&[]),
             ".",
         )
         .into_iter()
