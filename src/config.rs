@@ -124,6 +124,8 @@ pub(crate) struct FmtConfig {
 pub(crate) struct Config {
     #[serde(rename = "$schema", default)]
     _schema: Option<String>,
+    #[serde(rename = "root", default)]
+    _root: bool,
     #[serde(default)]
     pub(crate) preset: Preset,
     #[serde(default)]
@@ -142,6 +144,8 @@ pub(crate) struct Config {
     pub(crate) loc: crate::loc::LocConfig,
     #[serde(default)]
     pub(crate) lint: LintConfig,
+    #[serde(default)]
+    pub(crate) hooks: crate::hooks::config::Hooks,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -159,8 +163,13 @@ pub(crate) struct Loaded {
 
 impl Config {
     pub(crate) fn parse(text: &str, origin: &Path) -> Result<Self> {
-        let config: Self =
-            toml::from_str(text).with_context(|| format!("invalid config {}", origin.display()))?;
+        Self::from_table(table(text, origin)?, origin)
+    }
+
+    fn from_table(table: toml::Table, origin: &Path) -> Result<Self> {
+        let config: Self = toml::Value::Table(table)
+            .try_into()
+            .with_context(|| format!("invalid config {}", origin.display()))?;
         for custom in &config.custom {
             if regex::Regex::new(&custom.pattern).is_err() {
                 bail!("custom rule `{}` has an invalid pattern", custom.id);
@@ -202,31 +211,78 @@ pub(crate) fn load(start: &Path, explicit: Option<&Path>) -> Result<Loaded> {
             root,
         });
     }
+    let mut chain: Vec<(PathBuf, PathBuf, toml::Table)> = Vec::new();
+    let mut boundary = None;
     let mut dir = Some(start);
     while let Some(current) = dir {
-        for name in FILE_NAMES {
-            let candidate = current.join(name);
-            if candidate.is_file() {
-                let text = std::fs::read_to_string(&candidate)
-                    .with_context(|| format!("cannot read {}", candidate.display()))?;
-                return Ok(Loaded {
-                    config: Config::parse(&text, &candidate)?,
-                    root: current.to_path_buf(),
-                });
+        if let Some(candidate) = FILE_NAMES
+            .iter()
+            .map(|name| current.join(name))
+            .find(|candidate| candidate.is_file())
+        {
+            let text = std::fs::read_to_string(&candidate)
+                .with_context(|| format!("cannot read {}", candidate.display()))?;
+            let parsed = table(&text, &candidate)?;
+            let stop = parsed.get("root").and_then(toml::Value::as_bool) == Some(true);
+            chain.push((current.to_path_buf(), candidate, parsed));
+            if stop {
+                break;
             }
         }
         if current.join(".git").exists() {
-            return Ok(Loaded {
-                config: Config::default(),
-                root: current.to_path_buf(),
-            });
+            boundary = Some(current.to_path_buf());
+            break;
         }
         dir = current.parent();
     }
+    let Some((root, origin, _)) = chain.first() else {
+        return Ok(Loaded {
+            config: Config::default(),
+            root: boundary.unwrap_or_else(|| start.to_path_buf()),
+        });
+    };
+    let (root, origin) = (root.clone(), origin.clone());
+    let mut merged = toml::Table::new();
+    for (_, _, layer) in chain.into_iter().rev() {
+        merge(&mut merged, layer, "");
+    }
     Ok(Loaded {
-        config: Config::default(),
-        root: start.to_path_buf(),
+        config: Config::from_table(merged, &origin)?,
+        root,
     })
+}
+
+fn table(text: &str, origin: &Path) -> Result<toml::Table> {
+    text.parse::<toml::Table>()
+        .with_context(|| format!("invalid config {}", origin.display()))
+}
+
+const CONCATENATED: &[&str] = &["overrides", "custom", "files.exclude", "fmt.overrides"];
+
+fn merge(base: &mut toml::Table, layer: toml::Table, prefix: &str) {
+    for (key, value) in layer {
+        let path = if prefix.is_empty() {
+            key.clone()
+        } else {
+            format!("{prefix}.{key}")
+        };
+        if key == "root" && prefix.is_empty() {
+            continue;
+        }
+        match (base.get_mut(&key), value) {
+            (Some(toml::Value::Table(existing)), toml::Value::Table(incoming)) => {
+                merge(existing, incoming, &path);
+            }
+            (Some(toml::Value::Array(existing)), toml::Value::Array(incoming))
+                if CONCATENATED.contains(&path.as_str()) =>
+            {
+                existing.extend(incoming);
+            }
+            (_, value) => {
+                drop(base.insert(key, value));
+            }
+        }
+    }
 }
 
 pub(crate) fn globset(patterns: &[String]) -> Result<GlobSet> {

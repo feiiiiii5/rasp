@@ -19,6 +19,18 @@ export const commandGuides: Record<string, { intro: string; examples: string }> 
     intro: "Counts files, lines, code, comments and blanks per language, like tokei, using the same comment lexer as the rules.",
     examples: "rasp loc\nrasp loc src\nrasp loc --json",
   },
+  hooks: {
+    intro: "Runs git hooks from [hooks.<name>] tables in rasp.toml, replacing husky, lefthook, pre-commit and simple-git-hooks. Pre-commit hooks see only staged content, and files fixed by rasp fmt or rasp lint --fix are staged again.",
+    examples: "rasp hooks install\nrasp hooks list\nrasp hooks run pre-commit\nrasp hooks run --all-files pre-commit\nrasp hooks migrate --dry-run\nrasp hooks migrate --remove-sources\nRASP_SKIP_HOOKS=1 git commit -m \"wip\"",
+  },
+  workspaces: {
+    intro: "Lists the packages of a pnpm, npm, yarn, bun, Cargo, go.work, uv, Turborepo or Nx monorepo with their dependencies, or the packages affected by a change.",
+    examples: "rasp workspaces\nrasp workspaces --json\nrasp workspaces --affected=origin/main\nrasp check --affected=origin/main\nrasp fmt --check --affected",
+  },
+  new: {
+    intro: "Creates a package from a ts, py or rust template and registers it in pnpm-workspace.yaml, package.json workspaces, Cargo.toml or the uv workspace.",
+    examples: "rasp new package ui\nrasp new package @acme/ui --template ts\nrasp new package parser --template rust --dir crates/parser\nrasp new package data-tools --template py",
+  },
   rules: {
     intro: "Lists every built-in rule with its level in the recommended and strict presets and whether it autofixes.",
     examples: "rasp rules\nrasp rules --json",

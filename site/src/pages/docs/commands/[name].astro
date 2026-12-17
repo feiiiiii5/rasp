@@ -12,6 +12,9 @@ const { command } = Astro.props;
 const guide = commandGuides[command.name];
 const related: Record<string, { href: string; label: string }> = {
   check: { href: "/docs/configuration/", label: "Configuration" },
+  hooks: { href: "/docs/hooks/", label: "Git hooks" },
+  workspaces: { href: "/docs/monorepos/", label: "Monorepos" },
+  new: { href: "/docs/monorepos/", label: "Monorepos" },
   init: { href: "/docs/agents/", label: "Coding agents" },
   mcp: { href: "/docs/agents/", label: "Coding agents" },
   hook: { href: "/docs/agents/", label: "Coding agents" },

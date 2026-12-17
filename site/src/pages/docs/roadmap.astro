@@ -4,7 +4,7 @@ import Docs from "../../layouts/Docs.astro";
 const pillars = [
   { title: "Bundled engines", body: "Formatters, linters, spell check and structural search compiled into the binary: Ruff, oxc, typos, ast-grep and more. Heavy tools such as Chrome or a JRE fetched on demand, pinned and checksummed." },
   { title: "Speed", body: "A content-hash cache, a warm daemon for hooks and editors, and published benchmarks on pinned corpora." },
-  { title: "Monorepo native", body: "Workspaces for pnpm, npm, yarn, bun, Cargo, go.work and uv, with affected-only runs and package boundaries." },
+  { title: "Package boundaries", body: "Rules that keep monorepo packages from importing each other's internals, on top of the workspace graph rasp already reads." },
   { title: "Pipelines and CI", body: "Tasks and pipelines in rasp.toml, a GitHub Action, and JUnit and Code Quality output for other CI systems." },
   { title: "Env and schema validation", body: "Typed .env schemas, example file sync, and validation for JSON, YAML, TOML and OpenAPI files." },
   { title: "Dead code", body: "Unused exports, dependencies and files for JS and TS, Python and Rust, with fixes that remove them." },
@@ -15,7 +15,7 @@ const pillars = [
 ---
 <Docs title="Roadmap" description="What rasp is growing into: one binary with every check compiled in.">
   <h1>Roadmap</h1>
-  <p class="lead">Shipped today: native policy checks, Claude Code hooks and an MCP server, and <code>rasp grep</code>, <code>rasp files</code> and <code>rasp loc</code> with full ripgrep, fd and tokei parity, each verified against the original tool in CI. Everything below is <span class="badge coming">coming</span> and not built yet.</p>
+  <p class="lead">Shipped today: native policy checks, git hooks with migration from husky, lefthook and pre-commit, monorepo workspaces with affected-only runs, Claude Code hooks and an MCP server, and <code>rasp grep</code>, <code>rasp files</code> and <code>rasp loc</code> with full ripgrep, fd and tokei parity, each verified against the original tool in CI. Everything below is <span class="badge coming">coming</span> and not built yet.</p>
   {pillars.map((pillar) => (
     <>
       <h2>{pillar.title}</h2>

@@ -16,6 +16,7 @@ mod diagnostic;
 mod engine;
 mod files;
 mod fmt;
+mod hooks;
 mod lang;
 mod loc;
 mod output;
@@ -33,6 +34,7 @@ mod python;
 mod rules;
 mod spell;
 mod style;
+mod workspaces;
 
 use std::io::Write;
 use std::process::ExitCode;

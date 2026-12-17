@@ -13,6 +13,7 @@ use crate::diagnostic::Severity;
 use crate::engine::{self, Request};
 use crate::files::{self, FilesArgs};
 use crate::fmt;
+use crate::hooks;
 use crate::loc::{self, LocArgs};
 use crate::output::{self, Format};
 use crate::oxlint;
@@ -21,6 +22,7 @@ use crate::python;
 use crate::rules::{self, CATALOG};
 use crate::spell;
 use crate::style::Style;
+use crate::workspaces;
 
 #[derive(Debug, Parser)]
 #[command(
@@ -100,6 +102,22 @@ enum Command {
     Files(Box<FilesArgs>),
     #[command(about = "Count lines of code per language, like tokei")]
     Loc(LocArgs),
+    #[command(
+        about = "Manage git hooks from rasp.toml, replacing husky, lefthook, pre-commit and simple-git-hooks"
+    )]
+    Hooks {
+        #[command(subcommand)]
+        command: hooks::HooksCommand,
+    },
+    #[command(
+        about = "List monorepo packages and their dependency graph for pnpm, npm, yarn, bun, Cargo, go.work, uv, Turborepo and Nx"
+    )]
+    Workspaces(workspaces::WorkspacesArgs),
+    #[command(about = "Create new things in this project")]
+    New {
+        #[command(subcommand)]
+        command: workspaces::NewCommand,
+    },
 }
 
 #[derive(Debug, Args, Clone)]
@@ -122,6 +140,8 @@ pub(crate) struct CheckArgs {
     changed: Option<String>,
     #[arg(long, help = "Only check files staged in git")]
     staged: bool,
+    #[arg(long, num_args = 0..=1, default_missing_value = "HEAD", value_name = "REF", help = "Only check workspace packages changed since REF (default HEAD) and the packages that depend on them")]
+    affected: Option<String>,
     #[arg(long = "rule", value_name = "ID", help = "Only run these rules")]
     rules: Vec<String>,
     #[arg(long, help = "Path to a rasp.toml")]
@@ -160,6 +180,9 @@ pub(crate) fn run() -> Result<ExitCode> {
         Some(Command::Grep { args }) => Ok(rasp_grep::main(args)),
         Some(Command::Files(args)) => Ok(files::run(*args)),
         Some(Command::Loc(args)) => loc::run(&args),
+        Some(Command::Hooks { command }) => hooks::command(command),
+        Some(Command::Workspaces(args)) => workspaces::run(&args),
+        Some(Command::New { command }) => workspaces::new_command(command),
     }
 }
 
@@ -199,9 +222,22 @@ pub(crate) fn git_toplevel(dir: &Path) -> Result<PathBuf> {
     ))
 }
 
-fn selection(root: &Path, staged: bool, changed: Option<&str>) -> Result<Option<HashSet<PathBuf>>> {
+fn selection(
+    root: &Path,
+    staged: bool,
+    changed: Option<&str>,
+    affected: Option<&str>,
+) -> Result<Option<HashSet<PathBuf>>> {
+    let scoped = match affected {
+        Some(base) => match workspaces::affected_files(root, base)? {
+            Some(files) => Some(files),
+            None if !staged && changed.is_none() => return Ok(None),
+            None => None,
+        },
+        None => None,
+    };
     if !staged && changed.is_none() {
-        return Ok(None);
+        return Ok(scoped);
     }
     let top = git_toplevel(root)?;
     let mut files = Vec::new();
@@ -221,12 +257,14 @@ fn selection(root: &Path, staged: bool, changed: Option<&str>) -> Result<Option<
             &["ls-files", "--others", "--exclude-standard"],
         )?);
     }
-    Ok(Some(
-        files
-            .into_iter()
-            .filter_map(|p| p.canonicalize().ok())
-            .collect(),
-    ))
+    let selected: HashSet<PathBuf> = files
+        .into_iter()
+        .filter_map(|p| p.canonicalize().ok())
+        .collect();
+    Ok(Some(match scoped {
+        Some(scoped) => selected.intersection(&scoped).cloned().collect(),
+        None => selected,
+    }))
 }
 
 #[derive(Debug)]
@@ -242,6 +280,7 @@ fn scope(
     paths: &[PathBuf],
     staged: bool,
     changed: Option<&str>,
+    affected: Option<&str>,
 ) -> Result<Scope> {
     let cwd = std::env::current_dir()?.canonicalize()?;
     let loaded = config::load(&cwd, config_path)?;
@@ -254,7 +293,7 @@ fn scope(
                 .with_context(|| format!("no such path {}", p.display()))
         })
         .collect::<Result<Vec<_>>>()?;
-    let only = selection(&root, staged, changed)?;
+    let only = selection(&root, staged, changed, affected)?;
     Ok(Scope {
         root,
         config: loaded.config,
@@ -271,6 +310,7 @@ fn diagnose(args: &CheckArgs, label: &str, run: Engine) -> Result<ExitCode> {
         &args.paths,
         args.staged,
         args.changed.as_deref(),
+        args.affected.as_deref(),
     )?;
     let format = args.format.unwrap_or_else(|| {
         if std::env::var_os("GITHUB_ACTIONS").is_some() {
@@ -309,6 +349,7 @@ fn diagnose(args: &CheckArgs, label: &str, run: Engine) -> Result<ExitCode> {
 struct Extras {
     staged: bool,
     changed: Option<String>,
+    affected: Option<String>,
     rest: Vec<OsString>,
 }
 
@@ -329,6 +370,10 @@ fn extras(raw: Vec<OsString>) -> Extras {
             Some("--changed") => out.changed = Some("HEAD".to_owned()),
             Some(text) if let Some(base) = text.strip_prefix("--changed=") => {
                 out.changed = Some(base.to_owned());
+            }
+            Some("--affected") => out.affected = Some("HEAD".to_owned()),
+            Some(text) if let Some(base) = text.strip_prefix("--affected=") => {
+                out.affected = Some(base.to_owned());
             }
             _ => out.rest.push(arg),
         }
@@ -397,7 +442,12 @@ fn prepare_parsed(mode: python::Mode, setup: Setup, first: python::Invocation) -
             })
             .collect::<Result<Vec<_>>>()?
     };
-    let only = selection(&root, extras.staged, extras.changed.as_deref())?;
+    let only = selection(
+        &root,
+        extras.staged,
+        extras.changed.as_deref(),
+        extras.affected.as_deref(),
+    )?;
     let invocation = match &only {
         None => Some(first),
         Some(selected) => {
@@ -488,6 +538,7 @@ fn finish_lint(
         &setup.root,
         setup.extras.staged,
         setup.extras.changed.as_deref(),
+        setup.extras.affected.as_deref(),
     )?;
     let mut codes = Vec::new();
     if let Some(mut script) = script {

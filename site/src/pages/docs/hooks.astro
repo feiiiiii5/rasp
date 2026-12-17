@@ -1,0 +1,107 @@
+---
+import Docs from "../../layouts/Docs.astro";
+---
+<Docs title="Git hooks" description="Run git hooks from rasp.toml and migrate from husky, lefthook, pre-commit and simple-git-hooks.">
+  <h1>Git hooks</h1>
+  <p class="lead">rasp runs your git hooks from <code>rasp.toml</code>. It replaces husky, lefthook, pre-commit, simple-git-hooks and lint-staged with one binary: hooks see only staged content, files fixed by a formatter are staged again, and commit messages are checked with the same rules as your code.</p>
+  <pre><code>[hooks.pre-commit]
+parallel = false
+
+[[hooks.pre-commit.commands]]
+name = "format"
+run = "rasp fmt &lbrace;staged_files&rbrace;"
+
+[[hooks.pre-commit.commands]]
+name = "lint"
+run = "rasp lint --fix &lbrace;staged_files&rbrace;"
+glob = ["*.ts", "*.tsx", "*.py"]
+exclude = ["vendor/**"]
+
+[hooks.commit-msg]
+conventional = &lbrace; types = ["feat", "fix", "docs", "chore"], max_subject = 72 &rbrace;
+
+[[hooks.pre-push.commands]]
+run = "cargo test"
+glob = "*.rs"</code></pre>
+  <pre><code>rasp hooks install
+git commit -m "feat: add search"</code></pre>
+
+  <h2>Commands</h2>
+  <ul>
+    <li><code>rasp hooks install</code> writes a small script for every configured hook into the directory git reads hooks from. It follows <code>core.hooksPath</code> and linked worktrees, removes rasp scripts for hooks you no longer configure, and refuses to overwrite hooks it did not write unless you pass <code>--force</code>, which keeps the old one as <code>&lt;hook&gt;.pre-rasp</code>.</li>
+    <li><code>rasp hooks uninstall</code> removes the scripts rasp wrote and restores any backups.</li>
+    <li><code>rasp hooks run &lt;hook&gt; [args]</code> runs a hook the way git does. <code>--all-files</code> passes every tracked file instead.</li>
+    <li><code>rasp hooks list</code> shows configured hooks and whether they are installed; <code>--json</code> for scripts.</li>
+    <li><code>rasp hooks migrate</code> imports an existing setup, described below.</li>
+  </ul>
+  <p>Any git hook name works as a table: <code>pre-commit</code>, <code>commit-msg</code>, <code>prepare-commit-msg</code>, <code>pre-push</code>, <code>post-merge</code>, <code>post-checkout</code>, <code>post-rewrite</code> and the rest. A misspelled name is an error.</p>
+
+  <h2>Hook options</h2>
+  <table>
+    <thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>parallel</code></td><td><code>false</code></td><td>Run the commands at the same time and print each one's output when it finishes.</td></tr>
+      <tr><td><code>fail_fast</code></td><td><code>true</code></td><td>Stop at the first failing command. In parallel mode the others are killed.</td></tr>
+      <tr><td><code>stash_unstaged</code></td><td><code>true</code></td><td>pre-commit only. Hide unstaged changes in partially staged files while commands run, then put them back.</td></tr>
+      <tr><td><code>stage_fixed</code></td><td><code>true</code> on pre-commit</td><td>Stage files that commands changed, so fixes from <code>rasp fmt</code> or <code>rasp lint --fix</code> land in the commit.</td></tr>
+      <tr><td><code>conventional</code></td><td>off</td><td>commit-msg only. <code>true</code>, or a table with <code>types</code>, <code>scopes</code>, <code>require_scope</code> and <code>max_subject</code> (100 by default).</td></tr>
+      <tr><td><code>em_dash</code></td><td>the <code>no-em-dash</code> rule level</td><td>commit-msg only. <code>"error"</code>, <code>"warn"</code> or <code>"off"</code>.</td></tr>
+      <tr><td><code>ai_attribution</code></td><td><code>"error"</code></td><td>commit-msg only. Flags trailers and footers that credit AI tools, such as co-author lines for coding assistants or "Generated with" footers.</td></tr>
+      <tr><td><code>ai_attribution_allow</code></td><td><code>[]</code></td><td>Lines containing any of these strings are allowed.</td></tr>
+      <tr><td><code>commands</code></td><td><code>[]</code></td><td>The commands to run, in order.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Command options</h2>
+  <table>
+    <thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>run</code></td><td>Shell command, run with <code>sh</code> (Git's own shell on Windows). The hook's arguments are <code>$1</code>, <code>$2</code> and so on.</td></tr>
+      <tr><td><code>name</code></td><td>Label in the output and for <code>RASP_SKIP_HOOKS</code>. Defaults to the command.</td></tr>
+      <tr><td><code>glob</code>, <code>exclude</code></td><td>A glob or a list. A pattern without a slash matches at any depth.</td></tr>
+      <tr><td><code>regex</code>, <code>exclude_regex</code></td><td>Regular expressions matched against the path from the repository root.</td></tr>
+      <tr><td><code>root</code></td><td>Run in this directory; file lists are filtered to it and made relative to it.</td></tr>
+      <tr><td><code>env</code></td><td>Extra environment variables. <code>RASP_HOOK</code> is always set to the hook name.</td></tr>
+      <tr><td><code>stage_fixed</code></td><td>Override the hook's setting for this command.</td></tr>
+      <tr><td><code>skip</code></td><td><code>true</code>, or a list of <code>"merge"</code> and <code>"rebase"</code> to skip while one is in progress.</td></tr>
+    </tbody>
+  </table>
+  <p>A command with filters, or with a file placeholder that ends up empty, is skipped.</p>
+
+  <h2>Placeholders</h2>
+  <table>
+    <thead><tr><th>Placeholder</th><th>Expands to</th></tr></thead>
+    <tbody>
+      <tr><td><code>&lbrace;staged_files&rbrace;</code></td><td>Added, copied, modified and renamed files in the index.</td></tr>
+      <tr><td><code>&lbrace;push_files&rbrace;</code></td><td>Files changed by the commits being pushed, read from the refs git passes to pre-push.</td></tr>
+      <tr><td><code>&lbrace;all_files&rbrace;</code></td><td>Every tracked file.</td></tr>
+      <tr><td><code>&lbrace;files&rbrace;</code></td><td>The natural list for the hook: staged files for commit hooks, pushed files for pre-push, the files that changed for post-checkout, post-merge and post-rewrite.</td></tr>
+      <tr><td><code>&lbrace;0&rbrace;</code>, <code>&lbrace;1&rbrace;</code> to <code>&lbrace;9&rbrace;</code></td><td>All hook arguments, or one of them.</td></tr>
+    </tbody>
+  </table>
+  <p>File names are shell quoted. pre-push and post-rewrite commands also receive git's stdin.</p>
+
+  <h2>Partial staging</h2>
+  <p>When you stage part of a file, rasp saves the unstaged hunks to a patch in the git directory, checks the file out from the index, runs the commands, stages what they fixed, and applies the patch again, just like lint-staged. If a formatter rewrote the same lines as your unstaged edits, the patch is kept and rasp prints how to apply it. Each worktree gets its own patch.</p>
+
+  <h2>Skipping</h2>
+  <ul>
+    <li><code>RASP_SKIP_HOOKS=1</code> (or <code>true</code>, <code>all</code>) skips every hook.</li>
+    <li><code>RASP_SKIP_HOOKS=pre-push</code> skips one hook; <code>RASP_SKIP_HOOKS=lint,test</code> skips commands by name.</li>
+    <li><code>git commit --no-verify</code> still works as usual.</li>
+  </ul>
+
+  <h2>Migrating</h2>
+  <p><code>rasp hooks migrate</code> reads every setup it finds and appends <code>[hooks]</code> tables to <code>rasp.toml</code>. <code>--dry-run</code> prints them instead, and <code>--remove-sources</code> deletes the old configs, removes the package.json keys and the husky <code>prepare</code> script, and unsets a husky <code>core.hooksPath</code>. Run <code>rasp hooks install --force</code> afterwards.</p>
+  <table>
+    <thead><tr><th>Source</th><th>What is imported</th></tr></thead>
+    <tbody>
+      <tr><td><code>.husky/</code></td><td>Each hook file. Simple lines become commands; scripts with <code>if</code>, loops or functions are kept whole.</td></tr>
+      <tr><td><code>lefthook.yml</code></td><td><code>commands</code> (sorted by <code>priority</code>), <code>jobs</code>, <code>scripts</code>, <code>parallel</code>, <code>piped</code>, <code>glob</code>, <code>exclude</code>, <code>root</code>, <code>env</code>, <code>stage_fixed</code> and <code>skip</code>.</td></tr>
+      <tr><td><code>.pre-commit-config.yaml</code></td><td>Every hook for its <code>stages</code>, with <code>files</code>, <code>exclude</code>, <code>types</code> and <code>args</code>. Local hooks keep their <code>entry</code>; other remote hooks run through <code>pre-commit run</code>.</td></tr>
+      <tr><td>simple-git-hooks</td><td>The <code>simple-git-hooks</code> key in package.json or its JSON config file.</td></tr>
+      <tr><td>lint-staged</td><td>package.json, <code>.lintstagedrc</code> in JSON or YAML: one command per task with the glob.</td></tr>
+    </tbody>
+  </table>
+  <p>Known tools are mapped to rasp: Prettier, Biome and <code>ruff format</code> or Black become <code>rasp fmt</code>; ESLint, oxlint, Biome lint, <code>ruff check</code> and Flake8 become <code>rasp lint</code>; typos and codespell become <code>rasp spell</code>; commitlint, commitizen and conventional-pre-commit turn on <code>conventional</code>; and pre-commit-hooks such as <code>trailing-whitespace</code>, <code>end-of-file-fixer</code>, <code>check-merge-conflict</code>, <code>check-json</code> and <code>detect-private-key</code> become <code>rasp check --rule</code>. Everything else is kept as a command.</p>
+</Docs>
