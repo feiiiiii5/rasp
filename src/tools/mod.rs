@@ -2,6 +2,8 @@ mod actions;
 mod docker;
 pub(crate) mod managed;
 pub(crate) mod shell;
+#[cfg(feature = "sql")]
+mod sql;
 
 use std::collections::BTreeMap;
 use std::io::Write as _;
@@ -18,6 +20,8 @@ use crate::engine::{self, Outcome, Plan};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Formatter {
     Shfmt,
+    #[cfg(feature = "sql")]
+    Sqruff,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -25,6 +29,8 @@ pub(crate) enum Linter {
     Shellcheck,
     Hadolint,
     Actionlint,
+    #[cfg(feature = "sql")]
+    Sqruff,
 }
 
 #[derive(Debug)]
@@ -75,6 +81,10 @@ pub(crate) fn run_tool(
 }
 
 pub(crate) fn formatter(name: &str) -> Option<Formatter> {
+    #[cfg(feature = "sql")]
+    if sql::is_sql(name) {
+        return Some(Formatter::Sqruff);
+    }
     shell::is_shell(name).then_some(Formatter::Shfmt)
 }
 
@@ -86,6 +96,8 @@ pub(crate) fn format(
 ) -> Result<String> {
     match formatter {
         Formatter::Shfmt => shell::format(path, text, &config.shell),
+        #[cfg(feature = "sql")]
+        Formatter::Sqruff => sql::format(path, text),
     }
 }
 
@@ -96,6 +108,10 @@ pub(crate) fn linter(path: &Path) -> Option<Linter> {
     let name = path.file_name()?.to_str()?;
     if shell::is_shell(name) {
         return Some(Linter::Shellcheck);
+    }
+    #[cfg(feature = "sql")]
+    if sql::is_sql(name) {
+        return Some(Linter::Sqruff);
     }
     docker::is_dockerfile(name).then_some(Linter::Hadolint)
 }
@@ -123,6 +139,8 @@ fn collect(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
             Linter::Shellcheck => shell::lint(root, &files)?,
             Linter::Hadolint => docker::lint(root, &files)?,
             Linter::Actionlint => actions::lint(root, &files)?,
+            #[cfg(feature = "sql")]
+            Linter::Sqruff => sql::lint(root, &files)?,
         });
     }
     Ok(found)
@@ -131,8 +149,17 @@ fn collect(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
 pub(crate) fn lint(root: &Path, config: &Config, files: &[PathBuf], fix: bool) -> Result<Outcome> {
     let started = Instant::now();
     let plan = Plan::new(config, &[])?;
-    let mut found = collect(root, files)?;
     let mut outcome = Outcome::default();
+    #[cfg(feature = "sql")]
+    if fix {
+        let queries: Vec<PathBuf> = files
+            .iter()
+            .filter(|file| linter(file) == Some(Linter::Sqruff))
+            .cloned()
+            .collect();
+        outcome.files_fixed += sql::fix(root, &queries)?;
+    }
+    let mut found = collect(root, files)?;
     if fix {
         let mut edits: BTreeMap<String, Vec<Fix>> = BTreeMap::new();
         for item in &mut found {
@@ -217,6 +244,8 @@ fn ecosystem(path: &Path) -> Option<&'static str> {
         Linter::Shellcheck => "shell",
         Linter::Hadolint => "dockerfile",
         Linter::Actionlint => "github-actions",
+        #[cfg(feature = "sql")]
+        Linter::Sqruff => "sql",
     })
 }
 

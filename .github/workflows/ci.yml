@@ -155,6 +155,23 @@ jobs:
           curl -sSfL -o "actionlint.$asset" "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION}_$asset"
           case "$asset" in *.zip) 7z x -y "actionlint.$asset" > /dev/null ;; *) tar xzf "actionlint.$asset" ;; esac
           echo "RASP_PARITY_ACTIONLINT=$dir/actionlint$exe" >> "$GITHUB_ENV"
+      - name: Install sqruff for the SQL parity tests
+        shell: bash
+        env:
+          SQRUFF_VERSION: 0.44.0
+        run: |
+          case "$RUNNER_OS" in
+            Linux) asset=linux-x86_64-musl.tar.gz; exe= ;;
+            macOS) asset=darwin-aarch64.tar.gz; exe= ;;
+            Windows) asset=windows-x86_64.zip; exe=.exe ;;
+          esac
+          dir="$RUNNER_TEMP/sqruff"
+          mkdir -p "$dir"
+          cd "$dir"
+          curl -sSfL -o "sqruff-$asset" "https://github.com/quarylabs/sqruff/releases/download/v$SQRUFF_VERSION/sqruff-$asset"
+          case "$asset" in *.zip) 7z x -y "sqruff-$asset" > /dev/null ;; *) tar xzf "sqruff-$asset" ;; esac
+          found=$(find "$dir" -name "sqruff$exe" -type f | head -n 1)
+          echo "RASP_PARITY_SQRUFF=$found" >> "$GITHUB_ENV"
       - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint
       - name: The action installs a verified release
         id: release

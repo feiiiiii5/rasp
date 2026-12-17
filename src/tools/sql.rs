@@ -1,0 +1,94 @@
+use std::path::{Path, PathBuf};
+
+use anyhow::{Result, anyhow};
+use sqruff_lib::core::config::FluffConfig;
+use sqruff_lib::core::linter::core::Linter;
+
+use super::Found;
+use crate::diagnostic::Severity;
+
+pub(crate) fn is_sql(name: &str) -> bool {
+    name.rsplit_once('.')
+        .is_some_and(|(_, ext)| ext.eq_ignore_ascii_case("sql"))
+}
+
+fn quiet() {
+    if log::max_level() > log::LevelFilter::Warn {
+        log::set_max_level(log::LevelFilter::Warn);
+    }
+}
+
+fn config(root: &Path) -> Result<FluffConfig> {
+    FluffConfig::from_path(root, None, false, None).map_err(|error| anyhow!("{}", error.value))
+}
+
+fn linter(root: &Path, parse_errors: bool) -> Result<(Linter, FluffConfig)> {
+    quiet();
+    let config = config(root)?;
+    let linter = Linter::new(config.clone(), None, None, parse_errors).map_err(|e| anyhow!(e))?;
+    Ok((linter, config))
+}
+
+fn fix_text(linter: &Linter, config: &FluffConfig, path: &Path, text: &str) -> Result<String> {
+    let file = linter
+        .lint_string(text, Some(path.to_string_lossy().into_owned()), true)
+        .map_err(|error| anyhow!("{}", error.value))?;
+    let unparsable_ok = config
+        .get("fix_even_unparsable", "core")
+        .as_bool()
+        .unwrap_or(false);
+    if !file.has_fixes() || (file.has_parse_or_templating_errors() && !unparsable_ok) {
+        return Ok(text.to_owned());
+    }
+    Ok(file.fix_string())
+}
+
+pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
+    let root = std::env::current_dir()?;
+    let (linter, config) = linter(&root, true)?;
+    fix_text(&linter, &config, path, text)
+}
+
+pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
+    let (linter, config) = linter(root, true)?;
+    let mut fixed = 0;
+    for file in files {
+        let text = std::fs::read_to_string(file)?;
+        let updated = fix_text(&linter, &config, file, &text)?;
+        if updated != text {
+            std::fs::write(file, updated)?;
+            fixed += 1;
+        }
+    }
+    Ok(fixed)
+}
+
+pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
+    let (linter, _) = linter(root, false)?;
+    let mut found = Vec::new();
+    for file in files {
+        let text = std::fs::read_to_string(file)?;
+        let linted = linter
+            .lint_string(&text, Some(file.to_string_lossy().into_owned()), false)
+            .map_err(|error| anyhow!("{}", error.value))?;
+        let rel = crate::engine::relative(root, file);
+        for violation in linted.violations() {
+            found.push(Found {
+                rule: format!("sqruff/{}", violation.rule_code()),
+                severity: if violation.warning {
+                    Severity::Warn
+                } else {
+                    Severity::Error
+                },
+                path: rel.clone(),
+                line: violation.line_no,
+                column: violation.line_pos,
+                end_line: violation.line_no,
+                end_column: violation.line_pos,
+                message: violation.description.clone(),
+                fixes: Vec::new(),
+            });
+        }
+    }
+    Ok(found)
+}

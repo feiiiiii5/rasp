@@ -3,7 +3,7 @@ import Docs from "../../layouts/Docs.astro";
 ---
 <Docs title="Languages" description="How rasp formats and lints languages beyond web and Python, and how each one is pinned to its official tool.">
   <h1>Languages</h1>
-  <p class="lead">Web languages and Python run on engines compiled into rasp. Other ecosystems run through the official tool at a pinned version, so <code>rasp fmt</code> and <code>rasp lint</code> give byte for byte the same result as that tool, reported in rasp's own output.</p>
+  <p class="lead">Web languages, Python and SQL run on engines compiled into rasp. Other ecosystems run through the official tool at a pinned version, so <code>rasp fmt</code> and <code>rasp lint</code> give byte for byte the same result as that tool, reported in rasp's own output.</p>
 
   <h2>Managed tools</h2>
   <p>When no Rust engine exists for a language, rasp downloads the official release binary the first time it is needed, checks it against a SHA-256 pinned in rasp, and caches it under the user cache directory (<code>~/.cache/rasp/tools</code> on Linux, <code>~/Library/Caches/rasp/tools</code> on macOS, <code>%LOCALAPPDATA%\rasp\tools</code> on Windows). A checksum mismatch is an error, never a warning.</p>
@@ -52,6 +52,16 @@ hadolint = "warn"</code></pre>
   <p><code>rasp lint</code> runs actionlint 1.7.12 on every <code>.yml</code> and <code>.yaml</code> file in <code>.github/workflows</code>, with the managed ShellCheck checking each <code>run:</code> script exactly as actionlint does when ShellCheck is installed. actionlint reads <code>.github/actionlint.yaml</code> for self-hosted runner labels, config variables and path-scoped ignores. Findings are errors named after actionlint's check kind, such as <code>actionlint/expression</code>, <code>actionlint/runner-label</code> or <code>actionlint/shellcheck</code>:</p>
   <pre><code>[rules]
 "actionlint/shellcheck" = "warn"</code></pre>
+
+  <h2>SQL</h2>
+  <p>SQL runs on sqruff 0.44.0, compiled into rasp. <code>rasp lint</code> reports sqruff's findings on <code>.sql</code> files as <code>sqruff/LT01</code>, <code>sqruff/CP01</code> and so on, <code>rasp lint --fix</code> applies sqruff's fixes, and <code>rasp fmt</code> rewrites each file exactly as <code>sqruff fix</code> does. Settings come from <code>.sqruff</code> or <code>.sqlfluff</code> files, discovered from the project root down to each file, plus <code>-- sqruff:</code> inline directives and <code>-- noqa</code> comments:</p>
+  <pre><code>[sqruff]
+dialect = postgres
+exclude_rules = LT05
+
+[sqruff:rules:capitalisation.keywords]
+capitalisation_policy = upper</code></pre>
+  <p>Levels set in <code>[rules]</code>, such as <code>"sqruff/LT01" = "warn"</code> or <code>sqruff = "off"</code>, apply on top. Build without the <code>sql</code> cargo feature to leave sqruff out.</p>
 
   <h2>Parity</h2>
   <p>CI downloads each official tool independently and checks that <code>rasp fmt</code> writes the same bytes and <code>rasp lint</code> reports the same findings, at the same positions, on Linux, macOS and Windows.</p>

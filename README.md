@@ -41,6 +41,7 @@ Formatters, linters and a spell checker are compiled into the binary and run in 
 
 - `rasp fmt` formats Python exactly like `ruff format`, taking every ruff flag, and every other language with Prettier-compatible engines. `--check` lists unformatted files and exits 1, `--diff` prints a unified diff, `-l` prints only the paths, `--stdin-filepath` formats stdin, and `--range 10-20` or `--range-start`/`--range-end` limit changes to part of one file.
 - `rasp lint` takes every `ruff check` flag and lints Python exactly like ruff: all rules, `select`/`ignore` and the other rule settings, `ruff.toml`, `.ruff.toml` and `pyproject.toml` discovery, noqa, `--fix`, `--add-noqa`, `--statistics` and every `--output-format`. `rasp lint --explain F401` prints the rule docs. A `[lint.python]` table in rasp.toml, written like a ruff.toml, overrides the discovered settings. JS, TS, JSX, TSX, Vue, Svelte and Astro go through oxlint 1.98 with full CLI parity: every rule and plugin, `-A`/`-W`/`-D` with rules or categories, `.oxlintrc.json` discovery with overrides, extends, ignorePatterns, globals, env, settings and plugins, nested configs, `eslint-disable` and `oxlint-disable` directives, `--fix`, `--fix-suggestions`, `--fix-dangerously`, every `--format`, `--max-warnings`, `--deny-warnings`, `--quiet`, `--type-aware`, `--rules`, `--print-config`, `--init` and `--lsp`. Flags only ruff knows run ruff alone, flags only oxlint knows run oxlint alone, and shared flags lint both languages. `--staged` and `--changed[=REF]` limit both to git changes.
+- SQL formats and lints with sqruff, compiled in: `rasp fmt` matches `sqruff fix`, `rasp lint` reports sqruff's rules as `sqruff/LT01` and reads `.sqruff` or `.sqlfluff` settings.
 - Shell scripts format with shfmt and lint with ShellCheck, Dockerfiles lint with hadolint, and GitHub Actions workflows lint with actionlint. These run as the official release binaries at a pinned version, downloaded on first use, verified against a SHA-256 built into rasp and cached under the user cache directory, so the output matches the tools exactly and is reported in rasp's format. `[fmt.shell]` takes shfmt's options and `[rules]` sets levels such as `"shellcheck/SC2086" = "off"` or `"hadolint/DL3008" = "warn"`. `rasp init` lists the ecosystems it finds and installs their tools. See the [languages docs](https://rasp.pulkit.page/docs/languages/).
 - `rasp spell` finds misspelled words with the typos dictionary; `--fix` applies unambiguous corrections.
 
@@ -55,6 +56,8 @@ Formatters, linters and a spell checker are compiled into the binary and run in 
 | Svelte | markup_fmt |
 | YAML | oxc_formatter_yaml |
 | TOML | oxc_formatter_toml |
+| SQL | sqruff |
+| Shell | shfmt (managed) |
 
 Formatting defaults follow Prettier (80 columns, 2 spaces, double quotes) and Black for Python (88 columns, 4 spaces). `rasp fmt` reads the project's Prettier config (every `.prettierrc` format, `prettier.config.*` read statically, `package.json`, overrides, `.prettierignore`), its `biome.json`, and `.editorconfig`. `[fmt]` in `rasp.toml` takes Prettier's options in snake case, globally, per language (`python`, `javascript`, `json`, `markdown`, `css`, `html`, `yaml`, `toml`) or per glob, and wins over the other sources:
 
@@ -73,7 +76,7 @@ options = { semi = false }
 
 Measured parity with Prettier and Biome per language is on the [fmt docs page](https://rasp.pulkit.page/docs/commands/fmt/).
 
-Engine rules are configured like native ones: `[rules]` accepts `"ruff/E501" = "off"` or a whole family such as `ruff = "warn"`. Each engine is a cargo feature (`python`, `js` for the oxc linter and formatters, `markup`, `spell`), all on by default; `cargo build --release --no-default-features` builds the lean binary.
+Engine rules are configured like native ones: `[rules]` accepts `"ruff/E501" = "off"` or a whole family such as `ruff = "warn"`. Each engine is a cargo feature (`python`, `js` for the oxc linter and formatters, `markup`, `spell`, `sql`), all on by default; `cargo build --release --no-default-features` builds the lean binary.
 
 ## Translations
 

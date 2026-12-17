@@ -3,9 +3,15 @@
         feature = "python",
         feature = "js",
         feature = "markup",
-        feature = "spell"
+        feature = "spell",
+        feature = "sql"
     )),
-    allow(unused, unreachable_code, reason = "a lean build compiles engines out")
+    allow(
+        unused,
+        unreachable_code,
+        irrefutable_let_patterns,
+        reason = "a lean build compiles engines out"
+    )
 )]
 
 mod agents;
