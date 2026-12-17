@@ -39,6 +39,7 @@ mod rules;
 mod schema;
 mod spell;
 mod style;
+mod tools;
 mod workspaces;
 
 use std::io::Write;

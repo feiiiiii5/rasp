@@ -1,0 +1,238 @@
+pub(crate) mod managed;
+pub(crate) mod shell;
+
+use std::collections::BTreeMap;
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitCode, Output, Stdio};
+use std::time::Instant;
+
+use anyhow::{Context as _, Result};
+
+use crate::config::{Config, FmtConfig};
+use crate::diagnostic::{Diagnostic, Fix, LineIndex, Severity};
+use crate::engine::{self, Outcome, Plan};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Formatter {
+    Shfmt,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum Linter {
+    Shellcheck,
+}
+
+#[derive(Debug)]
+pub(crate) struct Found {
+    pub(crate) rule: String,
+    pub(crate) severity: Severity,
+    pub(crate) path: String,
+    pub(crate) line: usize,
+    pub(crate) column: usize,
+    pub(crate) end_line: usize,
+    pub(crate) end_column: usize,
+    pub(crate) message: String,
+    pub(crate) fixes: Vec<Fix>,
+}
+
+pub(crate) fn run_tool(
+    tool: &'static managed::Tool,
+    args: &[String],
+    stdin: Option<&str>,
+    cwd: Option<&Path>,
+) -> Result<Output> {
+    let binary = tool.binary()?;
+    let mut command = Command::new(&binary);
+    _ = command
+        .args(args)
+        .stdin(if stdin.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    if let Some(dir) = cwd.filter(|dir| !dir.as_os_str().is_empty()) {
+        _ = command.current_dir(dir);
+    }
+    let mut child = command
+        .spawn()
+        .with_context(|| format!("cannot run {}", binary.display()))?;
+    let writer = stdin.zip(child.stdin.take()).map(|(text, mut pipe)| {
+        let text = text.to_owned();
+        std::thread::spawn(move || pipe.write_all(text.as_bytes()))
+    });
+    let output = child.wait_with_output()?;
+    if let Some(writer) = writer {
+        drop(writer.join());
+    }
+    Ok(output)
+}
+
+pub(crate) fn formatter(name: &str) -> Option<Formatter> {
+    shell::is_shell(name).then_some(Formatter::Shfmt)
+}
+
+pub(crate) fn format(
+    formatter: Formatter,
+    path: &Path,
+    text: &str,
+    config: &FmtConfig,
+) -> Result<String> {
+    match formatter {
+        Formatter::Shfmt => shell::format(path, text, &config.shell),
+    }
+}
+
+pub(crate) fn linter(path: &Path) -> Option<Linter> {
+    let name = path.file_name()?.to_str()?;
+    shell::is_shell(name).then_some(Linter::Shellcheck)
+}
+
+fn configured(config: &Config, rule: &str) -> bool {
+    let family = rule.split_once('/').map_or(rule, |(family, _)| family);
+    let keys = [rule, family];
+    keys.iter().any(|key| config.rules.contains_key(*key))
+        || config
+            .overrides
+            .iter()
+            .any(|o| keys.iter().any(|key| o.rules.contains_key(*key)))
+}
+
+fn collect(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
+    let mut by_linter: BTreeMap<Linter, Vec<PathBuf>> = BTreeMap::new();
+    for file in files {
+        if let Some(linter) = linter(file) {
+            by_linter.entry(linter).or_default().push(file.clone());
+        }
+    }
+    let mut found = Vec::new();
+    for (linter, files) in by_linter {
+        found.extend(match linter {
+            Linter::Shellcheck => shell::lint(root, &files)?,
+        });
+    }
+    Ok(found)
+}
+
+pub(crate) fn lint(root: &Path, config: &Config, files: &[PathBuf], fix: bool) -> Result<Outcome> {
+    let started = Instant::now();
+    let plan = Plan::new(config, &[])?;
+    let mut found = collect(root, files)?;
+    let mut outcome = Outcome::default();
+    if fix {
+        let mut edits: BTreeMap<String, Vec<Fix>> = BTreeMap::new();
+        for item in &mut found {
+            edits
+                .entry(item.path.clone())
+                .or_default()
+                .append(&mut item.fixes);
+        }
+        for (path, fixes) in edits.into_iter().filter(|(_, f)| !f.is_empty()) {
+            let absolute = root.join(&path);
+            let text = std::fs::read_to_string(&absolute)?;
+            let count = fixes.len();
+            if let Some(updated) = engine::apply_fixes(&text, fixes)
+                && updated != text
+            {
+                std::fs::write(&absolute, updated)?;
+                outcome.files_fixed += 1;
+                outcome.fixes_applied += count;
+            }
+        }
+        if outcome.files_fixed > 0 {
+            found = collect(root, files)?;
+        }
+    }
+    let mut texts: BTreeMap<String, (String, LineIndex)> = BTreeMap::new();
+    for item in found {
+        let severity = if configured(config, &item.rule) {
+            plan.engine_level(&item.rule, &item.path)
+        } else {
+            item.severity
+        };
+        if severity == Severity::Off {
+            continue;
+        }
+        let (text, index) = texts.entry(item.path.clone()).or_insert_with(|| {
+            let text = std::fs::read_to_string(root.join(&item.path)).unwrap_or_default();
+            let index = LineIndex::new(&text);
+            (text, index)
+        });
+        outcome.diagnostics.push(Diagnostic {
+            source: Some(index.line_text(text, item.line).to_owned()),
+            rule: item.rule,
+            severity,
+            path: item.path,
+            line: item.line,
+            column: item.column,
+            end_line: item.end_line,
+            end_column: item.end_column,
+            message: item.message,
+            fixable: !item.fixes.is_empty(),
+        });
+    }
+    engine::sort(&mut outcome.diagnostics);
+    outcome.files_checked = files.iter().filter(|f| linter(f).is_some()).count();
+    outcome.duration = started.elapsed();
+    Ok(outcome)
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Ecosystem {
+    name: &'static str,
+    tools: &'static [&'static managed::Tool],
+}
+
+const ECOSYSTEMS: &[Ecosystem] = &[Ecosystem {
+    name: "shell",
+    tools: &[&shell::SHFMT, &shell::SHELLCHECK],
+}];
+
+fn ecosystem(path: &Path) -> Option<&'static str> {
+    linter(path).map(|linter| match linter {
+        Linter::Shellcheck => "shell",
+    })
+}
+
+pub(crate) fn detect(root: &Path) -> Vec<&'static str> {
+    let mut found = Vec::new();
+    for entry in ignore::WalkBuilder::new(root)
+        .build()
+        .filter_map(Result::ok)
+    {
+        if let Some(name) = ecosystem(entry.path())
+            && !found.contains(&name)
+        {
+            found.push(name);
+        }
+    }
+    found
+}
+
+pub(crate) fn init(root: &Path) -> Result<ExitCode> {
+    let found = detect(root);
+    let mut out = std::io::stdout().lock();
+    if found.is_empty() {
+        writeln!(
+            out,
+            "no ecosystem here needs a managed tool; run `rasp init --agents` to wire coding agents or `rasp init --ci github` to add a CI workflow"
+        )?;
+        return Ok(ExitCode::SUCCESS);
+    }
+    for eco in ECOSYSTEMS.iter().filter(|eco| found.contains(&eco.name)) {
+        for tool in eco.tools {
+            let path = tool.binary()?;
+            writeln!(
+                out,
+                "{}: {} {} at {}",
+                eco.name,
+                tool.name,
+                tool.version,
+                path.display()
+            )?;
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}

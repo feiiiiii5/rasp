@@ -30,6 +30,7 @@ pub(crate) enum Kind {
     Oxc(oxc::Language),
     #[cfg(feature = "markup")]
     Svelte,
+    External(crate::tools::Formatter),
 }
 
 pub(crate) fn extension(rel: &str) -> String {
@@ -59,6 +60,9 @@ impl Kind {
         if EXCLUDED_NAMES.contains(&name) {
             return None;
         }
+        if let Some(formatter) = crate::tools::formatter(name) {
+            return Some(Self::External(formatter));
+        }
         let ext = extension(name);
         #[cfg(feature = "python")]
         if matches!(ext.as_str(), "py" | "pyi") {
@@ -79,7 +83,6 @@ impl Kind {
         match self {
             #[cfg(feature = "python")]
             Self::Python => false,
-            #[cfg(any(feature = "js", feature = "markup"))]
             _ => true,
         }
     }
@@ -90,6 +93,7 @@ impl Kind {
             Self::Python => Group::Python,
             #[cfg(feature = "markup")]
             Self::Svelte => Group::Svelte,
+            Self::External(_) => Group::External,
             #[cfg(feature = "js")]
             Self::Oxc(language) => match language {
                 oxc::Language::Js(_) => Group::Script,
@@ -193,6 +197,7 @@ pub(crate) fn format_text(
             }
             oxc::format(options, language, text)
         }
+        Kind::External(_) => bail!("{} needs the project formatter settings", path.display()),
         #[cfg(feature = "markup")]
         Kind::Svelte => {
             let _ = path;
@@ -353,6 +358,13 @@ pub(crate) fn format_file(
     let Some(kind) = Kind::detect(rel) else {
         bail!("no formatter handles {rel}");
     };
+    if let Kind::External(formatter) = kind {
+        let formatted = crate::tools::format(formatter, path, text, resolver.external())?;
+        return Ok(Some(match range {
+            Some(span) => splice_range(text, &formatted, span),
+            None => formatted,
+        }));
+    }
     let settings = resolver.resolve(path, kind.group())?;
     if settings.skip {
         return Ok(None);
@@ -390,6 +402,17 @@ pub(crate) fn run(
                 progress(count);
             }
             let text = engine::read_source(path, rel)?;
+            if let Kind::External(formatter) = kind {
+                let outcome =
+                    match crate::tools::format(*formatter, path, &text, resolver.external()) {
+                        Ok(formatted) => finish(path, rel, &text, &formatted, mode),
+                        Err(error) => FileOutcome::Failed(Failed {
+                            path: rel.clone(),
+                            message: format!("{error:#}"),
+                        }),
+                    };
+                return Some((outcome, None));
+            }
             let settings = match resolver.resolve(path, kind.group()) {
                 Ok(settings) => settings,
                 Err(error) => {
@@ -414,17 +437,7 @@ pub(crate) fn run(
                 return Some((FileOutcome::Skipped, trace));
             }
             let outcome = match format_text(path, *kind, &text, &settings.options) {
-                Ok(formatted) => {
-                    let formatted = match mode.range {
-                        Some(span) => splice_range(&text, &formatted, span),
-                        None => formatted,
-                    };
-                    if formatted == text {
-                        FileOutcome::Clean
-                    } else {
-                        changed(path, rel, &text, &formatted, mode)
-                    }
-                }
+                Ok(formatted) => finish(path, rel, &text, &formatted, mode),
                 Err(error) => FileOutcome::Failed(Failed {
                     path: rel.clone(),
                     message: format!("{error:#}"),
@@ -453,6 +466,18 @@ pub(crate) fn run(
     report.sources.sort();
     report.duration = started.elapsed();
     Ok(report)
+}
+
+fn finish(path: &Path, rel: &str, text: &str, formatted: &str, mode: &Mode) -> FileOutcome {
+    let formatted = mode.range.map_or_else(
+        || formatted.to_owned(),
+        |span| splice_range(text, formatted, span),
+    );
+    if formatted == text {
+        FileOutcome::Clean
+    } else {
+        changed(path, rel, text, &formatted, mode)
+    }
 }
 
 fn changed(path: &Path, rel: &str, text: &str, formatted: &str, mode: &Mode) -> FileOutcome {

@@ -24,6 +24,7 @@ use crate::python;
 use crate::rules::{self, CATALOG};
 use crate::spell;
 use crate::style::Style;
+use crate::tools;
 use crate::workspaces;
 
 #[derive(Debug, Parser)]
@@ -245,9 +246,7 @@ pub(crate) fn run() -> Result<ExitCode> {
             let cwd = std::env::current_dir()?;
             let root = git_toplevel(&cwd).unwrap_or(cwd);
             if agents.is_none() && ci.is_none() {
-                bail!(
-                    "nothing to set up; run `rasp init --agents` to wire coding agent hooks and MCP, or `rasp init --ci github` to add a CI workflow"
-                );
+                return tools::init(&root);
             }
             let agents_code = if let Some(targets) = &agents {
                 agents::setup::run(&root, targets)?
@@ -612,6 +611,12 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
     if script.as_ref().is_some_and(oxlint::Invocation::standalone) {
         return script.map_or(Ok(ExitCode::SUCCESS), |s| Ok(combine(&[oxlint::run(s)?])));
     }
+    if ruff.as_ref().is_none_or(|python| !python.stdin) {
+        let (has_python, has_scripts) = languages(&lint_targets(&setup));
+        if !has_python && !has_scripts && !external_files(&setup)?.is_empty() {
+            return finish_lint(setup, None, None);
+        }
+    }
     if let (Some(python), Some(scripts)) = (&ruff, &script) {
         let targets: Vec<PathBuf> = if scripts.paths().is_empty() {
             vec![setup.cwd.clone()]
@@ -628,6 +633,122 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
     finish_lint(setup, ruff, script)
 }
 
+fn lint_targets(setup: &Setup) -> Vec<PathBuf> {
+    let mut targets = Vec::new();
+    let mut skip_value = false;
+    for arg in &setup.extras.rest {
+        let Some(text) = arg.to_str() else { continue };
+        if skip_value {
+            skip_value = false;
+            continue;
+        }
+        if text == "--" {
+            continue;
+        }
+        if text.starts_with('-') {
+            skip_value = !text.contains('=')
+                && text.starts_with("--")
+                && !matches!(
+                    text,
+                    "--fix"
+                        | "--no-fix"
+                        | "--quiet"
+                        | "--unsafe-fixes"
+                        | "--show-fixes"
+                        | "--statistics"
+                        | "--exit-zero"
+                        | "--no-cache"
+                        | "--isolated"
+                        | "--preview"
+                        | "--no-preview"
+                );
+            continue;
+        }
+        let path = setup.cwd.join(text);
+        if path.exists() {
+            targets.push(path);
+        }
+    }
+    if targets.is_empty() {
+        targets.push(setup.cwd.clone());
+    }
+    targets
+}
+
+fn external_files(setup: &Setup) -> Result<Vec<PathBuf>> {
+    let only = selection(
+        &setup.root,
+        setup.extras.staged,
+        setup.extras.changed.as_deref(),
+        setup.extras.affected.as_deref(),
+    )?;
+    let mut files = Vec::new();
+    for target in lint_targets(setup) {
+        for entry in ignore::WalkBuilder::new(&target)
+            .build()
+            .filter_map(Result::ok)
+        {
+            let path = entry.path();
+            if tools::linter(path).is_none() || !path.is_file() {
+                continue;
+            }
+            let path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+            if only
+                .as_ref()
+                .is_none_or(|selected| selected.contains(&path))
+            {
+                files.push(path);
+            }
+        }
+    }
+    files.sort();
+    files.dedup();
+    Ok(files)
+}
+
+fn lint_format(rest: &[OsString]) -> Format {
+    let mut value = None;
+    let mut iter = rest.iter().filter_map(|arg| arg.to_str());
+    while let Some(arg) = iter.next() {
+        if arg == "--output-format" || arg == "--format" || arg == "-f" {
+            value = iter.next();
+        } else if let Some(v) = arg
+            .strip_prefix("--output-format=")
+            .or_else(|| arg.strip_prefix("--format="))
+        {
+            value = Some(v);
+        }
+    }
+    match value {
+        Some("json" | "json-lines") => Format::Json,
+        Some("github") => Format::Github,
+        Some("sarif") => Format::Sarif,
+        Some("junit") => Format::Junit,
+        Some("gitlab") => Format::Gitlab,
+        Some("concise" | "unix" | "pylint") => Format::Compact,
+        None if std::env::var_os("GITHUB_ACTIONS").is_some() => Format::Github,
+        Some(_) | None => Format::Pretty,
+    }
+}
+
+fn lint_external(setup: &Setup) -> Result<u8> {
+    let files = external_files(setup)?;
+    if files.is_empty() {
+        return Ok(0);
+    }
+    let fix = setup.extras.rest.iter().any(|arg| arg == "--fix");
+    let outcome = tools::lint(&setup.root, &setup.config, &files, fix)?;
+    let mut out = std::io::stdout().lock();
+    output::render(
+        &mut out,
+        lint_format(&setup.extras.rest),
+        &outcome,
+        &setup.root.to_string_lossy(),
+    )?;
+    let exit_zero = setup.extras.rest.iter().any(|arg| arg == "--exit-zero");
+    Ok(u8::from(!exit_zero && outcome.count(Severity::Error) > 0))
+}
+
 fn finish_lint(
     setup: Setup,
     ruff: Option<python::Invocation>,
@@ -639,7 +760,7 @@ fn finish_lint(
         setup.extras.changed.as_deref(),
         setup.extras.affected.as_deref(),
     )?;
-    let mut codes = Vec::new();
+    let mut codes = vec![lint_external(&setup)?];
     if let Some(mut script) = script {
         let run = only.as_ref().is_none_or(|selected| {
             let roots: Vec<PathBuf> = script

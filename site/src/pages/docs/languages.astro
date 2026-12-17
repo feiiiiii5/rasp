@@ -1,0 +1,47 @@
+---
+import Docs from "../../layouts/Docs.astro";
+---
+<Docs title="Languages" description="How rasp formats and lints languages beyond web and Python, and how each one is pinned to its official tool.">
+  <h1>Languages</h1>
+  <p class="lead">Web languages and Python run on engines compiled into rasp. Other ecosystems run through the official tool at a pinned version, so <code>rasp fmt</code> and <code>rasp lint</code> give byte for byte the same result as that tool, reported in rasp's own output.</p>
+
+  <h2>Managed tools</h2>
+  <p>When no Rust engine exists for a language, rasp downloads the official release binary the first time it is needed, checks it against a SHA-256 pinned in rasp, and caches it under the user cache directory (<code>~/.cache/rasp/tools</code> on Linux, <code>~/Library/Caches/rasp/tools</code> on macOS, <code>%LOCALAPPDATA%\rasp\tools</code> on Windows). A checksum mismatch is an error, never a warning.</p>
+  <table>
+    <thead><tr><th>Variable</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>RASP_TOOLS_DIR</code></td><td>Cache directory for managed tools</td></tr>
+      <tr><td><code>RASP_OFFLINE</code></td><td>Never download; fail when a tool is not cached</td></tr>
+      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code></td><td>Use this binary instead of the managed one</td></tr>
+    </tbody>
+  </table>
+  <p><code>rasp init</code> with no flags lists the ecosystems it finds in the project and installs their pinned tools, so CI can cache them.</p>
+
+  <h2>Shell</h2>
+  <table>
+    <thead><tr><th>Command</th><th>Engine</th><th>Files</th></tr></thead>
+    <tbody>
+      <tr><td><code>rasp fmt</code></td><td>shfmt 3.15.0</td><td><code>.sh</code>, <code>.bash</code>, <code>.ksh</code>, <code>.mksh</code>, <code>.bats</code></td></tr>
+      <tr><td><code>rasp lint</code></td><td>ShellCheck 0.12.0</td><td>the same files</td></tr>
+    </tbody>
+  </table>
+  <p>With no options shfmt reads <code>.editorconfig</code> exactly as it does on its own. Options in <code>[fmt.shell]</code> map to shfmt flags and replace EditorConfig, as passing flags to shfmt does:</p>
+  <pre><code>[fmt.shell]
+indent = 2                 # -i
+binary_next_line = true    # -bn
+switch_case_indent = true  # -ci
+space_redirects = true     # -sr
+func_next_line = true      # -fn
+keep_padding = true        # -kp
+simplify = true            # -s
+minify = true              # -mn
+language_dialect = "bash"  # -ln</code></pre>
+  <p>ShellCheck reads <code>.shellcheckrc</code> and inline <code># shellcheck disable=</code> directives as usual. Each finding becomes a rasp diagnostic named <code>shellcheck/SC2086</code>; <code>error</code> and <code>warning</code> findings are errors, <code>info</code> and <code>style</code> findings are warnings. Levels are set like any engine rule:</p>
+  <pre><code>[rules]
+"shellcheck/SC2034" = "off"
+shellcheck = "warn"</code></pre>
+  <p><code>rasp lint --fix</code> applies ShellCheck's own fixes, <code>--output-format</code> picks json, github, sarif, junit, gitlab or concise output, and <code>--staged</code> and <code>--changed</code> limit the run to git changes.</p>
+
+  <h2>Parity</h2>
+  <p>CI downloads each official tool independently and checks that <code>rasp fmt</code> writes the same bytes and <code>rasp lint</code> reports the same findings, at the same positions, on Linux, macOS and Windows.</p>
+</Docs>

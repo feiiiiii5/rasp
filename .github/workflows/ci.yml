@@ -103,6 +103,27 @@ jobs:
           cp "$found" "$RUNNER_TEMP/oxlint/$exe"
           chmod +x "$RUNNER_TEMP/oxlint/$exe"
           echo "RASP_PARITY_OXLINT=$RUNNER_TEMP/oxlint/$exe" >> "$GITHUB_ENV"
+      - name: Install shfmt and shellcheck for the shell parity tests
+        shell: bash
+        env:
+          SHFMT_VERSION: 3.15.0
+          SHELLCHECK_VERSION: 0.12.0
+        run: |
+          case "$RUNNER_OS" in
+            Linux) shfmt=linux_amd64; sc=linux.x86_64.tar.gz; exe= ;;
+            macOS) shfmt=darwin_arm64; sc=darwin.aarch64.tar.gz; exe= ;;
+            Windows) shfmt=windows_amd64.exe; sc=zip; exe=.exe ;;
+          esac
+          dir="$RUNNER_TEMP/shell-tools"
+          mkdir -p "$dir"
+          cd "$dir"
+          curl -sSfL -o "shfmt$exe" "https://github.com/mvdan/sh/releases/download/v$SHFMT_VERSION/shfmt_v${SHFMT_VERSION}_$shfmt"
+          chmod +x "shfmt$exe"
+          curl -sSfL -o "shellcheck.$sc" "https://github.com/koalaman/shellcheck/releases/download/v$SHELLCHECK_VERSION/shellcheck-v$SHELLCHECK_VERSION.$sc"
+          if [ "$sc" = zip ]; then 7z x -y "shellcheck.$sc" > /dev/null; else tar xzf "shellcheck.$sc"; fi
+          found=$(find "$dir" -name "shellcheck$exe" -type f | head -n 1)
+          echo "RASP_PARITY_SHFMT=$dir/shfmt$exe" >> "$GITHUB_ENV"
+          echo "RASP_PARITY_SHELLCHECK=$found" >> "$GITHUB_ENV"
       - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint
       - name: The action installs a verified release
         id: release

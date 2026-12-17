@@ -25,6 +25,7 @@ pub(crate) enum Group {
     Toml,
     Graphql,
     Python,
+    External,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -193,6 +194,7 @@ pub(crate) struct Resolver {
     editorconfig_dirs: Mutex<HashMap<PathBuf, bool>>,
     ignores: Vec<Gitignore>,
     notes: Mutex<BTreeSet<String>>,
+    external: FmtConfig,
 }
 
 impl Resolver {
@@ -237,6 +239,7 @@ impl Resolver {
             editorconfig_dirs: Mutex::new(HashMap::new()),
             ignores,
             notes: Mutex::new(notes.into_iter().collect()),
+            external: fmt.clone(),
         })
     }
 
@@ -332,6 +335,10 @@ impl Resolver {
             .unwrap_or_else(PoisonError::into_inner)
             .insert(dir.to_path_buf(), found);
         found
+    }
+
+    pub(crate) const fn external(&self) -> &FmtConfig {
+        &self.external
     }
 
     pub(crate) fn resolve(&self, path: &Path, group: Group) -> Result<Resolved> {
