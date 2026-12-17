@@ -1,0 +1,9 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      { "matcher": "Edit|Write|MultiEdit", "hooks": [{ "type": "command", "command": "rasp hook claude post-tool" }] }
+    ],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "rasp hook claude stop" }] }],
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "rasp hook claude session-start" }] }]
+  }
+}

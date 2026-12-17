@@ -1,0 +1,1 @@
+{"conversation_id":"c1","generation_id":"g1","hook_event_name":"afterFileEdit","workspace_roots":["__CWD__"],"file_path":"__CWD__/data.json","edits":[{"old_string":"{}","new_string":"{\"a\": "}]}

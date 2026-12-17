@@ -168,7 +168,11 @@ fn init_agents_merges_and_is_idempotent() {
     let first = rasp(dir.path(), &["init", "--agents"], "");
     assert_eq!(first.status.code(), Some(0), "{}", text(&first.stderr));
     let printed = text(&first.stdout);
-    assert_eq!(printed.lines().count(), 4, "{printed}");
+    assert_eq!(printed.lines().count(), 5, "{printed}");
+    assert!(
+        dir.path().join(".claude/skills/rasp/SKILL.md").is_file(),
+        "skill"
+    );
     let settings: Value = serde_json::from_str(
         &std::fs::read_to_string(dir.path().join(".claude/settings.json")).unwrap(),
     )
@@ -319,4 +323,317 @@ fn mcp_server_speaks_json_rpc_over_stdio() {
     drop(ask);
     drop(stdin);
     assert!(child.wait().unwrap().success(), "clean exit");
+}
+
+fn fixture(name: &str, dir: &Path) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/agents")
+        .join(format!("{name}.json"));
+    let cwd = serde_json::to_string(&dir.to_string_lossy()).unwrap();
+    std::fs::read_to_string(path)
+        .unwrap()
+        .replace("__CWD__", cwd.trim_matches('"'))
+}
+
+type Reader = fn(&Output) -> String;
+
+fn broken_json_repo() -> tempfile::TempDir {
+    let dir = git_repo();
+    std::fs::write(dir.path().join("data.json"), "{\"a\": \n").unwrap();
+    dir
+}
+
+#[test]
+fn every_agent_post_tool_fixture_reports_in_its_format() {
+    let dir = broken_json_repo();
+    let expect: [(&str, Reader); 7] = [
+        ("claude", |o| {
+            assert_eq!(o.status.code(), Some(2), "claude exit");
+            text(&o.stderr)
+        }),
+        ("codex", |o| {
+            let v: Value = serde_json::from_slice(&o.stdout).unwrap();
+            assert_eq!(v["decision"], "block", "{v}");
+            v["hookSpecificOutput"]["additionalContext"]
+                .as_str()
+                .unwrap()
+                .to_owned()
+        }),
+        ("cursor", |o| {
+            let v: Value = serde_json::from_slice(&o.stdout).unwrap();
+            v["additional_context"].as_str().unwrap().to_owned()
+        }),
+        ("gemini", |o| {
+            let v: Value = serde_json::from_slice(&o.stdout).unwrap();
+            assert_eq!(v["hookSpecificOutput"]["hookEventName"], "AfterTool", "{v}");
+            v["hookSpecificOutput"]["additionalContext"]
+                .as_str()
+                .unwrap()
+                .to_owned()
+        }),
+        ("windsurf", |o| text(&o.stdout)),
+        ("cline", |o| {
+            let v: Value = serde_json::from_slice(&o.stdout).unwrap();
+            assert_eq!(v["cancel"], false, "{v}");
+            v["contextModification"].as_str().unwrap().to_owned()
+        }),
+        ("copilot", |o| {
+            let v: Value = serde_json::from_slice(&o.stdout).unwrap();
+            v["additionalContext"].as_str().unwrap().to_owned()
+        }),
+    ];
+    for (agent, read) in expect {
+        let payload = fixture(&format!("{agent}-post-tool"), dir.path());
+        let output = rasp(dir.path(), &["hook", agent, "post-tool"], &payload);
+        if agent != "claude" {
+            assert_eq!(
+                output.status.code(),
+                Some(0),
+                "{agent}: {}",
+                text(&output.stderr)
+            );
+        }
+        let report = read(&output);
+        assert!(report.starts_with("data.json:"), "{agent}: {report}");
+        assert!(report.contains(" json-syntax "), "{agent}: {report}");
+    }
+}
+
+#[test]
+fn agent_stop_hooks_feed_findings_back_and_stop_looping() {
+    let dir = broken_json_repo();
+    let cwd = dir.path().to_string_lossy().into_owned();
+    let cases = [
+        (
+            "codex",
+            json!({ "cwd": cwd, "hook_event_name": "Stop", "stop_hook_active": false }),
+            "decision",
+            "block",
+        ),
+        (
+            "copilot",
+            json!({ "cwd": cwd, "stop_hook_active": false }),
+            "decision",
+            "block",
+        ),
+        (
+            "gemini",
+            json!({ "cwd": cwd, "hook_event_name": "AfterAgent" }),
+            "decision",
+            "deny",
+        ),
+        (
+            "cursor",
+            json!({ "workspace_roots": [cwd], "status": "completed", "loop_count": 0 }),
+            "followup_message",
+            "",
+        ),
+    ];
+    for (agent, payload, key, value) in cases {
+        let output = rasp(dir.path(), &["hook", agent, "stop"], &payload.to_string());
+        assert_eq!(output.status.code(), Some(0), "{agent}");
+        let v: Value = serde_json::from_slice(&output.stdout).unwrap();
+        if value.is_empty() {
+            assert!(
+                v[key].as_str().unwrap().contains("data.json:"),
+                "{agent}: {v}"
+            );
+        } else {
+            assert_eq!(v[key], value, "{agent}: {v}");
+        }
+    }
+    let looping = [
+        ("codex", json!({ "cwd": cwd, "stop_hook_active": true })),
+        (
+            "cursor",
+            json!({ "workspace_roots": [cwd], "loop_count": 1 }),
+        ),
+    ];
+    for (agent, payload) in looping {
+        let output = rasp(dir.path(), &["hook", agent, "stop"], &payload.to_string());
+        assert!(output.stdout.is_empty(), "{agent} loops");
+    }
+    let output = rasp(
+        dir.path(),
+        &["hook", "cline", "stop"],
+        &json!({ "workspaceRoots": [cwd], "hookName": "TaskComplete" }).to_string(),
+    );
+    let v: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert!(
+        v["contextModification"]
+            .as_str()
+            .unwrap()
+            .contains("data.json:"),
+        "{v}"
+    );
+}
+
+#[test]
+fn agent_session_start_injects_context() {
+    let dir = git_repo();
+    std::fs::write(dir.path().join("Cargo.toml"), "[workspace]\n").unwrap();
+    let payload = json!({ "cwd": dir.path(), "source": "startup" }).to_string();
+    for (agent, pointer) in [
+        ("codex", "/hookSpecificOutput/additionalContext"),
+        ("gemini", "/hookSpecificOutput/additionalContext"),
+        ("cursor", "/additional_context"),
+        ("copilot", "/additionalContext"),
+        ("cline", "/contextModification"),
+    ] {
+        let output = rasp(dir.path(), &["hook", agent, "session-start"], &payload);
+        let v: Value = serde_json::from_slice(&output.stdout).unwrap();
+        let context = v
+            .pointer(pointer)
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        assert!(context.contains("package managers: cargo"), "{agent}: {v}");
+    }
+}
+
+#[test]
+fn clean_edit_is_silent_for_every_agent() {
+    let dir = git_repo();
+    std::fs::write(dir.path().join("data.json"), "{}\n").unwrap();
+    for agent in ["claude", "codex", "cursor", "gemini", "windsurf", "copilot"] {
+        let payload = fixture(&format!("{agent}-post-tool"), dir.path());
+        let output = rasp(dir.path(), &["hook", agent, "post-tool"], &payload);
+        assert_eq!(output.status.code(), Some(0), "{agent}");
+        assert!(
+            output.stdout.is_empty() && output.stderr.is_empty(),
+            "{agent}: {}",
+            text(&output.stdout)
+        );
+    }
+}
+
+#[test]
+fn init_agents_all_writes_every_agent_config() {
+    let dir = git_repo();
+    std::fs::create_dir_all(dir.path().join(".zed")).unwrap();
+    std::fs::write(
+        dir.path().join(".zed/settings.json"),
+        "// zed settings\n{ \"theme\": \"One Dark\", }\n",
+    )
+    .unwrap();
+    std::fs::create_dir_all(dir.path().join(".codex")).unwrap();
+    std::fs::write(dir.path().join(".codex/config.toml"), "model = \"gpt-5\"\n").unwrap();
+    let output = rasp(dir.path(), &["init", "--agents=all"], "");
+    assert_eq!(output.status.code(), Some(0), "{}", text(&output.stderr));
+    let read = |path: &str| -> Value {
+        serde_json::from_str(&std::fs::read_to_string(dir.path().join(path)).unwrap()).unwrap()
+    };
+    let server = json!({ "command": "rasp", "args": ["mcp"] });
+    assert_eq!(
+        read(".codex/hooks.json")["hooks"]["PostToolUse"][0]["matcher"],
+        "apply_patch|Edit|Write",
+        "codex"
+    );
+    let codex = std::fs::read_to_string(dir.path().join(".codex/config.toml")).unwrap();
+    assert!(codex.starts_with("model = \"gpt-5\"\n"), "{codex}");
+    assert!(
+        codex.contains("[mcp_servers.rasp]\ncommand = \"rasp\"\nargs = [\"mcp\"]"),
+        "{codex}"
+    );
+    let cursor = read(".cursor/hooks.json");
+    assert_eq!(cursor["version"], 1, "{cursor}");
+    assert_eq!(
+        cursor["hooks"]["afterFileEdit"][0]["command"], "rasp hook cursor post-tool",
+        "{cursor}"
+    );
+    assert_eq!(
+        read(".cursor/mcp.json")["mcpServers"]["rasp"],
+        server,
+        "cursor mcp"
+    );
+    let gemini = read(".gemini/settings.json");
+    assert_eq!(
+        gemini["hooks"]["AfterTool"][0]["matcher"], "write_file|replace",
+        "{gemini}"
+    );
+    assert_eq!(
+        gemini["hooks"]["AfterAgent"][0]["hooks"][0]["command"], "rasp hook gemini stop",
+        "{gemini}"
+    );
+    assert_eq!(gemini["mcpServers"]["rasp"], server, "{gemini}");
+    assert_eq!(
+        read(".windsurf/hooks.json")["hooks"]["post_write_code"][0]["show_output"],
+        true,
+        "windsurf"
+    );
+    let script = dir.path().join(".clinerules/hooks/PostToolUse");
+    assert_eq!(
+        std::fs::read_to_string(&script).unwrap(),
+        "#!/bin/sh\nexec rasp hook cline post-tool\n",
+        "cline"
+    );
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt as _;
+        assert_eq!(
+            std::fs::metadata(&script).unwrap().permissions().mode() & 0o111,
+            0o111,
+            "executable"
+        );
+    }
+    let zed = read(".zed/settings.json");
+    assert_eq!(zed["theme"], "One Dark", "kept zed key");
+    assert_eq!(zed["context_servers"]["rasp"], server, "{zed}");
+    let copilot = read(".github/hooks/rasp.json");
+    assert_eq!(
+        copilot["hooks"]["agentStop"][0]["bash"], "rasp hook copilot stop",
+        "{copilot}"
+    );
+    assert_eq!(
+        read(".vscode/mcp.json")["servers"]["rasp"]["type"],
+        "stdio",
+        "vscode mcp"
+    );
+    let again = rasp(dir.path(), &["init", "--agents=all"], "");
+    assert!(
+        text(&again.stdout).contains("already configured"),
+        "{}",
+        text(&again.stdout)
+    );
+}
+
+#[test]
+fn init_agents_list_writes_only_named_agents() {
+    let dir = git_repo();
+    let output = rasp(dir.path(), &["init", "--agents", "cursor,gemini"], "");
+    assert_eq!(output.status.code(), Some(0), "{}", text(&output.stderr));
+    assert!(dir.path().join(".cursor/hooks.json").is_file(), "cursor");
+    assert!(dir.path().join(".gemini/settings.json").is_file(), "gemini");
+    assert!(!dir.path().join(".claude").exists(), "no claude");
+}
+
+#[test]
+fn mcp_server_serves_resources_and_prompts_over_stdio() {
+    let dir = git_repo();
+    std::fs::write(
+        dir.path().join("rasp.toml"),
+        "[rules]\nno-em-dash = \"error\"\n",
+    )
+    .unwrap();
+    std::fs::write(dir.path().join("bad.json"), "{\n").unwrap();
+    let input = [
+        json!({ "jsonrpc": "2.0", "id": 1, "method": "resources/read", "params": { "uri": "rasp://config" } }),
+        json!({ "jsonrpc": "2.0", "id": 2, "method": "prompts/get", "params": { "name": "fix-findings" } }),
+    ]
+    .map(|m| m.to_string())
+    .join("\n");
+    let output = rasp(dir.path(), &["mcp"], &input);
+    let replies: Vec<Value> = output
+        .stdout
+        .as_slice()
+        .lines()
+        .map(|line| serde_json::from_str(&line.unwrap()).unwrap())
+        .collect();
+    assert_eq!(
+        replies[0]["result"]["contents"][0]["text"], "[rules]\nno-em-dash = \"error\"\n",
+        "config"
+    );
+    let prompt = replies[1]["result"]["messages"][0]["content"]["text"]
+        .as_str()
+        .unwrap();
+    assert!(prompt.contains("bad.json:"), "{prompt}");
 }

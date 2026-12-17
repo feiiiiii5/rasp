@@ -1,0 +1,1 @@
+{"sessionId":"s1","timestamp":1765929600000,"cwd":"__CWD__","toolName":"edit","toolArgs":"{\"path\":\"data.json\",\"old_str\":\"{}\",\"new_str\":\"{\\\"a\\\": \"}","toolResult":{"resultType":"success","textResultForLlm":"ok"}}

@@ -1,0 +1,1 @@
+{"session_id":"s1","transcript_path":"/tmp/t.json","cwd":"__CWD__","hook_event_name":"AfterTool","timestamp":"2026-12-17T00:00:00Z","tool_name":"write_file","tool_input":{"file_path":"__CWD__/data.json","content":"{\"a\": "},"tool_response":{"llmContent":"ok"}}

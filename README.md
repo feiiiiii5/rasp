@@ -112,12 +112,12 @@ parallel = 4
 
 ## Coding agents
 
-`rasp init --agents` wires rasp into Claude Code. It merges hooks into `.claude/settings.json` and adds a `rasp` server to `.mcp.json`, keeping existing keys, and is safe to rerun.
+`rasp init --agents` wires rasp into Claude Code and every other agent it finds: Codex, Cursor, Gemini CLI, Windsurf, Cline, Zed and GitHub Copilot (`--agents=all`, or a list such as `--agents codex,cursor`). It writes each agent's native hook and MCP config, keeping existing keys, and is safe to rerun. Hooks hand findings back in each agent's own format (`additionalContext`, `followup_message`, `contextModification`, `decision: block`) so the agent fixes them in the same turn. The repository is also a Claude Code plugin marketplace with a `rasp` skill: `/plugin install rasp --marketplace pulkitxm/rasp`.
 
 - After every Edit, Write or MultiEdit, `rasp hook claude post-tool` checks that file, applies safe fixes, and reports remaining errors back to the agent.
 - On Stop, `rasp hook claude stop` checks changed files and asks the agent to fix any errors before finishing.
 - On SessionStart, `rasp hook claude session-start` prints a short project summary.
-- `rasp mcp` serves the `check`, `fix`, `explain`, `rules`, `context`, `i18n_check`, `i18n_missing` and `i18n_apply` tools over stdio.
+- `rasp mcp` serves the `check`, `fix`, `explain`, `rules`, `context`, `i18n_check`, `i18n_missing` and `i18n_apply` tools over stdio, plus the `rasp://rules`, `rasp://rules/{id}`, `rasp://config`, `rasp://context` and `rasp://skill` resources and the `fix-findings`, `explain-rule` and `setup-rasp` prompts.
 
 Set `autofix = false` under `[agents]` in `rasp.toml` to report fixable problems instead of fixing them.
 

@@ -1,0 +1,1 @@
+{"session_id":"s1","transcript_path":"/tmp/t.jsonl","cwd":"__CWD__","hook_event_name":"PostToolUse","tool_name":"Write","tool_input":{"file_path":"__CWD__/data.json","content":"{\"a\": "},"tool_response":{"success":true}}

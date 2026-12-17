@@ -95,9 +95,13 @@ enum Command {
     Init {
         #[arg(
             long,
-            help = "Wire Claude Code hooks into .claude/settings.json and add rasp to .mcp.json"
+            value_enum,
+            value_delimiter = ',',
+            num_args = 0..,
+            value_name = "AGENT",
+            help = "Wire hooks, MCP and the rasp skill into coding agents: claude, codex, cursor, gemini, windsurf, cline, zed, copilot or all; without a list, Claude Code plus every agent whose config directory exists"
         )]
-        agents: bool,
+        agents: Option<Vec<agents::setup::Target>>,
         #[arg(
             long,
             value_enum,
@@ -233,13 +237,13 @@ pub(crate) fn run() -> Result<ExitCode> {
         }) => {
             let cwd = std::env::current_dir()?;
             let root = git_toplevel(&cwd).unwrap_or(cwd);
-            if !agents && ci.is_none() {
+            if agents.is_none() && ci.is_none() {
                 bail!(
-                    "nothing to set up; run `rasp init --agents` to wire Claude Code hooks and MCP, or `rasp init --ci github` to add a CI workflow"
+                    "nothing to set up; run `rasp init --agents` to wire coding agent hooks and MCP, or `rasp init --ci github` to add a CI workflow"
                 );
             }
-            let agents_code = if agents {
-                agents::setup::run(&root)?
+            let agents_code = if let Some(targets) = &agents {
+                agents::setup::run(&root, targets)?
             } else {
                 ExitCode::SUCCESS
             };

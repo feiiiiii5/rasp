@@ -64,12 +64,17 @@ pub(crate) fn respond(line: &str) -> Option<Value> {
         "ping" => Ok(json!({})),
         "tools/list" => Ok(json!({ "tools": tools() })),
         "tools/call" => call(&params),
+        "resources/list" => Ok(json!({ "resources": resources() })),
+        "resources/templates/list" => Ok(json!({ "resourceTemplates": resource_templates() })),
+        "resources/read" => read_resource(&params),
+        "prompts/list" => Ok(json!({ "prompts": prompts() })),
+        "prompts/get" => get_prompt(&params),
         other => {
             return Some(error(
                 &id,
                 METHOD_NOT_FOUND,
                 &format!(
-                    "unknown method `{other}`; supported: initialize, ping, tools/list, tools/call"
+                    "unknown method `{other}`; supported: initialize, ping, tools/list, tools/call, resources/list, resources/templates/list, resources/read, prompts/list, prompts/get"
                 ),
             ));
         }
@@ -84,7 +89,11 @@ fn initialize(params: &Value) -> Value {
     let requested = params.get("protocolVersion").and_then(Value::as_str);
     json!({
         "protocolVersion": requested.filter(|v| *v == PROTOCOL_VERSION).unwrap_or(PROTOCOL_VERSION),
-        "capabilities": { "tools": { "listChanged": false } },
+        "capabilities": {
+            "tools": { "listChanged": false },
+            "resources": { "subscribe": false, "listChanged": false },
+            "prompts": { "listChanged": false }
+        },
         "serverInfo": { "name": "rasp", "title": "rasp", "version": env!("CARGO_PKG_VERSION") },
         "instructions": "Call `context` first for a repo summary, `check` after editing files, `fix` to apply safe autofixes and `explain` for any rule id."
     })
@@ -572,6 +581,175 @@ fn tool_i18n_apply(args: &Value) -> ToolResult {
     serde_json::to_value(applied).map_err(|e| fail(&anyhow!(e)))
 }
 
+fn resources() -> Value {
+    json!([
+        { "uri": "rasp://rules", "name": "rules", "title": "rasp rules", "description": "Every rule with its summary, preset levels and whether it autofixes", "mimeType": "application/json" },
+        { "uri": "rasp://config", "name": "config", "title": "rasp.toml", "description": "The rasp.toml that applies to this project, or a note that defaults apply", "mimeType": "application/toml" },
+        { "uri": "rasp://context", "name": "context", "title": "Project context", "description": "Languages, package managers, monorepo layout and rasp settings for this project", "mimeType": "text/plain" },
+        { "uri": "rasp://skill", "name": "skill", "title": "rasp skill", "description": "How to use rasp while editing code, as a skill document", "mimeType": "text/markdown" }
+    ])
+}
+
+fn resource_templates() -> Value {
+    json!([
+        { "uriTemplate": "rasp://rules/{id}", "name": "rule", "title": "One rasp rule", "description": "What one rule checks, its levels and how to configure or suppress it", "mimeType": "text/markdown" }
+    ])
+}
+
+pub(crate) fn rule_text(meta: &Meta) -> String {
+    format!(
+        "# {id}\n\n{summary}\n\nrecommended preset: {recommended}\nstrict preset: {strict}\nautofix: {fix}\n\nConfigure in rasp.toml:\n\n```toml\n[rules]\n{id} = \"error\"\n```\n\nSuppress one line with a `rasp-ignore {id}` comment.\n",
+        id = meta.id,
+        summary = meta.summary,
+        recommended = meta.recommended.label(),
+        strict = meta.strict.label(),
+        fix = if meta.fixable { "yes" } else { "no" }
+    )
+}
+
+fn config_text() -> std::result::Result<String, String> {
+    let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
+    let loaded = config::load(&cwd, None).map_err(|e| format!("{e:#}"))?;
+    let file = config::FILE_NAMES
+        .iter()
+        .map(|name| loaded.root.join(name))
+        .find(|path| path.is_file());
+    Ok(match file {
+        Some(path) => std::fs::read_to_string(&path).map_err(|e| e.to_string())?,
+        None => "# no rasp.toml in this project; the recommended preset applies\n".to_owned(),
+    })
+}
+
+fn read_resource(params: &Value) -> std::result::Result<Value, String> {
+    let Some(uri) = params.get("uri").and_then(Value::as_str) else {
+        return Err("resources/read needs `uri`; call resources/list to see them".to_owned());
+    };
+    let (mime, text) = match uri {
+        "rasp://rules" => (
+            "application/json",
+            serde_json::to_string(&CATALOG.iter().map(rule_json).collect::<Vec<_>>())
+                .map_err(|e| e.to_string())?,
+        ),
+        "rasp://config" => ("application/toml", config_text()?),
+        "rasp://context" => {
+            let (root, config) = project().map_err(|ToolError(m)| m)?;
+            let summary = context::gather(&root, &config).map_err(|e| format!("{e:#}"))?;
+            ("text/plain", context::render(&summary))
+        }
+        "rasp://skill" => ("text/markdown", super::setup::SKILL.to_owned()),
+        other => {
+            let meta = other
+                .strip_prefix("rasp://rules/")
+                .and_then(rules::meta)
+                .ok_or_else(|| {
+                    format!("unknown resource `{other}`; call resources/list and resources/templates/list")
+                })?;
+            ("text/markdown", rule_text(meta))
+        }
+    };
+    Ok(json!({ "contents": [{ "uri": uri, "mimeType": mime, "text": text }] }))
+}
+
+fn prompts() -> Value {
+    json!([
+        {
+            "name": "fix-findings",
+            "title": "Fix rasp findings",
+            "description": "Check the project, or the given paths, and ask the agent to fix every error rasp reports",
+            "arguments": [{ "name": "paths", "description": "Space separated files or directories, defaults to files changed since HEAD", "required": false }]
+        },
+        {
+            "name": "explain-rule",
+            "title": "Explain a rasp rule",
+            "description": "Explain what one rule checks and how to fix or configure it",
+            "arguments": [{ "name": "rule", "description": "Rule id, for example no-em-dash", "required": true }]
+        },
+        {
+            "name": "setup-rasp",
+            "title": "Set up rasp",
+            "description": "Walk through adding rasp.toml, agent hooks and CI to this project",
+            "arguments": []
+        }
+    ])
+}
+
+fn prompt_reply(description: &str, text: &str) -> Value {
+    json!({
+        "description": description,
+        "messages": [{ "role": "user", "content": { "type": "text", "text": text } }]
+    })
+}
+
+fn get_prompt(params: &Value) -> std::result::Result<Value, String> {
+    let Some(name) = params.get("name").and_then(Value::as_str) else {
+        return Err("prompts/get needs `name`; call prompts/list to see them".to_owned());
+    };
+    let args = params
+        .get("arguments")
+        .cloned()
+        .unwrap_or_else(|| json!({}));
+    match name {
+        "fix-findings" => {
+            let (root, config) = project().map_err(|ToolError(m)| m)?;
+            let paths = args
+                .get("paths")
+                .and_then(Value::as_str)
+                .map(|text| {
+                    text.split_whitespace()
+                        .map(|p| {
+                            root.join(p)
+                                .canonicalize()
+                                .map_err(|_| format!("no such path `{p}`"))
+                        })
+                        .collect::<std::result::Result<Vec<_>, _>>()
+                })
+                .transpose()?;
+            let only = if paths.is_none() {
+                changed_files(&root).ok()
+            } else {
+                None
+            };
+            let outcome = check(&root, &config, paths.unwrap_or_default(), only, false)
+                .map_err(|e| format!("{e:#}"))?;
+            let found = super::errors(&outcome);
+            let text = if found.is_empty() {
+                "rasp reports no errors. Run `rasp check` again after your next edit.".to_owned()
+            } else {
+                format!(
+                    "rasp found {} error(s). Fix each one in the code, use `rasp explain <rule>` when a rule is unclear, then run `rasp check` again until it is clean:\n\n{}",
+                    found.len(),
+                    super::report(&found)
+                )
+            };
+            Ok(prompt_reply("Fix rasp findings", &text))
+        }
+        "explain-rule" => {
+            let Some(rule) = args.get("rule").and_then(Value::as_str) else {
+                return Err(
+                    "`rule` argument is required, for example {\"rule\": \"no-em-dash\"}"
+                        .to_owned(),
+                );
+            };
+            let meta = rules::meta(rule)
+                .ok_or_else(|| format!("unknown rule `{rule}`; read rasp://rules for valid ids"))?;
+            Ok(prompt_reply(
+                "Explain a rasp rule",
+                &format!(
+                    "Explain this rasp rule to me, show an example that breaks it and how to fix it:\n\n{}",
+                    rule_text(meta)
+                ),
+            ))
+        }
+        "setup-rasp" => Ok(prompt_reply(
+            "Set up rasp",
+            "Set up rasp in this project: run `rasp init --agents` to wire hooks and MCP for the coding agents in use, add a rasp.toml with the rules this codebase needs (see `rasp rules` and `rasp schema`), run `rasp check --fix`, fix what remains, and add CI with `rasp init --ci github`.",
+        )),
+        other => Err(format!(
+            "unknown prompt `{other}`; available: fix-findings, explain-rule, setup-rasp"
+        )),
+    }
+}
+
 fn tool_context() -> ToolResult {
     let (root, config) = project()?;
     let summary = context::gather(&root, &config).map_err(|e| fail(&e))?;
@@ -632,6 +810,103 @@ mod tests {
         assert_eq!(value["error"]["code"], -32601, "{value}");
         let value = reply("not json");
         assert_eq!(value["error"]["code"], -32700, "{value}");
+    }
+
+    #[test]
+    fn initialize_advertises_resources_and_prompts() {
+        let value = reply(r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#);
+        assert!(
+            value["result"]["capabilities"]["resources"].is_object(),
+            "{value}"
+        );
+        assert!(
+            value["result"]["capabilities"]["prompts"].is_object(),
+            "{value}"
+        );
+    }
+
+    #[test]
+    fn resources_list_and_read() {
+        let value = reply(r#"{"jsonrpc":"2.0","id":1,"method":"resources/list"}"#);
+        let uris: Vec<_> = value["result"]["resources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["uri"].as_str().unwrap().to_owned())
+            .collect();
+        assert_eq!(
+            uris,
+            [
+                "rasp://rules",
+                "rasp://config",
+                "rasp://context",
+                "rasp://skill"
+            ],
+            "uris"
+        );
+        let value = reply(r#"{"jsonrpc":"2.0","id":2,"method":"resources/templates/list"}"#);
+        assert_eq!(
+            value["result"]["resourceTemplates"][0]["uriTemplate"], "rasp://rules/{id}",
+            "{value}"
+        );
+        let value = reply(
+            r#"{"jsonrpc":"2.0","id":3,"method":"resources/read","params":{"uri":"rasp://rules"}}"#,
+        );
+        let rules: Value =
+            serde_json::from_str(value["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
+        assert!(
+            rules
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r["id"] == "no-em-dash"),
+            "catalog"
+        );
+        let value = reply(
+            r#"{"jsonrpc":"2.0","id":4,"method":"resources/read","params":{"uri":"rasp://rules/no-em-dash"}}"#,
+        );
+        let text = value["result"]["contents"][0]["text"].as_str().unwrap();
+        assert!(text.starts_with("# no-em-dash\n"), "{text}");
+        let value = reply(
+            r#"{"jsonrpc":"2.0","id":5,"method":"resources/read","params":{"uri":"rasp://skill"}}"#,
+        );
+        assert!(
+            value["result"]["contents"][0]["text"]
+                .as_str()
+                .unwrap()
+                .starts_with("---\nname: rasp\n"),
+            "{value}"
+        );
+        let value = reply(
+            r#"{"jsonrpc":"2.0","id":6,"method":"resources/read","params":{"uri":"rasp://nope"}}"#,
+        );
+        assert_eq!(value["error"]["code"], -32602, "{value}");
+    }
+
+    #[test]
+    fn prompts_list_and_get() {
+        let value = reply(r#"{"jsonrpc":"2.0","id":1,"method":"prompts/list"}"#);
+        assert_eq!(
+            value["result"]["prompts"].as_array().unwrap().len(),
+            3,
+            "{value}"
+        );
+        let value = reply(
+            r#"{"jsonrpc":"2.0","id":2,"method":"prompts/get","params":{"name":"explain-rule","arguments":{"rule":"no-em-dash"}}}"#,
+        );
+        let message = &value["result"]["messages"][0];
+        assert_eq!(message["role"], "user", "{value}");
+        assert!(
+            message["content"]["text"]
+                .as_str()
+                .unwrap()
+                .contains("# no-em-dash"),
+            "{value}"
+        );
+        let value = reply(
+            r#"{"jsonrpc":"2.0","id":3,"method":"prompts/get","params":{"name":"explain-rule","arguments":{}}}"#,
+        );
+        assert_eq!(value["error"]["code"], -32602, "{value}");
     }
 
     #[test]
