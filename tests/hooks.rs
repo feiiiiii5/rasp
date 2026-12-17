@@ -246,19 +246,17 @@ fn parallel_runs_together_and_reports_output() {
 parallel = true
 [[hooks.pre-commit.commands]]
 name = "one"
-run = "echo from-one; sleep 1; touch one.log"
+run = "echo from-one; touch one.start; i=0; while [ ! -f two.start ] && [ $i -lt 200 ]; do sleep 0.1; i=$((i+1)); done; test -f two.start && touch one.log"
 [[hooks.pre-commit.commands]]
 name = "two"
-run = "echo from-two; sleep 1; touch two.log"
+run = "echo from-two; touch two.start; i=0; while [ ! -f one.start ] && [ $i -lt 200 ]; do sleep 0.1; i=$((i+1)); done; test -f one.start && touch two.log"
 "#,
     );
     install(dir.path());
     write(dir.path(), "a.txt", "a\n");
     drop(git(dir.path(), &["add", "a.txt"]));
-    let started = std::time::Instant::now();
     let out = commit(dir.path(), "feat: a");
     assert!(out.status.success(), "{}", text(&out.stderr));
-    assert!(started.elapsed().as_millis() < 1900, "ran in parallel");
     let stderr = text(&out.stderr);
     assert!(
         stderr.contains("from-one") && stderr.contains("from-two"),
@@ -266,7 +264,7 @@ run = "echo from-two; sleep 1; touch two.log"
     );
     assert!(
         dir.path().join("one.log").exists() && dir.path().join("two.log").exists(),
-        "both"
+        "each command saw the other one running"
     );
     write(
         dir.path(),
