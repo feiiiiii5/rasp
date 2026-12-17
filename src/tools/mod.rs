@@ -428,12 +428,28 @@ fn ecosystem(path: &Path) -> Option<&'static str> {
             Linter::Sqruff => "sql",
         })
         .or_else(|| {
-            path.file_name()
-                .and_then(|name| name.to_str())
-                .filter(|name| terraform::is_terraform(name))
-                .map(|_| "terraform")
+            let name = path.file_name()?.to_str()?;
+            if terraform::is_terraform(name) {
+                Some("terraform")
+            } else if cfamily::is_c_family(name) {
+                Some("c-family")
+            } else if java::is_java(name) {
+                Some("java")
+            } else {
+                None
+            }
         })
 }
+
+const TOOLCHAINS: &[(&str, &str)] = &[
+    ("go", "go vet and go mod tidy from your Go toolchain"),
+    ("swift", "swift-format from your Swift toolchain"),
+    ("kotlin", "your Java to run ktlint"),
+    ("dart", "dart format and dart analyze from your Dart SDK"),
+    ("rust", "rustfmt and cargo clippy from your Rust toolchain"),
+    ("ruby", "your RuboCop"),
+    ("sql", "sqruff, compiled into rasp"),
+];
 
 pub(crate) fn walk(root: &Path) -> impl Iterator<Item = ignore::DirEntry> {
     ignore::WalkBuilder::new(root)
@@ -461,9 +477,12 @@ pub(crate) fn init(root: &Path) -> Result<ExitCode> {
     if found.is_empty() {
         writeln!(
             out,
-            "no ecosystem here needs a managed tool; run `rasp init --agents` to wire coding agents or `rasp init --ci github` to add a CI workflow"
+            "no ecosystem here needs an external tool; run `rasp init --agents` to wire coding agents or `rasp init --ci github` to add a CI workflow"
         )?;
         return Ok(ExitCode::SUCCESS);
+    }
+    for (name, uses) in TOOLCHAINS.iter().filter(|(name, _)| found.contains(name)) {
+        writeln!(out, "{name}: uses {uses}")?;
     }
     for eco in ECOSYSTEMS.iter().filter(|eco| found.contains(&eco.name)) {
         for tool in eco.tools {
@@ -479,4 +498,43 @@ pub(crate) fn init(root: &Path) -> Result<ExitCode> {
         }
     }
     Ok(ExitCode::SUCCESS)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::detect;
+
+    #[test]
+    fn detects_every_ecosystem() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = [
+            ("deploy.sh", "shell"),
+            ("Dockerfile", "dockerfile"),
+            (".github/workflows/ci.yml", "github-actions"),
+            ("main.go", "go"),
+            ("App.swift", "swift"),
+            ("App.kt", "kotlin"),
+            ("lib/main.dart", "dart"),
+            ("src/lib.rs", "rust"),
+            ("api.proto", "protobuf"),
+            ("index.php", "php"),
+            ("Gemfile", "ruby"),
+            ("README.md", "markdown"),
+            ("main.tf", "terraform"),
+            ("src/vec.cpp", "c-family"),
+            ("App.java", "java"),
+        ];
+        for (rel, _) in files {
+            let path = dir.path().join(rel);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, "").unwrap();
+        }
+        let found = detect(dir.path());
+        for (rel, ecosystem) in files {
+            assert!(
+                found.contains(&ecosystem),
+                "{rel} is {ecosystem}: {found:?}"
+            );
+        }
+    }
 }

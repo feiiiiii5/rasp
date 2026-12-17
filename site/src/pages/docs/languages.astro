@@ -15,7 +15,7 @@ import Docs from "../../layouts/Docs.astro";
       <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code>, <code>RASP_HADOLINT</code>, <code>RASP_ACTIONLINT</code>, <code>RASP_GOFMT</code>, <code>RASP_SWIFTLINT</code>, <code>RASP_KTLINT</code>, <code>RASP_TERRAFORM</code>, <code>RASP_CLANG_FORMAT</code>, <code>RASP_GOOGLE_JAVA_FORMAT</code>, <code>RASP_BUF</code>, <code>RASP_MAGO</code>, <code>RASP_LYCHEE</code></td><td>Use this binary instead of the managed one</td></tr>
     </tbody>
   </table>
-  <p><code>rasp init</code> with no flags lists the ecosystems it finds in the project and installs their pinned tools, so CI can cache them.</p>
+  <p><code>rasp init</code> with no flags lists the ecosystems it finds in the project, installs their pinned tools so CI can cache them, and names the toolchain each of the others relies on.</p>
 
   <h2>Shell</h2>
   <table>
