@@ -243,6 +243,55 @@ jobs:
           7z x -y -otf tf.zip > /dev/null
           echo "RASP_PARITY_DART=$dir/dart-sdk/bin/dart$exe" >> "$GITHUB_ENV"
           echo "RASP_PARITY_TERRAFORM=$dir/tf/terraform$exe" >> "$GITHUB_ENV"
+      - name: Install clang-format, google-java-format and buf for their parity tests
+        shell: bash
+        env:
+          CLANG_FORMAT_VERSION: 23.1.8
+          GJF_VERSION: 2.0.0
+          BUF_VERSION: 1.76.0
+        run: |
+          case "$RUNNER_OS" in
+            Linux) gjf=linux-x86-64; buf=Linux-x86_64; exe= ;;
+            macOS) gjf=darwin-arm64; buf=Darwin-arm64; exe= ;;
+            Windows) gjf=windows-x86-64.exe; buf=Windows-x86_64.exe; exe=.exe ;;
+          esac
+          dir="$RUNNER_TEMP/formatters"
+          mkdir -p "$dir"
+          python -m pip install --quiet --target "$dir/cf" "clang-format==$CLANG_FORMAT_VERSION"
+          curl -sSfL -o "$dir/google-java-format$exe" "https://github.com/google/google-java-format/releases/download/v$GJF_VERSION/google-java-format_$gjf"
+          curl -sSfL -o "$dir/buf$exe" "https://github.com/bufbuild/buf/releases/download/v$BUF_VERSION/buf-$buf"
+          chmod +x "$dir/google-java-format$exe" "$dir/buf$exe"
+          echo "RASP_PARITY_CLANG_FORMAT=$dir/cf/clang_format/data/bin/clang-format$exe" >> "$GITHUB_ENV"
+          echo "RASP_PARITY_GOOGLE_JAVA_FORMAT=$dir/google-java-format$exe" >> "$GITHUB_ENV"
+          echo "RASP_PARITY_BUF=$dir/buf$exe" >> "$GITHUB_ENV"
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.4"
+      - name: Install mago, RuboCop and lychee for their parity tests
+        shell: bash
+        env:
+          MAGO_VERSION: 1.66.3
+          RUBOCOP_VERSION: 1.93.0
+          LYCHEE_VERSION: 0.24.2
+        run: |
+          case "$RUNNER_OS" in
+            Linux) target=x86_64-unknown-linux-gnu; ext=tar.gz; exe= ;;
+            macOS) target=aarch64-apple-darwin; ext=tar.gz; exe= ;;
+            Windows) target=x86_64-pc-windows-msvc; ext=zip; exe=.exe ;;
+          esac
+          dir="$RUNNER_TEMP/mago"
+          mkdir -p "$dir"
+          cd "$dir"
+          curl -sSfL -o "mago.$ext" "https://github.com/carthage-software/mago/releases/download/$MAGO_VERSION/mago-$MAGO_VERSION-$target.$ext"
+          case "$ext" in zip) 7z x -y "mago.$ext" > /dev/null ;; *) tar xzf "mago.$ext" ;; esac
+          echo "RASP_PARITY_MAGO=$dir/mago-$MAGO_VERSION-$target/mago$exe" >> "$GITHUB_ENV"
+          curl -sSfL -o "lychee.$ext" "https://github.com/lycheeverse/lychee/releases/download/lychee-v$LYCHEE_VERSION/lychee-$target.$ext"
+          case "$ext" in zip) 7z x -y "lychee.$ext" > /dev/null ;; *) tar xzf "lychee.$ext" ;; esac
+          echo "RASP_PARITY_LYCHEE=$dir/lychee-$target/lychee$exe" >> "$GITHUB_ENV"
+          gem install rubocop -v "$RUBOCOP_VERSION" --no-document
+          rubocop=$(command -v rubocop)
+          if [ "$RUNNER_OS" = Windows ]; then rubocop="$(cygpath -w "$(dirname "$rubocop")")\\rubocop.bat"; fi
+          echo "RASP_PARITY_RUBOCOP=$rubocop" >> "$GITHUB_ENV"
       - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint
       - name: The action installs a verified release
         id: release

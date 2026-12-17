@@ -118,6 +118,8 @@ pub(crate) struct FmtConfig {
     #[serde(default)]
     pub(crate) go: FmtTable,
     #[serde(default)]
+    pub(crate) java: FmtTable,
+    #[serde(default)]
     pub(crate) overrides: Vec<FmtOverride>,
     #[serde(flatten)]
     pub(crate) options: FmtTable,

@@ -1,0 +1,263 @@
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+fn official(env: &str, name: &str) -> Option<PathBuf> {
+    if let Some(path) = std::env::var_os(env) {
+        return Some(PathBuf::from(path));
+    }
+    assert!(
+        std::env::var_os("CI").is_none()
+            || (name == "google-java-format"
+                && cfg!(target_os = "macos")
+                && cfg!(target_arch = "x86_64")),
+        "{env} must point at the official {name} binary in CI"
+    );
+    None
+}
+
+fn project(files: &[(&str, &str)]) -> (tempfile::TempDir, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    for (rel, text) in files {
+        let path = root.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    (dir, root)
+}
+
+fn rasp(root: &Path, args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(args)
+        .current_dir(root)
+        .env_remove("RASP_CLANG_FORMAT")
+        .env_remove("RASP_GOOGLE_JAVA_FORMAT")
+        .env_remove("RASP_BUF")
+        .env_remove("GITHUB_ACTIONS")
+        .output()
+        .unwrap()
+}
+
+fn piped(program: &Path, args: &[String], dir: &Path, text: &str) -> String {
+    let mut child = Command::new(program)
+        .args(args)
+        .current_dir(dir)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(text.as_bytes())
+        .unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert!(output.status.success(), "{} failed", program.display());
+    String::from_utf8(output.stdout).unwrap()
+}
+
+fn check(files: &[(&str, &str)], official: &Path, args: impl Fn(&Path, &str) -> Vec<String>) {
+    let (_dir, root) = project(files);
+    let output = rasp(&root, &["fmt", "."]);
+    assert!(
+        output.status.success(),
+        "rasp fmt failed: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let (_expected_dir, expected) = project(files);
+    let mut changed = 0;
+    for (rel, original) in files {
+        let got = std::fs::read_to_string(root.join(rel)).unwrap();
+        let Some(dir) = expected.join(rel).parent().map(Path::to_path_buf) else {
+            continue;
+        };
+        if args(&expected, rel).is_empty() {
+            assert_eq!(got, *original, "{rel} is left alone");
+            continue;
+        }
+        changed += usize::from(got != *original);
+        assert_eq!(
+            got,
+            piped(official, &args(&expected, rel), &dir, original),
+            "{rel} differs from {}",
+            official.display()
+        );
+    }
+    assert!(changed > 0, "the corpus needed formatting");
+    assert!(rasp(&root, &["fmt", "--check", "."]).status.success());
+}
+
+#[test]
+fn c_family_matches_clang_format() {
+    let Some(clang_format) = official("RASP_PARITY_CLANG_FORMAT", "clang-format") else {
+        return;
+    };
+    let files = [
+        (
+            "src/main.c",
+            "#include <stdio.h>\nint main(int argc,char**argv){if(argc>1){printf(\"%s\\n\",argv[1]);}return 0;}\n",
+        ),
+        (
+            "src/vec.hpp",
+            "#pragma once\n#include <vector>\nnamespace demo{template<typename T>class Vec{public:Vec(){}std::vector<T> items;};}\n",
+        ),
+        (
+            "lib/widget.cc",
+            "#include \"widget.h\"\nvoid Widget::draw( int x , int y ){ for(int i=0;i<x;++i){ paint(i,y); } }\n",
+        ),
+        (
+            "lib/.clang-format",
+            "BasedOnStyle: Google\nIndentWidth: 4\n",
+        ),
+        (
+            "lib/widget.h",
+            "class Widget{public:void draw(int x,int y);void paint(int,int);};\n",
+        ),
+    ];
+    check(&files, &clang_format, |root, rel| {
+        if rel.ends_with(".clang-format") {
+            return Vec::new();
+        }
+        vec![format!("--assume-filename={}", root.join(rel).display())]
+    });
+}
+
+#[test]
+fn java_matches_google_java_format() {
+    let Some(gjf) = official("RASP_PARITY_GOOGLE_JAVA_FORMAT", "google-java-format") else {
+        return;
+    };
+    let files = [
+        (
+            "src/main/java/demo/App.java",
+            "package demo;\nimport java.util.List;\nimport java.util.ArrayList;\nimport java.util.Map;\npublic class App{public static void main(String[] args){List<String> names=new ArrayList<>();names.add(\"a\");System.out.println(names);}}\n",
+        ),
+        (
+            "src/main/java/demo/Model.java",
+            "package demo;\n\n/** a model */\npublic record Model(String name,int age){public String greet(){return \"hello \"+name;}}\n",
+        ),
+    ];
+    check(&files, &gjf, |_, _| vec!["-".to_owned()]);
+    let (_dir, root) = project(&files);
+    std::fs::write(
+        root.join("rasp.toml"),
+        "[fmt.java]\nstyle = \"aosp\"\nremove_unused_imports = false\n",
+    )
+    .unwrap();
+    assert!(rasp(&root, &["fmt", "."]).status.success());
+    for (rel, original) in files {
+        let want = piped(
+            &gjf,
+            &[
+                "--aosp".to_owned(),
+                "--skip-removing-unused-imports".to_owned(),
+                "-".to_owned(),
+            ],
+            &root,
+            original,
+        );
+        assert_eq!(
+            std::fs::read_to_string(root.join(rel)).unwrap(),
+            want,
+            "{rel} with [fmt.java]"
+        );
+    }
+}
+
+#[test]
+fn proto_matches_buf_format() {
+    let Some(buf) = official("RASP_PARITY_BUF", "buf") else {
+        return;
+    };
+    let files = [
+        (
+            "proto/demo/v1/user.proto",
+            "syntax=\"proto3\";\npackage demo.v1;\nimport \"google/protobuf/timestamp.proto\";\nmessage User{string name=1;google.protobuf.Timestamp created=2;\nenum Kind{KIND_UNSPECIFIED=0;KIND_ADMIN=1;}}\n",
+        ),
+        (
+            "proto/demo/v1/service.proto",
+            "syntax = \"proto3\";\npackage demo.v1;\nservice Users {   rpc Get(GetRequest) returns (GetResponse);}\nmessage GetRequest{string id=1;}\nmessage GetResponse{string name=1;}\n",
+        ),
+    ];
+    check(&files, &buf, |_, rel| {
+        vec![
+            "format".to_owned(),
+            format!(
+                "--stdin-filepath={}",
+                Path::new(rel).file_name().unwrap().to_string_lossy()
+            ),
+        ]
+    });
+}
+
+#[test]
+fn proto_lint_matches_buf_lint() {
+    let Some(buf) = official("RASP_PARITY_BUF", "buf") else {
+        return;
+    };
+    let files = [
+        (
+            "buf.yaml",
+            "version: v2\nmodules:\n  - path: proto\nlint:\n  use:\n    - STANDARD\n  except:\n    - PACKAGE_VERSION_SUFFIX\n",
+        ),
+        (
+            "proto/demo/v1/user.proto",
+            "syntax = \"proto3\";\n\npackage demo.v1;\n\nmessage user_info {\n  string Name = 1;\n}\n\nenum Kind {\n  ADMIN = 0;\n}\n",
+        ),
+        (
+            "proto/other.proto",
+            "syntax = \"proto3\";\n\npackage other;\n\nmessage Thing {\n  string id = 1;\n}\n",
+        ),
+    ];
+    let (_dir, root) = project(&files);
+    let output = Command::new(&buf)
+        .args(["lint", "--error-format=json"])
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    let mut want: Vec<(String, u64, u64, String)> = String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .map(|line| {
+            let v: serde_json::Value = serde_json::from_str(line).unwrap();
+            (
+                v["path"].as_str().unwrap().replace('\\', "/"),
+                v["start_line"].as_u64().unwrap().max(1),
+                v["start_column"].as_u64().unwrap().max(1),
+                format!("buf/{}", v["type"].as_str().unwrap()),
+            )
+        })
+        .collect();
+    want.sort();
+    assert!(want.len() >= 3, "{want:?}");
+    let output = rasp(&root, &["lint", "--output-format", "json", "."]);
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
+        panic!(
+            "rasp lint printed invalid JSON ({e}): {}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )
+    });
+    let mut got: Vec<(String, u64, u64, String)> = value["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| {
+            (
+                d["path"].as_str().unwrap().to_owned(),
+                d["line"].as_u64().unwrap(),
+                d["column"].as_u64().unwrap(),
+                d["rule"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect();
+    got.sort();
+    assert_eq!(got, want);
+}

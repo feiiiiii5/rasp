@@ -1,9 +1,15 @@
 mod actions;
+mod cfamily;
 mod dart;
 mod docker;
 mod golang;
+mod java;
 mod kotlin;
+mod links;
 pub(crate) mod managed;
+mod php;
+mod proto;
+mod ruby;
 mod rust;
 pub(crate) mod shell;
 #[cfg(feature = "sql")]
@@ -32,6 +38,11 @@ pub(crate) enum Formatter {
     Dart,
     Terraform,
     Rustfmt,
+    ClangFormat,
+    GoogleJavaFormat,
+    Buf,
+    Mago,
+    Rubocop,
     #[cfg(feature = "sql")]
     Sqruff,
 }
@@ -46,6 +57,10 @@ pub(crate) enum Linter {
     Ktlint,
     Dart,
     Clippy,
+    Buf,
+    Mago,
+    Rubocop,
+    Lychee,
     #[cfg(feature = "sql")]
     Sqruff,
 }
@@ -108,6 +123,21 @@ pub(crate) fn formatter(name: &str) -> Option<Formatter> {
     if terraform::is_terraform(name) {
         return Some(Formatter::Terraform);
     }
+    if cfamily::is_c_family(name) {
+        return Some(Formatter::ClangFormat);
+    }
+    if java::is_java(name) {
+        return Some(Formatter::GoogleJavaFormat);
+    }
+    if proto::is_proto(name) {
+        return Some(Formatter::Buf);
+    }
+    if php::is_php(name) {
+        return Some(Formatter::Mago);
+    }
+    if ruby::is_ruby(name) && ruby::available() {
+        return Some(Formatter::Rubocop);
+    }
     if rust::is_rust(name) && rust::can_format() {
         return Some(Formatter::Rustfmt);
     }
@@ -137,6 +167,11 @@ pub(crate) fn format(
         Formatter::Dart => dart::format(path, text),
         Formatter::Terraform => terraform::format(path, text),
         Formatter::Rustfmt => rust::format(path, text),
+        Formatter::ClangFormat => cfamily::format(path, text),
+        Formatter::GoogleJavaFormat => java::format(path, text, &config.java),
+        Formatter::Buf => proto::format(path, text),
+        Formatter::Mago => php::format(path, text),
+        Formatter::Rubocop => ruby::format(path, text),
         #[cfg(feature = "sql")]
         Formatter::Sqruff => sql::format(path, text),
     }
@@ -164,6 +199,18 @@ pub(crate) fn linter(path: &Path) -> Option<Linter> {
     }
     if rust::is_rust(name) {
         return Some(Linter::Clippy);
+    }
+    if proto::is_proto(name) {
+        return Some(Linter::Buf);
+    }
+    if php::is_php(name) {
+        return Some(Linter::Mago);
+    }
+    if ruby::is_ruby(name) {
+        return Some(Linter::Rubocop);
+    }
+    if links::is_markdown(name) {
+        return Some(Linter::Lychee);
     }
     #[cfg(feature = "sql")]
     if sql::is_sql(name) {
@@ -200,6 +247,10 @@ fn collect(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
             Linter::Ktlint => kotlin::lint(root, &files)?,
             Linter::Dart => dart::lint(root, &files)?,
             Linter::Clippy => rust::lint(root, &files)?,
+            Linter::Buf => proto::lint(root, &files)?,
+            Linter::Mago => php::lint(root, &files)?,
+            Linter::Rubocop => ruby::lint(root, &files)?,
+            Linter::Lychee => links::lint(root, &files)?,
             #[cfg(feature = "sql")]
             Linter::Sqruff => sql::lint(root, &files)?,
         });
@@ -223,11 +274,13 @@ pub(crate) fn lint(root: &Path, config: &Config, files: &[PathBuf], fix: bool) -
         outcome.files_fixed += sql::fix(root, &queries)?;
     }
     if fix {
-        let fixers: [(Linter, Fixer); 4] = [
+        let fixers: [(Linter, Fixer); 6] = [
             (Linter::Swiftlint, swift::fix),
             (Linter::Ktlint, kotlin::fix),
             (Linter::Dart, dart::fix),
             (Linter::Clippy, rust::fix),
+            (Linter::Mago, php::fix),
+            (Linter::Rubocop, ruby::fix),
         ];
         for (fixer, run) in fixers {
             let sources: Vec<PathBuf> = files
@@ -331,6 +384,26 @@ const ECOSYSTEMS: &[Ecosystem] = &[
         tools: &[&terraform::TERRAFORM],
     },
     Ecosystem {
+        name: "c-family",
+        tools: &[&cfamily::CLANG_FORMAT],
+    },
+    Ecosystem {
+        name: "java",
+        tools: &[&java::GOOGLE_JAVA_FORMAT],
+    },
+    Ecosystem {
+        name: "protobuf",
+        tools: &[&proto::BUF],
+    },
+    Ecosystem {
+        name: "php",
+        tools: &[&php::MAGO],
+    },
+    Ecosystem {
+        name: "markdown",
+        tools: &[&links::LYCHEE],
+    },
+    Ecosystem {
         name: "github-actions",
         tools: &[&actions::ACTIONLINT, &shell::SHELLCHECK],
     },
@@ -347,6 +420,10 @@ fn ecosystem(path: &Path) -> Option<&'static str> {
             Linter::Ktlint => "kotlin",
             Linter::Dart => "dart",
             Linter::Clippy => "rust",
+            Linter::Buf => "protobuf",
+            Linter::Mago => "php",
+            Linter::Rubocop => "ruby",
+            Linter::Lychee => "markdown",
             #[cfg(feature = "sql")]
             Linter::Sqruff => "sql",
         })

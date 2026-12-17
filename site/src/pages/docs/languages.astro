@@ -12,7 +12,7 @@ import Docs from "../../layouts/Docs.astro";
     <tbody>
       <tr><td><code>RASP_TOOLS_DIR</code></td><td>Cache directory for managed tools</td></tr>
       <tr><td><code>RASP_OFFLINE</code></td><td>Never download; fail when a tool is not cached</td></tr>
-      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code>, <code>RASP_HADOLINT</code>, <code>RASP_ACTIONLINT</code>, <code>RASP_GOFMT</code>, <code>RASP_SWIFTLINT</code>, <code>RASP_KTLINT</code>, <code>RASP_TERRAFORM</code></td><td>Use this binary instead of the managed one</td></tr>
+      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code>, <code>RASP_HADOLINT</code>, <code>RASP_ACTIONLINT</code>, <code>RASP_GOFMT</code>, <code>RASP_SWIFTLINT</code>, <code>RASP_KTLINT</code>, <code>RASP_TERRAFORM</code>, <code>RASP_CLANG_FORMAT</code>, <code>RASP_GOOGLE_JAVA_FORMAT</code>, <code>RASP_BUF</code>, <code>RASP_MAGO</code>, <code>RASP_LYCHEE</code></td><td>Use this binary instead of the managed one</td></tr>
     </tbody>
   </table>
   <p><code>rasp init</code> with no flags lists the ecosystems it finds in the project and installs their pinned tools, so CI can cache them.</p>
@@ -87,6 +87,30 @@ gomod = "warn"</code></pre>
 
   <h2>Rust</h2>
   <p>rasp uses your Rust toolchain. <code>rasp fmt</code> runs <code>rustfmt</code> with the edition from <code>Cargo.toml</code>, inherited workspace editions included, and your <code>rustfmt.toml</code>, so the result is what <code>cargo fmt</code> writes. <code>rasp lint</code> runs <code>cargo clippy --workspace --all-targets</code> in each workspace that holds a linted file and reports clippy lints as <code>clippy/needless_return</code> and compiler lints as <code>rustc/unused_variables</code>; <code>rasp lint --fix</code> runs <code>cargo clippy --fix</code>. Your <code>[lints]</code> tables and <code>clippy.toml</code> apply as they do under cargo.</p>
+
+  <h2>C, C++ and Objective-C++</h2>
+  <p><code>rasp fmt</code> formats C and C++ sources and headers (<code>.c</code>, <code>.h</code>, <code>.cc</code>, <code>.cpp</code>, <code>.hpp</code>, <code>.mm</code>, <code>.cu</code> and the rest) with clang-format 23.1.8, taken from the official LLVM-built wheel and checksum-verified. It reads the nearest <code>.clang-format</code> exactly as clang-format does.</p>
+
+  <h2>Java</h2>
+  <p><code>rasp fmt</code> formats <code>.java</code> files with the native google-java-format 2.0.0 build, so no JVM is needed. Builds exist for Linux, Apple silicon and Windows; on an Intel Mac point <code>RASP_GOOGLE_JAVA_FORMAT</code> at your own copy.</p>
+  <pre><code>[fmt.java]
+style = "aosp"
+sort_imports = true
+remove_unused_imports = true
+reflow_long_strings = true
+format_javadoc = true</code></pre>
+
+  <h2>Protocol Buffers</h2>
+  <p><code>.proto</code> files go through buf 1.76.0: <code>rasp fmt</code> matches <code>buf format</code>, and <code>rasp lint</code> runs <code>buf lint</code> in the module that holds each file, honouring <code>buf.yaml</code>, with findings named <code>buf/FIELD_LOWER_SNAKE_CASE</code> and so on.</p>
+
+  <h2>PHP</h2>
+  <p>PHP runs on mago 1.66.3, a managed Rust toolchain for PHP. <code>rasp fmt</code> matches <code>mago fmt</code>, <code>rasp lint</code> reports mago's linter as <code>mago/strict-types</code>, <code>mago/identity-comparison</code> and so on, and <code>rasp lint --fix</code> applies mago's safe fixes. <code>mago.toml</code> is read from the project as usual.</p>
+
+  <h2>Ruby</h2>
+  <p>With RuboCop installed (<code>rubocop</code> on <code>PATH</code> or <code>RASP_RUBOCOP</code>), <code>rasp fmt</code> applies RuboCop's layout corrections only, <code>rasp lint</code> reports every offense as <code>rubocop/Style/StringLiterals</code> and the like, and <code>rasp lint --fix</code> runs RuboCop's safe autocorrect. <code>.rubocop.yml</code> applies unchanged. RuboCop runs on your Ruby, so rasp uses your install and skips Ruby files without one.</p>
+
+  <h2>Markdown links</h2>
+  <p><code>rasp lint</code> checks the links in <code>.md</code>, <code>.markdown</code> and <code>.mdx</code> files with lychee 0.24.2, managed and checksum-verified, offline: every relative link must point at a file or folder that exists, and every <code>#fragment</code> must match a heading in its target. A missing file is <code>links/missing-file</code> and a missing heading is <code>links/missing-fragment</code>. Web links are left alone, so the check needs no network. <code>lychee.toml</code> applies for excludes and remaps.</p>
 
   <h2>Parity</h2>
   <p>CI downloads each official tool independently and checks that <code>rasp fmt</code> writes the same bytes and <code>rasp lint</code> reports the same findings, at the same positions, on Linux, macOS and Windows.</p>
