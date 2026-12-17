@@ -14,6 +14,7 @@ use crate::engine::{self, Request};
 use crate::files::{self, FilesArgs};
 use crate::fmt;
 use crate::hooks;
+use crate::i18n;
 use crate::loc::{self, LocArgs};
 use crate::output::{self, Format};
 use crate::oxlint;
@@ -146,6 +147,13 @@ enum Command {
         about = "List monorepo packages and their dependency graph for pnpm, npm, yarn, bun, Cargo, go.work, uv, Turborepo and Nx"
     )]
     Workspaces(workspaces::WorkspacesArgs),
+    #[command(
+        about = "Check locale files, extract hardcoded strings, split catalogs and translate with coding agents"
+    )]
+    I18n {
+        #[command(subcommand)]
+        command: i18n::I18nCommand,
+    },
     #[command(about = "Create new things in this project")]
     New {
         #[command(subcommand)]
@@ -261,6 +269,7 @@ pub(crate) fn run() -> Result<ExitCode> {
         Some(Command::Cache {
             command: CacheCommand::Clean,
         }) => pipeline::clean(),
+        Some(Command::I18n { command }) => i18n::command(command),
     }
 }
 

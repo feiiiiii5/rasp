@@ -236,7 +236,16 @@ fn mcp_server_speaks_json_rpc_over_stdio() {
         .collect();
     assert_eq!(
         names,
-        ["check", "fix", "explain", "rules", "context"],
+        [
+            "check",
+            "fix",
+            "explain",
+            "rules",
+            "context",
+            "i18n_check",
+            "i18n_missing",
+            "i18n_apply"
+        ],
         "{list}"
     );
     let check = ask(

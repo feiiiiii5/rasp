@@ -9,6 +9,7 @@ use super::{changed_files, check, context};
 use crate::config;
 use crate::diagnostic::Severity;
 use crate::engine::{self, Plan};
+use crate::i18n;
 use crate::rules::{self, CATALOG, Meta};
 
 pub(crate) const PROTOCOL_VERSION: &str = "2025-06-18";
@@ -134,6 +135,7 @@ fn read_only() -> Value {
     json!({ "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false })
 }
 
+#[expect(clippy::too_many_lines, reason = "one JSON literal lists every tool")]
 fn tools() -> Value {
     json!([
         {
@@ -232,6 +234,79 @@ fn tools() -> Value {
                 "required": ["files", "languages", "package_managers", "monorepo", "config", "top_level_dirs"]
             },
             "annotations": read_only()
+        },
+        {
+            "name": "i18n_check",
+            "title": "Check translations",
+            "description": "Verify every locale against the source locale: missing and extra keys, empty values, placeholder, plural, select and markup mismatches, untranslated values, duplicate keys, key naming, and keys used in code but undefined or defined but unused. Returns diagnostics plus per-locale completion.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "locales": { "type": "array", "items": { "type": "string" }, "description": "Only these locales" },
+                    "usage": { "type": "boolean", "description": "Scan code for used and unused keys, default true" }
+                },
+                "additionalProperties": false
+            },
+            "outputSchema": {
+                "type": "object",
+                "properties": {
+                    "diagnostics": { "type": "array", "items": diagnostic_schema() },
+                    "errors": { "type": "integer" },
+                    "warnings": { "type": "integer" },
+                    "locales": { "type": "array", "items": { "type": "object" } }
+                },
+                "required": ["diagnostics", "errors", "warnings", "locales"]
+            },
+            "annotations": read_only()
+        },
+        {
+            "name": "i18n_missing",
+            "title": "Missing translations",
+            "description": "List the messages that still need a translation, per locale, with the source text and the plural categories each locale needs. Translate them yourself and send the result to `i18n_apply`.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "locales": { "type": "array", "items": { "type": "string" } },
+                    "include_untranslated": { "type": "boolean", "description": "Also list values identical to the source" },
+                    "limit": { "type": "integer", "description": "Most items to return, default 200" }
+                },
+                "additionalProperties": false
+            },
+            "outputSchema": {
+                "type": "object",
+                "properties": {
+                    "items": { "type": "array", "items": { "type": "object" } },
+                    "total": { "type": "integer" },
+                    "plural_categories": { "type": "object" }
+                },
+                "required": ["items", "total", "plural_categories"]
+            },
+            "annotations": read_only()
+        },
+        {
+            "name": "i18n_apply",
+            "title": "Write translations",
+            "description": "Validate translations against their source messages (placeholders, ICU plural and select branches, tags) and write the valid ones into the locale files. Pass {\"translations\": {\"fr\": {\"home.title\": \"Accueil\"}}} keyed by the `id` values from i18n_missing; plural messages take an object of category to text.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "translations": { "type": "object", "description": "Locale to item id to translation" },
+                    "dry_run": { "type": "boolean" }
+                },
+                "required": ["translations"],
+                "additionalProperties": false
+            },
+            "outputSchema": {
+                "type": "object",
+                "properties": {
+                    "written": { "type": "integer" },
+                    "files": { "type": "array", "items": { "type": "string" } },
+                    "rejected": { "type": "array", "items": { "type": "object" } },
+                    "skipped": { "type": "array", "items": { "type": "object" } }
+                },
+                "required": ["written", "files", "rejected", "skipped"]
+            },
+            "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
         }
     ])
 }
@@ -253,9 +328,12 @@ fn call(params: &Value) -> std::result::Result<Value, String> {
         "explain" => tool_explain(&args),
         "rules" => Ok(json!({ "rules": CATALOG.iter().map(rule_json).collect::<Vec<_>>() })),
         "context" => tool_context(),
+        "i18n_check" => tool_i18n_check(&args),
+        "i18n_missing" => tool_i18n_missing(&args),
+        "i18n_apply" => tool_i18n_apply(&args),
         other => {
             return Err(format!(
-                "unknown tool `{other}`; available: check, fix, explain, rules, context"
+                "unknown tool `{other}`; available: check, fix, explain, rules, context, i18n_check, i18n_missing, i18n_apply"
             ));
         }
     };
@@ -392,6 +470,108 @@ fn tool_explain(args: &Value) -> ToolResult {
     })
 }
 
+fn string_list(args: &Value, key: &str) -> std::result::Result<Vec<String>, ToolError> {
+    match args.get(key) {
+        None | Some(Value::Null) => Ok(Vec::new()),
+        Some(Value::Array(items)) => items
+            .iter()
+            .map(|i| {
+                i.as_str()
+                    .map(str::to_owned)
+                    .ok_or_else(|| ToolError(format!("every entry in `{key}` must be a string")))
+            })
+            .collect(),
+        Some(_) => Err(ToolError(format!(
+            "`{key}` must be an array of strings, for example {{\"{key}\": [\"fr\"]}}"
+        ))),
+    }
+}
+
+fn i18n_project(args: &Value) -> std::result::Result<(PathBuf, config::Config), ToolError> {
+    let (root, mut config) = project()?;
+    let locales = string_list(args, "locales")?;
+    if !locales.is_empty() {
+        config.i18n.locales = locales;
+    }
+    Ok((root, config))
+}
+
+fn tool_i18n_check(args: &Value) -> ToolResult {
+    let (root, config) = i18n_project(args)?;
+    let usage = match args.get("usage") {
+        None | Some(Value::Null) => true,
+        Some(_) => bool_arg(args, "usage")?,
+    };
+    let report = i18n::check::run(&root, &config, usage).map_err(|e| fail(&e))?;
+    Ok(json!({
+        "diagnostics": report.outcome.diagnostics,
+        "errors": report.outcome.count(Severity::Error),
+        "warnings": report.outcome.count(Severity::Warn),
+        "locales": report.stats
+    }))
+}
+
+fn tool_i18n_missing(args: &Value) -> ToolResult {
+    let (root, config) = i18n_project(args)?;
+    let report = i18n::check::run(&root, &config, false).map_err(|e| fail(&e))?;
+    let scope = i18n::translate::Scope {
+        untranslated: bool_arg(args, "include_untranslated")?,
+        fuzzy: true,
+    };
+    let items = i18n::translate::collect(&report.bundles, &config.i18n, &root, scope);
+    let limit = args
+        .get("limit")
+        .and_then(Value::as_u64)
+        .and_then(|n| usize::try_from(n).ok())
+        .unwrap_or(200);
+    let categories: serde_json::Map<String, Value> = items
+        .iter()
+        .map(|i| {
+            (
+                i.locale.clone(),
+                json!(i18n::plural::categories(&i.plural_locale)),
+            )
+        })
+        .collect();
+    Ok(json!({
+        "items": items.iter().take(limit).collect::<Vec<_>>(),
+        "total": items.len(),
+        "plural_categories": categories
+    }))
+}
+
+fn tool_i18n_apply(args: &Value) -> ToolResult {
+    let (root, config) = project()?;
+    let Some(translations) = args.get("translations").filter(|v| v.is_object()) else {
+        return Err(ToolError(
+            "`translations` is required, for example {\"translations\": {\"fr\": {\"home.title\": \"Accueil\"}}}"
+                .to_owned(),
+        ));
+    };
+    let response = serde_json::from_value(translations.clone()).map_err(|_| {
+        ToolError(
+            "`translations` must map each locale to an object of key to translation".to_owned(),
+        )
+    })?;
+    let report = i18n::check::run(&root, &config, false).map_err(|e| fail(&e))?;
+    let scope = i18n::translate::Scope {
+        untranslated: true,
+        fuzzy: true,
+    };
+    let items = i18n::translate::collect(&report.bundles, &config.i18n, &root, scope);
+    let applied = i18n::translate::apply(
+        &items,
+        &response,
+        config.i18n.separator(),
+        bool_arg(args, "dry_run")?,
+        &root,
+    )
+    .map_err(|e| fail(&e))?;
+    let mut applied = applied;
+    applied.skipped.clear();
+    serde_json::to_value(applied).map_err(|e| fail(&anyhow!(e)))
+}
+
 fn tool_context() -> ToolResult {
     let (root, config) = project()?;
     let summary = context::gather(&root, &config).map_err(|e| fail(&e))?;
@@ -432,7 +612,7 @@ mod tests {
     fn every_tool_has_schemas_and_annotations() {
         let value = reply(r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#);
         let tools = value["result"]["tools"].as_array().unwrap();
-        assert_eq!(tools.len(), 5, "tool count");
+        assert_eq!(tools.len(), 8, "tool count");
         for tool in tools {
             assert!(tool["inputSchema"].is_object(), "{tool}");
             assert!(tool["outputSchema"].is_object(), "{tool}");

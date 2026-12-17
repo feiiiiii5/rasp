@@ -18,6 +18,7 @@ mod env;
 mod files;
 mod fmt;
 mod hooks;
+mod i18n;
 mod lang;
 mod loc;
 mod output;

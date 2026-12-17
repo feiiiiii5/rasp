@@ -154,6 +154,8 @@ pub(crate) struct Config {
     pub(crate) env: crate::env::EnvConfig,
     #[serde(default)]
     pub(crate) schema: crate::schema::SchemaConfig,
+    #[serde(default)]
+    pub(crate) i18n: crate::i18n::config::I18nConfig,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -272,6 +274,7 @@ const CONCATENATED: &[&str] = &[
     "fmt.overrides",
     "schema.mappings",
     "schema.rules",
+    "i18n.exclude",
 ];
 
 fn merge(base: &mut toml::Table, layer: toml::Table, prefix: &str) {

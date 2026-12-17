@@ -74,6 +74,15 @@ Measured parity with Prettier and Biome per language is on the [fmt docs page](h
 
 Engine rules are configured like native ones: `[rules]` accepts `"ruff/E501" = "off"` or a whole family such as `ruff = "warn"`. Each engine is a cargo feature (`python`, `js` for the oxc linter and formatters, `markup`, `spell`), all on by default; `cargo build --release --no-default-features` builds the lean binary.
 
+## Translations
+
+- `rasp i18n check` is a CI gate for locale files. It finds JSON, YAML, gettext PO/POT, ARB, XLIFF, Android `strings.xml`, Apple `.strings` and `.xcstrings` catalogs in next-intl, react-i18next, vue-i18n, Lingui, FormatJS, Flutter and Rails layouts, then reports missing, extra, empty and duplicate keys, placeholder, ICU plural and select, and markup mismatches checked against each locale's CLDR plural categories, untranslated and fuzzy values, key naming, and keys used in code but undefined or defined but unused.
+- `rasp i18n extract` finds hardcoded text in JSX, TSX, Vue and Svelte, proposes keys, and with `--write` rewrites it to `t()` calls and adds the keys to the source locale.
+- `rasp i18n split` splits a large locale JSON into namespace files by key prefix or by route, and `rasp i18n merge` joins them back.
+- `rasp i18n translate` hands missing translations to an installed coding agent (claude, codex, gemini, cursor-agent and others) with a generated prompt and glossary, then validates the reply with the same checks before writing it. `--print-prompt` and `--apply` work without an agent, and `--yes` runs in CI.
+
+Settings live under `[i18n]` in `rasp.toml`; see the [translations docs](https://rasp.pulkit.page/docs/i18n/).
+
 ## Pipelines and CI
 
 Tasks and pipelines live in `rasp.toml`. A task runs a shell command or a built-in step (`check`, `lint`, `fmt`, `spell`, `loc`, `env`, `schema`), waits for its `deps`, and is restored from a content-hash cache under `.rasp/cache` when its `inputs` have not changed, outputs included. `workspaces = true` runs a task in every monorepo package, `"^build"` depends on the same task in upstream packages, and `--affected` limits a run to changed packages and their dependents.
@@ -108,7 +117,7 @@ parallel = 4
 - After every Edit, Write or MultiEdit, `rasp hook claude post-tool` checks that file, applies safe fixes, and reports remaining errors back to the agent.
 - On Stop, `rasp hook claude stop` checks changed files and asks the agent to fix any errors before finishing.
 - On SessionStart, `rasp hook claude session-start` prints a short project summary.
-- `rasp mcp` serves the `check`, `fix`, `explain`, `rules` and `context` tools over stdio.
+- `rasp mcp` serves the `check`, `fix`, `explain`, `rules`, `context`, `i18n_check`, `i18n_missing` and `i18n_apply` tools over stdio.
 
 Set `autofix = false` under `[agents]` in `rasp.toml` to report fixable problems instead of fixing them.
 

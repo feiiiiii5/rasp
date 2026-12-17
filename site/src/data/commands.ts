@@ -31,6 +31,10 @@ export const commandGuides: Record<string, { intro: string; examples: string }> 
     intro: "Creates a package from a ts, py or rust template and registers it in pnpm-workspace.yaml, package.json workspaces, Cargo.toml or the uv workspace.",
     examples: "rasp new package ui\nrasp new package @acme/ui --template ts\nrasp new package parser --template rust --dir crates/parser\nrasp new package data-tools --template py",
   },
+  i18n: {
+    intro: "Checks every locale against the source locale, extracts hardcoded strings from components, splits large catalogs into namespaces and hands missing translations to a coding agent, validating its reply before writing.",
+    examples: "rasp i18n check\nrasp i18n check --format github --deny-warnings\nrasp i18n extract --write\nrasp i18n split messages/en.json --all-locales\nrasp i18n merge messages/en\nrasp i18n translate\nrasp i18n translate --agent claude --locale fr --yes\nrasp i18n translate --print-prompt > prompt.md",
+  },
   rules: {
     intro: "Lists every built-in rule with its level in the recommended and strict presets and whether it autofixes.",
     examples: "rasp rules\nrasp rules --json",

@@ -200,7 +200,10 @@ fn sarif(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
     let rules_json: Vec<_> = rule_ids
         .iter()
         .map(|id| {
-            let summary = rules::meta(id).map_or("Custom rule from rasp.toml", |m| m.summary);
+            let summary = rules::meta(id)
+                .map(|m| m.summary)
+                .or_else(|| crate::i18n::rule_summary(id))
+                .unwrap_or("Custom rule from rasp.toml");
             json!({ "id": id, "shortDescription": { "text": summary }, "helpUri": format!("https://rasp.pulkit.page/docs/rules#{id}") })
         })
         .collect();

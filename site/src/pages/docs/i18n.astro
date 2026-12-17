@@ -1,0 +1,121 @@
+---
+import Docs from "../../layouts/Docs.astro";
+---
+<Docs title="Translations" description="Check locale files in CI, extract hardcoded strings, split catalogs and translate with coding agents.">
+  <h1>Translations</h1>
+  <p class="lead"><code>rasp i18n</code> keeps every locale in step with the source locale. It finds your locale files on its own, checks them as a CI gate, moves hardcoded strings into the catalog, splits catalogs that grew too large and hands what is missing to the coding agent you already use.</p>
+  <pre><code>rasp i18n check
+rasp i18n extract --write
+rasp i18n split messages/en.json --all-locales
+rasp i18n translate</code></pre>
+
+  <h2>Formats and layouts</h2>
+  <p>rasp walks the project, skipping ignored files and build output, and groups files that differ only by locale into a bundle such as <code>messages/&lbrace;locale&rbrace;.json</code> or <code>public/locales/&lbrace;locale&rbrace;/&lbrace;namespace&rbrace;.json</code>. The locale can sit in the file name, a directory, an Android <code>values-xx</code> folder or an Apple <code>xx.lproj</code> folder.</p>
+  <table>
+    <thead><tr><th>Format</th><th>Files</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>JSON</td><td><code>.json</code></td><td>nested or flat keys, one locale per file or locale codes at the top level</td></tr>
+      <tr><td>YAML</td><td><code>.yml</code>, <code>.yaml</code></td><td>a Rails style root locale key is read and kept on write</td></tr>
+      <tr><td>gettext</td><td><code>.po</code>, <code>.pot</code></td><td>contexts, plural forms against <code>Plural-Forms</code>, fuzzy flags; a <code>.pot</code> is the source</td></tr>
+      <tr><td>ARB</td><td><code>.arb</code></td><td><code>@@locale</code> and <code>@key</code> metadata are skipped</td></tr>
+      <tr><td>XLIFF</td><td><code>.xlf</code>, <code>.xliff</code></td><td>1.2 and 2.0, source and target in one file, review states</td></tr>
+      <tr><td>Android</td><td><code>res/values*/strings.xml</code></td><td>strings, plurals, string arrays, <code>translatable="false"</code></td></tr>
+      <tr><td>Apple</td><td><code>.strings</code>, <code>.xcstrings</code></td><td>UTF-8 or UTF-16 strings files, String Catalog plural variations and states</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Framework</th><th>Detected from</th><th>Typical layout</th></tr></thead>
+    <tbody>
+      <tr><td>next-intl</td><td><code>next-intl</code> dependency</td><td><code>messages/en.json</code>, <code>useTranslations('Ns')</code></td></tr>
+      <tr><td>react-i18next, i18next</td><td><code>react-i18next</code>, <code>next-i18next</code>, <code>i18next</code></td><td><code>public/locales/en/common.json</code>, <code>_one</code>/<code>_other</code> plural keys</td></tr>
+      <tr><td>vue-i18n</td><td><code>vue-i18n</code>, <code>@nuxtjs/i18n</code></td><td><code>src/locales/en.json</code>, <code>$t</code>, <code>&lt;i18n-t keypath&gt;</code></td></tr>
+      <tr><td>Lingui</td><td><code>@lingui/*</code></td><td><code>src/locales/en/messages.po</code></td></tr>
+      <tr><td>FormatJS</td><td><code>react-intl</code>, <code>@formatjs/*</code></td><td><code>lang/en.json</code>, <code>&lt;FormattedMessage id&gt;</code></td></tr>
+      <tr><td>Flutter</td><td><code>flutter_localizations</code>, <code>l10n.yaml</code></td><td><code>lib/l10n/app_en.arb</code>, <code>AppLocalizations.of(context)!.key</code></td></tr>
+      <tr><td>Rails</td><td><code>rails</code> in the Gemfile</td><td><code>config/locales/en.yml</code>, lazy <code>t('.title')</code> in views</td></tr>
+    </tbody>
+  </table>
+  <p>The source locale comes from <code>[i18n] source</code>, then the file itself (XLIFF, String Catalogs, a <code>.pot</code>), then framework config such as <code>defaultLocale</code>, <code>sourceLocale</code>, <code>fallbackLng</code> or <code>template-arb-file</code>, then English if present, then the locale with the most keys.</p>
+
+  <h2>rasp i18n check</h2>
+  <p>Compares every locale with the source locale and exits 1 on errors, so it works as a CI gate. Output formats are the same as <code>rasp check</code>: <code>pretty</code>, <code>compact</code>, <code>json</code>, <code>sarif</code> and <code>github</code>.</p>
+  <table>
+    <thead><tr><th>Rule</th><th>Default</th><th>Flags</th></tr></thead>
+    <tbody>
+      <tr><td><code>missing-key</code></td><td>error</td><td>a source key the locale lacks, including i18next plural keys each locale needs</td></tr>
+      <tr><td><code>missing-file</code></td><td>error</td><td>a namespace file with no counterpart in a locale</td></tr>
+      <tr><td><code>extra-key</code></td><td>warn</td><td>a key the source does not define</td></tr>
+      <tr><td><code>empty-value</code></td><td>error</td><td>an empty message</td></tr>
+      <tr><td><code>placeholder-mismatch</code></td><td>error</td><td><code>&lbrace;name&rbrace;</code>, <code>&lbrace;n, number&rbrace;</code>, <code>&lbrace;&lbrace;name&rbrace;&rbrace;</code>, <code>%s</code>, <code>%1$d</code>, <code>%@</code>, <code>%(name)s</code>, <code>%&lbrace;name&rbrace;</code> and <code>$t(key)</code> that differ</td></tr>
+      <tr><td><code>plural-forms</code></td><td>error</td><td>plural branches, Android quantities, String Catalog variations or gettext forms that lack the CLDR categories of the locale</td></tr>
+      <tr><td><code>select-mismatch</code></td><td>error</td><td>ICU select branches that differ from the source</td></tr>
+      <tr><td><code>markup-mismatch</code></td><td>error</td><td>HTML and rich text tags such as <code>&lt;b&gt;</code> or <code>&lt;0&gt;</code> that differ</td></tr>
+      <tr><td><code>untranslated</code></td><td>warn</td><td>a value identical to the source in another language</td></tr>
+      <tr><td><code>fuzzy</code></td><td>warn</td><td>gettext fuzzy entries and XLIFF or String Catalog entries that need review</td></tr>
+      <tr><td><code>duplicate-key</code></td><td>error</td><td>a key defined twice in a file or a namespace</td></tr>
+      <tr><td><code>key-naming</code></td><td>warn</td><td>empty segments, stray whitespace, and <code>key-style</code> or <code>key-pattern</code> violations</td></tr>
+      <tr><td><code>invalid-message</code></td><td>error</td><td>broken ICU MessageFormat syntax</td></tr>
+      <tr><td><code>parse-error</code></td><td>error</td><td>a locale file that cannot be read</td></tr>
+      <tr><td><code>undefined-key</code></td><td>error</td><td>a key used in code that no source locale defines</td></tr>
+      <tr><td><code>unused-key</code></td><td>warn</td><td>a source key no code uses</td></tr>
+    </tbody>
+  </table>
+  <p>Code usage comes from <code>t()</code>, <code>i18n.t()</code>, <code>$t()</code>, <code>$_()</code>, <code>useTranslations</code> and <code>getTranslations</code> namespaces, <code>useTranslation</code>, <code>i18nKey</code>, <code>&lt;FormattedMessage id&gt;</code>, <code>formatMessage(&lbrace; id &rbrace;)</code>, <code>keypath</code>, Flutter <code>AppLocalizations</code>, Rails <code>t</code> and lazy lookups, Android <code>R.string</code> and <code>@string/</code>, and SwiftUI and <code>NSLocalizedString</code>. A template literal such as <code>t(`menu.$&lbrace;id&rbrace;`)</code> marks every key under <code>menu.</code> as used. Keys read through message objects, such as <code>messages.home.title</code>, and key names held in string constants also count as used. Unused keys are only reported once at least one key resolves, and <code>--no-usage</code> skips the scan.</p>
+  <pre><code>- run: rasp i18n check --format github</code></pre>
+
+  <h2>rasp i18n extract</h2>
+  <p>Parses JSX and TSX with the oxc parser and scans Vue and Svelte templates for text and user-facing attributes such as <code>alt</code>, <code>title</code>, <code>placeholder</code>, <code>aria-label</code> and <code>label</code>. Code, <code>pre</code>, <code>Trans</code> and similar elements are skipped. Text mixed with simple expressions becomes one ICU message, so <code>Welcome back, &lbrace;user.name&rbrace;!</code> turns into <code>&lbrace;t("loginForm.welcomeBack", &lbrace; name: user.name &rbrace;)&rbrace;</code>. Keys are the component name plus the first words of the text, and text already in the source locale reuses its key. <code>--write</code> rewrites the files and adds the new keys to the source locale file; <code>--check</code> fails CI when hardcoded strings remain.</p>
+
+  <h2>rasp i18n split and merge</h2>
+  <p><code>split</code> turns one large JSON file into namespace files by the first <code>--depth</code> key segments, or with <code>--by route</code> by the Next.js, SvelteKit or Remix route that uses each key, keeping shared keys in <code>common.json</code>. <code>--all-locales</code> splits every locale of the bundle the same way. <code>merge</code> joins a directory of namespace files back into one file.</p>
+  <pre><code>rasp i18n split messages/en.json --depth 1 --all-locales
+rasp i18n split messages/en.json --by route --out messages/en
+rasp i18n merge messages/en --out messages/en.json</code></pre>
+
+  <h2>rasp i18n translate</h2>
+  <p>Collects missing, empty and fuzzy messages, translations that fail a placeholder, plural, select or markup check (sent with their current text and the problem), and with <code>--include-untranslated</code> values copied from the source. In a terminal it asks which locales and keys to translate and which installed agent to use: <code>claude</code>, <code>codex</code>, <code>gemini</code>, <code>cursor-agent</code>, <code>opencode</code>, <code>qwen</code>, <code>copilot</code>, <code>amp</code> or one you define. It then runs the agent with a generated prompt that lists the CLDR plural categories of each locale, your glossary and your instructions. Every reply is checked with the same rules as <code>rasp i18n check</code>, so a translation that drops a placeholder, a tag or a plural category is rejected instead of written.</p>
+  <pre><code>rasp i18n translate
+rasp i18n translate --agent codex --locale de --locale fr --yes
+rasp i18n translate --print-prompt > prompt.md
+rasp i18n translate --apply reply.json --dry-run</code></pre>
+  <p>In CI, or with <code>--yes</code>, it never prompts and needs <code>--agent</code> or <code>[i18n.translate] agent</code>. The <code>i18n_check</code>, <code>i18n_missing</code> and <code>i18n_apply</code> tools of <code>rasp mcp</code> let an agent do the same from inside its own session. Keys in a namespace file are addressed as <code>namespace:key</code>, so the same key in two files stays distinct.</p>
+
+  <h2>Configuration</h2>
+  <pre><code>[i18n]
+source = "en"
+locales = ["de", "fr", "ja"]
+paths = ["messages/&lbrace;locale&rbrace;.json", "locales/&lbrace;locale&rbrace;/&lbrace;namespace&rbrace;.json"]
+exclude = ["legacy/**"]
+key-separator = "."
+allow-untranslated = ["OK", "Email"]
+allow-untranslated-keys = ["brand.*"]
+key-style = "camelCase"
+key-pattern = "^[a-z][A-Za-z0-9.]*$"
+
+[i18n.rules]
+unused-key = "error"
+untranslated = "off"
+
+[i18n.usage]
+include = ["src/**"]
+functions = ["translate", "i18n.t"]
+ignore-unused = ["errors.*"]
+
+[i18n.extract]
+function = "t"
+attributes = ["helperText"]
+ignore-text = ["^TODO"]
+catalog = "messages/en.json"
+
+[i18n.translate]
+agent = "claude"
+batch-size = 150
+glossary = &lbrace; "Workspace" = "keep in English" &rbrace;
+glossary-file = "glossary.txt"
+instructions = "Use the informal register."
+
+[i18n.translate.agents.local]
+command = ["my-llm", "--json"]
+stdin = true</code></pre>
+  <p><code>paths</code> replaces discovery with your own templates; <code>&lbrace;locale&rbrace;</code> and <code>&lbrace;namespace&rbrace;</code> mark the parts that vary. An agent command can put <code>&lbrace;prompt&rbrace;</code> in an argument instead of reading stdin.</p>
+</Docs>

@@ -103,7 +103,7 @@ function recordInit() {
   return files;
 }
 
-const commandNames = ["check", "fmt", "grep", "files", "loc", "hooks", "workspaces", "new", "rules", "explain", "schema", "init", "mcp", "hook"];
+const commandNames = ["check", "fmt", "grep", "files", "loc", "hooks", "workspaces", "new", "i18n", "rules", "explain", "schema", "init", "mcp", "hook"];
 const rules = JSON.parse(text(["rules", "--json"])).map((rule) => ({ ...rule, explain: text(["explain", rule.id]).trim() }));
 const broken = rules.filter((rule) => typeof rule.id !== "string" || typeof rule.summary !== "string" || typeof rule.fixable !== "boolean");
 if (broken.length > 0) {
