@@ -1,0 +1,105 @@
+use std::path::{Path, PathBuf};
+
+use anyhow::{Context as _, Result, bail};
+use serde::Deserialize;
+
+use super::managed::{Archive, Asset, Tool};
+use super::{Found, run_tool, shell};
+use crate::diagnostic::Severity;
+
+pub(crate) static ACTIONLINT: Tool = Tool {
+    name: "actionlint",
+    version: "1.7.12",
+    env: "RASP_ACTIONLINT",
+    assets: &[
+        Asset {
+            target: "linux-x86_64",
+            url: "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz",
+            sha256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
+            archive: Archive::TarGz,
+            member: "actionlint",
+        },
+        Asset {
+            target: "linux-aarch64",
+            url: "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_arm64.tar.gz",
+            sha256: "325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6",
+            archive: Archive::TarGz,
+            member: "actionlint",
+        },
+        Asset {
+            target: "macos-x86_64",
+            url: "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_darwin_amd64.tar.gz",
+            sha256: "5b44c3bc2255115c9b69e30efc0fecdf498fdb63c5d58e17084fd5f16324c644",
+            archive: Archive::TarGz,
+            member: "actionlint",
+        },
+        Asset {
+            target: "macos-aarch64",
+            url: "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_darwin_arm64.tar.gz",
+            sha256: "aba9ced2dee8d27fecca3dc7feb1a7f9a52caefa1eb46f3271ea66b6e0e6953f",
+            archive: Archive::TarGz,
+            member: "actionlint",
+        },
+        Asset {
+            target: "windows-x86_64",
+            url: "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_windows_amd64.zip",
+            sha256: "6e7241b51e6817ea6a047693d8e6fed13b31819c9a0dd6c5a726e1592d22f6e9",
+            archive: Archive::Zip,
+            member: "actionlint.exe",
+        },
+    ],
+};
+
+pub(crate) fn is_workflow(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("yml") || ext.eq_ignore_ascii_case("yaml"))
+        && path
+            .parent()
+            .is_some_and(|dir| dir.ends_with(".github/workflows"))
+}
+
+#[derive(Debug, Deserialize)]
+struct Finding {
+    message: String,
+    filepath: String,
+    line: usize,
+    column: usize,
+    kind: String,
+    end_column: usize,
+}
+
+pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
+    let shellcheck = shell::SHELLCHECK.binary()?;
+    let mut found = Vec::new();
+    for chunk in files.chunks(256) {
+        let mut args = vec![
+            "-format={{json .}}".to_owned(),
+            "-no-color".to_owned(),
+            format!("-shellcheck={}", shellcheck.display()),
+        ];
+        args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
+        let output = run_tool(&ACTIONLINT, &args, None, Some(root))?;
+        if output.status.code().is_none_or(|code| code > 1) {
+            bail!(
+                "actionlint failed: {}",
+                String::from_utf8_lossy(&output.stderr).trim()
+            );
+        }
+        let findings: Vec<Finding> =
+            serde_json::from_slice(&output.stdout).context("actionlint printed invalid JSON")?;
+        for finding in findings {
+            found.push(Found {
+                rule: format!("actionlint/{}", finding.kind),
+                severity: Severity::Error,
+                path: finding.filepath,
+                line: finding.line,
+                column: finding.column,
+                end_line: finding.line,
+                end_column: finding.end_column,
+                message: finding.message,
+                fixes: Vec::new(),
+            });
+        }
+    }
+    Ok(found)
+}

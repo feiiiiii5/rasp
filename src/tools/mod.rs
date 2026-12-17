@@ -1,3 +1,4 @@
+mod actions;
 mod docker;
 pub(crate) mod managed;
 pub(crate) mod shell;
@@ -23,6 +24,7 @@ pub(crate) enum Formatter {
 pub(crate) enum Linter {
     Shellcheck,
     Hadolint,
+    Actionlint,
 }
 
 #[derive(Debug)]
@@ -88,6 +90,9 @@ pub(crate) fn format(
 }
 
 pub(crate) fn linter(path: &Path) -> Option<Linter> {
+    if actions::is_workflow(path) {
+        return Some(Linter::Actionlint);
+    }
     let name = path.file_name()?.to_str()?;
     if shell::is_shell(name) {
         return Some(Linter::Shellcheck);
@@ -117,6 +122,7 @@ fn collect(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         found.extend(match linter {
             Linter::Shellcheck => shell::lint(root, &files)?,
             Linter::Hadolint => docker::lint(root, &files)?,
+            Linter::Actionlint => actions::lint(root, &files)?,
         });
     }
     Ok(found)
@@ -200,13 +206,26 @@ const ECOSYSTEMS: &[Ecosystem] = &[
         name: "dockerfile",
         tools: &[&docker::HADOLINT],
     },
+    Ecosystem {
+        name: "github-actions",
+        tools: &[&actions::ACTIONLINT, &shell::SHELLCHECK],
+    },
 ];
 
 fn ecosystem(path: &Path) -> Option<&'static str> {
     linter(path).map(|linter| match linter {
         Linter::Shellcheck => "shell",
         Linter::Hadolint => "dockerfile",
+        Linter::Actionlint => "github-actions",
     })
+}
+
+pub(crate) fn walk(root: &Path) -> impl Iterator<Item = ignore::DirEntry> {
+    ignore::WalkBuilder::new(root)
+        .hidden(false)
+        .filter_entry(|entry| entry.file_name() != ".git")
+        .build()
+        .filter_map(Result::ok)
 }
 
 pub(crate) fn detect(root: &Path) -> Vec<&'static str> {

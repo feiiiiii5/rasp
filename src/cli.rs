@@ -684,10 +684,7 @@ fn external_files(setup: &Setup) -> Result<Vec<PathBuf>> {
     )?;
     let mut files = Vec::new();
     for target in lint_targets(setup) {
-        for entry in ignore::WalkBuilder::new(&target)
-            .build()
-            .filter_map(Result::ok)
-        {
+        for entry in tools::walk(&target) {
             let path = entry.path();
             if tools::linter(path).is_none() || !path.is_file() {
                 continue;
