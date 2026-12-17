@@ -1,0 +1,5 @@
+:root {
+  --json: [1, "2", {"three": {"a":1}}, [4]];
+  --callback: function(rule) { console.log(rule) };
+  --rules: x { "a" :1 , "b":2 };
+}

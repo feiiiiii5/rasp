@@ -145,6 +145,24 @@ impl<'a, 'b> BinaryLikeExpression<'a, 'b> {
         matches!(self, Self::BinaryExpression(binary) if host_pipe::is_pipe(binary, f))
     }
 
+    fn is_vue_filter(&self, f: &JsFormatter<'_, '_>) -> bool {
+        let Self::BinaryExpression(binary) = self else {
+            return false;
+        };
+        if binary.operator != BinaryOperator::BitwiseOR
+            || !f.context().expression_root().is_some_and(|root| root.vue_filters)
+        {
+            return false;
+        }
+        let mut parent = binary.parent();
+        while let AstNodes::BinaryExpression(outer) = parent
+            && outer.operator == BinaryOperator::BitwiseOR
+        {
+            parent = outer.parent();
+        }
+        f.context().is_embedded_root(parent)
+    }
+
     fn should_inline_logical_expression(&self) -> bool {
         let Self::LogicalExpression(logical) = self else {
             return false;
@@ -176,7 +194,10 @@ impl<'a, 'b> BinaryLikeExpression<'a, 'b> {
             parent if let Some(child) = f.context().reads_as_jsx_container(parent) => !child,
             // An embedded expression's root, which the host's delimiters indent (apps/oxfmt/DIVERGENCES.md#js-in-vue-bitwise-or),
             // but for a pipe chain, which indents its pipes as Prettier does
-            parent if f.context().is_embedded_root(parent) => !self.is_pipe(f),
+            parent if f.context().is_embedded_root(parent) => {
+                !self.is_pipe(f)
+                    && !matches!(self, Self::BinaryExpression(binary) if binary.operator == BinaryOperator::BitwiseOR)
+            }
             // A pipe's left side, laid out as the same code without the pipe
             parent if host_pipe::is_left_of_pipe(self.span(), parent, f) => self
                 .should_not_indent_if_parent_indents(host_pipe::outside_pipe_chain(parent, f), f),
@@ -496,6 +517,9 @@ impl<'a> Format<'a, JsFormatContext<'a>> for BinaryLeftOrRightSide<'a, '_> {
                 let operator_and_right_expression = format_with(|f| {
                     if binary_like_expression.is_pipe(f) {
                         return host_pipe::write_pipe(&right, f);
+                    }
+                    if binary_like_expression.is_vue_filter(f) {
+                        return write!(f, [soft_line_break_or_space(), "| ", &right]);
                     }
                     if binary_like_expression.should_inline_logical_expression() {
                         write!(f, [space(), binary_like_expression.operator(), space()]);

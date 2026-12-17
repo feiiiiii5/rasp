@@ -4,29 +4,29 @@
   "corpus": "prettier tests/format plus tests/fixtures/fmt-parity",
   "againstPrettier": {
     "javascript": {
-      "files": 1065,
-      "matched": 892,
-      "percent": 83.8
+      "files": 1068,
+      "matched": 913,
+      "percent": 85.5
     },
     "typescript": {
-      "files": 658,
-      "matched": 592,
-      "percent": 90
+      "files": 659,
+      "matched": 607,
+      "percent": 92.1
     },
     "css": {
-      "files": 158,
-      "matched": 135,
-      "percent": 85.4
+      "files": 159,
+      "matched": 137,
+      "percent": 86.2
     },
     "scss": {
-      "files": 95,
-      "matched": 72,
-      "percent": 75.8
+      "files": 96,
+      "matched": 80,
+      "percent": 83.3
     },
     "less": {
       "files": 45,
-      "matched": 33,
-      "percent": 73.3
+      "matched": 36,
+      "percent": 80
     },
     "json": {
       "files": 24,
@@ -49,35 +49,13 @@
       "percent": 91.5
     },
     "vue": {
-      "files": 84,
-      "matched": 71,
-      "percent": 84.5
+      "files": 86,
+      "matched": 81,
+      "percent": 94.2
     },
     "graphql": {
       "files": 71,
       "matched": 71,
-      "percent": 100
-    }
-  },
-  "againstBiome": {
-    "javascript": {
-      "files": 881,
-      "matched": 880,
-      "percent": 99.9
-    },
-    "typescript": {
-      "files": 614,
-      "matched": 613,
-      "percent": 99.8
-    },
-    "css": {
-      "files": 114,
-      "matched": 114,
-      "percent": 100
-    },
-    "json": {
-      "files": 9,
-      "matched": 9,
       "percent": 100
     }
   }

@@ -61,6 +61,34 @@ pub(super) fn write_program<'a>(
     }
 }
 
+fn is_vue_event_binding_function_or_member(expression: &Expression<'_>) -> bool {
+    match expression {
+        Expression::TSAsExpression(cast) => {
+            is_vue_event_binding_function_or_member(&cast.expression)
+        }
+        Expression::TSSatisfiesExpression(cast) => {
+            is_vue_event_binding_function_or_member(&cast.expression)
+        }
+        Expression::TSNonNullExpression(non_null) => {
+            is_vue_event_binding_function_or_member(&non_null.expression)
+        }
+        Expression::TSTypeAssertion(cast) => {
+            is_vue_event_binding_function_or_member(&cast.expression)
+        }
+        Expression::ParenthesizedExpression(paren) => {
+            is_vue_event_binding_function_or_member(&paren.expression)
+        }
+        Expression::FunctionExpression(_)
+        | Expression::ArrowFunctionExpression(_)
+        | Expression::StaticMemberExpression(_)
+        | Expression::ComputedMemberExpression(_)
+        | Expression::PrivateFieldExpression(_) => true,
+        Expression::ChainExpression(chain) => chain.expression.is_member_expression(),
+        Expression::Identifier(identifier) => identifier.name != "undefined",
+        _ => false,
+    }
+}
+
 /// How `program`'s top-level statements end under `semicolons` (and `semi`).
 fn top_level_semicolons(
     program: &Program<'_>,
@@ -79,6 +107,13 @@ fn top_level_semicolons(
                 }
                 _ => TopLevelSemicolons::AsOptions,
             }
+        }
+        ProgramSemicolons::MarksStatements
+            if let [Statement::ExpressionStatement(statement)] = program.body.as_slice()
+                && program.directives.is_empty()
+                && !is_vue_event_binding_function_or_member(&statement.expression) =>
+        {
+            TopLevelSemicolons::Omitted(statement.span)
         }
         // Under `semi: false`, the program writes the top level's `;` (`FormatSeparatedStatements`)
         ProgramSemicolons::MarksStatements

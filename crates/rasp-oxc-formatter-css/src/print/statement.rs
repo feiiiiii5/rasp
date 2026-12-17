@@ -385,13 +385,7 @@ pub(super) fn write_declaration_until<'a>(
     // Printed as written, as Prettier does, with a `//`, a Less merge marker or a line break inside it
     // (a comment starting a line after the `:` or alone on its line keeps it, and so does a second pass);
     // otherwise its block comments are spaced (DIVERGENCES.md#declaration-colon-comments)
-    let verbatim_between = trimmed_between != ":"
-        && (decl.less_property_merge.is_some()
-            || trimmed_between.contains('\n')
-            || f.context()
-                .comments()
-                .iter_before(between_upper)
-                .any(|c| c.inline && c.span.start >= name_span.end));
+    let verbatim_between = trimmed_between != ":";
     // The value starts the next line after a `//`, and after a block comment ending its source line
     // (`BlockCommentAfter::Space`)
     let between_breaks = trimmed_between != ":"
@@ -523,7 +517,14 @@ pub(super) fn write_declaration_until<'a>(
         } else if decl.value_is_raw && is_custom_property {
             // Text the typed grammar could not read (`--z: */;`, `--x: 1px !foo;`, // Scss `--x: // (\n);`):
             // verbatim in every variant (DIVERGENCES.md#custom-property-raw-verbatim).
-            value::write_verbatim_value(Span::new(value_start, value_end), f);
+            if value_text.contains('{') && !value_text.contains("/*") {
+                value::flush_value_comments(value_start, f);
+                let normalized = normalize_custom_property_braces(value_text);
+                write!(f, text(f.allocator().alloc_str(&normalized)));
+                value::claim_comments_in(Span::new(value_start, value_end), f);
+            } else {
+                value::write_verbatim_value(Span::new(value_start, value_end), f);
+            }
         } else {
             // Typed values, plus a normal property's raw `<any-value>` fallback:
             // the spec says that value is component values,
@@ -680,6 +681,80 @@ fn write_custom_property_block<'a>(value_text: &'a str, f: &mut CssFormatter<'_,
         }
     });
     write!(f, ["{", indent(&body), hard_line_break(), "}"]);
+}
+
+fn normalize_custom_property_braces(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    let mut depth = 0usize;
+    let mut chars = value.chars().peekable();
+    let mut pending_space = false;
+    while let Some(c) = chars.next() {
+        if depth == 0 {
+            if c == '{' {
+                depth += 1;
+                pending_space = false;
+            }
+            out.push(c);
+            if c == '"' || c == '\'' {
+                copy_string(c, &mut chars, &mut out);
+            }
+            continue;
+        }
+        match c {
+            ' ' | '\t' | '\n' | '\r' => pending_space = true,
+            '{' => {
+                if pending_space && !out.ends_with('{') {
+                    out.push(' ');
+                }
+                pending_space = false;
+                depth += 1;
+                out.push(c);
+            }
+            '}' => {
+                pending_space = false;
+                depth -= 1;
+                out.push(c);
+            }
+            ':' | ',' | ';' => {
+                pending_space = false;
+                out.push(c);
+                while chars.peek().is_some_and(char::is_ascii_whitespace) {
+                    chars.next();
+                }
+                if chars.peek().is_some_and(|&next| next != '}') {
+                    out.push(' ');
+                }
+            }
+            _ => {
+                if pending_space && !out.ends_with('{') {
+                    out.push(' ');
+                }
+                pending_space = false;
+                out.push(c);
+                if c == '"' || c == '\'' {
+                    copy_string(c, &mut chars, &mut out);
+                }
+            }
+        }
+    }
+    out
+}
+
+fn copy_string(
+    quote: char,
+    chars: &mut std::iter::Peekable<std::str::Chars<'_>>,
+    out: &mut String,
+) {
+    while let Some(c) = chars.next() {
+        out.push(c);
+        if c == '\\' {
+            if let Some(escaped) = chars.next() {
+                out.push(escaped);
+            }
+        } else if c == quote {
+            break;
+        }
+    }
 }
 
 /// First `:` outside `/* ... */` comments, or None.

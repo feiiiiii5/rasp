@@ -1198,8 +1198,13 @@ fn is_first_in_statement(
         Some((AstNodes::ArrowFunctionExpression(_), _)) => {
             mode == FirstInStatementMode::ExpressionStatementOrArrow
         }
-        Some((AstNodes::ExportDefaultDeclaration(_), _)) => {
+        Some((AstNodes::ExportDefaultDeclaration(export), _)) => {
             mode == FirstInStatementMode::ExpressionOrExportDefault
+                && (export.declaration.span() == span
+                    || !export
+                        .declaration
+                        .as_expression()
+                        .is_some_and(crate::print::export_default_needs_wrapping_parens))
         }
         _ => false,
     }

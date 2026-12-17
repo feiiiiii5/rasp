@@ -25,6 +25,80 @@ use crate::{
 
 use super::FormatWrite;
 
+pub fn export_default_needs_wrapping_parens(expression: &Expression<'_>) -> bool {
+    let mut current = expression;
+    let mut depth = 0;
+    let mut parent_is_postfix = false;
+    loop {
+        if parent_is_postfix
+            && matches!(
+                current,
+                Expression::BinaryExpression(_)
+                    | Expression::LogicalExpression(_)
+                    | Expression::ConditionalExpression(_)
+                    | Expression::SequenceExpression(_)
+                    | Expression::TSAsExpression(_)
+                    | Expression::TSSatisfiesExpression(_)
+            )
+        {
+            return false;
+        }
+        parent_is_postfix = matches!(
+            current,
+            Expression::CallExpression(_)
+                | Expression::TaggedTemplateExpression(_)
+                | Expression::StaticMemberExpression(_)
+                | Expression::ComputedMemberExpression(_)
+                | Expression::PrivateFieldExpression(_)
+                | Expression::ChainExpression(_)
+        );
+        let next = match current {
+            Expression::FunctionExpression(_) | Expression::ClassExpression(_) => {
+                return depth > 0;
+            }
+            Expression::CallExpression(call) => {
+                if matches!(
+                    call.callee.without_parentheses(),
+                    Expression::FunctionExpression(_) | Expression::ClassExpression(_)
+                ) {
+                    return false;
+                }
+                &call.callee
+            }
+            Expression::TaggedTemplateExpression(tagged) => {
+                if matches!(
+                    tagged.tag.without_parentheses(),
+                    Expression::FunctionExpression(_) | Expression::ClassExpression(_)
+                ) {
+                    return false;
+                }
+                &tagged.tag
+            }
+            Expression::StaticMemberExpression(member) => &member.object,
+            Expression::ComputedMemberExpression(member) => &member.object,
+            Expression::PrivateFieldExpression(member) => &member.object,
+            Expression::BinaryExpression(binary) => &binary.left,
+            Expression::LogicalExpression(logical) => &logical.left,
+            Expression::ConditionalExpression(conditional) => &conditional.test,
+            Expression::SequenceExpression(sequence) => &sequence.expressions[0],
+            Expression::TSAsExpression(cast) => &cast.expression,
+            Expression::TSSatisfiesExpression(cast) => &cast.expression,
+            Expression::TSNonNullExpression(non_null) => &non_null.expression,
+            Expression::ParenthesizedExpression(paren) => &paren.expression,
+            Expression::ChainExpression(chain) => match &chain.expression {
+                ChainElement::CallExpression(call) => &call.callee,
+                ChainElement::StaticMemberExpression(member) => &member.object,
+                ChainElement::ComputedMemberExpression(member) => &member.object,
+                ChainElement::PrivateFieldExpression(member) => &member.object,
+                ChainElement::TSNonNullExpression(_) => return false,
+            },
+            _ => return false,
+        };
+        current = next;
+        depth += 1;
+    }
+}
+
 fn format_export_keyword_with_class_decorators<'a>(
     span: Span,
     keyword: &'static str,
@@ -129,7 +203,11 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, ExportDefaultDeclaration<'a>> {
             f,
         );
 
-        if declaration.is_expression() {
+        if let Some(expression) = declaration.as_ref().as_expression()
+            && export_default_needs_wrapping_parens(expression)
+        {
+            write!(f, ["(", declaration, ")", OptionalSemicolon]);
+        } else if declaration.is_expression() {
             let content_end = semicolon_terminated_expression_content_end(
                 f,
                 declaration.as_ref().to_expression(),

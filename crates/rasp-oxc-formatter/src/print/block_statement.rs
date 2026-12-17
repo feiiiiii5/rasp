@@ -4,7 +4,8 @@ use oxc_ast::ast::*;
 use super::FormatWrite;
 use crate::{
     ast_nodes::{AstNode, AstNodes},
-    formatter::prelude::*,
+    format_args,
+    formatter::{prelude::*, trivia::FormatLeadingComments},
     utils::is_dropped_statement,
     write,
 };
@@ -31,6 +32,24 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, BlockStatement<'a>> {
         }
         write!(f, "}");
     }
+}
+
+pub fn write_block_with_first_comments<'a>(
+    block: &AstNode<'_, 'a, BlockStatement<'a>>,
+    f: &mut JsFormatter<'_, 'a>,
+) -> bool {
+    let first_comments = f.context().comments().comments_before(block.span.start);
+    if first_comments.is_empty() {
+        return false;
+    }
+    let comments = FormatLeadingComments::Comments(first_comments);
+    if is_empty_block(&block.body) {
+        let dangling = format_dangling_comments(block.span);
+        write!(f, ["{", block_indent(&format_args!(comments, dangling)), "}"]);
+    } else {
+        write!(f, ["{", block_indent(&format_args!(comments, block.body())), "}"]);
+    }
+    true
 }
 
 pub fn is_empty_block(block: &[Statement<'_>]) -> bool {

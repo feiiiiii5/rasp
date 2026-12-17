@@ -1,13 +1,3 @@
-//! NOTE: This printer deliberately stays on Prettier 3.8-style expansion (one member per line with leading `|`)
-//! and will probably NOT follow Prettier 3.9's fit-to-width rewrite
-//! (prettier#18827: collapse when it fits).
-//!
-//! Not final yet, but that is the working assumption:
-//! the per-member layout is the diff-friendly output, and the rewrite is still contested upstream (prettier#19733, open).
-//! The hold is DIVERGENCES.md#union-annotation-flat-retry (annotation and alias positions).
-//! The remaining `typescript/union/**` conformance failures are that cluster plus the documented comment-placement divergences.
-//! Current plan: intersection types unify INTO this printer's layout (see the NOTE in `intersection_type.rs`).
-
 use oxc_allocator::ArenaVec;
 use oxc_ast::ast::*;
 use oxc_formatter_core::SourceText;
@@ -195,17 +185,9 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSUnionType<'a>> {
             }
         };
 
+        let leading_soft_line_break_or_space = should_indent && before_pipe_comments.is_empty();
         let types = format_with(|f| {
-            let leading_soft_line_break_or_space = should_indent && before_pipe_comments.is_empty();
-
-            let separator = format_with(|f| {
-                if leading_soft_line_break_or_space {
-                    write!(f, [soft_line_break_or_space()]);
-                }
-                write!(f, [token("|"), space()]);
-            });
-
-            write!(f, [if_group_breaks(&separator)]);
+            write!(f, [if_group_breaks(&format_args!(token("|"), space()))]);
 
             format_union_types(&types, suppressed_node_span, false, f);
         });
@@ -216,7 +198,16 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSUnionType<'a>> {
             // type Some = B & (C | A) & D
             // ```
             if self.needs_parentheses(f) {
-                return write!(f, [indent(&types), soft_line_break()]);
+                return write!(
+                    f,
+                    [
+                        indent(&format_args!(
+                            leading_soft_line_break_or_space.then(soft_line_break),
+                            types
+                        )),
+                        soft_line_break()
+                    ]
+                );
             }
 
             let is_inside_complex_tuple_type = match self.parent() {
@@ -264,6 +255,8 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSUnionType<'a>> {
                 [
                     breaks_before_comments.then(soft_line_break),
                     FormatLeadingComments::Comments(before_pipe_comments),
+                    (leading_soft_line_break_or_space && !self.needs_parentheses(f))
+                        .then(soft_line_break_or_space),
                     group(&content)
                 ]
             );

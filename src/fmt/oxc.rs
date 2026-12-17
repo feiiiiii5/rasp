@@ -336,6 +336,7 @@ const fn expression(layout: ExpressionLayout) -> ExpressionRoot {
         reads_as_statements: false,
         in_parens: false,
         host_suffix: 0,
+        vue_filters: false,
     }
 }
 
@@ -386,10 +387,12 @@ fn vue_root(part: JsInVueTemplate) -> (JsRoot, JsEmbeddedIn) {
     let root = match part {
         JsInVueTemplate::Interpolation => JsRoot::Expression(ExpressionRoot {
             ends_at_double_brace: true,
+            vue_filters: true,
             ..expression(ExpressionLayout::Bare)
         }),
         JsInVueTemplate::Binding { tailwind_classes } => JsRoot::Expression(ExpressionRoot {
             tailwind_classes,
+            vue_filters: true,
             ..expression(ExpressionLayout::Hug { literals: true })
         }),
         JsInVueTemplate::Expression {

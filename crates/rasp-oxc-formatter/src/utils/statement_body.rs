@@ -6,7 +6,10 @@ use crate::{
     ast_nodes::{AstNode, AstNodeKind, AstNodes},
     formatter::{
         JsFormatContext, JsFormatter, JsFormatterExt as _,
-        prelude::{empty_line, format_once, hard_line_break, soft_line_indent_or_space, space},
+        prelude::{
+            empty_line, expand_parent, format_once, hard_line_break, soft_line_indent_or_space,
+            space,
+        },
         trivia::{FormatCommentBeforeContent, FormatLeadingComments, FormatTrailingComments},
     },
     print::semicolon::write_suppressed_statement,
@@ -39,12 +42,44 @@ use crate::{
 /// the printer coalesces consecutive spaces and drops them at a line start.
 pub fn write_head_body_separator(body_start: u32, f: &mut JsFormatter<'_, '_>) {
     let comments = f.context().comments().comments_before(body_start);
-    if comments.first().is_some_and(Comment::preceded_by_newline) {
+    if comments
+        .first()
+        .is_some_and(|comment| comment.preceded_by_newline() || comment.is_multiline_block())
+    {
         write!(f, hard_line_break());
     } else {
         write!(f, space());
     }
     FormatLeadingComments::Comments(comments).fmt(f);
+}
+
+pub fn write_head_body_separator_moving_into_body(
+    body_start: u32,
+    moves_into_body: impl Fn(&Comment) -> bool,
+    f: &mut JsFormatter<'_, '_>,
+) {
+    let comments = f.context().comments().comments_before(body_start);
+    let outer_len = comments.iter().position(moves_into_body).unwrap_or(comments.len());
+    let outer = &comments[..outer_len];
+    if outer.first().is_some_and(Comment::preceded_by_newline) {
+        write!(f, hard_line_break());
+    } else {
+        write!(f, space());
+    }
+    FormatLeadingComments::Comments(outer).fmt(f);
+}
+
+pub fn write_body_first_comments(body_start: u32, f: &mut JsFormatter<'_, '_>) {
+    let comments = f.context().comments().comments_before(body_start);
+    FormatLeadingComments::Comments(comments).fmt(f);
+}
+
+pub fn has_body_first_comments(body_start: u32, f: &JsFormatter<'_, '_>) -> bool {
+    !f.context().comments().comments_before(body_start).is_empty()
+}
+
+pub fn is_own_line_or_end_of_line_comment(comment: &Comment) -> bool {
+    comment.preceded_by_newline() || comment.followed_by_newline()
 }
 
 /// Prints `node` with its generic trailing pass suppressed, then its trailing
@@ -233,8 +268,10 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatStatementBody<'a, '_> {
         if let AstNodeKind::EmptyStatement(empty) = &kind {
             // The `;` IS the body (content), so the head-body separator applies before it too;
             // without comments no separator is written (`while (x);`).
-            if f.context().comments().has_comment_before(empty.span.start) {
-                write_head_body_separator(empty.span.start, f);
+            let comments = f.context().comments().comments_before(empty.span.start);
+            if !comments.is_empty() {
+                write!(f, space());
+                FormatLeadingComments::Comments(comments).fmt(f);
             }
             write!(f, empty);
         } else if let AstNodeKind::BlockStatement(block) = &kind {
@@ -243,6 +280,20 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatStatementBody<'a, '_> {
         } else if self.force_space {
             write!(f, [space(), self.body]);
         } else {
+            let body_span = self.body.span();
+            let consequent_has_trailing_line_comment = matches!(
+                self.body.parent(),
+                AstNodes::IfStatement(if_stmt)
+                    if if_stmt.consequent.span() == body_span
+                        && if_stmt.alternate.as_ref().is_some_and(|alternate| {
+                            f.comments()
+                                .all_comments_in_range(body_span.end, alternate.span().start)
+                                .any(|comment| comment.is_line() && !comment.preceded_by_newline())
+                        })
+            );
+            if consequent_has_trailing_line_comment {
+                write!(f, expand_parent());
+            }
             write!(
                 f,
                 [soft_line_indent_or_space(&format_once(|f| {

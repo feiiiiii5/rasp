@@ -1,0 +1,12 @@
+a {
+  padding/* before colon */ : /* after colon */ 10px;
+}
+
+$my-list:
+  'foo', // explains foo
+  'bar'; // explains bar
+
+$my-map: (
+  'foo': 1, // explains foo
+  'bar': 2, // explains bar
+);

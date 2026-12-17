@@ -7,6 +7,7 @@ use oxc_span::GetSpan;
 use crate::{
     Semicolons, TrailingSeparator,
     ast_nodes::{AstNode, AstNodes},
+    format_args,
     formatter::{
         prelude::*,
         separated::FormatSeparatedIter,
@@ -34,7 +35,10 @@ use crate::{
         },
         is_keyword_property_key,
         object::{format_property_key, should_preserve_quote},
-        statement_body::write_head_body_separator,
+        statement_body::{
+            has_body_first_comments, is_own_line_or_end_of_line_comment, write_body_first_comments,
+            write_head_body_separator_moving_into_body,
+        },
         suppressed::write_suppressed_content,
     },
     write,
@@ -54,7 +58,9 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, ClassBody<'a>> {
             f.context_mut().push_quote_needed(quote_needed);
         }
 
-        write!(f, ["{", block_indent(&self.body()), "}"]);
+        let body_start = self.span.start;
+        let first_comments = format_with(|f| write_body_first_comments(body_start, f));
+        write!(f, ["{", block_indent(&format_args!(first_comments, self.body())), "}"]);
 
         if f.options().quote_properties.is_consistent() {
             f.context_mut().pop_quote_needed();
@@ -470,10 +476,21 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatClass<'a, '_> {
             write!(f, [head, format_heritage_clauses, space()]);
         }
 
-        write_head_body_separator(self.body.span.start, f);
+        write_head_body_separator_moving_into_body(
+            self.body.span.start,
+            is_own_line_or_end_of_line_comment,
+            f,
+        );
 
-        if body.body.is_empty() {
+        if body.body.is_empty() && !has_body_first_comments(self.body.span.start, f) {
             write!(f, ["{", format_dangling_comments(self.span).with_block_indent(), "}"]);
+        } else if body.body.is_empty() {
+            let body_start = self.body.span.start;
+            let comments = format_with(|f| {
+                write_body_first_comments(body_start, f);
+                format_dangling_comments(self.span).fmt(f);
+            });
+            write!(f, ["{", block_indent(&comments), "}"]);
         } else {
             body.fmt(f);
         }

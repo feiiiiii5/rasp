@@ -66,8 +66,16 @@ pub fn value_kind(t: &Tree<'_>, element: NodeId, attribute: &Attribute<'_>) -> O
     let name = attribute.name.slice(source);
     let AttributeKind::Vue(directive) = &attribute.kind else {
         // `slot-scope`, `setup` and `vars` are plain attributes (apps/oxfmt/DIVERGENCES.md#js-in-vue-removed-attributes-as-written)
-        return (name == "generic" && t.is_sfc_block(element) && t.tag(element) == "script")
-            .then_some(Value::Fragment(JsInVueTemplate::ScriptGeneric));
+        let is_sfc_block = |tag: &str| t.is_sfc_block(element) && t.tag(element) == tag;
+        return match name {
+            "generic" if is_sfc_block("script") => {
+                Some(Value::Fragment(JsInVueTemplate::ScriptGeneric))
+            }
+            "slot-scope" => Some(Value::Fragment(JsInVueTemplate::SlotProps)),
+            "setup" if is_sfc_block("script") => Some(Value::Fragment(JsInVueTemplate::SlotProps)),
+            "vars" if is_sfc_block("style") => Some(Value::Fragment(JsInVueTemplate::SlotProps)),
+            _ => None,
+        };
     };
     // Tailwind classes (`Tree::tailwind`): a bound one without modifiers, a listed directive as written
     let tailwind = t.tailwind();

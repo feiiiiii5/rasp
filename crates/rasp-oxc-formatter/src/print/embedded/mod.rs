@@ -64,19 +64,6 @@ pub fn check_root(
     root: JsRoot,
     embedded_in: JsEmbeddedIn,
 ) -> Result<bool, OxcDiagnostic> {
-    let inlines_code = embedded_in.inlines_code;
-    // A host that inlines the code needs a line comment it ends in closed, or it comments out what follows there.
-    // Unclosed, the comment runs up to the code's end
-    if inlines_code
-        && program
-            .comments
-            .last()
-            .is_some_and(|comment| comment.is_line() && comment.span.end as usize == source.end)
-    {
-        return Err(OxcDiagnostic::error(
-            "A line comment ends the code without a line break; the code is preserved as-is",
-        ));
-    }
     // A line comment among the comments after the code's last token (`a // c⏎/* d */` too) makes it print on its own lines,
     // so a line break closes it again before what the host puts after it
     let mut end = source.end;

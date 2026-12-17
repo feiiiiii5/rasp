@@ -11,10 +11,13 @@ use crate::{
     write,
 };
 
-use super::FormatWrite;
+use super::{FormatWrite, block_statement::write_block_with_first_comments};
 use crate::utils::{
     format_node_without_trailing_comments::FormatNodeWithoutTrailingComments,
-    statement_body::{write_comments_between_blocks, write_head_body_separator},
+    statement_body::{
+        is_own_line_or_end_of_line_comment, write_comments_between_blocks,
+        write_head_body_separator, write_head_body_separator_moving_into_body,
+    },
 };
 
 impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TryStatement<'a>> {
@@ -24,8 +27,14 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TryStatement<'a>> {
         let finalizer = self.finalizer();
 
         write!(f, "try");
-        write_head_body_separator(block.span.start, f);
-        write_block_before_keyword(&block, handler.is_some() || finalizer.is_some(), f);
+        write_head_body_separator_moving_into_body(
+            block.span.start,
+            is_own_line_or_end_of_line_comment,
+            f,
+        );
+        if !write_block_with_first_comments(&block, f) {
+            write_block_before_keyword(&block, handler.is_some() || finalizer.is_some(), f);
+        }
 
         if let Some(handler) = handler {
             write!(f, space());
@@ -36,11 +45,27 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TryStatement<'a>> {
             let previous_end = handler.map_or(block.span().end, |handler| handler.span().end);
             let before_keyword =
                 f.context().comments().comments_before_character(previous_end, b'f');
+            let head_has_comments =
+                f.context().comments().comments_before(finalizer.span.start).len()
+                    > before_keyword.len();
+            let kept_len = if head_has_comments {
+                before_keyword.len()
+            } else {
+                before_keyword
+                    .iter()
+                    .position(is_own_line_or_end_of_line_comment)
+                    .unwrap_or(before_keyword.len())
+            };
             // The pending space is dropped at a line start and coalesced otherwise
-            write_comments_between_blocks(before_keyword, f);
+            write_comments_between_blocks(&before_keyword[..kept_len], f);
             write!(f, [space(), "finally"]);
-            write_head_body_separator(finalizer.span.start, f);
-            write!(f, finalizer);
+            if kept_len < before_keyword.len() {
+                write!(f, space());
+                write_block_with_first_comments(&finalizer, f);
+            } else {
+                write_head_body_separator(finalizer.span.start, f);
+                write!(f, finalizer);
+            }
         }
     }
 }
@@ -61,15 +86,33 @@ where
 impl<'a> FormatWrite<'a> for AstNode<'_, 'a, CatchClause<'a>> {
     fn write(&self, f: &mut JsFormatter<'_, 'a>) {
         let leading_comments = f.context().comments().comments_before(self.span.start);
-        if write_comments_between_blocks(leading_comments, f) {
+        let block = self.body();
+        let head_has_comments =
+            f.context().comments().comments_before(block.span.start).len() > leading_comments.len();
+        let kept_len = if head_has_comments {
+            leading_comments.len()
+        } else {
+            leading_comments
+                .iter()
+                .position(is_own_line_or_end_of_line_comment)
+                .unwrap_or(leading_comments.len())
+        };
+        if write_comments_between_blocks(&leading_comments[..kept_len], f) {
             write!(f, space());
         }
 
-        write!(f, ["catch", space(), self.param()]);
-
-        let block = self.body();
-        write_head_body_separator(block.span.start, f);
-        write!(f, block);
+        if kept_len < leading_comments.len() {
+            let snapshot = f.context().comments().snapshot();
+            f.context_mut().comments_mut().skip_comments_before(self.span.start);
+            write!(f, ["catch", space(), self.param()]);
+            f.context_mut().comments_mut().restore(snapshot);
+            write!(f, space());
+            write_block_with_first_comments(&block, f);
+        } else {
+            write!(f, ["catch", space(), self.param()]);
+            write_head_body_separator(block.span.start, f);
+            write!(f, block);
+        }
     }
 }
 

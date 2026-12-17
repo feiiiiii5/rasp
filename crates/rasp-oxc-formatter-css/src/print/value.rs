@@ -744,9 +744,36 @@ pub(super) fn flush_line_comment_after_comma(comma_start: u32, f: &mut CssFormat
     let comma_end = comma_start + 1;
     let source = f.context().source_text();
     let run_end = line_comment_run_end(comma_end, f.context().comments().iter_remaining(), source);
-    if let Some(run_end) = run_end {
+    if let Some(run_end) = run_end
+        && !is_followed_by_list_item(run_end, source)
+    {
         flush_same_line_comments(comma_end, run_end, f);
     }
+}
+
+fn is_followed_by_list_item(position: u32, source: SourceText<'_>) -> bool {
+    let rest = source.as_str().as_bytes();
+    let mut i = position as usize;
+    while i < rest.len() {
+        match rest[i] {
+            b' ' | b'\t' | b'\n' | b'\r' => i += 1,
+            b'/' if rest.get(i + 1) == Some(&b'/') => {
+                while i < rest.len() && rest[i] != b'\n' {
+                    i += 1;
+                }
+            }
+            b'/' if rest.get(i + 1) == Some(&b'*') => {
+                i += 2;
+                while i + 1 < rest.len() && !(rest[i] == b'*' && rest[i + 1] == b'/') {
+                    i += 1;
+                }
+                i += 2;
+            }
+            b')' | b']' | b'}' | b';' => return false,
+            _ => return true,
+        }
+    }
+    false
 }
 
 /// Emits the comments glued right after `prev_end` (only spaces/tabs between, up to `upper_bound`)

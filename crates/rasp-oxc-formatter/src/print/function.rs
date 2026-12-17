@@ -1,13 +1,17 @@
 use std::ops::Deref;
 
-use oxc_ast::ast::*;
+use oxc_ast::{CommentKind, ast::*};
 
 use super::{
     FormatWrite, arrow_function_expression::FunctionCacheMode, block_statement::is_empty_block,
 };
 use crate::{
-    ast_nodes::AstNode, format_args, formatter::prelude::*, print::semicolon::OptionalSemicolon,
-    utils::statement_body::write_head_body_separator, write,
+    ast_nodes::AstNode,
+    format_args,
+    formatter::{prelude::*, trivia::FormatLeadingComments},
+    print::semicolon::OptionalSemicolon,
+    utils::statement_body::write_head_body_separator_moving_into_body,
+    write,
 };
 
 impl<'a> FormatWrite<'a> for AstNode<'_, 'a, Function<'a>> {
@@ -116,14 +120,27 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatFunction<'a, '_> {
 
 impl<'a> FormatWrite<'a> for AstNode<'_, 'a, FunctionBody<'a>> {
     fn write(&self, f: &mut JsFormatter<'_, 'a>) {
-        write_head_body_separator(self.span.start, f);
+        write_head_body_separator_moving_into_body(
+            self.span.start,
+            |comment| comment.kind == CommentKind::Line,
+            f,
+        );
+        let inner = f.context().comments().comments_before(self.span.start);
 
         let statements = self.statements();
         let directives = self.directives();
-        if is_empty_block(&statements) && directives.is_empty() {
+        let body_is_empty = is_empty_block(&statements) && directives.is_empty();
+        if inner.is_empty() && body_is_empty {
             write!(f, ["{", format_dangling_comments(self.span).with_block_indent(), "}"]);
+        } else if body_is_empty {
+            let comments = format_with(|f| {
+                FormatLeadingComments::Comments(inner).fmt(f);
+                format_dangling_comments(self.span).fmt(f);
+            });
+            write!(f, ["{", block_indent(&comments), "}"]);
         } else {
-            write!(f, ["{", block_indent(&format_args!(directives, statements)), "}"]);
+            let comments = FormatLeadingComments::Comments(inner);
+            write!(f, ["{", block_indent(&format_args!(comments, directives, statements)), "}"]);
         }
     }
 }

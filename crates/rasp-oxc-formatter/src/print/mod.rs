@@ -12,6 +12,7 @@ mod class;
 mod decorators;
 mod embedded;
 mod export_declarations;
+pub use export_declarations::export_default_needs_wrapping_parens;
 mod function;
 mod function_type;
 mod import_declaration;
@@ -53,7 +54,7 @@ pub use union_type::{
 use cow_utils::CowUtils;
 
 use oxc_allocator::ArenaVec;
-use oxc_ast::ast::*;
+use oxc_ast::{CommentKind, ast::*};
 use oxc_formatter_core::{Format, arena_cow_str};
 use oxc_span::{GetSpan, Span};
 
@@ -87,9 +88,10 @@ use crate::{
             should_preserve_quote_for_enum_member,
         },
         statement_body::{
-            FormatStatementBody, write_comments_between_blocks, write_head_body_separator,
-            write_node_with_terminator, write_node_with_trailing_comments_before,
-            write_trailing_comments_before,
+            FormatStatementBody, has_body_first_comments, is_own_line_or_end_of_line_comment,
+            write_body_first_comments, write_comments_between_blocks, write_head_body_separator,
+            write_head_body_separator_moving_into_body, write_node_with_terminator,
+            write_node_with_trailing_comments_before, write_trailing_comments_before,
         },
         string::{FormatLiteralStringToken, StringLiteralParentKind},
         tailwindcss::{tailwind_context_for_class_list, write_tailwind_string_literal},
@@ -690,7 +692,16 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, DoWhileStatement<'a>> {
             // The block's trailing pass would claim a comment past the `while` keyword;
             // the keyword site splits the comments instead.
             write!(f, "do");
-            write_head_body_separator(body.span().start, f);
+            let head_comments = f.context().comments().comments_before(body.span().start);
+            if !head_comments.is_empty()
+                && head_comments.iter().all(|comment| {
+                    comment.kind == CommentKind::SingleLineBlock && !comment.preceded_by_newline()
+                })
+            {
+                write!(f, [FormatTrailingComments::Comments(head_comments), space()]);
+            } else {
+                write_head_body_separator(body.span().start, f);
+            }
             FormatNodeWithoutTrailingComments(&body).fmt(f);
         } else {
             write!(f, group(&format_args!("do", FormatStatementBody::new(&body))));
@@ -1357,17 +1368,28 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSEnumDeclaration<'a>> {
         }
         let body = self.body();
         write!(f, ["enum", space(), FormatNodeWithoutTrailingComments(&self.id())]);
-        write_head_body_separator(body.span().start, f);
-        write!(f, ["{", body, "}"]);
+        write_head_body_separator_moving_into_body(
+            body.span().start,
+            is_own_line_or_end_of_line_comment,
+            f,
+        );
+        write!(f, "{");
+        body.write(f);
+        write!(f, "}");
     }
 }
 
 impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSEnumBody<'a>> {
     fn write(&self, f: &mut JsFormatter<'_, 'a>) {
-        if self.members().is_empty() {
+        let body_start = self.span().start;
+        let first_comments = format_with(|f| write_body_first_comments(body_start, f));
+        if self.members().is_empty() && !has_body_first_comments(body_start, f) {
             write!(f, format_dangling_comments(self.span()).with_soft_block_indent());
+        } else if self.members().is_empty() {
+            let dangling = format_dangling_comments(self.span());
+            write!(f, block_indent(&format_args!(first_comments, dangling)));
         } else {
-            write!(f, block_indent(&self.members()));
+            write!(f, block_indent(&format_args!(first_comments, self.members())));
         }
     }
 }
@@ -1784,8 +1806,11 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSInterfaceDeclaration<'a>> {
                 write!(f, [&format_args!(format_id, format_extends)]);
             }
 
-            write_head_body_separator(body.span().start, f);
-            // Leading comments are printed by the separator above
+            write_head_body_separator_moving_into_body(
+                body.span().start,
+                is_own_line_or_end_of_line_comment,
+                f,
+            );
             body.write(f);
         });
 
@@ -1797,10 +1822,15 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSInterfaceBody<'a>> {
     fn write(&self, f: &mut JsFormatter<'_, 'a>) {
         write!(f, [space(), "{"]);
 
-        if self.body.is_empty() {
+        let body_start = self.span.start;
+        let first_comments = format_with(|f| write_body_first_comments(body_start, f));
+        if self.body.is_empty() && !has_body_first_comments(body_start, f) {
             write!(f, format_dangling_comments(self.span).with_block_indent());
+        } else if self.body.is_empty() {
+            let dangling = format_dangling_comments(self.span);
+            write!(f, block_indent(&format_args!(first_comments, dangling)));
         } else {
-            write!(f, block_indent(&self.body()));
+            write!(f, block_indent(&format_args!(first_comments, self.body())));
         }
 
         write!(f, "}");
@@ -1965,7 +1995,11 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSExternalModuleDeclaration<'a>> {
             } else {
                 write!(f, FormatNodeWithoutTrailingComments(&id));
             }
-            write_head_body_separator(body.span().start, f);
+            write_head_body_separator_moving_into_body(
+                body.span().start,
+                is_own_line_or_end_of_line_comment,
+                f,
+            );
             write!(f, body);
         } else if let Some(attributes) = attributes {
             write!(f, [attributes, OptionalSemicolon]);
@@ -1996,8 +2030,12 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSNamespaceDeclaration<'a>> {
                 }
                 AstNodeKind::TSModuleBlock(block) => {
                     write!(f, FormatNodeWithoutTrailingComments(&id));
-                    write_head_body_separator(block.span().start, f);
-                    write!(f, block);
+                    write_head_body_separator_moving_into_body(
+                        block.span().start,
+                        is_own_line_or_end_of_line_comment,
+                        f,
+                    );
+                    block.write(f);
                     break;
                 }
                 _ => {
@@ -2017,8 +2055,12 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSGlobalDeclaration<'a>> {
         write!(f, FormatLeadingComments::Comments(comments_before_global));
         let body = self.body();
         write!(f, "global");
-        write_head_body_separator(body.span().start, f);
-        write!(f, body);
+        write_head_body_separator_moving_into_body(
+            body.span().start,
+            is_own_line_or_end_of_line_comment,
+            f,
+        );
+        body.write(f);
     }
 }
 
@@ -2029,14 +2071,25 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSModuleBlock<'a>> {
         let span = self.span();
 
         write!(f, "{");
-        if is_empty_block(&self.body) && directives.is_empty() {
+        let first_comments = format_with(|f| write_body_first_comments(span.start, f));
+        if is_empty_block(&self.body)
+            && directives.is_empty()
+            && !has_body_first_comments(span.start, f)
+        {
             write!(f, [format_dangling_comments(span).with_block_indent()]);
+        } else if is_empty_block(&self.body) && directives.is_empty() {
+            let dangling = format_dangling_comments(span);
+            write!(f, [block_indent(&format_args!(first_comments, dangling))]);
         } else {
             // Use `FormatStatementsWithImports` formatter (instead of generic `AstNode<Vec<Statement>>` impl)
             // so imports inside ambient modules (`declare module "foo" { ... }`) are sorted when sorting is enabled
             write!(
                 f,
-                [block_indent(&format_args!(directives, FormatStatementsWithImports(&body)))]
+                [block_indent(&format_args!(
+                    first_comments,
+                    directives,
+                    FormatStatementsWithImports(&body)
+                ))]
             );
         }
         write!(f, "}");
