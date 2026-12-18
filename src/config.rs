@@ -246,9 +246,11 @@ pub(crate) fn load(start: &Path, explicit: Option<&Path>) -> Result<Loaded> {
     if let Some(path) = explicit {
         let text = std::fs::read_to_string(path)
             .with_context(|| format!("cannot read {}", path.display()))?;
-        let root = path
-            .parent()
-            .map_or_else(|| start.to_path_buf(), Path::to_path_buf);
+        let root = match path.parent() {
+            Some(dir) if dir.as_os_str().is_empty() => PathBuf::from("."),
+            Some(dir) => dir.to_path_buf(),
+            None => start.to_path_buf(),
+        };
         return Ok(Loaded {
             config: Config::parse(&text, path)?,
             root,
@@ -454,6 +456,12 @@ files = ["*.ts"]
         assert!(config.agents.autofix, "autofix defaults on");
         let off = Config::parse("[agents]\nautofix = false", Path::new("x")).unwrap();
         assert!(!off.agents.autofix, "autofix off");
+    }
+
+    #[test]
+    fn a_bare_config_file_name_roots_the_project_in_the_current_directory() {
+        let loaded = super::load(Path::new("/"), Some(Path::new("rasp.toml"))).unwrap();
+        assert_eq!(loaded.root, Path::new("."));
     }
 
     #[test]

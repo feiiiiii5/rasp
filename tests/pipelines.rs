@@ -288,6 +288,22 @@ fn rejects_cycles_unknown_targets_and_bad_definitions() {
 }
 
 #[test]
+fn config_given_as_a_bare_file_name_runs_from_the_current_directory() {
+    let dir = repo();
+    let root = dir.path();
+    write(
+        root,
+        "rasp2.toml",
+        "[tasks.hello]\nrun = \"echo hi > out.txt\"\n",
+    );
+    drop(ok(
+        root,
+        &["run", "hello", "--config", "rasp2.toml", "--no-cache"],
+    ));
+    assert_eq!(read(root, "out.txt"), "hi\n");
+}
+
+#[test]
 fn builtin_steps_feed_ci_reports_and_github_annotations() {
     let dir = repo();
     let root = dir.path();
