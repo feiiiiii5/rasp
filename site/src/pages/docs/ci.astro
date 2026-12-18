@@ -1,5 +1,12 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import { reference } from "../../data/site";
+
+const tag = `v${reference.version}`;
+
+const initOutput = `$ rasp init --ci github
+.github/workflows/rasp.yml: runs \`rasp run ci\` on pull requests and pushes to main
+.gitignore: added .rasp/cache/`;
 
 const workflow = `name: rasp
 
@@ -18,91 +25,254 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: pulkitxm/rasp@main
+      - uses: pulkitxm/rasp@${tag}
         with:
+          version: ${tag}
           pipeline: ci`;
 
-const reusable = `jobs:
+const reusableOutput = `jobs:
   rasp:
-    uses: pulkitxm/rasp/.github/workflows/rasp.yml@main
+    uses: pulkitxm/rasp/.github/workflows/rasp.yml@${tag}
     with:
-      pipeline: ci
-      args: --affected=origin/main`;
+      pipeline: release
+      version: ${tag}`;
 
-const matrix = `    strategy:
+const affected = `      - uses: pulkitxm/rasp@${tag}
+        with:
+          version: ${tag}
+          args: --affected=origin/\${{ github.base_ref || 'main' }}`;
+
+const changedTask = `[tasks.changed]
+step = "check"
+args = ["--changed", "origin/main"]
+
+[pipelines.pr]
+tasks = ["changed", "fmt", "lint"]`;
+
+const junit = `      - uses: pulkitxm/rasp@${tag}
+        with:
+          version: ${tag}
+          args: --report junit=reports/rasp.xml --report markdown=reports/summary.md
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rasp-reports
+          path: reports/`;
+
+const sarif = `permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  rasp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pulkitxm/rasp@${tag}
+        with:
+          version: ${tag}
+          args: --report sarif=rasp.sarif
+      - if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: rasp.sarif`;
+
+const installOnly = `      - uses: pulkitxm/rasp@${tag}
+        with:
+          version: ${tag}
+          run: false
+      - run: rasp check --changed origin/main --deny-warnings
+      - run: rasp env check .env.example`;
+
+const matrix = `jobs:
+  rasp:
+    strategy:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: \${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
-      - uses: pulkitxm/rasp@main
+      - uses: pulkitxm/rasp@${tag}
         with:
-          version: v0.2.0
-          pipeline: release
-          args: --report junit=rasp.xml`;
+          version: ${tag}`;
 
 const gitlab = `rasp:
-  image: ghcr.io/pulkitxm/rasp
+  image: node:22
+  variables:
+    RASP_VERSION: ${tag}
+  before_script:
+    - apt-get update && apt-get install -y xz-utils
+    - curl -fsSL https://rasp.pulkit.page/install.sh | sh
+    - export PATH="$HOME/.rasp/bin:$PATH"
   script:
     - rasp run ci --report junit=rasp.xml --report gitlab=gl-code-quality.json
   cache:
     key: rasp
-    paths: [.rasp/cache]
+    paths:
+      - .rasp/cache
   artifacts:
     when: always
     reports:
       junit: rasp.xml
       codequality: gl-code-quality.json`;
 
-const sarif = `      - uses: pulkitxm/rasp@main
-        with:
-          args: --report sarif=rasp.sarif
-      - if: always()
-        uses: github/codeql-action/upload-sarif@v3
-        with:
-          sarif_file: rasp.sarif`;
+const generic = `curl -fsSL https://rasp.pulkit.page/install.sh | sh
+export PATH="$HOME/.rasp/bin:$PATH"
+rasp run ci --report junit=rasp.xml`;
+
+const summary = `### rasp pipeline \`ci\` failed
+
+3 tasks in 214ms, 3 failed
+
+| Task | Status | Time | Findings |
+| --- | --- | --- | --- |
+| \`check\` | **failed** | 80ms | 2 |
+| \`fmt\` | **failed** | 93ms | 0 |
+| \`lint\` | **failed** | 150ms | 1 |`;
+
+const annotations = `::group::check failed
+✗ check failed, exit 1, 80ms
+  web/src/bad.ts:2:1: error [conflict-markers] merge conflict marker
+::endgroup::
+...
+::error file=web/src/bad.ts,line=2,col=1,endLine=2,endColumn=13,title=rasp conflict-markers::merge conflict marker`;
 ---
-<Docs title="CI" description="Run rasp pipelines in CI with the rasp GitHub Action, a reusable workflow, JUnit, SARIF and GitLab Code Quality reports.">
+<Docs title="CI" description="Run rasp in CI: the rasp GitHub Action, the reusable workflow, GitLab and other systems, reports, caching and pull request scoping.">
   <h1>CI</h1>
-  <p class="lead">Run a <a href="/docs/pipelines/">rasp pipeline</a> in CI with one step. Inside GitHub Actions findings become annotations on the pull request diff and the run is summarised in the job summary; other systems read JUnit, SARIF or GitLab Code Quality reports.</p>
+  <p class="lead">rasp runs the same <a href="/docs/pipelines/">pipeline</a> in CI that you run locally. On GitHub Actions one generated workflow installs a verified rasp release, restores the task cache, runs the pipeline, and turns findings into annotations on the pull request. On other systems you install the binary and read JUnit, SARIF or GitLab Code Quality reports.</p>
 
-  <h2>Set up GitHub Actions</h2>
-  <pre><code>rasp init --ci github</code></pre>
-  <p>This writes <code>.github/workflows/rasp.yml</code> and adds <code>.rasp/cache/</code> to <code>.gitignore</code>. <code>--pipeline NAME</code> picks the pipeline, <code>--reusable</code> calls the reusable workflow instead, and <code>--force</code> replaces an existing file. The workflow looks like this:</p>
+  <h2>GitHub Actions in two minutes</h2>
+  <ol class="steps">
+    <li>Make sure the pipeline passes locally. With no configuration, <code>rasp run</code> runs <code>rasp check</code>, <code>rasp fmt --check</code> and <code>rasp lint</code>.</li>
+    <li>Generate the workflow from the repository root with <code>rasp init --ci github</code>.</li>
+    <li>Commit <code>.github/workflows/rasp.yml</code> and <code>.gitignore</code>, push, and open a pull request.</li>
+  </ol>
+  <pre><code>{initOutput}</code></pre>
+  <p>The workflow it writes runs on every pull request and on pushes to <code>main</code>:</p>
   <pre><code>{workflow}</code></pre>
+  <p>Both the action and the release it installs are pinned to the rasp version that wrote the file, so CI runs the same rasp you ran locally. <code>fetch-depth: 0</code> fetches the full history so <code>--changed</code> and <code>--affected</code> can compare with other branches. rasp also adds <code>.rasp/cache/</code> to <code>.gitignore</code> unless it is already there.</p>
+  <table>
+    <thead><tr><th>Flag</th><th>Default</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>--ci github</code></td><td>none</td><td>Write <code>.github/workflows/rasp.yml</code>. GitHub is the only provider.</td></tr>
+      <tr><td><code>--pipeline &lt;PIPELINE&gt;</code></td><td><code>ci</code></td><td>The task or pipeline the workflow runs.</td></tr>
+      <tr><td><code>--reusable</code></td><td>off</td><td>Call the reusable workflow instead of the action.</td></tr>
+      <tr><td><code>--force</code></td><td>off</td><td>Replace an existing <code>rasp.yml</code>. Without it, rasp refuses and exits <code>2</code>.</td></tr>
+    </tbody>
+  </table>
 
-  <h2>The rasp action</h2>
-  <p><code>pulkitxm/rasp</code> is a composite action. It downloads the release built for the runner's OS and architecture (Linux and macOS on x64 and ARM64, Windows), verifies it against the release's <code>SHA256SUMS</code>, puts it on <code>PATH</code>, restores <code>.rasp/cache</code> with <code>actions/cache</code> so unchanged tasks are skipped, and runs <code>rasp run</code>.</p>
+  <h2>What the job shows</h2>
+  <p>When <code>GITHUB_ACTIONS</code> is set, <code>rasp run</code> changes its output on its own. You do not need a flag:</p>
+  <ul>
+    <li>Each task's log is wrapped in a collapsible <code>::group::</code> in the job log.</li>
+    <li>Every finding from a built-in step becomes an error or warning annotation on the changed line of the pull request.</li>
+    <li>Each failed task gets an error annotation titled <code>rasp task &lt;id&gt; failed</code> with the last 20 lines of its log.</li>
+    <li>A markdown table of tasks, status, time and finding count is appended to the job summary, with the findings in a collapsed block.</li>
+  </ul>
+  <p>For a file with a leftover merge conflict marker, the job log holds:</p>
+  <pre><code>{annotations}</code></pre>
+  <p>and the job summary holds:</p>
+  <pre><code>{summary}</code></pre>
+  <p>Commands run on their own behave the same way: <code>rasp check</code> defaults to <code>--format github</code> inside GitHub Actions.</p>
+
+  <h2 id="the-rasp-action">The rasp action</h2>
+  <p><code>pulkitxm/rasp</code> is a composite action with three steps:</p>
+  <ol>
+    <li>Install: download the release archive for the runner (Linux x64 and ARM64, macOS x64 and ARM64, Windows), check it against the release's <code>SHA256SUMS</code>, and put <code>rasp</code> on <code>PATH</code>. A runner without a matching release fails with an error annotation.</li>
+    <li>Cache: restore and save <code>.rasp/cache</code> with <code>actions/cache</code>. The key is <code>rasp-&lt;os&gt;-&lt;pipeline&gt;-&lt;version&gt;-&lt;sha&gt;</code>, falling back to the newest entry for the same OS, pipeline and version, then for the same OS and pipeline.</li>
+    <li>Run: <code>rasp run &lt;pipeline&gt; &lt;args&gt;</code> in <code>working-directory</code>. The step fails when the run exits non-zero.</li>
+  </ol>
   <table>
     <thead><tr><th>Input</th><th>Default</th><th>Meaning</th></tr></thead>
     <tbody>
-      <tr><td><code>pipeline</code></td><td><code>ci</code></td><td>Task or pipeline to run</td></tr>
-      <tr><td><code>args</code></td><td></td><td>Extra <code>rasp run</code> arguments, such as <code>--affected=origin/main</code> or <code>--report junit=rasp.xml</code></td></tr>
-      <tr><td><code>version</code></td><td><code>latest</code></td><td>Release tag to install</td></tr>
-      <tr><td><code>working-directory</code></td><td><code>.</code></td><td>Where to run</td></tr>
-      <tr><td><code>cache</code></td><td><code>true</code></td><td>Restore and save <code>.rasp/cache</code></td></tr>
-      <tr><td><code>run</code></td><td><code>true</code></td><td><code>false</code> only installs rasp for later steps</td></tr>
-      <tr><td><code>binary</code></td><td></td><td>Use an existing rasp binary instead of downloading one</td></tr>
+      <tr><td><code>version</code></td><td><code>latest</code></td><td>Release to install, such as <code>{tag}</code>. A value without a leading <code>v</code> gets one.</td></tr>
+      <tr><td><code>pipeline</code></td><td><code>ci</code></td><td>Task or pipeline to run.</td></tr>
+      <tr><td><code>args</code></td><td>empty</td><td>Extra <code>rasp run</code> arguments, split on spaces, such as <code>--affected=origin/main</code> or <code>--report junit=rasp.xml</code>.</td></tr>
+      <tr><td><code>working-directory</code></td><td><code>.</code></td><td>Directory to run in. The cache path follows it.</td></tr>
+      <tr><td><code>cache</code></td><td><code>true</code></td><td>Restore and save <code>.rasp/cache</code>.</td></tr>
+      <tr><td><code>run</code></td><td><code>true</code></td><td>Set to <code>false</code> to only install rasp for later steps.</td></tr>
+      <tr><td><code>binary</code></td><td>empty</td><td>Copy this rasp binary instead of downloading a release.</td></tr>
+      <tr><td><code>repository</code></td><td><code>pulkitxm/rasp</code></td><td>Repository to download releases from, for a fork or mirror.</td></tr>
     </tbody>
   </table>
-  <p>Outputs are <code>version</code> and <code>path</code>. Pin <code>version</code> for reproducible runs:</p>
+  <p>The action has two outputs: <code>version</code>, the installed rasp version, and <code>path</code>, the full path to the binary.</p>
+
+  <h2>The reusable workflow</h2>
+  <p><code>rasp init --ci github --reusable</code> calls <code>pulkitxm/rasp/.github/workflows/rasp.yml</code> instead of the action. The workflow checks out the repository without persisting credentials and runs the action for you, so your file shrinks to one job:</p>
+  <pre><code>{reusableOutput}</code></pre>
+  <table>
+    <thead><tr><th>Input</th><th>Default</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>pipeline</code></td><td><code>ci</code></td><td>Task or pipeline to run.</td></tr>
+      <tr><td><code>version</code></td><td><code>latest</code></td><td>rasp release to install.</td></tr>
+      <tr><td><code>args</code></td><td>empty</td><td>Extra <code>rasp run</code> arguments.</td></tr>
+      <tr><td><code>runs-on</code></td><td><code>ubuntu-latest</code></td><td>Runner label.</td></tr>
+      <tr><td><code>working-directory</code></td><td><code>.</code></td><td>Directory to run in.</td></tr>
+      <tr><td><code>fetch-depth</code></td><td><code>0</code></td><td>Git history to fetch. Keep <code>0</code> for <code>--changed</code> and <code>--affected</code>.</td></tr>
+      <tr><td><code>cache</code></td><td><code>true</code></td><td>Restore and save <code>.rasp/cache</code>.</td></tr>
+    </tbody>
+  </table>
+  <p>Use the action when you need extra steps in the same job, such as uploading a report. Use the reusable workflow when rasp is the whole job.</p>
+
+  <h2>Check only what a pull request changes</h2>
+  <p>In a monorepo, pass <code>--affected</code> so workspace tasks run only for the packages the pull request touches and the packages that depend on them, and the built-in steps check only those packages:</p>
+  <pre><code>{affected}</code></pre>
+  <p><code>github.base_ref</code> is the target branch on pull requests; on pushes the expression falls back to <code>main</code>. The comparison needs the base branch in the checkout, which <code>fetch-depth: 0</code> provides.</p>
+  <p><code>--affected</code> needs a monorepo workspace. In a single-package repository, define a pipeline that checks changed files instead and run it with <code>pipeline: pr</code>:</p>
+  <pre><code>{changedTask}</code></pre>
+
+  <h2>Recipes</h2>
+  <p>Keep JUnit and markdown reports as a build artifact, even when the run fails:</p>
+  <pre><code>{junit}</code></pre>
+  <p>Send findings to GitHub code scanning. Uploading SARIF needs the <code>security-events: write</code> permission:</p>
+  <pre><code>{sarif}</code></pre>
+  <p>Install rasp and run single commands yourself:</p>
+  <pre><code>{installOnly}</code></pre>
+  <p>Run on Linux, macOS and Windows. On Windows, <code>run</code> tasks use the <code>sh.exe</code> that ships with Git for Windows on the runner:</p>
   <pre><code>{matrix}</code></pre>
 
-  <h2>Reusable workflow</h2>
-  <pre><code>{reusable}</code></pre>
-  <p>Inputs: <code>pipeline</code>, <code>version</code>, <code>args</code>, <code>runs-on</code>, <code>working-directory</code>, <code>fetch-depth</code> (default 0, so <code>--affected</code> works) and <code>cache</code>.</p>
-
-  <h2>Only what changed</h2>
-  <p><code>--affected=origin/main</code> limits workspace tasks to changed packages and their dependents and passes <code>--affected</code> to the built-in steps. Check out full history with <code>fetch-depth: 0</code>.</p>
-
-  <h2>Code scanning</h2>
-  <pre><code>{sarif}</code></pre>
-
-  <h2>GitLab CI and others</h2>
+  <h2>GitLab CI</h2>
+  <p>Install rasp with the install script, write the JUnit and Code Quality reports, and cache <code>.rasp/cache</code>. The script needs <code>curl</code> and <code>xz</code>, checks the download against <code>SHA256SUMS</code>, installs to <code>~/.rasp/bin</code>, and honors <code>RASP_VERSION</code> to pin a release:</p>
   <pre><code>{gitlab}</code></pre>
-  <p><code>rasp check</code>, <code>rasp env check</code> and <code>rasp schema validate</code> also print <code>--format junit</code>, <code>gitlab</code>, <code>sarif</code> and <code>github</code> directly.</p>
+  <p>GitLab shows the JUnit report in the pipeline's test tab and the Code Quality report in the merge request widget.</p>
 
-  <h2>Pre-commit</h2>
-  <pre><code>rasp --staged</code></pre>
-  <p>Fast enough for a git pre-commit hook: it reads only staged files. See <a href="/docs/hooks/">Git hooks</a>.</p>
+  <h2>Any other CI</h2>
+  <p>Every CI system that can run a shell works the same way: install, then run a pipeline and read the exit code.</p>
+  <pre><code>{generic}</code></pre>
+  <p>Cache the <code>.rasp/cache</code> directory between runs with your provider's cache feature to skip unchanged tasks. <code>RASP_INSTALL_DIR</code> changes where the script installs the binary.</p>
+  <div class="callout"><p>The <code>ghcr.io/pulkitxm/rasp</code> image runs <code>rasp</code> as its entrypoint on a distroless base with no shell or git. It suits one-off commands such as <code>docker run --rm -v "$PWD:/work" ghcr.io/pulkitxm/rasp check</code>, but not pipelines with <code>run</code> tasks or <code>--changed</code>, and not CI systems that need a shell inside the image.</p></div>
+
+  <h2>Reports</h2>
+  <p><code>rasp run --report FORMAT=PATH</code> writes <code>junit</code>, <code>sarif</code>, <code>gitlab</code>, <code>json</code> or <code>markdown</code> after the run, pass or fail, and can repeat. The <a href="/docs/pipelines/#reports">pipelines guide</a> describes each one. Single commands print the same formats to stdout: <code>rasp check</code> takes <code>--format</code> with <code>pretty</code>, <code>compact</code>, <code>json</code>, <code>sarif</code>, <code>github</code>, <code>junit</code> or <code>gitlab</code>.</p>
+
+  <h2>Exit codes</h2>
+  <table>
+    <thead><tr><th>Code</th><th><code>rasp run</code></th><th><code>rasp check</code></th></tr></thead>
+    <tbody>
+      <tr><td><code>0</code></td><td>Every task passed or was cached.</td><td>No errors, and no warnings with <code>--deny-warnings</code>.</td></tr>
+      <tr><td><code>1</code></td><td>At least one task failed.</td><td>Errors were found, or warnings with <code>--deny-warnings</code>.</td></tr>
+      <tr><td><code>2</code></td><td>The run could not start: bad target, invalid <code>rasp.toml</code>, cycle or bad <code>--report</code>.</td><td>rasp could not run, for example on an invalid <code>rasp.toml</code>.</td></tr>
+    </tbody>
+  </table>
+  <p>Warnings never fail a pipeline task. To fail CI on warnings, wrap the step: <code>[tasks.strict]</code> with <code>step = "check"</code> and <code>args = ["--deny-warnings"]</code>.</p>
+
+  <h2>Troubleshooting</h2>
+  <dl>
+    <dt><code>unknown revision</code> or nothing selected with <code>--affected</code></dt>
+    <dd>The base branch is missing from the checkout. Set <code>fetch-depth: 0</code> on <code>actions/checkout</code>.</dd>
+    <dt>Every task runs on every CI run</dt>
+    <dd>Check that the cache step restored an entry, and run <code>rasp plan</code> locally: tasks marked <code>uncached</code> never use the cache.</dd>
+    <dt><code>no rasp release for</code> the runner</dt>
+    <dd>The runner's OS and CPU have no release archive. Build rasp yourself and pass it with the <code>binary</code> input.</dd>
+    <dt>The workflow file already exists</dt>
+    <dd><code>rasp init --ci github</code> refuses to overwrite it. Pass <code>--force</code> to replace it.</dd>
+  </dl>
+
+  <h2>Related</h2>
+  <ul>
+    <li><a href="/docs/pipelines/">Pipelines</a></li>
+    <li><a href="/docs/commands/run/">rasp run</a> and <a href="/docs/commands/init/">rasp init</a></li>
+    <li><a href="/docs/hooks/">Git hooks</a>, to run the same checks before a commit</li>
+    <li><a href="/docs/monorepos/">Monorepos</a></li>
+  </ul>
 </Docs>

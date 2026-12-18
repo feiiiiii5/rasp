@@ -1,82 +1,45 @@
 ---
 import Docs from "../../../layouts/Docs.astro";
 import { commandGuides } from "../../../data/commands";
+import { blocks, inline, plain, slug } from "../../../data/markup";
 import { reference } from "../../../data/site";
-import { biomeOptions, engines, parity, prettierOptions, sources } from "../../../data/fmt";
+
+type Command = { name: string; summary: string; help: string; subcommands: Command[] };
 
 export function getStaticPaths() {
   return reference.commands.map((command) => ({ params: { name: command.name }, props: { command } }));
 }
 
-const { command } = Astro.props;
+const { command } = Astro.props as { command: Command };
 const guide = commandGuides[command.name];
-const related: Record<string, { href: string; label: string }> = {
-  check: { href: "/docs/configuration/", label: "Configuration" },
-  hooks: { href: "/docs/hooks/", label: "Git hooks" },
-  workspaces: { href: "/docs/monorepos/", label: "Monorepos" },
-  new: { href: "/docs/monorepos/", label: "Monorepos" },
-  deadcode: { href: "/docs/deadcode/", label: "Dead code" },
-  i18n: { href: "/docs/i18n/", label: "Translations" },
-  init: { href: "/docs/agents/", label: "Coding agents" },
-  mcp: { href: "/docs/agents/", label: "Coding agents" },
-  hook: { href: "/docs/agents/", label: "Coding agents" },
-  rules: { href: "/docs/rules/", label: "All rules" },
-  explain: { href: "/docs/rules/", label: "All rules" },
-  schema: { href: "/docs/schemas/", label: "Schema validation" },
-  run: { href: "/docs/pipelines/", label: "Pipelines" },
-  plan: { href: "/docs/pipelines/", label: "Pipelines" },
-  tasks: { href: "/docs/pipelines/", label: "Pipelines" },
-  cache: { href: "/docs/pipelines/", label: "Pipelines" },
-  env: { href: "/docs/env/", label: "Env validation" },
-};
-const link = related[command.name];
+const lead = guide?.lead ?? command.summary;
+const flatten = (list: Command[]): Command[] => list.flatMap((sub) => [sub, ...flatten(sub.subcommands)]);
+const subcommands = flatten(command.subcommands);
 ---
-<Docs title={`rasp ${command.name}`} description={command.summary}>
+<Docs title={`rasp ${command.name}`} description={plain(lead).split(". ")[0].replace(/\.$/, "") + "."}>
   <h1>rasp {command.name}</h1>
-  <p class="lead">{guide?.intro ?? command.summary}</p>
-  {guide && (
+  <p class="lead" set:html={inline(lead)} />
+  {guide?.sections.map((section) => (
     <>
-      <h2>Examples</h2>
-      <pre><code>{guide.examples}</code></pre>
+      <h2 id={slug(section.title)}>{section.title}</h2>
+      <Fragment set:html={blocks(section.blocks)} />
     </>
-  )}
-  <h2>Usage</h2>
+  ))}
+  <h2 id="reference">Reference</h2>
+  <p>The help text below is generated from the rasp {reference.version} binary when this site is built.</p>
   <pre><code>{command.help}</code></pre>
-  {command.name === "fmt" && (
+  {subcommands.map((sub) => (
     <>
-      <h2>Engines</h2>
-      <table>
-        <thead><tr><th>Files</th><th>Engine</th></tr></thead>
-        <tbody>{engines.map((row) => <tr><td>{row.files}</td><td><code>{row.engine}</code></td></tr>)}</tbody>
-      </table>
-      <h2>Configuration</h2>
-      <p>Settings are resolved per file from the nearest config, lowest to highest precedence:</p>
-      <ol>{[...sources].reverse().map((source) => <li>{source}</li>)}</ol>
-      <p><code>--config</code> takes a rasp.toml or a Prettier or Biome config that then applies to every file, and <code>--no-config</code> uses the defaults only.</p>
-      <h3>Prettier options</h3>
-      <table>
-        <thead><tr><th>Option</th><th>Supported by</th></tr></thead>
-        <tbody>{prettierOptions.map((row) => <tr><td><code>{row.option}</code></td><td>{row.support}</td></tr>)}</tbody>
-      </table>
-      <h3>Biome formatter options</h3>
-      <table>
-        <thead><tr><th>Option</th><th>Handling</th></tr></thead>
-        <tbody>{biomeOptions.map((row) => <tr><td><code>{row.option}</code></td><td>{row.support}</td></tr>)}</tbody>
-      </table>
-      <p>Python files go straight to <code>ruff format</code>, so every ruff flag works and the output matches ruff exactly. For the other languages, <code>--range START-END</code> (ruff syntax, lines) and <code>--range-start</code>/<code>--range-end</code> (bytes) format the whole file and keep only the changed lines that touch the range, since none of the web engines format a range natively.</p>
-      <h2>Parity</h2>
-      <p>Measured by <code>scripts/fmt-parity.mjs</code> over {parity.corpus}: a file matches when rasp's output is byte for byte what Prettier {parity.prettier} prints with default options, or what Biome {parity.biome} prints with a default biome.json.</p>
-      <table>
-        <thead><tr><th>Language</th><th>Files</th><th>Same as Prettier</th></tr></thead>
-        <tbody>{Object.entries(parity.againstPrettier).map(([language, row]) => <tr><td>{language}</td><td>{row.files}</td><td>{row.percent}%</td></tr>)}</tbody>
-      </table>
-      {parity.againstBiome && (
-        <table>
-          <thead><tr><th>Language</th><th>Files</th><th>Same as Biome</th></tr></thead>
-          <tbody>{Object.entries(parity.againstBiome).map(([language, row]) => <tr><td>{language}</td><td>{row.files}</td><td>{row.percent}%</td></tr>)}</tbody>
-        </table>
-      )}
+      <h3 id={slug(sub.name)}>rasp {sub.name}</h3>
+      <pre><code>{sub.help}</code></pre>
+    </>
+  ))}
+  {guide && guide.related.length > 0 && (
+    <>
+      <h2 id="related">Related</h2>
+      <ul>
+        {guide.related.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      </ul>
     </>
   )}
-  {link && <p>See also: <a href={link.href}>{link.label}</a>.</p>}
 </Docs>

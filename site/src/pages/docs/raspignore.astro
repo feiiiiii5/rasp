@@ -1,20 +1,80 @@
 ---
 import Docs from "../../layouts/Docs.astro";
 ---
-<Docs title=".raspignore" description="Exclude files from rasp with a .raspignore file using gitignore syntax.">
+<Docs title=".raspignore" description="Hide files from rasp without hiding them from git, with a .raspignore file in gitignore syntax.">
   <h1>.raspignore</h1>
-  <p class="lead">A <code>.raspignore</code> file hides paths from rasp without hiding them from git. It uses exactly the same syntax as <code>.gitignore</code>.</p>
-  <pre><code>fixtures/
+  <p class="lead">A <code>.raspignore</code> file hides paths from rasp without hiding them from git. It uses the same syntax as <code>.gitignore</code>, so you can keep fixtures, vendored code and generated files in the repository while rasp skips them.</p>
+
+  <h2>Walkthrough</h2>
+  <ol class="steps">
+    <li>Run <code>rasp</code> and note the findings in files you do not own, such as test fixtures or a vendored library.</li>
+    <li>Create <code>.raspignore</code> at the project root and list those paths, one pattern per line.</li>
+    <li>Run <code>rasp</code> again. The files are gone from the report and from the <code>Checked N files</code> count.</li>
+    <li>Commit <code>.raspignore</code>, so CI and your teammates skip the same files.</li>
+  </ol>
+  <pre><code>{`fixtures/
 *.min.js
 docs/legacy/**
-!docs/legacy/README.md</code></pre>
-  <h2>How files are chosen</h2>
+!docs/legacy/README.md`}</code></pre>
+  <p>This skips the <code>fixtures</code> folder, minified scripts anywhere, and everything under <code>docs/legacy</code> except its README.</p>
+
+  <h2>Syntax</h2>
+  <p>The rules are exactly those of <code>.gitignore</code>:</p>
+  <table>
+    <thead><tr><th>Pattern</th><th>Matches</th></tr></thead>
+    <tbody>
+      <tr><td><code>*.min.js</code></td><td>Any file with that name pattern, at any depth.</td></tr>
+      <tr><td><code>fixtures/</code></td><td>Any folder named <code>fixtures</code> and everything in it. The trailing slash limits the pattern to folders.</td></tr>
+      <tr><td><code>/build.log</code></td><td>Only <code>build.log</code> next to the <code>.raspignore</code> file. A leading slash anchors the pattern.</td></tr>
+      <tr><td><code>docs/legacy/**</code></td><td>Everything under <code>docs/legacy</code>, relative to the <code>.raspignore</code> file.</td></tr>
+      <tr><td><code>!docs/legacy/README.md</code></td><td>Brings back a path that an earlier pattern excluded.</td></tr>
+      <tr><td><code># note</code></td><td>A comment line.</td></tr>
+    </tbody>
+  </table>
+  <p>Like <code>.gitignore</code>, a <code>!</code> pattern cannot bring back a file whose parent folder is excluded: exclude the folder's contents with <code>dir/**</code>, not the folder with <code>dir/</code>, when you want exceptions inside it.</p>
+
+  <h2>Nested files</h2>
+  <p>A <code>.raspignore</code> applies to its own folder and everything below it, and you can place one in any folder. Patterns in a nested file are relative to that folder. A package in a monorepo can carry its own <code>.raspignore</code> next to its code.</p>
+  <pre><code>{`# packages/api/.raspignore
+generated/
+openapi.json`}</code></pre>
+
+  <h2>How rasp chooses files</h2>
+  <p>When a command walks the project, a file is skipped if any of these apply:</p>
   <ul>
-    <li>Files ignored by <code>.gitignore</code>, <code>.git/info/exclude</code> and <code>.ignore</code> are skipped, inside or outside a git repository.</li>
-    <li><code>.raspignore</code> files apply to their own directory and everything below it, and can be nested.</li>
-    <li>Hidden files such as <code>.github/workflows</code> are checked; <code>.git</code> itself is not.</li>
-    <li>Build and dependency directories such as <code>node_modules</code>, <code>target</code>, <code>dist</code> and <code>build</code> are always skipped, and so are <code>site-packages</code> and any Python virtualenv (a folder holding <code>pyvenv.cfg</code>), whatever it is named.</li>
-    <li>Binary files and files that are not valid UTF-8 are skipped.</li>
+    <li>It is ignored by <code>.gitignore</code>, <code>.git/info/exclude</code>, <code>.ignore</code> or <code>.raspignore</code>. These are read even outside a git repository. Your global git excludes file is not read.</li>
+    <li>It matches <a href="/docs/configuration/#files"><code>files.exclude</code></a> in <code>rasp.toml</code>.</li>
+    <li>It sits inside a build or dependency folder: <code>node_modules</code>, <code>target</code>, <code>dist</code>, <code>build</code>, <code>out</code>, <code>.next</code>, <code>.nuxt</code>, <code>.svelte-kit</code>, <code>.turbo</code>, <code>.vercel</code>, <code>.output</code>, <code>coverage</code>, <code>vendor</code>, <code>__pycache__</code>, <code>.venv</code>, <code>venv</code>, <code>.mypy_cache</code>, <code>.ruff_cache</code>, <code>.pytest_cache</code>, <code>.tox</code>, <code>.git</code>, <code>.terraform</code>, <code>.gradle</code>, <code>Pods</code>, <code>.expo</code>, <code>.astro</code>, <code>.cache</code>, <code>.parcel-cache</code>, <code>storybook-static</code> or <code>bower_components</code>, or in <code>site-packages</code> or a Python virtualenv of any name (a folder holding <code>pyvenv.cfg</code>).</li>
   </ul>
-  <p>For globs that belong with the rest of your settings, use <a href="/docs/configuration/"><code>files.exclude</code></a> in <code>rasp.toml</code> instead.</p>
+  <p><code>rasp check</code> and <code>rasp spell</code> also never read lockfiles, minified files, source maps, snapshots, binary files and files that are not valid UTF-8. Hidden files such as <code>.github/workflows/ci.yml</code> are checked.</p>
+  <p>A file you name on the command line, as in <code>rasp check fixtures/a.ts</code>, is checked even when <code>.gitignore</code> or <code>.raspignore</code> would skip it. <code>files.exclude</code> still applies to it.</p>
+
+  <h2>Which commands read it</h2>
+  <table>
+    <thead><tr><th>Command</th><th>Honors .raspignore</th></tr></thead>
+    <tbody>
+      <tr><td><a href="/docs/commands/check/">rasp check</a>, <a href="/docs/commands/spell/">rasp spell</a></td><td>Yes.</td></tr>
+      <tr><td><a href="/docs/commands/fmt/">rasp fmt</a></td><td>Yes for every language except Python. Python files go to ruff, which walks the project itself; exclude them in ruff's own settings.</td></tr>
+      <tr><td><a href="/docs/commands/grep/">rasp grep</a>, <a href="/docs/commands/files/">rasp files</a>, <a href="/docs/commands/loc/">rasp loc</a></td><td>Yes, next to the tool's own ignore files (<code>.rgignore</code>, <code>.fdignore</code>, <code>.tokeignore</code>). <code>--no-ignore-dot</code> or <code>--no-ignore</code> turns it off, as with the original tools.</td></tr>
+      <tr><td><a href="/docs/commands/lint/">rasp lint</a></td><td>No. The linting engines choose their own files, so configure excludes in their settings.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>.raspignore or files.exclude</h2>
+  <p>Both skip files. Use <code>.raspignore</code> when you think of the rule as "these files are not ours", especially when it is nested in a package. Use <code>files.exclude</code> in <code>rasp.toml</code> when the excludes belong with the rest of your settings, or when a parent config should share them. To skip a single line, use a <a href="/docs/configuration/#suppressing"><code>rasp-ignore</code> comment</a> instead, and to turn off one rule for some paths, an <a href="/docs/configuration/#overrides"><code>[[overrides]]</code> entry</a>.</p>
+
+  <h2>Troubleshooting</h2>
+  <dl>
+    <dt>A file is still reported</dt>
+    <dd>Check that the pattern is relative to the folder of the <code>.raspignore</code> file, and that the command you run reads it (see the table above).</dd>
+    <dt>A negated pattern does not bring a file back</dt>
+    <dd>The parent folder is excluded as a whole. Change <code>dir/</code> to <code>dir/**</code> so the folder itself stays visible.</dd>
+  </dl>
+
+  <h2>Related</h2>
+  <ul>
+    <li><a href="/docs/configuration/">Configuration</a></li>
+    <li><a href="/docs/commands/check/">rasp check</a></li>
+    <li><a href="/docs/monorepos/">Monorepos</a></li>
+  </ul>
 </Docs>

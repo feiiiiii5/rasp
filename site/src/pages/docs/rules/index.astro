@@ -3,23 +3,83 @@ import Docs from "../../../layouts/Docs.astro";
 import { reference } from "../../../data/site";
 
 const label = (value: string) => (value === "warn" ? "warning" : value);
+const fixable = reference.rules.filter((rule) => rule.fixable).length;
 ---
-<Docs title="Rules" description="Every native rasp rule with its default levels and autofix support.">
+<Docs title="Rules" description="Every native rasp rule, its level in each preset, whether it autofixes and how to configure it.">
   <h1>Rules</h1>
-  <p class="lead">rasp ships {reference.rules.length} native rules. Each page is generated from <code>rasp rules --json</code> and <code>rasp explain</code>.</p>
+  <p class="lead">rasp ships {reference.rules.length} native rules that <a href="/docs/commands/check/">rasp check</a> runs over every text file in the project, whatever the language. {fixable} of them fix themselves with <code>rasp --fix</code>. This page lists them all and explains how levels, presets, overrides and suppressions fit together.</p>
+
+  <h2>All rules</h2>
+  <p>The levels come from <code>rasp rules --json</code> when this site is built. Click a rule for what it flags, an example, how to fix it and its options.</p>
   <table>
-    <thead><tr><th>Rule</th><th>recommended</th><th>strict</th><th></th><th>Summary</th></tr></thead>
+    <thead><tr><th>Rule</th><th>recommended</th><th>strict</th><th>Autofix</th><th>What it does</th></tr></thead>
     <tbody>
       {reference.rules.map((rule) => (
         <tr>
           <td><a href={`/docs/rules/${rule.id}/`}><code>{rule.id}</code></a></td>
           <td>{label(rule.recommended)}</td>
           <td>{label(rule.strict)}</td>
-          <td>{rule.fixable && <span class="badge fix">fix</span>}</td>
+          <td>{rule.fixable ? "yes" : "no"}</td>
           <td>{rule.summary}</td>
         </tr>
       ))}
     </tbody>
   </table>
-  <p>Change any level in <a href="/docs/configuration/"><code>rasp.toml</code></a>, or add your own regex rules under <code>[[custom]]</code>.</p>
+
+  <h2>Levels and presets</h2>
+  <p>Every rule runs at one of three levels. <code>error</code> findings make <code>rasp check</code> exit with code 1. <code>warn</code> findings are printed but only fail the run with <code>--deny-warnings</code>. <code>off</code> rules do not run.</p>
+  <p>A preset sets the starting level of every rule. Pick it with <code>preset</code> at the top of <code>rasp.toml</code>:</p>
+  <dl>
+    <dt><code>recommended</code></dt>
+    <dd>The default. Catches problems that are almost always mistakes, such as secrets, conflict markers and broken JSON, and warns on hygiene issues like trailing whitespace. Rules that are a matter of taste, such as <code>no-comments</code> and <code>todo-comments</code>, are off.</dd>
+    <dt><code>strict</code></dt>
+    <dd>Turns almost every rule into an error. <code>max-lines</code>, <code>todo-comments</code> and <code>no-smart-quotes</code> become warnings.</dd>
+    <dt><code>none</code></dt>
+    <dd>Every rule starts off. Turn on only the ones you want under <code>[rules]</code>.</dd>
+  </dl>
+  <p>A level under <code>[rules]</code> always wins over the preset, and an <code>[[overrides]]</code> entry that matches a file wins over both.</p>
+  <pre><code>{`preset = "strict"
+
+[rules]
+no-comments = "off"
+max-lines = { level = "warn", max = 1200 }
+
+[[overrides]]
+files = ["tests/**", "scripts/**"]
+rules = { debug-leftovers = "off" }`}</code></pre>
+
+  <h2>Options</h2>
+  <p>Four rules take options. Write the rule as a table with <code>level</code> and the option:</p>
+  <table>
+    <thead><tr><th>Rule</th><th>Option</th><th>Default</th></tr></thead>
+    <tbody>
+      <tr><td><a href="/docs/rules/max-lines/"><code>max-lines</code></a></td><td><code>max</code>, lines per file</td><td><code>800</code></td></tr>
+      <tr><td><a href="/docs/rules/max-file-size/"><code>max-file-size</code></a></td><td><code>max_bytes</code>, bytes per file</td><td><code>1048576</code></td></tr>
+      <tr><td><a href="/docs/rules/no-comments/"><code>no-comments</code></a></td><td><code>allow</code>, regular expressions for comments to keep</td><td>none</td></tr>
+      <tr><td><a href="/docs/rules/debug-leftovers/"><code>debug-leftovers</code></a></td><td><code>allow_paths</code>, path prefixes where debug calls are fine</td><td>none</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Fixing</h2>
+  <p><code>rasp --fix</code> applies every safe fix in place, checks the file again and prints what is left. Only the rules marked as autofix above change files. Combine it with <code>--rule</code> to fix one kind of problem at a time:</p>
+  <pre><code>rasp --fix --rule trailing-whitespace</code></pre>
+
+  <h2>Suppressing a finding</h2>
+  <p>A comment containing <code>rasp-ignore</code> silences the rules named after it on that line. <code>rasp-ignore-next-line</code> silences them on the next line. Name several rules with spaces or commas between them, or name none to silence every rule on that line.</p>
+  <pre><code>{`const sample = "  ";  // rasp-ignore trailing-whitespace
+# rasp-ignore-next-line todo-comments, no-comments
+# TODO keep this marker for the demo`}</code></pre>
+
+  <h2>Custom rules</h2>
+  <p>For project-specific patterns, add your own regex rules under <code>[[custom]]</code> in <code>rasp.toml</code>. They report as <code>custom/&lt;id&gt;</code> and can be fixable. See <a href="/docs/configuration/#custom">Configuration</a>.</p>
+
+  <h2>Engine rules</h2>
+  <p>The rules on this page are rasp's own. <a href="/docs/commands/lint/">rasp lint</a> and <a href="/docs/commands/spell/">rasp spell</a> report findings from bundled engines, named with a prefix like <code>sqruff/LT01</code> or <code>shellcheck/SC2086</code>. Their levels go in the same <code>[rules]</code> table, either one rule at a time or for a whole family such as <code>sqruff = "warn"</code>. See <a href="/docs/configuration/#rules">Configuration</a>.</p>
+
+  <h2>Related</h2>
+  <ul>
+    <li><a href="/docs/commands/check/">rasp check</a></li>
+    <li><a href="/docs/commands/rules/">rasp rules</a> and <a href="/docs/commands/explain/">rasp explain</a></li>
+    <li><a href="/docs/configuration/">Configuration</a></li>
+  </ul>
 </Docs>

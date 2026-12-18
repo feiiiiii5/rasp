@@ -4,40 +4,104 @@ import { reference } from "../../data/site";
 
 const level = (value: string) => (value === "warn" ? "warning" : value);
 ---
-<Docs title="Configuration" description="Configure rasp with rasp.toml: presets, rule levels, options, overrides, custom rules and agent settings.">
+<Docs title="Configuration" description="Configure rasp with rasp.toml: presets, rule levels and options, file excludes, overrides, custom rules, nested configs and every command's own table.">
   <h1>Configuration</h1>
-  <p class="lead">rasp works with no configuration. To change it, add a <code>rasp.toml</code> (or <code>.rasp.toml</code>) at the project root. Unknown keys are rejected, so typos fail loudly.</p>
+  <p class="lead">rasp works with no configuration at all. When you want to change it, add a <code>rasp.toml</code> at the project root. One file holds the settings of every command: rule levels for <code>rasp check</code>, formatter options, hooks, tasks, translations and audits. Unknown keys are rejected, so a typo fails loudly instead of being ignored.</p>
 
-  <h2>A complete example</h2>
-  <pre><code>preset = "strict"
+  <h2>From zero to a tuned config</h2>
+  <ol class="steps">
+    <li>Run <code>rasp</code> with no config. It uses the recommended preset, which reports real mistakes as errors and hygiene problems as warnings.</li>
+    <li>Create <code>rasp.toml</code> next to your <code>.git</code> folder and choose a preset: <code>preset = "recommended"</code> to start gently, or <code>preset = "strict"</code> to make almost everything an error.</li>
+    <li>Change single rules under <code>[rules]</code>, for example <code>no-em-dash = "error"</code> or <code>todo-comments = "off"</code>.</li>
+    <li>Keep generated or vendored files out with <code>[files] exclude</code>, or with a <a href="/docs/raspignore/"><code>.raspignore</code></a> file.</li>
+    <li>Relax rules where they do not fit, such as debug calls in tests, with an <code>[[overrides]]</code> entry.</li>
+    <li>Add project-specific checks as <code>[[custom]]</code> regex rules.</li>
+    <li>Run <code>rasp</code> again. Each change takes effect on the next run; there is nothing to reload.</li>
+  </ol>
+  <p>Put together, a config for a TypeScript and Python app looks like this:</p>
+  <pre><code>{`preset = "strict"
 
 [files]
-exclude = ["fixtures/**", "*.snap"]
+exclude = ["fixtures/**", "*.generated.ts", "**/legacy/**"]
 
 [rules]
-no-em-dash = "error"
-todo-comments = "off"
-max-lines = {"{"} level = "warn", max = 1200 {"}"}
+no-comments = "off"
+todo-comments = "warn"
+max-lines = { level = "warn", max = 1200 }
+debug-leftovers = { level = "error", allow_paths = ["scripts/"] }
+"sqruff/LT01" = "off"
 
 [[overrides]]
 files = ["tests/**"]
-rules = {"{"} debug-leftovers = "off" {"}"}
+rules = { debug-leftovers = "off", max-lines = "off" }
 
 [[custom]]
 id = "no-lodash"
-pattern = "from ['\"]lodash['\"]"
-message = "import the function from lodash-es instead"
+pattern = "from ['\\"]lodash['\\"]"
+message = "import from lodash-es instead"
 files = ["src/**/*.ts"]
-level = "error"
+replace = "from \\"lodash-es\\""
 
 [agents]
-autofix = true</code></pre>
+autofix = true`}</code></pre>
 
-  <h2>preset</h2>
-  <p>The starting level for every rule. <code>recommended</code> is the default, <code>strict</code> turns almost everything into an error, and <code>none</code> starts with every rule off so you can enable rules one by one.</p>
+  <h2>Where rasp looks</h2>
+  <p>rasp reads <code>rasp.toml</code>, or <code>.rasp.toml</code> if you prefer a hidden file. When both exist in one directory, <code>rasp.toml</code> wins.</p>
+  <ul>
+    <li>The search starts in the directory you run rasp from and walks up through the parents.</li>
+    <li>It stops at the first directory that contains <code>.git</code>, so a config above your repository is never read.</li>
+    <li>Every config found on the way is merged, the nearest one winning. A config with <code>root = true</code> stops the search, so nothing above it applies.</li>
+    <li>The directory of the nearest config is the project root. Paths in the output and all globs in the config are relative to it.</li>
+    <li><code>--config path/to/rasp.toml</code> skips the search, reads only that file and makes its directory the root.</li>
+  </ul>
+  <div class="callout warn"><p>Config is chosen by the directory you run rasp in, not file by file. Running <code>rasp</code> at the repository root reads only the root config, even for files inside a package that has its own <code>rasp.toml</code>. Run rasp inside the package to use its config, or express per-folder differences with <code>[[overrides]]</code> in the root config.</p></div>
 
-  <h2>rules</h2>
-  <p>Set a rule to <code>"error"</code>, <code>"warn"</code> or <code>"off"</code>. Rules with options take a table with <code>level</code> plus the options. The levels below come straight from <code>rasp rules --json</code>.</p>
+  <h3>Nested configs in a monorepo</h3>
+  <p>A package config inherits from every config above it up to the repository root. Tables merge key by key, so a package can change one rule and keep the rest:</p>
+  <pre><code>{`# rasp.toml at the repository root
+preset = "recommended"
+
+[rules]
+todo-comments = "warn"
+
+# packages/api/rasp.toml
+[rules]
+todo-comments = "error"`}</code></pre>
+  <p>Running <code>rasp</code> inside <code>packages/api</code> reports TODO markers as errors there and keeps every other root setting. Add <code>root = true</code> to the package config to ignore the root config completely.</p>
+  <p>Most arrays are replaced by the nearer config. These are combined instead, parent entries first: <code>overrides</code>, <code>custom</code>, <code>files.exclude</code>, <code>fmt.overrides</code>, <code>schema.mappings</code>, <code>schema.rules</code> and <code>i18n.exclude</code>. Inherited globs are still matched against the nearest config's directory, so a root pattern like <code>packages/api/gen/**</code> does not match inside <code>packages/api</code>; write such patterns in the package config.</p>
+
+  <h3>Invalid config</h3>
+  <p>A config that does not parse, or has a key rasp does not know, stops every command with exit code 2 and names the accepted keys:</p>
+  <pre><code>{`rasp: invalid config /work/shop/rasp.toml: unknown field \`nope\`, expected one of \`$schema\`, \`root\`, \`preset\`, \`files\`, \`rules\`, \`overrides\`, \`custom\`, \`agents\`, \`fmt\`, \`loc\`, \`lint\`, \`hooks\`, \`tasks\`, \`pipelines\`, \`env\`, \`schema\`, \`i18n\`, \`audit\``}</code></pre>
+  <p>A <code>[[custom]]</code> rule with an invalid regular expression is rejected the same way.</p>
+
+  <h2>Top-level keys</h2>
+  <table>
+    <thead><tr><th>Key</th><th>Type</th><th>What it sets</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#preset"><code>preset</code></a></td><td>string</td><td>Starting level of every native rule.</td></tr>
+      <tr><td><a href="#root"><code>root</code></a></td><td>boolean</td><td>Stop inheriting from configs above this one.</td></tr>
+      <tr><td><a href="#files"><code>[files]</code></a></td><td>table</td><td>Files to leave out of every command that walks the project.</td></tr>
+      <tr><td><a href="#rules"><code>[rules]</code></a></td><td>table</td><td>Levels and options of native rules and engine rules.</td></tr>
+      <tr><td><a href="#overrides"><code>[[overrides]]</code></a></td><td>array of tables</td><td>Rule levels for files that match globs.</td></tr>
+      <tr><td><a href="#custom"><code>[[custom]]</code></a></td><td>array of tables</td><td>Your own regex rules.</td></tr>
+      <tr><td><a href="#agents"><code>[agents]</code></a></td><td>table</td><td>How the coding agent hooks behave.</td></tr>
+      <tr><td><code>$schema</code></td><td>string</td><td>Accepted and ignored, for editors that read it.</td></tr>
+      <tr><td><a href="#command-tables"><code>[fmt]</code>, <code>[lint]</code>, <code>[loc]</code>, <code>[hooks]</code>, <code>[tasks]</code>, <code>[pipelines]</code>, <code>[env]</code>, <code>[schema]</code>, <code>[i18n]</code>, <code>[audit]</code></a></td><td>tables</td><td>Settings of one command each.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="preset">preset</h2>
+  <p>The level every native rule starts at before <code>[rules]</code> and <code>[[overrides]]</code> apply.</p>
+  <dl>
+    <dt><code>"recommended"</code></dt>
+    <dd>The default. Errors for real mistakes, warnings for hygiene, and taste rules such as <code>no-comments</code> off.</dd>
+    <dt><code>"strict"</code></dt>
+    <dd>Almost every rule is an error; <code>max-lines</code>, <code>todo-comments</code> and <code>no-smart-quotes</code> are warnings.</dd>
+    <dt><code>"none"</code></dt>
+    <dd>Every native rule is off. Enable the ones you want under <code>[rules]</code>.</dd>
+  </dl>
+  <p>The levels of each rule in each preset, from <code>rasp rules --json</code>:</p>
   <table>
     <thead><tr><th>Rule</th><th>recommended</th><th>strict</th><th>Autofix</th></tr></thead>
     <tbody>
@@ -52,24 +116,120 @@ autofix = true</code></pre>
     </tbody>
   </table>
 
-  <h2>files.exclude</h2>
-  <p>Glob patterns to skip, relative to the project root. rasp already honors <code>.gitignore</code> and <a href="/docs/raspignore/"><code>.raspignore</code></a>, and never enters common build and dependency directories such as <code>node_modules</code>, <code>target</code>, <code>dist</code>, <code>build</code>, <code>.next</code>, <code>vendor</code>, <code>site-packages</code> and Python virtualenvs of any name.</p>
+  <h2 id="root">root</h2>
+  <p><code>root = true</code> makes this config the last one rasp reads while walking up. Use it in a package or a vendored project that should not inherit the repository's settings. It defaults to <code>false</code>.</p>
 
-  <h2>overrides</h2>
-  <p>An array of tables. Each applies its <code>rules</code> to files matching any of its <code>files</code> globs. Later overrides win.</p>
+  <h2 id="files">files</h2>
+  <dl>
+    <dt><code>exclude</code></dt>
+    <dd>A list of globs, relative to the project root, for files to skip.</dd>
+  </dl>
+  <table>
+    <thead><tr><th>Pattern</th><th>Skips</th></tr></thead>
+    <tbody>
+      <tr><td><code>"*.generated.ts"</code></td><td>Matching file names at any depth, because the pattern has no slash.</td></tr>
+      <tr><td><code>"fixtures/**"</code></td><td>Everything under <code>fixtures</code> at the root.</td></tr>
+      <tr><td><code>"src/gen"</code></td><td>The path <code>src/gen</code> and everything under it. A path with a slash and no wildcard covers the folder's contents too.</td></tr>
+      <tr><td><code>"**/legacy/**"</code></td><td>Everything under any folder named <code>legacy</code>, at any depth.</td></tr>
+    </tbody>
+  </table>
+  <pre><code>{`[files]
+exclude = ["fixtures/**", "*.generated.ts", "src/gen", "**/legacy/**"]`}</code></pre>
+  <div class="callout"><p>A bare name such as <code>"legacy"</code> matches files named <code>legacy</code>, not the contents of a folder with that name. Write <code>"**/legacy/**"</code> or a <code>.raspignore</code> line <code>legacy/</code> to skip a folder.</p></div>
+  <p>These come on top of what rasp always skips: anything matched by <code>.gitignore</code>, <code>.ignore</code> or <a href="/docs/raspignore/"><code>.raspignore</code></a>, and build and dependency folders such as <code>node_modules</code>, <code>target</code>, <code>dist</code>, <code>build</code>, <code>out</code>, <code>.next</code>, <code>coverage</code>, <code>vendor</code>, <code>__pycache__</code>, <code>site-packages</code> and Python virtualenvs of any name.</p>
 
-  <h2>custom</h2>
-  <p>Project-specific regex rules. Each needs an <code>id</code>, a <code>pattern</code> and a <code>message</code>. <code>files</code> limits it to matching globs, <code>level</code> defaults to <code>error</code>, and an optional <code>replace</code> string makes the rule fixable with <code>--fix</code>. Invalid patterns are reported when the config loads.</p>
+  <h2 id="rules">rules</h2>
+  <p>Each key is a rule id. The value is a level, <code>"error"</code>, <code>"warn"</code> or <code>"off"</code>, or a table with <code>level</code> and the rule's options. A level here beats the preset.</p>
+  <pre><code>{`[rules]
+no-em-dash = "error"
+todo-comments = "off"
+max-lines = { level = "warn", max = 1200 }
+max-file-size = { level = "error", max_bytes = 262144 }
+no-comments = { level = "error", allow = ["^// keep:"] }
+debug-leftovers = { level = "error", allow_paths = ["scripts/"] }`}</code></pre>
+  <p>Four native rules take options: <a href="/docs/rules/max-lines/"><code>max-lines</code></a> (<code>max</code>, default 800), <a href="/docs/rules/max-file-size/"><code>max-file-size</code></a> (<code>max_bytes</code>, default 1048576), <a href="/docs/rules/no-comments/"><code>no-comments</code></a> (<code>allow</code>, regular expressions) and <a href="/docs/rules/debug-leftovers/"><code>debug-leftovers</code></a> (<code>allow_paths</code>, path prefixes).</p>
+  <h3>Engine rules</h3>
+  <p>The same table sets levels for findings that <a href="/docs/commands/lint/">rasp lint</a> reports in rasp's own format, which are named with an engine prefix such as <code>sqruff/LT01</code>, <code>shellcheck/SC2086</code> or <code>hadolint/DL3008</code>. Quote ids that contain a slash. A bare prefix sets a whole family, and an exact id beats its family. Engine findings are errors unless you set them otherwise.</p>
+  <pre><code>{`[rules]
+sqruff = "warn"
+"sqruff/LT01" = "off"
+"shellcheck/SC2086" = "off"`}</code></pre>
+  <p>Python and JavaScript linting run ruff and oxlint with their own output and their own settings, so configure those rules in <code>ruff.toml</code>, <code>[lint.python]</code> or <code>.oxlintrc.json</code> instead. The <a href="/docs/commands/lint/">rasp lint</a> page has the details.</p>
+  <div class="callout warn"><p>Rule ids under <code>[rules]</code> are not checked against a list, because engine rules can have any name. A misspelled id is ignored without a warning, so compare it with <code>rasp rules</code>.</p></div>
 
-  <h2>agents</h2>
-  <p><code>autofix</code> (default <code>true</code>) controls whether the <a href="/docs/agents/">agent hooks</a> apply safe fixes or only report them.</p>
+  <h2 id="overrides">overrides</h2>
+  <p>An array of tables that change rule levels for some files. Each needs <code>files</code>, a list of globs relative to the root, and <code>rules</code>, a table of rule ids to levels. Entries are applied in order and the last match wins. They work for native rules, engine rules and custom rules; name a custom rule by its bare <code>id</code>.</p>
+  <pre><code>{`[[overrides]]
+files = ["tests/**", "**/*.test.ts"]
+rules = { debug-leftovers = "off", max-lines = "off" }
 
-  <h2>Suppressing a finding</h2>
-  <p>Add a <code>rasp-ignore</code> comment on the line to silence every rule there, or name rules to silence only those. <code>rasp-ignore-next-line</code> applies to the following line.</p>
-  <pre><code>const sample = "  ";  // rasp-ignore trailing-whitespace
+[[overrides]]
+files = ["scripts/*.bat"]
+rules = { no-crlf = "off" }`}</code></pre>
+  <p>Overrides only change levels. Options such as <code>max</code> come from <code>[rules]</code>.</p>
+
+  <h2 id="custom">custom</h2>
+  <p>Project-specific rules written as regular expressions. Each match is a finding reported as <code>custom/&lt;id&gt;</code>.</p>
+  <dl>
+    <dt><code>id</code> (required)</dt>
+    <dd>The rule name. Use it with <code>--rule</code>, in <code>[[overrides]]</code> and in <code>rasp-ignore</code> comments.</dd>
+    <dt><code>pattern</code> (required)</dt>
+    <dd>A regular expression in Rust <code>regex</code> syntax, matched against the whole file. In TOML basic strings, escape backslashes: <code>"\\bdebug\\b"</code>.</dd>
+    <dt><code>message</code> (required)</dt>
+    <dd>The text shown for each match.</dd>
+    <dt><code>files</code></dt>
+    <dd>Globs that limit the rule to some files. By default it runs on every file.</dd>
+    <dt><code>level</code></dt>
+    <dd><code>"error"</code>, <code>"warn"</code> or <code>"off"</code>. Default <code>"error"</code>.</dd>
+    <dt><code>replace</code></dt>
+    <dd>Makes the rule fixable: <code>rasp --fix</code> replaces each match with this text. Capture groups work, as in <code>$1</code>.</dd>
+  </dl>
+  <pre><code>{`[[custom]]
+id = "http-url"
+pattern = "http://(\\\\w+)\\\\.example\\\\.com"
+message = "use https"
+replace = "https://$1.example.com"
+level = "warn"`}</code></pre>
+  <p>With that rule, <code>"http://api.example.com"</code> is reported as <code>warning [custom/http-url] use https</code>, and <code>rasp --fix</code> rewrites it to <code>"https://api.example.com"</code>.</p>
+
+  <h2 id="agents">agents</h2>
+  <dl>
+    <dt><code>autofix</code></dt>
+    <dd>Whether the <a href="/docs/agents/">coding agent hooks</a> apply safe fixes to the files an agent edits, or only report them. Default <code>true</code>.</dd>
+  </dl>
+
+  <h2 id="command-tables">Command tables</h2>
+  <p>Each of these tables belongs to one command, and its page explains every key.</p>
+  <table>
+    <thead><tr><th>Table</th><th>Used by</th><th>What goes in it</th></tr></thead>
+    <tbody>
+      <tr><td><code>[fmt]</code></td><td><a href="/docs/commands/fmt/">rasp fmt</a></td><td>Prettier options in snake case, such as <code>print_width</code>, with per-language tables <code>[fmt.python]</code>, <code>[fmt.javascript]</code>, <code>[fmt.json]</code>, <code>[fmt.markdown]</code>, <code>[fmt.css]</code>, <code>[fmt.html]</code>, <code>[fmt.yaml]</code>, <code>[fmt.toml]</code>, <code>[fmt.graphql]</code>, <code>[fmt.shell]</code>, <code>[fmt.go]</code>, <code>[fmt.java]</code>, and <code>[[fmt.overrides]]</code> per glob.</td></tr>
+      <tr><td><code>[lint]</code></td><td><a href="/docs/commands/lint/">rasp lint</a></td><td><code>[lint.python]</code>, written like a <code>ruff.toml</code>, plus <code>[lint.cpp]</code>, <code>[lint.java]</code>, <code>[lint.terraform]</code> and <code>[lint.links]</code> for those engines.</td></tr>
+      <tr><td><code>[loc]</code></td><td><a href="/docs/commands/loc/">rasp loc</a></td><td>Defaults for the line counter, such as <code>exclude</code>, <code>types</code> and <code>sort</code>.</td></tr>
+      <tr><td><code>[hooks.&lt;name&gt;]</code></td><td><a href="/docs/hooks/">rasp hooks</a></td><td>One table per git hook with its <code>commands</code> and options such as <code>parallel</code> and <code>stage_fixed</code>.</td></tr>
+      <tr><td><code>[tasks.&lt;name&gt;]</code> and <code>[pipelines.&lt;name&gt;]</code></td><td><a href="/docs/pipelines/">rasp run</a></td><td>Tasks with <code>run</code> or <code>step</code>, <code>deps</code>, <code>inputs</code> and <code>outputs</code>, and pipelines that group them.</td></tr>
+      <tr><td><code>[env]</code></td><td><a href="/docs/env/">rasp env</a></td><td>The typed schema for <code>.env</code> files under <code>[env.vars]</code>, plus <code>files</code>, <code>example</code> and <code>allow_extra</code>.</td></tr>
+      <tr><td><code>[schema]</code></td><td><a href="/docs/schemas/">rasp schema validate</a></td><td><code>[[schema.mappings]]</code> from globs to JSON Schemas, <code>[[schema.rules]]</code>, the catalog and excludes.</td></tr>
+      <tr><td><code>[i18n]</code></td><td><a href="/docs/i18n/">rasp i18n</a></td><td>Source locale, locales, catalog paths, key style, usage scanning, extraction and translation settings.</td></tr>
+      <tr><td><code>[audit.web]</code></td><td><a href="/docs/audit/">rasp audit web</a></td><td>The directory or URLs to audit, pages, and budgets under <code>[audit.web.budgets]</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="suppressing">Suppressing one finding</h2>
+  <p>When a single line is a deliberate exception, say so in a comment instead of weakening the config. <code>rasp-ignore</code> followed by rule ids silences those rules on its own line; <code>rasp-ignore-next-line</code> silences them on the next line. Separate several ids with spaces or commas. With no ids, every rule on that line is silenced.</p>
+  <pre><code>{`const padded = "  ";  // rasp-ignore trailing-whitespace
 # rasp-ignore-next-line secrets
-TOKEN = "fixture-not-a-real-key"</code></pre>
+TOKEN = "fixture-not-a-real-key"`}</code></pre>
+  <p>Any comment syntax works, because rasp looks for the words, not the comment marker. Suppressions apply to native rules and custom rules in <code>rasp check</code>.</p>
 
-  <h2>Editor support</h2>
-  <p><code>rasp schema</code> prints a JSON Schema for <code>rasp.toml</code>. A typed schema for editors is <span class="badge coming">coming</span>.</p>
+  <h2 id="editor-support">Editor support</h2>
+  <p><code>rasp schema</code> prints the JSON Schema that describes <code>rasp.toml</code>. In this release that schema is still an empty object (<code>{"{}"}</code>), so editors cannot complete or validate keys from it yet. rasp itself validates every key when it loads the config, as shown above, and accepts a <code>$schema</code> key so you can point your editor at a schema file of your own.</p>
+
+  <h2>Related</h2>
+  <ul>
+    <li><a href="/docs/rules/">All rules</a></li>
+    <li><a href="/docs/commands/check/">rasp check</a></li>
+    <li><a href="/docs/raspignore/">.raspignore</a></li>
+    <li><a href="/docs/monorepos/">Monorepos</a></li>
+  </ul>
 </Docs>

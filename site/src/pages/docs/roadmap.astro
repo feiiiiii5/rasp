@@ -1,25 +1,49 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import { reference } from "../../data/site";
 
-const pillars = [
-  { title: "Bundled engines", body: "Formatters, linters, spell check and structural search compiled into the binary: Ruff, oxc, typos, ast-grep and more. Heavy tools such as Chrome or a JRE fetched on demand, pinned and checksummed." },
-  { title: "Speed", body: "A content-hash cache, a warm daemon for hooks and editors, and published benchmarks on pinned corpora." },
-  { title: "Package boundaries", body: "Rules that keep monorepo packages from importing each other's internals, on top of the workspace graph rasp already reads." },
+const shipped = [
+  { title: "Native checks", body: `${reference.rules.length} rules for secrets, conflict markers, invisible Unicode, debug leftovers, whitespace, budgets and broken JSON or TOML, plus your own regex rules.`, href: "/docs/rules/" },
+  { title: "Formatters and linters", body: "Prettier and Biome compatible formatting, ruff and oxlint parity, and pinned official tools for shell, Docker, Actions, Go, Swift, Kotlin, Dart, Terraform, Rust, C, C++, Java, protobuf, PHP and Ruby.", href: "/docs/languages/" },
+  { title: "Search and count", body: "rasp grep, rasp files and rasp loc with ripgrep, fd and tokei parity, checked against the real tools in CI.", href: "/docs/commands/grep/" },
+  { title: "Git hooks", body: "Hooks in rasp.toml with staged-only checks, restaging of fixes and migration from husky, lefthook, pre-commit and simple-git-hooks.", href: "/docs/hooks/" },
+  { title: "Monorepos", body: "The package graph for nine workspace managers, affected-only runs and package templates.", href: "/docs/monorepos/" },
+  { title: "Pipelines and CI", body: "Cached, parallel tasks, a GitHub Action, a reusable workflow and JUnit, SARIF, GitLab, JSON and Markdown reports.", href: "/docs/pipelines/" },
+  { title: "Validation", body: "Typed env files and JSON Schema validation for JSON, YAML and TOML.", href: "/docs/schemas/" },
+  { title: "Translations", body: "Locale checks, string extraction, catalog splitting and agent-driven translation with validation.", href: "/docs/i18n/" },
+  { title: "Web audits", body: "Lighthouse budgets and baselines plus an offline static audit.", href: "/docs/audit/" },
+  { title: "Dead code", body: "Unused files, exports and dependencies for JS and TS, Python and Rust, following knip, vulture, deptry and cargo-machete.", href: "/docs/deadcode/" },
+  { title: "Coding agents", body: "Native hooks and MCP config for eight coding agents, and an MCP server with tools, resources and prompts.", href: "/docs/agents/" },
+];
+
+const coming = [
+  { title: "Speed", body: "A per-file result cache and a warm daemon for hooks and editors, with published benchmarks on pinned corpora." },
+  { title: "Package boundaries", body: "Rules that keep monorepo packages from importing each other's internals, built on the workspace graph rasp already reads." },
   { title: "OpenAPI", body: "Lint and validate OpenAPI and AsyncAPI documents on top of rasp schema validate." },
-  { title: "Dead code", body: "Unused exports, dependencies and files for JS and TS, Python and Rust, with fixes that remove them." },
-  { title: "Web audits", body: "Lighthouse-style scores and accessibility checks with budgets and baselines." },
-  { title: "Every ecosystem", body: "Mobile, JVM, .NET, PHP, Ruby, C and C++, infrastructure and more." },
-  { title: "More agents", body: "Hooks for Codex, Cursor, Gemini, Windsurf, Cline and Zed, plus MCP resources and prompts." },
 ];
 ---
-<Docs title="Roadmap" description="What rasp is growing into: one binary with every check compiled in.">
+<Docs title="Roadmap" description="What rasp does today and what is being built next.">
   <h1>Roadmap</h1>
-  <p class="lead">Shipped today: native policy checks, git hooks with migration from husky, lefthook and pre-commit, monorepo workspaces with affected-only runs, Claude Code hooks and an MCP server, task pipelines with caching, a GitHub Action and JUnit, SARIF and GitLab reports, typed env and JSON Schema validation, and <code>rasp grep</code>, <code>rasp files</code> and <code>rasp loc</code> with full ripgrep, fd and tokei parity, each verified against the original tool in CI. Everything below is <span class="badge coming">coming</span> and not built yet.</p>
-  {pillars.map((pillar) => (
-    <>
-      <h2>{pillar.title}</h2>
-      <p>{pillar.body}</p>
-    </>
-  ))}
-  <p>Follow progress on <a href="https://github.com/pulkitxm/rasp">GitHub</a>.</p>
+  <p class="lead">This page lists what ships in rasp {reference.version} today and what is being built next. Anything under Coming is not in a release yet, so do not rely on it.</p>
+
+  <h2>Shipped</h2>
+  <div class="cards">
+    {shipped.map((item) => (
+      <a class="card" href={item.href}>
+        <h3>{item.title}</h3>
+        <p>{item.body}</p>
+      </a>
+    ))}
+  </div>
+
+  <h2>Coming</h2>
+  <dl>
+    {coming.map((item) => (
+      <>
+        <dt>{item.title}</dt>
+        <dd>{item.body}</dd>
+      </>
+    ))}
+  </dl>
+  <p>Follow progress and open pull requests on <a href="https://github.com/pulkitxm/rasp">GitHub</a>.</p>
 </Docs>

@@ -1,138 +1,218 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import { blocks, slug, type Section } from "../../data/markup";
+
+const overview = {
+  table: {
+    head: ["Language", "rasp fmt", "rasp lint", "Comes from", "Reads", "Rule names"],
+    rows: [
+      ["Python", "ruff format 0.17.7", "ruff check 0.17.7", "compiled in", "`ruff.toml`, `.ruff.toml`, `pyproject.toml`, `[fmt.python]`, `[lint.python]`", "ruff codes, such as `F401`"],
+      ["JavaScript, TypeScript, JSX, TSX", "oxc_formatter, or Biome's formatter under a `biome.json`", "oxlint 1.98.0", "compiled in", "Prettier config, `biome.json`, `.editorconfig`, `.oxlintrc.json`, `[fmt]`", "oxlint names, such as `eslint(no-debugger)`"],
+      ["Vue, Astro, HTML", "oxc_formatter_htmlish", "oxlint for Vue and Astro scripts", "compiled in", "Prettier config, `biome.json`, `.editorconfig`, `[fmt.html]`", "oxlint names"],
+      ["Svelte", "markup_fmt", "oxlint", "compiled in", "Prettier config, `biome.json`, `.editorconfig`, `[fmt.html]`", "oxlint names"],
+      ["CSS, SCSS, Less", "oxc_formatter_css", "", "compiled in", "Prettier config, `biome.json`, `.editorconfig`, `[fmt.css]`", ""],
+      ["JSON, JSONC, JSON5", "oxc_formatter_json", "", "compiled in", "Prettier config, `biome.json`, `.editorconfig`, `[fmt.json]`", ""],
+      ["YAML, TOML, GraphQL", "oxc_formatter_yaml, _toml, _graphql", "", "compiled in", "Prettier config, `.editorconfig`, `[fmt.yaml]`, `[fmt.toml]`, `[fmt.graphql]`", ""],
+      ["Markdown", "oxc_formatter_markdown", "lychee 0.24.2, for links", "compiled in, lychee managed", "Prettier config, `lychee.toml`, `[fmt.markdown]`, `[lint.links]`", "`links/missing-file`, `links/missing-fragment`, `links/broken`"],
+      ["SQL", "sqruff 0.44.0", "sqruff 0.44.0", "compiled in", "`.sqruff`, `.sqlfluff`", "`sqruff/LT01`"],
+      ["Shell", "shfmt 3.15.0", "ShellCheck 0.12.0", "managed", "`.editorconfig`, `[fmt.shell]`, `.shellcheckrc`", "`shellcheck/SC2086`"],
+      ["Dockerfile", "", "hadolint 2.16.1", "managed", "`.hadolint.yaml`", "`hadolint/DL3008`"],
+      ["GitHub Actions", "", "actionlint 1.7.12", "managed", "`.github/actionlint.yaml`", "`actionlint/expression`"],
+      ["Go", "gofmt from Go 1.27.5", "`go vet`, `go mod tidy -diff`", "gofmt managed, vet from your toolchain", "`[fmt.go]`", "`govet/printf`, `gomod/tidy`"],
+      ["Rust", "rustfmt", "`cargo clippy`", "your toolchain", "`Cargo.toml`, `rustfmt.toml`, `clippy.toml`", "`clippy/eq_op`, `rustc/unused_variables`"],
+      ["Swift", "swift-format", "SwiftLint 0.65.1", "swift-format from your toolchain, SwiftLint managed", "`.swift-format`, `.swiftlint.yml`", "`swiftlint/identifier_name`"],
+      ["Kotlin", "ktlint 2.0.0", "ktlint 2.0.0", "managed jar on your Java", "`.editorconfig`", "`ktlint/standard/indent`"],
+      ["Dart", "dart format", "dart analyze", "your SDK", "`analysis_options.yaml`", "`dart/unused_import`"],
+      ["Terraform", "terraform fmt 1.17.3", "tflint 0.66.0", "managed", "`.tflint.hcl`, `[lint.terraform]`", "`tflint/terraform_required_version`"],
+      ["C, C++, CUDA, Objective-C++", "clang-format 23.1.8", "clang-tidy 23.1.7", "managed", "`.clang-format`, `.clang-tidy`, `compile_commands.json`, `[lint.cpp]`", "`clang-tidy/bugprone-sizeof-expression`"],
+      ["Java", "google-java-format 2.0.0", "Checkstyle 14.5.0 or PMD 7.30.0", "managed, linters on your Java", "`checkstyle.xml`, `pmd.xml`, `[fmt.java]`, `[lint.java]`", "`checkstyle/WhitespaceAround`, `pmd/UnnecessaryImport`"],
+      ["Protocol Buffers", "buf format 1.76.0", "buf lint 1.76.0", "managed", "`buf.yaml`", "`buf/PACKAGE_DEFINED`"],
+      ["PHP", "mago 1.66.3", "mago 1.66.3", "managed", "`mago.toml`", "`mago/strict-types`"],
+      ["Ruby", "RuboCop, layout cops only", "RuboCop", "your install", "`.rubocop.yml`", "`rubocop/Style/StringLiterals`"],
+    ],
+  },
+};
+
+const sections: Section[] = [
+  {
+    title: "How tools are installed",
+    blocks: [
+      "There are three kinds of engine, and the table above says which one each language uses.",
+      {
+        defs: [
+          ["Compiled in", "The engine is part of the rasp binary: ruff, oxc, oxlint, Biome's formatter crates, markup_fmt, sqruff and typos. Nothing is installed and nothing runs as a separate process."],
+          ["Managed", "rasp runs the official release binary of the tool at a pinned version. The first time a matching file needs it, rasp downloads it, checks it against a SHA-256 built into rasp, and caches it under your user cache directory: `~/.cache/rasp/tools` on macOS and Linux, `%LOCALAPPDATA%\\rasp\\tools` on Windows. A checksum mismatch is an error. Later runs use the cached copy."],
+          ["Your toolchain", "Some tools ship only with a language's SDK, such as rustfmt, `go vet`, swift-format, `dart` and RuboCop, so rasp runs the one you have. When a formatter is missing, files of that language are left alone."],
+        ],
+      },
+      "Kotlin, and Java linting, use a managed jar that runs on your Java. rasp looks for `RASP_JAVA`, then `JAVA_HOME`, then `java` on `PATH`.",
+      { h3: "Environment variables" },
+      {
+        table: {
+          head: ["Variable", "Effect"],
+          rows: [
+            ["`RASP_TOOLS_DIR`", "Cache managed tools in this directory instead of the user cache. Point it at a folder your CI caches."],
+            ["`RASP_OFFLINE`", "Never download. A tool that is not cached fails with `shellcheck 0.12.0 is not installed and RASP_OFFLINE is set`, or the same message for another tool."],
+            ["`RASP_SHFMT`, `RASP_SHELLCHECK`, `RASP_HADOLINT`, `RASP_ACTIONLINT`, `RASP_GOFMT`, `RASP_SWIFTLINT`, `RASP_KTLINT`, `RASP_TERRAFORM`, `RASP_TFLINT`, `RASP_CLANG_FORMAT`, `RASP_CLANG_TIDY`, `RASP_GOOGLE_JAVA_FORMAT`, `RASP_GOOGLE_JAVA_FORMAT_JAR`, `RASP_CHECKSTYLE`, `RASP_PMD`, `RASP_BUF`, `RASP_MAGO`, `RASP_LYCHEE`", "Use this binary instead of the managed one. Needed on a platform the tool publishes no build for."],
+            ["`RASP_GO`, `RASP_CARGO`, `RASP_RUSTFMT`, `RASP_SWIFT_FORMAT`, `RASP_DART`, `RASP_RUBOCOP`, `RASP_JAVA`", "Use this toolchain binary instead of the one on `PATH`."],
+          ],
+        },
+      },
+      { h3: "Install tools ahead of time" },
+      "`rasp init` with no flags lists the ecosystems it finds, downloads their managed tools, and names the toolchain each of the others needs. Run it in a CI setup step so the tools land in the cache before the real work:",
+      {
+        code: "$ rasp init\ngo: uses go vet and go mod tidy from your Go toolchain\nsql: uses sqruff, compiled into rasp\ngo: gofmt 1.27.5 at ~/.cache/rasp/tools/gofmt-1.27.5/gofmt\nterraform: terraform 1.17.3 at ~/.cache/rasp/tools/terraform-1.17.3/terraform\nterraform: tflint 0.66.0 at ~/.cache/rasp/tools/tflint-0.66.0/tflint\nc-family: clang-format 23.1.8 at ~/.cache/rasp/tools/clang-format-23.1.8/clang-format\nc-family: clang-tidy 23.1.7 at ~/.cache/rasp/tools/clang-tidy-23.1.7/clang_tidy/data/bin/clang-tidy\nprotobuf: buf 1.76.0 at ~/.cache/rasp/tools/buf-1.76.0/buf\nphp: mago 1.66.3 at ~/.cache/rasp/tools/mago-1.66.3/mago",
+      },
+      { h3: "Rule levels" },
+      "Findings from managed and toolchain linters, and from sqruff, take their level from `[rules]` in `rasp.toml`, per rule or per tool, and `[[overrides]]` sets them per glob:",
+      { code: '[rules]\n"shellcheck/SC2034" = "off"\n"hadolint/DL3008" = "warn"\nactionlint = "warn"\n\n[[overrides]]\nfiles = ["legacy/**"]\nrules = { clippy = "off" }' },
+      "ruff and oxlint keep their own configuration: `ruff.toml` or `[lint.python]`, and `.oxlintrc.json`.",
+    ],
+  },
+  {
+    title: "Web languages",
+    blocks: [
+      "JavaScript, TypeScript, JSX, TSX, CSS, SCSS, Less, JSON, Markdown, YAML, TOML, GraphQL, HTML, Vue and Astro are formatted by the oxc formatters compiled into rasp, and Svelte by markup_fmt. They follow Prettier's output and read Prettier configs, `.editorconfig` and `[fmt]` in `rasp.toml`. In a project with a `biome.json`, JavaScript, TypeScript, JSON, CSS and GraphQL go through Biome's own formatter crates instead, and the languages Biome does not format are left alone. Measured parity with Prettier is on the [rasp fmt](/docs/commands/fmt/) page.",
+      "oxlint 1.98.0 lints JavaScript, TypeScript, JSX, TSX and the scripts in Vue, Svelte and Astro files, with every rule and plugin, `.oxlintrc.json` discovery and `eslint-disable` directives.",
+    ],
+  },
+  {
+    title: "Python",
+    blocks: [
+      "ruff 0.17.7 is compiled in. `rasp fmt` runs `ruff format` and `rasp lint` runs `ruff check`, each with ruff's own command line, so every ruff flag works and the output is ruff's. ruff finds `ruff.toml`, `.ruff.toml` and `pyproject.toml` as usual. `[fmt.python]` and `[lint.python]` in `rasp.toml` are passed to ruff as overrides and win over those files:",
+      { code: '[fmt.python]\nprint_width = 88\nsingle_quote = true\n\n[lint.python]\nline-length = 100\n\n[lint.python.lint]\nselect = ["E", "F", "I"]' },
+    ],
+  },
+  {
+    title: "SQL",
+    blocks: [
+      "SQL runs on sqruff 0.44.0, compiled into rasp. `rasp fmt` rewrites `.sql` files the way `sqruff fix` does, `rasp lint` reports sqruff's rules as `sqruff/LT01`, `sqruff/CP01` and so on, and `rasp lint --fix` applies sqruff's fixes. Settings come from `.sqruff` or `.sqlfluff` files, plus `-- noqa` comments in the SQL:",
+      { code: "[sqruff]\ndialect = postgres\nexclude_rules = LT05" },
+    ],
+  },
+  {
+    title: "Shell",
+    blocks: [
+      "`.sh`, `.bash`, `.ksh`, `.mksh` and `.bats` files are formatted with shfmt 3.15.0 and linted with ShellCheck 0.12.0. With no options, shfmt reads `.editorconfig` as it does on its own. Options in `[fmt.shell]` map to shfmt flags and replace EditorConfig, as passing flags to shfmt does:",
+      { code: '[fmt.shell]\nindent = 4\nbinary_next_line = true\nswitch_case_indent = true\nspace_redirects = true\nfunc_next_line = true\nkeep_padding = true\nsimplify = true\nminify = false\nlanguage_dialect = "bash"' },
+      {
+        table: {
+          head: ["Key", "shfmt flag"],
+          rows: [["`indent`", "`-i`"], ["`binary_next_line`", "`-bn`"], ["`switch_case_indent`", "`-ci`"], ["`space_redirects`", "`-sr`"], ["`func_next_line`", "`-fn`"], ["`keep_padding`", "`-kp`"], ["`simplify`", "`-s`"], ["`minify`", "`-mn`"], ["`language_dialect`", "`-ln`"]],
+        },
+      },
+      "ShellCheck reads `.shellcheckrc` and `# shellcheck disable=` comments. Its `error` and `warning` findings are rasp errors and `info` and `style` findings are warnings. `rasp lint --fix` applies ShellCheck's own fixes:",
+      { code: "scripts/deploy.sh\n       2:9  error  -n doesn't work with unquoted arguments. Quote or use [[ ]].  shellcheck/SC2070\n         │  if [ -n $1 ]; then\n         │          ^^\n       2:9  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         │  if [ -n $1 ]; then\n         │          ^^" },
+    ],
+  },
+  {
+    title: "Dockerfiles and GitHub Actions",
+    blocks: [
+      "hadolint 2.16.1 lints `Dockerfile`, `Containerfile`, `Dockerfile.*` and `*.dockerfile`. It reads `.hadolint.yaml` and `# hadolint ignore=` comments. Findings are named `hadolint/DL3008`, and `error` and `warning` are rasp errors.",
+      "actionlint 1.7.12 lints every `.yml` and `.yaml` file in `.github/workflows`, and checks each `run:` script with the managed ShellCheck. It reads `.github/actionlint.yaml`. Findings are always errors, named after actionlint's check kind:",
+      { code: "Dockerfile:1:1: error [hadolint/DL3006] Always tag the version of an image explicitly\n.github/workflows/ci.yml:6:23: error [actionlint/expression] \"github.event.head_commit.message\" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. see https://docs.github.com/en/actions/reference/security/secure-use#good-practices-for-mitigating-script-injection-attacks for more details" },
+    ],
+  },
+  {
+    title: "Go",
+    blocks: [
+      "`rasp fmt` formats `.go` files with gofmt from Go 1.27.5, extracted from the official Go release, so the output is byte for byte gofmt's. `[fmt.go]` takes `simplify = true`, the same as `gofmt -s`.",
+      "When a Go toolchain is on `PATH`, or named by `RASP_GO`, `rasp lint` runs `go vet` in every module that holds a linted file and reports findings as `govet/printf`, `govet/assign` and so on. It also runs `go mod tidy -diff` and reports an untidy module as `gomod/tidy`. Vet needs the module to build, so it uses your toolchain and module cache:",
+      { code: 'svc/main.go:4:13: error [govet/printf] fmt.Printf format %d has arg "x" of wrong type string' },
+    ],
+  },
+  {
+    title: "Rust",
+    blocks: [
+      "rasp uses your Rust toolchain. `rasp fmt` runs rustfmt with the edition from `Cargo.toml` and your `rustfmt.toml`, so the result is what `cargo fmt` writes. `rasp lint` runs `cargo clippy --workspace --all-targets` in each workspace that holds a linted file and reports clippy lints as `clippy/<lint>` and compiler lints as `rustc/<lint>`. `rasp lint --fix` runs `cargo clippy --fix`. Your `[lints]` tables and `clippy.toml` apply as they do under cargo.",
+    ],
+  },
+  {
+    title: "Swift",
+    blocks: [
+      "`rasp lint` runs SwiftLint 0.65.1, managed, over `.swift` files. It reads `.swiftlint.yml`, reports violations as `swiftlint/<rule>`, and `rasp lint --fix` runs `swiftlint --fix`. On Linux the static build runs without SourceKit, so the few rules that need it are skipped, as in SwiftLint's own static build. On Windows rasp uses SwiftLint's official standalone `swiftlint.exe`, so no Swift toolchain is needed to lint.",
+      "`rasp fmt` formats Swift with swift-format from your toolchain: `swift-format` on `PATH`, then `swift format`, or `RASP_SWIFT_FORMAT`. It reads `.swift-format`. Without a toolchain, Swift files are not formatted.",
+    ],
+  },
+  {
+    title: "Kotlin",
+    blocks: [
+      "`.kt` and `.kts` files go through ktlint 2.0.0. rasp downloads the official ktlint jar, checks it, and runs it on your Java. `rasp fmt` gives the output of `ktlint --format`, `rasp lint` reports findings as `ktlint/standard/<rule>`, and `rasp lint --fix` applies ktlint's fixes. Configure ktlint in `.editorconfig`. Without Java, Kotlin files are not formatted.",
+    ],
+  },
+  {
+    title: "Dart and Flutter",
+    blocks: [
+      "With the Dart SDK on `PATH`, or `RASP_DART`, `rasp fmt` formats `.dart` files as `dart format` does. `rasp lint` runs `dart analyze` in every package (a folder with `pubspec.yaml`) that holds a linted file, honors `analysis_options.yaml`, and reports findings as `dart/<code>`. `rasp lint --fix` runs `dart fix --apply`. Without the SDK, Dart files are not formatted.",
+    ],
+  },
+  {
+    title: "Terraform",
+    blocks: [
+      "`rasp fmt` formats `.tf`, `.tfvars` and `.tftest.hcl` files with `terraform fmt` from Terraform 1.17.3. `rasp lint` runs tflint 0.66.0 over every module (`tflint --recursive`) and reports findings as `tflint/<rule>`. It reads `.tflint.hcl` from the project root, or the file in `[lint.terraform]`. When that file declares `plugin` blocks, rasp runs `tflint --init` first:",
+      { code: '[lint.terraform]\nconfig = "ci/tflint.hcl"' },
+      { code: 'main.tf:1:1: warning [tflint/terraform_required_providers] Missing version constraint for provider "null" in `required_providers`\nmain.tf:1:1: warning [tflint/terraform_required_version] terraform "required_version" attribute is required' },
+    ],
+  },
+  {
+    title: "C and C++",
+    blocks: [
+      "`rasp fmt` formats `.c`, `.h`, `.cc`, `.cpp`, `.cxx`, `.c++`, `.hh`, `.hpp`, `.hxx`, `.h++`, `.ipp`, `.inl`, `.mm`, `.cu` and `.cuh` files with clang-format 23.1.8 and the nearest `.clang-format`.",
+      "`rasp lint` runs clang-tidy 23.1.7 and reports checks as `clang-tidy/<check>`. A `.clang-tidy` file applies as usual. Without one, rasp enables `clang-diagnostic-*,clang-analyzer-*,bugprone-*`, since clang-tidy enables nothing by default. Compile flags come from `compile_commands.json` in the project root or a top-level folder such as `build/`, or the folder named in `[lint.cpp]`:",
+      { code: '[lint.cpp]\ncompile_commands = "cmake-build-debug"\nchecks = "-*,bugprone-*,performance-*"' },
+    ],
+  },
+  {
+    title: "Java",
+    blocks: [
+      "`rasp fmt` formats `.java` files with google-java-format 2.0.0. On Linux, Apple silicon and Windows rasp uses the native build, so no JVM is needed. On an Intel Mac, which has no native build, or with `runtime = \"jvm\"`, it runs the official `google-java-format-2.0.0-all-deps.jar` on your JDK. The jar needs a full JDK, not a JRE, because it uses the Java compiler.",
+      { code: '[fmt.java]\nstyle = "aosp"\nsort_imports = true\nremove_unused_imports = true\nreflow_long_strings = true\nformat_javadoc = true\nruntime = "native"' },
+      "`style` is `google` (the default) or `aosp`. The four switches default to `true`; set one to `false` to skip that step.",
+      "`rasp lint` runs Checkstyle 14.5.0 on your Java, with findings named `checkstyle/<check>`. It reads `checkstyle.xml` or `config/checkstyle/checkstyle.xml`, and falls back to Google style. Set `engine = \"pmd\"` to run PMD 7.30.0 instead, with findings named `pmd/<rule>`. It reads `pmd.xml`, `pmd-ruleset.xml` or `config/pmd/pmd.xml`, and falls back to PMD's quickstart rules. `config` names the file for either engine:",
+      { code: '[lint.java]\nengine = "pmd"\nconfig = "tools/pmd-rules.xml"' },
+    ],
+  },
+  {
+    title: "Protocol Buffers, PHP and Ruby",
+    blocks: [
+      "`.proto` files go through buf 1.76.0. `rasp fmt` matches `buf format`, and `rasp lint` runs `buf lint` in the module that holds each file, honoring `buf.yaml`, with findings named `buf/<rule>`.",
+      "`.php` files go through mago 1.66.3. `rasp fmt` matches `mago fmt`, `rasp lint` reports findings as `mago/<rule>`, and `rasp lint --fix` applies mago's fixes. `mago.toml` is read as usual.",
+      "With RuboCop installed, on `PATH` or as `RASP_RUBOCOP`, `rasp fmt` applies RuboCop's layout corrections only, `rasp lint` reports offenses as `rubocop/<Department>/<Cop>`, and `rasp lint --fix` runs RuboCop's safe autocorrect. `.rubocop.yml` applies unchanged. Without RuboCop, Ruby files are not formatted.",
+    ],
+  },
+  {
+    title: "Markdown links",
+    blocks: [
+      "`rasp lint` checks the links in `.md`, `.markdown` and `.mdx` files with lychee 0.24.2, offline by default. Every relative link must point at a file that exists, and every `#fragment` must match a heading in its target:",
+      { code: "README.md:3:5: error [links/missing-file] File not found. Check if file exists and path is correct: setup.md\nREADME.md:3:27: error [links/missing-fragment] Cannot find fragment: README.md#intro" },
+      "`rasp lint --online`, or `online = true` in `[lint.links]`, checks web links too. A dead one is `links/broken`. Responses are cached in `.lycheecache` for a day and requests are rate limited per host. The defaults are below:",
+      { code: '[lint.links]\nonline = true\nmax_cache_age = "1d"\nmax_concurrency = 16\nhost_concurrency = 4\nhost_request_interval = "100ms"\nmax_retries = 2\ntimeout = 20' },
+    ],
+  },
+  {
+    title: "Parity",
+    blocks: [
+      "Compiled-in ruff and oxlint run their own command line parsers, and CI compares rasp with the real ruff 0.17.7 for both commands and with the real oxlint 1.98.0 for linting. For each managed tool, CI downloads the official tool on its own and checks that `rasp fmt` writes the same bytes and `rasp lint` reports the same findings at the same positions, on Linux, macOS and Windows. The web formatters are measured against Prettier on the [rasp fmt](/docs/commands/fmt/) page.",
+    ],
+  },
+];
 ---
-<Docs title="Languages" description="How rasp formats and lints languages beyond web and Python, and how each one is pinned to its official tool.">
+<Docs title="Languages" description="Every language rasp formats and lints, which engine runs it, and how each tool is installed and configured.">
   <h1>Languages</h1>
-  <p class="lead">Web languages, Python and SQL run on engines compiled into rasp. Other ecosystems run through the official tool at a pinned version, so <code>rasp fmt</code> and <code>rasp lint</code> give byte for byte the same result as that tool, reported in rasp's own output.</p>
-
-  <h2>Managed tools</h2>
-  <p>When no Rust engine exists for a language, rasp downloads the official release binary the first time it is needed, checks it against a SHA-256 pinned in rasp, and caches it under the user cache directory (<code>~/.cache/rasp/tools</code> on Linux, <code>~/Library/Caches/rasp/tools</code> on macOS, <code>%LOCALAPPDATA%\rasp\tools</code> on Windows). A checksum mismatch is an error, never a warning.</p>
-  <table>
-    <thead><tr><th>Variable</th><th>Effect</th></tr></thead>
-    <tbody>
-      <tr><td><code>RASP_TOOLS_DIR</code></td><td>Cache directory for managed tools</td></tr>
-      <tr><td><code>RASP_OFFLINE</code></td><td>Never download; fail when a tool is not cached</td></tr>
-      <tr><td><code>RASP_SHFMT</code>, <code>RASP_SHELLCHECK</code>, <code>RASP_HADOLINT</code>, <code>RASP_ACTIONLINT</code>, <code>RASP_GOFMT</code>, <code>RASP_SWIFTLINT</code>, <code>RASP_KTLINT</code>, <code>RASP_TERRAFORM</code>, <code>RASP_TFLINT</code>, <code>RASP_CLANG_FORMAT</code>, <code>RASP_CLANG_TIDY</code>, <code>RASP_GOOGLE_JAVA_FORMAT</code>, <code>RASP_GOOGLE_JAVA_FORMAT_JAR</code>, <code>RASP_CHECKSTYLE</code>, <code>RASP_PMD</code>, <code>RASP_BUF</code>, <code>RASP_MAGO</code>, <code>RASP_LYCHEE</code></td><td>Use this binary instead of the managed one</td></tr>
-    </tbody>
-  </table>
-  <p><code>rasp init</code> with no flags lists the ecosystems it finds in the project, installs their pinned tools so CI can cache them, and names the toolchain each of the others relies on.</p>
-
-  <h2>Shell</h2>
-  <table>
-    <thead><tr><th>Command</th><th>Engine</th><th>Files</th></tr></thead>
-    <tbody>
-      <tr><td><code>rasp fmt</code></td><td>shfmt 3.15.0</td><td><code>.sh</code>, <code>.bash</code>, <code>.ksh</code>, <code>.mksh</code>, <code>.bats</code></td></tr>
-      <tr><td><code>rasp lint</code></td><td>ShellCheck 0.12.0</td><td>the same files</td></tr>
-    </tbody>
-  </table>
-  <p>With no options shfmt reads <code>.editorconfig</code> exactly as it does on its own. Options in <code>[fmt.shell]</code> map to shfmt flags and replace EditorConfig, as passing flags to shfmt does:</p>
-  <pre><code>[fmt.shell]
-indent = 2                 # -i
-binary_next_line = true    # -bn
-switch_case_indent = true  # -ci
-space_redirects = true     # -sr
-func_next_line = true      # -fn
-keep_padding = true        # -kp
-simplify = true            # -s
-minify = true              # -mn
-language_dialect = "bash"  # -ln</code></pre>
-  <p>ShellCheck reads <code>.shellcheckrc</code> and inline <code># shellcheck disable=</code> directives as usual. Each finding becomes a rasp diagnostic named <code>shellcheck/SC2086</code>; <code>error</code> and <code>warning</code> findings are errors, <code>info</code> and <code>style</code> findings are warnings. Levels are set like any engine rule:</p>
-  <pre><code>[rules]
-"shellcheck/SC2034" = "off"
-shellcheck = "warn"</code></pre>
-  <p><code>rasp lint --fix</code> applies ShellCheck's own fixes, <code>--output-format</code> picks json, github, sarif, junit, gitlab or concise output, and <code>--staged</code> and <code>--changed</code> limit the run to git changes.</p>
-
-  <h2>Dockerfile</h2>
-  <p><code>rasp lint</code> runs hadolint 2.16.1 on <code>Dockerfile</code>, <code>Containerfile</code>, <code>Dockerfile.*</code> and <code>*.dockerfile</code>. hadolint reads <code>.hadolint.yaml</code> from the project root, including <code>ignored</code>, <code>override</code> and <code>trustedRegistries</code>, and honours <code># hadolint ignore=</code> comments. Findings are named <code>hadolint/DL3008</code>, and the ShellCheck findings hadolint reports inside <code>RUN</code> are named <code>hadolint/SC2086</code>. <code>error</code> and <code>warning</code> are errors, <code>info</code> and <code>style</code> are warnings, and <code>[rules]</code> sets levels:</p>
-  <pre><code>[rules]
-"hadolint/DL3008" = "off"
-hadolint = "warn"</code></pre>
-
-  <h2>GitHub Actions</h2>
-  <p><code>rasp lint</code> runs actionlint 1.7.12 on every <code>.yml</code> and <code>.yaml</code> file in <code>.github/workflows</code>, with the managed ShellCheck checking each <code>run:</code> script exactly as actionlint does when ShellCheck is installed. actionlint reads <code>.github/actionlint.yaml</code> for self-hosted runner labels, config variables and path-scoped ignores. Findings are errors named after actionlint's check kind, such as <code>actionlint/expression</code>, <code>actionlint/runner-label</code> or <code>actionlint/shellcheck</code>:</p>
-  <pre><code>[rules]
-"actionlint/shellcheck" = "warn"</code></pre>
-
-  <h2>SQL</h2>
-  <p>SQL runs on sqruff 0.44.0, compiled into rasp. <code>rasp lint</code> reports sqruff's findings on <code>.sql</code> files as <code>sqruff/LT01</code>, <code>sqruff/CP01</code> and so on, <code>rasp lint --fix</code> applies sqruff's fixes, and <code>rasp fmt</code> rewrites each file exactly as <code>sqruff fix</code> does. Settings come from <code>.sqruff</code> or <code>.sqlfluff</code> files, discovered from the project root down to each file, plus <code>-- sqruff:</code> inline directives and <code>-- noqa</code> comments:</p>
-  <pre><code>[sqruff]
-dialect = postgres
-exclude_rules = LT05
-
-[sqruff:rules:capitalisation.keywords]
-capitalisation_policy = upper</code></pre>
-  <p>Levels set in <code>[rules]</code>, such as <code>"sqruff/LT01" = "warn"</code> or <code>sqruff = "off"</code>, apply on top. Build without the <code>sql</code> cargo feature to leave sqruff out.</p>
-
-  <h2>Go</h2>
-  <p><code>rasp fmt</code> formats <code>.go</code> files with gofmt from Go 1.27.5, extracted from the official Go release and checksum-verified, so the output is byte for byte gofmt's. <code>[fmt.go]</code> takes <code>simplify = true</code>, the same as <code>gofmt -s</code>. A syntax error fails the file, as it does with gofmt.</p>
-  <p>When a Go toolchain is on <code>PATH</code> (or named by <code>RASP_GO</code>), <code>rasp lint</code> runs <code>go vet</code> in every module that holds a linted file and reports each finding as <code>govet/printf</code>, <code>govet/assign</code> and so on, and runs <code>go mod tidy -diff</code> to report an untidy <code>go.mod</code> or <code>go.sum</code> as <code>gomod/tidy</code>. Vet needs the module's dependencies, so it uses your toolchain and module cache rather than a managed copy.</p>
-  <pre><code>[rules]
-"govet/composites" = "off"
-gomod = "warn"</code></pre>
-
-  <h2>Swift</h2>
-  <p><code>rasp lint</code> runs SwiftLint 0.65.1, managed and checksum-verified, over <code>.swift</code> files. It reads your <code>.swiftlint.yml</code>, reports each violation as <code>swiftlint/colon</code>, <code>swiftlint/identifier_name</code> and so on, and <code>rasp lint --fix</code> applies <code>swiftlint --fix</code>. On Linux the static build runs without SourceKit, so the few rules that need it are skipped, as they are in SwiftLint's own static build. On Windows rasp uses SwiftLint's official standalone <code>swiftlint.exe</code>, so no Swift toolchain is needed to lint.</p>
-  <p><code>rasp fmt</code> formats Swift with swift-format from your Swift toolchain (<code>swift-format</code> or <code>swift format</code> on <code>PATH</code>, or <code>RASP_SWIFT_FORMAT</code>) and honours <code>.swift-format</code>. swift-format ships with the toolchain rather than as a standalone release, so rasp does not download it, and leaves Swift files alone when no toolchain is installed.</p>
-
-  <h2>Kotlin</h2>
-  <p><code>.kt</code> and <code>.kts</code> files go through ktlint 2.0.0. rasp downloads the official ktlint jar, verifies its checksum and runs it on your Java (<code>RASP_JAVA</code>, then <code>JAVA_HOME</code>, then <code>java</code> on <code>PATH</code>). <code>rasp fmt</code> gives the output of <code>ktlint --format</code>, <code>rasp lint</code> reports findings as <code>ktlint/standard/indent</code> and the like, and <code>rasp lint --fix</code> applies ktlint's fixes. Configure ktlint as usual in <code>.editorconfig</code>. Without Java, Kotlin files are skipped.</p>
-  <pre><code>[rules]
-"ktlint/standard/filename" = "off"</code></pre>
-
-  <h2>Dart and Flutter</h2>
-  <p>With the Dart SDK on <code>PATH</code> (Flutter's <code>dart</code> works too, or set <code>RASP_DART</code>), <code>rasp fmt</code> formats <code>.dart</code> files exactly as <code>dart format</code> does, page width and language version included. <code>rasp lint</code> runs <code>dart analyze</code> in every package that holds a linted file, honours <code>analysis_options.yaml</code>, and reports findings as <code>dart/unused_import</code>, <code>dart/prefer_single_quotes</code> and so on. <code>rasp lint --fix</code> runs <code>dart fix --apply</code>. The SDK is too large to download per project, so rasp uses yours and skips Dart files without it.</p>
-
-  <h2>Terraform</h2>
-  <p><code>rasp fmt</code> formats <code>.tf</code>, <code>.tfvars</code> and <code>.tftest.hcl</code> files with the official <code>terraform fmt</code> from Terraform 1.17.3, downloaded from HashiCorp and checksum-verified. A file that does not parse fails with Terraform's own error.</p>
-  <p><code>rasp lint</code> runs tflint 0.66.0, managed and checksum-verified, over every module in the project (<code>tflint --recursive</code>) and reports findings as <code>tflint/terraform_unused_declarations</code> and the like. It reads <code>.tflint.hcl</code> from the project root, or the file named by <code>lint.terraform.config</code>; when that file declares <code>plugin</code> blocks, rasp runs <code>tflint --init</code> first so the plugins are installed into tflint's own plugin cache.</p>
-  <pre><code>[lint.terraform]
-config = "ci/tflint.hcl"</code></pre>
-
-  <h2>Rust</h2>
-  <p>rasp uses your Rust toolchain. <code>rasp fmt</code> runs <code>rustfmt</code> with the edition from <code>Cargo.toml</code>, inherited workspace editions included, and your <code>rustfmt.toml</code>, so the result is what <code>cargo fmt</code> writes. <code>rasp lint</code> runs <code>cargo clippy --workspace --all-targets</code> in each workspace that holds a linted file and reports clippy lints as <code>clippy/needless_return</code> and compiler lints as <code>rustc/unused_variables</code>; <code>rasp lint --fix</code> runs <code>cargo clippy --fix</code>. Your <code>[lints]</code> tables and <code>clippy.toml</code> apply as they do under cargo.</p>
-
-  <h2>C, C++ and Objective-C++</h2>
-  <p><code>rasp fmt</code> formats C and C++ sources and headers (<code>.c</code>, <code>.h</code>, <code>.cc</code>, <code>.cpp</code>, <code>.hpp</code>, <code>.mm</code>, <code>.cu</code> and the rest) with clang-format 23.1.8, taken from the official LLVM-built wheel and checksum-verified. It reads the nearest <code>.clang-format</code> exactly as clang-format does.</p>
-  <p><code>rasp lint</code> runs clang-tidy 23.1.7 from the same official wheel, with its builtin headers, and reports checks as <code>clang-tidy/bugprone-sizeof-expression</code>, <code>clang-tidy/clang-analyzer-core.NullDereference</code> and so on. A <code>.clang-tidy</code> file applies as usual; without one, rasp enables <code>clang-diagnostic-*,clang-analyzer-*,bugprone-*</code>, since clang-tidy 23 enables no checks by default. Compile flags come from <code>compile_commands.json</code>: rasp looks in the project root, then in each top-level folder (<code>build/</code>, <code>out/</code> and so on), and <code>lint.cpp.compile_commands</code> names it explicitly. Without one, files are checked with no extra flags.</p>
-  <pre><code>[lint.cpp]
-compile_commands = "cmake-build-debug"
-checks = "-*,bugprone-*,performance-*"</code></pre>
-
-  <h2>Java</h2>
-  <p><code>rasp fmt</code> formats <code>.java</code> files with the native google-java-format 2.0.0 build, so no JVM is needed on Linux, Apple silicon and Windows. On an Intel Mac, which has no native build, rasp runs the official <code>google-java-format-2.0.0-all-deps.jar</code> on your JDK instead (<code>RASP_JAVA</code>, then <code>JAVA_HOME</code>, then <code>java</code> on <code>PATH</code>); the jar needs a full JDK, not a JRE, because it uses the Java compiler. <code>runtime = "jvm"</code> picks the jar on any platform.</p>
-  <pre><code>[fmt.java]
-style = "aosp"
-sort_imports = true
-remove_unused_imports = true
-reflow_long_strings = true
-format_javadoc = true
-runtime = "native"</code></pre>
-  <p><code>rasp lint</code> runs Checkstyle 14.5.0, the most widely used Java linter, on your Java, with findings named <code>checkstyle/WhitespaceAround</code> and the like. It reads <code>checkstyle.xml</code> or <code>config/checkstyle/checkstyle.xml</code>, and falls back to Checkstyle's bundled Google style. Set <code>engine = "pmd"</code> to run PMD 7.30.0 instead, with findings named <code>pmd/UnnecessaryImport</code>; it reads <code>pmd.xml</code>, <code>pmd-ruleset.xml</code> or <code>config/pmd/pmd.xml</code>, and falls back to PMD's quickstart rules. <code>config</code> names the file for either engine. Both are official, checksum-verified downloads. Without Java, Java files are not linted.</p>
-  <pre><code>[lint.java]
-engine = "pmd"
-config = "tools/pmd-rules.xml"</code></pre>
-
-  <h2>Protocol Buffers</h2>
-  <p><code>.proto</code> files go through buf 1.76.0: <code>rasp fmt</code> matches <code>buf format</code>, and <code>rasp lint</code> runs <code>buf lint</code> in the module that holds each file, honouring <code>buf.yaml</code>, with findings named <code>buf/FIELD_LOWER_SNAKE_CASE</code> and so on.</p>
-
-  <h2>PHP</h2>
-  <p>PHP runs on mago 1.66.3, a managed Rust toolchain for PHP. <code>rasp fmt</code> matches <code>mago fmt</code>, <code>rasp lint</code> reports mago's linter as <code>mago/strict-types</code>, <code>mago/identity-comparison</code> and so on, and <code>rasp lint --fix</code> applies mago's safe fixes. <code>mago.toml</code> is read from the project as usual.</p>
-
-  <h2>Ruby</h2>
-  <p>With RuboCop installed (<code>rubocop</code> on <code>PATH</code> or <code>RASP_RUBOCOP</code>), <code>rasp fmt</code> applies RuboCop's layout corrections only, <code>rasp lint</code> reports every offense as <code>rubocop/Style/StringLiterals</code> and the like, and <code>rasp lint --fix</code> runs RuboCop's safe autocorrect. <code>.rubocop.yml</code> applies unchanged. RuboCop runs on your Ruby, so rasp uses your install and skips Ruby files without one.</p>
-
-  <h2>Markdown links</h2>
-  <p><code>rasp lint</code> checks the links in <code>.md</code>, <code>.markdown</code> and <code>.mdx</code> files with lychee 0.24.2, managed and checksum-verified, offline: every relative link must point at a file or folder that exists, and every <code>#fragment</code> must match a heading in its target. A missing file is <code>links/missing-file</code> and a missing heading is <code>links/missing-fragment</code>. Web links are left alone, so the check needs no network. <code>lychee.toml</code> applies for excludes and remaps.</p>
-  <p><code>rasp lint --online</code>, or <code>online = true</code> under <code>[lint.links]</code>, checks web links too. A dead link is <code>links/broken</code>. Responses are cached in <code>.lycheecache</code> for a day, so repeated runs do not hit the same sites again, and requests are rate limited per host. The limits can be tuned:</p>
-  <pre><code>[lint.links]
-online = true
-max_cache_age = "1d"
-max_concurrency = 16
-host_concurrency = 4
-host_request_interval = "100ms"
-max_retries = 2
-timeout = 20</code></pre>
-
-  <h2>Parity</h2>
-  <p>CI downloads each official tool independently and checks that <code>rasp fmt</code> writes the same bytes and <code>rasp lint</code> reports the same findings, at the same positions, on Linux, macOS and Windows.</p>
+  <p class="lead">rasp formats and lints more than twenty languages from one binary. Web languages, Python and SQL run on engines compiled into rasp. Other languages run through their official tool at a pinned version, so <code>rasp fmt</code> and <code>rasp lint</code> give the same result as that tool, reported in rasp's own output.</p>
+  <h2 id="overview">Overview</h2>
+  <Fragment set:html={blocks([overview])} />
+  {sections.map((section) => (
+    <>
+      <h2 id={slug(section.title)}>{section.title}</h2>
+      <Fragment set:html={blocks(section.blocks)} />
+    </>
+  ))}
+  <h2 id="related">Related</h2>
+  <ul>
+    <li><a href="/docs/commands/fmt/">rasp fmt</a></li>
+    <li><a href="/docs/commands/lint/">rasp lint</a></li>
+    <li><a href="/docs/configuration/">Configuration</a></li>
+    <li><a href="/docs/ci/">CI</a></li>
+  </ul>
 </Docs>

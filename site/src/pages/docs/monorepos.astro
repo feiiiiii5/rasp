@@ -1,53 +1,158 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import { blocks, slug, type Section } from "../../data/markup";
+
+const sections: Section[] = [
+  {
+    title: "Walkthrough",
+    blocks: [
+      "This walkthrough uses a small pnpm monorepo with three packages: `@acme/utils`, `@acme/ui`, which depends on utils, and `@acme/web`, which depends on ui. The same steps work for every supported workspace type.",
+      { code: 'acme/\n  package.json          {"name": "acme", "private": true, "packageManager": "pnpm@9.15.0"}\n  pnpm-workspace.yaml   packages: ["packages/*", "apps/*"]\n  turbo.json\n  packages/utils/package.json   {"name": "@acme/utils"}\n  packages/ui/package.json      {"name": "@acme/ui", "dependencies": {"@acme/utils": "workspace:*", "react": "^19.0.0"}}\n  apps/web/package.json         {"name": "@acme/web", "dependencies": {"@acme/ui": "workspace:*"}}' },
+      {
+        steps: [
+          "Run `rasp workspaces` from anywhere in the repository to see the packages and how they depend on each other. External dependencies such as `react` are left out.",
+          "Edit a file in `packages/ui` and run `rasp workspaces --affected`. ui is marked `changed`, and web is listed because it depends on ui. utils is not affected.",
+          "Run `rasp check --affected` to check only the files in those two packages. Use the same flag with `rasp fmt`, `rasp lint`, `rasp spell` and `rasp run`.",
+          "Add a package with `rasp new package icons`. rasp gives it the `@acme` scope, puts it in `packages/icons` and leaves the config alone because `packages/*` already covers it.",
+        ],
+      },
+      { code: "$ rasp workspaces\npnpm workspace at /work/acme (turbo)\n  @acme/web    apps/web        pnpm  -> @acme/ui\n  @acme/ui     packages/ui     pnpm  -> @acme/utils\n  @acme/utils  packages/utils  pnpm\n3 packages" },
+      { code: "$ rasp workspaces --affected\npnpm workspace at /work/acme (turbo)\n  @acme/web  apps/web     pnpm  -> @acme/ui\n  @acme/ui   packages/ui  pnpm  -> @acme/utils  changed\n2 packages affected by 1 changed file since HEAD" },
+      { code: "$ rasp new package icons\ncreated @acme/icons in packages/icons\n  packages/icons/package.json\n  packages/icons/tsconfig.json\n  packages/icons/src/index.ts\npackages/icons is already covered by the workspace globs" },
+    ],
+  },
+  {
+    title: "Supported workspaces",
+    blocks: [
+      "rasp walks up from the current directory to the nearest directory that declares a workspace, and stops at the git repository root. It then reads every workspace config in that directory.",
+      {
+        table: {
+          head: ["Manager", "Members come from", "Dependencies come from"],
+          rows: [
+            ["pnpm", "`packages` in `pnpm-workspace.yaml`, with `!` patterns as exclusions", "`dependencies`, `devDependencies`, `peerDependencies` and `optionalDependencies` in each package.json"],
+            ["npm, yarn, bun", "`workspaces` in the root package.json, as a list or as `{ \"packages\": [...] }`", "The same four package.json fields"],
+            ["Cargo", "`members` and `exclude` in the root Cargo.toml `[workspace]`, plus the root crate when it has `[package]`", "`dependencies`, `dev-dependencies` and `build-dependencies`, including `[target.*]` tables, following `package = \"...\"` renames"],
+            ["Go", "`use` directives in `go.work`", "`require` directives in each go.mod"],
+            ["uv", "`members` and `exclude` in `[tool.uv.workspace]` of the root pyproject.toml, plus the root project when it has `[project]`", "`dependencies`, `optional-dependencies`, `dependency-groups` and the keys of `[tool.uv.sources]`"],
+            ["Nx", "Every `project.json` under the root that has an `nx.json`, skipping `node_modules` and `dist`", "`implicitDependencies` in project.json"],
+            ["Turborepo", "`turbo.json` or `turbo.jsonc` is shown as a tool. Packages come from the package manager's workspaces", "The package manager's dependencies"],
+          ],
+        },
+      },
+      "For npm, yarn and bun, the manager is read from `packageManager` in the root package.json. Without it, rasp looks at the lockfile: `bun.lock` or `bun.lockb` means bun, `yarn.lock` means yarn, `pnpm-lock.yaml` means pnpm, and anything else means npm.",
+      "A package's name is its manifest name: package.json `name`, Cargo `[package] name`, go.mod `module`, pyproject `[project] name`, or project.json `name`. Without a name, the last part of the directory is used.",
+      "Several managers can live in one repository. rasp merges them by directory: a directory with both a package.json and a Cargo.toml becomes one package with two kinds, and its second name is kept as an alias. `rasp workspaces` then reports, for example, `pnpm + cargo workspace`.",
+    ],
+  },
+  {
+    title: "Affected packages",
+    blocks: [
+      "`--affected` limits a command to what a change can break. It works like this:",
+      {
+        numbered: [
+          "rasp lists the files that differ between the working tree and `REF`, using `git diff --name-only REF`, and adds untracked files that are not ignored. Staged and unstaged edits both count. `REF` defaults to `HEAD`, which means your uncommitted work.",
+          "Each changed file belongs to the deepest package whose directory contains it. Those packages are the changed packages.",
+          "Every package that depends on a changed package, directly or through other packages, is added. Together they are the affected packages.",
+          "If a workspace-wide file changed, every package is affected. These files are, at the workspace root: `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `.yarnrc.yml`, `bun.lock`, `bun.lockb`, `Cargo.toml`, `Cargo.lock`, `go.work`, `go.work.sum`, `pyproject.toml`, `uv.lock`, `turbo.json`, `turbo.jsonc`, `nx.json`, `rasp.toml`, `.rasp.toml`, `tsconfig.json` and `tsconfig.base.json`.",
+          "The command then works on every file inside the affected packages, plus changed files that are not inside any package, such as files at the root.",
+        ],
+      },
+      "These commands take the flag:",
+      {
+        table: {
+          head: ["Command", "What `--affected` does"],
+          rows: [
+            ["`rasp check`, `rasp spell`", "Checks the files of the affected packages."],
+            ["`rasp fmt`, `rasp lint`", "Formats or lints the files of the affected packages. Write the ref with `=`, as in `--affected=origin/main`."],
+            ["`rasp workspaces`", "Lists the affected packages and marks the changed ones."],
+            ["`rasp run`, `rasp plan`", "Runs workspace tasks only for affected packages and their dependents, and passes `--affected` on to built-in steps. See [Pipelines](/docs/pipelines/)."],
+          ],
+        },
+      },
+      { callout: "Always write the ref as `--affected=REF`. `rasp fmt` and `rasp lint` only recognize that form, and it reads the same everywhere." },
+      { h3: "In CI" },
+      "On a pull request, compare against the base branch. The checkout needs enough history for git to find it:",
+      { code: "- uses: actions/checkout@v4\n  with:\n    fetch-depth: 0\n- run: rasp check --affected=origin/${{ github.base_ref }}\n- run: rasp fmt --check --affected=origin/${{ github.base_ref }}" },
+      "If you change a lockfile or the root `rasp.toml`, the whole repository is checked, which is what you want after a dependency or config change.",
+    ],
+  },
+  {
+    title: "Per-package config",
+    blocks: [
+      "A package can have its own `rasp.toml`. rasp looks for `rasp.toml` or `.rasp.toml` in the directory you run it from and in every directory above it, up to the git repository root, and merges what it finds. The nearest file wins.",
+      {
+        list: [
+          "Tables merge key by key, so a package can change one rule level and keep everything else.",
+          "These arrays are combined instead of replaced: `overrides`, `custom`, `files.exclude`, `fmt.overrides`, `schema.mappings`, `schema.rules` and `i18n.exclude`.",
+          "`root = true` at the top of a file stops the search there, so nothing above it applies.",
+        ],
+      },
+      { code: '[rules]\ndebug-leftovers = "error"' },
+      "That is the root `rasp.toml`. In `packages/utils/rasp.toml`:",
+      { code: '[rules]\ndebug-leftovers = "off"' },
+      "Run from the repository root, rasp reads only the root file and a `console.log` in utils is an error. Run from `packages/utils`, the package file is merged on top and the same line passes:",
+      { code: "$ rasp check -q\n✗ 1 error and 0 warnings in 1 file\nChecked 11 files in 31ms\n\n$ cd packages/utils && rasp check -q\n✓ no problems\nChecked 3 files in 25ms" },
+      { callout: "The config chain starts at the directory you run rasp from, not at each file. To apply a package's own config, run rasp from inside that package, for example with a workspace task in a [pipeline](/docs/pipelines/).", warn: true },
+      "With `root = true` in `packages/utils/rasp.toml`, the root file is ignored there, so `debug-leftovers` falls back to its default level, a warning.",
+    ],
+  },
+  {
+    title: "New packages",
+    blocks: [
+      "`rasp new package <name>` creates a package from a `ts`, `py` or `rust` template and registers it in the workspace config when the member globs do not already cover it.",
+      {
+        table: {
+          head: ["Template", "Workspace", "Default directory", "Registered in"],
+          rows: [
+            ["`ts`", "pnpm, npm, yarn, bun", "the first `dir/*` member pattern, else `packages/`", "`pnpm-workspace.yaml` or package.json `workspaces`"],
+            ["`rust`", "Cargo", "the first `dir/*` member pattern, else `crates/`", "Cargo.toml `[workspace] members`"],
+            ["`py`", "uv", "the first `dir/*` member pattern, else `packages/`", "`[tool.uv.workspace] members`"],
+          ],
+        },
+      },
+      { code: "$ rasp new package docs --dir tools/docs\ncreated @acme/docs in tools/docs\n  tools/docs/package.json\n  tools/docs/tsconfig.json\n  tools/docs/src/index.ts\nadded tools/docs to pnpm-workspace.yaml" },
+      "The template is inferred when the workspace has only one of JS, Cargo and uv. See [rasp new](/docs/commands/new/) for what each template writes.",
+    ],
+  },
+  {
+    title: "Tasks across packages",
+    blocks: [
+      "Pipelines use the same graph. A task with `workspaces = true` runs in every package, and a dependency written as `^build` waits for the same task in the packages it depends on:",
+      { code: '[tasks.build]\nrun = "npm run build"\ndeps = ["^build"]\nworkspaces = true' },
+      { code: "$ rasp plan build\ntask build: 3 tasks, 3 would run, 0 cached, up to 14 at once\nlevel 1\n  build#@acme/utils  uncached  npm run build\nlevel 2\n  build#@acme/ui     uncached  npm run build  <- build#@acme/utils\nlevel 3\n  build#@acme/web    uncached  npm run build  <- build#@acme/ui" },
+      "See [Pipelines](/docs/pipelines/) for caching, `--affected` runs and reports.",
+    ],
+  },
+  {
+    title: "Troubleshooting",
+    blocks: [
+      {
+        defs: [
+          ["`no workspace found from ...`", "No directory between where you are and the repository root declares a workspace. Commands that need one, such as `rasp workspaces`, `rasp new` and `--affected`, fail with this error."],
+          ["Every package is affected", "A workspace-wide file differs from the ref, often a lockfile or an untracked `rasp.toml`. Commit it or compare against a ref that has it."],
+          ["A package is not listed", "Its directory must match a member pattern and contain the manifest for its manager. Cargo members without `[package] name` and Go modules without a `module` line are skipped."],
+          ["A dependency is missing", "Only dependencies on other members appear. For Nx, add `implicitDependencies` to project.json, since dependencies Nx infers from imports are not read."],
+        ],
+      },
+    ],
+  },
+];
 ---
-<Docs title="Monorepos" description="Workspace detection, affected-only runs, per-package config and package scaffolding.">
+<Docs title="Monorepos" description="How rasp reads pnpm, npm, yarn, bun, Cargo, Go, uv, Nx and Turborepo workspaces, runs only on affected packages, and scaffolds new ones.">
   <h1>Monorepos</h1>
-  <p class="lead">rasp reads your workspace config, builds the package graph, and limits <code>check</code>, <code>lint</code> and <code>fmt</code> to the packages a change touches plus everything that depends on them.</p>
-  <pre><code>rasp workspaces
-rasp workspaces --json
-rasp check --affected=origin/main
-rasp lint --affected
-rasp fmt --check --affected=main</code></pre>
-
-  <h2>Detected workspaces</h2>
-  <table>
-    <thead><tr><th>Tool</th><th>Read from</th><th>Dependencies</th></tr></thead>
-    <tbody>
-      <tr><td>pnpm</td><td><code>pnpm-workspace.yaml</code> <code>packages</code>, with <code>!</code> exclusions</td><td>package.json <code>dependencies</code>, <code>devDependencies</code>, <code>peerDependencies</code>, <code>optionalDependencies</code></td></tr>
-      <tr><td>npm, yarn, bun</td><td>package.json <code>workspaces</code>, as a list or <code>&lbrace; packages &rbrace;</code>; the manager comes from <code>packageManager</code> or the lockfile</td><td>same as pnpm</td></tr>
-      <tr><td>Cargo</td><td><code>[workspace] members</code> and <code>exclude</code>, plus the root package</td><td>normal, dev, build and target dependencies, following <code>package =</code> renames</td></tr>
-      <tr><td>Go</td><td><code>go.work</code> <code>use</code> directives</td><td><code>require</code> in each go.mod</td></tr>
-      <tr><td>uv</td><td><code>[tool.uv.workspace] members</code> and <code>exclude</code>, plus the root project</td><td><code>dependencies</code>, optional dependencies, dependency groups and <code>[tool.uv.sources]</code></td></tr>
-      <tr><td>Nx</td><td><code>nx.json</code> and every <code>project.json</code></td><td><code>implicitDependencies</code>, on top of package.json dependencies</td></tr>
-      <tr><td>Turborepo</td><td><code>turbo.json</code>, using the package manager's workspaces</td><td>same as the package manager</td></tr>
-    </tbody>
-  </table>
-  <p>rasp walks up from the current directory to the nearest directory that declares a workspace, stopping at the repository root. Several tools in one repository are merged: a directory with both a package.json and a Cargo.toml is one package with two kinds and an alias.</p>
-
-  <h2>Affected packages</h2>
-  <p><code>--affected[=REF]</code> compares the working tree with <code>REF</code> (default <code>HEAD</code>) and adds untracked files. Each changed file belongs to the deepest package that contains it; those packages and every package that depends on them, directly or not, are affected. Commands then check every file inside the affected packages, plus changed files that sit outside any package.</p>
-  <p>A change to a workspace-wide file affects everything: lockfiles, the root package.json, Cargo.toml, go.work, pyproject.toml, pnpm-workspace.yaml, turbo.json, nx.json, rasp.toml and the root tsconfig. <code>rasp workspaces --affected</code> shows what would run, and <code>--json</code> adds an <code>affected</code> object.</p>
-  <pre><code>- run: rasp check --affected=origin/$&lbrace;&lbrace; github.base_ref &rbrace;&rbrace;</code></pre>
-
-  <h2>Per-package config</h2>
-  <p>A <code>rasp.toml</code> inside a package inherits from every <code>rasp.toml</code> above it, up to the repository root. Tables merge key by key and the nearest file wins; <code>overrides</code>, <code>custom</code>, <code>files.exclude</code> and <code>fmt.overrides</code> are combined. Set <code>root = true</code> to stop inheriting.</p>
-  <pre><code># packages/legacy/rasp.toml
-[rules]
-max-lines = &lbrace; level = "warn", max = 2000 &rbrace;
-
-[files]
-exclude = ["generated/**"]</code></pre>
-
-  <h2>New packages</h2>
-  <p><code>rasp new package &lt;name&gt;</code> scaffolds a package and adds it to the workspace config when its globs do not already cover it.</p>
-  <table>
-    <thead><tr><th>Template</th><th>Files</th><th>Registered in</th></tr></thead>
-    <tbody>
-      <tr><td><code>ts</code></td><td>package.json, tsconfig.json extending the root <code>tsconfig.base.json</code> when there is one, <code>src/index.ts</code>; the name takes the scope most packages share</td><td>pnpm-workspace.yaml or package.json <code>workspaces</code></td></tr>
-      <tr><td><code>rust</code></td><td>Cargo.toml using <code>[workspace.package]</code> fields when present, <code>src/lib.rs</code></td><td>Cargo.toml <code>[workspace] members</code>, keeping its formatting</td></tr>
-      <tr><td><code>py</code></td><td>pyproject.toml with hatchling and the root's <code>requires-python</code>, <code>src/&lt;module&gt;/__init__.py</code></td><td><code>[tool.uv.workspace] members</code></td></tr>
-    </tbody>
-  </table>
-  <p>The template is inferred when the workspace has one kind of package manager; pass <code>--template</code> otherwise. The directory comes from the first <code>dir/*</code> pattern in the workspace config, or <code>--dir</code>.</p>
+  <p class="lead">rasp reads your workspace config, builds the package graph and can limit checks, formatting, linting and tasks to the packages a change touches plus everything that depends on them. It works with pnpm, npm, yarn, bun, Cargo, Go, uv, Nx and Turborepo, and needs no extra config.</p>
+  {sections.map((section) => (
+    <>
+      <h2 id={slug(section.title)}>{section.title}</h2>
+      <Fragment set:html={blocks(section.blocks)} />
+    </>
+  ))}
+  <h2 id="related">Related</h2>
+  <ul>
+    <li><a href="/docs/commands/workspaces/">rasp workspaces</a>: list packages and the affected set.</li>
+    <li><a href="/docs/commands/new/">rasp new</a>: scaffold packages.</li>
+    <li><a href="/docs/pipelines/">Pipelines</a>: tasks that run in every package.</li>
+    <li><a href="/docs/configuration/">Configuration</a>: the full <code>rasp.toml</code> reference.</li>
+    <li><a href="/docs/ci/">CI</a>: run affected checks on pull requests.</li>
+  </ul>
 </Docs>

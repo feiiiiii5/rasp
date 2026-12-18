@@ -1,18 +1,46 @@
 ---
 import Docs from "../../../layouts/Docs.astro";
+import { commandGroups, commandGuides } from "../../../data/commands";
+import { inline } from "../../../data/markup";
 import { reference } from "../../../data/site";
+
+const grouped = commandGroups.map((group) => ({
+  ...group,
+  commands: reference.commands.filter((command) => commandGuides[command.name]?.group === group.title),
+}));
+const ungrouped = reference.commands.filter((command) => !commandGuides[command.name]);
 ---
-<Docs title="Commands" description="Every rasp command, generated from the binary's own help.">
+<Docs title="Commands" description="Every rasp command, what it is for and where to read more.">
   <h1>Commands</h1>
-  <p class="lead">Every command below is documented from <code>rasp --help</code> at build time, so this page always matches rasp {reference.version}.</p>
-  <table>
-    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
-    <tbody>
-      {reference.commands.map((command) => (
-        <tr><td><a href={`/docs/commands/${command.name}/`}><code>rasp {command.name}</code></a></td><td>{command.summary}</td></tr>
-      ))}
-    </tbody>
-  </table>
-  <h2>Global help</h2>
+  <p class="lead">rasp is one binary with {reference.commands.length} commands. Running <code>rasp</code> with no command is the same as <code>rasp check</code>. Each page below explains what a command does, how it works, every option, its configuration and recipes you can copy.</p>
+  {grouped.filter((group) => group.commands.length > 0).map((group) => (
+    <>
+      <h2>{group.title}</h2>
+      <p>{group.text}</p>
+      <div class="cards">
+        {group.commands.map((command) => (
+          <a class="card" href={`/docs/commands/${command.name}/`}>
+            <h3>rasp {command.name}</h3>
+            <p set:html={inline(command.summary)} />
+          </a>
+        ))}
+      </div>
+    </>
+  ))}
+  {ungrouped.length > 0 && (
+    <>
+      <h2>Other commands</h2>
+      <div class="cards">
+        {ungrouped.map((command) => (
+          <a class="card" href={`/docs/commands/${command.name}/`}>
+            <h3>rasp {command.name}</h3>
+            <p>{command.summary}</p>
+          </a>
+        ))}
+      </div>
+    </>
+  )}
+  <h2>Global options</h2>
+  <p>These options belong to <code>rasp check</code>, and work without the command name because check is the default. See <a href="/docs/commands/check/">rasp check</a> for what each one does.</p>
   <pre><code>{reference.help}</code></pre>
 </Docs>

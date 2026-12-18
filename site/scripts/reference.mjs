@@ -103,7 +103,30 @@ function recordInit() {
   return files;
 }
 
-const commandNames = ["check", "fmt", "grep", "files", "loc", "hooks", "workspaces", "new", "i18n", "rules", "explain", "schema", "init", "mcp", "hook"];
+function listedCommands(help) {
+  const lines = help.split("\n");
+  const start = lines.findIndex((line) => line.trim() === "Commands:");
+  if (start === -1) return [];
+  const names = [];
+  for (const line of lines.slice(start + 1)) {
+    if (/^\S/.test(line)) break;
+    const match = line.match(/^  ([a-z][a-z0-9-]*)\s/);
+    if (match && match[1] !== "help") names.push(match[1]);
+  }
+  return names;
+}
+
+function describe(path) {
+  const help = text([...path, "--help"]).trim();
+  return {
+    name: path.join(" "),
+    summary: help.split("\n")[0],
+    help,
+    subcommands: listedCommands(help).map((name) => describe([...path, name])),
+  };
+}
+
+const globalHelp = text(["--help"]).trim();
 const rules = JSON.parse(text(["rules", "--json"])).map((rule) => ({ ...rule, explain: text(["explain", rule.id]).trim() }));
 const broken = rules.filter((rule) => typeof rule.id !== "string" || typeof rule.summary !== "string" || typeof rule.fixable !== "boolean");
 if (broken.length > 0) {
@@ -113,11 +136,8 @@ if (broken.length > 0) {
 
 const reference = {
   version: text(["--version"]).trim().split(" ").pop(),
-  help: text(["--help"]).trim(),
-  commands: commandNames.map((name) => {
-    const help = text([name, "--help"]).trim();
-    return { name, summary: help.split("\n")[0], help };
-  }),
+  help: globalHelp,
+  commands: listedCommands(globalHelp).map((name) => describe([name])),
   rules,
   rulesTable: text(["rules"]).trim(),
   mcpTools: mcpTools(),

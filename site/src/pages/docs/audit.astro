@@ -1,103 +1,162 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+
+const S = {
+  "broken": "<!doctype html>\n<html>\n  <head>\n    <meta charset=\"utf-8\">\n    <script src=\"/app.js\"></script>\n  </head>\n  <body>\n    <h1>Shop</h1>\n    <img src=\"/hero.png\">\n  </body>\n</html>",
+  "static1": "rasp audit web dist --static-only\ndist/hero.png:1 warn  large-asset image dist/hero.png is 293.0 KB, over the 250.0 KB limit\ndist/index.html:2 error html-lang <html> has no lang attribute; add one like lang=\"en\"\ndist/index.html:3 error document-title page has no <title> or it is empty\ndist/index.html:3 error meta-viewport no <meta name=\"viewport\">; mobile browsers will render the desktop layout\ndist/index.html:5 warn  render-blocking-script <script src=\"/app.js\"> in <head> blocks rendering; add defer or async\ndist/index.html:9 error image-alt <img src=\"/hero.png\"> has no alt attribute\ndist/index.html:9 warn  image-dimensions <img src=\"/hero.png\"> is missing width or height\n✗ 0 target(s), 0 budget or regression failure(s), 4 static error(s), 3 static warning(s)",
+  "fixed": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Shop</title>\n    <script src=\"/app.js\" defer></script>\n  </head>\n  <body>\n    <h1>Shop</h1>\n    <img src=\"/hero.png\" alt=\"A sunny storefront\" width=\"1200\" height=\"600\">\n  </body>\n</html>",
+  "static2": "rasp audit web dist --static-only\n✓ 0 target(s), 0 budget or regression failure(s), 0 static error(s), 0 static warning(s)",
+  "lh": "rasp audit web dist --runs 1 --page / --page /docs/\nrasp audit: installing Lighthouse 13.9.0 into ~/.cache/rasp/audit/lighthouse-13.9.0\nrasp audit: / [mobile] run 1/1\nrasp audit: / [desktop] run 1/1\nrasp audit: /docs/ [mobile] run 1/1\nrasp audit: /docs/ [desktop] run 1/1\n/ [mobile] median of 1 run(s)\n  performance 100  accessibility 95  best practices 96  SEO 91\n  LCP 610 ms  CLS 0.000  TBT 14 ms  FCP 610 ms  Speed Index 610 ms\n  3 requests, 4.5 KB transferred\n/ [desktop] median of 1 run(s)\n  performance 100  accessibility 95  best practices 96  SEO 91\n  LCP 168 ms  CLS 0.000  TBT 0 ms  FCP 168 ms  Speed Index 168 ms\n  3 requests, 4.5 KB transferred\n/docs/ [mobile] median of 1 run(s)\n  performance 100  accessibility 94  best practices 96  SEO 90\n  LCP 601 ms  CLS 0.000  TBT 0 ms  FCP 601 ms  Speed Index 601 ms\n  1 requests, 381 B transferred\n/docs/ [desktop] median of 1 run(s)\n  performance 100  accessibility 94  best practices 96  SEO 90\n  LCP 183 ms  CLS 0.000  TBT 5 ms  FCP 183 ms  Speed Index 294 ms\n  1 requests, 381 B transferred\n✓ 4 target(s), 0 budget or regression failure(s), 0 static error(s), 0 static warning(s)",
+  "budgetcfg": "[audit.web]\ndir = \"dist\"\npages = [\"/\"]\nform-factors = [\"mobile\"]\n\n[audit.web.budgets]\nperformance = 0.9\nseo = 0.95\nlcp = 2500\ninp = 200\n\n[audit.web.budgets.resources]\nimage = { size = \"50 KB\" }\ntotal = { count = 10 }",
+  "budgetrun": "rasp audit web --runs 1\nrasp audit: / [mobile] run 1/1\n/ [mobile] median of 1 run(s)\n  performance 100  accessibility 95  best practices 96  SEO 91\n  LCP 610 ms  CLS 0.000  TBT 0 ms  FCP 610 ms  Speed Index 610 ms\n  3 requests, 98.3 KB transferred\n  ✗ SEO score 91 is below the budget 95\n  ! INP was not measured in a lab navigation; use TBT as its lab proxy\n  ✗ image transfer size 97.7 KB is over the budget 50.0 KB\n✗ 1 target(s), 2 budget or regression failure(s), 0 static error(s), 0 static warning(s)",
+  "baseline": "rasp audit web --update-baseline",
+  "baselinejson": "{\n  \"version\": 1,\n  \"entries\": {\n    \"/ [mobile]\": {\n      \"scores\": {\n        \"accessibility\": 0.95,\n        \"best-practices\": 0.96,\n        \"performance\": 1.0,\n        \"seo\": 0.91\n      },\n      \"metrics\": {\n        \"cls\": 0.0,\n        \"fcp\": 602.01575,\n        \"lcp\": 602.01575,\n        \"si\": 602.01575,\n        \"tbt\": 0.0\n      },\n      \"resources\": {\n        \"image\": {\n          \"size\": 69402.0,\n          \"count\": 1.0\n        }\n      }\n    }\n  }\n}",
+  "regress": "rasp audit web --runs 1\nrasp audit: / [mobile] run 1/1\n/ [mobile] median of 1 run(s)\n  performance 96  accessibility 95  best practices 96  SEO 91\n  LCP 622 ms  CLS 0.000  TBT 245 ms  FCP 622 ms  Speed Index 622 ms\n  3 requests, 68.5 KB transferred\n  ✗ TBT regressed from 0 ms to 245 ms\n✗ 1 target(s), 1 budget or regression failure(s), 0 static error(s), 0 static warning(s)",
+  "reports": "rasp audit web dist --report-dir .rasp/audit\nls .rasp/audit\nreport.html\nreport.json\nreport.md",
+  "summary": "## rasp audit web: passed\n\n0 target(s), 0 budget or regression failure(s), 0 static error(s), 1 static warning(s)\n\n### Static audit\n\n| Level | Rule | Location | Message |\n|---|---|---|---|\n| warning | `image-dimensions` | `dist/bad.html:1` | <img src=\"a.png\"> is missing width or height |",
+  "annot": "::warning file=dist/bad.html,line=1,title=rasp audit image-dimensions::<img src=\"a.png\"> is missing width or height",
+  "pipeline": "[tasks.build-site]\nrun = \"npm run build\"\noutputs = [\"dist/**\"]\n\n[tasks.audit]\nstep = \"audit\"\ndeps = [\"build-site\"]\n\n[pipelines.release]\ntasks = [\"audit\"]",
+  "plan": "rasp plan release\npipeline release: 2 tasks, 2 would run, 0 cached, up to 14 at once\nlevel 1\n  build-site  uncached  npm run build\nlevel 2\n  audit       uncached  rasp audit web  <- build-site",
+  "gha": "name: site\n\non:\n  pull_request:\n\njobs:\n  audit:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - uses: actions/cache@v4\n        with:\n          path: ~/.cache/rasp/audit\n          key: rasp-audit-${{ runner.os }}\n      - uses: pulkitxm/rasp@v0.1.1\n        with:\n          version: v0.1.1\n          pipeline: release",
+  "config": "[audit.web]\ndir = \"site/dist\"\nurls = []\npages = [\"/\", \"/docs/\"]\nruns = 3\nform-factors = [\"mobile\", \"desktop\"]\nchrome = \"auto\"\nbaseline = \".rasp/audit/baseline.json\"\noutput = \".rasp/audit\"\n\n[audit.web.budgets]\nperformance = 0.9\naccessibility = 0.95\nbest-practices = 0.9\nseo = 0.9\nlcp = 2500\ncls = 0.1\ntbt = 200\nfcp = 1800\nsi = 3400\n\n[audit.web.budgets.resources]\nscript = { size = \"150 KB\", count = 10 }\nimage = { size = \"500 KB\" }\ntotal = { size = \"1 MB\", count = 40 }\n\n[audit.web.budgets.desktop]\nperformance = 0.95\n\n[audit.web.regression]\nscore = 0.05\nmetric = 0.1\n\n[audit.web.static]\nenabled = true\nexclude = [\"og/**\"]\n\n[audit.web.static.rules]\nimage-dimensions = \"off\"\nrender-blocking-script = \"error\"\n\n[audit.web.static.limits]\nimage = \"400 KB\"\nblocking-css = \"80 KB\""
+};
 ---
-<Docs title="Web audits" description="Run Lighthouse against built sites with budgets, baselines and regression checks, plus an offline static HTML audit.">
+<Docs title="Web audits" description="Audit a built site with an offline static pass and real Lighthouse runs, with budgets, baselines, reports and CI.">
   <h1>Web audits</h1>
-  <p class="lead"><code>rasp audit web</code> runs real Lighthouse against URLs or a built static directory, on mobile and desktop, several times, and keeps the median. It checks category scores, Core Web Vitals and resource budgets from <code>rasp.toml</code>, compares against a saved baseline to catch regressions, and writes JSON, HTML and markdown reports. An offline static audit of the HTML and assets runs in the same command and needs no browser.</p>
-  <pre><code>rasp audit web site/dist                     # serve the build and audit /
-rasp audit web https://example.com --runs 5
-rasp audit web dist --page / --page /docs/ --form-factor mobile
-rasp audit web dist --static-only            # offline pass only, no browser
-rasp audit web dist --update-baseline        # save medians as the baseline
-rasp audit web dist --report-dir .rasp/audit # report.json, report.md, report.html</code></pre>
+  <p class="lead"><code>rasp audit web</code> checks a built site before it ships. An offline static pass reads the HTML and assets with no browser, and real Lighthouse runs measure scores and Core Web Vitals against budgets and a saved baseline. This guide goes from a first static check to a Lighthouse gate in CI.</p>
+
+  <h2>Before you start</h2>
+  <p>You need rasp and a built site: a folder of HTML and assets such as <code>dist</code>, or a URL. The static pass needs nothing else. Lighthouse runs need Node.js 22.19 or newer on <code>PATH</code>, and a Chrome that rasp can find or download. Every command below was run on the sample site shown here.</p>
+
+  <h2>Walkthrough</h2>
+
+  <h3>1. Run the static pass</h3>
+  <p>Start with a build whose home page has a few common problems. <code>dist/index.html</code>:</p>
+  <pre><code>{S.broken}</code></pre>
+  <p>Next to it sit <code>dist/app.js</code>, a 293 KB <code>dist/hero.png</code> and a correct <code>dist/docs/index.html</code>. Run the static pass, which needs no browser:</p>
+  <pre><code>{S.static1}</code></pre>
+  <p>Each line gives the file, the line, the level, the rule and what to change. Errors fail the run with exit code <code>1</code>. Warnings are reported but do not fail it. The summary shows <code>0 target(s)</code> because no Lighthouse run happened.</p>
+
+  <h3>2. Fix the page</h3>
+  <p>Add <code>lang</code>, a viewport, a title, <code>defer</code> on the script, and <code>alt</code>, <code>width</code> and <code>height</code> on the image. Then shrink the image below 250 KB:</p>
+  <pre><code>{S.fixed}</code></pre>
+  <pre><code>{S.static2}</code></pre>
+
+  <h3>3. Run Lighthouse</h3>
+  <p>Drop <code>--static-only</code>. rasp serves <code>dist</code> on <code>127.0.0.1</code>, installs a pinned Lighthouse on first use, and runs it for each page on mobile and desktop. The default is three runs per page and form factor; one is used here to keep it quick:</p>
+  <pre><code>{S.lh}</code></pre>
+  <p>Each block is the median of the runs for one page and form factor: the four Lighthouse category scores, the lab metrics, and the request count and transfer size. Progress lines start with <code>rasp audit:</code> and go to stderr.</p>
+
+  <h3>4. Set budgets</h3>
+  <p>Budgets turn the numbers into a gate. Put them in <code>rasp.toml</code>, along with the folder and pages so you no longer have to pass them:</p>
+  <pre><code>{S.budgetcfg}</code></pre>
+  <pre><code>{S.budgetrun}</code></pre>
+  <p>The SEO score and the image transfer size are over budget, so the run fails with exit code <code>1</code>. The INP budget shows as a warning: a lab navigation has no user input, so Lighthouse cannot measure INP. Budget TBT instead.</p>
+
+  <h3>5. Save a baseline and catch regressions</h3>
+  <p>Budgets catch numbers past a fixed line. A baseline catches anything that got worse, even inside the budget. With the budgets above relaxed to pass, save the current medians:</p>
+  <pre><code>{S.baseline}</code></pre>
+  <p>This writes <code>.rasp/audit/baseline.json</code>, keyed by page and form factor (trimmed here):</p>
+  <pre><code>{S.baselinejson}</code></pre>
+  <p>Commit it. Later runs compare against it and fail when a score drops by more than <code>regression.score</code> (default <code>0.05</code>), or when a metric or a resource type's transfer size grows by more than <code>regression.metric</code> (default <code>0.1</code>, which is 10%):</p>
+  <pre><code>{S.regress}</code></pre>
+  <div class="callout warn"><p>This regression came from a single run, and the TBT jump was noise. Lab numbers vary, which is why rasp keeps the median of several runs. Keep <code>runs</code> at 3 or more for a baseline you gate on. Changes under 50 ms, 0.01 CLS or 1 KB never count as regressions.</p></div>
+
+  <h3>6. Write reports</h3>
+  <pre><code>{S.reports}</code></pre>
+  <p><code>report.json</code> holds every result, finding and static finding. <code>report.md</code> is a markdown table, and <code>report.html</code> is a standalone page you can open or attach as a CI artifact. Set <code>output</code> under <code>[audit.web]</code> to write them on every run. <code>--format</code> prints one of them to stdout instead of the pretty report.</p>
+
+  <h2>Run it in a pipeline</h2>
+  <p>The built-in <code>audit</code> step runs <code>rasp audit web</code> with your <code>[audit.web]</code> settings. Make it depend on the task that builds the site:</p>
+  <pre><code>{S.pipeline}</code></pre>
+  <pre><code>{S.plan}</code></pre>
+  <p><code>rasp run release</code> builds, then audits, and fails the pipeline if the audit fails. See <a href="/docs/pipelines/">Pipelines</a>.</p>
+
+  <h2>Run it in CI</h2>
+  <p>Inside GitHub Actions the format switches to <code>github</code>. Every budget failure, regression and static finding becomes an annotation:</p>
+  <pre><code>{S.annot}</code></pre>
+  <p>When <code>GITHUB_STEP_SUMMARY</code> is set, rasp appends the markdown report to the job summary:</p>
+  <pre><code>{S.summary}</code></pre>
+  <p>A workflow that runs the pipeline above with the rasp action. It sets up Node.js for Lighthouse and caches the Lighthouse install, which lives in <code>~/.cache/rasp/audit</code> on Linux:</p>
+  <pre><code>{S.gha}</code></pre>
 
   <h2>Chrome and Lighthouse</h2>
-  <p>rasp does not bundle a browser. With <code>chrome = "auto"</code> (the default) it uses <code>CHROME_PATH</code> or an installed Chrome or Chromium, and otherwise downloads a pinned Chrome for Testing headless shell. Lighthouse itself is always a pinned npm release. Both go into the user cache (<code>~/.cache/rasp/audit</code> on Linux, or <code>RASP_AUDIT_CACHE</code> when set) and are verified before use: the Chrome archive against a SHA-256 pinned in rasp for every platform, and the Lighthouse tarball against its npm <code>sha512</code> integrity. npm then installs Lighthouse's dependencies with its own integrity checks. Lighthouse needs Node.js 22.19 or newer on <code>PATH</code>.</p>
+  <p>rasp does not bundle a browser. Lighthouse is always the pinned npm release 13.9.0. Both live in <code>rasp/audit</code> under the user cache folder: <code>~/.cache</code> on Linux and macOS (or <code>XDG_CACHE_HOME</code> when set), and the local app data folder on Windows. Set <code>RASP_AUDIT_CACHE</code> to use another folder. The Chrome archive is checked against a SHA-256 pinned in rasp for each platform, and the Lighthouse tarball against its npm integrity hash.</p>
   <table>
     <thead><tr><th><code>chrome</code></th><th>Uses</th></tr></thead>
     <tbody>
-      <tr><td><code>auto</code></td><td><code>CHROME_PATH</code>, then a system Chrome or Chromium, then the managed download</td></tr>
-      <tr><td><code>system</code></td><td>Only a system Chrome; fails when none is installed</td></tr>
-      <tr><td><code>managed</code></td><td>Always the pinned Chrome for Testing</td></tr>
-      <tr><td>a path</td><td>That Chrome binary, relative to the project root</td></tr>
+      <tr><td><code>auto</code> (default)</td><td><code>CHROME_PATH</code>, then an installed Chrome or Chromium, then the managed download.</td></tr>
+      <tr><td><code>system</code></td><td>Only an installed Chrome. Fails when none is found.</td></tr>
+      <tr><td><code>managed</code></td><td>Always the pinned Chrome for Testing 159.0.8154.107.</td></tr>
+      <tr><td>a path</td><td>That Chrome binary, relative to the project root.</td></tr>
     </tbody>
   </table>
 
-  <h2>Configuration</h2>
-  <pre><code>[audit.web]
-dir = "site/dist"               # a built static directory rasp serves on 127.0.0.1
-# urls = ["https://example.com"] # or live URLs
-pages = ["/", "/docs/"]         # pages of the served directory, default ["/"]
-runs = 3                        # Lighthouse runs per page and form factor
-form-factors = ["mobile", "desktop"]
-chrome = "auto"
-baseline = ".rasp/audit/baseline.json"
-output = ".rasp/audit"          # always write report.json, report.md and report.html here
-
-[audit.web.budgets]
-performance = 0.9               # category scores from 0 to 1
-accessibility = 0.95
-best-practices = 0.9
-seo = 0.9
-lcp = 2500                      # milliseconds
-cls = 0.1
-tbt = 200
-inp = 200
-
-[audit.web.budgets.resources]
-script = &#123; size = "150 KB", count = 10 &#125;
-image = &#123; size = "500 KB" &#125;
-total = &#123; size = "1 MB", count = 40 &#125;
-
-[audit.web.budgets.desktop]     # overrides for one form factor
-performance = 0.95
-
-[audit.web.regression]
-score = 0.05                    # fail when a category score drops by more than this
-metric = 0.10                   # fail when a metric or resource size grows by more than 10%</code></pre>
-  <p>Budgets apply to the median of all runs. Metric budgets are <code>lcp</code>, <code>cls</code>, <code>inp</code>, <code>tbt</code>, <code>fcp</code> and <code>si</code> (Speed Index). Resource budgets take <code>size</code> (bytes, or a string like <code>"150 KB"</code> where KB is 1024 bytes) and <code>count</code> per type: <code>total</code>, <code>document</code>, <code>script</code>, <code>stylesheet</code>, <code>image</code>, <code>media</code>, <code>font</code>, <code>other</code> and <code>third-party</code>. A lab navigation has no user input, so Lighthouse reports no INP there; an INP budget then shows as a warning that it was not measured, and TBT is the lab metric to budget instead.</p>
-
-  <h2>Baselines and regressions</h2>
-  <p><code>--update-baseline</code> stores the medians of every page and form factor in the baseline file. Later runs compare against it and fail when a score drops by more than <code>regression.score</code>, or when a metric or a resource type's transfer size grows by more than <code>regression.metric</code>. Small changes below 50 ms, 0.01 CLS or 1 KB never count, so run-to-run noise does not fail a build. Commit the baseline so CI compares against the main branch's numbers.</p>
-
-  <h2>Static audit</h2>
-  <p>The static pass reads every HTML file and asset in the directory, or the HTML of each URL, and reports with file and line:</p>
+  <h2>Static audit rules</h2>
   <table>
-    <thead><tr><th>Rule</th><th>Level</th><th>Finds</th></tr></thead>
+    <thead><tr><th>Rule</th><th>Default</th><th>Reports</th></tr></thead>
     <tbody>
-      <tr><td><code>image-alt</code></td><td>error</td><td>An <code>&lt;img&gt;</code> without <code>alt</code> (use <code>alt=""</code> for decoration)</td></tr>
-      <tr><td><code>html-lang</code></td><td>error</td><td><code>&lt;html&gt;</code> without a <code>lang</code></td></tr>
-      <tr><td><code>meta-viewport</code></td><td>error</td><td>No viewport meta tag, or one without a width</td></tr>
-      <tr><td><code>viewport-zoom</code></td><td>warn</td><td>A viewport that disables zoom</td></tr>
-      <tr><td><code>document-title</code></td><td>error</td><td>A missing or empty <code>&lt;title&gt;</code></td></tr>
-      <tr><td><code>render-blocking-script</code></td><td>warn</td><td>A script in <code>&lt;head&gt;</code> without <code>defer</code>, <code>async</code> or <code>type="module"</code></td></tr>
-      <tr><td><code>render-blocking-css</code></td><td>warn</td><td>Blocking stylesheets in <code>&lt;head&gt;</code> over <code>blocking-css</code> (50 KB)</td></tr>
-      <tr><td><code>image-dimensions</code></td><td>warn</td><td>An <code>&lt;img&gt;</code> without <code>width</code> and <code>height</code>, which shifts the layout</td></tr>
-      <tr><td><code>large-asset</code></td><td>warn</td><td>Files over the per-type limit: image 250 KB, script 300 KB, stylesheet 100 KB, font 150 KB, other 1 MB</td></tr>
+      <tr><td><code>image-alt</code></td><td>error</td><td>An <code>img</code> without <code>alt</code>. Use <code>alt=""</code> for decoration.</td></tr>
+      <tr><td><code>html-lang</code></td><td>error</td><td>An <code>html</code> element without <code>lang</code>.</td></tr>
+      <tr><td><code>meta-viewport</code></td><td>error</td><td>No viewport meta tag, or one without a width.</td></tr>
+      <tr><td><code>viewport-zoom</code></td><td>warning</td><td>A viewport that disables zoom.</td></tr>
+      <tr><td><code>document-title</code></td><td>error</td><td>A missing or empty <code>title</code>.</td></tr>
+      <tr><td><code>render-blocking-script</code></td><td>warning</td><td>A script in <code>head</code> without <code>defer</code>, <code>async</code> or <code>type="module"</code>.</td></tr>
+      <tr><td><code>render-blocking-css</code></td><td>warning</td><td>Blocking stylesheets in <code>head</code> over the <code>blocking-css</code> limit.</td></tr>
+      <tr><td><code>image-dimensions</code></td><td>warning</td><td>An <code>img</code> without <code>width</code> and <code>height</code>, which shifts the layout as it loads.</td></tr>
+      <tr><td><code>large-asset</code></td><td>warning</td><td>A file over its type's limit.</td></tr>
     </tbody>
   </table>
-  <pre><code>[audit.web.static]
-exclude = ["og/**"]
-[audit.web.static.rules]
-image-dimensions = "off"
-render-blocking-script = "error"
-[audit.web.static.limits]
-image = "400 KB"
-blocking-css = "80 KB"</code></pre>
-  <p>Fragments without <code>&lt;html&gt;</code> or <code>&lt;head&gt;</code> skip the document rules. Static errors fail the command; warnings do not.</p>
+  <p>HTML fragments without <code>html</code> or <code>head</code> skip the document rules.</p>
 
-  <h2>Reports and CI</h2>
-  <p><code>--format</code> takes <code>pretty</code>, <code>json</code>, <code>markdown</code>, <code>html</code> or <code>github</code>, and defaults to <code>github</code> inside GitHub Actions, where every failure and static finding becomes an annotation. When <code>GITHUB_STEP_SUMMARY</code> is set, the markdown report with the score table is appended to the job summary. The command exits 1 when a budget fails, a regression is found or the static audit has an error.</p>
-  <p>In a pipeline, the built-in <code>audit</code> step runs <code>rasp audit web</code>:</p>
-  <pre><code>[tasks.build-site]
-run = "npm run build"
-cwd = "site"
-outputs = ["site/dist/**"]
+  <h2 id="configuration-reference">Configuration reference</h2>
+  <p>Every key is optional. Unknown keys, unknown resource types and scores outside 0 to 1 are rejected with exit code <code>2</code>.</p>
+  <pre><code>{S.config}</code></pre>
+  <h3>[audit.web]</h3>
+  <dl>
+    <dt><code>dir</code></dt><dd>A built folder to serve and audit when you pass no targets.</dd>
+    <dt><code>urls</code></dt><dd>Live URLs to audit when you pass no targets.</dd>
+    <dt><code>pages</code></dt><dd>Pages of the served folder. Default: <code>["/"]</code>. <code>--page</code> wins.</dd>
+    <dt><code>runs</code></dt><dd>Lighthouse runs per page and form factor. Default: <code>3</code>.</dd>
+    <dt><code>form-factors</code></dt><dd><code>"mobile"</code>, <code>"desktop"</code> or both. Default: both.</dd>
+    <dt><code>chrome</code></dt><dd><code>"auto"</code>, <code>"managed"</code>, <code>"system"</code> or a path. Default: <code>"auto"</code>.</dd>
+    <dt><code>baseline</code></dt><dd>The baseline file. Default: <code>.rasp/audit/baseline.json</code>.</dd>
+    <dt><code>output</code></dt><dd>A folder to write <code>report.json</code>, <code>report.md</code> and <code>report.html</code> into on every run.</dd>
+  </dl>
+  <h3>[audit.web.budgets]</h3>
+  <dl>
+    <dt><code>performance</code>, <code>accessibility</code>, <code>best-practices</code>, <code>seo</code></dt><dd>Minimum category scores from 0 to 1.</dd>
+    <dt><code>lcp</code>, <code>inp</code>, <code>tbt</code>, <code>fcp</code>, <code>si</code></dt><dd>Maximum Largest Contentful Paint, Interaction to Next Paint, Total Blocking Time, First Contentful Paint and Speed Index, in milliseconds.</dd>
+    <dt><code>cls</code></dt><dd>Maximum Cumulative Layout Shift, unitless.</dd>
+    <dt><code>resources.TYPE</code></dt><dd>A <code>size</code> and a <code>count</code> limit per resource type: <code>total</code>, <code>document</code>, <code>script</code>, <code>stylesheet</code>, <code>image</code>, <code>media</code>, <code>font</code>, <code>other</code> or <code>third-party</code>. A size is bytes, or a string such as <code>"150 KB"</code> or <code>"1.5 MB"</code>, where KB is 1024 bytes.</dd>
+    <dt><code>mobile</code>, <code>desktop</code></dt><dd>Tables with any of the keys above that override the budget for one form factor.</dd>
+  </dl>
+  <p>Budgets apply to the median of all runs.</p>
+  <h3>[audit.web.regression]</h3>
+  <dl>
+    <dt><code>score</code></dt><dd>How far a category score may drop below the baseline. Default: <code>0.05</code>.</dd>
+    <dt><code>metric</code></dt><dd>How much a metric or a resource type's transfer size may grow, as a fraction. Default: <code>0.1</code>.</dd>
+  </dl>
+  <h3>[audit.web.static]</h3>
+  <dl>
+    <dt><code>enabled</code></dt><dd>Run the static pass. Default: <code>true</code>. <code>--no-static</code> skips it for one run.</dd>
+    <dt><code>exclude</code></dt><dd>Globs of files to skip, relative to the served folder.</dd>
+    <dt><code>rules</code></dt><dd>A table that sets static rules to <code>"error"</code>, <code>"warn"</code> or <code>"off"</code>.</dd>
+    <dt><code>limits</code></dt><dd>Size limits for <code>large-asset</code>: <code>image</code> (250 KB), <code>script</code> (300 KB), <code>stylesheet</code> (100 KB), <code>font</code> (150 KB) and <code>other</code> (1 MB), plus <code>blocking-css</code> (50 KB) for <code>render-blocking-css</code>.</dd>
+  </dl>
 
-[tasks.audit]
-step = "audit"
-deps = ["build-site"]
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><code>nothing to audit</code>: pass a URL or a folder, or set <code>dir</code> or <code>urls</code> under <code>[audit.web]</code>.</li>
+    <li><code>is not a directory or an http(s) URL</code>: build the site first, or check the path.</li>
+    <li><code>no system Chrome found</code>: <code>chrome = "system"</code> found no browser. Install Chrome or Chromium, set <code>CHROME_PATH</code>, or use <code>"auto"</code> or <code>"managed"</code>.</li>
+    <li><code>Lighthouse needs Node.js 22.19 or newer</code>: install a newer Node.js, or use <code>--static-only</code>.</li>
+    <li>Scores swing between runs: raise <code>runs</code>, and compare baselines on the same kind of machine.</li>
+  </ul>
 
-[pipelines.ci]
-tasks = ["check", "fmt", "lint", "audit"]</code></pre>
+  <h2>Related</h2>
+  <ul>
+    <li><a href="/docs/commands/audit/">rasp audit</a>: every option.</li>
+    <li><a href="/docs/pipelines/">Pipelines</a> and <a href="/docs/ci/">CI</a>.</li>
+  </ul>
 </Docs>

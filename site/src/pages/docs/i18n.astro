@@ -1,122 +1,226 @@
 ---
 import Docs from "../../layouts/Docs.astro";
----
-<Docs title="Translations" description="Check locale files in CI, extract hardcoded strings, split catalogs and translate with coding agents.">
-  <h1>Translations</h1>
-  <p class="lead"><code>rasp i18n</code> keeps every locale in step with the source locale. It finds your locale files on its own, checks them as a CI gate, moves hardcoded strings into the catalog, splits catalogs that grew too large and hands what is missing to the coding agent you already use.</p>
-  <pre><code>rasp i18n check
-rasp i18n extract --write
-rasp i18n split messages/en.json --all-locales
-rasp i18n translate</code></pre>
 
-  <h2>Formats and layouts</h2>
-  <p>rasp walks the project, skipping ignored files and build output, and groups files that differ only by locale into a bundle such as <code>messages/&lbrace;locale&rbrace;.json</code> or <code>public/locales/&lbrace;locale&rbrace;/&lbrace;namespace&rbrace;.json</code>. The locale can sit in the file name, a directory, an Android <code>values-xx</code> folder or an Apple <code>xx.lproj</code> folder.</p>
+const S = {
+  "layout": "shop/\n  package.json\n  messages/\n    en.json\n    de.json\n  src/app/\n    page.tsx",
+  "pkg": "{\n  \"name\": \"shop\",\n  \"private\": true,\n  \"dependencies\": {\n    \"next\": \"15.0.0\",\n    \"next-intl\": \"4.0.0\"\n  }\n}",
+  "en": "{\n  \"home\": {\n    \"title\": \"Welcome to the shop\",\n    \"greeting\": \"Hello, {name}!\",\n    \"items\": \"{count, plural, one {# item} other {# items}}\"\n  },\n  \"cart\": {\n    \"empty\": \"Your cart is empty\",\n    \"checkout\": \"Check out\"\n  }\n}",
+  "de": "{\n  \"home\": {\n    \"title\": \"Willkommen im Shop\",\n    \"greeting\": \"Hallo!\",\n    \"items\": \"{count, plural, other {# Artikel}}\"\n  },\n  \"cart\": {\n    \"empty\": \"Your cart is empty\"\n  },\n  \"old\": \"Alt\"\n}",
+  "page": "import { useTranslations } from \"next-intl\";\n\nexport default function Home({ name }: { name: string }) {\n  const t = useTranslations(\"home\");\n  return (\n    <main>\n      <h1>{t(\"title\")}</h1>\n      <p>{t(\"greeting\", { name })}</p>\n      <p>{t(\"subtitle\")}</p>\n    </main>\n  );\n}",
+  "first": "rasp i18n check\nmessages/de.json\n       1:1  error  de is missing `cart.checkout` (en: \"Check out\")  i18n/missing-key\n         │  {\n         │  ^\n       4:6  error  `home.greeting`: placeholders differ from the source: missing `{name}`  i18n/placeholder-mismatch\n         │  \"greeting\": \"Hallo!\",\n         │   ^^^^^^^^\n       5:6  error  `home.items`: plural `count` lacks `one` required by de  i18n/plural-forms\n         │  \"items\": \"{count, plural, other {# Artikel}}\"\n         │   ^^^^^\n       8:6  warn   `cart.empty`: translation is identical to the source text  i18n/untranslated\n         │  \"empty\": \"Your cart is empty\"\n         │   ^^^^^\n      10:4  warn   `old` is not in the source locale en  i18n/extra-key\n         │  \"old\": \"Alt\"\n         │   ^^^\n\nmessages/en.json\n       5:6  warn   `home.items` is not used in code  i18n/unused-key\n         │  \"items\": \"{count, plural, one {# item} other {# items}}\"\n         │   ^^^^^\n       8:6  warn   `cart.empty` is not used in code  i18n/unused-key\n         │  \"empty\": \"Your cart is empty\",\n         │   ^^^^^\n       9:6  warn   `cart.checkout` is not used in code  i18n/unused-key\n         │  \"checkout\": \"Check out\"\n         │   ^^^^^^^^\n\nsrc/app/page.tsx\n      9:14  error  `home.subtitle` is used here but not defined in any source locale  i18n/undefined-key\n\n✗ 4 errors and 5 warnings in 3 files\nChecked 2 files in 131ms\n\nmessages/{locale}.json (next-intl)  source en\n  de           80.0%  4/5 translated",
+  "defix": "{\n  \"home\": {\n    \"title\": \"Willkommen im Shop\",\n    \"subtitle\": \"Alles für dein Zuhause\",\n    \"greeting\": \"Hallo, {name}!\",\n    \"items\": \"{count, plural, one {# Artikel} other {# Artikel}}\"\n  },\n  \"cart\": {\n    \"empty\": \"Warenkorb leer\",\n    \"checkout\": \"Zur Kasse\"\n  }\n}",
+  "cart": "import { useTranslations } from \"next-intl\";\n\nexport function Cart({ count }: { count: number }) {\n  const t = useTranslations();\n  return (\n    <section>\n      <p>{t(\"home.items\", { count })}</p>\n      <p>{count === 0 ? t(\"cart.empty\") : t(\"cart.checkout\")}</p>\n    </section>\n  );\n}",
+  "pass": "rasp i18n check\n✓ no problems\nChecked 2 files in 45ms\n\nmessages/{locale}.json (next-intl)  source en\n  de          100.0%  6/6 translated",
+  "login": "export function LoginForm({ user }: { user: { name: string } }) {\n  return (\n    <form>\n      <h2>Welcome back, {user.name}!</h2>\n      <input placeholder=\"Email address\" />\n      <button>Sign in</button>\n      <img src=\"/logo.png\" alt=\"Shop logo\" />\n    </form>\n  );\n}",
+  "extract": "rasp i18n extract\nsrc/app/login.tsx\n      4:11  \"Welcome back, {name}!\"  -> login.welcomeBack\n      5:26  placeholder=\"Email address\"  -> login.emailAddress\n      6:15  \"Sign in\"  -> login.signIn\n      7:32  alt=\"Shop logo\"  -> login.shopLogo\n! 4 hardcoded strings in 1 file, run with --write to extract",
+  "write": "rasp i18n extract --write\nsrc/app/login.tsx\n      4:11  \"Welcome back, {name}!\"  -> login.welcomeBack\n      5:26  placeholder=\"Email address\"  -> login.emailAddress\n      6:15  \"Sign in\"  -> login.signIn\n      7:32  alt=\"Shop logo\"  -> login.shopLogo\n✓ rewrote 1 file and added 4 keys to messages/en.json",
+  "after": "export function LoginForm({ user }: { user: { name: string } }) {\n  return (\n    <form>\n      <h2>{t(\"login.welcomeBack\", { name: user.name })}</h2>\n      <input placeholder={t(\"login.emailAddress\")} />\n      <button>{t(\"login.signIn\")}</button>\n      <img src=\"/logo.png\" alt={t(\"login.shopLogo\")} />\n    </form>\n  );\n}",
+  "endiff": "  \"cart\": {\n    \"empty\": \"Your cart is empty\",\n    \"checkout\": \"Check out\"\n  },\n  \"login\": {\n    \"welcomeBack\": \"Welcome back, {name}!\",\n    \"emailAddress\": \"Email address\",\n    \"signIn\": \"Sign in\",\n    \"shopLogo\": \"Shop logo\"\n  }",
+  "missing": "rasp i18n check --format compact\nmessages/de.json:1:1: error [i18n/missing-key] de is missing `login.emailAddress` (en: \"Email address\")\nmessages/de.json:1:1: error [i18n/missing-key] de is missing `login.shopLogo` (en: \"Shop logo\")\nmessages/de.json:1:1: error [i18n/missing-key] de is missing `login.signIn` (en: \"Sign in\")\nmessages/de.json:1:1: error [i18n/missing-key] de is missing `login.welcomeBack` (en: \"Welcome back, {name}!\")\n4 errors, 0 warnings, 2 files, 25ms",
+  "prompt": "rasp i18n translate --print-prompt > prompt.md",
+  "prompttail": "Plural categories by locale (CLDR):\n- de: one, other\n\nReply with only one JSON object in a ```json fenced block, shaped as {\"<locale>\": {\"<key>\": \"<translation>\"}}, covering every key below. Do not edit any files.\n\n```json\n{\n  \"de\": {\n    \"login.emailAddress\": {\n      \"source\": \"Email address\"\n    },\n    \"login.shopLogo\": {\n      \"source\": \"Shop logo\"\n    },\n    \"login.signIn\": {\n      \"source\": \"Sign in\"\n    },\n    \"login.welcomeBack\": {\n      \"source\": \"Welcome back, {name}!\"\n    }\n  }\n}\n```",
+  "reply": "{\n  \"de\": {\n    \"login.emailAddress\": \"E-Mail\",\n    \"login.shopLogo\": \"Shop-Logo\",\n    \"login.signIn\": \"Anmelden\",\n    \"login.welcomeBack\": \"Willkommen zurück!\"\n  }\n}",
+  "dry": "rasp i18n translate --apply reply.json --dry-run\n  rejected de login.welcomeBack  placeholder-mismatch: placeholders differ from the source: missing `{name}`\n✓ validated 3 translations in 1 file",
+  "apply": "rasp i18n translate --apply reply.json\n✓ wrote 4 translations in 1 file\n✓ no problems\nChecked 2 files in 10ms",
+  "agent": "rasp i18n translate --list-agents\nrasp i18n translate --agent codex --locale de --yes",
+  "custom": "[i18n.translate]\nagent = \"translator\"\nbatch-size = 50\n\n[i18n.translate.agents.translator]\ncommand = [\"./scripts/translate.sh\"]\nstdin = true",
+  "mock": "rasp i18n translate --yes\n→ asking translator for 2 keys (1/2)\n→ asking translator for 2 keys (2/2)\n✓ wrote 4 translations in 1 file\n✓ no problems\nChecked 2 files in 14ms",
+  "split": "rasp i18n split messages/en.json --all-locales\nmessages/en.json\n  messages/en/cart.json  2 keys\n  messages/en/home.json  4 keys\n  messages/en/login.json  4 keys\nmessages/de.json\n  messages/de/cart.json  2 keys\n  messages/de/home.json  4 keys\n  messages/de/login.json  4 keys",
+  "home": "{\n  \"title\": \"Welcome to the shop\",\n  \"subtitle\": \"Everything for your home\",\n  \"greeting\": \"Hello, {name}!\",\n  \"items\": \"{count, plural, one {# item} other {# items}}\"\n}",
+  "merge": "rasp i18n merge messages/en\n✓ merged into messages/en.json",
+  "gha": "name: i18n\n\non:\n  pull_request:\n\njobs:\n  i18n:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: pulkitxm/rasp@v0.1.1\n        with:\n          version: v0.1.1\n          run: false\n      - run: rasp i18n check --deny-warnings\n      - run: rasp i18n extract --check",
+  "annot": "::error file=messages/de.json,line=1,col=1,endLine=1,endColumn=1,title=rasp i18n/missing-key::de is missing `cart.checkout` (en: \"Check out\")\n::error file=messages/de.json,line=4,col=6,endLine=4,endColumn=14,title=rasp i18n/placeholder-mismatch::`home.greeting`: placeholders differ from the source: missing `{name}`",
+  "task": "[tasks.i18n]\nrun = \"rasp i18n check\"\ninputs = [\"messages/**\", \"src/**\"]\n\n[pipelines.ci]\ntasks = [\"check\", \"fmt\", \"lint\", \"i18n\"]",
+  "config": "[i18n]\nsource = \"en\"\nlocales = [\"de\", \"fr\", \"ja\"]\npaths = [\"messages/{locale}.json\", \"locales/{locale}/{namespace}.json\"]\nexclude = [\"legacy/**\"]\nkey-separator = \".\"\nallow-untranslated = [\"OK\", \"Email\"]\nallow-untranslated-keys = [\"brand.*\"]\nkey-style = \"camelCase\"\nkey-pattern = \"^[a-z][A-Za-z0-9.]*$\"\n\n[i18n.rules]\nunused-key = \"error\"\nuntranslated = \"off\"\n\n[i18n.usage]\nenabled = true\ninclude = [\"src/**\"]\nfunctions = [\"translate\", \"i18n.t\"]\nignore-unused = [\"errors.*\"]\n\n[i18n.extract]\nfunction = \"t\"\nattributes = [\"helperText\"]\nkey-style = \"camelCase\"\nignore = [\"src/legacy/**\"]\nignore-text = [\"^TODO\"]\ncatalog = \"messages/en.json\"\n\n[i18n.translate]\nagent = \"codex\"\nbatch-size = 150\nglossary = { \"Workspace\" = \"keep in English\" }\nglossary-file = \"glossary.txt\"\ninstructions = \"Use the informal register.\"\n\n[i18n.translate.agents.local]\ncommand = [\"my-translator\", \"--json\", \"{prompt}\"]\nstdin = false"
+};
+---
+<Docs title="Translations" description="Check locale files in CI, extract hardcoded strings, split catalogs and translate with coding agent CLIs, from zero to a passing run.">
+  <h1>Translations</h1>
+  <p class="lead"><code>rasp i18n</code> keeps every locale of your app in step with the source locale. This guide takes a small Next.js app from its first <code>rasp i18n check</code> to a clean run in CI, then covers every format, framework and setting.</p>
+
+  <h2>Before you start</h2>
+  <p>You need rasp installed (see <a href="/docs/">Getting started</a>) and a project with at least two locale files. rasp finds them on its own: there is nothing to configure for the common layouts. Every command below was run on the sample project shown here, and the output is what rasp printed.</p>
+
+  <h2>Walkthrough</h2>
+
+  <h3>1. A small app with two locales</h3>
+  <p>The app uses next-intl, with English as the source and a German translation that has fallen behind.</p>
+  <pre><code>{S.layout}</code></pre>
+  <p><code>package.json</code> lists <code>next-intl</code>, which tells rasp which framework conventions to expect:</p>
+  <pre><code>{S.pkg}</code></pre>
+  <p><code>messages/en.json</code>:</p>
+  <pre><code>{S.en}</code></pre>
+  <p><code>messages/de.json</code>:</p>
+  <pre><code>{S.de}</code></pre>
+  <p><code>src/app/page.tsx</code>:</p>
+  <pre><code>{S.page}</code></pre>
+
+  <h3>2. Run the check</h3>
+  <pre><code>{S.first}</code></pre>
+  <p>Each finding names the rule that raised it. Read them top to bottom:</p>
+  <ul>
+    <li><code>missing-key</code>: German has no <code>cart.checkout</code>. The message shows the English text so you know what to translate.</li>
+    <li><code>placeholder-mismatch</code>: the German greeting dropped <code>{"{name}"}</code>, so the user's name would never show.</li>
+    <li><code>plural-forms</code>: German needs both the <code>one</code> and <code>other</code> plural categories. The English source only has to be valid ICU, but each target locale is checked against the CLDR categories it needs.</li>
+    <li><code>untranslated</code>: the German value is still the English text.</li>
+    <li><code>extra-key</code>: <code>old</code> exists only in German.</li>
+    <li><code>unused-key</code>: no code calls these keys yet.</li>
+    <li><code>undefined-key</code>: the page asks for <code>home.subtitle</code>, which English does not define. At run time it would render the raw key.</li>
+  </ul>
+  <p>The last block is coverage per bundle and locale. Errors make the command exit <code>1</code>. Warnings do not, unless you pass <code>--deny-warnings</code>.</p>
+
+  <h3>3. Fix the catalogs</h3>
+  <p>Add <code>home.subtitle</code> to English, then bring German up to date:</p>
+  <pre><code>{S.defix}</code></pre>
+  <p>The plural and cart keys were unused because no code called them. Add a component that does:</p>
+  <pre><code>{S.cart}</code></pre>
+  <pre><code>{S.pass}</code></pre>
+  <p>The check passes and exits <code>0</code>.</p>
+
+  <h3>4. Move hardcoded text into the catalog</h3>
+  <p>A new login form was written with plain English text:</p>
+  <pre><code>{S.login}</code></pre>
+  <p>Run <code>extract</code> to see what it would move. Nothing is written yet:</p>
+  <pre><code>{S.extract}</code></pre>
+  <p>The key is the file name plus the first words of the text. Text mixed with an expression becomes one ICU message with a named argument. Add <code>--write</code> to apply it:</p>
+  <pre><code>{S.write}</code></pre>
+  <p>The component now calls <code>t()</code>:</p>
+  <pre><code>{S.after}</code></pre>
+  <p>And <code>messages/en.json</code> gained a <code>login</code> section:</p>
+  <pre><code>{S.endiff}</code></pre>
+  <div class="callout"><p><code>extract</code> does not add imports or hooks. Add <code>const t = useTranslations();</code> (or your framework's equivalent) to each component it rewrites.</p></div>
+  <p>German now lacks four keys, and the check says so:</p>
+  <pre><code>{S.missing}</code></pre>
+
+  <h3>5. Translate what is missing</h3>
+  <p><code>rasp i18n translate</code> builds a prompt for every missing, empty, fuzzy or broken message, lists the CLDR plural categories of each locale, and asks for one JSON object back. You can run it without any agent. Print the prompt and use any tool you like:</p>
+  <pre><code>{S.prompt}</code></pre>
+  <p>The prompt starts with rules for placeholders, ICU structure and tags, and ends with the work to do:</p>
+  <pre><code>{S.prompttail}</code></pre>
+  <p>Save the answer to a file. This one forgot the <code>{"{name}"}</code> placeholder:</p>
+  <pre><code>{S.reply}</code></pre>
+  <p>Validate it first with <code>--dry-run</code>. Every translation goes through the same checks as <code>rasp i18n check</code>, so the broken one is rejected:</p>
+  <pre><code>{S.dry}</code></pre>
+  <p>After fixing the reply to <code>Willkommen zurück, {"{name}"}!</code>, apply it. rasp writes the translations into <code>messages/de.json</code> in the right place, then checks again:</p>
+  <pre><code>{S.apply}</code></pre>
+  <p>The reply file can be bare JSON or text with a fenced <code>json</code> block, which is how most tools answer.</p>
+  <p>To let rasp call a coding agent CLI for you, install one and pass its name. The built-in names are <code>claude</code>, <code>codex</code>, <code>gemini</code>, <code>cursor-agent</code>, <code>opencode</code>, <code>qwen</code>, <code>copilot</code> and <code>amp</code>. In a terminal, <code>rasp i18n translate</code> with no flags asks which locales, keys and agent to use. In CI, pass <code>--yes</code> and an agent:</p>
+  <pre><code>{S.agent}</code></pre>
+  <p>Any other command works too. Define it under <code>[i18n.translate.agents]</code>. rasp sends the prompt on stdin and reads the reply from stdout, in batches of <code>batch-size</code> keys:</p>
+  <pre><code>{S.custom}</code></pre>
+  <pre><code>{S.mock}</code></pre>
+  <p>A translation that fails validation is never written, and the command exits <code>1</code> when any was rejected.</p>
+
+  <h3>6. Split a catalog that grew too large</h3>
+  <p>When one file holds every string of a large app, split it into namespace files. <code>--all-locales</code> splits German the same way:</p>
+  <pre><code>{S.split}</code></pre>
+  <p><code>messages/en/home.json</code> now holds only the <code>home</code> keys, without the prefix:</p>
+  <pre><code>{S.home}</code></pre>
+  <p>The originals stay until you pass <code>--remove</code>. Each folder gets a <code>.rasp-split.json</code> that records the original key order. <code>merge</code> uses it to rebuild the file exactly as it was:</p>
+  <pre><code>{S.merge}</code></pre>
+  <p>With <code>--by route</code>, keys go to the Next.js, SvelteKit or Remix route that uses them, and keys shared by several routes go to <code>common.json</code>. Preview it with <code>--dry-run</code>.</p>
+
+  <h2>Run it in CI</h2>
+  <p>Inside GitHub Actions the output format switches to <code>github</code>, so each finding becomes an annotation on the pull request:</p>
+  <pre><code>{S.annot}</code></pre>
+  <p>A workflow that installs rasp with the rasp action and gates on both checks:</p>
+  <pre><code>{S.gha}</code></pre>
+  <p><code>--deny-warnings</code> also fails on untranslated, unused and extra keys. <code>extract --check</code> fails when new hardcoded text appears. For other CI systems, <code>--format junit</code>, <code>gitlab</code> and <code>sarif</code> write reports those systems read.</p>
+  <p>To run it as part of a <a href="/docs/pipelines/">pipeline</a>, add a task with a shell command. Its <code>inputs</code> let rasp restore the result from the cache when no catalog or source file changed:</p>
+  <pre><code>{S.task}</code></pre>
+
+  <h2>Formats</h2>
   <table>
     <thead><tr><th>Format</th><th>Files</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td>JSON</td><td><code>.json</code></td><td>nested or flat keys, one locale per file or locale codes at the top level</td></tr>
-      <tr><td>YAML</td><td><code>.yml</code>, <code>.yaml</code></td><td>a Rails style root locale key is read and kept on write</td></tr>
-      <tr><td>gettext</td><td><code>.po</code>, <code>.pot</code></td><td>contexts, plural forms against <code>Plural-Forms</code>, fuzzy flags; a <code>.pot</code> is the source</td></tr>
-      <tr><td>ARB</td><td><code>.arb</code></td><td><code>@@locale</code> and <code>@key</code> metadata are skipped</td></tr>
-      <tr><td>XLIFF</td><td><code>.xlf</code>, <code>.xliff</code></td><td>1.2 and 2.0, source and target in one file, review states</td></tr>
-      <tr><td>Android</td><td><code>res/values*/strings.xml</code></td><td>strings, plurals, string arrays, <code>translatable="false"</code></td></tr>
-      <tr><td>Apple</td><td><code>.strings</code>, <code>.xcstrings</code></td><td>UTF-8 or UTF-16 strings files, String Catalog plural variations and states</td></tr>
+      <tr><td>JSON</td><td><code>.json</code></td><td>Nested or flat keys, one locale per file or locale codes at the top level.</td></tr>
+      <tr><td>YAML</td><td><code>.yml</code>, <code>.yaml</code></td><td>A Rails-style root locale key is read and kept on write.</td></tr>
+      <tr><td>gettext</td><td><code>.po</code>, <code>.pot</code></td><td>Contexts, plural forms against <code>Plural-Forms</code>, fuzzy flags. A <code>.pot</code> is the source.</td></tr>
+      <tr><td>ARB</td><td><code>.arb</code></td><td><code>@@locale</code> and <code>@key</code> metadata are skipped.</td></tr>
+      <tr><td>XLIFF</td><td><code>.xlf</code>, <code>.xliff</code></td><td>1.2 and 2.0, source and target in one file, review states.</td></tr>
+      <tr><td>Android</td><td><code>res/values*/strings.xml</code></td><td>Strings, plurals, string arrays, <code>translatable="false"</code>.</td></tr>
+      <tr><td>Apple</td><td><code>.strings</code>, <code>.xcstrings</code></td><td>UTF-8 or UTF-16 strings files, String Catalog plural variations and states.</td></tr>
     </tbody>
   </table>
+
+  <h2>Frameworks</h2>
   <table>
     <thead><tr><th>Framework</th><th>Detected from</th><th>Typical layout</th></tr></thead>
     <tbody>
-      <tr><td>next-intl</td><td><code>next-intl</code> dependency</td><td><code>messages/en.json</code>, <code>useTranslations('Ns')</code></td></tr>
-      <tr><td>react-i18next, i18next</td><td><code>react-i18next</code>, <code>next-i18next</code>, <code>i18next</code></td><td><code>public/locales/en/common.json</code>, <code>_one</code>/<code>_other</code> plural keys</td></tr>
-      <tr><td>vue-i18n</td><td><code>vue-i18n</code>, <code>@nuxtjs/i18n</code></td><td><code>src/locales/en.json</code>, <code>$t</code>, <code>&lt;i18n-t keypath&gt;</code></td></tr>
+      <tr><td>next-intl</td><td><code>next-intl</code> dependency</td><td><code>messages/en.json</code>, <code>useTranslations("ns")</code></td></tr>
+      <tr><td>react-i18next, i18next</td><td><code>react-i18next</code>, <code>next-i18next</code>, <code>i18next</code></td><td><code>public/locales/en/common.json</code>, <code>_one</code> and <code>_other</code> plural keys</td></tr>
+      <tr><td>vue-i18n</td><td><code>vue-i18n</code>, <code>@nuxtjs/i18n</code></td><td><code>src/locales/en.json</code>, <code>$t</code>, <code>keypath</code></td></tr>
       <tr><td>Lingui</td><td><code>@lingui/*</code></td><td><code>src/locales/en/messages.po</code></td></tr>
-      <tr><td>FormatJS</td><td><code>react-intl</code>, <code>@formatjs/*</code></td><td><code>lang/en.json</code>, <code>&lt;FormattedMessage id&gt;</code></td></tr>
-      <tr><td>Flutter</td><td><code>flutter_localizations</code>, <code>l10n.yaml</code></td><td><code>lib/l10n/app_en.arb</code>, <code>AppLocalizations.of(context)!.key</code></td></tr>
-      <tr><td>Rails</td><td><code>rails</code> in the Gemfile</td><td><code>config/locales/en.yml</code>, lazy <code>t('.title')</code> in views</td></tr>
+      <tr><td>FormatJS</td><td><code>react-intl</code>, <code>@formatjs/*</code></td><td><code>lang/en.json</code>, <code>FormattedMessage</code> with an <code>id</code></td></tr>
+      <tr><td>Flutter</td><td><code>flutter_localizations</code> in <code>pubspec.yaml</code>, or <code>l10n.yaml</code></td><td><code>lib/l10n/app_en.arb</code>, <code>AppLocalizations</code></td></tr>
+      <tr><td>Rails</td><td><code>rails</code> in the <code>Gemfile</code></td><td><code>config/locales/en.yml</code>, lazy <code>t(".title")</code> in views</td></tr>
     </tbody>
   </table>
   <p>The source locale comes from <code>[i18n] source</code>, then the file itself (XLIFF, String Catalogs, a <code>.pot</code>), then framework config such as <code>defaultLocale</code>, <code>sourceLocale</code>, <code>fallbackLng</code> or <code>template-arb-file</code>, then English if present, then the locale with the most keys.</p>
 
-  <h2>rasp i18n check</h2>
-  <p>Compares every locale with the source locale and exits 1 on errors, so it works as a CI gate. Output formats are the same as <code>rasp check</code>: <code>pretty</code>, <code>compact</code>, <code>json</code>, <code>sarif</code> and <code>github</code>.</p>
-  <table>
-    <thead><tr><th>Rule</th><th>Default</th><th>Flags</th></tr></thead>
-    <tbody>
-      <tr><td><code>missing-key</code></td><td>error</td><td>a source key the locale lacks, including i18next plural keys each locale needs</td></tr>
-      <tr><td><code>missing-file</code></td><td>error</td><td>a namespace file with no counterpart in a locale</td></tr>
-      <tr><td><code>extra-key</code></td><td>warn</td><td>a key the source does not define</td></tr>
-      <tr><td><code>empty-value</code></td><td>error</td><td>an empty message</td></tr>
-      <tr><td><code>placeholder-mismatch</code></td><td>error</td><td><code>&lbrace;name&rbrace;</code>, <code>&lbrace;n, number&rbrace;</code>, <code>&lbrace;&lbrace;name&rbrace;&rbrace;</code>, <code>%s</code>, <code>%1$d</code>, <code>%@</code>, <code>%(name)s</code>, <code>%&lbrace;name&rbrace;</code> and <code>$t(key)</code> that differ</td></tr>
-      <tr><td><code>plural-forms</code></td><td>error</td><td>plural branches, Android quantities, String Catalog variations or gettext forms of a target locale that lack the CLDR categories of that locale</td></tr>
-      <tr><td><code>select-mismatch</code></td><td>error</td><td>ICU select branches that differ from the source</td></tr>
-      <tr><td><code>markup-mismatch</code></td><td>error</td><td>HTML and rich text tags such as <code>&lt;b&gt;</code> or <code>&lt;0&gt;</code> that differ</td></tr>
-      <tr><td><code>untranslated</code></td><td>warn</td><td>a value identical to the source in another language</td></tr>
-      <tr><td><code>fuzzy</code></td><td>warn</td><td>gettext fuzzy entries and XLIFF or String Catalog entries that need review</td></tr>
-      <tr><td><code>duplicate-key</code></td><td>error</td><td>a key defined twice in a file or a namespace</td></tr>
-      <tr><td><code>key-naming</code></td><td>warn</td><td>empty segments, stray whitespace, and <code>key-style</code> or <code>key-pattern</code> violations</td></tr>
-      <tr><td><code>invalid-message</code></td><td>error</td><td>broken ICU MessageFormat syntax</td></tr>
-      <tr><td><code>parse-error</code></td><td>error</td><td>a locale file that cannot be read</td></tr>
-      <tr><td><code>undefined-key</code></td><td>error</td><td>a key used in code that no source locale defines</td></tr>
-      <tr><td><code>unused-key</code></td><td>warn</td><td>a source key no code uses</td></tr>
-    </tbody>
-  </table>
-  <p>JavaScript, TypeScript, JSX and the <code>&lt;script&gt;</code> blocks of Vue and Svelte files are read with the oxc parser, so comments and look-alike strings never count. Usage comes from <code>t()</code>, <code>i18n.t()</code>, <code>$t()</code>, <code>$_()</code>, <code>t.rich()</code>, translators bound with <code>const t = useTranslations('ns')</code>, <code>await getTranslations(&lbrace; namespace &rbrace;)</code>, <code>useTranslation</code>, <code>useI18n</code> and <code>getFixedT</code> (a parameter or variable with the same name shadows the binding), <code>&lt;Trans i18nKey&gt;</code>, <code>&lt;FormattedMessage id&gt;</code>, <code>formatMessage(&lbrace; id &rbrace;)</code>, <code>defineMessages</code>, <code>keypath</code>, Flutter <code>AppLocalizations</code>, Rails <code>t</code> and lazy lookups, Android <code>R.string</code> and <code>@string/</code>, and SwiftUI and <code>NSLocalizedString</code>. A template literal such as <code>t(`menu.$&lbrace;id&rbrace;`)</code> is reported as dynamic and marks every key under <code>menu.</code> as used, and <code>t(cond ? 'a' : 'b')</code> uses both keys. Keys read through message objects, such as <code>messages.home.title</code>, and full key names held in string constants also count as used. Every diagnostic carries the exact line and column of the key. Unused keys are only reported once at least one key resolves, and <code>--no-usage</code> skips the scan.</p>
-  <p>ICU plurals in the source locale only need to be valid MessageFormat, so <code>&lbrace;n, plural, =0 &lbrace;none&rbrace; other &lbrace;# items&rbrace;&rbrace;</code> is fine in English. Each target locale is checked against the CLDR categories it needs.</p>
-  <pre><code>- run: rasp i18n check --format github</code></pre>
+  <h2>What counts as usage</h2>
+  <p>JavaScript, TypeScript, JSX and the script blocks of Vue and Svelte files are parsed with oxc, so comments and look-alike strings never count. rasp reads <code>t()</code>, <code>i18n.t()</code>, <code>$t()</code>, <code>$_()</code>, <code>t.rich()</code>, translators bound with <code>useTranslations</code>, <code>getTranslations</code>, <code>useTranslation</code>, <code>useI18n</code> and <code>getFixedT</code>, <code>Trans</code> with <code>i18nKey</code>, <code>FormattedMessage</code>, <code>formatMessage</code>, <code>defineMessages</code> and <code>keypath</code>. It also reads Flutter <code>AppLocalizations</code>, Rails <code>t</code> and lazy lookups, Android <code>R.string</code> and <code>@string/</code>, and SwiftUI <code>Text</code>, <code>LocalizedStringKey</code> and <code>NSLocalizedString</code>.</p>
+  <p>A key built from a template literal is dynamic: every key under its static prefix counts as used. A conditional such as <code>t(open ? "a" : "b")</code> uses both keys. Unused keys are only reported once at least one key in code resolves, so a project rasp cannot read does not flood you with warnings. Add your own wrappers to <code>[i18n.usage] functions</code>, or pass <code>--no-usage</code> to skip the scan.</p>
 
-  <h2>rasp i18n extract</h2>
-  <p>Parses JSX and TSX with the oxc parser and scans Vue and Svelte templates for text and user-facing attributes such as <code>alt</code>, <code>title</code>, <code>placeholder</code>, <code>aria-label</code> and <code>label</code>. Code, <code>pre</code>, <code>Trans</code> and similar elements are skipped. Text mixed with simple expressions becomes one ICU message, so <code>Welcome back, &lbrace;user.name&rbrace;!</code> turns into <code>&lbrace;t("loginForm.welcomeBack", &lbrace; name: user.name &rbrace;)&rbrace;</code>. Keys are the component name plus the first words of the text, and text already in the source locale reuses its key. <code>--write</code> rewrites the files and adds the new keys to the source locale file; <code>--check</code> fails CI when hardcoded strings remain.</p>
+  <h2 id="configuration-reference">Configuration reference</h2>
+  <p>Every key is optional. Unknown keys are rejected, so typos fail loudly with exit code <code>2</code>.</p>
+  <pre><code>{S.config}</code></pre>
+  <h3>[i18n]</h3>
+  <dl>
+    <dt><code>source</code></dt><dd>The source locale. Default: detected as described above, then <code>en</code>.</dd>
+    <dt><code>locales</code></dt><dd>Only check and translate these target locales. Default: every locale found.</dd>
+    <dt><code>paths</code></dt><dd>Replace discovery with your own file templates. <code>{"{locale}"}</code> and <code>{"{namespace}"}</code> mark the parts that vary.</dd>
+    <dt><code>exclude</code></dt><dd>Globs of files to leave out, on top of <code>[files] exclude</code>.</dd>
+    <dt><code>key-separator</code></dt><dd>How nested keys are joined. Default: <code>.</code>.</dd>
+    <dt><code>allow-untranslated</code></dt><dd>Texts that may stay identical to the source, compared without case, such as brand names. Values with no letters or only acronyms are always allowed.</dd>
+    <dt><code>allow-untranslated-keys</code></dt><dd>Globs of keys that may stay identical to the source.</dd>
+    <dt><code>key-style</code></dt><dd>Every key segment must be <code>camelCase</code>, <code>PascalCase</code>, <code>snake_case</code>, <code>kebab-case</code> or <code>SCREAMING_SNAKE_CASE</code>. Reported as <code>key-naming</code>. Numeric segments and plural suffixes are skipped.</dd>
+    <dt><code>key-pattern</code></dt><dd>A regular expression every full key must match. Reported as <code>key-naming</code>.</dd>
+  </dl>
+  <h3>[i18n.rules]</h3>
+  <p>Set any check rule to <code>"error"</code>, <code>"warn"</code> or <code>"off"</code>. Write the name without the <code>i18n/</code> prefix. The rules and their defaults are listed on <a href="/docs/commands/i18n/#rasp-i18n-check">rasp i18n</a>.</p>
+  <h3>[i18n.usage]</h3>
+  <dl>
+    <dt><code>enabled</code></dt><dd>Scan code for used and unused keys. Default: <code>true</code>.</dd>
+    <dt><code>include</code></dt><dd>Globs of code files to scan. Default: every supported file.</dd>
+    <dt><code>functions</code></dt><dd>More translation function names to recognize, such as your own wrapper.</dd>
+    <dt><code>ignore-unused</code></dt><dd>Globs of keys never reported as unused, such as keys looked up from the server.</dd>
+  </dl>
+  <h3>[i18n.extract]</h3>
+  <dl>
+    <dt><code>function</code></dt><dd>The function written into JSX. Default: <code>t</code>. <code>--function</code> wins.</dd>
+    <dt><code>attributes</code></dt><dd>More attributes to extract, added to <code>alt</code>, <code>title</code>, <code>placeholder</code>, <code>aria-label</code>, <code>aria-description</code>, <code>aria-placeholder</code>, <code>aria-roledescription</code>, <code>aria-valuetext</code>, <code>label</code> and <code>summary</code>.</dd>
+    <dt><code>key-style</code></dt><dd>The style of new keys. Default: <code>[i18n] key-style</code>, then <code>camelCase</code>.</dd>
+    <dt><code>ignore</code></dt><dd>Globs of files to skip, on top of tests, specs, stories and <code>.d.ts</code> files.</dd>
+    <dt><code>ignore-text</code></dt><dd>Regular expressions for text to leave in place.</dd>
+    <dt><code>catalog</code></dt><dd>The file that receives new keys. Default: the source locale file. <code>--catalog</code> wins.</dd>
+  </dl>
+  <h3>[i18n.translate]</h3>
+  <dl>
+    <dt><code>agent</code></dt><dd>The agent to use when you pass no <code>--agent</code>.</dd>
+    <dt><code>batch-size</code></dt><dd>Keys per agent call. Default: <code>150</code>.</dd>
+    <dt><code>glossary</code></dt><dd>A table of terms and how to render them, added to every prompt.</dd>
+    <dt><code>glossary-file</code></dt><dd>A file of more terms. A <code>.json</code> file maps terms to notes. Any other file has one <code>term = note</code> per line (<code>:</code> or a tab also work), and lines starting with <code>#</code> are skipped.</dd>
+    <dt><code>instructions</code></dt><dd>Extra text for the prompt, such as tone or register.</dd>
+  </dl>
+  <h3>[i18n.translate.agents.NAME]</h3>
+  <dl>
+    <dt><code>command</code></dt><dd>The program and its arguments. An argument may contain <code>{"{prompt}"}</code>, which is replaced by the prompt.</dd>
+    <dt><code>stdin</code></dt><dd>Send the prompt on stdin. Default: <code>true</code> when no argument contains <code>{"{prompt}"}</code>.</dd>
+  </dl>
 
-  <h2>rasp i18n split and merge</h2>
-  <p><code>split</code> turns one large JSON file into namespace files by the first <code>--depth</code> key segments, or with <code>--by route</code> by the Next.js, SvelteKit or Remix route that uses each key, keeping shared keys in <code>common.json</code>. <code>--all-locales</code> splits every locale of the bundle the same way. <code>merge</code> joins a directory of namespace files back into one file in the original key order, which <code>split</code> records in <code>.rasp-split.json</code>.</p>
-  <pre><code>rasp i18n split messages/en.json --depth 1 --all-locales
-rasp i18n split messages/en.json --by route --out messages/en
-rasp i18n merge messages/en --out messages/en.json</code></pre>
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><code>! no locale files found</code>: discovery found no catalogs, or <code>--locale</code> named a locale that does not exist. Set <code>[i18n] paths</code> for a custom layout.</li>
+    <li>Every key shows as unused: rasp could not resolve any call. Add your wrapper to <code>[i18n.usage] functions</code>.</li>
+    <li><code>pass --agent (found: ...) or --print-prompt</code>: <code>translate</code> ran without a terminal and no agent was set. Pass <code>--agent</code> or set <code>[i18n.translate] agent</code>.</li>
+    <li><code>agent `NAME` is not installed or configured</code>: the CLI is not on <code>PATH</code> and no <code>[i18n.translate.agents]</code> entry has that name. <code>--list-agents</code> shows what rasp sees.</li>
+  </ul>
 
-  <h2>rasp i18n translate</h2>
-  <p>Collects missing, empty and fuzzy messages, translations that fail a placeholder, plural, select or markup check (sent with their current text and the problem), and with <code>--include-untranslated</code> values copied from the source. In a terminal it asks which locales and keys to translate and which installed agent to use: <code>claude</code>, <code>codex</code>, <code>gemini</code>, <code>cursor-agent</code>, <code>opencode</code>, <code>qwen</code>, <code>copilot</code>, <code>amp</code> or one you define. It then runs the agent with a generated prompt that lists the CLDR plural categories of each locale, your glossary and your instructions. Every reply is checked with the same rules as <code>rasp i18n check</code>, so a translation that drops a placeholder, a tag or a plural category is rejected instead of written.</p>
-  <pre><code>rasp i18n translate
-rasp i18n translate --agent codex --locale de --locale fr --yes
-rasp i18n translate --print-prompt > prompt.md
-rasp i18n translate --apply reply.json --dry-run</code></pre>
-  <p>In CI, or with <code>--yes</code>, it never prompts and needs <code>--agent</code> or <code>[i18n.translate] agent</code>. The <code>i18n_check</code>, <code>i18n_missing</code> and <code>i18n_apply</code> tools of <code>rasp mcp</code> let an agent do the same from inside its own session. Keys in a namespace file are addressed as <code>namespace:key</code>, so the same key in two files stays distinct.</p>
-
-  <h2>Configuration</h2>
-  <pre><code>[i18n]
-source = "en"
-locales = ["de", "fr", "ja"]
-paths = ["messages/&lbrace;locale&rbrace;.json", "locales/&lbrace;locale&rbrace;/&lbrace;namespace&rbrace;.json"]
-exclude = ["legacy/**"]
-key-separator = "."
-allow-untranslated = ["OK", "Email"]
-allow-untranslated-keys = ["brand.*"]
-key-style = "camelCase"
-key-pattern = "^[a-z][A-Za-z0-9.]*$"
-
-[i18n.rules]
-unused-key = "error"
-untranslated = "off"
-
-[i18n.usage]
-include = ["src/**"]
-functions = ["translate", "i18n.t"]
-ignore-unused = ["errors.*"]
-
-[i18n.extract]
-function = "t"
-attributes = ["helperText"]
-ignore-text = ["^TODO"]
-catalog = "messages/en.json"
-
-[i18n.translate]
-agent = "claude"
-batch-size = 150
-glossary = &lbrace; "Workspace" = "keep in English" &rbrace;
-glossary-file = "glossary.txt"
-instructions = "Use the informal register."
-
-[i18n.translate.agents.local]
-command = ["my-llm", "--json"]
-stdin = true</code></pre>
-  <p><code>paths</code> replaces discovery with your own templates; <code>&lbrace;locale&rbrace;</code> and <code>&lbrace;namespace&rbrace;</code> mark the parts that vary. An agent command can put <code>&lbrace;prompt&rbrace;</code> in an argument instead of reading stdin.</p>
+  <h2>Related</h2>
+  <ul>
+    <li><a href="/docs/commands/i18n/">rasp i18n</a>: every option of every subcommand.</li>
+    <li><a href="/docs/agents/">Coding agents</a>: the <code>i18n_check</code>, <code>i18n_missing</code> and <code>i18n_apply</code> MCP tools let an agent do the same from its own session.</li>
+    <li><a href="/docs/pipelines/">Pipelines</a> and <a href="/docs/ci/">CI</a>.</li>
+  </ul>
 </Docs>

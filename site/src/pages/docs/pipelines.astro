@@ -1,77 +1,334 @@
 ---
 import Docs from "../../layouts/Docs.astro";
----
-<Docs title="Pipelines" description="Tasks and pipelines in rasp.toml with dependencies, content-hash caching, parallelism and CI reports.">
-  <h1>Pipelines</h1>
-  <p class="lead">Define tasks and pipelines in <code>rasp.toml</code> and run them with <code>rasp run</code>. Tasks run shell commands or rasp's built-in steps, wait for their dependencies, run in parallel, and are skipped when their inputs have not changed since the last passing run.</p>
-  <pre><code>[tasks.codegen]
-run = "node scripts/codegen.mjs"
-inputs = ["schema/**", "scripts/codegen.mjs"]
-outputs = ["src/generated/**"]
 
-[tasks.build]
+const firstRun = `$ rasp tasks
+pipelines
+  ci               check, fmt, lint
+tasks
+  audit            rasp audit web
+  check            rasp check
+  env              rasp env check
+  fmt              rasp fmt --check
+  lint             rasp lint
+  loc              rasp loc
+  schema           rasp schema validate
+  spell            rasp spell`;
+
+const firstConfig = `[tasks.build]
+description = "Bundle the app"
 run = "npm run build"
-deps = ["codegen", "^build"]
+inputs = ["src/**", "package.json"]
+outputs = ["dist/**"]`;
+
+const cachedRun = `$ rasp run build
+rasp run build task: 1 task, up to 14 at once
+✓ build 1.38s
+
+  > build
+  > mkdir -p dist && cp src/math.ts dist/app.js
+✓ task build: 1 passed (0 cached), 0 failed, 0 skipped in 1.41s
+$ rm -rf dist
+$ rasp run build
+rasp run build task: 1 task, up to 14 at once
+✓ build cached
+
+  > build
+  > mkdir -p dist && cp src/math.ts dist/app.js
+✓ task build: 1 passed (1 cached), 0 failed, 0 skipped in 7ms`;
+
+const pipelineConfig = `[tasks.build]
+description = "Bundle the app"
+run = "npm run build"
+inputs = ["src/**", "package.json"]
+outputs = ["dist/**"]
+
+[tasks.test]
+run = "npm test"
+deps = ["build"]
+inputs = ["src/**", "tests/**"]
+
+[tasks.typos]
+step = "spell"
+args = ["src"]
+
+[pipelines.ci]
+description = "Checks, build and tests"
+tasks = ["check", "fmt", "typos", "test"]
+parallel = 4
+
+[pipelines.release]
+tasks = ["test"]
+fail_fast = true`;
+
+const plan = `$ rasp plan
+pipeline ci (Checks, build and tests): 5 tasks, 5 would run, 0 cached, up to 4 at once
+level 1
+  build  run       npm run build
+  check  run       rasp check
+  fmt    run       rasp fmt --check
+  typos  run       rasp spell src
+level 2
+  test   run       npm test  <- build`;
+
+const monorepo = `[tasks.build]
+run = "npm run build"
+deps = ["^build"]
 workspaces = true
 inputs = ["src/**", "package.json"]
 outputs = ["dist/**"]
 
-[tasks.typos]
-step = "spell"
+[tasks.test]
+run = "npm test"
+deps = ["build"]
+workspaces = ["apps/*"]
 
 [pipelines.ci]
-tasks = ["check", "fmt", "lint", "build", "typos"]
-parallel = 4
+tasks = ["check", "build", "test"]`;
+
+const monorepoPlan = `$ rasp plan
+pipeline ci: 6 tasks, 6 would run, 0 cached, up to 14 at once
+level 1
+  build#@shop/ui  run       npm run build
+  build#docs      run       npm run build
+  check           run       rasp check
+level 2
+  build#web       run       npm run build  <- build#@shop/ui
+  test#docs       uncached  npm test  <- build#docs
+level 3
+  test#web        uncached  npm test  <- build#web`;
+
+const affected = `$ rasp plan --affected=HEAD~1
+pipeline ci: 4 tasks, 4 would run, 0 cached, up to 14 at once
+affected since HEAD~1: web
+level 1
+  build#@shop/ui  run       npm run build
+  check           run       rasp check
+level 2
+  build#web       run       npm run build  <- build#@shop/ui
+level 3
+  test#web        uncached  npm test  <- build#web`;
+
+const envTask = `[tasks.gen]
+run = "node scripts/codegen.mjs"
+cwd = "web"
+env = { MODE = "ci" }
+pass_env = ["API_URL"]
+inputs = ["schema/**", "scripts/**", "!schema/drafts/**"]
+outputs = ["src/generated/**"]
+
+[tasks.verify]
+deps = ["gen", "check"]`;
+
+const failureConfig = `[tasks.flaky]
+run = "echo boom && exit 3"
+
+[tasks.deploy]
+run = "echo deploying"
+deps = ["test"]
 
 [pipelines.release]
-description = "build and package"
-tasks = ["build"]
-fail_fast = true</code></pre>
-  <pre><code>rasp run              # the ci pipeline
-rasp run release
-rasp run build#web    # one package's task and its dependencies
-rasp run --affected=origin/main --report junit=rasp.xml
-rasp plan --json</code></pre>
+tasks = ["flaky", "deploy"]`;
 
-  <h2>Tasks</h2>
+const failure = `$ rasp run release
+rasp run release pipeline: 4 tasks, up to 14 at once
+✗ flaky failed, exit 3, 17ms
+  boom
+- test skipped after an earlier failure
+- deploy skipped, test did not pass
+✓ build 793ms
+
+  > build
+  > mkdir -p dist && cp src/math.ts dist/app.js
+✗ pipeline release: 1 passed (0 cached), 1 failed, 2 skipped in 797ms`;
+
+const reports = `rasp run --report junit=reports/rasp.xml --report gitlab=reports/gl-code-quality.json --report markdown=reports/summary.md`;
+
+const junit = `<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="rasp pipeline release" tests="4" failures="1" errors="0" skipped="1" time="0.455">
+  <testsuite name="rasp pipeline release" tests="4" failures="1" errors="0" skipped="1" time="0.455">
+    <testcase classname="release" name="flaky" time="0.021">
+      <failure message="\`echo boom &amp;&amp; exit 3\` exited with 3" type="rasp">boom</failure>
+    </testcase>
+    <testcase classname="release" name="build" time="0.793">
+      <system-out>restored from the rasp cache
+
+&gt; build
+&gt; mkdir -p dist &amp;&amp; cp src/math.ts dist/app.js</system-out>
+    </testcase>
+    <testcase classname="release" name="test" time="0.450">
+      <system-out>
+&gt; test
+&gt; test -f dist/app.js</system-out>
+    </testcase>
+    <testcase classname="release" name="deploy" time="0.000">
+      <skipped message="skipped after an earlier failure"/>
+    </testcase>
+  </testsuite>
+</testsuites>`;
+---
+<Docs title="Pipelines" description="Define tasks and pipelines in rasp.toml and run them with dependencies, content-hash caching, parallelism, affected-only runs and CI reports.">
+  <h1>Pipelines</h1>
+  <p class="lead">Tasks and pipelines in <code>rasp.toml</code> turn rasp into your project's task runner. <code>rasp run</code> runs a task's dependencies first, runs independent tasks in parallel, and restores a task from a local cache when nothing it reads has changed. This guide starts from an empty project and ends with a cached monorepo pipeline, then lists every key.</p>
+
+  <h2>Start with no configuration</h2>
+  <p>Every project already has a <code>ci</code> pipeline and eight built-in steps. <code>rasp tasks</code> lists them:</p>
+  <pre><code>{firstRun}</code></pre>
+  <p><code>rasp run</code> with no target runs <code>ci</code>: <code>rasp check</code>, <code>rasp fmt --check</code> and <code>rasp lint</code>, in parallel. The built-in <code>ci</code> keeps going after a failure so you see every problem at once. Run it a second time without changing anything and all three come back as <code>cached</code>.</p>
+
+  <h2>Add a task</h2>
+  <p>A task is a table under <code>[tasks]</code>. The smallest useful task has a <code>run</code> command, the <code>inputs</code> it reads and the <code>outputs</code> it writes:</p>
+  <pre><code>{firstConfig}</code></pre>
+  <ol class="steps">
+    <li>Run it with <code>rasp run build</code>. The command runs in the project root through <code>sh -c</code>.</li>
+    <li>Delete <code>dist</code> and run it again. rasp sees the same inputs, marks the task <code>cached</code> and copies <code>dist/</code> back from the cache.</li>
+    <li>Edit a file under <code>src</code> and run it again. The inputs changed, so the command runs.</li>
+  </ol>
+  <pre><code>{cachedRun}</code></pre>
+  <p>Without <code>inputs</code>, a <code>run</code> task is never cached, because rasp cannot know what it reads. Add <code>inputs</code>, or <code>cache = true</code> to hash every file in the task's directory.</p>
+
+  <h2>Connect tasks into a pipeline</h2>
+  <p><code>deps</code> makes a task wait for others. A pipeline lists the tasks to run, and their dependencies come along automatically. A built-in step can be wrapped in your own task with <code>step</code> and <code>args</code>:</p>
+  <pre><code>{pipelineConfig}</code></pre>
+  <p>Defining <code>[pipelines.ci]</code> replaces the built-in <code>ci</code>. <code>rasp plan</code> shows the graph without running it:</p>
+  <pre><code>{plan}</code></pre>
+  <p><code>build</code> is not in the pipeline, but <code>test</code> depends on it, so it runs on level 1 and <code>test</code> waits for it on level 2.</p>
+
+  <h2>Run tasks in every package</h2>
+  <p>In a monorepo, <code>workspaces = true</code> runs a task once in every workspace package, in that package's directory. rasp reads the same workspace config as <a href="/docs/commands/workspaces/"><code>rasp workspaces</code></a>: pnpm, npm, yarn, bun, Cargo, <code>go.work</code>, uv, Turborepo and Nx. A dependency written <code>^build</code> means "<code>build</code> in every package this package depends on":</p>
+  <pre><code>{monorepo}</code></pre>
+  <p>Here <code>web</code> depends on <code>@shop/ui</code>, so <code>build#web</code> waits for <code>build#@shop/ui</code>. <code>test</code> runs only in packages under <code>apps/</code>:</p>
+  <pre><code>{monorepoPlan}</code></pre>
+  <p>Each instance is named <code>task#package</code>. Pass one as the target to run a single package and what it needs: <code>rasp run build#web</code>.</p>
+
+  <h2>Run only what changed</h2>
+  <p><code>--affected=REF</code> limits workspace tasks to the packages changed since <code>REF</code> and the packages that depend on them. Their upstream dependencies are still built, so the result stays correct, and those are usually cache hits. The built-in <code>check</code>, <code>lint</code>, <code>fmt</code> and <code>spell</code> steps receive <code>--affected</code> too.</p>
+  <pre><code>{affected}</code></pre>
+  <p>A change to a file outside every package, such as the root <code>rasp.toml</code>, puts every package in scope. See <a href="/docs/monorepos/">Monorepos</a> for how changed files map to packages.</p>
+  <div class="callout warn"><p><code>--affected</code> needs a monorepo workspace. In a single-package repository the built-in steps fail with <code>no workspace found</code>. To check only changed files there, wrap the step: <code>[tasks.changed]</code> with <code>step = "check"</code> and <code>args = ["--changed", "origin/main"]</code>.</p></div>
+
+  <h2 id="task-keys">Task keys</h2>
+  <p>Every key is optional. Unknown keys are rejected with the list of valid ones.</p>
   <table>
-    <thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+    <thead><tr><th>Key</th><th>Type</th><th>Meaning</th></tr></thead>
     <tbody>
-      <tr><td><code>run</code></td><td>A shell command, run with <code>sh -c</code> (Git's <code>sh.exe</code> on Windows) in the task directory.</td></tr>
-      <tr><td><code>step</code></td><td>A built-in step instead of a command: <code>check</code>, <code>lint</code>, <code>fmt</code> (as <code>fmt --check</code>), <code>spell</code>, <code>loc</code>, <code>env</code> (<code>env check</code>), <code>schema</code> (<code>schema validate</code>) or <code>audit</code> (<code>audit web</code>). <code>args</code> adds arguments.</td></tr>
-      <tr><td><code>deps</code></td><td>Tasks that must pass first. <code>"^build"</code> means <code>build</code> in every workspace package this package depends on, and <code>"build#web"</code> names one package's task.</td></tr>
-      <tr><td><code>inputs</code></td><td>Globs, relative to the task directory, whose contents decide the cache key. <code>!pattern</code> excludes. Files ignored by git are left out.</td></tr>
-      <tr><td><code>outputs</code></td><td>Globs of files the task writes. They are stored with the cache entry and restored on a cache hit.</td></tr>
-      <tr><td><code>cache</code></td><td><code>false</code> always runs the task. A <code>run</code> task without <code>inputs</code> runs every time unless <code>cache = true</code>, which hashes the whole directory.</td></tr>
-      <tr><td><code>env</code>, <code>pass_env</code></td><td>Variables to set, and variables from the environment whose values join the cache key.</td></tr>
-      <tr><td><code>cwd</code></td><td>Directory to run in, relative to the project root.</td></tr>
-      <tr><td><code>workspaces</code></td><td><code>true</code> runs the task once in every workspace package, or a list of package names or globs. Instances are named <code>task#package</code>.</td></tr>
-      <tr><td><code>description</code></td><td>Shown by <code>rasp tasks</code>.</td></tr>
+      <tr><td><code>description</code></td><td>string</td><td>Shown by <code>rasp tasks</code> and in the <code>rasp plan</code> header.</td></tr>
+      <tr><td><code>run</code></td><td>string</td><td>A shell command, run with <code>sh -c</code> in the task directory. On Windows rasp uses <code>sh.exe</code> from <code>PATH</code> or from Git.</td></tr>
+      <tr><td><code>step</code></td><td>string</td><td>A built-in step instead of a command: <code>check</code>, <code>lint</code>, <code>fmt</code>, <code>spell</code>, <code>loc</code>, <code>env</code>, <code>schema</code> or <code>audit</code>. A task may set <code>run</code> or <code>step</code>, not both.</td></tr>
+      <tr><td><code>args</code></td><td>list</td><td>Extra arguments for the <code>step</code>, such as <code>["src"]</code> or <code>["--changed", "origin/main"]</code>. Only valid with <code>step</code>.</td></tr>
+      <tr><td><code>deps</code></td><td>string or list</td><td>Tasks that must pass first. <code>"build"</code> is a task (in a workspace task, the same package's instance), <code>"^build"</code> is that task in every upstream package, and <code>"build#web"</code> is one package's instance.</td></tr>
+      <tr><td><code>inputs</code></td><td>string or list</td><td>Globs, relative to the task directory, whose files make up the cache key. A leading <code>!</code> excludes. A plain name such as <code>src</code> also matches everything under it.</td></tr>
+      <tr><td><code>outputs</code></td><td>string or list</td><td>Globs of files the task writes. They are stored with a passing result, restored on a cache hit, and never counted as inputs.</td></tr>
+      <tr><td><code>cache</code></td><td>bool</td><td><code>false</code> never caches the task. <code>true</code> caches a <code>run</code> task that has no <code>inputs</code> by hashing its whole directory.</td></tr>
+      <tr><td><code>env</code></td><td>table</td><td>Variables to set for the command, such as <code>{"{ MODE = \"ci\" }"}</code>. They are part of the task definition, so changing one runs the task again.</td></tr>
+      <tr><td><code>pass_env</code></td><td>string or list</td><td>Names of variables from your environment whose values join the cache key. The command sees your whole environment either way.</td></tr>
+      <tr><td><code>cwd</code></td><td>string</td><td>Directory to run in, relative to the project root. Not allowed together with <code>workspaces</code>.</td></tr>
+      <tr><td><code>workspaces</code></td><td>bool or list</td><td><code>true</code> runs the task in every workspace package except the root. A list of package names, paths or globs, such as <code>["apps/*"]</code>, picks packages.</td></tr>
     </tbody>
   </table>
-  <p>The built-in steps are tasks too, so <code>rasp run lint</code> works without any configuration, and a task named like a step replaces it. Commands see <code>RASP_TASK</code>, <code>RASP_TASK_ID</code>, <code>RASP_ROOT</code> and, in workspace tasks, <code>RASP_PACKAGE</code> and <code>RASP_PACKAGE_DIR</code>.</p>
+  <p>A task with neither <code>run</code> nor <code>step</code> is a group: it passes as soon as its <code>deps</code> pass. Use it to give a set of tasks one name.</p>
+  <pre><code>{envTask}</code></pre>
+  <p>Task names may not be empty, contain <code>#</code> or start with <code>^</code>. A task named like a built-in step replaces that step everywhere, including in the built-in <code>ci</code> pipeline.</p>
 
-  <h2>Pipelines</h2>
-  <p>A pipeline lists the tasks to run; their dependencies are added automatically. <code>parallel</code> caps how many tasks run at once (default: the number of CPUs, or <code>-j N</code>), and <code>fail_fast</code> (default <code>true</code>) stops starting new tasks after the first failure. Tasks that depend on a failed task are always skipped.</p>
-  <p>Without a <code>[pipelines.ci]</code> table, <code>ci</code> is the built-in default: <code>check</code>, <code>fmt</code> and <code>lint</code>, with <code>fail_fast = false</code> so every problem is reported. <code>rasp run</code> with no target runs <code>ci</code>.</p>
+  <h2>Pipeline keys</h2>
+  <table>
+    <thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>tasks</code></td><td>required</td><td>Tasks to run. May include <code>task#package</code> names. Must not be empty.</td></tr>
+      <tr><td><code>description</code></td><td>none</td><td>Shown by <code>rasp plan</code>.</td></tr>
+      <tr><td><code>parallel</code></td><td>number of CPUs</td><td>The most tasks to run at once. Must be 1 or more. <code>-j</code> wins over it.</td></tr>
+      <tr><td><code>fail_fast</code></td><td><code>true</code></td><td>Stop starting new tasks after the first failure. <code>--fail-fast</code> and <code>--no-fail-fast</code> win over it.</td></tr>
+    </tbody>
+  </table>
+  <p>A name cannot be both a task and a pipeline. When nothing is named <code>ci</code>, the built-in <code>ci</code> pipeline is <code>check</code>, <code>fmt</code> and <code>lint</code> with <code>fail_fast = false</code>.</p>
 
-  <h2>Caching</h2>
-  <p>Each task's key is a SHA-256 of its definition, the contents of its inputs, the keys of its dependencies, <code>rasp.toml</code>, the rasp version and the <code>pass_env</code> values. Passing results, their logs and findings, and their outputs are stored under <code>.rasp/cache</code> (which ignores itself in git; <code>RASP_CACHE_DIR</code> moves it). A hit replays the log and restores outputs. Built-in steps hash the whole directory by default. <code>--force</code> ignores hits, <code>--no-cache</code> neither reads nor writes, and <code>rasp cache clean</code> deletes everything.</p>
+  <h2>Built-in steps</h2>
+  <p>Each step runs the same rasp binary, with color off, from the task directory. The steps that can report findings read them as JSON, so the findings appear in annotations and reports. A step fails when the command exits non-zero or reports an error-level finding; warnings are shown but do not fail it.</p>
+  <table>
+    <thead><tr><th>Step</th><th>Runs</th><th>Findings in reports</th></tr></thead>
+    <tbody>
+      <tr><td><code>check</code></td><td><code>rasp check</code></td><td>yes</td></tr>
+      <tr><td><code>lint</code></td><td><code>rasp lint</code>, as separate ruff and oxlint passes</td><td>yes, unless <code>args</code> are set</td></tr>
+      <tr><td><code>fmt</code></td><td><code>rasp fmt --check</code></td><td>one finding per unformatted file</td></tr>
+      <tr><td><code>spell</code></td><td><code>rasp spell</code></td><td>yes</td></tr>
+      <tr><td><code>loc</code></td><td><code>rasp loc</code></td><td>no, log only</td></tr>
+      <tr><td><code>env</code></td><td><code>rasp env check</code></td><td>yes</td></tr>
+      <tr><td><code>schema</code></td><td><code>rasp schema validate</code></td><td>yes</td></tr>
+      <tr><td><code>audit</code></td><td><code>rasp audit web</code></td><td>no, log only</td></tr>
+    </tbody>
+  </table>
+  <p>A step with no <code>inputs</code> hashes every file in its directory, so it is cached out of the box and runs again after any change.</p>
 
-  <h2>Affected packages</h2>
-  <p><code>--affected[=REF]</code> runs workspace tasks only for packages changed since <code>REF</code> and the packages that depend on them, using the same graph as <a href="/docs/monorepos/">rasp workspaces</a>. Dependencies of those packages still run, so the build stays correct, and are usually cache hits. Built-in <code>check</code>, <code>lint</code>, <code>fmt</code> and <code>spell</code> steps get <code>--affected</code> too.</p>
-
-  <h2>Plan</h2>
-  <p><code>rasp plan [target]</code> prints the graph level by level and whether each task would run or is cached, without running anything. <code>--json</code> prints every node with its id, package, directory, command, dependencies, level, inputs, outputs, cache key and status.</p>
-
-  <h2>CI reports</h2>
-  <p><code>--report FORMAT=PATH</code> writes a report and can repeat:</p>
+  <h2 id="caching">Caching</h2>
+  <p>Before a task runs, rasp computes a SHA-256 key from:</p>
   <ul>
-    <li><code>junit</code>: a test case per task, with findings and the log tail in failures.</li>
-    <li><code>sarif</code>: SARIF 2.1.0 for code scanning.</li>
-    <li><code>gitlab</code>: GitLab Code Quality JSON with stable fingerprints.</li>
-    <li><code>json</code>: every task's status, timing, log and findings.</li>
-    <li><code>markdown</code>: the summary table.</li>
+    <li>the rasp version and the task id, such as <code>build#web</code>;</li>
+    <li>the task definition, including <code>run</code>, <code>args</code> and <code>env</code>;</li>
+    <li>the path and contents of every input file;</li>
+    <li>the text of <code>rasp.toml</code> (or <code>.rasp.toml</code>, or the file passed to <code>--config</code>);</li>
+    <li>the values of the <code>pass_env</code> variables;</li>
+    <li>the keys of every dependency;</li>
+    <li>with <code>--affected</code>, the commit the base ref points to.</li>
   </ul>
-  <p>Findings come from the built-in steps: rasp rules, ruff and oxlint diagnostics, unformatted files, env and schema problems. Inside GitHub Actions every finding becomes an annotation on the diff, each task's log is a collapsible group, failed tasks get an error annotation, and the summary table goes to the job summary. <code>rasp check</code>, <code>rasp env check</code> and <code>rasp schema validate</code> take <code>--format junit</code> and <code>--format gitlab</code> as well.</p>
+  <p>Input files are found by walking the task directory. Files ignored by <code>.gitignore</code> and other ignore files are skipped, as are <code>.git</code> and <code>.rasp</code>, and anything matching <code>outputs</code>. Hidden files are included.</p>
+  <p>When the key matches a stored passing run, the task is marked <code>cached</code>: its log and findings are replayed and its outputs are copied back, rewriting only files that differ. Failed runs are never stored. Because every key includes the keys of its dependencies, a change anywhere upstream runs everything downstream again, and a task that depends on an uncached task is not cached either.</p>
+  <p>Results live under <code>.rasp/cache</code> in the project root, which carries its own <code>.gitignore</code>. Set <code>RASP_CACHE_DIR</code> to move it. <code>--force</code> runs every task but still stores results, <code>--no-cache</code> neither reads nor writes, and <a href="/docs/commands/cache/"><code>rasp cache clean</code></a> deletes everything.</p>
+  <div class="callout"><p>The key does not cover tools outside the project, such as your Node or compiler version. Add the version to a <code>pass_env</code> variable, or run <code>rasp run --force</code> after an upgrade.</p></div>
+
+  <h2>Parallelism and failures</h2>
+  <p>Tasks start as soon as every dependency has passed and fewer than <code>parallel</code> tasks are running. Output is captured and printed when each task ends, so logs never interleave. When a task fails:</p>
+  <ul>
+    <li>tasks that depend on it are skipped with <code>skipped, &lt;task&gt; did not pass</code>;</li>
+    <li>with fail-fast on, tasks that have not started yet are skipped with <code>skipped after an earlier failure</code>, and tasks already running finish;</li>
+    <li>with fail-fast off, every independent task still runs.</li>
+  </ul>
+  <p>In this example <code>flaky</code> exits 3, <code>deploy</code> depends on <code>test</code>, and <code>test</code> depends on <code>build</code>. Pipelines you define fail fast by default:</p>
+  <pre><code>{failureConfig}</code></pre>
+  <pre><code>{failure}</code></pre>
+  <p><code>rasp run</code> exits <code>1</code> when any task failed and <code>2</code> when it cannot start, for example on an unknown target, an invalid <code>rasp.toml</code> or a dependency cycle.</p>
+
+  <h2>Environment variables</h2>
+  <dl>
+    <dt><code>RASP_TASK</code></dt><dd>The task name.</dd>
+    <dt><code>RASP_TASK_ID</code></dt><dd>The instance id, such as <code>build#web</code>.</dd>
+    <dt><code>RASP_ROOT</code></dt><dd>The project root.</dd>
+    <dt><code>RASP_PACKAGE</code>, <code>RASP_PACKAGE_DIR</code></dt><dd>The package name and directory, in workspace tasks only.</dd>
+  </dl>
+
+  <h2 id="reports">Reports</h2>
+  <p><code>--report FORMAT=PATH</code> writes a file after the run, pass or fail. Repeat it for several files:</p>
+  <pre><code>{reports}</code></pre>
+  <table>
+    <thead><tr><th>Format</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td><code>junit</code></td><td>One test case per task. Failures carry the findings or the log, skipped tasks carry the reason, and cached tasks note <code>restored from the rasp cache</code>.</td></tr>
+      <tr><td><code>sarif</code></td><td>Every finding as SARIF, for code scanning.</td></tr>
+      <tr><td><code>gitlab</code></td><td>Every finding as GitLab Code Quality JSON.</td></tr>
+      <tr><td><code>json</code></td><td>The target, whether the run <code>passed</code>, and each task's id, command, status, exit code, duration, log and findings.</td></tr>
+      <tr><td><code>markdown</code></td><td>A table of tasks with status, time and finding count, plus the findings in a collapsed block.</td></tr>
+    </tbody>
+  </table>
+  <pre><code>{junit}</code></pre>
+  <p>Findings come only from built-in steps. A <code>run</code> task's output goes into the log, not into findings. Inside GitHub Actions rasp also writes annotations and a job summary on its own; see <a href="/docs/ci/">CI</a>.</p>
+
+  <h2>Troubleshooting</h2>
+  <dl>
+    <dt>A task never hits the cache</dt>
+    <dd>Run <code>rasp plan</code>. <code>uncached</code> means the task, or one of its dependencies, has no <code>inputs</code> and no <code>cache = true</code>.</dd>
+    <dt>A task hits the cache when it should not</dt>
+    <dd>It reads a file outside its <code>inputs</code>, or a file git ignores. Widen <code>inputs</code>, or make the task that writes the file a dependency.</dd>
+    <dt><code>no task or pipeline named</code> or <code>unknown task</code></dt>
+    <dd>The message lists every name rasp knows. <code>rasp tasks</code> prints the same list.</dd>
+    <dt><code>a task sets workspaces, but rasp found no monorepo workspace here</code></dt>
+    <dd>Run from the repository root, or check the workspace config with <code>rasp workspaces</code>.</dd>
+    <dt>Every package is affected</dt>
+    <dd>A file outside every package changed, such as the root <code>rasp.toml</code> or lockfile. Uncommitted changes count too.</dd>
+  </dl>
+
+  <h2>Related</h2>
+  <ul>
+    <li><a href="/docs/commands/run/">rasp run</a>, <a href="/docs/commands/plan/">rasp plan</a>, <a href="/docs/commands/tasks/">rasp tasks</a> and <a href="/docs/commands/cache/">rasp cache</a></li>
+    <li><a href="/docs/ci/">CI</a></li>
+    <li><a href="/docs/monorepos/">Monorepos</a></li>
+    <li><a href="/docs/configuration/">Configuration</a></li>
+  </ul>
 </Docs>
