@@ -605,26 +605,29 @@ struct Extras {
     rest: Vec<OsString>,
 }
 
+fn optional_ref(args: &mut std::iter::Peekable<std::vec::IntoIter<OsString>>) -> String {
+    args.next_if(|next| next.to_str().is_some_and(|text| !text.starts_with('-')))
+        .and_then(|next| next.into_string().ok())
+        .unwrap_or_else(|| "HEAD".to_owned())
+}
+
 fn extras(raw: Vec<OsString>) -> Extras {
     let mut out = Extras::default();
-    let mut passthrough = false;
-    for arg in raw {
-        if passthrough {
-            out.rest.push(arg);
-            continue;
-        }
+    let mut args = raw.into_iter().peekable();
+    while let Some(arg) = args.next() {
         match arg.to_str() {
             Some("--") => {
-                passthrough = true;
                 out.rest.push(arg);
+                out.rest.extend(args);
+                break;
             }
             Some("--staged") => out.staged = true,
             Some("--online") => out.online = true,
-            Some("--changed") => out.changed = Some("HEAD".to_owned()),
+            Some("--changed") => out.changed = Some(optional_ref(&mut args)),
             Some(text) if let Some(base) = text.strip_prefix("--changed=") => {
                 out.changed = Some(base.to_owned());
             }
-            Some("--affected") => out.affected = Some("HEAD".to_owned()),
+            Some("--affected") => out.affected = Some(optional_ref(&mut args)),
             Some(text) if let Some(base) = text.strip_prefix("--affected=") => {
                 out.affected = Some(base.to_owned());
             }

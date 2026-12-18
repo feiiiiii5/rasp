@@ -208,6 +208,10 @@ fn clippy(cargo: &Path, root: &Path, workspace: &Path, fix: bool) -> Result<Vec<
     Ok(found)
 }
 
+pub(crate) fn available() -> bool {
+    program("RASP_CARGO", "cargo").is_some()
+}
+
 pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
     let Some(cargo) = program("RASP_CARGO", "cargo") else {
         return Ok(0);

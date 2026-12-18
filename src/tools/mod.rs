@@ -416,12 +416,26 @@ const RUBOCOP: Requirement = Requirement {
     available: ruby::available,
 };
 
+const GO: Requirement = Requirement {
+    name: "Go",
+    install: "install Go or set RASP_GO",
+    available: golang::available,
+};
+
+const CARGO: Requirement = Requirement {
+    name: "cargo",
+    install: "install Rust with rustup or set RASP_CARGO",
+    available: rust::available,
+};
+
 const fn requirement(linter: Linter) -> Option<(&'static Requirement, &'static str)> {
     match linter {
         Linter::Ktlint => Some((&JAVA, "Kotlin")),
         Linter::Java => Some((&JAVA, "Java")),
         Linter::Dart => Some((&DART, "Dart")),
         Linter::Rubocop => Some((&RUBOCOP, "Ruby")),
+        Linter::Govet => Some((&GO, "Go")),
+        Linter::Clippy => Some((&CARGO, "Rust")),
         _ => None,
     }
 }

@@ -80,6 +80,10 @@ pub(crate) fn format(path: &Path, text: &str, options: &GoFormat) -> Result<Stri
     Ok(String::from_utf8(output.stdout)?)
 }
 
+pub(crate) fn available() -> bool {
+    go_binary().is_some()
+}
+
 fn go_binary() -> Option<PathBuf> {
     if let Some(path) = std::env::var_os("RASP_GO") {
         return Some(PathBuf::from(path));

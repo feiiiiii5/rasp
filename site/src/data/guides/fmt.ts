@@ -73,8 +73,8 @@ const guide: CommandGuide = {
           options: [
             { flag: "[FILES]...", text: "Files or directories to format. `-` reads Python from stdin.", default: "the current directory" },
             { flag: "--staged", text: "Only format files staged in git." },
-            { flag: "--changed[=REF]", text: "Only format files changed since `REF`, plus untracked files.", default: "`HEAD`" },
-            { flag: "--affected[=REF]", text: "Only format the workspace packages changed since `REF` and the packages that depend on them. See [Monorepos](/docs/monorepos/).", default: "`HEAD`" },
+            { flag: "--changed [<REF>]", text: "Only format files changed since `REF`, plus untracked files. Write `--changed main` or `--changed=main`.", default: "`HEAD` when the flag has no value" },
+            { flag: "--affected [<REF>]", text: "Only format the workspace packages changed since `REF` and the packages that depend on them. See [Monorepos](/docs/monorepos/).", default: "`HEAD` when the flag has no value" },
             { flag: "--ignore-path <FILE>", text: "Read ignore patterns from this file instead of `.prettierignore`. Repeat it for more files." },
           ],
         },

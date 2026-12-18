@@ -280,3 +280,50 @@ fn a_tool_killed_by_a_signal_says_so() {
     );
     assert_eq!(output.status.code(), Some(2), "{stderr}");
 }
+
+#[cfg(unix)]
+#[test]
+fn missing_go_and_cargo_skip_their_files_with_one_warning_each() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    std::fs::write(root.join("go.mod"), "module example.com/demo\n\ngo 1.22\n").unwrap();
+    std::fs::write(root.join("main.go"), "package main\n\nfunc main() {}\n").unwrap();
+    std::fs::write(
+        root.join("Cargo.toml"),
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+    )
+    .unwrap();
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(root.join("src/lib.rs"), "pub fn demo() {}\n").unwrap();
+    let empty = tempfile::tempdir().unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(["lint", "."])
+        .current_dir(&root)
+        .env_remove("GITHUB_ACTIONS")
+        .env_remove("RASP_GO")
+        .env_remove("RASP_CARGO")
+        .env("PATH", empty.path())
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains(
+            "warning: Go is not installed, so Go files were not linted; install Go or set RASP_GO"
+        ),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains(
+            "warning: cargo is not installed, so Rust files were not linted; install Rust with rustup or set RASP_CARGO"
+        ),
+        "{stderr}"
+    );
+    assert_eq!(stderr.matches("is not installed").count(), 2, "{stderr}");
+    assert_eq!(output.status.code(), Some(0), "{stdout}{stderr}");
+}
