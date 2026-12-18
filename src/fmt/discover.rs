@@ -718,13 +718,6 @@ fn prettier(path: &Path, dir: &Path, value: &Value, notes: &mut Vec<String>) -> 
             });
         }
     }
-    for key in ["plugins", "parser"] {
-        if map.contains_key(key) {
-            notes.push(format!(
-                "prettier option `{key}` is not supported and was ignored"
-            ));
-        }
-    }
     layers.insert(
         0,
         Layer {
