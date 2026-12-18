@@ -198,40 +198,26 @@ pub fn is_test_each_pattern(expr: &Expression<'_>) -> bool {
     let Some(mut names) = callee_name_iterator(expr) else {
         return false;
     };
-
-    let first = names.next();
-    let second = names.next();
-    let third = names.next();
-    let fourth = names.next();
-    let fifth = names.next();
-
-    match first {
-        Some("describe" | "xdescribe" | "fdescribe") => match second {
-            Some("each") => third.is_none(),
-            Some("skip" | "only") => match third {
-                Some("each") => fourth.is_none(),
-                _ => false,
-            },
-            _ => false,
-        },
-        Some("test" | "xtest" | "ftest" | "it" | "xit" | "fit") => match second {
-            Some("each") => third.is_none(),
-            Some("skip" | "only" | "failing") => match third {
-                Some("each") => fourth.is_none(),
-                _ => false,
-            },
-            Some("concurrent") => match third {
-                Some("each") => fourth.is_none(),
-                Some("only" | "skip") => match fourth {
-                    Some("each") => fifth.is_none(),
-                    _ => false,
-                },
-                _ => false,
-            },
-            _ => false,
-        },
+    let triggers = matches!(
+        names.next(),
+        Some(
+            "describe"
+                | "it"
+                | "test"
+                | "xdescribe"
+                | "xit"
+                | "xtest"
+                | "fdescribe"
+                | "fit"
+                | "ftest"
+        )
+    );
+    let each = match names.next() {
+        Some("each") => true,
+        Some("only" | "skip") => names.next() == Some("each"),
         _ => false,
-    }
+    };
+    triggers && each && names.next().is_none()
 }
 
 /// The first byte of the token right after a call's callee: `?.`, `<` or `(`.
