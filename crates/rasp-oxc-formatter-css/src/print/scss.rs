@@ -427,7 +427,7 @@ pub(super) fn write_sass_map<'a>(
     write!(f, group(&format_args!["(", indent(&body), hard_line_break(), ")"]));
 }
 
-fn leads_with_paren_block(value: &ComponentValue<'_>) -> bool {
+pub(super) fn leads_with_paren_block(value: &ComponentValue<'_>) -> bool {
     match value {
         ComponentValue::SassList(list) if list.comma_spans.is_none() => {
             list.elements.first().is_some_and(is_paren_block)
@@ -658,7 +658,7 @@ pub(super) fn write_sass_include<'a>(include: &SassInclude<'a>, f: &mut CssForma
                     }
                 }
                 let arg_ctx = ValueContext {
-                    map_break: true,
+                    map_break: !value::is_compound_argument(std::slice::from_ref(arg)),
                     in_args: true,
                     paren_break: first_arg_is_kw
                         && matches!(arg, ComponentValue::SassKeywordArgument(_)),

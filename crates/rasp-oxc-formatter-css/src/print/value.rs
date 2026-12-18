@@ -29,7 +29,7 @@ use oxc_css_parser::{
 use oxc_formatter_core::{
     SourceText, arena_cow_str,
     builders::{
-        empty_line, group, hard_line_break, if_group_breaks, indent, soft_block_indent,
+        dedent, empty_line, group, hard_line_break, if_group_breaks, indent, soft_block_indent,
         soft_line_break, soft_line_break_or_space, space, text, token,
     },
     format_args,
@@ -1982,6 +1982,18 @@ pub(super) fn write_component_value<'a>(
                 write_component_value(&kw.value, ctx, f);
                 return;
             }
+            if ctx.map_break && scss::leads_with_paren_block(&kw.value) {
+                let name_span = to_span(kw.name.span());
+                write!(f, text(source.text_for(&name_span)));
+                write_colon(kw.colon_span.start, f);
+                write!(f, " ");
+                flush_value_comments(kw.value.span().start, f);
+                let value = format_with(move |f: &mut CssFormatter<'_, 'a>| {
+                    write_component_value(&kw.value, ctx, f);
+                });
+                write!(f, dedent(&value));
+                return;
+            }
             // Only a value that IS the paren group is a map item;
             // a paren nested in a math expression (`$foo: 2 * ($bar + $baz)`) never breaks (Prettier #18530).
             let ctx = ValueContext { paren_break: false, ..ctx };
@@ -2565,8 +2577,11 @@ pub(super) fn write_function<'a>(
                     write!(f, soft_line_break_or_space());
                 }
             }
-            let arg_ctx =
-                ValueContext { paren_break: first_arg_is_kw && is_kw_arg(group_values), ..ctx };
+            let arg_ctx = ValueContext {
+                paren_break: first_arg_is_kw && is_kw_arg(group_values),
+                map_break: ctx.decl_prop == Some("$") || !is_compound_argument(group_values),
+                ..ctx
+            };
             write_comma_group(group_values, arg_ctx, f);
             // `has_trailing_comma`: the kept `var(--x /* c */,)` comma counts too
             if i + 1 < groups_ref.len() || has_trailing_comma {
@@ -2707,4 +2722,13 @@ pub(super) fn write_url<'a>(url: &Url<'a>, f: &mut CssFormatter<'_, 'a>) {
         }
     }
     write!(f, ")");
+}
+
+pub(super) fn is_compound_argument(values: &[ComponentValue<'_>]) -> bool {
+    match values {
+        [ComponentValue::SassList(list)] => list.comma_spans.is_none(),
+        [ComponentValue::SassBinaryExpression(_)] => true,
+        [_] => false,
+        _ => true,
+    }
 }
