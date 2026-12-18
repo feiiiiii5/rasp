@@ -11,7 +11,7 @@ license = "MIT"
 rust-version = "1.98"
 keywords = ["lint", "monorepo", "ci", "formatter", "code-quality"]
 categories = ["command-line-utilities", "development-tools"]
-exclude = [".github/", "site/", "bench/", "assets/", "npm/", "packaging/", "scripts/", "/flake.*", "/install.*", "tests/fixtures/"]
+exclude = [".github/", "site/", "bench/", "assets/", "npm/", "packaging/", "scripts/", "/flake.*", "/install.*", "tests/fixtures/", "/eval/", "/REPORT.md", "/.claude-plugin/", "/.cargo/"]
 
 [workspace]
 members = [
