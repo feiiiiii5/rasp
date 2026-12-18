@@ -218,20 +218,125 @@ fn scaffold_py(root: &Path, dir: &str, name: &str, created: &mut Vec<String>) ->
     write(root, &format!("{dir}/src/{module}/py.typed"), "", created)
 }
 
-fn register_pnpm(root: &Path, dir: &str) -> Result<()> {
-    let path = root.join("pnpm-workspace.yaml");
-    let text = std::fs::read_to_string(&path)?;
-    let lines: Vec<&str> = text.lines().collect();
-    let entry = format!("  - \"{dir}\"");
-    let Some(start) = lines.iter().position(|l| l.trim_end() == "packages:") else {
-        let mut out = text.clone();
+struct Registration {
+    path: PathBuf,
+    text: String,
+    label: &'static str,
+}
+
+fn registration(root: &Path, kind: Kind, dir: &str) -> Result<Registration> {
+    let (file, label) = match kind {
+        Kind::Pnpm => ("pnpm-workspace.yaml", "pnpm-workspace.yaml"),
+        Kind::Npm | Kind::Yarn | Kind::Bun => ("package.json", "package.json workspaces"),
+        Kind::Cargo => ("Cargo.toml", "Cargo.toml [workspace] members"),
+        Kind::Uv => (
+            "pyproject.toml",
+            "pyproject.toml [tool.uv.workspace] members",
+        ),
+        Kind::Go | Kind::Nx => bail!("cannot register packages in {}", kind.label()),
+    };
+    let path = root.join(file);
+    let current = std::fs::read_to_string(&path)?;
+    let text = match kind {
+        Kind::Pnpm => pnpm_entry(&current, dir)?,
+        Kind::Cargo => toml_entry(&path, &current, &["workspace", "members"], dir)?,
+        Kind::Uv => toml_entry(
+            &path,
+            &current,
+            &["tool", "uv", "workspace", "members"],
+            dir,
+        )?,
+        _ => package_json_entry(&current, dir)?,
+    };
+    Ok(Registration { path, text, label })
+}
+
+fn part<R: std::slice::SliceIndex<str, Output = str>>(text: &str, range: R) -> &str {
+    text.get(range).unwrap_or_default()
+}
+
+fn pnpm_packages(text: &str) -> Result<Vec<String>> {
+    let doc: serde_yaml_ng::Value =
+        serde_yaml_ng::from_str(text).context("invalid pnpm-workspace.yaml")?;
+    let Some(items) = doc.get("packages") else {
+        return Ok(Vec::new());
+    };
+    let items = items
+        .as_sequence()
+        .context("pnpm-workspace.yaml packages is not a list")?;
+    Ok(items
+        .iter()
+        .map(|item| item.as_str().unwrap_or_default().to_owned())
+        .collect())
+}
+
+fn pnpm_entry(text: &str, dir: &str) -> Result<String> {
+    let mut expected = pnpm_packages(text)?;
+    expected.push(dir.to_owned());
+    let edited = add_pnpm_package(text, dir)?;
+    if pnpm_packages(&edited).ok().as_ref() != Some(&expected) {
+        bail!("rasp could not add {dir} to pnpm-workspace.yaml; add it to packages by hand");
+    }
+    Ok(edited)
+}
+
+fn styled(dir: &str, quote: Option<u8>) -> String {
+    let plain = dir.starts_with(|c: char| c.is_ascii_alphanumeric())
+        && dir
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-_./".contains(c));
+    match quote {
+        Some(b'\'') => format!("'{dir}'"),
+        None if plain => dir.to_owned(),
+        _ => format!("\"{dir}\""),
+    }
+}
+
+fn packages_key(text: &str) -> Option<(usize, usize)> {
+    let mut offset = 0;
+    for line in text.split_inclusive('\n') {
+        if let Some(rest) = line.strip_prefix("packages") {
+            let after = rest.trim_start_matches([' ', '\t']);
+            if let Some(value) = after.strip_prefix(':')
+                && (value.is_empty() || value.starts_with([' ', '\t', '\n', '\r']))
+            {
+                return Some((offset, offset + line.len() - value.len()));
+            }
+        }
+        offset += line.len();
+    }
+    None
+}
+
+fn add_pnpm_package(text: &str, dir: &str) -> Result<String> {
+    let Some((key, value)) = packages_key(text) else {
+        let mut out = text.to_owned();
         if !out.is_empty() && !out.ends_with('\n') {
             out.push('\n');
         }
-        _ = writeln!(out, "packages:\n{entry}");
-        std::fs::write(&path, out)?;
-        return Ok(());
+        _ = writeln!(out, "packages:\n  - {}", styled(dir, Some(b'"')));
+        return Ok(out);
     };
+    let line_end = part(text, value..)
+        .find('\n')
+        .map_or(text.len(), |at| value + at);
+    let rest = part(text, value..line_end).trim_start();
+    if rest.starts_with('[') {
+        return add_to_flow(
+            text,
+            value + part(text, value..).find('[').unwrap_or(0),
+            dir,
+        );
+    }
+    if !rest.trim_end().is_empty() && !rest.starts_with('#') {
+        bail!("pnpm-workspace.yaml packages is not a list rasp can edit; add {dir} to it by hand");
+    }
+    Ok(add_to_block(text, key, dir))
+}
+
+fn add_to_block(text: &str, key: usize, dir: &str) -> String {
+    let lines: Vec<&str> = text.lines().collect();
+    let start = part(text, ..key).matches('\n').count();
     let mut end = start + 1;
     while lines
         .get(end)
@@ -242,23 +347,144 @@ fn register_pnpm(root: &Path, dir: &str) -> Result<()> {
     while end > start + 1 && lines.get(end - 1).is_some_and(|l| l.trim().is_empty()) {
         end -= 1;
     }
-    let indent = lines
+    let first = lines
         .get(start + 1..end)
-        .and_then(|items| items.iter().find(|l| l.trim_start().starts_with('-')))
-        .map_or("  ", |l| {
-            l.get(..l.len() - l.trim_start().len()).unwrap_or("  ")
-        });
+        .and_then(|items| items.iter().find(|l| l.trim_start().starts_with('-')));
+    let indent = first.map_or("  ", |l| {
+        l.get(..l.len() - l.trim_start().len()).unwrap_or("  ")
+    });
+    let quote = first.map_or(Some(b'"'), |l| {
+        l.trim_start()
+            .trim_start_matches('-')
+            .trim_start()
+            .bytes()
+            .next()
+            .filter(|c| matches!(c, b'"' | b'\''))
+    });
     let mut out: Vec<String> = lines.iter().map(|l| (*l).to_owned()).collect();
-    out.insert(end, format!("{indent}- \"{dir}\""));
+    out.insert(end, format!("{indent}- {}", styled(dir, quote)));
     let mut joined = out.join("\n");
     joined.push('\n');
-    std::fs::write(&path, joined)?;
-    Ok(())
+    joined
 }
 
-fn register_package_json(root: &Path, dir: &str) -> Result<()> {
-    let path = root.join("package.json");
-    let mut package: Json = serde_json::from_str(&std::fs::read_to_string(&path)?)?;
+fn add_to_flow(text: &str, open: usize, dir: &str) -> Result<String> {
+    let bytes = text.as_bytes();
+    let mut at = open + 1;
+    let mut last_end = open + 1;
+    let mut last = b'[';
+    let mut quote = None;
+    let mut first = true;
+    let mut close = None;
+    while let Some(&c) = bytes.get(at) {
+        match c {
+            b']' => {
+                close = Some(at);
+                break;
+            }
+            b'[' | b'{' => bail!(
+                "pnpm-workspace.yaml packages is not a list rasp can edit; add {dir} to it by hand"
+            ),
+            b'#' if at
+                .checked_sub(1)
+                .and_then(|before| bytes.get(before))
+                .is_some_and(u8::is_ascii_whitespace) =>
+            {
+                at = part(text, at..).find('\n').map_or(text.len(), |n| at + n);
+                continue;
+            }
+            b' ' | b'\t' | b'\r' | b'\n' => {}
+            b'"' | b'\'' => {
+                let mut end = at + 1;
+                while let Some(&d) = bytes.get(end) {
+                    if c == b'"' && d == b'\\' {
+                        end += 2;
+                        continue;
+                    }
+                    if d == c {
+                        if c == b'\'' && bytes.get(end + 1) == Some(&b'\'') {
+                            end += 2;
+                            continue;
+                        }
+                        break;
+                    }
+                    end += 1;
+                }
+                if first {
+                    quote = Some(c);
+                    first = false;
+                }
+                at = end + 1;
+                last = c;
+                last_end = at;
+                continue;
+            }
+            _ => {
+                if first && c != b',' {
+                    quote = None;
+                    first = false;
+                }
+                last = c;
+                last_end = at + 1;
+            }
+        }
+        at += 1;
+    }
+    let Some(close) = close else {
+        bail!("pnpm-workspace.yaml has an unclosed packages list");
+    };
+    if first {
+        return Ok(format!(
+            "{}{}{}",
+            part(text, ..=open),
+            styled(dir, Some(b'"')),
+            part(text, close..)
+        ));
+    }
+    let item = styled(dir, quote);
+    let trailing = last == b',';
+    let close_line = part(text, ..close).rfind('\n').map_or(0, |n| n + 1);
+    if close_line > open && part(text, close_line..close).trim().is_empty() {
+        let item_line = part(text, ..last_end).rfind('\n').map_or(0, |n| n + 1);
+        let indent = if item_line > open {
+            let line = part(text, item_line..);
+            part(
+                line,
+                ..line.len() - line.trim_start_matches([' ', '\t']).len(),
+            )
+        } else {
+            "  "
+        };
+        let newline = if text.contains("\r\n") { "\r\n" } else { "\n" };
+        return Ok(format!(
+            "{}{}{}{indent}{item}{}{newline}{}",
+            part(text, ..last_end),
+            if trailing { "" } else { "," },
+            part(text, last_end..close_line),
+            if trailing { "," } else { "" },
+            part(text, close_line..)
+        ));
+    }
+    let inside = part(text, open..close);
+    let spaced = inside.contains(", ") || !inside.contains(',');
+    let gap = if spaced { " " } else { "" };
+    Ok(if trailing {
+        format!(
+            "{}{gap}{item},{}",
+            part(text, ..last_end),
+            part(text, last_end..)
+        )
+    } else {
+        format!(
+            "{},{gap}{item}{}",
+            part(text, ..last_end),
+            part(text, last_end..)
+        )
+    })
+}
+
+fn package_json_entry(text: &str, dir: &str) -> Result<String> {
+    let mut package: Json = serde_json::from_str(text)?;
     let workspaces = package
         .get_mut("workspaces")
         .context("package.json has no workspaces")?;
@@ -274,12 +500,10 @@ fn register_package_json(root: &Path, dir: &str) -> Result<()> {
     }
     let mut text = serde_json::to_string_pretty(&package)?;
     text.push('\n');
-    std::fs::write(&path, text)?;
-    Ok(())
+    Ok(text)
 }
 
-fn register_toml(path: &Path, keys: &[&str], dir: &str) -> Result<()> {
-    let text = std::fs::read_to_string(path)?;
+fn toml_entry(path: &Path, text: &str, keys: &[&str], dir: &str) -> Result<String> {
     let mut doc: toml_edit::DocumentMut = text
         .parse()
         .with_context(|| format!("invalid {}", path.display()))?;
@@ -305,34 +529,7 @@ fn register_toml(path: &Path, keys: &[&str], dir: &str) -> Result<()> {
         array.set_trailing("\n");
         array.set_trailing_comma(true);
     }
-    std::fs::write(path, doc.to_string())?;
-    Ok(())
-}
-
-fn register(root: &Path, kind: Kind, dir: &str) -> Result<String> {
-    Ok(match kind {
-        Kind::Pnpm => {
-            register_pnpm(root, dir)?;
-            "pnpm-workspace.yaml".to_owned()
-        }
-        Kind::Npm | Kind::Yarn | Kind::Bun => {
-            register_package_json(root, dir)?;
-            "package.json workspaces".to_owned()
-        }
-        Kind::Cargo => {
-            register_toml(&root.join("Cargo.toml"), &["workspace", "members"], dir)?;
-            "Cargo.toml [workspace] members".to_owned()
-        }
-        Kind::Uv => {
-            register_toml(
-                &root.join("pyproject.toml"),
-                &["tool", "uv", "workspace", "members"],
-                dir,
-            )?;
-            "pyproject.toml [tool.uv.workspace] members".to_owned()
-        }
-        Kind::Go | Kind::Nx => bail!("cannot register packages in {}", kind.label()),
-    })
+    Ok(doc.to_string())
 }
 
 pub(crate) fn package(
@@ -390,24 +587,27 @@ pub(crate) fn package(
     {
         bail!("{dir} already exists and is not empty");
     }
+    let registration = if detect::matches(&patterns, &dir) {
+        None
+    } else {
+        Some(registration(&workspace.root, kind, &dir)?)
+    };
     let mut created = Vec::new();
     match template {
         Template::Ts => scaffold_ts(&workspace.root, &dir, &full_name, &mut created)?,
         Template::Rust => scaffold_rust(&workspace.root, &dir, &full_name, &mut created)?,
         Template::Py => scaffold_py(&workspace.root, &dir, &full_name, &mut created)?,
     }
-    let registered = if detect::matches(&patterns, &dir) {
-        None
-    } else {
-        Some(register(&workspace.root, kind, &dir)?)
-    };
+    if let Some(registration) = &registration {
+        std::fs::write(&registration.path, &registration.text)?;
+    }
     let mut out = std::io::stdout().lock();
     writeln!(out, "created {full_name} in {dir}")?;
     for file in created {
         writeln!(out, "  {file}")?;
     }
-    match registered {
-        Some(config) => writeln!(out, "added {dir} to {config}")?,
+    match registration {
+        Some(registration) => writeln!(out, "added {dir} to {}", registration.label)?,
         None => writeln!(out, "{dir} is already covered by the workspace globs")?,
     }
     Ok(ExitCode::SUCCESS)
@@ -415,7 +615,88 @@ pub(crate) fn package(
 
 #[cfg(test)]
 mod tests {
-    use super::{Template, target_dir, up};
+    use super::{Template, pnpm_entry, target_dir, up};
+
+    fn added(before: &str) -> String {
+        pnpm_entry(before, "tools/docs").unwrap()
+    }
+
+    #[test]
+    fn appends_inside_a_flow_list() {
+        assert_eq!(
+            added("packages: [\"packages/*\", \"apps/*\"]\n"),
+            "packages: [\"packages/*\", \"apps/*\", \"tools/docs\"]\n"
+        );
+        assert_eq!(
+            added("packages: ['packages/*','apps/*']\n"),
+            "packages: ['packages/*','apps/*','tools/docs']\n"
+        );
+        assert_eq!(
+            added("packages: [packages/*, apps/*]\n"),
+            "packages: [packages/*, apps/*, tools/docs]\n"
+        );
+        assert_eq!(
+            added("packages: [ \"apps/*\", ]\n"),
+            "packages: [ \"apps/*\", \"tools/docs\", ]\n"
+        );
+    }
+
+    #[test]
+    fn fills_an_empty_list() {
+        assert_eq!(added("packages: []\n"), "packages: [\"tools/docs\"]\n");
+        assert_eq!(
+            added("packages: [ ]\nonlyBuiltDependencies: [esbuild]\n"),
+            "packages: [\"tools/docs\"]\nonlyBuiltDependencies: [esbuild]\n"
+        );
+        assert_eq!(
+            added("catalog:\n  react: ^19\n"),
+            "catalog:\n  react: ^19\npackages:\n  - \"tools/docs\"\n"
+        );
+    }
+
+    #[test]
+    fn appends_a_line_to_a_multi_line_flow_list() {
+        assert_eq!(
+            added("packages: [\n  \"packages/*\",\n  \"apps/*\"\n]\n"),
+            "packages: [\n  \"packages/*\",\n  \"apps/*\",\n  \"tools/docs\"\n]\n"
+        );
+        assert_eq!(
+            added("packages: [\n    'apps/*',\n]\n"),
+            "packages: [\n    'apps/*',\n    'tools/docs',\n]\n"
+        );
+        assert_eq!(
+            added("packages: [\n  \"apps/*\" # apps\n  # more later\n]\n"),
+            "packages: [\n  \"apps/*\", # apps\n  # more later\n  \"tools/docs\"\n]\n"
+        );
+    }
+
+    #[test]
+    fn keeps_comments_around_the_key() {
+        assert_eq!(
+            added("# workspace\npackages: # globs\n  - 'apps/*'\n# end\n"),
+            "# workspace\npackages: # globs\n  - 'apps/*'\n  - 'tools/docs'\n# end\n"
+        );
+        assert_eq!(
+            added("# packages: [\"no\"]\npackages: [\"apps/*\"] # globs, ]\n"),
+            "# packages: [\"no\"]\npackages: [\"apps/*\", \"tools/docs\"] # globs, ]\n"
+        );
+        assert_eq!(
+            added("packages:\n  - apps/*\n\ncatalog: {}\n"),
+            "packages:\n  - apps/*\n  - tools/docs\n\ncatalog: {}\n"
+        );
+    }
+
+    #[test]
+    fn refuses_lists_it_cannot_edit() {
+        for text in [
+            "packages: apps/*\n",
+            "packages: [\"apps/*\"\n",
+            "packages: [[\"apps/*\"]]\n",
+            "base: &globs [\"apps/*\"]\npackages: *globs\n",
+        ] {
+            assert!(pnpm_entry(text, "tools/docs").is_err(), "{text}");
+        }
+    }
 
     #[test]
     fn picks_directories() {

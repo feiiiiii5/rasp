@@ -496,6 +496,58 @@ fn new_package_ts_in_pnpm() {
 }
 
 #[test]
+fn new_package_in_a_flow_style_pnpm_workspace() {
+    let dir = repo();
+    let root = dir.path();
+    write(
+        root,
+        "package.json",
+        "{ \"name\": \"root\", \"private\": true }\n",
+    );
+    write(
+        root,
+        "pnpm-workspace.yaml",
+        "packages: [\"packages/*\", \"apps/*\"]\n",
+    );
+    write(
+        root,
+        "packages/ui/package.json",
+        "{ \"name\": \"@acme/ui\" }\n",
+    );
+    let out = ok(root, &["new", "package", "docs", "--dir", "tools/docs"]);
+    assert!(
+        out.contains("added tools/docs to pnpm-workspace.yaml"),
+        "{out}"
+    );
+    assert_eq!(
+        read(root, "pnpm-workspace.yaml"),
+        "packages: [\"packages/*\", \"apps/*\", \"tools/docs\"]\n"
+    );
+    let graph = graph(root);
+    assert_eq!(package(&graph, "@acme/docs")["path"], "tools/docs");
+    assert!(ok(root, &["workspaces"]).contains("tools/docs"));
+}
+
+#[test]
+fn new_package_refuses_an_uneditable_pnpm_list_before_writing() {
+    let dir = repo();
+    let root = dir.path();
+    write(root, "package.json", "{ \"name\": \"root\" }\n");
+    let yaml = "globs: &globs [\"apps/*\"]\npackages: *globs\n";
+    write(root, "pnpm-workspace.yaml", yaml);
+    write(root, "apps/web/package.json", "{ \"name\": \"web\" }\n");
+    let out = rasp(root, &["new", "package", "docs", "--dir", "tools/docs"]);
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out.stderr));
+    assert!(
+        text(&out.stderr).contains("by hand"),
+        "{}",
+        text(&out.stderr)
+    );
+    assert!(!root.join("tools/docs").exists(), "nothing scaffolded");
+    assert_eq!(read(root, "pnpm-workspace.yaml"), yaml);
+}
+
+#[test]
 fn new_package_rust_py_and_npm() {
     let dir = repo();
     let root = dir.path();
