@@ -328,6 +328,7 @@ enum FileOutcome {
     Skipped,
     Changed(Changed),
     Failed(Failed),
+    NotText(String),
 }
 
 pub(crate) fn line_changes(before: &str, after: &str) -> (usize, usize) {
@@ -401,7 +402,10 @@ pub(crate) fn run(
             if count.is_multiple_of(64) {
                 progress(count);
             }
-            let text = engine::read_source(path, rel)?;
+            let Some(text) = engine::read_source(path, rel) else {
+                return (!engine::skip_by_name(rel))
+                    .then(|| (FileOutcome::NotText(rel.clone()), None));
+            };
             if let Kind::External(formatter) = kind {
                 let outcome =
                     match crate::tools::format(*formatter, path, &text, resolver.external()) {
@@ -455,6 +459,12 @@ pub(crate) fn run(
         report.sources.extend(trace);
         match outcome {
             FileOutcome::Skipped => continue,
+            FileOutcome::NotText(path) => {
+                report.notes.push(format!(
+                    "{path} could not be read as UTF-8 text, so it was left unformatted"
+                ));
+                continue;
+            }
             FileOutcome::Clean => {}
             FileOutcome::Changed(changed) => report.changed.push(changed),
             FileOutcome::Failed(failed) => report.failed.push(failed),

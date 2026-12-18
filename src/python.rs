@@ -1,7 +1,7 @@
 use std::ffi::OsString;
 use std::hash::{Hash, Hasher};
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::Result;
@@ -42,7 +42,7 @@ pub(crate) struct Invocation {
     pub(crate) range: Option<String>,
 }
 
-pub(crate) fn is_python(path: &std::path::Path) -> bool {
+pub(crate) fn is_python(path: &Path) -> bool {
     path.extension()
         .and_then(|ext| ext.to_str())
         .is_some_and(|ext| matches!(ext, "py" | "pyi" | "ipynb"))
@@ -197,6 +197,37 @@ pub(crate) fn parse(
         stdin,
         range,
     })
+}
+
+pub(crate) fn exclude(
+    invocation: Invocation,
+    files: &[PathBuf],
+    cwd: &Path,
+    overrides: &[String],
+) -> Result<Invocation, clap::Error> {
+    let patterns: Vec<String> = files
+        .iter()
+        .filter_map(|file| exclude_pattern(file, cwd))
+        .collect();
+    if patterns.is_empty() {
+        return Ok(invocation);
+    }
+    let mut args = invocation.user_args;
+    for pattern in patterns {
+        args.push("--extend-exclude".into());
+        args.push(pattern.into());
+    }
+    parse(invocation.mode, &args, overrides)
+}
+
+fn exclude_pattern(file: &Path, cwd: &Path) -> Option<String> {
+    let parts: Vec<String> = file
+        .strip_prefix(cwd)
+        .ok()?
+        .components()
+        .map(|part| globset::escape(&part.as_os_str().to_string_lossy()))
+        .collect();
+    (!parts.is_empty()).then(|| format!("./{}", parts.join("/")))
 }
 
 const CHILD: &str = "RASP_RUFF_CHILD";
@@ -356,4 +387,39 @@ pub(crate) fn explain(rule: &str, rest: &[OsString]) -> Result<ExitCode> {
         .and_then(|matches| Args::from_arg_matches(&matches))
         .unwrap_or_else(|error| error.exit());
     Ok(ExitCode::from(code(ruff::run(parsed)?)))
+}
+
+#[cfg(test)]
+mod exclude_tests {
+    use super::*;
+
+    #[test]
+    fn the_pattern_is_relative_to_the_cwd_with_forward_slashes_and_escaped_globs() {
+        let cwd = Path::new("/work/repo");
+        assert_eq!(
+            exclude_pattern(&cwd.join("docs").join("[draft] notes?.md"), cwd).as_deref(),
+            Some("./docs/[[]draft[]] notes[?].md")
+        );
+        assert_eq!(
+            exclude_pattern(&cwd.join("README.md"), cwd).as_deref(),
+            Some("./README.md")
+        );
+        assert_eq!(
+            exclude_pattern(Path::new("/elsewhere/README.md"), cwd),
+            None
+        );
+        assert_eq!(exclude_pattern(cwd, cwd), None);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_verbatim_windows_path_becomes_a_relative_pattern() {
+        let cwd = Path::new(r"\\?\C:\Users\runneradmin\AppData\Local\Temp\.tmpAb12");
+        let file =
+            Path::new(r"\\?\C:\Users\runneradmin\AppData\Local\Temp\.tmpAb12\docs\README.md");
+        assert_eq!(
+            exclude_pattern(file, cwd).as_deref(),
+            Some("./docs/README.md")
+        );
+    }
 }

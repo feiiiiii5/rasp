@@ -1053,12 +1053,43 @@ fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
         && let Some(invocation) = python_targets(invocation, &flags, &rest, &prepared.config)
     {
         native = !invocation.stdin && invocation.range.is_none();
-        codes.push(python::run(invocation)?);
+        codes.push(python::run(without_non_utf8_markdown(
+            invocation, &prepared,
+        )?)?);
     }
     if native {
         codes.push(format_web(&prepared, &flags, range)?);
     }
     Ok(combine(&codes))
+}
+
+fn without_non_utf8_markdown(
+    invocation: python::Invocation,
+    prepared: &Prepared,
+) -> Result<python::Invocation> {
+    if invocation.stdin {
+        return Ok(invocation);
+    }
+    let request = Request {
+        root: &prepared.root,
+        config: &prepared.config,
+        paths: prepared.paths.clone(),
+        only: prepared.only.clone(),
+        fix: false,
+        rule_filter: Vec::new(),
+    };
+    let excluded: Vec<PathBuf> = engine::select_files(&request)?
+        .into_iter()
+        .filter(|path| path.extension().is_some_and(|ext| ext == "md"))
+        .filter(|path| std::fs::read(path).is_ok_and(|bytes| std::str::from_utf8(&bytes).is_err()))
+        .collect();
+    Ok(python::exclude(
+        invocation,
+        &excluded,
+        &std::env::current_dir()?.canonicalize()?,
+        &python::overrides(&prepared.config),
+    )
+    .unwrap_or_else(|error| error.exit()))
 }
 
 fn format_web(prepared: &Prepared, flags: &WebFlags, range: Option<fmt::Span>) -> Result<u8> {
@@ -1155,8 +1186,24 @@ fn format_stdin(
     range: Option<fmt::Span>,
     level: LogLevel,
 ) -> Result<u8> {
-    let mut text = String::new();
-    _ = std::io::stdin().read_to_string(&mut text)?;
+    let mut bytes = Vec::new();
+    _ = std::io::stdin().read_to_end(&mut bytes)?;
+    let text = match String::from_utf8(bytes) {
+        Ok(text) => text,
+        Err(error) => {
+            if level >= LogLevel::Warn {
+                writeln!(
+                    std::io::stderr().lock(),
+                    "warning: {} could not be read as UTF-8 text, so it was left unformatted",
+                    path.display()
+                )?;
+            }
+            if !flags.dry() {
+                std::io::stdout().lock().write_all(error.as_bytes())?;
+            }
+            return Ok(0);
+        }
+    };
     let absolute = std::env::current_dir()?.join(path);
     let rel = engine::relative(root, &absolute);
     let formatted = if resolver.ignored(&absolute) {

@@ -43,6 +43,15 @@ pub(crate) fn parse(
     })
 }
 
+pub(crate) const fn exclude(
+    invocation: Invocation,
+    _: &[PathBuf],
+    _: &Path,
+    _: &[String],
+) -> Result<Invocation, clap::Error> {
+    Ok(invocation)
+}
+
 pub(crate) fn run(_: Invocation) -> Result<u8> {
     Ok(0)
 }

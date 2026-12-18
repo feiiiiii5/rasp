@@ -343,7 +343,7 @@ pub(crate) fn relative(root: &Path, path: &Path) -> String {
     }
 }
 
-fn skip_by_name(rel: &str) -> bool {
+pub(crate) fn skip_by_name(rel: &str) -> bool {
     let name = rel.rsplit('/').next().unwrap_or(rel);
     if SKIPPED_NAMES.contains(&name) {
         return true;
