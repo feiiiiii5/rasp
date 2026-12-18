@@ -1969,7 +1969,41 @@ impl<'a> Format<'a, JsFormatContext<'a>>
 
 impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSInterfaceHeritage<'a>> {
     fn write(&self, f: &mut JsFormatter<'_, 'a>) {
-        write!(f, [self.type_name(), self.type_arguments()]);
+        write_heritage_name(&self.type_name(), f);
+        write!(f, self.type_arguments());
+    }
+}
+
+pub fn write_heritage_name<'a>(
+    name: &AstNode<'_, 'a, TSTypeName<'a>>,
+    f: &mut JsFormatter<'_, 'a>,
+) {
+    if let AstNodeKind::TSQualifiedName(qualified) = name.as_kind() {
+        write_heritage_lookup(&qualified, true, f);
+    } else {
+        write!(f, name);
+    }
+}
+
+fn write_heritage_lookup<'a>(
+    qualified: &AstNode<'_, 'a, TSQualifiedName<'a>>,
+    outermost: bool,
+    f: &mut JsFormatter<'_, 'a>,
+) {
+    let left = qualified.left();
+    let left_is_identifier = matches!(left.as_ref(), TSTypeName::IdentifierReference(_));
+    if let AstNodeKind::TSQualifiedName(inner) = left.as_kind() {
+        inner.format_leading_comments(f);
+        write_heritage_lookup(&inner, false, f);
+        inner.format_trailing_comments(f);
+    } else {
+        write!(f, left);
+    }
+    let right = qualified.right();
+    if outermost && left_is_identifier {
+        write!(f, [".", right]);
+    } else {
+        write!(f, group(&indent(&format_args!(soft_line_break(), ".", right))));
     }
 }
 
