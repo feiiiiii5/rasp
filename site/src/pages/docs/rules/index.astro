@@ -74,7 +74,7 @@ rules = { debug-leftovers = "off" }`}</code></pre>
   <p>For project-specific patterns, add your own regex rules under <code>[[custom]]</code> in <code>rasp.toml</code>. They report as <code>custom/&lt;id&gt;</code> and can be fixable. See <a href="/docs/configuration/#custom">Configuration</a>.</p>
 
   <h2>Engine rules</h2>
-  <p>The rules on this page are rasp's own. <a href="/docs/commands/lint/">rasp lint</a> and <a href="/docs/commands/spell/">rasp spell</a> report findings from bundled engines, named with a prefix like <code>sqruff/LT01</code> or <code>shellcheck/SC2086</code>. Their levels go in the same <code>[rules]</code> table, either one rule at a time or for a whole family such as <code>sqruff = "warn"</code>. See <a href="/docs/configuration/#rules">Configuration</a>.</p>
+  <p>The rules on this page are rasp's own. <a href="/docs/commands/lint/">rasp lint</a> and <a href="/docs/commands/spell/">rasp spell</a> report findings from bundled engines, named with a prefix like <code>sqruff/LT01</code> or <code>shellcheck/SC2086</code>. Their levels go in the same <code>[rules]</code> table, either one rule at a time or for a whole family such as <code>sqruff = "warn"</code>. ruff and oxlint are the exception: set their levels in their own files, <code>ruff.toml</code> or <code>[lint.python]</code> for ruff and <code>.oxlintrc.json</code> for oxlint. See <a href="/docs/configuration/#rules">Configuration</a>.</p>
 
   <h2>Related</h2>
   <ul>

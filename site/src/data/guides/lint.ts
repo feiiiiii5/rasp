@@ -15,7 +15,7 @@ const guide: CommandGuide = {
             "Python files (`.py`, `.pyi`, `.ipynb`) go to ruff 0.17.7, which runs inside rasp and prints its own report.",
           ],
         },
-        "Your arguments are parsed by both ruff's and oxlint's command line parsers. A flag only ruff knows, such as `--output-format` or `--select`, runs ruff alone. A flag only oxlint knows, such as `-D`, `-A` or `--max-warnings`, runs oxlint alone. Flags both know, such as `--fix` or a list of paths, run both. The official tools run in every case. `rasp lint --help` prints ruff's help, because Python flags pass straight through.",
+        "Your arguments are parsed by both ruff's and oxlint's command line parsers. A flag only ruff knows, such as `--output-format` or `--select`, runs ruff alone. A flag only oxlint knows, such as `-D`, `-A` or `--max-warnings`, runs oxlint alone. Flags both know, such as `--fix` or a list of paths, run both. The official tools run in every case. `rasp lint --help` prints ruff's help, because Python flags pass straight through, or oxlint's help in a directory with only JavaScript or TypeScript files.",
         "Each linter finds its own config the way it does on its own: `ruff.toml`, `.ruff.toml` and `pyproject.toml` for ruff, `.oxlintrc.json` (nested configs included) for oxlint, and each tool's file for the rest, such as `.shellcheckrc`, `.hadolint.yaml` or `.swiftlint.yml`. Directives in code keep working: `# noqa`, `eslint-disable` and `oxlint-disable`, `# shellcheck disable=` and the rest.",
         { h3: "Languages and linters" },
         {

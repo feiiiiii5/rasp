@@ -82,7 +82,7 @@ todo-comments = "error"`}</code></pre>
       <tr><td><a href="#preset"><code>preset</code></a></td><td>string</td><td>Starting level of every native rule.</td></tr>
       <tr><td><a href="#root"><code>root</code></a></td><td>boolean</td><td>Stop inheriting from configs above this one.</td></tr>
       <tr><td><a href="#files"><code>[files]</code></a></td><td>table</td><td>Files to leave out of every command that walks the project.</td></tr>
-      <tr><td><a href="#rules"><code>[rules]</code></a></td><td>table</td><td>Levels and options of native rules and engine rules.</td></tr>
+      <tr><td><a href="#rules"><code>[rules]</code></a></td><td>table</td><td>Levels and options of rasp's own rules and of the official lint tools. Not ruff or oxlint.</td></tr>
       <tr><td><a href="#overrides"><code>[[overrides]]</code></a></td><td>array of tables</td><td>Rule levels for files that match globs.</td></tr>
       <tr><td><a href="#custom"><code>[[custom]]</code></a></td><td>array of tables</td><td>Your own regex rules.</td></tr>
       <tr><td><a href="#agents"><code>[agents]</code></a></td><td>table</td><td>How the coding agent hooks behave.</td></tr>
@@ -149,7 +149,7 @@ no-comments = { level = "error", allow = ["^// keep:"] }
 debug-leftovers = { level = "error", allow_paths = ["scripts/"] }`}</code></pre>
   <p>Four native rules take options: <a href="/docs/rules/max-lines/"><code>max-lines</code></a> (<code>max</code>, default 800), <a href="/docs/rules/max-file-size/"><code>max-file-size</code></a> (<code>max_bytes</code>, default 1048576), <a href="/docs/rules/no-comments/"><code>no-comments</code></a> (<code>allow</code>, regular expressions) and <a href="/docs/rules/debug-leftovers/"><code>debug-leftovers</code></a> (<code>allow_paths</code>, path prefixes).</p>
   <h3>Engine rules</h3>
-  <p>The same table sets levels for findings that <a href="/docs/commands/lint/">rasp lint</a> reports in rasp's own format, which are named with an engine prefix such as <code>sqruff/LT01</code>, <code>shellcheck/SC2086</code> or <code>hadolint/DL3008</code>. Quote ids that contain a slash. A bare prefix sets a whole family, and an exact id beats its family. Engine findings are errors unless you set them otherwise.</p>
+  <p>The same table sets levels for findings that <a href="/docs/commands/lint/">rasp lint</a> reports in rasp's own format, which are named with an engine prefix such as <code>sqruff/LT01</code>, <code>shellcheck/SC2086</code> or <code>hadolint/DL3008</code>. Quote ids that contain a slash. A bare prefix sets a whole family, and an exact id beats its family. Without a level here, each finding keeps its tool's severity, as <a href="/docs/commands/lint/#output-and-exit-codes">rasp lint</a> describes. These levels do not apply to ruff or oxlint: configure ruff in <code>[lint.python]</code> or <code>ruff.toml</code>, and oxlint in <code>.oxlintrc.json</code>.</p>
   <pre><code>{`[rules]
 sqruff = "warn"
 "sqruff/LT01" = "off"
