@@ -69,7 +69,9 @@ enum Command {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<OsString>,
     },
-    #[command(about = "Find misspelled words")]
+    #[command(
+        about = "Find misspelled words, honoring the project's typos config (_typos.toml, typos.toml, .typos.toml or [tool.typos])"
+    )]
     Spell(CheckArgs),
     #[command(
         about = "Print the JSON Schema for rasp.toml, or validate JSON, YAML and TOML files with `rasp schema validate`"

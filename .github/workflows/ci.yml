@@ -158,6 +158,26 @@ jobs:
           curl -sSfL -o "$dir/hadolint$exe" "https://github.com/hadolint/hadolint/releases/download/v$HADOLINT_VERSION/$asset"
           chmod +x "$dir/hadolint$exe"
           echo "RASP_PARITY_HADOLINT=$dir/hadolint$exe" >> "$GITHUB_ENV"
+      - name: Install typos for the spell parity tests
+        shell: bash
+        env:
+          TYPOS_VERSION: 1.53.0
+        run: |
+          case "$RUNNER_OS" in
+            Linux) asset=x86_64-unknown-linux-musl.tar.gz; exe= ;;
+            macOS) asset=aarch64-apple-darwin.tar.gz; exe= ;;
+            Windows) asset=x86_64-pc-windows-msvc.zip; exe=.exe ;;
+          esac
+          dir="$RUNNER_TEMP/typos"
+          mkdir -p "$dir"
+          cd "$dir"
+          curl -sSfL -o "typos-$asset" "https://github.com/crate-ci/typos/releases/download/v$TYPOS_VERSION/typos-v$TYPOS_VERSION-$asset"
+          case "$asset" in
+            *.zip) 7z x -y "typos-$asset" > /dev/null ;;
+            *) tar xzf "typos-$asset" ;;
+          esac
+          found=$(find "$dir" -name "typos$exe" -type f | head -n 1)
+          echo "RASP_PARITY_TYPOS=$found" >> "$GITHUB_ENV"
       - name: Install actionlint for the GitHub Actions parity tests
         shell: bash
         env:

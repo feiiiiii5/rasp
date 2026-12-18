@@ -1,118 +1,336 @@
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::time::Instant;
-
-use anyhow::Result;
-use rayon::prelude::*;
-
-use crate::diagnostic::{Diagnostic, Finding, Severity};
-use crate::engine::{self, Outcome, Plan, Request};
-
 pub(crate) const RULE: &str = "typos";
 
 #[cfg(feature = "spell")]
-pub(crate) fn find(text: &str) -> Vec<Finding> {
-    use std::sync::LazyLock;
-
-    static TOKENIZER: LazyLock<typos::tokens::Tokenizer> =
-        LazyLock::new(typos::tokens::Tokenizer::new);
-    static DICTIONARY: LazyLock<typos_cli::dict::BuiltIn> =
-        LazyLock::new(|| typos_cli::dict::BuiltIn::new(typos_cli::config::Locale::En));
-    typos::check_str(text, &TOKENIZER, &*DICTIONARY)
-        .filter_map(|typo| {
-            let start = typo.byte_offset;
-            let end = start + typo.typo.len();
-            match typo.corrections {
-                typos::Status::Valid => None,
-                typos::Status::Invalid => Some(Finding::new(
-                    start,
-                    end,
-                    format!("`{}` is disallowed", typo.typo),
-                )),
-                typos::Status::Corrections(corrections) => {
-                    let list = corrections
-                        .iter()
-                        .map(|c| format!("`{c}`"))
-                        .collect::<Vec<_>>()
-                        .join(", ");
-                    let finding =
-                        Finding::new(start, end, format!("`{}` should be {list}", typo.typo));
-                    Some(match corrections.as_slice() {
-                        [only] => finding.with_fix(only.as_ref()),
-                        _ => finding,
-                    })
-                }
-            }
-        })
-        .collect()
-}
+pub(crate) use checker::run;
 
 #[cfg(not(feature = "spell"))]
-pub(crate) const fn find(_text: &str) -> Vec<Finding> {
-    Vec::new()
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "matches the signature of the spell-enabled run"
+)]
+pub(crate) fn run(
+    _request: &crate::engine::Request<'_>,
+    _progress: &(dyn Fn(usize) + Sync),
+) -> anyhow::Result<crate::engine::Outcome> {
+    Ok(crate::engine::Outcome::default())
 }
 
-pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> Result<Outcome> {
-    let started = Instant::now();
-    let plan = Plan::new(request.config, &request.rule_filter)?;
-    let files = engine::select_files(request)?;
-    let done = AtomicUsize::new(0);
-    let fixed_files = AtomicUsize::new(0);
-    let fixes_applied = AtomicUsize::new(0);
-    let mut diagnostics: Vec<Diagnostic> = files
-        .par_iter()
-        .flat_map_iter(|path| {
-            let count = done.fetch_add(1, Ordering::Relaxed) + 1;
-            if count.is_multiple_of(64) {
-                progress(count);
-            }
-            let rel = engine::relative(request.root, path);
-            let level = plan.engine_level(RULE, &rel);
-            let Some(mut text) = engine::read_source(path, &rel).filter(|_| level != Severity::Off)
-            else {
-                return Vec::new();
+#[cfg(feature = "spell")]
+mod checker {
+    use std::path::{Path, PathBuf};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::time::Instant;
+
+    use anyhow::Result;
+    use rayon::prelude::*;
+
+    use crate::diagnostic::{Diagnostic, Finding, Severity};
+    use crate::engine::{self, Outcome, Plan, Request};
+
+    use super::RULE;
+
+    type Policy<'a> = typos_cli::policy::Policy<'a, 'a, 'a>;
+
+    struct Start {
+        dir: PathBuf,
+        file: Option<PathBuf>,
+        excludes: ignore::gitignore::Gitignore,
+        ignore_hidden: bool,
+    }
+
+    impl Start {
+        fn skips(&self, path: &Path) -> bool {
+            let Ok(rel) = path.strip_prefix(&self.dir) else {
+                return false;
             };
-            let mut found = find(&text);
-            if request.fix {
-                let edits: Vec<_> = found.iter().filter_map(|f| f.fix.clone()).collect();
-                let count = edits.len();
-                if let Some(updated) = engine::apply_fixes(&text, edits)
-                    && std::fs::write(path, &updated).is_ok()
-                {
-                    _ = fixed_files.fetch_add(1, Ordering::Relaxed);
-                    _ = fixes_applied.fetch_add(count, Ordering::Relaxed);
-                    text = updated;
-                    found = find(&text);
+            let parts: Vec<_> = rel.components().collect();
+            let mut current = self.dir.clone();
+            parts.iter().enumerate().any(|(index, part)| {
+                current.push(part);
+                let hidden = part.as_os_str().to_string_lossy().starts_with('.');
+                (self.ignore_hidden && hidden)
+                    || self
+                        .excludes
+                        .matched(&current, index + 1 < parts.len())
+                        .is_ignore()
+            })
+        }
+    }
+
+    struct Speller<'s> {
+        engine: typos_cli::policy::ConfigEngine<'s>,
+        starts: Vec<Start>,
+    }
+
+    impl<'s> Speller<'s> {
+        fn new(
+            storage: &'s typos_cli::policy::ConfigStorage,
+            root: &Path,
+            paths: &[PathBuf],
+        ) -> Result<Self> {
+            let mut engine = typos_cli::policy::ConfigEngine::new(storage);
+            let explicit = if paths.is_empty() {
+                vec![root.to_path_buf()]
+            } else {
+                paths.to_vec()
+            };
+            let mut starts = Vec::with_capacity(explicit.len());
+            for path in explicit {
+                let (dir, file) = if path.is_file() {
+                    let dir = path
+                        .parent()
+                        .map_or_else(|| path.clone(), Path::to_path_buf);
+                    (dir, Some(path))
+                } else {
+                    (path, None)
+                };
+                engine.init_dir(&dir)?;
+                let walk = engine.walk(&dir);
+                let anchor = if dir.starts_with(root) { root } else { &dir };
+                let mut excludes = ignore::gitignore::GitignoreBuilder::new(anchor);
+                for pattern in &walk.extend_exclude {
+                    _ = excludes.add_line(None, pattern)?;
+                }
+                starts.push(Start {
+                    excludes: excludes.build()?,
+                    ignore_hidden: walk.ignore_hidden(),
+                    dir,
+                    file,
+                });
+            }
+            Ok(Self { engine, starts })
+        }
+
+        fn policy(&self, path: &Path) -> Option<(Policy<'_>, bool)> {
+            let name = path.file_name()?;
+            if typos_cli::config::SUPPORTED_FILE_NAMES
+                .iter()
+                .any(|config| name == *config)
+            {
+                return None;
+            }
+            if self
+                .starts
+                .iter()
+                .any(|start| start.file.as_deref() == Some(path))
+            {
+                return Some((self.engine.policy(path), true));
+            }
+            let Some(start) = self
+                .starts
+                .iter()
+                .filter(|start| start.file.is_none() && path.starts_with(&start.dir))
+                .max_by_key(|start| start.dir.components().count())
+            else {
+                return Some((Policy::new(), false));
+            };
+            (!start.skips(path)).then(|| (self.engine.policy(path), false))
+        }
+    }
+
+    struct Source {
+        text: String,
+        lossless: bool,
+    }
+
+    fn read(path: &Path, explicit: bool, policy: &Policy<'_>) -> Option<Source> {
+        use content_inspector::ContentType;
+
+        let bytes = std::fs::read(path).ok()?;
+        match content_inspector::inspect(&bytes) {
+            ContentType::UTF_8 | ContentType::UTF_8_BOM => Some(utf8(bytes)),
+            ContentType::UTF_16LE => utf16(encoding_rs::UTF_16LE, &bytes),
+            ContentType::UTF_16BE => utf16(encoding_rs::UTF_16BE, &bytes),
+            ContentType::BINARY | ContentType::UTF_32LE | ContentType::UTF_32BE => {
+                (explicit || policy.binary).then(|| utf8(bytes))
+            }
+        }
+    }
+
+    fn utf8(bytes: Vec<u8>) -> Source {
+        match String::from_utf8(bytes) {
+            Ok(text) => Source {
+                text,
+                lossless: true,
+            },
+            Err(error) => {
+                let bytes = error.into_bytes();
+                let mut text = String::with_capacity(bytes.len());
+                for chunk in bytes.utf8_chunks() {
+                    text.push_str(chunk.valid());
+                    text.extend(std::iter::repeat_n('?', chunk.invalid().len()));
+                }
+                Source {
+                    text,
+                    lossless: false,
                 }
             }
-            let tagged = found
-                .into_iter()
-                .map(|finding| (RULE.to_owned(), level, finding))
-                .collect();
-            engine::to_diagnostics(&rel, &text, tagged)
+        }
+    }
+
+    fn utf16(encoding: &'static encoding_rs::Encoding, bytes: &[u8]) -> Option<Source> {
+        let (text, had_errors) = encoding.decode_with_bom_removal(bytes);
+        (!had_errors).then(|| Source {
+            text: text.into_owned(),
+            lossless: false,
         })
-        .collect();
-    progress(files.len());
-    engine::sort(&mut diagnostics);
-    Ok(Outcome {
-        diagnostics,
-        files_checked: files.len(),
-        files_fixed: fixed_files.into_inner(),
-        fixes_applied: fixes_applied.into_inner(),
-        duration: started.elapsed(),
-    })
-}
+    }
 
-#[cfg(test)]
-mod tests {
-    use super::find;
+    fn find(text: &str, policy: &Policy<'_>) -> Vec<Finding> {
+        let ignored: Vec<std::ops::Range<usize>> = policy
+            .ignore
+            .iter()
+            .flat_map(|pattern| pattern.find_iter(text).map(|found| found.range()))
+            .collect();
+        typos::check_str(text, policy.tokenizer, policy.dict)
+            .filter(|typo| {
+                let first = typo.byte_offset;
+                let last = (first + typo.typo.len()).saturating_sub(1);
+                !ignored
+                    .iter()
+                    .any(|range| range.contains(&first) || range.contains(&last))
+            })
+            .filter_map(|typo| {
+                let start = typo.byte_offset;
+                let end = start + typo.typo.len();
+                describe(&typo).map(|(message, fix)| {
+                    let finding = Finding::new(start, end, message);
+                    match fix {
+                        Some(fix) => finding.with_fix(fix),
+                        None => finding,
+                    }
+                })
+            })
+            .collect()
+    }
 
-    #[test]
-    #[cfg(feature = "spell")]
-    fn finds_and_fixes_typos() {
-        let word = ["t", "eh"].concat();
-        let found = find(&format!("let {word} = 1;\nfn calculate() {{}}\n"));
-        assert_eq!(found.len(), 1, "one typo");
-        let fix = found.first().and_then(|f| f.fix.as_ref());
-        assert_eq!(fix.map(|f| f.replacement.as_str()), Some("the"), "fix");
+    fn describe<'t>(typo: &'t typos::Typo<'t>) -> Option<(String, Option<&'t str>)> {
+        match &typo.corrections {
+            typos::Status::Valid => None,
+            typos::Status::Invalid => Some((format!("`{}` is disallowed", typo.typo), None)),
+            typos::Status::Corrections(corrections) => {
+                let list = corrections
+                    .iter()
+                    .map(|c| format!("`{c}`"))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                let fix = match corrections.as_slice() {
+                    [only] => Some(only.as_ref()),
+                    _ => None,
+                };
+                Some((format!("`{}` should be {list}", typo.typo), fix))
+            }
+        }
+    }
+
+    fn file_name_typos(path: &Path, policy: &Policy<'_>) -> Vec<String> {
+        if !policy.check_filenames {
+            return Vec::new();
+        }
+        let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
+            return Vec::new();
+        };
+        find(name, policy)
+            .into_iter()
+            .map(|finding| format!("file name {}", finding.message))
+            .collect()
+    }
+
+    pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> Result<Outcome> {
+        let started = Instant::now();
+        let storage = typos_cli::policy::ConfigStorage::new();
+        let speller = Speller::new(&storage, request.root, &request.paths)?;
+        let plan = Plan::new(request.config, &request.rule_filter)?;
+        let files = engine::select_files(request)?;
+        let done = AtomicUsize::new(0);
+        let fixed_files = AtomicUsize::new(0);
+        let fixes_applied = AtomicUsize::new(0);
+        let mut diagnostics: Vec<Diagnostic> = files
+            .par_iter()
+            .flat_map_iter(|path| {
+                let count = done.fetch_add(1, Ordering::Relaxed) + 1;
+                if count.is_multiple_of(64) {
+                    progress(count);
+                }
+                let rel = engine::relative(request.root, path);
+                let level = plan.engine_level(RULE, &rel);
+                let Some((policy, explicit)) =
+                    speller.policy(path).filter(|_| level != Severity::Off)
+                else {
+                    return Vec::new();
+                };
+                let mut diagnostics: Vec<Diagnostic> = file_name_typos(path, &policy)
+                    .into_iter()
+                    .map(|message| Diagnostic {
+                        rule: RULE.to_owned(),
+                        severity: level,
+                        path: rel.clone(),
+                        line: 1,
+                        column: 1,
+                        end_line: 1,
+                        end_column: 1,
+                        message,
+                        source: None,
+                        fixable: false,
+                    })
+                    .collect();
+                let source = if policy.check_files {
+                    read(path, explicit, &policy)
+                } else {
+                    None
+                };
+                let Some(Source { mut text, lossless }) = source else {
+                    return diagnostics;
+                };
+                let mut found = find(&text, &policy);
+                if !lossless {
+                    for finding in &mut found {
+                        finding.fix = None;
+                    }
+                }
+                if request.fix && lossless {
+                    let edits: Vec<_> = found.iter().filter_map(|f| f.fix.clone()).collect();
+                    let count = edits.len();
+                    if let Some(updated) = engine::apply_fixes(&text, edits)
+                        && std::fs::write(path, &updated).is_ok()
+                    {
+                        _ = fixed_files.fetch_add(1, Ordering::Relaxed);
+                        _ = fixes_applied.fetch_add(count, Ordering::Relaxed);
+                        text = updated;
+                        found = find(&text, &policy);
+                    }
+                }
+                let tagged = found
+                    .into_iter()
+                    .map(|finding| (RULE.to_owned(), level, finding))
+                    .collect();
+                diagnostics.extend(engine::to_diagnostics(&rel, &text, tagged));
+                diagnostics
+            })
+            .collect();
+        progress(files.len());
+        engine::sort(&mut diagnostics);
+        Ok(Outcome {
+            diagnostics,
+            files_checked: files.len(),
+            files_fixed: fixed_files.into_inner(),
+            fixes_applied: fixes_applied.into_inner(),
+            duration: started.elapsed(),
+        })
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::find;
+
+        #[test]
+        fn finds_and_fixes_typos() {
+            let word = ["t", "eh"].concat();
+            let policy = typos_cli::policy::Policy::new();
+            let found = find(&format!("let {word} = 1;\nfn calculate() {{}}\n"), &policy);
+            assert_eq!(found.len(), 1, "one typo");
+            let fix = found.first().and_then(|f| f.fix.as_ref());
+            assert_eq!(fix.map(|f| f.replacement.as_str()), Some("the"), "fix");
+        }
     }
 }
