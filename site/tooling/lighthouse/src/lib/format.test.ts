@@ -1,6 +1,13 @@
 import { expect, test } from "bun:test";
 import type { Result } from "lighthouse";
-import { cell, detailLabels, diagnosticAudits, failingAudits, linkUrl } from "./format.ts";
+import {
+  cell,
+  detailLabels,
+  diagnosticAudits,
+  failingAudits,
+  linkUrl,
+  scoresBelow,
+} from "./format.ts";
 
 const lhr = {
   categories: { performance: { auditRefs: [{ id: "close" }, { id: "info" }, { id: "warning" }] } },
@@ -93,4 +100,19 @@ test("binary screenshots and empty informative audits stay in JSON rather than M
     },
   } as unknown as Result;
   expect(diagnosticAudits(report).map((audit) => audit.id)).toEqual(["numeric"]);
+});
+
+test("scores below the target name each category and a missing score always fails", () => {
+  const scored = {
+    categories: {
+      performance: { title: "Performance", score: 0.87 },
+      accessibility: { title: "Accessibility", score: 1 },
+      seo: { title: "SEO", score: null },
+    },
+  } as unknown as Result;
+  expect(scoresBelow(scored, ["performance", "accessibility", "seo"], 95)).toEqual([
+    "Performance: 87 < 95",
+    "SEO: n/a < 95",
+  ]);
+  expect(scoresBelow(scored, ["accessibility"], 95)).toEqual([]);
 });

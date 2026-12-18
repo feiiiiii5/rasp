@@ -107,6 +107,20 @@ export function categoryOf(lhr: Result, category: string): Result.Category {
   return found;
 }
 
+export function scoresBelow(
+  lhr: Result,
+  categories: readonly string[],
+  minimumScore: number,
+): string[] {
+  return categories.flatMap((category) => {
+    const result = categoryOf(lhr, category);
+    const actual = result.score === null ? null : Math.round(result.score * 100);
+    return actual === null || actual < minimumScore
+      ? [`${result.title}: ${actual ?? "n/a"} < ${minimumScore}`]
+      : [];
+  });
+}
+
 export function failingAudits(lhr: Result, category: string): AuditResult[] {
   return categoryOf(lhr, category)
     .auditRefs.filter((reference) => reference.group !== "metrics")

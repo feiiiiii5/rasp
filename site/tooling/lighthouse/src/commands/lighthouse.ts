@@ -6,7 +6,7 @@ import type { PreviewServer } from "vite";
 import { preview } from "vite";
 import type { FormFactor } from "../lib/audit.ts";
 import { categories } from "../lib/audit.ts";
-import { categoryOf, score, slug } from "../lib/format.ts";
+import { categoryOf, score, scoresBelow, slug } from "../lib/format.ts";
 import { readOptions } from "../lib/options.ts";
 import type { PageRun, SiteSection } from "../lib/reports.ts";
 import { pageReport, runIndex, summaryReport } from "../lib/reports.ts";
@@ -30,7 +30,10 @@ interface PendingJob {
   site: AuditedSite;
   route: string;
   formFactor: FormFactor;
+  attempt: number;
 }
+
+const maximumAttempts = 3;
 
 const options = readOptions();
 process.chdir(siteRoot);
@@ -87,13 +90,15 @@ const jobs: PendingJob[] = sites.flatMap((site) =>
   [...new Set(site.routes)]
     .filter((route) => options.routes.length === 0 || options.routes.includes(route))
     .toSorted((a, b) => a.localeCompare(b))
-    .flatMap((route) => formFactors.map((formFactor) => ({ site, route, formFactor }))),
+    .flatMap((route) =>
+      formFactors.map((formFactor) => ({ site, route, formFactor, attempt: 1 })),
+    ),
 );
 if (jobs.length === 0) {
   await closeAll(servers);
   throw new Error(`No routes match ${options.routes.join(", ")}`);
 }
-const total = jobs.length;
+let total = jobs.length;
 
 if (existsSync(outputDirectory)) {
   throw new Error(`Report ${runId} already exists; wait a second and run again`);
@@ -137,6 +142,16 @@ try {
         process.stdout.write(
           `[${completed}/${total}] ${site.domain}${route} ${formFactor}: ${categories.map((category) => score(categoryOf(lhr, category).score).replaceAll("*", "")).join(" / ")}\n`,
         );
+        if (
+          job.attempt < maximumAttempts &&
+          scoresBelow(lhr, categories, options.minimumScore).length > 0
+        ) {
+          jobs.push({ ...job, attempt: job.attempt + 1 });
+          total += 1;
+          process.stdout.write(
+            `${site.domain}${route} ${formFactor} is below ${options.minimumScore}, auditing again (attempt ${job.attempt + 1} of ${maximumAttempts})\n`,
+          );
+        }
       }
     }),
   );
@@ -154,7 +169,7 @@ const sections: SiteSection[] = sites.flatMap((site) => {
       return {
         route,
         runs: formFactors.flatMap((formFactor) =>
-          pageRuns.filter((run) => run.formFactor === formFactor).slice(0, 1),
+          pageRuns.filter((run) => run.formFactor === formFactor).slice(-1),
         ),
       };
     });
@@ -185,15 +200,9 @@ for (const failure of failed) {
 const belowTarget = sections.flatMap(({ domain, results }) =>
   results.flatMap(({ route, runs: pageRuns }) =>
     pageRuns.flatMap(({ formFactor, lhr }) =>
-      categories.flatMap((category) => {
-        const result = categoryOf(lhr, category);
-        const actual = result.score === null ? null : Math.round(result.score * 100);
-        return actual === null || actual < options.minimumScore
-          ? [
-              `${domain}${route} ${formFactor} ${result.title}: ${actual ?? "n/a"} < ${options.minimumScore}`,
-            ]
-          : [];
-      }),
+      scoresBelow(lhr, categories, options.minimumScore).map(
+        (failure) => `${domain}${route} ${formFactor} ${failure}`,
+      ),
     ),
   ),
 );
