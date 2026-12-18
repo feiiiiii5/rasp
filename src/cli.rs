@@ -1037,7 +1037,8 @@ fn without_too_deep(
     let overrides = python::overrides(config);
     let found = python::formattable(&invocation.user_args, &overrides)?;
     if found.too_deep.is_empty() {
-        return Ok((Some(invocation), 0));
+        let any = !found.files.is_empty();
+        return Ok((any.then_some(invocation), 0));
     }
     if level >= LogLevel::Error {
         let cwd = std::env::current_dir()?;
