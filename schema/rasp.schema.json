@@ -385,6 +385,12 @@
             "null"
           ]
         },
+        "svelte_indent_script_and_style": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "embedded_language_formatting": {
           "anyOf": [
             {
@@ -560,6 +566,12 @@
           ]
         },
         "vue_indent_script_and_style": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "svelte_indent_script_and_style": {
           "type": [
             "boolean",
             "null"

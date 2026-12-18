@@ -14,7 +14,7 @@ pub(super) fn format_svelte(
     options: &Options,
     embedded: &dyn Fn(&str, &str) -> Option<String>,
 ) -> Result<String> {
-    let indent = options.vue_indent_script_and_style.unwrap_or(false);
+    let indent = options.svelte_indent_script_and_style.unwrap_or(true);
     let format = FormatOptions {
         layout: LayoutOptions {
             print_width: usize::from(options.print_width_or(80)),
@@ -39,6 +39,7 @@ pub(super) fn format_svelte(
                 Some(Sensitivity::Ignore) => WhitespaceSensitivity::Ignore,
                 _ => WhitespaceSensitivity::Css,
             },
+            html_void_self_closing: Some(true),
             ..LanguageOptions::default()
         },
     };

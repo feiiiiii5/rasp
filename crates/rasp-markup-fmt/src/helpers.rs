@@ -98,6 +98,7 @@ pub(crate) fn is_whitespace_sensitive_tag(name: &str, language: Language) -> boo
                         .any(|tag| tag.eq_ignore_ascii_case(name))
         }
         Language::Xml => false,
+        Language::Svelte => !SVELTE_BLOCK_ELEMENTS.contains(&name),
         _ => {
             name == "a"
                 || !NON_WS_SENSITIVE_TAGS.contains(&name)
@@ -105,6 +106,43 @@ pub(crate) fn is_whitespace_sensitive_tag(name: &str, language: Language) -> boo
         }
     }
 }
+
+static SVELTE_BLOCK_ELEMENTS: [&str; 34] = [
+    "address",
+    "article",
+    "aside",
+    "blockquote",
+    "details",
+    "dialog",
+    "dd",
+    "div",
+    "dl",
+    "dt",
+    "fieldset",
+    "figcaption",
+    "figure",
+    "footer",
+    "form",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "header",
+    "hgroup",
+    "hr",
+    "li",
+    "main",
+    "menu",
+    "nav",
+    "ol",
+    "p",
+    "pre",
+    "section",
+    "table",
+    "ul",
+];
 
 static VOID_ELEMENTS: [&str; 14] = [
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track",

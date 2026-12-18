@@ -9,6 +9,7 @@ mod helpers;
 mod parser;
 mod printer;
 mod state;
+mod svelte;
 
 use crate::{config::FormatOptions, ctx::Ctx, parser::Parser, printer::DocGen, state::State};
 pub use crate::{ctx::Hints, error::*, parser::Language};
@@ -88,15 +89,24 @@ where
         external_formatter_errors: Default::default(),
     };
 
-    let doc = ast.doc(
-        &mut ctx,
-        &State {
-            current_tag_name: None,
-            is_root: true,
-            in_svg: false,
-            indent_level: 0,
-        },
-    );
+    let state = State {
+        current_tag_name: None,
+        is_root: true,
+        in_svg: false,
+        indent_level: 0,
+    };
+    let doc = if language == Language::Svelte {
+        let mut docs = Vec::new();
+        for part in svelte::top_level_parts(ast) {
+            if !docs.is_empty() {
+                docs.push(tiny_pretty::Doc::hard_line());
+            }
+            docs.push(part.doc(&mut ctx, &state));
+        }
+        tiny_pretty::Doc::list(docs)
+    } else {
+        ast.doc(&mut ctx, &state)
+    };
     if !ctx.external_formatter_errors.is_empty() {
         return Err(FormatError::External(ctx.external_formatter_errors));
     }

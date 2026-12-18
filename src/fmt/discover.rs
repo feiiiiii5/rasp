@@ -862,7 +862,10 @@ fn biome_options(
                     _ => Some(WhitespaceSensitivity::Css),
                 };
             }
-            "indentScriptAndStyle" => options.vue_indent_script_and_style = flag(key),
+            "indentScriptAndStyle" => {
+                options.vue_indent_script_and_style = flag(key);
+                options.svelte_indent_script_and_style = flag(key);
+            }
             other => notes.push(format!(
                 "biome formatter option `{other}` is not supported and was ignored"
             )),
