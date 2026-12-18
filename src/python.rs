@@ -96,9 +96,54 @@ pub(crate) fn overrides(config: &Config) -> Vec<String> {
         values.push(table.to_string());
     }
     if !config.lint.python.is_empty() {
-        values.push(config.lint.python.to_string());
+        values.push(ruff_sections(&config.lint.python).to_string());
     }
     values
+}
+
+const RUFF_TOP_LEVEL: &[&str] = &[
+    "analyze",
+    "builtins",
+    "cache-dir",
+    "exclude",
+    "extend",
+    "extend-exclude",
+    "extend-include",
+    "extension",
+    "fix",
+    "fix-only",
+    "force-exclude",
+    "format",
+    "include",
+    "indent-width",
+    "line-length",
+    "lint",
+    "namespace-packages",
+    "output-format",
+    "output-prefer-rule-codes",
+    "per-file-target-version",
+    "preview",
+    "required-version",
+    "respect-gitignore",
+    "show-fixes",
+    "src",
+    "target-version",
+    "unsafe-fixes",
+];
+
+fn ruff_sections(python: &toml::Table) -> toml::Table {
+    let (mut table, mut lint): (toml::Table, toml::Table) = python
+        .clone()
+        .into_iter()
+        .partition(|(key, _)| RUFF_TOP_LEVEL.contains(&key.as_str()));
+    if lint.is_empty() {
+        return table;
+    }
+    if let Some(toml::Value::Table(explicit)) = table.remove("lint") {
+        lint.extend(explicit);
+    }
+    table.extend([("lint".to_owned(), toml::Value::Table(lint))]);
+    table
 }
 
 pub(crate) fn parse(

@@ -569,6 +569,36 @@ fn format_check_and_diff_match() {
 }
 
 #[test]
+fn rasp_toml_linter_keys_work_without_the_lint_prefix() {
+    let dir = project();
+    write(
+        dir.path(),
+        "rasp.toml",
+        "[lint.python]\nline-length = 60\nselect = [\"E501\", \"F\"]\n\n[lint.python.per-file-ignores]\n\"pkg/core.py\" = [\"F401\"]\n\n[lint.python.lint]\nignore = [\"F841\"]\n",
+    );
+    let rasp_args = ["lint", "--no-cache", "--output-format", "json", "pkg"];
+    compare(
+        dir.path(),
+        &[
+            "check",
+            "--no-cache",
+            "--output-format",
+            "json",
+            "--config",
+            "line-length = 60",
+            "--config",
+            "lint = { select = ['E501', 'F'], per-file-ignores = { 'pkg/core.py' = ['F401'] }, ignore = ['F841'] }",
+            "pkg",
+        ],
+        &rasp_args,
+        None,
+    );
+    let out = run(&rasp_bin(), dir.path(), &rasp_args, None);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(!stderr.contains("deprecated"), "{stderr}");
+}
+
+#[test]
 fn rasp_toml_overrides_python_settings() {
     let dir = project();
     write(
