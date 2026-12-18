@@ -56,6 +56,22 @@ pub(crate) struct Candidate {
     pub(crate) attribute: Option<String>,
 }
 
+#[derive(Debug, Clone)]
+pub(crate) struct Translator {
+    start: u32,
+    end: u32,
+    namespace: String,
+    dynamic: bool,
+}
+
+fn translator_at(translators: &[Translator], at: usize) -> Option<&Translator> {
+    let at = u32::try_from(at).unwrap_or(u32::MAX);
+    translators
+        .iter()
+        .filter(|t| t.start <= at && at < t.end)
+        .min_by_key(|t| t.end - t.start)
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub(crate) struct Finding {
     pub(crate) path: String,
@@ -205,12 +221,16 @@ fn finish_run(
 mod jsx {
     use oxc_allocator::Allocator;
     use oxc_ast::ast::{
-        JSXAttributeItem, JSXAttributeName, JSXAttributeValue, JSXChild, JSXElement, JSXExpression,
-        JSXFragment,
+        ArrowFunctionExpression, BindingPattern, Function, JSXAttributeItem, JSXAttributeName,
+        JSXAttributeValue, JSXChild, JSXElement, JSXExpression, JSXFragment, PropertyKey,
+        VariableDeclarator,
     };
     use oxc_ast_visit::{Visit, walk};
     use oxc_parser::Parser;
+    use oxc_semantic::ScopeFlags;
     use oxc_span::{GetSpan, SourceType};
+
+    use crate::i18n::ast::{factory_call, namespace_of};
 
     use super::{Candidate, Piece, SKIPPED_ELEMENTS, finish_run, translatable};
 
@@ -311,6 +331,68 @@ mod jsx {
         }
     }
 
+    struct Bindings<'s> {
+        function: &'s str,
+        scopes: Vec<(u32, u32)>,
+        out: Vec<super::Translator>,
+    }
+
+    impl<'a> Visit<'a> for Bindings<'_> {
+        fn visit_function(&mut self, it: &Function<'a>, flags: ScopeFlags) {
+            self.scopes.push((it.span.start, it.span.end));
+            walk::walk_function(self, it, flags);
+            _ = self.scopes.pop();
+        }
+
+        fn visit_arrow_function_expression(&mut self, it: &ArrowFunctionExpression<'a>) {
+            self.scopes.push((it.span.start, it.span.end));
+            walk::walk_arrow_function_expression(self, it);
+            _ = self.scopes.pop();
+        }
+
+        fn visit_variable_declarator(&mut self, it: &VariableDeclarator<'a>) {
+            if let Some((call, factory)) = it.init.as_ref().and_then(factory_call) {
+                let bound = match &it.id {
+                    BindingPattern::BindingIdentifier(id) => id.name == self.function,
+                    BindingPattern::ObjectPattern(object) => object.properties.iter().any(|p| {
+                        matches!(&p.key, PropertyKey::StaticIdentifier(k) if k.name == "t")
+                            && p.value
+                                .get_binding_identifier()
+                                .is_some_and(|id| id.name == self.function)
+                    }),
+                    _ => false,
+                };
+                if let (true, Some(&(start, end))) = (bound, self.scopes.last()) {
+                    let (namespace, dynamic) = namespace_of(call, &factory);
+                    self.out.push(super::Translator {
+                        start,
+                        end,
+                        namespace,
+                        dynamic,
+                    });
+                }
+            }
+            walk::walk_variable_declarator(self, it);
+        }
+    }
+
+    pub(super) fn translators(
+        path: &std::path::Path,
+        source: &str,
+        function: &str,
+    ) -> Vec<super::Translator> {
+        let allocator = Allocator::default();
+        let source_type = SourceType::from_path(path).unwrap_or_default();
+        let parsed = Parser::new(&allocator, source, source_type).parse();
+        let mut bindings = Bindings {
+            function,
+            scopes: vec![(0, u32::try_from(source.len()).unwrap_or(u32::MAX))],
+            out: Vec::new(),
+        };
+        bindings.visit_program(&parsed.program);
+        bindings.out
+    }
+
     pub(super) fn collect(
         path: &std::path::Path,
         source: &str,
@@ -336,6 +418,14 @@ mod jsx {
 
 #[cfg(not(feature = "js"))]
 mod jsx {
+    pub(super) const fn translators(
+        _: &std::path::Path,
+        _: &str,
+        _: &str,
+    ) -> Vec<super::Translator> {
+        Vec::new()
+    }
+
     pub(super) fn collect(
         path: &std::path::Path,
         _: &str,
@@ -729,13 +819,36 @@ pub(crate) fn plan(
             Err(error) => return Err(error),
         };
         let scope = options.style.render(&scope_of(rel));
+        let function = options.function.unwrap_or("t");
+        let translators = if syntax == Syntax::Jsx {
+            jsx::translators(path, &source, function)
+        } else {
+            Vec::new()
+        };
         for candidate in candidates {
-            let (key, reused) = if let Some(key) = by_text.get(&candidate.message) {
-                (key.clone(), true)
+            let namespace = match translator_at(&translators, candidate.start) {
+                Some(translator) if translator.dynamic => {
+                    skipped.push(format!(
+                        "{rel}:{}: {function} is bound to a namespace built at runtime, so extract `{}` by hand",
+                        super::formats::line_at(&source, candidate.start),
+                        candidate.message
+                    ));
+                    continue;
+                }
+                Some(translator) if !translator.namespace.is_empty() => {
+                    Some(format!("{}{}", translator.namespace, options.separator))
+                }
+                _ => None,
+            };
+            let reusable = reusable_key(namespace.as_deref(), &by_text, &taken, &candidate.message);
+            let (key, reused) = if let Some(key) = reusable {
+                (key, true)
             } else {
                 let base = format!(
-                    "{scope}{}{}",
-                    options.separator,
+                    "{}{}",
+                    namespace
+                        .clone()
+                        .unwrap_or_else(|| format!("{scope}{}", options.separator)),
                     options.style.render(&words(&candidate.message))
                 );
                 let mut key = base.clone();
@@ -747,7 +860,9 @@ pub(crate) fn plan(
                     n += 1;
                 }
                 drop(taken.insert(key.clone(), candidate.message.clone()));
-                drop(by_text.insert(candidate.message.clone(), key.clone()));
+                _ = by_text
+                    .entry(candidate.message.clone())
+                    .or_insert_with(|| key.clone());
                 additions.push((key.clone(), Message::Text(candidate.message.clone())));
                 (key, false)
             };
@@ -759,10 +874,14 @@ pub(crate) fn plan(
             let column = source
                 .get(line_start..candidate.start)
                 .map_or(1, |s| s.chars().count() + 1);
+            let relative = namespace
+                .as_ref()
+                .and_then(|prefix| key.strip_prefix(prefix.as_str()))
+                .unwrap_or(&key);
             let call = call(
                 syntax,
                 options.function.filter(|_| syntax == Syntax::Jsx),
-                &key,
+                relative,
                 &candidate.args,
             );
             by_file
@@ -789,6 +908,24 @@ pub(crate) fn plan(
         files: by_file,
         skipped,
     })
+}
+
+fn reusable_key(
+    namespace: Option<&str>,
+    by_text: &HashMap<String, String>,
+    taken: &HashMap<String, String>,
+    message: &str,
+) -> Option<String> {
+    namespace.map_or_else(
+        || by_text.get(message).cloned(),
+        |prefix| {
+            taken
+                .iter()
+                .filter(|(key, text)| key.starts_with(prefix) && *text == message)
+                .map(|(key, _)| key.clone())
+                .min()
+        },
+    )
 }
 
 fn existing_parent(taken: &HashMap<String, String>, key: &str, separator: &str) -> bool {

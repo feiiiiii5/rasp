@@ -678,6 +678,59 @@ fn extract_rewrites_components_and_adds_keys() {
 }
 
 #[test]
+fn extract_writes_keys_relative_to_the_bound_namespace() {
+    let dir = project();
+    let d = dir.path();
+    write(
+        d,
+        "messages/en.json",
+        "{\n  \"common\": {\n    \"save\": \"Save\"\n  }\n}\n",
+    );
+    write(d, "messages/de.json", "{}\n");
+    write(
+        d,
+        "src/components/Checkout.tsx",
+        "export function CartButton() {\n  const t = useTranslations(\"cart\");\n  return <button title=\"Pay now\">Save</button>;\n}\n\nexport async function Summary() {\n  const t = await getTranslations({ namespace: \"checkout.summary\" });\n  return <p>Order total</p>;\n}\n\nexport function Footer() {\n  return <span>Save</span>;\n}\n\nexport function Plans({ id }) {\n  const t = useTranslations(`plans.${id}`);\n  return <h2>Choose a plan</h2>;\n}\n",
+    );
+    write(
+        d,
+        "src/components/Profile.jsx",
+        "export function Profile() {\n  const { t } = useTranslation(\"profile\");\n  return <h1>Edit profile</h1>;\n}\n\nexport function CartTotal() {\n  const t = useTranslations(\"cart\");\n  return <button>Save</button>;\n}\n",
+    );
+    let out = code(d, &["i18n", "extract", "--write"], 0);
+    assert!(
+        out.contains("Checkout.tsx:17: t is bound to a namespace built at runtime"),
+        "{out}"
+    );
+    let tsx = read(d, "src/components/Checkout.tsx");
+    for expected in [
+        "<button title={t(\"payNow\")}>{t(\"save\")}</button>",
+        "<p>{t(\"orderTotal\")}</p>",
+        "<span>{t(\"common.save\")}</span>",
+        "<h2>Choose a plan</h2>",
+    ] {
+        assert!(tsx.contains(expected), "{expected}\n{tsx}");
+    }
+    let jsx = read(d, "src/components/Profile.jsx");
+    assert!(jsx.contains("<h1>{t(\"editProfile\")}</h1>"), "{jsx}");
+    assert!(jsx.contains("<button>{t(\"save\")}</button>"), "{jsx}");
+    let en: Value = serde_json::from_str(&read(d, "messages/en.json")).unwrap();
+    assert_eq!(en["cart"]["payNow"], "Pay now", "{en}");
+    assert_eq!(en["cart"]["save"], "Save", "{en}");
+    assert_eq!(
+        en["checkout"]["summary"]["orderTotal"], "Order total",
+        "{en}"
+    );
+    assert_eq!(en["profile"]["editProfile"], "Edit profile", "{en}");
+    assert_eq!(en["common"]["save"], "Save", "{en}");
+    let found = diagnostics(d, &["--locale", "en"], 0);
+    assert!(
+        found.iter().all(|(rule, ..)| rule != "undefined-key"),
+        "{found:#?}"
+    );
+}
+
+#[test]
 fn split_all_locales_only_touches_the_same_namespace() {
     let dir = project();
     let d = dir.path();

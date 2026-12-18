@@ -148,7 +148,7 @@ fn object_string(object: &ObjectExpression<'_>, name: &str) -> Option<Key> {
     })
 }
 
-fn namespace_of(call: &CallExpression<'_>, factory: &str) -> (String, bool) {
+pub(super) fn namespace_of(call: &CallExpression<'_>, factory: &str) -> (String, bool) {
     let argument = if factory == "getFixedT" {
         call.arguments.get(1)
     } else {
@@ -179,7 +179,7 @@ fn namespace_of(call: &CallExpression<'_>, factory: &str) -> (String, bool) {
     key.map_or((String::new(), false), |k| (k.value, k.dynamic))
 }
 
-fn factory_call<'b, 'a>(
+pub(super) fn factory_call<'b, 'a>(
     expression: &'b Expression<'a>,
 ) -> Option<(&'b CallExpression<'a>, String)> {
     let mut inner = expression.get_inner_expression();
