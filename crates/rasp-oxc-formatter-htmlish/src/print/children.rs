@@ -59,6 +59,14 @@ fn between(t: &Tree<'_>, prev: NodeId, next: NodeId) -> Between {
         };
     }
 
+    if n.borrows.prev_closing_end
+        && t.element(prev).is_some()
+        && p.has_leading_spaces
+        && p.only_child().is_some_and(|only| matches!(t.kind(only), NodeKind::Interpolation(_)))
+    {
+        return Between::Nothing;
+    }
+
     if (p.borrows.next_opening_start
         && (n.suppressed
             // 123<a
