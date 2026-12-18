@@ -2124,12 +2124,15 @@ fn write_sass_binary<'a>(
                 }
             }
             let run = &parts[i..=run_end];
+            let logical_op = run[run.len() - 1].1.filter(|op| {
+                matches!(op.kind, SassBinaryOperatorKind::And | SassBinaryOperatorKind::Or)
+            });
             let content = format_with(move |f: &mut CssFormatter<'_, 'a>| {
                 for (j, (operand, op)) in run.iter().enumerate() {
                     // A comment between the operands and operators stays there
                     flush_value_comments(operand.span().start, f);
                     write_component_value(operand, ctx, f);
-                    if let Some(op) = op {
+                    if let Some(op) = op.filter(|_| j + 1 < run.len() || logical_op.is_none()) {
                         let op_span = to_span(op.span);
                         let operand_end = operand.span().end;
                         let next_start = run.get(j + 1).map(|(next, _)| next.span().start);
@@ -2166,10 +2169,22 @@ fn write_sass_binary<'a>(
             });
             // Media feature values (`ValueContext::no_break`) are flat text and never break
             // (Prettier's `media-value`).
-            if ctx.no_break {
-                filler.entry(&text(" "), &content);
-            } else {
-                filler.entry(&soft_line_break_or_space(), &content);
+            let separator = format_with(|f: &mut CssFormatter<'_, 'a>| {
+                if ctx.no_break {
+                    write!(f, text(" "));
+                } else {
+                    write!(f, soft_line_break_or_space());
+                }
+            });
+            filler.entry(&separator, &content);
+            if let Some(op) = logical_op {
+                let op_span = to_span(op.span);
+                filler.entry(
+                    &separator,
+                    &format_with(move |f: &mut CssFormatter<'_, 'a>| {
+                        write_text_with_leading_comments(op_span, f);
+                    }),
+                );
             }
             i = run_end + 1;
         }

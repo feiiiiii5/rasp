@@ -12,7 +12,7 @@ use oxc_formatter_core::{
         dedent, empty_line, group, hard_line_break, if_group_breaks, indent, soft_line_break,
         soft_line_break_or_space, space, text,
     },
-    write,
+    format_args, write,
 };
 use oxc_span::Span;
 
@@ -333,13 +333,19 @@ pub(super) fn write_sass_map<'a>(
                 write!(f, FormatCommentBeforeContent::new(comment, block_after));
             }
             let key_is_block = is_paren_block(&item.key);
+            let value_leads_with_block = !key_is_block && leads_with_paren_block(&item.value);
             // Block keys never break before their value (`): "v",`), nor do block values
-            if key_is_block || value_is_block {
+            if key_is_block || value_is_block || value_leads_with_block {
                 value::write_component_value(&item.key, key_ctx, f);
                 value::write_colon(item.colon_span.start, f);
                 write!(f, space());
             }
-            if key_is_block && !value_is_block {
+            if value_leads_with_block {
+                let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
+                    write_top_level_list_element(&item.value, val_ctx, f);
+                });
+                write!(f, dedent(&body));
+            } else if key_is_block && !value_is_block {
                 write_top_level_list_element(&item.value, val_ctx, f);
             } else if value_is_block {
                 let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
@@ -418,7 +424,19 @@ pub(super) fn write_sass_map<'a>(
             after_inline = comment.inline;
         }
     });
-    write!(f, ["(", indent(&body), hard_line_break(), ")"]);
+    write!(f, group(&format_args!["(", indent(&body), hard_line_break(), ")"]));
+}
+
+fn leads_with_paren_block(value: &ComponentValue<'_>) -> bool {
+    match value {
+        ComponentValue::SassList(list) if list.comma_spans.is_none() => {
+            list.elements.first().is_some_and(is_paren_block)
+        }
+        ComponentValue::SassBinaryExpression(binary) => {
+            is_paren_block(&binary.left) || leads_with_paren_block(&binary.left)
+        }
+        _ => false,
+    }
 }
 
 /// Space- or comma-separated SCSS list in a nested position.
