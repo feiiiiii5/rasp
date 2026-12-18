@@ -23,6 +23,7 @@ use oxc_formatter_json::{JsonFormatOptions, JsonVariant};
 use oxc_formatter_markdown::{MarkdownFormatOptions, XxxInMarkdownCodeBlock};
 use oxc_formatter_toml::TomlFormatOptions;
 use oxc_formatter_yaml::YamlFormatOptions;
+use oxc_span::Span;
 
 use super::options::Options;
 
@@ -148,6 +149,10 @@ pub(crate) fn format(options: &Options, language: Language, text: &str) -> Resul
         )
     };
     let result = match language {
+        Language::Js(source_type) if source_type.is_javascript() && has_flow_pragma(text) => {
+            let at = u32::try_from(header_start(text)).unwrap_or(u32::MAX);
+            Err(OxcDiagnostic::error("Flow is not supported").with_label(Span::new(at, at)))
+        }
         Language::Js(source_type) => {
             let session = session();
             let source = Source::from_str(text, source_type, &allocator);
@@ -184,6 +189,50 @@ pub(crate) fn format(options: &Options, language: Language, text: &str) -> Resul
         .and_then(print),
     };
     result.map_err(|error| anyhow!("{}", describe(&error, text)))
+}
+
+fn body_start(text: &str) -> usize {
+    if text.starts_with("#!") {
+        text.find('\n').unwrap_or(text.len())
+    } else {
+        0
+    }
+}
+
+fn header_start(text: &str) -> usize {
+    let body = text.get(body_start(text)..).unwrap_or_default();
+    text.len() - body.trim_start().len()
+}
+
+fn header(text: &str) -> &str {
+    let body = text.get(body_start(text)..).unwrap_or_default();
+    let mut end = 0;
+    loop {
+        let rest = body.get(end..).unwrap_or_default();
+        let trimmed = rest.trim_start();
+        end += rest.len() - trimmed.len();
+        if let Some(line) = trimmed.strip_prefix("//") {
+            end += 2 + line.find('\n').unwrap_or(line.len());
+        } else if let Some(block) = trimmed.strip_prefix("/*") {
+            end += 2 + block.find("*/").map_or(block.len(), |at| at + 2);
+        } else {
+            return body.get(..end).unwrap_or_default();
+        }
+    }
+}
+
+fn has_flow_pragma(text: &str) -> bool {
+    let header = header(text);
+    header.match_indices('@').any(|(at, _)| {
+        let after = header.get(at + 1..).unwrap_or_default();
+        let after = after.strip_prefix("no").unwrap_or(after);
+        after.strip_prefix("flow").is_some_and(|rest| {
+            !rest
+                .chars()
+                .next()
+                .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_')
+        })
+    })
 }
 
 fn describe(error: &OxcDiagnostic, text: &str) -> String {
