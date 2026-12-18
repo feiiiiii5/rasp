@@ -316,11 +316,24 @@ pub fn write_suppressed_statement<'a>(
         }
         _ => format_leading_comments(span).fmt(f),
     }
-    let content_end = suppressed_statement_content_end(stmt.as_ref(), f);
+    let content_end = if prints_source_terminator(stmt.as_ref()) {
+        None
+    } else {
+        suppressed_statement_content_end(stmt.as_ref(), f)
+    };
     // A statement without a terminator of its own leaves the separator to the program
     let separator = content_end.is_some() && f.context_mut().take_separator_at(stmt.span().end);
     write_suppressed_content(span, content_end, StatementTerminator(separator), f);
     true
+}
+
+fn prints_source_terminator(stmt: &Statement<'_>) -> bool {
+    match stmt {
+        Statement::TSExportAssignment(_) | Statement::TSNamespaceExportDeclaration(_) => true,
+        _ => stmt
+            .as_declaration()
+            .is_some_and(|declaration| !matches!(declaration, Declaration::VariableDeclaration(_))),
+    }
 }
 
 #[expect(clippy::cast_possible_truncation)]
