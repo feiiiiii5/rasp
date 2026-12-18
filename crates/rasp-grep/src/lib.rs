@@ -12,7 +12,17 @@ mod haystack;
 mod logger;
 mod search;
 
-pub fn main(args: Vec<std::ffi::OsString>) -> ExitCode {
+static RASP_VERSION: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
+
+pub(crate) fn rasp_version() -> &'static str {
+    RASP_VERSION
+        .get()
+        .copied()
+        .unwrap_or(env!("CARGO_PKG_VERSION"))
+}
+
+pub fn main(args: Vec<std::ffi::OsString>, rasp_version: &'static str) -> ExitCode {
+    let _ = RASP_VERSION.set(rasp_version);
     match run(flags::parse(args)) {
         Ok(code) => code,
         Err(err) => {

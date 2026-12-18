@@ -101,7 +101,7 @@ const guide: CommandGuide = {
         { h3: "Other" },
         {
           options: [
-            { flag: "--online", text: "Also check web links in Markdown, not just local files and headings." },
+            { flag: "--online", text: "Also check web links in Markdown, not just local files and headings. As in lychee, links to reserved example domains such as `example.com` and `example.org` are skipped." },
             { flag: "--add-noqa[=REASON]", text: "Add `# noqa` comments to every Python line that fails." },
             { flag: "--print-config, --init, --lsp, --type-aware", text: "oxlint's own modes: print the resolved config, write a starter `.oxlintrc.json`, run the language server, or lint with type information." },
           ],

@@ -63,7 +63,7 @@ const guide: CommandGuide = {
         { h3: "Output" },
         {
           options: [
-            { flag: "--report <FORMAT=PATH>", text: "Write a report file after the run. `FORMAT` is `junit`, `sarif`, `gitlab`, `json` or `markdown`. Repeat the flag for more files. Relative paths are relative to the current directory, and missing directories are created." },
+            { flag: "--report <FORMAT=PATH>", text: "Write a report file after the run. `FORMAT` is `junit` (or `xml`), `sarif`, `gitlab` (or `codequality`, `code-quality`), `json` or `markdown` (or `md`, `summary`). Repeat the flag for more files. Relative paths are relative to the current directory, and missing directories are created." },
             { flag: "--quiet", text: "Print one line per task and the summary, without task logs. There is no short `-q` form." },
           ],
         },

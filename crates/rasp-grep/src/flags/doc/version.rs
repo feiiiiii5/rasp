@@ -5,8 +5,11 @@ pub(crate) fn generate_digits() -> String {
 }
 
 pub(crate) fn generate_short() -> String {
-    let rasp = option_env!("CARGO_PKG_VERSION").unwrap_or("N/A");
-    format!("rasp grep {rasp} (ripgrep {})", generate_digits())
+    format!(
+        "rasp grep {} (ripgrep {})",
+        crate::rasp_version(),
+        generate_digits()
+    )
 }
 
 pub(crate) fn generate_long() -> String {

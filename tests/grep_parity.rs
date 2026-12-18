@@ -708,3 +708,17 @@ fn errors_and_special_modes() {
         unsorted(&["--trace", "--sort", "path", "-c", "needle", "src"]),
     ]);
 }
+
+#[test]
+fn version_names_the_rasp_release_and_the_ripgrep_it_matches() {
+    let expected = format!("rasp grep {} (ripgrep ", env!("CARGO_PKG_VERSION"));
+    for flag in ["-V", "--version"] {
+        let out = Command::new(env!("CARGO_BIN_EXE_rasp"))
+            .args(["grep", flag])
+            .output()
+            .unwrap();
+        assert!(out.status.success());
+        let text = String::from_utf8(out.stdout).unwrap();
+        assert!(text.starts_with(&expected), "{flag}: {text}");
+    }
+}

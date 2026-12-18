@@ -273,7 +273,7 @@ pub(crate) fn run() -> Result<ExitCode> {
             out.write_all(config::schema_text().as_bytes())?;
             Ok(ExitCode::SUCCESS)
         }
-        Some(Command::Grep { args }) => Ok(rasp_grep::main(args)),
+        Some(Command::Grep { args }) => Ok(rasp_grep::main(args, env!("CARGO_PKG_VERSION"))),
         Some(Command::Files(args)) => Ok(files::run(*args)),
         Some(Command::Loc(args)) => loc::run(&args),
         Some(Command::Hooks { command }) => hooks::command(command),

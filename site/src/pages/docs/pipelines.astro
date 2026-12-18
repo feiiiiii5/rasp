@@ -300,11 +300,11 @@ const junit = `<?xml version="1.0" encoding="UTF-8"?>
   <table>
     <thead><tr><th>Format</th><th>Contents</th></tr></thead>
     <tbody>
-      <tr><td><code>junit</code></td><td>One test case per task. Failures carry the findings or the log, skipped tasks carry the reason, and cached tasks note <code>restored from the rasp cache</code>.</td></tr>
+      <tr><td><code>junit</code> (or <code>xml</code>)</td><td>One test case per task. Failures carry the findings or the log, skipped tasks carry the reason, and cached tasks note <code>restored from the rasp cache</code>.</td></tr>
       <tr><td><code>sarif</code></td><td>Every finding as SARIF, for code scanning.</td></tr>
-      <tr><td><code>gitlab</code></td><td>Every finding as GitLab Code Quality JSON.</td></tr>
+      <tr><td><code>gitlab</code> (or <code>codequality</code>, <code>code-quality</code>)</td><td>Every finding as GitLab Code Quality JSON.</td></tr>
       <tr><td><code>json</code></td><td>The target, whether the run <code>passed</code>, and each task's id, command, status, exit code, duration, log and findings.</td></tr>
-      <tr><td><code>markdown</code></td><td>A table of tasks with status, time and finding count, plus the findings in a collapsed block.</td></tr>
+      <tr><td><code>markdown</code> (or <code>md</code>, <code>summary</code>)</td><td>A table of tasks with status, time and finding count, plus the findings in a collapsed block.</td></tr>
     </tbody>
   </table>
   <pre><code>{junit}</code></pre>
