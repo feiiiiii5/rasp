@@ -95,11 +95,7 @@ pub(super) fn write_at_rule<'a>(at_rule: &AtRule<'a>, f: &mut CssFormatter<'_, '
                 name_raw,
                 matches!(f.options().variant, crate::options::CssVariant::Scss),
             );
-        // NOTE: Prettier also keeps `@warn` / `@error` params as a raw string (`media-unknown`),
-        // but `oxc-css-parser` parses their prelude structurally (`SassExpr`),
-        // so we route them through the normal structured printer
-        // for internal consistency over Prettier byte-equality.
-        if unknown_string_params {
+        if unknown_string_params || matches!(name_raw, "warn" | "error") {
             let prelude_start = prelude.span().start;
             write_verbatim_at_rule_tail(
                 name_span.end,
