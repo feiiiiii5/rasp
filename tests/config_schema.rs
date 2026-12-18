@@ -346,7 +346,7 @@ fn misspelled_keys_and_wrong_types_are_reported_with_their_path() {
         ),
         (
             "[audit.web]\nruns = \"three\"\n",
-            "schema pkg/rasp.toml:2 /audit/web/runs: *** is not of type \"integer\"",
+            "schema pkg/rasp.toml:2 /audit/web/runs: \"three\" is not of type \"integer\"",
         ),
         (
             "[[hooks.pre-commit.commands]]\nrun = \"make\"\nglob = 3\n",
@@ -363,6 +363,10 @@ fn misspelled_keys_and_wrong_types_are_reported_with_their_path() {
         (
             "[loc]\ntypes = [\"Rust\", \"Klingon\"]\n",
             "schema pkg/rasp.toml:2 /loc/types/1:",
+        ),
+        (
+            "[i18n]\nkey-separator = 3\n",
+            "schema pkg/rasp.toml:2 /i18n/key-separator: *** is not of type",
         ),
         ("[loc]\ncolumns = 80.0\n", "/loc/columns:"),
         (

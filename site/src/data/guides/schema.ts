@@ -79,7 +79,7 @@ const guide: CommandGuide = {
     {
       title: "Output and exit codes",
       blocks: [
-        "Each error names the JSON pointer of the value, what is wrong, and the schema that said so. Values are masked as `***` unless you pass `--show-values`:",
+        "Each error names the JSON pointer of the value, what is wrong, and the schema that said so. Values are masked as `***` unless you pass `--show-values`, apart from findings in `rasp.toml` itself, which always show the value:",
         {
           code: "services/billing.json\n       4:1  error  /port: *** is greater than the maximum of 65535 (../schemas/service.json)  schema\n\nservices/search.yaml\n       4:1  error  /owner: *** is not a \"email\" (../schemas/service.json)  schema\n\n✗ 2 errors and 0 warnings in 2 files",
         },

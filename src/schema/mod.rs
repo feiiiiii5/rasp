@@ -116,7 +116,7 @@ pub(crate) struct ValidateArgs {
     quiet: bool,
     #[arg(
         long,
-        help = "Show offending values in messages; values of secret keys stay masked"
+        help = "Show offending values in messages, as rasp.toml messages always do; values of secret keys stay masked"
     )]
     show_values: bool,
 }
@@ -458,10 +458,10 @@ impl Loader {
             || self
                 .schema_value(source)
                 .is_some_and(|schema| secret_in_schema(&schema, &schema, &segments, 0));
-        if self.show_values && !secret {
-            error.to_string()
-        } else {
+        if secret || !(self.show_values || *source == Source::Rasp) {
             error.masked_with("***").to_string()
+        } else {
+            error.to_string()
         }
     }
 }

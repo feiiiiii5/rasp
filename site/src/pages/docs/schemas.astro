@@ -192,7 +192,7 @@ schema = "https://json.schemastore.org/github-workflow.json"`}</code></pre>
   </ul>
 
   <h2>Secrets in messages</h2>
-  <p>Messages mask the offending value as <code>***</code> by default. <code>--show-values</code> prints it, except when:</p>
+  <p>Messages mask the offending value as <code>***</code> by default. <code>--show-values</code> prints it, and findings in <code>rasp.toml</code> and <code>.rasp.toml</code>, which are checked against rasp's own schema, always print it, except when:</p>
   <ul>
     <li>a key on the path to the value contains <code>password</code>, <code>passwd</code>, <code>token</code>, <code>secret</code>, <code>key</code> or <code>credential</code>,</li>
     <li>the value is an object or array that holds such a key, or</li>
