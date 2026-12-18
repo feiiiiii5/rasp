@@ -10,8 +10,8 @@
     },
     "typescript": {
       "files": 659,
-      "matched": 611,
-      "percent": 92.7
+      "matched": 612,
+      "percent": 92.9
     },
     "css": {
       "files": 159,
@@ -50,8 +50,8 @@
     },
     "vue": {
       "files": 86,
-      "matched": 81,
-      "percent": 94.2
+      "matched": 82,
+      "percent": 95.3
     },
     "graphql": {
       "files": 71,
