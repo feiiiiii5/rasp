@@ -778,6 +778,14 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
     if script.as_ref().is_some_and(oxlint::Invocation::standalone) {
         return script.map_or(Ok(ExitCode::SUCCESS), |s| Ok(combine(&[oxlint::run(s)?])));
     }
+    if ruff.is_none()
+        && script
+            .as_ref()
+            .is_some_and(|scripts| scripts.paths().is_empty())
+        && !languages(std::slice::from_ref(&setup.cwd)).1
+    {
+        script = None;
+    }
     if ruff.as_ref().is_none_or(|python| !python.stdin) {
         let (has_python, has_scripts) = languages(&lint_targets(&setup));
         if !has_python && !has_scripts && !external_files(&setup)?.is_empty() {
