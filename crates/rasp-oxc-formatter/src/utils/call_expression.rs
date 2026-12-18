@@ -174,78 +174,24 @@ pub fn callee_name_iterator<'b>(expr: &'b Expression<'_>) -> Option<impl Iterato
     None
 }
 
-/// This function checks if a call expression matches a test framework pattern:
-///
-/// ```text
-/// ├─ it[.only|skip|skipIf|runIf|concurrent|sequential|todo|fails]
-/// ├─ describe[.only|skip|skipIf|runIf|concurrent|sequential|shuffle|todo]
-/// ├─ test
-/// │  ├─ [.only|skip|skipIf|runIf|concurrent|sequential|todo|fails|extend|step|fixme]
-/// │  └─ .describe
-/// │     ├─ [.only|skip|fixme]
-/// │     ├─ .parallel[.only]
-/// │     └─ .serial[.only]
-/// ├─ bench[.only|skip|todo]
-/// ├─ skip|xit|xdescribe|xtest|fit|fdescribe|ftest
-/// └─ Deno.test
-/// ```
-///
-/// Names outside Prettier's list are DIVERGENCES.md#vitest-test-call.
-///
-/// NOTE: `skipIf`, `runIf` and `extend` match only a direct `(name, callback)` call,
-/// which is not how Vitest uses them.
-/// `it.skipIf(cond)("name", fn)` has a call as its callee, so it is not a test call here, same as Prettier.
-/// `test.extend` takes a fixtures object, not a test call either.
-///
-/// Implementation (trie-tree) is inspired by the article:
-/// <https://craftinginterpreters.com/scanning-on-demand.html#tries-and-state-machines>
 pub fn contains_a_test_pattern(expr: &Expression<'_>) -> bool {
     let Some(mut names) = callee_name_iterator(expr) else { return false };
 
-    match names.next() {
-        Some("it") => match names.next() {
-            None => true,
-            Some(
-                "only" | "skip" | "skipIf" | "runIf" | "concurrent" | "sequential" | "todo"
-                | "fails",
-            ) => names.next().is_none(),
-            _ => false,
-        },
-        Some("describe") => match names.next() {
-            None => true,
-            Some(
-                "only" | "skip" | "skipIf" | "runIf" | "concurrent" | "sequential" | "shuffle"
-                | "todo",
-            ) => names.next().is_none(),
-            _ => false,
-        },
-        Some("Deno") => matches!(names.next(), Some("test")) && names.next().is_none(),
+    let matched = match names.next() {
+        Some("it" | "describe") => matches!(names.next(), None | Some("only" | "skip")),
         Some("test") => match names.next() {
-            None => true,
-            Some(
-                "only" | "skip" | "skipIf" | "runIf" | "concurrent" | "sequential" | "todo"
-                | "fails" | "extend" | "step" | "fixme",
-            ) => names.next().is_none(),
+            None | Some("only" | "skip" | "fixme" | "step") => true,
             Some("describe") => match names.next() {
-                None => true,
-                Some("only" | "skip" | "fixme") => names.next().is_none(),
-                Some("parallel" | "serial") => match names.next() {
-                    None => true,
-                    Some("only") => names.next().is_none(),
-                    _ => false,
-                },
+                None | Some("only" | "skip" | "fixme") => true,
+                Some("parallel" | "serial") => matches!(names.next(), None | Some("only")),
                 _ => false,
             },
             _ => false,
         },
-        Some("bench") => match names.next() {
-            None => true,
-            Some("only" | "skip" | "todo") => names.next().is_none(),
-            _ => false,
-        },
         Some("skip" | "xit" | "xdescribe" | "xtest" | "fit" | "fdescribe" | "ftest") => true,
         _ => false,
-    }
+    };
+    matched && names.next().is_none()
 }
 
 pub fn is_test_each_pattern(expr: &Expression<'_>) -> bool {
