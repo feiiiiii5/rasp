@@ -197,6 +197,68 @@ fn env_check_process_and_clean_pass() {
     );
 }
 
+#[test]
+fn env_check_one_file_is_layered_on_an_unchecked_env() {
+    let dir = project();
+    let root = dir.path();
+    write(
+        root,
+        "rasp.toml",
+        "root = true\n[env.vars.DATABASE_URL]\ntype = \"url\"\nrequired = true\n[env.vars.PORT]\ntype = \"int\"\n",
+    );
+    write(
+        root,
+        ".env",
+        "DATABASE_URL=postgres://db.example.test/app\nPORT=abc\n",
+    );
+    write(root, ".env.production", "PORT=8080\n");
+    write(root, "deploy/app.env", "PORT=8080\n");
+
+    let out = rasp(
+        root,
+        &["env", "check", ".env.production", "--format", "json"],
+    );
+    let found = messages(&report(&out));
+    assert!(found.is_empty(), "{found:#?}");
+    assert_eq!(out.status.code(), Some(0), "{found:#?}");
+
+    let out = rasp(root, &["env", "check", "--format", "json"]);
+    let found = messages(&report(&out));
+    assert!(
+        has(&found, "env-type .env:2 PORT must be an integer"),
+        "{found:#?}"
+    );
+    assert!(!has(&found, ".env.production"), "{found:#?}");
+
+    let out = rasp(
+        root,
+        &["env", "check", "deploy/app.env", "--format", "json"],
+    );
+    let found = messages(&report(&out));
+    assert!(
+        has(
+            &found,
+            "env-missing deploy/app.env:1 DATABASE_URL is required"
+        ),
+        "{found:#?}"
+    );
+
+    write(root, ".env", "PORT=80\n");
+    let out = rasp(
+        root,
+        &["env", "check", ".env.production", "--format", "json"],
+    );
+    let found = messages(&report(&out));
+    assert!(
+        has(
+            &found,
+            "env-missing .env.production:1 DATABASE_URL is required"
+        ),
+        "{found:#?}"
+    );
+    assert_eq!(out.status.code(), Some(1), "{found:#?}");
+}
+
 const SERVICE_SCHEMA: &str = r#"{
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",

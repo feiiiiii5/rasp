@@ -356,11 +356,26 @@ pub(crate) fn check(args: &CheckArgs) -> Result<ExitCode> {
     }
     let base_path = root.join(".env");
     let base = parsed.iter().find(|p| p.path == base_path);
+    let unchecked_base = match base {
+        None if base_path.is_file() => Some(load_file(
+            &base_path,
+            &mut Reporter {
+                root: &root,
+                diagnostics: Vec::new(),
+            },
+        )?),
+        _ => None,
+    };
     for file in &parsed {
-        let layers: Vec<&Parsed> = match base {
-            Some(base) if base.path != file.path => vec![base, file],
-            _ => vec![file],
-        };
+        let layered = file
+            .path
+            .file_name()
+            .is_some_and(|name| is_env_name(&name.to_string_lossy()));
+        let layers: Vec<&Parsed> =
+            match base.or_else(|| unchecked_base.as_ref().filter(|_| layered)) {
+                Some(base) if base.path != file.path => vec![base, file],
+                _ => vec![file],
+            };
         let own: BTreeSet<String> = file.entries.iter().map(|e| e.key.clone()).collect();
         check_values(
             &file.path,
