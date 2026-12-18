@@ -220,6 +220,5 @@ pub(crate) fn markdown(graph: &Graph, outcomes: &[Outcome], elapsed: Duration) -
         }
         text.push_str("```\n\n</details>\n");
     }
-    text.push('\n');
     text
 }

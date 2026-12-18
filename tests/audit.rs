@@ -134,6 +134,30 @@ fn nothing_to_audit_explains_the_fix() {
     );
 }
 
+#[test]
+fn contradicting_flags_and_other_schemes_are_refused() {
+    let dir = project();
+    site(dir.path());
+    let output = rasp(
+        dir.path(),
+        &["audit", "web", "dist", "--static-only", "--no-static"],
+        &[],
+    );
+    assert_eq!(output.status.code(), Some(2), "{}", text(&output.stdout));
+    assert!(
+        text(&output.stderr).contains("cannot be used with"),
+        "{}",
+        text(&output.stderr)
+    );
+    let output = rasp(dir.path(), &["audit", "web", "ftp://example.com"], &[]);
+    assert_eq!(output.status.code(), Some(2), "exit");
+    assert!(
+        text(&output.stderr).contains("ftp://example.com is not an http(s) URL"),
+        "{}",
+        text(&output.stderr)
+    );
+}
+
 #[cfg(unix)]
 mod lighthouse {
     use std::os::unix::fs::PermissionsExt as _;

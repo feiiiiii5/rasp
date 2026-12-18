@@ -13,18 +13,19 @@ const shipped = [
   { title: "Translations", body: "Locale checks, string extraction, catalog splitting and agent-driven translation with validation.", href: "/docs/i18n/" },
   { title: "Web audits", body: "Lighthouse budgets and baselines plus an offline static audit.", href: "/docs/audit/" },
   { title: "Dead code", body: "Unused files, exports and dependencies for JS and TS, Python and Rust, following knip, vulture, deptry and cargo-machete.", href: "/docs/deadcode/" },
+  { title: "Speed", body: "A per-file result cache for rasp check, rasp spell, rasp fmt and the i18n usage scan, a task cache for rasp run, and published benchmarks on pinned corpora.", href: "/docs/performance/" },
   { title: "Coding agents", body: "Native hooks and MCP config for eight coding agents, and an MCP server with tools, resources and prompts.", href: "/docs/agents/" },
 ];
 
 const coming = [
-  { title: "Speed", body: "A per-file result cache and a warm daemon for hooks and editors, with published benchmarks on pinned corpora." },
+  { title: "Warm daemon", body: "A long-running rasp process that keeps results warm for hooks and editors, so a save is checked without starting from cold." },
   { title: "Package boundaries", body: "Rules that keep monorepo packages from importing each other's internals, built on the workspace graph rasp already reads." },
   { title: "OpenAPI", body: "Lint and validate OpenAPI and AsyncAPI documents on top of rasp schema validate." },
 ];
 ---
 <Docs title="Roadmap" description="What rasp does today and what is being built next.">
   <h1>Roadmap</h1>
-  <p class="lead">This page lists what ships in rasp {reference.version} today and what is being built next. Anything under Coming is not in a release yet, so do not rely on it.</p>
+  <p class="lead">This page lists what rasp does on the main branch today and what is being built next. Shipped items reach you in the next release after they land. Anything under Coming is not built yet, so do not rely on it.</p>
 
   <h2>Shipped</h2>
   <div class="cards">

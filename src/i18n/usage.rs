@@ -524,6 +524,17 @@ fn scan_regex(rel: &str, text: &str, functions: &Regex, separator: &str) -> Vec<
     found
 }
 
+pub(crate) fn scanned(path: &Path, rel: &str, include: Option<&globset::GlobSet>) -> bool {
+    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+    let is_code = CODE_EXTS.contains(&ext)
+        || (ext == "xml"
+            && (rel.contains("/layout")
+                || rel.ends_with("AndroidManifest.xml")
+                || rel.contains("/menu/")
+                || rel.contains("/xml/")));
+    is_code && include.is_none_or(|include| include.is_match(rel))
+}
+
 pub(crate) fn scan(
     files: &[(PathBuf, String)],
     extra_functions: &[String],
@@ -561,16 +572,7 @@ pub(crate) fn scan(
     drop(segments);
     let mut usages: Vec<Usage> = files
         .par_iter()
-        .filter(|(path, rel)| {
-            let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
-            let is_code = CODE_EXTS.contains(&ext)
-                || (ext == "xml"
-                    && (rel.contains("/layout")
-                        || rel.ends_with("AndroidManifest.xml")
-                        || rel.contains("/menu/")
-                        || rel.contains("/xml/")));
-            is_code && include.is_none_or(|include| include.is_match(rel))
-        })
+        .filter(|(path, rel)| scanned(path, rel, include))
         .flat_map_iter(|(path, rel)| {
             let scan = |bytes: Option<Vec<u8>>| {
                 let text = bytes.map_or_else(

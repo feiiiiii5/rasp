@@ -233,11 +233,37 @@ fn default_format(format: Option<Format>) -> Format {
     })
 }
 
+fn pick_locales(ctx: &mut Context, locales: &[String]) -> Result<()> {
+    if locales.is_empty() {
+        return Ok(());
+    }
+    let mut every = ctx.config.clone();
+    every.i18n.locales.clear();
+    let found: std::collections::BTreeSet<String> = discover::discover(&ctx.root, &every)?
+        .bundles
+        .iter()
+        .flat_map(|bundle| bundle.files.iter().filter_map(|f| f.locale.clone()))
+        .filter(|l| l != discover::SOURCE_MARKER && l != discover::TEMPLATE_MARKER)
+        .collect();
+    let unknown: Vec<&str> = locales
+        .iter()
+        .filter(|l| !found.contains(*l))
+        .map(String::as_str)
+        .collect();
+    if !found.is_empty() && !unknown.is_empty() {
+        anyhow::bail!(
+            "unknown locale {}; found {}",
+            unknown.join(", "),
+            found.into_iter().collect::<Vec<_>>().join(", ")
+        );
+    }
+    ctx.config.i18n.locales = locales.to_vec();
+    Ok(())
+}
+
 fn run_check(args: &CheckArgs) -> Result<ExitCode> {
     let mut ctx = context(args.config.as_deref())?;
-    if !args.locales.is_empty() {
-        ctx.config.i18n.locales.clone_from(&args.locales);
-    }
+    pick_locales(&mut ctx, &args.locales)?;
     let format = default_format(args.format);
     let report = check::run(&ctx.root, &ctx.config, !args.no_usage)?;
     let mut out = std::io::stdout().lock();
@@ -696,9 +722,7 @@ fn interactive() -> bool {
 )]
 fn run_translate(args: &TranslateArgs) -> Result<ExitCode> {
     let mut ctx = context(args.config.as_deref())?;
-    if !args.locales.is_empty() {
-        ctx.config.i18n.locales.clone_from(&args.locales);
-    }
+    pick_locales(&mut ctx, &args.locales)?;
     let i18n = ctx.config.i18n.clone();
     let mut out = std::io::stdout().lock();
     let style = Style::stdout();
@@ -946,7 +970,11 @@ fn run_translate(args: &TranslateArgs) -> Result<ExitCode> {
         writeln!(
             out,
             "{} {verb} {} in {}",
-            style.green("✓"),
+            if total.rejected.is_empty() {
+                style.green("✓")
+            } else {
+                style.red("✗")
+            },
             crate::style::plural(total.written, "translation"),
             crate::style::plural(total.files.len(), "file")
         )?;

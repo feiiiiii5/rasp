@@ -255,6 +255,45 @@ fn pretty_output_has_completion_and_config_tunes_rules() {
 }
 
 #[test]
+fn unknown_rules_and_locales_fail_and_counts_match() {
+    let dir = project();
+    let d = dir.path();
+    next_intl(d);
+    let out = code(d, &["i18n", "check"], 1);
+    let summary = out.lines().find(|l| l.starts_with('✗')).unwrap();
+    let in_files: usize = summary
+        .rsplit(" in ")
+        .next()
+        .and_then(|tail| tail.split(' ').next())
+        .and_then(|n| n.parse().ok())
+        .unwrap();
+    let checked: usize = out
+        .lines()
+        .find_map(|l| l.strip_prefix("Checked "))
+        .and_then(|tail| tail.split(' ').next())
+        .and_then(|n| n.parse().ok())
+        .unwrap();
+    assert!(in_files <= checked, "{out}");
+
+    let out = rasp(d, &["i18n", "check", "--locale", "xx"]);
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out.stdout));
+    let stderr = text(&out.stderr);
+    assert!(stderr.contains("unknown locale xx; found "), "{stderr}");
+    assert!(stderr.contains("fr"), "{stderr}");
+
+    write(d, "rasp.toml", "[i18n.rules]\nundefined-keys = \"error\"\n");
+    let out = rasp(d, &["i18n", "check"]);
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out.stdout));
+    let stderr = text(&out.stderr);
+    assert!(
+        stderr.contains(
+            "unknown rule `undefined-keys` in [i18n.rules] (did you mean `undefined-key`?)"
+        ),
+        "{stderr}"
+    );
+}
+
+#[test]
 fn i18next_namespaces_plural_suffixes_and_missing_files() {
     let dir = project();
     let d = dir.path();
@@ -895,7 +934,7 @@ fn translate_prompt_and_validated_apply() {
     );
     let out = code(d, &["i18n", "translate", "--apply", "reply.txt"], 1);
     assert!(out.contains("rejected fr items"), "{out}");
-    assert!(out.contains("wrote 1 translation in 1 file"), "{out}");
+    assert!(out.contains("✗ wrote 1 translation in 1 file"), "{out}");
     let fr: Value = serde_json::from_str(&read(d, "messages/fr.json")).unwrap();
     assert_eq!(fr["save"], "Enregistrer <b>vite</b>", "{fr}");
     assert!(fr.get("items").is_none(), "{fr}");

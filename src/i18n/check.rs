@@ -325,14 +325,31 @@ impl<'a> Sink<'a> {
     }
 }
 
-pub(crate) fn levels(config: &I18nConfig) -> HashMap<&'static str, Severity> {
-    RULES
+pub(crate) fn levels(config: &I18nConfig) -> Result<HashMap<&'static str, Severity>> {
+    let names: Vec<&str> = RULES.iter().map(|(name, ..)| *name).collect();
+    if let Some(unknown) = config
+        .rules
+        .keys()
+        .find(|key| !names.contains(&key.as_str()))
+    {
+        let hint = names
+            .iter()
+            .map(|name| (strsim::jaro_winkler(unknown, name), *name))
+            .filter(|(score, _)| *score > 0.8)
+            .max_by(|a, b| a.0.total_cmp(&b.0))
+            .map_or_default(|(_, name)| format!(" (did you mean `{name}`?)"));
+        anyhow::bail!(
+            "unknown rule `{unknown}` in [i18n.rules]{hint}; the i18n rules are {}",
+            names.join(", ")
+        );
+    }
+    Ok(RULES
         .iter()
         .map(|(name, level, _)| {
             let configured = config.rules.get(*name).copied().unwrap_or(*level);
             (*name, configured)
         })
-        .collect()
+        .collect())
 }
 
 pub(crate) fn load(
@@ -811,7 +828,7 @@ pub(crate) fn run(
     let project = discover::discover(root, config)?;
     let mut errors = Vec::new();
     let bundles = load(&project, i18n, &mut errors);
-    let level_map = levels(i18n);
+    let level_map = levels(i18n)?;
     let texts: HashMap<String, String> = bundles
         .iter()
         .flat_map(|bundle| &bundle.bundle.files)
@@ -839,15 +856,17 @@ pub(crate) fn run(
     for bundle in &bundles {
         check_bundle(bundle, &checker, &mut sink, &mut stats);
     }
-    if scan_usage && i18n.usage.enabled {
-        check_usage(root, config, &project.files, &bundles, &mut sink)?;
-    }
+    let code_files = if scan_usage && i18n.usage.enabled {
+        check_usage(root, config, &project.files, &bundles, &mut sink)?
+    } else {
+        0
+    };
     let mut diagnostics = sink.finish(&texts, i18n.separator());
     diagnostics.sort_by(|a, b| {
         (&a.path, a.line, &a.rule, &a.message).cmp(&(&b.path, b.line, &b.rule, &b.message))
     });
     diagnostics.dedup();
-    let files_checked = bundles.iter().map(|b| b.bundle.files.len()).sum();
+    let files_checked = bundles.iter().map(|b| b.bundle.files.len()).sum::<usize>() + code_files;
     Ok(Report {
         outcome: Outcome {
             diagnostics,
@@ -1261,7 +1280,7 @@ fn check_usage(
     files: &[(PathBuf, String)],
     bundles: &[LoadedBundle],
     sink: &mut Sink<'_>,
-) -> Result<()> {
+) -> Result<usize> {
     let i18n = &config.i18n;
     let separator = i18n.separator();
     let keyed: Vec<&LoadedBundle> = bundles
@@ -1269,7 +1288,7 @@ fn check_usage(
         .filter(|b| b.bundle.kind.key_based())
         .collect();
     if keyed.is_empty() {
-        return Ok(());
+        return Ok(0);
     }
     let mut defined: HashSet<String> = HashSet::new();
     let mut entries = Vec::new();
@@ -1299,11 +1318,16 @@ fn check_usage(
     .map(str::to_owned)
     .collect();
     let include = crate::config::globset(&i18n.usage.include)?;
+    let include = (!i18n.usage.include.is_empty()).then_some(&include);
+    let scanned = files
+        .iter()
+        .filter(|(path, rel)| usage::scanned(path, rel, include))
+        .count();
     let usages = usage::scan(
         files,
         &i18n.usage.functions,
         separator,
-        (!i18n.usage.include.is_empty()).then_some(&include),
+        include,
         Some(segments),
         Some(root),
     );
@@ -1420,7 +1444,7 @@ fn check_usage(
         }
     }
     if !matched_any {
-        return Ok(());
+        return Ok(scanned);
     }
     let ignore = crate::config::globset(&i18n.usage.ignore_unused)?;
     let unused: Vec<&(String, String, Located)> = entries
@@ -1457,7 +1481,7 @@ fn check_usage(
             format!("`{key}` is not used in code"),
         );
     }
-    Ok(())
+    Ok(scanned)
 }
 
 fn distinct(mut items: Vec<&str>) -> HashSet<&str> {

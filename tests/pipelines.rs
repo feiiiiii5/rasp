@@ -372,6 +372,10 @@ fn builtin_steps_feed_ci_reports_and_github_annotations() {
         "{step_summary}"
     );
     assert_eq!(step_summary, read(root, "out/summary.md"), "same markdown");
+    assert!(
+        step_summary.ends_with('\n') && !step_summary.ends_with("\n\n"),
+        "one final newline: {step_summary:?}"
+    );
 
     write(root, "src/app.py", "x = 1\n");
     let passed = ok(root, &["run", "gate"]);

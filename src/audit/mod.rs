@@ -67,7 +67,11 @@ pub(crate) struct WebArgs {
         help = "Chrome to drive: the system install, the pinned managed Chrome for Testing, or a path"
     )]
     pub(crate) chrome: Option<String>,
-    #[arg(long, help = "Only run the offline static audit, skip Lighthouse")]
+    #[arg(
+        long,
+        conflicts_with = "no_static",
+        help = "Only run the offline static audit, skip Lighthouse"
+    )]
     pub(crate) static_only: bool,
     #[arg(long, help = "Skip the offline static audit")]
     pub(crate) no_static: bool,
@@ -131,6 +135,9 @@ fn targets(args: &WebArgs, web: &WebConfig, root: &Path, cwd: &Path) -> Result<V
         .map(|(text, base)| {
             if is_url(&text) {
                 return Ok(Target::Url(text));
+            }
+            if text.contains("://") {
+                bail!("{text} is not an http(s) URL; rasp audits http and https URLs or a built directory");
             }
             let dir = base.join(&text);
             if !dir.is_dir() {
