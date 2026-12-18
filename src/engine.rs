@@ -278,7 +278,7 @@ pub(crate) struct WalkEntry {
     pub(crate) is_dir: bool,
 }
 
-fn is_excluded_dir(dir: &Path) -> bool {
+pub(crate) fn is_excluded_dir(dir: &Path) -> bool {
     dir.file_name()
         .is_some_and(|name| DEFAULT_EXCLUDES.contains(&name.to_string_lossy().as_ref()))
         || dir.join("pyvenv.cfg").is_file()

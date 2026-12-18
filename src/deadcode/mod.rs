@@ -1,3 +1,4 @@
+mod discover;
 mod glob;
 #[cfg(feature = "js")]
 mod js;
@@ -146,26 +147,62 @@ pub(crate) struct DeadcodeArgs {
     stats: bool,
 }
 
-fn detect(root: &Path) -> Vec<Lang> {
-    let mut langs = Vec::new();
-    if root.join("package.json").is_file() {
-        langs.push(Lang::Js);
+struct Target {
+    lang: Lang,
+    root: PathBuf,
+    discovered: bool,
+    python_paths: Option<Vec<PathBuf>>,
+}
+
+fn targets(args: &DeadcodeArgs, base: &Path, paths: &[PathBuf]) -> Vec<Target> {
+    let explicit_python = paths
+        .iter()
+        .any(|p| p.is_file() && p.extension().is_some_and(|e| e == "py"));
+    let mut requested = if args.lang.is_empty() {
+        vec![Lang::Js, Lang::Python, Lang::Rust]
+    } else {
+        args.lang.clone()
+    };
+    requested.sort();
+    requested.dedup();
+    let at_base: Vec<Lang> = requested
+        .iter()
+        .copied()
+        .filter(|&lang| discover::has_manifest(base, lang))
+        .collect();
+    let at = |lang: Lang, root: PathBuf, discovered: bool| Target {
+        lang,
+        root,
+        discovered,
+        python_paths: None,
+    };
+    if !at_base.is_empty() {
+        return at_base
+            .into_iter()
+            .map(|lang| at(lang, base.to_path_buf(), false))
+            .collect();
     }
-    let python = [
-        "pyproject.toml",
-        "setup.py",
-        "setup.cfg",
-        "requirements.txt",
-    ]
-    .iter()
-    .any(|f| root.join(f).is_file());
-    if python {
-        langs.push(Lang::Python);
+    if explicit_python && requested.contains(&Lang::Python) {
+        return vec![at(Lang::Python, base.to_path_buf(), false)];
     }
-    if root.join("Cargo.toml").is_file() {
-        langs.push(Lang::Rust);
+    let nested = discover::nested(base, &requested);
+    let mut found = Vec::new();
+    for &lang in &requested {
+        match nested.roots.get(&lang) {
+            Some(roots) if !roots.is_empty() => {
+                found.extend(roots.iter().map(|root| at(lang, root.clone(), true)));
+            }
+            _ if !args.lang.is_empty() => found.push(at(lang, base.to_path_buf(), false)),
+            _ => {}
+        }
     }
-    langs
+    if found.is_empty() && requested.contains(&Lang::Python) && !nested.python_files.is_empty() {
+        found.push(Target {
+            python_paths: Some(nested.python_files),
+            ..at(Lang::Python, base.to_path_buf(), true)
+        });
+    }
+    found
 }
 
 #[derive(Debug, Clone, Default)]
@@ -198,38 +235,48 @@ pub(crate) fn run(args: &DeadcodeArgs) -> Result<ExitCode> {
         .find(|p| p.is_dir())
         .cloned()
         .unwrap_or_else(|| cwd.clone());
-    let mut langs = if args.lang.is_empty() {
-        let mut found = detect(&base);
-        if found.is_empty()
-            && paths
-                .iter()
-                .any(|p| p.extension().is_some_and(|e| e == "py"))
-        {
-            found.push(Lang::Python);
-        }
-        found
-    } else {
-        args.lang.clone()
-    };
-    langs.sort();
-    langs.dedup();
+    let targets = targets(args, &base, &paths);
     let mut report = Report::default();
     let mut err = std::io::stderr().lock();
-    if langs.is_empty() {
+    if targets.is_empty() {
         drop(writeln!(
             err,
-            "rasp deadcode: no JS, TS, Python or Rust project in {}, nothing to analyze",
+            "rasp deadcode: found no {} in {} or its subfolders, nothing to analyze",
+            discover::LOOKED_FOR,
             base.display()
         ));
     }
-    for lang in &langs {
+    for target in targets {
         let lang_started = Instant::now();
-        match lang {
+        let name = match target.lang {
+            Lang::Js => "js",
+            Lang::Python => "python",
+            Lang::Rust => "rust",
+        };
+        if !report.langs.contains(&name) {
+            report.langs.push(name);
+        }
+        let label = if target.discovered {
+            format!(
+                "{name} ({})",
+                target
+                    .root
+                    .strip_prefix(&cwd)
+                    .unwrap_or(&target.root)
+                    .display()
+            )
+        } else {
+            name.to_owned()
+        };
+        match target.lang {
             Lang::Js => {
-                report.langs.push("js");
                 #[cfg(feature = "js")]
                 {
-                    let root = js::root_of(&base)?;
+                    let root = if target.discovered {
+                        target.root
+                    } else {
+                        js::root_of(&target.root)?
+                    };
                     let options = js::Options {
                         config: args.config.clone(),
                         production: args.production,
@@ -261,7 +308,7 @@ pub(crate) fn run(args: &DeadcodeArgs) -> Result<ExitCode> {
                     if args.stats {
                         writeln!(
                             err,
-                            "js: {} files in {} workspaces, {} plugins known, {} issues in {}",
+                            "{label}: {} files in {} workspaces, {} plugins known, {} issues in {}",
                             analysis.files,
                             analysis.workspaces,
                             js::plugin_count(),
@@ -269,32 +316,34 @@ pub(crate) fn run(args: &DeadcodeArgs) -> Result<ExitCode> {
                             crate::style::duration(lang_started.elapsed())
                         )?;
                     }
-                    report.js = Some(issues);
+                    report.js.get_or_insert_with(Vec::new).extend(issues);
                 }
                 #[cfg(not(feature = "js"))]
                 anyhow::bail!("this rasp build has no JS support");
             }
             Lang::Python => {
-                report.langs.push("python");
                 #[cfg(feature = "python")]
                 {
-                    let options = PythonOptions {
-                        paths: if paths.is_empty() {
-                            vec![base.clone()]
+                    let python_paths = target.python_paths.clone().unwrap_or_else(|| {
+                        if target.discovered || paths.is_empty() {
+                            vec![target.root.clone()]
                         } else {
                             paths.clone()
-                        },
+                        }
+                    });
+                    let options = PythonOptions {
+                        paths: python_paths,
                         min_confidence: args.min_confidence,
                         ignore_names: args.ignore_names.clone(),
                         ignore_decorators: args.ignore_decorators.clone(),
                         exclude: args.exclude_paths.clone(),
                         deps: !args.no_deps && !args.make_whitelist,
                     };
-                    let findings = python::analyze(&base, &cwd, &options);
+                    let findings = python::analyze(&target.root, &cwd, &options);
                     if args.stats {
                         writeln!(
                             err,
-                            "python: {} findings in {}",
+                            "{label}: {} findings in {}",
                             findings.len(),
                             crate::style::duration(lang_started.elapsed())
                         )?;
@@ -305,12 +354,11 @@ pub(crate) fn run(args: &DeadcodeArgs) -> Result<ExitCode> {
                 anyhow::bail!("this rasp build has no Python support");
             }
             Lang::Rust => {
-                report.langs.push("rust");
-                let findings = rust::analyze(&base, &cwd)?;
+                let findings = rust::analyze(&target.root, &cwd)?;
                 if args.stats {
                     writeln!(
                         err,
-                        "rust: {} findings in {}",
+                        "{label}: {} findings in {}",
                         findings.len(),
                         crate::style::duration(lang_started.elapsed())
                     )?;
