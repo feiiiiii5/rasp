@@ -3,6 +3,18 @@ name: Build release binaries
 on:
   workflow_call:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Build one target instead of all five
+        type: choice
+        default: all
+        options:
+          - all
+          - x86_64-unknown-linux-musl
+          - aarch64-unknown-linux-musl
+          - aarch64-apple-darwin
+          - x86_64-apple-darwin
+          - x86_64-pc-windows-msvc
   schedule:
     - cron: '23 5 * * 1'
 
@@ -13,18 +25,32 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - id: matrix
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          all='[
+            {"os": "ubuntu-latest", "target": "x86_64-unknown-linux-musl"},
+            {"os": "ubuntu-24.04-arm", "target": "aarch64-unknown-linux-musl"},
+            {"os": "macos-latest", "target": "aarch64-apple-darwin"},
+            {"os": "macos-latest", "target": "x86_64-apple-darwin"},
+            {"os": "windows-latest", "target": "x86_64-pc-windows-msvc"}
+          ]'
+          echo "matrix=$(jq -c --arg target "${TARGET:-all}" 'map(select($target == "all" or .target == $target))' <<< "$all")" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build ${{ matrix.target }}
+    needs: plan
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl }
-          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl }
-          - { os: macos-latest, target: aarch64-apple-darwin }
-          - { os: macos-latest, target: x86_64-apple-darwin }
-          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,6 +63,8 @@ jobs:
       - if: runner.os == 'Windows'
         run: git config --global core.longpaths true
       - run: cargo build --release --locked --target ${{ matrix.target }}
+        env:
+          CFLAGS_aarch64_unknown_linux_musl: -mno-outline-atomics
       - name: Package
         shell: bash
         env:
