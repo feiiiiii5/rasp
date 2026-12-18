@@ -1029,6 +1029,48 @@ fn python_targets(
     )
 }
 
+fn without_too_deep(
+    invocation: python::Invocation,
+    config: &config::Config,
+    level: LogLevel,
+) -> Result<(Option<python::Invocation>, u8)> {
+    let overrides = python::overrides(config);
+    let found = python::formattable(&invocation.user_args, &overrides)?;
+    if found.too_deep.is_empty() {
+        return Ok((Some(invocation), 0));
+    }
+    if level >= LogLevel::Error {
+        let cwd = std::env::current_dir()?;
+        let mut err = std::io::stderr().lock();
+        for path in &found.too_deep {
+            writeln!(
+                err,
+                "error: Failed to format {}: nested more than {} levels deep, too deep to format",
+                path.strip_prefix(&cwd).unwrap_or(path).display(),
+                fmt::depth::MAX_NESTING
+            )?;
+        }
+    }
+    if found.files.is_empty() {
+        return Ok((None, 2));
+    }
+    let args: Vec<OsString> = invocation
+        .user_args
+        .iter()
+        .filter(|arg| {
+            !invocation
+                .files
+                .iter()
+                .any(|file| file.as_os_str() == arg.as_os_str())
+        })
+        .cloned()
+        .chain(found.files.iter().map(|file| file.as_os_str().to_owned()))
+        .collect();
+    let invocation =
+        python::parse(python::Mode::Format, &args, &overrides).unwrap_or_else(|error| error.exit());
+    Ok((Some(invocation), 2))
+}
+
 fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
     let (flags, mut rest) = web_flags(raw)?;
     if let Some(path) = flags
@@ -1053,9 +1095,17 @@ fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
         && let Some(invocation) = python_targets(invocation, &flags, &rest, &prepared.config)
     {
         native = !invocation.stdin && invocation.range.is_none();
-        codes.push(python::run(without_non_utf8_markdown(
-            invocation, &prepared,
-        )?)?);
+        let invocation = without_non_utf8_markdown(invocation, &prepared)?;
+        let invocation = if invocation.stdin {
+            Some(invocation)
+        } else {
+            let (invocation, code) = without_too_deep(invocation, &prepared.config, flags.level())?;
+            codes.push(code);
+            invocation
+        };
+        if let Some(invocation) = invocation {
+            codes.push(python::run(invocation)?);
+        }
     }
     if native {
         codes.push(format_web(&prepared, &flags, range)?);
@@ -1173,9 +1223,11 @@ fn format_web(prepared: &Prepared, flags: &WebFlags, range: Option<fmt::Span>) -
             Style::stdout(),
         )?;
     }
-    Ok(u8::from(
-        !report.failed.is_empty() || (dry && !report.changed.is_empty()),
-    ))
+    Ok(if report.failed.is_empty() {
+        u8::from(dry && !report.changed.is_empty())
+    } else {
+        2
+    })
 }
 
 fn format_stdin(

@@ -513,7 +513,7 @@ pub(crate) fn fmt_report(
         format!("{mark} formatted {}", plural(changed, "file"))
     };
     if failed > 0 {
-        _ = write!(line, ", {} could not be parsed", plural(failed, "file"));
+        _ = write!(line, ", {} could not be formatted", plural(failed, "file"));
     }
     writeln!(out, "{line}")?;
     writeln!(

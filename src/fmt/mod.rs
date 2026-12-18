@@ -1,5 +1,6 @@
 #[cfg(feature = "js")]
 mod biome;
+pub(crate) mod depth;
 pub(crate) mod discover;
 #[cfg(feature = "markup")]
 mod markup;
@@ -12,10 +13,11 @@ mod python;
 mod static_config;
 
 use std::path::Path;
+use std::sync::LazyLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use anyhow::{Result, bail};
+use anyhow::{Context as _, Result, bail};
 use rayon::prelude::*;
 
 pub(crate) use self::discover::{Discovery, Group, Resolver, is_formatter_config};
@@ -176,6 +178,79 @@ fn web_language(name: &str, ext: &str) -> Option<oxc::Language> {
     })
 }
 
+const STACK_SIZE: usize = 64 << 20;
+const MAX_THREADS: usize = 64;
+
+fn worker_threads() -> usize {
+    std::env::var("RAYON_NUM_THREADS")
+        .ok()
+        .and_then(|threads| threads.parse::<usize>().ok())
+        .filter(|&threads| threads > 0)
+        .unwrap_or_else(|| {
+            std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get)
+        })
+        .min(MAX_THREADS)
+}
+
+static WORKERS: LazyLock<Result<rayon::ThreadPool, String>> = LazyLock::new(|| {
+    rayon::ThreadPoolBuilder::new()
+        .num_threads(worker_threads())
+        .stack_size(STACK_SIZE)
+        .build()
+        .map_err(|error| error.to_string())
+});
+
+pub(crate) fn on_large_stacks<T: Send>(work: impl FnOnce() -> T + Send) -> Result<T> {
+    match &*WORKERS {
+        Ok(pool) => Ok(pool.install(work)),
+        Err(error) => bail!(
+            "cannot start formatter threads with {} MiB stacks: {error}",
+            STACK_SIZE >> 20
+        ),
+    }
+}
+
+fn on_large_stack<T: Send>(work: impl FnOnce() -> T + Send) -> Result<T> {
+    std::thread::scope(|scope| {
+        let thread = std::thread::Builder::new()
+            .stack_size(STACK_SIZE)
+            .spawn_scoped(scope, work)
+            .with_context(|| {
+                format!(
+                    "cannot start a formatter thread with a {} MiB stack",
+                    STACK_SIZE >> 20
+                )
+            })?;
+        Ok(thread
+            .join()
+            .unwrap_or_else(|panic| std::panic::resume_unwind(panic)))
+    })
+}
+
+fn depth_syntax(kind: Kind, path: &Path) -> Option<depth::Syntax> {
+    let ext = extension(&path.to_string_lossy());
+    Some(match kind.group() {
+        Group::Script => depth::Syntax::Script {
+            jsx: !matches!(ext.as_str(), "ts" | "mts" | "cts"),
+        },
+        Group::Json => depth::Syntax::Script { jsx: false },
+        Group::Css => depth::Syntax::Css,
+        Group::Yaml => depth::Syntax::Yaml,
+        Group::Toml => depth::Syntax::Toml,
+        Group::Graphql => depth::Syntax::Graphql,
+        Group::Markdown => depth::Syntax::Markdown,
+        Group::Html => depth::Syntax::Markup {
+            expressions: !matches!(
+                ext.as_str(),
+                "html" | "htm" | "hta" | "inc" | "xhtml" | "xht"
+            ),
+        },
+        Group::Svelte => depth::Syntax::Markup { expressions: true },
+        Group::Python => depth::Syntax::Python,
+        Group::External => return None,
+    })
+}
+
 pub(crate) fn format_text(
     path: &Path,
     kind: Kind,
@@ -184,6 +259,14 @@ pub(crate) fn format_text(
 ) -> Result<String> {
     if options.require_pragma == Some(true) && !has_pragma(text) {
         return Ok(text.to_owned());
+    }
+    if depth_syntax(kind, path)
+        .is_some_and(|syntax| depth::nesting(text, syntax) > depth::MAX_NESTING)
+    {
+        bail!(
+            "nested more than {} levels deep, too deep to format",
+            depth::MAX_NESTING
+        );
     }
     match kind {
         #[cfg(feature = "python")]
@@ -370,7 +453,7 @@ pub(crate) fn format_file(
     if settings.skip {
         return Ok(None);
     }
-    let formatted = format_text(path, kind, text, &settings.options)?;
+    let formatted = on_large_stack(|| format_text(path, kind, text, &settings.options))??;
     Ok(Some(match range {
         Some(span) => splice_range(text, &formatted, span),
         None => formatted,
@@ -395,61 +478,63 @@ pub(crate) fn run(
         })
         .collect();
     let done = AtomicUsize::new(0);
-    let outcomes: Vec<(FileOutcome, Option<(String, String)>)> = files
-        .par_iter()
-        .filter_map(|(path, rel, kind)| {
-            let count = done.fetch_add(1, Ordering::Relaxed) + 1;
-            if count.is_multiple_of(64) {
-                progress(count);
-            }
-            let Some(text) = engine::read_source(path, rel) else {
-                return (!engine::skip_by_name(rel))
-                    .then(|| (FileOutcome::NotText(rel.clone()), None));
-            };
-            if let Kind::External(formatter) = kind {
-                let outcome =
-                    match crate::tools::format(*formatter, path, &text, resolver.external()) {
-                        Ok(formatted) => finish(path, rel, &text, &formatted, mode),
-                        Err(error) => FileOutcome::Failed(Failed {
-                            path: rel.clone(),
-                            message: format!("{error:#}"),
-                        }),
-                    };
-                return Some((outcome, None));
-            }
-            let settings = match resolver.resolve(path, kind.group()) {
-                Ok(settings) => settings,
-                Err(error) => {
-                    return Some((
-                        FileOutcome::Failed(Failed {
-                            path: rel.clone(),
-                            message: format!("{error:#}"),
-                        }),
-                        None,
-                    ));
+    let outcomes: Vec<(FileOutcome, Option<(String, String)>)> = on_large_stacks(|| {
+        files
+            .par_iter()
+            .filter_map(|(path, rel, kind)| {
+                let count = done.fetch_add(1, Ordering::Relaxed) + 1;
+                if count.is_multiple_of(64) {
+                    progress(count);
                 }
-            };
-            let trace = mode.trace.then(|| {
-                let source = settings
-                    .source
-                    .as_ref()
-                    .map_or_else(|| "defaults".to_owned(), |p| p.display().to_string());
-                let source = format!("{source} ({:?})", settings.origin);
-                (rel.clone(), source)
-            });
-            if settings.skip {
-                return Some((FileOutcome::Skipped, trace));
-            }
-            let outcome = match format_text(path, *kind, &text, &settings.options) {
-                Ok(formatted) => finish(path, rel, &text, &formatted, mode),
-                Err(error) => FileOutcome::Failed(Failed {
-                    path: rel.clone(),
-                    message: format!("{error:#}"),
-                }),
-            };
-            Some((outcome, trace))
-        })
-        .collect();
+                let Some(text) = engine::read_source(path, rel) else {
+                    return (!engine::skip_by_name(rel))
+                        .then(|| (FileOutcome::NotText(rel.clone()), None));
+                };
+                if let Kind::External(formatter) = kind {
+                    let outcome =
+                        match crate::tools::format(*formatter, path, &text, resolver.external()) {
+                            Ok(formatted) => finish(path, rel, &text, &formatted, mode),
+                            Err(error) => FileOutcome::Failed(Failed {
+                                path: rel.clone(),
+                                message: format!("{error:#}"),
+                            }),
+                        };
+                    return Some((outcome, None));
+                }
+                let settings = match resolver.resolve(path, kind.group()) {
+                    Ok(settings) => settings,
+                    Err(error) => {
+                        return Some((
+                            FileOutcome::Failed(Failed {
+                                path: rel.clone(),
+                                message: format!("{error:#}"),
+                            }),
+                            None,
+                        ));
+                    }
+                };
+                let trace = mode.trace.then(|| {
+                    let source = settings
+                        .source
+                        .as_ref()
+                        .map_or_else(|| "defaults".to_owned(), |p| p.display().to_string());
+                    let source = format!("{source} ({:?})", settings.origin);
+                    (rel.clone(), source)
+                });
+                if settings.skip {
+                    return Some((FileOutcome::Skipped, trace));
+                }
+                let outcome = match format_text(path, *kind, &text, &settings.options) {
+                    Ok(formatted) => finish(path, rel, &text, &formatted, mode),
+                    Err(error) => FileOutcome::Failed(Failed {
+                        path: rel.clone(),
+                        message: format!("{error:#}"),
+                    }),
+                };
+                Some((outcome, trace))
+            })
+            .collect()
+    })?;
     progress(files.len());
     let mut report = Report {
         notes: resolver.notes(),

@@ -1098,10 +1098,10 @@ struct Indention {
     /// Indent levels after the last prefix (all of them when there is none).
     level: u16,
     /// Align spaces after the last prefix.
-    align: u8,
+    align: u32,
     /// How many `align` tags contributed to `align`
     /// (each becomes one tab in tab mode, see [Self::flush_align]).
-    align_count: u8,
+    align_count: u16,
     /// The innermost `prefix_align` in effect.
     prefix: Option<PrefixId>,
 }
@@ -1134,12 +1134,7 @@ impl Indention {
     /// (Prettier's `makeAlign`: aligns before an indent or a string align are flushed to tabs).
     fn flush_align(self, indent_style: IndentStyle) -> Self {
         if self.align > 0 && indent_style.is_tab() {
-            Self {
-                level: self.level + u16::from(self.align_count),
-                align: 0,
-                align_count: 0,
-                ..self
-            }
+            Self { level: self.level + self.align_count, align: 0, align_count: 0, ..self }
         } else {
             self
         }
@@ -1154,8 +1149,8 @@ impl Indention {
     /// Adds an `align` of `count` spaces to the current indention.
     fn set_align(self, count: NonZeroU8) -> Self {
         Self {
-            align: self.align.saturating_add(count.get()),
-            align_count: self.align_count.saturating_add(1),
+            align: self.align + u32::from(count.get()),
+            align_count: self.align_count + 1,
             ..self
         }
     }

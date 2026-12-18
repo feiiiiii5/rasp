@@ -14,9 +14,22 @@ pub(crate) enum Mode {
 
 #[derive(Debug)]
 pub(crate) struct Invocation {
+    pub(crate) user_args: Vec<OsString>,
     pub(crate) files: Vec<PathBuf>,
     pub(crate) stdin: bool,
     pub(crate) range: Option<String>,
+}
+
+pub(crate) struct Formattable {
+    pub(crate) files: Vec<PathBuf>,
+    pub(crate) too_deep: Vec<PathBuf>,
+}
+
+pub(crate) const fn formattable(_: &[OsString], _: &[String]) -> Result<Formattable> {
+    Ok(Formattable {
+        files: Vec::new(),
+        too_deep: Vec::new(),
+    })
 }
 
 pub(crate) fn is_python(_: &Path) -> bool {
@@ -33,6 +46,7 @@ pub(crate) fn parse(
     _: &[String],
 ) -> Result<Invocation, clap::Error> {
     Ok(Invocation {
+        user_args: user_args.to_vec(),
         files: user_args
             .iter()
             .filter(|arg| !arg.to_string_lossy().starts_with('-'))

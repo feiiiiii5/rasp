@@ -909,6 +909,14 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, ForStatement<'a>> {
         // `for (;;)` prints without the slot separator spaces
         let is_headless = init.is_none() && test.is_none() && update.is_none();
 
+        if is_headless {
+            write!(
+                f,
+                group(&format_args!("for", space(), "(;;)", FormatStatementBody::new(&body)))
+            );
+            return;
+        }
+
         let format_head = format_once(|f| {
             // Comments keep their side of the head's `;`s and its `)` (comments after the `)` lead the body);
             // each slot owns the comments before its closing token, with or without a node to anchor on.

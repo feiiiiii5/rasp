@@ -133,6 +133,76 @@ fn markdown_formats_embedded_code() {
 
 #[test]
 #[cfg(feature = "js")]
+fn headless_for_loops_never_break_their_parentheses() {
+    let expected: String = (0..45)
+        .map(|level| format!("{}for (;;)\n", "  ".repeat(level)))
+        .chain([format!("{}c++;\n", "  ".repeat(45))])
+        .collect();
+    assert_eq!(
+        format_default("a.js", &("for (;;) ".repeat(45) + "c++;\n")),
+        expected
+    );
+}
+
+#[test]
+#[cfg(feature = "js")]
+fn headless_for_loops_with_comments_match_prettier_at_any_depth() {
+    let pad = "  ".repeat(40);
+    let outer = (0..40).fold(String::new(), |mut outer, level| {
+        outer.push_str(&"  ".repeat(level));
+        outer.push_str("for (;;)\n");
+        outer
+    });
+    let moved = |comment: &str| {
+        (
+            format!("for (;;) {comment} x();\n"),
+            format!("{pad}for (;;)\n{pad}  {comment} x();\n"),
+        )
+    };
+    let cases = [
+        ("for (;;) /* spin */ x();", moved("/* spin */")),
+        ("for (; /* c */ ;) x();", moved("/* c */")),
+        ("for (/* a */;;) x();", moved("/* a */")),
+        ("for (;; /* u */) x();", moved("/* u */")),
+        (
+            "for (;;) // line\n  x();",
+            (
+                "for (;;)\n  // line\n  x();\n".to_owned(),
+                format!("{pad}for (;;)\n{pad}  // line\n{pad}  x();\n"),
+            ),
+        ),
+        (
+            "for (;;);",
+            ("for (;;);\n".to_owned(), format!("{pad}for (;;);\n")),
+        ),
+        (
+            "for (;;) {}",
+            ("for (;;) {}\n".to_owned(), format!("{pad}for (;;) {{}}\n")),
+        ),
+        (
+            "for (; ; /* u */) {}",
+            (
+                "for (;;) /* u */ {}\n".to_owned(),
+                format!("{pad}for (;;) /* u */ {{}}\n"),
+            ),
+        ),
+    ];
+    for (source, (shallow, deep)) in cases {
+        assert_eq!(
+            format_default("a.js", &format!("{source}\n")),
+            shallow,
+            "{source}"
+        );
+        assert_eq!(
+            format_default("a.js", &format!("{}{source}\n", "for (;;) ".repeat(40))),
+            format!("{outer}{deep}"),
+            "{source} nested 40 deep"
+        );
+    }
+}
+
+#[test]
+#[cfg(feature = "js")]
 fn invalid_input_is_an_error() {
     let kind = Kind::detect("a.toml").unwrap_or_else(|| panic!("toml"));
     assert!(

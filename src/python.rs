@@ -10,7 +10,11 @@ use clap::{CommandFactory, FromArgMatches};
 use ruff::args::Args;
 use serde::Serialize;
 
+use rayon::prelude::*;
+use ruff_workspace::resolver::{match_exclusion, project_files_in_path};
+
 use crate::config::Config;
+use crate::fmt::depth;
 
 static SOURCE_PREFIX: std::sync::LazyLock<Option<regex::Regex>> = std::sync::LazyLock::new(|| {
     regex::Regex::new(r#""file": "[^"]*?ruff_linter-[0-9.]+(/|\\\\)"#).ok()
@@ -35,7 +39,7 @@ impl Mode {
 pub(crate) struct Invocation {
     args: Args,
     mode: Mode,
-    user_args: Vec<OsString>,
+    pub(crate) user_args: Vec<OsString>,
     notebook_stdout: bool,
     pub(crate) files: Vec<PathBuf>,
     pub(crate) stdin: bool,
@@ -146,20 +150,80 @@ fn ruff_sections(python: &toml::Table) -> toml::Table {
     table
 }
 
-pub(crate) fn parse(
+fn matches(
     mode: Mode,
     user_args: &[OsString],
     overrides: &[String],
-) -> Result<Invocation, clap::Error> {
+) -> Result<clap::ArgMatches, clap::Error> {
     let mut command_line: Vec<OsString> = vec!["rasp".into(), mode.subcommand().into()];
     for value in overrides {
         command_line.push("--config".into());
         command_line.push(value.into());
     }
     command_line.extend(user_args.iter().cloned());
-    let matches = Args::command()
+    Args::command()
         .bin_name("rasp")
-        .try_get_matches_from(command_line)?;
+        .try_get_matches_from(command_line)
+}
+
+pub(crate) struct Formattable {
+    pub(crate) files: Vec<PathBuf>,
+    pub(crate) too_deep: Vec<PathBuf>,
+}
+
+pub(crate) fn formattable(user_args: &[OsString], overrides: &[String]) -> Result<Formattable> {
+    let matches = matches(Mode::Format, user_args, overrides)?;
+    let global = ruff::args::GlobalConfigArgs::from_arg_matches(&matches)?;
+    let sub = matches
+        .subcommand_matches(Mode::Format.subcommand())
+        .ok_or_else(|| clap::Error::new(clap::error::ErrorKind::MissingSubcommand))?;
+    let (cli, config) = ruff::args::FormatCommand::from_arg_matches(sub)?.partition(global)?;
+    let root = ruff::resolve::resolve(&config, None)?;
+    let roots = if cli.files.is_empty() {
+        vec![PathBuf::from(".")]
+    } else {
+        cli.files
+    };
+    let (paths, resolver) = project_files_in_path(&roots, &root, &config)?;
+    let candidates: Vec<PathBuf> = paths
+        .iter()
+        .flatten()
+        .filter(|file| {
+            let settings = resolver.resolve(file.path());
+            let excluded = (settings.file_resolver.force_exclude || !file.is_root())
+                && match_exclusion(file.path(), file.file_name(), &settings.formatter.exclude);
+            !excluded && file.path().extension().is_none_or(|ext| ext != "toml")
+        })
+        .map(|file| file.path().to_path_buf())
+        .collect();
+    let deep = crate::fmt::on_large_stacks(|| {
+        candidates
+            .par_iter()
+            .map(|path| {
+                path.extension()
+                    .is_some_and(|ext| ext == "py" || ext == "pyi")
+                    && std::fs::read_to_string(path).is_ok_and(|text| {
+                        depth::nesting(&text, depth::Syntax::Python) > depth::MAX_NESTING
+                    })
+            })
+            .collect::<Vec<bool>>()
+    })?;
+    let (too_deep, files) = candidates
+        .into_iter()
+        .zip(deep)
+        .partition::<Vec<_>, _>(|(_, deep)| *deep);
+    Ok(Formattable {
+        files: files.into_iter().map(|(path, _)| path).collect(),
+        too_deep: too_deep.into_iter().map(|(path, _)| path).collect(),
+    })
+}
+
+pub(crate) fn parse(
+    mode: Mode,
+    user_args: &[OsString],
+    overrides: &[String],
+) -> Result<Invocation, clap::Error> {
+    let matches = matches(mode, user_args, overrides)?;
     let args = Args::from_arg_matches(&matches)?;
     let sub = matches
         .subcommand_matches(mode.subcommand())
@@ -244,7 +308,10 @@ pub(crate) fn run(invocation: Invocation) -> Result<u8> {
         invocation.files.clone()
     };
     let before = notebooks(&roots);
-    let status = code(ruff::run(invocation.args)?);
+    let status = code(match invocation.mode {
+        Mode::Format => crate::fmt::on_large_stacks(|| ruff::run(invocation.args))??,
+        Mode::Check => ruff::run(invocation.args)?,
+    });
     for (path, digest) in before {
         let Ok(bytes) = std::fs::read(&path) else {
             continue;
