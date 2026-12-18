@@ -19,6 +19,7 @@ doctest = false
 [dependencies]
 oxc_allocator = { version = "=0.163.0" }
 oxc_ast = { version = "=0.163.0" }
+oxc_ast_visit = { version = "=0.163.0" }
 oxc_diagnostics = { version = "=0.163.0" }
 oxc_formatter_core = { package = "rasp-oxc-formatter-core", version = "=0.82.0", path = "../rasp-oxc-formatter-core" }
 oxc_jsdoc = { version = "=0.163.0" }

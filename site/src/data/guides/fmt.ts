@@ -208,7 +208,7 @@ const guide: CommandGuide = {
             "In a project without Python, ruff prints `warning: No Python files found under the given path(s)`. It is harmless.",
             "ruff keeps its own cache in `.ruff_cache` in the project. Add it to `.gitignore`, or pass `--no-cache`.",
             "The first run that meets a managed language downloads its formatter, so it is slower. Set `RASP_OFFLINE=1` to forbid downloads, and `RASP_TOOLS_DIR` to cache tools somewhere you can save between CI runs.",
-            "A file that does not parse is reported as an error and left unchanged. The other files are still formatted.",
+            "A file that does not parse is reported as an error and left unchanged. The other files are still formatted. TypeScript that breaks only a rule the type checker enforces, such as a method body inside `declare class` or `export =` inside a namespace, is formatted, as Prettier does; a body on a `declare function` or an initializer on `declare let` is still refused, also as Prettier does. One case goes the other way: rasp formats `declare async function f(): Promise<void>;`, which Prettier refuses.",
           ],
         },
       ],

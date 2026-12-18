@@ -1,6 +1,7 @@
 // NOTE: `inline_always`: Intentional on `FormatWith::fmt` / `FormatOnce::fmt` hot-path dispatch
 #![allow(clippy::inline_always)]
 
+mod ambient;
 mod ast_nodes;
 #[cfg(feature = "detect_code_removal")]
 mod detect_code_removal;
@@ -267,19 +268,15 @@ pub fn parse_for_format(mut source: Source<'_>) -> ParserReturn<'_> {
 ///
 /// Returns the source text, and the `Program` or the first parse error.
 /// The source text is returned in both cases, because parsing consumes the `Source`.
-///
-/// NOTE: Reject ANY parse diagnostic, not only `fatal_error`: we format valid code only, by design.
-/// A recovered AST may be an unfaithful "fix" of the source
-/// (e.g. invalid modifiers are reported but not all of them are representable),
-/// so formatting it can silently rewrite what the user wrote.
-/// Prettier instead formats invalid inputs through parser recovery, which also hides the error from the user;
 fn parse(source: Source<'_>) -> (&str, Result<&Program<'_>, OxcDiagnostic>) {
     let allocator = source.allocator();
     let ret = parse_for_format(source);
     let source_text = ret.program.source_text;
+    let accepted = ret.diagnostics.is_empty()
+        || (!ret.fatal_error && ambient::prettier_formats(&ret.program, &ret.diagnostics));
     let program = match ret.diagnostics.into_iter().next() {
-        Some(err) => Err(err),
-        None => Ok(&*allocator.alloc(ret.program)),
+        Some(err) if !accepted => Err(err),
+        _ => Ok(&*allocator.alloc(ret.program)),
     };
     (source_text, program)
 }
