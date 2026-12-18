@@ -3,59 +3,16 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use anyhow::{Context as _, Result, bail};
+use anyhow::{Context as _, Result};
 use serde_json::json;
 
-use super::config::Hooks;
+use super::config::{GIT_HOOKS, Hooks};
 use super::git;
 use super::run::quote;
 use crate::config;
 
 pub(crate) const MARKER: &str = ": rasp-managed-hook";
 const BACKUP: &str = ".pre-rasp";
-
-pub(crate) const GIT_HOOKS: &[&str] = &[
-    "applypatch-msg",
-    "pre-applypatch",
-    "post-applypatch",
-    "pre-commit",
-    "pre-merge-commit",
-    "prepare-commit-msg",
-    "commit-msg",
-    "post-commit",
-    "pre-rebase",
-    "post-checkout",
-    "post-merge",
-    "pre-push",
-    "pre-receive",
-    "update",
-    "proc-receive",
-    "post-receive",
-    "post-update",
-    "reference-transaction",
-    "push-to-checkout",
-    "pre-auto-gc",
-    "post-rewrite",
-    "sendemail-validate",
-    "fsmonitor-watchman",
-    "p4-changelist",
-    "p4-prepare-changelist",
-    "p4-post-changelist",
-    "p4-pre-submit",
-    "post-index-change",
-];
-
-pub(crate) fn validate(hooks: &Hooks) -> Result<()> {
-    for name in hooks.keys() {
-        if !GIT_HOOKS.contains(&name.as_str()) {
-            bail!(
-                "`[hooks.{name}]` is not a git hook; known hooks are {}",
-                GIT_HOOKS.join(", ")
-            );
-        }
-    }
-    Ok(())
-}
 
 pub(crate) fn script(hook: &str) -> String {
     let exe = std::env::current_exe()
@@ -114,7 +71,6 @@ fn backup_of(path: &Path) -> PathBuf {
 
 fn load(top: &Path) -> Result<Hooks> {
     let loaded = config::load(top, None)?;
-    validate(&loaded.config.hooks)?;
     Ok(loaded.config.hooks)
 }
 

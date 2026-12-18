@@ -7,9 +7,9 @@ use anyhow::{Context as _, Result, bail};
 use serde_json::Value as Json;
 use serde_yaml_ng::Value as Yaml;
 
+use super::config::GIT_HOOKS;
 use super::config::{Conventional, HookCommand, HookConfig, Hooks, Skip, SkipWhen};
 use super::git;
-use super::install::GIT_HOOKS;
 use crate::config;
 
 #[derive(Debug)]

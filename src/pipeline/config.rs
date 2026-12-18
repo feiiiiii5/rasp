@@ -159,9 +159,10 @@ impl Task {
 pub(crate) struct Pipeline {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) description: Option<String>,
-    #[schemars(with = "Option<Vec<String>>")]
+    #[schemars(with = "Option<Vec<String>>", length(min = 1))]
     pub(crate) tasks: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(range(min = 1))]
     pub(crate) parallel: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) fail_fast: Option<bool>,

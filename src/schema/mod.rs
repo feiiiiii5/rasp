@@ -277,6 +277,13 @@ fn resolve_reference(reference: &str, base_dir: &Path) -> String {
         .into_owned()
 }
 
+fn without_schema_key(mut document: Value) -> Value {
+    if let Value::Object(map) = &mut document {
+        drop(map.remove("$schema"));
+    }
+    document
+}
+
 fn is_meta_schema(reference: &str) -> bool {
     reference.starts_with("http://json-schema.org/")
         || reference.starts_with("https://json-schema.org/")
@@ -420,17 +427,19 @@ impl Loader {
             .flat_map(|(number, document)| {
                 validator.iter_errors(node(document)).map(move |error| {
                     let pointer = error.instance_path().to_string();
-                    let at = match error.kind() {
+                    let key = match error.kind() {
                         jsonschema::error::ValidationErrorKind::AdditionalProperties {
                             unexpected,
-                        } => unexpected.first().map_or_else(
-                            || pointer.clone(),
-                            |key| {
-                                format!("{pointer}/{}", key.replace('~', "~0").replace('/', "~1"))
-                            },
-                        ),
-                        _ => pointer.clone(),
+                        } => unexpected.first().map(String::as_str),
+                        jsonschema::error::ValidationErrorKind::PropertyNames { error } => {
+                            error.instance().as_str()
+                        }
+                        _ => None,
                     };
+                    let at = key.map_or_else(
+                        || pointer.clone(),
+                        |key| format!("{pointer}/{}", key.replace('~', "~0").replace('/', "~1")),
+                    );
                     (number, pointer, at, self.message(source, &error))
                 })
             })
@@ -580,9 +589,9 @@ fn diagnostic(
 pub(crate) fn validate(args: &ValidateArgs) -> Result<ExitCode> {
     let started = Instant::now();
     let cwd = std::env::current_dir()?.canonicalize()?;
-    let loaded = crate::config::load(&cwd, args.config.as_deref())?;
-    let root = loaded.root.canonicalize().unwrap_or(loaded.root);
-    let config = &loaded.config.schema;
+    let (settings, root) = crate::config::schema_settings(&cwd, args.config.as_deref())?;
+    let root = root.canonicalize().unwrap_or(root);
+    let config = &settings;
     let fetcher = Fetcher {
         cache: crate::pipeline::cache_dir(&root).join("schemas"),
         offline: args.offline,
@@ -798,6 +807,9 @@ fn check_file(
         return (false, found);
     }
     let documents = match parse_documents(&text, syntax) {
+        Ok(documents) if matches!(syntax, Syntax::Json | Syntax::Json5) => {
+            documents.into_iter().map(without_schema_key).collect()
+        }
         Ok(documents) => documents,
         Err(error) => {
             let message = format!("{error:#}");

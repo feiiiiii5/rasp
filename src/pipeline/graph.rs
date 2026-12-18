@@ -89,9 +89,6 @@ pub(crate) fn known_targets(config: &Config) -> (Vec<String>, Vec<String>) {
 
 fn validate(config: &Config) -> Result<()> {
     for (name, task) in &config.tasks {
-        if name.is_empty() || name.contains('#') || name.starts_with('^') {
-            bail!("task name `{name}` may not be empty, contain `#` or start with `^`");
-        }
         if task.run.is_some() && task.step.is_some() {
             bail!("task `{name}` sets both `run` and `step`; pick one");
         }
@@ -106,13 +103,7 @@ fn validate(config: &Config) -> Result<()> {
             );
         }
     }
-    for (name, pipeline) in &config.pipelines {
-        if pipeline.tasks.is_empty() {
-            bail!("pipeline `{name}` has no tasks");
-        }
-        if pipeline.parallel == Some(0) {
-            bail!("pipeline `{name}` sets parallel = 0; use 1 or more");
-        }
+    for name in config.pipelines.keys() {
         if config.tasks.contains_key(name) {
             bail!("`{name}` is both a task and a pipeline; rename one");
         }
