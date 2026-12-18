@@ -20,6 +20,7 @@ pub(crate) struct Captured {
     pub(crate) stdout: String,
     pub(crate) tally: Option<Tally>,
     pub(crate) duration: std::time::Duration,
+    pub(crate) terse: bool,
 }
 
 impl Captured {
@@ -33,19 +34,68 @@ impl Captured {
         }
         Ok(())
     }
+
+    pub(crate) fn print_terse(&self, paths: bool, errors: bool) -> Result<()> {
+        let mut out = std::io::stdout().lock();
+        let mut err = std::io::stderr().lock();
+        for line in self.stdout.lines() {
+            if line.trim().is_empty() || summary(line).is_some() {
+                continue;
+            }
+            match unformatted(line) {
+                Some(path) => {
+                    if paths {
+                        writeln!(out, "{path}")?;
+                    }
+                }
+                None => {
+                    if errors {
+                        writeln!(err, "error: {line}")?;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
 }
 
-pub(crate) fn run_captured(invocation: &crate::python::Invocation) -> Result<Captured> {
+fn unformatted(line: &str) -> Option<&str> {
+    let (location, _) = line.split_once(": unformatted: ")?;
+    let (location, _column) = location.rsplit_once(':')?;
+    let (path, _line) = location.rsplit_once(':')?;
+    Some(path)
+}
+
+fn sets_output_format(args: &[std::ffi::OsString]) -> bool {
+    args.iter().any(|arg| {
+        arg.to_str()
+            .is_some_and(|text| text.starts_with("--output-format"))
+    })
+}
+
+pub(crate) fn run_captured(
+    invocation: &crate::python::Invocation,
+    terse: bool,
+) -> Result<Captured> {
     let started = std::time::Instant::now();
+    let terse = terse && !sets_output_format(&invocation.user_args);
+    let mut args = invocation.user_args.clone();
+    if terse {
+        args.retain(|arg| arg != "-q" && arg != "--quiet");
+        args.insert(0, "concise".into());
+        args.insert(0, "--output-format".into());
+    }
     let mut command = std::process::Command::new(std::env::current_exe()?);
     _ = command
         .arg("fmt")
-        .args(&invocation.user_args)
+        .args(&args)
         .env(CHILD, "1")
         .env(RUFF_ONLY, "1")
         .stdin(std::process::Stdio::null())
         .stderr(std::process::Stdio::inherit());
-    if crate::style::Style::stdout().color {
+    if terse {
+        _ = command.env_remove("CLICOLOR_FORCE").env("NO_COLOR", "1");
+    } else if crate::style::Style::stdout().color {
         _ = command.env("CLICOLOR_FORCE", "1");
     }
     let output = command.output()?;
@@ -60,6 +110,7 @@ pub(crate) fn run_captured(invocation: &crate::python::Invocation) -> Result<Cap
         stdout,
         tally,
         duration: started.elapsed(),
+        terse,
     })
 }
 

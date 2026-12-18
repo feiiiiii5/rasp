@@ -65,7 +65,7 @@ const guide: CommandGuide = {
           options: [
             { flag: "--check", text: "Write nothing. List the files that would change and exit `1` if any would." },
             { flag: "--diff", text: "Write nothing. Print a unified diff of every change and exit `1` if there is one." },
-            { flag: "-l, --list-different", text: "Write nothing. Print only the paths of files that would change, one per line, for scripts." },
+            { flag: "-l, --list-different", text: "Write nothing. Print only the paths of files that would change, one per line, for scripts. Python files are listed too, and files that cannot be formatted are reported on stderr." },
           ],
         },
         { h3: "Choosing files" },
@@ -97,7 +97,7 @@ const guide: CommandGuide = {
         {
           options: [
             { flag: "--log-level <LEVEL>", text: "One of `silent`, `error`, `warn`, `log` or `debug`. `debug` prints which config file each file used.", default: "`log`" },
-            { flag: "-q, --quiet", text: "Print errors only." },
+            { flag: "-q, --quiet", text: "Print errors only, on stderr: files that cannot be formatted, including Python files. No per-file lines, ruff report or total." },
             { flag: "-s, --silent", text: "Print nothing. The exit code still reports the result." },
           ],
         },

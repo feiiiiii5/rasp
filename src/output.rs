@@ -484,30 +484,27 @@ pub(crate) fn fmt_report(
     report: &crate::fmt::Report,
     others: Others,
     check: bool,
-    quiet: bool,
     style: Style,
 ) -> Result<()> {
-    if !quiet {
-        for changed in &report.changed {
-            let verb = if check { "would reformat" } else { "formatted" };
-            writeln!(
-                out,
-                "{} {}  {} {}",
-                style.dim(verb),
-                style.bold(&changed.path),
-                style.green(&format!("+{}", changed.added)),
-                style.red(&format!("-{}", changed.removed))
-            )?;
-        }
-        for failed in &report.failed {
-            writeln!(
-                out,
-                "{} {}  {}",
-                style.red("failed"),
-                style.bold(&failed.path),
-                style.dim(&failed.message)
-            )?;
-        }
+    for changed in &report.changed {
+        let verb = if check { "would reformat" } else { "formatted" };
+        writeln!(
+            out,
+            "{} {}  {} {}",
+            style.dim(verb),
+            style.bold(&changed.path),
+            style.green(&format!("+{}", changed.added)),
+            style.red(&format!("-{}", changed.removed))
+        )?;
+    }
+    for failed in &report.failed {
+        writeln!(
+            out,
+            "{} {}  {}",
+            style.red("failed"),
+            style.bold(&failed.path),
+            style.dim(&failed.message)
+        )?;
     }
     let changed = report.changed.len() + others.changed;
     let failed = report.failed.len() + others.failed;
@@ -517,7 +514,8 @@ pub(crate) fn fmt_report(
         style.green("✓")
     };
     let mut line = if check {
-        format!("{mark} {} need formatting", plural(changed, "file"))
+        let verb = if changed == 1 { "needs" } else { "need" };
+        format!("{mark} {} {verb} formatting", plural(changed, "file"))
     } else {
         format!("{mark} formatted {}", plural(changed, "file"))
     };

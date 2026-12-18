@@ -1311,7 +1311,10 @@ fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
             let summarized = native && !flags.diff;
             let captured = match invocation {
                 Some(invocation) if summarized => {
-                    let captured = ruff_capture::run_captured(&invocation)?;
+                    let captured = ruff_capture::run_captured(
+                        &invocation,
+                        flags.list_different || flags.level() < LogLevel::Log,
+                    )?;
                     codes.push(captured.code);
                     Some(captured)
                 }
@@ -1377,14 +1380,18 @@ fn format_web(
         Ok(Native::Report(report)) if report.files > 0 => ruff.and_then(|ruff| ruff.others),
         _ => None,
     };
+    let level = flags.level();
     if let Some(captured) = ruff.and_then(|ruff| ruff.captured.as_ref()) {
-        captured.print(others.is_some())?;
+        if captured.terse {
+            captured.print_terse(flags.list_different, level >= LogLevel::Error)?;
+        } else {
+            captured.print(others.is_some())?;
+        }
     }
     let report = match native? {
         Native::Stdin(code) => return Ok(code),
         Native::Report(report) => report,
     };
-    let level = flags.level();
     let dry = flags.dry();
     let mut out = std::io::stdout().lock();
     let mut err = std::io::stderr().lock();
@@ -1398,16 +1405,18 @@ fn format_web(
             writeln!(err, "debug: {path} uses {source}")?;
         }
     }
-    if flags.list_different {
-        for changed in &report.changed {
-            writeln!(out, "{}", changed.path)?;
+    if flags.list_different || level < LogLevel::Log {
+        if flags.list_different {
+            for changed in &report.changed {
+                writeln!(out, "{}", changed.path)?;
+            }
         }
         if level >= LogLevel::Error {
             for failed in &report.failed {
                 writeln!(err, "error: {}: {}", failed.path, failed.message)?;
             }
         }
-    } else if report.files > 0 && level >= LogLevel::Error {
+    } else if report.files > 0 {
         if flags.diff {
             for changed in &report.changed {
                 if let Some(diff) = &changed.diff {
@@ -1420,7 +1429,6 @@ fn format_web(
             &report,
             others.unwrap_or_default(),
             dry,
-            level < LogLevel::Log,
             Style::stdout(),
         )?;
     }

@@ -93,19 +93,61 @@ fn write_counts_ruffs_files_in_the_summary() {
 }
 
 #[test]
-fn list_different_keeps_ruffs_files_without_its_summary() {
+fn list_different_prints_only_paths() {
     let dir = repo(MIXED);
     let run = rasp(dir.path(), &["fmt", "--list-different"]);
     assert_eq!(run.code, Some(2), "{}{}", run.stdout, run.stderr);
-    assert!(run.stdout.contains("--> ugly.py"), "{}", run.stdout);
-    assert!(run.stdout.contains("--> broken.py"), "{}", run.stdout);
+    assert_eq!(run.stdout, "ugly.py\nugly.ts\n");
     assert!(
-        run.stdout.lines().any(|line| line == "ugly.ts"),
+        run.stderr.contains("error: broken.py:1:7: invalid-syntax:"),
+        "{}",
+        run.stderr
+    );
+}
+
+#[test]
+fn list_different_prints_only_paths_in_a_python_only_repo() {
+    let dir = repo(&[("a.py", "x = {  }\n"), ("b.py", "y = 2\n")]);
+    let run = rasp(dir.path(), &["fmt", "-l", "--no-cache"]);
+    assert_eq!(run.code, Some(1), "{}{}", run.stdout, run.stderr);
+    assert_eq!(run.stdout, "a.py\n");
+    assert_eq!(run.stderr, "");
+}
+
+#[test]
+fn quiet_prints_errors_only() {
+    for args in [
+        &["fmt", "--check", "-q"][..],
+        &["fmt", "-q"],
+        &["fmt", "--quiet"],
+    ] {
+        let dir = repo(MIXED);
+        let run = rasp(dir.path(), args);
+        assert_eq!(run.code, Some(2), "{args:?}: {}{}", run.stdout, run.stderr);
+        assert_eq!(run.stdout, "", "{args:?}");
+        assert!(
+            run.stderr.contains("broken.py:1:7"),
+            "{args:?}: {}",
+            run.stderr
+        );
+        assert!(!run.stderr.contains("ugly"), "{args:?}: {}", run.stderr);
+    }
+    let dir = repo(&[("a.py", "x = {  }\n"), ("b.py", "y = 2\n")]);
+    let run = rasp(dir.path(), &["fmt", "--check", "-q", "--no-cache"]);
+    assert_eq!(run.code, Some(1), "{}{}", run.stdout, run.stderr);
+    assert_eq!(run.stdout, "");
+    assert_eq!(run.stderr, "");
+}
+
+#[test]
+fn one_file_needs_formatting() {
+    let dir = repo(&[("ugly.ts", "export const a  =  1;\n")]);
+    let run = rasp(dir.path(), &["fmt", "--check"]);
+    assert!(
+        run.stdout.contains("\u{2717} 1 file needs formatting\n"),
         "{}",
         run.stdout
     );
-    assert!(!run.stdout.contains("need formatting"), "{}", run.stdout);
-    assert_no_ruff_summary(&run);
 }
 
 #[test]
