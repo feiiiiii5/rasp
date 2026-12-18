@@ -679,19 +679,28 @@ pub(super) fn write_declaration_value<'a>(
     let has_comments =
         f.context().comments().iter_before(value_end).any(|c| c.span.start >= value_start);
     let force_hard_line = !ctx.decl_prop.is_some_and(|p| p.starts_with("--"))
-        && (groups.iter().any(|(g, _)| comma_group_is_multi(g)) || has_comments);
+        && (groups
+            .iter()
+            .enumerate()
+            .any(|(position, (g, _))| comma_group_is_multi(g, position, f))
+            || has_comments);
 
     write_value_groups(&groups, ctx, force_hard_line, false, f);
 }
 
-/// Does this comma group count as a `value-comma_group` for Prettier's `shouldBreakList`?
-/// Multi-element groups do.
-/// A signed item (`Arial, -apple-system`, `0, -1px`) does not, though postcss-values splits it into an operator + word
-/// past the first position (DIVERGENCES.md#signed-value-resplit).
-pub(super) fn comma_group_is_multi(group: &[ComponentValue<'_>]) -> bool {
-    // Less `~'...'` lexes as TWO postcss-values nodes (`~` word + string),
-    // so it is a real `value-comma_group` in ANY position.
-    group.len() > 1 || matches!(group.first(), Some(ComponentValue::LessEscapedStr(_)))
+pub(super) fn comma_group_is_multi(
+    group: &[ComponentValue<'_>],
+    position: usize,
+    f: &CssFormatter<'_, '_>,
+) -> bool {
+    group.len() > 1
+        || matches!(group.first(), Some(ComponentValue::LessEscapedStr(_)))
+        || (position > 0 && group.first().is_some_and(|value| starts_with_sign(value, f)))
+}
+
+fn starts_with_sign(value: &ComponentValue<'_>, f: &CssFormatter<'_, '_>) -> bool {
+    let text = f.context().source_text().text_for(&to_span(value.span()));
+    text.starts_with('-') && !text.starts_with("--")
 }
 
 /// A group's separator comma:

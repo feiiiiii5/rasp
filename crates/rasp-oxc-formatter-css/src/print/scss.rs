@@ -118,13 +118,13 @@ pub(super) fn top_level_value_breaks_hard<'a>(
         .iter_before(value_span.end)
         .any(|c| c.span.start >= value_span.start);
     has_comments
-        || elements.iter().any(|el| {
+        || elements.iter().enumerate().any(|(position, el)| {
             let group = match el {
                 ComponentValue::SassList(inner) if inner.comma_spans.is_none() => inner.elements,
                 ComponentValue::LessList(inner) if inner.comma_spans.is_none() => inner.elements,
                 other => std::slice::from_ref(other),
             };
-            value::comma_group_is_multi(group)
+            value::comma_group_is_multi(group, position, f)
         })
 }
 
