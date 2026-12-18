@@ -18,7 +18,7 @@ export const engines = [
 
 export const sources = [
   "rasp.toml [fmt], with [fmt.javascript], [fmt.json], [fmt.css], [fmt.markdown], [fmt.html], [fmt.yaml], [fmt.toml], [fmt.graphql], [fmt.python] and [[fmt.overrides]] tables. These win over everything else.",
-  "Prettier config: package.json \"prettier\", package.yaml, .prettierrc (JSON or YAML), .prettierrc.json, .json5, .yaml, .yml, .toml, and .prettierrc / prettier.config in js, cjs, mjs, ts, cts and mts, read statically from the exported object literal. A string value loads a shared config from node_modules. overrides with files and excludeFiles apply per glob.",
+  "Prettier config: package.json \"prettier\", package.yaml, .prettierrc (JSON or YAML), .prettierrc.json, .json5, .yaml, .yml, .toml, and .prettierrc / prettier.config in js, cjs, mjs, ts, cts and mts. JavaScript configs are read without running them, following require() and import into other config files and shared config packages; a config that computes its options is evaluated with node. A string value loads a shared config from node_modules. overrides with files and excludeFiles apply per glob.",
   "Biome config: biome.json or biome.jsonc, including extends, formatter, javascript.formatter, json.formatter, css.formatter, html.formatter, overrides and files.includes (or the older include and ignore). Under a Biome config, only the languages Biome formats are touched.",
   ".editorconfig: indent_style, indent_size, tab_width, max_line_length, end_of_line and quote_type, below the formatter config like Prettier does.",
   ".prettierignore in the project root, or the files given with --ignore-path, on top of .gitignore and .raspignore.",

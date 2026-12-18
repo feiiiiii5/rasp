@@ -2,11 +2,12 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use globset::{GlobBuilder, GlobMatcher};
 use ignore::gitignore::{Gitignore, GitignoreBuilder};
 use serde_json::{Map, Value};
 
+use super::node_config::NodeError;
 use super::options::{
     ArrowParens, EmbeddedFormatting, EndOfLine, Expand, ObjectWrap, OperatorPosition, Options,
     QuoteProps, TrailingComma, WhitespaceSensitivity,
@@ -186,11 +187,28 @@ pub(crate) enum Discovery {
     Fixed(Arc<External>),
 }
 
+#[derive(Debug, Clone)]
+pub(crate) struct ConfigError {
+    pub(crate) path: PathBuf,
+    pub(crate) reason: String,
+    message: String,
+}
+
+impl std::fmt::Display for ConfigError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for ConfigError {}
+
+type Found = Result<Option<Arc<External>>, ConfigError>;
+
 #[derive(Debug)]
 pub(crate) struct Resolver {
     discovery: Discovery,
     rasp: Option<RaspLayers>,
-    cache: Mutex<HashMap<PathBuf, Option<Arc<External>>>>,
+    cache: Mutex<HashMap<PathBuf, Found>>,
     editorconfig_dirs: Mutex<HashMap<PathBuf, bool>>,
     ignores: Vec<Gitignore>,
     notes: Mutex<BTreeSet<String>>,
@@ -279,33 +297,49 @@ impl Resolver {
         })
     }
 
-    fn external_for(&self, dir: &Path) -> Result<Option<Arc<External>>> {
+    fn external_for(&self, dir: &Path) -> Found {
         if let Some(found) = self
             .cache
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .get(dir)
         {
-            return Ok(found.clone());
+            return found.clone();
         }
         let mut notes = Vec::new();
-        let mut found = None;
+        let mut found = Ok(None);
         for name in PRETTIER_FILES.iter().chain(BIOME_FILES) {
             let candidate = dir.join(name);
-            if candidate.is_file()
-                && let Some(external) = load(&candidate, &mut notes)?
-            {
-                found = Some(Arc::new(external));
-                break;
+            if !candidate.is_file() {
+                continue;
+            }
+            match load(&candidate, &mut notes) {
+                Ok(Some(external)) => {
+                    found = Ok(Some(Arc::new(external)));
+                    break;
+                }
+                Ok(None) => {}
+                Err(error) => {
+                    found = Err(ConfigError {
+                        path: candidate,
+                        reason: error
+                            .chain()
+                            .skip(1)
+                            .map(ToString::to_string)
+                            .collect::<Vec<_>>()
+                            .join(": "),
+                        message: format!("{error:#}"),
+                    });
+                    break;
+                }
             }
         }
         self.note(notes, dir);
         let found = match found {
-            Some(found) => Some(found),
-            None => match dir.parent() {
-                Some(parent) => self.external_for(parent)?,
-                None => None,
-            },
+            Ok(None) => dir
+                .parent()
+                .map_or(Ok(None), |parent| self.external_for(parent)),
+            other => other,
         };
         drop(
             self.cache
@@ -313,7 +347,7 @@ impl Resolver {
                 .unwrap_or_else(PoisonError::into_inner)
                 .insert(dir.to_path_buf(), found.clone()),
         );
-        Ok(found)
+        found
     }
 
     fn has_editorconfig(&self, dir: &Path) -> bool {
@@ -517,6 +551,17 @@ fn load(path: &Path, notes: &mut Vec<String>) -> Result<Option<External>> {
         let value = read_biome(path, &mut Vec::new())?;
         return biome(path, dir, &value, notes).map(Some);
     }
+    let Some(value) = prettier_value(path)? else {
+        return Ok(None);
+    };
+    prettier(path, dir, &value, notes).map(Some)
+}
+
+pub(super) fn prettier_value(path: &Path) -> Result<Option<Value>> {
+    let name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or_default();
     let value = if name == "package.json" || name == "package.yaml" {
         let text = std::fs::read_to_string(path)?;
         let package: Value = if name == "package.json" {
@@ -531,27 +576,29 @@ fn load(path: &Path, notes: &mut Vec<String>) -> Result<Option<External>> {
     } else {
         read_value(path)?
     };
-    let value = match value {
-        Value::String(shared) => read_value(&shared_config(dir, &shared)?)?,
+    Ok(Some(match value {
+        Value::String(shared) => external_value(path, &shared)
+            .with_context(|| format!("invalid config {}", path.display()))?,
         other => other,
-    };
-    prettier(path, dir, &value, notes).map(Some)
+    }))
 }
 
 fn read_value(path: &Path) -> Result<Value> {
-    let text =
-        std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
     let name = path
         .file_name()
         .and_then(|n| n.to_str())
         .unwrap_or_default();
     let ext = name.rsplit_once('.').map_or("", |(_, ext)| ext);
+    if matches!(ext, "js" | "cjs" | "mjs" | "ts" | "cts" | "mts") {
+        return script_value(path).with_context(|| format!("invalid config {}", path.display()));
+    }
+    let text =
+        std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
     let parsed = match ext {
         "json" => serde_json::from_str(&text).map_err(anyhow::Error::from),
         "json5" | "jsonc" => json5::from_str(&text).map_err(anyhow::Error::from),
         "yaml" | "yml" => serde_yaml_ng::from_str(&text).map_err(anyhow::Error::from),
         "toml" => toml::from_str(&text).map_err(anyhow::Error::from),
-        "js" | "cjs" | "mjs" | "ts" | "cts" | "mts" => script_value(path, &text),
         _ => serde_json::from_str(&text)
             .map_err(anyhow::Error::from)
             .or_else(|_| serde_yaml_ng::from_str(&text).map_err(anyhow::Error::from)),
@@ -560,18 +607,45 @@ fn read_value(path: &Path) -> Result<Value> {
 }
 
 #[cfg(feature = "js")]
-fn script_value(path: &Path, text: &str) -> Result<Value> {
-    super::static_config::evaluate(path, text)
+fn script_value(path: &Path) -> Result<Value> {
+    super::static_config::evaluate(path)
+        .or_else(|error| node_value(path, None, &format!("{error:#}")))
 }
 
 #[cfg(not(feature = "js"))]
-fn script_value(path: &Path, _text: &str) -> Result<Value> {
-    bail!(
-        "{} needs the js feature to be read statically",
-        path.display()
+fn script_value(path: &Path) -> Result<Value> {
+    node_value(
+        path,
+        None,
+        "this build reads JavaScript configs only through node",
     )
 }
 
+#[cfg(feature = "js")]
+fn external_value(config: &Path, spec: &str) -> Result<Value> {
+    super::static_config::evaluate_external(config, spec)
+        .or_else(|error| node_value(config, Some(spec), &format!("{error:#}")))
+}
+
+#[cfg(not(feature = "js"))]
+fn external_value(config: &Path, spec: &str) -> Result<Value> {
+    read_value(&shared_config(config.parent().unwrap_or(config), spec)?)
+}
+
+fn node_value(config: &Path, spec: Option<&str>, reason: &str) -> Result<Value> {
+    super::node_config::evaluate(config, spec).map_err(|error| match error {
+        NodeError::Missing => anyhow!(
+            "{reason}, and node is not on PATH to evaluate it the way prettier does; install Node.js or write the config as a plain object"
+        ),
+        NodeError::Failed(message) => anyhow!("node could not load it: {message}"),
+        NodeError::TimedOut(limit) => anyhow!(
+            "node was still loading it after {}s, so rasp stopped it; a config must finish loading on its own",
+            limit.as_secs()
+        ),
+    })
+}
+
+#[cfg(not(feature = "js"))]
 fn shared_config(dir: &Path, name: &str) -> Result<PathBuf> {
     if name.starts_with('.') || Path::new(name).is_absolute() {
         return Ok(dir.join(name));

@@ -447,3 +447,368 @@ fn svelte_keeps_identifiers_attributes_and_comments_that_end_in_multibyte_charac
     assert!(out.contains("// \u{65e5}\u{672c}"), "{out}");
     assert_eq!(format_default("multibyte.svelte", &out), out);
 }
+
+#[cfg(feature = "js")]
+struct Shape {
+    name: &'static str,
+    files: &'static [(&'static str, &'static str)],
+    config: &'static str,
+    expected: &'static str,
+}
+
+#[cfg(feature = "js")]
+const SHAPES: &[Shape] = &[
+    Shape {
+        name: "module.exports of a relative require",
+        files: &[
+            (
+                "base.js",
+                "module.exports = { semi: false, tabWidth: 4 };\n",
+            ),
+            (".prettierrc.js", "module.exports = require(\"./base\");\n"),
+        ],
+        config: ".prettierrc.js",
+        expected: r#"{"semi":false,"tabWidth":4}"#,
+    },
+    Shape {
+        name: "rest destructuring of a parent config",
+        files: &[
+            (
+                ".prettierrc.js",
+                "/** @type {import(\"prettier\").Config} */\nconst config = { semi: false, plugins: [\"prettier-plugin-toml\"] }\nmodule.exports = config\n",
+            ),
+            (
+                "packages/codemod/.prettierrc.js",
+                "const { plugins, ...config } = require(\"../../.prettierrc.js\")\nmodule.exports = config\n",
+            ),
+        ],
+        config: "packages/codemod/.prettierrc.js",
+        expected: r#"{"semi":false}"#,
+    },
+    Shape {
+        name: "spread of a required preset with String.raw",
+        files: &[
+            (
+                "config/preset.js",
+                "module.exports = { semi: true, importOrder: [String.raw`^\\./__mocks__/.*$`, \"^[./]\"] };\n",
+            ),
+            (
+                ".prettierrc.cjs",
+                "const base = require(\"./config/preset\");\nmodule.exports = { ...base, printWidth: 110 };\n",
+            ),
+        ],
+        config: ".prettierrc.cjs",
+        expected: r#"{"semi":true,"importOrder":["^\\./__mocks__/.*$","^[./]"],"printWidth":110}"#,
+    },
+    Shape {
+        name: "export default of a local const spreading an imported config",
+        files: &[
+            (
+                "prettier.config.mjs",
+                "const config = { arrowParens: \"always\", printWidth: 80 };\nexport default config;\n",
+            ),
+            (
+                "www/prettier.config.mjs",
+                "import baseConfig from \"../prettier.config.mjs\";\nconst config = { ...baseConfig, printWidth: 100, overrides: [{ files: \"*.astro\", options: { parser: \"astro\" } }] };\nexport default config;\n",
+            ),
+        ],
+        config: "www/prettier.config.mjs",
+        expected: r#"{"arrowParens":"always","printWidth":100,"overrides":[{"files":"*.astro","options":{"parser":"astro"}}]}"#,
+    },
+    Shape {
+        name: "satisfies and as in a TypeScript config",
+        files: &[(
+            "prettier.config.ts",
+            "import type { Config } from \"prettier\";\nconst base = { semi: false } satisfies Config;\nexport default { ...base, singleQuote: true } as Config;\n",
+        )],
+        config: "prettier.config.ts",
+        expected: r#"{"semi":false,"singleQuote":true}"#,
+    },
+    Shape {
+        name: "shared config package with an exports subpath",
+        files: &[
+            (
+                "node_modules/@acme/style/package.json",
+                r#"{"name":"@acme/style","exports":{"./prettier":{"require":"./prettier.cjs","import":"./prettier.mjs"}}}"#,
+            ),
+            (
+                "node_modules/@acme/style/prettier.cjs",
+                "module.exports = { printWidth: 120 };\n",
+            ),
+            (
+                "node_modules/@acme/style/prettier.mjs",
+                "export default { printWidth: 90 };\n",
+            ),
+            (
+                "package.json",
+                r#"{"name":"app","prettier":"@acme/style/prettier"}"#,
+            ),
+        ],
+        config: "package.json",
+        expected: r#"{"printWidth":120}"#,
+    },
+    Shape {
+        name: "require of a package file without exports",
+        files: &[
+            (
+                "node_modules/kcd-like/package.json",
+                r#"{"name":"kcd-like","main":"index.js"}"#,
+            ),
+            (
+                "node_modules/kcd-like/prettier.js",
+                "module.exports = { arrowParens: \"avoid\", bracketSpacing: false };\n",
+            ),
+            (
+                ".prettierrc.js",
+                "module.exports = require(\"kcd-like/prettier\")\n",
+            ),
+        ],
+        config: ".prettierrc.js",
+        expected: r#"{"arrowParens":"avoid","bracketSpacing":false}"#,
+    },
+    Shape {
+        name: "re-export of a workspace config package",
+        files: &[
+            (
+                "node_modules/@acme/prettier-config/package.json",
+                r#"{"name":"@acme/prettier-config","type":"module","exports":{".":"./src/index.js"}}"#,
+            ),
+            (
+                "node_modules/@acme/prettier-config/src/index.js",
+                "export default { semi: false, proseWrap: \"always\" }\n",
+            ),
+            (
+                "prettier.config.mjs",
+                "export { default } from \"@acme/prettier-config\"\n",
+            ),
+        ],
+        config: "prettier.config.mjs",
+        expected: r#"{"semi":false,"proseWrap":"always"}"#,
+    },
+    Shape {
+        name: "named imports, member access and nullish fallbacks",
+        files: &[
+            (
+                "scripts/paths.mjs",
+                "export const esNext = [\"packages/*/src/**/*.js\"];\n",
+            ),
+            ("base.mjs", "export default { singleQuote: true };\n"),
+            (
+                "prettier.config.mjs",
+                "import { esNext } from \"./scripts/paths.mjs\";\nimport base from \"./base.mjs\";\nexport default {\n  ...base,\n  printWidth: base.printWidth ?? 80,\n  overrides: [...(base.overrides ?? []), { files: esNext, options: { trailingComma: \"all\" } }],\n};\n",
+            ),
+        ],
+        config: "prettier.config.mjs",
+        expected: r#"{"singleQuote":true,"printWidth":80,"overrides":[{"files":["packages/*/src/**/*.js"],"options":{"trailingComma":"all"}}]}"#,
+    },
+    Shape {
+        name: "plugin objects loaded with require",
+        files: &[
+            (
+                "node_modules/fake-plugin/index.js",
+                "module.exports = { languages: [], parsers: {} };\n",
+            ),
+            (
+                ".prettierrc.cjs",
+                "module.exports = { plugins: [require(\"fake-plugin\"), \"prettier-plugin-other\"], semi: false };\n",
+            ),
+        ],
+        config: ".prettierrc.cjs",
+        expected: r#"{"plugins":["[plugin object]","prettier-plugin-other"],"semi":false}"#,
+    },
+];
+
+#[cfg(feature = "js")]
+const NODE_SHAPES: &[Shape] = &[
+    Shape {
+        name: "a config computed by a function",
+        files: &[(
+            ".prettierrc.js",
+            "module.exports = (() => ({ semi: false, printWidth: 70 + 10 }))();\n",
+        )],
+        config: ".prettierrc.js",
+        expected: r#"{"semi":false,"printWidth":80}"#,
+    },
+    Shape {
+        name: "a config filtering an imported list",
+        files: &[
+            (
+                "base.mjs",
+                "export default { plugins: [\"a\", \"prettier-plugin-sh\"], semi: false };\n",
+            ),
+            (
+                "prettier.config.mjs",
+                "import base from \"./base.mjs\";\nexport default { ...base, plugins: base.plugins.filter((p) => p !== \"prettier-plugin-sh\") };\n",
+            ),
+        ],
+        config: "prettier.config.mjs",
+        expected: r#"{"plugins":["a"],"semi":false}"#,
+    },
+];
+
+#[cfg(feature = "js")]
+#[test]
+fn javascript_config_shapes_are_read_statically() {
+    for shape in SHAPES {
+        let project = Project::new(shape.files);
+        let path = project.root().join(shape.config);
+        let value = if shape.config.ends_with("package.json") {
+            let package: serde_json::Value = serde_json::from_str(
+                &std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{e}")),
+            )
+            .unwrap_or_else(|e| panic!("{e}"));
+            let spec = package["prettier"].as_str().unwrap_or_default().to_owned();
+            super::static_config::evaluate_external(&path, &spec)
+        } else {
+            super::static_config::evaluate(&path)
+        }
+        .unwrap_or_else(|e| panic!("{}: {e:#}", shape.name));
+        let expected: serde_json::Value =
+            serde_json::from_str(shape.expected).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(value, expected, "{}", shape.name);
+    }
+}
+
+#[cfg(feature = "js")]
+#[test]
+fn configs_that_compute_options_are_not_guessed_statically() {
+    let cases = [
+        (
+            "prettier.config.mjs",
+            "export default createBaseConfig({ semi: false });\n",
+        ),
+        (
+            ".prettierrc.js",
+            "const config = { semi: false };\nconfig.semi = true;\nmodule.exports = config;\n",
+        ),
+        (
+            ".prettierrc.js",
+            "const base = Object.assign({}, { semi: false });\nmodule.exports = { printWidth: 100 };\n",
+        ),
+        (
+            "prettier.config.mjs",
+            "import base from \"./missing.mjs\";\nexport default { ...base };\n",
+        ),
+    ];
+    for (name, text) in cases {
+        let project = Project::new(&[(name, text)]);
+        assert!(
+            super::static_config::evaluate(&project.root().join(name)).is_err(),
+            "{text} was read statically"
+        );
+    }
+}
+
+#[cfg(feature = "js")]
+#[test]
+fn resolved_javascript_configs_match_prettier() {
+    let Some(prettier) = std::env::var_os("RASP_PARITY_PRETTIER") else {
+        assert!(
+            std::env::var_os("CI").is_none(),
+            "RASP_PARITY_PRETTIER must point at the official prettier binary in CI"
+        );
+        return;
+    };
+    for shape in NODE_SHAPES {
+        let project = Project::new(shape.files);
+        assert!(
+            super::static_config::evaluate(&project.root().join(shape.config)).is_err(),
+            "{} needs node",
+            shape.name
+        );
+    }
+    let module = Path::new(&prettier)
+        .parent()
+        .and_then(Path::parent)
+        .map_or_else(
+            || panic!("prettier is not inside node_modules/.bin"),
+            |modules| modules.join("prettier").join("index.mjs"),
+        );
+    let script = "const [, prettier, config, probe] = process.argv;\nconst { pathToFileURL } = require(\"node:url\");\nimport(pathToFileURL(prettier).href).then(async (p) => {\n  const options = await p.resolveConfig(probe, { config, editorconfig: false });\n  process.stdout.write(JSON.stringify(options, (key, value) => key === \"plugins\" && Array.isArray(value) ? value.map((x) => typeof x === \"string\" ? x : \"[plugin object]\") : value));\n});\n";
+    for shape in SHAPES.iter().chain(NODE_SHAPES) {
+        let project = Project::new(shape.files);
+        let config = project.root().join(shape.config);
+        let probe = config.with_file_name("zz-probe.unmatched");
+        let output = std::process::Command::new("node")
+            .arg("-e")
+            .arg(script)
+            .arg(&module)
+            .arg(&config)
+            .arg(&probe)
+            .output()
+            .unwrap_or_else(|e| panic!("node: {e}"));
+        assert!(
+            output.status.success(),
+            "{}: {}",
+            shape.name,
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let theirs: serde_json::Value =
+            serde_json::from_slice(&output.stdout).unwrap_or_else(|e| panic!("{e}"));
+        let mut ours = super::discover::prettier_value(&config)
+            .unwrap_or_else(|e| panic!("{}: {e:#}", shape.name))
+            .unwrap_or_default();
+        let expected: serde_json::Value =
+            serde_json::from_str(shape.expected).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(ours, expected, "{}", shape.name);
+        if let Some(map) = ours.as_object_mut() {
+            drop(map.shift_remove("overrides"));
+        }
+        assert_eq!(ours, theirs, "{} differs from prettier", shape.name);
+    }
+}
+
+fn node_on_path() -> bool {
+    let found = std::process::Command::new("node")
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success());
+    assert!(
+        found || std::env::var_os("CI").is_none(),
+        "node must be on PATH in CI"
+    );
+    found
+}
+
+#[test]
+fn a_config_that_never_finishes_loading_is_stopped() {
+    if !node_on_path() {
+        return;
+    }
+    let project = Project::new(&[(".prettierrc.cjs", "while (true) {}\nmodule.exports = {};\n")]);
+    let started = std::time::Instant::now();
+    let result = super::node_config::run(
+        &project.root().join(".prettierrc.cjs"),
+        None,
+        std::time::Duration::from_secs(1),
+    );
+    assert!(
+        matches!(result, Err(super::node_config::NodeError::TimedOut(_))),
+        "{result:?}"
+    );
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(10),
+        "node was stopped at the limit"
+    );
+}
+
+#[test]
+fn a_config_that_leaves_a_timer_running_still_loads() {
+    if !node_on_path() {
+        return;
+    }
+    let project = Project::new(&[(
+        ".prettierrc.cjs",
+        "setInterval(() => {}, 1000);\nmodule.exports = { semi: false };\n",
+    )]);
+    let result = super::node_config::run(
+        &project.root().join(".prettierrc.cjs"),
+        None,
+        std::time::Duration::from_secs(20),
+    );
+    assert_eq!(
+        result.ok(),
+        Some(serde_json::json!({ "semi": false })),
+        "node exits once the config is printed"
+    );
+}

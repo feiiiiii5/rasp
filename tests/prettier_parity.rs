@@ -82,3 +82,68 @@ fn fmt_exit_codes_match_prettier_for_failures_and_unformatted_files() {
         );
     }
 }
+
+fn config_project(config: &str, text: &str) -> (tempfile::TempDir, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    for (rel, body) in [
+        (config, text),
+        ("messy.js", "a  =  1\n"),
+        ("ok.js", "a = 1;\n"),
+    ] {
+        std::fs::write(root.join(rel), body).unwrap();
+    }
+    (dir, root)
+}
+
+fn config_exit_code(
+    config: (&str, &str),
+    program: &Path,
+    prefix: &[&str],
+    args: &[&str],
+) -> Option<i32> {
+    let (_dir, root) = config_project(config.0, config.1);
+    Command::new(program)
+        .args(prefix)
+        .args(args)
+        .current_dir(&root)
+        .output()
+        .unwrap()
+        .status
+        .code()
+}
+
+#[test]
+fn fmt_exit_codes_match_prettier_when_the_config_cannot_be_loaded() {
+    let prettier = prettier();
+    let rasp = PathBuf::from(env!("CARGO_BIN_EXE_rasp"));
+    let configs = [
+        (".prettierrc.cjs", "throw new Error(\"boom\");\n"),
+        (".prettierrc.cjs", "module.exports = { semi: false,, };\n"),
+        (".prettierrc", "{\"semi\": false,,}\n"),
+    ];
+    let runs: &[&[&str]] = &[
+        &["--check", "ok.js"],
+        &["--check", "messy.js"],
+        &["--check", "ok.js", "messy.js"],
+        &["--list-different", "ok.js"],
+        &["--write", "messy.js"],
+    ];
+    for config in configs {
+        for args in runs {
+            let expected = config_exit_code(config, &prettier, &[], args);
+            assert_eq!(expected, Some(2), "prettier {args:?} with {config:?}");
+            let rasp_args: Vec<&str> = args
+                .iter()
+                .copied()
+                .filter(|arg| *arg != "--write")
+                .collect();
+            assert_eq!(
+                config_exit_code(config, &rasp, &["fmt"], &rasp_args),
+                expected,
+                "rasp fmt {args:?} with {config:?}"
+            );
+        }
+    }
+}
