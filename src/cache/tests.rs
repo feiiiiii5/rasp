@@ -25,7 +25,7 @@ fn age(path: &Path) {
 fn hits_until_content_or_namespace_changes() {
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("a.txt");
-    let store = dir.path().join("store.bin");
+    let store = dir.path().join("store");
     std::fs::write(&file, "one").unwrap();
     age(&file);
     let mut calls = 0;
@@ -73,7 +73,7 @@ fn same_stamp_with_new_content_is_caught_by_the_hash() {
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("a.txt");
     std::fs::write(&file, "abc").unwrap();
-    let cache = ResultCache::at(dir.path().join("store.bin"), 1);
+    let cache = ResultCache::at(dir.path().join("store"), 1);
     let mut calls = 0;
     assert_eq!(
         compute(&cache, &file, &mut calls).as_deref(),
@@ -94,7 +94,7 @@ fn skipped_results_are_not_stored() {
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("a.txt");
     std::fs::write(&file, "abc").unwrap();
-    let cache = ResultCache::at(dir.path().join("store.bin"), 1);
+    let cache = ResultCache::at(dir.path().join("store"), 1);
     let mut calls = 0;
     for _ in 0..2 {
         let value: Option<u8> = cache.get_or_compute(&file, "a.txt", |_| {
@@ -137,7 +137,7 @@ fn same_size_edit_with_restored_mtime_is_seen() {
     std::fs::write(&file, "abc ").unwrap();
     set_mtime(&file, then);
     std::thread::sleep(Duration::from_millis(2100));
-    let cache = ResultCache::at(dir.path().join("store.bin"), 1);
+    let cache = ResultCache::at(dir.path().join("store"), 1);
     let mut calls = 0;
     assert_eq!(
         compute(&cache, &file, &mut calls).as_deref(),
@@ -164,7 +164,7 @@ fn same_size_edit_with_restored_mtime_is_seen() {
 #[test]
 fn a_scoped_run_keeps_results_it_did_not_use() {
     let dir = tempfile::tempdir().unwrap();
-    let store = dir.path().join("store.bin");
+    let store = dir.path().join("store");
     let files: Vec<_> = (0..3)
         .map(|n| {
             let file = dir.path().join(format!("{n}.txt"));
@@ -188,17 +188,13 @@ fn a_scoped_run_keeps_results_it_did_not_use() {
         assert_eq!(value, Some(9), "recomputed");
     }
     let cache = ResultCache::at(store, 1);
-    assert_eq!(
-        cache.lock().entries.len(),
-        3,
-        "unused results survive the save"
-    );
+    assert_eq!(cache.keys().len(), 3, "unused results survive the save");
 }
 
 #[test]
 fn results_unused_for_a_month_are_dropped() {
     let dir = tempfile::tempdir().unwrap();
-    let store = dir.path().join("store.bin");
+    let store = dir.path().join("store");
     let file = dir.path().join("a.txt");
     std::fs::write(&file, "abc").unwrap();
     {
@@ -209,13 +205,13 @@ fn results_unused_for_a_month_are_dropped() {
             Some("ABC"),
             "stored"
         );
-        let fresh = cache.lock().entries.get("a.txt").cloned().unwrap();
-        let mut old = fresh;
+        let mut old = cache.entry("a.txt").unwrap();
         old.used = super::now_secs() - super::MAX_UNUSED.as_secs() - 1;
-        drop(cache.lock().entries.insert("old.txt".to_owned(), old));
+        cache.put("old.txt", old.clone());
+        cache.put("b.txt", old);
     }
     let cache = ResultCache::at(store, 1);
-    let kept: Vec<String> = cache.lock().entries.keys().cloned().collect();
+    let kept = cache.keys();
     assert_eq!(kept, ["a.txt"], "only the recently used result is kept");
 }
 
@@ -224,10 +220,11 @@ fn a_failed_save_leaves_no_temporary_file() {
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("a.txt");
     std::fs::write(&file, "abc").unwrap();
-    let store = dir.path().join("store.bin");
-    std::fs::create_dir_all(&store).unwrap();
-    std::fs::write(store.join("keep"), "").unwrap();
-    let cache = ResultCache::at(store, 1);
+    let store = dir.path().join("store");
+    let blocked = super::shard_file(&store, super::shard_of("a.txt"));
+    std::fs::create_dir_all(&blocked).unwrap();
+    std::fs::write(blocked.join("keep"), "").unwrap();
+    let cache = ResultCache::at(store.clone(), 1);
     let mut calls = 0;
     assert_eq!(
         compute(&cache, &file, &mut calls).as_deref(),
@@ -235,14 +232,144 @@ fn a_failed_save_leaves_no_temporary_file() {
         "computed"
     );
     assert!(cache.save().is_err(), "a directory is in the way");
-    let mut names: Vec<String> = std::fs::read_dir(dir.path())
+    let names: Vec<String> = std::fs::read_dir(&store)
         .unwrap()
         .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
         .collect();
-    names.sort();
     assert_eq!(
         names,
-        ["a.txt", "store.bin"],
+        [blocked.file_name().unwrap().to_string_lossy().into_owned()],
         "no temporary file left behind"
     );
+}
+
+fn store_files(dir: &Path, count: usize) -> Vec<(String, std::path::PathBuf)> {
+    (0..count)
+        .map(|n| {
+            let rel = format!("f{n}.txt");
+            let path = dir.join(&rel);
+            std::fs::write(&path, format!("file {n}")).unwrap();
+            age(&path);
+            (rel, path)
+        })
+        .collect()
+}
+
+fn shard_mtimes(store: &Path) -> std::collections::BTreeMap<String, SystemTime> {
+    std::fs::read_dir(store)
+        .unwrap()
+        .map(|entry| {
+            let entry = entry.unwrap();
+            (
+                entry.file_name().to_string_lossy().into_owned(),
+                entry.metadata().unwrap().modified().unwrap(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn a_single_file_run_reads_and_writes_only_its_shard() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = dir.path().join("store");
+    let files = store_files(dir.path(), 200);
+    {
+        let cache = ResultCache::at(store.clone(), 1);
+        for (rel, path) in &files {
+            let _: Option<usize> = cache.get_or_compute(path, rel, |_| Some(Computed::keep(1)));
+        }
+    }
+    let before = shard_mtimes(&store);
+    assert!(before.len() > 100, "{} shards", before.len());
+    std::thread::sleep(Duration::from_millis(20));
+    let (rel, path) = files.first().unwrap();
+    std::fs::write(path, "edited").unwrap();
+    {
+        let cache = ResultCache::at(store.clone(), 1);
+        let value: Option<usize> = cache.get_or_compute(path, rel, |_| Some(Computed::keep(2)));
+        assert_eq!(value, Some(2), "recomputed");
+        assert_eq!(cache.loaded(), 1, "only the file's shard was read");
+        let (other_rel, other_path) = files
+            .iter()
+            .find(|(other, _)| super::shard_of(other) != super::shard_of(rel))
+            .unwrap();
+        let hit: Option<usize> =
+            cache.get_or_compute(other_path, other_rel, |_| Some(Computed::keep(3)));
+        assert_eq!(hit, Some(1), "unchanged file is a hit");
+        assert_eq!(cache.loaded(), 2, "its shard was read too");
+    }
+    let after = shard_mtimes(&store);
+    let changed: Vec<&String> = after
+        .iter()
+        .filter(|(name, time)| before.get(*name) != Some(*time))
+        .map(|(name, _)| name)
+        .collect();
+    let own = super::shard_file(&store, super::shard_of(rel));
+    assert_eq!(
+        changed,
+        [&own.file_name().unwrap().to_string_lossy().into_owned()],
+        "only the file's shard was written"
+    );
+}
+
+#[test]
+fn concurrent_writers_leave_every_shard_readable() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = dir.path().join("store");
+    let files = store_files(dir.path(), 300);
+    std::thread::scope(|scope| {
+        for writer in 0..4_usize {
+            let files = &files;
+            let store = &store;
+            drop(scope.spawn(move || {
+                for round in 0..10_usize {
+                    let cache = ResultCache::at(store.clone(), 1 + ((writer + round) % 2) as u128);
+                    for (rel, path) in files.iter().skip(writer).step_by(2) {
+                        let _: Option<usize> =
+                            cache.get_or_compute(path, rel, |_| Some(Computed::keep(writer)));
+                    }
+                    cache.save().unwrap();
+                }
+            }));
+        }
+    });
+    for entry in std::fs::read_dir(&store).unwrap() {
+        let path = entry.unwrap().path();
+        assert_eq!(
+            path.extension().and_then(|e| e.to_str()),
+            Some("bin"),
+            "no temporary file left: {}",
+            path.display()
+        );
+        assert!(
+            super::decode(&std::fs::read(&path).unwrap()).is_some(),
+            "{} decodes",
+            path.display()
+        );
+    }
+    let cache = ResultCache::at(store, 1);
+    assert!(
+        cache
+            .keys()
+            .iter()
+            .all(|rel| files.iter().any(|(known, _)| known == rel)),
+        "only real entries"
+    );
+}
+
+#[test]
+fn the_old_single_file_store_is_removed_on_save() {
+    let dir = tempfile::tempdir().unwrap();
+    let repo = dir.path().join("repo");
+    std::fs::create_dir_all(&repo).unwrap();
+    std::fs::write(repo.join("check.bin"), "old").unwrap();
+    let file = dir.path().join("a.txt");
+    std::fs::write(&file, "abc").unwrap();
+    let mut cache = ResultCache::at(repo.join("check"), 1);
+    cache.root = dir.path().to_path_buf();
+    let mut calls = 0;
+    assert_eq!(compute(&cache, &file, &mut calls).as_deref(), Some("ABC"));
+    cache.save().unwrap();
+    assert!(!repo.join("check.bin").exists(), "old store removed");
+    assert!(repo.join("check").is_dir(), "shards written");
 }

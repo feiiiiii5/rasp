@@ -13,7 +13,7 @@ const guide: CommandGuide = {
             rows: [
               ["Filled by", "`rasp run`, for every task that passes", "`rasp check`, `rasp spell`, `rasp fmt` and `rasp i18n check`, per file"],
               ["Location", "`.rasp/cache` in the project root", "`rasp/results/<project>` in your user cache directory, such as `~/.cache/rasp/results/a11c237b94b741d1`"],
-              ["Holds", "Each run's log, findings and output files, under its cache key", "One file per tool, such as `check.bin`, with the results for each file rasp has seen"],
+              ["Holds", "Each run's log, findings and output files, under its cache key", "One folder per tool, such as `check`, with the results for each file rasp has seen split into up to 256 shard files"],
               ["Pruned", "Never; clean it yourself", "Results unused for 30 days are dropped when the tool next saves"],
               ["Turned off by", "`rasp run --no-cache`", "`RASP_NO_CACHE=1`"],
             ],

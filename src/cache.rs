@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -16,6 +15,9 @@ const RACY_WINDOW: Duration = Duration::from_secs(2);
 const MAX_UNUSED: Duration = Duration::from_hours(30 * 24);
 const USE_GRANULARITY: Duration = Duration::from_hours(24);
 const ROOT_FILE: &str = "root";
+const SHARDS: usize = 256;
+const PERSIST_ATTEMPTS: usize = 5;
+const PERSIST_PAUSE: Duration = Duration::from_millis(5);
 
 pub(crate) fn disabled() -> bool {
     std::env::var_os("RASP_NO_CACHE").is_some_and(|value| !value.is_empty() && value != "0")
@@ -180,17 +182,18 @@ struct Entry {
 }
 
 #[derive(Debug, Default)]
-struct State {
-    namespace: u128,
+struct Shard {
+    loaded: bool,
+    dirty: bool,
     entries: HashMap<String, Entry>,
 }
 
 #[derive(Debug)]
 pub(crate) struct ResultCache {
-    file: Option<PathBuf>,
+    dir: Option<PathBuf>,
     root: PathBuf,
-    state: Mutex<State>,
-    dirty: AtomicBool,
+    namespace: u128,
+    shards: Box<[Mutex<Shard>]>,
 }
 
 pub(crate) struct Computed<T> {
@@ -214,57 +217,63 @@ impl<T> Computed<T> {
     }
 }
 
+fn shard_of(rel: &str) -> usize {
+    usize::from(XxHash3_64::oneshot(rel.as_bytes()).to_le_bytes()[0])
+}
+
+fn shard_file(dir: &Path, index: usize) -> PathBuf {
+    dir.join(format!("{index:02x}.bin"))
+}
+
 impl ResultCache {
-    pub(crate) fn off() -> Self {
+    fn new(dir: Option<PathBuf>, root: PathBuf, namespace: u128) -> Self {
         Self {
-            file: None,
-            root: PathBuf::new(),
-            state: Mutex::default(),
-            dirty: AtomicBool::new(false),
+            dir,
+            root,
+            namespace,
+            shards: (0..SHARDS).map(|_| Mutex::default()).collect(),
         }
+    }
+
+    pub(crate) fn off() -> Self {
+        Self::new(None, PathBuf::new(), 0)
     }
 
     pub(crate) fn open(root: &Path, tool: &str, namespace: u128) -> Self {
         if disabled() {
             return Self::off();
         }
-        let Some(file) = repo_dir(root).map(|dir| dir.join(format!("{tool}.bin"))) else {
+        let Some(dir) = repo_dir(root).map(|dir| dir.join(tool)) else {
             return Self::off();
         };
-        let entries = std::fs::read(&file)
-            .ok()
-            .and_then(|bytes| decode(&bytes))
-            .unwrap_or_default();
-        Self {
-            file: Some(file),
-            root: root.to_path_buf(),
-            state: Mutex::new(State { namespace, entries }),
-            dirty: AtomicBool::new(false),
-        }
+        Self::new(Some(dir), root.to_path_buf(), namespace)
     }
 
     #[cfg(test)]
-    fn at(file: PathBuf, namespace: u128) -> Self {
-        let entries = std::fs::read(&file)
-            .ok()
-            .and_then(|bytes| decode(&bytes))
-            .unwrap_or_default();
-        Self {
-            file: Some(file),
-            root: PathBuf::new(),
-            state: Mutex::new(State { namespace, entries }),
-            dirty: AtomicBool::new(false),
-        }
+    fn at(dir: PathBuf, namespace: u128) -> Self {
+        Self::new(Some(dir), PathBuf::new(), namespace)
     }
 
     pub(crate) const fn enabled(&self) -> bool {
-        self.file.is_some()
+        self.dir.is_some()
     }
 
-    fn lock(&self) -> MutexGuard<'_, State> {
-        self.state
+    fn shard(&self, index: usize) -> Option<MutexGuard<'_, Shard>> {
+        let mut shard = self
+            .shards
+            .get(index)?
             .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if !shard.loaded {
+            shard.loaded = true;
+            if let Some(dir) = &self.dir {
+                shard.entries = std::fs::read(shard_file(dir, index))
+                    .ok()
+                    .and_then(|bytes| decode(&bytes))
+                    .unwrap_or_default();
+            }
+        }
+        Some(shard)
     }
 
     pub(crate) fn get_or_compute<T, F>(&self, path: &Path, rel: &str, compute: F) -> Option<T>
@@ -275,19 +284,19 @@ impl ResultCache {
         if !self.enabled() {
             return compute(std::fs::read(path).ok()).map(|computed| computed.value);
         }
-        let (namespace, known) = {
-            let state = self.lock();
-            (state.namespace, state.entries.get(rel).cloned())
-        };
+        let index = shard_of(rel);
+        let known = self
+            .shard(index)
+            .and_then(|shard| shard.entries.get(rel).cloned());
         let Ok(meta) = std::fs::metadata(path) else {
             return compute(None).map(|computed| computed.value);
         };
         let stamp = Stamp::of(path, &meta);
         if let Some(entry) = &known
-            && entry.namespace == namespace
+            && entry.namespace == self.namespace
             && stamp.known()
             && entry.stamp == stamp
-            && let Some(value) = self.hit(rel, entry, stamp)
+            && let Some(value) = self.hit(index, rel, entry, stamp)
         {
             return Some(value);
         }
@@ -296,9 +305,9 @@ impl ResultCache {
         };
         let content = XxHash3_128::oneshot(&bytes);
         if let Some(entry) = &known
-            && entry.namespace == namespace
+            && entry.namespace == self.namespace
             && entry.content == content
-            && let Some(value) = self.hit(rel, entry, stamp)
+            && let Some(value) = self.hit(index, rel, entry, stamp)
         {
             return Some(value);
         }
@@ -306,70 +315,134 @@ impl ResultCache {
         if computed.cacheable
             && let Ok(payload) = serde_json::to_vec(&computed.value)
         {
-            drop(self.lock().entries.insert(
+            let Some(mut shard) = self.shard(index) else {
+                return Some(computed.value);
+            };
+            drop(shard.entries.insert(
                 rel.to_owned(),
                 Entry {
                     stamp,
                     content,
-                    namespace,
+                    namespace: self.namespace,
                     payload: payload.into(),
                     used: now_secs(),
                 },
             ));
-            self.dirty.store(true, Ordering::Relaxed);
+            shard.dirty = true;
         }
         Some(computed.value)
     }
 
-    fn hit<T: DeserializeOwned>(&self, rel: &str, entry: &Entry, stamp: Stamp) -> Option<T> {
+    fn hit<T: DeserializeOwned>(
+        &self,
+        index: usize,
+        rel: &str,
+        entry: &Entry,
+        stamp: Stamp,
+    ) -> Option<T> {
         let value = serde_json::from_slice(&entry.payload).ok()?;
-        if let Some(stored) = self.lock().entries.get_mut(rel) {
-            let now = now_secs();
-            if stored.stamp != stamp || now.saturating_sub(stored.used) >= USE_GRANULARITY.as_secs()
-            {
-                stored.stamp = stamp;
-                stored.used = now;
-                self.dirty.store(true, Ordering::Relaxed);
-            }
+        let mut shard = self.shard(index)?;
+        let now = now_secs();
+        if let Some(stored) = shard.entries.get_mut(rel)
+            && (stored.stamp != stamp
+                || now.saturating_sub(stored.used) >= USE_GRANULARITY.as_secs())
+        {
+            stored.stamp = stamp;
+            stored.used = now;
+            shard.dirty = true;
         }
+        drop(shard);
         Some(value)
     }
 
     pub(crate) fn save(&self) -> Result<()> {
-        let Some(file) = &self.file else {
+        let Some(dir) = &self.dir else {
             return Ok(());
         };
-        if !self.dirty.swap(false, Ordering::Relaxed) {
-            return Ok(());
+        let oldest = now_secs().saturating_sub(MAX_UNUSED.as_secs());
+        let mut prepared = false;
+        for (index, shard) in self.shards.iter().enumerate() {
+            let mut shard = shard
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if !shard.dirty {
+                continue;
+            }
+            if !prepared {
+                self.prepare(dir)?;
+                prepared = true;
+            }
+            shard.entries.retain(|_, entry| entry.used >= oldest);
+            let bytes = encode(&shard.entries);
+            write_atomic(dir, &shard_file(dir, index), &bytes)?;
+            shard.dirty = false;
         }
-        let bytes = {
-            let mut state = self.lock();
-            let oldest = now_secs().saturating_sub(MAX_UNUSED.as_secs());
-            state.entries.retain(|_, entry| entry.used >= oldest);
-            let bytes = encode(&state.entries);
-            drop(state);
-            bytes
-        };
-        let dir = file.parent().context("cache file has no parent")?;
+        Ok(())
+    }
+
+    fn prepare(&self, dir: &Path) -> Result<()> {
         std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
-        if !self.root.as_os_str().is_empty() {
-            if dir_inside(&self.root).is_some()
-                && let Some(configured) = configured_dir(&self.root)
-            {
-                let ignore = configured.join(".gitignore");
-                if !ignore.exists() {
-                    std::fs::write(&ignore, "*\n")
-                        .with_context(|| format!("cannot write {}", ignore.display()))?;
-                }
-            }
-            let marker = dir.join(ROOT_FILE);
-            if let Some(root) = self.root.to_str()
-                && !marker.exists()
-            {
-                write_atomic(dir, &marker, root.as_bytes())?;
+        if self.root.as_os_str().is_empty() {
+            return Ok(());
+        }
+        if dir_inside(&self.root).is_some()
+            && let Some(configured) = configured_dir(&self.root)
+        {
+            let ignore = configured.join(".gitignore");
+            if !ignore.exists() {
+                std::fs::write(&ignore, "*\n")
+                    .with_context(|| format!("cannot write {}", ignore.display()))?;
             }
         }
-        write_atomic(dir, file, &bytes)
+        let repo = dir.parent().context("cache dir has no parent")?;
+        if let Some(name) = dir.file_name() {
+            let mut legacy = name.to_os_string();
+            legacy.push(".bin");
+            drop(std::fs::remove_file(repo.join(legacy)));
+        }
+        let marker = repo.join(ROOT_FILE);
+        if let Some(root) = self.root.to_str()
+            && !marker.exists()
+        {
+            write_atomic(repo, &marker, root.as_bytes())?;
+        }
+        Ok(())
+    }
+
+    #[cfg(test)]
+    fn keys(&self) -> Vec<String> {
+        let mut keys: Vec<String> = (0..SHARDS)
+            .filter_map(|index| self.shard(index))
+            .flat_map(|shard| shard.entries.keys().cloned().collect::<Vec<_>>())
+            .collect();
+        keys.sort();
+        keys
+    }
+
+    #[cfg(test)]
+    fn entry(&self, rel: &str) -> Option<Entry> {
+        self.shard(shard_of(rel))?.entries.get(rel).cloned()
+    }
+
+    #[cfg(test)]
+    fn put(&self, rel: &str, entry: Entry) {
+        if let Some(mut shard) = self.shard(shard_of(rel)) {
+            drop(shard.entries.insert(rel.to_owned(), entry));
+            shard.dirty = true;
+        }
+    }
+
+    #[cfg(test)]
+    fn loaded(&self) -> usize {
+        self.shards
+            .iter()
+            .filter(|shard| {
+                shard
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .loaded
+            })
+            .count()
     }
 }
 
@@ -377,8 +450,29 @@ fn write_atomic(dir: &Path, file: &Path, bytes: &[u8]) -> Result<()> {
     let mut temp = tempfile::NamedTempFile::new_in(dir)
         .with_context(|| format!("cannot create a temporary file in {}", dir.display()))?;
     temp.write_all(bytes)?;
-    drop(temp.persist(file)?);
+    for _ in 1..PERSIST_ATTEMPTS {
+        match temp.persist(file) {
+            Ok(persisted) => {
+                drop(persisted);
+                return Ok(());
+            }
+            Err(error) if lost_race(&error.error, file) => {
+                temp = error.file;
+                std::thread::sleep(PERSIST_PAUSE);
+            }
+            Err(error) => return Err(error.into()),
+        }
+    }
+    match temp.persist(file) {
+        Ok(persisted) => drop(persisted),
+        Err(error) if lost_race(&error.error, file) => {}
+        Err(error) => return Err(error.into()),
+    }
     Ok(())
+}
+
+fn lost_race(error: &std::io::Error, file: &Path) -> bool {
+    error.kind() == std::io::ErrorKind::PermissionDenied && !file.is_dir()
 }
 
 impl Drop for ResultCache {
@@ -515,20 +609,27 @@ pub(crate) fn stats(root: &Path, all: bool) -> Stats {
             let Some(tool) = path
                 .file_name()
                 .and_then(|n| n.to_str())
-                .and_then(|n| n.strip_suffix(".bin"))
-                .filter(|n| !n.starts_with('.'))
+                .filter(|n| !n.starts_with('.') && path.is_dir())
             else {
                 continue;
             };
-            let Ok(bytes) = std::fs::read(&path) else {
+            let Ok(shards) = std::fs::read_dir(&path) else {
                 continue;
             };
-            let count = decode(&bytes).map_or(0, |entries| entries.len());
-            stats.entries += count;
-            stats.bytes += bytes.len() as u64;
             let slot = tools.entry(tool.to_owned()).or_default();
-            slot.0 += count;
-            slot.1 += bytes.len() as u64;
+            for shard in shards.filter_map(Result::ok).map(|entry| entry.path()) {
+                if shard.extension().is_none_or(|ext| ext != "bin") {
+                    continue;
+                }
+                let Ok(bytes) = std::fs::read(&shard) else {
+                    continue;
+                };
+                let count = decode(&bytes).map_or(0, |entries| entries.len());
+                stats.entries += count;
+                stats.bytes += bytes.len() as u64;
+                slot.0 += count;
+                slot.1 += bytes.len() as u64;
+            }
         }
     }
     stats.tools = tools.into_iter().map(|(k, (n, b))| (k, n, b)).collect();

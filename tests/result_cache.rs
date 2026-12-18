@@ -593,3 +593,40 @@ fn fmt_reports_a_broken_config_once_with_and_without_the_cache() {
     assert_eq!(printed(project.rasp(&["fmt", "--check"])), uncached);
     assert_eq!(printed(project.rasp(&["fmt", "--check"])), uncached);
 }
+
+#[test]
+fn concurrent_runs_share_the_sharded_store() {
+    let project = Project::new();
+    for i in 0..300 {
+        project.write(&format!("f{i}.txt"), &format!("line {i} {DASH} here\n"));
+    }
+    let expected = project.rules(&["check"]);
+    assert_eq!(expected.len(), 300, "one finding per file");
+    std::fs::remove_dir_all(project.cache.path()).unwrap();
+    let outputs: Vec<Output> = std::thread::scope(|scope| {
+        let mut runs = Vec::new();
+        for _ in 0..4 {
+            runs.push(scope.spawn(|| project.rasp(&["check", "--format", "json"])));
+        }
+        runs.into_iter().map(|run| run.join().unwrap()).collect()
+    });
+    for output in &outputs {
+        let value: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(
+            value["diagnostics"].as_array().map(Vec::len),
+            Some(300),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+    assert_eq!(
+        project.cached("check"),
+        301,
+        "every file once, plus rasp.toml"
+    );
+    assert_eq!(
+        project.rules(&["check"]),
+        expected,
+        "warm run after the race"
+    );
+}
