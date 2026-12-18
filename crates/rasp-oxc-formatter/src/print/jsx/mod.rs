@@ -224,6 +224,34 @@ pub fn container_inlines(
     inlines
         && !f.comments().has_comment_before(span.start)
         && !f.comments().has_comment_in_range(span.end, end)
+        && !holds_dangling_comment(expression, f)
+}
+
+fn holds_dangling_comment(expression: &Expression<'_>, f: &JsFormatter<'_, '_>) -> bool {
+    let comments = f.comments();
+    let call_holds = |call: &CallExpression<'_>| {
+        let start =
+            call.type_arguments.as_ref().map_or(call.callee.span().end, |args| args.span.end);
+        call.arguments.is_empty() && comments.has_comment_in_range(start, call.span.end)
+    };
+    match expression {
+        Expression::ObjectExpression(object) => {
+            object.properties.is_empty() && comments.has_comment_in_span(object.span)
+        }
+        Expression::ArrayExpression(array) => {
+            array.elements.is_empty() && comments.has_comment_in_span(array.span)
+        }
+        Expression::CallExpression(call) => call_holds(call),
+        Expression::ChainExpression(chain) if !f.context().source_type().is_typescript() => {
+            matches!(&chain.expression, ChainElement::CallExpression(call) if call_holds(call))
+        }
+        Expression::ArrowFunctionExpression(arrow) => {
+            arrow.params.items.is_empty()
+                && arrow.params.rest.is_none()
+                && comments.has_comment_in_span(arrow.params.span)
+        }
+        _ => false,
+    }
 }
 
 /// Tests if an expression inside of a [`JSXExpressionContainer`] should be inlined.
