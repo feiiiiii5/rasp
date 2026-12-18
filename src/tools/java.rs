@@ -467,10 +467,7 @@ fn checkstyle(root: &Path, sources: &[String], config: &str, found: &mut Vec<Fou
         });
     }
     if !matched && !stdout.contains("Audit done.") {
-        bail!(
-            "checkstyle failed: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        );
+        bail!("checkstyle failed: {}", super::reason(&output));
     }
     Ok(())
 }
@@ -499,10 +496,7 @@ fn pmd(root: &Path, sources: &[String], ruleset: &str, found: &mut Vec<Found>) -
     ];
     let output = run_java(&args, None, root)?;
     let Ok(report) = serde_json::from_slice::<PmdReport>(&output.stdout) else {
-        bail!(
-            "pmd failed: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        );
+        bail!("pmd failed: {}", super::reason(&output));
     };
     if let Some(error) = report.configuration_errors.first() {
         bail!("pmd configuration error: {}", error.message);

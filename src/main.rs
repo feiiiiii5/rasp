@@ -16,6 +16,7 @@
 
 mod agents;
 mod audit;
+mod cache;
 mod cli;
 mod comments;
 mod config;

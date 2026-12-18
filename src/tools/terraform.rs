@@ -197,7 +197,7 @@ fn init_plugins(root: &Path, options: &TerraformLint) -> Result<()> {
         bail!(
             "tflint --init failed: {}{}",
             String::from_utf8_lossy(&output.stdout).trim(),
-            String::from_utf8_lossy(&output.stderr).trim()
+            super::reason(&output)
         );
     }
     Ok(())
@@ -218,10 +218,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf], options: &TerraformLint) -> R
     let args = tflint_args(root, options)?;
     let output = run_tool(&TFLINT, &args, None, Some(root))?;
     let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
-        bail!(
-            "tflint failed: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        );
+        bail!("tflint failed: {}", super::reason(&output));
     };
     let selected: std::collections::HashSet<String> = files
         .iter()

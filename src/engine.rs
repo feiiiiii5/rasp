@@ -9,6 +9,7 @@ use globset::GlobSet;
 use rayon::prelude::*;
 use regex::Regex;
 
+use crate::cache::{self, Computed, ResultCache};
 use crate::config::{self, Config};
 use crate::diagnostic::{Diagnostic, Finding, Fix, LineIndex, Severity};
 use crate::lang::Lang;
@@ -84,13 +85,15 @@ pub(crate) struct Request<'a> {
     pub(crate) rule_filter: Vec<String>,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Outcome {
     pub(crate) diagnostics: Vec<Diagnostic>,
     pub(crate) files_checked: usize,
     pub(crate) files_fixed: usize,
     pub(crate) fixes_applied: usize,
     pub(crate) duration: Duration,
+    #[serde(default)]
+    pub(crate) notes: Vec<String>,
 }
 
 impl Outcome {
@@ -263,9 +266,14 @@ pub(crate) fn collect_files(
         .filter(|entry| !entry.is_dir)
         .map(|entry| entry.path)
         .collect();
+    let cache = cache::dir_inside(root);
     files.retain(|path| {
         let rel = relative(root, path);
         !excludes.is_match(&rel)
+            && !cache.as_deref().is_some_and(|dir| {
+                rel.strip_prefix(dir)
+                    .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+            })
     });
     files.sort_unstable();
     files.dedup();
@@ -382,7 +390,7 @@ pub(crate) fn read_source(path: &Path, rel: &str) -> Option<String> {
     decode(std::fs::read(path).ok()?)
 }
 
-fn decode(bytes: Vec<u8>) -> Option<String> {
+pub(crate) fn decode(bytes: Vec<u8>) -> Option<String> {
     let probe = bytes.get(..bytes.len().min(8192)).unwrap_or(&[]);
     if memchr::memchr(0, probe).is_some() {
         return None;
@@ -390,10 +398,22 @@ fn decode(bytes: Vec<u8>) -> Option<String> {
     String::from_utf8(bytes).ok()
 }
 
+pub(crate) fn result_cache(request: &Request<'_>, tool: &str) -> ResultCache {
+    let namespace = cache::namespace(
+        tool,
+        &[
+            &format!("{:?}", request.config),
+            &request.rule_filter.join("\n"),
+        ],
+    );
+    ResultCache::open(request.root, tool, namespace)
+}
+
 pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> Result<Outcome> {
     let started = Instant::now();
     let plan = Plan::new(request.config, &request.rule_filter)?;
     let files = select_files(request)?;
+    let results = result_cache(request, "check");
     let checked = AtomicUsize::new(0);
     let fixed_files = AtomicUsize::new(0);
     let fixes_applied = AtomicUsize::new(0);
@@ -401,7 +421,7 @@ pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> R
         .par_iter()
         .flat_map_iter(|path| {
             let rel = relative(request.root, path);
-            let result = check_file(path, &rel, &plan, request.fix);
+            let result = cached_check(&results, path, &rel, &plan, request.fix);
             let done = checked.fetch_add(1, Ordering::Relaxed) + 1;
             if done.is_multiple_of(64) {
                 progress(done);
@@ -422,6 +442,7 @@ pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> R
     sort(&mut diagnostics);
     progress(files.len());
     Ok(Outcome {
+        notes: Vec::new(),
         diagnostics,
         files_checked: files.len(),
         files_fixed: fixed_files.into_inner(),
@@ -436,7 +457,41 @@ struct FileResult {
     fixes: usize,
 }
 
-fn check_file(path: &Path, rel: &str, plan: &Plan, fix: bool) -> Option<FileResult> {
+fn cached_check(
+    results: &ResultCache,
+    path: &Path,
+    rel: &str,
+    plan: &Plan,
+    fix: bool,
+) -> Option<FileResult> {
+    if skip_by_name(rel) {
+        return None;
+    }
+    if std::fs::metadata(path).is_ok_and(|meta| meta.len() > plan.options().max_bytes) {
+        return check_file(path, rel, plan, fix, None);
+    }
+    let diagnostics = results.get_or_compute(path, rel, |bytes| {
+        let found = check_file(path, rel, plan, false, bytes);
+        Some(Computed::keep(
+            found.map_or_else(Vec::new, |f| f.diagnostics),
+        ))
+    })?;
+    if fix && diagnostics.iter().any(|d| d.fixable) {
+        return check_file(path, rel, plan, true, None);
+    }
+    Some(FileResult {
+        diagnostics,
+        fixes: 0,
+    })
+}
+
+fn check_file(
+    path: &Path,
+    rel: &str,
+    plan: &Plan,
+    fix: bool,
+    bytes: Option<Vec<u8>>,
+) -> Option<FileResult> {
     if skip_by_name(rel) {
         return None;
     }
@@ -467,7 +522,11 @@ fn check_file(path: &Path, rel: &str, plan: &Plan, fix: bool) -> Option<FileResu
             fixes: 0,
         });
     }
-    let text = decode(std::fs::read(path).ok()?)?;
+    let bytes = match bytes {
+        Some(bytes) => bytes,
+        None => std::fs::read(path).ok()?,
+    };
+    let text = decode(bytes)?;
     let lang = Lang::detect(rel);
     let mut found = analyze(rel, &text, lang, plan);
     let mut fixes = 0;

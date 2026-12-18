@@ -10,7 +10,7 @@ const guide: CommandGuide = {
         "One run has up to three parts, and the exit code is the highest of them.",
         {
           numbered: [
-            "Files handled by an official tool are linted first and reported in rasp's format, with one rule name per finding, such as `shellcheck/SC2086` or `hadolint/DL3008`.",
+            "Files handled by an official tool are linted first and reported in rasp's format, with one rule name per finding, such as `shellcheck/SC2086` or `hadolint/DL3008`. Several of these tools run at once: a quarter of the CPU cores, at least one and at most four. Set `RASP_LINT_JOBS` to change that, for example `RASP_LINT_JOBS=1` to run them one at a time on a busy machine. Findings and failures are printed in the same order either way. A value that is not a whole number above 0 prints one warning and the default is used. If one tool crashes, rasp reports it as that tool's failure and still prints the other tools' findings.",
             "JavaScript, TypeScript, JSX, TSX, Vue, Svelte and Astro files go to oxlint 1.98, which runs inside rasp and prints its own report.",
             "Python files (`.py`, `.pyi`, `.ipynb`) go to ruff 0.17.7, which runs inside rasp and prints its own report.",
           ],

@@ -69,7 +69,7 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     let name = format!("--stdin-name={}", path.display());
     let output = run(&["format", "--output=show", &name], Some(text), dir)?;
     if !output.status.success() {
-        bail!("{}", String::from_utf8_lossy(&output.stderr).trim());
+        bail!("{}", super::reason(&output));
     }
     Ok(String::from_utf8(output.stdout)?)
 }
@@ -97,7 +97,7 @@ pub(crate) fn fix(_: &Path, files: &[PathBuf]) -> Result<usize> {
             bail!(
                 "dart fix failed in {}: {}",
                 package.display(),
-                String::from_utf8_lossy(&output.stderr).trim()
+                super::reason(&output)
             );
         }
     }

@@ -13,6 +13,7 @@ const guide: CommandGuide = {
         "rasp walks the same files as [rasp check](/docs/commands/check/): everything git would track, minus `.gitignore`, `.raspignore` and `files.exclude` in `rasp.toml`, minus binary files. Each file is split into words, and identifiers are split too, so `" + verb + "Order` is read as two words. Every word is looked up in typos' list of known misspellings for English.",
         "A word in that list is reported with its correction. When there is exactly one correction, the finding is fixable and `--fix` rewrites it in place. When there are several, rasp lists them and leaves the choice to you.",
         "Because typos only knows common misspellings, it does not flag names, jargon or words in other languages. You do not need to maintain an allow list of project words.",
+        "It checks every file typos would, whatever its size, up to 64 MiB. A larger file is skipped with one warning that names its size and the limit. The [max-file-size](/docs/rules/max-file-size/) budget of `rasp check` does not apply.",
       ],
     },
     {

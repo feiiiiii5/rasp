@@ -178,7 +178,7 @@ pub(crate) fn format(path: &Path, text: &str, options: &ShellFormat) -> Result<S
     args.push(format!("--filename={}", path.display()));
     let output = run_tool(&SHFMT, &args, Some(text), path.parent())?;
     if !output.status.success() {
-        bail!("{}", String::from_utf8_lossy(&output.stderr).trim());
+        bail!("{}", super::reason(&output));
     }
     Ok(String::from_utf8(output.stdout)?)
 }
@@ -239,10 +239,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
         let output = run_tool(&SHELLCHECK, &args, None, Some(root))?;
         if output.status.code().is_none_or(|code| code > 1) {
-            bail!(
-                "shellcheck failed: {}",
-                String::from_utf8_lossy(&output.stderr).trim()
-            );
+            bail!("shellcheck failed: {}", super::reason(&output));
         }
         let report: Report =
             serde_json::from_slice(&output.stdout).context("shellcheck printed invalid JSON")?;

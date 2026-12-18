@@ -259,6 +259,7 @@ fn collect(
     config: &Config,
     files: &[PathBuf],
     options: LintOptions,
+    jobs: usize,
     failures: &mut Vec<anyhow::Error>,
 ) -> Vec<Found> {
     let mut by_linter: BTreeMap<Linter, Vec<PathBuf>> = BTreeMap::new();
@@ -267,33 +268,126 @@ fn collect(
             by_linter.entry(linter).or_default().push(file.clone());
         }
     }
+    let engines: Vec<Linter> = by_linter.keys().copied().collect();
+    let results = run_bounded(by_linter.into_iter().collect(), jobs, |(linter, files)| {
+        run_linter(linter, root, config, &files, options)
+    });
     let mut found = Vec::new();
-    for (linter, files) in by_linter {
-        let result = match linter {
-            Linter::Shellcheck => shell::lint(root, &files),
-            Linter::Hadolint => docker::lint(root, &files),
-            Linter::Actionlint => actions::lint(root, &files),
-            Linter::Govet => golang::lint(root, &files),
-            Linter::Swiftlint => swift::lint(root, &files),
-            Linter::Ktlint => kotlin::lint(root, &files),
-            Linter::Dart => dart::lint(root, &files),
-            Linter::Clippy => rust::lint(root, &files),
-            Linter::Buf => proto::lint(root, &files),
-            Linter::Mago => php::lint(root, &files),
-            Linter::Rubocop => ruby::lint(root, &files),
-            Linter::Lychee => links::lint(root, &files, &config.lint.links, options.online),
-            Linter::ClangTidy => cfamily::lint(root, &files, &config.lint.cpp),
-            Linter::Java => java::lint(root, &files, &config.lint.java),
-            Linter::Tflint => terraform::lint(root, &files, &config.lint.terraform),
-            #[cfg(feature = "sql")]
-            Linter::Sqruff => sql::lint(root, &files),
-        };
+    for (linter, result) in engines.into_iter().zip(results) {
         match result {
-            Ok(items) => found.extend(items),
-            Err(error) => failures.push(error),
+            Ok(Ok(items)) => found.extend(items),
+            Ok(Err(error)) => failures.push(error),
+            Err(panic) => failures.push(anyhow::anyhow!(
+                "{} panicked: {}",
+                format!("{linter:?}").to_lowercase(),
+                panic_message(panic.as_ref())
+            )),
         }
     }
     found
+}
+
+fn reason(output: &Output) -> String {
+    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_owned();
+    if !stderr.is_empty() {
+        return stderr;
+    }
+    #[cfg(unix)]
+    if let Some(signal) = std::os::unix::process::ExitStatusExt::signal(&output.status) {
+        return format!("killed by signal {signal}");
+    }
+    output.status.code().map_or_else(
+        || "exited without a status".to_owned(),
+        |code| format!("exited with code {code} and printed no error"),
+    )
+}
+
+fn panic_message(panic: &(dyn std::any::Any + Send)) -> &str {
+    panic
+        .downcast_ref::<&str>()
+        .copied()
+        .or_else(|| panic.downcast_ref::<String>().map(String::as_str))
+        .unwrap_or("no message")
+}
+
+fn lint_jobs(value: Option<&str>, cores: usize) -> (usize, Option<String>) {
+    let default = cores.div_euclid(4).clamp(1, 4);
+    let Some(value) = value.map(str::trim).filter(|value| !value.is_empty()) else {
+        return (default, None);
+    };
+    match value.parse::<usize>() {
+        Ok(jobs) if jobs > 0 => (jobs, None),
+        _ => (
+            default,
+            Some(format!(
+                "RASP_LINT_JOBS must be a whole number above 0, not `{value}`, so {default} lint engines run at once"
+            )),
+        ),
+    }
+}
+
+fn run_bounded<T, R, F>(items: Vec<T>, jobs: usize, work: F) -> Vec<std::thread::Result<R>>
+where
+    T: Send,
+    R: Send,
+    F: Fn(T) -> R + Sync,
+{
+    let workers = jobs.clamp(1, items.len().max(1));
+    let queue = std::sync::Mutex::new(items.into_iter().enumerate());
+    let done = std::sync::Mutex::new(Vec::new());
+    std::thread::scope(|scope| {
+        for _ in 0..workers {
+            drop(scope.spawn(|| {
+                loop {
+                    let next = queue
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner)
+                        .next();
+                    let Some((index, item)) = next else {
+                        break;
+                    };
+                    let result =
+                        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(item)));
+                    done.lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner)
+                        .push((index, result));
+                }
+            }));
+        }
+    });
+    let mut done = done
+        .into_inner()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    done.sort_unstable_by_key(|(index, _)| *index);
+    done.into_iter().map(|(_, result)| result).collect()
+}
+
+fn run_linter(
+    linter: Linter,
+    root: &Path,
+    config: &Config,
+    files: &[PathBuf],
+    options: LintOptions,
+) -> Result<Vec<Found>> {
+    match linter {
+        Linter::Shellcheck => shell::lint(root, files),
+        Linter::Hadolint => docker::lint(root, files),
+        Linter::Actionlint => actions::lint(root, files),
+        Linter::Govet => golang::lint(root, files),
+        Linter::Swiftlint => swift::lint(root, files),
+        Linter::Ktlint => kotlin::lint(root, files),
+        Linter::Dart => dart::lint(root, files),
+        Linter::Clippy => rust::lint(root, files),
+        Linter::Buf => proto::lint(root, files),
+        Linter::Mago => php::lint(root, files),
+        Linter::Rubocop => ruby::lint(root, files),
+        Linter::Lychee => links::lint(root, files, &config.lint.links, options.online),
+        Linter::ClangTidy => cfamily::lint(root, files, &config.lint.cpp),
+        Linter::Java => java::lint(root, files, &config.lint.java),
+        Linter::Tflint => terraform::lint(root, files, &config.lint.terraform),
+        #[cfg(feature = "sql")]
+        Linter::Sqruff => sql::lint(root, files),
+    }
 }
 
 type Fixer = fn(&Path, &[PathBuf]) -> Result<usize>;
@@ -397,8 +491,12 @@ pub(crate) fn lint(
             }
         }
     }
+    let (jobs, jobs_warning) = lint_jobs(
+        std::env::var("RASP_LINT_JOBS").ok().as_deref(),
+        std::thread::available_parallelism().map_or(1, std::num::NonZero::get),
+    );
     let mut failures = Vec::new();
-    let mut found = collect(root, config, files, options, &mut failures);
+    let mut found = collect(root, config, files, options, jobs, &mut failures);
     if fix {
         let mut edits: BTreeMap<String, Vec<Fix>> = BTreeMap::new();
         for item in &mut found {
@@ -421,7 +519,7 @@ pub(crate) fn lint(
         }
         if outcome.files_fixed > 0 {
             failures.clear();
-            found = collect(root, config, files, options, &mut failures);
+            found = collect(root, config, files, options, jobs, &mut failures);
         }
     }
     let mut texts: BTreeMap<String, (String, LineIndex)> = BTreeMap::new();
@@ -459,7 +557,9 @@ pub(crate) fn lint(
         .filter(|engine| requirement(*engine).is_none_or(|(needed, _)| (needed.available)()))
         .count();
     outcome.duration = started.elapsed();
-    Ok((outcome, failures, missing_runtimes(files)))
+    let mut warnings = missing_runtimes(files);
+    warnings.extend(jobs_warning);
+    Ok((outcome, failures, warnings))
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -603,6 +703,70 @@ pub(crate) fn init(root: &Path) -> Result<ExitCode> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn bounded_runs_keep_order_cap_concurrency_and_keep_going_after_a_panic() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let active = AtomicUsize::new(0);
+        let peak = AtomicUsize::new(0);
+        let finished = AtomicUsize::new(0);
+        let results = super::run_bounded((0..6).collect(), 2, |n: u32| {
+            let now = active.fetch_add(1, Ordering::SeqCst) + 1;
+            _ = peak.fetch_max(now, Ordering::SeqCst);
+            std::thread::sleep(std::time::Duration::from_millis(30));
+            _ = active.fetch_sub(1, Ordering::SeqCst);
+            _ = finished.fetch_add(1, Ordering::SeqCst);
+            assert_ne!(n, 2, "engine two panics");
+            if n == 4 { Err(n) } else { Ok(n) }
+        });
+        assert_eq!(finished.load(Ordering::SeqCst), 6, "every engine ran");
+        assert_eq!(
+            peak.load(Ordering::SeqCst),
+            2,
+            "never more than two at once"
+        );
+        let outcomes: Vec<Option<Result<u32, u32>>> =
+            results.iter().map(|r| r.as_ref().ok().copied()).collect();
+        assert_eq!(
+            outcomes,
+            [
+                Some(Ok(0)),
+                Some(Ok(1)),
+                None,
+                Some(Ok(3)),
+                Some(Err(4)),
+                Some(Ok(5))
+            ],
+            "results in input order, the panic in its own slot"
+        );
+        let panic = results.into_iter().nth(2).unwrap().unwrap_err();
+        assert_eq!(
+            super::panic_message(panic.as_ref()),
+            "assertion `left != right` failed: engine two panics\n  left: 2\n right: 2"
+        );
+    }
+
+    #[test]
+    fn lint_jobs_default_override_and_warn_on_bad_values() {
+        assert_eq!(super::lint_jobs(None, 8), (2, None));
+        assert_eq!(super::lint_jobs(Some(""), 2), (1, None));
+        assert_eq!(super::lint_jobs(Some("32"), 64), (32, None));
+        assert_eq!(super::lint_jobs(None, 64), (4, None));
+        for bad in ["0", "abc", "-1"] {
+            let (jobs, warning) = super::lint_jobs(Some(bad), 8);
+            assert_eq!(jobs, 2, "{bad}");
+            assert_eq!(
+                warning.as_deref(),
+                Some(
+                    format!(
+                        "RASP_LINT_JOBS must be a whole number above 0, not `{bad}`, so 2 lint engines run at once"
+                    )
+                    .as_str()
+                ),
+                "{bad}"
+            );
+        }
+    }
+
     use super::detect;
 
     #[test]

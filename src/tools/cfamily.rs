@@ -247,7 +247,7 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     let args = [format!("--assume-filename={}", path.display())];
     let output = run_tool(&CLANG_FORMAT, &args, Some(text), path.parent())?;
     if !output.status.success() {
-        bail!("{}", String::from_utf8_lossy(&output.stderr).trim());
+        bail!("{}", super::reason(&output));
     }
     Ok(String::from_utf8(output.stdout)?)
 }

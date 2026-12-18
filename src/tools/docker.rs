@@ -72,10 +72,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
         let output = run_tool(&HADOLINT, &args, None, Some(root))?;
         if output.stdout.is_empty() && !output.status.success() {
-            bail!(
-                "hadolint failed: {}",
-                String::from_utf8_lossy(&output.stderr).trim()
-            );
+            bail!("hadolint failed: {}", super::reason(&output));
         }
         let findings: Vec<Finding> =
             serde_json::from_slice(&output.stdout).context("hadolint printed invalid JSON")?;

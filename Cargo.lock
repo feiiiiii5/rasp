@@ -4444,10 +4444,12 @@ dependencies = [
  "tokio",
  "toml 1.2.3+spec-1.1.0",
  "toml_edit",
+ "twox-hash",
  "typos",
  "typos-cli",
  "ureq",
  "url",
+ "winapi-util",
  "zip",
 ]
 
@@ -6832,6 +6834,12 @@ dependencies = [
  "tracing-core",
  "tracing-log",
 ]
+
+[[package]]
+name = "twox-hash"
+version = "2.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "86a801b3cea342a06d468c8710662aa29e5e05e4f5c0d62f00bbb7f2ad7941c2"
 
 [[package]]
 name = "ty_module_resolver"

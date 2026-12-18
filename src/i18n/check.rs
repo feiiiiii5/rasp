@@ -840,7 +840,7 @@ pub(crate) fn run(
         check_bundle(bundle, &checker, &mut sink, &mut stats);
     }
     if scan_usage && i18n.usage.enabled {
-        check_usage(config, &project.files, &bundles, &mut sink)?;
+        check_usage(root, config, &project.files, &bundles, &mut sink)?;
     }
     let mut diagnostics = sink.finish(&texts, i18n.separator());
     diagnostics.sort_by(|a, b| {
@@ -855,6 +855,7 @@ pub(crate) fn run(
             files_fixed: 0,
             fixes_applied: 0,
             duration: started.elapsed(),
+            notes: Vec::new(),
         },
         stats,
         bundles,
@@ -1255,6 +1256,7 @@ pub(crate) fn defined_keys(
     reason = "resolves every usage and then reports unused keys in one pass over shared indexes"
 )]
 fn check_usage(
+    root: &std::path::Path,
     config: &crate::config::Config,
     files: &[(PathBuf, String)],
     bundles: &[LoadedBundle],
@@ -1301,9 +1303,9 @@ fn check_usage(
         files,
         &i18n.usage.functions,
         separator,
-        &include,
-        i18n.usage.include.is_empty(),
+        (!i18n.usage.include.is_empty()).then_some(&include),
         Some(segments),
+        Some(root),
     );
     let parents = distinct(
         defined

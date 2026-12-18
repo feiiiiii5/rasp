@@ -129,11 +129,16 @@ fn ktlint(args: &[String], stdin: Option<&str>, dir: &Path) -> Result<Output> {
 }
 
 fn failure(output: &Output) -> String {
-    String::from_utf8_lossy(&output.stderr)
+    let text = String::from_utf8_lossy(&output.stderr)
         .lines()
         .filter(|line| !line.contains(" INFO ") && !line.contains(" WARN "))
         .collect::<Vec<_>>()
-        .join("\n")
+        .join("\n");
+    if text.trim().is_empty() {
+        super::reason(output)
+    } else {
+        text
+    }
 }
 
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {

@@ -180,7 +180,7 @@ fn tidy(go: &Path, root: &Path, module: &Path) -> Result<Option<Found>> {
         bail!(
             "go mod tidy failed in {}: {}",
             module.display(),
-            String::from_utf8_lossy(&output.stderr).trim()
+            super::reason(&output)
         );
     }
     Ok(Some(Found {

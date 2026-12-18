@@ -63,7 +63,7 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     ];
     let output = run_tool(&BUF, &args, Some(text), path.parent())?;
     if !output.status.success() {
-        bail!("{}", String::from_utf8_lossy(&output.stderr).trim());
+        bail!("{}", super::reason(&output));
     }
     Ok(String::from_utf8(output.stdout)?)
 }
@@ -106,7 +106,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
             bail!(
                 "buf lint failed in {}: {}",
                 dir.display(),
-                String::from_utf8_lossy(&output.stderr).trim()
+                super::reason(&output)
             );
         }
         for line in stdout.lines().filter(|line| !line.trim().is_empty()) {

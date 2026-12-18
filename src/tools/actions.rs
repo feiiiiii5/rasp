@@ -80,10 +80,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
         let output = run_tool(&ACTIONLINT, &args, None, Some(root))?;
         if output.status.code().is_none_or(|code| code > 1) {
-            bail!(
-                "actionlint failed: {}",
-                String::from_utf8_lossy(&output.stderr).trim()
-            );
+            bail!("actionlint failed: {}", super::reason(&output));
         }
         let findings: Vec<Finding> =
             serde_json::from_slice(&output.stdout).context("actionlint printed invalid JSON")?;

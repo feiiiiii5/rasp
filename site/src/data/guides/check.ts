@@ -16,7 +16,7 @@ const guide: CommandGuide = {
         { h3: "Running the rules" },
         "Each file is read once, matched to a language by its name, and every enabled rule runs on it. Some rules only apply to some files: `json-syntax` to JSON, `toml-syntax` to TOML, `debug-leftovers` to JavaScript, TypeScript, Python, Rust and Ruby, and `no-smart-quotes` to code. A file larger than the `max-file-size` budget is reported once and skipped by the other rules. `lockfile-conflict` looks at the whole file list once.",
         "With `--fix`, rasp applies every safe fix to the file, writes it, runs the rules again and reports only what is left. Fixes never overlap: when two fixes touch the same text, the first one wins and the other is reported.",
-        "There is no cache for `rasp check`. It is fast enough to run on the whole repository on every commit; on a large project, scope it with `--changed` or `--staged`.",
+        "Results are kept per file in the [result cache](/docs/performance/#the-result-cache), so files that did not change since the last run with the same config are not checked again. On a large project, also scope runs with `--changed` or `--staged`.",
         { h3: "What it does not do" },
         "`rasp check` runs only rasp's own rules. Formatting, language linters and spelling are separate commands: [`rasp fmt`](/docs/commands/fmt/), [`rasp lint`](/docs/commands/lint/) and [`rasp spell`](/docs/commands/spell/). The [`ci` pipeline](/docs/pipelines/) runs check, fmt and lint together.",
       ],

@@ -77,7 +77,7 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     ];
     let output = run_tool(&MAGO, &args, Some(text), Some(root))?;
     if !output.status.success() {
-        bail!("{}", String::from_utf8_lossy(&output.stderr).trim());
+        bail!("{}", super::reason(&output));
     }
     Ok(String::from_utf8(output.stdout)?)
 }
@@ -137,10 +137,7 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
             args.extend(chunk.iter().cloned());
             let output = run_tool(&MAGO, &args, None, Some(&dir))?;
             if output.status.code().is_none_or(|code| code > 1) {
-                bail!(
-                    "mago lint --fix failed: {}",
-                    String::from_utf8_lossy(&output.stderr).trim()
-                );
+                bail!("mago lint --fix failed: {}", super::reason(&output));
             }
         }
     }
@@ -163,10 +160,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
             args.extend(chunk.iter().cloned());
             let output = run_tool(&MAGO, &args, None, Some(&dir))?;
             let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
-                bail!(
-                    "mago lint failed: {}",
-                    String::from_utf8_lossy(&output.stderr).trim()
-                );
+                bail!("mago lint failed: {}", super::reason(&output));
             };
             for issue in report.issues {
                 let Some(annotation) = issue

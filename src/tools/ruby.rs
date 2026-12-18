@@ -77,7 +77,7 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     ];
     let output = run(&args, Some(text), dir)?;
     if output.status.code().is_none_or(|code| code > 1) {
-        bail!("{}", String::from_utf8_lossy(&output.stderr).trim());
+        bail!("{}", super::reason(&output));
     }
     Ok(String::from_utf8(output.stdout)?)
 }
@@ -119,10 +119,7 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
         let output = run(&args, None, root)?;
         if output.status.code().is_none_or(|code| code > 1) {
-            bail!(
-                "rubocop --autocorrect failed: {}",
-                String::from_utf8_lossy(&output.stderr).trim()
-            );
+            bail!("rubocop --autocorrect failed: {}", super::reason(&output));
         }
     }
     Ok(files
@@ -142,10 +139,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
         let output = run(&args, None, root)?;
         let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
-            bail!(
-                "rubocop failed: {}",
-                String::from_utf8_lossy(&output.stderr).trim()
-            );
+            bail!("rubocop failed: {}", super::reason(&output));
         };
         for file in report.files {
             let path = crate::engine::relative(root, &root.join(&file.path));

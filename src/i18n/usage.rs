@@ -8,7 +8,7 @@ use super::message::pattern;
 
 use super::formats::line_at;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Usage {
     pub(crate) key: String,
     pub(crate) dynamic: bool,
@@ -528,10 +528,26 @@ pub(crate) fn scan(
     files: &[(PathBuf, String)],
     extra_functions: &[String],
     separator: &str,
-    include: &globset::GlobSet,
-    include_all: bool,
+    include: Option<&globset::GlobSet>,
     segments: Option<std::collections::HashSet<String>>,
+    root: Option<&Path>,
 ) -> Vec<Usage> {
+    let mut sorted_segments: Vec<&String> = segments.iter().flatten().collect();
+    sorted_segments.sort_unstable();
+    let results = root.map(|root| {
+        crate::cache::ResultCache::open(
+            root,
+            "i18n",
+            crate::cache::namespace(
+                "i18n",
+                &[
+                    &extra_functions.join("\n"),
+                    separator,
+                    &format!("{}{sorted_segments:?}", segments.is_some()),
+                ],
+            ),
+        )
+    });
     #[cfg_attr(
         not(feature = "js"),
         expect(unused_mut, reason = "segments only filter the AST scan")
@@ -553,12 +569,25 @@ pub(crate) fn scan(
                         || rel.ends_with("AndroidManifest.xml")
                         || rel.contains("/menu/")
                         || rel.contains("/xml/")));
-            is_code && (include_all || include.is_match(rel))
+            is_code && include.is_none_or(|include| include.is_match(rel))
         })
         .flat_map_iter(|(path, rel)| {
-            std::fs::read_to_string(path).map_or_else(
-                |_| Vec::new(),
-                |text| scan_file(rel, &text, &matcher, separator),
+            let scan = |bytes: Option<Vec<u8>>| {
+                let text = bytes.map_or_else(
+                    || std::fs::read_to_string(path).ok(),
+                    |bytes| String::from_utf8(bytes).ok(),
+                );
+                text.map_or_else(Vec::new, |text| scan_file(rel, &text, &matcher, separator))
+            };
+            results.as_ref().map_or_else(
+                || scan(None),
+                |results| {
+                    results
+                        .get_or_compute(path, rel, |bytes| {
+                            Some(crate::cache::Computed::keep(scan(Some(bytes?))))
+                        })
+                        .unwrap_or_default()
+                },
             )
         })
         .collect();

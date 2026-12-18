@@ -198,10 +198,7 @@ pub(crate) fn lint(
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
         let output = run_tool(&LYCHEE, &args, None, Some(root))?;
         let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
-            bail!(
-                "lychee failed: {}",
-                String::from_utf8_lossy(&output.stderr).trim()
-            );
+            bail!("lychee failed: {}", super::reason(&output));
         };
         for (input, entries) in report.error_map.into_iter().chain(report.timeout_map) {
             let path = crate::engine::relative(root, &root.join(&input));

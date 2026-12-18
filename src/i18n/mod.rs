@@ -550,14 +550,13 @@ fn run_split(args: &SplitArgs) -> Result<ExitCode> {
     let keep_prefix = args.keep_prefix || args.by == split::By::Route;
     let mapping: std::collections::HashMap<String, String> = if args.by == split::By::Route {
         let files = discover::code_files(&ctx.root, &ctx.config)?;
-        let all = crate::config::globset(&[])?;
         let usages = usage::scan(
             &files,
             &ctx.config.i18n.usage.functions,
             &separator,
-            &all,
-            true,
             None,
+            None,
+            Some(&ctx.root),
         );
         let mut routes: std::collections::HashMap<String, std::collections::BTreeSet<String>> =
             std::collections::HashMap::new();

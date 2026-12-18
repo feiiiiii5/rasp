@@ -202,7 +202,7 @@ fn clippy(cargo: &Path, root: &Path, workspace: &Path, fix: bool) -> Result<Vec<
         bail!(
             "cargo clippy failed in {}: {}",
             workspace.display(),
-            String::from_utf8_lossy(&output.stderr).trim()
+            super::reason(&output)
         );
     }
     Ok(found)

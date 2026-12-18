@@ -778,18 +778,10 @@ pub(crate) fn cache_dir(root: &Path) -> PathBuf {
     Cache::new(root).dir
 }
 
-pub(crate) fn clean() -> Result<ExitCode> {
-    let cwd = std::env::current_dir()?.canonicalize()?;
-    let loaded = crate::config::load(&cwd, None)?;
-    let root = loaded.root.canonicalize().unwrap_or(loaded.root);
-    let cache = Cache::new(&root);
-    let mut out = std::io::stdout().lock();
-    if cache.clean()? {
-        writeln!(out, "removed {}", cache.dir.display())?;
-    } else {
-        writeln!(out, "no cache at {}", cache.dir.display())?;
-    }
-    Ok(ExitCode::SUCCESS)
+pub(crate) fn clean(root: &Path) -> Result<(PathBuf, bool)> {
+    let cache = Cache::new(root);
+    let removed = cache.clean()?;
+    Ok((cache.dir, removed))
 }
 
 pub(crate) fn list() -> Result<ExitCode> {

@@ -158,9 +158,7 @@ pub(crate) fn key(parts: &KeyParts<'_>) -> Result<String> {
 
 impl Cache {
     pub(crate) fn new(root: &Path) -> Self {
-        let dir = std::env::var_os("RASP_CACHE_DIR")
-            .map(PathBuf::from)
-            .map_or_else(|| root.join(DIR), |dir| root.join(dir));
+        let dir = crate::cache::configured_dir(root).unwrap_or_else(|| root.join(DIR));
         Self { dir }
     }
 
@@ -240,11 +238,24 @@ impl Cache {
     }
 
     pub(crate) fn clean(&self) -> Result<bool> {
-        if self.dir.exists() {
-            std::fs::remove_dir_all(&self.dir)
-                .with_context(|| format!("cannot remove {}", self.dir.display()))?;
-            return Ok(true);
+        let Ok(entries) = std::fs::read_dir(&self.dir) else {
+            return Ok(false);
+        };
+        let mut removed = false;
+        for entry in entries {
+            let path = entry?.path();
+            if path.file_name().is_some_and(|name| name == "results") {
+                continue;
+            }
+            if path.is_dir() {
+                std::fs::remove_dir_all(&path)
+            } else {
+                std::fs::remove_file(&path)
+            }
+            .with_context(|| format!("cannot remove {}", path.display()))?;
+            removed = true;
         }
-        Ok(false)
+        drop(std::fs::remove_dir(&self.dir));
+        Ok(removed)
     }
 }
