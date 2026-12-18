@@ -53,7 +53,7 @@ autofix = true</code></pre>
   </table>
 
   <h2>files.exclude</h2>
-  <p>Glob patterns to skip, relative to the project root. rasp already honors <code>.gitignore</code> and <a href="/docs/raspignore/"><code>.raspignore</code></a>, and never enters common build and dependency directories such as <code>node_modules</code>, <code>target</code>, <code>dist</code>, <code>build</code>, <code>.next</code>, <code>vendor</code> and <code>.venv</code>.</p>
+  <p>Glob patterns to skip, relative to the project root. rasp already honors <code>.gitignore</code> and <a href="/docs/raspignore/"><code>.raspignore</code></a>, and never enters common build and dependency directories such as <code>node_modules</code>, <code>target</code>, <code>dist</code>, <code>build</code>, <code>.next</code>, <code>vendor</code>, <code>site-packages</code> and Python virtualenvs of any name.</p>
 
   <h2>overrides</h2>
   <p>An array of tables. Each applies its <code>rules</code> to files matching any of its <code>files</code> globs. Later overrides win.</p>

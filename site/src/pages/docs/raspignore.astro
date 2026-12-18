@@ -13,7 +13,7 @@ docs/legacy/**
     <li>Files ignored by <code>.gitignore</code>, <code>.git/info/exclude</code> and <code>.ignore</code> are skipped, inside or outside a git repository.</li>
     <li><code>.raspignore</code> files apply to their own directory and everything below it, and can be nested.</li>
     <li>Hidden files such as <code>.github/workflows</code> are checked; <code>.git</code> itself is not.</li>
-    <li>Build and dependency directories such as <code>node_modules</code>, <code>target</code>, <code>dist</code> and <code>build</code> are always skipped.</li>
+    <li>Build and dependency directories such as <code>node_modules</code>, <code>target</code>, <code>dist</code> and <code>build</code> are always skipped, and so are <code>site-packages</code> and any Python virtualenv (a folder holding <code>pyvenv.cfg</code>), whatever it is named.</li>
     <li>Binary files and files that are not valid UTF-8 are skipped.</li>
   </ul>
   <p>For globs that belong with the rest of your settings, use <a href="/docs/configuration/"><code>files.exclude</code></a> in <code>rasp.toml</code> instead.</p>

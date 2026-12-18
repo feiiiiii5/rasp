@@ -31,6 +31,7 @@ pub(crate) const DEFAULT_EXCLUDES: &[&str] = &[
     "__pycache__",
     ".venv",
     "venv",
+    "site-packages",
     ".mypy_cache",
     ".ruff_cache",
     ".pytest_cache",
@@ -277,6 +278,12 @@ pub(crate) struct WalkEntry {
     pub(crate) is_dir: bool,
 }
 
+fn is_excluded_dir(dir: &Path) -> bool {
+    dir.file_name()
+        .is_some_and(|name| DEFAULT_EXCLUDES.contains(&name.to_string_lossy().as_ref()))
+        || dir.join("pyvenv.cfg").is_file()
+}
+
 pub(crate) fn walk(starts: &[PathBuf], include_hidden: bool) -> Vec<WalkEntry> {
     let found = Mutex::new(Vec::new());
     for start in starts {
@@ -295,9 +302,7 @@ pub(crate) fn walk(starts: &[PathBuf], include_hidden: bool) -> Vec<WalkEntry> {
             .git_global(false)
             .require_git(false)
             .filter_entry(|entry| {
-                let name = entry.file_name().to_string_lossy();
-                !(entry.file_type().is_some_and(|t| t.is_dir())
-                    && DEFAULT_EXCLUDES.contains(&name.as_ref()))
+                !(entry.file_type().is_some_and(|t| t.is_dir()) && is_excluded_dir(entry.path()))
             })
             .build_parallel();
         walker.run(|| {
@@ -722,8 +727,33 @@ fn lockfile_conflicts(root: &Path, files: &[PathBuf], plan: &Plan) -> Vec<Diagno
 
 #[cfg(test)]
 mod tests {
-    use super::apply_fixes;
+    use super::{apply_fixes, collect_files};
+    use crate::config::Config;
     use crate::diagnostic::Fix;
+
+    #[test]
+    fn virtualenvs_and_site_packages_are_skipped() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        for (path, text) in [
+            ("app.py", "x = 1\n"),
+            ("myenv/pyvenv.cfg", "home = /usr/bin\n"),
+            ("myenv/Lib/site-packages/pkg/mod.py", "y = 2\n"),
+            ("myenv/share/data.json", "{}\n"),
+            ("vendor-libs/site-packages/other.py", "z = 3\n"),
+            ("envs/readme.md", "not a virtualenv\n"),
+        ] {
+            let file = root.join(path);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, text).unwrap();
+        }
+        let files: Vec<String> = collect_files(root, &[], &Config::default())
+            .unwrap()
+            .iter()
+            .map(|path| super::relative(root, path))
+            .collect();
+        assert_eq!(files, ["app.py", "envs/readme.md"]);
+    }
 
     #[test]
     fn fixes_apply_back_to_front_and_skip_overlaps() {
