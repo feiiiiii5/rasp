@@ -43,6 +43,7 @@ mod python;
 #[cfg(not(feature = "python"))]
 #[path = "python_lean.rs"]
 mod python;
+mod ruff_capture;
 mod rules;
 mod schema;
 mod spell;

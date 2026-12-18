@@ -14,7 +14,7 @@ const guide: CommandGuide = {
       title: "How it works",
       blocks: [
         "rasp walks the paths you give it, or the project root, and picks a formatter for each file from its extension or name. The walk skips what `.gitignore`, `.raspignore` and `.prettierignore` exclude, plus the files listed with `--ignore-path`. Files no formatter handles are left alone.",
-        "One run has two parts. Python files (`.py`, `.pyi`, `.ipynb`) go to ruff's formatter, which runs inside rasp with ruff's own command line parser, so every `ruff format` flag works and the output is what ruff prints. Every other file goes to the engine in the tables below. ruff prints its own summary first, then rasp prints one line per changed file and a total. The exit code is the higher of the two parts.",
+        "One run has two parts. Python files (`.py`, `.pyi`, `.ipynb`) go to ruff's formatter, which runs inside rasp with ruff's own command line parser, so every `ruff format` flag works and the output is what ruff prints. Every other file goes to the engine in the tables below. ruff prints its report for each Python file first, then rasp prints one line per other changed file and one total that counts the files of both parts, so the ✓ or ✗ matches the exit code. The exit code is the higher of the two parts. When a run has only Python files, the output is exactly ruff's, summary included. With `--diff`, or a ruff `--output-format` that is not text, ruff prints its own summary and rasp's total counts only the other files.",
         "Because Python flags pass straight to ruff, `rasp fmt --help` prints ruff format's help. The flags rasp adds for the other languages are listed under Options on this page.",
         { h3: "Engines compiled into rasp" },
         { table: { head: ["Files", "Engine"], rows: engines.map((row) => [row.files, row.engine]) } },
@@ -138,9 +138,9 @@ const guide: CommandGuide = {
     {
       title: "Output and exit codes",
       blocks: [
-        "`rasp fmt --check` in a project with one Python file and five web files prints ruff's report for the Python file, then one line per web file with the lines added and removed:",
+        "`rasp fmt --check` in a project with two Python files and five web files prints ruff's report for the Python file that needs formatting, then one line per web file with the lines added and removed, then a total for all seven files:",
         {
-          code: "unformatted: File would be reformatted\n --> src/cart.py:1:11\n  |\n  - def total( items ):\n  -     return sum( items )\n1 + def total(items):\n2 +     return sum(items)\n  |\n\n1 file would be reformatted, 1 file already formatted\nwould reformat README.md  +2 -2\nwould reformat config.yml  +2 -2\nwould reformat package.json  +4 -1\nwould reformat src/greet.ts  +4 -2\nwould reformat styles/main.css  +4 -1\n✗ 5 files need formatting\nScanned 5 files in 71ms",
+          code: "unformatted: File would be reformatted\n --> src/cart.py:1:11\n  |\n  - def total( items ):\n  -     return sum( items )\n1 + def total(items):\n2 +     return sum(items)\n  |\n\nwould reformat README.md  +2 -2\nwould reformat config.yml  +2 -2\nwould reformat package.json  +4 -1\nwould reformat src/greet.ts  +4 -2\nwould reformat styles/main.css  +4 -1\n✗ 6 files need formatting\nScanned 7 files in 71ms",
         },
         "Without `--check` the same lines read `formatted README.md  +2 -2` and the files are written. `--diff` prints a unified diff above the summary:",
         { code: "--- a/src/greet.ts\n+++ b/src/greet.ts\n@@ -1,2 +1,4 @@\n-export function greet(name:string){return `Hello, ${name}`}\n-const list=[1,2,3]\n+export function greet(name: string) {\n+  return `Hello, ${name}`;\n+}\n+const list = [1, 2, 3];" },

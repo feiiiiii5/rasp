@@ -471,9 +471,18 @@ pub(crate) fn sarif_value(diagnostics: &[Diagnostic]) -> serde_json::Value {
     serde_json::from_slice(&buffer).unwrap_or(serde_json::Value::Null)
 }
 
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Others {
+    pub(crate) changed: usize,
+    pub(crate) failed: usize,
+    pub(crate) files: usize,
+    pub(crate) duration: std::time::Duration,
+}
+
 pub(crate) fn fmt_report(
     out: &mut dyn Write,
     report: &crate::fmt::Report,
+    others: Others,
     check: bool,
     quiet: bool,
     style: Style,
@@ -500,8 +509,8 @@ pub(crate) fn fmt_report(
             )?;
         }
     }
-    let changed = report.changed.len();
-    let failed = report.failed.len();
+    let changed = report.changed.len() + others.changed;
+    let failed = report.failed.len() + others.failed;
     let mark = if failed > 0 || (check && changed > 0) {
         style.red("✗")
     } else {
@@ -519,8 +528,11 @@ pub(crate) fn fmt_report(
     writeln!(
         out,
         "{} {}",
-        style.dim(&format!("Scanned {} in", plural(report.files, "file"))),
-        style.bold(&style.cyan(&duration(report.duration)))
+        style.dim(&format!(
+            "Scanned {} in",
+            plural(report.files + others.files, "file")
+        )),
+        style.bold(&style.cyan(&duration(report.duration + others.duration)))
     )?;
     Ok(())
 }

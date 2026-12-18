@@ -15,6 +15,7 @@ use ruff_workspace::resolver::{match_exclusion, project_files_in_path};
 
 use crate::config::Config;
 use crate::fmt::depth;
+use crate::ruff_capture::CHILD;
 
 static SOURCE_PREFIX: std::sync::LazyLock<Option<regex::Regex>> = std::sync::LazyLock::new(|| {
     regex::Regex::new(r#""file": "[^"]*?ruff_linter-[0-9.]+(/|\\\\)"#).ok()
@@ -342,8 +343,6 @@ fn exclude_pattern(file: &Path, cwd: &Path) -> Option<String> {
         .collect();
     (!parts.is_empty()).then(|| format!("./{}", parts.join("/")))
 }
-
-const CHILD: &str = "RASP_RUFF_CHILD";
 
 pub(crate) fn run(invocation: Invocation) -> Result<u8> {
     if invocation.notebook_stdout && std::env::var_os(CHILD).is_none() {
