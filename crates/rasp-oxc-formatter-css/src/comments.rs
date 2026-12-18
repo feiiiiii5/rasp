@@ -126,22 +126,15 @@ pub fn ends_source_line(comment: CssComment, source: SourceText<'_>) -> bool {
 pub struct FormatLineCommentSuffix {
     comment: CssComment,
     leading_space: bool,
-    expand_parent: bool,
 }
 
 impl FormatLineCommentSuffix {
     pub const fn new(comment: CssComment) -> Self {
-        Self { comment, leading_space: false, expand_parent: false }
+        Self { comment, leading_space: false }
     }
 
     pub const fn with_leading_space(mut self) -> Self {
         self.leading_space = true;
-        self
-    }
-
-    /// A `line_suffix` alone never breaks the enclosing group.
-    pub const fn with_expand_parent(mut self) -> Self {
-        self.expand_parent = true;
         self
     }
 }
@@ -155,7 +148,7 @@ impl<'a> Format<'a, CssFormatContext<'a>> for FormatLineCommentSuffix {
             write!(f, maybe_space(leading_space));
             write_comment_text(comment, f);
         });
-        write!(f, [line_suffix(&content), self.expand_parent.then_some(expand_parent())]);
+        write!(f, line_suffix(&content));
     }
 }
 
@@ -216,13 +209,10 @@ pub fn write_trailing_same_line_comments(
 
         f.context().comments().take_before(comment.span.end);
 
-        // NOTE: Prettier does not distinguish between `// c` and `/* c */` at EOL only for CSS/SCSS/Less.
-        // All other formatters treat EOL-line comments as line suffixes, so we are consistent with them.
         if comment.inline {
-            write!(
-                f,
-                FormatLineCommentSuffix::new(comment).with_leading_space().with_expand_parent()
-            );
+            write!(f, space());
+            write_comment_text(comment, f);
+            write!(f, expand_parent());
             return;
         }
 
