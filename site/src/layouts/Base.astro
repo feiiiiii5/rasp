@@ -32,7 +32,8 @@ const image = new URL("/og.png", siteUrl).href;
     if (localStorage.getItem("rasp-theme") === "light") document.documentElement.dataset.theme = "light";
   } catch {}
 </script>
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -71,7 +72,11 @@ const image = new URL("/og.png", siteUrl).href;
     } catch {}
   });
 
-  const copyText = async (button: HTMLButtonElement, text: string) => {
+  document.addEventListener("click", async (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-copy], [data-copy-pre]");
+    if (!button) return;
+    const pre = button.parentElement?.querySelector("pre");
+    const text = button.dataset.copy ?? pre?.innerText.replace(/\n$/, "") ?? "";
     try {
       await navigator.clipboard.writeText(text);
       button.textContent = "Copied";
@@ -81,25 +86,7 @@ const image = new URL("/og.png", siteUrl).href;
     setTimeout(() => {
       button.textContent = "Copy";
     }, 1400);
-  };
-
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
-    button.addEventListener("click", () => copyText(button, button.dataset.copy ?? ""));
-  }
-
-  for (const pre of document.querySelectorAll<HTMLPreElement>(".prose pre")) {
-    const block = document.createElement("div");
-    block.className = "code-block";
-    pre.before(block);
-    block.append(pre);
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "copy";
-    button.textContent = "Copy";
-    button.setAttribute("aria-label", "Copy code to clipboard");
-    button.addEventListener("click", () => copyText(button, pre.innerText.replace(/\n$/, "")));
-    block.append(button);
-  }
+  });
 </script>
 </body>
 </html>

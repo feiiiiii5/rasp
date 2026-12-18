@@ -7,12 +7,20 @@
     "dev": "node scripts/reference.mjs && astro dev",
     "build": "node scripts/reference.mjs && astro build",
     "preview": "astro preview",
-    "deploy": "npm run build && npx wrangler deploy"
+    "lighthouse": "bun tooling/lighthouse/src/commands/lighthouse.ts",
+    "lighthouse:prod": "bun tooling/lighthouse/src/commands/lighthouse.ts --prod",
+    "test": "bun test ./tooling"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",
     "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "chrome-launcher": "1.2.1",
+    "lighthouse": "13.5.0",
+    "node-html-parser": "9.0.22",
+    "vite": "8.4.4"
   }
 }

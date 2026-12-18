@@ -1,1 +1,1 @@
-Deploy: npm run deploy (needs Cloudflare credentials); CI deploys from main via .github/workflows/site.yml.
+Deploy: push to main; .github/workflows/site.yml builds the site and publishes it to GitHub Pages at rasp.pulkit.page.

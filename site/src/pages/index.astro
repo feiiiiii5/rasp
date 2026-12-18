@@ -4,34 +4,55 @@ import Install from "../components/Install.astro";
 import Terminal from "../components/Terminal.astro";
 import { description, reference, repoUrl, tagline } from "../data/site";
 
+const replaces = [
+  { command: "rasp fmt", title: "Format", tools: ["Prettier", "Biome", "Ruff", "Black", "gofmt", "rustfmt", "shfmt", "clang-format", "google-java-format", "terraform fmt", "dart format", "buf"] },
+  { command: "rasp lint", title: "Lint", tools: ["ESLint", "oxlint", "Ruff", "ShellCheck", "hadolint", "actionlint", "SwiftLint", "ktlint", "Checkstyle", "PMD", "clang-tidy", "tflint", "RuboCop", "sqruff"] },
+  { command: "rasp grep", title: "Search", tools: ["ripgrep", "fd", "tokei"] },
+  { command: "rasp deadcode", title: "Dead code", tools: ["knip", "vulture", "deptry", "cargo-machete"] },
+  { command: "rasp spell", title: "Spelling", tools: ["typos"] },
+  { command: "rasp hooks", title: "Hooks and tasks", tools: ["husky", "lefthook", "pre-commit", "simple-git-hooks"] },
+];
+
+const stats = [
+  { value: String(reference.commands.length), label: "commands" },
+  { value: String(reference.rules.length), label: "native rules" },
+  { value: "1", label: "config file" },
+  { value: "0", label: "runtime dependencies" },
+];
+
 const features = [
-  { title: "One binary", body: "A single Rust executable. No Node, Python or plugins needed to check a repository." },
-  { title: "Every language", body: "A language-aware comment lexer means strings and docstrings never trip the comment rules." },
-  { title: "Parallel walk", body: "Files are discovered with ripgrep's walker across every core, honoring .gitignore and .raspignore." },
-  { title: "Safe autofix", body: `${reference.rules.filter((rule) => rule.fixable).length} rules fix themselves with --fix, rewriting files in place and nothing else.` },
-  { title: "Changed files only", body: "--changed and --staged scope a run to your diff, so pre-commit and CI stay quick." },
+  { title: "One binary", body: "A single Rust executable. No Node, Python or plugin installs to check, format or lint a repository." },
+  { title: "One config", body: "Everything lives in rasp.toml, with a JSON Schema so editors complete and validate every key." },
+  { title: "Parallel by default", body: "Files are walked with ripgrep's walker across every core, honoring .gitignore and .raspignore." },
+  { title: "Safe autofix", body: "--fix rewrites only what a rule owns, in place, and leaves everything else byte for byte." },
+  { title: "Changed files only", body: "--changed and --staged scope any run to your diff, so pre-commit hooks and CI stay fast." },
   { title: "CI native output", body: "Pretty, compact, JSON, SARIF and GitHub annotations, picked automatically inside Actions." },
 ];
 
-const commands = reference.commands.filter((command) => ["check", "grep", "files", "loc", "init", "mcp"].includes(command.name));
-const roadmap = [
-  "Bundled formatters and linters: Ruff, oxc, typos and ast-grep compiled in",
-  "Pipelines and a GitHub Action",
-  "Env and schema validation",
-  "Dead code analysis for JS, TS, Python and Rust",
-  "Web audits in the spirit of Lighthouse",
-  "Hooks for Codex, Cursor, Gemini and more agents",
+const groups: { title: string; names: string[] }[] = [
+  { title: "Keep code clean", names: ["check", "fmt", "lint", "spell", "deadcode", "env", "schema", "i18n", "audit"] },
+  { title: "Explore a repo", names: ["grep", "files", "loc", "workspaces"] },
+  { title: "Automate", names: ["init", "hooks", "run", "plan", "tasks", "new", "daemon", "cache"] },
+  { title: "Agents", names: ["mcp", "hook"] },
 ];
+const known = new Set(groups.flatMap((group) => group.names));
+const byName = new Map(reference.commands.map((command) => [command.name, command]));
+const commandGroups = [
+  ...groups.map((group) => ({ title: group.title, commands: group.names.flatMap((name) => byName.get(name) ?? []) })),
+  { title: "Reference", commands: reference.commands.filter((command) => !known.has(command.name)) },
+].filter((group) => group.commands.length > 0);
 ---
 <Base title="rasp: one fast binary that keeps any project clean" description={description}>
-  <section class="hero wrap">
-    <p class="eyebrow"><a href={`${repoUrl}/releases`}>rasp {reference.version} is out</a></p>
-    <h1>{tagline}</h1>
-    <p class="sub">{description}</p>
-    <Install />
-    <div class="ctas">
-      <a class="btn primary" href="/docs/">Get started</a>
-      <a class="btn" href="/docs/rules/">Browse {reference.rules.length} rules</a>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <a class="pill" href={`${repoUrl}/releases`}><span class="dot" aria-hidden="true"></span>rasp {reference.version} is out<span aria-hidden="true">&rarr;</span></a>
+      <h1>{tagline}</h1>
+      <p class="sub">Formatters, linters, search, dead code, spelling and git hooks in one Rust binary with one config file, for every language in your repository.</p>
+      <div class="ctas">
+        <a class="btn primary" href="/docs/">Get started</a>
+        <a class="btn" href={repoUrl}>Star on GitHub</a>
+      </div>
+      <Install />
     </div>
   </section>
 
@@ -41,7 +62,30 @@ const roadmap = [
     <p class="note">Recorded from the rasp {reference.version} binary on a sample project when this site was built.</p>
   </section>
 
+  <section class="wrap" aria-label="rasp at a glance">
+    <div class="stats">
+      {stats.map((stat) => (
+        <div><strong>{stat.value}</strong><span>{stat.label}</span></div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="replaces-title">
+    <p class="kicker">Simplify</p>
+    <h2 id="replaces-title">Replace the toolchain, keep the behavior</h2>
+    <p class="section-sub">rasp matches the output of the tools it replaces, checked by parity tests that run the real tools in CI. Your existing configs keep working.</p>
+    <div class="replace">
+      {replaces.map((group) => (
+        <div class="replace-card">
+          <div class="replace-head"><h3>{group.title}</h3><code>{group.command}</code></div>
+          <ul>{group.tools.map((tool) => <li>{tool}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
   <section class="wrap section" aria-labelledby="features-title">
+    <p class="kicker">Fast</p>
     <h2 id="features-title">Built to stay out of the way</h2>
     <div class="grid">
       {features.map((feature) => (
@@ -50,9 +94,27 @@ const roadmap = [
     </div>
   </section>
 
+  <section class="wrap section" aria-labelledby="commands-title">
+    <p class="kicker">Commands</p>
+    <h2 id="commands-title">Everything a repository needs</h2>
+    <div class="groups">
+      {commandGroups.map((group) => (
+        <div class="group">
+          <h3>{group.title}</h3>
+          <ul>
+            {group.commands.map((command) => (
+              <li><a href={`/docs/commands/${command.name}/`}><code>rasp {command.name}</code><span>{command.summary}</span></a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
   <section class="wrap section" aria-labelledby="rules-title">
-    <h2 id="rules-title">{reference.rules.length} native rules</h2>
-    <p class="section-sub">Sensible by default with <code>preset = "recommended"</code>, unforgiving with <code>preset = "strict"</code>.</p>
+    <p class="kicker">Rules</p>
+    <h2 id="rules-title">{reference.rules.length} native rules, every language</h2>
+    <p class="section-sub">A language-aware lexer means strings and docstrings never trip the comment rules. Sensible by default with <code>preset = "recommended"</code>, unforgiving with <code>preset = "strict"</code>.</p>
     <div class="rules">
       {reference.rules.map((rule) => (
         <a class="rule" href={`/docs/rules/${rule.id}/`}>
@@ -63,22 +125,14 @@ const roadmap = [
     </div>
   </section>
 
-  <section class="wrap section" aria-labelledby="commands-title">
-    <h2 id="commands-title">More than a checker</h2>
-    <div class="grid">
-      {commands.map((command) => (
-        <a class="cell link" href={`/docs/commands/${command.name}/`}><h3><code>rasp {command.name}</code></h3><p>{command.summary}</p></a>
-      ))}
-    </div>
-  </section>
-
   <section class="wrap section split" aria-labelledby="agents-title">
     <div>
+      <p class="kicker">Agents</p>
       <h2 id="agents-title">Made for coding agents</h2>
-      <p class="section-sub">One command wires rasp into Claude Code. Every edit is checked and safely fixed, and the agent cannot stop while errors remain.</p>
+      <p class="section-sub">One command wires rasp into Claude Code, Codex, Cursor and Gemini. Every edit is checked and safely fixed, and the agent cannot stop while errors remain.</p>
       <a class="btn" href="/docs/agents/">Agent docs</a>
     </div>
-    <pre><code><span class="d">$</span> rasp init --agents
+    <pre class="agents-code"><code><span class="d">$</span> rasp init --agents
 <span class="d"># .claude/settings.json</span>
 PostToolUse   rasp hook claude post-tool
 Stop          rasp hook claude stop
@@ -87,44 +141,78 @@ SessionStart  rasp hook claude session-start
 rasp mcp      {reference.mcpTools.map((tool) => tool.name).join(", ")}</code></pre>
   </section>
 
-  <section class="wrap section" aria-labelledby="roadmap-title">
-    <h2 id="roadmap-title">Coming next <span class="badge coming">coming</span></h2>
-    <p class="section-sub">Already shipped: native checks, agent hooks and MCP, and full ripgrep, fd and tokei parity in <code>rasp grep</code>, <code>rasp files</code> and <code>rasp loc</code>. These are next.</p>
-    <ul class="roadmap">
-      {roadmap.map((item) => <li>{item}</li>)}
-    </ul>
+  <section class="wrap cta" aria-labelledby="cta-title">
+    <h2 id="cta-title">Clean up your repo in one command</h2>
+    <p><code>rasp init</code> detects your languages, writes a rasp.toml and wires up hooks and CI.</p>
+    <div class="ctas">
+      <a class="btn primary" href="/docs/">Read the docs</a>
+      <a class="btn" href="/docs/configuration/">Configuration</a>
+    </div>
   </section>
 </Base>
 
 <style>
-  .hero { text-align: center; padding-top: 88px; padding-bottom: 48px; display: flex; flex-direction: column; align-items: center; }
-  .eyebrow a { font-size: 13px; color: var(--muted); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
-  .eyebrow a:hover { color: var(--text); border-color: var(--line-2); }
-  h1 { font-size: clamp(36px, 7vw, 68px); max-width: 900px; margin: 22px 0 18px; letter-spacing: -0.05em; }
-  .sub { color: var(--muted); font-size: 17px; max-width: 680px; margin: 0 0 36px; }
+  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px; background-position: center top;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 80%);
+    opacity: 0.6;
+  }
+  .hero-inner { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 72px; padding-bottom: 72px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); text-decoration: none;
+    border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 12px 5px 10px; background: var(--bg);
+  }
+  .pill:hover { color: var(--text); border-color: var(--faint); }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  h1 { font-size: clamp(38px, 8vw, 76px); max-width: 15ch; margin: 24px 0 20px; letter-spacing: -0.055em; line-height: 1.02; }
+  .sub { color: var(--muted); font-size: clamp(16px, 2vw, 19px); max-width: 640px; margin: 0 0 32px; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 40px; }
   .hero :global(.install) { width: 100%; }
-  .ctas { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; justify-content: center; }
-  .demo { max-width: 920px; }
-  .note { color: var(--faint); font-size: 13px; text-align: center; margin-top: 12px; }
-  .section { padding-top: 96px; }
-  .section h2 { font-size: clamp(26px, 4vw, 36px); margin: 0 0 12px; }
-  .section-sub { color: var(--muted); max-width: 620px; margin: 0 0 28px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin-top: 28px; }
-  .cell { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 26px; text-decoration: none; }
-  .cell h3 { font-size: 16px; margin: 0 0 8px; letter-spacing: -0.01em; }
-  .cell h3 code { font-size: 14px; }
-  .cell p { color: var(--muted); margin: 0; font-size: 14px; }
-  .cell.link:hover { background: var(--bg-2); }
-  .rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 0; border-top: 1px solid var(--line); }
-  .rule { display: grid; gap: 2px; padding: 14px 4px; border-bottom: 1px solid var(--line); text-decoration: none; }
-  .rule code, .cell h3 code { font-size: 13px; background: none; border: 0; padding: 0; }
-  .rule span { color: var(--muted); font-size: 13px; }
-  .rule:hover code { text-decoration: underline; }
-  @media (min-width: 720px) { .rule:nth-child(odd) { padding-right: 24px; } }
-  .split { display: grid; gap: 32px; align-items: center; }
-  @media (min-width: 900px) { .split { grid-template-columns: 1fr 1.2fr; } }
-  .split pre { font-size: 13px; }
-  .split .d { color: var(--faint); }
-  .roadmap { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
-  .roadmap li { padding: 12px 0; border-bottom: 1px dashed var(--line-2); color: var(--muted); font-size: 14px; }
+  .demo { max-width: 1080px; margin-top: -1px; padding-top: 56px; }
+  .note { color: var(--faint); font-size: 13px; text-align: center; margin: 14px 0 0; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 72px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .stats div { display: grid; gap: 2px; padding: 24px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .stats strong { font-size: clamp(32px, 5vw, 44px); font-weight: 600; letter-spacing: -0.05em; line-height: 1.1; }
+  .stats span { color: var(--muted); font-size: 14px; }
+  @media (min-width: 768px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .section { padding-top: 112px; }
+  .kicker { margin: 0 0 10px; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); }
+  .section h2, .cta h2 { font-size: clamp(28px, 4.4vw, 44px); margin: 0 0 14px; letter-spacing: -0.045em; max-width: 22ch; }
+  .section-sub { color: var(--muted); font-size: 17px; max-width: 640px; margin: 0 0 36px; }
+  .replace { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  .replace-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; background: var(--bg); }
+  .replace-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .replace-head h3 { margin: 0; font-size: 17px; letter-spacing: -0.02em; }
+  .replace-head code { font-size: 12px; color: var(--muted); }
+  .replace-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .replace-card li { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; background: var(--bg-2); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .cell { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 28px; }
+  .cell h3 { font-size: 17px; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .cell p { color: var(--muted); margin: 0; font-size: 15px; }
+  .groups { display: grid; gap: 40px 48px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+  .group h3 { font-size: 14px; font-weight: 500; color: var(--faint); margin: 0 0 6px; letter-spacing: 0; }
+  .group ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .group a { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .group a:hover code { text-decoration: underline; text-underline-offset: 3px; }
+  .group code, .rule code { font-size: 13px; background: none; border: 0; padding: 0; color: var(--text); }
+  .group span, .rule span { color: var(--muted); font-size: 14px; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); column-gap: 48px; border-top: 1px solid var(--line); }
+  .rule { display: grid; gap: 2px; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .rule:hover code { text-decoration: underline; text-underline-offset: 3px; }
+  .split { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 960px) { .split { grid-template-columns: 1fr 1.2fr; } }
+  .agents-code { font-size: 13px; }
+  .agents-code .d { color: var(--faint); }
+  .cta { margin-top: 128px; padding: 64px 24px; text-align: center; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-2); display: flex; flex-direction: column; align-items: center; }
+  .cta h2 { margin-left: auto; margin-right: auto; }
+  .cta p { color: var(--muted); margin: 0 0 28px; max-width: 520px; }
+  .cta .ctas { margin-bottom: 0; }
+  .wrap.cta { width: calc(100% - 40px); }
+  @media (min-width: 768px) { .wrap.cta { width: calc(100% - 64px); } }
+  @media (min-width: 1280px) { .wrap.cta { width: calc(100% - 96px); max-width: calc(var(--max) - 96px); } }
 </style>
