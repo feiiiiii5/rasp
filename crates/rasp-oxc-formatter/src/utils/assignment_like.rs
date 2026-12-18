@@ -795,6 +795,18 @@ impl<'a, 'b> AssignmentLike<'a, 'b> {
         }
     }
 
+    fn right_is_union_with_leading_line(&self, f: &JsFormatter<'_, 'a>) -> bool {
+        let AssignmentLike::TSTypeAliasDeclaration(decl) = self else {
+            return false;
+        };
+        let TSType::TSUnionType(union) = &decl.type_annotation else {
+            return false;
+        };
+        let first_member_start = union.types.first().map_or(union.span.start, |ty| ty.span().start);
+        alias_union_owns_break(&decl.type_annotation(), f)
+            && !f.comments().has_comment_in_range(type_alias_left_end(decl), first_member_start)
+    }
+
     fn is_complex_type_alias(&self) -> bool {
         let AssignmentLike::TSTypeAliasDeclaration(type_alias) = self else {
             return false;
@@ -1079,7 +1091,6 @@ impl<'a> Format<'a, JsFormatContext<'a>> for AssignmentLike<'a, '_> {
                     }
                 }
 
-                #[expect(clippy::match_same_arms)]
                 match layout {
                     AssignmentLikeLayout::Fluid => {
                         let group_id = f.group_id("assignment_like");
@@ -1114,7 +1125,11 @@ impl<'a> Format<'a, JsFormatContext<'a>> for AssignmentLike<'a, '_> {
                         }
                     }
                     AssignmentLikeLayout::NeverBreakAfterOperator => {
-                        write!(f, [space(), right]);
+                        if self.right_is_union_with_leading_line(f) {
+                            write!(f, [right]);
+                        } else {
+                            write!(f, [space(), right]);
+                        }
                     }
                     AssignmentLikeLayout::BreakLeftHandSide => {
                         write!(f, [space(), group(&right)]);
