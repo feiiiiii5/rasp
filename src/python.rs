@@ -161,9 +161,29 @@ fn matches(
         command_line.push(value.into());
     }
     command_line.extend(user_args.iter().cloned());
-    Args::command()
-        .bin_name("rasp")
-        .try_get_matches_from(command_line)
+    command(mode).try_get_matches_from(command_line)
+}
+
+fn command(mode: Mode) -> clap::Command {
+    let base = Args::command().bin_name("rasp");
+    if mode == Mode::Format {
+        return base;
+    }
+    base.mut_subcommand("check", |check| {
+        check
+            .arg(
+                clap::Arg::new("rasp_explain")
+                    .long("explain")
+                    .value_name("RULE")
+                    .help("Explain one rule, such as F401, and exit"),
+            )
+            .arg(
+                clap::Arg::new("rasp_online")
+                    .long("online")
+                    .action(clap::ArgAction::SetTrue)
+                    .help("Also check that web links in Markdown resolve"),
+            )
+    })
 }
 
 pub(crate) struct Formattable {

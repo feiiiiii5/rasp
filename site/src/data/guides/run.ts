@@ -151,7 +151,6 @@ const guide: CommandGuide = {
             "A task that depends on an uncached task is not cached either, because its key needs the key of every dependency.",
             "Inputs skip files ignored by git, `.git` and `.rasp`. If a task reads a generated file that git ignores, make the task that writes it a dependency so its key carries the change.",
             "`--affected` passes `--affected` to the built-in steps, which need a monorepo workspace. In a single-package repository the steps fail with `no workspace found`. Use a task with `args = [\"--changed\", \"origin/main\"]` on the `check` step instead.",
-            "If a task fails with `cannot start the task` after you pass `--config` with a bare file name, give the path with a directory, such as `--config ./ci.toml`.",
             "Run `rasp plan` to see the graph, what would run and what is cached, without running anything.",
           ],
         },

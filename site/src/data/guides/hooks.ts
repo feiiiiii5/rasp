@@ -9,7 +9,7 @@ const guide: CommandGuide = {
       blocks: [
         "`rasp hooks install` writes one short shell script per configured hook into the directory git reads hooks from. It asks git for that directory, so it follows `core.hooksPath` and linked worktrees. Each script finds rasp and calls `rasp hooks run <hook>` with the arguments git passed. The script tries `$RASP_BIN` first, then the absolute path of the rasp binary that installed it, then `rasp` on `PATH`. If none is found it prints `rasp: not found on PATH, skipping the <hook> hook` and lets git continue.",
         "Every script rasp writes contains the line `: rasp-managed-hook`. That marker is how rasp tells its own scripts apart from hooks written by you or another tool. It only overwrites or removes scripts that carry the marker.",
-        "When git runs a hook, rasp reads `rasp.toml` from the repository root, finds the matching table and runs its commands with `sh -c` from the repository root. On Windows it uses the `sh.exe` that ships with Git. File placeholders such as `{staged_files}` are replaced with shell-quoted paths, and a command whose file list ends up empty is skipped.",
+        "When git runs a hook, rasp reads `rasp.toml` from the repository root, finds the matching table and runs its commands with `sh -c` from the repository root, with the directory of the running rasp added to the end of `PATH` when it is not already there, so a command such as `rasp fmt {staged_files}` works even when rasp was found through `$RASP_BIN` or its install path. On Windows it uses the `sh.exe` that ships with Git. File placeholders such as `{staged_files}` are replaced with shell-quoted paths, and a command whose file list ends up empty is skipped.",
         "On pre-commit, rasp hides unstaged edits in partially staged files before the commands run, so they only see what you are about to commit. After the commands pass it stages the files they changed and puts your unstaged edits back.",
         "On commit-msg, rasp checks the message itself before running any commands: the conventional commit format if you turned it on, and em-dashes at the level of the `no-em-dash` rule.",
         "A hook that has no table in `rasp.toml` does nothing and exits `0`.",
@@ -141,8 +141,8 @@ const guide: CommandGuide = {
         {
           defs: [
             ["`kept existing hooks not written by rasp`", "Another tool owns that hook file. Run `rasp hooks migrate` to import it, or `rasp hooks install --force` to back it up and replace it."],
-            ["`could not restore unstaged changes`", "A command rewrote lines you had also changed but not staged. The commit is aborted and your unstaged edits are saved in `.git/rasp-unstaged.patch`. Apply them with `git apply --3way .git/rasp-unstaged.patch`, resolve any conflict, then delete the file."],
-            ["`a previous hook run left unstaged changes`", "The patch file from the case above still exists. rasp will not run hooks until you apply it and delete it."],
+            ["`could not restore unstaged changes`", "A command changed lines that your unstaged edits touch or sit right next to, so git cannot place the edits safely. The commit is aborted and your unstaged edits are saved in `.git/rasp-unstaged.patch`. Apply them with `git apply --3way .git/rasp-unstaged.patch`, resolve any conflict, then delete the file."],
+            ["`a previous hook run left unstaged changes`", "The patch file from the case above still exists. rasp will not run hooks until you apply it with `git apply --3way` and delete it."],
             ["`rasp: not found on PATH, skipping the pre-commit hook`", "The binary moved since you installed. Put rasp on `PATH`, set `RASP_BIN`, or run `rasp hooks install` again."],
             ["`no matching files`", "The command's placeholder or filters matched nothing, so it was skipped. This is expected when you commit only files of other types."],
           ],

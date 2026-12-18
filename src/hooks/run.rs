@@ -459,6 +459,18 @@ pub(crate) fn shell() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("sh"))
 }
 
+fn path_with_rasp() -> Option<std::ffi::OsString> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?.to_path_buf();
+    let inherited = std::env::var_os("PATH").unwrap_or_default();
+    let mut entries: Vec<PathBuf> = std::env::split_paths(&inherited).collect();
+    if entries.contains(&dir) {
+        return None;
+    }
+    entries.push(dir);
+    std::env::join_paths(entries).ok()
+}
+
 fn spawn(ctx: &Context<'_>, prepared: &Prepared, capture: bool) -> Result<Child> {
     let mut command = Command::new(shell());
     _ = command
@@ -467,8 +479,11 @@ fn spawn(ctx: &Context<'_>, prepared: &Prepared, capture: bool) -> Result<Child>
         .arg(ctx.hook)
         .args(ctx.args)
         .current_dir(&prepared.dir)
-        .env("RASP_HOOK", ctx.hook)
-        .envs(prepared.env.iter().map(|(k, v)| (k.as_str(), v.as_str())));
+        .env("RASP_HOOK", ctx.hook);
+    if let Some(path) = path_with_rasp() {
+        _ = command.env("PATH", path);
+    }
+    _ = command.envs(prepared.env.iter().map(|(k, v)| (k.as_str(), v.as_str())));
     if ctx.stdin.is_some() {
         _ = command.stdin(Stdio::piped());
     }
@@ -727,7 +742,7 @@ fn restore(top: &Path, stash: &Stash, style: Style) -> Result<bool> {
     }
     writeln!(
         err,
-        "{} could not restore unstaged changes in {} because a hook rewrote the same lines; they are saved in {}, apply them with `git apply --3way {}`",
+        "{} could not restore unstaged changes in {} because a hook changed lines on or right next to them; they are saved in {}, apply them with `git apply --3way {}`",
         style.red("error:"),
         stash.files.join(", "),
         patch,
@@ -791,7 +806,7 @@ pub(crate) fn run(options: &Options) -> Result<ExitCode> {
     let leftover = stash_path(&top)?;
     if leftover.exists() {
         bail!(
-            "a previous hook run left unstaged changes in {}; apply them with `git apply {}` and delete the file",
+            "a previous hook run left unstaged changes in {}; apply them with `git apply --3way {}` and delete the file",
             leftover.display(),
             leftover.display()
         );

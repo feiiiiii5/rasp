@@ -59,8 +59,8 @@ const sections: Section[] = [
     blocks: [
       "On pre-commit, rasp makes sure your commands see exactly what you are about to commit. If a staged file also has unstaged edits, rasp saves those edits as a patch in the git directory, checks the staged version out, runs the commands, stages what they fixed, and applies the patch again. Your unstaged edits survive, and the commit gets the formatted staged content.",
       "Restaging is limited to files that were staged and that the command was given. A command without placeholders or filters restages every staged file it changed. Files with other unstaged edits are never restaged when `stash_unstaged` is off, so unstaged work never sneaks into a commit.",
-      "If a formatter rewrote the same lines you had changed but not staged, the patch cannot be applied cleanly. rasp keeps it as `rasp-unstaged.patch` in the git directory, fails the hook, and tells you how to recover. The real message has the full path:",
-      { code: "error: could not restore unstaged changes in src/math.ts because a hook rewrote the same lines; they are saved in .git/rasp-unstaged.patch, apply them with `git apply --3way .git/rasp-unstaged.patch`" },
+      "If a formatter changed lines that your unstaged edits touch or sit right next to, the patch cannot be applied safely. rasp keeps it as `rasp-unstaged.patch` in the git directory, fails the hook, and tells you how to recover. The real message has the full path:",
+      { code: "error: could not restore unstaged changes in src/math.ts because a hook changed lines on or right next to them; they are saved in .git/rasp-unstaged.patch, apply them with `git apply --3way .git/rasp-unstaged.patch`" },
       "Apply the patch, resolve any conflict markers, and delete the file. rasp refuses to run hooks while that file exists, so nothing is lost by accident. Each worktree has its own patch file.",
     ],
   },
