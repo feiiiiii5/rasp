@@ -24,7 +24,7 @@ pub(crate) use self::links::LinksLint;
 pub(crate) use self::shell::ShellFormat;
 pub(crate) use self::terraform::TerraformLint;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Output, Stdio};
@@ -298,12 +298,72 @@ fn collect(
 
 type Fixer = fn(&Path, &[PathBuf]) -> Result<usize>;
 
+struct Requirement {
+    name: &'static str,
+    install: &'static str,
+    available: fn() -> bool,
+}
+
+const JAVA: Requirement = Requirement {
+    name: "Java",
+    install: "install a JDK or set JAVA_HOME or RASP_JAVA",
+    available: kotlin::available,
+};
+
+const DART: Requirement = Requirement {
+    name: "the Dart SDK",
+    install: "install it or set RASP_DART",
+    available: dart::available,
+};
+
+const RUBOCOP: Requirement = Requirement {
+    name: "RuboCop",
+    install: "run `gem install rubocop`",
+    available: ruby::available,
+};
+
+const fn requirement(linter: Linter) -> Option<(&'static Requirement, &'static str)> {
+    match linter {
+        Linter::Ktlint => Some((&JAVA, "Kotlin")),
+        Linter::Java => Some((&JAVA, "Java")),
+        Linter::Dart => Some((&DART, "Dart")),
+        Linter::Rubocop => Some((&RUBOCOP, "Ruby")),
+        _ => None,
+    }
+}
+
+fn missing_runtimes(files: &[PathBuf]) -> Vec<String> {
+    let mut skipped: BTreeMap<&'static str, (&'static str, BTreeSet<&'static str>)> =
+        BTreeMap::new();
+    for engine in files.iter().filter_map(|file| linter(file)) {
+        if let Some((needed, language)) = requirement(engine)
+            && !(needed.available)()
+        {
+            skipped
+                .entry(needed.name)
+                .or_insert_with(|| (needed.install, BTreeSet::new()))
+                .1
+                .extend([language]);
+        }
+    }
+    skipped
+        .into_iter()
+        .map(|(name, (install, languages))| {
+            let languages: Vec<&str> = languages.into_iter().collect();
+            format!(
+                "{name} is not installed, so {} files were not linted; {install}",
+                languages.join(" and ")
+            )
+        })
+        .collect()
+}
+
 pub(crate) fn lint(
     root: &Path,
     config: &Config,
     files: &[PathBuf],
     options: LintOptions,
-) -> Result<(Outcome, Vec<anyhow::Error>)> {
+) -> Result<(Outcome, Vec<anyhow::Error>, Vec<String>)> {
     let fix = options.fix;
     let started = Instant::now();
     let plan = Plan::new(config, &[])?;
@@ -393,9 +453,13 @@ pub(crate) fn lint(
         });
     }
     engine::sort(&mut outcome.diagnostics);
-    outcome.files_checked = files.iter().filter(|f| linter(f).is_some()).count();
+    outcome.files_checked = files
+        .iter()
+        .filter_map(|file| linter(file))
+        .filter(|engine| requirement(*engine).is_none_or(|(needed, _)| (needed.available)()))
+        .count();
     outcome.duration = started.elapsed();
-    Ok((outcome, failures))
+    Ok((outcome, failures, missing_runtimes(files)))
 }
 
 #[derive(Debug, Clone, Copy)]

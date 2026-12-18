@@ -45,7 +45,7 @@ const sections: Section[] = [
           ["Your toolchain", "Some tools ship only with a language's SDK, such as rustfmt, `go vet`, swift-format, `dart` and RuboCop, so rasp runs the one you have. When a formatter is missing, files of that language are left alone."],
         ],
       },
-      "Kotlin, and Java linting, use a managed jar that runs on your Java. rasp looks for `RASP_JAVA`, then `JAVA_HOME`, then `java` on `PATH`.",
+      "Kotlin, and Java linting, use a managed jar that runs on your Java. rasp looks for `RASP_JAVA`, then `JAVA_HOME`, then `java` on `PATH`, and uses the first one that starts.",
       { h3: "Environment variables" },
       {
         table: {

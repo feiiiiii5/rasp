@@ -744,7 +744,7 @@ fn lint_external(setup: &Setup) -> Result<u8> {
         fix: setup.extras.rest.iter().any(|arg| arg == "--fix"),
         online: setup.extras.online,
     };
-    let (outcome, failures) = tools::lint(&setup.root, &setup.config, &files, options)?;
+    let (outcome, failures, warnings) = tools::lint(&setup.root, &setup.config, &files, options)?;
     let mut out = std::io::stdout().lock();
     output::render(
         &mut out,
@@ -753,6 +753,9 @@ fn lint_external(setup: &Setup) -> Result<u8> {
         &setup.root.to_string_lossy(),
     )?;
     let mut err = std::io::stderr().lock();
+    for warning in &warnings {
+        writeln!(err, "warning: {warning}")?;
+    }
     for failure in &failures {
         writeln!(err, "rasp: {failure:#}")?;
     }
