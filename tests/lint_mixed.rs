@@ -222,10 +222,22 @@ fn engine_results_do_not_depend_on_lint_jobs() {
     }
     let parallel = lint("3");
     let lines = |text: &str| {
+        let is_duration = |word: &str| {
+            let bare = word.trim_end_matches(['.', ',']);
+            ["µs", "ms", "s"].iter().any(|unit| {
+                bare.strip_suffix(unit).is_some_and(|number| {
+                    !number.is_empty() && number.chars().all(|c| c.is_ascii_digit() || c == '.')
+                })
+            })
+        };
         let mut lines: Vec<String> = text
             .lines()
-            .filter(|line| !line.contains(" in ") || !line.contains("ms"))
-            .map(str::to_owned)
+            .map(|line| {
+                line.split(' ')
+                    .map(|word| if is_duration(word) { "<time>" } else { word })
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            })
             .collect();
         lines.sort();
         lines
