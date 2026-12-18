@@ -179,7 +179,8 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSUnionType<'a>> {
                 }
                 AstNodes::TSTypeAssertion(_)
                 | AstNodes::TSTupleType(_)
-                | AstNodes::TSTypeParameterInstantiation(_) => false,
+                | AstNodes::TSTypeParameterInstantiation(_)
+                | AstNodes::TSTemplateLiteralType(_) => false,
                 AstNodes::TSConditionalType(_) => !is_conditional_branch,
                 _ => true,
             }
