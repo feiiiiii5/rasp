@@ -155,6 +155,15 @@ struct Layer {
     enabled: Option<bool>,
 }
 
+impl Layer {
+    fn applies(&self, path: &Path, group: Group) -> bool {
+        self.groups
+            .as_ref()
+            .is_none_or(|groups| groups.contains(&group))
+            && self.matcher.as_ref().is_none_or(|m| m.matches(path))
+    }
+}
+
 #[derive(Debug)]
 pub(crate) struct External {
     origin: Origin,
@@ -163,6 +172,24 @@ pub(crate) struct External {
     layers: Vec<Layer>,
     includes: Vec<Matcher>,
     editorconfig: bool,
+}
+
+impl External {
+    fn enabled_for(&self, path: &Path, group: Group) -> bool {
+        self.includes.iter().all(|m| m.matches(path))
+            && self
+                .layers
+                .iter()
+                .filter(|layer| layer.applies(path, group))
+                .fold(true, |enabled, layer| layer.enabled.unwrap_or(enabled))
+    }
+
+    fn biome_formats(&self, path: &Path, group: Group) -> bool {
+        let css_file = path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("css"));
+        biome_formats(group) && (group != Group::Css || css_file) && self.enabled_for(path, group)
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -209,6 +236,7 @@ pub(crate) struct Resolver {
     discovery: Discovery,
     rasp: Option<RaspLayers>,
     cache: Mutex<HashMap<PathBuf, Found>>,
+    prettier_cache: Mutex<HashMap<PathBuf, Found>>,
     editorconfig_dirs: Mutex<HashMap<PathBuf, bool>>,
     ignores: Vec<Gitignore>,
     notes: Mutex<BTreeSet<String>>,
@@ -254,6 +282,7 @@ impl Resolver {
             discovery,
             rasp,
             cache: Mutex::new(HashMap::new()),
+            prettier_cache: Mutex::new(HashMap::new()),
             editorconfig_dirs: Mutex::new(HashMap::new()),
             ignores,
             notes: Mutex::new(notes.into_iter().collect()),
@@ -298,8 +327,20 @@ impl Resolver {
     }
 
     fn external_for(&self, dir: &Path) -> Found {
-        if let Some(found) = self
-            .cache
+        self.find(dir, true)
+    }
+
+    fn prettier_for(&self, dir: &Path) -> Found {
+        self.find(dir, false)
+    }
+
+    fn find(&self, dir: &Path, with_biome: bool) -> Found {
+        let cache = if with_biome {
+            &self.cache
+        } else {
+            &self.prettier_cache
+        };
+        if let Some(found) = cache
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .get(dir)
@@ -308,7 +349,8 @@ impl Resolver {
         }
         let mut notes = Vec::new();
         let mut found = Ok(None);
-        for name in PRETTIER_FILES.iter().chain(BIOME_FILES) {
+        let biome_files: &[&str] = if with_biome { BIOME_FILES } else { &[] };
+        for name in PRETTIER_FILES.iter().chain(biome_files) {
             let candidate = dir.join(name);
             if !candidate.is_file() {
                 continue;
@@ -338,11 +380,11 @@ impl Resolver {
         let found = match found {
             Ok(None) => dir
                 .parent()
-                .map_or(Ok(None), |parent| self.external_for(parent)),
+                .map_or(Ok(None), |parent| self.find(parent, with_biome)),
             other => other,
         };
         drop(
-            self.cache
+            cache
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner)
                 .insert(dir.to_path_buf(), found.clone()),
@@ -385,7 +427,14 @@ impl Resolver {
         let external = match &self.discovery {
             Discovery::Off => None,
             Discovery::Fixed(external) => Some(Arc::clone(external)),
-            Discovery::Auto => self.external_for(dir)?,
+            Discovery::Auto => match self.external_for(dir)? {
+                Some(biome)
+                    if biome.origin == Origin::Biome && !biome.biome_formats(path, group) =>
+                {
+                    self.prettier_for(dir)?.or(Some(biome))
+                }
+                other => other,
+            },
         };
         let mut skip = false;
         let mut origin = Origin::Defaults;
@@ -421,22 +470,14 @@ impl Resolver {
             if external.origin == Origin::Biome && !biome_formats(group) {
                 skip = true;
             }
-            if !external.includes.iter().all(|m| m.matches(path)) {
-                skip = true;
+            for layer in external
+                .layers
+                .iter()
+                .filter(|layer| layer.applies(path, group))
+            {
+                options.layer(&layer.options);
             }
-            let mut enabled = true;
-            for layer in &external.layers {
-                let in_group = layer
-                    .groups
-                    .as_ref()
-                    .is_none_or(|groups| groups.contains(&group));
-                let in_files = layer.matcher.as_ref().is_none_or(|m| m.matches(path));
-                if in_group && in_files {
-                    options.layer(&layer.options);
-                    enabled = layer.enabled.unwrap_or(enabled);
-                }
-            }
-            skip |= !enabled;
+            skip |= !external.enabled_for(path, group);
         }
         if let Some(rasp) = &self.rasp {
             options.layer(&rasp.global);

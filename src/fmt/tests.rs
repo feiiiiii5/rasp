@@ -362,6 +362,60 @@ fn biome_config_maps_options_and_scope() {
 
 #[test]
 #[cfg(feature = "js")]
+fn files_biome_does_not_format_use_the_nearest_prettier_config() {
+    let project = Project::new(&[
+        (".prettierrc", "singleQuote: true\nuseTabs: true\n"),
+        (
+            "pkg/biome.json",
+            r#"{
+              "files": { "includes": ["**", "!**/*.vue"] },
+              "formatter": { "indentStyle": "space", "indentWidth": 4 },
+              "javascript": { "formatter": { "quoteStyle": "double" } }
+            }"#,
+        ),
+    ]);
+    let resolver = project.resolver("");
+    assert_eq!(
+        project
+            .format(&resolver, "pkg/a.js", "function f(){return 'x'}\n")
+            .as_deref(),
+        Some("function f() {\n    return \"x\";\n}\n"),
+        "biome formats js"
+    );
+    assert_eq!(
+        project
+            .format(&resolver, "pkg/a.scss", "a[x=\"y\"] { color: red; }\n")
+            .as_deref(),
+        Some("a[x='y'] {\n\tcolor: red;\n}\n"),
+        "prettier formats scss"
+    );
+    assert_eq!(
+        project
+            .format(
+                &resolver,
+                "pkg/a.vue",
+                "<script>\nconst a = \"x\"\n</script>\n"
+            )
+            .as_deref(),
+        Some("<script>\nconst a = 'x';\n</script>\n"),
+        "prettier formats vue that biome ignores"
+    );
+    assert_eq!(
+        project
+            .format(&resolver, "pkg/a.md", "# a\n\n*  b\n")
+            .as_deref(),
+        Some("# a\n\n- b\n"),
+        "prettier formats markdown"
+    );
+    let css = project.format(&resolver, "pkg/a.css", "a[x='y'] { color: red; }\n");
+    assert!(
+        css.as_deref().is_some_and(|css| css.contains("\"y\"")),
+        "biome formats css: {css:?}"
+    );
+}
+
+#[test]
+#[cfg(feature = "js")]
 fn no_config_uses_defaults() {
     let project = Project::new(&[
         (".prettierrc", "semi: false\n"),

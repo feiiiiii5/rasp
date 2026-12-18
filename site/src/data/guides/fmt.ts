@@ -129,7 +129,7 @@ const guide: CommandGuide = {
         { h3: "Prettier options" },
         { table: { head: ["Option", "Supported by"], rows: prettierOptions.map((row) => [`\`${row.option}\``, row.support]) } },
         { h3: "Biome formatter options" },
-        "In a project with a `biome.json` or `biome.jsonc`, rasp formats JavaScript, TypeScript, JSON, CSS and GraphQL with Biome's own formatter crates, and leaves the languages Biome does not format alone.",
+        "In a project with a `biome.json` or `biome.jsonc`, rasp formats JavaScript, TypeScript, JSON, CSS and GraphQL with Biome's own formatter crates. A file Biome does not format, such as SCSS, Vue, Markdown or a file the Biome config ignores, takes the nearest Prettier config instead, as a project that runs both tools does. Without one, rasp formats SCSS, Less, HTML, Vue and Svelte with Biome's settings and leaves the rest alone.",
         { table: { head: ["Option", "Handling"], rows: biomeOptions.map((row) => [`\`${row.option}\``, row.support]) } },
         "An option rasp cannot honor is reported as a warning on stderr, and the rest of the config still applies:",
         { code: "warning: /path/to/project: biome formatter option `experimentalTernaries` is not supported and was ignored" },
