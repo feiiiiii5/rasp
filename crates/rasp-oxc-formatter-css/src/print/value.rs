@@ -978,7 +978,16 @@ pub(super) fn write_value_groups<'a>(
                             4
                         };
                     }
-                    write_comma_group(group_values, gctx, f);
+                    if group_values.len() == 1 {
+                        write!(
+                            f,
+                            indent(&format_with(|f: &mut CssFormatter<'_, 'a>| {
+                                write_comma_group(group_values, gctx, f);
+                            }))
+                        );
+                    } else {
+                        write_comma_group(group_values, gctx, f);
+                    }
                 }
                 if !is_last {
                     write_group_comma(comma, f);
