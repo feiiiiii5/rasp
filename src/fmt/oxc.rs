@@ -55,7 +55,6 @@ impl Language {
             "less" => Self::Css(CssVariant::Less),
             "yaml" | "yml" => Self::Yaml,
             "markdown" | "md" => Self::Markdown,
-            "toml" => Self::Toml,
             "graphql" | "gql" => Self::Graphql,
             "html" => Self::Html(HtmlishVariant::Html),
             "angular-html" | "angular" => Self::Html(HtmlishVariant::Angular),
