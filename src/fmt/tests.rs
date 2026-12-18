@@ -417,6 +417,30 @@ fn require_pragma_skips_unmarked_files() {
 }
 
 #[test]
+#[cfg(feature = "js")]
+fn require_pragma_does_not_apply_to_plain_json() {
+    let options = Options {
+        require_pragma: Some(true),
+        ..Options::default()
+    };
+    let format = |name: &str, text: &str| {
+        let kind = Kind::detect(name).unwrap_or_else(|| panic!("{name}"));
+        format_text(Path::new(name), kind, text, &options).unwrap_or_else(|e| panic!("{e:#}"))
+    };
+    for name in ["a.json", "tsconfig.json", ".babelrc"] {
+        assert_eq!(format(name, "{\"a\" : 1}\n"), "{ \"a\": 1 }\n", "{name}");
+    }
+    assert_eq!(
+        format("package.json", "{\"name\" : \"x\"}\n"),
+        "{\"name\" : \"x\"}\n",
+        "package.json untouched"
+    );
+    for name in ["a.jsonc", "a.json5"] {
+        assert_eq!(format(name, "{\"a\" : 1}\n"), "{\"a\" : 1}\n", "{name}");
+    }
+}
+
+#[test]
 fn range_only_changes_touched_lines() {
     let original = "a  =  1\nb  =  2\nc  =  3\n";
     let formatted = "a = 1\nb = 2\nc = 3\n";

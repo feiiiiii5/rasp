@@ -254,13 +254,28 @@ fn depth_syntax(kind: Kind, path: &Path) -> Option<depth::Syntax> {
     })
 }
 
+const fn ignores_require_pragma(kind: Kind) -> bool {
+    #[cfg(feature = "js")]
+    {
+        matches!(
+            kind,
+            Kind::Oxc(oxc::Language::Json(oxc_formatter_json::JsonVariant::Json))
+        )
+    }
+    #[cfg(not(feature = "js"))]
+    {
+        let _ = kind;
+        false
+    }
+}
+
 pub(crate) fn format_text(
     path: &Path,
     kind: Kind,
     text: &str,
     options: &Options,
 ) -> Result<String> {
-    if options.require_pragma == Some(true) && !has_pragma(text) {
+    if options.require_pragma == Some(true) && !ignores_require_pragma(kind) && !has_pragma(text) {
         return Ok(text.to_owned());
     }
     if depth_syntax(kind, path)

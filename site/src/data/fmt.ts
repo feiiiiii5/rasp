@@ -45,7 +45,7 @@ export const prettierOptions: { option: string; support: string }[] = [
   { option: "embeddedLanguageFormatting", support: "code in Markdown fences, HTML and Vue blocks, CSS in JS" },
   { option: "singleAttributePerLine", support: "JSX, HTML, Vue, Astro, Svelte" },
   { option: "experimentalOperatorPosition", support: "JS, TS" },
-  { option: "requirePragma", support: "all engines" },
+  { option: "requirePragma", support: "all engines except plain JSON, which Prettier formats regardless (JSONC, JSON5 and package.json still need the pragma)" },
   { option: "experimentalTernaries", support: "not supported, reported and ignored" },
   { option: "insertPragma", support: "not supported, reported and ignored" },
   { option: "plugins, parser", support: "not supported, reported and ignored" },
