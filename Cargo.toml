@@ -16,6 +16,7 @@ exclude = [".github/", "site/", "bench/", "assets/", "npm/", "packaging/", "scri
 [workspace]
 members = [
   "crates/rasp-grep",
+  "crates/rasp-markup-fmt",
   "crates/rasp-oxc-config",
   "crates/rasp-oxc-formatter",
   "crates/rasp-oxc-formatter-core",
@@ -81,7 +82,7 @@ similar = "3.3"
 terminal_size = "0.4"
 toml = { version = "1.2", default-features = false, features = ["display", "parse", "serde", "std"] }
 toml_edit = "0.25"
-markup_fmt = { version = "0.28.0", optional = true }
+markup_fmt = { package = "rasp-markup-fmt", path = "crates/rasp-markup-fmt", version = "0.28.0", optional = true }
 oxc_allocator = { version = "=0.163.0", optional = true }
 oxc_ast = { version = "=0.163.0", optional = true }
 oxc_ast_visit = { version = "=0.163.0", optional = true }

@@ -2958,21 +2958,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "markup_fmt"
-version = "0.28.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e549573cf37d948e8905c8292dbda73dd582b116c2029b35ac5f2e349706c92b"
-dependencies = [
- "aho-corasick",
- "anyhow",
- "css_dataset",
- "itertools 0.15.0",
- "memchr",
- "regex",
- "tiny_pretty",
-]
-
-[[package]]
 name = "matchers"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4400,7 +4385,6 @@ dependencies = [
  "jsonschema",
  "log",
  "lscolors",
- "markup_fmt",
  "memchr",
  "mimalloc",
  "nix 0.31.4",
@@ -4418,6 +4402,7 @@ dependencies = [
  "percent-encoding",
  "quick-xml",
  "rasp-grep",
+ "rasp-markup-fmt",
  "rasp-oxc-formatter",
  "rasp-oxc-formatter-core",
  "rasp-oxc-formatter-css",
@@ -4475,6 +4460,20 @@ dependencies = [
  "serde_json",
  "termcolor",
  "textwrap",
+]
+
+[[package]]
+name = "rasp-markup-fmt"
+version = "0.28.0"
+dependencies = [
+ "aho-corasick",
+ "anyhow",
+ "css_dataset",
+ "itertools 0.15.0",
+ "memchr",
+ "regex",
+ "serde",
+ "tiny_pretty",
 ]
 
 [[package]]
