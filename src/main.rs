@@ -19,6 +19,7 @@ mod audit;
 mod cli;
 mod comments;
 mod config;
+mod deadcode;
 mod diagnostic;
 mod engine;
 mod env;

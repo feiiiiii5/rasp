@@ -1,0 +1,2316 @@
+#![expect(
+    clippy::excessive_nesting,
+    reason = "AST, glob and graph walks mirror nested node shapes"
+)]
+
+pub(crate) mod config;
+pub(crate) mod fix;
+mod parse;
+pub(crate) mod plugins;
+mod scripts;
+
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::path::{Path, PathBuf};
+
+use anyhow::{Context as _, Result};
+use oxc_resolver::{ResolveError, ResolveOptions, Resolver, TsconfigDiscovery};
+use rayon::prelude::*;
+use serde_json::Value as Json;
+
+use self::config::{KnipConfig, Scope, matches_name};
+use self::parse::{ExportKind, Module, ReExportKind};
+use self::plugins::Plugin;
+use super::glob::{Patterns, base_dir};
+use super::report::{Issue, Kind, Position};
+
+const DEFAULT_EXTENSIONS: &str = "{js,mjs,cjs,jsx,ts,tsx,mts,cts}";
+const IGNORED_DEPENDENCIES: &[&str] = &["knip", "typescript"];
+const RUNTIMES: &[&str] = &["node", "bun", "deno"];
+const DEFINITELY_TYPED_IGNORED: &[&str] = &["node", "bun", "jest"];
+
+#[derive(Debug, Clone, Default)]
+#[expect(clippy::struct_excessive_bools, reason = "independent CLI flags")]
+pub(crate) struct Options {
+    pub(crate) config: Option<PathBuf>,
+    pub(crate) production: bool,
+    pub(crate) strict: bool,
+    pub(crate) include_entry_exports: bool,
+    pub(crate) workspace: Option<String>,
+    pub(crate) include: Vec<String>,
+    pub(crate) exclude: Vec<String>,
+    pub(crate) only_dependencies: bool,
+    pub(crate) only_exports: bool,
+    pub(crate) only_files: bool,
+}
+
+#[derive(Debug, Default)]
+pub(crate) struct Analysis {
+    pub(crate) issues: Vec<Issue>,
+    pub(crate) fixes: fix::Plan,
+    pub(crate) files: usize,
+    pub(crate) workspaces: usize,
+}
+
+#[derive(Debug, Default)]
+struct Ws {
+    name: String,
+    rel: String,
+    dir: PathBuf,
+    manifest: Json,
+    manifest_text: String,
+    deps: Vec<String>,
+    dev: Vec<String>,
+    peer: BTreeSet<String>,
+    optional_peer: BTreeSet<String>,
+    all: BTreeSet<String>,
+    engines: BTreeSet<String>,
+    private: bool,
+    scope: Scope,
+    plugins: Vec<Plugin>,
+    ancestors: Vec<usize>,
+    referenced: BTreeSet<String>,
+    binaries: BTreeMap<String, BTreeSet<String>>,
+    hosts: BTreeMap<String, BTreeSet<String>>,
+    has_types: BTreeSet<String>,
+    entry: Patterns,
+    project: Patterns,
+    ignore: Patterns,
+}
+
+pub(crate) fn package_name(specifier: &str) -> Option<String> {
+    let specifier = specifier.strip_prefix("npm:").unwrap_or(specifier);
+    if specifier.is_empty()
+        || specifier.starts_with(['.', '/', '#', '~', '$'])
+        || specifier.contains(':')
+    {
+        return None;
+    }
+    let mut parts = specifier.split('/');
+    let first = parts.next()?;
+    let valid = |s: &str| {
+        !s.is_empty()
+            && s.chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '.' | '_'))
+            && !s.starts_with('.')
+    };
+    if let Some(scope) = first.strip_prefix('@') {
+        let name = parts.next()?;
+        (valid(scope) && valid(name)).then(|| format!("@{scope}/{name}"))
+    } else {
+        valid(first).then(|| first.to_owned())
+    }
+}
+
+fn types_package(name: &str) -> String {
+    match name.strip_prefix('@').and_then(|s| s.split_once('/')) {
+        Some((scope, rest)) => format!("@types/{scope}__{rest}"),
+        None => format!("@types/{name}"),
+    }
+}
+
+fn from_types_package(name: &str) -> Option<String> {
+    let typed = name.strip_prefix("@types/")?;
+    Some(match typed.split_once("__") {
+        Some((scope, rest)) => format!("@{scope}/{rest}"),
+        None => typed.to_owned(),
+    })
+}
+
+fn is_builtin(specifier: &str) -> bool {
+    if specifier.starts_with("node:") {
+        return true;
+    }
+    let name = specifier.split('/').next().unwrap_or(specifier);
+    NODE_BUILTINS.contains(&name)
+}
+
+const NODE_BUILTINS: &[&str] = &[
+    "assert",
+    "async_hooks",
+    "buffer",
+    "child_process",
+    "cluster",
+    "console",
+    "constants",
+    "crypto",
+    "dgram",
+    "diagnostics_channel",
+    "dns",
+    "domain",
+    "events",
+    "fs",
+    "http",
+    "http2",
+    "https",
+    "inspector",
+    "module",
+    "net",
+    "os",
+    "path",
+    "perf_hooks",
+    "process",
+    "punycode",
+    "querystring",
+    "readline",
+    "repl",
+    "stream",
+    "string_decoder",
+    "sys",
+    "timers",
+    "tls",
+    "trace_events",
+    "tty",
+    "url",
+    "util",
+    "v8",
+    "vm",
+    "wasi",
+    "worker_threads",
+    "zlib",
+];
+
+fn names(value: Option<&Json>) -> Vec<String> {
+    value
+        .and_then(Json::as_object)
+        .map_or_default(|m| m.keys().cloned().collect())
+}
+
+fn rel_path(root: &Path, path: &Path) -> String {
+    path.strip_prefix(root)
+        .unwrap_or(path)
+        .to_string_lossy()
+        .replace('\\', "/")
+}
+
+fn find_manifest(start: &Path, root: &Path, package: &str) -> Option<Json> {
+    let mut dir = Some(start);
+    while let Some(current) = dir {
+        let path = current
+            .join("node_modules")
+            .join(package)
+            .join("package.json");
+        if let Ok(text) = std::fs::read_to_string(&path) {
+            return serde_json::from_str(&text).ok();
+        }
+        if current == root {
+            break;
+        }
+        dir = current.parent();
+    }
+    None
+}
+
+fn package_location(text: &str, section: &str, name: &str) -> Option<Position> {
+    let key = format!("\"{section}\"");
+    let start = text.find(&key)?;
+    let open = start + text.get(start..)?.find('{')?;
+    let mut depth = 0_usize;
+    let mut end = open;
+    for (index, ch) in text.get(open..)?.char_indices() {
+        match ch {
+            '{' => depth += 1,
+            '}' => {
+                depth = depth.saturating_sub(1);
+                if depth == 0 {
+                    end = open + index;
+                    break;
+                }
+            }
+            _ => {}
+        }
+    }
+    let body = text.get(open..end)?;
+    let needle = format!("\"{name}\"");
+    let pos = open + body.find(&needle)? + 1;
+    let before = text.get(..pos)?;
+    let line = before.matches('\n').count() + 1;
+    let col = pos - before.rfind('\n').map_or(0, |i| i + 1) + 1;
+    Some(Position { line, col, pos })
+}
+
+fn collect_strings(value: &Json, out: &mut Vec<String>) {
+    match value {
+        Json::String(s) => out.push(s.clone()),
+        Json::Array(items) => items.iter().for_each(|v| collect_strings(v, out)),
+        Json::Object(map) => {
+            for (k, v) in map {
+                out.push(k.clone());
+                collect_strings(v, out);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn manifest_entries(manifest: &Json) -> Vec<String> {
+    let mut out = Vec::new();
+    for key in [
+        "main", "module", "browser", "source", "types", "typings", "svelte",
+    ] {
+        if let Some(Json::String(s)) = manifest.get(key) {
+            out.push(s.clone());
+        }
+    }
+    match manifest.get("bin") {
+        Some(Json::String(s)) => out.push(s.clone()),
+        Some(Json::Object(map)) => {
+            out.extend(map.values().filter_map(|v| v.as_str().map(str::to_owned)));
+        }
+        _ => {}
+    }
+    if let Some(exports) = manifest.get("exports") {
+        let mut strings = Vec::new();
+        exports_strings(exports, &mut strings);
+        out.extend(strings);
+    }
+    out
+}
+
+fn exports_strings(value: &Json, out: &mut Vec<String>) {
+    match value {
+        Json::String(s) => out.push(s.clone()),
+        Json::Array(items) => items.iter().for_each(|v| exports_strings(v, out)),
+        Json::Object(map) => map.values().for_each(|v| exports_strings(v, out)),
+        _ => {}
+    }
+}
+
+fn source_candidates(dir: &Path, entry: &str) -> Vec<PathBuf> {
+    let entry = entry.strip_prefix("./").unwrap_or(entry);
+    let direct = dir.join(entry);
+    if direct.is_file() {
+        return vec![direct];
+    }
+    let mut out = Vec::new();
+    let stem = entry
+        .trim_end_matches(".d.ts")
+        .trim_end_matches(".d.mts")
+        .trim_end_matches(".d.cts");
+    let stem = [".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx"]
+        .iter()
+        .find_map(|ext| stem.strip_suffix(ext))
+        .unwrap_or(stem);
+    let mut stems = vec![stem.to_owned()];
+    for build in ["dist/", "build/", "lib/", "out/", "esm/", "cjs/"] {
+        if let Some(rest) = stem.strip_prefix(build) {
+            stems.push(format!("src/{rest}"));
+            stems.push(rest.to_owned());
+            for sub in ["esm/", "cjs/", "src/", "types/"] {
+                if let Some(rest) = rest.strip_prefix(sub) {
+                    stems.push(format!("src/{rest}"));
+                }
+            }
+        }
+    }
+    for stem in stems {
+        for ext in ["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"] {
+            let path = dir.join(format!("{stem}.{ext}"));
+            if path.is_file() {
+                out.push(path);
+                return out;
+            }
+        }
+        for index in ["index.ts", "index.tsx", "index.js"] {
+            let path = dir.join(&stem).join(index);
+            if path.is_file() {
+                out.push(path);
+                return out;
+            }
+        }
+    }
+    out
+}
+
+#[derive(Debug, Clone)]
+enum Target {
+    File(usize),
+    External { package: String, resolved: bool },
+    Unresolved,
+    Skip,
+}
+
+#[derive(Debug)]
+struct Node {
+    path: PathBuf,
+    rel: String,
+    ws: Option<usize>,
+    module: Module,
+    import_targets: Vec<Target>,
+    reexport_targets: Vec<Target>,
+}
+
+#[derive(Debug, Default, Clone)]
+struct Used {
+    all: bool,
+    namespace_all: bool,
+    names: HashMap<String, Option<BTreeSet<String>>>,
+    namespaces: BTreeSet<String>,
+}
+
+struct Graph<'r> {
+    root: PathBuf,
+    resolvers: [&'r Resolver; 2],
+    nodes: Vec<Node>,
+    index: HashMap<PathBuf, usize>,
+    workspace_dirs: Vec<(PathBuf, usize)>,
+    workspace_names: HashMap<String, usize>,
+    workspace_paths: Vec<PathBuf>,
+    string_files: HashSet<PathBuf>,
+}
+
+impl std::fmt::Debug for Graph<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Graph")
+            .field("nodes", &self.nodes.len())
+            .finish_non_exhaustive()
+    }
+}
+
+fn is_script(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| parse::SCRIPT_EXTENSIONS.contains(&e))
+}
+
+impl Graph<'_> {
+    fn owner(&self, path: &Path) -> Option<usize> {
+        self.workspace_dirs
+            .iter()
+            .find(|(dir, _)| path.starts_with(dir))
+            .map(|(_, ws)| *ws)
+    }
+
+    fn resolve(&self, from: &Path, specifier: &str) -> Result<PathBuf, bool> {
+        let clean = specifier.split(['?', '#']).next().unwrap_or(specifier);
+        let clean = if clean.is_empty() { specifier } else { clean };
+        let mut builtin = false;
+        for resolver in self.resolvers {
+            match resolver.resolve_file(from, clean) {
+                Ok(resolution) => return Ok(resolution.into_path_buf()),
+                Err(ResolveError::Builtin { .. }) => builtin = true,
+                Err(_) => {}
+            }
+        }
+        if builtin {
+            return Err(true);
+        }
+        if let Some(name) = package_name(clean)
+            && let Some(ws) = self.workspace_names.get(&name)
+            && let Some(dir) = self.workspace_paths.get(*ws)
+        {
+            let sub = clean
+                .get(name.len()..)
+                .unwrap_or("")
+                .trim_start_matches('/');
+            if sub.is_empty() {
+                let manifest = std::fs::read_to_string(dir.join("package.json"))
+                    .ok()
+                    .and_then(|t| serde_json::from_str::<Json>(&t).ok())
+                    .unwrap_or(Json::Null);
+                for entry in manifest_entries(&manifest) {
+                    if let Some(found) = source_candidates(dir, &entry).into_iter().next() {
+                        return Ok(found);
+                    }
+                }
+                if let Some(found) = source_candidates(dir, "src/index.ts").into_iter().next() {
+                    return Ok(found);
+                }
+            } else if let Ok(found) = self.resolvers[1].resolve(dir, &format!("./{sub}")) {
+                return Ok(found.into_path_buf());
+            } else if let Some(found) = source_candidates(dir, sub).into_iter().next() {
+                return Ok(found);
+            }
+        }
+        Err(false)
+    }
+
+    fn target(&self, from: &Path, specifier: &str) -> (Target, Option<PathBuf>) {
+        if specifier.is_empty() {
+            return (Target::Skip, None);
+        }
+        if let Some((scheme, _)) = specifier.split_once(':')
+            && scheme != "node"
+            && scheme != "npm"
+            && !scheme.contains('/')
+        {
+            return (Target::Skip, None);
+        }
+        match self.resolve(from, specifier) {
+            Ok(path) => {
+                let in_modules = path.components().any(|c| c.as_os_str() == "node_modules");
+                if !in_modules && path.starts_with(&self.root) {
+                    if is_script(&path) {
+                        return (Target::Skip, Some(path));
+                    }
+                    return (Target::Skip, None);
+                }
+                package_name(specifier).map_or((Target::Skip, None), |package| {
+                    (
+                        Target::External {
+                            package,
+                            resolved: true,
+                        },
+                        None,
+                    )
+                })
+            }
+            Err(true) => (Target::Skip, None),
+            Err(false) => {
+                if is_builtin(specifier) {
+                    return (Target::Skip, None);
+                }
+                match package_name(specifier) {
+                    Some(package)
+                        if !specifier.starts_with('@') || !specifier.starts_with("@/") =>
+                    {
+                        (
+                            Target::External {
+                                package,
+                                resolved: false,
+                            },
+                            None,
+                        )
+                    }
+                    _ => (Target::Unresolved, None),
+                }
+            }
+        }
+    }
+
+    fn build(&mut self, entries: &BTreeSet<PathBuf>) {
+        let mut frontier: Vec<PathBuf> = entries
+            .iter()
+            .filter(|p| p.is_file() && !self.index.contains_key(*p))
+            .cloned()
+            .collect();
+        for path in &frontier {
+            let index = self.nodes.len();
+            _ = self.index.insert(path.clone(), index);
+            self.nodes.push(Node {
+                path: path.clone(),
+                rel: rel_path(&self.root, path),
+                ws: self.owner(path),
+                module: Module::default(),
+                import_targets: Vec::new(),
+                reexport_targets: Vec::new(),
+            });
+        }
+        while !frontier.is_empty() {
+            let parsed: Vec<Parsed> = frontier
+                .par_iter()
+                .map(|path| {
+                    let source = std::fs::read_to_string(path).unwrap_or_default();
+                    let module = if is_script(path) {
+                        parse::parse(path, &source, self.string_files.contains(path))
+                    } else {
+                        Module::default()
+                    };
+                    let imports = module
+                        .imports
+                        .iter()
+                        .map(|i| self.target(path, &i.specifier))
+                        .collect();
+                    let reexports = module
+                        .reexports
+                        .iter()
+                        .map(|r| self.target(path, &r.specifier))
+                        .collect();
+                    (path.clone(), module, imports, reexports)
+                })
+                .collect();
+            let mut next = Vec::new();
+            for (path, module, imports, reexports) in parsed {
+                let mut link = |(target, file): (Target, Option<PathBuf>)| -> Target {
+                    let Some(file) = file else {
+                        return target;
+                    };
+                    if let Some(index) = self.index.get(&file) {
+                        return Target::File(*index);
+                    }
+                    let index = self.nodes.len();
+                    _ = self.index.insert(file.clone(), index);
+                    self.nodes.push(Node {
+                        rel: rel_path(&self.root, &file),
+                        ws: self.owner(&file),
+                        path: file.clone(),
+                        module: Module::default(),
+                        import_targets: Vec::new(),
+                        reexport_targets: Vec::new(),
+                    });
+                    next.push(file);
+                    Target::File(index)
+                };
+                let import_targets: Vec<Target> = imports.into_iter().map(&mut link).collect();
+                let reexport_targets: Vec<Target> = reexports.into_iter().map(&mut link).collect();
+                if let Some(node) = self.index.get(&path).and_then(|i| self.nodes.get_mut(*i)) {
+                    node.module = module;
+                    node.import_targets = import_targets;
+                    node.reexport_targets = reexport_targets;
+                }
+            }
+            frontier = next;
+        }
+    }
+}
+
+struct Marker<'g> {
+    nodes: &'g [Node],
+    used: Vec<Used>,
+    seen: HashSet<(usize, String)>,
+    seen_all: HashSet<usize>,
+}
+
+impl Marker<'_> {
+    fn mark(
+        &mut self,
+        file: usize,
+        name: &str,
+        members: Option<&BTreeSet<String>>,
+        namespace: Option<&str>,
+    ) {
+        if !self.seen.insert((file, format!("{name}\0{members:?}"))) {
+            return;
+        }
+        let Some(node) = self.nodes.get(file) else {
+            return;
+        };
+        if let Some(used) = self.used.get_mut(file) {
+            if let Some(ns) = namespace {
+                _ = used.namespaces.insert(ns.to_owned());
+            }
+            let slot = used
+                .names
+                .entry(name.to_owned())
+                .or_insert_with(|| Some(BTreeSet::new()));
+            match (slot.as_mut(), members) {
+                (Some(set), Some(m)) => set.extend(m.iter().cloned()),
+                _ => *slot = None,
+            }
+        }
+        let local = node.module.exports.iter().any(|e| e.name == name);
+        let mut forwarded = false;
+        for (reexport, target) in node.module.reexports.iter().zip(&node.reexport_targets) {
+            let Target::File(to) = target else {
+                continue;
+            };
+            match &reexport.kind {
+                ReExportKind::Named { imported, exported } if exported == name => {
+                    forwarded = true;
+                    let imported = imported.clone();
+                    self.mark(*to, &imported, members, None);
+                }
+                ReExportKind::Namespace { exported } if exported == name => {
+                    forwarded = true;
+                    match members {
+                        Some(m) => {
+                            for member in m.clone() {
+                                self.mark(*to, &member, None, Some(name));
+                            }
+                        }
+                        None => self.mark_all(*to, true),
+                    }
+                }
+                _ => {}
+            }
+        }
+        if !local && !forwarded && name != "default" {
+            let stars: Vec<usize> = node
+                .module
+                .reexports
+                .iter()
+                .zip(&node.reexport_targets)
+                .filter_map(|(r, t)| match (&r.kind, t) {
+                    (ReExportKind::Star, Target::File(to)) => Some(*to),
+                    _ => None,
+                })
+                .collect();
+            for to in stars {
+                self.mark(to, name, members, namespace);
+            }
+        }
+    }
+
+    fn mark_all(&mut self, file: usize, namespace: bool) {
+        if !self.seen_all.insert(file * 2 + usize::from(namespace)) {
+            return;
+        }
+        if let Some(used) = self.used.get_mut(file) {
+            if namespace {
+                used.namespace_all = true;
+            } else {
+                used.all = true;
+            }
+        }
+        let Some(node) = self.nodes.get(file) else {
+            return;
+        };
+        for (reexport, target) in node.module.reexports.iter().zip(&node.reexport_targets) {
+            let Target::File(to) = target else {
+                continue;
+            };
+            match &reexport.kind {
+                ReExportKind::Named { imported, .. } => {
+                    let imported = imported.clone();
+                    self.mark(*to, &imported, None, None);
+                }
+                ReExportKind::Star | ReExportKind::Namespace { .. } => {
+                    self.mark_all(*to, namespace);
+                }
+            }
+        }
+    }
+}
+
+fn discover_workspaces(root: &Path, config: &KnipConfig) -> Vec<Ws> {
+    let mut dirs: Vec<(String, PathBuf)> = vec![(".".to_owned(), root.to_path_buf())];
+    if let Ok(workspace) = crate::workspaces::Workspace::load(root)
+        && workspace.root == root
+    {
+        for package in &workspace.packages {
+            if package.path != "." && package.kinds.iter().any(|k| k.is_js()) {
+                dirs.push((package.path.clone(), workspace.abs(package)));
+            }
+        }
+    }
+    dirs.retain(|(rel, dir)| {
+        dir.join("package.json").is_file()
+            && !config
+                .ignore_workspaces
+                .iter()
+                .any(|p| super::glob::compile(p).is_some_and(|r| r.is_match(rel)))
+    });
+    dirs.sort();
+    dirs.dedup();
+    let mut list: Vec<Ws> = dirs
+        .into_iter()
+        .map(|(rel, dir)| {
+            let manifest_text =
+                std::fs::read_to_string(dir.join("package.json")).unwrap_or_default();
+            let manifest: Json = serde_json::from_str(&manifest_text).unwrap_or(Json::Null);
+            let deps = names(manifest.get("dependencies"));
+            let dev = names(manifest.get("devDependencies"));
+            let peer: BTreeSet<String> = names(manifest.get("peerDependencies"))
+                .into_iter()
+                .collect();
+            let optional = names(manifest.get("optionalDependencies"));
+            let optional_peer: BTreeSet<String> = peer
+                .iter()
+                .filter(|p| {
+                    manifest
+                        .pointer(&format!(
+                            "/peerDependenciesMeta/{}/optional",
+                            p.replace('~', "~0").replace('/', "~1")
+                        ))
+                        .and_then(Json::as_bool)
+                        == Some(true)
+                })
+                .cloned()
+                .collect();
+            let all: BTreeSet<String> = deps
+                .iter()
+                .chain(&dev)
+                .chain(&peer)
+                .chain(&optional)
+                .cloned()
+                .collect();
+            Ws {
+                name: manifest
+                    .get("name")
+                    .and_then(Json::as_str)
+                    .unwrap_or(&rel)
+                    .to_owned(),
+                engines: names(manifest.get("engines")).into_iter().collect(),
+                private: manifest
+                    .get("private")
+                    .and_then(Json::as_bool)
+                    .unwrap_or(false),
+                scope: config.workspace(&rel),
+                rel,
+                dir,
+                manifest,
+                manifest_text,
+                deps: deps.into_iter().chain(optional).collect(),
+                dev,
+                peer,
+                optional_peer,
+                all,
+                ..Ws::default()
+            }
+        })
+        .collect();
+    let dirs: Vec<PathBuf> = list.iter().map(|w| w.dir.clone()).collect();
+    for ws in &mut list {
+        let mut ancestors: Vec<usize> = dirs
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| **d != ws.dir && ws.dir.starts_with(d))
+            .map(|(i, _)| i)
+            .collect();
+        ancestors
+            .sort_by_key(|i| std::cmp::Reverse(dirs.get(*i).map_or(0, |d| d.as_os_str().len())));
+        ws.ancestors = ancestors;
+    }
+    list
+}
+
+fn install_metadata(ws: &mut Ws, root: &Path, production: bool) {
+    let packages: Vec<String> = ws
+        .deps
+        .iter()
+        .chain(&ws.peer)
+        .chain(if production { [].iter() } else { ws.dev.iter() })
+        .cloned()
+        .collect();
+    for package in packages {
+        let Some(manifest) = find_manifest(&ws.dir, root, &package) else {
+            continue;
+        };
+        match manifest.get("bin") {
+            Some(Json::String(_)) => {
+                let name = package.rsplit('/').next().unwrap_or(&package).to_owned();
+                _ = ws.binaries.entry(name).or_default().insert(package.clone());
+            }
+            Some(Json::Object(map)) => {
+                for key in map.keys() {
+                    let name = key.rsplit('/').next().unwrap_or(key).to_owned();
+                    _ = ws.binaries.entry(name).or_default().insert(package.clone());
+                }
+            }
+            _ => {}
+        }
+        for peer in names(manifest.get("peerDependencies")) {
+            _ = ws.hosts.entry(peer).or_default().insert(package.clone());
+        }
+        if !package.starts_with("@types/")
+            && (manifest.get("types").is_some() || manifest.get("typings").is_some())
+        {
+            _ = ws.has_types.insert(package);
+        }
+    }
+}
+
+fn expand(patterns: &[String], production: bool) -> Vec<String> {
+    patterns
+        .iter()
+        .filter_map(|p| match p.strip_suffix('!') {
+            Some(stripped) => Some(stripped.to_owned()),
+            None if production => None,
+            None => Some(p.clone()),
+        })
+        .collect()
+}
+
+fn project_files(root: &Path, skip_dirs: &[PathBuf]) -> Vec<PathBuf> {
+    let walker = ignore::WalkBuilder::new(root)
+        .hidden(false)
+        .git_ignore(true)
+        .git_global(false)
+        .git_exclude(true)
+        .require_git(false)
+        .parents(true)
+        .filter_entry(|e| {
+            let name = e.file_name();
+            name != "node_modules" && name != ".git"
+        })
+        .build_parallel();
+    let (tx, rx) = crossbeam_channel::unbounded();
+    walker.run(|| {
+        let tx = tx.clone();
+        Box::new(move |entry| {
+            if let Ok(entry) = entry
+                && entry.file_type().is_some_and(|t| !t.is_dir())
+                && is_script(entry.path())
+            {
+                drop(tx.send(entry.into_path()));
+            }
+            ignore::WalkState::Continue
+        })
+    });
+    drop(tx);
+    let mut files: Vec<PathBuf> = rx
+        .into_iter()
+        .filter(|p| !skip_dirs.iter().any(|d| p.starts_with(d)))
+        .collect();
+    files.sort();
+    files
+}
+
+fn implied_dependencies(plugin: &str, text: &str) -> Vec<String> {
+    match plugin {
+        "postcss" if text.contains("tailwindcss") => vec!["postcss".to_owned()],
+        "vitest" | "vite" if text.contains("coverage") => {
+            let provider = if text.contains("istanbul") {
+                "istanbul"
+            } else {
+                "v8"
+            };
+            vec![format!("@vitest/coverage-{provider}")]
+        }
+        _ => Vec::new(),
+    }
+}
+
+fn css_dependencies(dir: &Path) -> Vec<String> {
+    let Ok(regex) = regex::Regex::new(
+        r#"@(?:import|plugin|config|reference)\s+(?:url\()?["']([^"'.~/][^"']*)["']"#,
+    ) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    let walker = ignore::WalkBuilder::new(dir)
+        .filter_entry(|e| e.file_name() != "node_modules")
+        .build();
+    for entry in walker.flatten() {
+        let path = entry.path();
+        if path
+            .extension()
+            .is_some_and(|e| e == "css" || e == "scss" || e == "pcss")
+            && let Ok(text) = std::fs::read_to_string(path)
+        {
+            out.extend(
+                regex
+                    .captures_iter(&text)
+                    .filter_map(|c| c.get(1))
+                    .filter_map(|m| package_name(m.as_str())),
+            );
+        }
+    }
+    out
+}
+
+fn config_matches(dir: &Path, patterns: &[String]) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let mut walk_needed = Vec::new();
+    for pattern in patterns {
+        if pattern == "package.json" {
+            continue;
+        }
+        let base = base_dir(pattern);
+        if base == pattern.strip_prefix("./").unwrap_or(pattern) {
+            let path = dir.join(base);
+            if path.is_file() {
+                out.push(path);
+            }
+        } else {
+            walk_needed.push(pattern.clone());
+        }
+    }
+    if !walk_needed.is_empty() {
+        let set = Patterns::new(&walk_needed);
+        let deep = walk_needed.iter().any(|p| p.contains("**"));
+        let walker = ignore::WalkBuilder::new(dir)
+            .hidden(false)
+            .max_depth(if deep { None } else { Some(4) })
+            .filter_entry(|e| e.file_name() != "node_modules" && e.file_name() != ".git")
+            .build();
+        for entry in walker.flatten() {
+            if entry.file_type().is_some_and(|t| !t.is_dir()) {
+                let rel = rel_path(dir, entry.path());
+                if set.matches(&rel) {
+                    out.push(entry.into_path());
+                }
+            }
+        }
+    }
+    out
+}
+
+fn tokens(text: &str) -> Vec<String> {
+    text.split(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '@' | '/' | '.' | '-' | '_')))
+        .filter(|t| !t.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+fn workflow_scripts(root: &Path) -> Vec<String> {
+    let mut out = Vec::new();
+    let Ok(read) = std::fs::read_dir(root.join(".github/workflows")) else {
+        return out;
+    };
+    for entry in read.flatten() {
+        let path = entry.path();
+        if !path.extension().is_some_and(|e| e == "yml" || e == "yaml") {
+            continue;
+        }
+        let Ok(text) = std::fs::read_to_string(&path) else {
+            continue;
+        };
+        let Ok(value) = serde_yaml_ng::from_str::<serde_yaml_ng::Value>(&text) else {
+            continue;
+        };
+        yaml_runs(&value, &mut out);
+    }
+    out
+}
+
+fn yaml_runs(value: &serde_yaml_ng::Value, out: &mut Vec<String>) {
+    match value {
+        serde_yaml_ng::Value::Mapping(map) => {
+            for (k, v) in map {
+                if k.as_str() == Some("run")
+                    && let Some(s) = v.as_str()
+                {
+                    out.push(s.to_owned());
+                } else {
+                    yaml_runs(v, out);
+                }
+            }
+        }
+        serde_yaml_ng::Value::Sequence(items) => items.iter().for_each(|v| yaml_runs(v, out)),
+        _ => {}
+    }
+}
+
+fn hook_scripts(root: &Path) -> Vec<String> {
+    let mut out = Vec::new();
+    if let Ok(read) = std::fs::read_dir(root.join(".husky")) {
+        for entry in read.flatten() {
+            if entry.file_type().is_ok_and(|t| !t.is_dir())
+                && let Ok(text) = std::fs::read_to_string(entry.path())
+            {
+                out.push(text);
+            }
+        }
+    }
+    for name in [
+        "lefthook.yml",
+        "lefthook.yaml",
+        ".lefthook.yml",
+        "lefthook-local.yml",
+    ] {
+        if let Ok(text) = std::fs::read_to_string(root.join(name))
+            && let Ok(value) = serde_yaml_ng::from_str::<serde_yaml_ng::Value>(&text)
+        {
+            yaml_runs(&value, &mut out);
+        }
+    }
+    out
+}
+
+type Parsed = (
+    PathBuf,
+    Module,
+    Vec<(Target, Option<PathBuf>)>,
+    Vec<(Target, Option<PathBuf>)>,
+);
+
+#[expect(
+    clippy::case_sensitive_file_extension_comparisons,
+    reason = "tsconfig names are lowercase by convention"
+)]
+fn tsconfig_refs(dir: &Path) -> Vec<String> {
+    let mut out = Vec::new();
+    let Ok(read) = std::fs::read_dir(dir) else {
+        return out;
+    };
+    for entry in read.flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !(name.starts_with("tsconfig") || name.starts_with("jsconfig"))
+            || !name.ends_with(".json")
+        {
+            continue;
+        }
+        let Ok(text) = std::fs::read_to_string(entry.path()) else {
+            continue;
+        };
+        let Ok(value) = json5::from_str::<Json>(&text) else {
+            continue;
+        };
+        match value.get("extends") {
+            Some(Json::String(s)) => out.push(s.clone()),
+            Some(Json::Array(items)) => {
+                out.extend(items.iter().filter_map(|v| v.as_str().map(str::to_owned)));
+            }
+            _ => {}
+        }
+        let options = value.get("compilerOptions");
+        if let Some(Json::Array(types)) = options.and_then(|o| o.get("types")) {
+            for t in types.iter().filter_map(Json::as_str) {
+                out.push(t.to_owned());
+                out.push(types_package(t.split('/').next().unwrap_or(t)));
+            }
+        }
+        if let Some(Json::String(source)) = options.and_then(|o| o.get("jsxImportSource")) {
+            out.push(source.clone());
+        }
+        if let Some(Json::Array(plugins)) = options.and_then(|o| o.get("plugins")) {
+            out.extend(
+                plugins
+                    .iter()
+                    .filter_map(|p| p.get("name").and_then(Json::as_str).map(str::to_owned)),
+            );
+        }
+    }
+    out
+}
+
+fn candidates(value: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let value = value.trim();
+    if value.is_empty() || value.len() > 214 || value.contains(' ') {
+        return out;
+    }
+    if let Some(name) = package_name(value) {
+        out.push(name);
+    }
+    let name = value.strip_prefix("plugin:").unwrap_or(value);
+    let name = name.split(['/', ':']).next().unwrap_or(name);
+    if value.starts_with('@') {
+        if let Some((scope, rest)) = value.split_once('/') {
+            let rest = rest.split('/').next().unwrap_or(rest);
+            for prefix in [
+                "eslint-config-",
+                "eslint-plugin-",
+                "prettier-plugin-",
+                "stylelint-config-",
+                "babel-plugin-",
+                "babel-preset-",
+            ] {
+                out.push(format!("{scope}/{prefix}{rest}"));
+            }
+        }
+        if let Some(scope) = value.split('/').next() {
+            out.push(format!("{scope}/eslint-config"));
+            out.push(format!("{scope}/eslint-plugin"));
+        }
+    } else if !name.is_empty() {
+        for prefix in [
+            "eslint-config-",
+            "eslint-plugin-",
+            "prettier-plugin-",
+            "stylelint-config-",
+            "babel-plugin-",
+            "babel-preset-",
+            "@babel/plugin-",
+            "@babel/preset-",
+            "postcss-",
+            "@commitlint/config-",
+            "remark-",
+            "rehype-",
+        ] {
+            out.push(format!("{prefix}{name}"));
+        }
+    }
+    out
+}
+
+struct Deputy<'w> {
+    workspaces: &'w mut [Ws],
+    names: BTreeSet<String>,
+    strict: bool,
+}
+
+impl Deputy<'_> {
+    fn chain(&self, ws: usize) -> Vec<usize> {
+        let mut chain = vec![ws];
+        if !self.strict
+            && let Some(w) = self.workspaces.get(ws)
+        {
+            chain.extend(w.ancestors.iter().copied());
+        }
+        chain
+    }
+
+    fn listed(&self, ws: usize, package: &str) -> bool {
+        self.workspaces
+            .get(ws)
+            .is_some_and(|w| w.all.contains(package))
+    }
+
+    fn reference(&mut self, ws: usize, package: &str) {
+        if let Some(w) = self.workspaces.get_mut(ws) {
+            _ = w.referenced.insert(package.to_owned());
+        }
+    }
+
+    fn soft(&mut self, ws: usize, package: &str) {
+        let chain = self.chain(ws);
+        if let Some(found) = chain.iter().find(|w| self.listed(**w, package)) {
+            self.reference(*found, package);
+        }
+    }
+
+    fn external(
+        &mut self,
+        ws: usize,
+        package: &str,
+        specifier: &str,
+        type_only: bool,
+        resolved: bool,
+    ) -> bool {
+        if is_builtin(specifier) || RUNTIMES.contains(&package) {
+            return true;
+        }
+        let Some(w) = self.workspaces.get(ws) else {
+            return true;
+        };
+        if w.name == package {
+            return true;
+        }
+        let chain = self.chain(ws);
+        let closest = chain.iter().copied().find(|c| self.listed(*c, package));
+        let types = (!package.starts_with("@types/")).then(|| types_package(package));
+        let closest_types = types
+            .as_ref()
+            .and_then(|t| chain.iter().copied().find(|c| self.listed(*c, t)));
+        if let (Some(ct), Some(t)) = (closest_types, &types)
+            && !self
+                .workspaces
+                .get(ct)
+                .is_some_and(|w| w.has_types.contains(package))
+        {
+            self.reference(ct, t);
+        }
+        if let Some(c) = closest {
+            self.reference(c, package);
+            return true;
+        }
+        if closest_types.is_some() && type_only {
+            return true;
+        }
+        let w = self.workspaces.get(ws);
+        if w.is_some_and(|w| w.engines.contains(package)) {
+            return true;
+        }
+        if !self.strict && self.names.contains(package) && w.is_some_and(|w| w.private) {
+            self.reference(ws, package);
+            return true;
+        }
+        if !self.strict && resolved {
+            for c in &chain {
+                let hosted = self.workspaces.get(*c).is_some_and(|w| {
+                    w.hosts
+                        .get(package)
+                        .is_some_and(|hosts| hosts.iter().any(|h| w.all.contains(h)))
+                });
+                if hosted {
+                    self.reference(*c, package);
+                    return true;
+                }
+            }
+        }
+        self.reference(ws, package);
+        false
+    }
+
+    fn binary(&mut self, ws: usize, binary: &str) -> bool {
+        let chain = self.chain(ws);
+        for c in &chain {
+            let packages = self
+                .workspaces
+                .get(*c)
+                .and_then(|w| w.binaries.get(binary))
+                .cloned();
+            if let Some(packages) = packages {
+                for package in packages {
+                    self.reference(*c, &package);
+                }
+                return true;
+            }
+        }
+        false
+    }
+}
+
+fn is_referenced(ws: &Ws, dependency: &str, visited: &mut BTreeSet<String>) -> bool {
+    if ws.referenced.contains(dependency) {
+        return true;
+    }
+    if !visited.insert(dependency.to_owned()) {
+        return false;
+    }
+    if let Some(typed) = from_types_package(dependency) {
+        if DEFINITELY_TYPED_IGNORED.contains(&typed.as_str()) {
+            return true;
+        }
+        if ws.has_types.contains(&typed) {
+            return false;
+        }
+        let hosts: Vec<String> = ws
+            .hosts
+            .get(dependency)
+            .into_iter()
+            .chain(ws.hosts.get(&typed))
+            .flatten()
+            .cloned()
+            .collect();
+        if !hosts.is_empty() {
+            return hosts.iter().any(|h| is_referenced(ws, h, visited));
+        }
+        return ws.referenced.contains(dependency) && ws.referenced.contains(&typed);
+    }
+    let hosts: Vec<String> = ws
+        .hosts
+        .get(dependency)
+        .into_iter()
+        .flatten()
+        .cloned()
+        .collect();
+    hosts.iter().any(|h| is_referenced(ws, h, visited))
+}
+
+fn is_ambient(module: &Module, source: &str) -> bool {
+    (module.imports.is_empty() && module.exports.is_empty() && module.reexports.is_empty())
+        || source.contains("declare global")
+        || source.contains("declare module")
+}
+
+#[expect(clippy::too_many_lines, reason = "the analysis is one pipeline")]
+pub(crate) fn analyze(root: &Path, options: &Options) -> Result<Analysis> {
+    let config = config::load(root, options.config.as_deref())?;
+    let mut workspaces = discover_workspaces(root, &config);
+    if workspaces.is_empty() {
+        return Ok(Analysis::default());
+    }
+    let production = options.production;
+    let root_deps: BTreeSet<String> = workspaces.first().map_or_default(|w| w.all.clone());
+    for (index, ws) in workspaces.iter_mut().enumerate() {
+        install_metadata(ws, root, production);
+        let mut deps = ws.all.clone();
+        if index != 0 {
+            deps.extend(root_deps.iter().cloned());
+        }
+        ws.plugins = plugins::enabled(&deps, &ws.scope.plugins, &ws.dir, root, ws.rel == ".");
+        let mut entry: Vec<String> = ws.scope.entry.clone().map_or_else(
+            || {
+                vec![
+                    format!("{{index,cli,main}}.{DEFAULT_EXTENSIONS}!"),
+                    format!("src/{{index,cli,main}}.{DEFAULT_EXTENSIONS}!"),
+                ]
+            },
+            |e| {
+                e.into_iter()
+                    .map(|p| {
+                        if production {
+                            p
+                        } else {
+                            p.trim_end_matches('!').to_owned()
+                        }
+                    })
+                    .collect()
+            },
+        );
+        if production && ws.scope.entry.is_some() && entry.iter().all(|e| !e.ends_with('!')) {
+            entry = entry.into_iter().map(|e| format!("{e}!")).collect();
+        }
+        let mut entry_patterns = expand(&entry, production);
+        let mut project = ws.scope.project.clone().map_or_else(
+            || vec![format!("**/*.{DEFAULT_EXTENSIONS}")],
+            |p| expand(&p, false),
+        );
+        for plugin in &ws.plugins {
+            entry_patterns.extend(plugin.production.iter().cloned());
+            if !production {
+                entry_patterns.extend(plugin.entry.iter().cloned());
+            }
+            project.extend(plugin.project.iter().cloned());
+            match plugin.name.as_str() {
+                "vue" | "nuxt" => project.push("**/*.vue".to_owned()),
+                "svelte" | "sveltekit" => project.push("**/*.svelte".to_owned()),
+                "astro" => {
+                    project.push("**/*.astro".to_owned());
+                    project.push("**/*.mdx".to_owned());
+                }
+                "mdx" | "next-mdx" | "docusaurus" | "storybook" => {
+                    project.push("**/*.mdx".to_owned());
+                }
+                _ => {}
+            }
+        }
+        ws.entry = Patterns::new(&entry_patterns);
+        ws.project = Patterns::new(&project);
+        ws.ignore = Patterns::new(&ws.scope.ignore);
+    }
+    let root_ignore = if config.workspaces.is_empty() {
+        Patterns::default()
+    } else {
+        Patterns::new(&config.root.ignore)
+    };
+    let mut workspace_dirs: Vec<(PathBuf, usize)> = workspaces
+        .iter()
+        .enumerate()
+        .map(|(i, w)| (w.dir.clone(), i))
+        .collect();
+    workspace_dirs.sort_by_key(|(d, _)| std::cmp::Reverse(d.as_os_str().len()));
+
+    let all_files = project_files(root, &[]);
+    let mut owned: Vec<Vec<(PathBuf, String)>> = vec![Vec::new(); workspaces.len()];
+    for file in all_files {
+        if let Some((dir, ws)) = workspace_dirs.iter().find(|(d, _)| file.starts_with(d))
+            && let Some(list) = owned.get_mut(*ws)
+        {
+            let rel = rel_path(dir, &file);
+            list.push((file, rel));
+        }
+    }
+
+    let mut entries: BTreeSet<PathBuf> = BTreeSet::new();
+    let mut string_files: HashSet<PathBuf> = HashSet::new();
+    let mut config_texts: Vec<(usize, String)> = Vec::new();
+    let mut ws_scripts: Vec<(usize, String, bool)> = Vec::new();
+    let mut project_sets: Vec<BTreeSet<PathBuf>> = vec![BTreeSet::new(); workspaces.len()];
+    for (index, ws) in workspaces.iter().enumerate() {
+        let files = owned.get(index).map_or_default(Vec::as_slice);
+        for (path, rel) in files {
+            if ws.entry.matches(rel) {
+                _ = entries.insert(path.clone());
+            }
+            if ws.project.matches(rel)
+                && let Some(set) = project_sets.get_mut(index)
+            {
+                _ = set.insert(path.clone());
+            }
+        }
+        for entry in manifest_entries(&ws.manifest) {
+            for path in source_candidates(&ws.dir, &entry) {
+                if is_script(&path) {
+                    _ = entries.insert(path);
+                }
+            }
+        }
+        if let Some(Json::Object(scripts)) = ws.manifest.get("scripts") {
+            for (name, script) in scripts {
+                if let Some(script) = script.as_str() {
+                    let prod = matches!(
+                        name.as_str(),
+                        "start" | "build" | "postinstall" | "prepare" | "preinstall" | "install"
+                    );
+                    if !production || prod {
+                        ws_scripts.push((index, script.to_owned(), true));
+                    }
+                }
+            }
+        }
+        for key in ["lint-staged", "nano-staged", "simple-git-hooks"] {
+            if let Some(value) = ws.manifest.get(key) {
+                let mut strings = Vec::new();
+                collect_strings(value, &mut strings);
+                for script in strings {
+                    ws_scripts.push((index, script, true));
+                }
+            }
+        }
+        for key in [
+            "prettier",
+            "eslintConfig",
+            "stylelint",
+            "babel",
+            "jest",
+            "commitlint",
+            "release",
+            "remarkConfig",
+            "ava",
+            "mocha",
+            "c8",
+            "nyc",
+            "xo",
+        ] {
+            if let Some(value) = ws.manifest.get(key) {
+                let mut strings = Vec::new();
+                collect_strings(value, &mut strings);
+                config_texts.push((index, strings.join("\n")));
+            }
+        }
+        for plugin in &ws.plugins {
+            for path in config_matches(&ws.dir, &plugin.config) {
+                if path.file_name().is_some_and(|n| n != "package.json") {
+                    let text = std::fs::read_to_string(&path).unwrap_or_default();
+                    config_texts.extend(
+                        implied_dependencies(&plugin.name, &text)
+                            .into_iter()
+                            .map(|d| (index, d)),
+                    );
+                }
+                if is_script(&path) {
+                    _ = string_files.insert(path.clone());
+                    _ = entries.insert(path);
+                } else if path.file_name().is_some_and(|n| n != "package.json")
+                    && let Ok(text) = std::fs::read_to_string(&path)
+                {
+                    config_texts.push((index, text));
+                }
+            }
+            for pattern in &plugin.entry {
+                let base = base_dir(pattern);
+                if !base.is_empty() && base == pattern.as_str() && !is_script(Path::new(base)) {
+                    let path = ws.dir.join(base);
+                    if let Ok(text) = std::fs::read_to_string(&path) {
+                        config_texts.push((index, text));
+                    }
+                }
+            }
+        }
+        config_texts.extend(css_dependencies(&ws.dir).into_iter().map(|d| (index, d)));
+        for reference in tsconfig_refs(&ws.dir) {
+            config_texts.push((index, reference));
+        }
+        if index == 0 && !production {
+            for script in workflow_scripts(root) {
+                ws_scripts.push((index, script, false));
+            }
+            for script in hook_scripts(root) {
+                ws_scripts.push((index, script, false));
+            }
+        }
+    }
+    let mut parsed_scripts: Vec<(usize, scripts::Parsed, bool)> = Vec::new();
+    for (index, script, report) in ws_scripts {
+        let parsed = scripts::parse(&script);
+        if let Some(ws) = workspaces.get(index) {
+            for file in &parsed.files {
+                for path in source_candidates(&ws.dir, file)
+                    .into_iter()
+                    .chain(source_candidates(root, file))
+                {
+                    if is_script(&path) {
+                        _ = entries.insert(path);
+                        break;
+                    }
+                }
+            }
+        }
+        parsed_scripts.push((index, parsed, report));
+    }
+
+    let primary = resolver(root, &config.root.paths, true);
+    let fallback = resolver(root, &config.root.paths, false);
+    let workspace_names: HashMap<String, usize> = workspaces
+        .iter()
+        .enumerate()
+        .map(|(i, w)| (w.name.clone(), i))
+        .collect();
+    let mut graph = Graph {
+        root: root.to_path_buf(),
+        resolvers: [&primary, &fallback],
+        nodes: Vec::new(),
+        index: HashMap::new(),
+        workspace_dirs,
+        workspace_names,
+        workspace_paths: workspaces.iter().map(|w| w.dir.clone()).collect(),
+        string_files,
+    };
+    graph.build(&entries);
+
+    let entry_index: HashSet<usize> = entries
+        .iter()
+        .filter_map(|p| graph.index.get(p).copied())
+        .collect();
+    let mut marker = Marker {
+        nodes: &graph.nodes,
+        used: vec![Used::default(); graph.nodes.len()],
+        seen: HashSet::new(),
+        seen_all: HashSet::new(),
+    };
+    for (index, node) in graph.nodes.iter().enumerate() {
+        let ws_include = node
+            .ws
+            .and_then(|w| workspaces.get(w))
+            .and_then(|w| w.scope.include_entry_exports)
+            .unwrap_or(options.include_entry_exports);
+        if entry_index.contains(&index) && !ws_include {
+            marker.mark_all(index, false);
+        }
+        for (import, target) in node.module.imports.iter().zip(&node.import_targets) {
+            let Target::File(to) = target else {
+                continue;
+            };
+            if import.all {
+                marker.mark_all(*to, import.namespace.is_some());
+            }
+            for binding in &import.names {
+                marker.mark(
+                    *to,
+                    &binding.name,
+                    binding.members.as_ref(),
+                    import.namespace.as_deref(),
+                );
+            }
+        }
+        for (reexport, target) in node.module.reexports.iter().zip(&node.reexport_targets) {
+            if let (Target::File(to), true) = (target, entry_index.contains(&index) && !ws_include)
+            {
+                match &reexport.kind {
+                    ReExportKind::Named { imported, .. } => {
+                        marker.mark(*to, &imported.clone(), None, None);
+                    }
+                    _ => marker.mark_all(*to, false),
+                }
+            }
+        }
+    }
+    let used = marker.used;
+
+    let mut issues: Vec<Issue> = Vec::new();
+    let mut plan = fix::Plan::default();
+    let ws_of = |node: &Node| node.ws.and_then(|w| workspaces.get(w));
+    let ignored = |node: &Node| {
+        root_ignore.matches(&node.rel)
+            || ws_of(node).is_some_and(|w| w.ignore.matches(&rel_path(&w.dir, &node.path)))
+    };
+
+    let reachable: HashSet<&PathBuf> = graph.nodes.iter().map(|n| &n.path).collect();
+    for (index, set) in project_sets.iter().enumerate() {
+        let Some(ws) = workspaces.get(index) else {
+            continue;
+        };
+        for path in set {
+            if reachable.contains(path) {
+                continue;
+            }
+            let rel = rel_path(root, path);
+            let ws_rel = rel_path(&ws.dir, path);
+            if root_ignore.matches(&rel) || ws.ignore.matches(&ws_rel) {
+                continue;
+            }
+            let name = path.to_string_lossy();
+            if name.ends_with(".d.ts") || name.ends_with(".d.mts") || name.ends_with(".d.cts") {
+                let source = std::fs::read_to_string(path).unwrap_or_default();
+                let module = parse::parse(path, &source, false);
+                if is_ambient(&module, &source) {
+                    continue;
+                }
+            }
+            plan.files.push(path.clone());
+            issues.push(Issue {
+                kind: Kind::Files,
+                file: rel.clone(),
+                name: rel,
+                namespace: None,
+                symbol: None,
+                at: None,
+                group: Vec::new(),
+                warn: false,
+            });
+        }
+    }
+
+    for (index, node) in graph.nodes.iter().enumerate() {
+        let Some(ws) = ws_of(node) else {
+            continue;
+        };
+        if ignored(node) {
+            continue;
+        }
+        let used = used.get(index).cloned().unwrap_or_default();
+        let at = |pos: u32| {
+            let (line, col) = node.module.line_col(pos);
+            Some(Position {
+                line,
+                col,
+                pos: pos as usize,
+            })
+        };
+        let in_file = ws.scope.ignore_exports_used_in_file.unwrap_or(false);
+        let is_entry = entry_index.contains(&index)
+            && !ws
+                .scope
+                .include_entry_exports
+                .unwrap_or(options.include_entry_exports);
+        if !is_entry && !used.all {
+            for export in &node.module.exports {
+                let usage = used.names.get(&export.name);
+                if export.public {
+                    continue;
+                }
+                if let Some(usage) = usage {
+                    if export.kind == ExportKind::Enum {
+                        let members = usage.as_ref();
+                        let local = export
+                            .local
+                            .as_deref()
+                            .and_then(|l| node.module.local.get(l));
+                        if local.is_some_and(|u| u.whole) {
+                            continue;
+                        }
+                        for member in &export.members {
+                            let used_member = members.is_none_or(|m| m.contains(&member.name))
+                                || local.is_some_and(|u| u.members.contains(&member.name))
+                                || matches_name(&ws.scope.ignore_members, &member.name);
+                            if !used_member {
+                                issues.push(Issue {
+                                    kind: Kind::EnumMembers,
+                                    file: node.rel.clone(),
+                                    name: member.name.clone(),
+                                    namespace: Some(export.name.clone()),
+                                    symbol: None,
+                                    at: at(member.pos),
+                                    group: Vec::new(),
+                                    warn: false,
+                                });
+                            }
+                        }
+                    }
+                    continue;
+                }
+                if (in_file || export.kind.is_type())
+                    && export
+                        .local
+                        .as_deref()
+                        .and_then(|l| node.module.local.get(l))
+                        .is_some_and(|u| u.whole || u.typed || !u.members.is_empty())
+                {
+                    continue;
+                }
+                if export
+                    .local
+                    .as_deref()
+                    .and_then(|l| node.module.local.get(l))
+                    .is_some_and(|u| u.typed)
+                {
+                    continue;
+                }
+                let is_type = export.kind.is_type();
+                let (kind, namespace) = if used.namespace_all {
+                    (
+                        if is_type {
+                            Kind::NsTypes
+                        } else {
+                            Kind::NsExports
+                        },
+                        None,
+                    )
+                } else if is_type {
+                    (Kind::Types, used.namespaces.iter().next().cloned())
+                } else {
+                    (Kind::Exports, used.namespaces.iter().next().cloned())
+                };
+                if let Some(range) = export.fix {
+                    plan.exports.push(fix::Removal {
+                        path: node.path.clone(),
+                        kind,
+                        range,
+                    });
+                }
+                issues.push(Issue {
+                    kind,
+                    file: node.rel.clone(),
+                    name: export.name.clone(),
+                    namespace,
+                    symbol: match export.kind {
+                        ExportKind::Unknown => None,
+                        ExportKind::Variable if export.name != "default" => None,
+                        other => Some(other.label()),
+                    },
+                    at: at(export.pos),
+                    group: Vec::new(),
+                    warn: false,
+                });
+            }
+        }
+        if !is_entry && !used.all {
+            for reexport in &node.module.reexports {
+                let exported = match &reexport.kind {
+                    ReExportKind::Named { imported, exported } if imported != exported => exported,
+                    ReExportKind::Namespace { exported } => exported,
+                    ReExportKind::Named { .. } | ReExportKind::Star => continue,
+                };
+                if used.names.contains_key(exported) {
+                    continue;
+                }
+                let kind = match (used.namespace_all, reexport.typed) {
+                    (true, true) => Kind::NsTypes,
+                    (true, false) => Kind::NsExports,
+                    (false, true) => Kind::Types,
+                    (false, false) => Kind::Exports,
+                };
+                issues.push(Issue {
+                    kind,
+                    file: node.rel.clone(),
+                    name: exported.clone(),
+                    namespace: if used.namespace_all {
+                        None
+                    } else {
+                        used.namespaces.iter().next().cloned()
+                    },
+                    symbol: None,
+                    at: at(reexport.at),
+                    group: Vec::new(),
+                    warn: false,
+                });
+            }
+        }
+        let mut by_local: BTreeMap<&str, Vec<&parse::Export>> = BTreeMap::new();
+        for export in &node.module.exports {
+            if let Some(local) = export.local.as_deref() {
+                by_local.entry(local).or_default().push(export);
+            }
+        }
+        for (_, group) in by_local {
+            if group.len() > 1 {
+                let mut group = group;
+                group.sort_by_key(|e| e.pos);
+                issues.push(Issue {
+                    kind: Kind::Duplicates,
+                    file: node.rel.clone(),
+                    name: group
+                        .iter()
+                        .map(|e| e.name.as_str())
+                        .collect::<Vec<_>>()
+                        .join("|"),
+                    namespace: None,
+                    symbol: None,
+                    at: None,
+                    group: group.iter().map(|e| (e.name.clone(), at(e.pos))).collect(),
+                    warn: false,
+                });
+            }
+        }
+        for (import, target) in node.module.imports.iter().zip(&node.import_targets) {
+            if matches!(target, Target::Unresolved)
+                && !matches_name(&ws.scope.ignore_unresolved, &import.specifier)
+            {
+                issues.push(Issue {
+                    kind: Kind::Unresolved,
+                    file: node.rel.clone(),
+                    name: import.specifier.clone(),
+                    namespace: None,
+                    symbol: None,
+                    at: at(import.pos),
+                    group: Vec::new(),
+                    warn: false,
+                });
+            }
+        }
+        for (reexport, target) in node.module.reexports.iter().zip(&node.reexport_targets) {
+            if matches!(target, Target::Unresolved)
+                && !matches_name(&ws.scope.ignore_unresolved, &reexport.specifier)
+            {
+                issues.push(Issue {
+                    kind: Kind::Unresolved,
+                    file: node.rel.clone(),
+                    name: reexport.specifier.clone(),
+                    namespace: None,
+                    symbol: None,
+                    at: at(reexport.pos),
+                    group: Vec::new(),
+                    warn: false,
+                });
+            }
+        }
+    }
+
+    let names: BTreeSet<String> = workspaces.iter().map(|w| w.name.clone()).collect();
+    let mut unlisted: Vec<(usize, Issue)> = Vec::new();
+    let mut unlisted_binaries: Vec<(usize, String)> = Vec::new();
+    {
+        let workspaces_scripts: Vec<BTreeSet<String>> = workspaces
+            .iter()
+            .map(|w| {
+                w.manifest
+                    .get("scripts")
+                    .and_then(Json::as_object)
+                    .map_or_default(|o| o.keys().cloned().collect())
+            })
+            .collect();
+        let mut deputy = Deputy {
+            workspaces: &mut workspaces,
+            names,
+            strict: options.strict,
+        };
+        for node in &graph.nodes {
+            let Some(ws) = node.ws else {
+                continue;
+            };
+            let externals = node
+                .module
+                .imports
+                .iter()
+                .map(|i| (i.specifier.as_str(), i.pos, i.type_only))
+                .zip(&node.import_targets)
+                .chain(
+                    node.module
+                        .reexports
+                        .iter()
+                        .map(|r| (r.specifier.as_str(), r.pos, false))
+                        .zip(&node.reexport_targets),
+                );
+            for ((specifier, pos, type_only), target) in externals {
+                let internal = match target {
+                    Target::External { .. } => None,
+                    _ => package_name(specifier).filter(|name| deputy.names.contains(name)),
+                };
+                let missing = match (target, &internal) {
+                    (Target::External { package, resolved }, _) => (!deputy
+                        .external(ws, package, specifier, type_only, *resolved))
+                    .then(|| package.clone()),
+                    (_, Some(name)) => (!deputy.external(ws, name, specifier, type_only, true))
+                        .then(|| name.clone()),
+                    _ => None,
+                };
+                if let Some(package) = missing {
+                    let (line, col) = node.module.line_col(pos);
+                    unlisted.push((
+                        ws,
+                        Issue {
+                            kind: Kind::Unlisted,
+                            file: node.rel.clone(),
+                            name: package,
+                            namespace: None,
+                            symbol: None,
+                            at: Some(Position {
+                                line,
+                                col,
+                                pos: pos as usize,
+                            }),
+                            group: Vec::new(),
+                            warn: false,
+                        },
+                    ));
+                }
+            }
+            if graph.string_files.contains(&node.path) {
+                for value in &node.module.strings {
+                    for candidate in candidates(value) {
+                        deputy.soft(ws, &candidate);
+                    }
+                }
+            }
+        }
+        for (ws, text) in &config_texts {
+            for token in tokens(text) {
+                for candidate in candidates(&token) {
+                    deputy.soft(*ws, &candidate);
+                }
+            }
+        }
+        for (ws, parsed, report) in &parsed_scripts {
+            for package in &parsed.packages {
+                deputy.soft(*ws, package);
+            }
+            for binary in &parsed.optional_binaries {
+                _ = deputy.binary(*ws, binary);
+                deputy.soft(*ws, binary);
+            }
+            for binary in &parsed.binaries {
+                let is_script_name = workspaces_scripts
+                    .get(*ws)
+                    .is_some_and(|names| names.contains(binary));
+                if is_script_name || deputy.binary(*ws, binary) || !report {
+                    continue;
+                }
+                unlisted_binaries.push((*ws, binary.clone()));
+            }
+        }
+    }
+    for (ws, issue) in unlisted {
+        let Some(w) = workspaces.get(ws) else {
+            continue;
+        };
+        if matches_name(&w.scope.ignore_dependencies, &issue.name) {
+            continue;
+        }
+        issues.push(issue);
+    }
+    let mut seen_binaries = BTreeSet::new();
+    for (ws, binary) in unlisted_binaries {
+        let Some(w) = workspaces.get(ws) else {
+            continue;
+        };
+        if plugins::GLOBAL_BINARIES.contains(&binary)
+            || matches_name(&w.scope.ignore_binaries, &binary)
+            || !seen_binaries.insert((ws, binary.clone()))
+        {
+            continue;
+        }
+        issues.push(Issue {
+            kind: Kind::Binaries,
+            file: rel_path(root, &w.dir.join("package.json")),
+            name: binary,
+            namespace: None,
+            symbol: None,
+            at: None,
+            group: Vec::new(),
+            warn: false,
+        });
+    }
+    for ws in &workspaces {
+        let manifest = rel_path(root, &ws.dir.join("package.json"));
+        let mut production_deps: Vec<&String> = ws.deps.iter().collect();
+        if options.strict {
+            production_deps.extend(ws.peer.iter().filter(|p| !ws.optional_peer.contains(*p)));
+        }
+        for dep in production_deps {
+            if is_referenced(ws, dep, &mut BTreeSet::new())
+                || IGNORED_DEPENDENCIES.contains(&dep.as_str())
+                || matches_name(&ws.scope.ignore_dependencies, dep)
+            {
+                continue;
+            }
+            plan.dependencies.push((
+                ws.dir.join("package.json"),
+                "dependencies".to_owned(),
+                dep.clone(),
+            ));
+            issues.push(Issue {
+                kind: Kind::Dependencies,
+                file: manifest.clone(),
+                name: dep.clone(),
+                namespace: None,
+                symbol: None,
+                at: package_location(&ws.manifest_text, "dependencies", dep)
+                    .or_else(|| package_location(&ws.manifest_text, "optionalDependencies", dep)),
+                group: Vec::new(),
+                warn: false,
+            });
+        }
+        if !production {
+            for dep in &ws.dev {
+                let in_deps = ws.deps.contains(dep);
+                if !in_deps && is_referenced(ws, dep, &mut BTreeSet::new()) {
+                    continue;
+                }
+                if (IGNORED_DEPENDENCIES.contains(&dep.as_str()) && !in_deps)
+                    || matches_name(&ws.scope.ignore_dependencies, dep)
+                {
+                    continue;
+                }
+                plan.dependencies.push((
+                    ws.dir.join("package.json"),
+                    "devDependencies".to_owned(),
+                    dep.clone(),
+                ));
+                issues.push(Issue {
+                    kind: Kind::DevDependencies,
+                    file: manifest.clone(),
+                    name: dep.clone(),
+                    namespace: None,
+                    symbol: None,
+                    at: package_location(&ws.manifest_text, "devDependencies", dep),
+                    group: Vec::new(),
+                    warn: false,
+                });
+            }
+        }
+        for dep in &ws.optional_peer {
+            if ws.referenced.contains(dep) && !ws.deps.contains(dep) && !ws.dev.contains(dep) {
+                issues.push(Issue {
+                    kind: Kind::OptionalPeerDependencies,
+                    file: manifest.clone(),
+                    name: dep.clone(),
+                    namespace: None,
+                    symbol: None,
+                    at: package_location(&ws.manifest_text, "peerDependencies", dep),
+                    group: Vec::new(),
+                    warn: false,
+                });
+            }
+        }
+    }
+
+    let enabled = enabled_kinds(&config, options);
+    if enabled.contains(&Kind::Cycles) {
+        issues.extend(cycles(&graph));
+    }
+    let workspace_filter = options.workspace.as_ref().and_then(|w| {
+        workspaces
+            .iter()
+            .find(|ws| ws.name == *w || ws.rel == *w || ws.rel == w.trim_start_matches("./"))
+            .map(|ws| rel_path(root, &ws.dir))
+    });
+    let ignore_issues: Vec<(Patterns, Vec<String>)> = config
+        .ignore_issues
+        .iter()
+        .map(|(p, t)| (Patterns::new(std::slice::from_ref(p)), t.clone()))
+        .collect();
+    issues.retain(|issue| {
+        enabled.contains(&issue.kind)
+            && workspace_filter
+                .as_ref()
+                .is_none_or(|w| w.is_empty() || issue.file.starts_with(&format!("{w}/")))
+            && !ignore_issues.iter().any(|(p, types)| {
+                p.matches(&issue.file)
+                    && (types.is_empty() || types.iter().any(|t| t == issue.kind.key()))
+            })
+    });
+    for issue in &mut issues {
+        issue.warn = config
+            .rules
+            .get(issue.kind.key())
+            .is_some_and(|l| l == "warn")
+            || (issue.kind == Kind::Cycles && !config.rules.contains_key("cycles"));
+    }
+    plan.retain(&issues);
+    Ok(Analysis {
+        issues,
+        fixes: plan,
+        files: graph.nodes.len(),
+        workspaces: workspaces.len(),
+    })
+}
+
+fn enabled_kinds(config: &KnipConfig, options: &Options) -> BTreeSet<Kind> {
+    let mut include: Vec<String> = config.include.clone();
+    include.extend(options.include.iter().cloned());
+    let mut exclude: Vec<String> = config.exclude.clone();
+    exclude.extend(options.exclude.iter().cloned());
+    if options.only_dependencies {
+        include.extend(
+            [
+                "dependencies",
+                "devDependencies",
+                "optionalPeerDependencies",
+                "unlisted",
+                "binaries",
+                "unresolved",
+            ]
+            .map(str::to_owned),
+        );
+    }
+    if options.only_exports {
+        include.extend(
+            [
+                "exports",
+                "nsExports",
+                "types",
+                "nsTypes",
+                "enumMembers",
+                "namespaceMembers",
+                "duplicates",
+            ]
+            .map(str::to_owned),
+        );
+    }
+    if options.only_files {
+        include.push("files".to_owned());
+    }
+    let mut set: BTreeSet<Kind> = if include.is_empty() {
+        Kind::ALL.into_iter().filter(|k| k.default_on()).collect()
+    } else {
+        let mut set: BTreeSet<Kind> = include.iter().filter_map(|k| Kind::from_key(k)).collect();
+        if include.iter().any(|k| k == "nsExports" || k == "nsTypes") && !options.only_exports {
+            set.extend(Kind::ALL.into_iter().filter(|k| k.default_on()));
+        }
+        set
+    };
+    for key in &exclude {
+        if let Some(kind) = Kind::from_key(key) {
+            _ = set.remove(&kind);
+        }
+    }
+    for (key, level) in &config.rules {
+        if level == "off"
+            && let Some(kind) = Kind::from_key(key)
+        {
+            _ = set.remove(&kind);
+        }
+    }
+    if options.production {
+        _ = set.remove(&Kind::DevDependencies);
+    }
+    set
+}
+
+fn cycles(graph: &Graph<'_>) -> Vec<Issue> {
+    let count = graph.nodes.len();
+    let edges: Vec<Vec<usize>> = graph
+        .nodes
+        .iter()
+        .map(|n| {
+            let mut out: Vec<usize> = n
+                .module
+                .imports
+                .iter()
+                .zip(&n.import_targets)
+                .filter(|(i, _)| !i.type_only)
+                .filter_map(|(_, t)| match t {
+                    Target::File(to) => Some(*to),
+                    _ => None,
+                })
+                .chain(n.reexport_targets.iter().filter_map(|t| match t {
+                    Target::File(to) => Some(*to),
+                    _ => None,
+                }))
+                .collect();
+            out.sort_unstable();
+            out.dedup();
+            out
+        })
+        .collect();
+    let mut index = vec![usize::MAX; count];
+    let mut low = vec![0; count];
+    let mut on_stack = vec![false; count];
+    let mut stack = Vec::new();
+    let mut next = 0;
+    let mut components: Vec<Vec<usize>> = Vec::new();
+    for start in 0..count {
+        if index.get(start) != Some(&usize::MAX) {
+            continue;
+        }
+        let mut work: Vec<(usize, usize)> = vec![(start, 0)];
+        while let Some((v, child)) = work.pop() {
+            if child == 0 {
+                if let Some(slot) = index.get_mut(v) {
+                    *slot = next;
+                }
+                if let Some(slot) = low.get_mut(v) {
+                    *slot = next;
+                }
+                next += 1;
+                stack.push(v);
+                if let Some(slot) = on_stack.get_mut(v) {
+                    *slot = true;
+                }
+            }
+            let neighbours = edges.get(v).map_or_default(Vec::as_slice);
+            if let Some(&w) = neighbours.get(child) {
+                work.push((v, child + 1));
+                if index.get(w) == Some(&usize::MAX) {
+                    work.push((w, 0));
+                } else if on_stack.get(w) == Some(&true) {
+                    let wi = index.get(w).copied().unwrap_or(0);
+                    if let Some(slot) = low.get_mut(v) {
+                        *slot = (*slot).min(wi);
+                    }
+                }
+                continue;
+            }
+            if let Some((parent, _)) = work.last() {
+                let lv = low.get(v).copied().unwrap_or(0);
+                if let Some(slot) = low.get_mut(*parent) {
+                    *slot = (*slot).min(lv);
+                }
+            }
+            if low.get(v) == index.get(v) {
+                let mut component = Vec::new();
+                while let Some(w) = stack.pop() {
+                    if let Some(slot) = on_stack.get_mut(w) {
+                        *slot = false;
+                    }
+                    component.push(w);
+                    if w == v {
+                        break;
+                    }
+                }
+                if component.len() > 1 {
+                    components.push(component);
+                }
+            }
+        }
+    }
+    components
+        .into_iter()
+        .filter_map(|mut component| {
+            component.sort_by_key(|i| graph.nodes.get(*i).map(|n| n.rel.clone()));
+            let first = graph.nodes.get(*component.first()?)?;
+            Some(Issue {
+                kind: Kind::Cycles,
+                file: first.rel.clone(),
+                name: first.rel.clone(),
+                namespace: None,
+                symbol: None,
+                at: None,
+                group: component
+                    .iter()
+                    .filter_map(|i| graph.nodes.get(*i))
+                    .map(|n| (n.rel.clone(), None))
+                    .collect(),
+                warn: true,
+            })
+        })
+        .collect()
+}
+
+fn resolver(root: &Path, paths: &BTreeMap<String, Vec<String>>, types: bool) -> Resolver {
+    let alias = paths
+        .iter()
+        .map(|(key, targets)| {
+            let key = key.trim_end_matches("/*").to_owned();
+            let values = targets
+                .iter()
+                .map(|t| {
+                    oxc_resolver::AliasValue::Path(
+                        root.join(t.trim_end_matches("/*"))
+                            .to_string_lossy()
+                            .into_owned(),
+                    )
+                })
+                .collect();
+            (key, values)
+        })
+        .collect();
+    let mut conditions: Vec<String> = Vec::new();
+    if types {
+        conditions.push("types".to_owned());
+    }
+    conditions.extend(
+        [
+            "development",
+            "import",
+            "require",
+            "node",
+            "module",
+            "browser",
+            "default",
+        ]
+        .map(str::to_owned),
+    );
+    Resolver::new(ResolveOptions {
+        extensions: [
+            ".ts", ".tsx", ".d.ts", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".json", ".vue",
+            ".svelte", ".astro", ".mdx", ".node",
+        ]
+        .map(str::to_owned)
+        .to_vec(),
+        extension_alias: vec![
+            (
+                ".js".into(),
+                vec![
+                    ".ts".into(),
+                    ".tsx".into(),
+                    ".d.ts".into(),
+                    ".js".into(),
+                    ".jsx".into(),
+                ],
+            ),
+            (".jsx".into(), vec![".tsx".into(), ".jsx".into()]),
+            (".mjs".into(), vec![".mts".into(), ".mjs".into()]),
+            (".cjs".into(), vec![".cts".into(), ".cjs".into()]),
+        ],
+        main_fields: if types {
+            vec![
+                "types".into(),
+                "typings".into(),
+                "module".into(),
+                "main".into(),
+            ]
+        } else {
+            vec!["module".into(), "main".into()]
+        },
+        condition_names: conditions,
+        alias,
+        tsconfig: Some(TsconfigDiscovery::Auto),
+        builtin_modules: true,
+        ..ResolveOptions::default()
+    })
+}
+
+pub(crate) fn root_of(start: &Path) -> Result<PathBuf> {
+    let mut dir = Some(start);
+    let mut found = None;
+    while let Some(current) = dir {
+        if current.join("package.json").is_file() {
+            found = Some(current.to_path_buf());
+        }
+        if current.join(".git").exists() {
+            break;
+        }
+        dir = current.parent();
+    }
+    if let Ok(ws) = crate::workspaces::Workspace::load(start)
+        && ws.root.join("package.json").is_file()
+    {
+        return Ok(ws.root);
+    }
+    let mut dir = Some(start);
+    while let Some(current) = dir {
+        if current.join("package.json").is_file() {
+            return Ok(current.to_path_buf());
+        }
+        dir = current.parent();
+    }
+    found.context("no package.json found")
+}
+
+pub(crate) fn plugin_count() -> usize {
+    plugins::count()
+}

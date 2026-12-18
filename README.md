@@ -115,6 +115,18 @@ Settings live under `[i18n]` in `rasp.toml`; see the [translations docs](https:/
 
 See the [web audit docs](https://rasp.pulkit.page/docs/audit/).
 
+## Dead code
+
+`rasp deadcode` finds unused files, exports, types, enum members, dependencies, unlisted packages, binaries and unresolved imports in JavaScript and TypeScript with knip's rules, plugins, config files and JSON output; dead Python code with vulture's rules and confidences plus deptry's DEP001 to DEP004 dependency checks; and unused Rust dependencies like cargo-machete. `--fix` removes unused exports, dependencies and, with `--allow-remove-files`, files.
+
+```sh
+rasp deadcode
+rasp deadcode --lang js --reporter json
+rasp deadcode --lang python --min-confidence 80
+```
+
+See the [dead code docs](https://rasp.pulkit.page/docs/deadcode/).
+
 ## Pipelines and CI
 
 Tasks and pipelines live in `rasp.toml`. A task runs a shell command or a built-in step (`check`, `lint`, `fmt`, `spell`, `loc`, `env`, `schema`), waits for its `deps`, and is restored from a content-hash cache under `.rasp/cache` when its `inputs` have not changed, outputs included. `workspaces = true` runs a task in every monorepo package, `"^build"` depends on the same task in upstream packages, and `--affected` limits a run to changed packages and their dependents.

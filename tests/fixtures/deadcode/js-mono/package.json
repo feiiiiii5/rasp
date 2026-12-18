@@ -1,0 +1,13 @@
+{
+  "name": "mono",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "lint": "eslint .",
+    "build": "turbo run build"
+  },
+  "devDependencies": {
+    "turbo": "2.0.0",
+    "prettier": "3.0.0"
+  }
+}

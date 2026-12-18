@@ -1,0 +1,45 @@
+---
+import Docs from "../../layouts/Docs.astro";
+---
+<Docs title="Dead code" description="Unused files, exports, dependencies and dead code in JavaScript, TypeScript, Python and Rust.">
+  <h1>Dead code</h1>
+  <p class="lead"><code>rasp deadcode</code> finds code and dependencies nothing uses. It follows knip for JavaScript and TypeScript, vulture and deptry for Python, and cargo-machete for Rust, and runs every language found in the project.</p>
+  <pre><code>rasp deadcode
+rasp deadcode --lang js --reporter json
+rasp deadcode --fix --allow-remove-files
+rasp deadcode --lang python --min-confidence 80</code></pre>
+
+  <h2>JavaScript and TypeScript</h2>
+  <p>Files are parsed with oxc and imports are resolved with oxc_resolver, including tsconfig <code>paths</code>, package <code>exports</code> and workspace packages. The output, issue types and JSON shape match knip.</p>
+  <table>
+    <thead><tr><th>Issue</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>files</code></td><td>Project files no entry file reaches</td></tr>
+      <tr><td><code>exports</code>, <code>types</code></td><td>Exports and exported types no other module imports</td></tr>
+      <tr><td><code>nsExports</code>, <code>nsTypes</code></td><td>Unused exports of a module imported as a namespace (off by default)</td></tr>
+      <tr><td><code>enumMembers</code></td><td>Enum members nothing reads</td></tr>
+      <tr><td><code>duplicates</code></td><td>One value exported under several names</td></tr>
+      <tr><td><code>dependencies</code>, <code>devDependencies</code>, <code>optionalPeerDependencies</code></td><td>Listed packages nothing imports or runs</td></tr>
+      <tr><td><code>unlisted</code></td><td>Imported packages missing from package.json</td></tr>
+      <tr><td><code>binaries</code></td><td>Binaries used in scripts that no dependency provides</td></tr>
+      <tr><td><code>unresolved</code></td><td>Imports that resolve to nothing</td></tr>
+    </tbody>
+  </table>
+  <p>Entry files come from package.json <code>main</code>, <code>bin</code> and <code>exports</code>, scripts, <code>index</code>, <code>main</code> and <code>cli</code> files, and the framework plugins knip ships: Next.js, Vite, Vitest, Jest, Astro, Remix, Nuxt, SvelteKit, Storybook, ESLint, Tailwind, Playwright and about 200 more, enabled by the dependencies each workspace lists. Workspaces come from the same detection as <a href="/docs/monorepos/">rasp workspaces</a>.</p>
+  <p>Configuration is read from <code>knip.json</code>, <code>knip.jsonc</code>, <code>.knip.json</code>, <code>knip.ts</code> or the <code>knip</code> key in package.json, so existing knip setups work unchanged: <code>entry</code>, <code>project</code>, <code>ignore</code>, <code>ignoreDependencies</code>, <code>ignoreBinaries</code>, <code>ignoreMembers</code>, <code>workspaces</code>, <code>rules</code>, <code>include</code>, <code>exclude</code> and per-plugin settings. JSDoc <code>@public</code> and <code>@internal</code> tags behave as in knip.</p>
+  <p><code>--production</code> keeps only production entry files and skips devDependencies. <code>--strict</code> checks each workspace in isolation and counts peer dependencies. <code>--fix</code> removes unused export keywords and dependencies; <code>--allow-remove-files</code> also deletes unused files, and <code>--fix-type</code> limits the fixes.</p>
+
+  <h2>Python</h2>
+  <p>Python files are parsed with ruff's parser and checked with vulture's rules and output: unused imports, functions, methods, properties, classes, variables and attributes, plus unreachable code after <code>return</code>, <code>raise</code>, <code>break</code> and <code>continue</code> and under constant conditions. Each result carries vulture's confidence.</p>
+  <pre><code>rasp deadcode --lang python --min-confidence 80
+rasp deadcode --lang python --ignore-names "visit_*" --ignore-decorators "@app.route"
+rasp deadcode --lang python --make-whitelist > whitelist.py
+rasp deadcode --lang python src whitelist.py</code></pre>
+  <p><code># noqa</code> comments, whitelist files, vulture's bundled whitelists and <code>[tool.vulture]</code> in pyproject.toml are honoured. Dependencies are checked like deptry: <code>DEP001</code> imported but missing, <code>DEP002</code> declared but unused, <code>DEP003</code> transitive and <code>DEP004</code> dev dependency used in code. They are read from PEP 621, dependency groups, Poetry, PDM, uv or requirements files, with installed package metadata mapping distributions to modules. <code>--no-deps</code> turns these checks off.</p>
+
+  <h2>Rust</h2>
+  <p>Every crate in the Cargo workspace is scanned for uses of each dependency, the way cargo-machete does it, without nightly or a build. Renamed packages, target-specific tables and <code>[package.metadata.cargo-machete] ignored</code> are supported, and <code>--fix</code> removes the unused entries while keeping the manifest's formatting.</p>
+
+  <h2>Reporters</h2>
+  <p><code>--reporter</code> takes <code>symbols</code> (default), <code>compact</code>, <code>json</code>, <code>markdown</code>, <code>codeclimate</code>, <code>github-actions</code> or <code>whitelist</code>. The command exits with 1 when it finds issues, or more than <code>--max-issues</code>; <code>--no-exit-code</code> always exits with 0.</p>
+</Docs>

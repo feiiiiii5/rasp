@@ -87,6 +87,23 @@ jobs:
           if [ "$ext" = zip ]; then 7z x -y "ruff.$ext" > /dev/null; else tar xzf "ruff.$ext"; fi
           found=$(find "$RUNNER_TEMP/ruff" -name "$exe" -type f | head -n 1)
           echo "RASP_PARITY_RUFF=$found" >> "$GITHUB_ENV"
+      - name: Install knip and vulture for the deadcode parity tests
+        shell: bash
+        env:
+          KNIP_VERSION: 6.56.2
+          VULTURE_VERSION: "2.16"
+        run: |
+          dir="$RUNNER_TEMP/deadcode"
+          mkdir -p "$dir"
+          npm install --prefix "$dir" --no-audit --no-fund "knip@$KNIP_VERSION" typescript@5 @types/node@22 > /dev/null
+          python -m venv "$dir/venv"
+          case "$RUNNER_OS" in
+            Windows) bin="$dir/venv/Scripts"; knip="$dir/node_modules/.bin/knip.cmd"; exe=.exe ;;
+            *) bin="$dir/venv/bin"; knip="$dir/node_modules/.bin/knip"; exe= ;;
+          esac
+          "$bin/python$exe" -m pip install --quiet "vulture==$VULTURE_VERSION"
+          echo "RASP_PARITY_KNIP=$knip" >> "$GITHUB_ENV"
+          echo "RASP_PARITY_VULTURE=$bin/vulture$exe" >> "$GITHUB_ENV"
       - name: Install oxlint for the oxlint parity tests
         shell: bash
         env:

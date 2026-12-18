@@ -27,6 +27,10 @@ export const commandGuides: Record<string, { intro: string; examples: string }> 
     intro: "Lists the packages of a pnpm, npm, yarn, bun, Cargo, go.work, uv, Turborepo or Nx monorepo with their dependencies, or the packages affected by a change.",
     examples: "rasp workspaces\nrasp workspaces --json\nrasp workspaces --affected=origin/main\nrasp check --affected=origin/main\nrasp fmt --check --affected",
   },
+  deadcode: {
+    intro: "Finds unused files, exports, types, enum members and dependencies in JavaScript and TypeScript like knip, dead Python code like vulture with deptry-style dependency checks, and unused Rust dependencies like cargo-machete.",
+    examples: "rasp deadcode\nrasp deadcode --lang js --reporter json\nrasp deadcode --production --strict\nrasp deadcode --fix --allow-remove-files\nrasp deadcode --lang python --min-confidence 80\nrasp deadcode --lang python --make-whitelist > whitelist.py\nrasp deadcode --lang rust --fix",
+  },
   new: {
     intro: "Creates a package from a ts, py or rust template and registers it in pnpm-workspace.yaml, package.json workspaces, Cargo.toml or the uv workspace.",
     examples: "rasp new package ui\nrasp new package @acme/ui --template ts\nrasp new package parser --template rust --dir crates/parser\nrasp new package data-tools --template py",

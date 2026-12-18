@@ -179,6 +179,10 @@ enum Command {
     Plan(pipeline::PlanArgs),
     #[command(about = "List the tasks and pipelines defined in rasp.toml and the built-in steps")]
     Tasks,
+    #[command(
+        about = "Find unused files, exports, dependencies and dead code in JS/TS (like knip), Python (like vulture and deptry) and Rust (like cargo-machete)"
+    )]
+    Deadcode(Box<crate::deadcode::DeadcodeArgs>),
     #[command(about = "Manage the task cache under .rasp/cache")]
     Cache {
         #[command(subcommand)]
@@ -276,6 +280,7 @@ pub(crate) fn run() -> Result<ExitCode> {
         Some(Command::Run(args)) => pipeline::run(&args),
         Some(Command::Plan(args)) => pipeline::plan(&args),
         Some(Command::Tasks) => pipeline::list(),
+        Some(Command::Deadcode(args)) => crate::deadcode::run(&args),
         Some(Command::Cache {
             command: CacheCommand::Clean,
         }) => pipeline::clean(),
