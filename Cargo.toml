@@ -61,6 +61,7 @@ memchr = "2.8"
 mimalloc = { version = "0.1", default-features = false, features = ["no_thp"] }
 rayon = "1.12"
 regex = "1.13"
+strsim = "0.11"
 regex-syntax = "0.8"
 nu-ansi-term = "0.50"
 argmax = "0.4"

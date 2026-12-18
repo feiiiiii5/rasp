@@ -10,7 +10,7 @@ use rayon::prelude::*;
 use regex::Regex;
 
 use crate::cache::{self, Computed, ResultCache};
-use crate::config::{self, Config};
+use crate::config::{self, Config, RuleSetting};
 use crate::diagnostic::{Diagnostic, Finding, Fix, LineIndex, Severity};
 use crate::lang::Lang;
 use crate::rules::{self, CATALOG, FileCtx, Options};
@@ -141,12 +141,19 @@ pub(crate) struct Plan {
 
 impl Plan {
     pub(crate) fn new(config: &Config, rule_filter: &[String]) -> Result<Self> {
+        let custom_ids: Vec<&str> = config.custom.iter().map(|c| c.id.as_str()).collect();
+        rules::check_ids(rule_filter, "", &custom_ids)?;
         let mut levels = BTreeMap::new();
         for meta in CATALOG {
-            let level = if !rule_filter.is_empty() && !rule_filter.iter().any(|r| r == meta.id) {
-                Severity::Off
-            } else {
+            let level = if rule_filter.is_empty() {
                 rules::base_level(config, meta)
+            } else if rule_filter.iter().any(|r| r == meta.id) {
+                match rules::base_level(config, meta) {
+                    Severity::Off => meta.strict,
+                    level => level,
+                }
+            } else {
+                Severity::Off
             };
             _ = levels.insert(meta.id, level);
         }
@@ -178,7 +185,10 @@ impl Plan {
                     } else {
                         Some(config::globset(&c.files)?)
                     },
-                    level: c.level,
+                    level: config
+                        .setting(&c.id)
+                        .and_then(RuleSetting::level)
+                        .unwrap_or(c.level),
                     replace: c.replace.clone(),
                 })
             })
@@ -631,7 +641,14 @@ fn analyze(rel: &str, text: &str, lang: Lang, plan: &Plan) -> Vec<(String, Sever
         );
     });
     for custom in &plan.custom {
-        if custom.files.as_ref().is_some_and(|set| !set.is_match(rel)) {
+        let skipped = custom.files.as_ref().map_or_else(
+            || {
+                let name = rel.rsplit('/').next().unwrap_or(rel);
+                config::is_config_name(name, cfg!(any(target_os = "macos", windows)))
+            },
+            |set| !set.is_match(rel),
+        );
+        if skipped {
             continue;
         }
         let level = plan.custom_level(custom, rel);

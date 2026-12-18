@@ -8,7 +8,7 @@ use serde_json::json;
 use crate::diagnostic::{Diagnostic, Severity};
 use crate::engine::Outcome;
 use crate::rules;
-use crate::style::{Style, duration, plural, thousands, timing};
+use crate::style::{Style, duration, plural, timing};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
 pub(crate) enum Format {
@@ -161,10 +161,10 @@ fn compact(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
     }
     writeln!(
         out,
-        "{} errors, {} warnings, {} files, {}",
-        outcome.count(Severity::Error),
-        outcome.count(Severity::Warn),
-        thousands(outcome.files_checked),
+        "{}, {}, {}, {}",
+        plural(outcome.count(Severity::Error), "error"),
+        plural(outcome.count(Severity::Warn), "warning"),
+        plural(outcome.files_checked, "file"),
         duration(outcome.duration)
     )?;
     Ok(())
@@ -299,11 +299,11 @@ pub(crate) fn github(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
         let mut table = String::from("### rasp\n\n");
         writeln!(
             table,
-            "{} errors, {} warnings across {} files, checked {} files in {}\n",
-            outcome.count(Severity::Error),
-            outcome.count(Severity::Warn),
-            outcome.files_with_problems(),
-            thousands(outcome.files_checked),
+            "{}, {} across {}, checked {} in {}\n",
+            plural(outcome.count(Severity::Error), "error"),
+            plural(outcome.count(Severity::Warn), "warning"),
+            plural(outcome.files_with_problems(), "file"),
+            plural(outcome.files_checked, "file"),
             duration(outcome.duration)
         )?;
         let mut per_rule: BTreeMap<&str, usize> = BTreeMap::new();

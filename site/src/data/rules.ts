@@ -64,6 +64,7 @@ export const ruleDocs: Record<string, RuleDoc> = {
     ],
     optionExample: '[rules]\nno-comments = { level = "error", allow = ["^// keep:", "^# keep:"] }',
     notes: [
+      "The `recommended` preset turns this rule off, so the example shows the `strict` preset. `rasp check --rule no-comments` runs it at its strict level whatever the preset.",
       "To keep a few comments in one folder, turn the rule off there with an `[[overrides]]` entry.",
     ],
   },
@@ -138,7 +139,7 @@ export const ruleDocs: Record<string, RuleDoc> = {
     ],
     example: {
       path: "src/cart.py",
-      code: "    return sum(items)   ",
+      code: "def total(items):\n    items = list(items)\n    return sum(items)   ",
       output: "src/cart.py:3:22: warning [trailing-whitespace] trailing whitespace",
     },
     fix: ["`rasp --fix` removes the trailing spaces and tabs."],
@@ -166,7 +167,7 @@ export const ruleDocs: Record<string, RuleDoc> = {
     fix: [
       "`rasp --fix` rewrites CRLF to LF. To stop CRLF coming back, add `* text=auto eol=lf` to `.gitattributes` or set `core.autocrlf` on Windows machines.",
     ],
-    notes: ["Turn it off for files that must keep CRLF, such as `.bat` scripts, with an `[[overrides]]` entry."],
+    notes: ["The `recommended` preset turns this rule off, so the example shows the `strict` preset. `rasp check --rule no-crlf` runs it at its strict level whatever the preset.", "Turn it off for files that must keep CRLF, such as `.bat` scripts, with an `[[overrides]]` entry."],
   },
   "max-lines": {
     flags: [
@@ -180,6 +181,7 @@ export const ruleDocs: Record<string, RuleDoc> = {
     fix: ["Split the file by responsibility. For generated files, exclude them with `files.exclude` or turn the rule off for them in `[[overrides]]`."],
     options: [{ flag: "max", text: "The largest number of lines allowed.", default: "`800`" }],
     optionExample: '[rules]\nmax-lines = { level = "warn", max = 1200 }',
+    notes: ["The `recommended` preset turns this rule off, so the example shows the `strict` preset. `rasp check --rule max-lines` runs it at its strict level whatever the preset."],
   },
   "max-file-size": {
     flags: [
@@ -234,6 +236,7 @@ export const ruleDocs: Record<string, RuleDoc> = {
       output: "src/cart.py:1:1: warning [todo-comments] TODO marker\nsrc/cart.py:2:8: warning [todo-comments] FIXME marker",
     },
     fix: ["Do the work, or move it to your issue tracker and delete the marker."],
+    notes: ["The `recommended` preset turns this rule off, so the example shows the `strict` preset. `rasp check --rule todo-comments` runs it at its strict level whatever the preset."],
   },
   "no-smart-quotes": {
     flags: [
@@ -245,5 +248,6 @@ export const ruleDocs: Record<string, RuleDoc> = {
       output: "src/a.ts:1:11: warning [no-smart-quotes] curly quote in code\nsrc/a.ts:1:17: warning [no-smart-quotes] curly quote in code",
     },
     fix: ["`rasp --fix` replaces single curly quotes with `'` and double curly quotes with `\"`."],
+    notes: ["The `recommended` preset turns this rule off, so the example shows the `strict` preset. `rasp check --rule no-smart-quotes` runs it at its strict level whatever the preset."],
   },
 };

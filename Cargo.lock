@@ -4436,6 +4436,7 @@ dependencies = [
  "sha2",
  "similar 3.3.0",
  "sqruff-lib",
+ "strsim",
  "tar",
  "tempfile",
  "terminal_size",

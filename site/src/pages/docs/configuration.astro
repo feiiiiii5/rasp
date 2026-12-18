@@ -139,7 +139,7 @@ exclude = ["fixtures/**", "*.generated.ts", "src/gen", "**/legacy/**"]`}</code><
   <p>These come on top of what rasp always skips: anything matched by <code>.gitignore</code>, <code>.ignore</code> or <a href="/docs/raspignore/"><code>.raspignore</code></a>, and build and dependency folders such as <code>node_modules</code>, <code>target</code>, <code>dist</code>, <code>build</code>, <code>out</code>, <code>.next</code>, <code>coverage</code>, <code>vendor</code>, <code>__pycache__</code>, <code>site-packages</code> and Python virtualenvs of any name.</p>
 
   <h2 id="rules">rules</h2>
-  <p>Each key is a rule id. The value is a level, <code>"error"</code>, <code>"warn"</code> or <code>"off"</code>, or a table with <code>level</code> and the rule's options. A level here beats the preset.</p>
+  <p>Each key is a rule id. The value is a level, <code>"error"</code>, <code>"warn"</code> or <code>"off"</code>, or a table with <code>level</code> and the rule's options. A level here beats the preset. Keys are rasp's own rule ids, custom rule ids, official tool rules such as <code>shellcheck/SC2086</code> and whole tools such as <code>shellcheck</code>. Any other id without a <code>/</code> is an error that names the closest known id, here and in <code>[[overrides]]</code>.</p>
   <pre><code>{`[rules]
 no-em-dash = "error"
 todo-comments = "off"

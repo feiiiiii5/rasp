@@ -138,6 +138,60 @@ pub(crate) const CATALOG: &[Meta] = &[
     },
 ];
 
+pub(crate) const ENGINE_FAMILIES: &[&str] = &[
+    "actionlint",
+    "buf",
+    "checkstyle",
+    "clang-tidy",
+    "clippy",
+    "dart",
+    "gomod",
+    "govet",
+    "hadolint",
+    "ktlint",
+    "links",
+    "mago",
+    "pmd",
+    "rubocop",
+    "rustc",
+    "shellcheck",
+    "sqruff",
+    "swiftlint",
+    "tflint",
+    "typos",
+];
+
+pub(crate) fn is_known(id: &str, custom: &[&str]) -> bool {
+    id.contains('/') || meta(id).is_some() || ENGINE_FAMILIES.contains(&id) || custom.contains(&id)
+}
+
+pub(crate) fn unknown(id: &str, place: &str, candidates: &[&str]) -> String {
+    let closest = candidates
+        .iter()
+        .map(|candidate| (strsim::jaro_winkler(id, candidate), *candidate))
+        .filter(|(score, _)| *score > 0.8)
+        .max_by(|a, b| a.0.total_cmp(&b.0));
+    let hint = closest.map_or_default(|(_, candidate)| format!(" (did you mean `{candidate}`?)"));
+    format!("unknown rule `{id}`{place}{hint}; run `rasp rules` to list them")
+}
+
+pub(crate) fn check_ids<'a>(
+    ids: impl IntoIterator<Item = &'a String>,
+    place: &str,
+    custom: &[&str],
+) -> anyhow::Result<()> {
+    if let Some(id) = ids.into_iter().find(|id| !is_known(id, custom)) {
+        let candidates: Vec<&str> = CATALOG
+            .iter()
+            .map(|meta| meta.id)
+            .chain(ENGINE_FAMILIES.iter().copied())
+            .chain(custom.iter().copied())
+            .collect();
+        anyhow::bail!("{}", unknown(id, place, &candidates));
+    }
+    Ok(())
+}
+
 pub(crate) fn meta(id: &str) -> Option<&'static Meta> {
     CATALOG.iter().find(|meta| meta.id == id)
 }

@@ -225,6 +225,11 @@ impl Config {
     }
 
     fn check_names_and_limits(&self) -> Result<()> {
+        let custom: Vec<&str> = self.custom.iter().map(|rule| rule.id.as_str()).collect();
+        crate::rules::check_ids(self.rules.keys(), " in [rules]", &custom)?;
+        for item in &self.overrides {
+            crate::rules::check_ids(item.rules.keys(), " in [[overrides]] rules", &custom)?;
+        }
         let hooks = crate::hooks::config::GIT_HOOKS;
         if let Some(name) = self
             .hooks

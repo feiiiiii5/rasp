@@ -1593,7 +1593,8 @@ fn list_rules(json: bool) -> Result<ExitCode> {
 
 fn explain(rule: &str) -> Result<ExitCode> {
     let Some(meta) = rules::meta(rule) else {
-        bail!("unknown rule `{rule}`; run `rasp rules` to list them");
+        let ids: Vec<&str> = CATALOG.iter().map(|meta| meta.id).collect();
+        bail!("{}", rules::unknown(rule, "", &ids));
     };
     let mut out = std::io::stdout().lock();
     writeln!(out, "{}\n\n{}\n", meta.id, meta.summary)?;

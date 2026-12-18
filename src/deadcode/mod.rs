@@ -17,6 +17,7 @@ use anyhow::{Context as _, Result};
 use clap::{Args, ValueEnum};
 
 use self::report::{Report, Reporter};
+use crate::style::plural;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, ValueEnum)]
 pub(crate) enum Lang {
@@ -308,11 +309,11 @@ pub(crate) fn run(args: &DeadcodeArgs) -> Result<ExitCode> {
                     if args.stats {
                         writeln!(
                             err,
-                            "{label}: {} files in {} workspaces, {} plugins known, {} issues in {}",
-                            analysis.files,
-                            analysis.workspaces,
-                            js::plugin_count(),
-                            issues.len(),
+                            "{label}: {} in {}, {} known, {} in {}",
+                            plural(analysis.files, "file"),
+                            plural(analysis.workspaces, "workspace"),
+                            plural(js::plugin_count(), "plugin"),
+                            plural(issues.len(), "issue"),
                             crate::style::duration(lang_started.elapsed())
                         )?;
                     }
@@ -343,8 +344,8 @@ pub(crate) fn run(args: &DeadcodeArgs) -> Result<ExitCode> {
                     if args.stats {
                         writeln!(
                             err,
-                            "{label}: {} findings in {}",
-                            findings.len(),
+                            "{label}: {} in {}",
+                            plural(findings.len(), "finding"),
                             crate::style::duration(lang_started.elapsed())
                         )?;
                     }
@@ -358,8 +359,8 @@ pub(crate) fn run(args: &DeadcodeArgs) -> Result<ExitCode> {
                 if args.stats {
                     writeln!(
                         err,
-                        "{label}: {} findings in {}",
-                        findings.len(),
+                        "{label}: {} in {}",
+                        plural(findings.len(), "finding"),
                         crate::style::duration(lang_started.elapsed())
                     )?;
                 }
