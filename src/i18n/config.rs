@@ -1,10 +1,11 @@
 use std::collections::BTreeMap;
 
+use schemars::JsonSchema;
 use serde::Deserialize;
 
 use crate::diagnostic::Severity;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
 pub(crate) enum KeyStyle {
     #[serde(rename = "camelCase")]
     Camel,
@@ -83,7 +84,7 @@ impl KeyStyle {
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct Usage {
     #[serde(default = "yes")]
@@ -107,7 +108,7 @@ impl Default for Usage {
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct Extract {
     pub(crate) function: Option<String>,
@@ -121,15 +122,16 @@ pub(crate) struct Extract {
     pub(crate) catalog: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct AgentDef {
+    #[schemars(with = "Option<Vec<String>>")]
     pub(crate) command: Vec<String>,
     #[serde(default)]
     pub(crate) stdin: bool,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct Translate {
     pub(crate) agent: Option<String>,
@@ -142,7 +144,7 @@ pub(crate) struct Translate {
     pub(crate) agents: BTreeMap<String, AgentDef>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct I18nConfig {
     pub(crate) source: Option<String>,

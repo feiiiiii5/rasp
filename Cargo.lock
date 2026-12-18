@@ -4427,6 +4427,7 @@ dependencies = [
  "ruff_python_stdlib",
  "ruff_text_size",
  "rustls",
+ "schemars",
  "scraper",
  "serde",
  "serde_json",

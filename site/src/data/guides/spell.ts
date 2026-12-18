@@ -97,7 +97,7 @@ const guide: CommandGuide = {
         "Inside GitHub Actions the format switches to `github` on its own, so findings show up as annotations on the pull request. `spell` is also a built-in step for [pipelines](/docs/pipelines/).",
         { code: '[pipelines.ci]\ntasks = ["check", "fmt", "lint", "spell"]' },
         "In a pre-commit hook, check only what you commit:",
-        { code: '[hooks.pre-commit]\nrun = "rasp spell --staged"' },
+        { code: '[[hooks.pre-commit.commands]]\nname = "spell"\nrun = "rasp spell --staged"' },
       ],
     },
     {

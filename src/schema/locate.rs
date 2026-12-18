@@ -33,14 +33,12 @@ fn key_pattern(key: &str, syntax: Syntax) -> Option<Regex> {
     let pattern = match syntax {
         Syntax::Json | Syntax::Json5 => format!(r#"["']?{escaped}["']?\s*:"#),
         Syntax::Yaml => format!(r#"(?m)^[ \t-]*["']?{escaped}["']?[ \t]*:"#),
-        Syntax::Toml => format!(
-            r#"(?m)(^[ \t]*["']?{escaped}["']?[ \t]*=|^[ \t]*\[\[?[^\]]*\b{escaped}["']?\]\]?|[{{,]\s*["']?{escaped}["']?\s*=)"#
-        ),
+        Syntax::Toml => return None,
     };
     Regex::new(&pattern).ok()
 }
 
-pub(crate) fn line(text: &str, pointer: &str, syntax: Syntax, document: usize) -> usize {
+fn pointer_offset(text: &str, pointer: &str, syntax: Syntax, document: usize) -> usize {
     let mut cursor = document_start(text, syntax, document);
     let mut found = cursor;
     for segment in pointer.split('/').skip(1) {
@@ -58,6 +56,63 @@ pub(crate) fn line(text: &str, pointer: &str, syntax: Syntax, document: usize) -
         found = cursor;
         cursor += hit.len();
     }
+    found
+}
+
+#[derive(Clone, Copy)]
+enum Node<'a> {
+    Item(&'a toml_edit::Item),
+    Table(&'a toml_edit::Table),
+    Value(&'a toml_edit::Value),
+}
+
+fn entry<'a>(table: &'a dyn toml_edit::TableLike, key: &str) -> Option<(Option<usize>, Node<'a>)> {
+    let (name, item) = table.get_key_value(key)?;
+    Some((name.span().map(|span| span.start), Node::Item(item)))
+}
+
+fn step<'a>(node: Node<'a>, key: &str) -> Option<(Option<usize>, Node<'a>)> {
+    let index = key.parse::<usize>().ok();
+    match node {
+        Node::Item(toml_edit::Item::ArrayOfTables(tables)) => {
+            let table = tables.get(index?)?;
+            Some((table.span().map(|span| span.start), Node::Table(table)))
+        }
+        Node::Item(toml_edit::Item::Value(value)) | Node::Value(value) => match value {
+            toml_edit::Value::Array(array) => {
+                let value = array.get(index?)?;
+                Some((value.span().map(|span| span.start), Node::Value(value)))
+            }
+            toml_edit::Value::InlineTable(table) => entry(table, key),
+            _ => None,
+        },
+        Node::Item(item) => entry(item.as_table_like()?, key),
+        Node::Table(table) => entry(table, key),
+    }
+}
+
+fn toml_offset(text: &str, pointer: &str) -> usize {
+    let Ok(document) = toml_edit::Document::parse(text) else {
+        return 0;
+    };
+    let mut node = Node::Item(document.as_item());
+    let mut found = 0;
+    for segment in pointer.split('/').skip(1) {
+        let Some((start, next)) = step(node, &unescape(segment)) else {
+            break;
+        };
+        found = start.unwrap_or(found);
+        node = next;
+    }
+    found
+}
+
+pub(crate) fn line(text: &str, pointer: &str, syntax: Syntax, document: usize) -> usize {
+    let found = if syntax == Syntax::Toml {
+        toml_offset(text, pointer)
+    } else {
+        pointer_offset(text, pointer, syntax, document)
+    };
     text.get(..found)
         .map_or(1, |before| before.matches('\n').count() + 1)
 }
@@ -74,6 +129,51 @@ mod tests {
         assert_eq!(line(yaml, "/services/0/port", Syntax::Yaml, 0), 4, "yaml");
         let toml = "name = 'x'\n[db]\nport = 0\n";
         assert_eq!(line(toml, "/db/port", Syntax::Toml, 0), 3, "toml");
+        let dotted = "[a]\nx = 1\n[audit.web]\nruns = 'x'\n[[hooks.pre-commit.commands]]\nrun = 'make'\nglob = 3\n";
+        assert_eq!(
+            line(dotted, "/audit/web/runs", Syntax::Toml, 0),
+            4,
+            "dotted header"
+        );
+        assert_eq!(
+            line(dotted, "/hooks/pre-commit/commands/0/glob", Syntax::Toml, 0),
+            7,
+            "array of tables"
+        );
         assert_eq!(line(json, "", Syntax::Json, 0), 1, "root");
+        let tables = "[[hooks.pre-commit.commands]]\nrun = 'a'\nglob = '*.ts'\n[[hooks.pre-commit.commands]]\nrun = 'b'\nglob = 3\n";
+        assert_eq!(
+            line(tables, "/hooks/pre-commit/commands/1/glob", Syntax::Toml, 0),
+            6,
+            "second table of an array"
+        );
+        assert_eq!(
+            line(tables, "/hooks/pre-commit/commands/1", Syntax::Toml, 0),
+            4,
+            "header of the second table"
+        );
+        let suffix = "[audit]\n[tasks.web]\nrun = 'x'\n[audit.web]\nbad = 1\n";
+        assert_eq!(
+            line(suffix, "/audit/web", Syntax::Toml, 0),
+            4,
+            "full dotted header"
+        );
+        let keys = "[tasks]\nbuild.run = 3\n[loc]\ncolumns = { width = 1 }\nlist = [1, 'x']\n";
+        assert_eq!(
+            line(keys, "/tasks/build/run", Syntax::Toml, 0),
+            2,
+            "dotted key"
+        );
+        assert_eq!(
+            line(keys, "/loc/columns/width", Syntax::Toml, 0),
+            4,
+            "inline table"
+        );
+        assert_eq!(line(keys, "/loc/list/1", Syntax::Toml, 0), 5, "array value");
+        assert_eq!(
+            line(keys, "/loc/missing", Syntax::Toml, 0),
+            3,
+            "missing key"
+        );
     }
 }

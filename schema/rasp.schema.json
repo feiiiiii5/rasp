@@ -1,1 +1,2815 @@
-{}
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "root": {
+      "type": "boolean",
+      "default": false
+    },
+    "preset": {
+      "$ref": "#/$defs/Preset"
+    },
+    "files": {
+      "$ref": "#/$defs/Files"
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/RuleSetting"
+      }
+    },
+    "overrides": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Override"
+      }
+    },
+    "custom": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CustomRule"
+      }
+    },
+    "agents": {
+      "$ref": "#/$defs/Agents"
+    },
+    "fmt": {
+      "$ref": "#/$defs/FmtConfig"
+    },
+    "loc": {
+      "$ref": "#/$defs/LocConfig"
+    },
+    "lint": {
+      "$ref": "#/$defs/LintConfig"
+    },
+    "hooks": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/HookConfig"
+      },
+      "default": {}
+    },
+    "tasks": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Task"
+      },
+      "default": {}
+    },
+    "pipelines": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Pipeline"
+      },
+      "default": {}
+    },
+    "env": {
+      "$ref": "#/$defs/EnvConfig"
+    },
+    "schema": {
+      "$ref": "#/$defs/SchemaConfig"
+    },
+    "i18n": {
+      "$ref": "#/$defs/I18nConfig"
+    },
+    "audit": {
+      "$ref": "#/$defs/AuditConfig"
+    }
+  },
+  "title": "rasp.toml",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Preset": {
+      "type": "string",
+      "enum": [
+        "recommended",
+        "strict",
+        "none"
+      ]
+    },
+    "Files": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      }
+    },
+    "RuleSetting": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Severity"
+        },
+        {
+          "$ref": "#/$defs/RuleTable"
+        }
+      ]
+    },
+    "Severity": {
+      "type": "string",
+      "enum": [
+        "off",
+        "warn",
+        "error"
+      ]
+    },
+    "RuleTable": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "Override": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/RuleSetting"
+          }
+        }
+      },
+      "required": [
+        "files"
+      ]
+    },
+    "CustomRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "level": {
+          "$ref": "#/$defs/Severity",
+          "default": "error"
+        },
+        "replace": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "pattern",
+        "message"
+      ]
+    },
+    "Agents": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "autofix": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "FmtConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "python": {
+          "$ref": "#/$defs/FmtOptions"
+        },
+        "javascript": {
+          "$ref": "#/$defs/FmtOptions"
+        },
+        "json": {
+          "$ref": "#/$defs/FmtOptions"
+        },
+        "markdown": {
+          "$ref": "#/$defs/FmtOptions"
+        },
+        "css": {
+          "$ref": "#/$defs/FmtOptions"
+        },
+        "html": {
+          "$ref": "#/$defs/FmtOptions"
+        },
+        "yaml": {
+          "$ref": "#/$defs/FmtOptions"
+        },
+        "toml": {
+          "$ref": "#/$defs/FmtOptions"
+        },
+        "graphql": {
+          "$ref": "#/$defs/FmtOptions"
+        },
+        "shell": {
+          "$ref": "#/$defs/ShellFormat"
+        },
+        "go": {
+          "$ref": "#/$defs/GoFormat"
+        },
+        "java": {
+          "$ref": "#/$defs/JavaFormat"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FmtOverride"
+          }
+        },
+        "print_width": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "tab_width": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "use_tabs": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "end_of_line": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EndOfLine"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "semi": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "single_quote": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "jsx_single_quote": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "quote_props": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuoteProps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trailing_comma": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TrailingComma"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bracket_spacing": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "object_wrap": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ObjectWrap"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bracket_same_line": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "arrow_parens": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArrowParens"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prose_wrap": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProseWrap"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "html_whitespace_sensitivity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WhitespaceSensitivity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vue_indent_script_and_style": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "embedded_language_formatting": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EmbeddedFormatting"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "single_attribute_per_line": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "experimental_ternaries": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "experimental_operator_position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OperatorPosition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "require_pragma": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "insert_pragma": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "FmtOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "print_width": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "tab_width": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "use_tabs": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "end_of_line": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EndOfLine"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "semi": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "single_quote": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "jsx_single_quote": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "quote_props": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuoteProps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trailing_comma": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TrailingComma"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bracket_spacing": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "object_wrap": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ObjectWrap"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bracket_same_line": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "arrow_parens": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArrowParens"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prose_wrap": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProseWrap"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "html_whitespace_sensitivity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WhitespaceSensitivity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vue_indent_script_and_style": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "embedded_language_formatting": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EmbeddedFormatting"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "single_attribute_per_line": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "experimental_ternaries": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "experimental_operator_position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OperatorPosition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "require_pragma": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "insert_pragma": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "EndOfLine": {
+      "type": "string",
+      "enum": [
+        "lf",
+        "crlf",
+        "cr",
+        "auto"
+      ]
+    },
+    "QuoteProps": {
+      "type": "string",
+      "enum": [
+        "as-needed",
+        "consistent",
+        "preserve"
+      ]
+    },
+    "TrailingComma": {
+      "type": "string",
+      "enum": [
+        "all",
+        "es5",
+        "none"
+      ]
+    },
+    "ObjectWrap": {
+      "type": "string",
+      "enum": [
+        "preserve",
+        "collapse"
+      ]
+    },
+    "ArrowParens": {
+      "type": "string",
+      "enum": [
+        "always",
+        "avoid"
+      ]
+    },
+    "ProseWrap": {
+      "type": "string",
+      "enum": [
+        "always",
+        "never",
+        "preserve"
+      ]
+    },
+    "WhitespaceSensitivity": {
+      "type": "string",
+      "enum": [
+        "css",
+        "strict",
+        "ignore"
+      ]
+    },
+    "EmbeddedFormatting": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "off"
+      ]
+    },
+    "OperatorPosition": {
+      "type": "string",
+      "enum": [
+        "start",
+        "end"
+      ]
+    },
+    "ShellFormat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "indent": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "binary_next_line": {
+          "type": "boolean",
+          "default": false
+        },
+        "switch_case_indent": {
+          "type": "boolean",
+          "default": false
+        },
+        "space_redirects": {
+          "type": "boolean",
+          "default": false
+        },
+        "keep_padding": {
+          "type": "boolean",
+          "default": false
+        },
+        "func_next_line": {
+          "type": "boolean",
+          "default": false
+        },
+        "simplify": {
+          "type": "boolean",
+          "default": false
+        },
+        "minify": {
+          "type": "boolean",
+          "default": false
+        },
+        "language_dialect": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dialect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Dialect": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "bash",
+        "posix",
+        "mksh",
+        "bats",
+        "zsh"
+      ]
+    },
+    "GoFormat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "simplify": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "JavaFormat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runtime": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Runtime"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "style": {
+          "$ref": "#/$defs/Style"
+        },
+        "sort_imports": {
+          "type": "boolean",
+          "default": true
+        },
+        "remove_unused_imports": {
+          "type": "boolean",
+          "default": true
+        },
+        "reflow_long_strings": {
+          "type": "boolean",
+          "default": true
+        },
+        "format_javadoc": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "Runtime": {
+      "type": "string",
+      "enum": [
+        "native",
+        "jvm"
+      ]
+    },
+    "Style": {
+      "type": "string",
+      "enum": [
+        "google",
+        "aosp"
+      ]
+    },
+    "FmtOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exclude_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "options": {
+          "$ref": "#/$defs/FmtOptions"
+        }
+      },
+      "required": [
+        "files"
+      ]
+    },
+    "LocConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0
+        },
+        "hidden": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "no_ignore": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "no_ignore_parent": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "no_ignore_dot": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "no_ignore_vcs": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "treat_doc_strings_as_comments": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sort": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SortBy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "types": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Language"
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      }
+    },
+    "SortBy": {
+      "type": "string",
+      "pattern": "^([fF][iI][lL][eE][sS]|[lL][iI][nN][eE][sS]|[bB][lL][aA][nN][kK][sS]|[cC][oO][dD][eE]|[cC][oO][mM][mM][eE][nN][tT][sS])$"
+    },
+    "Language": {
+      "type": "string",
+      "enum": [
+        ".NET Resource",
+        "8th",
+        "ABAP",
+        "ABNF",
+        "APL",
+        "ASN.1",
+        "ASP",
+        "ASP.NET",
+        "ATS",
+        "AWK",
+        "AXAML",
+        "Abap",
+        "ActionScript",
+        "Ada",
+        "Agda",
+        "Alex",
+        "Alloy",
+        "Apache Velocity",
+        "Apl",
+        "Arduino",
+        "Arduino C++",
+        "Ark TypeScript",
+        "ArkTS",
+        "Arturo",
+        "AsciiDoc",
+        "Asn1",
+        "Asp",
+        "AspNet",
+        "Assembly",
+        "AssemblyGAS",
+        "Astro",
+        "Ats",
+        "AutoHotKey",
+        "Autoconf",
+        "Autoit",
+        "Automake",
+        "AvaloniaXaml",
+        "BASH",
+        "BQN",
+        "Ballerina",
+        "Bash",
+        "Batch",
+        "Bazel",
+        "Bean",
+        "Bicep",
+        "Bitbake",
+        "Blade",
+        "Bqn",
+        "BrightScript",
+        "C",
+        "C Header",
+        "C Shell",
+        "C#",
+        "C++",
+        "C++ Header",
+        "C++ Module",
+        "C3",
+        "CHeader",
+        "CIL (SELinux)",
+        "CMake",
+        "COBOL",
+        "CSS",
+        "CSharp",
+        "CShell",
+        "CUDA",
+        "CUE",
+        "Cabal",
+        "Cairo",
+        "Cangjie",
+        "Cassius",
+        "Ceylon",
+        "Chapel",
+        "Cil",
+        "Circom",
+        "Clojure",
+        "ClojureC",
+        "ClojureScript",
+        "Cobol",
+        "CodeQL",
+        "CoffeeScript",
+        "Cogent",
+        "ColdFusion",
+        "ColdFusion CFScript",
+        "ColdFusionScript",
+        "Common Lisp",
+        "Coq",
+        "Cpp",
+        "CppHeader",
+        "CppModule",
+        "Crystal",
+        "Css",
+        "Cuda",
+        "Cue",
+        "Cython",
+        "D",
+        "D2",
+        "DAML",
+        "Daml",
+        "Dart",
+        "Device Tree",
+        "DeviceTree",
+        "Dhall",
+        "Djot",
+        "Dockerfile",
+        "DotNetResource",
+        "Dream Maker",
+        "DreamMaker",
+        "Dust",
+        "Dust.js",
+        "ESDL",
+        "Ebuild",
+        "EdgeDB Schema Definition",
+        "EdgeQL",
+        "Edn",
+        "Eighth",
+        "Elisp",
+        "Elixir",
+        "Elm",
+        "Elvish",
+        "Emacs Dev Env",
+        "Emacs Lisp",
+        "EmacsDevEnv",
+        "Emojicode",
+        "Erlang",
+        "F#",
+        "F*",
+        "FEN",
+        "FORTRAN Legacy",
+        "FORTRAN Modern",
+        "FSharp",
+        "Factor",
+        "Fennel",
+        "Fish",
+        "FlatBuffers",
+        "FlatBuffers Schema",
+        "Forge Config",
+        "ForgeConfig",
+        "Forth",
+        "FortranLegacy",
+        "FortranModern",
+        "FreeMarker",
+        "Fstar",
+        "Futhark",
+        "GDB",
+        "GDB Script",
+        "GDScript",
+        "GDShader",
+        "GLSL",
+        "GNU Style Assembly",
+        "GdScript",
+        "GdShader",
+        "Gherkin",
+        "Gherkin (Cucumber)",
+        "Gleam",
+        "Glimmer JS",
+        "Glimmer TS",
+        "GlimmerJs",
+        "GlimmerTs",
+        "Glsl",
+        "Gml",
+        "Go",
+        "Go HTML",
+        "Godot TextScene",
+        "GodotTextScene",
+        "Gohtml",
+        "GraphQL",
+        "Graphql",
+        "Groovy",
+        "Gwion",
+        "HCL",
+        "HEX",
+        "HICAD",
+        "HLSL",
+        "HTML",
+        "Haml",
+        "Hamlet",
+        "Handlebars",
+        "Happy",
+        "Haskell",
+        "Haxe",
+        "Hcl",
+        "Headache",
+        "Hex",
+        "Hex0",
+        "Hex1",
+        "Hex2",
+        "HiCad",
+        "Hledger",
+        "Hlsl",
+        "HolyC",
+        "Html",
+        "Hy",
+        "INI",
+        "Idris",
+        "Ini",
+        "Intel HEX",
+        "IntelHex",
+        "Isabelle",
+        "JAI",
+        "JSLT",
+        "JSON",
+        "JSX",
+        "Jai",
+        "Janet",
+        "Java",
+        "JavaScript",
+        "Jinja2",
+        "Jq",
+        "Json",
+        "Jsonnet",
+        "Jsx",
+        "Julia",
+        "Julius",
+        "Jupyter",
+        "Jupyter Notebooks",
+        "Just",
+        "K",
+        "KV Language",
+        "Kaem",
+        "Kakoune script",
+        "KakouneScript",
+        "Koka",
+        "Korn shell",
+        "Kotlin",
+        "Ksh",
+        "KvLanguage",
+        "LALRPOP",
+        "LD Script",
+        "LESS",
+        "LLVM",
+        "LOLCODE",
+        "Lalrpop",
+        "Lauterbach PRACTICE Script",
+        "Lean",
+        "Less",
+        "Lex",
+        "Lingua Franca",
+        "LinguaFranca",
+        "LinkerScript",
+        "Liquid",
+        "Lisp",
+        "LiveScript",
+        "Logtalk",
+        "LolCode",
+        "Lua",
+        "Lucius",
+        "M1 Assembly",
+        "M1Assembly",
+        "M4",
+        "MDX",
+        "MSBuild",
+        "Madlang",
+        "Makefile",
+        "Markdown",
+        "Max",
+        "Mdx",
+        "Menhir",
+        "Meson",
+        "Metal",
+        "Metal Shading Language",
+        "Mint",
+        "Mlatu",
+        "Modelica",
+        "Module-Definition",
+        "ModuleDef",
+        "Mojo",
+        "Monkey C",
+        "MonkeyC",
+        "MoonBit",
+        "MoonScript",
+        "MsBuild",
+        "Mustache",
+        "Nextflow",
+        "Nim",
+        "Nix",
+        "Not Quite Perl",
+        "NotQuitePerl",
+        "NuGet Config",
+        "NuGetConfig",
+        "Nushell",
+        "OCaml",
+        "Objective-C",
+        "Objective-C++",
+        "ObjectiveC",
+        "ObjectiveCpp",
+        "Odin",
+        "Open Policy Agent",
+        "OpenCL",
+        "OpenPolicyAgent",
+        "OpenQASM",
+        "OpenQasm",
+        "OpenSCAD",
+        "OpenScad",
+        "OpenType",
+        "OpenType Feature File",
+        "Org",
+        "Oz",
+        "PHP",
+        "PO File",
+        "PRACTICE",
+        "PRQL",
+        "PSL",
+        "PSL Assertion",
+        "Pacman's makepkg",
+        "PacmanMakepkg",
+        "Pan",
+        "Pascal",
+        "Perl",
+        "Pest",
+        "Phix",
+        "Php",
+        "Plain Text",
+        "PlantUML",
+        "PlantUml",
+        "Po",
+        "Poke",
+        "Polly",
+        "Pony",
+        "PostCSS",
+        "PostCss",
+        "PowerShell",
+        "Processing",
+        "Prolog",
+        "Protobuf",
+        "Protocol Buffers",
+        "Pug",
+        "Puppet",
+        "PureScript",
+        "Pyret",
+        "Python",
+        "Q",
+        "QCL",
+        "QML",
+        "Qcl",
+        "Qml",
+        "R",
+        "RON",
+        "RPM Specfile",
+        "RPMSpecfile",
+        "Racket",
+        "Rakefile",
+        "Raku",
+        "Razor",
+        "ReScript",
+        "ReStructuredText",
+        "Redscript",
+        "Ren'Py",
+        "Renpy",
+        "Roc",
+        "Ruby",
+        "Ruby HTML",
+        "RubyHtml",
+        "Rust",
+        "Rusty Object Notation",
+        "SIL",
+        "SQF",
+        "SQL",
+        "SRecode",
+        "SRecode Template",
+        "SVG",
+        "SWIG",
+        "Sass",
+        "Scala",
+        "Scheme",
+        "Scons",
+        "Sh",
+        "ShaderLab",
+        "Shell",
+        "Slang",
+        "Slint",
+        "Smalltalk",
+        "Sml",
+        "Snakemake",
+        "Solidity",
+        "Specman e",
+        "SpecmanE",
+        "Spice",
+        "Spice Netlist",
+        "Sqf",
+        "Sql",
+        "Stan",
+        "Standard ML (SML)",
+        "Stata",
+        "Stratego",
+        "Stratego/XT",
+        "Stylus",
+        "Svelte",
+        "Svg",
+        "Swift",
+        "Swig",
+        "SystemVerilog",
+        "TCL",
+        "TOML",
+        "TSX",
+        "TTCN-3",
+        "Tact",
+        "Tcl",
+        "TeX",
+        "Templ",
+        "Tera",
+        "Tex",
+        "Text",
+        "The WenYan Programming Language",
+        "Thrift",
+        "Toml",
+        "Tsx",
+        "Ttcn",
+        "Twig",
+        "TypeScript",
+        "Typst",
+        "UMPL",
+        "Uiua",
+        "Unison",
+        "Unreal Markdown",
+        "Unreal Plugin",
+        "Unreal Project",
+        "Unreal Script",
+        "Unreal Shader",
+        "Unreal Shader Header",
+        "UnrealDeveloperMarkdown",
+        "UnrealPlugin",
+        "UnrealProject",
+        "UnrealScript",
+        "UnrealShader",
+        "UnrealShaderHeader",
+        "Ur/Web",
+        "Ur/Web Project",
+        "UrWeb",
+        "UrWebProject",
+        "VB6",
+        "VB6/VBA",
+        "VBScript",
+        "VHDL",
+        "Vala",
+        "Velocity",
+        "Verilog",
+        "Verilog Args File",
+        "VerilogArgsFile",
+        "Vhdl",
+        "Vim Script",
+        "VimScript",
+        "Virgil",
+        "Visual Basic",
+        "Visual Studio Project",
+        "Visual Studio Solution",
+        "VisualBasic",
+        "VisualStudioProject",
+        "VisualStudioSolution",
+        "Vue",
+        "WGSL",
+        "WebAssembly",
+        "WebGPU Shader Language",
+        "WenYan",
+        "Wolfram",
+        "XAML",
+        "XML",
+        "XSL",
+        "Xaml",
+        "Xcode Config",
+        "XcodeConfig",
+        "Xml",
+        "Xtend",
+        "YAML",
+        "Yaml",
+        "ZenCode",
+        "Zig",
+        "ZoKrates",
+        "Zokrates",
+        "Zsh",
+        "hledger",
+        "jq"
+      ]
+    },
+    "LintConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "python": {
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        },
+        "cpp": {
+          "$ref": "#/$defs/CppLint"
+        },
+        "java": {
+          "$ref": "#/$defs/JavaLint"
+        },
+        "terraform": {
+          "$ref": "#/$defs/TerraformLint"
+        },
+        "links": {
+          "$ref": "#/$defs/LinksLint"
+        }
+      }
+    },
+    "CppLint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "compile_commands": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "checks": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "JavaLint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "engine": {
+          "$ref": "#/$defs/Engine"
+        },
+        "config": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "Engine": {
+      "type": "string",
+      "enum": [
+        "checkstyle",
+        "pmd"
+      ]
+    },
+    "TerraformLint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "config": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "LinksLint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "online": {
+          "type": "boolean",
+          "default": false
+        },
+        "max_cache_age": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Setting"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_concurrency": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Setting"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "host_concurrency": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Setting"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "host_request_interval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Setting"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_retries": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Setting"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Setting"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Setting": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer",
+          "format": "int64"
+        },
+        {
+          "type": "number",
+          "format": "double"
+        }
+      ]
+    },
+    "HookConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "parallel": {
+          "type": "boolean"
+        },
+        "fail_fast": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "stash_unstaged": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "stage_fixed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "conventional": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Conventional"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "em_dash": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ai_attribution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ai_attribution_allow": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HookCommand"
+          }
+        }
+      }
+    },
+    "Conventional": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/ConventionalRules"
+        }
+      ]
+    },
+    "ConventionalRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "require_scope": {
+          "type": "boolean"
+        },
+        "max_subject": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0
+        }
+      }
+    },
+    "HookCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "type": "string"
+        },
+        "glob": {
+          "$ref": "#/$defs/OneOrMany"
+        },
+        "exclude": {
+          "$ref": "#/$defs/OneOrMany"
+        },
+        "regex": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exclude_regex": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "root": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "stage_fixed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "skip": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Skip"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "run"
+      ]
+    },
+    "OneOrMany": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "Skip": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SkipWhen"
+          }
+        }
+      ]
+    },
+    "SkipWhen": {
+      "type": "string",
+      "enum": [
+        "merge",
+        "rebase"
+      ]
+    },
+    "Task": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "step": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Step"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "deps": {
+          "$ref": "#/$defs/OneOrMany"
+        },
+        "inputs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OneOrMany"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outputs": {
+          "$ref": "#/$defs/OneOrMany"
+        },
+        "cache": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "pass_env": {
+          "$ref": "#/$defs/OneOrMany"
+        },
+        "cwd": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workspaces": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Workspaces"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Step": {
+      "type": "string",
+      "enum": [
+        "check",
+        "lint",
+        "fmt",
+        "spell",
+        "loc",
+        "env",
+        "schema",
+        "audit"
+      ]
+    },
+    "Workspaces": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "Pipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tasks": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "parallel": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0
+        },
+        "fail_fast": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "EnvConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "example": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "schema": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "allow_extra": {
+          "type": "boolean",
+          "default": false
+        },
+        "vars": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/VarSpec"
+          }
+        }
+      }
+    },
+    "VarSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/VarType"
+        },
+        "required": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "default": {
+          "default": null
+        },
+        "secret": {
+          "type": "boolean",
+          "default": false
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "pattern": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "min": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "max": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      }
+    },
+    "VarType": {
+      "type": "string",
+      "enum": [
+        "string",
+        "int",
+        "float",
+        "bool",
+        "url",
+        "email",
+        "enum",
+        "regex",
+        "json"
+      ]
+    },
+    "SchemaConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mappings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Mapping"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rule"
+          }
+        },
+        "catalog": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Catalog"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "discover": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      }
+    },
+    "Mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "$ref": "#/$defs/OneOrMany"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "files",
+        "schema"
+      ]
+    },
+    "Rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "files": {
+          "$ref": "#/$defs/OneOrMany"
+        },
+        "strict": {
+          "type": "boolean",
+          "default": false
+        },
+        "shape": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Field"
+          }
+        }
+      },
+      "required": [
+        "files"
+      ]
+    },
+    "Field": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/FieldSpec"
+        }
+      ]
+    },
+    "FieldSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "optional": {
+          "type": "boolean",
+          "default": false
+        },
+        "nullable": {
+          "type": "boolean",
+          "default": false
+        },
+        "min": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "max": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0,
+          "default": null
+        },
+        "gt": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "lt": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "multiple_of": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "regex": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "starts_with": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "ends_with": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "includes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "values": {
+          "type": "array",
+          "items": true,
+          "default": []
+        },
+        "value": {
+          "default": null
+        },
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Field"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "keys": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Field"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shape": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Field"
+          }
+        },
+        "strict": {
+          "type": "boolean",
+          "default": false
+        },
+        "of": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Field"
+          }
+        },
+        "unique": {
+          "type": "boolean",
+          "default": false
+        },
+        "nonempty": {
+          "type": "boolean",
+          "default": false
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "default": {
+          "default": null
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "Catalog": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "I18nConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "locales": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "key-separator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "allow-untranslated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "allow-untranslated-keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "key-style": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KeyStyle"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "key-pattern": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "usage": {
+          "$ref": "#/$defs/Usage"
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Severity"
+          },
+          "default": {}
+        },
+        "extract": {
+          "$ref": "#/$defs/Extract"
+        },
+        "translate": {
+          "$ref": "#/$defs/Translate"
+        }
+      }
+    },
+    "KeyStyle": {
+      "type": "string",
+      "enum": [
+        "camelCase",
+        "PascalCase",
+        "snake_case",
+        "kebab-case",
+        "SCREAMING_SNAKE_CASE"
+      ]
+    },
+    "Usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "functions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "ignore-unused": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      }
+    },
+    "Extract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "function": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attributes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "key-style": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KeyStyle"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ignore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "ignore-text": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "catalog": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "Translate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "glossary": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "glossary-file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instructions": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "batch-size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0
+        },
+        "agents": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/AgentDef"
+          }
+        }
+      }
+    },
+    "AgentDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "stdin": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "AuditConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "web": {
+          "$ref": "#/$defs/WebConfig"
+        }
+      }
+    },
+    "WebConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "dir": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "runs": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0,
+          "default": 3
+        },
+        "form-factors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FormFactor"
+          },
+          "default": [
+            "mobile",
+            "desktop"
+          ]
+        },
+        "chrome": {
+          "$ref": "#/$defs/ChromeSource"
+        },
+        "baseline": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "budgets": {
+          "$ref": "#/$defs/Budgets"
+        },
+        "regression": {
+          "$ref": "#/$defs/Regression"
+        },
+        "static": {
+          "$ref": "#/$defs/StaticConfig"
+        }
+      }
+    },
+    "FormFactor": {
+      "type": "string",
+      "enum": [
+        "mobile",
+        "desktop"
+      ]
+    },
+    "ChromeSource": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "auto",
+            "managed",
+            "system"
+          ]
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "performance": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "accessibility": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "best-practices": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "seo": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "lcp": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "cls": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "inp": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "tbt": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "fcp": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "si": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ResourceBudget"
+          }
+        },
+        "mobile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Budgets"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "desktop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Budgets"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ResourceBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Bytes"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      }
+    },
+    "Bytes": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*([0-9]+\\.?[0-9]*|\\.[0-9]+)\\s*([bB]|[kKmM]([iI]?[bB])?)?\\s*$"
+        }
+      ]
+    },
+    "Regression": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "score": {
+          "type": "number",
+          "format": "double",
+          "default": 0.05
+        },
+        "metric": {
+          "type": "number",
+          "format": "double",
+          "default": 0.1
+        }
+      }
+    },
+    "StaticConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "limits": {
+          "$ref": "#/$defs/StaticLimits"
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Severity"
+          },
+          "default": {}
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      }
+    },
+    "StaticLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "$ref": "#/$defs/Bytes"
+        },
+        "script": {
+          "$ref": "#/$defs/Bytes"
+        },
+        "stylesheet": {
+          "$ref": "#/$defs/Bytes"
+        },
+        "font": {
+          "$ref": "#/$defs/Bytes"
+        },
+        "other": {
+          "$ref": "#/$defs/Bytes"
+        },
+        "blocking-css": {
+          "$ref": "#/$defs/Bytes"
+        }
+      }
+    }
+  }
+}

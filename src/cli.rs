@@ -270,7 +270,7 @@ pub(crate) fn run() -> Result<ExitCode> {
         Some(Command::Env { command }) => crate::env::command(command),
         Some(Command::Schema { command: None }) => {
             let mut out = std::io::stdout().lock();
-            out.write_all(SCHEMA.as_bytes())?;
+            out.write_all(config::schema_text().as_bytes())?;
             Ok(ExitCode::SUCCESS)
         }
         Some(Command::Grep { args }) => Ok(rasp_grep::main(args)),
@@ -290,8 +290,6 @@ pub(crate) fn run() -> Result<ExitCode> {
         Some(Command::Audit { command }) => crate::audit::command(command),
     }
 }
-
-pub(crate) const SCHEMA: &str = include_str!("../schema/rasp.schema.json");
 
 pub(crate) fn git_files(root: &Path, args: &[&str]) -> Result<Vec<PathBuf>> {
     let output = std::process::Command::new("git")

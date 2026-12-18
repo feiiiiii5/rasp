@@ -119,6 +119,7 @@ tasks = ["check", "schema"]`}</code></pre>
     <li>The file itself: a top-level <code>$schema</code> key in JSON, YAML or TOML, a <code># yaml-language-server: $schema=...</code> comment in YAML, or a <code>#:schema ...</code> comment in TOML. The two comments must be in the first 20 lines. Relative references resolve from the file's directory. Meta-schema URLs on json-schema.org are ignored, so a schema file is not validated against the JSON Schema spec. Turn this step off with <code>discover = false</code>.</li>
     <li>The catalog, when <code>catalog</code> is set. The first entry whose <code>fileMatch</code> globs match the file's path or name wins, unless one of its <code>!</code> globs excludes it.</li>
   </ol>
+  <p><code>rasp.toml</code> and <code>.rasp.toml</code> are also checked against rasp's own schema, whatever the steps above find, so a reference inside them is not followed.</p>
   <p>A file with no schema is skipped. If you named it on the command line, you get a <code>schema-missing</code> warning instead.</p>
 
   <h2>Which files are read</h2>
@@ -215,7 +216,7 @@ schema = "https://json.schemastore.org/github-workflow.json"`}</code></pre>
 
   <h2>A schema for rasp.toml</h2>
   <p><code>rasp schema</code> with no subcommand prints the JSON Schema for <code>rasp.toml</code> that ships in the binary.</p>
-  <div class="callout warn"><p>In this release that schema is an empty object, <code>{"{}"}</code>, so it gives editors no completion yet. rasp still rejects unknown keys in <code>rasp.toml</code> when it loads the file, and lists the keys it expected.</p></div>
+  <p>It is generated from the types rasp reads the file with, so editors that load it complete and check every key. <a href="/docs/configuration/#editor-support">Editor support</a> shows the comment that points Taplo or Even Better TOML at it.</p>
 
   <h2>Related</h2>
   <ul>

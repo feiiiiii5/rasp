@@ -1,12 +1,41 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context as _, Result, bail};
+use anyhow::{Result, bail};
 use serde::Deserialize;
 
 use super::managed::{Archive, Asset, Tool};
 use super::{Found, run_tool};
-use crate::config::FmtTable;
+#[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
+#[serde(untagged)]
+pub(crate) enum Setting {
+    Text(String),
+    Integer(i64),
+    Float(f64),
+}
+
+impl std::fmt::Display for Setting {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Text(text) => f.write_str(text),
+            Self::Integer(number) => write!(f, "{number}"),
+            Self::Float(number) => write!(f, "{number}"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct LinksLint {
+    #[serde(default)]
+    online: bool,
+    max_cache_age: Option<Setting>,
+    max_concurrency: Option<Setting>,
+    host_concurrency: Option<Setting>,
+    host_request_interval: Option<Setting>,
+    max_retries: Option<Setting>,
+    timeout: Option<Setting>,
+}
 use crate::diagnostic::Severity;
 
 pub(crate) static LYCHEE: Tool = Tool {
@@ -127,57 +156,42 @@ fn target(root: &Path, url: &str) -> String {
     )
 }
 
-const ONLINE_DEFAULTS: &[(&str, &str)] = &[
-    ("max_cache_age", "1d"),
-    ("max_concurrency", "16"),
-    ("host_concurrency", "4"),
-    ("host_request_interval", "100ms"),
-    ("max_retries", "2"),
-    ("timeout", "20"),
-];
-
-pub(crate) fn lychee_args(table: &FmtTable, online: bool) -> Result<Vec<String>> {
-    let online = online
-        || table
-            .get("online")
-            .map(|value| {
-                value
-                    .as_bool()
-                    .context("lint.links.online must be a boolean")
-            })
-            .transpose()?
-            .unwrap_or(false);
-    for key in table.keys() {
-        if key != "online" && !ONLINE_DEFAULTS.iter().any(|(name, _)| name == key) {
-            bail!("unknown option lint.links.{key}");
-        }
-    }
+pub(crate) fn lychee_args(options: &LinksLint, online: bool) -> Vec<String> {
     let mut args = Vec::new();
-    if online {
+    if online || options.online {
         args.push("--cache".to_owned());
-        for (key, default) in ONLINE_DEFAULTS {
-            let value = match table.get(*key) {
-                Some(serde_json::Value::String(text)) => text.clone(),
-                Some(serde_json::Value::Number(number)) => number.to_string(),
-                Some(_) => bail!("lint.links.{key} must be a string or a number"),
-                None => (*default).to_owned(),
-            };
-            args.push(format!("--{}={value}", key.replace('_', "-")));
+        let settings = [
+            ("max-cache-age", &options.max_cache_age, "1d"),
+            ("max-concurrency", &options.max_concurrency, "16"),
+            ("host-concurrency", &options.host_concurrency, "4"),
+            (
+                "host-request-interval",
+                &options.host_request_interval,
+                "100ms",
+            ),
+            ("max-retries", &options.max_retries, "2"),
+            ("timeout", &options.timeout, "20"),
+        ];
+        for (flag, value, default) in settings {
+            let value = value
+                .as_ref()
+                .map_or_else(|| default.to_owned(), ToString::to_string);
+            args.push(format!("--{flag}={value}"));
         }
     } else {
         args.push("--offline".to_owned());
     }
     args.extend(["--include-fragments", "--no-progress", "--format", "json"].map(str::to_owned));
-    Ok(args)
+    args
 }
 
 pub(crate) fn lint(
     root: &Path,
     files: &[PathBuf],
-    table: &FmtTable,
+    options: &LinksLint,
     online: bool,
 ) -> Result<Vec<Found>> {
-    let base = lychee_args(table, online)?;
+    let base = lychee_args(options, online);
     let mut found = Vec::new();
     for chunk in files.chunks(256) {
         let mut args = base.clone();

@@ -1,5 +1,6 @@
 use std::path::{Path, PathBuf};
 
+use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::Deserialize;
 
 use super::language::Lang;
@@ -21,7 +22,28 @@ impl<'de> Deserialize<'de> for SortBy {
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+impl JsonSchema for SortBy {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "SortBy".into()
+    }
+
+    fn json_schema(_: &mut SchemaGenerator) -> Schema {
+        let names: Vec<String> = <Self as clap::ValueEnum>::value_variants()
+            .iter()
+            .filter_map(clap::ValueEnum::to_possible_value)
+            .map(|value| {
+                value
+                    .get_name()
+                    .chars()
+                    .flat_map(|c| ['[', c.to_ascii_lowercase(), c.to_ascii_uppercase(), ']'])
+                    .collect()
+            })
+            .collect();
+        json_schema!({ "type": "string", "pattern": format!("^({})$", names.join("|")) })
+    }
+}
+
+#[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct LocConfig {
     pub(crate) columns: Option<usize>,

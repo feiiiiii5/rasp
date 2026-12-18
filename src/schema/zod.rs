@@ -1,17 +1,18 @@
 use std::collections::BTreeMap;
 
 use anyhow::{Result, bail};
+use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(untagged)]
 pub(crate) enum Field {
     Short(String),
     Full(Box<FieldSpec>),
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -45,8 +46,10 @@ pub(crate) struct FieldSpec {
     #[serde(default)]
     pub(crate) includes: Option<String>,
     #[serde(default)]
+    #[schemars(with = "Vec<serde_json::Value>")]
     pub(crate) values: Vec<toml::Value>,
     #[serde(default)]
+    #[schemars(with = "Option<serde_json::Value>")]
     pub(crate) value: Option<toml::Value>,
     #[serde(default)]
     pub(crate) items: Option<Field>,
@@ -65,6 +68,7 @@ pub(crate) struct FieldSpec {
     #[serde(default)]
     pub(crate) description: Option<String>,
     #[serde(default, rename = "default")]
+    #[schemars(with = "Option<serde_json::Value>")]
     pub(crate) fallback: Option<toml::Value>,
 }
 

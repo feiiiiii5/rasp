@@ -1,8 +1,13 @@
 use std::collections::BTreeMap;
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Deserializer, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+use crate::config::one_or_many;
+
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, JsonSchema,
+)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Step {
     Check,
@@ -62,14 +67,14 @@ impl Step {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 #[serde(untagged)]
 pub(crate) enum Workspaces {
     All(bool),
     Only(Vec<String>),
 }
 
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Task {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -85,18 +90,21 @@ pub(crate) struct Task {
         deserialize_with = "one_or_many",
         skip_serializing_if = "Vec::is_empty"
     )]
+    #[schemars(with = "crate::config::OneOrMany")]
     pub(crate) deps: Vec<String>,
     #[serde(
         default,
         deserialize_with = "maybe_one_or_many",
         skip_serializing_if = "Option::is_none"
     )]
+    #[schemars(with = "Option<crate::config::OneOrMany>")]
     pub(crate) inputs: Option<Vec<String>>,
     #[serde(
         default,
         deserialize_with = "one_or_many",
         skip_serializing_if = "Vec::is_empty"
     )]
+    #[schemars(with = "crate::config::OneOrMany")]
     pub(crate) outputs: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) cache: Option<bool>,
@@ -107,6 +115,7 @@ pub(crate) struct Task {
         deserialize_with = "one_or_many",
         skip_serializing_if = "Vec::is_empty"
     )]
+    #[schemars(with = "crate::config::OneOrMany")]
     pub(crate) pass_env: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) cwd: Option<String>,
@@ -145,11 +154,12 @@ impl Task {
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Pipeline {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) description: Option<String>,
+    #[schemars(with = "Option<Vec<String>>")]
     pub(crate) tasks: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) parallel: Option<usize>,
@@ -168,19 +178,6 @@ pub(crate) fn default_ci() -> Pipeline {
         parallel: None,
         fail_fast: Some(false),
     }
-}
-
-fn one_or_many<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<String>, D::Error> {
-    #[derive(Deserialize)]
-    #[serde(untagged)]
-    enum OneOrMany {
-        One(String),
-        Many(Vec<String>),
-    }
-    Ok(match OneOrMany::deserialize(deserializer)? {
-        OneOrMany::One(one) => vec![one],
-        OneOrMany::Many(many) => many,
-    })
 }
 
 fn maybe_one_or_many<'de, D: Deserializer<'de>>(

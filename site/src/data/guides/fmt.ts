@@ -120,7 +120,7 @@ const guide: CommandGuide = {
             ["`[fmt.javascript]`, `[fmt.json]`, `[fmt.css]`, `[fmt.markdown]`, `[fmt.html]`, `[fmt.yaml]`, `[fmt.toml]`, `[fmt.graphql]`", "The same options for one language group. They win over `[fmt]`."],
             ["`[fmt.python]`", "`print_width`, `tab_width`, `use_tabs`, `single_quote` and `end_of_line` become ruff's `line-length`, `indent-width`, `indent-style`, `quote-style` and `line-ending`. The same keys at the top of `[fmt]` reach Python too, and `[fmt.python]` wins over them. They are passed as ruff overrides, so they win over `ruff.toml` and `pyproject.toml`."],
             ["`[[fmt.overrides]]`", "`files` is a list of globs and `options` a table of options for the matching files. Later overrides win."],
-            ["`[fmt.shell]`", "shfmt flags: `indent` (`-i`), `binary_next_line` (`-bn`), `switch_case_indent` (`-ci`), `space_redirects` (`-sr`), `keep_padding` (`-kp`), `func_next_line` (`-fn`), `simplify` (`-s`), `minify` (`-mn`) and `language_dialect` (`-ln`). With none set, shfmt reads `.editorconfig` as it does on its own."],
+            ["`[fmt.shell]`", "shfmt flags: `indent` (`-i`), `binary_next_line` (`-bn`), `switch_case_indent` (`-ci`), `space_redirects` (`-sr`), `keep_padding` (`-kp`), `func_next_line` (`-fn`), `simplify` (`-s`), `minify` (`-mn`) and `language_dialect` (`-ln`: `auto`, `bash`, `posix`, `mksh`, `bats` or `zsh`). With none set, shfmt reads `.editorconfig` as it does on its own."],
             ["`[fmt.go]`", "`simplify = true` runs `gofmt -s`."],
             ["`[fmt.java]`", "`style` is `google` or `aosp`. `sort_imports`, `remove_unused_imports`, `reflow_long_strings` and `format_javadoc` default to `true`; set one to `false` to skip that step. `runtime = \"jvm\"` runs the jar on your JDK instead of the native build."],
           ],
@@ -162,7 +162,7 @@ const guide: CommandGuide = {
         "In CI, run `rasp fmt --check`. The built-in `fmt` step of [rasp run](/docs/commands/run/) does exactly that, and it is part of the default `ci` pipeline.",
         { code: "rasp fmt --check" },
         "In a pre-commit hook, format the staged files and let rasp stage the result again. With [rasp hooks](/docs/hooks/), fixed files are re-staged for you:",
-        { code: '[hooks.pre-commit]\nrun = "rasp fmt {staged_files}"' },
+        { code: '[[hooks.pre-commit.commands]]\nname = "fmt"\nrun = "rasp fmt {staged_files}"' },
       ],
     },
     {

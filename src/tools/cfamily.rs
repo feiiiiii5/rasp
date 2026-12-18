@@ -2,11 +2,16 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
-use anyhow::{Context as _, Result, bail};
+use anyhow::{Result, bail};
 
 use super::managed::{Archive, Asset, Tool};
 use super::{Found, run_tool};
-use crate::config::FmtTable;
+#[derive(Debug, Clone, Default, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CppLint {
+    compile_commands: Option<String>,
+    checks: Option<String>,
+}
 use crate::diagnostic::Severity;
 
 pub(crate) static CLANG_FORMAT: Tool = Tool {
@@ -106,13 +111,9 @@ static DIAGNOSTIC: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(
         .expect("valid clang-tidy pattern")
 });
 
-fn compile_commands(root: &Path, table: &FmtTable) -> Result<Option<PathBuf>> {
-    if let Some(value) = table.get("compile_commands") {
-        let path = root.join(
-            value
-                .as_str()
-                .context("lint.cpp.compile_commands must be a string")?,
-        );
+fn compile_commands(root: &Path, options: &CppLint) -> Result<Option<PathBuf>> {
+    if let Some(value) = &options.compile_commands {
+        let path = root.join(value);
         let dir = if path.is_dir() {
             path
         } else {
@@ -140,22 +141,14 @@ fn has_config(root: &Path) -> bool {
         .any(|dir| dir.join(".clang-tidy").is_file() || dir.join("_clang-tidy").is_file())
 }
 
-pub(crate) fn tidy_args(root: &Path, table: &FmtTable) -> Result<(Vec<String>, bool)> {
-    for key in table.keys() {
-        if !matches!(key.as_str(), "compile_commands" | "checks") {
-            bail!("unknown option lint.cpp.{key}");
-        }
-    }
+pub(crate) fn tidy_args(root: &Path, options: &CppLint) -> Result<(Vec<String>, bool)> {
     let mut args = vec!["--quiet".to_owned()];
-    if let Some(checks) = table.get("checks") {
-        let checks = checks
-            .as_str()
-            .context("lint.cpp.checks must be a string")?;
+    if let Some(checks) = &options.checks {
         args.push(format!("--checks={checks}"));
     } else if !has_config(root) {
         args.push(format!("--checks={DEFAULT_CHECKS}"));
     }
-    let database = compile_commands(root, table)?;
+    let database = compile_commands(root, options)?;
     if let Some(dir) = &database {
         args.push("-p".to_owned());
         args.push(dir.to_string_lossy().into_owned());
@@ -176,8 +169,8 @@ fn sysroot() -> Option<&'static str> {
     .as_deref()
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf], table: &FmtTable) -> Result<Vec<Found>> {
-    let (base, database) = tidy_args(root, table)?;
+pub(crate) fn lint(root: &Path, files: &[PathBuf], options: &CppLint) -> Result<Vec<Found>> {
+    let (base, database) = tidy_args(root, options)?;
     let mut found = Vec::new();
     for chunk in files.chunks(64) {
         let mut args = base.clone();

@@ -445,7 +445,7 @@ fn rasp_layers(root: &Path, fmt: &FmtConfig, notes: &mut Vec<String>) -> Result<
         (Group::Graphql, &fmt.graphql),
     ]
     .into_iter()
-    .map(|(group, table)| (group, Options::from_toml(table, notes)))
+    .map(|(group, table)| (group, Options::from_rasp(table, notes)))
     .collect();
     let mut overrides = Vec::new();
     for entry in &fmt.overrides {
@@ -457,11 +457,11 @@ fn rasp_layers(root: &Path, fmt: &FmtConfig, notes: &mut Vec<String>) -> Result<
             .collect::<Vec<_>>();
         overrides.push((
             Matcher::new(root, &patterns, false)?,
-            Options::from_toml(&entry.options, notes),
+            Options::from_rasp(&entry.options, notes),
         ));
     }
     Ok(RaspLayers {
-        global: Options::from_toml(&fmt.options, notes),
+        global: Options::from_rasp(&fmt.options, notes),
         sections,
         overrides,
     })

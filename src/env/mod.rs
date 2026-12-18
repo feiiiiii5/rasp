@@ -9,6 +9,7 @@ use std::time::Instant;
 use anyhow::{Context as _, Result};
 use clap::{Args, Subcommand};
 use globset::Glob;
+use schemars::JsonSchema;
 use serde::Deserialize;
 
 use self::dotenv::Entry;
@@ -18,7 +19,7 @@ use crate::engine::Outcome;
 use crate::output::{self, Format};
 use crate::style::Style;
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct EnvConfig {
     #[serde(default)]

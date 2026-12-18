@@ -389,8 +389,8 @@ db = { type = "object", strict = true, shape = { url = "url", pool = "int?" } }
         "schema config/bad.yaml:2 /replicas: *** is less than the minimum of 1 (app config)",
         "schema config/bad.yaml:3 /mode:",
         "schema config/bad.yaml:4 /owners: *** has less than 1 item",
-        "schema config/bad.yaml:1 /: Additional properties are not allowed ('extra' was unexpected)",
-        "schema config/bad.yaml:6 /db: Additional properties are not allowed ('timeout' was unexpected)",
+        "schema config/bad.yaml:5 /: Additional properties are not allowed ('extra' was unexpected)",
+        "schema config/bad.yaml:8 /db: Additional properties are not allowed ('timeout' was unexpected)",
         "schema nested/widget.json:1 /: \"size\" is a required property (Widget (SchemaStore))",
     ] {
         assert!(has(&found, expected), "missing `{expected}` in {found:#?}");

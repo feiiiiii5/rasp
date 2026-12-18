@@ -6,7 +6,12 @@ use anyhow::{Context as _, Result, bail};
 
 use super::managed::{Archive, Asset, Tool};
 use super::{Found, run_tool};
-use crate::config::FmtTable;
+#[derive(Debug, Clone, Default, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct GoFormat {
+    #[serde(default)]
+    simplify: bool,
+}
 use crate::diagnostic::Severity;
 
 pub(crate) static GOFMT: Tool = Tool {
@@ -60,20 +65,10 @@ pub(crate) fn is_go_mod(name: &str) -> bool {
     name == "go.mod"
 }
 
-pub(crate) fn format(path: &Path, text: &str, table: &FmtTable) -> Result<String> {
+pub(crate) fn format(path: &Path, text: &str, options: &GoFormat) -> Result<String> {
     let mut args = Vec::new();
-    for (key, value) in table {
-        match key.as_str() {
-            "simplify" => {
-                if value
-                    .as_bool()
-                    .context("fmt.go.simplify must be a boolean")?
-                {
-                    args.push("-s".to_owned());
-                }
-            }
-            _ => bail!("unknown option fmt.go.{key}"),
-        }
+    if options.simplify {
+        args.push("-s".to_owned());
     }
     let output = run_tool(&GOFMT, &args, Some(text), path.parent())?;
     if !output.status.success() {

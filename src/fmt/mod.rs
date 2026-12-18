@@ -19,7 +19,7 @@ use anyhow::{Result, bail};
 use rayon::prelude::*;
 
 pub(crate) use self::discover::{Discovery, Group, Resolver, is_formatter_config};
-pub(crate) use self::options::{EndOfLine, Options};
+pub(crate) use self::options::{EndOfLine, FmtOptions, Options};
 use crate::engine::{self, Request};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

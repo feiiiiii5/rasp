@@ -118,7 +118,7 @@ const guide: CommandGuide = {
         },
         {
           defs: [
-            ["`[lint.python]`", "Written like a `ruff.toml`. Linter keys such as `select`, `ignore` and `per-file-ignores` work directly under `[lint.python]` or under `[lint.python.lint]`, and rasp moves them into ruff's `lint` section. rasp passes the table to ruff as an override, so it wins over `ruff.toml` and `pyproject.toml`."],
+            ["`[lint.python]`", "Written like a `ruff.toml`. Linter keys such as `select`, `ignore` and `per-file-ignores` work directly under `[lint.python]` or under `[lint.python.lint]`, and rasp moves them into ruff's `lint` section. rasp passes the table to ruff as an override, so it wins over `ruff.toml` and `pyproject.toml`. It is the one open table in rasp's schema: ruff checks its keys, so an editor does not flag a misspelled one."],
             ["`[lint.cpp]`", "`compile_commands` names the folder that holds `compile_commands.json`. `checks` sets clang-tidy's checks. Without a `.clang-tidy` file, rasp enables `clang-diagnostic-*,clang-analyzer-*,bugprone-*`."],
             ["`[lint.java]`", "`engine` is `checkstyle` (the default) or `pmd`. `config` names the rules file. Without it, rasp looks for `checkstyle.xml` or `config/checkstyle/checkstyle.xml`, or for PMD `pmd.xml`, `pmd-ruleset.xml` or `config/pmd/pmd.xml`, and falls back to Google style or PMD's quickstart rules."],
             ["`[lint.terraform]`", "`config` names a tflint config. The default is `.tflint.hcl` in the project root."],
@@ -157,7 +157,7 @@ const guide: CommandGuide = {
         "Inside GitHub Actions the official tools' findings become annotations without any flag. The built-in `lint` step of [rasp run](/docs/commands/run/) runs `rasp lint` and collects ruff's and oxlint's findings into the run's reports as `ruff/<code>` and `oxlint/<rule>`.",
         { code: "rasp lint --output-format github" },
         "Cache the managed tools between CI runs by caching the directory in `RASP_TOOLS_DIR`. In a pre-commit hook, lint only what you commit:",
-        { code: '[hooks.pre-commit]\nrun = "rasp lint --fix {staged_files}"' },
+        { code: '[[hooks.pre-commit.commands]]\nname = "lint"\nrun = "rasp lint --fix {staged_files}"' },
       ],
     },
     {

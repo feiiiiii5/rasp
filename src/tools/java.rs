@@ -7,7 +7,56 @@ use serde::Deserialize;
 
 use super::managed::{Archive, Asset, Tool};
 use super::{Found, run_tool};
-use crate::config::FmtTable;
+#[derive(Debug, Clone, Copy, serde::Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Runtime {
+    Native,
+    Jvm,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Style {
+    #[default]
+    Google,
+    Aosp,
+}
+
+#[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each bool is one google-java-format switch read from rasp.toml"
+)]
+pub(crate) struct JavaFormat {
+    runtime: Option<Runtime>,
+    style: Style,
+    sort_imports: bool,
+    remove_unused_imports: bool,
+    reflow_long_strings: bool,
+    format_javadoc: bool,
+}
+
+impl Default for JavaFormat {
+    fn default() -> Self {
+        Self {
+            runtime: None,
+            style: Style::Google,
+            sort_imports: true,
+            remove_unused_imports: true,
+            reflow_long_strings: true,
+            format_javadoc: true,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct JavaLint {
+    #[serde(default)]
+    engine: Engine,
+    config: Option<String>,
+}
 use crate::diagnostic::Severity;
 
 pub(crate) static GOOGLE_JAVA_FORMAT: Tool = Tool {
@@ -177,8 +226,10 @@ pub(crate) static PMD: Tool = Tool {
 
 const JAVAC_EXPORTS: &[&str] = &["api", "code", "file", "parser", "tree", "util"];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
 pub(crate) enum Engine {
+    #[default]
     Checkstyle,
     Pmd,
 }
@@ -231,41 +282,33 @@ pub(crate) fn is_java(name: &str) -> bool {
     name.rsplit_once('.').is_some_and(|(_, ext)| ext == "java")
 }
 
-pub(crate) fn format(path: &Path, text: &str, table: &FmtTable) -> Result<String> {
-    let mut args = Vec::new();
-    let mut jvm = !GOOGLE_JAVA_FORMAT.native();
-    for (key, value) in table {
-        let flag = match key.as_str() {
-            "runtime" => {
-                jvm = match value
-                    .as_str()
-                    .context("fmt.java.runtime must be a string")?
-                {
-                    "native" => false,
-                    "jvm" => true,
-                    other => bail!("fmt.java.runtime must be native or jvm, not {other}"),
-                };
-                continue;
-            }
-            "style" => match value.as_str().context("fmt.java.style must be a string")? {
-                "google" => continue,
-                "aosp" => "--aosp",
-                other => bail!("fmt.java.style must be google or aosp, not {other}"),
-            },
-            "sort_imports" => "--skip-sorting-imports",
-            "remove_unused_imports" => "--skip-removing-unused-imports",
-            "reflow_long_strings" => "--skip-reflowing-long-strings",
-            "format_javadoc" => "--skip-javadoc-formatting",
-            _ => bail!("unknown option fmt.java.{key}"),
-        };
-        if key == "style"
-            || !value
-                .as_bool()
-                .context(format!("fmt.java.{key} must be a boolean"))?
-        {
-            args.push(flag.to_owned());
-        }
-    }
+fn format_flags(options: &JavaFormat) -> Vec<String> {
+    let flags = [
+        (options.style == Style::Aosp, "--aosp"),
+        (!options.sort_imports, "--skip-sorting-imports"),
+        (
+            !options.remove_unused_imports,
+            "--skip-removing-unused-imports",
+        ),
+        (
+            !options.reflow_long_strings,
+            "--skip-reflowing-long-strings",
+        ),
+        (!options.format_javadoc, "--skip-javadoc-formatting"),
+    ];
+    flags
+        .into_iter()
+        .filter(|(on, _)| *on)
+        .map(|(_, flag)| flag.to_owned())
+        .collect()
+}
+
+pub(crate) fn format(path: &Path, text: &str, options: &JavaFormat) -> Result<String> {
+    let jvm = options.runtime.map_or_else(
+        || !GOOGLE_JAVA_FORMAT.native(),
+        |runtime| matches!(runtime, Runtime::Jvm),
+    );
+    let mut args = format_flags(options);
     args.push("-".to_owned());
     let output = if jvm {
         let dir = path
@@ -339,32 +382,9 @@ pub(crate) struct Settings {
     pub(crate) config: String,
 }
 
-pub(crate) fn settings(root: &Path, table: &FmtTable) -> Result<Settings> {
-    let mut engine = Engine::Checkstyle;
-    let mut config = None;
-    for (key, value) in table {
-        match key.as_str() {
-            "engine" => {
-                engine = match value
-                    .as_str()
-                    .context("lint.java.engine must be a string")?
-                {
-                    "checkstyle" => Engine::Checkstyle,
-                    "pmd" => Engine::Pmd,
-                    other => bail!("lint.java.engine must be checkstyle or pmd, not {other}"),
-                };
-            }
-            "config" => {
-                config = Some(
-                    value
-                        .as_str()
-                        .context("lint.java.config must be a string")?
-                        .to_owned(),
-                );
-            }
-            _ => bail!("unknown option lint.java.{key}"),
-        }
-    }
+pub(crate) fn settings(root: &Path, options: &JavaLint) -> Settings {
+    let engine = options.engine;
+    let config = options.config.clone();
     let (candidates, fallback): (&[&str], &str) = match engine {
         Engine::Checkstyle => (
             &["checkstyle.xml", "config/checkstyle/checkstyle.xml"],
@@ -385,11 +405,11 @@ pub(crate) fn settings(root: &Path, table: &FmtTable) -> Result<Settings> {
                 .map(|path| path.to_string_lossy().into_owned())
         })
         .unwrap_or_else(|| fallback.to_owned());
-    Ok(Settings { engine, config })
+    Settings { engine, config }
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf], table: &FmtTable) -> Result<Vec<Found>> {
-    let settings = settings(root, table)?;
+pub(crate) fn lint(root: &Path, files: &[PathBuf], options: &JavaLint) -> Result<Vec<Found>> {
+    let settings = settings(root, options);
     if super::kotlin::java().is_none() {
         return Ok(Vec::new());
     }
@@ -522,4 +542,20 @@ fn pmd(root: &Path, sources: &[String], ruleset: &str, found: &mut Vec<Found>) -
         });
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{JavaFormat, format_flags};
+
+    #[test]
+    fn defaults_keep_every_google_java_format_pass_on() {
+        assert_eq!(format_flags(&JavaFormat::default()), Vec::<String>::new());
+        let empty: JavaFormat = toml::from_str("").unwrap();
+        assert_eq!(format_flags(&empty), Vec::<String>::new());
+        let config = crate::config::Config::parse("", std::path::Path::new("rasp.toml")).unwrap();
+        assert_eq!(format_flags(&config.fmt.java), Vec::<String>::new());
+        let set: JavaFormat = toml::from_str("style = \"aosp\"\nsort_imports = false\n").unwrap();
+        assert_eq!(format_flags(&set), ["--aosp", "--skip-sorting-imports"]);
+    }
 }

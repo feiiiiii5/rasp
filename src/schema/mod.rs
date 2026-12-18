@@ -1,5 +1,6 @@
 pub(crate) mod fetch;
 mod locate;
+pub(crate) mod toml_json;
 pub(crate) mod zod;
 
 use std::collections::{BTreeMap, HashMap};
@@ -13,7 +14,8 @@ use clap::{Args, Subcommand};
 use globset::{Glob, GlobMatcher, GlobSet, GlobSetBuilder};
 use rayon::prelude::*;
 use regex::Regex;
-use serde::{Deserialize, Deserializer};
+use schemars::JsonSchema;
+use serde::Deserialize;
 use serde_json::Value;
 
 use self::fetch::{Fetcher, file_uri, is_remote};
@@ -24,20 +26,22 @@ use crate::output::Format;
 
 pub(crate) const SCHEMASTORE_CATALOG: &str = "https://www.schemastore.org/api/json/catalog.json";
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Mapping {
-    #[serde(deserialize_with = "one_or_many")]
+    #[serde(deserialize_with = "crate::config::one_or_many")]
+    #[schemars(with = "crate::config::OneOrMany")]
     pub(crate) files: Vec<String>,
     pub(crate) schema: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Rule {
     #[serde(default)]
     pub(crate) name: Option<String>,
-    #[serde(deserialize_with = "one_or_many")]
+    #[serde(deserialize_with = "crate::config::one_or_many")]
+    #[schemars(with = "crate::config::OneOrMany")]
     pub(crate) files: Vec<String>,
     #[serde(default)]
     pub(crate) strict: bool,
@@ -45,14 +49,14 @@ pub(crate) struct Rule {
     pub(crate) shape: BTreeMap<String, Field>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(untagged)]
 pub(crate) enum Catalog {
     Enabled(bool),
     Location(String),
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct SchemaConfig {
     #[serde(default)]
@@ -65,19 +69,6 @@ pub(crate) struct SchemaConfig {
     pub(crate) discover: Option<bool>,
     #[serde(default)]
     pub(crate) exclude: Vec<String>,
-}
-
-fn one_or_many<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<String>, D::Error> {
-    #[derive(Deserialize)]
-    #[serde(untagged)]
-    enum OneOrMany {
-        One(String),
-        Many(Vec<String>),
-    }
-    Ok(match OneOrMany::deserialize(deserializer)? {
-        OneOrMany::One(one) => vec![one],
-        OneOrMany::Many(many) => many,
-    })
 }
 
 #[derive(Debug, Subcommand)]
@@ -165,6 +156,7 @@ impl Syntax {
 enum Source {
     Location(String),
     Rule(usize),
+    Rasp,
 }
 
 #[derive(Debug, Clone)]
@@ -325,12 +317,14 @@ fn parse_documents(text: &str, syntax: Syntax) -> Result<Vec<Value>> {
     }
 }
 
-type Compiled = Result<Arc<jsonschema::Validator>, String>;
+type Compiled<F> = Result<Arc<jsonschema::Validator<F>>, String>;
+type Cache<F> = std::sync::Mutex<HashMap<Source, Compiled<F>>>;
 
 #[derive(Debug)]
 struct Loader {
     fetcher: Fetcher,
-    compiled: std::sync::Mutex<HashMap<Source, Compiled>>,
+    compiled: Cache<jsonschema::json::SerdeJson>,
+    compiled_toml: Cache<toml_json::TomlJson>,
     rules: Vec<Value>,
     show_values: bool,
 }
@@ -413,10 +407,41 @@ fn secret_in_schema(root: &Value, node: &Value, segments: &[String], depth: usiz
 }
 
 impl Loader {
+    fn errors<'i, F: jsonschema::json::Json>(
+        &self,
+        source: &Source,
+        validator: &'i jsonschema::Validator<F>,
+        documents: &'i [Value],
+        node: impl Fn(&'i Value) -> F::Node<'i>,
+    ) -> Vec<(usize, String, String, String)> {
+        documents
+            .iter()
+            .enumerate()
+            .flat_map(|(number, document)| {
+                validator.iter_errors(node(document)).map(move |error| {
+                    let pointer = error.instance_path().to_string();
+                    let at = match error.kind() {
+                        jsonschema::error::ValidationErrorKind::AdditionalProperties {
+                            unexpected,
+                        } => unexpected.first().map_or_else(
+                            || pointer.clone(),
+                            |key| {
+                                format!("{pointer}/{}", key.replace('~', "~0").replace('/', "~1"))
+                            },
+                        ),
+                        _ => pointer.clone(),
+                    };
+                    (number, pointer, at, self.message(source, &error))
+                })
+            })
+            .collect()
+    }
+
     fn schema_value(&self, source: &Source) -> Option<Value> {
         match source {
             Source::Rule(index) => self.rules.get(*index).cloned(),
             Source::Location(location) => self.fetcher.value(location).ok(),
+            Source::Rasp => Some(crate::config::schema()),
         }
     }
 
@@ -442,22 +467,27 @@ impl Loader {
 }
 
 impl Loader {
-    fn validator(&self, source: &Source) -> Compiled {
-        if let Ok(cache) = self.compiled.lock()
+    fn validator<F: jsonschema::json::Json>(
+        &self,
+        cache: &Cache<F>,
+        source: &Source,
+    ) -> Compiled<F> {
+        if let Ok(cache) = cache.lock()
             && let Some(found) = cache.get(source)
         {
             return found.clone();
         }
         let built = self.build(source);
-        if let Ok(mut cache) = self.compiled.lock() {
+        if let Ok(mut cache) = cache.lock() {
             drop(cache.insert(source.clone(), built.clone()));
         }
         built
     }
 
-    fn build(&self, source: &Source) -> Compiled {
+    fn build<F: jsonschema::json::Json>(&self, source: &Source) -> Compiled<F> {
         let (schema, base) = match source {
             Source::Rule(index) => (self.rules.get(*index).cloned().ok_or("missing rule")?, None),
+            Source::Rasp => (crate::config::schema(), None),
             Source::Location(location) => {
                 let schema = self.fetcher.value(location).map_err(|e| format!("{e:#}"))?;
                 let base = if is_remote(location) || location.starts_with("file://") {
@@ -469,7 +499,7 @@ impl Loader {
             }
         };
         let options = || {
-            jsonschema::options()
+            jsonschema::ValidationOptions::<_, F>::default()
                 .with_retriever(self.fetcher.clone())
                 .should_validate_formats(true)
         };
@@ -624,6 +654,7 @@ pub(crate) fn validate(args: &ValidateArgs) -> Result<ExitCode> {
     let schema_loader = Loader {
         fetcher,
         compiled: std::sync::Mutex::new(HashMap::new()),
+        compiled_toml: std::sync::Mutex::new(HashMap::new()),
         rules,
         show_values: args.show_values,
     };
@@ -721,6 +752,15 @@ fn check_file(
             return (!assigned.is_empty(), found);
         }
     };
+    let file_name = path
+        .file_name()
+        .map_or_default(|n| n.to_string_lossy().into_owned());
+    if crate::config::is_config_name(&file_name, cfg!(any(target_os = "macos", windows))) {
+        assigned.push(Assigned {
+            source: Source::Rasp,
+            label: "rasp schema".to_owned(),
+        });
+    }
     if forced.is_none() && discover && assigned.is_empty() {
         let base_dir = path.parent().unwrap_or(path);
         if let Some(reference) =
@@ -734,9 +774,6 @@ fn check_file(
         }
     }
     if assigned.is_empty() {
-        let file_name = path
-            .file_name()
-            .map_or_default(|n| n.to_string_lossy().into_owned());
         for (include, exclude, url, name) in &matchers.catalog {
             let hit = |m: &GlobMatcher| m.is_match(relative) || m.is_match(&file_name);
             if include.iter().any(hit) && !exclude.iter().any(hit) {
@@ -781,8 +818,19 @@ fn check_file(
         }
     };
     for schema in &assigned {
-        let validator = match loader.validator(&schema.source) {
-            Ok(validator) => validator,
+        let reported = if syntax == Syntax::Toml {
+            loader
+                .validator(&loader.compiled_toml, &schema.source)
+                .map(|validator| {
+                    loader.errors(&schema.source, &validator, &documents, toml_json::TomlNode)
+                })
+        } else {
+            loader
+                .validator(&loader.compiled, &schema.source)
+                .map(|validator| loader.errors(&schema.source, &validator, &documents, |d| d))
+        };
+        let reported = match reported {
+            Ok(reported) => reported,
             Err(error) => {
                 found.push(diagnostic(
                     relative,
@@ -794,27 +842,20 @@ fn check_file(
                 continue;
             }
         };
-        for (number, document) in documents.iter().enumerate() {
-            for error in validator.iter_errors(document) {
-                let pointer = error.instance_path().to_string();
-                let line = locate::line(&text, &pointer, syntax, number);
-                let at = if pointer.is_empty() {
-                    "/".to_owned()
-                } else {
-                    pointer
-                };
-                found.push(diagnostic(
-                    relative,
-                    line,
-                    "schema",
-                    Severity::Error,
-                    format!(
-                        "{at}: {} ({})",
-                        loader.message(&schema.source, &error),
-                        schema.label
-                    ),
-                ));
-            }
+        for (number, pointer, at, message) in reported {
+            let line = locate::line(&text, &at, syntax, number);
+            let at = if pointer.is_empty() {
+                "/".to_owned()
+            } else {
+                pointer
+            };
+            found.push(diagnostic(
+                relative,
+                line,
+                "schema",
+                Severity::Error,
+                format!("{at}: {message} ({})", schema.label),
+            ));
         }
     }
     (true, found)

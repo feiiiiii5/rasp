@@ -1,12 +1,15 @@
 use std::collections::BTreeMap;
 
-use serde::{Deserialize, Deserializer, Serialize};
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use crate::config::one_or_many;
 
 use crate::diagnostic::Severity;
 
 pub(crate) type Hooks = BTreeMap<String, HookConfig>;
 
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct HookConfig {
     #[serde(default, skip_serializing_if = "is_false")]
@@ -29,14 +32,14 @@ pub(crate) struct HookConfig {
     pub(crate) commands: Vec<HookCommand>,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, JsonSchema)]
 #[serde(untagged)]
 pub(crate) enum Conventional {
     Enabled(bool),
     Rules(ConventionalRules),
 }
 
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ConventionalRules {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -59,7 +62,7 @@ impl Conventional {
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct HookCommand {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -70,12 +73,14 @@ pub(crate) struct HookCommand {
         deserialize_with = "one_or_many",
         skip_serializing_if = "Vec::is_empty"
     )]
+    #[schemars(with = "crate::config::OneOrMany")]
     pub(crate) glob: Vec<String>,
     #[serde(
         default,
         deserialize_with = "one_or_many",
         skip_serializing_if = "Vec::is_empty"
     )]
+    #[schemars(with = "crate::config::OneOrMany")]
     pub(crate) exclude: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) regex: Option<String>,
@@ -91,14 +96,14 @@ pub(crate) struct HookCommand {
     pub(crate) skip: Option<Skip>,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize, JsonSchema)]
 #[serde(untagged)]
 pub(crate) enum Skip {
     Always(bool),
     When(Vec<SkipWhen>),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum SkipWhen {
     Merge,
@@ -124,17 +129,4 @@ impl HookCommand {
 )]
 const fn is_false(value: &bool) -> bool {
     !*value
-}
-
-fn one_or_many<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<String>, D::Error> {
-    #[derive(Deserialize)]
-    #[serde(untagged)]
-    enum OneOrMany {
-        One(String),
-        Many(Vec<String>),
-    }
-    Ok(match OneOrMany::deserialize(deserializer)? {
-        OneOrMany::One(one) => vec![one],
-        OneOrMany::Many(many) => many,
-    })
 }

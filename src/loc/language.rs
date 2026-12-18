@@ -4,6 +4,7 @@ use std::io::Read;
 use std::path::Path;
 use std::sync::OnceLock;
 
+use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 #[derive(Debug)]
@@ -216,6 +217,20 @@ impl<'de> Deserialize<'de> for Lang {
         let text = String::deserialize(deserializer)?;
         Self::from_name(&text)
             .ok_or_else(|| serde::de::Error::custom(format!("unknown language `{text}`")))
+    }
+}
+
+impl JsonSchema for Lang {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "Language".into()
+    }
+
+    fn json_schema(_: &mut SchemaGenerator) -> Schema {
+        let names: std::collections::BTreeSet<&str> = LANGUAGES
+            .iter()
+            .flat_map(|def| [def.name, def.key])
+            .collect();
+        json_schema!({ "type": "string", "enum": names })
     }
 }
 

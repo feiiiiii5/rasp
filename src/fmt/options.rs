@@ -1,9 +1,8 @@
-use std::collections::BTreeMap;
-
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum EndOfLine {
     Lf,
@@ -12,7 +11,7 @@ pub(crate) enum EndOfLine {
     Auto,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub(crate) enum QuoteProps {
     AsNeeded,
@@ -20,7 +19,7 @@ pub(crate) enum QuoteProps {
     Preserve,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum TrailingComma {
     All,
@@ -28,21 +27,21 @@ pub(crate) enum TrailingComma {
     None,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum ObjectWrap {
     Preserve,
     Collapse,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum ArrowParens {
     Always,
     Avoid,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum ProseWrap {
     Always,
@@ -50,7 +49,7 @@ pub(crate) enum ProseWrap {
     Preserve,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum WhitespaceSensitivity {
     Css,
@@ -58,21 +57,21 @@ pub(crate) enum WhitespaceSensitivity {
     Ignore,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum EmbeddedFormatting {
     Auto,
     Off,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum OperatorPosition {
     Start,
     End,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Expand {
     Auto,
@@ -113,6 +112,33 @@ pub(crate) struct Options {
     pub(crate) experimental_operator_position: Option<OperatorPosition>,
     pub(crate) require_pragma: Option<bool>,
     pub(crate) insert_pragma: Option<bool>,
+}
+
+#[derive(Debug, Clone, Copy, Default, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FmtOptions {
+    print_width: Option<u16>,
+    tab_width: Option<u8>,
+    use_tabs: Option<bool>,
+    end_of_line: Option<EndOfLine>,
+    semi: Option<bool>,
+    single_quote: Option<bool>,
+    jsx_single_quote: Option<bool>,
+    quote_props: Option<QuoteProps>,
+    trailing_comma: Option<TrailingComma>,
+    bracket_spacing: Option<bool>,
+    object_wrap: Option<ObjectWrap>,
+    bracket_same_line: Option<bool>,
+    arrow_parens: Option<ArrowParens>,
+    prose_wrap: Option<ProseWrap>,
+    html_whitespace_sensitivity: Option<WhitespaceSensitivity>,
+    vue_indent_script_and_style: Option<bool>,
+    embedded_language_formatting: Option<EmbeddedFormatting>,
+    single_attribute_per_line: Option<bool>,
+    experimental_ternaries: Option<bool>,
+    experimental_operator_position: Option<OperatorPosition>,
+    require_pragma: Option<bool>,
+    insert_pragma: Option<bool>,
 }
 
 const IGNORED_KEYS: &[&str] = &["$schema", "overrides", "filepath", "editorconfig"];
@@ -212,12 +238,34 @@ impl Options {
         );
     }
 
-    pub(crate) fn from_toml(table: &BTreeMap<String, Value>, notes: &mut Vec<String>) -> Self {
-        let map = table
-            .iter()
-            .map(|(key, value)| (camel_case(key), value.clone()))
-            .collect();
-        Self::from_json(&map, notes)
+    pub(crate) fn from_rasp(rasp: &FmtOptions, notes: &mut Vec<String>) -> Self {
+        let options = Self {
+            print_width: rasp.print_width,
+            tab_width: rasp.tab_width,
+            use_tabs: rasp.use_tabs,
+            end_of_line: rasp.end_of_line,
+            semi: rasp.semi,
+            single_quote: rasp.single_quote,
+            jsx_single_quote: rasp.jsx_single_quote,
+            quote_props: rasp.quote_props,
+            trailing_comma: rasp.trailing_comma,
+            bracket_spacing: rasp.bracket_spacing,
+            object_wrap: rasp.object_wrap,
+            bracket_same_line: rasp.bracket_same_line,
+            arrow_parens: rasp.arrow_parens,
+            prose_wrap: rasp.prose_wrap,
+            html_whitespace_sensitivity: rasp.html_whitespace_sensitivity,
+            vue_indent_script_and_style: rasp.vue_indent_script_and_style,
+            embedded_language_formatting: rasp.embedded_language_formatting,
+            single_attribute_per_line: rasp.single_attribute_per_line,
+            experimental_ternaries: rasp.experimental_ternaries,
+            experimental_operator_position: rasp.experimental_operator_position,
+            require_pragma: rasp.require_pragma,
+            insert_pragma: rasp.insert_pragma,
+            ..Self::default()
+        };
+        options.note_unsupported(notes);
+        options
     }
 
     pub(crate) fn print_width_or(&self, fallback: u16) -> u16 {
@@ -258,22 +306,6 @@ impl Options {
             other => other,
         }
     }
-}
-
-pub(crate) fn camel_case(key: &str) -> String {
-    let mut out = String::with_capacity(key.len());
-    let mut upper = false;
-    for ch in key.chars() {
-        if ch == '_' || ch == '-' {
-            upper = true;
-        } else if upper {
-            out.extend(ch.to_uppercase());
-            upper = false;
-        } else {
-            out.push(ch);
-        }
-    }
-    out
 }
 
 #[cfg(feature = "js")]

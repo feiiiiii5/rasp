@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use anyhow::{Result, anyhow, bail};
+use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Deserializer};
 
 #[derive(
@@ -14,6 +15,7 @@ use serde::{Deserialize, Deserializer};
     Deserialize,
     serde::Serialize,
     clap::ValueEnum,
+    JsonSchema,
 )]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum FormFactor {
@@ -48,6 +50,24 @@ impl<'de> Deserialize<'de> for Bytes {
     }
 }
 
+impl JsonSchema for Bytes {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "Bytes".into()
+    }
+
+    fn json_schema(_: &mut SchemaGenerator) -> Schema {
+        json_schema!({
+            "anyOf": [
+                { "type": "integer", "minimum": 0 },
+                {
+                    "type": "string",
+                    "pattern": r"^\s*([0-9]+\.?[0-9]*|\.[0-9]+)\s*([bB]|[kKmM]([iI]?[bB])?)?\s*$"
+                }
+            ]
+        })
+    }
+}
+
 pub(crate) fn parse_size(text: &str) -> Result<Bytes> {
     let trimmed = text.trim();
     let split = trimmed
@@ -71,14 +91,14 @@ pub(crate) fn parse_size(text: &str) -> Result<Bytes> {
     Ok(Bytes((value * factor).round() as u64))
 }
 
-#[derive(Debug, Clone, Copy, Default, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Copy, Default, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ResourceBudget {
     pub(crate) size: Option<Bytes>,
     pub(crate) count: Option<u64>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct Budgets {
     pub(crate) performance: Option<f64>,
@@ -186,7 +206,7 @@ impl Budgets {
     }
 }
 
-#[derive(Debug, Clone, Copy, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Regression {
     #[serde(default = "default_score_drop")]
@@ -212,7 +232,7 @@ const fn default_metric_growth() -> f64 {
     0.1
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct StaticLimits {
     #[serde(default = "default_image")]
@@ -261,7 +281,7 @@ const fn default_blocking_css() -> Bytes {
     Bytes(50 * 1024)
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct StaticConfig {
     #[serde(default = "default_true")]
@@ -289,7 +309,7 @@ const fn default_true() -> bool {
     true
 }
 
-#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum ChromeSource {
     #[default]
@@ -300,7 +320,7 @@ pub(crate) enum ChromeSource {
     Path(String),
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct WebConfig {
     #[serde(default)]
@@ -350,7 +370,7 @@ fn default_form_factors() -> Vec<FormFactor> {
     vec![FormFactor::Mobile, FormFactor::Desktop]
 }
 
-#[derive(Debug, Clone, Default, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct AuditConfig {
     #[serde(default)]

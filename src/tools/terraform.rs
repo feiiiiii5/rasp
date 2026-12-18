@@ -1,11 +1,15 @@
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context as _, Result, bail};
+use anyhow::{Result, bail};
 use serde::Deserialize;
 
 use super::managed::{Archive, Asset, Tool};
 use super::{Found, run_tool};
-use crate::config::FmtTable;
+#[derive(Debug, Clone, Default, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct TerraformLint {
+    config: Option<String>,
+}
 use crate::diagnostic::Severity;
 
 pub(crate) static TERRAFORM: Tool = Tool {
@@ -152,18 +156,9 @@ struct Position {
     column: usize,
 }
 
-fn config_file(root: &Path, table: &FmtTable) -> Result<Option<PathBuf>> {
-    for key in table.keys() {
-        if key != "config" {
-            bail!("unknown option lint.terraform.{key}");
-        }
-    }
-    if let Some(value) = table.get("config") {
-        let path = root.join(
-            value
-                .as_str()
-                .context("lint.terraform.config must be a string")?,
-        );
+fn config_file(root: &Path, options: &TerraformLint) -> Result<Option<PathBuf>> {
+    if let Some(value) = &options.config {
+        let path = root.join(value);
         if !path.is_file() {
             bail!("tflint config {} does not exist", path.display());
         }
@@ -173,20 +168,20 @@ fn config_file(root: &Path, table: &FmtTable) -> Result<Option<PathBuf>> {
     Ok(default.is_file().then_some(default))
 }
 
-pub(crate) fn tflint_args(root: &Path, table: &FmtTable) -> Result<Vec<String>> {
+pub(crate) fn tflint_args(root: &Path, options: &TerraformLint) -> Result<Vec<String>> {
     let mut args = vec![
         "--recursive".to_owned(),
         "--format=json".to_owned(),
         "--force".to_owned(),
     ];
-    if let Some(config) = config_file(root, table)? {
+    if let Some(config) = config_file(root, options)? {
         args.push(format!("--config={}", config.display()));
     }
     Ok(args)
 }
 
-fn init_plugins(root: &Path, table: &FmtTable) -> Result<()> {
-    let Some(config) = config_file(root, table)? else {
+fn init_plugins(root: &Path, options: &TerraformLint) -> Result<()> {
+    let Some(config) = config_file(root, options)? else {
         return Ok(());
     };
     let text = std::fs::read_to_string(&config)?;
@@ -218,9 +213,9 @@ fn position(root: &Path, range: &Range) -> (String, usize, usize, usize, usize) 
     )
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf], table: &FmtTable) -> Result<Vec<Found>> {
-    init_plugins(root, table)?;
-    let args = tflint_args(root, table)?;
+pub(crate) fn lint(root: &Path, files: &[PathBuf], options: &TerraformLint) -> Result<Vec<Found>> {
+    init_plugins(root, options)?;
+    let args = tflint_args(root, options)?;
     let output = run_tool(&TFLINT, &args, None, Some(root))?;
     let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
         bail!(

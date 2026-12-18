@@ -50,8 +50,8 @@ pub(crate) fn is_python(path: &std::path::Path) -> bool {
 
 pub(crate) fn overrides(config: &Config) -> Vec<String> {
     let mut notes = Vec::new();
-    let mut python = crate::fmt::Options::from_toml(&config.fmt.options, &mut notes);
-    python.layer(&crate::fmt::Options::from_toml(
+    let mut python = crate::fmt::Options::from_rasp(&config.fmt.options, &mut notes);
+    python.layer(&crate::fmt::Options::from_rasp(
         &config.fmt.python,
         &mut notes,
     ));

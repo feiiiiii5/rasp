@@ -17,6 +17,7 @@ const guide: CommandGuide = {
             "The SchemaStore catalog, when `catalog` is set: the first entry whose `fileMatch` globs match the path wins.",
           ],
         },
+        "`rasp.toml` and `.rasp.toml` are also checked against rasp's own schema, whatever the steps above find, so a reference inside them is not followed.",
         "Files with no schema are skipped silently, unless you named them on the command line, in which case you get a `schema-missing` warning.",
         "Validation uses the `jsonschema` crate with format checks on, so `email`, `uri`, `date-time` and the other formats are enforced. The draft comes from the schema's own `$schema` and defaults to 2020-12; draft 4, 6, 7 and 2019-09 schemas work too. YAML files with several documents are checked document by document, and JSONC and JSON5 comments and trailing commas are accepted.",
         "Remote schemas, and every `$ref` they reach, are downloaded once and cached under `.rasp/cache/schemas` in the project. Later runs read the cache. `--refresh` downloads them again, and `--offline` never touches the network.",
@@ -54,7 +55,7 @@ const guide: CommandGuide = {
         },
         { h3: "rasp schema" },
         "With no subcommand, `rasp schema` prints the JSON Schema for `rasp.toml` that ships inside the binary and exits `0`.",
-        { callout: "In this release the bundled `rasp.toml` schema is an empty object, `{}`, so editors get no completion or validation from it yet. rasp itself still rejects unknown keys in `rasp.toml` when it loads the file, and names the keys it expected.", warn: true },
+        "The schema is generated from the types rasp reads `rasp.toml` with, so editors that load it complete and check every key. Make `#:schema https://raw.githubusercontent.com/pulkitxm/rasp/main/schema/rasp.schema.json` the first line of `rasp.toml` to point Taplo or Even Better TOML at it.",
       ],
     },
     {

@@ -17,6 +17,13 @@ mod sql;
 mod swift;
 mod terraform;
 
+pub(crate) use self::cfamily::CppLint;
+pub(crate) use self::golang::GoFormat;
+pub(crate) use self::java::{JavaFormat, JavaLint};
+pub(crate) use self::links::LinksLint;
+pub(crate) use self::shell::ShellFormat;
+pub(crate) use self::terraform::TerraformLint;
+
 use std::collections::BTreeMap;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};

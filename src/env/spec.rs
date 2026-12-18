@@ -1,11 +1,12 @@
 use std::collections::BTreeMap;
 
 use regex::Regex;
+use schemars::JsonSchema;
 use serde::Deserialize;
 
 use super::dotenv::{self, ParseError};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum VarType {
     #[default]
@@ -37,7 +38,7 @@ impl VarType {
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct VarSpec {
     #[serde(rename = "type", default)]
@@ -45,6 +46,7 @@ pub(crate) struct VarSpec {
     #[serde(default)]
     pub(crate) required: Option<bool>,
     #[serde(default, deserialize_with = "scalar")]
+    #[schemars(with = "Option<serde_json::Value>")]
     pub(crate) default: Option<String>,
     #[serde(default)]
     pub(crate) secret: bool,

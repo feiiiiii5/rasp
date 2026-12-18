@@ -5,7 +5,54 @@ use serde::Deserialize;
 
 use super::managed::{Archive, Asset, Tool};
 use super::{Found, run_tool};
-use crate::config::FmtTable;
+#[derive(Debug, Clone, Default, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each bool is one shfmt flag read from rasp.toml"
+)]
+pub(crate) struct ShellFormat {
+    indent: Option<u32>,
+    #[serde(default)]
+    binary_next_line: bool,
+    #[serde(default)]
+    switch_case_indent: bool,
+    #[serde(default)]
+    space_redirects: bool,
+    #[serde(default)]
+    keep_padding: bool,
+    #[serde(default)]
+    func_next_line: bool,
+    #[serde(default)]
+    simplify: bool,
+    #[serde(default)]
+    minify: bool,
+    language_dialect: Option<Dialect>,
+}
+
+#[derive(Debug, Clone, Copy, serde::Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Dialect {
+    Auto,
+    Bash,
+    Posix,
+    Mksh,
+    Bats,
+    Zsh,
+}
+
+impl Dialect {
+    const fn name(self) -> &'static str {
+        match self {
+            Self::Auto => "auto",
+            Self::Bash => "bash",
+            Self::Posix => "posix",
+            Self::Mksh => "mksh",
+            Self::Bats => "bats",
+            Self::Zsh => "zsh",
+        }
+    }
+}
 use crate::diagnostic::{Fix, Severity};
 
 pub(crate) static SHFMT: Tool = Tool {
@@ -94,54 +141,40 @@ pub(crate) static SHELLCHECK: Tool = Tool {
     ],
 };
 
-const SHFMT_FLAGS: &[(&str, &str)] = &[
-    ("binary_next_line", "-bn"),
-    ("switch_case_indent", "-ci"),
-    ("space_redirects", "-sr"),
-    ("keep_padding", "-kp"),
-    ("func_next_line", "-fn"),
-    ("simplify", "-s"),
-    ("minify", "-mn"),
-];
-
 pub(crate) fn is_shell(name: &str) -> bool {
     let ext = name.rsplit_once('.').map_or("", |(_, ext)| ext);
     matches!(ext, "sh" | "bash" | "ksh" | "mksh" | "bats")
 }
 
-fn shfmt_args(table: &FmtTable) -> Result<Vec<String>> {
-    let mut args = Vec::new();
-    for (key, value) in table {
-        if let Some((_, flag)) = SHFMT_FLAGS.iter().find(|(name, _)| name == key) {
-            if value
-                .as_bool()
-                .with_context(|| format!("fmt.shell.{key} must be a boolean"))?
-            {
-                args.push((*flag).to_owned());
-            }
-            continue;
-        }
-        match key.as_str() {
-            "indent" => {
-                let width = value
-                    .as_u64()
-                    .with_context(|| "fmt.shell.indent must be a number")?;
-                args.push(format!("-i={width}"));
-            }
-            "language_dialect" => {
-                let dialect = value
-                    .as_str()
-                    .with_context(|| "fmt.shell.language_dialect must be a string")?;
-                args.push(format!("-ln={dialect}"));
-            }
-            _ => bail!("unknown option fmt.shell.{key}"),
-        }
+fn shfmt_args(options: &ShellFormat) -> Vec<String> {
+    let flags = [
+        (options.binary_next_line, "-bn"),
+        (options.switch_case_indent, "-ci"),
+        (options.space_redirects, "-sr"),
+        (options.keep_padding, "-kp"),
+        (options.func_next_line, "-fn"),
+        (options.simplify, "-s"),
+        (options.minify, "-mn"),
+    ];
+    let mut args: Vec<String> = options
+        .indent
+        .map(|width| format!("-i={width}"))
+        .into_iter()
+        .collect();
+    args.extend(
+        flags
+            .into_iter()
+            .filter(|(on, _)| *on)
+            .map(|(_, flag)| flag.to_owned()),
+    );
+    if let Some(dialect) = options.language_dialect {
+        args.push(format!("-ln={}", dialect.name()));
     }
-    Ok(args)
+    args
 }
 
-pub(crate) fn format(path: &Path, text: &str, table: &FmtTable) -> Result<String> {
-    let mut args = shfmt_args(table)?;
+pub(crate) fn format(path: &Path, text: &str, options: &ShellFormat) -> Result<String> {
+    let mut args = shfmt_args(options);
     args.push(format!("--filename={}", path.display()));
     let output = run_tool(&SHFMT, &args, Some(text), path.parent())?;
     if !output.status.success() {

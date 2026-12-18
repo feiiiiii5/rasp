@@ -223,7 +223,10 @@ TOKEN = "fixture-not-a-real-key"`}</code></pre>
   <p>Any comment syntax works, because rasp looks for the words, not the comment marker. Suppressions apply to native rules and custom rules in <code>rasp check</code>.</p>
 
   <h2 id="editor-support">Editor support</h2>
-  <p><code>rasp schema</code> prints the JSON Schema that describes <code>rasp.toml</code>. In this release that schema is still an empty object (<code>{"{}"}</code>), so editors cannot complete or validate keys from it yet. rasp itself validates every key when it loads the config, as shown above, and accepts a <code>$schema</code> key so you can point your editor at a schema file of your own.</p>
+  <p><code>rasp schema</code> prints the JSON Schema for <code>rasp.toml</code>. It is generated from the same types rasp reads the file with, so a key or value the schema rejects is one rasp rejects too. The one open table is <code>[lint.python]</code>, which rasp hands to ruff for ruff to check. Keys a child config can inherit from a parent, such as a pipeline's <code>tasks</code>, are optional in the schema, and rasp still requires them once the configs are merged.</p>
+  <p><code>rasp schema validate</code> checks every <code>rasp.toml</code> and <code>.rasp.toml</code> against it, on top of any mapping or rule that also matches the file, and reports each problem with its key path and line, such as <code>/agents: Additional properties are not allowed ('autofx' was unexpected)</code>.</p>
+  <p>For completion and checks while you type, point a TOML language server such as Taplo or Even Better TOML at the published schema with a comment on the first line of <code>rasp.toml</code>:</p>
+  <pre><code>#:schema https://raw.githubusercontent.com/pulkitxm/rasp/main/schema/rasp.schema.json</code></pre>
 
   <h2>Related</h2>
   <ul>

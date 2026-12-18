@@ -98,7 +98,7 @@ const sections: Section[] = [
       {
         table: {
           head: ["Key", "shfmt flag"],
-          rows: [["`indent`", "`-i`"], ["`binary_next_line`", "`-bn`"], ["`switch_case_indent`", "`-ci`"], ["`space_redirects`", "`-sr`"], ["`func_next_line`", "`-fn`"], ["`keep_padding`", "`-kp`"], ["`simplify`", "`-s`"], ["`minify`", "`-mn`"], ["`language_dialect`", "`-ln`"]],
+          rows: [["`indent`", "`-i`"], ["`binary_next_line`", "`-bn`"], ["`switch_case_indent`", "`-ci`"], ["`space_redirects`", "`-sr`"], ["`func_next_line`", "`-fn`"], ["`keep_padding`", "`-kp`"], ["`simplify`", "`-s`"], ["`minify`", "`-mn`"], ["`language_dialect`", "`-ln`, one of `auto`, `bash`, `posix`, `mksh`, `bats` or `zsh`"]],
         },
       },
       "ShellCheck reads `.shellcheckrc` and `# shellcheck disable=` comments. Its `error` and `warning` findings are rasp errors and `info` and `style` findings are warnings. `rasp lint --fix` applies ShellCheck's own fixes:",
