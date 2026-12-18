@@ -1,5 +1,6 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import { version } from "../../data/site";
 
 const S = {
   "layout": "shop/\n  package.json\n  messages/\n    en.json\n    de.json\n  src/app/\n    page.tsx",
@@ -28,7 +29,7 @@ const S = {
   "split": "rasp i18n split messages/en.json --all-locales\nmessages/en.json\n  messages/en/cart.json  2 keys\n  messages/en/home.json  4 keys\n  messages/en/login.json  4 keys\nmessages/de.json\n  messages/de/cart.json  2 keys\n  messages/de/home.json  4 keys\n  messages/de/login.json  4 keys",
   "home": "{\n  \"title\": \"Welcome to the shop\",\n  \"subtitle\": \"Everything for your home\",\n  \"greeting\": \"Hello, {name}!\",\n  \"items\": \"{count, plural, one {# item} other {# items}}\"\n}",
   "merge": "rasp i18n merge messages/en\n✓ merged into messages/en.json",
-  "gha": "name: i18n\n\non:\n  pull_request:\n\njobs:\n  i18n:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: pulkitxm/rasp@v0.1.1\n        with:\n          version: v0.1.1\n          run: false\n      - run: rasp i18n check --deny-warnings\n      - run: rasp i18n extract --check",
+  "gha": "name: i18n\n\non:\n  pull_request:\n\njobs:\n  i18n:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: pulkitxm/rasp@v" + version + "\n        with:\n          version: v" + version + "\n          run: false\n      - run: rasp i18n check --deny-warnings\n      - run: rasp i18n extract --check",
   "annot": "::error file=messages/de.json,line=1,col=1,endLine=1,endColumn=1,title=rasp i18n/missing-key::de is missing `cart.checkout` (en: \"Check out\")\n::error file=messages/de.json,line=4,col=6,endLine=4,endColumn=14,title=rasp i18n/placeholder-mismatch::`home.greeting`: placeholders differ from the source: missing `{name}`",
   "task": "[tasks.i18n]\nrun = \"rasp i18n check\"\ninputs = [\"messages/**\", \"src/**\"]\n\n[pipelines.ci]\ntasks = [\"check\", \"fmt\", \"lint\", \"i18n\"]",
   "config": "[i18n]\nsource = \"en\"\nlocales = [\"de\", \"fr\", \"ja\"]\npaths = [\"messages/{locale}.json\", \"locales/{locale}/{namespace}.json\"]\nexclude = [\"legacy/**\"]\nkey-separator = \".\"\nallow-untranslated = [\"OK\", \"Email\"]\nallow-untranslated-keys = [\"brand.*\"]\nkey-style = \"camelCase\"\nkey-pattern = \"^[a-z][A-Za-z0-9.]*$\"\n\n[i18n.rules]\nunused-key = \"error\"\nuntranslated = \"off\"\n\n[i18n.usage]\nenabled = true\ninclude = [\"src/**\"]\nfunctions = [\"translate\", \"i18n.t\"]\nignore-unused = [\"errors.*\"]\n\n[i18n.extract]\nfunction = \"t\"\nattributes = [\"helperText\"]\nkey-style = \"camelCase\"\nignore = [\"src/legacy/**\"]\nignore-text = [\"^TODO\"]\ncatalog = \"messages/en.json\"\n\n[i18n.translate]\nagent = \"codex\"\nbatch-size = 150\nglossary = { \"Workspace\" = \"keep in English\" }\nglossary-file = \"glossary.txt\"\ninstructions = \"Use the informal register.\"\n\n[i18n.translate.agents.local]\ncommand = [\"my-translator\", \"--json\", \"{prompt}\"]\nstdin = false"
@@ -82,7 +83,7 @@ const S = {
   <pre><code>{S.login}</code></pre>
   <p>Run <code>extract</code> to see what it would move. Nothing is written yet:</p>
   <pre><code>{S.extract}</code></pre>
-  <p>The key is the file name plus the first words of the text. Text mixed with an expression becomes one ICU message with a named argument. Add <code>--write</code> to apply it:</p>
+  <p>The key is the file name plus the first words of the text. Inside a component whose <code>t</code> is bound to a namespace, such as <code>useTranslations("cart")</code>, the key goes under that namespace instead and the call uses the relative key. Text mixed with an expression becomes one ICU message with a named argument. Add <code>--write</code> to apply it:</p>
   <pre><code>{S.write}</code></pre>
   <p>The component now calls <code>t()</code>:</p>
   <pre><code>{S.after}</code></pre>

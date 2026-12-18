@@ -1,5 +1,6 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import { version } from "../../data/site";
 
 const S = {
   "broken": "<!doctype html>\n<html>\n  <head>\n    <meta charset=\"utf-8\">\n    <script src=\"/app.js\"></script>\n  </head>\n  <body>\n    <h1>Shop</h1>\n    <img src=\"/hero.png\">\n  </body>\n</html>",
@@ -17,7 +18,7 @@ const S = {
   "annot": "::warning file=dist/bad.html,line=1,title=rasp audit image-dimensions::<img src=\"a.png\"> is missing width or height",
   "pipeline": "[tasks.build-site]\nrun = \"npm run build\"\noutputs = [\"dist/**\"]\n\n[tasks.audit]\nstep = \"audit\"\ndeps = [\"build-site\"]\n\n[pipelines.release]\ntasks = [\"audit\"]",
   "plan": "rasp plan release\npipeline release: 2 tasks, 2 would run, 0 cached, up to 14 at once\nlevel 1\n  build-site  uncached  npm run build\nlevel 2\n  audit       uncached  rasp audit web  <- build-site",
-  "gha": "name: site\n\non:\n  pull_request:\n\njobs:\n  audit:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - uses: actions/cache@v4\n        with:\n          path: ~/.cache/rasp/audit\n          key: rasp-audit-${{ runner.os }}\n      - uses: pulkitxm/rasp@v0.1.1\n        with:\n          version: v0.1.1\n          pipeline: release",
+  "gha": "name: site\n\non:\n  pull_request:\n\njobs:\n  audit:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - uses: actions/cache@v4\n        with:\n          path: ~/.cache/rasp/audit\n          key: rasp-audit-${{ runner.os }}\n      - uses: pulkitxm/rasp@v" + version + "\n        with:\n          version: v" + version + "\n          pipeline: release",
   "config": "[audit.web]\ndir = \"site/dist\"\nurls = []\npages = [\"/\", \"/docs/\"]\nruns = 3\nform-factors = [\"mobile\", \"desktop\"]\nchrome = \"auto\"\nbaseline = \".rasp/audit/baseline.json\"\noutput = \".rasp/audit\"\n\n[audit.web.budgets]\nperformance = 0.9\naccessibility = 0.95\nbest-practices = 0.9\nseo = 0.9\nlcp = 2500\ncls = 0.1\ntbt = 200\nfcp = 1800\nsi = 3400\n\n[audit.web.budgets.resources]\nscript = { size = \"150 KB\", count = 10 }\nimage = { size = \"500 KB\" }\ntotal = { size = \"1 MB\", count = 40 }\n\n[audit.web.budgets.desktop]\nperformance = 0.95\n\n[audit.web.regression]\nscore = 0.05\nmetric = 0.1\n\n[audit.web.static]\nenabled = true\nexclude = [\"og/**\"]\n\n[audit.web.static.rules]\nimage-dimensions = \"off\"\nrender-blocking-script = \"error\"\n\n[audit.web.static.limits]\nimage = \"400 KB\"\nblocking-css = \"80 KB\""
 };
 ---

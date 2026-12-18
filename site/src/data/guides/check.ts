@@ -1,4 +1,5 @@
 import type { CommandGuide } from "../commands";
+import { version } from "../site";
 
 const guide: CommandGuide = {
   group: "Check and fix",
@@ -136,7 +137,7 @@ const guide: CommandGuide = {
       title: "In CI",
       blocks: [
         "On GitHub Actions, the `pulkitxm/rasp` action installs rasp and puts it on `PATH`. Inside Actions the format switches to `github` by itself, so findings show up as annotations on the pull request:",
-        { code: "- uses: actions/checkout@v5\n  with:\n    fetch-depth: 0\n- uses: pulkitxm/rasp@v0.1.1\n  with:\n    run: \"false\"\n- run: rasp check --changed origin/${{ github.base_ref || 'main' }}" },
+        { code: "- uses: actions/checkout@v5\n  with:\n    fetch-depth: 0\n- uses: pulkitxm/rasp@v" + version + "\n  with:\n    run: \"false\"\n- run: rasp check --changed origin/${{ github.base_ref || 'main' }}" },
         "To run check together with fmt and lint, use the action's default `ci` pipeline instead. See [CI](/docs/ci/).",
         "On GitLab, write a Code Quality report:",
         { code: "rasp:\n  script:\n    - rasp check --format gitlab > gl-code-quality.json\n  artifacts:\n    when: always\n    reports:\n      codequality: gl-code-quality.json" },

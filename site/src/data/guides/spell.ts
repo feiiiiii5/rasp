@@ -49,7 +49,7 @@ const guide: CommandGuide = {
             { flag: "--format <FORMAT>", text: "`pretty`, `compact`, `json`, `sarif`, `github`, `junit` or `gitlab`.", default: "`pretty`, or `github` inside GitHub Actions" },
             { flag: "--deny-warnings", text: "Exit `1` on warnings too, for when you set `typos` to `\"warn\"`." },
             { flag: "-q, --quiet", text: "Print only the summary line." },
-            { flag: "--rule <ID>", text: "Accepted for symmetry with `rasp check`. The only rule here is `typos`." },
+            { flag: "--rule <ID>", text: "Accepted for symmetry with `rasp check`. The only rule here is `typos`; an id rasp does not know exits `2` with `unknown rule`, as in `rasp check`." },
           ],
         },
       ],

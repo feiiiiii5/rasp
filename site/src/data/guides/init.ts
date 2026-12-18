@@ -1,4 +1,5 @@
 import type { CommandGuide } from "../commands";
+import { version } from "../site";
 
 const guide: CommandGuide = {
   group: "Setup",
@@ -83,12 +84,12 @@ const guide: CommandGuide = {
         { code: "rasp agent integration already configured, nothing changed" },
         "`--ci github` prints what it wrote:",
         { code: ".github/workflows/rasp.yml: runs `rasp run ci` on pull requests and pushes to main\n.gitignore: added .rasp/cache/" },
-        "The workflow it writes, for rasp 0.1.1:",
+        "The workflow it writes, for rasp " + version + ":",
         {
-          code: "name: rasp\n\non:\n  pull_request:\n  push:\n    branches: [main]\n\npermissions:\n  contents: read\n\njobs:\n  rasp:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n        with:\n          fetch-depth: 0\n      - uses: pulkitxm/rasp@v0.1.1\n        with:\n          version: v0.1.1\n          pipeline: ci",
+          code: "name: rasp\n\non:\n  pull_request:\n  push:\n    branches: [main]\n\npermissions:\n  contents: read\n\njobs:\n  rasp:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n        with:\n          fetch-depth: 0\n      - uses: pulkitxm/rasp@v" + version + "\n        with:\n          version: v" + version + "\n          pipeline: ci",
         },
         "With `--pipeline release --reusable` the job calls the reusable workflow instead:",
-        { code: "jobs:\n  rasp:\n    uses: pulkitxm/rasp/.github/workflows/rasp.yml@v0.1.1\n    with:\n      pipeline: release\n      version: v0.1.1" },
+        { code: "jobs:\n  rasp:\n    uses: pulkitxm/rasp/.github/workflows/rasp.yml@v" + version + "\n    with:\n      pipeline: release\n      version: v" + version },
         "The exit code is `0` on success and `2` on an error: a config file that is not valid JSON or TOML, a workflow that already exists without `--force`, a failed download, or `--pipeline` or `--reusable` without `--ci`.",
       ],
     },

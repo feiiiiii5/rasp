@@ -145,7 +145,7 @@ const guide: CommandGuide = {
             rows: [
               ["`0`", "No errors. Warnings from the official tools do not fail the run."],
               ["`1`", "At least one linter found an error, or oxlint found more warnings than `--max-warnings` allows."],
-              ["`2`", "A usage error, or a tool could not run, such as Java missing for Checkstyle."],
+              ["`2`", "A usage error, or an installed tool that could not run, such as a managed tool that failed to download or crashed. A missing Java, Dart SDK, RuboCop, `go` or `cargo` only skips those files with a warning."],
             ],
           },
         },
