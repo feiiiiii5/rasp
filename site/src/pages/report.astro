@@ -8,6 +8,7 @@ const seconds = (value: number | null | undefined) =>
   value == null ? "n/a" : value < 1 ? `${Math.round(value * 1000)} ms` : `${value.toFixed(2)} s`;
 const times = (value: number | null | undefined) => (value == null ? "n/a" : `${value.toFixed(2)}x`);
 const megabytes = (value: number | null | undefined) => (value == null ? "n/a" : `${(value / 1e6).toFixed(1)} MB`);
+const label = (task: string) => task.replace("-python", " (same Python files)");
 
 const comparisons = summary.comparisons.filter((row) => row.repos > 0);
 const maxLog = Math.max(...comparisons.map((row) => Math.abs(Math.log10(row.median_speedup ?? 1))), 1);
@@ -45,7 +46,7 @@ const best = (commands: Record<string, Record<string, { median_s: number | null 
     <div class="chart" role="img" aria-label="Median speedup of rasp per command and compared tool">
       {comparisons.map((row) => (
         <div class="row">
-          <span class="label">rasp {row.task} vs {row.tool}</span>
+          <span class="label">rasp {label(row.task)} vs {row.tool}</span>
           <span class="track">
             <span class="axis" />
             {row.median_speedup! >= 1
@@ -64,7 +65,7 @@ const best = (commands: Record<string, Record<string, { median_s: number | null 
         <tbody>
           {summary.comparisons.map((row) => (
             <tr>
-              <td><code>rasp {row.task}</code></td><td>{row.tool}</td><td>{row.repos}</td><td>{times(row.median_speedup)}</td><td>{times(row.geomean_speedup)}</td>
+              <td><code>rasp {label(row.task)}</code></td><td>{row.tool}</td><td>{row.repos}</td><td>{times(row.median_speedup)}</td><td>{times(row.geomean_speedup)}</td>
               <td>{times(row.min_speedup)} to {times(row.max_speedup)}</td><td>{times(row.median_rss_ratio)}</td><td>{row.rasp_slower.length}</td><td>{row.failed_tool} / {row.failed_rasp}</td>
             </tr>
           ))}
