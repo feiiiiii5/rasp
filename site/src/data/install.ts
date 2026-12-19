@@ -17,7 +17,7 @@ export const installOptions: InstallOption[] = [
     command: "irm https://rasp.pulkit.page/install.ps1 | iex",
   },
   { id: "brew", label: "brew", command: "brew install pulkitxm/tap/rasp" },
-  { id: "npm", label: "npm", command: "npx @pulkitxm/rasp", coming: true },
+  { id: "npm", label: "npm", command: "npm i -g @pulkitxm/rasp" },
   {
     id: "cargo",
     label: "cargo",

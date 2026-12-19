@@ -23,6 +23,7 @@ rasp walks your repository in parallel and checks, formats, lints and spell chec
 | macOS, Linux | `brew install pulkitxm/tap/rasp`                                                         |
 | Windows      | `irm https://rasp.pulkit.page/install.ps1 \| iex`                                        |
 | Windows      | `scoop bucket add pulkitxm https://github.com/pulkitxm/scoop-bucket; scoop install rasp` |
+| Any, Node    | `npm i -g @pulkitxm/rasp` or `npx @pulkitxm/rasp`                                        |
 | Any, Python  | `uvx --from rasp-cli rasp` or `pipx install rasp-cli`                                    |
 | Any, Docker  | `docker run --rm -v "$PWD:/work" ghcr.io/pulkitxm/rasp`                                  |
 
