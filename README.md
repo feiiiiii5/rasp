@@ -26,6 +26,8 @@ rasp walks your repository in parallel and checks, formats, lints and spell chec
 
 Every [GitHub release](https://github.com/pulkitxm/rasp/releases) also has `.deb`, `.rpm`, `.apk` and Arch packages. The install scripts check the download against the release `SHA256SUMS` and install to `~/.rasp/bin`; set `RASP_INSTALL_DIR` to choose another directory or `RASP_VERSION` to pin a release.
 
+On macOS, a release archive downloaded with a browser is quarantined, and macOS kills the `rasp` it contains as soon as it starts, because the binary is not notarized. Run `xattr -d com.apple.quarantine rasp` once after extracting it, or use the install script, whose download is not quarantined.
+
 ## Use
 
 Run it anywhere inside a repository:

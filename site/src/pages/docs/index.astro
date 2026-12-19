@@ -96,6 +96,7 @@ jobs:
     <dt><code>RASP_VERSION</code></dt>
     <dd>Pin a release instead of the latest, for example <code>v{reference.version}</code>.</dd>
   </dl>
+  <p>On macOS, a release archive downloaded with a browser is quarantined, and macOS kills the <code>rasp</code> it contains as soon as it starts, because the binary is not notarized. Run <code>xattr -d com.apple.quarantine rasp</code> once after extracting it, or use the install script, whose download is not quarantined.</p>
   <p>If the script says the directory is not on your <code>PATH</code>, add it to your shell profile. Then confirm the install:</p>
   <pre><code>{`$ rasp --version
 rasp ${reference.version}`}</code></pre>
