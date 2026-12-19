@@ -1255,3 +1255,14 @@ fn a_tool_earlier_on_path_still_wins_over_the_rasp_directory() {
         "{log}"
     );
 }
+
+#[test]
+fn hooks_list_prints_an_unnamed_command_once() {
+    let dir = repo(
+        "[hooks.pre-commit]\ncommands = [{ run = \"echo one\" }, { name = \"two\", run = \"echo 2\" }]\n",
+    );
+    let listed = text(&rasp(dir.path(), &["hooks", "list"]).stdout);
+    assert!(listed.contains("\n  echo one\n"), "{listed}");
+    assert!(!listed.contains("echo one: echo one"), "{listed}");
+    assert!(listed.contains("\n  two: echo 2\n"), "{listed}");
+}

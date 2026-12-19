@@ -788,6 +788,15 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
         }
         (ruff, script) => (ruff.ok(), script.ok()),
     };
+    if let Some(python) = &ruff
+        && !python.stdin
+        && let Some(missing) = python
+            .files
+            .iter()
+            .find(|path| !setup.cwd.join(path).exists())
+    {
+        bail!("no such path {}", missing.display());
+    }
     let ruff_parsed = ruff.is_some();
     let ruff = ruff
         .and_then(|python| python_only(python, &ruff_rest, python::Mode::Check, &setup.overrides));

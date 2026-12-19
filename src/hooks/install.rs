@@ -225,8 +225,12 @@ pub(crate) fn list(json_output: bool) -> Result<ExitCode> {
             };
             writeln!(out, "  conventional commits ({types})")?;
         }
-        for (index, command) in hook.commands.iter().enumerate() {
-            let mut line = format!("  {}: {}", command.label(index), command.run.trim());
+        for command in &hook.commands {
+            let run = command.run.trim();
+            let mut line = command
+                .name
+                .as_ref()
+                .map_or_else(|| format!("  {run}"), |name| format!("  {name}: {run}"));
             if !command.glob.is_empty() {
                 _ = write!(line, " [glob {}]", command.glob.join(", "));
             }

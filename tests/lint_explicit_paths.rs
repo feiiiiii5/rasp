@@ -190,3 +190,19 @@ fn fmt_keeps_scripts_with_a_python_shebang_and_drops_others() {
     assert!(!text.contains("bin/deploy"), "{text}");
     assert_eq!(code, Some(1), "{text}");
 }
+
+#[test]
+fn a_missing_path_fails_before_any_linter_reports() {
+    let dir = project();
+    for args in [
+        &["--select", "E,F,I", "missing"][..],
+        &["--fix", "missing"][..],
+        &["main.py", "missing"][..],
+    ] {
+        let (text, code) = run(dir.path(), "lint", args);
+        assert_eq!(code, Some(2), "{args:?}: {text}");
+        assert!(text.contains("no such path missing"), "{args:?}: {text}");
+        assert!(!text.contains("no problems"), "{args:?}: {text}");
+        assert!(!text.contains("Checked"), "{args:?}: {text}");
+    }
+}
