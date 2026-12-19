@@ -204,7 +204,7 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSUnionType<'a>> {
                     [
                         indent(&format_args!(
                             leading_soft_line_break_or_space.then(soft_line_break),
-                            types
+                            group(&types)
                         )),
                         soft_line_break()
                     ]
