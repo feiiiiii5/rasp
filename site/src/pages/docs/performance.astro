@@ -3,10 +3,10 @@ import Docs from "../../layouts/Docs.astro";
 
 const stats = `$ rasp cache stats
 cache     /home/you/.cache/rasp/results/a11c237b94b741d1
-check     225 files, 34.1 KiB
-fmt       11 files, 1.9 KiB
-spell     207 files, 44.7 KiB
-total     443 files, 80.7 KiB`;
+check     225 files, 36.3 KiB
+fmt       11 files, 2.0 KiB
+spell     207 files, 46.9 KiB
+total     443 files, 85.3 KiB`;
 ---
 <Docs title="Performance" description="How rasp stays fast: a parallel file walk, a per-file result cache and a task cache.">
   <h1>Performance</h1>
@@ -91,6 +91,17 @@ rasp check src/payments`}</code></pre>
     </tbody>
   </table>
   <p>Every command reported the same findings and exit code before and after: on a first run, on a repeat run and with <code>RASP_NO_CACHE=1</code>. The biggest gain is <code>rasp spell</code> on a large repository, about eight times faster on a repeat run. <code>rasp check</code> is already fast, so the cache mostly saves reading files. <code>rasp fmt</code> gains little where an external formatter such as rustfmt or gofmt does most of the work, because those files are not cached: on ripgrep, three more alternating rounds of <code>fmt --check</code> ranged from 1% faster to 10% slower than before, within the noise of a shared machine. <code>rasp lint</code> is not cached; its gain comes from running the lint engines in parallel. Timings under about 100 ms vary more from run to run than they differ between columns.</p>
+  <p>Splitting the results into shards pays off most when a hook or an editor checks the file you just changed. Measured with release builds and hyperfine (2 warmup runs, 10 timed runs), appending a new line to one file before every run. <em>One file</em> is the result cache before it was sharded, when every run read and rewrote the results of the whole project.</p>
+  <table>
+    <thead><tr><th>Repository</th><th>Command</th><th>One file</th><th>Sharded</th></tr></thead>
+    <tbody>
+      <tr><td>linux (97,074 files)</td><td><code>rasp check &lt;file&gt;</code></td><td>986 ± 86 ms</td><td>39 ± 24 ms</td></tr>
+      <tr><td></td><td><code>rasp check</code></td><td>3.13 ± 0.21 s</td><td>1.79 ± 0.06 s</td></tr>
+      <tr><td>next.js (34,726 files)</td><td><code>rasp check &lt;file&gt;</code></td><td>376 ± 71 ms</td><td>51 ± 32 ms</td></tr>
+      <tr><td></td><td><code>rasp check</code></td><td>1.59 ± 0.10 s</td><td>1.05 ± 0.11 s</td></tr>
+    </tbody>
+  </table>
+  <p>Findings were identical with and without shards, and the cache stays about the same size: 137 MB became 138 MB on linux.</p>
 
   <h2 id="the-task-cache">The task cache</h2>
   <p><code>rasp run</code> caches whole tasks. Before a task runs, rasp hashes its definition, its input files, <code>rasp.toml</code> and the keys of the tasks it depends on. If a run with the same hash already passed, its output is replayed and its <code>outputs</code> are restored, and the task is reported as cached. The cache lives in <code>.rasp/cache</code> in the project, which <code>rasp init --ci github</code> adds to <code>.gitignore</code> and the GitHub Action saves between jobs.</p>

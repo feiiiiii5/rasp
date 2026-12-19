@@ -27,7 +27,7 @@ const guide: CommandGuide = {
       title: "rasp cache stats",
       blocks: [
         "Prints the result cache directory for the current project, then the number of files and bytes cached per tool, and a total. This is the ripgrep repository after one `rasp check`, `rasp spell` and `rasp fmt --check`:",
-        { code: "$ rasp cache stats\ncache     /home/you/.cache/rasp/results/a11c237b94b741d1\ncheck     225 files, 34.1 KiB\nfmt       11 files, 1.9 KiB\nspell     207 files, 44.7 KiB\ntotal     443 files, 80.7 KiB" },
+        { code: "$ rasp cache stats\ncache     /home/you/.cache/rasp/results/a11c237b94b741d1\ncheck     225 files, 36.3 KiB\nfmt       11 files, 2.0 KiB\nspell     207 files, 46.9 KiB\ntotal     443 files, 85.3 KiB" },
         "`rasp fmt` only stores files that are already formatted by a formatter built into rasp, so its count is lower. When the cache holds results of projects whose root directory no longer exists, such as deleted checkouts or temporary folders, a last line says so:",
         { code: "stale     1 project that no longer exists, removed by rasp cache clean" },
         {
@@ -36,7 +36,7 @@ const guide: CommandGuide = {
             { flag: "--json", text: "Print `dir`, `repos`, `entries`, `bytes`, a `tools` object with `entries` and `bytes` per tool, and `stale_repos`." },
           ],
         },
-        { code: '$ rasp cache stats --json\n{\n  "dir": "/home/you/.cache/rasp/results/a11c237b94b741d1",\n  "repos": 1,\n  "entries": 443,\n  "bytes": 82604,\n  "tools": {\n    "check": {\n      "entries": 225,\n      "bytes": 34875\n    },\n    "fmt": {\n      "entries": 11,\n      "bytes": 1936\n    },\n    "spell": {\n      "entries": 207,\n      "bytes": 45793\n    }\n  },\n  "stale_repos": 0\n}' },
+        { code: '$ rasp cache stats --json\n{\n  "dir": "/home/you/.cache/rasp/results/a11c237b94b741d1",\n  "repos": 1,\n  "entries": 443,\n  "bytes": 87340,\n  "tools": {\n    "check": {\n      "entries": 225,\n      "bytes": 37211\n    },\n    "fmt": {\n      "entries": 11,\n      "bytes": 2096\n    },\n    "spell": {\n      "entries": 207,\n      "bytes": 48033\n    }\n  },\n  "stale_repos": 0\n}' },
         "`rasp cache stats` covers the result cache only. To see how much space the task cache uses, measure the directory: `du -sh .rasp/cache`.",
       ],
     },

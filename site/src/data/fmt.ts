@@ -42,7 +42,7 @@ export const prettierOptions: { option: string; support: string }[] = [
   { option: "htmlWhitespaceSensitivity", support: "HTML, Vue, Astro, Svelte" },
   { option: "vueIndentScriptAndStyle", support: "Vue script and style blocks" },
   { option: "svelteIndentScriptAndStyle", support: "Svelte script and style blocks, on by default as in prettier-plugin-svelte" },
-  { option: "embeddedLanguageFormatting", support: "code in Markdown fences, HTML and Vue blocks, CSS in JS" },
+  { option: "embeddedLanguageFormatting", support: "code in Markdown fences, HTML and Vue blocks, CSS in JS; TOML in Markdown and Vue is left as written, as Prettier does" },
   { option: "singleAttributePerLine", support: "JSX, HTML, Vue, Astro, Svelte" },
   { option: "experimentalOperatorPosition", support: "JS, TS" },
   { option: "requirePragma", support: "all engines except plain JSON, which Prettier formats regardless (JSONC, JSON5 and package.json still need the pragma)" },

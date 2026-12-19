@@ -177,11 +177,67 @@ fn matches(
 
 fn command(mode: Mode) -> clap::Command {
     let base = Args::command().bin_name("rasp");
-    let base = if mode == Mode::Format {
-        base
-    } else {
-        base.mut_subcommand("check", |check| {
-            check
+    let base = match mode {
+        Mode::Format => base
+            .mut_arg("quiet", |arg| {
+                arg.help("Print errors only, on stderr: files that cannot be formatted")
+            })
+            .mut_arg("silent", |arg| {
+                arg.help("Print nothing; the exit code still reports the result")
+            })
+            .mut_arg("config", |arg| {
+                arg.help(
+                    "A Prettier or Biome config file to use for every web file, or a ruff \
+                     config file or setting such as \"indent-width = 2\" for Python",
+                )
+            })
+            .mut_subcommand("format", |format| {
+                with_selection(format, "format")
+                    .about(
+                        "Format files in place: Python with ruff, other languages with \
+                         rasp's engines and official tools",
+                    )
+                    .arg(
+                        clap::Arg::new("rasp_list_different")
+                            .short('l')
+                            .long("list-different")
+                            .action(clap::ArgAction::SetTrue)
+                            .help(
+                                "Write nothing and print only the paths of files that would change",
+                            ),
+                    )
+                    .arg(
+                        clap::Arg::new("rasp_stdin_filepath")
+                            .long("stdin-filepath")
+                            .value_name("PATH")
+                            .help("Read a file from stdin and format it as if it lived at PATH"),
+                    )
+                    .arg(
+                        clap::Arg::new("rasp_ignore_path")
+                            .long("ignore-path")
+                            .value_name("FILE")
+                            .action(clap::ArgAction::Append)
+                            .help("Read ignore patterns from this file instead of .prettierignore"),
+                    )
+                    .arg(
+                        clap::Arg::new("rasp_no_config")
+                            .long("no-config")
+                            .action(clap::ArgAction::SetTrue)
+                            .help("Ignore every config file and use the defaults"),
+                    )
+                    .arg(
+                        clap::Arg::new("rasp_log_level")
+                            .long("log-level")
+                            .value_name("LEVEL")
+                            .help("One of silent, error, warn, log or debug"),
+                    )
+            }),
+        Mode::Check => base.mut_subcommand("check", |check| {
+            with_selection(check, "lint")
+                .about(
+                    "Lint files: Python with ruff, JavaScript and TypeScript with oxlint, \
+                     other languages with their official tools",
+                )
                 .arg(
                     clap::Arg::new("rasp_explain")
                         .long("explain")
@@ -194,9 +250,38 @@ fn command(mode: Mode) -> clap::Command {
                         .action(clap::ArgAction::SetTrue)
                         .help("Also check that web links in Markdown resolve"),
                 )
-        })
+        }),
     };
     with_rasp_usage(base, mode)
+}
+
+fn with_selection(command: clap::Command, verb: &str) -> clap::Command {
+    command
+        .arg(
+            clap::Arg::new("rasp_staged")
+                .long("staged")
+                .action(clap::ArgAction::SetTrue)
+                .help(format!("Only {verb} files staged in git")),
+        )
+        .arg(
+            clap::Arg::new("rasp_changed")
+                .long("changed")
+                .value_name("REF")
+                .num_args(0..=1)
+                .help(format!(
+                    "Only {verb} files changed since REF (default HEAD), plus untracked files"
+                )),
+        )
+        .arg(
+            clap::Arg::new("rasp_affected")
+                .long("affected")
+                .value_name("REF")
+                .num_args(0..=1)
+                .help(format!(
+                    "Only {verb} the workspace packages changed since REF (default HEAD) and \
+                     the packages that depend on them"
+                )),
+        )
 }
 
 fn with_rasp_usage(command: clap::Command, mode: Mode) -> clap::Command {
