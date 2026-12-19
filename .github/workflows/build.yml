@@ -85,6 +85,17 @@ jobs:
             tar -C "$stage" -cf - rasp | xz -9e -T0 > "$archive"
           fi
           echo "$TARGET: binary $(wc -c < "$binary") bytes, archive $(wc -c < "$archive") bytes" >> "$GITHUB_STEP_SUMMARY"
+      - name: Smoke test the packaged binary
+        timeout-minutes: 3
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          if [[ "$TARGET" == *windows* ]]; then
+            scripts/release-smoke.sh "dist/rasp-$TARGET.zip"
+          else
+            scripts/release-smoke.sh "dist/rasp-$TARGET.tar.xz"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rasp-${{ matrix.target }}
