@@ -44,7 +44,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: ${{ inputs.fetch-depth }}
-      - uses: pulkitxm/rasp@main
+      - uses: pulkitxm/rasp@v0.1.2
         with:
           version: ${{ inputs.version }}
           pipeline: ${{ inputs.pipeline }}

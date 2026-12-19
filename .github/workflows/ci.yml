@@ -391,7 +391,7 @@ jobs:
         id: release
         uses: ./
         with:
-          version: v0.1.1
+          version: v0.1.2
           run: "false"
       - name: The released binary is on PATH
         shell: bash
@@ -399,7 +399,7 @@ jobs:
           INSTALLED: ${{ steps.release.outputs.version }}
         run: |
           rasp --version
-          test "$INSTALLED" = 0.1.1
+          test "$INSTALLED" = 0.1.2
       - name: The action runs a pipeline with this build
         uses: ./
         with:

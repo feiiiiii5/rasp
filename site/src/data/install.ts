@@ -28,6 +28,5 @@ export const installOptions: InstallOption[] = [
     id: "pypi",
     label: "PyPI",
     command: "uvx --from rasp-cli rasp",
-    coming: true,
   },
 ];

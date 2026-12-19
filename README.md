@@ -23,6 +23,8 @@ rasp walks your repository in parallel and checks, formats, lints and spell chec
 | macOS, Linux | `brew install pulkitxm/tap/rasp`                                                         |
 | Windows      | `irm https://rasp.pulkit.page/install.ps1 \| iex`                                        |
 | Windows      | `scoop bucket add pulkitxm https://github.com/pulkitxm/scoop-bucket; scoop install rasp` |
+| Any, Python  | `uvx --from rasp-cli rasp` or `pipx install rasp-cli`                                    |
+| Any, Docker  | `docker run --rm -v "$PWD:/work" ghcr.io/pulkitxm/rasp`                                  |
 
 Every [GitHub release](https://github.com/pulkitxm/rasp/releases) also has `.deb`, `.rpm`, `.apk` and Arch packages. The install scripts check the download against the release `SHA256SUMS` and install to `~/.rasp/bin`; set `RASP_INSTALL_DIR` to choose another directory or `RASP_VERSION` to pin a release.
 
