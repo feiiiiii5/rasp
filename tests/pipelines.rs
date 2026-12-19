@@ -469,6 +469,72 @@ fn default_ci_pipeline_runs_check_fmt_and_lint() {
 }
 
 #[test]
+fn ci_lint_reports_findings_from_ruff_oxlint_and_external_linters_together() {
+    let dir = repo();
+    let root = dir.path();
+    write(
+        root,
+        "Cargo.toml",
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+    );
+    write(
+        root,
+        "src/lib.rs",
+        "pub fn size(text: &String) -> usize {\n    text.len()\n}\n",
+    );
+    write(root, "app.py", "import os\n");
+    write(root, "web/app.js", "debugger;\n");
+    let out = rasp(root, &["run", "lint", "--report", "gitlab=gl.json"]);
+    let gitlab: Value = serde_json::from_str(&read(root, "gl.json")).unwrap();
+    let found: Vec<(&str, &str)> = gitlab
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| {
+            (
+                d["check_name"].as_str().unwrap(),
+                d["location"]["path"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    let context = format!("{found:?} {}", text(&out.stdout));
+    assert!(found.contains(&("ruff/F401", "app.py")), "{context}");
+    assert!(
+        found
+            .iter()
+            .any(|(rule, path)| rule.starts_with("oxlint/") && *path == "web/app.js"),
+        "{context}"
+    );
+    let lint = rasp(root, &["lint", "--format", "json"]);
+    let direct: Value = serde_json::Deserializer::from_slice(&lint.stdout)
+        .into_iter::<Value>()
+        .next()
+        .unwrap()
+        .unwrap();
+    let direct_clippy = direct["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|d| d["rule"] == "clippy/ptr_arg" && d["path"] == "src/lib.rs")
+        .count();
+    assert!(direct_clippy > 0, "{direct}");
+    assert_eq!(
+        found
+            .iter()
+            .filter(|found| **found == ("clippy/ptr_arg", "src/lib.rs"))
+            .count(),
+        direct_clippy,
+        "{context}"
+    );
+    assert!(
+        found
+            .iter()
+            .all(|(rule, path)| *rule != "oxlint/oxlint" && !path.is_empty()),
+        "{context}"
+    );
+}
+
+#[test]
 fn workspace_tasks_follow_the_package_graph_and_affected() {
     let dir = repo();
     let root = dir.path();

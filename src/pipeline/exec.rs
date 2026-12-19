@@ -173,11 +173,11 @@ fn builtin(step: Step, node: &Node, ctx: &Context<'_>) -> Result<StepResult> {
             let scripts = split(scripts)?;
             let mut diagnostics = Vec::new();
             let mut log = String::new();
-            match parse_ruff(&python.stdout, ctx.root) {
+            match parse_lint(&python.stdout, ctx.root, &node.dir, false) {
                 Some(found) => diagnostics.extend(found),
                 None => log.push_str(&python.stdout),
             }
-            match parse_oxlint(&scripts.stdout, ctx.root, &node.dir) {
+            match parse_lint(&scripts.stdout, ctx.root, &node.dir, true) {
                 Some(found) => diagnostics.extend(found),
                 None => log.push_str(&scripts.stdout),
             }
@@ -237,6 +237,10 @@ pub(crate) fn rebase(path: &str, child_root: &Path, root: &Path) -> String {
 
 fn parse_report(stdout: &str, root: &Path, dir: &Path) -> Option<Vec<Diagnostic>> {
     let value: Value = serde_json::from_str(stdout.trim()).ok()?;
+    report(&value, root, dir)
+}
+
+fn report(value: &Value, root: &Path, dir: &Path) -> Option<Vec<Diagnostic>> {
     let child_root = value
         .get("root")
         .and_then(Value::as_str)
@@ -308,44 +312,63 @@ fn number(value: Option<&Value>) -> usize {
         .max(1)
 }
 
-fn parse_ruff(stdout: &str, root: &Path) -> Option<Vec<Diagnostic>> {
-    let items: Vec<Value> = serde_json::from_str(stdout.trim()).ok()?;
-    Some(
-        items
-            .iter()
-            .map(|item| {
-                let code = item.get("code").and_then(Value::as_str).unwrap_or("syntax");
-                let location = item.get("location");
-                let end = item.get("end_location");
-                Diagnostic {
-                    rule: format!("ruff/{code}"),
-                    severity: Severity::Error,
-                    path: rebase(
-                        item.get("filename")
-                            .and_then(Value::as_str)
-                            .unwrap_or_default(),
-                        root,
-                        root,
-                    ),
-                    line: number(location.and_then(|l| l.get("row"))),
-                    column: number(location.and_then(|l| l.get("column"))),
-                    end_line: number(end.and_then(|l| l.get("row"))),
-                    end_column: number(end.and_then(|l| l.get("column"))),
-                    message: item
-                        .get("message")
-                        .and_then(Value::as_str)
-                        .unwrap_or_default()
-                        .to_owned(),
-                    source: None,
-                    fixable: item.get("fix").is_some_and(|fix| !fix.is_null()),
+fn parse_lint(stdout: &str, root: &Path, dir: &Path, with_report: bool) -> Option<Vec<Diagnostic>> {
+    let documents: Vec<Value> = serde_json::Deserializer::from_str(stdout)
+        .into_iter::<Value>()
+        .collect::<Result<_, _>>()
+        .ok()?;
+    if documents.is_empty() {
+        return None;
+    }
+    let mut found = Vec::new();
+    for document in &documents {
+        match document {
+            Value::Array(items) => found.extend(ruff(items, root)),
+            _ if document.get("version").is_some() => {
+                if with_report {
+                    found.extend(report(document, root, dir)?);
                 }
-            })
-            .collect(),
-    )
+            }
+            _ => found.extend(oxlint(document, root, dir)?),
+        }
+    }
+    Some(found)
 }
 
-fn parse_oxlint(stdout: &str, root: &Path, dir: &Path) -> Option<Vec<Diagnostic>> {
-    let value: Value = serde_json::from_str(stdout.trim()).ok()?;
+fn ruff(items: &[Value], root: &Path) -> Vec<Diagnostic> {
+    items
+        .iter()
+        .map(|item| {
+            let code = item.get("code").and_then(Value::as_str).unwrap_or("syntax");
+            let location = item.get("location");
+            let end = item.get("end_location");
+            Diagnostic {
+                rule: format!("ruff/{code}"),
+                severity: Severity::Error,
+                path: rebase(
+                    item.get("filename")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default(),
+                    root,
+                    root,
+                ),
+                line: number(location.and_then(|l| l.get("row"))),
+                column: number(location.and_then(|l| l.get("column"))),
+                end_line: number(end.and_then(|l| l.get("row"))),
+                end_column: number(end.and_then(|l| l.get("column"))),
+                message: item
+                    .get("message")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned(),
+                source: None,
+                fixable: item.get("fix").is_some_and(|fix| !fix.is_null()),
+            }
+        })
+        .collect()
+}
+
+fn oxlint(value: &Value, root: &Path, dir: &Path) -> Option<Vec<Diagnostic>> {
     let items = value.get("diagnostics")?.as_array()?;
     Some(
         items
