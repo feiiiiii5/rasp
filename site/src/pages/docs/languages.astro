@@ -1,205 +1,193 @@
 ---
 import Docs from "../../layouts/Docs.astro";
-import { blocks, slug, type Section } from "../../data/markup";
+import { blocks, inline, slug, type Section } from "../../data/markup";
 
-const overview = {
-  table: {
-    head: [
-      "Language",
-      "rasp fmt",
-      "rasp lint",
-      "Comes from",
-      "Reads",
-      "Rule names",
-    ],
-    rows: [
-      [
-        "Python",
-        "ruff format 0.17.7",
-        "ruff check 0.17.7",
-        "compiled in",
-        "`ruff.toml`, `.ruff.toml`, `pyproject.toml`, `[fmt.python]`, `[lint.python]`",
-        "ruff codes, such as `F401`",
-      ],
-      [
-        "JavaScript, TypeScript, JSX, TSX",
-        "oxc_formatter, or Biome's formatter under a `biome.json`",
-        "oxlint 1.98.0",
-        "compiled in",
-        "Prettier config, `biome.json`, `.editorconfig`, `.oxlintrc.json`, `[fmt]`",
-        "oxlint names, such as `eslint(no-debugger)`",
-      ],
-      [
-        "Vue, Astro, HTML",
-        "oxc_formatter_htmlish",
-        "oxlint for Vue and Astro scripts",
-        "compiled in",
-        "Prettier config, `biome.json`, `.editorconfig`, `[fmt.html]`",
-        "oxlint names",
-      ],
-      [
-        "Svelte",
-        "markup_fmt",
-        "oxlint",
-        "compiled in",
-        "Prettier config, `biome.json`, `.editorconfig`, `[fmt.html]`",
-        "oxlint names",
-      ],
-      [
-        "CSS, SCSS, Less",
-        "oxc_formatter_css",
-        "",
-        "compiled in",
-        "Prettier config, `biome.json`, `.editorconfig`, `[fmt.css]`",
-        "",
-      ],
-      [
-        "JSON, JSONC, JSON5",
-        "oxc_formatter_json",
-        "",
-        "compiled in",
-        "Prettier config, `biome.json`, `.editorconfig`, `[fmt.json]`",
-        "",
-      ],
-      [
-        "YAML, TOML, GraphQL",
-        "oxc_formatter_yaml, _toml, _graphql",
-        "",
-        "compiled in",
-        "Prettier config, `.editorconfig`, `[fmt.yaml]`, `[fmt.toml]`, `[fmt.graphql]`",
-        "",
-      ],
-      [
-        "Markdown",
-        "oxc_formatter_markdown",
-        "lychee 0.24.2, for links",
-        "compiled in, lychee managed",
-        "Prettier config, `lychee.toml`, `[fmt.markdown]`, `[lint.links]`",
-        "`links/missing-file`, `links/missing-fragment`, `links/broken`",
-      ],
-      [
-        "SQL",
-        "sqruff 0.44.0",
-        "sqruff 0.44.0",
-        "compiled in",
-        "`.sqruff`, `.sqlfluff`",
-        "`sqruff/LT01`",
-      ],
-      [
-        "Shell",
-        "shfmt 3.15.0",
-        "ShellCheck 0.12.0",
-        "managed",
-        "`.editorconfig`, `[fmt.shell]`, `.shellcheckrc`",
-        "`shellcheck/SC2086`",
-      ],
-      [
-        "Dockerfile",
-        "",
-        "hadolint 2.16.1",
-        "managed",
-        "`.hadolint.yaml`",
-        "`hadolint/DL3008`",
-      ],
-      [
-        "GitHub Actions",
-        "",
-        "actionlint 1.7.12",
-        "managed",
-        "`.github/actionlint.yaml`",
-        "`actionlint/expression`",
-      ],
-      [
-        "Go",
-        "gofmt from Go 1.27.5",
-        "`go vet`, `go mod tidy -diff`",
-        "gofmt managed, vet from your toolchain",
-        "`[fmt.go]`",
-        "`govet/printf`, `gomod/tidy`",
-      ],
-      [
-        "Rust",
-        "rustfmt",
-        "`cargo clippy`",
-        "your toolchain",
-        "`Cargo.toml`, `rustfmt.toml`, `clippy.toml`",
-        "`clippy/eq_op`, `rustc/unused_variables`",
-      ],
-      [
-        "Swift",
-        "swift-format",
-        "SwiftLint 0.65.1",
-        "swift-format from your toolchain, SwiftLint managed",
-        "`.swift-format`, `.swiftlint.yml`",
-        "`swiftlint/identifier_name`",
-      ],
-      [
-        "Kotlin",
-        "ktlint 2.0.0",
-        "ktlint 2.0.0",
-        "managed jar on your Java",
-        "`.editorconfig`",
-        "`ktlint/standard/indent`",
-      ],
-      [
-        "Dart",
-        "dart format",
-        "dart analyze",
-        "your SDK",
-        "`analysis_options.yaml`",
-        "`dart/unused_import`",
-      ],
-      [
-        "Terraform",
-        "terraform fmt 1.17.3",
-        "tflint 0.66.0",
-        "managed",
-        "`.tflint.hcl`, `[lint.terraform]`",
-        "`tflint/terraform_required_version`",
-      ],
-      [
-        "C, C++, CUDA, Objective-C++",
-        "clang-format 23.1.8",
-        "clang-tidy 23.1.7",
-        "managed",
-        "`.clang-format`, `.clang-tidy`, `compile_commands.json`, `[lint.cpp]`",
-        "`clang-tidy/bugprone-sizeof-expression`",
-      ],
-      [
-        "Java",
-        "google-java-format 2.0.0",
-        "Checkstyle 14.5.0 or PMD 7.30.0",
-        "managed, linters on your Java",
-        "`checkstyle.xml`, `pmd.xml`, `[fmt.java]`, `[lint.java]`",
-        "`checkstyle/WhitespaceAround`, `pmd/UnnecessaryImport`",
-      ],
-      [
-        "Protocol Buffers",
-        "buf format 1.76.0",
-        "buf lint 1.76.0",
-        "managed",
-        "`buf.yaml`",
-        "`buf/PACKAGE_DEFINED`",
-      ],
-      [
-        "PHP",
-        "mago 1.66.3",
-        "mago 1.66.3",
-        "managed",
-        "`mago.toml`",
-        "`mago/strict-types`",
-      ],
-      [
-        "Ruby",
-        "RuboCop, layout cops only",
-        "RuboCop",
-        "your install",
-        "`.rubocop.yml`",
-        "`rubocop/Style/StringLiterals`",
-      ],
-    ],
-  },
-};
+const overview: string[][] = [
+  [
+    "Python",
+    "ruff format 0.17.7",
+    "ruff check 0.17.7",
+    "compiled in",
+    "`ruff.toml`, `.ruff.toml`, `pyproject.toml`, `[fmt.python]`, `[lint.python]`",
+    "ruff codes, such as `F401`",
+  ],
+  [
+    "JavaScript, TypeScript, JSX, TSX",
+    "oxc_formatter, or Biome's formatter under a `biome.json`",
+    "oxlint 1.98.0",
+    "compiled in",
+    "Prettier config, `biome.json`, `.editorconfig`, `.oxlintrc.json`, `[fmt]`",
+    "oxlint names, such as `eslint(no-debugger)`",
+  ],
+  [
+    "Vue, Astro, HTML",
+    "oxc_formatter_htmlish",
+    "oxlint for Vue and Astro scripts",
+    "compiled in",
+    "Prettier config, `biome.json`, `.editorconfig`, `[fmt.html]`",
+    "oxlint names",
+  ],
+  [
+    "Svelte",
+    "markup_fmt",
+    "oxlint",
+    "compiled in",
+    "Prettier config, `biome.json`, `.editorconfig`, `[fmt.html]`",
+    "oxlint names",
+  ],
+  [
+    "CSS, SCSS, Less",
+    "oxc_formatter_css",
+    "",
+    "compiled in",
+    "Prettier config, `biome.json`, `.editorconfig`, `[fmt.css]`",
+    "",
+  ],
+  [
+    "JSON, JSONC, JSON5",
+    "oxc_formatter_json",
+    "",
+    "compiled in",
+    "Prettier config, `biome.json`, `.editorconfig`, `[fmt.json]`",
+    "",
+  ],
+  [
+    "YAML, TOML, GraphQL",
+    "oxc_formatter_yaml, _toml, _graphql",
+    "",
+    "compiled in",
+    "Prettier config, `.editorconfig`, `[fmt.yaml]`, `[fmt.toml]`, `[fmt.graphql]`",
+    "",
+  ],
+  [
+    "Markdown",
+    "oxc_formatter_markdown",
+    "lychee 0.24.2, for links",
+    "compiled in, lychee managed",
+    "Prettier config, `lychee.toml`, `[fmt.markdown]`, `[lint.links]`",
+    "`links/missing-file`, `links/missing-fragment`, `links/broken`",
+  ],
+  [
+    "SQL",
+    "sqruff 0.44.0",
+    "sqruff 0.44.0",
+    "compiled in",
+    "`.sqruff`, `.sqlfluff`",
+    "`sqruff/LT01`",
+  ],
+  [
+    "Shell",
+    "shfmt 3.15.0",
+    "ShellCheck 0.12.0",
+    "managed",
+    "`.editorconfig`, `[fmt.shell]`, `.shellcheckrc`",
+    "`shellcheck/SC2086`",
+  ],
+  [
+    "Dockerfile",
+    "",
+    "hadolint 2.16.1",
+    "managed",
+    "`.hadolint.yaml`",
+    "`hadolint/DL3008`",
+  ],
+  [
+    "GitHub Actions",
+    "",
+    "actionlint 1.7.12",
+    "managed",
+    "`.github/actionlint.yaml`",
+    "`actionlint/expression`",
+  ],
+  [
+    "Go",
+    "gofmt from Go 1.27.5",
+    "`go vet`, `go mod tidy -diff`",
+    "gofmt managed, vet from your toolchain",
+    "`[fmt.go]`",
+    "`govet/printf`, `gomod/tidy`",
+  ],
+  [
+    "Rust",
+    "rustfmt",
+    "`cargo clippy`",
+    "your toolchain",
+    "`Cargo.toml`, `rustfmt.toml`, `clippy.toml`",
+    "`clippy/eq_op`, `rustc/unused_variables`",
+  ],
+  [
+    "Swift",
+    "swift-format",
+    "SwiftLint 0.65.1",
+    "swift-format from your toolchain, SwiftLint managed",
+    "`.swift-format`, `.swiftlint.yml`",
+    "`swiftlint/identifier_name`",
+  ],
+  [
+    "Kotlin",
+    "ktlint 2.0.0",
+    "ktlint 2.0.0",
+    "managed jar on your Java",
+    "`.editorconfig`",
+    "`ktlint/standard/indent`",
+  ],
+  [
+    "Dart",
+    "dart format",
+    "dart analyze",
+    "your SDK",
+    "`analysis_options.yaml`",
+    "`dart/unused_import`",
+  ],
+  [
+    "Terraform",
+    "terraform fmt 1.17.3",
+    "tflint 0.66.0",
+    "managed",
+    "`.tflint.hcl`, `[lint.terraform]`",
+    "`tflint/terraform_required_version`",
+  ],
+  [
+    "C, C++, CUDA, Objective-C++",
+    "clang-format 23.1.8",
+    "clang-tidy 23.1.7",
+    "managed",
+    "`.clang-format`, `.clang-tidy`, `compile_commands.json`, `[lint.cpp]`",
+    "`clang-tidy/bugprone-sizeof-expression`",
+  ],
+  [
+    "Java",
+    "google-java-format 2.0.0",
+    "Checkstyle 14.5.0 or PMD 7.30.0",
+    "managed, linters on your Java",
+    "`checkstyle.xml`, `pmd.xml`, `[fmt.java]`, `[lint.java]`",
+    "`checkstyle/WhitespaceAround`, `pmd/UnnecessaryImport`",
+  ],
+  [
+    "Protocol Buffers",
+    "buf format 1.76.0",
+    "buf lint 1.76.0",
+    "managed",
+    "`buf.yaml`",
+    "`buf/PACKAGE_DEFINED`",
+  ],
+  [
+    "PHP",
+    "mago 1.66.3",
+    "mago 1.66.3",
+    "managed",
+    "`mago.toml`",
+    "`mago/strict-types`",
+  ],
+  [
+    "Ruby",
+    "RuboCop, layout cops only",
+    "RuboCop",
+    "your install",
+    "`.rubocop.yml`",
+    "`rubocop/Style/StringLiterals`",
+  ],
+];
 
 const sections: Section[] = [
   {
@@ -438,7 +426,36 @@ const sections: Section[] = [
     that tool, reported in rasp's own output.
   </p>
   <h2 id="overview">Overview</h2>
-  <Fragment set:html={blocks([overview])} />
+  <div class="engines">
+    {overview.map(([language, fmt, lint, source, reads, rules]) => (
+      <div class="engine">
+        <p class="name">{language}</p>
+        <p class="source">{source}</p>
+        <dl>
+          <dt>Formats</dt>
+          {fmt ? (
+            <dd set:html={inline(fmt)} />
+          ) : (
+            <dd class="none">No formatter</dd>
+          )}
+          <dt>Lints</dt>
+          {lint ? (
+            <dd set:html={inline(lint)} />
+          ) : (
+            <dd class="none">No linter</dd>
+          )}
+          <dt>Reads</dt>
+          <dd set:html={inline(reads)} />
+          {rules && (
+            <>
+              <dt>Rules</dt>
+              <dd set:html={inline(rules)} />
+            </>
+          )}
+        </dl>
+      </div>
+    ))}
+  </div>
   {sections.map((section) => (
     <>
       <h2 id={slug(section.title)}>{section.title}</h2>
@@ -461,3 +478,69 @@ const sections: Section[] = [
     </li>
   </ul>
 </Docs>
+
+<style>
+  .engines {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    margin: 20px 0 32px;
+  }
+  .engine {
+    padding: 16px 18px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+  }
+  .engine .name {
+    margin: 0;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .engine .source {
+    margin: 2px 0 12px;
+    color: var(--faint);
+    font-size: 13px;
+  }
+  .engine dl {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 8px 12px;
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .engine dt,
+  .engine dd {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .engine dt {
+    color: var(--faint);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 22px;
+  }
+  .engine dd {
+    color: var(--muted);
+    line-height: 22px;
+  }
+  @media (max-width: 560px) {
+    .engine dl {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .engine dd {
+      margin-bottom: 8px;
+    }
+  }
+  .engine dd.none {
+    color: var(--faint);
+    font-style: italic;
+  }
+</style>

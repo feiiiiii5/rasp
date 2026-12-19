@@ -59,8 +59,8 @@ const guide: CommandGuide = {
               ],
               [
                 "`optionalPeerDependencies`",
-                "",
-                "An optional peer dependency that nothing uses.",
+                "Referenced optional peerDependencies",
+                "An optional peer dependency that code imports while `dependencies` and `devDependencies` leave it out, so an install without it breaks.",
               ],
               [
                 "`unlisted`",
@@ -72,7 +72,11 @@ const guide: CommandGuide = {
                 "Unlisted binaries",
                 "A binary a script runs that no installed dependency provides.",
               ],
-              ["`unresolved`", "", "An import that resolves to nothing."],
+              [
+                "`unresolved`",
+                "Unresolved imports",
+                "An import that resolves to nothing.",
+              ],
               [
                 "`exports`",
                 "Unused exports",
@@ -83,20 +87,24 @@ const guide: CommandGuide = {
                 "Unused exported types",
                 "An exported type or interface that nothing imports.",
               ],
-              ["`enumMembers`", "", "An enum member nothing reads."],
+              [
+                "`enumMembers`",
+                "Unused exported enum members",
+                "An enum member nothing reads.",
+              ],
               [
                 "`duplicates`",
-                "",
+                "Duplicate exports",
                 "One value exported under more than one name.",
               ],
               [
                 "`nsExports`, `nsTypes`",
-                "",
+                "Exports in used namespace, Exported types in used namespace",
                 "Unused exports of a module imported as a namespace. Off unless you include them.",
               ],
               [
                 "`cycles`",
-                "",
+                "Circular dependencies",
                 "Import cycles. Off unless you include them, and reported as warnings.",
               ],
             ],

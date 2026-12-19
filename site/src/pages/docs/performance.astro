@@ -235,7 +235,7 @@ rasp check src/payments`}</code></pre>
     engines, <em>first run</em> starts with an empty cache, and{" "}
     <em>repeat run</em> reuses the cache from the run before.
   </p>
-  <table>
+  <table class="timings">
     <thead>
       <tr>
         <th>Repository</th>
@@ -247,7 +247,7 @@ rasp check src/payments`}</code></pre>
     </thead>
     <tbody>
       <tr>
-        <td>swr (346 files)</td>
+        <td rowspan="4">swr (346 files)</td>
         <td>
           <code>check</code>
         </td>
@@ -256,7 +256,6 @@ rasp check src/payments`}</code></pre>
         <td>48 ± 29 ms</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>spell</code>
         </td>
@@ -265,7 +264,6 @@ rasp check src/payments`}</code></pre>
         <td>129 ± 39 ms</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>fmt --check</code>
         </td>
@@ -274,7 +272,6 @@ rasp check src/payments`}</code></pre>
         <td>138 ± 41 ms</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>lint</code>
         </td>
@@ -283,7 +280,7 @@ rasp check src/payments`}</code></pre>
         <td>230 ± 38 ms</td>
       </tr>
       <tr>
-        <td>fastapi (3,303 files)</td>
+        <td rowspan="4">fastapi (3,303 files)</td>
         <td>
           <code>check</code>
         </td>
@@ -292,7 +289,6 @@ rasp check src/payments`}</code></pre>
         <td>89 ± 34 ms</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>spell</code>
         </td>
@@ -301,7 +297,6 @@ rasp check src/payments`}</code></pre>
         <td>173 ± 47 ms</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>fmt --check</code>
         </td>
@@ -310,7 +305,6 @@ rasp check src/payments`}</code></pre>
         <td>469 ± 40 ms</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>lint</code>
         </td>
@@ -319,7 +313,7 @@ rasp check src/payments`}</code></pre>
         <td>1.96 ± 0.14 s</td>
       </tr>
       <tr>
-        <td>ripgrep (231 files)</td>
+        <td rowspan="4">ripgrep (231 files)</td>
         <td>
           <code>check</code>
         </td>
@@ -328,7 +322,6 @@ rasp check src/payments`}</code></pre>
         <td>32 ± 17 ms</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>spell</code>
         </td>
@@ -337,7 +330,6 @@ rasp check src/payments`}</code></pre>
         <td>120 ± 37 ms</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>fmt --check</code>
         </td>
@@ -346,7 +338,6 @@ rasp check src/payments`}</code></pre>
         <td>2.02 ± 0.09 s</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>lint</code>
         </td>
@@ -355,7 +346,7 @@ rasp check src/payments`}</code></pre>
         <td>7.60 ± 1.34 s</td>
       </tr>
       <tr>
-        <td>prometheus (1,797 files)</td>
+        <td rowspan="4">prometheus (1,797 files)</td>
         <td>
           <code>check</code>
         </td>
@@ -364,7 +355,6 @@ rasp check src/payments`}</code></pre>
         <td>101 ± 3 ms</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>spell</code>
         </td>
@@ -373,7 +363,6 @@ rasp check src/payments`}</code></pre>
         <td>302 ± 75 ms</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>fmt --check</code>
         </td>
@@ -382,7 +371,6 @@ rasp check src/payments`}</code></pre>
         <td>3.93 ± 0.22 s</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>lint</code>
         </td>
@@ -413,7 +401,7 @@ rasp check src/payments`}</code></pre>
     every run. <em>One file</em> is the result cache before it was sharded, when
     every run read and rewrote the results of the whole project.
   </p>
-  <table>
+  <table class="timings">
     <thead>
       <tr>
         <th>Repository</th>
@@ -424,7 +412,7 @@ rasp check src/payments`}</code></pre>
     </thead>
     <tbody>
       <tr>
-        <td>linux (97,074 files)</td>
+        <td rowspan="2">linux (97,074 files)</td>
         <td>
           <code>rasp check &lt;file&gt;</code>
         </td>
@@ -432,7 +420,6 @@ rasp check src/payments`}</code></pre>
         <td>39 ± 24 ms</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>rasp check</code>
         </td>
@@ -440,7 +427,7 @@ rasp check src/payments`}</code></pre>
         <td>1.79 ± 0.06 s</td>
       </tr>
       <tr>
-        <td>next.js (34,726 files)</td>
+        <td rowspan="2">next.js (34,726 files)</td>
         <td>
           <code>rasp check &lt;file&gt;</code>
         </td>
@@ -448,7 +435,6 @@ rasp check src/payments`}</code></pre>
         <td>51 ± 32 ms</td>
       </tr>
       <tr>
-        <td></td>
         <td>
           <code>rasp check</code>
         </td>
@@ -523,3 +509,9 @@ rasp check src/payments`}</code></pre>
     </li>
   </ul>
 </Docs>
+
+<style>
+  .timings :is(th, td) {
+    white-space: nowrap;
+  }
+</style>

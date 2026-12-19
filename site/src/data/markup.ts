@@ -44,7 +44,13 @@ const items = (values: string[]) =>
 
 function option(item: Option): string {
   const fallback = item.default ? ` Default: ${inline(item.default)}.` : "";
-  return `<dt><code>${escape(item.flag)}</code></dt><dd>${inline(item.text)}${fallback}</dd>`;
+  const flags = item.flag
+    .split(/(, | \/ )/)
+    .map((part, index) =>
+      index % 2 ? escape(part) : `<code class="token">${escape(part)}</code>`,
+    )
+    .join("");
+  return `<dt>${flags}</dt><dd>${inline(item.text)}${fallback}</dd>`;
 }
 
 export function block(value: Block): string {

@@ -34,6 +34,24 @@ describe("enhance", () => {
     ).toEqual(["Next steps", "More"]);
   });
 
+  test("keeps single-token inline code on one line", () => {
+    const html = enhance(
+      page(
+        "<p><code>--include-entry-exports</code> or <code>rasp check --fix</code></p><pre><code>rasp</code></pre>",
+      ),
+    );
+    expect(html).toContain(
+      '<code class="token">--include-entry-exports</code>',
+    );
+    expect(html).toContain("<code>rasp check --fix</code>");
+    expect(html).toContain("<pre><code>rasp</code></pre>");
+  });
+
+  test("wraps each table in a scroll container", () => {
+    const root = parse(enhance(page("<table><tr><td>a</td></tr></table>")));
+    expect(root.querySelector(".table-wrap > table")).not.toBeNull();
+  });
+
   test("refuses a page with a link inside a link", () => {
     expect(() =>
       enhance(page('<p><a href="/a">outer <a href="/b">inner</a></a></p>')),

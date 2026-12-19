@@ -64,6 +64,22 @@ export function enhance(html) {
     );
     entries.push({ id, text, level: heading.tagName === "H2" ? 2 : 3 });
   }
+  for (const code of article.querySelectorAll("code")) {
+    const text = code.textContent;
+    if (
+      code.parentNode?.tagName !== "PRE" &&
+      text.length <= 30 &&
+      !/\s/.test(text)
+    ) {
+      code.classList.add("token");
+    }
+  }
+  for (const table of article.querySelectorAll("table")) {
+    if (table.parentNode?.classList?.contains("table-wrap")) {
+      continue;
+    }
+    table.replaceWith(`<div class="table-wrap">${table.toString()}</div>`);
+  }
   for (const pre of article.querySelectorAll("pre")) {
     if (pre.parentNode?.classList?.contains("code-block")) {
       continue;

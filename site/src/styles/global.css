@@ -103,7 +103,7 @@ kbd {
   border-radius: 6px;
   padding: 1px 5px;
   font-size: 0.86em;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 pre {
   margin: 0;
@@ -595,6 +595,7 @@ p {
 .prose dl {
   margin: 18px 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px 24px;
 }
 .prose dt {
@@ -610,9 +611,10 @@ p {
 }
 @media (min-width: 768px) {
   .prose dl {
-    grid-template-columns: minmax(140px, max-content) 1fr;
+    grid-template-columns: fit-content(34%) minmax(0, 1fr);
   }
   .prose dt {
+    min-width: 140px;
     margin-top: 0;
     padding: 10px 0;
     border-top: 1px solid var(--line);
@@ -623,13 +625,14 @@ p {
     border-top: 1px solid var(--line);
   }
 }
+.prose .table-wrap {
+  margin: 18px 0 24px;
+  overflow-x: auto;
+}
 .prose table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
-  margin: 18px 0 24px;
-  display: block;
-  overflow-x: auto;
 }
 .prose th,
 .prose td {
@@ -646,6 +649,10 @@ p {
 }
 .prose td {
   color: var(--muted);
+}
+.prose td code,
+.prose code.token {
+  white-space: nowrap;
 }
 .prose td a {
   text-decoration: none;
