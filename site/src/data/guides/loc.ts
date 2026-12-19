@@ -87,7 +87,7 @@ const guide: CommandGuide = {
       blocks: [
         "The default output is a table with one row per language and a total. In a small project with one TypeScript file, one Python file and a README it looks like this:",
         {
-          code: " Language              Files        Lines         Code     Comments       Blanks\n Markdown                  1            7            0            5            2\n Python                    1            4            3            1            0\n TypeScript                1            6            4            1            1\n Total                     3           17            7            7            3",
+          code: "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n Language              Files        Lines         Code     Comments       Blanks\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n Markdown                  1            7            0            5            2\n Python                    1            4            3            1            0\n TypeScript                1            6            4            1            1\n Total                     3           17            7            7            3",
         },
         "`--output json` prints an object keyed by language. Each value has `code`, `comments`, `blanks`, a `reports` array with one entry per file, and `children` for embedded languages. A `Total` key sums them all.",
         "The exit code is `0` on success. A path that does not exist prints `Error: 'nope' not found.` and exits `1`.",

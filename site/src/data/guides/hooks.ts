@@ -75,7 +75,7 @@ const guide: CommandGuide = {
         {
           code: '[hooks.pre-commit]\nparallel = false\nfail_fast = true\n\n[[hooks.pre-commit.commands]]\nname = "format"\nrun = "rasp fmt {staged_files}"\n\n[[hooks.pre-commit.commands]]\nname = "python"\nrun = "rasp lint --fix {staged_files}"\nglob = "*.py"\n\n[hooks.commit-msg]\nconventional = { types = ["feat", "fix", "docs", "chore"], max_subject = 72 }\n\n[[hooks.pre-push.commands]]\nname = "test"\nrun = "cargo test"\nskip = ["merge", "rebase"]',
         },
-        "The main hook keys are `parallel`, `fail_fast`, `stash_unstaged`, `stage_fixed`, `conventional`, `em_dash` and `commands`. Each command takes `run`, `name`, `glob`, `exclude`, `regex`, `exclude_regex`, `root`, `env`, `stage_fixed` and `skip`. The [Git hooks guide](/docs/hooks/#configuration-reference) explains every key with its default, and the file placeholders.",
+        "The main hook keys are `parallel`, `fail_fast`, `stash_unstaged`, `stage_fixed`, `conventional`, `em_dash`, `ai_attribution`, `ai_attribution_allow` and `commands`. Each command takes `run`, `name`, `glob`, `exclude`, `regex`, `exclude_regex`, `root`, `env`, `stage_fixed` and `skip`. The [Git hooks guide](/docs/hooks/#configuration-reference) explains every key with its default, and the file placeholders.",
         "Table names must be real git hook names. A typo such as `[hooks.pre_commit]` stops every rasp command with an error that says it is not a git hook and lists the valid names, and `rasp schema validate` and editors using the rasp.toml schema flag it on its line.",
       ],
     },

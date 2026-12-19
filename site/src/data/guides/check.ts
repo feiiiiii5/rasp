@@ -130,7 +130,7 @@ const guide: CommandGuide = {
         "Run it on staged files before each commit with [rasp hooks](/docs/hooks/):",
         { code: '[[hooks.pre-commit.commands]]\nname = "rasp"\nrun = "rasp check --staged --deny-warnings"' },
         "Then `rasp hooks install` writes the git hook. A failing check blocks the commit and prints the findings:",
-        { code: "rasp hooks pre-commit\n> rasp\nsrc/new.ts\n       1:1  warn   debug leftover `console.log\u0028`  debug-leftovers\n\n! 0 errors and 1 warning in 1 file\nChecked 2 files in 42ms\n  fail rasp exit 1, 138ms" },
+        { code: "rasp hooks pre-commit\n> rasp\nsrc/new.ts\n       1:1  warn   debug leftover `console.log\u0028`  debug-leftovers\n         │  console.log\u0028order);\n         │  ^^^^^^^^^^^^\n\n! 0 errors and 1 warning in 1 file\nChecked 2 files in 42ms\n  fail rasp exit 1, 138ms\n  141ms" },
       ],
     },
     {

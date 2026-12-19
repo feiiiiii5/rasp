@@ -72,7 +72,7 @@ const guide: CommandGuide = {
       blocks: [
         "Findings name the file, the line and the variable, never its value:",
         {
-          code: ".env.production\n       1:1  error  PORT must be at most 65535  env-type\n       2:1  error  LOG_LEVEL must be one of debug, info, warn, error  env-type\n       3:1  warn   DEBUG is not declared in the env schema  env-unknown\n\n✗ 2 errors and 1 warning in 1 file",
+          code: ".env.production\n       1:1  error  PORT must be at most 65535  env-type\n       2:1  error  LOG_LEVEL must be one of debug, info, warn, error  env-type\n       3:1  warn   DEBUG is not declared in the env schema  env-unknown\n\n✗ 2 errors and 1 warning in 1 file\nChecked 1 file in 845µs",
         },
         {
           table: {

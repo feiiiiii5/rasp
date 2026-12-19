@@ -16,7 +16,12 @@ const firstRun = `src/greet.ts
 ! 0 errors and 2 warnings in 1 file · 1 fixable with --fix
 Checked 3 files in 23ms`;
 
-const fixRun = `✓ fixed 1 problem in 1 file
+const fixRun = `src/greet.ts
+       2:3  warn   debug leftover \`${leftover}\`  debug-leftovers
+         │  ${leftover}"hi", name);
+         │  ^^^^^^^^^^^^
+
+✓ fixed 1 problem in 1 file
 ! 0 errors and 1 warning in 1 file
 Checked 3 files in 30ms`;
 
@@ -119,7 +124,7 @@ rasp ${reference.version}`}</code></pre>
   <h2 id="fix">3. Fix what can be fixed</h2>
   <pre><code>rasp --fix</code></pre>
   <pre><code>{fixRun}</code></pre>
-  <p><code>--fix</code> rewrites files in place, but only for rules whose fix is always safe: trailing whitespace, final newlines, line endings, invisible Unicode, em-dashes and smart quotes. The rest, such as the leftover <code>console.log</code> here, is yours to resolve. Delete that line and run <code>rasp</code> again to get <code>✓ no problems</code>.</p>
+  <p><code>--fix</code> rewrites files in place and prints what is left, but only for rules whose fix is always safe: trailing whitespace, final newlines, line endings, invisible Unicode, em-dashes and smart quotes. The rest, such as the leftover <code>console.log</code> here, is yours to resolve. Delete that line and run <code>rasp</code> again to get <code>✓ no problems</code>.</p>
   <div class="callout"><p>To check only part of the project, pass paths (<code>rasp src docs</code>), limit the run to git changes (<code>rasp --changed main</code> or <code>rasp --staged</code>), or pick rules (<code>rasp --rule secrets</code>). See <a href="/docs/commands/check/">rasp check</a> for every option.</p></div>
 
   <h2 id="format-and-lint">4. Format and lint</h2>

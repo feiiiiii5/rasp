@@ -72,6 +72,7 @@ const sections: Section[] = [
         list: [
           "Conventional commits, when `conventional` is set. The subject must look like `type(scope): description` with an optional `!` before the colon. The default types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` and `revert`. The subject may be up to 100 characters, and the second line must be blank. Subjects that start with `Merge `, `Revert \"`, `Reapply \"`, `fixup! `, `squash! ` or `amend! ` are exempt.",
           "Em-dashes, at the level the `no-em-dash` rule has in your config. With the recommended preset this is a warning that does not block the commit. Set `em_dash` to change it.",
+          "AI attribution, as an error by default: a `Co-authored-by:` trailer that names a coding assistant or a bot, a \"Generated with\" or \"Written by\" line that names one, or the robot emoji. Set `ai_attribution` to `\"warn\"` or `\"off\"`, or list substrings in `ai_attribution_allow` to accept lines that contain them, such as a bot address you want to keep.",
         ],
       },
       { code: '[hooks.commit-msg]\nconventional = { types = ["feat", "fix", "docs"], scopes = ["cart", "math"], require_scope = true, max_subject = 50 }\nem_dash = "error"' },
@@ -105,6 +106,8 @@ const sections: Section[] = [
             ["`stage_fixed`", "`true` on pre-commit, `false` elsewhere", "Stage files that commands changed so the fixes land in the commit. Off when you use `--all-files`."],
             ["`conventional`", "off", "commit-msg only. `true` for the defaults, or a table with `types`, `scopes`, `require_scope` and `max_subject`."],
             ["`em_dash`", "the `no-em-dash` rule level", "commit-msg only. `\"error\"`, `\"warn\"` or `\"off\"`."],
+            ["`ai_attribution`", "`\"error\"`", "commit-msg only. Level for AI attribution lines: `\"error\"`, `\"warn\"` or `\"off\"`."],
+            ["`ai_attribution_allow`", "`[]`", "commit-msg only. Substrings, matched without case, that make an attribution line acceptable, such as `\"dependabot[bot]\"`."],
             ["`commands`", "`[]`", "The commands to run, in order. A hook with no commands still runs its message checks."],
           ],
         },
