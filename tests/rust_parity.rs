@@ -187,7 +187,7 @@ fn rasp_findings(root: &Path) -> BTreeSet<Key> {
             String::from_utf8_lossy(&output.stderr)
         )
     });
-    value["diagnostics"]
+    let found: Vec<Key> = value["diagnostics"]
         .as_array()
         .unwrap()
         .iter()
@@ -199,7 +199,14 @@ fn rasp_findings(root: &Path) -> BTreeSet<Key> {
                 d["rule"].as_str().unwrap().to_owned(),
             )
         })
-        .collect()
+        .collect();
+    let unique: BTreeSet<Key> = found.iter().cloned().collect();
+    assert_eq!(
+        found.len(),
+        unique.len(),
+        "each finding is reported once, like cargo's own output: {found:?}"
+    );
+    unique
 }
 
 #[test]

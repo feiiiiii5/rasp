@@ -131,6 +131,7 @@ struct Message {
     level: String,
     code: Option<Code>,
     spans: Vec<Span>,
+    rendered: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -166,6 +167,7 @@ fn clippy(cargo: &Path, root: &Path, workspace: &Path, fix: bool) -> Result<Vec<
         .output()
         .with_context(|| format!("cannot run {}", cargo.display()))?;
     let mut found = Vec::new();
+    let mut seen = BTreeSet::new();
     for line in String::from_utf8_lossy(&output.stdout).lines() {
         let Ok(Event {
             reason,
@@ -175,6 +177,9 @@ fn clippy(cargo: &Path, root: &Path, workspace: &Path, fix: bool) -> Result<Vec<
             continue;
         };
         if reason != "compiler-message" || !matches!(message.level.as_str(), "error" | "warning") {
+            continue;
+        }
+        if !seen.insert(message.rendered.clone().unwrap_or_else(|| line.to_owned())) {
             continue;
         }
         let Some(span) = message.spans.iter().find(|span| span.is_primary) else {
