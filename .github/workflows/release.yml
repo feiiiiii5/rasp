@@ -412,3 +412,11 @@ jobs:
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern rasp-bin.PKGBUILD --dir "$RUNNER_TEMP"
           scripts/publish-aur.sh "$RUNNER_TEMP/rasp-bin.PKGBUILD"
           echo "AUR: rasp-bin updated" >> "$GITHUB_STEP_SUMMARY"
+
+  ppa:
+    name: Launchpad PPA
+    needs: release
+    uses: ./.github/workflows/ppa.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit

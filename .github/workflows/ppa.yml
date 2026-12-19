@@ -1,0 +1,97 @@
+name: Launchpad PPA
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to upload, such as v0.1.2
+        required: true
+  pull_request:
+    paths:
+      - ".github/workflows/ppa.yml"
+      - "scripts/build-ppa-sources.sh"
+      - "scripts/test-ppa-package.sh"
+
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    name: PPA source packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Pick the release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          tag="${TAG:-$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+      - name: Build the source packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: scripts/build-ppa-sources.sh "$TAG" ppa
+      - name: Build and install the package for each series
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: scripts/test-ppa-package.sh ppa "$VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ppa
+          path: ppa
+
+  ppa:
+    name: Launchpad PPA
+    if: github.event_name != 'pull_request'
+    needs: sources
+    runs-on: ubuntu-24.04
+    environment: launchpad
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ppa
+          path: ppa
+      - name: Sign and upload to the PPA
+        env:
+          LAUNCHPAD_SIGNING_KEY: ${{ secrets.LAUNCHPAD_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${LAUNCHPAD_SIGNING_KEY}" ]; then
+            echo "::notice::LAUNCHPAD_SIGNING_KEY is not set, so the PPA sources were built but not uploaded"
+            exit 0
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install --yes -qq --no-install-recommends devscripts dput >/dev/null
+          export GNUPGHOME="${RUNNER_TEMP}/launchpad-gpg"
+          install -d -m 0700 "${GNUPGHOME}"
+          printf '%s' "${LAUNCHPAD_SIGNING_KEY}" | gpg --batch --import
+          fingerprint=$(gpg --batch --with-colons --list-secret-keys | awk -F: '/^fpr/ { print $10; exit }')
+          failed=0
+          for changes in ppa/*_source.changes; do
+            debsign --no-re-sign -k"${fingerprint}" "${changes}"
+            uploaded=false
+            for attempt in 1 2 3; do
+              if dput --unchecked --force ppa:pulkitxm/rasp "${changes}"; then
+                uploaded=true
+                break
+              fi
+              sleep $((attempt * 60))
+            done
+            if [ "${uploaded}" = false ]; then
+              echo "::error::could not upload ${changes##*/}"
+              failed=1
+            fi
+            sleep 30
+          done
+          exit "${failed}"
