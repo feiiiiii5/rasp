@@ -1085,6 +1085,23 @@ fn migrates_simple_git_hooks_and_standalone_lint_staged() {
     assert!(out.contains("nothing to migrate"), "{out}");
 }
 
+#[test]
+fn migrate_names_a_found_source_that_has_nothing_to_import() {
+    let dir = tempfile::tempdir().unwrap();
+    init(dir.path());
+    write(dir.path(), ".husky/pre-commit", "npx lint-staged\n");
+    let (out, err) = migrate(dir.path(), &[]);
+    assert_eq!(
+        out,
+        "nothing to migrate: .husky has no command rasp can import\n"
+    );
+    assert!(
+        err.contains("note: lint-staged is called but no lint-staged config was found"),
+        "{err}"
+    );
+    assert!(!dir.path().join("rasp.toml").exists(), "nothing written");
+}
+
 #[cfg(unix)]
 fn commit_without_rasp_on_path(dir: &Path, message: &str, rasp_bin: bool) -> Output {
     let mut command = Command::new("git");

@@ -947,10 +947,22 @@ pub(crate) fn run(dry_run: bool, remove_sources: bool) -> Result<ExitCode> {
     let migration = collect(&top)?;
     let mut out = std::io::stdout().lock();
     if migration.hooks.is_empty() {
-        writeln!(
-            out,
-            "nothing to migrate: no .husky/, lefthook.yml, .pre-commit-config.yaml, simple-git-hooks or lint-staged config found"
-        )?;
+        let mut err = std::io::stderr().lock();
+        for note in &migration.notes {
+            writeln!(err, "note: {note}")?;
+        }
+        if migration.imported.is_empty() {
+            writeln!(
+                out,
+                "nothing to migrate: no .husky/, lefthook.yml, .pre-commit-config.yaml, simple-git-hooks or lint-staged config found"
+            )?;
+        } else {
+            writeln!(
+                out,
+                "nothing to migrate: {} has no command rasp can import",
+                migration.imported.join(", ")
+            )?;
+        }
         return Ok(ExitCode::SUCCESS);
     }
     let rendered = render(&migration.hooks)?;
