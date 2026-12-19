@@ -46,6 +46,53 @@ pub(crate) fn base_dir(root: &Path) -> Option<PathBuf> {
         .map(|base| base.cache_dir().join("rasp").join("results"))
 }
 
+pub(crate) const CARGO_TARGET: &str = "cargo-target";
+
+pub(crate) fn cargo_base(root: &Path) -> Option<PathBuf> {
+    if let Some(dir) = configured_dir(root) {
+        return Some(dir.join(CARGO_TARGET));
+    }
+    etcetera::choose_base_strategy()
+        .ok()
+        .map(|base| base.cache_dir().join("rasp").join(CARGO_TARGET))
+}
+
+pub(crate) fn cargo_target(root: &Path, workspace: &Path) -> Option<PathBuf> {
+    let repo = cargo_base(root)?.join(repo_key(root));
+    std::fs::create_dir_all(&repo).ok()?;
+    if dir_inside(root).is_some()
+        && let Some(configured) = configured_dir(root)
+    {
+        let ignore = configured.join(".gitignore");
+        if !ignore.exists() {
+            std::fs::write(&ignore, "*\n").ok()?;
+        }
+    }
+    let marker = repo.join(ROOT_FILE);
+    if !marker.exists() {
+        write_atomic(&repo, &marker, root.to_str()?.as_bytes()).ok()?;
+    }
+    Some(repo.join(format!(
+        "{:016x}",
+        XxHash3_64::oneshot(workspace.as_os_str().as_encoded_bytes())
+    )))
+}
+
+fn tree_size(path: &Path) -> u64 {
+    let Ok(meta) = std::fs::symlink_metadata(path) else {
+        return 0;
+    };
+    if !meta.is_dir() {
+        return meta.len();
+    }
+    std::fs::read_dir(path).map_or(0, |entries| {
+        entries
+            .filter_map(Result::ok)
+            .map(|entry| tree_size(&entry.path()))
+            .sum()
+    })
+}
+
 pub(crate) fn repo_key(root: &Path) -> String {
     format!(
         "{:016x}",
@@ -568,6 +615,8 @@ pub(crate) struct Stats {
     pub(crate) bytes: u64,
     pub(crate) tools: Vec<(String, usize, u64)>,
     pub(crate) stale: usize,
+    pub(crate) cargo_builds: usize,
+    pub(crate) cargo_bytes: u64,
 }
 
 fn repo_dirs(base: &Path) -> Vec<PathBuf> {
@@ -586,13 +635,39 @@ fn is_stale(repo: &Path) -> bool {
     std::fs::read_to_string(repo.join(ROOT_FILE)).is_ok_and(|root| !Path::new(&root).exists())
 }
 
+fn stale_keys(bases: &[PathBuf]) -> std::collections::BTreeSet<std::ffi::OsString> {
+    bases
+        .iter()
+        .flat_map(|base| repo_dirs(base))
+        .filter(|repo| is_stale(repo))
+        .filter_map(|repo| repo.file_name().map(std::ffi::OsStr::to_os_string))
+        .collect()
+}
+
+fn bases(root: &Path) -> Vec<PathBuf> {
+    base_dir(root).into_iter().chain(cargo_base(root)).collect()
+}
+
 pub(crate) fn stats(root: &Path, all: bool) -> Stats {
-    let mut stats = Stats::default();
+    let mut stats = Stats {
+        stale: stale_keys(&bases(root)).len(),
+        ..Stats::default()
+    };
+    if let Some(cargo) = cargo_base(root) {
+        let repos = if all {
+            repo_dirs(&cargo)
+        } else {
+            vec![cargo.join(repo_key(root))]
+        };
+        for build in repos.iter().flat_map(|repo| repo_dirs(repo)) {
+            stats.cargo_builds += 1;
+            stats.cargo_bytes += tree_size(&build);
+        }
+    }
     let Some(base) = base_dir(root) else {
         return stats;
     };
     let every = repo_dirs(&base);
-    stats.stale = every.iter().filter(|repo| is_stale(repo)).count();
     let repos = if all {
         every
     } else {
@@ -639,13 +714,48 @@ pub(crate) fn stats(root: &Path, all: bool) -> Stats {
 
 pub(crate) struct Cleaned {
     pub(crate) removed: Option<PathBuf>,
+    pub(crate) cargo: Option<PathBuf>,
     pub(crate) stale: usize,
 }
 
+fn clean_cargo(
+    root: &Path,
+    all: bool,
+    stale: &std::collections::BTreeSet<std::ffi::OsString>,
+) -> Result<Option<PathBuf>> {
+    let Some(cargo) = cargo_base(root) else {
+        return Ok(None);
+    };
+    let target = if all {
+        cargo.clone()
+    } else {
+        cargo.join(repo_key(root))
+    };
+    if !all {
+        for repo in repo_dirs(&cargo) {
+            if repo != target && repo.file_name().is_some_and(|name| stale.contains(name)) {
+                std::fs::remove_dir_all(&repo)
+                    .with_context(|| format!("cannot remove {}", repo.display()))?;
+            }
+        }
+    }
+    let removed = if target.exists() {
+        std::fs::remove_dir_all(&target)
+            .with_context(|| format!("cannot remove {}", target.display()))?;
+        Some(target)
+    } else {
+        None
+    };
+    drop(std::fs::remove_dir(&cargo));
+    Ok(removed)
+}
+
 pub(crate) fn clean(root: &Path, all: bool) -> Result<Cleaned> {
+    let stale = stale_keys(&bases(root));
     let mut cleaned = Cleaned {
         removed: None,
-        stale: 0,
+        cargo: clean_cargo(root, all, &stale)?,
+        stale: if all { 0 } else { stale.len() },
     };
     let Some(base) = base_dir(root) else {
         return Ok(cleaned);
@@ -660,7 +770,6 @@ pub(crate) fn clean(root: &Path, all: bool) -> Result<Cleaned> {
             if repo != target && is_stale(&repo) {
                 std::fs::remove_dir_all(&repo)
                     .with_context(|| format!("cannot remove {}", repo.display()))?;
-                cleaned.stale += 1;
             }
         }
     }

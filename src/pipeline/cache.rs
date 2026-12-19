@@ -254,7 +254,10 @@ impl Cache {
         let mut removed = false;
         for entry in entries {
             let path = entry?.path();
-            if path.file_name().is_some_and(|name| name == "results") {
+            if path
+                .file_name()
+                .is_some_and(|name| name == "results" || name == crate::cache::CARGO_TARGET)
+            {
                 continue;
             }
             if path.is_dir() {

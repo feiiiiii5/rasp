@@ -127,7 +127,7 @@ const sections: Section[] = [
   {
     title: "Rust",
     blocks: [
-      "rasp uses your Rust toolchain. `rasp fmt` runs rustfmt with the edition from `Cargo.toml` and your `rustfmt.toml`, so the result is what `cargo fmt` writes. `rasp lint` runs `cargo clippy --workspace --all-targets --keep-going` in each workspace that holds a linted file and reports clippy lints as `clippy/<lint>` and compiler lints as `rustc/<lint>`. `rasp lint --fix` runs `cargo clippy --fix`. Your `[lints]` tables and `clippy.toml` apply as they do under cargo.",
+      "rasp uses your Rust toolchain. `rasp fmt` runs rustfmt with the edition from `Cargo.toml` and your `rustfmt.toml`, so the result is what `cargo fmt` writes. `rasp lint` runs `cargo clippy --workspace --all-targets --keep-going` in each workspace that holds a linted file and reports clippy lints as `clippy/<lint>` and compiler lints as `rustc/<lint>`. It leaves your tree as it was: when a workspace has a `Cargo.lock` that git does not ignore, clippy runs with `--locked`, and an out-of-date lockfile is reported as a `cargo/lockfile` error on `Cargo.lock` instead of being rewritten; a lockfile cargo creates where there was none is removed again unless git ignores it, and a crate whose `target/` directory git does not ignore is built in rasp's cache directory instead, which `rasp cache clean` removes. `rasp lint --fix` runs `cargo clippy --fix`. Your `[lints]` tables and `clippy.toml` apply as they do under cargo.",
     ],
   },
   {

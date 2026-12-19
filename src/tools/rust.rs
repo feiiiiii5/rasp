@@ -149,7 +149,92 @@ struct Span {
     column_end: usize,
 }
 
+fn ignored(root: &Path, path: &Path) -> bool {
+    Command::new("git")
+        .arg("check-ignore")
+        .arg("-q")
+        .arg(path)
+        .current_dir(root)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok_and(|status| status.success())
+}
+
+#[derive(Deserialize)]
+struct Metadata {
+    target_directory: PathBuf,
+}
+
+fn private_target(cargo: &Path, root: &Path, workspace: &Path) -> Option<PathBuf> {
+    if std::env::var_os("CARGO_TARGET_DIR").is_some() || workspace.join("target").exists() {
+        return None;
+    }
+    let output = Command::new(cargo)
+        .args(["metadata", "--no-deps", "--format-version", "1"])
+        .current_dir(workspace)
+        .stderr(Stdio::null())
+        .output()
+        .ok()?;
+    let target = serde_json::from_slice::<Metadata>(&output.stdout)
+        .ok()?
+        .target_directory;
+    if target.exists() {
+        return None;
+    }
+    let inner = relative_inside(root, &target)?;
+    if ignored(root, Path::new(&format!("{inner}/"))) {
+        return None;
+    }
+    crate::cache::cargo_target(root, workspace)
+}
+
+fn relative_inside(root: &Path, path: &Path) -> Option<String> {
+    let root = dunce::canonicalize(root).ok()?;
+    let mut existing = path;
+    let mut rest = Vec::new();
+    let base = loop {
+        if let Ok(found) = dunce::canonicalize(existing) {
+            break found;
+        }
+        rest.push(existing.file_name()?);
+        existing = existing.parent()?;
+    };
+    let inner = base.strip_prefix(&root).ok()?;
+    let parts: Vec<String> = inner
+        .components()
+        .map(|part| part.as_os_str().to_string_lossy().into_owned())
+        .chain(
+            rest.iter()
+                .rev()
+                .map(|part| part.to_string_lossy().into_owned()),
+        )
+        .collect();
+    (!parts.is_empty()).then(|| parts.join("/"))
+}
+
+fn lockfile_refused(stderr: &str) -> bool {
+    stderr.contains("--locked was passed")
+}
+
+fn stale_lockfile(root: &Path, lock: &Path) -> Found {
+    Found {
+        rule: "cargo/lockfile".to_owned(),
+        severity: Severity::Error,
+        path: crate::engine::relative(root, lock),
+        line: 1,
+        column: 1,
+        end_line: 1,
+        end_column: 1,
+        message: "Cargo.lock is out of date with Cargo.toml, so rasp did not lint this workspace; run `cargo update --workspace` here and commit the lockfile".to_owned(),
+        fixes: Vec::new(),
+    }
+}
+
 fn clippy(cargo: &Path, root: &Path, workspace: &Path, fix: bool) -> Result<Vec<Found>> {
+    let lock = workspace.join("Cargo.lock");
+    let had_lock = lock.is_file();
+    let locked = had_lock && !ignored(root, &lock);
     let mut command = Command::new(cargo);
     _ = command
         .arg("clippy")
@@ -160,12 +245,27 @@ fn clippy(cargo: &Path, root: &Path, workspace: &Path, fix: bool) -> Result<Vec<
             "--message-format=json",
         ])
         .current_dir(workspace);
+    if locked {
+        _ = command.arg("--locked");
+    }
+    if let Some(target) = private_target(cargo, root, workspace) {
+        _ = command.arg("--target-dir").arg(target);
+    }
     if fix {
         _ = command.args(["--fix", "--allow-dirty", "--allow-staged", "--allow-no-vcs"]);
     }
     let output = command
         .output()
         .with_context(|| format!("cannot run {}", cargo.display()))?;
+    if !had_lock && lock.is_file() && !ignored(root, &lock) {
+        drop(std::fs::remove_file(&lock));
+    }
+    if locked
+        && !output.status.success()
+        && lockfile_refused(&String::from_utf8_lossy(&output.stderr))
+    {
+        return Ok(vec![stale_lockfile(root, &lock)]);
+    }
     let mut found = Vec::new();
     let mut seen = BTreeSet::new();
     for line in String::from_utf8_lossy(&output.stdout).lines() {
@@ -250,8 +350,63 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         found.extend(
             clippy(&cargo, root, &workspace, false)?
                 .into_iter()
-                .filter(|item| wanted.contains(&item.path)),
+                .filter(|item| item.rule == "cargo/lockfile" || wanted.contains(&item.path)),
         );
     }
     Ok(found)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{lockfile_refused, relative_inside};
+
+    #[test]
+    fn a_target_dir_is_inside_the_root_however_either_path_is_spelled() {
+        let dir = tempfile::tempdir().unwrap();
+        let plain = dir.path().to_path_buf();
+        let canonical = dunce::canonicalize(&plain).unwrap();
+        std::fs::create_dir_all(plain.join("helper")).unwrap();
+        let wanted = Some("helper/target".to_owned());
+        assert_eq!(
+            relative_inside(&plain, &canonical.join("helper").join("target")),
+            wanted
+        );
+        assert_eq!(
+            relative_inside(&canonical, &plain.join("helper").join("target")),
+            wanted
+        );
+        assert_eq!(
+            relative_inside(&plain, &plain.join("helper").join("target")),
+            wanted
+        );
+        assert_eq!(
+            relative_inside(&plain, &plain.join("target")),
+            Some("target".to_owned())
+        );
+        if let Ok(verbatim) = std::fs::canonicalize(&plain) {
+            assert_eq!(
+                relative_inside(&verbatim, &plain.join("helper").join("target")),
+                wanted
+            );
+        }
+        let outside = tempfile::tempdir().unwrap();
+        assert_eq!(
+            relative_inside(&plain, &outside.path().join("target")),
+            None
+        );
+        assert_eq!(relative_inside(&plain, &plain), None);
+    }
+
+    #[test]
+    fn a_refused_lockfile_update_is_seen_in_old_and_new_cargo_wording() {
+        assert!(lockfile_refused(
+            "error: the lock file /repo/Cargo.lock needs to be updated but --locked was passed to prevent this\nIf you want to try to generate the lock file without accessing the network, remove the --locked flag and use --offline instead."
+        ));
+        assert!(lockfile_refused(
+            "error: cannot update the lock file /repo/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead."
+        ));
+        assert!(!lockfile_refused(
+            "error: could not compile `demo` (lib) due to 1 previous error"
+        ));
+    }
 }

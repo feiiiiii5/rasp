@@ -275,3 +275,126 @@ fn lint_fix_matches_cargo_clippy_fix() {
     }
     assert!(changed > 0, "clippy fixed something");
 }
+
+const STALE_FILES: &[(&str, &str)] = &[
+    (
+        "Cargo.toml",
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nhelper = { path = \"helper\" }\n",
+    ),
+    (
+        "Cargo.lock",
+        "version = 4\n\n[[package]]\nname = \"demo\"\nversion = \"0.1.0\"\n",
+    ),
+    (
+        "src/lib.rs",
+        "pub fn one() -> usize {\n    helper::one()\n}\n",
+    ),
+    (
+        "helper/Cargo.toml",
+        "[package]\nname = \"helper\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+    ),
+    (
+        "helper/src/lib.rs",
+        "pub fn one() -> usize {\n    return 1;\n}\n",
+    ),
+];
+
+fn git_in(root: &Path, args: &[&str]) -> String {
+    let output = Command::new("git")
+        .args(["-c", "user.email=dev@example.com", "-c", "user.name=Dev"])
+        .args(args)
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "git {args:?}");
+    String::from_utf8_lossy(&output.stdout).into_owned()
+}
+
+#[test]
+fn lint_leaves_the_tree_alone_and_says_a_lockfile_is_out_of_date() {
+    if cargo().is_none() {
+        return;
+    }
+    let (_dir, root) = project_with("stale", STALE_FILES);
+    drop(git_in(&root, &["add", "-A"]));
+    drop(git_in(&root, &["commit", "-qm", "init"]));
+    let cache = tempfile::tempdir().unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(["lint", "--output-format", "json", "."])
+        .current_dir(&root)
+        .env("CARGO_BUILD_JOBS", "1")
+        .env("RASP_CACHE_DIR", cache.path())
+        .env_remove("CARGO_TARGET_DIR")
+        .env_remove("GITHUB_ACTIONS")
+        .output()
+        .unwrap();
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    let rules: Vec<(&str, &str)> = value["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| (d["rule"].as_str().unwrap(), d["path"].as_str().unwrap()))
+        .collect();
+    assert!(rules.contains(&("cargo/lockfile", "Cargo.lock")), "{value}");
+    assert!(
+        rules.contains(&("clippy/needless_return", "helper/src/lib.rs")),
+        "{value}"
+    );
+    assert_eq!(
+        git_in(&root, &["status", "--porcelain", "--untracked-files=all"]),
+        ""
+    );
+}
+
+fn rasp_cached(root: &Path, cache: &Path, args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(args)
+        .current_dir(root)
+        .env("CARGO_BUILD_JOBS", "1")
+        .env("RASP_CACHE_DIR", cache)
+        .env_remove("CARGO_TARGET_DIR")
+        .env_remove("GITHUB_ACTIONS")
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn cache_clean_removes_the_cargo_builds_lint_made() {
+    if cargo().is_none() {
+        return;
+    }
+    let (_dir, root) = project_with("builds", STALE_FILES);
+    let cache = tempfile::tempdir().unwrap();
+    let builds = cache.path().join("cargo-target");
+    let stats = |root: &Path| -> serde_json::Value {
+        serde_json::from_slice(
+            &rasp_cached(root, cache.path(), &["cache", "stats", "--json"]).stdout,
+        )
+        .unwrap()
+    };
+    drop(rasp_cached(&root, cache.path(), &["lint", "."]));
+    assert!(builds.is_dir(), "the helper crate builds in the cache");
+    let before = stats(&root);
+    assert_eq!(before["cargo_builds"]["count"], 1, "{before}");
+    assert!(
+        before["cargo_builds"]["bytes"].as_u64().unwrap() > 0,
+        "{before}"
+    );
+    let text =
+        String::from_utf8_lossy(&rasp_cached(&root, cache.path(), &["cache", "stats"]).stdout)
+            .into_owned();
+    assert!(text.contains("cargo     1 build, "), "{text}");
+    let cleaned = rasp_cached(&root, cache.path(), &["cache", "clean"]);
+    let cleaned = String::from_utf8_lossy(&cleaned.stdout);
+    assert!(cleaned.contains("removed cargo builds in "), "{cleaned}");
+    assert_eq!(stats(&root)["cargo_builds"]["count"], 0);
+    drop(rasp_cached(&root, cache.path(), &["lint", "."]));
+    assert!(builds.is_dir(), "built again");
+    let (_other, other) = project_with("other", FILES);
+    drop(rasp_cached(
+        &other,
+        cache.path(),
+        &["cache", "clean", "--all"],
+    ));
+    assert!(!builds.exists(), "--all removes every cargo build");
+}

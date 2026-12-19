@@ -30,24 +30,26 @@ const guide: CommandGuide = {
         { code: "$ rasp cache stats\ncache     /home/you/.cache/rasp/results/a11c237b94b741d1\ncheck     225 files, 36.3 KiB\nfmt       11 files, 2.0 KiB\nspell     207 files, 46.9 KiB\ntotal     443 files, 85.3 KiB" },
         "`rasp fmt` only stores files that are already formatted by a formatter built into rasp, so its count is lower. When the cache holds results of projects whose root directory no longer exists, such as deleted checkouts or temporary folders, a last line says so:",
         { code: "stale     1 project that no longer exists, removed by rasp cache clean" },
+        "When `rasp lint` has built a Rust crate whose `target` directory would otherwise appear untracked in the project, as described on the Languages page, that build lives under `cargo-target` next to `results` and a `cargo` line shows how many builds and how much space they take. These builds can reach gigabytes:",
+        { code: "cargo     1 build, 412.6 MiB, removed by rasp cache clean" },
         {
           options: [
             { flag: "--all", text: "Report every project in the result cache, not just this one. Adds a `repos` line and shows the base directory." },
-            { flag: "--json", text: "Print `dir`, `repos`, `entries`, `bytes`, a `tools` object with `entries` and `bytes` per tool, and `stale_repos`." },
+            { flag: "--json", text: "Print `dir`, `repos`, `entries`, `bytes`, a `tools` object with `entries` and `bytes` per tool, `cargo_builds` with `count` and `bytes`, and `stale_repos`." },
           ],
         },
-        { code: '$ rasp cache stats --json\n{\n  "dir": "/home/you/.cache/rasp/results/a11c237b94b741d1",\n  "repos": 1,\n  "entries": 443,\n  "bytes": 87340,\n  "tools": {\n    "check": {\n      "entries": 225,\n      "bytes": 37211\n    },\n    "fmt": {\n      "entries": 11,\n      "bytes": 2096\n    },\n    "spell": {\n      "entries": 207,\n      "bytes": 48033\n    }\n  },\n  "stale_repos": 0\n}' },
+        { code: '$ rasp cache stats --json\n{\n  "dir": "/home/you/.cache/rasp/results/a11c237b94b741d1",\n  "repos": 1,\n  "entries": 443,\n  "bytes": 87340,\n  "tools": {\n    "check": {\n      "entries": 225,\n      "bytes": 37211\n    },\n    "fmt": {\n      "entries": 11,\n      "bytes": 2096\n    },\n    "spell": {\n      "entries": 207,\n      "bytes": 48033\n    }\n  },\n  "cargo_builds": {\n    "count": 0,\n    "bytes": 0\n  },\n  "stale_repos": 0\n}' },
         "`rasp cache stats` covers the result cache only. To see how much space the task cache uses, measure the directory: `du -sh .rasp/cache`.",
       ],
     },
     {
       title: "rasp cache clean",
       blocks: [
-        "Deletes the task cache of the current project, its per-file results and the results of every project that no longer exists, and prints one line for each:",
+        "Deletes the task cache of the current project, its per-file results, the cargo builds `rasp lint` made for it, and the results of every project that no longer exists, and prints one line for each:",
         { code: "$ rasp cache clean\nremoved /home/you/ripgrep/.rasp/cache\nremoved /home/you/.cache/rasp/results/a11c237b94b741d1\nremoved results of 1 project that no longer exists\n$ rasp cache clean\nno cache at /home/you/ripgrep/.rasp/cache\nno file results cached" },
         {
           options: [
-            { flag: "--all", text: "Delete the per-file results of every project, not just this one. The task cache of the current project is deleted as usual; other projects' `.rasp/cache` directories are left alone." },
+            { flag: "--all", text: "Delete the per-file results and cargo builds of every project, not just this one. The task cache of the current project is deleted as usual; other projects' `.rasp/cache` directories are left alone." },
           ],
         },
         "rasp finds the project root the same way `rasp run` does, so you can call either command from any subdirectory. Both exit `0`, whether or not there was anything to delete.",
@@ -71,7 +73,7 @@ const guide: CommandGuide = {
       blocks: [
         {
           defs: [
-            ["`RASP_CACHE_DIR`", "Moves both caches. The task cache uses the directory itself and the result cache its `results` subdirectory, with one directory per project. A relative value is resolved from the project root, a cache directory inside the project gets a `.gitignore` with `*` and is never checked, and `rasp cache clean` reports the shared directory on one line. Projects that share the directory also share its task cache: `rasp cache clean` in one of them keeps the others' file results but deletes every project's task results, so their next `rasp run` starts uncached."],
+            ["`RASP_CACHE_DIR`", "Moves both caches. The task cache uses the directory itself, the result cache its `results` subdirectory and the cargo builds of `rasp lint` its `cargo-target` subdirectory, each with one directory per project. A relative value is resolved from the project root, a cache directory inside the project gets a `.gitignore` with `*` and is never checked, and `rasp cache clean` reports the shared directory on one line. Projects that share the directory also share its task cache: `rasp cache clean` in one of them keeps the others' file results but deletes every project's task results, so their next `rasp run` starts uncached."],
             ["`RASP_NO_CACHE`", "Any value other than empty or `0` turns the per-file result cache off for that command."],
           ],
         },
@@ -90,8 +92,8 @@ const guide: CommandGuide = {
           recipes: [
             { command: "rasp cache stats", text: "See how many file results this project has cached." },
             { command: "rasp cache stats --all --json", text: "Report every project's result cache as JSON." },
-            { command: "rasp cache clean", text: "Delete this project's task results and file results, and the results of deleted projects." },
-            { command: "rasp cache clean --all", text: "Delete every project's file results, plus this project's task cache." },
+            { command: "rasp cache clean", text: "Delete this project's task results, file results and cargo builds, and the results of deleted projects." },
+            { command: "rasp cache clean --all", text: "Delete every project's file results and cargo builds, plus this project's task cache." },
             { command: "RASP_NO_CACHE=1 rasp check", text: "Check every file from scratch without reading or writing file results." },
           ],
         },
