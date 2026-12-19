@@ -1,14 +1,27 @@
 ---
 import Docs from "../../layouts/Docs.astro";
 ---
-<Docs title="Schema validation" description="Validate JSON, YAML and TOML files against JSON Schema, SchemaStore and typed rules written in rasp.toml.">
+
+<Docs
+  title="Schema validation"
+  description="Validate JSON, YAML and TOML files against JSON Schema, SchemaStore and typed rules written in rasp.toml."
+>
   <h1>Schema validation</h1>
-  <p class="lead"><code>rasp schema validate</code> checks JSON, JSONC, JSON5, YAML and TOML files against JSON Schema, with each error pointing at the line of the offending key. This guide starts with a project that has no schemas, adds them four different ways, and ends with a CI check. The reference for every key and type follows.</p>
+  <p class="lead">
+    <code>rasp schema validate</code> checks JSON, JSONC, JSON5, YAML and TOML
+    files against JSON Schema, with each error pointing at the line of the
+    offending key. This guide starts with a project that has no schemas, adds
+    them four different ways, and ends with a CI check. The reference for every
+    key and type follows.
+  </p>
 
   <h2>Walkthrough</h2>
   <ol class="steps">
     <li>
-      <p>Write a JSON Schema for the files you want to check. Here, every service definition needs a name and a valid port:</p>
+      <p>
+        Write a JSON Schema for the files you want to check. Here, every service
+        definition needs a name and a valid port:
+      </p>
       <pre><code>{`$ cat schemas/service.json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -25,7 +38,13 @@ import Docs from "../../layouts/Docs.astro";
 }`}</code></pre>
     </li>
     <li>
-      <p>Point files at it. A JSON file uses a <code>$schema</code> key, a YAML file a <code>yaml-language-server</code> comment, and a TOML file a <code>#:schema</code> comment. These are the same markers editors read, so you get completion in the editor and validation in rasp from one line:</p>
+      <p>
+        Point files at it. A JSON file uses a <code>$schema</code> key, a YAML
+        file a <code>yaml-language-server</code> comment, and a TOML file a{" "}
+        <code>#:schema</code> comment. These are the same markers editors read,
+        so you get completion in the editor and validation in rasp from one
+        line:
+      </p>
       <pre><code>{`$ cat services/billing.json
 {
   "$schema": "../schemas/service.json",
@@ -47,7 +66,10 @@ api_token = "short"
 region = "eu"`}</code></pre>
     </li>
     <li>
-      <p>Run the check. Errors name the JSON pointer, the problem and the schema. Values are masked as <code>***</code> by default:</p>
+      <p>
+        Run the check. Errors name the JSON pointer, the problem and the schema.
+        Values are masked as <code>***</code> by default:
+      </p>
       <pre><code>{`$ rasp schema validate
 services/auth.toml
        1:1  error  /: Additional properties are not allowed ('region' was unexpected) (../schemas/service.json)  schema
@@ -60,16 +82,27 @@ services/search.yaml
        4:1  error  /owner: *** is not a "email" (../schemas/service.json)  schema
 
 ✗ 4 errors and 0 warnings in 3 files`}</code></pre>
-      <p><code>--show-values</code> prints <code>70000</code> and <code>"not-an-email"</code>, but <code>api_token</code> stays masked because its name looks like a secret.</p>
+      <p>
+        <code>--show-values</code> prints <code>70000</code> and{" "}
+        <code>"not-an-email"</code>, but <code>api_token</code> stays masked
+        because its name looks like a secret.
+      </p>
     </li>
     <li>
-      <p>For files you cannot edit, map globs to schemas in <code>rasp.toml</code> instead:</p>
+      <p>
+        For files you cannot edit, map globs to schemas in{" "}
+        <code>rasp.toml</code> instead:
+      </p>
       <pre><code>{`[[schema.mappings]]
 files = ["deploy/*.yaml"]
 schema = "schemas/service.json"`}</code></pre>
     </li>
     <li>
-      <p>For config that has no JSON Schema at all, describe its shape in <code>rasp.toml</code> the way you would with Zod. rasp compiles it to JSON Schema and validates with the same engine:</p>
+      <p>
+        For config that has no JSON Schema at all, describe its shape in{" "}
+        <code>rasp.toml</code> the way you would with Zod. rasp compiles it to
+        JSON Schema and validates with the same engine:
+      </p>
       <pre><code>{`[[schema.rules]]
 name = "app config"
 files = "config/app.yaml"
@@ -85,7 +118,11 @@ owners = { type = "array", items = "email", nonempty = true }
 db = { type = "object", strict = true, shape = { url = "url", pool = "int?" } }
 retry = { type = "union", of = ["int", "bool"] }
 version = { type = "literal", value = 2 }`}</code></pre>
-      <p>With <code>replicas: 0</code>, <code>mode: purple</code>, <code>owners: []</code>, an unknown key under <code>db</code> and <code>retry: "3"</code>, the run reports:</p>
+      <p>
+        With <code>replicas: 0</code>, <code>mode: purple</code>,{" "}
+        <code>owners: []</code>, an unknown key under <code>db</code> and{" "}
+        <code>retry: "3"</code>, the run reports:
+      </p>
       <pre><code>{`config/app.yaml
        3:1  error  /replicas: *** is less than the minimum of 1 (app config)  schema
        4:1  error  /mode: *** is not one of "blue" or "green" (app config)  schema
@@ -94,7 +131,12 @@ version = { type = "literal", value = 2 }`}</code></pre>
       11:1  error  /retry: *** is not valid under any of the schemas listed in the 'anyOf' keyword (app config)  schema`}</code></pre>
     </li>
     <li>
-      <p>Turn on the SchemaStore catalog to check well-known files such as <code>package.json</code>, <code>tsconfig.json</code> and GitHub workflows without writing anything. This step needs network access the first time:</p>
+      <p>
+        Turn on the SchemaStore catalog to check well-known files such as{" "}
+        <code>package.json</code>, <code>tsconfig.json</code> and GitHub
+        workflows without writing anything. This step needs network access the
+        first time:
+      </p>
       <pre><code>{`[schema]
 catalog = true`}</code></pre>
       <pre><code>{`$ rasp schema validate
@@ -105,30 +147,80 @@ package.json
        1:1  error  /private: *** is not valid under any of the schemas listed in the 'oneOf' keyword (package.json (SchemaStore))  schema`}</code></pre>
     </li>
     <li>
-      <p>Run it in CI. The built-in <code>schema</code> task runs it in a <a href="/docs/pipelines/">pipeline</a>, and inside GitHub Actions the findings become annotations. Cache <code>.rasp/cache</code> so remote schemas are downloaded once:</p>
+      <p>
+        Run it in CI. The built-in <code>schema</code> task runs it in a{" "}
+        <a href="/docs/pipelines/">pipeline</a>, and inside GitHub Actions the
+        findings become annotations. Cache <code>.rasp/cache</code> so remote
+        schemas are downloaded once:
+      </p>
       <pre><code>{`[pipelines.ci]
 tasks = ["check", "schema"]`}</code></pre>
     </li>
   </ol>
 
   <h2>Where schemas come from</h2>
-  <p>For each file, rasp collects schemas in this order and stops at the first step that finds one:</p>
+  <p>
+    For each file, rasp collects schemas in this order and stops at the first
+    step that finds one:
+  </p>
   <ol>
-    <li><code>--schema PATH_OR_URL</code> on the command line. It applies to every file and skips the rest.</li>
-    <li><code>[[schema.mappings]]</code> and <code>[[schema.rules]]</code> whose <code>files</code> match. A file that matches several is checked against each.</li>
-    <li>The file itself: a top-level <code>$schema</code> key in JSON, YAML or TOML, a <code># yaml-language-server: $schema=...</code> comment in YAML, or a <code>#:schema ...</code> comment in TOML. The two comments must be in the first 20 lines. Relative references resolve from the file's directory. Meta-schema URLs on json-schema.org are ignored, so a schema file is not validated against the JSON Schema spec. Turn this step off with <code>discover = false</code>.</li>
-    <li>The catalog, when <code>catalog</code> is set. The first entry whose <code>fileMatch</code> globs match the file's path or name wins, unless one of its <code>!</code> globs excludes it.</li>
+    <li>
+      <code>--schema PATH_OR_URL</code> on the command line. It applies to every
+      file and skips the rest.
+    </li>
+    <li>
+      <code>[[schema.mappings]]</code> and <code>[[schema.rules]]</code> whose{" "}
+      <code>files</code> match. A file that matches several is checked against
+      each.
+    </li>
+    <li>
+      The file itself: a top-level <code>$schema</code> key in JSON, YAML or
+      TOML, a <code># yaml-language-server: $schema=...</code> comment in YAML,
+      or a <code>#:schema ...</code> comment in TOML. The two comments must be
+      in the first 20 lines. Relative references resolve from the file's
+      directory. Meta-schema URLs on json-schema.org are ignored, so a schema
+      file is not validated against the JSON Schema spec. Turn this step off
+      with <code>discover = false</code>.
+    </li>
+    <li>
+      The catalog, when <code>catalog</code> is set. The first entry whose{" "}
+      <code>fileMatch</code> globs match the file's path or name wins, unless
+      one of its <code>!</code> globs excludes it.
+    </li>
   </ol>
-  <p><code>rasp.toml</code> and <code>.rasp.toml</code> are also checked against rasp's own schema, whatever the steps above find, so a reference inside them is not followed.</p>
-  <p>A file with no schema is skipped. If you named it on the command line, you get a <code>schema-missing</code> warning instead.</p>
+  <p>
+    <code>rasp.toml</code> and <code>.rasp.toml</code> are also checked against
+    rasp's own schema, whatever the steps above find, so a reference inside them
+    is not followed.
+  </p>
+  <p>
+    A file with no schema is skipped. If you named it on the command line, you
+    get a <code>schema-missing</code> warning instead.
+  </p>
 
   <h2>Which files are read</h2>
   <ul>
-    <li>Files with the extensions <code>.json</code>, <code>.jsonc</code>, <code>.json5</code>, <code>.yaml</code>, <code>.yml</code>, <code>.toml</code>, <code>.webmanifest</code>, <code>.har</code> and <code>.geojson</code>, names ending in <code>rc</code>, and <code>composer.lock</code>.</li>
-    <li>Any file matched by a mapping or rule glob, read as JSON5 when its extension is unknown.</li>
-    <li>Hidden files, such as <code>.github/workflows/*.yml</code>.</li>
+    <li>
+      Files with the extensions <code>.json</code>, <code>.jsonc</code>,{" "}
+      <code>.json5</code>, <code>.yaml</code>, <code>.yml</code>,{" "}
+      <code>.toml</code>, <code>.webmanifest</code>, <code>.har</code> and{" "}
+      <code>.geojson</code>, names ending in <code>rc</code>, and{" "}
+      <code>composer.lock</code>.
+    </li>
+    <li>
+      Any file matched by a mapping or rule glob, read as JSON5 when its
+      extension is unknown.
+    </li>
+    <li>
+      Hidden files, such as <code>.github/workflows/*.yml</code>.
+    </li>
   </ul>
-  <p><code>.gitignore</code> and <code>.ignore</code> are honored. <code>.git</code>, <code>.rasp</code> and <code>node_modules</code> are always skipped. <code>.raspignore</code> is not read here, so use <code>[schema] exclude</code>.</p>
+  <p>
+    <code>.gitignore</code> and <code>.ignore</code> are honored.{" "}
+    <code>.git</code>, <code>.rasp</code> and <code>node_modules</code> are
+    always skipped. <code>.raspignore</code> is not read here, so use{" "}
+    <code>[schema] exclude</code>.
+  </p>
 
   <h2>The [schema] table</h2>
   <pre><code>{`[schema]
@@ -144,85 +236,326 @@ schema = "schemas/service.json"
 files = ".github/workflows/*.yml"
 schema = "https://json.schemastore.org/github-workflow.json"`}</code></pre>
   <dl>
-    <dt><code>catalog</code></dt>
-    <dd><code>true</code> uses the SchemaStore catalog at <code>https://www.schemastore.org/api/json/catalog.json</code>. A string uses another catalog in the same format, from a URL or a path relative to the root. Off by default.</dd>
-    <dt><code>discover</code></dt>
-    <dd>Read <code>$schema</code> keys and schema comments from files. Default: <code>true</code>.</dd>
-    <dt><code>exclude</code></dt>
-    <dd>Globs for files never to validate, relative to the root. A glob without a slash, such as <code>*.lock.json</code>, matches at any depth.</dd>
-    <dt><code>mappings</code></dt>
-    <dd>Each entry has <code>files</code>, a glob or a list of globs, and <code>schema</code>, a path relative to the root or a URL.</dd>
-    <dt><code>rules</code></dt>
-    <dd>Each entry has an optional <code>name</code> shown in messages, <code>files</code>, <code>strict</code> to reject unknown top-level keys, and a <code>shape</code> table of fields.</dd>
+    <dt>
+      <code>catalog</code>
+    </dt>
+    <dd>
+      <code>true</code> uses the SchemaStore catalog at{" "}
+      <code>https://www.schemastore.org/api/json/catalog.json</code>. A string
+      uses another catalog in the same format, from a URL or a path relative to
+      the root. Off by default.
+    </dd>
+    <dt>
+      <code>discover</code>
+    </dt>
+    <dd>
+      Read <code>$schema</code> keys and schema comments from files. Default:{" "}
+      <code>true</code>.
+    </dd>
+    <dt>
+      <code>exclude</code>
+    </dt>
+    <dd>
+      Globs for files never to validate, relative to the root. A glob without a
+      slash, such as <code>*.lock.json</code>, matches at any depth.
+    </dd>
+    <dt>
+      <code>mappings</code>
+    </dt>
+    <dd>
+      Each entry has <code>files</code>, a glob or a list of globs, and{" "}
+      <code>schema</code>, a path relative to the root or a URL.
+    </dd>
+    <dt>
+      <code>rules</code>
+    </dt>
+    <dd>
+      Each entry has an optional <code>name</code> shown in messages,{" "}
+      <code>files</code>, <code>strict</code> to reject unknown top-level keys,
+      and a <code>shape</code> table of fields.
+    </dd>
   </dl>
 
   <h2>Typed rule fields</h2>
-  <p>Each field in a <code>shape</code> is either a short string or a table with a <code>type</code>.</p>
+  <p>
+    Each field in a <code>shape</code> is either a short string or a table with
+    a <code>type</code>.
+  </p>
   <table>
-    <thead><tr><th>Short form</th><th>Means</th></tr></thead>
+    <thead>
+      <tr>
+        <th>Short form</th>
+        <th>Means</th>
+      </tr>
+    </thead>
     <tbody>
-      <tr><td><code>"string"</code></td><td>A required string.</td></tr>
-      <tr><td><code>"string?"</code></td><td>An optional string.</td></tr>
-      <tr><td><code>"string | null"</code></td><td>A required string that may be <code>null</code>.</td></tr>
-      <tr><td><code>"string[]"</code></td><td>A required array of strings.</td></tr>
+      <tr>
+        <td>
+          <code>"string"</code>
+        </td>
+        <td>A required string.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>"string?"</code>
+        </td>
+        <td>An optional string.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>"string | null"</code>
+        </td>
+        <td>
+          A required string that may be <code>null</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>"string[]"</code>
+        </td>
+        <td>A required array of strings.</td>
+      </tr>
     </tbody>
   </table>
   <table>
-    <thead><tr><th>Type</th><th>Options</th></tr></thead>
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Options</th>
+      </tr>
+    </thead>
     <tbody>
-      <tr><td><code>string</code>, <code>email</code>, <code>url</code> (or <code>uri</code>), <code>uuid</code>, <code>datetime</code>, <code>date</code>, <code>time</code>, <code>ipv4</code>, <code>ipv6</code>, <code>hostname</code></td><td><code>min</code> and <code>max</code> length, <code>length</code>, <code>nonempty</code>, <code>regex</code>, <code>starts_with</code>, <code>ends_with</code>, <code>includes</code></td></tr>
-      <tr><td><code>int</code> (or <code>integer</code>), <code>number</code> (or <code>float</code>), <code>port</code></td><td><code>min</code>, <code>max</code>, <code>gt</code>, <code>lt</code>, <code>multiple_of</code>. <code>port</code> is an integer from 1 to 65535 unless you set <code>min</code> or <code>max</code>.</td></tr>
-      <tr><td><code>bool</code> (or <code>boolean</code>), <code>null</code>, <code>any</code> (or <code>unknown</code>)</td><td>None.</td></tr>
-      <tr><td><code>enum</code></td><td><code>values</code>, required.</td></tr>
-      <tr><td><code>literal</code></td><td><code>value</code>, required.</td></tr>
-      <tr><td><code>array</code></td><td><code>items</code>, <code>min</code> and <code>max</code> items, <code>length</code>, <code>nonempty</code>, <code>unique</code>. With <code>of</code>, a list of fields, it becomes a tuple: one field per position and no extra items.</td></tr>
-      <tr><td><code>object</code></td><td><code>shape</code>, <code>strict</code>.</td></tr>
-      <tr><td><code>record</code></td><td><code>items</code> for the value type, <code>keys</code> for the key type, <code>min</code>, <code>max</code> and <code>nonempty</code> for the number of keys.</td></tr>
-      <tr><td><code>union</code>, <code>intersection</code></td><td><code>of</code>, required: any one of, or all of, these fields.</td></tr>
+      <tr>
+        <td>
+          <code>string</code>, <code>email</code>, <code>url</code> (or{" "}
+          <code>uri</code>), <code>uuid</code>, <code>datetime</code>,{" "}
+          <code>date</code>, <code>time</code>, <code>ipv4</code>,{" "}
+          <code>ipv6</code>, <code>hostname</code>
+        </td>
+        <td>
+          <code>min</code> and <code>max</code> length, <code>length</code>,{" "}
+          <code>nonempty</code>, <code>regex</code>, <code>starts_with</code>,{" "}
+          <code>ends_with</code>, <code>includes</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>int</code> (or <code>integer</code>), <code>number</code> (or{" "}
+          <code>float</code>), <code>port</code>
+        </td>
+        <td>
+          <code>min</code>, <code>max</code>, <code>gt</code>, <code>lt</code>,{" "}
+          <code>multiple_of</code>. <code>port</code> is an integer from 1 to
+          65535 unless you set <code>min</code> or <code>max</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>bool</code> (or <code>boolean</code>), <code>null</code>,{" "}
+          <code>any</code> (or <code>unknown</code>)
+        </td>
+        <td>None.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>enum</code>
+        </td>
+        <td>
+          <code>values</code>, required.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>literal</code>
+        </td>
+        <td>
+          <code>value</code>, required.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>array</code>
+        </td>
+        <td>
+          <code>items</code>, <code>min</code> and <code>max</code> items,{" "}
+          <code>length</code>, <code>nonempty</code>, <code>unique</code>. With{" "}
+          <code>of</code>, a list of fields, it becomes a tuple: one field per
+          position and no extra items.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>object</code>
+        </td>
+        <td>
+          <code>shape</code>, <code>strict</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>record</code>
+        </td>
+        <td>
+          <code>items</code> for the value type, <code>keys</code> for the key
+          type, <code>min</code>, <code>max</code> and <code>nonempty</code> for
+          the number of keys.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>union</code>, <code>intersection</code>
+        </td>
+        <td>
+          <code>of</code>, required: any one of, or all of, these fields.
+        </td>
+      </tr>
     </tbody>
   </table>
-  <p>Every type also takes <code>optional</code>, <code>nullable</code>, <code>description</code> and <code>default</code>. An unknown type, an invalid <code>regex</code>, or an <code>enum</code>, <code>literal</code>, <code>union</code> or <code>intersection</code> without its required option stops the run with an error that names the rule and the field.</p>
-  <div class="callout warn"><p>In this release <code>type = "tuple"</code> is rejected with <code>type tuple needs `of`</code> even when <code>of</code> is set. Write tuples as <code>{"{"} type = "array", of = ["int", "string"] {"}"}</code> instead.</p></div>
+  <p>
+    Every type also takes <code>optional</code>, <code>nullable</code>,{" "}
+    <code>description</code> and <code>default</code>. An unknown type, an
+    invalid <code>regex</code>, or an <code>enum</code>, <code>literal</code>,{" "}
+    <code>union</code> or <code>intersection</code> without its required option
+    stops the run with an error that names the rule and the field.
+  </p>
+  <div class="callout warn">
+    <p>
+      In this release <code>type = "tuple"</code> is rejected with{" "}
+      <code>type tuple needs `of`</code> even when <code>of</code> is set. Write
+      tuples as{" "}
+      <code>
+        {"{"} type = "array", of = ["int", "string"] {"}"}
+      </code>{" "}
+      instead.
+    </p>
+  </div>
 
   <h2>Remote schemas and the cache</h2>
-  <p>Remote schemas, the catalog, and every <code>$ref</code> they reach are downloaded once and stored under <code>.rasp/cache/schemas</code> in the project. Later runs read the cache and never hit the network.</p>
+  <p>
+    Remote schemas, the catalog, and every <code>$ref</code> they reach are
+    downloaded once and stored under <code>.rasp/cache/schemas</code> in the
+    project. Later runs read the cache and never hit the network.
+  </p>
   <ul>
-    <li><code>--refresh</code> downloads everything again.</li>
-    <li><code>--offline</code> uses only the cache. An uncached catalog stops the run with exit code <code>2</code>; an uncached schema is reported as <code>schema-load</code> on the file that needs it.</li>
+    <li>
+      <code>--refresh</code> downloads everything again.
+    </li>
+    <li>
+      <code>--offline</code> uses only the cache. An uncached catalog stops the
+      run with exit code <code>2</code>; an uncached schema is reported as{" "}
+      <code>schema-load</code> on the file that needs it.
+    </li>
   </ul>
 
   <h2>Secrets in messages</h2>
-  <p>Messages mask the offending value as <code>***</code> by default. <code>--show-values</code> prints it, and findings in <code>rasp.toml</code> and <code>.rasp.toml</code>, which are checked against rasp's own schema, always print it, except when:</p>
+  <p>
+    Messages mask the offending value as <code>***</code> by default.{" "}
+    <code>--show-values</code> prints it, and findings in <code>rasp.toml</code>{" "}
+    and <code>.rasp.toml</code>, which are checked against rasp's own schema,
+    always print it, except when:
+  </p>
   <ul>
-    <li>a key on the path to the value contains <code>password</code>, <code>passwd</code>, <code>token</code>, <code>secret</code>, <code>key</code> or <code>credential</code>,</li>
+    <li>
+      a key on the path to the value contains <code>password</code>,{" "}
+      <code>passwd</code>, <code>token</code>, <code>secret</code>,{" "}
+      <code>key</code> or <code>credential</code>,
+    </li>
     <li>the value is an object or array that holds such a key, or</li>
-    <li>the schema marks the property with <code>"secret": true</code>, <code>"x-secret": true</code>, <code>"writeOnly": true</code> or <code>"format": "password"</code>.</li>
+    <li>
+      the schema marks the property with <code>"secret": true</code>,{" "}
+      <code>"x-secret": true</code>, <code>"writeOnly": true</code> or{" "}
+      <code>"format": "password"</code>.
+    </li>
   </ul>
 
   <h2>Formats and drafts</h2>
-  <p>Format keywords are enforced: <code>email</code>, <code>uri</code>, <code>date-time</code>, <code>date</code>, <code>time</code>, <code>uuid</code>, <code>ipv4</code>, <code>ipv6</code>, <code>hostname</code> and the rest. The draft comes from the schema's own <code>$schema</code> and defaults to 2020-12; draft 4, 6, 7 and 2019-09 schemas work too. YAML files with several documents are validated one document at a time, and JSONC and JSON5 files may have comments and trailing commas.</p>
+  <p>
+    Format keywords are enforced: <code>email</code>, <code>uri</code>,{" "}
+    <code>date-time</code>, <code>date</code>, <code>time</code>,{" "}
+    <code>uuid</code>, <code>ipv4</code>, <code>ipv6</code>,{" "}
+    <code>hostname</code> and the rest. The draft comes from the schema's own{" "}
+    <code>$schema</code> and defaults to 2020-12; draft 4, 6, 7 and 2019-09
+    schemas work too. YAML files with several documents are validated one
+    document at a time, and JSONC and JSON5 files may have comments and trailing
+    commas.
+  </p>
 
   <h2>Findings and exit codes</h2>
   <table>
-    <thead><tr><th>Rule</th><th>Level</th><th>Finds</th></tr></thead>
+    <thead>
+      <tr>
+        <th>Rule</th>
+        <th>Level</th>
+        <th>Finds</th>
+      </tr>
+    </thead>
     <tbody>
-      <tr><td><code>schema</code></td><td>error</td><td>A value that does not match the schema, with its JSON pointer and the schema label.</td></tr>
-      <tr><td><code>schema-parse</code></td><td>error</td><td>A file that does not parse, at the line of the problem.</td></tr>
-      <tr><td><code>schema-load</code></td><td>error</td><td>A schema that cannot be read, downloaded or compiled.</td></tr>
-      <tr><td><code>schema-missing</code></td><td>warning</td><td>A file you named that no schema covers.</td></tr>
+      <tr>
+        <td>
+          <code>schema</code>
+        </td>
+        <td>error</td>
+        <td>
+          A value that does not match the schema, with its JSON pointer and the
+          schema label.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>schema-parse</code>
+        </td>
+        <td>error</td>
+        <td>A file that does not parse, at the line of the problem.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>schema-load</code>
+        </td>
+        <td>error</td>
+        <td>A schema that cannot be read, downloaded or compiled.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>schema-missing</code>
+        </td>
+        <td>warning</td>
+        <td>A file you named that no schema covers.</td>
+      </tr>
     </tbody>
   </table>
-  <p>Errors exit <code>1</code>, and <code>--deny-warnings</code> makes warnings exit <code>1</code> too. A run that cannot start exits <code>2</code>. Output formats are the same as <code>rasp check</code>: <code>pretty</code>, <code>compact</code>, <code>json</code>, <code>sarif</code>, <code>github</code>, <code>junit</code> and <code>gitlab</code>.</p>
+  <p>
+    Errors exit <code>1</code>, and <code>--deny-warnings</code> makes warnings
+    exit <code>1</code> too. A run that cannot start exits <code>2</code>.
+    Output formats are the same as <code>rasp check</code>: <code>pretty</code>,{" "}
+    <code>compact</code>, <code>json</code>, <code>sarif</code>,{" "}
+    <code>github</code>, <code>junit</code> and <code>gitlab</code>.
+  </p>
 
   <h2>A schema for rasp.toml</h2>
-  <p><code>rasp schema</code> with no subcommand prints the JSON Schema for <code>rasp.toml</code> that ships in the binary.</p>
-  <p>It is generated from the types rasp reads the file with, so editors that load it complete and check every key. <a href="/docs/configuration/#editor-support">Editor support</a> shows the comment that points Taplo or Even Better TOML at it.</p>
+  <p>
+    <code>rasp schema</code> with no subcommand prints the JSON Schema for{" "}
+    <code>rasp.toml</code> that ships in the binary.
+  </p>
+  <p>
+    It is generated from the types rasp reads the file with, so editors that
+    load it complete and check every key.{" "}
+    <a href="/docs/configuration/#editor-support">Editor support</a> shows the
+    comment that points Taplo or Even Better TOML at it.
+  </p>
 
   <h2>Related</h2>
   <ul>
-    <li><a href="/docs/commands/schema/">rasp schema</a>: every option and recipe.</li>
-    <li><a href="/docs/env/">Env validation</a> for <code>.env</code> files.</li>
-    <li><a href="/docs/configuration/">Configuration</a></li>
-    <li><a href="/docs/pipelines/">Pipelines</a></li>
+    <li>
+      <a href="/docs/commands/schema/">rasp schema</a>: every option and recipe.
+    </li>
+    <li>
+      <a href="/docs/env/">Env validation</a> for <code>.env</code> files.
+    </li>
+    <li>
+      <a href="/docs/configuration/">Configuration</a>
+    </li>
+    <li>
+      <a href="/docs/pipelines/">Pipelines</a>
+    </li>
   </ul>
 </Docs>

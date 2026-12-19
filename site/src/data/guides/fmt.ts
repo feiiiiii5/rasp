@@ -1,10 +1,30 @@
 import type { CommandGuide } from "../commands";
-import { biomeOptions, engines, parity, prettierOptions, sources } from "../fmt";
+import {
+  biomeOptions,
+  engines,
+  parity,
+  prettierOptions,
+  sources,
+} from "../fmt";
 
-const percentRows = (rows: Record<string, { files: number; matched: number; percent: number }>) =>
-  Object.entries(rows).map(([language, row]) => [language, String(row.files), String(row.matched), `${row.percent}%`]);
+const percentRows = (
+  rows: Record<string, { files: number; matched: number; percent: number }>,
+) =>
+  Object.entries(rows).map(([language, row]) => [
+    language,
+    String(row.files),
+    String(row.matched),
+    `${row.percent}%`,
+  ]);
 
-const biomeParity = (parity as { againstBiome?: Record<string, { files: number; matched: number; percent: number }> }).againstBiome;
+const biomeParity = (
+  parity as {
+    againstBiome?: Record<
+      string,
+      { files: number; matched: number; percent: number }
+    >;
+  }
+).againstBiome;
 
 const guide: CommandGuide = {
   group: "Check and fix",
@@ -17,7 +37,12 @@ const guide: CommandGuide = {
         "One run has two parts. Python files (`.py`, `.pyi`, `.ipynb`) go to ruff's formatter, which runs inside rasp with ruff's own command line parser, so every `ruff format` flag works and the output is what ruff prints. Every other file goes to the engine in the tables below. Python code blocks in a `.md` file, fenced as `python`, `py`, `python3`, `py3`, `pyi` or `pycon`, are formatted by ruff with the settings it would use for that file, as `ruff format` does, and the file still counts once. ruff prints its report for each Python file first, then rasp prints one line per other changed file and one total that counts the files of both parts, so the ✓ or ✗ matches the exit code. The exit code is the higher of the two parts. When a run has only Python files, the output is exactly ruff's, summary included. With `--diff`, or a ruff `--output-format` that is not text, ruff prints its own summary and rasp's total counts only the other files.",
         "`rasp fmt --help` lists ruff format's flags, which pass straight through for Python, together with the flags rasp adds for the other languages, such as `--staged`, `--changed`, `-l` and `--stdin-filepath`. Every option is described under Options on this page.",
         { h3: "Engines compiled into rasp" },
-        { table: { head: ["Files", "Engine"], rows: engines.map((row) => [row.files, row.engine]) } },
+        {
+          table: {
+            head: ["Files", "Engine"],
+            rows: engines.map((row) => [row.files, row.engine]),
+          },
+        },
         "SQL is also compiled in: `.sql` files are rewritten with sqruff 0.44.0, the same as `sqruff fix`.",
         { h3: "Official tools" },
         "For the languages below, rasp runs the official formatter so the bytes match that tool. Tools marked managed are downloaded the first time a matching file is formatted, checked against a SHA-256 built into rasp and cached under your user cache directory, in `~/.cache/rasp/tools` on macOS and Linux. Tools marked toolchain come from your own install, and files of that language are skipped when the tool is not found.",
@@ -25,18 +50,53 @@ const guide: CommandGuide = {
           table: {
             head: ["Language", "Files", "Formatter", "Source"],
             rows: [
-              ["Shell", "`.sh`, `.bash`, `.ksh`, `.mksh`, `.bats`", "shfmt 3.15.0", "managed"],
+              [
+                "Shell",
+                "`.sh`, `.bash`, `.ksh`, `.mksh`, `.bats`",
+                "shfmt 3.15.0",
+                "managed",
+              ],
               ["Go", "`.go`", "gofmt from Go 1.27.5", "managed"],
-              ["Terraform", "`.tf`, `.tfvars`, `.tftest.hcl`", "terraform fmt 1.17.3", "managed"],
-              ["C, C++, CUDA, Objective-C++", "`.c`, `.h`, `.cc`, `.cpp`, `.cxx`, `.hpp`, `.hh`, `.hxx`, `.ipp`, `.inl`, `.mm`, `.cu`, `.cuh` and more", "clang-format 23.1.8", "managed"],
-              ["Java", "`.java`", "google-java-format 2.0.0", "managed native build, or the jar on your JDK"],
+              [
+                "Terraform",
+                "`.tf`, `.tfvars`, `.tftest.hcl`",
+                "terraform fmt 1.17.3",
+                "managed",
+              ],
+              [
+                "C, C++, CUDA, Objective-C++",
+                "`.c`, `.h`, `.cc`, `.cpp`, `.cxx`, `.hpp`, `.hh`, `.hxx`, `.ipp`, `.inl`, `.mm`, `.cu`, `.cuh` and more",
+                "clang-format 23.1.8",
+                "managed",
+              ],
+              [
+                "Java",
+                "`.java`",
+                "google-java-format 2.0.0",
+                "managed native build, or the jar on your JDK",
+              ],
               ["Protocol Buffers", "`.proto`", "buf format 1.76.0", "managed"],
               ["PHP", "`.php`", "mago 1.66.3", "managed"],
-              ["Kotlin", "`.kt`, `.kts`", "ktlint 2.0.0", "managed jar, runs on your Java"],
-              ["Rust", "`.rs`", "rustfmt, with the edition from `Cargo.toml`", "toolchain"],
+              [
+                "Kotlin",
+                "`.kt`, `.kts`",
+                "ktlint 2.0.0",
+                "managed jar, runs on your Java",
+              ],
+              [
+                "Rust",
+                "`.rs`",
+                "rustfmt, with the edition from `Cargo.toml`",
+                "toolchain",
+              ],
               ["Swift", "`.swift`", "swift-format", "toolchain"],
               ["Dart", "`.dart`", "dart format", "toolchain"],
-              ["Ruby", "`.rb`, `.rake`, `.gemspec`, `.ru`, `Gemfile`, `Rakefile`", "RuboCop, layout cops only", "toolchain"],
+              [
+                "Ruby",
+                "`.rb`, `.rake`, `.gemspec`, `.ru`, `Gemfile`, `Rakefile`",
+                "RuboCop, layout cops only",
+                "toolchain",
+              ],
             ],
           },
         },
@@ -63,42 +123,91 @@ const guide: CommandGuide = {
         { h3: "Check instead of write" },
         {
           options: [
-            { flag: "--check", text: "Write nothing. List the files that would change and exit `1` if any would." },
-            { flag: "--diff", text: "Write nothing. Print a unified diff of every change and exit `1` if there is one." },
-            { flag: "-l, --list-different", text: "Write nothing. Print only the paths of files that would change, one per line, for scripts. Python files are listed too, and files that cannot be formatted are reported on stderr." },
+            {
+              flag: "--check",
+              text: "Write nothing. List the files that would change and exit `1` if any would.",
+            },
+            {
+              flag: "--diff",
+              text: "Write nothing. Print a unified diff of every change and exit `1` if there is one.",
+            },
+            {
+              flag: "-l, --list-different",
+              text: "Write nothing. Print only the paths of files that would change, one per line, for scripts. Python files are listed too, and files that cannot be formatted are reported on stderr.",
+            },
           ],
         },
         { h3: "Choosing files" },
         {
           options: [
-            { flag: "[FILES]...", text: "Files or directories to format. `-` reads Python from stdin.", default: "the current directory" },
+            {
+              flag: "[FILES]...",
+              text: "Files or directories to format. `-` reads Python from stdin.",
+              default: "the current directory",
+            },
             { flag: "--staged", text: "Only format files staged in git." },
-            { flag: "--changed [<REF>]", text: "Only format files changed since `REF`, plus untracked files. Write `--changed main` or `--changed=main`.", default: "`HEAD` when the flag has no value" },
-            { flag: "--affected [<REF>]", text: "Only format the workspace packages changed since `REF` and the packages that depend on them. See [Monorepos](/docs/monorepos/).", default: "`HEAD` when the flag has no value" },
-            { flag: "--ignore-path <FILE>", text: "Read ignore patterns from this file instead of `.prettierignore`. Repeat it for more files." },
+            {
+              flag: "--changed [<REF>]",
+              text: "Only format files changed since `REF`, plus untracked files. Write `--changed main` or `--changed=main`.",
+              default: "`HEAD` when the flag has no value",
+            },
+            {
+              flag: "--affected [<REF>]",
+              text: "Only format the workspace packages changed since `REF` and the packages that depend on them. See [Monorepos](/docs/monorepos/).",
+              default: "`HEAD` when the flag has no value",
+            },
+            {
+              flag: "--ignore-path <FILE>",
+              text: "Read ignore patterns from this file instead of `.prettierignore`. Repeat it for more files.",
+            },
           ],
         },
         { h3: "Configuration" },
         {
           options: [
-            { flag: "--config <FILE>", text: "With a Prettier or Biome config file, such as `.prettierrc.json` or `biome.json`, use it for every web file and skip discovery. Anything else goes to ruff: a `pyproject.toml`, a `ruff.toml`, or a single setting such as `--config \"indent-width = 2\"`." },
-            { flag: "--no-config", text: "Ignore every config file and use the defaults: Prettier's for web files and ruff's for Python." },
+            {
+              flag: "--config <FILE>",
+              text: 'With a Prettier or Biome config file, such as `.prettierrc.json` or `biome.json`, use it for every web file and skip discovery. Anything else goes to ruff: a `pyproject.toml`, a `ruff.toml`, or a single setting such as `--config "indent-width = 2"`.',
+            },
+            {
+              flag: "--no-config",
+              text: "Ignore every config file and use the defaults: Prettier's for web files and ruff's for Python.",
+            },
           ],
         },
         { h3: "Part of a file" },
         {
           options: [
-            { flag: "--stdin-filepath <PATH>", text: "Read the file from stdin, format it as if it lived at `PATH`, and print the result. The path picks the language and the config. `--stdin-filename` is an alias." },
-            { flag: "--range <START-END>", text: "Only change lines `START` to `END`, such as `10-20`. Needs exactly one file or `--stdin-filepath`. Python uses ruff's range formatting. Other languages are formatted whole and only the changed lines that touch the range are kept." },
-            { flag: "--range-start <BYTE>, --range-end <BYTE>", text: "The same as `--range`, in byte offsets, as Prettier takes them. Give both, with start before end." },
+            {
+              flag: "--stdin-filepath <PATH>",
+              text: "Read the file from stdin, format it as if it lived at `PATH`, and print the result. The path picks the language and the config. `--stdin-filename` is an alias.",
+            },
+            {
+              flag: "--range <START-END>",
+              text: "Only change lines `START` to `END`, such as `10-20`. Needs exactly one file or `--stdin-filepath`. Python uses ruff's range formatting. Other languages are formatted whole and only the changed lines that touch the range are kept.",
+            },
+            {
+              flag: "--range-start <BYTE>, --range-end <BYTE>",
+              text: "The same as `--range`, in byte offsets, as Prettier takes them. Give both, with start before end.",
+            },
           ],
         },
         { h3: "Logging" },
         {
           options: [
-            { flag: "--log-level <LEVEL>", text: "One of `silent`, `error`, `warn`, `log` or `debug`. `debug` prints which config file each file used.", default: "`log`" },
-            { flag: "-q, --quiet", text: "Print errors only, on stderr: files that cannot be formatted, including Python files. No per-file lines, ruff report or total." },
-            { flag: "-s, --silent", text: "Print nothing. The exit code still reports the result." },
+            {
+              flag: "--log-level <LEVEL>",
+              text: "One of `silent`, `error`, `warn`, `log` or `debug`. `debug` prints which config file each file used.",
+              default: "`log`",
+            },
+            {
+              flag: "-q, --quiet",
+              text: "Print errors only, on stderr: files that cannot be formatted, including Python files. No per-file lines, ruff report or total.",
+            },
+            {
+              flag: "-s, --silent",
+              text: "Print nothing. The exit code still reports the result.",
+            },
           ],
         },
         { h3: "Python only" },
@@ -116,23 +225,56 @@ const guide: CommandGuide = {
         },
         {
           defs: [
-            ["`[fmt]`", "Options for every file: `print_width`, `tab_width`, `use_tabs`, `end_of_line`, `single_quote`, `semi`, `trailing_comma` and the rest of the Prettier options in the table below, in snake case."],
-            ["`[fmt.javascript]`, `[fmt.json]`, `[fmt.css]`, `[fmt.markdown]`, `[fmt.html]`, `[fmt.yaml]`, `[fmt.toml]`, `[fmt.graphql]`", "The same options for one language group. They win over `[fmt]`."],
-            ["`[fmt.python]`", "`print_width`, `tab_width`, `use_tabs`, `single_quote` and `end_of_line` become ruff's `line-length`, `indent-width`, `indent-style`, `quote-style` and `line-ending`. The same keys at the top of `[fmt]` reach Python too, and `[fmt.python]` wins over them. They are passed as ruff overrides, so they win over `ruff.toml` and `pyproject.toml`."],
-            ["`[[fmt.overrides]]`", "`files` is a list of globs, `exclude_files` a list of globs to leave out of it, and `options` a table of options for the matching files. Later overrides win."],
-            ["`[fmt.shell]`", "shfmt flags: `indent` (`-i`), `binary_next_line` (`-bn`), `switch_case_indent` (`-ci`), `space_redirects` (`-sr`), `keep_padding` (`-kp`), `func_next_line` (`-fn`), `simplify` (`-s`), `minify` (`-mn`) and `language_dialect` (`-ln`: `auto`, `bash`, `posix`, `mksh`, `bats` or `zsh`). With none set, shfmt reads `.editorconfig` as it does on its own."],
+            [
+              "`[fmt]`",
+              "Options for every file: `print_width`, `tab_width`, `use_tabs`, `end_of_line`, `single_quote`, `semi`, `trailing_comma` and the rest of the Prettier options in the table below, in snake case.",
+            ],
+            [
+              "`[fmt.javascript]`, `[fmt.json]`, `[fmt.css]`, `[fmt.markdown]`, `[fmt.html]`, `[fmt.yaml]`, `[fmt.toml]`, `[fmt.graphql]`",
+              "The same options for one language group. They win over `[fmt]`.",
+            ],
+            [
+              "`[fmt.python]`",
+              "`print_width`, `tab_width`, `use_tabs`, `single_quote` and `end_of_line` become ruff's `line-length`, `indent-width`, `indent-style`, `quote-style` and `line-ending`. The same keys at the top of `[fmt]` reach Python too, and `[fmt.python]` wins over them. They are passed as ruff overrides, so they win over `ruff.toml` and `pyproject.toml`.",
+            ],
+            [
+              "`[[fmt.overrides]]`",
+              "`files` is a list of globs, `exclude_files` a list of globs to leave out of it, and `options` a table of options for the matching files. Later overrides win.",
+            ],
+            [
+              "`[fmt.shell]`",
+              "shfmt flags: `indent` (`-i`), `binary_next_line` (`-bn`), `switch_case_indent` (`-ci`), `space_redirects` (`-sr`), `keep_padding` (`-kp`), `func_next_line` (`-fn`), `simplify` (`-s`), `minify` (`-mn`) and `language_dialect` (`-ln`: `auto`, `bash`, `posix`, `mksh`, `bats` or `zsh`). With none set, shfmt reads `.editorconfig` as it does on its own.",
+            ],
             ["`[fmt.go]`", "`simplify = true` runs `gofmt -s`."],
-            ["`[fmt.java]`", "`style` is `google` or `aosp`. `sort_imports`, `remove_unused_imports`, `reflow_long_strings` and `format_javadoc` default to `true`; set one to `false` to skip that step. `runtime = \"jvm\"` runs the jar on your JDK instead of the native build."],
+            [
+              "`[fmt.java]`",
+              '`style` is `google` or `aosp`. `sort_imports`, `remove_unused_imports`, `reflow_long_strings` and `format_javadoc` default to `true`; set one to `false` to skip that step. `runtime = "jvm"` runs the jar on your JDK instead of the native build.',
+            ],
           ],
         },
         "In a monorepo, a `rasp.toml` inside a package inherits the `[fmt]` settings of the ones above it. See [Configuration](/docs/configuration/).",
         { h3: "Prettier options" },
-        { table: { head: ["Option", "Supported by"], rows: prettierOptions.map((row) => [`\`${row.option}\``, row.support]) } },
+        {
+          table: {
+            head: ["Option", "Supported by"],
+            rows: prettierOptions.map((row) => [
+              `\`${row.option}\``,
+              row.support,
+            ]),
+          },
+        },
         { h3: "Biome formatter options" },
         "In a project with a `biome.json` or `biome.jsonc`, rasp formats JavaScript, TypeScript, JSON, CSS and GraphQL with Biome's own formatter crates. A file Biome does not format, such as SCSS, Vue, Markdown or a file the Biome config ignores, takes the nearest Prettier config instead, as a project that runs both tools does. Without one, rasp formats SCSS, Less, HTML, Vue and Svelte with Biome's settings and leaves the rest alone.",
-        { table: { head: ["Option", "Handling"], rows: biomeOptions.map((row) => [`\`${row.option}\``, row.support]) } },
+        {
+          table: {
+            head: ["Option", "Handling"],
+            rows: biomeOptions.map((row) => [`\`${row.option}\``, row.support]),
+          },
+        },
         "An option rasp cannot honor is reported as a warning on stderr, and the rest of the config still applies:",
-        { code: "warning: /path/to/project: biome formatter option `experimentalTernaries` is not supported and was ignored" },
+        {
+          code: "warning: /path/to/project: biome formatter option `experimentalTernaries` is not supported and was ignored",
+        },
       ],
     },
     {
@@ -143,14 +285,22 @@ const guide: CommandGuide = {
           code: "unformatted: File would be reformatted\n --> src/cart.py:1:11\n  |\n  - def total( items ):\n  -     return sum( items )\n1 + def total(items):\n2 +     return sum(items)\n  |\n\nwould reformat README.md  +2 -2\nwould reformat config.yml  +2 -2\nwould reformat package.json  +4 -1\nwould reformat src/greet.ts  +4 -2\nwould reformat styles/main.css  +4 -1\n✗ 6 files need formatting\nScanned 7 files in 71ms",
         },
         "Without `--check` the same lines read `formatted README.md  +2 -2` and the files are written. `--diff` prints a unified diff above the summary:",
-        { code: "--- a/src/greet.ts\n+++ b/src/greet.ts\n@@ -1,2 +1,4 @@\n-export function greet(name:string){return `Hello, ${name}`}\n-const list=[1,2,3]\n+export function greet(name: string) {\n+  return `Hello, ${name}`;\n+}\n+const list = [1, 2, 3];" },
+        {
+          code: "--- a/src/greet.ts\n+++ b/src/greet.ts\n@@ -1,2 +1,4 @@\n-export function greet(name:string){return `Hello, ${name}`}\n-const list=[1,2,3]\n+export function greet(name: string) {\n+  return `Hello, ${name}`;\n+}\n+const list = [1, 2, 3];",
+        },
         {
           table: {
             head: ["Exit code", "Meaning"],
             rows: [
               ["`0`", "Every file is formatted, or was formatted."],
-              ["`1`", "With `--check`, `--diff` or `-l`, at least one file would change."],
-              ["`2`", "A file could not be formatted, for example because it does not parse, a Prettier config could not be loaded, or a usage error such as `--range` with more than one file. Prettier exits `2` in the same cases."],
+              [
+                "`1`",
+                "With `--check`, `--diff` or `-l`, at least one file would change.",
+              ],
+              [
+                "`2`",
+                "A file could not be formatted, for example because it does not parse, a Prettier config could not be loaded, or a usage error such as `--range` with more than one file. Prettier exits `2` in the same cases.",
+              ],
             ],
           },
         },
@@ -163,7 +313,9 @@ const guide: CommandGuide = {
         "In CI, run `rasp fmt --check`. The built-in `fmt` step of [rasp run](/docs/commands/run/) does exactly that, and it is part of the default `ci` pipeline.",
         { code: "rasp fmt --check" },
         "In a pre-commit hook, format the staged files and let rasp stage the result again. With [rasp hooks](/docs/hooks/), fixed files are re-staged for you:",
-        { code: '[[hooks.pre-commit.commands]]\nname = "fmt"\nrun = "rasp fmt {staged_files}"' },
+        {
+          code: '[[hooks.pre-commit.commands]]\nname = "fmt"\nrun = "rasp fmt {staged_files}"',
+        },
       ],
     },
     {
@@ -172,15 +324,42 @@ const guide: CommandGuide = {
         {
           recipes: [
             { command: "rasp fmt", text: "Format the whole project in place." },
-            { command: "rasp fmt --check", text: "Fail when any file is not formatted, without writing anything." },
-            { command: "rasp fmt --diff src", text: "Show what would change under `src`." },
-            { command: "rasp fmt -l", text: "Print only the paths of unformatted files." },
-            { command: "rasp fmt --changed main", text: "Format only the files changed since `main`, plus untracked files." },
-            { command: "rasp fmt --range 2-2 src/app.ts", text: "Format only line 2 of one file." },
-            { command: "cat src/app.ts | rasp fmt --stdin-filepath src/app.ts", text: "Format a buffer from stdin with the config that applies to `src/app.ts`." },
-            { command: "rasp fmt --check --log-level debug", text: "See which config file each file was formatted with." },
-            { command: "rasp fmt --config .prettierrc.json", text: "Use one Prettier config for every web file, ignoring the others." },
-            { command: 'rasp fmt --config "indent-width = 2" scripts', text: "Pass a one-off ruff setting for the Python files under `scripts`." },
+            {
+              command: "rasp fmt --check",
+              text: "Fail when any file is not formatted, without writing anything.",
+            },
+            {
+              command: "rasp fmt --diff src",
+              text: "Show what would change under `src`.",
+            },
+            {
+              command: "rasp fmt -l",
+              text: "Print only the paths of unformatted files.",
+            },
+            {
+              command: "rasp fmt --changed main",
+              text: "Format only the files changed since `main`, plus untracked files.",
+            },
+            {
+              command: "rasp fmt --range 2-2 src/app.ts",
+              text: "Format only line 2 of one file.",
+            },
+            {
+              command: "cat src/app.ts | rasp fmt --stdin-filepath src/app.ts",
+              text: "Format a buffer from stdin with the config that applies to `src/app.ts`.",
+            },
+            {
+              command: "rasp fmt --check --log-level debug",
+              text: "See which config file each file was formatted with.",
+            },
+            {
+              command: "rasp fmt --config .prettierrc.json",
+              text: "Use one Prettier config for every web file, ignoring the others.",
+            },
+            {
+              command: 'rasp fmt --config "indent-width = 2" scripts',
+              text: "Pass a one-off ruff setting for the Python files under `scripts`.",
+            },
           ],
         },
       ],
@@ -191,9 +370,22 @@ const guide: CommandGuide = {
         "`rasp fmt` replaces Prettier, Biome's formatter, ruff format and Black, shfmt, gofmt, terraform fmt, clang-format, google-java-format, buf format, mago, ktlint's formatter, rustfmt, swift-format, dart format and sqruff fix, all behind one command.",
         "Python and the official tools match their originals exactly, because they are the originals: ruff 0.17.7 runs in process, and the managed tools are the official release binaries. CI checks each of them against the real tool on Linux, macOS and Windows.",
         `The web engines are compiled reimplementations, so parity is measured. ${"`scripts/fmt-parity.mjs`"} formats ${parity.corpus} and counts a file as matching when rasp's output is byte for byte what Prettier ${parity.prettier} prints with default options.`,
-        { table: { head: ["Language", "Files", "Matched", "Same as Prettier"], rows: percentRows(parity.againstPrettier) } },
+        {
+          table: {
+            head: ["Language", "Files", "Matched", "Same as Prettier"],
+            rows: percentRows(parity.againstPrettier),
+          },
+        },
         ...(biomeParity
-          ? [`The same corpus against Biome ${parity.biome} with a default ${"`biome.json`"}:`, { table: { head: ["Language", "Files", "Matched", "Same as Biome"], rows: percentRows(biomeParity) } }]
+          ? [
+              `The same corpus against Biome ${parity.biome} with a default ${"`biome.json`"}:`,
+              {
+                table: {
+                  head: ["Language", "Files", "Matched", "Same as Biome"],
+                  rows: percentRows(biomeParity),
+                },
+              },
+            ]
           : []),
       ],
     },
@@ -203,7 +395,7 @@ const guide: CommandGuide = {
         {
           list: [
             "`experimentalTernaries`, `insertPragma`, `plugins` and `parser` from a Prettier config are not supported. rasp prints a warning and ignores them.",
-            "Prettier configs written in JavaScript are read without running them when they are built from object and array literals, local constants, `require()` and `import` of other config files or of a shared config package in `node_modules`, spreads, destructuring (`const { plugins, ...config } = require(\"../.prettierrc.js\")`), `export default` of a constant, `export { default } from`, member access, `??` and `||`, `String.raw`, and TypeScript `satisfies` and `as`. Plugins given as objects are noted and ignored, like plugin names.",
+            'Prettier configs written in JavaScript are read without running them when they are built from object and array literals, local constants, `require()` and `import` of other config files or of a shared config package in `node_modules`, spreads, destructuring (`const { plugins, ...config } = require("../.prettierrc.js")`), `export default` of a constant, `export { default } from`, member access, `??` and `||`, `String.raw`, and TypeScript `satisfies` and `as`. Plugins given as objects are noted and ignored, like plugin names.',
             "A config that computes its options, such as one that calls a function, is evaluated with `node` the way Prettier loads it, once per config file per run. Without `node` on `PATH`, rasp reports that config once, with a hint, and exits 2.",
             "ruff keeps its own cache in `.ruff_cache` in the project. Add it to `.gitignore`, or pass `--no-cache`.",
             "The first run that meets a managed language downloads its formatter, so it is slower. Downloads are retried, and files whose tool cannot be downloaded fail with exit `2` while the rest are formatted; [Downloads and offline use](/docs/languages/#how-tools-are-installed) explains both, and `RASP_OFFLINE=1`. Set `RASP_TOOLS_DIR` to cache tools somewhere you can save between CI runs.",

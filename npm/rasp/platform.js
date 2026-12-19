@@ -12,12 +12,18 @@ function binaryPath() {
   const key = `${process.platform} ${process.arch}`;
   const name = packages[key];
   if (!name) {
-    throw new Error(`no prebuilt binary for ${key}. Build from source: cargo install rasp-cli`);
+    throw new Error(
+      `no prebuilt binary for ${key}. Build from source: cargo install rasp-cli`,
+    );
   }
   try {
-    return require.resolve(`${name}/bin/rasp${process.platform === "win32" ? ".exe" : ""}`);
+    return require.resolve(
+      `${name}/bin/rasp${process.platform === "win32" ? ".exe" : ""}`,
+    );
   } catch {
-    throw new Error(`the ${name} package is missing. Reinstall without --no-optional, for example: npm i -g @pulkitxm/rasp`);
+    throw new Error(
+      `the ${name} package is missing. Reinstall without --no-optional, for example: npm i -g @pulkitxm/rasp`,
+    );
   }
 }
 

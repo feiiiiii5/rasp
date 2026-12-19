@@ -31,35 +31,94 @@ const guide: CommandGuide = {
         { h3: "Choosing files" },
         {
           options: [
-            { flag: "[input]...", text: "Files or directories to count.", default: "the current directory" },
-            { flag: "-e, --exclude <EXCLUDE>", text: "Skip files and directories that match a gitignore-style pattern. Repeat it for more patterns." },
-            { flag: "-t, --types <TYPES>", text: "Only count these languages, separated by commas, such as `-t TypeScript,Python`. Names are the ones `--languages` prints." },
-            { flag: "--hidden", text: "Count hidden files and directories too." },
-            { flag: "--no-ignore", text: "Ignore no files at all. Implies the three flags below." },
-            { flag: "--no-ignore-parent", text: "Do not read ignore files from parent directories." },
-            { flag: "--no-ignore-dot", text: "Do not read `.ignore`, `.raspignore` and `.tokeignore` files." },
-            { flag: "--no-ignore-vcs", text: "Do not read `.gitignore` and other version control ignore files." },
+            {
+              flag: "[input]...",
+              text: "Files or directories to count.",
+              default: "the current directory",
+            },
+            {
+              flag: "-e, --exclude <EXCLUDE>",
+              text: "Skip files and directories that match a gitignore-style pattern. Repeat it for more patterns.",
+            },
+            {
+              flag: "-t, --types <TYPES>",
+              text: "Only count these languages, separated by commas, such as `-t TypeScript,Python`. Names are the ones `--languages` prints.",
+            },
+            {
+              flag: "--hidden",
+              text: "Count hidden files and directories too.",
+            },
+            {
+              flag: "--no-ignore",
+              text: "Ignore no files at all. Implies the three flags below.",
+            },
+            {
+              flag: "--no-ignore-parent",
+              text: "Do not read ignore files from parent directories.",
+            },
+            {
+              flag: "--no-ignore-dot",
+              text: "Do not read `.ignore`, `.raspignore` and `.tokeignore` files.",
+            },
+            {
+              flag: "--no-ignore-vcs",
+              text: "Do not read `.gitignore` and other version control ignore files.",
+            },
           ],
         },
         { h3: "Shaping the output" },
         {
           options: [
-            { flag: "-f, --files", text: "List every file under its language with its own counts." },
-            { flag: "-s, --sort <SORT>", text: "Sort languages by `files`, `lines`, `blanks`, `code` or `comments`, largest first." },
-            { flag: "-r, --rsort <RSORT>", text: "Sort by the same columns, smallest first." },
-            { flag: "-C, --compact", text: "Do not print the embedded languages under each language." },
-            { flag: "-n, --num-format <NUM_FORMAT>", text: "Print numbers as `plain` (1234), `commas` (1,234), `dots` (1.234) or `underscores` (1_234). Not allowed with `--output`.", default: "`plain`" },
-            { flag: "-c, --columns <COLUMNS>", text: "Set the width of the terminal table." },
-            { flag: "-v, --verbose", text: "Repeat to log more. Once prints files with an unknown extension." },
+            {
+              flag: "-f, --files",
+              text: "List every file under its language with its own counts.",
+            },
+            {
+              flag: "-s, --sort <SORT>",
+              text: "Sort languages by `files`, `lines`, `blanks`, `code` or `comments`, largest first.",
+            },
+            {
+              flag: "-r, --rsort <RSORT>",
+              text: "Sort by the same columns, smallest first.",
+            },
+            {
+              flag: "-C, --compact",
+              text: "Do not print the embedded languages under each language.",
+            },
+            {
+              flag: "-n, --num-format <NUM_FORMAT>",
+              text: "Print numbers as `plain` (1234), `commas` (1,234), `dots` (1.234) or `underscores` (1_234). Not allowed with `--output`.",
+              default: "`plain`",
+            },
+            {
+              flag: "-c, --columns <COLUMNS>",
+              text: "Set the width of the terminal table.",
+            },
+            {
+              flag: "-v, --verbose",
+              text: "Repeat to log more. Once prints files with an unknown extension.",
+            },
           ],
         },
         { h3: "Machine output" },
         {
           options: [
-            { flag: "-o, --output <OUTPUT>", text: "Print the whole result as `json` or `yaml` instead of a table." },
-            { flag: "--streaming <STREAMING>", text: "Print one record per file as it is counted, as `simple` columns or `json` lines. Use it for very large trees or to pipe into other tools." },
-            { flag: "-i, --input <file_input>", text: "Load a result saved with `--output`, from a path or from `stdin`, and add it to this run." },
-            { flag: "-l, --languages", text: "Print every supported language with its extensions, then exit." },
+            {
+              flag: "-o, --output <OUTPUT>",
+              text: "Print the whole result as `json` or `yaml` instead of a table.",
+            },
+            {
+              flag: "--streaming <STREAMING>",
+              text: "Print one record per file as it is counted, as `simple` columns or `json` lines. Use it for very large trees or to pipe into other tools.",
+            },
+            {
+              flag: "-i, --input <file_input>",
+              text: "Load a result saved with `--output`, from a path or from `stdin`, and add it to this run.",
+            },
+            {
+              flag: "-l, --languages",
+              text: "Print every supported language with its extensions, then exit.",
+            },
           ],
         },
       ],
@@ -68,16 +127,30 @@ const guide: CommandGuide = {
       title: "Configuration",
       blocks: [
         "Settings go in a `[loc]` table in `rasp.toml`. Flags on the command line win over it. rasp also reads `tokei.toml` or `.tokeirc` from the current directory, your home directory and your config directory, so an existing tokei setup keeps working. `[loc]` wins over those files.",
-        { code: '[loc]\nexclude = ["vendor", "*.generated.ts"]\ntypes = ["TypeScript", "Python", "Rust"]\nsort = "code"\nhidden = false\ntreat_doc_strings_as_comments = true' },
+        {
+          code: '[loc]\nexclude = ["vendor", "*.generated.ts"]\ntypes = ["TypeScript", "Python", "Rust"]\nsort = "code"\nhidden = false\ntreat_doc_strings_as_comments = true',
+        },
         {
           defs: [
-            ["`exclude`", "Patterns to skip, like `--exclude`. Added to the ones you pass on the command line."],
+            [
+              "`exclude`",
+              "Patterns to skip, like `--exclude`. Added to the ones you pass on the command line.",
+            ],
             ["`types`", "Languages to count, like `--types`."],
-            ["`sort`", "Default sort column: `files`, `lines`, `blanks`, `code` or `comments`."],
+            [
+              "`sort`",
+              "Default sort column: `files`, `lines`, `blanks`, `code` or `comments`.",
+            ],
             ["`hidden`", "Count hidden files, like `--hidden`."],
             ["`columns`", "Table width, like `--columns`."],
-            ["`no_ignore`, `no_ignore_parent`, `no_ignore_dot`, `no_ignore_vcs`", "The same as the matching flags."],
-            ["`treat_doc_strings_as_comments`", "Count documentation strings as comments instead of code, as tokei does with the same key."],
+            [
+              "`no_ignore`, `no_ignore_parent`, `no_ignore_dot`, `no_ignore_vcs`",
+              "The same as the matching flags.",
+            ],
+            [
+              "`treat_doc_strings_as_comments`",
+              "Count documentation strings as comments instead of code, as tokei does with the same key.",
+            ],
           ],
         },
       ],
@@ -99,12 +172,31 @@ const guide: CommandGuide = {
         {
           recipes: [
             { command: "rasp loc", text: "Count the whole project." },
-            { command: "rasp loc src -f -s code", text: "List every file under `src`, biggest languages first." },
-            { command: "rasp loc -t TypeScript,Python -C", text: "Count only TypeScript and Python, without embedded code." },
-            { command: "rasp loc -e tests -e '*.snap'", text: "Leave tests and snapshots out of the count." },
-            { command: "rasp loc -o json > loc.json", text: "Save the counts as JSON for a CI artifact or a later comparison." },
-            { command: "rasp loc --streaming json | jq -s 'sort_by(.stats.stats.code) | reverse | .[0:10] | map(.stats.name)'", text: "Stream one JSON line per file and print the ten files with the most code." },
-            { command: "rasp loc -n commas", text: "Print large numbers with thousands separators." },
+            {
+              command: "rasp loc src -f -s code",
+              text: "List every file under `src`, biggest languages first.",
+            },
+            {
+              command: "rasp loc -t TypeScript,Python -C",
+              text: "Count only TypeScript and Python, without embedded code.",
+            },
+            {
+              command: "rasp loc -e tests -e '*.snap'",
+              text: "Leave tests and snapshots out of the count.",
+            },
+            {
+              command: "rasp loc -o json > loc.json",
+              text: "Save the counts as JSON for a CI artifact or a later comparison.",
+            },
+            {
+              command:
+                "rasp loc --streaming json | jq -s 'sort_by(.stats.stats.code) | reverse | .[0:10] | map(.stats.name)'",
+              text: "Stream one JSON line per file and print the ten files with the most code.",
+            },
+            {
+              command: "rasp loc -n commas",
+              text: "Print large numbers with thousands separators.",
+            },
           ],
         },
       ],

@@ -48,10 +48,23 @@ const guide: CommandGuide = {
         { h3: "CI" },
         {
           options: [
-            { flag: "--ci <PROVIDER>", text: "Write a CI workflow that runs a rasp pipeline. `github` is the only provider." },
-            { flag: "--pipeline <PIPELINE>", text: "The pipeline the workflow runs. Needs `--ci`.", default: "`ci`" },
-            { flag: "--reusable", text: "Call the reusable workflow `pulkitxm/rasp/.github/workflows/rasp.yml` instead of using the action in your own job. Needs `--ci`." },
-            { flag: "--force", text: "Replace `.github/workflows/rasp.yml` if it already exists. Without it, rasp refuses to overwrite the file." },
+            {
+              flag: "--ci <PROVIDER>",
+              text: "Write a CI workflow that runs a rasp pipeline. `github` is the only provider.",
+            },
+            {
+              flag: "--pipeline <PIPELINE>",
+              text: "The pipeline the workflow runs. Needs `--ci`.",
+              default: "`ci`",
+            },
+            {
+              flag: "--reusable",
+              text: "Call the reusable workflow `pulkitxm/rasp/.github/workflows/rasp.yml` instead of using the action in your own job. Needs `--ci`.",
+            },
+            {
+              flag: "--force",
+              text: "Replace `.github/workflows/rasp.yml` if it already exists. Without it, rasp refuses to overwrite the file.",
+            },
           ],
         },
       ],
@@ -62,9 +75,18 @@ const guide: CommandGuide = {
         "Plain init installs tools through the same managed tool cache as `rasp fmt` and `rasp lint`. These variables change where they come from:",
         {
           defs: [
-            ["`RASP_TOOLS_DIR`", "Install managed tools here instead of `rasp/tools` in your user cache directory."],
-            ["`RASP_OFFLINE`", "Never download. A tool that is not installed yet fails with an error that names it."],
-            ["`RASP_SHFMT`, `RASP_SHELLCHECK`, `RASP_HADOLINT`, `RASP_ACTIONLINT` and the other `RASP_<TOOL>` variables", "Use this local binary instead of the managed one. rasp also tells you to set it when a tool has no official build for your platform."],
+            [
+              "`RASP_TOOLS_DIR`",
+              "Install managed tools here instead of `rasp/tools` in your user cache directory.",
+            ],
+            [
+              "`RASP_OFFLINE`",
+              "Never download. A tool that is not installed yet fails with an error that names it.",
+            ],
+            [
+              "`RASP_SHFMT`, `RASP_SHELLCHECK`, `RASP_HADOLINT`, `RASP_ACTIONLINT` and the other `RASP_<TOOL>` variables",
+              "Use this local binary instead of the managed one. rasp also tells you to set it when a tool has no official build for your platform.",
+            ],
           ],
         },
       ],
@@ -73,9 +95,13 @@ const guide: CommandGuide = {
       title: "Output and exit codes",
       blocks: [
         "Plain init in a repository with a shell script, a SQL file and a README prints one line per tool:",
-        { code: "sql: uses sqruff, compiled into rasp\nshell: shfmt 3.15.0 at ~/.cache/rasp/tools/shfmt-3.15.0/shfmt\nshell: shellcheck 0.12.0 at ~/.cache/rasp/tools/shellcheck-0.12.0/shellcheck\nmarkdown: lychee 0.24.2 at ~/.cache/rasp/tools/lychee-0.24.2/lychee" },
+        {
+          code: "sql: uses sqruff, compiled into rasp\nshell: shfmt 3.15.0 at ~/.cache/rasp/tools/shfmt-3.15.0/shfmt\nshell: shellcheck 0.12.0 at ~/.cache/rasp/tools/shellcheck-0.12.0/shellcheck\nmarkdown: lychee 0.24.2 at ~/.cache/rasp/tools/lychee-0.24.2/lychee",
+        },
         "In a project with nothing that needs a tool it prints:",
-        { code: "no ecosystem here needs an external tool; run `rasp init --agents` to wire coding agents or `rasp init --ci github` to add a CI workflow" },
+        {
+          code: "no ecosystem here needs an external tool; run `rasp init --agents` to wire coding agents or `rasp init --ci github` to add a CI workflow",
+        },
         "`--agents` prints one line per change. In a fresh repository with a `.cursor` directory:",
         {
           code: ".claude/settings.json: added PostToolUse hook `rasp hook claude post-tool`\n.claude/settings.json: added Stop hook `rasp hook claude stop`\n.claude/settings.json: added SessionStart hook `rasp hook claude session-start`\n.mcp.json: added mcpServers.rasp\n.claude/skills/rasp/SKILL.md: created\n.cursor/hooks.json: added afterFileEdit hook `rasp hook cursor post-tool`\n.cursor/hooks.json: added stop hook `rasp hook cursor stop`\n.cursor/hooks.json: added sessionStart hook `rasp hook cursor session-start`\n.cursor/mcp.json: added mcpServers.rasp",
@@ -83,13 +109,26 @@ const guide: CommandGuide = {
         "Run it again and nothing changes:",
         { code: "rasp agent integration already configured, nothing changed" },
         "`--ci github` prints what it wrote:",
-        { code: ".github/workflows/rasp.yml: runs `rasp run ci` on pull requests and pushes to main\n.gitignore: added .rasp/cache/" },
+        {
+          code: ".github/workflows/rasp.yml: runs `rasp run ci` on pull requests and pushes to main\n.gitignore: added .rasp/cache/",
+        },
         "The workflow it writes, for rasp " + version + ":",
         {
-          code: "name: rasp\n\non:\n  pull_request:\n  push:\n    branches: [main]\n\npermissions:\n  contents: read\n\njobs:\n  rasp:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n        with:\n          fetch-depth: 0\n      - uses: pulkitxm/rasp@v" + version + "\n        with:\n          version: v" + version + "\n          pipeline: ci",
+          code:
+            "name: rasp\n\non:\n  pull_request:\n  push:\n    branches: [main]\n\npermissions:\n  contents: read\n\njobs:\n  rasp:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n        with:\n          fetch-depth: 0\n      - uses: pulkitxm/rasp@v" +
+            version +
+            "\n        with:\n          version: v" +
+            version +
+            "\n          pipeline: ci",
         },
         "With `--pipeline release --reusable` the job calls the reusable workflow instead:",
-        { code: "jobs:\n  rasp:\n    uses: pulkitxm/rasp/.github/workflows/rasp.yml@v" + version + "\n    with:\n      pipeline: release\n      version: v" + version },
+        {
+          code:
+            "jobs:\n  rasp:\n    uses: pulkitxm/rasp/.github/workflows/rasp.yml@v" +
+            version +
+            "\n    with:\n      pipeline: release\n      version: v" +
+            version,
+        },
         "The exit code is `0` on success and `2` on an error: a config file that is not valid JSON or TOML, a workflow that already exists without `--force`, a failed download, or `--pipeline` or `--reusable` without `--ci`.",
       ],
     },
@@ -98,14 +137,39 @@ const guide: CommandGuide = {
       blocks: [
         {
           recipes: [
-            { command: "rasp init", text: "Find the ecosystems in this repository and install the tools they need." },
-            { command: "rasp init --agents", text: "Wire Claude Code and every agent the project already has a config directory for." },
-            { command: "rasp init --agents codex,zed", text: "Wire only Codex and Zed." },
-            { command: "rasp init --agents=all", text: "Wire all eight supported agents." },
-            { command: "rasp init --ci github", text: "Add a workflow that runs the `ci` pipeline on pull requests and pushes to main." },
-            { command: "rasp init --ci github --pipeline release --reusable --force", text: "Replace the workflow with one that runs the `release` pipeline through the reusable workflow." },
-            { command: "rasp init --agents claude --ci github", text: "Set up Claude Code and CI in one step." },
-            { command: "RASP_TOOLS_DIR=/opt/rasp-tools rasp init", text: "Install the managed tools into a shared directory, for example when baking a CI image." },
+            {
+              command: "rasp init",
+              text: "Find the ecosystems in this repository and install the tools they need.",
+            },
+            {
+              command: "rasp init --agents",
+              text: "Wire Claude Code and every agent the project already has a config directory for.",
+            },
+            {
+              command: "rasp init --agents codex,zed",
+              text: "Wire only Codex and Zed.",
+            },
+            {
+              command: "rasp init --agents=all",
+              text: "Wire all eight supported agents.",
+            },
+            {
+              command: "rasp init --ci github",
+              text: "Add a workflow that runs the `ci` pipeline on pull requests and pushes to main.",
+            },
+            {
+              command:
+                "rasp init --ci github --pipeline release --reusable --force",
+              text: "Replace the workflow with one that runs the `release` pipeline through the reusable workflow.",
+            },
+            {
+              command: "rasp init --agents claude --ci github",
+              text: "Set up Claude Code and CI in one step.",
+            },
+            {
+              command: "RASP_TOOLS_DIR=/opt/rasp-tools rasp init",
+              text: "Install the managed tools into a shared directory, for example when baking a CI image.",
+            },
           ],
         },
       ],

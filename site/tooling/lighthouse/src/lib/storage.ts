@@ -12,7 +12,12 @@ export function reportPath(
   formFactor: FormFactor,
   format: "html" | "json",
 ): string {
-  return join(outputDirectory, format, domain, `${slug(route)}-${formFactor}.${format}`);
+  return join(
+    outputDirectory,
+    format,
+    domain,
+    `${slug(route)}-${formFactor}.${format}`,
+  );
 }
 
 export function writeRawResult(
@@ -27,12 +32,19 @@ export function writeRawResult(
   writeFileSync(path, jsonReport(lhr));
 }
 
-export function runnerState(): { runnerRevision: string | null; runnerDirty: boolean | null } {
+export function runnerState(): {
+  runnerRevision: string | null;
+  runnerDirty: boolean | null;
+} {
   try {
     return {
-      runnerRevision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+      runnerRevision: execFileSync("git", ["rev-parse", "HEAD"], {
+        encoding: "utf8",
+      }).trim(),
       runnerDirty:
-        execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim().length > 0,
+        execFileSync("git", ["status", "--porcelain"], {
+          encoding: "utf8",
+        }).trim().length > 0,
     };
   } catch {
     return { runnerRevision: null, runnerDirty: null };

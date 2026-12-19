@@ -4,19 +4,32 @@ import { commandGuides } from "../../../data/commands";
 import { blocks, inline, plain, slug } from "../../../data/markup";
 import { reference } from "../../../data/site";
 
-type Command = { name: string; summary: string; help: string; subcommands: Command[] };
+type Command = {
+  name: string;
+  summary: string;
+  help: string;
+  subcommands: Command[];
+};
 
 export function getStaticPaths() {
-  return reference.commands.map((command) => ({ params: { name: command.name }, props: { command } }));
+  return reference.commands.map((command) => ({
+    params: { name: command.name },
+    props: { command },
+  }));
 }
 
 const { command } = Astro.props as { command: Command };
 const guide = commandGuides[command.name];
 const lead = guide?.lead ?? command.summary;
-const flatten = (list: Command[]): Command[] => list.flatMap((sub) => [sub, ...flatten(sub.subcommands)]);
+const flatten = (list: Command[]): Command[] =>
+  list.flatMap((sub) => [sub, ...flatten(sub.subcommands)]);
 const subcommands = flatten(command.subcommands);
 ---
-<Docs title={`rasp ${command.name}`} description={plain(lead).split(". ")[0].replace(/\.$/, "") + "."}>
+
+<Docs
+  title={`rasp ${command.name}`}
+  description={plain(lead).split(". ")[0].replace(/\.$/, "") + "."}
+>
   <h1>rasp {command.name}</h1>
   <p class="lead" set:html={inline(lead)} />
   {guide?.sections.map((section) => (
@@ -26,7 +39,10 @@ const subcommands = flatten(command.subcommands);
     </>
   ))}
   <h2 id="reference">Reference</h2>
-  <p>The help text below is generated from the rasp {reference.version} binary when this site is built.</p>
+  <p>
+    The help text below is generated from the rasp {reference.version} binary
+    when this site is built.
+  </p>
   <pre><code>{command.help}</code></pre>
   {subcommands.map((sub) => (
     <>
@@ -38,7 +54,11 @@ const subcommands = flatten(command.subcommands);
     <>
       <h2 id="related">Related</h2>
       <ul>
-        {guide.related.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+        {guide.related.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))}
       </ul>
     </>
   )}

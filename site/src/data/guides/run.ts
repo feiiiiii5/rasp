@@ -39,32 +39,61 @@ const guide: CommandGuide = {
         { h3: "What to run" },
         {
           options: [
-            { flag: "[TARGET]", text: "The task or pipeline to run: a pipeline name, a task name, a built-in step or `task#package`.", default: "`ci`" },
-            { flag: "--affected [<REF>]", text: "Limit workspace tasks to packages changed since `REF` and the packages that depend on them, and pass `--affected=REF` to the built-in `check`, `lint`, `fmt` and `spell` steps. Needs a monorepo workspace. Without a value it compares with `HEAD`." },
-            { flag: "--config <CONFIG>", text: "Read this `rasp.toml` instead of searching for one. Its directory becomes the project root." },
+            {
+              flag: "[TARGET]",
+              text: "The task or pipeline to run: a pipeline name, a task name, a built-in step or `task#package`.",
+              default: "`ci`",
+            },
+            {
+              flag: "--affected [<REF>]",
+              text: "Limit workspace tasks to packages changed since `REF` and the packages that depend on them, and pass `--affected=REF` to the built-in `check`, `lint`, `fmt` and `spell` steps. Needs a monorepo workspace. Without a value it compares with `HEAD`.",
+            },
+            {
+              flag: "--config <CONFIG>",
+              text: "Read this `rasp.toml` instead of searching for one. Its directory becomes the project root.",
+            },
           ],
         },
         { h3: "Scheduling" },
         {
           options: [
-            { flag: "-j, --parallel <N>", text: "Run at most `N` tasks at once. Wins over the pipeline's `parallel` key.", default: "the pipeline's `parallel`, or the number of CPUs" },
-            { flag: "--fail-fast", text: "Stop starting new tasks after the first failure. Tasks already running finish." },
-            { flag: "--no-fail-fast", text: "Keep running every task that does not depend on a failed one." },
+            {
+              flag: "-j, --parallel <N>",
+              text: "Run at most `N` tasks at once. Wins over the pipeline's `parallel` key.",
+              default: "the pipeline's `parallel`, or the number of CPUs",
+            },
+            {
+              flag: "--fail-fast",
+              text: "Stop starting new tasks after the first failure. Tasks already running finish.",
+            },
+            {
+              flag: "--no-fail-fast",
+              text: "Keep running every task that does not depend on a failed one.",
+            },
           ],
         },
         "Without either flag, a pipeline uses its `fail_fast` key, which defaults to `true`. The built-in `ci` pipeline sets it to `false` so you see every problem in one run. A single task target fails fast.",
         { h3: "Cache" },
         {
           options: [
-            { flag: "--force", text: "Ignore stored results and run every task. Passing results are still written, so the next run can hit them." },
+            {
+              flag: "--force",
+              text: "Ignore stored results and run every task. Passing results are still written, so the next run can hit them.",
+            },
             { flag: "--no-cache", text: "Neither read nor write the cache." },
           ],
         },
         { h3: "Output" },
         {
           options: [
-            { flag: "--report <FORMAT=PATH>", text: "Write a report file after the run. `FORMAT` is `junit` (or `xml`), `sarif`, `gitlab` (or `codequality`, `code-quality`), `json` or `markdown` (or `md`, `summary`). Repeat the flag for more files. Relative paths are relative to the current directory, and missing directories are created." },
-            { flag: "--quiet", text: "Print one line per task and the summary, without task logs. There is no short `-q` form." },
+            {
+              flag: "--report <FORMAT=PATH>",
+              text: "Write a report file after the run. `FORMAT` is `junit` (or `xml`), `sarif`, `gitlab` (or `codequality`, `code-quality`), `json` or `markdown` (or `md`, `summary`). Repeat the flag for more files. Relative paths are relative to the current directory, and missing directories are created.",
+            },
+            {
+              flag: "--quiet",
+              text: "Print one line per task and the summary, without task logs. There is no short `-q` form.",
+            },
           ],
         },
       ],
@@ -96,7 +125,10 @@ const guide: CommandGuide = {
             rows: [
               ["`0`", "Every task passed or was restored from the cache."],
               ["`1`", "At least one task failed."],
-              ["`2`", "rasp could not start the run: an unknown target, an invalid `rasp.toml`, a dependency cycle or a bad `--report` value. The message starts with `rasp:`."],
+              [
+                "`2`",
+                "rasp could not start the run: an unknown target, an invalid `rasp.toml`, a dependency cycle or a bad `--report` value. The message starts with `rasp:`.",
+              ],
             ],
           },
         },
@@ -110,10 +142,16 @@ const guide: CommandGuide = {
         {
           defs: [
             ["`RASP_TASK`", "The task name, such as `build`."],
-            ["`RASP_TASK_ID`", "The instance id, such as `build#web` in a workspace task."],
+            [
+              "`RASP_TASK_ID`",
+              "The instance id, such as `build#web` in a workspace task.",
+            ],
             ["`RASP_ROOT`", "The project root."],
             ["`RASP_PACKAGE`", "The package name, in workspace tasks only."],
-            ["`RASP_PACKAGE_DIR`", "The package directory, in workspace tasks only."],
+            [
+              "`RASP_PACKAGE_DIR`",
+              "The package directory, in workspace tasks only.",
+            ],
           ],
         },
         "`RASP_CACHE_DIR` moves the cache. A relative value is resolved from the project root.",
@@ -125,13 +163,35 @@ const guide: CommandGuide = {
         {
           recipes: [
             { command: "rasp run", text: "Run the `ci` pipeline." },
-            { command: "rasp run release", text: "Run the pipeline or task named `release`." },
-            { command: "rasp run lint", text: "Run one built-in step with no configuration." },
-            { command: "rasp run build#web", text: "Build one workspace package and the packages it depends on." },
-            { command: "rasp run --affected=origin/main -j 4", text: "In a monorepo, run only what a branch touches, four tasks at a time." },
-            { command: "rasp run --report junit=reports/rasp.xml --report markdown=reports/summary.md", text: "Write a JUnit file for the CI test view and a markdown summary." },
-            { command: "rasp run --force", text: "Run everything again after a change rasp cannot see, such as a new compiler." },
-            { command: "rasp run --no-fail-fast --quiet", text: "Report every failure in one short run." },
+            {
+              command: "rasp run release",
+              text: "Run the pipeline or task named `release`.",
+            },
+            {
+              command: "rasp run lint",
+              text: "Run one built-in step with no configuration.",
+            },
+            {
+              command: "rasp run build#web",
+              text: "Build one workspace package and the packages it depends on.",
+            },
+            {
+              command: "rasp run --affected=origin/main -j 4",
+              text: "In a monorepo, run only what a branch touches, four tasks at a time.",
+            },
+            {
+              command:
+                "rasp run --report junit=reports/rasp.xml --report markdown=reports/summary.md",
+              text: "Write a JUnit file for the CI test view and a markdown summary.",
+            },
+            {
+              command: "rasp run --force",
+              text: "Run everything again after a change rasp cannot see, such as a new compiler.",
+            },
+            {
+              command: "rasp run --no-fail-fast --quiet",
+              text: "Report every failure in one short run.",
+            },
           ],
         },
       ],
@@ -150,7 +210,7 @@ const guide: CommandGuide = {
             "A `run` task with no `inputs` is never cached and runs every time. Add `inputs`, or `cache = true` to hash its whole directory.",
             "A task that depends on an uncached task is not cached either, because its key needs the key of every dependency.",
             "Inputs skip files ignored by git, `.git` and `.rasp`. If a task reads a generated file that git ignores, make the task that writes it a dependency so its key carries the change.",
-            "`--affected` passes `--affected` to the built-in steps, which need a monorepo workspace. In a single-package repository the steps fail with `no workspace found`. Use a task with `args = [\"--changed\", \"origin/main\"]` on the `check` step instead.",
+            '`--affected` passes `--affected` to the built-in steps, which need a monorepo workspace. In a single-package repository the steps fail with `no workspace found`. Use a task with `args = ["--changed", "origin/main"]` on the `check` step instead.',
             "Run `rasp plan` to see the graph, what would run and what is cached, without running anything.",
           ],
         },

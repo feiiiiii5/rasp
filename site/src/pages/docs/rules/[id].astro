@@ -7,7 +7,11 @@ import { reference } from "../../../data/site";
 export function getStaticPaths() {
   return reference.rules.map((rule, index) => ({
     params: { id: rule.id },
-    props: { rule, previous: reference.rules[index - 1], next: reference.rules[index + 1] },
+    props: {
+      rule,
+      previous: reference.rules[index - 1],
+      next: reference.rules[index + 1],
+    },
   }));
 }
 
@@ -15,12 +19,32 @@ const { rule, previous, next } = Astro.props;
 const doc = ruleDocs[rule.id];
 const label = (value: string) => (value === "warn" ? "warning" : value);
 ---
+
 <Docs title={rule.id} description={`${rule.summary}.`}>
-  <h1><code>{rule.id}</code></h1>
-  <p class="lead">{rule.summary}. {rule.fixable ? "rasp can fix it for you with --fix." : "rasp reports it and leaves the fix to you."}</p>
+  <h1>
+    <code>{rule.id}</code>
+  </h1>
+  <p class="lead">
+    {rule.summary}.{" "}
+    {rule.fixable
+      ? "rasp can fix it for you with --fix."
+      : "rasp reports it and leaves the fix to you."}
+  </p>
   <table>
-    <thead><tr><th>recommended preset</th><th>strict preset</th><th>Autofix</th></tr></thead>
-    <tbody><tr><td>{label(rule.recommended)}</td><td>{label(rule.strict)}</td><td>{rule.fixable ? "yes, with rasp --fix" : "no"}</td></tr></tbody>
+    <thead>
+      <tr>
+        <th>recommended preset</th>
+        <th>strict preset</th>
+        <th>Autofix</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{label(rule.recommended)}</td>
+        <td>{label(rule.strict)}</td>
+        <td>{rule.fixable ? "yes, with rasp --fix" : "no"}</td>
+      </tr>
+    </tbody>
   </table>
   {doc && (
     <>
@@ -29,9 +53,13 @@ const label = (value: string) => (value === "warn" ? "warning" : value);
       {doc.example && (
         <>
           <h2>Example</h2>
-          <p>A file <code>{doc.example.path}</code> with this content:</p>
+          <p>
+            A file <code>{doc.example.path}</code> with this content:
+          </p>
           <pre><code>{doc.example.code}</code></pre>
-          <p>reports, with <code>--format compact</code>:</p>
+          <p>
+            reports, with <code>--format compact</code>:
+          </p>
           <pre><code>{doc.example.output}</code></pre>
           {doc.example.legend && <p set:html={inline(doc.example.legend)} />}
         </>
@@ -48,28 +76,57 @@ const label = (value: string) => (value === "warn" ? "warning" : value);
     </>
   )}
   <h2>Configure</h2>
-  <p>Set the level in <code>rasp.toml</code> to <code>"error"</code>, <code>"warn"</code> or <code>"off"</code>. An error fails <code>rasp check</code>; a warning only fails it with <code>--deny-warnings</code>.</p>
+  <p>
+    Set the level in <code>rasp.toml</code> to <code>"error"</code>,{" "}
+    <code>"warn"</code> or <code>"off"</code>. An error fails{" "}
+    <code>rasp check</code>; a warning only fails it with{" "}
+    <code>--deny-warnings</code>.
+  </p>
   <pre><code>{`[rules]\n${rule.id} = "error"`}</code></pre>
   <p>To change it for some paths only, use an override. Later overrides win.</p>
   <pre><code>{`[[overrides]]\nfiles = ["tests/**"]\nrules = { ${rule.id} = "off" }`}</code></pre>
-  <p>To run only this rule, use <code>rasp check --rule {rule.id}</code>.</p>
+  <p>
+    To run only this rule, use <code>rasp check --rule {rule.id}</code>.
+  </p>
   <h2>Suppress one finding</h2>
-  <p>Write <code>rasp-ignore {rule.id}</code> in a comment on the same line, or <code>rasp-ignore-next-line {rule.id}</code> on the line above. Without a rule name, the comment silences every rule on that line.</p>
+  <p>
+    Write <code>rasp-ignore {rule.id}</code> in a comment on the same line, or{" "}
+    <code>rasp-ignore-next-line {rule.id}</code> on the line above. Without a
+    rule name, the comment silences every rule on that line.
+  </p>
   <pre><code>{`const sample = load();  // rasp-ignore ${rule.id}\n# rasp-ignore-next-line ${rule.id}\nvalue = fixture()`}</code></pre>
   {doc?.notes && (
     <>
       <h2>Notes</h2>
-      <ul>{doc.notes.map((note) => <li set:html={inline(note)} />)}</ul>
+      <ul>
+        {doc.notes.map((note) => (
+          <li set:html={inline(note)} />
+        ))}
+      </ul>
     </>
   )}
   <h2>rasp explain {rule.id}</h2>
   <pre><code>{rule.explain}</code></pre>
   <h2>Related</h2>
   <ul>
-    <li><a href="/docs/rules/">All rules</a></li>
-    <li><a href="/docs/commands/check/">rasp check</a></li>
-    <li><a href="/docs/configuration/">Configuration</a></li>
-    {previous && <li>Previous rule: <a href={`/docs/rules/${previous.id}/`}>{previous.id}</a></li>}
-    {next && <li>Next rule: <a href={`/docs/rules/${next.id}/`}>{next.id}</a></li>}
+    <li>
+      <a href="/docs/rules/">All rules</a>
+    </li>
+    <li>
+      <a href="/docs/commands/check/">rasp check</a>
+    </li>
+    <li>
+      <a href="/docs/configuration/">Configuration</a>
+    </li>
+    {previous && (
+      <li>
+        Previous rule: <a href={`/docs/rules/${previous.id}/`}>{previous.id}</a>
+      </li>
+    )}
+    {next && (
+      <li>
+        Next rule: <a href={`/docs/rules/${next.id}/`}>{next.id}</a>
+      </li>
+    )}
   </ul>
 </Docs>

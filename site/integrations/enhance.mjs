@@ -26,7 +26,11 @@ function slugify(text) {
 }
 
 function escape(text) {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 export function enhance(html) {
@@ -35,7 +39,9 @@ export function enhance(html) {
   if (!article) {
     return html;
   }
-  const used = new Set(root.querySelectorAll("[id]").map((element) => element.id));
+  const used = new Set(
+    root.querySelectorAll("[id]").map((element) => element.id),
+  );
   const entries = [];
   for (const heading of article.querySelectorAll("h2, h3")) {
     const text = heading.textContent.trim();
@@ -49,7 +55,10 @@ export function enhance(html) {
       used.add(id);
       heading.setAttribute("id", id);
     }
-    heading.insertAdjacentHTML("beforeend", `<a class="anchor" href="#${id}" aria-label="Link to ${escape(text)}">#</a>`);
+    heading.insertAdjacentHTML(
+      "beforeend",
+      `<a class="anchor" href="#${id}" aria-label="Link to ${escape(text)}">#</a>`,
+    );
     entries.push({ id, text, level: heading.tagName === "H2" ? 2 : 3 });
   }
   for (const pre of article.querySelectorAll("pre")) {
@@ -65,7 +74,10 @@ export function enhance(html) {
     if (entries.length >= 2) {
       toc.set_content(
         `<p>On this page</p><ul>${entries
-          .map((entry) => `<li class="l${entry.level}"><a href="#${entry.id}">${escape(entry.text)}</a></li>`)
+          .map(
+            (entry) =>
+              `<li class="l${entry.level}"><a href="#${entry.id}">${escape(entry.text)}</a></li>`,
+          )
           .join("")}</ul>`,
       );
     } else {

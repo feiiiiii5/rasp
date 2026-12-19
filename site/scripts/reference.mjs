@@ -1,5 +1,13 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,18 +27,32 @@ function findBinary() {
     }
     return path;
   }
-  const found = [resolve(repo, "target/release/rasp"), resolve(repo, "target/debug/rasp")].find(existsSync);
+  const found = [
+    resolve(repo, "target/release/rasp"),
+    resolve(repo, "target/debug/rasp"),
+  ].find(existsSync);
   if (!found) {
-    console.error("No rasp binary found. Run `cargo build` in the repo root or set RASP_BIN.");
+    console.error(
+      "No rasp binary found. Run `cargo build` in the repo root or set RASP_BIN.",
+    );
     process.exit(1);
   }
   return found;
 }
 
 const binary = findBinary();
-const text = (args, options = {}) => execFileSync(binary, args, { encoding: "utf8", ...options });
+const text = (args, options = {}) =>
+  execFileSync(binary, args, { encoding: "utf8", ...options });
 
-const styles = { 1: "b", 2: "d", 4: "u", 31: "red", 32: "green", 33: "yellow", 36: "cyan" };
+const styles = {
+  1: "b",
+  2: "d",
+  4: "u",
+  31: "red",
+  32: "green",
+  33: "yellow",
+  36: "cyan",
+};
 
 function ansiToSegments(output) {
   return output
@@ -61,16 +83,29 @@ function recordDemo() {
     writeFileSync(resolve(dir, path), content);
   };
   write("README.md", "# shop\n\nA tiny storefront.\n");
-  // rasp-ignore-next-line debug-leftovers
-  write("src/greet.ts", 'export function greet(name: string) {\n  console.log("hi", name);\n  return `Hello, ${name}`;\n}\n');
-  write("src/cart.py", "def total(items):\n    breakpoint()\n    return sum(items)   \n");
+  write(
+    "src/greet.ts",
+    // rasp-ignore-next-line debug-leftovers
+    'export function greet(name: string) {\n  console.log("hi", name);\n  return `Hello, ${name}`;\n}\n',
+  );
+  write(
+    "src/cart.py",
+    "def total(items):\n    breakpoint()\n    return sum(items)   \n",
+  );
   write("config/app.json", '{\n  "name": "shop",\n  "private": true,\n}\n');
-  write("Cargo.toml", '[package]\nname = "shop"\nversion = "0.1.0"\nedition = "2024"');
+  write(
+    "Cargo.toml",
+    '[package]\nname = "shop"\nversion = "0.1.0"\nedition = "2024"',
+  );
   const env = { ...process.env, CLICOLOR_FORCE: "1", FORCE_COLOR: "1" };
   delete env.GITHUB_ACTIONS;
   const run = (args) => {
     const result = spawnSync(binary, args, { cwd: dir, env, encoding: "utf8" });
-    return { command: ["rasp", ...args].join(" "), lines: ansiToSegments(result.stdout + result.stderr), exit: result.status };
+    return {
+      command: ["rasp", ...args].join(" "),
+      lines: ansiToSegments(result.stdout + result.stderr),
+      exit: result.status,
+    };
   };
   const steps = [run([]), run(["--fix"])];
   rmSync(dir, { recursive: true, force: true });
@@ -84,21 +119,37 @@ function mcpTools() {
   ]
     .map((message) => JSON.stringify(message))
     .join("\n");
-  const lines = text(["mcp"], { input }).trim().split("\n").map((line) => JSON.parse(line));
-  return lines.find((line) => line.id === 2).result.tools.map(({ name, title, description, inputSchema }) => ({
-    name,
-    title,
-    description,
-    inputSchema,
-  }));
+  const lines = text(["mcp"], { input })
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  return lines
+    .find((line) => line.id === 2)
+    .result.tools.map(({ name, title, description, inputSchema }) => ({
+      name,
+      title,
+      description,
+      inputSchema,
+    }));
 }
 
 function recordInit() {
   const dir = mkdtempSync(join(tmpdir(), "rasp-init-"));
   execFileSync("git", ["init", "-q"], { cwd: dir });
-  const output = execFileSync(binary, ["init", "--agents"], { cwd: dir, encoding: "utf8" }).trim();
-  const read = (path) => (existsSync(resolve(dir, path)) ? readFileSync(resolve(dir, path), "utf8").trim() : null);
-  const files = { output, settings: read(".claude/settings.json"), mcp: read(".mcp.json"), config: read("rasp.toml") };
+  const output = execFileSync(binary, ["init", "--agents"], {
+    cwd: dir,
+    encoding: "utf8",
+  }).trim();
+  const read = (path) =>
+    existsSync(resolve(dir, path))
+      ? readFileSync(resolve(dir, path), "utf8").trim()
+      : null;
+  const files = {
+    output,
+    settings: read(".claude/settings.json"),
+    mcp: read(".mcp.json"),
+    config: read("rasp.toml"),
+  };
   rmSync(dir, { recursive: true, force: true });
   return files;
 }
@@ -127,10 +178,20 @@ function describe(path) {
 }
 
 const globalHelp = text(["--help"]).trim();
-const rules = JSON.parse(text(["rules", "--json"])).map((rule) => ({ ...rule, explain: text(["explain", rule.id]).trim() }));
-const broken = rules.filter((rule) => typeof rule.id !== "string" || typeof rule.summary !== "string" || typeof rule.fixable !== "boolean");
+const rules = JSON.parse(text(["rules", "--json"])).map((rule) => ({
+  ...rule,
+  explain: text(["explain", rule.id]).trim(),
+}));
+const broken = rules.filter(
+  (rule) =>
+    typeof rule.id !== "string" ||
+    typeof rule.summary !== "string" ||
+    typeof rule.fixable !== "boolean",
+);
 if (broken.length > 0) {
-  console.error(`rasp rules --json is missing fields the site needs for ${broken.length} rules`);
+  console.error(
+    `rasp rules --json is missing fields the site needs for ${broken.length} rules`,
+  );
   process.exit(1);
 }
 
@@ -147,8 +208,13 @@ const reference = {
 
 rmSync(generated, { recursive: true, force: true });
 mkdirSync(generated, { recursive: true });
-writeFileSync(resolve(generated, "reference.json"), JSON.stringify(reference, null, 2));
+writeFileSync(
+  resolve(generated, "reference.json"),
+  JSON.stringify(reference, null, 2),
+);
 for (const name of ["install.sh", "install.ps1"]) {
   copyFileSync(resolve(repo, name), resolve(publicDir, name));
 }
-process.stdout.write(`reference for rasp ${reference.version}: ${rules.length} rules, ${reference.commands.length} commands, generated by ${binary}\n`);
+process.stdout.write(
+  `reference for rasp ${reference.version}: ${rules.length} rules, ${reference.commands.length} commands, generated by ${binary}\n`,
+);

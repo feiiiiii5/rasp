@@ -4,7 +4,12 @@ import { isRecord } from "./audit.ts";
 
 const binaryAudits = new Set(["screenshot-thumbnails", "final-screenshot"]);
 
-const hiddenModes = new Set(["notApplicable", "manual", "informative", "error"]);
+const hiddenModes = new Set([
+  "notApplicable",
+  "manual",
+  "informative",
+  "error",
+]);
 
 export function slug(route: string): string {
   return route === "/" ? "home" : route.slice(1, -1).replaceAll("/", "-");
@@ -43,7 +48,9 @@ function detailValue(key: string, value: unknown, unit?: string): string {
   if (typeof value !== "number") {
     return String(value);
   }
-  const formatted = Number.isInteger(value) ? String(value) : String(Number(value.toFixed(4)));
+  const formatted = Number.isInteger(value)
+    ? String(value)
+    : String(Number(value.toFixed(4)));
   if (unit === "bytes" || /Bytes$/.test(key)) {
     return `${formatted} bytes (${Number((value / 1024).toFixed(2))} KiB)`;
   }
@@ -55,8 +62,20 @@ function detailValue(key: string, value: unknown, unit?: string): string {
 
 export function detailLabels(details: unknown): string[] {
   const lines: string[] = [];
-  const ignored = new Set(["type", "lhId", "path", "headings", "data", "screenshot", "image"]);
-  const visit = (value: unknown, prefix: string, units: ReadonlyMap<string, string>): void => {
+  const ignored = new Set([
+    "type",
+    "lhId",
+    "path",
+    "headings",
+    "data",
+    "screenshot",
+    "image",
+  ]);
+  const visit = (
+    value: unknown,
+    prefix: string,
+    units: ReadonlyMap<string, string>,
+  ): void => {
     if (Array.isArray(value)) {
       value.forEach((item, index) => {
         visit(item, `${prefix}[${index + 1}]`, units);
@@ -81,7 +100,11 @@ export function detailLabels(details: unknown): string[] {
     }
     const fields = Object.entries(value).filter(([key]) => !ignored.has(key));
     const values = fields.flatMap(([key, item]) => {
-      if (item === null || typeof item === "object" || String(item).startsWith("data:")) {
+      if (
+        item === null ||
+        typeof item === "object" ||
+        String(item).startsWith("data:")
+      ) {
         return [];
       }
       return [`${key}: ${detailValue(key, item, localUnits.get(key))}`];
@@ -114,7 +137,8 @@ export function scoresBelow(
 ): string[] {
   return categories.flatMap((category) => {
     const result = categoryOf(lhr, category);
-    const actual = result.score === null ? null : Math.round(result.score * 100);
+    const actual =
+      result.score === null ? null : Math.round(result.score * 100);
     return actual === null || actual < minimumScore
       ? [`${result.title}: ${actual ?? "n/a"} < ${minimumScore}`]
       : [];
@@ -130,7 +154,9 @@ export function failingAudits(lhr: Result, category: string): AuditResult[] {
     })
     .filter(
       (audit) =>
-        audit.score !== null && audit.score < 1 && !hiddenModes.has(audit.scoreDisplayMode),
+        audit.score !== null &&
+        audit.score < 1 &&
+        !hiddenModes.has(audit.scoreDisplayMode),
     )
     .sort((left, right) => (left.score ?? 0) - (right.score ?? 0));
 }
@@ -145,8 +171,8 @@ export function diagnosticAudits(lhr: Result): AuditResult[] {
         !binaryAudits.has(audit.id) &&
         Boolean(
           detailLabels(audit.details).length > 0 ||
-            audit.displayValue ||
-            audit.numericValue !== undefined,
+          audit.displayValue ||
+          audit.numericValue !== undefined,
         )),
   );
 }
@@ -159,7 +185,8 @@ export function documentStatus(lhr: Result): number | undefined {
   const item = items.find(
     (candidate) =>
       field(candidate, "resourceType") === "Document" &&
-      field(candidate, "url") === (lhr.mainDocumentUrl || lhr.finalDisplayedUrl || lhr.finalUrl),
+      field(candidate, "url") ===
+        (lhr.mainDocumentUrl || lhr.finalDisplayedUrl || lhr.finalUrl),
   );
   const status = field(item, "statusCode");
   return typeof status === "number" ? status : undefined;

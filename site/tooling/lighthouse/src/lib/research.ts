@@ -16,7 +16,12 @@ export interface ResearchContext {
 
 type FindingReason = "non-perfect-score" | "warning" | "error" | "informative";
 
-const unscoredModes = new Set(["manual", "notApplicable", "informative", "error"]);
+const unscoredModes = new Set([
+  "manual",
+  "notApplicable",
+  "informative",
+  "error",
+]);
 const screenshotAudits = new Set(["screenshot-thumbnails", "final-screenshot"]);
 
 function hasDetails(details: unknown): boolean {
@@ -29,12 +34,18 @@ function hasDetails(details: unknown): boolean {
   if (isRecord(details.items)) {
     return Object.keys(details.items).length > 0;
   }
-  return Object.keys(details).some((key) => key !== "type" && key !== "headings");
+  return Object.keys(details).some(
+    (key) => key !== "type" && key !== "headings",
+  );
 }
 
 function findingReasons(audit: AuditResult): FindingReason[] {
   const reasons: FindingReason[] = [];
-  if (audit.score !== null && audit.score < 1 && !unscoredModes.has(audit.scoreDisplayMode)) {
+  if (
+    audit.score !== null &&
+    audit.score < 1 &&
+    !unscoredModes.has(audit.scoreDisplayMode)
+  ) {
     reasons.push("non-perfect-score");
   }
   if (audit.warnings?.length) {
@@ -64,16 +75,20 @@ function findings(lhr: Result) {
     if (reasons.length === 0) {
       return [];
     }
-    const categoryMemberships = Object.entries(lhr.categories).flatMap(([category, result]) =>
-      result.auditRefs
-        .filter((reference) => reference.id === audit.id)
-        .map((reference) => ({ category, ...reference })),
+    const categoryMemberships = Object.entries(lhr.categories).flatMap(
+      ([category, result]) =>
+        result.auditRefs
+          .filter((reference) => reference.id === audit.id)
+          .map((reference) => ({ category, ...reference })),
     );
     return [{ ...audit, reasons, categoryMemberships }];
   });
 }
 
-export function researchReport(sections: readonly SiteSection[], context: ResearchContext) {
+export function researchReport(
+  sections: readonly SiteSection[],
+  context: ResearchContext,
+) {
   return {
     schemaVersion: 1,
     runId: context.runId,

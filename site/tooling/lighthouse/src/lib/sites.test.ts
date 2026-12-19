@@ -11,7 +11,10 @@ test("mixed valid and missing routes fail with every missing route", () => {
 });
 
 test("requested routes can belong to different selected sites", () => {
-  const selectedSites = [{ routes: ["/", "/exp/example/"] }, { routes: ["/", "/example-post/"] }];
+  const selectedSites = [
+    { routes: ["/", "/exp/example/"] },
+    { routes: ["/", "/example-post/"] },
+  ];
   expect(() =>
     validateRequestedRoutes(
       ["/exp/example/", "/example-post/"],

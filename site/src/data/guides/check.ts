@@ -42,31 +42,66 @@ const guide: CommandGuide = {
         { h3: "Choosing what to check" },
         {
           options: [
-            { flag: "[PATHS]...", text: "Files or directories to check, relative to the current directory. Ignore files and `files.exclude` still apply inside them.", default: "the project root" },
-            { flag: "--changed [<REF>]", text: "Only check files that differ from `REF` in the working tree, plus untracked files. Deleted files are left out. Write `--changed main` or `--changed=main`.", default: "`HEAD` when the flag has no value" },
-            { flag: "--staged", text: "Only check files staged in git. This is the flag for pre-commit hooks. It checks the files as they are on disk, so stage your changes before you run it." },
-            { flag: "--affected [<REF>]", text: "In a monorepo, only check the packages changed since `REF` and every package that depends on them. Combined with `--changed` or `--staged`, only files in both sets are checked. Outside a workspace it fails with exit code 2. See [Monorepos](/docs/monorepos/).", default: "`HEAD` when the flag has no value" },
-            { flag: "--rule <ID>", text: "Only run this rule. Repeat the flag for more rules: `--rule secrets --rule conflict-markers`. A custom rule is named by its bare `id`, without the `custom/` prefix. A rule the preset turns off runs at its `strict` level, and an id rasp does not know is an error that names the closest one." },
+            {
+              flag: "[PATHS]...",
+              text: "Files or directories to check, relative to the current directory. Ignore files and `files.exclude` still apply inside them.",
+              default: "the project root",
+            },
+            {
+              flag: "--changed [<REF>]",
+              text: "Only check files that differ from `REF` in the working tree, plus untracked files. Deleted files are left out. Write `--changed main` or `--changed=main`.",
+              default: "`HEAD` when the flag has no value",
+            },
+            {
+              flag: "--staged",
+              text: "Only check files staged in git. This is the flag for pre-commit hooks. It checks the files as they are on disk, so stage your changes before you run it.",
+            },
+            {
+              flag: "--affected [<REF>]",
+              text: "In a monorepo, only check the packages changed since `REF` and every package that depends on them. Combined with `--changed` or `--staged`, only files in both sets are checked. Outside a workspace it fails with exit code 2. See [Monorepos](/docs/monorepos/).",
+              default: "`HEAD` when the flag has no value",
+            },
+            {
+              flag: "--rule <ID>",
+              text: "Only run this rule. Repeat the flag for more rules: `--rule secrets --rule conflict-markers`. A custom rule is named by its bare `id`, without the `custom/` prefix. A rule the preset turns off runs at its `strict` level, and an id rasp does not know is an error that names the closest one.",
+            },
           ],
         },
         { h3: "Fixing" },
         {
           options: [
-            { flag: "--fix", text: "Apply safe fixes in place and report what is left. Only the rules marked autofix in [the rules list](/docs/rules/) and custom rules with `replace` change files." },
+            {
+              flag: "--fix",
+              text: "Apply safe fixes in place and report what is left. Only the rules marked autofix in [the rules list](/docs/rules/) and custom rules with `replace` change files.",
+            },
           ],
         },
         { h3: "Output and exit code" },
         {
           options: [
-            { flag: "--format <FORMAT>", text: "One of `pretty`, `compact`, `json`, `sarif`, `github`, `junit` or `gitlab`. See the table below.", default: "`pretty`, or `github` when the `GITHUB_ACTIONS` environment variable is set" },
-            { flag: "-q, --quiet", text: "Print only the summary line, whatever the format." },
-            { flag: "--deny-warnings", text: "Exit with code 1 when there are warnings, not only errors." },
+            {
+              flag: "--format <FORMAT>",
+              text: "One of `pretty`, `compact`, `json`, `sarif`, `github`, `junit` or `gitlab`. See the table below.",
+              default:
+                "`pretty`, or `github` when the `GITHUB_ACTIONS` environment variable is set",
+            },
+            {
+              flag: "-q, --quiet",
+              text: "Print only the summary line, whatever the format.",
+            },
+            {
+              flag: "--deny-warnings",
+              text: "Exit with code 1 when there are warnings, not only errors.",
+            },
           ],
         },
         { h3: "Configuration" },
         {
           options: [
-            { flag: "--config <CONFIG>", text: "Use this `rasp.toml` instead of searching for one. Its directory becomes the project root." },
+            {
+              flag: "--config <CONFIG>",
+              text: "Use this `rasp.toml` instead of searching for one. Its directory becomes the project root.",
+            },
           ],
         },
       ],
@@ -80,11 +115,26 @@ const guide: CommandGuide = {
         },
         {
           defs: [
-            ["`preset`", "Starting level for every rule: `recommended` (default), `strict` or `none`."],
-            ["`files.exclude`", "Globs to skip, relative to the root. A pattern without a slash matches at any depth."],
-            ["`[rules]`", "A level per rule, `\"error\"`, `\"warn\"` or `\"off\"`, or a table with `level` and the rule's options."],
-            ["`[[overrides]]`", "Rule levels for files matching `files` globs. Later entries win."],
-            ["`[[custom]]`", "Your own regex rules. With `replace`, `--fix` rewrites each match."],
+            [
+              "`preset`",
+              "Starting level for every rule: `recommended` (default), `strict` or `none`.",
+            ],
+            [
+              "`files.exclude`",
+              "Globs to skip, relative to the root. A pattern without a slash matches at any depth.",
+            ],
+            [
+              "`[rules]`",
+              'A level per rule, `"error"`, `"warn"` or `"off"`, or a table with `level` and the rule\'s options.',
+            ],
+            [
+              "`[[overrides]]`",
+              "Rule levels for files matching `files` globs. Later entries win.",
+            ],
+            [
+              "`[[custom]]`",
+              "Your own regex rules. With `replace`, `--fix` rewrites each match.",
+            ],
           ],
         },
         "The [configuration guide](/docs/configuration/) explains every key, and each [rule page](/docs/rules/) lists that rule's options.",
@@ -95,19 +145,47 @@ const guide: CommandGuide = {
       blocks: [
         "The default `pretty` output groups findings by file and underlines the offending text, then prints a summary. In a small project with a broken JSON file, a Python `breakpoint()` and a TypeScript debug call it looks like this:",
         {
-          code: "config/app.json\n       4:1  error  invalid JSON: key must be a string at line 4 column 1  json-syntax\n         \u2502  }\n         \u2502  ^\n\nsrc/cart.py\n       2:5  warn   debug leftover `breakpoint()`  debug-leftovers\n         \u2502  breakpoint()\n         \u2502  ^^^^^^^^^^^^\n      3:22  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  return sum(items)   \n         \u2502                   ^^^\n\nsrc/greet.ts\n       2:3  warn   debug leftover `console.log\u0028`  debug-leftovers\n         \u2502  console.log\u0028\"hi\", name);\n         \u2502  ^^^^^^^^^^^^\n\n\u2717 1 error and 3 warnings in 3 files \u00b7 1 fixable with --fix\nChecked 4 files in 73ms",
+          code: 'config/app.json\n       4:1  error  invalid JSON: key must be a string at line 4 column 1  json-syntax\n         \u2502  }\n         \u2502  ^\n\nsrc/cart.py\n       2:5  warn   debug leftover `breakpoint()`  debug-leftovers\n         \u2502  breakpoint()\n         \u2502  ^^^^^^^^^^^^\n      3:22  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  return sum(items)   \n         \u2502                   ^^^\n\nsrc/greet.ts\n       2:3  warn   debug leftover `console.log\u0028`  debug-leftovers\n         \u2502  console.log\u0028"hi", name);\n         \u2502  ^^^^^^^^^^^^\n\n\u2717 1 error and 3 warnings in 3 files \u00b7 1 fixable with --fix\nChecked 4 files in 73ms',
         },
         {
           table: {
             head: ["Format", "What it prints", "Use it for"],
             rows: [
-              ["`pretty`", "Findings grouped by file with source excerpts, then a summary. Colored on a terminal.", "Reading in a terminal."],
-              ["`compact`", "One `path:line:col: level [rule] message` line per finding, then a count line.", "Editors, `grep` and quick scripts."],
-              ["`json`", "An object with `version`, `root`, `filesChecked`, `durationMs`, a `summary` of errors, warnings, fixable and fixes applied, and a `diagnostics` array with rule, severity, path, line, column, end position, message, source line and `fixable`.", "Your own tooling."],
-              ["`sarif`", "A SARIF 2.1.0 log with one run, the rules that fired and their help links.", "GitHub code scanning and other SARIF viewers."],
-              ["`github`", "`::error` and `::warning` workflow commands, then the plain pretty output. When `GITHUB_STEP_SUMMARY` is set, it also appends a table of findings per rule to the job summary.", "GitHub Actions annotations on the pull request."],
-              ["`junit`", "A JUnit XML report with one test case per file. Errors are failures, warnings go to `system-out`.", "CI systems that show test reports."],
-              ["`gitlab`", "A GitLab Code Quality JSON array with a stable fingerprint per finding. Errors are `major`, warnings `minor`.", "GitLab merge request widgets."],
+              [
+                "`pretty`",
+                "Findings grouped by file with source excerpts, then a summary. Colored on a terminal.",
+                "Reading in a terminal.",
+              ],
+              [
+                "`compact`",
+                "One `path:line:col: level [rule] message` line per finding, then a count line.",
+                "Editors, `grep` and quick scripts.",
+              ],
+              [
+                "`json`",
+                "An object with `version`, `root`, `filesChecked`, `durationMs`, a `summary` of errors, warnings, fixable and fixes applied, and a `diagnostics` array with rule, severity, path, line, column, end position, message, source line and `fixable`.",
+                "Your own tooling.",
+              ],
+              [
+                "`sarif`",
+                "A SARIF 2.1.0 log with one run, the rules that fired and their help links.",
+                "GitHub code scanning and other SARIF viewers.",
+              ],
+              [
+                "`github`",
+                "`::error` and `::warning` workflow commands, then the plain pretty output. When `GITHUB_STEP_SUMMARY` is set, it also appends a table of findings per rule to the job summary.",
+                "GitHub Actions annotations on the pull request.",
+              ],
+              [
+                "`junit`",
+                "A JUnit XML report with one test case per file. Errors are failures, warnings go to `system-out`.",
+                "CI systems that show test reports.",
+              ],
+              [
+                "`gitlab`",
+                "A GitLab Code Quality JSON array with a stable fingerprint per finding. Errors are `major`, warnings `minor`.",
+                "GitLab merge request widgets.",
+              ],
             ],
           },
         },
@@ -115,9 +193,18 @@ const guide: CommandGuide = {
           table: {
             head: ["Exit code", "Meaning"],
             rows: [
-              ["`0`", "No errors, and no warnings when `--deny-warnings` is set."],
-              ["`1`", "At least one error, or a warning with `--deny-warnings`."],
-              ["`2`", "rasp could not run: an invalid `rasp.toml`, a path that does not exist, `--changed` or `--staged` outside git, or `--affected` outside a workspace. The reason is printed on stderr after `rasp:`."],
+              [
+                "`0`",
+                "No errors, and no warnings when `--deny-warnings` is set.",
+              ],
+              [
+                "`1`",
+                "At least one error, or a warning with `--deny-warnings`.",
+              ],
+              [
+                "`2`",
+                "rasp could not run: an invalid `rasp.toml`, a path that does not exist, `--changed` or `--staged` outside git, or `--affected` outside a workspace. The reason is printed on stderr after `rasp:`.",
+              ],
             ],
           },
         },
@@ -128,19 +215,30 @@ const guide: CommandGuide = {
       title: "In git hooks",
       blocks: [
         "Run it on staged files before each commit with [rasp hooks](/docs/hooks/):",
-        { code: '[[hooks.pre-commit.commands]]\nname = "rasp"\nrun = "rasp check --staged --deny-warnings"' },
+        {
+          code: '[[hooks.pre-commit.commands]]\nname = "rasp"\nrun = "rasp check --staged --deny-warnings"',
+        },
         "Then `rasp hooks install` writes the git hook. A failing check blocks the commit and prints the findings:",
-        { code: "rasp hooks pre-commit\n> rasp\nsrc/new.ts\n       1:1  warn   debug leftover `console.log\u0028`  debug-leftovers\n         │  console.log\u0028order);\n         │  ^^^^^^^^^^^^\n\n! 0 errors and 1 warning in 1 file\nChecked 2 files in 42ms\n  fail rasp exit 1, 138ms\n  141ms" },
+        {
+          code: "rasp hooks pre-commit\n> rasp\nsrc/new.ts\n       1:1  warn   debug leftover `console.log\u0028`  debug-leftovers\n         │  console.log\u0028order);\n         │  ^^^^^^^^^^^^\n\n! 0 errors and 1 warning in 1 file\nChecked 2 files in 42ms\n  fail rasp exit 1, 138ms\n  141ms",
+        },
       ],
     },
     {
       title: "In CI",
       blocks: [
         "On GitHub Actions, the `pulkitxm/rasp` action installs rasp and puts it on `PATH`. Inside Actions the format switches to `github` by itself, so findings show up as annotations on the pull request:",
-        { code: "- uses: actions/checkout@v5\n  with:\n    fetch-depth: 0\n- uses: pulkitxm/rasp@v" + version + "\n  with:\n    run: \"false\"\n- run: rasp check --changed origin/${{ github.base_ref || 'main' }}" },
+        {
+          code:
+            "- uses: actions/checkout@v5\n  with:\n    fetch-depth: 0\n- uses: pulkitxm/rasp@v" +
+            version +
+            "\n  with:\n    run: \"false\"\n- run: rasp check --changed origin/${{ github.base_ref || 'main' }}",
+        },
         "To run check together with fmt and lint, use the action's default `ci` pipeline instead. See [CI](/docs/ci/).",
         "On GitLab, write a Code Quality report:",
-        { code: "rasp:\n  script:\n    - rasp check --format gitlab > gl-code-quality.json\n  artifacts:\n    when: always\n    reports:\n      codequality: gl-code-quality.json" },
+        {
+          code: "rasp:\n  script:\n    - rasp check --format gitlab > gl-code-quality.json\n  artifacts:\n    when: always\n    reports:\n      codequality: gl-code-quality.json",
+        },
       ],
     },
     {
@@ -148,17 +246,44 @@ const guide: CommandGuide = {
       blocks: [
         {
           recipes: [
-            { command: "rasp", text: "Check the whole project with the default preset." },
-            { command: "rasp --fix", text: "Fix whitespace, final newlines, line endings, invisible characters, em-dashes and curly quotes in place." },
-            { command: "rasp --changed main", text: "Check only the files that differ from `main`, plus untracked files." },
-            { command: "rasp --staged --deny-warnings", text: "Gate a commit on the staged files, failing on warnings too." },
+            {
+              command: "rasp",
+              text: "Check the whole project with the default preset.",
+            },
+            {
+              command: "rasp --fix",
+              text: "Fix whitespace, final newlines, line endings, invisible characters, em-dashes and curly quotes in place.",
+            },
+            {
+              command: "rasp --changed main",
+              text: "Check only the files that differ from `main`, plus untracked files.",
+            },
+            {
+              command: "rasp --staged --deny-warnings",
+              text: "Gate a commit on the staged files, failing on warnings too.",
+            },
             { command: "rasp src docs", text: "Check two directories only." },
-            { command: "rasp --rule secrets --rule conflict-markers", text: "Run two rules and nothing else." },
-            { command: "rasp --fix --rule trailing-whitespace", text: "Apply one kind of fix across the repository." },
-            { command: "rasp --format sarif > rasp.sarif", text: "Write a SARIF file for code scanning." },
-            { command: "rasp --format json | jq '.summary'", text: "Read the error and warning counts from a script." },
+            {
+              command: "rasp --rule secrets --rule conflict-markers",
+              text: "Run two rules and nothing else.",
+            },
+            {
+              command: "rasp --fix --rule trailing-whitespace",
+              text: "Apply one kind of fix across the repository.",
+            },
+            {
+              command: "rasp --format sarif > rasp.sarif",
+              text: "Write a SARIF file for code scanning.",
+            },
+            {
+              command: "rasp --format json | jq '.summary'",
+              text: "Read the error and warning counts from a script.",
+            },
             { command: "rasp -q", text: "Print just the summary line." },
-            { command: "rasp --affected=origin/main", text: "In a monorepo, check only changed packages and their dependents." },
+            {
+              command: "rasp --affected=origin/main",
+              text: "In a monorepo, check only changed packages and their dependents.",
+            },
           ],
         },
       ],
@@ -171,14 +296,38 @@ const guide: CommandGuide = {
           table: {
             head: ["Tool or hook", "rasp rule"],
             rows: [
-              ["pre-commit-hooks `trailing-whitespace`", "[trailing-whitespace](/docs/rules/trailing-whitespace/)"],
-              ["pre-commit-hooks `end-of-file-fixer`", "[final-newline](/docs/rules/final-newline/)"],
-              ["pre-commit-hooks `mixed-line-ending`", "[no-crlf](/docs/rules/no-crlf/)"],
-              ["pre-commit-hooks `check-merge-conflict`", "[conflict-markers](/docs/rules/conflict-markers/)"],
-              ["pre-commit-hooks `check-json` and `check-toml`", "[json-syntax](/docs/rules/json-syntax/) and [toml-syntax](/docs/rules/toml-syntax/)"],
-              ["pre-commit-hooks `detect-private-key` and `detect-aws-credentials`", "[secrets](/docs/rules/secrets/)"],
-              ["pre-commit-hooks `check-added-large-files`", "[max-file-size](/docs/rules/max-file-size/)"],
-              ["ESLint `no-console` and `no-debugger`", "[debug-leftovers](/docs/rules/debug-leftovers/), also for Python, Rust and Ruby"],
+              [
+                "pre-commit-hooks `trailing-whitespace`",
+                "[trailing-whitespace](/docs/rules/trailing-whitespace/)",
+              ],
+              [
+                "pre-commit-hooks `end-of-file-fixer`",
+                "[final-newline](/docs/rules/final-newline/)",
+              ],
+              [
+                "pre-commit-hooks `mixed-line-ending`",
+                "[no-crlf](/docs/rules/no-crlf/)",
+              ],
+              [
+                "pre-commit-hooks `check-merge-conflict`",
+                "[conflict-markers](/docs/rules/conflict-markers/)",
+              ],
+              [
+                "pre-commit-hooks `check-json` and `check-toml`",
+                "[json-syntax](/docs/rules/json-syntax/) and [toml-syntax](/docs/rules/toml-syntax/)",
+              ],
+              [
+                "pre-commit-hooks `detect-private-key` and `detect-aws-credentials`",
+                "[secrets](/docs/rules/secrets/)",
+              ],
+              [
+                "pre-commit-hooks `check-added-large-files`",
+                "[max-file-size](/docs/rules/max-file-size/)",
+              ],
+              [
+                "ESLint `no-console` and `no-debugger`",
+                "[debug-leftovers](/docs/rules/debug-leftovers/), also for Python, Rust and Ruby",
+              ],
             ],
           },
         },
@@ -190,12 +339,30 @@ const guide: CommandGuide = {
       blocks: [
         {
           defs: [
-            ["A file I expected is not checked", "It is probably ignored by `.gitignore`, `.raspignore`, `files.exclude` or the built-in excludes, or it is a lockfile, a minified file or binary. Pass the file directly, as in `rasp check path/to/file`: an explicit file is checked even when `.gitignore` or `.raspignore` would skip it. `files.exclude` and the lockfile, minified and binary skips still apply."],
-            ["A nested `rasp.toml` is not applied", "Config is found from the directory you run rasp in, not per file. Running at the repository root reads only the root config. Run rasp inside the package, or move the settings into an `[[overrides]]` entry in the root config."],
-            ["`--rule custom/my-rule` runs nothing", "Name custom rules by their bare `id` in `--rule` and in `[[overrides]]`: `--rule my-rule`. Only the output adds the `custom/` prefix."],
-            ["`rasp: invalid config ... unknown field`", "rasp rejects keys it does not know, so a typo fails loudly. The message lists the accepted keys. A misspelled rule id in `[rules]` or `[[overrides]]` fails the same way with `unknown rule` and the closest id."],
-            ["`--staged` misses my latest edit", "It selects staged files but reads them from disk. Stage the edit, or use `rasp hooks run pre-commit`, which stashes unstaged changes first."],
-            ["`rasp: not inside a git repository`", "`--changed` and `--staged` need git. Drop them, or run inside a repository."],
+            [
+              "A file I expected is not checked",
+              "It is probably ignored by `.gitignore`, `.raspignore`, `files.exclude` or the built-in excludes, or it is a lockfile, a minified file or binary. Pass the file directly, as in `rasp check path/to/file`: an explicit file is checked even when `.gitignore` or `.raspignore` would skip it. `files.exclude` and the lockfile, minified and binary skips still apply.",
+            ],
+            [
+              "A nested `rasp.toml` is not applied",
+              "Config is found from the directory you run rasp in, not per file. Running at the repository root reads only the root config. Run rasp inside the package, or move the settings into an `[[overrides]]` entry in the root config.",
+            ],
+            [
+              "`--rule custom/my-rule` runs nothing",
+              "Name custom rules by their bare `id` in `--rule` and in `[[overrides]]`: `--rule my-rule`. Only the output adds the `custom/` prefix.",
+            ],
+            [
+              "`rasp: invalid config ... unknown field`",
+              "rasp rejects keys it does not know, so a typo fails loudly. The message lists the accepted keys. A misspelled rule id in `[rules]` or `[[overrides]]` fails the same way with `unknown rule` and the closest id.",
+            ],
+            [
+              "`--staged` misses my latest edit",
+              "It selects staged files but reads them from disk. Stage the edit, or use `rasp hooks run pre-commit`, which stashes unstaged changes first.",
+            ],
+            [
+              "`rasp: not inside a git repository`",
+              "`--changed` and `--staged` need git. Drop them, or run inside a repository.",
+            ],
           ],
         },
       ],

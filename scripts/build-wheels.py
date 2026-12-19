@@ -17,7 +17,10 @@ PLATFORMS = {
 
 
 def digest(data: bytes) -> str:
-    return "sha256=" + base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+    return (
+        "sha256="
+        + base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+    )
 
 
 def metadata(version: str) -> str:
@@ -57,7 +60,9 @@ def build(version: str, binary: Path, tag: str, out: Path) -> Path:
         ),
         (f"{info}/licenses/LICENSE", (ROOT / "LICENSE").read_bytes(), 0o644),
     ]
-    record = "".join(f"{path},{digest(data)},{len(data)}\n" for path, data, _ in entries)
+    record = "".join(
+        f"{path},{digest(data)},{len(data)}\n" for path, data, _ in entries
+    )
     record += f"{info}/RECORD,,\n"
     entries.append((f"{info}/RECORD", record.encode(), 0o644))
     wheel = out / f"rasp_cli-{version}-py3-none-{tag}.whl"

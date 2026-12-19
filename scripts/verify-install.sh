@@ -47,7 +47,7 @@ file_at() {
 }
 
 sha() {
-  if command -v sha256sum > /dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi | awk '{ print $1 }'
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi | awk '{ print $1 }'
 }
 
 py() {
@@ -55,7 +55,7 @@ py() {
 }
 
 expected_sha() {
-  awk -v n="$1" '$2 == n || $2 == "*" n { print $1 }' "$work/SHA256SUMS" 2> /dev/null
+  awk -v n="$1" '$2 == n || $2 == "*" n { print $1 }' "$work/SHA256SUMS" 2>/dev/null
 }
 
 asset() {
@@ -186,7 +186,7 @@ elif asset "rasp-$host.tar.xz"; then
   mkdir -p "$work/host"
   tar -xJf "$work/assets/rasp-$host.tar.xz" -C "$work/host"
   host_sha=$(sha "$work/host/rasp")
-  got=$("$work/host/rasp" --version 2> /dev/null)
+  got=$("$work/host/rasp" --version 2>/dev/null)
   if [ "$got" = "rasp $version" ]; then row binary ok "rasp-$host.tar.xz runs and prints '$got'"; else row binary FAIL "rasp-$host.tar.xz prints '$got'"; fi
 else
   row binary FAIL "rasp-$host.tar.xz did not download or match SHA256SUMS"
@@ -204,7 +204,7 @@ musl_sha() {
 
 if [ $quick = 1 ]; then
   row packages skip "--quick"
-elif ! tar --version 2> /dev/null | grep -q bsdtar && ! command -v bsdtar > /dev/null 2>&1; then
+elif ! tar --version 2>/dev/null | grep -q bsdtar && ! command -v bsdtar >/dev/null 2>&1; then
   row packages skip "needs bsdtar to read rpm and apk"
 else
   tar_cmd=$(command -v bsdtar || command -v tar)
@@ -225,9 +225,9 @@ else
         got=$(ar p "$file" "$data" | "$tar_cmd" -xOf - ./usr/bin/rasp | sha)
         pkgver=$(ar p "$file" "$(ar t "$file" | grep '^control\.tar')" | "$tar_cmd" -xOf - ./control | sed -n 's/^Version: //p')
       else
-        member=$("$tar_cmd" -tf "$file" 2> /dev/null | grep -m1 'usr/bin/rasp$')
+        member=$("$tar_cmd" -tf "$file" 2>/dev/null | grep -m1 'usr/bin/rasp$')
         got=$("$tar_cmd" -xOf "$file" "$member" | sha)
-        pkgver=$("$tar_cmd" -xOf "$file" .PKGINFO 2> /dev/null | sed -n 's/^pkgver = //p')
+        pkgver=$("$tar_cmd" -xOf "$file" .PKGINFO 2>/dev/null | sed -n 's/^pkgver = //p')
       fi
       [ "$got" = "$want" ] || problems="$problems rasp-$arch.$kind has another binary;"
       case "$pkgver" in
@@ -247,7 +247,7 @@ if [ -f "$work/SHA256SUMS" ]; then
     if asset "$name"; then
       mkdir -p "$work/unzip-$name"
       unzip -o -q "$work/assets/$name" -d "$work/unzip-$name"
-      cat "$work/unzip-$name"/*.yaml "$work/unzip-$name"/tools/*.ps1 > "$work/$name.txt" 2> /dev/null
+      cat "$work/unzip-$name"/*.yaml "$work/unzip-$name"/tools/*.ps1 >"$work/$name.txt" 2>/dev/null
       check_manifest "asset ${name%.zip}" "$work/$name.txt"
     else
       row "asset ${name%.zip}" FAIL "missing or not in SHA256SUMS"
@@ -260,14 +260,14 @@ if [ -z "$host" ]; then
 elif [ "$(fetch https://rasp.pulkit.page/install.sh "$work/install.sh")" != 200 ]; then
   row install.sh FAIL "https://rasp.pulkit.page/install.sh is not served"
 else
-  if RASP_INSTALL_DIR="$work/sh" RASP_VERSION="$tag" sh "$work/install.sh" > "$work/install.log" 2>&1; then
-    got=$("$work/sh/rasp" --version 2> /dev/null)
+  if RASP_INSTALL_DIR="$work/sh" RASP_VERSION="$tag" sh "$work/install.sh" >"$work/install.log" 2>&1; then
+    got=$("$work/sh/rasp" --version 2>/dev/null)
     if [ "$got" = "rasp $version" ]; then row install.sh ok "RASP_VERSION=$tag installs '$got' into a temp dir"; else row install.sh FAIL "installed '$got'"; fi
   else
     row install.sh FAIL "$(tail -1 "$work/install.log")"
   fi
-  [ "$(file_at "$repo" install.sh "$tag" "$work/install.sh.tag")" = 200 ] && ! cmp -s "$work/install.sh" "$work/install.sh.tag" \
-    && row install.sh WARN "the served script differs from install.sh at $tag"
+  [ "$(file_at "$repo" install.sh "$tag" "$work/install.sh.tag")" = 200 ] && ! cmp -s "$work/install.sh" "$work/install.sh.tag" &&
+    row install.sh WARN "the served script differs from install.sh at $tag"
 fi
 
 if [ "$(fetch https://rasp.pulkit.page/install.ps1 "$work/install.ps1")" != 200 ]; then
@@ -295,8 +295,8 @@ code=$(file_at microsoft/winget-pkgs "$winget_path/Pulkitxm.Rasp.installer.yaml"
 if [ "$code" = 200 ]; then
   check_manifest winget "$work/winget.yaml"
 else
-  fetch "https://api.github.com/search/issues?q=repo:microsoft/winget-pkgs+is:pr+is:open+in:title+%22Pulkitxm.Rasp%22+%22$version%22" "$work/winget-prs.json" > /dev/null
-  pending=$(py 'import json, sys; d = json.load(open(sys.argv[1])); print(" ".join("#%d" % i["number"] for i in d.get("items", [])))' "$work/winget-prs.json" 2> /dev/null)
+  fetch "https://api.github.com/search/issues?q=repo:microsoft/winget-pkgs+is:pr+is:open+in:title+%22Pulkitxm.Rasp%22+%22$version%22" "$work/winget-prs.json" >/dev/null
+  pending=$(py 'import json, sys; d = json.load(open(sys.argv[1])); print(" ".join("#%d" % i["number"] for i in d.get("items", [])))' "$work/winget-prs.json" 2>/dev/null)
   if [ -n "$pending" ]; then row winget pending "not merged yet, open PR $pending on microsoft/winget-pkgs"; else row winget absent "no $winget_path and no open PR"; fi
 fi
 
@@ -308,8 +308,8 @@ else
   row chocolatey absent "no rasp $version on community.chocolatey.org; the first push waits in moderation (HTTP $code)"
 fi
 
-fetch "https://aur.archlinux.org/rpc/v5/info?arg[]=rasp-bin" "$work/aur.json" > /dev/null
-aur=$(py 'import json, sys; r = json.load(open(sys.argv[1]))["results"]; print(r[0]["Version"] if r else "")' "$work/aur.json" 2> /dev/null)
+fetch "https://aur.archlinux.org/rpc/v5/info?arg[]=rasp-bin" "$work/aur.json" >/dev/null
+aur=$(py 'import json, sys; r = json.load(open(sys.argv[1]))["results"]; print(r[0]["Version"] if r else "")' "$work/aur.json" 2>/dev/null)
 case "$aur" in
   "") row aur absent "no rasp-bin package on the AUR" ;;
   "$version"-*)
@@ -330,11 +330,11 @@ else
   row snap absent "no snap named rasp (HTTP $code)"
 fi
 
-token=$(curl -sS --connect-timeout 15 --max-time 60 -A "$ua" "https://ghcr.io/token?scope=repository:pulkitxm/rasp:pull" 2> /dev/null | py 'import json, sys; print(json.load(sys.stdin).get("token", ""))' 2> /dev/null)
+token=$(curl -sS --connect-timeout 15 --max-time 60 -A "$ua" "https://ghcr.io/token?scope=repository:pulkitxm/rasp:pull" 2>/dev/null | py 'import json, sys; print(json.load(sys.stdin).get("token", ""))' 2>/dev/null)
 accept="application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.manifest.v1+json"
 ghcr_digest() {
-  curl -sSI --connect-timeout 15 --max-time 60 -A "$ua" -H "Authorization: Bearer $token" -H "Accept: $accept" "https://ghcr.io/v2/pulkitxm/rasp/manifests/$1" 2> /dev/null \
-    | awk 'tolower($1) == "docker-content-digest:" { print $2 }' | tr -d '\r'
+  curl -sSI --connect-timeout 15 --max-time 60 -A "$ua" -H "Authorization: Bearer $token" -H "Accept: $accept" "https://ghcr.io/v2/pulkitxm/rasp/manifests/$1" 2>/dev/null |
+    awk 'tolower($1) == "docker-content-digest:" { print $2 }' | tr -d '\r'
 }
 if [ -z "$token" ]; then
   row ghcr absent "no public package ghcr.io/pulkitxm/rasp"
@@ -371,7 +371,7 @@ print(" ".join(bad))
   done
   if [ -z "$problems" ] && [ $quick = 0 ] && [ -n "$npm_platform" ] && [ -n "$host_sha" ]; then
     url=$(py 'import json, sys; print(json.load(open(sys.argv[1]))["dist"]["tarball"])' "$work/npm-$npm_platform.json")
-    fetch "$url" "$work/npm.tgz" > /dev/null
+    fetch "$url" "$work/npm.tgz" >/dev/null
     mkdir -p "$work/npm"
     tar -xzf "$work/npm.tgz" -C "$work/npm"
     found=$(find "$work/npm" -type f -name rasp | head -1)
@@ -435,8 +435,8 @@ if [ "$(file_at "$repo" Cargo.toml "$tag" "$work/Cargo.toml")" = 200 ]; then
   cargo_version=$(sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"/\1/p' "$work/Cargo.toml" | head -1)
   if [ "$cargo_version" != "$version" ]; then
     row nix FAIL "Cargo.toml at $tag says $cargo_version"
-  elif command -v nix > /dev/null 2>&1; then
-    got=$(nix eval --raw "github:$repo/$tag#default.version" 2> /dev/null || nix eval --raw "github:$repo/$tag#packages.$(nix eval --impure --raw --expr builtins.currentSystem).default.version" 2> /dev/null)
+  elif command -v nix >/dev/null 2>&1; then
+    got=$(nix eval --raw "github:$repo/$tag#default.version" 2>/dev/null || nix eval --raw "github:$repo/$tag#packages.$(nix eval --impure --raw --expr builtins.currentSystem).default.version" 2>/dev/null)
     if [ "$got" = "$version" ]; then row nix ok "the flake at $tag evaluates to $got"; else row nix FAIL "the flake at $tag evaluates to '${got:-an error}'"; fi
   elif [ "$(file_at "$repo" flake.nix "$tag" "$work/flake.nix")" = 200 ]; then
     row nix ok "flake.nix at $tag builds Cargo.toml version $version (nix not installed, not evaluated)"

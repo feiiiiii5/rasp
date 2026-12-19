@@ -45,12 +45,20 @@ BINARY_RELEASES = {
 }
 
 STACKS = {
-    "classic": {"js": ["prettier", "eslint"], "py": ["black", "flake8"], "any": ["typos"]},
+    "classic": {
+        "js": ["prettier", "eslint"],
+        "py": ["black", "flake8"],
+        "any": ["typos"],
+    },
     "modern": {"js": ["biome", "oxlint"], "py": ["ruff"], "any": ["typos"]},
 }
 
 CONFIG_PATTERNS = {
-    "prettier": [r"^\.prettierrc(\..+)?$", r"^prettier\.config\.\w+$", r"^\.prettierignore$"],
+    "prettier": [
+        r"^\.prettierrc(\..+)?$",
+        r"^prettier\.config\.\w+$",
+        r"^\.prettierignore$",
+    ],
     "biome": [r"^biome\.jsonc?$"],
     "eslint": [r"^\.eslintrc(\..+)?$", r"^eslint\.config\.\w+$", r"^\.eslintignore$"],
     "oxlint": [r"^\.oxlintrc\.json$", r"^oxlint\.config\.\w+$"],
@@ -63,7 +71,16 @@ CONFIG_PATTERNS = {
     "tokei": [r"^\.?tokeignore$", r"^\.?tokeirc$", r"^tokei\.toml$"],
 }
 PYPROJECT_SECTIONS = {"ruff": "tool.ruff", "black": "tool.black", "typos": "tool.typos"}
-SKIP_DIRS = {".git", "node_modules", "vendor", "target", "dist", "build", ".venv", "venv"}
+SKIP_DIRS = {
+    ".git",
+    "node_modules",
+    "vendor",
+    "target",
+    "dist",
+    "build",
+    ".venv",
+    "venv",
+}
 
 JS_LANGS = {"JavaScript", "TypeScript", "JSX", "TSX", "Vue", "Svelte", "Astro"}
 
@@ -72,7 +89,10 @@ def rasp_binary():
     found = os.environ.get("RASP_BIN")
     if found:
         return found
-    for candidate in [ROOT / "target" / "release" / "rasp", CACHE / "target" / "release" / "rasp"]:
+    for candidate in [
+        ROOT / "target" / "release" / "rasp",
+        CACHE / "target" / "release" / "rasp",
+    ]:
         if candidate.exists():
             return str(candidate)
     sys.exit("build rasp first: cargo build --release, or set RASP_BIN")
@@ -87,7 +107,9 @@ def slug(name):
 
 
 def sh(cmd, cwd=None, env=None, check=True):
-    return subprocess.run(cmd, cwd=cwd, env=env, check=check, capture_output=True, text=True)
+    return subprocess.run(
+        cmd, cwd=cwd, env=env, check=check, capture_output=True, text=True
+    )
 
 
 def clone(repo):
@@ -101,7 +123,10 @@ def clone(repo):
     sh(["git", "init", "-q"], cwd=dest)
     sh(["git", "remote", "add", "origin", repo["url"]], cwd=dest)
     sh(["git", "fetch", "-q", "--depth", "1", "origin", repo["commit"]], cwd=dest)
-    sh(["git", "-c", "advice.detachedHead=false", "checkout", "-q", "FETCH_HEAD"], cwd=dest)
+    sh(
+        ["git", "-c", "advice.detachedHead=false", "checkout", "-q", "FETCH_HEAD"],
+        cwd=dest,
+    )
     marker.write_text(repo["commit"])
     return dest
 
@@ -109,7 +134,11 @@ def clone(repo):
 def languages(path):
     out = sh(["tokei", "--output", "json"], cwd=path, check=False).stdout
     data = json.loads(out or "{}")
-    files = {lang: len(info.get("reports", [])) for lang, info in data.items() if lang != "Total"}
+    files = {
+        lang: len(info.get("reports", []))
+        for lang, info in data.items()
+        if lang != "Total"
+    }
     total = data.get("Total", {})
     return {
         "files": files,
@@ -164,18 +193,24 @@ def eslint_config():
 
 
 def python_files(path):
-    out = sh([str(PY_BIN / "ruff"), "check", "--show-files", "."], cwd=path, check=False).stdout
+    out = sh(
+        [str(PY_BIN / "ruff"), "check", "--show-files", "."], cwd=path, check=False
+    ).stdout
     files = []
     for line in out.splitlines():
         file = Path(line.strip())
         if file.suffix in (".py", ".pyi"):
-            files.append(os.path.relpath(file, path) if file.is_absolute() else str(file))
+            files.append(
+                os.path.relpath(file, path) if file.is_absolute() else str(file)
+            )
     return files
 
 
 def with_files(cmd, files, scripts):
     script = scripts / f"{len(list(scripts.iterdir()))}.sh"
-    script.write_text("exec " + " ".join(shlex.quote(arg) for arg in [*cmd, *files]) + "\n")
+    script.write_text(
+        "exec " + " ".join(shlex.quote(arg) for arg in [*cmd, *files]) + "\n"
+    )
     return ["sh", str(script)]
 
 
@@ -192,8 +227,19 @@ def commands(info, py_files=(), scripts=None):
     }
     if info["js"]:
         pairs["fmt"]["prettier"] = [str(JS_BIN / "prettier"), "--check", "."]
-        pairs["fmt"]["biome"] = [str(JS_BIN / "biome"), "format", "--files-ignore-unknown=true", "."]
-        pairs["lint"]["eslint"] = [str(JS_BIN / "eslint"), "--config", eslint_config(), "--no-warn-ignored", "."]
+        pairs["fmt"]["biome"] = [
+            str(JS_BIN / "biome"),
+            "format",
+            "--files-ignore-unknown=true",
+            ".",
+        ]
+        pairs["lint"]["eslint"] = [
+            str(JS_BIN / "eslint"),
+            "--config",
+            eslint_config(),
+            "--no-warn-ignored",
+            ".",
+        ]
         pairs["lint"]["oxlint"] = [str(JS_BIN / "oxlint"), "."]
     if info["py"]:
         pairs["fmt"]["ruff format"] = [str(PY_BIN / "ruff"), "format", "--check", "."]
@@ -202,14 +248,28 @@ def commands(info, py_files=(), scripts=None):
         pairs["lint"]["flake8"] = [str(PY_BIN / "flake8"), "--quiet", "."]
     if py_files and scripts:
         pairs["fmt-python"] = {
-            "rasp": with_files([rasp, "fmt", "--check", "--force-exclude"], py_files, scripts),
-            "ruff format": with_files([str(PY_BIN / "ruff"), "format", "--check", "--force-exclude"], py_files, scripts),
-            "black": with_files([str(PY_BIN / "black"), "--check", "--quiet"], py_files, scripts),
+            "rasp": with_files(
+                [rasp, "fmt", "--check", "--force-exclude"], py_files, scripts
+            ),
+            "ruff format": with_files(
+                [str(PY_BIN / "ruff"), "format", "--check", "--force-exclude"],
+                py_files,
+                scripts,
+            ),
+            "black": with_files(
+                [str(PY_BIN / "black"), "--check", "--quiet"], py_files, scripts
+            ),
         }
         pairs["lint-python"] = {
             "rasp": with_files([rasp, "lint", "--force-exclude"], py_files, scripts),
-            "ruff check": with_files([str(PY_BIN / "ruff"), "check", "--quiet", "--force-exclude"], py_files, scripts),
-            "flake8": with_files([str(PY_BIN / "flake8"), "--quiet"], py_files, scripts),
+            "ruff check": with_files(
+                [str(PY_BIN / "ruff"), "check", "--quiet", "--force-exclude"],
+                py_files,
+                scripts,
+            ),
+            "flake8": with_files(
+                [str(PY_BIN / "flake8"), "--quiet"], py_files, scripts
+            ),
         }
     return pairs
 
@@ -219,7 +279,16 @@ def probe(cmd, cwd):
         start = time.perf_counter()
         try:
             proc = subprocess.run(
-                ["/usr/bin/time", "-f", "%M", "-o", out.name, "timeout", str(TIMEOUT), *cmd],
+                [
+                    "/usr/bin/time",
+                    "-f",
+                    "%M",
+                    "-o",
+                    out.name,
+                    "timeout",
+                    str(TIMEOUT),
+                    *cmd,
+                ],
                 cwd=cwd,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
@@ -228,7 +297,11 @@ def probe(cmd, cwd):
             )
         finally:
             elapsed = time.perf_counter() - start
-        lines = [line for line in Path(out.name).read_text().splitlines() if line.strip().isdigit()]
+        lines = [
+            line
+            for line in Path(out.name).read_text().splitlines()
+            if line.strip().isdigit()
+        ]
         rss_kb = int(lines[-1]) if lines else None
     code = proc.returncode
     status = "ok"
@@ -237,20 +310,45 @@ def probe(cmd, cwd):
     elif code not in (0, 1) and not (code == 2 and Path(cmd[0]).name == "typos"):
         status = "error"
     stderr = proc.stderr.replace(str(CACHE), "$RASP_EVAL_CACHE")[-400:]
-    return {"exit": code, "status": status, "probe_s": elapsed, "rss_mb": rss_kb / 1024 if rss_kb else None, "stderr": stderr}
+    return {
+        "exit": code,
+        "status": status,
+        "probe_s": elapsed,
+        "rss_mb": rss_kb / 1024 if rss_kb else None,
+        "stderr": stderr,
+    }
 
 
 def hyperfine(cmd, cwd, probe_s):
     runs = 10 if probe_s < 0.5 else 5 if probe_s < 5 else 3
     with tempfile.NamedTemporaryFile("r", suffix=".json") as out:
         subprocess.run(
-            ["hyperfine", "-N", "-i", "--style", "none", "--warmup", "0" if runs == 1 else "1", "--runs", str(runs),
-             "--export-json", out.name, subprocess.list2cmdline(cmd)],
-            cwd=cwd, check=True, capture_output=True,
+            [
+                "hyperfine",
+                "-N",
+                "-i",
+                "--style",
+                "none",
+                "--warmup",
+                "0" if runs == 1 else "1",
+                "--runs",
+                str(runs),
+                "--export-json",
+                out.name,
+                subprocess.list2cmdline(cmd),
+            ],
+            cwd=cwd,
+            check=True,
+            capture_output=True,
         )
         result = json.loads(Path(out.name).read_text())["results"][0]["summary"]
     wall = result["time_wall_clock"]
-    measured = {"median_s": wall["median"], "mean_s": wall["mean"], "stddev_s": wall.get("stddev"), "runs": runs}
+    measured = {
+        "median_s": wall["median"],
+        "mean_s": wall["mean"],
+        "stddev_s": wall.get("stddev"),
+        "runs": runs,
+    }
     memory = result.get("memory_peak_resident")
     if memory:
         measured["rss_mb"] = memory["max"] / 1024 / 1024
@@ -292,15 +390,29 @@ def measure_commands(result, pairs, path):
         for tool, cmd in tools.items():
             measured = probe(cmd, path)
             if measured["status"] == "ok" and measured["probe_s"] >= 10:
-                measured.update({"median_s": measured["probe_s"], "mean_s": measured["probe_s"], "stddev_s": None, "runs": 1})
+                measured.update(
+                    {
+                        "median_s": measured["probe_s"],
+                        "mean_s": measured["probe_s"],
+                        "stddev_s": None,
+                        "runs": 1,
+                    }
+                )
             elif measured["status"] == "ok":
                 measured.update(hyperfine(cmd, path, measured["probe_s"]))
             else:
                 measured["median_s"] = None
             result["commands"][task][tool] = measured
-            subprocess.run(["git", "checkout", "-q", "--", "."], cwd=path, capture_output=True)
-            subprocess.run(["git", "clean", "-qfdx", "-e", ".git"], cwd=path, capture_output=True)
-            print(f"  {task:11} {tool:12} {measured['status']:8} {measured.get('median_s') or 0:8.3f}s", flush=True)
+            subprocess.run(
+                ["git", "checkout", "-q", "--", "."], cwd=path, capture_output=True
+            )
+            subprocess.run(
+                ["git", "clean", "-qfdx", "-e", ".git"], cwd=path, capture_output=True
+            )
+            print(
+                f"  {task:11} {tool:12} {measured['status']:8} {measured.get('median_s') or 0:8.3f}s",
+                flush=True,
+            )
 
 
 def cmd_pin(_):
@@ -314,16 +426,30 @@ def cmd_pin(_):
 def cmd_bench(args):
     out_dir = Path(args.out) if args.out else RESULTS / "repos"
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir.parent / "environment.json").write_text(json.dumps(environment(), indent=1) + "\n")
+    (out_dir.parent / "environment.json").write_text(
+        json.dumps(environment(), indent=1) + "\n"
+    )
     if args.local:
-        targets = [(Path(p).name, Path(p).resolve(), {"category": "local"}) for p in args.local]
+        targets = [
+            (Path(p).name, Path(p).resolve(), {"category": "local"}) for p in args.local
+        ]
     else:
         repos = load_manifest()
         if args.only:
             repos = [r for r in repos if r["name"] in args.only]
         targets = []
         for repo in repos:
-            targets.append((repo["name"], None, {"category": repo["category"], "url": repo["url"], "commit": repo["commit"]}))
+            targets.append(
+                (
+                    repo["name"],
+                    None,
+                    {
+                        "category": repo["category"],
+                        "url": repo["url"],
+                        "commit": repo["commit"],
+                    },
+                )
+            )
     for index, (name, path, meta) in enumerate(targets, 1):
         dest = out_dir / f"{slug(name)}.json"
         if dest.exists() and not args.force:
@@ -331,7 +457,10 @@ def cmd_bench(args):
         print(f"[{index}/{len(targets)}] {name}", flush=True)
         if args.local:
             work = Path(tempfile.mkdtemp(prefix="rasp-eval-local-"))
-            subprocess.run(["git", "clone", "-q", "--no-hardlinks", str(path), str(work / "repo")], check=True)
+            subprocess.run(
+                ["git", "clone", "-q", "--no-hardlinks", str(path), str(work / "repo")],
+                check=True,
+            )
             path = work / "repo"
         else:
             repo = next(r for r in load_manifest() if r["name"] == name)
@@ -350,7 +479,11 @@ def cmd_bench(args):
 
 
 def dir_size(path):
-    return sum(f.stat().st_size for f in Path(path).rglob("*") if f.is_file() and not f.is_symlink())
+    return sum(
+        f.stat().st_size
+        for f in Path(path).rglob("*")
+        if f.is_file() and not f.is_symlink()
+    )
 
 
 def timed(cmd, **kwargs):
@@ -367,12 +500,23 @@ def measure_npm(tool, packages, scratch):
         work.mkdir()
         (work / "package.json").write_text('{"private":true}')
         result[f"install_{phase}_s"] = timed(
-            ["npm", "install", "--no-audit", "--no-fund", "--cache", str(cache), *(["--prefer-offline"] if phase == "cached" else []), *packages],
+            [
+                "npm",
+                "install",
+                "--no-audit",
+                "--no-fund",
+                "--cache",
+                str(cache),
+                *(["--prefer-offline"] if phase == "cached" else []),
+                *packages,
+            ],
             cwd=work,
         )
     modules = work / "node_modules"
     result["installed_bytes"] = dir_size(modules)
-    listed = subprocess.run(["npm", "ls", "--all", "--parseable"], cwd=work, capture_output=True, text=True).stdout.split()
+    listed = subprocess.run(
+        ["npm", "ls", "--all", "--parseable"], cwd=work, capture_output=True, text=True
+    ).stdout.split()
     result["dependencies"] = len(set(listed)) - 1 - len(packages)
     return result
 
@@ -386,9 +530,30 @@ def measure_pip(tool, packages, scratch):
         site = next(venv.glob("lib/python*/site-packages"))
         before_bytes = dir_size(site)
         before = {p.name for p in site.glob("*.dist-info")}
-        result[f"install_{phase}_s"] = timed([str(venv / "bin" / "pip"), "install", "-q", "--cache-dir", str(cache), *packages])
-    result["installed_bytes"] = dir_size(site) - before_bytes + sum(f.stat().st_size for f in (venv / "bin").iterdir() if f.is_file() and f.name not in ("python", "python3", "pip", "pip3") and not f.is_symlink())
-    result["dependencies"] = len({p.name for p in site.glob("*.dist-info")} - before) - len(packages)
+        result[f"install_{phase}_s"] = timed(
+            [
+                str(venv / "bin" / "pip"),
+                "install",
+                "-q",
+                "--cache-dir",
+                str(cache),
+                *packages,
+            ]
+        )
+    result["installed_bytes"] = (
+        dir_size(site)
+        - before_bytes
+        + sum(
+            f.stat().st_size
+            for f in (venv / "bin").iterdir()
+            if f.is_file()
+            and f.name not in ("python", "python3", "pip", "pip3")
+            and not f.is_symlink()
+        )
+    )
+    result["dependencies"] = len(
+        {p.name for p in site.glob("*.dist-info")} - before
+    ) - len(packages)
     return result
 
 
@@ -415,13 +580,25 @@ def cmd_toolchain(_):
     try:
         for tool, packages in JS_PACKAGES.items():
             print(f"npm {tool}", flush=True)
-            tools[tool] = {"ecosystem": "npm", "packages": packages, **measure_npm(tool, packages, scratch)}
+            tools[tool] = {
+                "ecosystem": "npm",
+                "packages": packages,
+                **measure_npm(tool, packages, scratch),
+            }
         for tool, packages in PY_PACKAGES.items():
             print(f"pip {tool}", flush=True)
-            tools[tool] = {"ecosystem": "pip", "packages": packages, **measure_pip(tool, packages, scratch)}
+            tools[tool] = {
+                "ecosystem": "pip",
+                "packages": packages,
+                **measure_pip(tool, packages, scratch),
+            }
         for tool, url in BINARY_RELEASES.items():
             print(f"binary {tool}", flush=True)
-            tools[tool] = {"ecosystem": "binary", "packages": [url], **measure_binary(tool, url, scratch)}
+            tools[tool] = {
+                "ecosystem": "binary",
+                "packages": [url],
+                **measure_binary(tool, url, scratch),
+            }
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     tools["rasp"]["installed_bytes"] = Path(rasp_binary()).stat().st_size
@@ -487,12 +664,16 @@ def ci_times(repo, toolchain):
             "cached_s": runtime + sum(toolchain[t]["install_cached_s"] for t in tools),
         }
     runtime = run_time(repo, RASP_CI)
-    out["rasp"] = None if runtime is None else {
-        "tools": ["rasp"],
-        "run_s": runtime,
-        "cold_s": runtime + toolchain["rasp"]["install_cold_s"],
-        "cached_s": runtime + toolchain["rasp"]["install_cached_s"],
-    }
+    out["rasp"] = (
+        None
+        if runtime is None
+        else {
+            "tools": ["rasp"],
+            "run_s": runtime,
+            "cold_s": runtime + toolchain["rasp"]["install_cold_s"],
+            "cached_s": runtime + toolchain["rasp"]["install_cached_s"],
+        }
+    )
     return out
 
 
@@ -532,7 +713,20 @@ def summarize(repos, toolchain):
                 if tool == "rasp" or SCOPED.get((task, tool)) in repo["commands"]:
                     continue
                 key = f"{task}:{tool}"
-                bucket = comparisons.setdefault(key, {"task": task, "tool": tool, "speedups": [], "rss_ratios": [], "slower": [], "failed_tool": 0, "failed_rasp": 0, "rasp_s": [], "tool_s": []})
+                bucket = comparisons.setdefault(
+                    key,
+                    {
+                        "task": task,
+                        "tool": tool,
+                        "speedups": [],
+                        "rss_ratios": [],
+                        "slower": [],
+                        "failed_tool": 0,
+                        "failed_rasp": 0,
+                        "rasp_s": [],
+                        "tool_s": [],
+                    },
+                )
                 if entry.get("median_s") is None:
                     bucket["failed_tool"] += 1
                     continue
@@ -549,27 +743,44 @@ def summarize(repos, toolchain):
                     bucket["slower"].append({"repo": repo["name"], "speedup": speedup})
     table = []
     for bucket in comparisons.values():
-        table.append({
-            "task": bucket["task"],
-            "tool": bucket["tool"],
-            "repos": len(bucket["speedups"]),
-            "median_speedup": median(bucket["speedups"]),
-            "geomean_speedup": geomean(bucket["speedups"]),
-            "min_speedup": min(bucket["speedups"], default=None),
-            "max_speedup": max(bucket["speedups"], default=None),
-            "total_rasp_s": sum(bucket["rasp_s"]),
-            "total_tool_s": sum(bucket["tool_s"]),
-            "median_rss_ratio": median(bucket["rss_ratios"]),
-            "rasp_slower": sorted(bucket["slower"], key=lambda s: s["speedup"]),
-            "failed_tool": bucket["failed_tool"],
-            "failed_rasp": bucket["failed_rasp"],
-        })
-    order = ["check", "fmt", "fmt-python", "lint", "lint-python", "spell", "grep", "files", "loc"]
+        table.append(
+            {
+                "task": bucket["task"],
+                "tool": bucket["tool"],
+                "repos": len(bucket["speedups"]),
+                "median_speedup": median(bucket["speedups"]),
+                "geomean_speedup": geomean(bucket["speedups"]),
+                "min_speedup": min(bucket["speedups"], default=None),
+                "max_speedup": max(bucket["speedups"], default=None),
+                "total_rasp_s": sum(bucket["rasp_s"]),
+                "total_tool_s": sum(bucket["tool_s"]),
+                "median_rss_ratio": median(bucket["rss_ratios"]),
+                "rasp_slower": sorted(bucket["slower"], key=lambda s: s["speedup"]),
+                "failed_tool": bucket["failed_tool"],
+                "failed_rasp": bucket["failed_rasp"],
+            }
+        )
+    order = [
+        "check",
+        "fmt",
+        "fmt-python",
+        "lint",
+        "lint-python",
+        "spell",
+        "grep",
+        "files",
+        "loc",
+    ]
     table.sort(key=lambda row: (order.index(row["task"]), row["tool"]))
     replaced = [t for t in toolchain if t not in ("rasp", "knip")]
     ci = {}
     for stack in [*STACKS, "rasp"]:
-        rows = [repo["ci"][stack] for repo in repos if repo["ci"].get(stack) and all(repo["ci"].get(s) for s in [*STACKS, "rasp"])]
+        rows = [
+            repo["ci"][stack]
+            for repo in repos
+            if repo["ci"].get(stack)
+            and all(repo["ci"].get(s) for s in [*STACKS, "rasp"])
+        ]
         ci[stack] = {
             "repos": len(rows),
             "median_cold_s": median([r["cold_s"] for r in rows]),
@@ -584,14 +795,25 @@ def summarize(repos, toolchain):
         for task, tools in repo["commands"].items():
             entry = tools.get("rasp", {})
             if entry.get("status") not in (None, "ok"):
-                rasp_failures.setdefault(task, []).append({"repo": repo["name"], "status": entry["status"], "exit": entry.get("exit"), "stderr": entry.get("stderr", "")[-200:]})
+                rasp_failures.setdefault(task, []).append(
+                    {
+                        "repo": repo["name"],
+                        "status": entry["status"],
+                        "exit": entry.get("exit"),
+                        "stderr": entry.get("stderr", "")[-200:],
+                    }
+                )
     return {
         "repo_count": len(repos),
         "comparisons": table,
         "toolchain": {
             "tools": toolchain,
-            "replaced_bytes": sum(toolchain[t]["installed_bytes"] or 0 for t in replaced),
-            "replaced_dependencies": sum(toolchain[t]["dependencies"] for t in replaced),
+            "replaced_bytes": sum(
+                toolchain[t]["installed_bytes"] or 0 for t in replaced
+            ),
+            "replaced_dependencies": sum(
+                toolchain[t]["dependencies"] for t in replaced
+            ),
             "replaced_tools": replaced,
             "rasp_bytes": toolchain["rasp"]["installed_bytes"],
         },
@@ -634,7 +856,13 @@ def verdict(speedup):
 
 def startup():
     rows = {}
-    for name, cmd in {"rasp": [rasp_binary(), "--version"], "rg": ["rg", "--version"], "fd": ["fd", "--version"], "tokei": ["tokei", "--version"], "typos": ["typos", "--version"]}.items():
+    for name, cmd in {
+        "rasp": [rasp_binary(), "--version"],
+        "rg": ["rg", "--version"],
+        "fd": ["fd", "--version"],
+        "tokei": ["tokei", "--version"],
+        "typos": ["typos", "--version"],
+    }.items():
         rows[name] = hyperfine(cmd, Path.cwd(), 0)["median_s"]
     return rows
 
@@ -645,9 +873,13 @@ def render_markdown(summary, repos, title, intro, env):
     for row in summary["comparisons"]:
         if row["repos"]:
             slower = len(row["rasp_slower"])
-            lines.append(f"- `rasp {label(row['task'])}` vs {row['tool']}: {verdict(row['median_speedup'])} at the median over {row['repos']} repos (geomean {fmt_x(row['geomean_speedup'])}); rasp slower on {slower} of them.")
+            lines.append(
+                f"- `rasp {label(row['task'])}` vs {row['tool']}: {verdict(row['median_speedup'])} at the median over {row['repos']} repos (geomean {fmt_x(row['geomean_speedup'])}); rasp slower on {slower} of them."
+            )
     check_times = [r["commands"]["check"]["rasp"].get("median_s") for r in repos]
-    lines.append(f"- `rasp check` (native policy rules, nothing comparable to time it against): median {fmt_s(median(check_times))}, slowest {fmt_s(max([t for t in check_times if t is not None], default=None))}.")
+    lines.append(
+        f"- `rasp check` (native policy rules, nothing comparable to time it against): median {fmt_s(median(check_times))}, slowest {fmt_s(max([t for t in check_times if t is not None], default=None))}."
+    )
     tc = summary["toolchain"]
     lines += [
         f"- Toolchain: {len(tc['replaced_tools'])} replaced tools take {fmt_mb(tc['replaced_bytes'])} with {tc['replaced_dependencies']} transitive dependencies; rasp is one {fmt_mb(tc['rasp_bytes'])} binary with none.",
@@ -655,7 +887,11 @@ def render_markdown(summary, repos, title, intro, env):
         "",
         "## Speed by command",
         "",
-        "Startup alone (`--version`, median): " + ", ".join(f"{name} {fmt_s(value)}" for name, value in env["startup_s"].items()) + ". Process start is not the gap, but `rasp grep` and `rasp files` still carry a fixed cost of tens of milliseconds per run even on tiny repos (in an empty directory `rasp files` ranged from 14 ms to 91 ms across runs), which dominates against rg and fd, which finish in a few milliseconds.",
+        "Startup alone (`--version`, median): "
+        + ", ".join(
+            f"{name} {fmt_s(value)}" for name, value in env["startup_s"].items()
+        )
+        + ". Process start is not the gap, but `rasp grep` and `rasp files` still carry a fixed cost of tens of milliseconds per run even on tiny repos (in an empty directory `rasp files` ranged from 14 ms to 91 ms across runs), which dominates against rg and fd, which finish in a few milliseconds.",
         "",
         "Speedup is the replaced tool's median wall time divided by rasp's on the same repo; below 1x means rasp was slower. RSS ratio is the tool's peak RSS divided by rasp's.",
         "",
@@ -668,35 +904,105 @@ def render_markdown(summary, repos, title, intro, env):
             f"{fmt_x(row['min_speedup'])} to {fmt_x(row['max_speedup'])} | {fmt_s(row['total_rasp_s'])} | {fmt_s(row['total_tool_s'])} | "
             f"{fmt_x(row['median_rss_ratio'])} | {len(row['rasp_slower'])} | {row['failed_tool']} | {row['failed_rasp']} |"
         )
-    skipped = [(repo["name"], task, reason) for repo in repos for task, reason in repo.get("skipped", {}).items()]
+    skipped = [
+        (repo["name"], task, reason)
+        for repo in repos
+        for task, reason in repo.get("skipped", {}).items()
+    ]
     if skipped:
-        lines += ["", "Skipped comparisons: " + "; ".join(f"`rasp {label(task)}` on {name} ({reason})" for name, task, reason in skipped) + "."]
+        lines += [
+            "",
+            "Skipped comparisons: "
+            + "; ".join(
+                f"`rasp {label(task)}` on {name} ({reason})"
+                for name, task, reason in skipped
+            )
+            + ".",
+        ]
     slow_rows = [(row, s) for row in summary["comparisons"] for s in row["rasp_slower"]]
     if slow_rows:
-        lines += ["", "## Where rasp is slower", "", "| Command | Compared with | Repo | Speedup |", "| --- | --- | --- | --- |"]
+        lines += [
+            "",
+            "## Where rasp is slower",
+            "",
+            "| Command | Compared with | Repo | Speedup |",
+            "| --- | --- | --- | --- |",
+        ]
         for row, s in sorted(slow_rows, key=lambda item: item[1]["speedup"])[:60]:
-            lines.append(f"| `rasp {label(row['task'])}` | {row['tool']} | {s['repo']} | {fmt_x(s['speedup'])} |")
+            lines.append(
+                f"| `rasp {label(row['task'])}` | {row['tool']} | {s['repo']} | {fmt_x(s['speedup'])} |"
+            )
         if len(slow_rows) > 60:
             lines.append(f"| ... | | {len(slow_rows) - 60} more in results JSON | |")
-    lines += ["", "## Toolchain size", "", "| Tool | Source | Installed size | Transitive dependencies | Cold install | Cached install |", "| --- | --- | --- | --- | --- | --- |"]
+    lines += [
+        "",
+        "## Toolchain size",
+        "",
+        "| Tool | Source | Installed size | Transitive dependencies | Cold install | Cached install |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
     for tool, data in tc["tools"].items():
-        lines.append(f"| {tool} | {data['ecosystem']} | {fmt_mb(data['installed_bytes'])} | {data['dependencies']} | {fmt_s(data['install_cold_s'])} | {fmt_s(data['install_cached_s'])} |")
-    lines += ["", "npm and pip packages are installed into a fresh directory or virtualenv; dependencies are the transitive packages beyond the tool itself. Binaries are the musl release tarballs from GitHub (tokei 12.1.2, the newest tokei release with binaries). rasp's install times download the latest published release, while its installed size is the binary benchmarked here. knip is listed for reference only: this run predates `rasp deadcode`, so knip is not counted as replaced."]
-    lines += ["", "## Simulated CI", "", "Each setup installs its tools (cold: empty package cache; cached: warm cache) and then runs format check, lint and spell check, plus `rasp check` for rasp. Classic is prettier, eslint, black, flake8 and typos; modern is biome, oxlint, ruff and typos; each repo only installs and runs the tools for the languages it contains. Only repos where every setup completed are counted.", "", "| Setup | Repos | Median cold | Median cached | Median run only | Total cold | Total cached |", "| --- | --- | --- | --- | --- | --- | --- |"]
+        lines.append(
+            f"| {tool} | {data['ecosystem']} | {fmt_mb(data['installed_bytes'])} | {data['dependencies']} | {fmt_s(data['install_cold_s'])} | {fmt_s(data['install_cached_s'])} |"
+        )
+    lines += [
+        "",
+        "npm and pip packages are installed into a fresh directory or virtualenv; dependencies are the transitive packages beyond the tool itself. Binaries are the musl release tarballs from GitHub (tokei 12.1.2, the newest tokei release with binaries). rasp's install times download the latest published release, while its installed size is the binary benchmarked here. knip is listed for reference only: this run predates `rasp deadcode`, so knip is not counted as replaced.",
+    ]
+    lines += [
+        "",
+        "## Simulated CI",
+        "",
+        "Each setup installs its tools (cold: empty package cache; cached: warm cache) and then runs format check, lint and spell check, plus `rasp check` for rasp. Classic is prettier, eslint, black, flake8 and typos; modern is biome, oxlint, ruff and typos; each repo only installs and runs the tools for the languages it contains. Only repos where every setup completed are counted.",
+        "",
+        "| Setup | Repos | Median cold | Median cached | Median run only | Total cold | Total cached |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
     for stack, data in summary["ci"].items():
-        lines.append(f"| {stack} | {data['repos']} | {fmt_s(data['median_cold_s'])} | {fmt_s(data['median_cached_s'])} | {fmt_s(data['median_run_s'])} | {fmt_s(data['total_cold_s'])} | {fmt_s(data['total_cached_s'])} |")
+        lines.append(
+            f"| {stack} | {data['repos']} | {fmt_s(data['median_cold_s'])} | {fmt_s(data['median_cached_s'])} | {fmt_s(data['median_run_s'])} | {fmt_s(data['total_cold_s'])} | {fmt_s(data['total_cached_s'])} |"
+        )
     if summary["rasp_failures"]:
-        lines += ["", "## rasp errors", "", "Runs where rasp exited with an error or timed out; these repos are left out of that command's comparisons.", "", "| Command | Repo | Status | Exit | Last stderr line |", "| --- | --- | --- | --- | --- |"]
+        lines += [
+            "",
+            "## rasp errors",
+            "",
+            "Runs where rasp exited with an error or timed out; these repos are left out of that command's comparisons.",
+            "",
+            "| Command | Repo | Status | Exit | Last stderr line |",
+            "| --- | --- | --- | --- | --- |",
+        ]
         for task, items in summary["rasp_failures"].items():
             for item in items:
-                last = next((line for line in reversed(item["stderr"].splitlines()) if line.strip()), "")
-                lines.append(f"| `rasp {label(task)}` | {item['repo']} | {item['status']} | {item['exit']} | {last.replace('|', '/')[:120]} |")
-    lines += ["", "## Per repo", "", "Median wall time per command; the replaced tool shown is the fastest that completed.", "", "| Repo | Category | Code lines | Configs | check | fmt rasp | fmt best other | lint rasp | lint best other | spell rasp / typos | grep rasp / rg | files rasp / fd | loc rasp / tokei | CI cold classic / modern / rasp |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+                last = next(
+                    (
+                        line
+                        for line in reversed(item["stderr"].splitlines())
+                        if line.strip()
+                    ),
+                    "",
+                )
+                lines.append(
+                    f"| `rasp {label(task)}` | {item['repo']} | {item['status']} | {item['exit']} | {last.replace('|', '/')[:120]} |"
+                )
+    lines += [
+        "",
+        "## Per repo",
+        "",
+        "Median wall time per command; the replaced tool shown is the fastest that completed.",
+        "",
+        "| Repo | Category | Code lines | Configs | check | fmt rasp | fmt best other | lint rasp | lint best other | spell rasp / typos | grep rasp / rg | files rasp / fd | loc rasp / tokei | CI cold classic / modern / rasp |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
     for repo in repos:
         c = repo["commands"]
 
         def best(task):
-            others = [(t, e["median_s"]) for t, e in c.get(task, {}).items() if t != "rasp" and e.get("median_s") is not None]
+            others = [
+                (t, e["median_s"])
+                for t, e in c.get(task, {}).items()
+                if t != "rasp" and e.get("median_s") is not None
+            ]
             if not others:
                 return "n/a"
             tool, value = min(others, key=lambda o: o[1])
@@ -706,8 +1012,15 @@ def render_markdown(summary, repos, title, intro, env):
             return f"{fmt_s(c[task]['rasp'].get('median_s'))} / {fmt_s(c[task].get(other, {}).get('median_s'))}"
 
         ci = repo["ci"]
-        cold = " / ".join(fmt_s(ci[s]["cold_s"]) if ci.get(s) else "n/a" for s in ["classic", "modern", "rasp"])
-        name = f"[{repo['name']}]({repo['url']}/tree/{repo['commit']})" if repo.get("url") else repo["name"]
+        cold = " / ".join(
+            fmt_s(ci[s]["cold_s"]) if ci.get(s) else "n/a"
+            for s in ["classic", "modern", "rasp"]
+        )
+        name = (
+            f"[{repo['name']}]({repo['url']}/tree/{repo['commit']})"
+            if repo.get("url")
+            else repo["name"]
+        )
         lines.append(
             f"| {name} | {repo['category']} | {repo['code_lines']:,} | {sum(len(v) for v in repo['config_files'].values())} | {fmt_s(c['check']['rasp'].get('median_s'))} | "
             f"{fmt_s(c['fmt']['rasp'].get('median_s'))} | {best('fmt')} | {fmt_s(c['lint']['rasp'].get('median_s'))} | {best('lint')} | "
@@ -717,16 +1030,32 @@ def render_markdown(summary, repos, title, intro, env):
 
 
 def environment():
-    cpu = next((line.split(":", 1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines() if line.startswith("model name")), "unknown")
+    cpu = next(
+        (
+            line.split(":", 1)[1].strip()
+            for line in Path("/proc/cpuinfo").read_text().splitlines()
+            if line.startswith("model name")
+        ),
+        "unknown",
+    )
     mem = int(Path("/proc/meminfo").read_text().split()[1]) // 1024 // 1024
     rasp_version = sh([rasp_binary(), "--version"], check=False).stdout.strip()
-    return {"cpu": cpu, "cores": os.cpu_count(), "memory_gb": mem, "rasp": rasp_version, "hyperfine": sh(["hyperfine", "--version"]).stdout.strip(), "startup_s": startup()}
+    return {
+        "cpu": cpu,
+        "cores": os.cpu_count(),
+        "memory_gb": mem,
+        "rasp": rasp_version,
+        "hyperfine": sh(["hyperfine", "--version"]).stdout.strip(),
+        "startup_s": startup(),
+    }
 
 
 def cmd_report(args):
     toolchain = json.loads((RESULTS / "toolchain.json").read_text())
     source = Path(args.results) if args.results else RESULTS / "repos"
-    repos = [normalize(json.loads(p.read_text())) for p in sorted(source.glob("*.json"))]
+    repos = [
+        normalize(json.loads(p.read_text())) for p in sorted(source.glob("*.json"))
+    ]
     summary = summarize(repos, toolchain)
     env = json.loads((source.parent / "environment.json").read_text())
     intro = [
@@ -737,19 +1066,49 @@ def cmd_report(args):
         "Regenerate with `python3 eval/run.py toolchain && python3 eval/run.py bench && python3 eval/run.py report`.",
     ]
     if args.local:
-        markdown = render_markdown(summary, repos, "rasp on local repositories", intro[:1], env)
+        markdown = render_markdown(
+            summary, repos, "rasp on local repositories", intro[:1], env
+        )
         Path(args.local).write_text(markdown)
         return
-    (RESULTS / "summary.json").write_text(json.dumps({"environment": env, **summary}, indent=1) + "\n")
-    (ROOT / "REPORT.md").write_text(render_markdown(summary, repos, "rasp real-world evaluation", env=env, intro=[f"rasp against the tools it replaces on {len(repos)} popular public repositories pinned in `eval/repos.toml`.", "", *intro]))
+    (RESULTS / "summary.json").write_text(
+        json.dumps({"environment": env, **summary}, indent=1) + "\n"
+    )
+    (ROOT / "REPORT.md").write_text(
+        render_markdown(
+            summary,
+            repos,
+            "rasp real-world evaluation",
+            env=env,
+            intro=[
+                f"rasp against the tools it replaces on {len(repos)} popular public repositories pinned in `eval/repos.toml`.",
+                "",
+                *intro,
+            ],
+        )
+    )
     site_data = {
         "environment": env,
         "summary": {k: v for k, v in summary.items() if k != "rasp_failures"},
         "repos": [
             {
-                "name": r["name"], "url": r.get("url"), "commit": r.get("commit"), "category": r["category"], "code_lines": r["code_lines"],
+                "name": r["name"],
+                "url": r.get("url"),
+                "commit": r.get("commit"),
+                "category": r["category"],
+                "code_lines": r["code_lines"],
                 "configs": sum(len(v) for v in r["config_files"].values()),
-                "commands": {task: {tool: {"median_s": e.get("median_s"), "rss_mb": e.get("rss_mb"), "status": e["status"]} for tool, e in tools.items()} for task, tools in r["commands"].items()},
+                "commands": {
+                    task: {
+                        tool: {
+                            "median_s": e.get("median_s"),
+                            "rss_mb": e.get("rss_mb"),
+                            "status": e["status"],
+                        }
+                        for tool, e in tools.items()
+                    }
+                    for task, tools in r["commands"].items()
+                },
                 "ci": r["ci"],
             }
             for r in repos
@@ -760,21 +1119,50 @@ def cmd_report(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Real-world evaluation of rasp against the tools it replaces")
+    parser = argparse.ArgumentParser(
+        description="Real-world evaluation of rasp against the tools it replaces"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("pin", help="Repin every repo in repos.toml to its current default branch head")
-    bench = sub.add_parser("bench", help="Clone each pinned repo and benchmark rasp against the replaced tools")
+    sub.add_parser(
+        "pin", help="Repin every repo in repos.toml to its current default branch head"
+    )
+    bench = sub.add_parser(
+        "bench",
+        help="Clone each pinned repo and benchmark rasp against the replaced tools",
+    )
     bench.add_argument("--only", nargs="*", help="Only these repo names")
-    bench.add_argument("--force", action="store_true", help="Rerun repos that already have results")
-    bench.add_argument("--local", nargs="*", help="Benchmark local repositories through a temporary clone")
+    bench.add_argument(
+        "--force", action="store_true", help="Rerun repos that already have results"
+    )
+    bench.add_argument(
+        "--local",
+        nargs="*",
+        help="Benchmark local repositories through a temporary clone",
+    )
     bench.add_argument("--out", help="Results directory")
-    bench.add_argument("--keep", action="store_true", help="Keep clones in the cache after benchmarking")
-    sub.add_parser("toolchain", help="Measure install size, dependencies and install time of each tool")
-    report = sub.add_parser("report", help="Write REPORT.md, results/summary.json and the site data")
+    bench.add_argument(
+        "--keep",
+        action="store_true",
+        help="Keep clones in the cache after benchmarking",
+    )
+    sub.add_parser(
+        "toolchain",
+        help="Measure install size, dependencies and install time of each tool",
+    )
+    report = sub.add_parser(
+        "report", help="Write REPORT.md, results/summary.json and the site data"
+    )
     report.add_argument("--results", help="Results directory")
-    report.add_argument("--local", help="Write a local-only markdown report to this path instead")
+    report.add_argument(
+        "--local", help="Write a local-only markdown report to this path instead"
+    )
     args = parser.parse_args()
-    {"pin": cmd_pin, "bench": cmd_bench, "toolchain": cmd_toolchain, "report": cmd_report}[args.command](args)
+    {
+        "pin": cmd_pin,
+        "bench": cmd_bench,
+        "toolchain": cmd_toolchain,
+        "report": cmd_report,
+    }[args.command](args)
 
 
 if __name__ == "__main__":

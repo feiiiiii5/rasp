@@ -51,7 +51,9 @@ function metricRow(lhr: Result): string[] {
 function boundedCell(value: unknown): string {
   const text = String(value ?? "");
   return cell(
-    text.length > 600 ? `${text.slice(0, 600)} [${text.length - 600} characters omitted]` : text,
+    text.length > 600
+      ? `${text.slice(0, 600)} [${text.length - 600} characters omitted]`
+      : text,
   );
 }
 
@@ -64,17 +66,21 @@ function auditLines(lhr: Result): string[] {
         ? ""
         : `; numeric ${audit.numericValue} ${cell(audit.numericUnit ?? "")}`;
     const detail = audit.displayValue ? `: ${cell(audit.displayValue)}` : "";
-    const auditScore = audit.score === null ? audit.scoreDisplayMode : `score ${audit.score * 100}`;
+    const auditScore =
+      audit.score === null
+        ? audit.scoreDisplayMode
+        : `score ${audit.score * 100}`;
     lines.push(
       `- **${cell(audit.title)}** (${cell(audit.id)}; ${cell(auditScore)}${numeric})${detail}`,
     );
-    const memberships = Object.entries(lhr.categories).flatMap(([id, category]) =>
-      category.auditRefs
-        .filter((reference) => reference.id === audit.id)
-        .map(
-          (reference) =>
-            `${cell(id)}: ${reference.weight ?? "not recorded"}${reference.group ? ` (${cell(reference.group)})` : ""}`,
-        ),
+    const memberships = Object.entries(lhr.categories).flatMap(
+      ([id, category]) =>
+        category.auditRefs
+          .filter((reference) => reference.id === audit.id)
+          .map(
+            (reference) =>
+              `${cell(id)}: ${reference.weight ?? "not recorded"}${reference.group ? ` (${cell(reference.group)})` : ""}`,
+          ),
     );
     if (memberships.length > 0) {
       lines.push(`  - Category weights: ${memberships.join("; ")}`);
@@ -100,7 +106,10 @@ function auditLines(lhr: Result): string[] {
     if (savings) {
       lines.push(
         `  - Metric savings: ${Object.entries(savings)
-          .map(([metric, value]) => `${cell(metric)}: ${value}${metric === "CLS" ? "" : " ms"}`)
+          .map(
+            ([metric, value]) =>
+              `${cell(metric)}: ${value}${metric === "CLS" ? "" : " ms"}`,
+          )
           .join("; ")}`,
       );
     }
@@ -109,15 +118,22 @@ function auditLines(lhr: Result): string[] {
       lines.push(`  - ${boundedCell(item)}`);
     }
     if (items.length > 12) {
-      lines.push(`  - ${items.length - 12} detail rows omitted; see full JSON.`);
+      lines.push(
+        `  - ${items.length - 12} detail rows omitted; see full JSON.`,
+      );
     }
   };
   for (const category of categories) {
-    const audits = failingAudits(lhr, category).filter((audit) => !shown.has(audit.id));
+    const audits = failingAudits(lhr, category).filter(
+      (audit) => !shown.has(audit.id),
+    );
     if (audits.length === 0) {
       continue;
     }
-    lines.push(`### ${categoryOf(lhr, category).title}: non-perfect audits`, "");
+    lines.push(
+      `### ${categoryOf(lhr, category).title}: non-perfect audits`,
+      "",
+    );
     for (const audit of audits.slice(0, 30)) {
       render(audit);
       shown.add(audit.id);
@@ -127,7 +143,9 @@ function auditLines(lhr: Result): string[] {
     }
     lines.push("");
   }
-  const diagnostics = diagnosticAudits(lhr).filter((audit) => !shown.has(audit.id));
+  const diagnostics = diagnosticAudits(lhr).filter(
+    (audit) => !shown.has(audit.id),
+  );
   if (diagnostics.length > 0) {
     lines.push(
       "### Diagnostics, warnings and errors",
@@ -139,7 +157,9 @@ function auditLines(lhr: Result): string[] {
       render(audit);
     }
     if (diagnostics.length > 30) {
-      lines.push(`- ${diagnostics.length - 30} diagnostics omitted; see full JSON.`);
+      lines.push(
+        `- ${diagnostics.length - 30} diagnostics omitted; see full JSON.`,
+      );
     }
     lines.push("");
   }
@@ -169,7 +189,11 @@ function contextLines(lhr: Result, formFactor: FormFactor): string[] {
   ];
 }
 
-export function pageReport(domain: string, route: string, pageRuns: readonly PageRun[]): string {
+export function pageReport(
+  domain: string,
+  route: string,
+  pageRuns: readonly PageRun[],
+): string {
   const lines = [
     `# Lighthouse: \`${domain}${route}\``,
     "",
@@ -188,7 +212,10 @@ export function pageReport(domain: string, route: string, pageRuns: readonly Pag
       lines.push(`Run warning: ${boundedCell(warning)}`, "");
     }
     if ((lhr.runWarnings?.length ?? 0) > 20) {
-      lines.push(`${(lhr.runWarnings?.length ?? 0) - 20} run warnings omitted; see full JSON.`, "");
+      lines.push(
+        `${(lhr.runWarnings?.length ?? 0) - 20} run warnings omitted; see full JSON.`,
+        "",
+      );
     }
     if (lhr.runtimeError) {
       lines.push(
@@ -220,7 +247,10 @@ export function pageReport(domain: string, route: string, pageRuns: readonly Pag
   return `${lines.join("\n").trimEnd()}\n`;
 }
 
-function commonIssues(results: readonly PageResult[], formFactor: FormFactor): string[] {
+function commonIssues(
+  results: readonly PageResult[],
+  formFactor: FormFactor,
+): string[] {
   const counts = new Map<string, { title: string; pages: number }>();
   for (const { runs } of results) {
     const run = runs.find((candidate) => candidate.formFactor === formFactor);
@@ -231,22 +261,35 @@ function commonIssues(results: readonly PageResult[], formFactor: FormFactor): s
           continue;
         }
         counted.add(failing.id);
-        const entry = counts.get(failing.id) ?? { title: failing.title, pages: 0 };
+        const entry = counts.get(failing.id) ?? {
+          title: failing.title,
+          pages: 0,
+        };
         entry.pages += 1;
         counts.set(failing.id, entry);
       }
     }
   }
-  const common = [...counts.values()].sort((left, right) => right.pages - left.pages);
+  const common = [...counts.values()].sort(
+    (left, right) => right.pages - left.pages,
+  );
   return common.length === 0
     ? ["No non-perfect scored audits."]
-    : common.map(({ title, pages }) => `- ${cell(title)}: ${pages} of ${results.length} pages`);
+    : common.map(
+        ({ title, pages }) =>
+          `- ${cell(title)}: ${pages} of ${results.length} pages`,
+      );
 }
 
-function warningFrequency(results: readonly PageResult[], formFactor: FormFactor): string[] {
+function warningFrequency(
+  results: readonly PageResult[],
+  formFactor: FormFactor,
+): string[] {
   const counts = new Map<string, number>();
   for (const { runs } of results) {
-    const lhr = runs.find((candidate) => candidate.formFactor === formFactor)?.lhr;
+    const lhr = runs.find(
+      (candidate) => candidate.formFactor === formFactor,
+    )?.lhr;
     if (!lhr) {
       continue;
     }
@@ -255,7 +298,11 @@ function warningFrequency(results: readonly PageResult[], formFactor: FormFactor
       warnings.add(`Runtime error: ${lhr.runtimeError.code}`);
     }
     for (const audit of diagnosticAudits(lhr)) {
-      if (audit.warnings?.length || audit.errorMessage || audit.scoreDisplayMode === "error") {
+      if (
+        audit.warnings?.length ||
+        audit.errorMessage ||
+        audit.scoreDisplayMode === "error"
+      ) {
         warnings.add(`${audit.id}: ${audit.title}`);
       }
     }
@@ -263,22 +310,37 @@ function warningFrequency(results: readonly PageResult[], formFactor: FormFactor
       counts.set(warning, (counts.get(warning) ?? 0) + 1);
     }
   }
-  const entries = [...counts.entries()].sort((left, right) => right[1] - left[1]);
+  const entries = [...counts.entries()].sort(
+    (left, right) => right[1] - left[1],
+  );
   if (entries.length === 0) {
     return ["No recorded warnings or errors."];
   }
   const lines = entries
     .slice(0, 20)
-    .map(([warning, count]) => `- ${cell(warning)}: ${count} of ${results.length} pages`);
+    .map(
+      ([warning, count]) =>
+        `- ${cell(warning)}: ${count} of ${results.length} pages`,
+    );
   if (entries.length > 20) {
-    lines.push(`- ${entries.length - 20} warning groups omitted; see research.json.`);
+    lines.push(
+      `- ${entries.length - 20} warning groups omitted; see research.json.`,
+    );
   }
   return lines;
 }
 
-function siteSummary(section: SiteSection, formFactors: readonly FormFactor[]): string[] {
+function siteSummary(
+  section: SiteSection,
+  formFactors: readonly FormFactor[],
+): string[] {
   const { domain, origin, results } = section;
-  const lines = [`## ${domain}`, "", `Audited ${results.length} pages at ${origin}.`, ""];
+  const lines = [
+    `## ${domain}`,
+    "",
+    `Audited ${results.length} pages at ${origin}.`,
+    "",
+  ];
   for (const formFactor of formFactors) {
     lines.push(
       `### ${domain} ${formFactor}`,
@@ -289,7 +351,9 @@ function siteSummary(section: SiteSection, formFactors: readonly FormFactor[]): 
     for (const { route, runs } of results) {
       const run = runs.find((candidate) => candidate.formFactor === formFactor);
       const cells = run ? [...scoreRow(run.lhr), ...metricRow(run.lhr)] : [];
-      lines.push(`| [\`${route}\`](pages/${domain}/${slug(route)}.md) | ${cells.join(" | ")} |`);
+      lines.push(
+        `| [\`${route}\`](pages/${domain}/${slug(route)}.md) | ${cells.join(" | ")} |`,
+      );
     }
     lines.push(
       "",
@@ -312,7 +376,9 @@ export function summaryReport(
   sections: readonly SiteSection[],
   formFactors: readonly FormFactor[],
 ): string {
-  const commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
+  const commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
   const lines = [
     `# Lighthouse report ${runId}`,
     "",
@@ -333,9 +399,13 @@ function readRunRecord(path: string): RunRecord {
 export function runIndex(reportsDirectory: string): string {
   const entries = readdirSync(reportsDirectory, { withFileTypes: true })
     .filter(
-      (entry) => entry.isDirectory() && existsSync(join(reportsDirectory, entry.name, "run.json")),
+      (entry) =>
+        entry.isDirectory() &&
+        existsSync(join(reportsDirectory, entry.name, "run.json")),
     )
-    .map((entry) => readRunRecord(join(reportsDirectory, entry.name, "run.json")))
+    .map((entry) =>
+      readRunRecord(join(reportsDirectory, entry.name, "run.json")),
+    )
     .toSorted((left, right) => right.id.localeCompare(left.id));
   const lines = [
     "# Lighthouse reports",

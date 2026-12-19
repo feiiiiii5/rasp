@@ -1,40 +1,126 @@
 ---
 import { installOptions } from "../data/install";
 ---
+
 <div class="install">
   {installOptions.map((option, index) => (
-    <input type="radio" name="install" id={`install-${option.id}`} checked={index === 0} class="visually-hidden" />
+    <input
+      type="radio"
+      name="install"
+      id={`install-${option.id}`}
+      checked={index === 0}
+      class="visually-hidden"
+    />
   ))}
   <div class="install-tabs" role="presentation">
     {installOptions.map((option) => (
-      <label for={`install-${option.id}`} class={`tab tab-${option.id}`}>{option.label}{option.coming && <span class="soon">soon</span>}</label>
+      <label for={`install-${option.id}`} class={`tab tab-${option.id}`}>
+        {option.label}
+        {option.coming && <span class="soon">soon</span>}
+      </label>
     ))}
   </div>
   {installOptions.map((option) => (
     <div class={`install-cmd cmd-${option.id}`}>
-      <code><span class="dollar">$ </span>{option.command}</code>
-      {option.coming ? <span class="badge coming">coming</span> : <button type="button" class="copy" data-copy={option.command} aria-label={`Copy ${option.label} install command`}>Copy</button>}
+      <code>
+        <span class="dollar">$ </span>
+        {option.command}
+      </code>
+      {option.coming ? (
+        <span class="badge coming">coming</span>
+      ) : (
+        <button
+          type="button"
+          class="copy"
+          data-copy={option.command}
+          aria-label={`Copy ${option.label} install command`}
+        >
+          Copy
+        </button>
+      )}
     </div>
   ))}
 </div>
 
 <style is:global>
-  .install { max-width: 620px; text-align: left; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--bg); overflow: hidden; }
-  .install-tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); padding: 0 6px; background: var(--bg-2); }
-  .install-tabs::-webkit-scrollbar { display: none; }
-  .install .tab {
-    font-size: 13px; color: var(--muted); padding: 10px 10px; cursor: pointer; white-space: nowrap;
-    border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; gap: 5px; align-items: center;
+  .install {
+    max-width: 620px;
+    text-align: left;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--bg);
+    overflow: hidden;
   }
-  .install .tab:hover { color: var(--text); }
-  .install .soon { font-size: 10px; color: var(--faint); }
-  .install-cmd { display: none; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; font-size: 13px; }
-  .install-cmd code { background: none; border: 0; padding: 0; font-size: 13px; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-  .install .dollar { color: var(--faint); user-select: none; }
-  #install-curl:checked ~ .cmd-curl, #install-powershell:checked ~ .cmd-powershell, #install-brew:checked ~ .cmd-brew,
-  #install-npm:checked ~ .cmd-npm, #install-cargo:checked ~ .cmd-cargo, #install-pypi:checked ~ .cmd-pypi { display: flex; }
-  #install-curl:checked ~ .install-tabs .tab-curl, #install-powershell:checked ~ .install-tabs .tab-powershell,
-  #install-brew:checked ~ .install-tabs .tab-brew, #install-npm:checked ~ .install-tabs .tab-npm,
-  #install-cargo:checked ~ .install-tabs .tab-cargo, #install-pypi:checked ~ .install-tabs .tab-pypi { color: var(--text); border-bottom-color: var(--text); }
-  .install:has(input:focus-visible) .install-tabs { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .install-tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--line);
+    padding: 0 6px;
+    background: var(--bg-2);
+  }
+  .install-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .install .tab {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 10px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .install .tab:hover {
+    color: var(--text);
+  }
+  .install .soon {
+    font-size: 10px;
+    color: var(--faint);
+  }
+  .install-cmd {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    font-size: 13px;
+  }
+  .install-cmd code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 13px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .install .dollar {
+    color: var(--faint);
+    user-select: none;
+  }
+  #install-curl:checked ~ .cmd-curl,
+  #install-powershell:checked ~ .cmd-powershell,
+  #install-brew:checked ~ .cmd-brew,
+  #install-npm:checked ~ .cmd-npm,
+  #install-cargo:checked ~ .cmd-cargo,
+  #install-pypi:checked ~ .cmd-pypi {
+    display: flex;
+  }
+  #install-curl:checked ~ .install-tabs .tab-curl,
+  #install-powershell:checked ~ .install-tabs .tab-powershell,
+  #install-brew:checked ~ .install-tabs .tab-brew,
+  #install-npm:checked ~ .install-tabs .tab-npm,
+  #install-cargo:checked ~ .install-tabs .tab-cargo,
+  #install-pypi:checked ~ .install-tabs .tab-pypi {
+    color: var(--text);
+    border-bottom-color: var(--text);
+  }
+  .install:has(input:focus-visible) .install-tabs {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+  }
 </style>

@@ -22,24 +22,94 @@ const guide: CommandGuide = {
           table: {
             head: ["Files", "Linter", "Source", "Rule names"],
             rows: [
-              ["Python", "ruff 0.17.7", "compiled in", "ruff's codes, such as `F401`"],
-              ["JS, TS, JSX, TSX, Vue, Svelte, Astro", "oxlint 1.98.0", "compiled in", "oxlint's names, such as `eslint(no-debugger)`"],
+              [
+                "Python",
+                "ruff 0.17.7",
+                "compiled in",
+                "ruff's codes, such as `F401`",
+              ],
+              [
+                "JS, TS, JSX, TSX, Vue, Svelte, Astro",
+                "oxlint 1.98.0",
+                "compiled in",
+                "oxlint's names, such as `eslint(no-debugger)`",
+              ],
               ["SQL", "sqruff 0.44.0", "compiled in", "`sqruff/LT01`"],
               ["Shell", "ShellCheck 0.12.0", "managed", "`shellcheck/SC2086`"],
-              ["Dockerfile, Containerfile", "hadolint 2.16.1", "managed", "`hadolint/DL3008`"],
-              ["`.github/workflows/*.yml`", "actionlint 1.7.12, with the managed ShellCheck", "managed", "`actionlint/expression`"],
-              ["Markdown links", "lychee 0.24.2", "managed", "`links/missing-file`, `links/missing-fragment`, `links/broken`"],
-              ["Terraform", "tflint 0.66.0", "managed", "`tflint/terraform_required_version`"],
-              ["C, C++", "clang-tidy 23.1.7", "managed", "`clang-tidy/bugprone-sizeof-expression`"],
-              ["Java", "Checkstyle 14.5.0, or PMD 7.30.0", "managed, runs on your Java", "`checkstyle/WhitespaceAround`, `pmd/UnnecessaryImport`"],
-              ["Kotlin", "ktlint 2.0.0", "managed, runs on your Java", "`ktlint/standard/indent`"],
-              ["Protocol Buffers", "buf lint 1.76.0", "managed", "`buf/PACKAGE_DEFINED`"],
+              [
+                "Dockerfile, Containerfile",
+                "hadolint 2.16.1",
+                "managed",
+                "`hadolint/DL3008`",
+              ],
+              [
+                "`.github/workflows/*.yml`",
+                "actionlint 1.7.12, with the managed ShellCheck",
+                "managed",
+                "`actionlint/expression`",
+              ],
+              [
+                "Markdown links",
+                "lychee 0.24.2",
+                "managed",
+                "`links/missing-file`, `links/missing-fragment`, `links/broken`",
+              ],
+              [
+                "Terraform",
+                "tflint 0.66.0",
+                "managed",
+                "`tflint/terraform_required_version`",
+              ],
+              [
+                "C, C++",
+                "clang-tidy 23.1.7",
+                "managed",
+                "`clang-tidy/bugprone-sizeof-expression`",
+              ],
+              [
+                "Java",
+                "Checkstyle 14.5.0, or PMD 7.30.0",
+                "managed, runs on your Java",
+                "`checkstyle/WhitespaceAround`, `pmd/UnnecessaryImport`",
+              ],
+              [
+                "Kotlin",
+                "ktlint 2.0.0",
+                "managed, runs on your Java",
+                "`ktlint/standard/indent`",
+              ],
+              [
+                "Protocol Buffers",
+                "buf lint 1.76.0",
+                "managed",
+                "`buf/PACKAGE_DEFINED`",
+              ],
               ["PHP", "mago 1.66.3", "managed", "`mago/strict-types`"],
-              ["Swift", "SwiftLint 0.65.1", "managed", "`swiftlint/identifier_name`"],
-              ["Go", "`go vet` and `go mod tidy -diff`", "toolchain", "`govet/printf`, `gomod/tidy`"],
-              ["Rust", "`cargo clippy --workspace --all-targets --keep-going`, with `--locked` when `Cargo.lock` is tracked", "toolchain", "`clippy/eq_op`, `rustc/unused_variables`, `cargo/lockfile`"],
+              [
+                "Swift",
+                "SwiftLint 0.65.1",
+                "managed",
+                "`swiftlint/identifier_name`",
+              ],
+              [
+                "Go",
+                "`go vet` and `go mod tidy -diff`",
+                "toolchain",
+                "`govet/printf`, `gomod/tidy`",
+              ],
+              [
+                "Rust",
+                "`cargo clippy --workspace --all-targets --keep-going`, with `--locked` when `Cargo.lock` is tracked",
+                "toolchain",
+                "`clippy/eq_op`, `rustc/unused_variables`, `cargo/lockfile`",
+              ],
               ["Dart", "`dart analyze`", "toolchain", "`dart/unused_import`"],
-              ["Ruby", "RuboCop", "toolchain", "`rubocop/Style/StringLiterals`"],
+              [
+                "Ruby",
+                "RuboCop",
+                "toolchain",
+                "`rubocop/Style/StringLiterals`",
+              ],
             ],
           },
         },
@@ -65,45 +135,101 @@ const guide: CommandGuide = {
         { h3: "Choosing files" },
         {
           options: [
-            { flag: "[FILES]...", text: "Files or directories to lint.", default: "the current directory" },
+            {
+              flag: "[FILES]...",
+              text: "Files or directories to lint.",
+              default: "the current directory",
+            },
             { flag: "--staged", text: "Only lint files staged in git." },
-            { flag: "--changed [<REF>]", text: "Only lint files changed since `REF`, plus untracked files. Write `--changed main` or `--changed=main`.", default: "`HEAD` when the flag has no value" },
-            { flag: "--affected [<REF>]", text: "Only lint the workspace packages changed since `REF` and the packages that depend on them.", default: "`HEAD` when the flag has no value" },
+            {
+              flag: "--changed [<REF>]",
+              text: "Only lint files changed since `REF`, plus untracked files. Write `--changed main` or `--changed=main`.",
+              default: "`HEAD` when the flag has no value",
+            },
+            {
+              flag: "--affected [<REF>]",
+              text: "Only lint the workspace packages changed since `REF` and the packages that depend on them.",
+              default: "`HEAD` when the flag has no value",
+            },
           ],
         },
         { h3: "Fixing" },
         {
           options: [
-            { flag: "--fix", text: "Apply safe fixes in every part: ruff's and oxlint's fixes, and the fixes of ShellCheck, sqruff, SwiftLint, ktlint, `dart fix`, `cargo clippy --fix`, mago and RuboCop." },
+            {
+              flag: "--fix",
+              text: "Apply safe fixes in every part: ruff's and oxlint's fixes, and the fixes of ShellCheck, sqruff, SwiftLint, ktlint, `dart fix`, `cargo clippy --fix`, mago and RuboCop.",
+            },
             { flag: "--unsafe-fixes", text: "Also apply ruff's unsafe fixes." },
-            { flag: "--fix-suggestions, --fix-dangerously", text: "Also apply oxlint's suggestions, or its dangerous fixes." },
+            {
+              flag: "--fix-suggestions, --fix-dangerously",
+              text: "Also apply oxlint's suggestions, or its dangerous fixes.",
+            },
           ],
         },
         { h3: "Output and exit code" },
         {
           options: [
-            { flag: "--output-format <FORMAT>", text: "ruff's output format, and the format of the official tools' findings. `json`, `github`, `sarif`, `junit` and `gitlab` map to rasp's formats of the same name, and `concise` to rasp's compact format. Runs ruff alone among the compiled linters.", default: "`full` for ruff, and rasp's pretty format for the official tools, or `github` inside GitHub Actions" },
-            { flag: "-f, --format <FORMAT>", text: "oxlint's output format, such as `github`, `json` or `unix`, also used for the official tools' findings. Runs oxlint alone among the compiled linters." },
-            { flag: "--exit-zero", text: "Exit `0` even when ruff or an official tool finds problems. Runs ruff alone among the compiled linters." },
-            { flag: "--deny-warnings, --max-warnings <N>", text: "Make oxlint exit `1` on any warning, or on more than `N`. Runs oxlint alone among the compiled linters." },
-            { flag: "--statistics", text: "Print a count per ruff rule instead of each finding." },
+            {
+              flag: "--output-format <FORMAT>",
+              text: "ruff's output format, and the format of the official tools' findings. `json`, `github`, `sarif`, `junit` and `gitlab` map to rasp's formats of the same name, and `concise` to rasp's compact format. Runs ruff alone among the compiled linters.",
+              default:
+                "`full` for ruff, and rasp's pretty format for the official tools, or `github` inside GitHub Actions",
+            },
+            {
+              flag: "-f, --format <FORMAT>",
+              text: "oxlint's output format, such as `github`, `json` or `unix`, also used for the official tools' findings. Runs oxlint alone among the compiled linters.",
+            },
+            {
+              flag: "--exit-zero",
+              text: "Exit `0` even when ruff or an official tool finds problems. Runs ruff alone among the compiled linters.",
+            },
+            {
+              flag: "--deny-warnings, --max-warnings <N>",
+              text: "Make oxlint exit `1` on any warning, or on more than `N`. Runs oxlint alone among the compiled linters.",
+            },
+            {
+              flag: "--statistics",
+              text: "Print a count per ruff rule instead of each finding.",
+            },
           ],
         },
         { h3: "Rules" },
         {
           options: [
-            { flag: "--select, --ignore, --extend-select <RULE_CODE>", text: "Choose ruff rules for this run, such as `--select E,F,I`." },
-            { flag: "-D, -W, -A <RULE or CATEGORY>", text: "Deny, warn on or allow oxlint rules or whole categories, such as `-D correctness -A no-unused-vars`." },
-            { flag: "--explain <CODE>", text: "Print the documentation of a ruff rule, such as `rasp lint --explain F401`." },
-            { flag: "--rules", text: "List every oxlint rule with its category and whether it is on." },
+            {
+              flag: "--select, --ignore, --extend-select <RULE_CODE>",
+              text: "Choose ruff rules for this run, such as `--select E,F,I`.",
+            },
+            {
+              flag: "-D, -W, -A <RULE or CATEGORY>",
+              text: "Deny, warn on or allow oxlint rules or whole categories, such as `-D correctness -A no-unused-vars`.",
+            },
+            {
+              flag: "--explain <CODE>",
+              text: "Print the documentation of a ruff rule, such as `rasp lint --explain F401`.",
+            },
+            {
+              flag: "--rules",
+              text: "List every oxlint rule with its category and whether it is on.",
+            },
           ],
         },
         { h3: "Other" },
         {
           options: [
-            { flag: "--online", text: "Also check web links in Markdown, not just local files and headings. As in lychee, links to reserved example domains such as `example.com` and `example.org` are skipped." },
-            { flag: "--add-noqa[=REASON]", text: "Add `# noqa` comments to every Python line that fails." },
-            { flag: "--print-config, --init, --lsp, --type-aware", text: "oxlint's own modes: print the resolved config, write a starter `.oxlintrc.json`, run the language server, or lint with type information." },
+            {
+              flag: "--online",
+              text: "Also check web links in Markdown, not just local files and headings. As in lychee, links to reserved example domains such as `example.com` and `example.org` are skipped.",
+            },
+            {
+              flag: "--add-noqa[=REASON]",
+              text: "Add `# noqa` comments to every Python line that fails.",
+            },
+            {
+              flag: "--print-config, --init, --lsp, --type-aware",
+              text: "oxlint's own modes: print the resolved config, write a starter `.oxlintrc.json`, run the language server, or lint with type information.",
+            },
           ],
         },
         "Every other `ruff check` and oxlint flag works too. The ruff flags are in the reference at the bottom of this page.",
@@ -118,12 +244,30 @@ const guide: CommandGuide = {
         },
         {
           defs: [
-            ["`[lint.python]`", "Written like a `ruff.toml`. Linter keys such as `select`, `ignore` and `per-file-ignores` work directly under `[lint.python]` or under `[lint.python.lint]`, and rasp moves them into ruff's `lint` section. rasp passes the table to ruff as an override, so it wins over `ruff.toml` and `pyproject.toml`. It is the one open table in rasp's schema: ruff checks its keys, so an editor does not flag a misspelled one."],
-            ["`[lint.cpp]`", "`compile_commands` names the folder that holds `compile_commands.json`. `checks` sets clang-tidy's checks. Without a `.clang-tidy` file, rasp enables `clang-diagnostic-*,clang-analyzer-*,bugprone-*`."],
-            ["`[lint.java]`", "`engine` is `checkstyle` (the default) or `pmd`. `config` names the rules file. Without it, rasp looks for `checkstyle.xml` or `config/checkstyle/checkstyle.xml`, or for PMD `pmd.xml`, `pmd-ruleset.xml` or `config/pmd/pmd.xml`, and falls back to Google style or PMD's quickstart rules."],
-            ["`[lint.terraform]`", "`config` names a tflint config. The default is `.tflint.hcl` in the project root."],
-            ["`[lint.links]`", "`online = true` checks web links on every run. `max_cache_age` (`\"1d\"`), `max_concurrency` (`16`), `host_concurrency` (`4`), `host_request_interval` (`\"100ms\"`), `max_retries` (`2`) and `timeout` (`20` seconds) tune the online check."],
-            ["`[rules]`", "Sets the level of findings from the official tools and sqruff: `\"error\"`, `\"warn\"` or `\"off\"`, per rule such as `\"shellcheck/SC2086\"`, or for a whole tool such as `shellcheck`. `[[overrides]]` can set them per glob. These levels do not apply to ruff or oxlint, which you configure in their own files."],
+            [
+              "`[lint.python]`",
+              "Written like a `ruff.toml`. Linter keys such as `select`, `ignore` and `per-file-ignores` work directly under `[lint.python]` or under `[lint.python.lint]`, and rasp moves them into ruff's `lint` section. rasp passes the table to ruff as an override, so it wins over `ruff.toml` and `pyproject.toml`. It is the one open table in rasp's schema: ruff checks its keys, so an editor does not flag a misspelled one.",
+            ],
+            [
+              "`[lint.cpp]`",
+              "`compile_commands` names the folder that holds `compile_commands.json`. `checks` sets clang-tidy's checks. Without a `.clang-tidy` file, rasp enables `clang-diagnostic-*,clang-analyzer-*,bugprone-*`.",
+            ],
+            [
+              "`[lint.java]`",
+              "`engine` is `checkstyle` (the default) or `pmd`. `config` names the rules file. Without it, rasp looks for `checkstyle.xml` or `config/checkstyle/checkstyle.xml`, or for PMD `pmd.xml`, `pmd-ruleset.xml` or `config/pmd/pmd.xml`, and falls back to Google style or PMD's quickstart rules.",
+            ],
+            [
+              "`[lint.terraform]`",
+              "`config` names a tflint config. The default is `.tflint.hcl` in the project root.",
+            ],
+            [
+              "`[lint.links]`",
+              '`online = true` checks web links on every run. `max_cache_age` (`"1d"`), `max_concurrency` (`16`), `host_concurrency` (`4`), `host_request_interval` (`"100ms"`), `max_retries` (`2`) and `timeout` (`20` seconds) tune the online check.',
+            ],
+            [
+              "`[rules]`",
+              'Sets the level of findings from the official tools and sqruff: `"error"`, `"warn"` or `"off"`, per rule such as `"shellcheck/SC2086"`, or for a whole tool such as `shellcheck`. `[[overrides]]` can set them per glob. These levels do not apply to ruff or oxlint, which you configure in their own files.',
+            ],
           ],
         },
       ],
@@ -136,16 +280,27 @@ const guide: CommandGuide = {
           code: "scripts/deploy.sh\n       2:9  error  -n doesn't work with unquoted arguments. Quote or use [[ ]].  shellcheck/SC2070\n         │  if [ -n $1 ]; then\n         │          ^^\n       2:9  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         │  if [ -n $1 ]; then\n         │          ^^\n\n✗ 1 error and 1 warning in 1 file · 1 fixable with --fix\nChecked 2 files in 393ms",
         },
         "`--output-format concise` prints one line per finding. These lines come from a project with a Dockerfile and a README with two broken links:",
-        { code: "Dockerfile:1:1: error [hadolint/DL3006] Always tag the version of an image explicitly\nREADME.md:3:5: error [links/missing-file] File not found. Check if file exists and path is correct: setup.md\nREADME.md:3:27: error [links/missing-fragment] Cannot find fragment: README.md#intro" },
+        {
+          code: "Dockerfile:1:1: error [hadolint/DL3006] Always tag the version of an image explicitly\nREADME.md:3:5: error [links/missing-file] File not found. Check if file exists and path is correct: setup.md\nREADME.md:3:27: error [links/missing-fragment] Cannot find fragment: README.md#intro",
+        },
         "ruff and oxlint print their own reports after that, exactly as the standalone tools do.",
         "Each finding keeps its tool's severity: the tool's errors are rasp errors and its lower levels are rasp warnings. ShellCheck, hadolint, mago and RuboCop also count their `warning` level as an error, PMD counts priorities 1 and 2 as errors, and actionlint, go vet, ktlint, buf and lychee findings are always errors.",
         {
           table: {
             head: ["Exit code", "Meaning"],
             rows: [
-              ["`0`", "No errors. Warnings from the official tools do not fail the run."],
-              ["`1`", "At least one linter found an error, or oxlint found more warnings than `--max-warnings` allows."],
-              ["`2`", "A usage error, or an installed tool that could not run, such as a managed tool that failed to download or crashed. A missing Java, Dart SDK, RuboCop, `go` or `cargo` only skips those files with a warning."],
+              [
+                "`0`",
+                "No errors. Warnings from the official tools do not fail the run.",
+              ],
+              [
+                "`1`",
+                "At least one linter found an error, or oxlint found more warnings than `--max-warnings` allows.",
+              ],
+              [
+                "`2`",
+                "A usage error, or an installed tool that could not run, such as a managed tool that failed to download or crashed. A missing Java, Dart SDK, RuboCop, `go` or `cargo` only skips those files with a warning.",
+              ],
             ],
           },
         },
@@ -157,7 +312,9 @@ const guide: CommandGuide = {
         "Inside GitHub Actions the official tools' findings become annotations without any flag. The built-in `lint` step of [rasp run](/docs/commands/run/) runs `rasp lint` and collects ruff's and oxlint's findings into the run's reports as `ruff/<code>` and `oxlint/<rule>`.",
         { code: "rasp lint --output-format github" },
         "Cache the managed tools between CI runs by caching the directory in `RASP_TOOLS_DIR`. A tool download that stalls fails within about two minutes after three attempts, naming the tool and URL with exit 2, instead of holding the job. In a pre-commit hook, lint only what you commit:",
-        { code: '[[hooks.pre-commit.commands]]\nname = "lint"\nrun = "rasp lint --fix {staged_files}"' },
+        {
+          code: '[[hooks.pre-commit.commands]]\nname = "lint"\nrun = "rasp lint --fix {staged_files}"',
+        },
       ],
     },
     {
@@ -165,15 +322,42 @@ const guide: CommandGuide = {
       blocks: [
         {
           recipes: [
-            { command: "rasp lint", text: "Lint every language in the project." },
-            { command: "rasp lint --fix", text: "Apply every safe fix, then report what is left." },
-            { command: "rasp lint --changed main", text: "Lint only the files changed since `main`." },
-            { command: "rasp lint --output-format concise", text: "Print one line per finding for ruff and the official tools." },
-            { command: "rasp lint -D correctness -A no-unused-vars src", text: "Run oxlint alone with its correctness rules denied and one rule allowed." },
-            { command: "rasp lint --select E,F,I app", text: "Run ruff alone with a custom rule selection." },
-            { command: "rasp lint --explain F401", text: "Read the docs of a ruff rule." },
-            { command: "rasp lint --online", text: "Also check that web links in Markdown resolve." },
-            { command: "rasp lint --exit-zero --output-format json > lint.json", text: "Save the findings of ruff and the official tools as JSON without failing the step." },
+            {
+              command: "rasp lint",
+              text: "Lint every language in the project.",
+            },
+            {
+              command: "rasp lint --fix",
+              text: "Apply every safe fix, then report what is left.",
+            },
+            {
+              command: "rasp lint --changed main",
+              text: "Lint only the files changed since `main`.",
+            },
+            {
+              command: "rasp lint --output-format concise",
+              text: "Print one line per finding for ruff and the official tools.",
+            },
+            {
+              command: "rasp lint -D correctness -A no-unused-vars src",
+              text: "Run oxlint alone with its correctness rules denied and one rule allowed.",
+            },
+            {
+              command: "rasp lint --select E,F,I app",
+              text: "Run ruff alone with a custom rule selection.",
+            },
+            {
+              command: "rasp lint --explain F401",
+              text: "Read the docs of a ruff rule.",
+            },
+            {
+              command: "rasp lint --online",
+              text: "Also check that web links in Markdown resolve.",
+            },
+            {
+              command: "rasp lint --exit-zero --output-format json > lint.json",
+              text: "Save the findings of ruff and the official tools as JSON without failing the step.",
+            },
           ],
         },
       ],

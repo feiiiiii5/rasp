@@ -43,8 +43,14 @@ const guide: CommandGuide = {
       blocks: [
         {
           recipes: [
-            { command: "rasp tasks", text: "List pipelines, tasks and built-in steps." },
-            { command: "rasp tasks | sed -n '/^tasks/,$p'", text: "Print only the tasks section." },
+            {
+              command: "rasp tasks",
+              text: "List pipelines, tasks and built-in steps.",
+            },
+            {
+              command: "rasp tasks | sed -n '/^tasks/,$p'",
+              text: "Print only the tasks section.",
+            },
           ],
         },
       ],

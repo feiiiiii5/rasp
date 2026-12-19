@@ -113,7 +113,9 @@ export function startWorker(
       if (stopped) {
         return { error: "Lighthouse worker stopped" };
       }
-      console.warn(`Lighthouse startup: ${reply.crash}; retrying with a fresh worker`);
+      console.warn(
+        `Lighthouse startup: ${reply.crash}; retrying with a fresh worker`,
+      );
       worker = connectWorker(create);
       reply = await worker.ready;
     }
@@ -139,12 +141,16 @@ export function startWorker(
         }
         await worker.stop();
         if (attempt === 1) {
-          return { error: `${job.url} ${job.formFactor}: ${reply.crash} after one retry` };
+          return {
+            error: `${job.url} ${job.formFactor}: ${reply.crash} after one retry`,
+          };
         }
         if (stopped) {
           return { error: `${job.url} ${job.formFactor}: worker stopped` };
         }
-        console.warn(`${job.url} ${job.formFactor}: ${reply.crash}; retrying with a fresh worker`);
+        console.warn(
+          `${job.url} ${job.formFactor}: ${reply.crash}; retrying with a fresh worker`,
+        );
         worker = connectWorker(create);
       }
       return { error: `${job.url} ${job.formFactor}: worker recovery failed` };

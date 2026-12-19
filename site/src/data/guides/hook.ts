@@ -8,7 +8,9 @@ const guide: CommandGuide = {
       title: "How it works",
       blocks: [
         "The command takes two arguments: the agent and the event.",
-        { code: "rasp hook <claude|codex|cursor|gemini|windsurf|cline|copilot> <post-tool|stop|session-start>" },
+        {
+          code: "rasp hook <claude|codex|cursor|gemini|windsurf|cline|copilot> <post-tool|stop|session-start>",
+        },
         "rasp reads the whole of stdin as JSON. It finds the project from the `cwd` field, or the first entry of `workspace_roots` or `workspaceRoots`, and falls back to the current directory. Then it loads the nearest `rasp.toml`, as `rasp check` does, and runs the event.",
         { h3: "post-tool" },
         "Runs after the agent edits files. rasp collects every edited path from the payload: `file_path`, `filePath`, `path`, `absolute_path` or `file`, at the top level or under `tool_input`, `tool_info`, `toolArgs`, `parameters` or `postToolUse`, including `toolArgs` sent as a JSON string. For Codex `apply_patch` calls it reads the paths from the `*** Add File:`, `*** Update File:` and `*** Move to:` lines of the patch.",
@@ -18,7 +20,7 @@ const guide: CommandGuide = {
         { h3: "session-start" },
         "Runs when a session begins. rasp prints a short project summary: file count, languages, package managers, monorepo markers, the active rasp settings and the top-level directories. The agent starts the session knowing the project and that rasp is watching.",
         { h3: "The report" },
-        "Findings are listed one per line as `path:line:column rule message`. The list holds at most ten findings and stays under 2,000 bytes, with `+N more` at the end when it is cut. When there is nothing to report, rasp prints nothing and exits `0`. The one exception is Cline, which always gets `{\"cancel\":false}`.",
+        'Findings are listed one per line as `path:line:column rule message`. The list holds at most ten findings and stays under 2,000 bytes, with `+N more` at the end when it is cut. When there is nothing to report, rasp prints nothing and exits `0`. The one exception is Cline, which always gets `{"cancel":false}`.',
       ],
     },
     {
@@ -29,13 +31,48 @@ const guide: CommandGuide = {
           table: {
             head: ["Agent", "post-tool", "stop", "session-start"],
             rows: [
-              ["`claude`", "Exit code `2` with the findings on stderr", "`{\"decision\":\"block\",\"reason\":...}`", "Plain text on stdout"],
-              ["`codex`", "`decision: block` plus `hookSpecificOutput.additionalContext`", "`{\"decision\":\"block\",\"reason\":...}`", "`hookSpecificOutput.additionalContext`"],
-              ["`cursor`", "`{\"additional_context\":...}`", "`{\"followup_message\":...}`", "`{\"additional_context\":...}`"],
-              ["`gemini`", "`hookSpecificOutput.additionalContext` for `AfterTool`", "`{\"decision\":\"deny\",\"reason\":...}`", "`hookSpecificOutput.additionalContext`"],
-              ["`windsurf`", "Plain text on stdout", "Plain text on stdout", "Plain text on stdout"],
-              ["`cline`", "`{\"cancel\":false,\"contextModification\":...,\"errorMessage\":\"\"}`", "The same", "The same"],
-              ["`copilot`", "`{\"additionalContext\":...}`", "`{\"decision\":\"block\",\"reason\":...}`", "`{\"additionalContext\":...}`"],
+              [
+                "`claude`",
+                "Exit code `2` with the findings on stderr",
+                '`{"decision":"block","reason":...}`',
+                "Plain text on stdout",
+              ],
+              [
+                "`codex`",
+                "`decision: block` plus `hookSpecificOutput.additionalContext`",
+                '`{"decision":"block","reason":...}`',
+                "`hookSpecificOutput.additionalContext`",
+              ],
+              [
+                "`cursor`",
+                '`{"additional_context":...}`',
+                '`{"followup_message":...}`',
+                '`{"additional_context":...}`',
+              ],
+              [
+                "`gemini`",
+                "`hookSpecificOutput.additionalContext` for `AfterTool`",
+                '`{"decision":"deny","reason":...}`',
+                "`hookSpecificOutput.additionalContext`",
+              ],
+              [
+                "`windsurf`",
+                "Plain text on stdout",
+                "Plain text on stdout",
+                "Plain text on stdout",
+              ],
+              [
+                "`cline`",
+                '`{"cancel":false,"contextModification":...,"errorMessage":""}`',
+                "The same",
+                "The same",
+              ],
+              [
+                "`copilot`",
+                '`{"additionalContext":...}`',
+                '`{"decision":"block","reason":...}`',
+                '`{"additionalContext":...}`',
+              ],
             ],
           },
         },
@@ -54,8 +91,14 @@ const guide: CommandGuide = {
       blocks: [
         {
           options: [
-            { flag: "<AGENT>", text: "The agent that runs the hook: `claude`, `codex`, `cursor`, `gemini`, `windsurf`, `cline` or `copilot`. It decides the reply format." },
-            { flag: "<EVENT>", text: "`post-tool` after an edit, `stop` before the agent finishes, or `session-start` when a session begins." },
+            {
+              flag: "<AGENT>",
+              text: "The agent that runs the hook: `claude`, `codex`, `cursor`, `gemini`, `windsurf`, `cline` or `copilot`. It decides the reply format.",
+            },
+            {
+              flag: "<EVENT>",
+              text: "`post-tool` after an edit, `stop` before the agent finishes, or `session-start` when a session begins.",
+            },
           ],
         },
       ],
@@ -66,7 +109,12 @@ const guide: CommandGuide = {
         "One key in `rasp.toml` changes how hooks behave:",
         { code: "[agents]\nautofix = false" },
         {
-          defs: [["`autofix`", "Apply safe fixes to edited files in the `post-tool` hook. Default `true`. Set it to `false` and rasp leaves files as the agent wrote them. Fixable problems that are warnings are then not reported either, since hooks only report errors."]],
+          defs: [
+            [
+              "`autofix`",
+              "Apply safe fixes to edited files in the `post-tool` hook. Default `true`. Set it to `false` and rasp leaves files as the agent wrote them. Fixable problems that are warnings are then not reported either, since hooks only report errors.",
+            ],
+          ],
         },
         "Rule levels, presets, overrides and excludes come from the same `rasp.toml` that `rasp check` reads, so turning a rule up to `error` makes the hooks report it. See [Configuration](/docs/configuration/).",
       ],
@@ -75,11 +123,17 @@ const guide: CommandGuide = {
       title: "Output and exit codes",
       blocks: [
         "Here an agent broke a JSON file. Claude Code's post-tool hook gets this on stderr, with exit code `2`:",
-        { code: "config.json:1:18 json-syntax invalid JSON: key must be a string at line 1 column 18" },
+        {
+          code: "config.json:1:18 json-syntax invalid JSON: key must be a string at line 1 column 18",
+        },
         "The stop hook for Claude Code, Codex and Copilot prints one JSON line:",
-        { code: '{"decision":"block","reason":"rasp found 1 error(s) in changed files. Fix them before finishing (run `rasp explain <rule>` for details):\\nconfig.json:1:18 json-syntax invalid JSON: key must be a string at line 1 column 18\\n"}' },
+        {
+          code: '{"decision":"block","reason":"rasp found 1 error(s) in changed files. Fix them before finishing (run `rasp explain <rule>` for details):\\nconfig.json:1:18 json-syntax invalid JSON: key must be a string at line 1 column 18\\n"}',
+        },
         "The session-start summary in a small TypeScript project with no `rasp.toml`:",
-        { code: "rasp project context\nfiles: 2\nlanguages: typescript 1, json 1\npackage managers: none\nmonorepo markers: none\nconfig: defaults (no rasp.toml) preset=recommended rules=0 overrides=0 custom=none excludes=none autofix=true\ntop-level dirs: src\nrasp checks edited files after each write and changed files before stopping; run `rasp explain <rule>` for any finding." },
+        {
+          code: "rasp project context\nfiles: 2\nlanguages: typescript 1, json 1\npackage managers: none\nmonorepo markers: none\nconfig: defaults (no rasp.toml) preset=recommended rules=0 overrides=0 custom=none excludes=none autofix=true\ntop-level dirs: src\nrasp checks edited files after each write and changed files before stopping; run `rasp explain <rule>` for any finding.",
+        },
         "The exit code is `0` in every case except the Claude Code post-tool hook with findings, which exits `2` because that is how Claude Code feeds stderr back to the model. Invalid JSON on stdin, or a `rasp.toml` that does not load, exits `2` with an error on stderr. Empty stdin is treated as an empty payload.",
       ],
     },
@@ -88,10 +142,23 @@ const guide: CommandGuide = {
       blocks: [
         {
           recipes: [
-            { command: "echo '{\"cwd\":\".\",\"tool_input\":{\"file_path\":\"src/app.ts\"}}' | rasp hook claude post-tool", text: "See what Claude Code would get after editing `src/app.ts`." },
-            { command: "echo '{\"cwd\":\".\"}' | rasp hook cursor stop", text: "Preview the follow-up message Cursor would get before it stops." },
-            { command: "echo '{}' | rasp hook codex session-start", text: "Print the session summary Codex receives, for the current directory." },
-            { command: "rasp hook claude post-tool < payload.json; echo $?", text: "Replay a saved payload and check the exit code." },
+            {
+              command:
+                'echo \'{"cwd":".","tool_input":{"file_path":"src/app.ts"}}\' | rasp hook claude post-tool',
+              text: "See what Claude Code would get after editing `src/app.ts`.",
+            },
+            {
+              command: 'echo \'{"cwd":"."}\' | rasp hook cursor stop',
+              text: "Preview the follow-up message Cursor would get before it stops.",
+            },
+            {
+              command: "echo '{}' | rasp hook codex session-start",
+              text: "Print the session summary Codex receives, for the current directory.",
+            },
+            {
+              command: "rasp hook claude post-tool < payload.json; echo $?",
+              text: "Replay a saved payload and check the exit code.",
+            },
           ],
         },
       ],

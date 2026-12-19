@@ -22,7 +22,9 @@ export function validateRequestedRoutes(
 export function discoverSites(filters: readonly string[]): Site[] {
   const domain = readFileSync(join("public", "CNAME"), "utf8").trim();
   const site = { name: "site", directory: ".", domain };
-  return filters.length === 0 || filters.includes(site.name) || filters.includes(domain)
+  return filters.length === 0 ||
+    filters.includes(site.name) ||
+    filters.includes(domain)
     ? [site]
     : [];
 }

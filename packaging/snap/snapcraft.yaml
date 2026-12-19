@@ -1,6 +1,6 @@
 name: rasp
 base: core24
-version: '@VERSION@'
+version: "@VERSION@"
 title: Rasp
 summary: Policy checks, formatters, linters and type checkers in one binary
 description: |

@@ -38,12 +38,30 @@ const guide: CommandGuide = {
       blocks: [
         {
           options: [
-            { flag: "[FILES]...", text: "Env files to check.", default: "`[env].files`, or `.env` and `.env.*` in the project root" },
-            { flag: "--process", text: "Also check the current process environment against the schema. Only variables the schema declares are read, and a required variable that is not set is an error." },
-            { flag: "--format <FORMAT>", text: "`pretty`, `compact`, `json`, `sarif`, `github`, `junit` or `gitlab`.", default: "`pretty`, or `github` inside GitHub Actions" },
-            { flag: "--deny-warnings", text: "Exit `1` when there are warnings, not only errors." },
+            {
+              flag: "[FILES]...",
+              text: "Env files to check.",
+              default:
+                "`[env].files`, or `.env` and `.env.*` in the project root",
+            },
+            {
+              flag: "--process",
+              text: "Also check the current process environment against the schema. Only variables the schema declares are read, and a required variable that is not set is an error.",
+            },
+            {
+              flag: "--format <FORMAT>",
+              text: "`pretty`, `compact`, `json`, `sarif`, `github`, `junit` or `gitlab`.",
+              default: "`pretty`, or `github` inside GitHub Actions",
+            },
+            {
+              flag: "--deny-warnings",
+              text: "Exit `1` when there are warnings, not only errors.",
+            },
             { flag: "-q, --quiet", text: "Print only the summary line." },
-            { flag: "--config <CONFIG>", text: "Use this `rasp.toml`. Its directory becomes the project root." },
+            {
+              flag: "--config <CONFIG>",
+              text: "Use this `rasp.toml`. Its directory becomes the project root.",
+            },
           ],
         },
       ],
@@ -57,11 +75,26 @@ const guide: CommandGuide = {
         },
         {
           defs: [
-            ["`files`", "Globs, relative to the root, for the env files to check. When set, rasp searches subdirectories too, skipping `.git`, `node_modules`, `.rasp` and `target`."],
-            ["`example`", "The example file to keep in sync. Default: `.env.example`."],
-            ["`schema`", "An env-style schema file to read instead of `.env.schema`. It is an error if it does not exist."],
-            ["`allow_extra`", "When `true`, variables the schema does not declare are not reported. Default: `false`."],
-            ["`vars.<NAME>`", "One variable: `type`, `required`, `default`, `secret`, `values`, `pattern`, `min`, `max` and `description`. Every type and key is explained in the [env validation guide](/docs/env/)."],
+            [
+              "`files`",
+              "Globs, relative to the root, for the env files to check. When set, rasp searches subdirectories too, skipping `.git`, `node_modules`, `.rasp` and `target`.",
+            ],
+            [
+              "`example`",
+              "The example file to keep in sync. Default: `.env.example`.",
+            ],
+            [
+              "`schema`",
+              "An env-style schema file to read instead of `.env.schema`. It is an error if it does not exist.",
+            ],
+            [
+              "`allow_extra`",
+              "When `true`, variables the schema does not declare are not reported. Default: `false`.",
+            ],
+            [
+              "`vars.<NAME>`",
+              "One variable: `type`, `required`, `default`, `secret`, `values`, `pattern`, `min`, `max` and `description`. Every type and key is explained in the [env validation guide](/docs/env/).",
+            ],
           ],
         },
         "The types are `string`, `int`, `float`, `bool`, `url`, `email`, `enum`, `regex` and `json`. A schema with a mistake, such as an `enum` with no `values` or a `default` that fails its own type, stops the run with exit code `2`.",
@@ -78,15 +111,51 @@ const guide: CommandGuide = {
           table: {
             head: ["Rule", "Level", "Reported when"],
             rows: [
-              ["`env-type`", "error", "A value does not match its type, range, enum or pattern, or a required variable is empty."],
-              ["`env-missing`", "error", "A required variable with no default is not set."],
-              ["`env-syntax`", "error", "A line is not `KEY=VALUE`, a name is invalid, or a quote is never closed."],
-              ["`env-schema`", "error", "A line in `.env.schema` has an unknown decorator or a bad value."],
-              ["`env-unknown`", "warning", "A variable is not declared in the schema. Off with `allow_extra = true`."],
-              ["`env-duplicate`", "warning", "A variable is set twice in one file."],
-              ["`env-example-missing`", "warning", "A variable that is set in an env file or declared in the schema is missing from the example file."],
-              ["`env-example-extra`", "warning", "The example lists a variable that `.env` does not set and that has no default."],
-              ["`env-example-secret`", "warning", "A secret variable has a real-looking value in the example file."],
+              [
+                "`env-type`",
+                "error",
+                "A value does not match its type, range, enum or pattern, or a required variable is empty.",
+              ],
+              [
+                "`env-missing`",
+                "error",
+                "A required variable with no default is not set.",
+              ],
+              [
+                "`env-syntax`",
+                "error",
+                "A line is not `KEY=VALUE`, a name is invalid, or a quote is never closed.",
+              ],
+              [
+                "`env-schema`",
+                "error",
+                "A line in `.env.schema` has an unknown decorator or a bad value.",
+              ],
+              [
+                "`env-unknown`",
+                "warning",
+                "A variable is not declared in the schema. Off with `allow_extra = true`.",
+              ],
+              [
+                "`env-duplicate`",
+                "warning",
+                "A variable is set twice in one file.",
+              ],
+              [
+                "`env-example-missing`",
+                "warning",
+                "A variable that is set in an env file or declared in the schema is missing from the example file.",
+              ],
+              [
+                "`env-example-extra`",
+                "warning",
+                "The example lists a variable that `.env` does not set and that has no default.",
+              ],
+              [
+                "`env-example-secret`",
+                "warning",
+                "A secret variable has a real-looking value in the example file.",
+              ],
             ],
           },
         },
@@ -97,11 +166,15 @@ const guide: CommandGuide = {
       title: "CI and git hooks",
       blocks: [
         "In GitHub Actions the default format is `github`, so findings show up as annotations. Check the variables your workflow injects with `--process`:",
-        { code: "- run: rasp env check --process --deny-warnings\n  env:\n    DATABASE_URL: ${{ secrets.DATABASE_URL }}" },
+        {
+          code: "- run: rasp env check --process --deny-warnings\n  env:\n    DATABASE_URL: ${{ secrets.DATABASE_URL }}",
+        },
         "In a [pipeline](/docs/pipelines/), the built-in `env` task runs `rasp env check`:",
         { code: '[pipelines.ci]\ntasks = ["check", "env", "schema"]' },
         "As a [git hook](/docs/hooks/), run it before each commit:",
-        { code: '[[hooks.pre-commit.commands]]\nname = "env"\nrun = "rasp env check"' },
+        {
+          code: '[[hooks.pre-commit.commands]]\nname = "env"\nrun = "rasp env check"',
+        },
       ],
     },
     {
@@ -109,12 +182,30 @@ const guide: CommandGuide = {
       blocks: [
         {
           recipes: [
-            { command: "rasp env check", text: "Check every env file in the project root." },
-            { command: "rasp env check .env.production", text: "Check one file, layered on `.env`." },
-            { command: "rasp env check --process", text: "Also check the variables set in the current shell or CI job." },
-            { command: "rasp env check --format compact", text: "Print one finding per line, for logs and editors." },
-            { command: "rasp env check -q --deny-warnings", text: "Fail on any warning and print only the summary." },
-            { command: "rasp env check --format sarif > env.sarif", text: "Write a SARIF report for code scanning." },
+            {
+              command: "rasp env check",
+              text: "Check every env file in the project root.",
+            },
+            {
+              command: "rasp env check .env.production",
+              text: "Check one file, layered on `.env`.",
+            },
+            {
+              command: "rasp env check --process",
+              text: "Also check the variables set in the current shell or CI job.",
+            },
+            {
+              command: "rasp env check --format compact",
+              text: "Print one finding per line, for logs and editors.",
+            },
+            {
+              command: "rasp env check -q --deny-warnings",
+              text: "Fail on any warning and print only the summary.",
+            },
+            {
+              command: "rasp env check --format sarif > env.sarif",
+              text: "Write a SARIF report for code scanning.",
+            },
           ],
         },
       ],
@@ -130,10 +221,22 @@ const guide: CommandGuide = {
       blocks: [
         {
           defs: [
-            ["My example file is checked as an env file", "With custom `files` globs, an example named like `config/example.env` matches them. Name it so it ends in `.example`, such as `config/env.example`, and set `example` to that path."],
-            ["A required variable is reported in `.env.example`", "If your `files` globs match the example file, it is validated as a real env file. See the entry above."],
-            ["`--process` reports a variable as missing", "The variable is required and not set in the environment of the `rasp` process. Set it, give it a `default`, or mark it `required = false`."],
-            ["Values never appear in messages", "That is on purpose. Open the file at the reported line to see the value."],
+            [
+              "My example file is checked as an env file",
+              "With custom `files` globs, an example named like `config/example.env` matches them. Name it so it ends in `.example`, such as `config/env.example`, and set `example` to that path.",
+            ],
+            [
+              "A required variable is reported in `.env.example`",
+              "If your `files` globs match the example file, it is validated as a real env file. See the entry above.",
+            ],
+            [
+              "`--process` reports a variable as missing",
+              "The variable is required and not set in the environment of the `rasp` process. Set it, give it a `default`, or mark it `required = false`.",
+            ],
+            [
+              "Values never appear in messages",
+              "That is on purpose. Open the file at the reported line to see the value.",
+            ],
           ],
         },
       ],

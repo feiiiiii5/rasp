@@ -7,13 +7,17 @@ dir="${RASP_INSTALL_DIR:-$HOME/.rasp/bin}"
 case "$(uname -s)" in
   Darwin) os="apple-darwin" ;;
   Linux) os="unknown-linux-musl" ;;
-  *) echo "rasp: unsupported OS $(uname -s); use cargo install rasp-cli" >&2; exit 1 ;;
+  *)
+    echo "rasp: unsupported OS $(uname -s); use cargo install rasp-cli" >&2; exit 1
+    ;;
 esac
 
 case "$(uname -m)" in
   arm64 | aarch64) arch="aarch64" ;;
   x86_64 | amd64) arch="x86_64" ;;
-  *) echo "rasp: unsupported CPU $(uname -m)" >&2; exit 1 ;;
+  *)
+    echo "rasp: unsupported CPU $(uname -m)" >&2; exit 1
+    ;;
 esac
 
 asset="rasp-$arch-$os.tar.xz"

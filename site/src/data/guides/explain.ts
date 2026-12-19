@@ -15,7 +15,10 @@ const guide: CommandGuide = {
       blocks: [
         {
           options: [
-            { flag: "<RULE>", text: "A rule id from `rasp rules`, such as `secrets` or `max-lines`." },
+            {
+              flag: "<RULE>",
+              text: "A rule id from `rasp rules`, such as `secrets` or `max-lines`.",
+            },
           ],
         },
       ],
@@ -23,9 +26,13 @@ const guide: CommandGuide = {
     {
       title: "Output and exit codes",
       blocks: [
-        { code: "$ rasp explain max-lines\nmax-lines\n\nKeeps files under a line budget (option: max, default 800)\n\nrecommended preset: off\nstrict preset:      warning\nautofix:            no\n\nConfigure in rasp.toml:\n\n[rules]\nmax-lines = \"error\"\n\nSuppress one line with a `rasp-ignore max-lines` comment." },
+        {
+          code: '$ rasp explain max-lines\nmax-lines\n\nKeeps files under a line budget (option: max, default 800)\n\nrecommended preset: off\nstrict preset:      warning\nautofix:            no\n\nConfigure in rasp.toml:\n\n[rules]\nmax-lines = "error"\n\nSuppress one line with a `rasp-ignore max-lines` comment.',
+        },
         "The exit code is `0` for a known rule. An unknown id prints an error on stderr and exits `2`:",
-        { code: "$ rasp explain nope\nrasp: unknown rule `nope`; run `rasp rules` to list them" },
+        {
+          code: "$ rasp explain nope\nrasp: unknown rule `nope`; run `rasp rules` to list them",
+        },
       ],
     },
     {
@@ -33,8 +40,15 @@ const guide: CommandGuide = {
       blocks: [
         {
           recipes: [
-            { command: "rasp explain secrets", text: "Read what the secrets rule looks for." },
-            { command: "rasp rules --json | jq -r '.[].id' | xargs -n1 rasp explain", text: "Print the explanation of every rule in one go." },
+            {
+              command: "rasp explain secrets",
+              text: "Read what the secrets rule looks for.",
+            },
+            {
+              command:
+                "rasp rules --json | jq -r '.[].id' | xargs -n1 rasp explain",
+              text: "Print the explanation of every rule in one go.",
+            },
           ],
         },
       ],

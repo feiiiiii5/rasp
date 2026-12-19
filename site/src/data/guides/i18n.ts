@@ -20,11 +20,26 @@ const guide: CommandGuide = {
           table: {
             head: ["Command", "What it does"],
             rows: [
-              ["`rasp i18n check`", "Compares every locale with the source locale and code usage with the catalogs. Exits `1` on errors."],
-              ["`rasp i18n extract`", "Finds hardcoded user-facing text in JSX, TSX, Vue and Svelte. With `--write` it rewrites the text to translation calls and adds the keys to the source locale."],
-              ["`rasp i18n split`", "Splits one large locale JSON file into namespace files by key prefix or by the route that uses each key."],
-              ["`rasp i18n merge`", "Joins a directory of namespace files back into one locale file in the original key order."],
-              ["`rasp i18n translate`", "Collects what is missing or broken, sends it to a coding agent CLI or prints the prompt, and writes only replies that pass the same checks."],
+              [
+                "`rasp i18n check`",
+                "Compares every locale with the source locale and code usage with the catalogs. Exits `1` on errors.",
+              ],
+              [
+                "`rasp i18n extract`",
+                "Finds hardcoded user-facing text in JSX, TSX, Vue and Svelte. With `--write` it rewrites the text to translation calls and adds the keys to the source locale.",
+              ],
+              [
+                "`rasp i18n split`",
+                "Splits one large locale JSON file into namespace files by key prefix or by the route that uses each key.",
+              ],
+              [
+                "`rasp i18n merge`",
+                "Joins a directory of namespace files back into one locale file in the original key order.",
+              ],
+              [
+                "`rasp i18n translate`",
+                "Collects what is missing or broken, sends it to a coding agent CLI or prints the prompt, and writes only replies that pass the same checks.",
+              ],
             ],
           },
         },
@@ -52,33 +67,105 @@ const guide: CommandGuide = {
           table: {
             head: ["Rule", "Default", "Reports"],
             rows: [
-              ["`missing-key`", "error", "A source key that a locale lacks, including the i18next plural keys each locale needs."],
-              ["`missing-file`", "error", "A namespace file of the source locale with no counterpart in a locale."],
-              ["`extra-key`", "warning", "A key the source locale does not define."],
+              [
+                "`missing-key`",
+                "error",
+                "A source key that a locale lacks, including the i18next plural keys each locale needs.",
+              ],
+              [
+                "`missing-file`",
+                "error",
+                "A namespace file of the source locale with no counterpart in a locale.",
+              ],
+              [
+                "`extra-key`",
+                "warning",
+                "A key the source locale does not define.",
+              ],
               ["`empty-value`", "error", "An empty message."],
-              ["`placeholder-mismatch`", "error", "Placeholders that differ from the source: `{name}`, `{n, number}`, `{{name}}`, `%s`, `%1$d`, `%@`, `%(name)s`, `%{name}` and `$t(key)`."],
-              ["`plural-forms`", "error", "A plural in a target locale that lacks a CLDR plural category that locale needs. Source plurals only need to be valid."],
-              ["`select-mismatch`", "error", "ICU select branches that differ from the source."],
-              ["`markup-mismatch`", "error", "HTML or rich-text tags such as `<b>` or `<0>` that differ from the source."],
-              ["`untranslated`", "warning", "A value identical to the source text in another language."],
-              ["`fuzzy`", "warning", "A gettext fuzzy entry, or an XLIFF or String Catalog entry that needs review."],
-              ["`duplicate-key`", "error", "A key defined twice in a file or a namespace."],
-              ["`key-naming`", "warning", "Empty key segments, stray whitespace, or a key that breaks `key-style` or `key-pattern`."],
-              ["`invalid-message`", "error", "A message that is not valid ICU MessageFormat."],
-              ["`parse-error`", "error", "A locale file that cannot be parsed."],
-              ["`undefined-key`", "error", "A key used in code that no source locale defines."],
+              [
+                "`placeholder-mismatch`",
+                "error",
+                "Placeholders that differ from the source: `{name}`, `{n, number}`, `{{name}}`, `%s`, `%1$d`, `%@`, `%(name)s`, `%{name}` and `$t(key)`.",
+              ],
+              [
+                "`plural-forms`",
+                "error",
+                "A plural in a target locale that lacks a CLDR plural category that locale needs. Source plurals only need to be valid.",
+              ],
+              [
+                "`select-mismatch`",
+                "error",
+                "ICU select branches that differ from the source.",
+              ],
+              [
+                "`markup-mismatch`",
+                "error",
+                "HTML or rich-text tags such as `<b>` or `<0>` that differ from the source.",
+              ],
+              [
+                "`untranslated`",
+                "warning",
+                "A value identical to the source text in another language.",
+              ],
+              [
+                "`fuzzy`",
+                "warning",
+                "A gettext fuzzy entry, or an XLIFF or String Catalog entry that needs review.",
+              ],
+              [
+                "`duplicate-key`",
+                "error",
+                "A key defined twice in a file or a namespace.",
+              ],
+              [
+                "`key-naming`",
+                "warning",
+                "Empty key segments, stray whitespace, or a key that breaks `key-style` or `key-pattern`.",
+              ],
+              [
+                "`invalid-message`",
+                "error",
+                "A message that is not valid ICU MessageFormat.",
+              ],
+              [
+                "`parse-error`",
+                "error",
+                "A locale file that cannot be parsed.",
+              ],
+              [
+                "`undefined-key`",
+                "error",
+                "A key used in code that no source locale defines.",
+              ],
               ["`unused-key`", "warning", "A source key that no code uses."],
             ],
           },
         },
         {
           options: [
-            { flag: "--format <FORMAT>", text: "`pretty`, `compact`, `json`, `sarif`, `github`, `junit` or `gitlab`.", default: "`pretty`, or `github` inside GitHub Actions" },
-            { flag: "--deny-warnings", text: "Exit `1` when there are warnings, not only errors." },
+            {
+              flag: "--format <FORMAT>",
+              text: "`pretty`, `compact`, `json`, `sarif`, `github`, `junit` or `gitlab`.",
+              default: "`pretty`, or `github` inside GitHub Actions",
+            },
+            {
+              flag: "--deny-warnings",
+              text: "Exit `1` when there are warnings, not only errors.",
+            },
             { flag: "-q, --quiet", text: "Print only the summary line." },
-            { flag: "--no-usage", text: "Skip the code scan, so `undefined-key` and `unused-key` are not reported." },
-            { flag: "--locale <LOCALE>", text: "Only check these locales. Repeat the flag for more." },
-            { flag: "--config <CONFIG>", text: "Read this `rasp.toml` instead of the one found from the current directory." },
+            {
+              flag: "--no-usage",
+              text: "Skip the code scan, so `undefined-key` and `unused-key` are not reported.",
+            },
+            {
+              flag: "--locale <LOCALE>",
+              text: "Only check these locales. Repeat the flag for more.",
+            },
+            {
+              flag: "--config <CONFIG>",
+              text: "Read this `rasp.toml` instead of the one found from the current directory.",
+            },
           ],
         },
       ],
@@ -87,15 +174,36 @@ const guide: CommandGuide = {
       title: "rasp i18n extract",
       blocks: [
         "`extract` parses JSX and TSX with oxc and scans Vue and Svelte templates. It reports text nodes and user-facing attributes: `alt`, `title`, `placeholder`, `aria-label`, `aria-description`, `aria-placeholder`, `aria-roledescription`, `aria-valuetext`, `label` and `summary`. Text inside `code`, `pre`, `kbd`, `samp`, `var`, `script`, `style` and translation components such as `Trans` and `FormattedMessage` is skipped, and so are test, spec, story and `.d.ts` files.",
-        "Each key is the file name plus the first words of the text in camelCase, such as `login.signIn` for `Sign in` in `login.tsx`. Generic file names such as `page`, `index` or `layout` use the nearest meaningful folder instead. Inside a component whose `t` is bound to a namespace, such as `const t = useTranslations(\"cart\")`, the key goes under that namespace and the call uses the relative key: `t(\"saveChanges\")` for `cart.saveChanges`. Text under a namespace built at runtime is listed as skipped, with a note to extract it by hand. Text that already exists in the source locale reuses its key. Text mixed with simple expressions becomes one ICU message, so `Welcome back, {user.name}!` turns into `{t(\"login.welcomeBack\", { name: user.name })}`.",
+        'Each key is the file name plus the first words of the text in camelCase, such as `login.signIn` for `Sign in` in `login.tsx`. Generic file names such as `page`, `index` or `layout` use the nearest meaningful folder instead. Inside a component whose `t` is bound to a namespace, such as `const t = useTranslations("cart")`, the key goes under that namespace and the call uses the relative key: `t("saveChanges")` for `cart.saveChanges`. Text under a namespace built at runtime is listed as skipped, with a note to extract it by hand. Text that already exists in the source locale reuses its key. Text mixed with simple expressions becomes one ICU message, so `Welcome back, {user.name}!` turns into `{t("login.welcomeBack", { name: user.name })}`.',
         {
           options: [
-            { flag: "[PATHS]...", text: "Files or directories to scan.", default: "the project root" },
-            { flag: "--write", text: "Rewrite the files to translation calls and add the new keys to the source locale file." },
-            { flag: "--check", text: "Exit `1` when hardcoded strings are found. Use it in CI after the first extraction." },
-            { flag: "--catalog <CATALOG>", text: "The locale file that receives new keys.", default: "the source locale file" },
-            { flag: "--function <FUNCTION>", text: "The translation function to write in JSX. Vue templates always use `$t`.", default: "`t`" },
-            { flag: "--json", text: "Print the findings as JSON, with the proposed key and replacement for each." },
+            {
+              flag: "[PATHS]...",
+              text: "Files or directories to scan.",
+              default: "the project root",
+            },
+            {
+              flag: "--write",
+              text: "Rewrite the files to translation calls and add the new keys to the source locale file.",
+            },
+            {
+              flag: "--check",
+              text: "Exit `1` when hardcoded strings are found. Use it in CI after the first extraction.",
+            },
+            {
+              flag: "--catalog <CATALOG>",
+              text: "The locale file that receives new keys.",
+              default: "the source locale file",
+            },
+            {
+              flag: "--function <FUNCTION>",
+              text: "The translation function to write in JSX. Vue templates always use `$t`.",
+              default: "`t`",
+            },
+            {
+              flag: "--json",
+              text: "Print the findings as JSON, with the proposed key and replacement for each.",
+            },
             { flag: "--config <CONFIG>", text: "Path to a `rasp.toml`." },
           ],
         },
@@ -110,12 +218,33 @@ const guide: CommandGuide = {
         {
           options: [
             { flag: "<FILE>", text: "The locale JSON file to split." },
-            { flag: "--by <BY>", text: "`prefix` groups keys by their leading segments. `route` groups them by the route that uses them.", default: "`prefix`" },
-            { flag: "--depth <DEPTH>", text: "How many leading key segments name a namespace.", default: "`1`" },
-            { flag: "--out <OUT>", text: "Folder for the namespace files.", default: "a folder named after the file" },
-            { flag: "--keep-prefix", text: "Keep the full key path inside each namespace file." },
-            { flag: "--all-locales", text: "Split the matching file of every other locale the same way." },
-            { flag: "--remove", text: "Delete the original file after splitting." },
+            {
+              flag: "--by <BY>",
+              text: "`prefix` groups keys by their leading segments. `route` groups them by the route that uses them.",
+              default: "`prefix`",
+            },
+            {
+              flag: "--depth <DEPTH>",
+              text: "How many leading key segments name a namespace.",
+              default: "`1`",
+            },
+            {
+              flag: "--out <OUT>",
+              text: "Folder for the namespace files.",
+              default: "a folder named after the file",
+            },
+            {
+              flag: "--keep-prefix",
+              text: "Keep the full key path inside each namespace file.",
+            },
+            {
+              flag: "--all-locales",
+              text: "Split the matching file of every other locale the same way.",
+            },
+            {
+              flag: "--remove",
+              text: "Delete the original file after splitting.",
+            },
             { flag: "--dry-run", text: "Print the plan and write nothing." },
           ],
         },
@@ -123,9 +252,19 @@ const guide: CommandGuide = {
         {
           options: [
             { flag: "<DIR>", text: "The folder of namespace JSON files." },
-            { flag: "--out <OUT>", text: "The output file.", default: "the folder name with `.json`" },
-            { flag: "--keep-prefix", text: "Say that the files already hold full key paths, as written by `split --keep-prefix` or `--by route`." },
-            { flag: "--dry-run", text: "Print the merged JSON and write nothing." },
+            {
+              flag: "--out <OUT>",
+              text: "The output file.",
+              default: "the folder name with `.json`",
+            },
+            {
+              flag: "--keep-prefix",
+              text: "Say that the files already hold full key paths, as written by `split --keep-prefix` or `--by route`.",
+            },
+            {
+              flag: "--dry-run",
+              text: "Print the merged JSON and write nothing.",
+            },
           ],
         },
       ],
@@ -140,15 +279,40 @@ const guide: CommandGuide = {
           options: [
             { flag: "--agent <AGENT>", text: "The agent to run, by name." },
             { flag: "--locale <LOCALE>", text: "Only these locales." },
-            { flag: "--key <GLOB>", text: "Only keys matching these globs, such as `login.*`." },
-            { flag: "--include-untranslated", text: "Also retranslate values identical to the source." },
-            { flag: "--skip-fuzzy", text: "Leave values marked fuzzy or needing review alone." },
-            { flag: "--print-prompt", text: "Print the prompt and exit. No agent is needed." },
-            { flag: "--apply <FILE>", text: "Validate and write a reply saved in a file instead of running an agent. The reply can be bare JSON or text with a fenced JSON block." },
-            { flag: "--dry-run", text: "Validate and report, but write nothing." },
+            {
+              flag: "--key <GLOB>",
+              text: "Only keys matching these globs, such as `login.*`.",
+            },
+            {
+              flag: "--include-untranslated",
+              text: "Also retranslate values identical to the source.",
+            },
+            {
+              flag: "--skip-fuzzy",
+              text: "Leave values marked fuzzy or needing review alone.",
+            },
+            {
+              flag: "--print-prompt",
+              text: "Print the prompt and exit. No agent is needed.",
+            },
+            {
+              flag: "--apply <FILE>",
+              text: "Validate and write a reply saved in a file instead of running an agent. The reply can be bare JSON or text with a fenced JSON block.",
+            },
+            {
+              flag: "--dry-run",
+              text: "Validate and report, but write nothing.",
+            },
             { flag: "-y, --yes", text: "Run without prompts, for CI." },
-            { flag: "--batch-size <BATCH_SIZE>", text: "Keys per agent call.", default: "`150`" },
-            { flag: "--list-agents", text: "List the agents found on `PATH` and those you configured, then exit." },
+            {
+              flag: "--batch-size <BATCH_SIZE>",
+              text: "Keys per agent call.",
+              default: "`150`",
+            },
+            {
+              flag: "--list-agents",
+              text: "List the agents found on `PATH` and those you configured, then exit.",
+            },
             { flag: "--json", text: "Print the result as JSON." },
             { flag: "--config <CONFIG>", text: "Path to a `rasp.toml`." },
           ],
@@ -162,7 +326,7 @@ const guide: CommandGuide = {
         {
           code: '[i18n]\nsource = "en"\nlocales = ["de", "fr"]\nexclude = ["legacy/**"]\nallow-untranslated = ["OK", "Email"]\nkey-style = "camelCase"\n\n[i18n.rules]\nunused-key = "error"\nuntranslated = "off"\n\n[i18n.usage]\nignore-unused = ["errors.*"]\n\n[i18n.translate]\nagent = "codex"\ninstructions = "Use the informal register."',
         },
-        "Rule names in `[i18n.rules]` are written without the `i18n/` prefix. Each takes `\"error\"`, `\"warn\"` or `\"off\"`.",
+        'Rule names in `[i18n.rules]` are written without the `i18n/` prefix. Each takes `"error"`, `"warn"` or `"off"`.',
       ],
     },
     {
@@ -170,15 +334,30 @@ const guide: CommandGuide = {
       blocks: [
         "`check` prints findings grouped by file, then a coverage line per bundle and locale:",
         {
-          code: "messages/de.json\n       1:1  error  de is missing `cart.checkout` (en: \"Check out\")  i18n/missing-key\n         │  {\n         │  ^\n       4:6  error  `home.greeting`: placeholders differ from the source: missing `{name}`  i18n/placeholder-mismatch\n         │  \"greeting\": \"Hallo!\"\n         │   ^^^^^^^^\n\n✗ 2 errors and 0 warnings in 1 file\nChecked 2 files in 61ms\n\nmessages/{locale}.json (next-intl)  source en\n  de           66.7%  2/3 translated",
+          code: 'messages/de.json\n       1:1  error  de is missing `cart.checkout` (en: "Check out")  i18n/missing-key\n         │  {\n         │  ^\n       4:6  error  `home.greeting`: placeholders differ from the source: missing `{name}`  i18n/placeholder-mismatch\n         │  "greeting": "Hallo!"\n         │   ^^^^^^^^\n\n✗ 2 errors and 0 warnings in 1 file\nChecked 2 files in 61ms\n\nmessages/{locale}.json (next-intl)  source en\n  de           66.7%  2/3 translated',
         },
         {
           table: {
             head: ["Command", "Exit 0", "Exit 1", "Exit 2"],
             rows: [
-              ["`check`", "No errors, or only warnings without `--deny-warnings`.", "Errors, or warnings with `--deny-warnings`.", "Invalid config or arguments."],
-              ["`extract`", "Always, unless `--check` finds strings.", "`--check` found hardcoded strings.", "Invalid config or a path that does not exist."],
-              ["`translate`", "Every translation was written or validated.", "At least one translation was rejected.", "No agent given in CI, an unknown agent, or an unreadable reply."],
+              [
+                "`check`",
+                "No errors, or only warnings without `--deny-warnings`.",
+                "Errors, or warnings with `--deny-warnings`.",
+                "Invalid config or arguments.",
+              ],
+              [
+                "`extract`",
+                "Always, unless `--check` finds strings.",
+                "`--check` found hardcoded strings.",
+                "Invalid config or a path that does not exist.",
+              ],
+              [
+                "`translate`",
+                "Every translation was written or validated.",
+                "At least one translation was rejected.",
+                "No agent given in CI, an unknown agent, or an unreadable reply.",
+              ],
             ],
           },
         },
@@ -189,18 +368,54 @@ const guide: CommandGuide = {
       blocks: [
         {
           recipes: [
-            { command: "rasp i18n check", text: "Check every locale against the source locale and code usage." },
-            { command: "rasp i18n check --format github --deny-warnings", text: "Fail a GitHub Actions job on any finding and annotate the pull request." },
-            { command: "rasp i18n check --locale de --no-usage", text: "Check only German, without scanning code." },
-            { command: "rasp i18n extract", text: "List hardcoded strings with the key each would get." },
-            { command: "rasp i18n extract --write src/app", text: "Rewrite hardcoded strings under `src/app` to `t()` calls and add the keys to the source locale." },
-            { command: "rasp i18n extract --check", text: "Fail CI when new hardcoded strings appear." },
-            { command: "rasp i18n split messages/en.json --all-locales", text: "Split every locale into one file per top-level key." },
-            { command: "rasp i18n split messages/en.json --by route --dry-run", text: "Preview a split by the route that uses each key." },
-            { command: "rasp i18n merge messages/en", text: "Join `messages/en/*.json` back into `messages/en.json`." },
-            { command: "rasp i18n translate --print-prompt > prompt.md", text: "Save the prompt to paste into any tool you like." },
-            { command: "rasp i18n translate --apply reply.md --dry-run", text: "Validate a saved reply without writing it." },
-            { command: "rasp i18n translate --agent codex --locale fr --yes", text: "Translate missing French strings with the codex CLI, without prompts." },
+            {
+              command: "rasp i18n check",
+              text: "Check every locale against the source locale and code usage.",
+            },
+            {
+              command: "rasp i18n check --format github --deny-warnings",
+              text: "Fail a GitHub Actions job on any finding and annotate the pull request.",
+            },
+            {
+              command: "rasp i18n check --locale de --no-usage",
+              text: "Check only German, without scanning code.",
+            },
+            {
+              command: "rasp i18n extract",
+              text: "List hardcoded strings with the key each would get.",
+            },
+            {
+              command: "rasp i18n extract --write src/app",
+              text: "Rewrite hardcoded strings under `src/app` to `t()` calls and add the keys to the source locale.",
+            },
+            {
+              command: "rasp i18n extract --check",
+              text: "Fail CI when new hardcoded strings appear.",
+            },
+            {
+              command: "rasp i18n split messages/en.json --all-locales",
+              text: "Split every locale into one file per top-level key.",
+            },
+            {
+              command: "rasp i18n split messages/en.json --by route --dry-run",
+              text: "Preview a split by the route that uses each key.",
+            },
+            {
+              command: "rasp i18n merge messages/en",
+              text: "Join `messages/en/*.json` back into `messages/en.json`.",
+            },
+            {
+              command: "rasp i18n translate --print-prompt > prompt.md",
+              text: "Save the prompt to paste into any tool you like.",
+            },
+            {
+              command: "rasp i18n translate --apply reply.md --dry-run",
+              text: "Validate a saved reply without writing it.",
+            },
+            {
+              command: "rasp i18n translate --agent codex --locale fr --yes",
+              text: "Translate missing French strings with the codex CLI, without prompts.",
+            },
           ],
         },
       ],

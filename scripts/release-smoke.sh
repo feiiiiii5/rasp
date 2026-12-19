@@ -20,7 +20,7 @@ started=$SECONDS
 
 wrap=()
 if [[ "$archive" == *x86_64-apple-darwin* && "$(uname -m)" == arm64 ]]; then
-  if arch -x86_64 /usr/bin/true 2> /dev/null; then
+  if arch -x86_64 /usr/bin/true 2>/dev/null; then
     wrap=(arch -x86_64)
     echo "running the x86_64 binary under Rosetta on $(uname -m)"
   else
@@ -35,12 +35,12 @@ mkdir -p "$work/bin" "$work/project"
 
 case "$archive" in
   *.zip)
-    if command -v unzip > /dev/null 2>&1; then
+    if command -v unzip >/dev/null 2>&1; then
       unzip -q "$archive" -d "$work/bin"
     else
       dest="$work/bin"
-      command -v cygpath > /dev/null 2>&1 && dest=$(cygpath -w "$dest")
-      7z x -y "-o$dest" "$archive" > /dev/null
+      command -v cygpath >/dev/null 2>&1 && dest=$(cygpath -w "$dest")
+      7z x -y "-o$dest" "$archive" >/dev/null
     fi
     binary="$work/bin/rasp.exe"
     ;;
@@ -66,7 +66,7 @@ fails=0
 out="$work/out.txt"
 
 run() {
-  ${wrap[@]+"${wrap[@]}"} "$binary" "$@" > "$out" 2>&1
+  ${wrap[@]+"${wrap[@]}"} "$binary" "$@" >"$out" 2>&1
 }
 
 expect() {

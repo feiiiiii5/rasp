@@ -15,7 +15,10 @@ const guide: CommandGuide = {
       blocks: [
         {
           options: [
-            { flag: "--json", text: "Print a JSON array instead of the table. Each entry has `id`, `summary`, `recommended`, `strict` and `fixable`. Levels are `\"error\"`, `\"warn\"` or `\"off\"`." },
+            {
+              flag: "--json",
+              text: 'Print a JSON array instead of the table. Each entry has `id`, `summary`, `recommended`, `strict` and `fixable`. Levels are `"error"`, `"warn"` or `"off"`.',
+            },
           ],
         },
       ],
@@ -40,8 +43,16 @@ const guide: CommandGuide = {
         {
           recipes: [
             { command: "rasp rules", text: "Print the table." },
-            { command: "rasp rules --json | jq -r '.[] | select(.fixable) | .id'", text: "List the ids of rules that `--fix` can repair." },
-            { command: "rasp rules --json | jq -r '.[] | select(.recommended == \"off\") | .id'", text: "List the rules the default preset leaves off, the ones to consider turning on." },
+            {
+              command:
+                "rasp rules --json | jq -r '.[] | select(.fixable) | .id'",
+              text: "List the ids of rules that `--fix` can repair.",
+            },
+            {
+              command:
+                "rasp rules --json | jq -r '.[] | select(.recommended == \"off\") | .id'",
+              text: "List the rules the default preset leaves off, the ones to consider turning on.",
+            },
           ],
         },
       ],

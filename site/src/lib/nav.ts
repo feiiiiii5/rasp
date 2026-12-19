@@ -34,14 +34,20 @@ export const docsNav: NavGroup[] = [
     title: "Commands",
     items: [
       { href: "/docs/commands/", label: "All commands" },
-      ...reference.commands.map((command) => ({ href: `/docs/commands/${command.name}/`, label: `rasp ${command.name}` })),
+      ...reference.commands.map((command) => ({
+        href: `/docs/commands/${command.name}/`,
+        label: `rasp ${command.name}`,
+      })),
     ],
   },
   {
     title: "Rules",
     items: [
       { href: "/docs/rules/", label: "All rules" },
-      ...reference.rules.map((rule) => ({ href: `/docs/rules/${rule.id}/`, label: rule.id })),
+      ...reference.rules.map((rule) => ({
+        href: `/docs/rules/${rule.id}/`,
+        label: rule.id,
+      })),
     ],
   },
 ];

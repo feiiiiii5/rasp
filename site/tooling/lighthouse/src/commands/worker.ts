@@ -10,17 +10,29 @@ import { isAuditJob } from "../lib/audit.ts";
 const logLevels = ["silent", "error", "warn", "info", "verbose"] as const;
 const logLevel: Flags["logLevel"] =
   logLevels.find((level) => level === process.env.LIGHTHOUSE_LOG) ?? "error";
-const chrome = await launch({ chromeFlags: ["--headless=new", "--no-sandbox"] });
+const chrome = await launch({
+  chromeFlags: ["--headless=new", "--no-sandbox"],
+});
 
 function reply(message: WorkerReply): void {
   process.send?.(message);
 }
 
-async function audit({ url, formFactor, categories, reportPath }: AuditJob): Promise<void> {
+async function audit({
+  url,
+  formFactor,
+  categories,
+  reportPath,
+}: AuditJob): Promise<void> {
   try {
     const result = await lighthouse(
       url,
-      { port: chrome.port, output: "html", logLevel, onlyCategories: categories },
+      {
+        port: chrome.port,
+        output: "html",
+        logLevel,
+        onlyCategories: categories,
+      },
       formFactor === "desktop" ? desktopConfig : undefined,
     );
     if (!result) {

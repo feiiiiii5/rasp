@@ -28,7 +28,11 @@ function result(): Result {
     categories: Object.fromEntries(
       ["performance", "accessibility", "best-practices", "seo"].map((id) => [
         id,
-        { title: id, score: 1, auditRefs: [{ id: "sample", weight: 0, group: "diagnostics" }] },
+        {
+          title: id,
+          score: 1,
+          auditRefs: [{ id: "sample", weight: 0, group: "diagnostics" }],
+        },
       ]),
     ),
     audits: {
@@ -40,7 +44,13 @@ function result(): Result {
         scoreDisplayMode: "informative",
         details: {
           type: "list",
-          items: [{ url: "https://example.test/asset", duration: 42, wastedBytes: 3072 }],
+          items: [
+            {
+              url: "https://example.test/asset",
+              duration: 42,
+              wastedBytes: 3072,
+            },
+          ],
         },
       },
       "first-contentful-paint": {
@@ -56,7 +66,11 @@ function result(): Result {
         details: {
           type: "table",
           items: [
-            { url: "https://example.test/final/", resourceType: "Document", statusCode: 200 },
+            {
+              url: "https://example.test/final/",
+              resourceType: "Document",
+              statusCode: 200,
+            },
           ],
         },
       },
@@ -65,7 +79,9 @@ function result(): Result {
 }
 
 test("perfect category scores still show warnings, informative insights and exact research context", () => {
-  const text = pageReport("example.test", "/sample/", [{ formFactor: "mobile", lhr: result() }]);
+  const text = pageReport("example.test", "/sample/", [
+    { formFactor: "mobile", lhr: result() },
+  ]);
   expect(text).toContain("../../json/example.test/sample-mobile.json");
   expect(text).toContain("https://example.test/a%28b%29/?q=a%20b");
   expect(text).toContain("https://example.test/final/");
@@ -102,7 +118,9 @@ test("large nested details explicitly count omitted rows and truncate long snipp
       snippet: "x".repeat(800),
     })),
   };
-  const text = pageReport("example.test", "/sample/", [{ formFactor: "mobile", lhr }]);
+  const text = pageReport("example.test", "/sample/", [
+    { formFactor: "mobile", lhr },
+  ]);
   expect(text).toContain("8 detail rows omitted; see full JSON");
   expect(text).toContain("characters omitted");
   expect(text.length).toBeLessThan(20_000);
@@ -116,7 +134,12 @@ test("summary separates warning frequency from scored failures and links researc
       {
         domain: "example.test",
         origin: "https://example.test",
-        results: [{ route: "/sample/", runs: [{ formFactor: "mobile", lhr: result() }] }],
+        results: [
+          {
+            route: "/sample/",
+            runs: [{ formFactor: "mobile", lhr: result() }],
+          },
+        ],
       },
     ],
     ["mobile"],
@@ -136,10 +159,17 @@ test("near-perfect scored audits and runtime errors retain their exact values", 
   }
   audit.score = 0.95;
   audit.warnings = Array.from({ length: 22 }, () => "Sample audit warning");
-  lhr.runtimeError = { code: "NO_FCP", message: "Synthetic page did not paint" };
-  const text = pageReport("example.test", "/sample/", [{ formFactor: "mobile", lhr }]);
+  lhr.runtimeError = {
+    code: "NO_FCP",
+    message: "Synthetic page did not paint",
+  };
+  const text = pageReport("example.test", "/sample/", [
+    { formFactor: "mobile", lhr },
+  ]);
   expect(text).toContain("non-perfect audits");
   expect(text).toContain("score 95");
   expect(text).toContain("2 audit warnings omitted");
-  expect(text).toContain("Runtime error (NO\\_FCP): Synthetic page did not paint");
+  expect(text).toContain(
+    "Runtime error (NO\\_FCP): Synthetic page did not paint",
+  );
 });

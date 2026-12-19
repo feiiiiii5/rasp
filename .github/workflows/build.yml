@@ -16,7 +16,7 @@ on:
           - x86_64-apple-darwin
           - x86_64-pc-windows-msvc
   schedule:
-    - cron: '23 5 * * 1'
+    - cron: "23 5 * * 1"
 
 permissions:
   contents: read

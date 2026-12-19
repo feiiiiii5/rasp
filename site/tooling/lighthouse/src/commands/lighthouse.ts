@@ -18,7 +18,12 @@ import {
   sitemapRoutes,
   validateRequestedRoutes,
 } from "../lib/sites.ts";
-import { jsonReport, reportPath, runnerState, writeRawResult } from "../lib/storage.ts";
+import {
+  jsonReport,
+  reportPath,
+  runnerState,
+  writeRawResult,
+} from "../lib/storage.ts";
 import { startWorker } from "../lib/worker-pool.ts";
 
 interface AuditedSite extends Site {
@@ -71,7 +76,11 @@ async function auditedSites(started: PreviewServer[]): Promise<AuditedSite[]> {
         preview: { host: "127.0.0.1", port: 0 },
       });
       started.push(server);
-      audited.push({ ...site, origin: server.resolvedUrls?.local[0] ?? "", routes });
+      audited.push({
+        ...site,
+        origin: server.resolvedUrls?.local[0] ?? "",
+        routes,
+      });
     }
     validateRequestedRoutes(
       options.routes,
@@ -88,10 +97,17 @@ const servers: PreviewServer[] = [];
 const sites = await auditedSites(servers);
 const jobs: PendingJob[] = sites.flatMap((site) =>
   [...new Set(site.routes)]
-    .filter((route) => options.routes.length === 0 || options.routes.includes(route))
+    .filter(
+      (route) => options.routes.length === 0 || options.routes.includes(route),
+    )
     .toSorted((a, b) => a.localeCompare(b))
     .flatMap((route) =>
-      formFactors.map((formFactor) => ({ site, route, formFactor, attempt: 1 })),
+      formFactors.map((formFactor) => ({
+        site,
+        route,
+        formFactor,
+        attempt: 1,
+      })),
     ),
 );
 if (jobs.length === 0) {
@@ -101,7 +117,9 @@ if (jobs.length === 0) {
 let total = jobs.length;
 
 if (existsSync(outputDirectory)) {
-  throw new Error(`Report ${runId} already exists; wait a second and run again`);
+  throw new Error(
+    `Report ${runId} already exists; wait a second and run again`,
+  );
 }
 for (const site of sites) {
   mkdirSync(join(outputDirectory, "pages", site.domain), { recursive: true });
@@ -109,7 +127,10 @@ for (const site of sites) {
   mkdirSync(join(outputDirectory, "json", site.domain), { recursive: true });
 }
 
-const workers = Array.from({ length: Math.min(options.concurrency, total) }, startWorker);
+const workers = Array.from(
+  { length: Math.min(options.concurrency, total) },
+  startWorker,
+);
 const runs = new Map<string, PageRun[]>();
 const startedAt = performance.now();
 let completed = 0;
@@ -126,13 +147,21 @@ try {
           url: new URL(route, site.origin).href,
           formFactor,
           categories,
-          reportPath: reportPath(outputDirectory, site.domain, route, formFactor, "html"),
+          reportPath: reportPath(
+            outputDirectory,
+            site.domain,
+            route,
+            formFactor,
+            "html",
+          ),
         });
         if ("error" in reply) {
           throw new Error(reply.error);
         }
         if (!("lhr" in reply)) {
-          throw new Error(`Lighthouse worker sent no result for ${site.domain}${route}`);
+          throw new Error(
+            `Lighthouse worker sent no result for ${site.domain}${route}`,
+          );
         }
         const { lhr } = reply;
         writeRawResult(outputDirectory, site.domain, route, formFactor, lhr);
@@ -179,18 +208,25 @@ const sections: SiteSection[] = sites.flatMap((site) => {
       pageReport(site.domain, route, pageRuns),
     );
   }
-  return results.length === 0 ? [] : [{ domain: site.domain, origin: site.origin, results }];
+  return results.length === 0
+    ? []
+    : [{ domain: site.domain, origin: site.origin, results }];
 });
 writeFileSync(
   join(outputDirectory, "README.md"),
   summaryReport(runId, production, sections, formFactors),
 );
-const pageCount = sections.reduce((sum, { results }) => sum + results.length, 0);
+const pageCount = sections.reduce(
+  (sum, { results }) => sum + results.length,
+  0,
+);
 const siteNames = sections.map(({ domain }) => domain).join(" and ");
 const failed = sections.flatMap(({ domain, results }) =>
   results.flatMap(({ route, runs: pageRuns }) =>
     pageRuns.flatMap(({ formFactor, lhr }) =>
-      lhr.runtimeError ? [`${domain}${route} ${formFactor}: ${lhr.runtimeError.message}`] : [],
+      lhr.runtimeError
+        ? [`${domain}${route} ${formFactor}: ${lhr.runtimeError.message}`]
+        : [],
     ),
   ),
 );

@@ -32,8 +32,15 @@ const guide: CommandGuide = {
       blocks: [
         {
           options: [
-            { flag: "--affected [<REF>]", text: "Only list packages changed since `REF` and every package that depends on them, directly or not. Changed packages are marked `changed`. Pass the ref with `=`, as in `--affected=origin/main`.", default: "`HEAD` when the flag has no value" },
-            { flag: "--json", text: "Print the workspace as JSON. With `--affected` the JSON gets an extra `affected` object." },
+            {
+              flag: "--affected [<REF>]",
+              text: "Only list packages changed since `REF` and every package that depends on them, directly or not. Changed packages are marked `changed`. Pass the ref with `=`, as in `--affected=origin/main`.",
+              default: "`HEAD` when the flag has no value",
+            },
+            {
+              flag: "--json",
+              text: "Print the workspace as JSON. With `--affected` the JSON gets an extra `affected` object.",
+            },
           ],
         },
       ],
@@ -42,12 +49,18 @@ const guide: CommandGuide = {
       title: "Output and exit codes",
       blocks: [
         "The first line names the managers, the root and any tools. Each package line has the name, the path, its kinds and, after `->`, the packages it depends on:",
-        { code: "pnpm workspace at /work/acme (turbo)\n  @acme/web    apps/web        pnpm  -> @acme/ui\n  @acme/ui     packages/ui     pnpm  -> @acme/utils\n  @acme/utils  packages/utils  pnpm\n3 packages" },
+        {
+          code: "pnpm workspace at /work/acme (turbo)\n  @acme/web    apps/web        pnpm  -> @acme/ui\n  @acme/ui     packages/ui     pnpm  -> @acme/utils\n  @acme/utils  packages/utils  pnpm\n3 packages",
+        },
         "With `--affected` after an edit in `packages/ui`:",
-        { code: "pnpm workspace at /work/acme (turbo)\n  @acme/web  apps/web     pnpm  -> @acme/ui\n  @acme/ui   packages/ui  pnpm  -> @acme/utils  changed\n2 packages affected by 1 changed file since HEAD" },
+        {
+          code: "pnpm workspace at /work/acme (turbo)\n  @acme/web  apps/web     pnpm  -> @acme/ui\n  @acme/ui   packages/ui  pnpm  -> @acme/utils  changed\n2 packages affected by 1 changed file since HEAD",
+        },
         "If a workspace-wide file such as a lockfile changed, every package is listed and the last line says `a workspace-wide file changed since HEAD`.",
         "`--json` prints `root`, `managers`, `tools` and `packages`. Each package has `name`, `path`, `kinds`, `dependencies`, `dependents`, and `aliases` when it has more than one name. With `--affected` there is also:",
-        { code: '"affected": {\n  "base": "HEAD",\n  "all": false,\n  "changed_files": 1,\n  "changed": ["@acme/ui"],\n  "packages": ["@acme/web", "@acme/ui"]\n}' },
+        {
+          code: '"affected": {\n  "base": "HEAD",\n  "all": false,\n  "changed_files": 1,\n  "changed": ["@acme/ui"],\n  "packages": ["@acme/web", "@acme/ui"]\n}',
+        },
         "`changed` holds the packages that contain a changed file, and `packages` adds their dependents. `all` is `true` when a workspace-wide file changed.",
         "The exit code is `0` when a workspace is found and `2` when none is found or a manifest cannot be parsed.",
       ],
@@ -57,12 +70,32 @@ const guide: CommandGuide = {
       blocks: [
         {
           recipes: [
-            { command: "rasp workspaces", text: "List every package and its dependencies." },
-            { command: "rasp workspaces --affected", text: "List what your uncommitted and untracked changes affect." },
-            { command: "rasp workspaces --affected=origin/main", text: "List what your branch affects compared with `origin/main`." },
-            { command: "rasp workspaces --json --affected=origin/main | jq -r '.affected.packages[]'", text: "Print one affected package name per line for a script." },
-            { command: "rasp workspaces --json | jq '.packages[] | select(.dependents == []) | .name'", text: "Find the packages nothing else depends on, usually your apps." },
-            { command: "rasp check --affected=origin/main", text: "Check only the files in the affected packages." },
+            {
+              command: "rasp workspaces",
+              text: "List every package and its dependencies.",
+            },
+            {
+              command: "rasp workspaces --affected",
+              text: "List what your uncommitted and untracked changes affect.",
+            },
+            {
+              command: "rasp workspaces --affected=origin/main",
+              text: "List what your branch affects compared with `origin/main`.",
+            },
+            {
+              command:
+                "rasp workspaces --json --affected=origin/main | jq -r '.affected.packages[]'",
+              text: "Print one affected package name per line for a script.",
+            },
+            {
+              command:
+                "rasp workspaces --json | jq '.packages[] | select(.dependents == []) | .name'",
+              text: "Find the packages nothing else depends on, usually your apps.",
+            },
+            {
+              command: "rasp check --affected=origin/main",
+              text: "Check only the files in the affected packages.",
+            },
           ],
         },
       ],
@@ -72,9 +105,18 @@ const guide: CommandGuide = {
       blocks: [
         {
           defs: [
-            ["`no workspace found from ...`", "rasp found no workspace config between the current directory and the repository root. Run it from inside the monorepo, and check that the root config lists your packages."],
-            ["A package is missing", "Its directory must match a member glob and contain the manifest for that manager: package.json, Cargo.toml, pyproject.toml, go.mod or project.json. A Cargo member without `[package] name` is skipped."],
-            ["A dependency is missing", "Only dependencies on other members show up. External packages such as `react` are left out on purpose."],
+            [
+              "`no workspace found from ...`",
+              "rasp found no workspace config between the current directory and the repository root. Run it from inside the monorepo, and check that the root config lists your packages.",
+            ],
+            [
+              "A package is missing",
+              "Its directory must match a member glob and contain the manifest for that manager: package.json, Cargo.toml, pyproject.toml, go.mod or project.json. A Cargo member without `[package] name` is skipped.",
+            ],
+            [
+              "A dependency is missing",
+              "Only dependencies on other members show up. External packages such as `react` are left out on purpose.",
+            ],
           ],
         },
         "Nx projects get their dependencies from `implicitDependencies` in project.json. Dependencies Nx infers from imports are not read.",

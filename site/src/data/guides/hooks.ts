@@ -33,11 +33,16 @@ const guide: CommandGuide = {
       blocks: [
         { h3: "rasp hooks install" },
         "Writes a script for every `[hooks.<name>]` table and removes rasp scripts for hooks you no longer configure. It prints one line per hook:",
-        { code: "installed commit-msg -> .git/hooks/commit-msg\ninstalled pre-commit -> .git/hooks/pre-commit" },
+        {
+          code: "installed commit-msg -> .git/hooks/commit-msg\ninstalled pre-commit -> .git/hooks/pre-commit",
+        },
         "If a hook file already exists and rasp did not write it, install leaves it alone, names it, and exits `1`.",
         {
           options: [
-            { flag: "--force", text: "Move hooks that rasp did not write to `<hook>.pre-rasp` and install over them. `rasp hooks uninstall` moves them back." },
+            {
+              flag: "--force",
+              text: "Move hooks that rasp did not write to `<hook>.pre-rasp` and install over them. `rasp hooks uninstall` moves them back.",
+            },
           ],
         },
         { h3: "rasp hooks uninstall" },
@@ -46,24 +51,42 @@ const guide: CommandGuide = {
         "Runs one hook now, exactly as git would. Use it to try a hook without committing, or in CI.",
         {
           options: [
-            { flag: "<HOOK>", text: "The hook name, such as `pre-commit` or `commit-msg`." },
-            { flag: "[ARGS]...", text: "The arguments git passes to that hook. commit-msg takes the path of the message file." },
-            { flag: "--all-files", text: "Use every tracked file for `{files}` and for commands that filter with `glob`, `exclude`, `regex` or `root` but use no placeholder. Fixed files are not staged in this mode. `{staged_files}`, `{push_files}` and `{all_files}` keep their meaning." },
+            {
+              flag: "<HOOK>",
+              text: "The hook name, such as `pre-commit` or `commit-msg`.",
+            },
+            {
+              flag: "[ARGS]...",
+              text: "The arguments git passes to that hook. commit-msg takes the path of the message file.",
+            },
+            {
+              flag: "--all-files",
+              text: "Use every tracked file for `{files}` and for commands that filter with `glob`, `exclude`, `regex` or `root` but use no placeholder. Fixed files are not staged in this mode. `{staged_files}`, `{push_files}` and `{all_files}` keep their meaning.",
+            },
           ],
         },
         { h3: "rasp hooks list" },
         "Shows each configured hook, whether its script is installed, whether it runs in parallel, and its commands with their globs and roots.",
         {
           options: [
-            { flag: "--json", text: "Print `hooks_dir` and a `hooks` array with `hook`, `installed`, `parallel`, `fail_fast` and each command's `name`, `run`, `glob`, `exclude` and `root`." },
+            {
+              flag: "--json",
+              text: "Print `hooks_dir` and a `hooks` array with `hook`, `installed`, `parallel`, `fail_fast` and each command's `name`, `run`, `glob`, `exclude` and `root`.",
+            },
           ],
         },
         { h3: "rasp hooks migrate" },
         "Reads `.husky/`, `lefthook.yml`, `.pre-commit-config.yaml`, simple-git-hooks and lint-staged configs and appends equivalent `[hooks]` tables to `rasp.toml`. It refuses to write if `rasp.toml` already has `[hooks]`. Known tools are mapped to rasp commands. See [Migrating](/docs/hooks/#migrating) for what is imported.",
         {
           options: [
-            { flag: "--dry-run", text: "Print the tables instead of writing them. Notes go to stderr." },
-            { flag: "--remove-sources", text: "After writing, delete the old configs, remove the `lint-staged` and `simple-git-hooks` keys and the husky `prepare` script from package.json, and unset a `core.hooksPath` that husky set." },
+            {
+              flag: "--dry-run",
+              text: "Print the tables instead of writing them. Notes go to stderr.",
+            },
+            {
+              flag: "--remove-sources",
+              text: "After writing, delete the old configs, remove the `lint-staged` and `simple-git-hooks` keys and the husky `prepare` script from package.json, and unset a `core.hooksPath` that husky set.",
+            },
           ],
         },
       ],
@@ -83,15 +106,26 @@ const guide: CommandGuide = {
       title: "Output and exit codes",
       blocks: [
         "`rasp hooks run` prints to stderr. Sequential commands print their own output as they run. Parallel commands print their output together after they finish. A summary follows with `pass`, `fail`, `skip` or `stop` per command, the number of files that were staged again, and the total time:",
-        { code: "rasp hooks pre-commit\n> format\nformatted src/math.ts  +3 -1\n✓ formatted 1 file\nScanned 2 files in 17ms\n> check\n✓ no problems\nChecked 3 files in 20ms\n  pass format 104ms\n  pass check 62ms\n  restaged 1 fixed file\n  196ms" },
+        {
+          code: "rasp hooks pre-commit\n> format\nformatted src/math.ts  +3 -1\n✓ formatted 1 file\nScanned 2 files in 17ms\n> check\n✓ no problems\nChecked 3 files in 20ms\n  pass format 104ms\n  pass check 62ms\n  restaged 1 fixed file\n  196ms",
+        },
         "When a command fails and `fail_fast` is on, the commands after it show as `stop ... (not run after a failure)`.",
         {
           table: {
             head: ["Exit code", "Meaning"],
             rows: [
-              ["`0`", "Every command passed or was skipped, the message is valid, or the hook is not configured."],
-              ["`1`", "A command failed, the commit message has an error, unstaged changes could not be restored, or `install` found hooks it would not overwrite."],
-              ["`2`", "rasp could not run: not inside a git work tree, an invalid `rasp.toml`, an unknown hook name during install or list, or a leftover patch from an earlier run."],
+              [
+                "`0`",
+                "Every command passed or was skipped, the message is valid, or the hook is not configured.",
+              ],
+              [
+                "`1`",
+                "A command failed, the commit message has an error, unstaged changes could not be restored, or `install` found hooks it would not overwrite.",
+              ],
+              [
+                "`2`",
+                "rasp could not run: not inside a git work tree, an invalid `rasp.toml`, an unknown hook name during install or list, or a leftover patch from an earlier run.",
+              ],
             ],
           },
         },
@@ -102,10 +136,19 @@ const guide: CommandGuide = {
       blocks: [
         {
           defs: [
-            ["`RASP_SKIP_HOOKS=1`", "Skip every hook. `true`, `all` and `*` do the same."],
+            [
+              "`RASP_SKIP_HOOKS=1`",
+              "Skip every hook. `true`, `all` and `*` do the same.",
+            ],
             ["`RASP_SKIP_HOOKS=pre-push`", "Skip one hook by name."],
-            ["`RASP_SKIP_HOOKS=format,test`", "Skip commands by their `name`. Hook names and command names can be mixed in one list."],
-            ["`git commit --no-verify`", "Git's own switch, which skips pre-commit and commit-msg."],
+            [
+              "`RASP_SKIP_HOOKS=format,test`",
+              "Skip commands by their `name`. Hook names and command names can be mixed in one list.",
+            ],
+            [
+              "`git commit --no-verify`",
+              "Git's own switch, which skips pre-commit and commit-msg.",
+            ],
           ],
         },
       ],
@@ -115,15 +158,43 @@ const guide: CommandGuide = {
       blocks: [
         {
           recipes: [
-            { command: "rasp hooks install", text: "Install every hook configured in `rasp.toml`. Run it again after you add or remove a hook table." },
-            { command: "rasp hooks list", text: "See which hooks are configured and which are installed." },
-            { command: "rasp hooks run pre-commit", text: "Run the pre-commit hook on what is staged right now, without committing." },
-            { command: "rasp hooks run --all-files pre-commit", text: "Run pre-commit over every tracked file. Commands must use `{files}` for this to change their file list." },
-            { command: "rasp hooks run commit-msg .git/COMMIT_EDITMSG", text: "Check the message of the last commit attempt." },
-            { command: "rasp hooks migrate --dry-run", text: "Preview how your husky, lefthook or pre-commit setup maps to `rasp.toml`." },
-            { command: "rasp hooks migrate --remove-sources\nrasp hooks install --force", text: "Import the old setup, delete it, and replace the old hook scripts." },
-            { command: 'RASP_SKIP_HOOKS=test git push', text: "Push without running the command named `test`." },
-            { command: "rasp hooks uninstall", text: "Remove rasp's hook scripts and restore whatever was there before." },
+            {
+              command: "rasp hooks install",
+              text: "Install every hook configured in `rasp.toml`. Run it again after you add or remove a hook table.",
+            },
+            {
+              command: "rasp hooks list",
+              text: "See which hooks are configured and which are installed.",
+            },
+            {
+              command: "rasp hooks run pre-commit",
+              text: "Run the pre-commit hook on what is staged right now, without committing.",
+            },
+            {
+              command: "rasp hooks run --all-files pre-commit",
+              text: "Run pre-commit over every tracked file. Commands must use `{files}` for this to change their file list.",
+            },
+            {
+              command: "rasp hooks run commit-msg .git/COMMIT_EDITMSG",
+              text: "Check the message of the last commit attempt.",
+            },
+            {
+              command: "rasp hooks migrate --dry-run",
+              text: "Preview how your husky, lefthook or pre-commit setup maps to `rasp.toml`.",
+            },
+            {
+              command:
+                "rasp hooks migrate --remove-sources\nrasp hooks install --force",
+              text: "Import the old setup, delete it, and replace the old hook scripts.",
+            },
+            {
+              command: "RASP_SKIP_HOOKS=test git push",
+              text: "Push without running the command named `test`.",
+            },
+            {
+              command: "rasp hooks uninstall",
+              text: "Remove rasp's hook scripts and restore whatever was there before.",
+            },
           ],
         },
       ],
@@ -140,11 +211,26 @@ const guide: CommandGuide = {
       blocks: [
         {
           defs: [
-            ["`kept existing hooks not written by rasp`", "Another tool owns that hook file. Run `rasp hooks migrate` to import it, or `rasp hooks install --force` to back it up and replace it."],
-            ["`could not restore unstaged changes`", "A command changed lines that your unstaged edits touch or sit right next to, so git cannot place the edits safely. The commit is aborted and your unstaged edits are saved in `.git/rasp-unstaged.patch`. Apply them with `git apply --3way .git/rasp-unstaged.patch`, resolve any conflict, then delete the file."],
-            ["`a previous hook run left unstaged changes`", "The patch file from the case above still exists. rasp will not run hooks until you apply it with `git apply --3way` and delete it."],
-            ["`rasp: not found on PATH, skipping the pre-commit hook`", "The binary moved since you installed. Put rasp on `PATH`, set `RASP_BIN`, or run `rasp hooks install` again."],
-            ["`no matching files`", "The command's placeholder or filters matched nothing, so it was skipped. This is expected when you commit only files of other types."],
+            [
+              "`kept existing hooks not written by rasp`",
+              "Another tool owns that hook file. Run `rasp hooks migrate` to import it, or `rasp hooks install --force` to back it up and replace it.",
+            ],
+            [
+              "`could not restore unstaged changes`",
+              "A command changed lines that your unstaged edits touch or sit right next to, so git cannot place the edits safely. The commit is aborted and your unstaged edits are saved in `.git/rasp-unstaged.patch`. Apply them with `git apply --3way .git/rasp-unstaged.patch`, resolve any conflict, then delete the file.",
+            ],
+            [
+              "`a previous hook run left unstaged changes`",
+              "The patch file from the case above still exists. rasp will not run hooks until you apply it with `git apply --3way` and delete it.",
+            ],
+            [
+              "`rasp: not found on PATH, skipping the pre-commit hook`",
+              "The binary moved since you installed. Put rasp on `PATH`, set `RASP_BIN`, or run `rasp hooks install` again.",
+            ],
+            [
+              "`no matching files`",
+              "The command's placeholder or filters matched nothing, so it was skipped. This is expected when you commit only files of other types.",
+            ],
           ],
         },
       ],

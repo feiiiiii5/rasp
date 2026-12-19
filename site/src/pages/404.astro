@@ -1,22 +1,49 @@
 ---
 import Base from "../layouts/Base.astro";
 ---
+
 <Base title="Not found | rasp" description="This page does not exist." noindex>
   <section class="wrap missing">
     <p class="code">404</p>
     <h1>This page does not exist</h1>
     <p>It may have moved when the docs were reorganized.</p>
     <div>
-      <a class="btn primary" href="/docs/">Go to the docs</a>
-      <a class="btn" href="/">Home</a>
+      <a class="btn primary" href="/docs/">
+        Go to the docs
+      </a>
+      <a class="btn" href="/">
+        Home
+      </a>
     </div>
   </section>
 </Base>
 
 <style>
-  .missing { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 120px; padding-bottom: 40px; }
-  .code { font-family: var(--mono); color: var(--faint); margin: 0; }
-  h1 { font-size: clamp(28px, 5vw, 44px); margin: 12px 0; }
-  p { color: var(--muted); margin: 0 0 28px; }
-  div { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .missing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: 120px;
+    padding-bottom: 40px;
+  }
+  .code {
+    font-family: var(--mono);
+    color: var(--faint);
+    margin: 0;
+  }
+  h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    margin: 12px 0;
+  }
+  p {
+    color: var(--muted);
+    margin: 0 0 28px;
+  }
+  div {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 </style>

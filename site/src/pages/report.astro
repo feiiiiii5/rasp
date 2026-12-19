@@ -5,68 +5,150 @@ import data from "../data/eval.json";
 const { summary, environment, repos } = data;
 
 const seconds = (value: number | null | undefined) =>
-  value == null ? "n/a" : value < 1 ? `${Math.round(value * 1000)} ms` : `${value.toFixed(2)} s`;
-const times = (value: number | null | undefined) => (value == null ? "n/a" : `${value.toFixed(2)}x`);
-const megabytes = (value: number | null | undefined) => (value == null ? "n/a" : `${(value / 1e6).toFixed(1)} MB`);
+  value == null
+    ? "n/a"
+    : value < 1
+      ? `${Math.round(value * 1000)} ms`
+      : `${value.toFixed(2)} s`;
+const times = (value: number | null | undefined) =>
+  value == null ? "n/a" : `${value.toFixed(2)}x`;
+const megabytes = (value: number | null | undefined) =>
+  value == null ? "n/a" : `${(value / 1e6).toFixed(1)} MB`;
 const label = (task: string) => task.replace("-python", " (same Python files)");
 
 const comparisons = summary.comparisons.filter((row) => row.repos > 0);
-const maxLog = Math.max(...comparisons.map((row) => Math.abs(Math.log10(row.median_speedup ?? 1))), 1);
+const maxLog = Math.max(
+  ...comparisons.map((row) => Math.abs(Math.log10(row.median_speedup ?? 1))),
+  1,
+);
 const bar = (speedup: number) => (Math.abs(Math.log10(speedup)) / maxLog) * 50;
 
 const toolchain = Object.entries(summary.toolchain.tools);
-const maxBytes = Math.max(summary.toolchain.replaced_bytes, summary.toolchain.rasp_bytes);
+const maxBytes = Math.max(
+  summary.toolchain.replaced_bytes,
+  summary.toolchain.rasp_bytes,
+);
 
 const ciRows = Object.entries(summary.ci);
 const maxCi = Math.max(...ciRows.map(([, row]) => row.median_cold_s ?? 0));
 
-const best = (commands: Record<string, Record<string, { median_s: number | null }>>, task: string) => {
-  const others = Object.entries(commands[task] ?? {}).filter(([tool, entry]) => tool !== "rasp" && entry.median_s != null);
+const best = (
+  commands: Record<string, Record<string, { median_s: number | null }>>,
+  task: string,
+) => {
+  const others = Object.entries(commands[task] ?? {}).filter(
+    ([tool, entry]) => tool !== "rasp" && entry.median_s != null,
+  );
   if (!others.length) return "n/a";
-  const [tool, entry] = others.reduce((a, b) => (b[1].median_s! < a[1].median_s! ? b : a));
+  const [tool, entry] = others.reduce((a, b) =>
+    b[1].median_s! < a[1].median_s! ? b : a,
+  );
   return `${seconds(entry.median_s)} ${tool}`;
 };
 ---
-<Base title="rasp real-world evaluation" description={`rasp against the tools it replaces on ${summary.repo_count} popular public repositories.`}>
+
+<Base
+  title="rasp real-world evaluation"
+  description={`rasp against the tools it replaces on ${summary.repo_count} popular public repositories.`}
+>
   <section class="wrap report">
     <h1>Real-world evaluation</h1>
     <p class="sub">
-      rasp against the tools it replaces on {summary.repo_count} popular public repositories, each pinned to a commit.
-      Measured on {environment.cpu} ({environment.cores} cores, {environment.memory_gb} GB RAM) with {environment.rasp} and {environment.hyperfine}, one benchmark at a time.
-      Speedup is the other tool's median wall time divided by rasp's on the same repo, so below 1x means rasp was slower.
+      rasp against the tools it replaces on {summary.repo_count} popular public
+      repositories, each pinned to a commit. Measured on {environment.cpu} (
+      {environment.cores} cores, {environment.memory_gb} GB RAM) with{" "}
+      {environment.rasp} and {environment.hyperfine}, one benchmark at a time.
+      Speedup is the other tool's median wall time divided by rasp's on the same
+      repo, so below 1x means rasp was slower.
     </p>
 
     <div class="stats">
-      <div><strong>{megabytes(summary.toolchain.rasp_bytes)}</strong><span>rasp, one binary, no dependencies</span></div>
-      <div><strong>{megabytes(summary.toolchain.replaced_bytes)}</strong><span>{summary.toolchain.replaced_tools.length} replaced tools, {summary.toolchain.replaced_dependencies} dependencies</span></div>
-      <div><strong>{summary.config_files.total}</strong><span>tool config files in {summary.config_files.repos_with_any} repos</span></div>
+      <div>
+        <strong>{megabytes(summary.toolchain.rasp_bytes)}</strong>
+        <span>rasp, one binary, no dependencies</span>
+      </div>
+      <div>
+        <strong>{megabytes(summary.toolchain.replaced_bytes)}</strong>
+        <span>
+          {summary.toolchain.replaced_tools.length} replaced tools,{" "}
+          {summary.toolchain.replaced_dependencies} dependencies
+        </span>
+      </div>
+      <div>
+        <strong>{summary.config_files.total}</strong>
+        <span>
+          tool config files in {summary.config_files.repos_with_any} repos
+        </span>
+      </div>
     </div>
 
     <h2>Median speedup by command</h2>
-    <div class="chart" role="img" aria-label="Median speedup of rasp per command and compared tool">
+    <div
+      class="chart"
+      role="img"
+      aria-label="Median speedup of rasp per command and compared tool"
+    >
       {comparisons.map((row) => (
         <div class="row">
-          <span class="label">rasp {label(row.task)} vs {row.tool}</span>
+          <span class="label">
+            rasp {label(row.task)} vs {row.tool}
+          </span>
           <span class="track">
             <span class="axis" />
-            {row.median_speedup! >= 1
-              ? <span class="fill faster" style={`left:50%;width:${bar(row.median_speedup!)}%`} />
-              : <span class="fill slower" style={`right:50%;width:${bar(row.median_speedup!)}%`} />}
+            {row.median_speedup! >= 1 ? (
+              <span
+                class="fill faster"
+                style={`left:50%;width:${bar(row.median_speedup!)}%`}
+              />
+            ) : (
+              <span
+                class="fill slower"
+                style={`right:50%;width:${bar(row.median_speedup!)}%`}
+              />
+            )}
           </span>
           <span class="value">{times(row.median_speedup)}</span>
         </div>
       ))}
     </div>
-    <p class="note">Log scale centered on 1x. Bars to the right mean rasp is faster, to the left slower.</p>
+    <p class="note">
+      Log scale centered on 1x. Bars to the right mean rasp is faster, to the
+      left slower.
+    </p>
 
     <div class="table">
       <table>
-        <thead><tr><th>Command</th><th>Compared with</th><th>Repos</th><th>Median</th><th>Geomean</th><th>Range</th><th>RSS ratio</th><th>rasp slower</th><th>Failed (tool / rasp)</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>Compared with</th>
+            <th>Repos</th>
+            <th>Median</th>
+            <th>Geomean</th>
+            <th>Range</th>
+            <th>RSS ratio</th>
+            <th>rasp slower</th>
+            <th>Failed (tool / rasp)</th>
+          </tr>
+        </thead>
         <tbody>
           {summary.comparisons.map((row) => (
             <tr>
-              <td><code>rasp {label(row.task)}</code></td><td>{row.tool}</td><td>{row.repos}</td><td>{times(row.median_speedup)}</td><td>{times(row.geomean_speedup)}</td>
-              <td>{times(row.min_speedup)} to {times(row.max_speedup)}</td><td>{times(row.median_rss_ratio)}</td><td>{row.rasp_slower.length}</td><td>{row.failed_tool} / {row.failed_rasp}</td>
+              <td>
+                <code>rasp {label(row.task)}</code>
+              </td>
+              <td>{row.tool}</td>
+              <td>{row.repos}</td>
+              <td>{times(row.median_speedup)}</td>
+              <td>{times(row.geomean_speedup)}</td>
+              <td>
+                {times(row.min_speedup)} to {times(row.max_speedup)}
+              </td>
+              <td>{times(row.median_rss_ratio)}</td>
+              <td>{row.rasp_slower.length}</td>
+              <td>
+                {row.failed_tool} / {row.failed_rasp}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -74,74 +156,254 @@ const best = (commands: Record<string, Record<string, { median_s: number | null 
     </div>
 
     <h2>Toolchain size</h2>
-    <div class="chart" role="img" aria-label="Installed size of replaced tools against rasp">
-      <div class="row"><span class="label">replaced tools</span><span class="track"><span class="fill slower" style={`left:0;width:${(summary.toolchain.replaced_bytes / maxBytes) * 100}%`} /></span><span class="value">{megabytes(summary.toolchain.replaced_bytes)}</span></div>
-      <div class="row"><span class="label">rasp</span><span class="track"><span class="fill faster" style={`left:0;width:${(summary.toolchain.rasp_bytes / maxBytes) * 100}%`} /></span><span class="value">{megabytes(summary.toolchain.rasp_bytes)}</span></div>
+    <div
+      class="chart"
+      role="img"
+      aria-label="Installed size of replaced tools against rasp"
+    >
+      <div class="row">
+        <span class="label">replaced tools</span>
+        <span class="track">
+          <span
+            class="fill slower"
+            style={`left:0;width:${(summary.toolchain.replaced_bytes / maxBytes) * 100}%`}
+          />
+        </span>
+        <span class="value">{megabytes(summary.toolchain.replaced_bytes)}</span>
+      </div>
+      <div class="row">
+        <span class="label">rasp</span>
+        <span class="track">
+          <span
+            class="fill faster"
+            style={`left:0;width:${(summary.toolchain.rasp_bytes / maxBytes) * 100}%`}
+          />
+        </span>
+        <span class="value">{megabytes(summary.toolchain.rasp_bytes)}</span>
+      </div>
     </div>
     <div class="table">
       <table>
-        <thead><tr><th>Tool</th><th>Source</th><th>Installed</th><th>Dependencies</th><th>Cold install</th><th>Cached install</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>Source</th>
+            <th>Installed</th>
+            <th>Dependencies</th>
+            <th>Cold install</th>
+            <th>Cached install</th>
+          </tr>
+        </thead>
         <tbody>
           {toolchain.map(([tool, row]) => (
-            <tr><td>{tool}</td><td>{row.ecosystem}</td><td>{megabytes(row.installed_bytes)}</td><td>{row.dependencies}</td><td>{seconds(row.install_cold_s)}</td><td>{seconds(row.install_cached_s)}</td></tr>
+            <tr>
+              <td>{tool}</td>
+              <td>{row.ecosystem}</td>
+              <td>{megabytes(row.installed_bytes)}</td>
+              <td>{row.dependencies}</td>
+              <td>{seconds(row.install_cold_s)}</td>
+              <td>{seconds(row.install_cached_s)}</td>
+            </tr>
           ))}
         </tbody>
       </table>
     </div>
-    <p class="note">knip is shown for reference; this run predates <code>rasp deadcode</code>, so it is not counted as replaced.</p>
+    <p class="note">
+      knip is shown for reference; this run predates <code>rasp deadcode</code>,
+      so it is not counted as replaced.
+    </p>
 
     <h2>Simulated CI</h2>
-    <p class="note">Install the tools, then run format check, lint and spell check (plus <code>rasp check</code>). Classic is prettier, eslint, black, flake8 and typos; modern is biome, oxlint, ruff and typos; each repo only gets the tools for its languages. Medians over repos where every setup completed.</p>
-    <div class="chart" role="img" aria-label="Median simulated CI time per setup">
+    <p class="note">
+      Install the tools, then run format check, lint and spell check (plus{" "}
+      <code>rasp check</code>). Classic is prettier, eslint, black, flake8 and
+      typos; modern is biome, oxlint, ruff and typos; each repo only gets the
+      tools for its languages. Medians over repos where every setup completed.
+    </p>
+    <div
+      class="chart"
+      role="img"
+      aria-label="Median simulated CI time per setup"
+    >
       {ciRows.map(([stack, row]) => (
-        <div class="row"><span class="label">{stack} cold</span><span class="track"><span class={`fill ${stack === "rasp" ? "faster" : "slower"}`} style={`left:0;width:${((row.median_cold_s ?? 0) / maxCi) * 100}%`} /></span><span class="value">{seconds(row.median_cold_s)}</span></div>
+        <div class="row">
+          <span class="label">{stack} cold</span>
+          <span class="track">
+            <span
+              class={`fill ${stack === "rasp" ? "faster" : "slower"}`}
+              style={`left:0;width:${((row.median_cold_s ?? 0) / maxCi) * 100}%`}
+            />
+          </span>
+          <span class="value">{seconds(row.median_cold_s)}</span>
+        </div>
       ))}
       {ciRows.map(([stack, row]) => (
-        <div class="row"><span class="label">{stack} cached</span><span class="track"><span class={`fill ${stack === "rasp" ? "faster" : "slower"}`} style={`left:0;width:${((row.median_cached_s ?? 0) / maxCi) * 100}%`} /></span><span class="value">{seconds(row.median_cached_s)}</span></div>
+        <div class="row">
+          <span class="label">{stack} cached</span>
+          <span class="track">
+            <span
+              class={`fill ${stack === "rasp" ? "faster" : "slower"}`}
+              style={`left:0;width:${((row.median_cached_s ?? 0) / maxCi) * 100}%`}
+            />
+          </span>
+          <span class="value">{seconds(row.median_cached_s)}</span>
+        </div>
       ))}
     </div>
 
     <h2>Per repository</h2>
     <div class="table">
       <table>
-        <thead><tr><th>Repo</th><th>Category</th><th>Code lines</th><th>Configs</th><th>fmt rasp</th><th>fmt best other</th><th>lint rasp</th><th>lint best other</th><th>grep rasp / rg</th><th>loc rasp / tokei</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Repo</th>
+            <th>Category</th>
+            <th>Code lines</th>
+            <th>Configs</th>
+            <th>fmt rasp</th>
+            <th>fmt best other</th>
+            <th>lint rasp</th>
+            <th>lint best other</th>
+            <th>grep rasp / rg</th>
+            <th>loc rasp / tokei</th>
+          </tr>
+        </thead>
         <tbody>
           {repos.map((repo) => (
             <tr>
-              <td><a href={`${repo.url}/tree/${repo.commit}`}>{repo.name}</a></td><td>{repo.category}</td><td>{repo.code_lines.toLocaleString("en-US")}</td><td>{repo.configs}</td>
-              <td>{seconds(repo.commands.fmt.rasp.median_s)}</td><td>{best(repo.commands, "fmt")}</td>
-              <td>{seconds(repo.commands.lint.rasp.median_s)}</td><td>{best(repo.commands, "lint")}</td>
-              <td>{seconds(repo.commands.grep.rasp.median_s)} / {seconds(repo.commands.grep.rg?.median_s)}</td>
-              <td>{seconds(repo.commands.loc.rasp.median_s)} / {seconds(repo.commands.loc.tokei?.median_s)}</td>
+              <td>
+                <a href={`${repo.url}/tree/${repo.commit}`}>{repo.name}</a>
+              </td>
+              <td>{repo.category}</td>
+              <td>{repo.code_lines.toLocaleString("en-US")}</td>
+              <td>{repo.configs}</td>
+              <td>{seconds(repo.commands.fmt.rasp.median_s)}</td>
+              <td>{best(repo.commands, "fmt")}</td>
+              <td>{seconds(repo.commands.lint.rasp.median_s)}</td>
+              <td>{best(repo.commands, "lint")}</td>
+              <td>
+                {seconds(repo.commands.grep.rasp.median_s)} /{" "}
+                {seconds(repo.commands.grep.rg?.median_s)}
+              </td>
+              <td>
+                {seconds(repo.commands.loc.rasp.median_s)} /{" "}
+                {seconds(repo.commands.loc.tokei?.median_s)}
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
-    <p class="note">The full write-up with method and every slower case is <a href="https://github.com/pulkitxm/rasp/blob/main/REPORT.md">REPORT.md</a>; the harness is <a href="https://github.com/pulkitxm/rasp/tree/main/eval">eval/</a>.</p>
+    <p class="note">
+      The full write-up with method and every slower case is{" "}
+      <a href="https://github.com/pulkitxm/rasp/blob/main/REPORT.md">
+        REPORT.md
+      </a>
+      ; the harness is{" "}
+      <a href="https://github.com/pulkitxm/rasp/tree/main/eval">eval/</a>.
+    </p>
   </section>
 </Base>
 
 <style>
-  .report { padding-block: 48px; }
-  .sub, .note { color: var(--muted); max-width: 760px; }
-  .note { font-size: 14px; }
-  h2 { margin-top: 48px; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-block: 32px; }
-  .stats div { border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 4px; }
-  .stats strong { font-size: 28px; }
-  .stats span { color: var(--muted); font-size: 14px; }
-  .chart { display: grid; gap: 6px; margin-block: 16px; }
-  .row { display: grid; grid-template-columns: minmax(120px, 220px) 1fr 72px; gap: 12px; align-items: center; font-size: 13px; }
-  .label { color: var(--muted); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .value { font-family: var(--mono); text-align: right; }
-  .track { position: relative; height: 14px; }
-  .axis { position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 1px solid var(--line); }
-  .fill { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
-  .faster { background: var(--green); }
-  .slower { background: var(--red); }
-  .table { overflow-x: auto; margin-block: 16px; }
-  table { border-collapse: collapse; font-size: 13px; width: 100%; }
-  th, td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: left; white-space: nowrap; }
-  th { color: var(--muted); font-weight: 500; }
+  .report {
+    padding-block: 48px;
+  }
+  .sub,
+  .note {
+    color: var(--muted);
+    max-width: 760px;
+  }
+  .note {
+    font-size: 14px;
+  }
+  h2 {
+    margin-top: 48px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-block: 32px;
+  }
+  .stats div {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px;
+    display: grid;
+    gap: 4px;
+  }
+  .stats strong {
+    font-size: 28px;
+  }
+  .stats span {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .chart {
+    display: grid;
+    gap: 6px;
+    margin-block: 16px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(120px, 220px) 1fr 72px;
+    gap: 12px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .label {
+    color: var(--muted);
+    font-family: var(--mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .value {
+    font-family: var(--mono);
+    text-align: right;
+  }
+  .track {
+    position: relative;
+    height: 14px;
+  }
+  .axis {
+    position: absolute;
+    left: 50%;
+    top: -3px;
+    bottom: -3px;
+    border-left: 1px solid var(--line);
+  }
+  .fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 2px;
+  }
+  .faster {
+    background: var(--green);
+  }
+  .slower {
+    background: var(--red);
+  }
+  .table {
+    overflow-x: auto;
+    margin-block: 16px;
+  }
+  table {
+    border-collapse: collapse;
+    font-size: 13px;
+    width: 100%;
+  }
+  th,
+  td {
+    border-bottom: 1px solid var(--line);
+    padding: 6px 10px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 500;
+  }
 </style>

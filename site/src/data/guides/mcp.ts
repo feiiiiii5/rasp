@@ -20,14 +20,46 @@ const guide: CommandGuide = {
           table: {
             head: ["Tool", "What it does", "Arguments"],
             rows: [
-              ["`check`", "Runs rasp's checks and returns the diagnostics with counts of errors, warnings and files checked. Never changes files.", "`paths` (array of strings), `changed` (boolean: only files changed since `HEAD` plus untracked files)"],
-              ["`fix`", "Applies rasp's safe autofixes and returns a unified diff per changed file.", "`paths` (array of strings), `dry_run` (boolean, default `false`: preview the diffs without writing)"],
-              ["`explain`", "Describes one rule: what it flags, its levels in each preset and whether it autofixes.", "`rule` (required, a rule id such as `no-em-dash`)"],
-              ["`rules`", "Lists every built-in rule with its preset levels and autofix support.", "none"],
-              ["`context`", "Returns a short repo summary: languages by file count, package managers, monorepo markers, rasp.toml settings and top-level directories.", "none"],
-              ["`i18n_check`", "Checks every locale against the source locale, as [`rasp i18n check`](/docs/commands/i18n/) does, and returns diagnostics plus completion per locale.", "`locales` (array), `usage` (boolean, default `true`: scan code for used and unused keys)"],
-              ["`i18n_missing`", "Lists messages that still need a translation, per locale, with the source text and the plural categories each locale needs.", "`locales` (array), `include_untranslated` (boolean: also list values identical to the source), `limit` (integer, default 200)"],
-              ["`i18n_apply`", "Validates translations against their source messages (placeholders, ICU plural and select branches, tags) and writes the valid ones into the locale files.", "`translations` (required, locale to item id to text; plural messages take an object of category to text), `dry_run` (boolean)"],
+              [
+                "`check`",
+                "Runs rasp's checks and returns the diagnostics with counts of errors, warnings and files checked. Never changes files.",
+                "`paths` (array of strings), `changed` (boolean: only files changed since `HEAD` plus untracked files)",
+              ],
+              [
+                "`fix`",
+                "Applies rasp's safe autofixes and returns a unified diff per changed file.",
+                "`paths` (array of strings), `dry_run` (boolean, default `false`: preview the diffs without writing)",
+              ],
+              [
+                "`explain`",
+                "Describes one rule: what it flags, its levels in each preset and whether it autofixes.",
+                "`rule` (required, a rule id such as `no-em-dash`)",
+              ],
+              [
+                "`rules`",
+                "Lists every built-in rule with its preset levels and autofix support.",
+                "none",
+              ],
+              [
+                "`context`",
+                "Returns a short repo summary: languages by file count, package managers, monorepo markers, rasp.toml settings and top-level directories.",
+                "none",
+              ],
+              [
+                "`i18n_check`",
+                "Checks every locale against the source locale, as [`rasp i18n check`](/docs/commands/i18n/) does, and returns diagnostics plus completion per locale.",
+                "`locales` (array), `usage` (boolean, default `true`: scan code for used and unused keys)",
+              ],
+              [
+                "`i18n_missing`",
+                "Lists messages that still need a translation, per locale, with the source text and the plural categories each locale needs.",
+                "`locales` (array), `include_untranslated` (boolean: also list values identical to the source), `limit` (integer, default 200)",
+              ],
+              [
+                "`i18n_apply`",
+                "Validates translations against their source messages (placeholders, ICU plural and select branches, tags) and writes the valid ones into the locale files.",
+                "`translations` (required, locale to item id to text; plural messages take an object of category to text), `dry_run` (boolean)",
+              ],
             ],
           },
         },
@@ -41,11 +73,31 @@ const guide: CommandGuide = {
           table: {
             head: ["URI", "Type", "Content"],
             rows: [
-              ["`rasp://rules`", "JSON", "Every rule with its summary, preset levels and whether it autofixes."],
-              ["`rasp://rules/{id}`", "Markdown", "One rule: what it checks, its levels and how to configure or suppress it. This is a resource template."],
-              ["`rasp://config`", "TOML", "The `rasp.toml` that applies to this project, or a note that defaults apply."],
-              ["`rasp://context`", "Text", "Languages, package managers, monorepo layout and rasp settings for this project."],
-              ["`rasp://skill`", "Markdown", "The rasp skill document: how to use rasp while editing code."],
+              [
+                "`rasp://rules`",
+                "JSON",
+                "Every rule with its summary, preset levels and whether it autofixes.",
+              ],
+              [
+                "`rasp://rules/{id}`",
+                "Markdown",
+                "One rule: what it checks, its levels and how to configure or suppress it. This is a resource template.",
+              ],
+              [
+                "`rasp://config`",
+                "TOML",
+                "The `rasp.toml` that applies to this project, or a note that defaults apply.",
+              ],
+              [
+                "`rasp://context`",
+                "Text",
+                "Languages, package managers, monorepo layout and rasp settings for this project.",
+              ],
+              [
+                "`rasp://skill`",
+                "Markdown",
+                "The rasp skill document: how to use rasp while editing code.",
+              ],
             ],
           },
         },
@@ -58,9 +110,21 @@ const guide: CommandGuide = {
           table: {
             head: ["Prompt", "Arguments", "What it does"],
             rows: [
-              ["`fix-findings`", "`paths` (optional, space separated, defaults to files changed since `HEAD`)", "Runs the checks and asks the agent to fix every error rasp reports."],
-              ["`explain-rule`", "`rule` (required)", "Gives the agent the rule's documentation and asks it to explain the rule with an example that breaks it and how to fix it."],
-              ["`setup-rasp`", "none", "Walks the agent through adding `rasp.toml`, agent hooks and CI to the project."],
+              [
+                "`fix-findings`",
+                "`paths` (optional, space separated, defaults to files changed since `HEAD`)",
+                "Runs the checks and asks the agent to fix every error rasp reports.",
+              ],
+              [
+                "`explain-rule`",
+                "`rule` (required)",
+                "Gives the agent the rule's documentation and asks it to explain the rule with an example that breaks it and how to fix it.",
+              ],
+              [
+                "`setup-rasp`",
+                "none",
+                "Walks the agent through adding `rasp.toml`, agent hooks and CI to the project.",
+              ],
             ],
           },
         },
@@ -81,16 +145,20 @@ const guide: CommandGuide = {
     },
     {
       title: "Options",
-      blocks: ["`rasp mcp` takes no options. Everything is chosen per call by the client."],
+      blocks: [
+        "`rasp mcp` takes no options. Everything is chosen per call by the client.",
+      ],
     },
     {
       title: "Configuration",
       blocks: [
         "`rasp init --agents` registers the server for every agent it sets up. The entry it writes to `.mcp.json` for Claude Code, and to `.cursor/mcp.json` and `.gemini/settings.json`, is:",
-        { code: '{\n  "mcpServers": {\n    "rasp": {\n      "command": "rasp",\n      "args": [\n        "mcp"\n      ]\n    }\n  }\n}' },
+        {
+          code: '{\n  "mcpServers": {\n    "rasp": {\n      "command": "rasp",\n      "args": [\n        "mcp"\n      ]\n    }\n  }\n}',
+        },
         "Codex gets a table in `.codex/config.toml`:",
         { code: '[mcp_servers.rasp]\ncommand = "rasp"\nargs = ["mcp"]' },
-        "Zed gets `context_servers.rasp` in `.zed/settings.json`, and GitHub Copilot gets `servers.rasp` with `\"type\": \"stdio\"` in `.vscode/mcp.json`. For any other client, register the command `rasp` with the argument `mcp`.",
+        'Zed gets `context_servers.rasp` in `.zed/settings.json`, and GitHub Copilot gets `servers.rasp` with `"type": "stdio"` in `.vscode/mcp.json`. For any other client, register the command `rasp` with the argument `mcp`.',
         "The tools read the project's `rasp.toml` on every call, so changes apply without restarting the server.",
       ],
     },
@@ -98,9 +166,13 @@ const guide: CommandGuide = {
       title: "Output",
       blocks: [
         "A `check` call with `changed: true` in a project with one broken JSON file and one line of trailing whitespace returns this `structuredContent`:",
-        { code: '{\n  "diagnostics": [\n    {\n      "rule": "json-syntax",\n      "severity": "error",\n      "path": "config.json",\n      "line": 1,\n      "column": 18,\n      "end_line": 1,\n      "end_column": 18,\n      "message": "invalid JSON: key must be a string at line 1 column 18",\n      "source": "{ \\"name\\": \\"shop\\",, }",\n      "fixable": false\n    },\n    {\n      "rule": "trailing-whitespace",\n      "severity": "warn",\n      "path": "src/b.ts",\n      "line": 1,\n      "column": 20,\n      "end_line": 1,\n      "end_column": 22,\n      "message": "trailing whitespace",\n      "source": "export const b = 2;  ",\n      "fixable": true\n    }\n  ],\n  "errors": 1,\n  "warnings": 1,\n  "files_checked": 2\n}' },
+        {
+          code: '{\n  "diagnostics": [\n    {\n      "rule": "json-syntax",\n      "severity": "error",\n      "path": "config.json",\n      "line": 1,\n      "column": 18,\n      "end_line": 1,\n      "end_column": 18,\n      "message": "invalid JSON: key must be a string at line 1 column 18",\n      "source": "{ \\"name\\": \\"shop\\",, }",\n      "fixable": false\n    },\n    {\n      "rule": "trailing-whitespace",\n      "severity": "warn",\n      "path": "src/b.ts",\n      "line": 1,\n      "column": 20,\n      "end_line": 1,\n      "end_column": 22,\n      "message": "trailing whitespace",\n      "source": "export const b = 2;  ",\n      "fixable": true\n    }\n  ],\n  "errors": 1,\n  "warnings": 1,\n  "files_checked": 2\n}',
+        },
         "A `fix` call with `dry_run: true` on the same project returns the diff it would apply:",
-        { code: '{\n  "dry_run": true,\n  "files": [\n    {\n      "path": "src/b.ts",\n      "diff": "--- a/src/b.ts\\n+++ b/src/b.ts\\n@@ -1 +1 @@\\n-export const b = 2;  \\n+export const b = 2;\\n"\n    }\n  ]\n}' },
+        {
+          code: '{\n  "dry_run": true,\n  "files": [\n    {\n      "path": "src/b.ts",\n      "diff": "--- a/src/b.ts\\n+++ b/src/b.ts\\n@@ -1 +1 @@\\n-export const b = 2;  \\n+export const b = 2;\\n"\n    }\n  ]\n}',
+        },
         "The server runs until stdin closes, then exits `0`.",
       ],
     },
@@ -109,14 +181,22 @@ const guide: CommandGuide = {
       blocks: [
         {
           recipes: [
-            { command: "rasp init --agents", text: "Register the server, along with the hooks, for Claude Code and every agent the project already uses." },
-            { command: "rasp init --agents zed", text: "Register the server for Zed only." },
             {
-              command: "printf '%s\\n' '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}' '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}' | rasp mcp",
+              command: "rasp init --agents",
+              text: "Register the server, along with the hooks, for Claude Code and every agent the project already uses.",
+            },
+            {
+              command: "rasp init --agents zed",
+              text: "Register the server for Zed only.",
+            },
+            {
+              command:
+                'printf \'%s\\n\' \'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\' \'{"jsonrpc":"2.0","id":2,"method":"tools/list"}\' | rasp mcp',
               text: "Talk to the server by hand and list its tools.",
             },
             {
-              command: "printf '%s\\n' '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"fix\",\"arguments\":{\"paths\":[\"src\"],\"dry_run\":true}}}' | rasp mcp",
+              command:
+                'printf \'%s\\n\' \'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"fix","arguments":{"paths":["src"],"dry_run":true}}}\' | rasp mcp',
               text: "Preview the fixes rasp would make under `src`.",
             },
           ],

@@ -14,7 +14,10 @@ const success: WorkerReply = {
   lhr: { categories: { performance: { score: 0.5 } } } as unknown as Result,
 };
 
-function mockWorker(onSend: (worker: ChildProcess) => void, startupCrash = false) {
+function mockWorker(
+  onSend: (worker: ChildProcess) => void,
+  startupCrash = false,
+) {
   const child = new ChildProcess();
   Object.defineProperty(child, "connected", { value: true, writable: true });
   let disconnects = 0;
@@ -32,7 +35,11 @@ function mockWorker(onSend: (worker: ChildProcess) => void, startupCrash = false
     return true;
   };
   queueMicrotask(() =>
-    child.emit(startupCrash ? "exit" : "message", startupCrash ? 1 : { ready: true }, null),
+    child.emit(
+      startupCrash ? "exit" : "message",
+      startupCrash ? 1 : { ready: true },
+      null,
+    ),
   );
   return { child, disconnects: () => disconnects };
 }
@@ -42,7 +49,11 @@ test("crashed jobs retry once in a fresh process and preserve low scores", async
   const worker = startWorker(() => {
     const index = created.length;
     const mock = mockWorker((child) =>
-      child.emit(index === 0 ? "exit" : "message", index === 0 ? 1 : success, null),
+      child.emit(
+        index === 0 ? "exit" : "message",
+        index === 0 ? 1 : success,
+        null,
+      ),
     );
     created.push(mock.child);
     return mock.child;
@@ -70,7 +81,9 @@ test("ordinary Lighthouse audit errors never retry", async () => {
   let created = 0;
   const worker = startWorker(() => {
     created += 1;
-    return mockWorker((child) => child.emit("message", { error: "audit failed" })).child;
+    return mockWorker((child) =>
+      child.emit("message", { error: "audit failed" }),
+    ).child;
   });
   expect(await worker.run(job)).toEqual({ error: "audit failed" });
   expect(created).toBe(1);
@@ -83,7 +96,9 @@ test("cleanup is idempotent and stopped jobs settle", async () => {
   await worker.ready;
   await Promise.all([worker.stop(), worker.stop()]);
   expect(mock.disconnects()).toBe(1);
-  expect(await worker.run(job)).toEqual({ error: `${job.url} mobile: worker stopped` });
+  expect(await worker.run(job)).toEqual({
+    error: `${job.url} mobile: worker stopped`,
+  });
 });
 
 test("startup crashes retry once and remain fatal after the retry", async () => {
@@ -110,7 +125,9 @@ test("child errors and synchronous send failures settle and retry", async () => 
           if (event === "throw") {
             throw new Error("send failed");
           }
-          queueMicrotask(() => mock.child.emit("error", new Error("channel failed")));
+          queueMicrotask(() =>
+            mock.child.emit("error", new Error("channel failed")),
+          );
           return false;
         }) as ChildProcess["send"];
       }
@@ -128,7 +145,10 @@ test("asynchronous IPC send failures settle and retry", async () => {
     const first = created++ === 0;
     const mock = mockWorker((child) => child.emit("message", success));
     if (first) {
-      mock.child.send = ((_message: unknown, callback: (error: Error | null) => void) => {
+      mock.child.send = ((
+        _message: unknown,
+        callback: (error: Error | null) => void,
+      ) => {
         queueMicrotask(() => callback(new Error("IPC send failed")));
         return false;
       }) as ChildProcess["send"];

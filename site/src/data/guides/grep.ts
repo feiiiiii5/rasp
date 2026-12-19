@@ -33,60 +33,163 @@ const guide: CommandGuide = {
         { h3: "What to search for" },
         {
           options: [
-            { flag: "PATTERN", text: "A regular expression. To search for a pattern that starts with a dash, use `-e` or put `--` first." },
-            { flag: "-e, --regexp=PATTERN", text: "Add a pattern. Repeat it to search for several patterns at once." },
-            { flag: "-f, --file=PATTERNFILE", text: "Read patterns from a file, one per line. `-` reads them from stdin." },
-            { flag: "-F, --fixed-strings", text: "Treat patterns as literal text, not regular expressions." },
+            {
+              flag: "PATTERN",
+              text: "A regular expression. To search for a pattern that starts with a dash, use `-e` or put `--` first.",
+            },
+            {
+              flag: "-e, --regexp=PATTERN",
+              text: "Add a pattern. Repeat it to search for several patterns at once.",
+            },
+            {
+              flag: "-f, --file=PATTERNFILE",
+              text: "Read patterns from a file, one per line. `-` reads them from stdin.",
+            },
+            {
+              flag: "-F, --fixed-strings",
+              text: "Treat patterns as literal text, not regular expressions.",
+            },
             { flag: "-i, --ignore-case", text: "Match regardless of case." },
-            { flag: "-S, --smart-case", text: "Match regardless of case unless the pattern has an uppercase letter." },
+            {
+              flag: "-S, --smart-case",
+              text: "Match regardless of case unless the pattern has an uppercase letter.",
+            },
             { flag: "-w, --word-regexp", text: "Only match whole words." },
             { flag: "-x, --line-regexp", text: "Only match whole lines." },
-            { flag: "-v, --invert-match", text: "Print lines that do not match." },
-            { flag: "-U, --multiline", text: "Let a match span more than one line." },
-            { flag: "-P, --pcre2", text: "Use the PCRE2 engine, for look-around and backreferences." },
+            {
+              flag: "-v, --invert-match",
+              text: "Print lines that do not match.",
+            },
+            {
+              flag: "-U, --multiline",
+              text: "Let a match span more than one line.",
+            },
+            {
+              flag: "-P, --pcre2",
+              text: "Use the PCRE2 engine, for look-around and backreferences.",
+            },
           ],
         },
         { h3: "Which files to search" },
         {
           options: [
-            { flag: "PATH...", text: "Files or directories to search.", default: "the current directory" },
-            { flag: "-g, --glob=GLOB", text: "Only search paths that match the glob. Prefix it with `!` to exclude instead, as in `-g '!tests/**'`. Repeat it for more globs." },
-            { flag: "-t, --type=TYPE", text: "Only search files of a type, such as `ts`, `py` or `rust`. `--type-list` prints every type." },
+            {
+              flag: "PATH...",
+              text: "Files or directories to search.",
+              default: "the current directory",
+            },
+            {
+              flag: "-g, --glob=GLOB",
+              text: "Only search paths that match the glob. Prefix it with `!` to exclude instead, as in `-g '!tests/**'`. Repeat it for more globs.",
+            },
+            {
+              flag: "-t, --type=TYPE",
+              text: "Only search files of a type, such as `ts`, `py` or `rust`. `--type-list` prints every type.",
+            },
             { flag: "-T, --type-not=TYPE", text: "Skip files of a type." },
-            { flag: "-., --hidden", text: "Search hidden files and directories too. This includes `.git`, so pair it with `-g '!.git'`." },
+            {
+              flag: "-., --hidden",
+              text: "Search hidden files and directories too. This includes `.git`, so pair it with `-g '!.git'`.",
+            },
             { flag: "--no-ignore", text: "Do not use any ignore file." },
-            { flag: "--no-ignore-dot", text: "Do not use `.ignore`, `.rgignore` or `.raspignore` files." },
-            { flag: "--no-ignore-vcs", text: "Do not use `.gitignore` and other version control ignore files." },
-            { flag: "-u, --unrestricted", text: "Turn off smart filtering one step at a time: `-u` ignores ignore files, `-uu` also searches hidden files, `-uuu` also searches binary files." },
-            { flag: "-d, --max-depth=NUM", text: "Descend at most NUM directories." },
-            { flag: "--max-filesize=NUM", text: "Skip files larger than NUM, such as `1M`." },
-            { flag: "-z, --search-zip", text: "Search inside compressed files such as `.gz`, `.bz2`, `.xz` and `.zst`, using the matching decompression program on your `PATH`, as ripgrep does." },
+            {
+              flag: "--no-ignore-dot",
+              text: "Do not use `.ignore`, `.rgignore` or `.raspignore` files.",
+            },
+            {
+              flag: "--no-ignore-vcs",
+              text: "Do not use `.gitignore` and other version control ignore files.",
+            },
+            {
+              flag: "-u, --unrestricted",
+              text: "Turn off smart filtering one step at a time: `-u` ignores ignore files, `-uu` also searches hidden files, `-uuu` also searches binary files.",
+            },
+            {
+              flag: "-d, --max-depth=NUM",
+              text: "Descend at most NUM directories.",
+            },
+            {
+              flag: "--max-filesize=NUM",
+              text: "Skip files larger than NUM, such as `1M`.",
+            },
+            {
+              flag: "-z, --search-zip",
+              text: "Search inside compressed files such as `.gz`, `.bz2`, `.xz` and `.zst`, using the matching decompression program on your `PATH`, as ripgrep does.",
+            },
           ],
         },
         { h3: "What to print" },
         {
           options: [
-            { flag: "-n, --line-number", text: "Show line numbers. This is the default in a terminal and off when output is piped." },
-            { flag: "-A, -B, -C NUM", text: "Show NUM lines after, before, or around each match." },
-            { flag: "-o, --only-matching", text: "Print only the matched text." },
-            { flag: "-r, --replace=TEXT", text: "Print matches with this text in place of the match. Files are never changed. `$1` and `${name}` insert capture groups." },
-            { flag: "-l, --files-with-matches", text: "Print only the paths of files that match." },
-            { flag: "--files-without-match", text: "Print only the paths of files that do not match." },
-            { flag: "-c, --count", text: "Print the number of matching lines per file." },
-            { flag: "--count-matches", text: "Print the number of matches per file." },
-            { flag: "--json", text: "Print results as JSON Lines: `begin`, `match`, `context`, `end` and `summary` messages." },
-            { flag: "--vimgrep", text: "Print `path:line:column:text`, one line per match." },
-            { flag: "--sort=SORTBY", text: "Sort results by `path`, `modified`, `accessed` or `created`. This makes the search single threaded." },
-            { flag: "-q, --quiet", text: "Print nothing. Use the exit code to learn whether anything matched." },
-            { flag: "--stats", text: "Print totals at the end: matches, files searched and time spent." },
+            {
+              flag: "-n, --line-number",
+              text: "Show line numbers. This is the default in a terminal and off when output is piped.",
+            },
+            {
+              flag: "-A, -B, -C NUM",
+              text: "Show NUM lines after, before, or around each match.",
+            },
+            {
+              flag: "-o, --only-matching",
+              text: "Print only the matched text.",
+            },
+            {
+              flag: "-r, --replace=TEXT",
+              text: "Print matches with this text in place of the match. Files are never changed. `$1` and `${name}` insert capture groups.",
+            },
+            {
+              flag: "-l, --files-with-matches",
+              text: "Print only the paths of files that match.",
+            },
+            {
+              flag: "--files-without-match",
+              text: "Print only the paths of files that do not match.",
+            },
+            {
+              flag: "-c, --count",
+              text: "Print the number of matching lines per file.",
+            },
+            {
+              flag: "--count-matches",
+              text: "Print the number of matches per file.",
+            },
+            {
+              flag: "--json",
+              text: "Print results as JSON Lines: `begin`, `match`, `context`, `end` and `summary` messages.",
+            },
+            {
+              flag: "--vimgrep",
+              text: "Print `path:line:column:text`, one line per match.",
+            },
+            {
+              flag: "--sort=SORTBY",
+              text: "Sort results by `path`, `modified`, `accessed` or `created`. This makes the search single threaded.",
+            },
+            {
+              flag: "-q, --quiet",
+              text: "Print nothing. Use the exit code to learn whether anything matched.",
+            },
+            {
+              flag: "--stats",
+              text: "Print totals at the end: matches, files searched and time spent.",
+            },
           ],
         },
         { h3: "Other behaviors" },
         {
           options: [
-            { flag: "--files", text: "Print each file that would be searched, without searching it." },
-            { flag: "--type-list", text: "Print every file type with its globs." },
-            { flag: "--no-config", text: "Do not read the file in `RIPGREP_CONFIG_PATH`." },
+            {
+              flag: "--files",
+              text: "Print each file that would be searched, without searching it.",
+            },
+            {
+              flag: "--type-list",
+              text: "Print every file type with its globs.",
+            },
+            {
+              flag: "--no-config",
+              text: "Do not read the file in `RIPGREP_CONFIG_PATH`.",
+            },
             { flag: "-j, --threads=NUM", text: "Set the number of threads." },
           ],
         },
@@ -110,7 +213,9 @@ const guide: CommandGuide = {
       title: "Output and exit codes",
       blocks: [
         "In a terminal, matches are grouped under each file name with line numbers and colors. When the output is piped or redirected, each match is printed on one line as `path:text`, which is easy to feed to other tools:",
-        { code: "$ rasp grep TODO\nsrc/cart.ts:  // TODO: handle discounts\nsrc/cart.py:    # TODO: rounding" },
+        {
+          code: "$ rasp grep TODO\nsrc/cart.ts:  // TODO: handle discounts\nsrc/cart.py:    # TODO: rounding",
+        },
         "The exit codes are ripgrep's:",
         {
           table: {
@@ -118,7 +223,10 @@ const guide: CommandGuide = {
             rows: [
               ["`0`", "At least one match was found."],
               ["`1`", "Nothing matched."],
-              ["`2`", "An error happened, such as an invalid pattern. The error is printed on stderr."],
+              [
+                "`2`",
+                "An error happened, such as an invalid pattern. The error is printed on stderr.",
+              ],
             ],
           },
         },
@@ -130,19 +238,59 @@ const guide: CommandGuide = {
       blocks: [
         {
           recipes: [
-            { command: 'rasp grep "fn main"', text: "Search the whole project for a pattern." },
-            { command: "rasp grep -n total src", text: "Search only `src`, with line numbers even when piped." },
-            { command: "rasp grep -wi todo -t py", text: "Find the word TODO in Python files in any case." },
-            { command: "rasp grep -F 'a + b'", text: "Search for literal text that contains regex characters." },
-            { command: "rasp grep -l total -t ts", text: "List the TypeScript files that mention `total`." },
-            { command: "rasp grep -c total -g '!tests/**'", text: "Count matching lines per file, leaving tests out." },
-            { command: "rasp grep -C1 console.log", text: "Show one line of context around each match." },
-            { command: "rasp grep -P '(?<=return )total'", text: "Use PCRE2 look-behind to match `total` only after `return`." },
-            { command: "rasp grep -o 'TODO: \\w+' -r 'FIXME'", text: "Preview a rename by printing each match with replacement text. No file is changed." },
-            { command: "rasp grep --hidden -g '!.git' -l push", text: "Include hidden files such as `.github/workflows`, but not the `.git` directory." },
-            { command: "rasp grep --json console | jq -c 'select(.type == \"match\") | .data.path.text'", text: "Get the path of every match from the JSON Lines output." },
-            { command: "! rasp grep -q 'debugger' src", text: "Fail a CI step when the pattern appears anywhere under `src`." },
-            { command: "rasp grep --files | wc -l", text: "Count the files a search would cover after every ignore rule." },
+            {
+              command: 'rasp grep "fn main"',
+              text: "Search the whole project for a pattern.",
+            },
+            {
+              command: "rasp grep -n total src",
+              text: "Search only `src`, with line numbers even when piped.",
+            },
+            {
+              command: "rasp grep -wi todo -t py",
+              text: "Find the word TODO in Python files in any case.",
+            },
+            {
+              command: "rasp grep -F 'a + b'",
+              text: "Search for literal text that contains regex characters.",
+            },
+            {
+              command: "rasp grep -l total -t ts",
+              text: "List the TypeScript files that mention `total`.",
+            },
+            {
+              command: "rasp grep -c total -g '!tests/**'",
+              text: "Count matching lines per file, leaving tests out.",
+            },
+            {
+              command: "rasp grep -C1 console.log",
+              text: "Show one line of context around each match.",
+            },
+            {
+              command: "rasp grep -P '(?<=return )total'",
+              text: "Use PCRE2 look-behind to match `total` only after `return`.",
+            },
+            {
+              command: "rasp grep -o 'TODO: \\w+' -r 'FIXME'",
+              text: "Preview a rename by printing each match with replacement text. No file is changed.",
+            },
+            {
+              command: "rasp grep --hidden -g '!.git' -l push",
+              text: "Include hidden files such as `.github/workflows`, but not the `.git` directory.",
+            },
+            {
+              command:
+                "rasp grep --json console | jq -c 'select(.type == \"match\") | .data.path.text'",
+              text: "Get the path of every match from the JSON Lines output.",
+            },
+            {
+              command: "! rasp grep -q 'debugger' src",
+              text: "Fail a CI step when the pattern appears anywhere under `src`.",
+            },
+            {
+              command: "rasp grep --files | wc -l",
+              text: "Count the files a search would cover after every ignore rule.",
+            },
           ],
         },
       ],
@@ -159,10 +307,22 @@ const guide: CommandGuide = {
       blocks: [
         {
           defs: [
-            ["A file you expect is not searched", "Run `rasp grep --files` to see what is searched, then `rasp grep --debug PATTERN` to see which ignore rule skipped the file. Check `.raspignore` as well as `.gitignore`."],
-            ["`--hidden` finds matches in `.git`", "That is ripgrep's behavior. Add `-g '!.git'`."],
-            ["`rg: regex parse error`", "The pattern is not a valid regex. Escape special characters or pass `-F` to search for literal text. Errors keep ripgrep's `rg:` prefix."],
-            ["No colors or headings in CI", "Output is plain when it is not a terminal. Pass `--color=always --heading -n` or `-p` to force the terminal layout."],
+            [
+              "A file you expect is not searched",
+              "Run `rasp grep --files` to see what is searched, then `rasp grep --debug PATTERN` to see which ignore rule skipped the file. Check `.raspignore` as well as `.gitignore`.",
+            ],
+            [
+              "`--hidden` finds matches in `.git`",
+              "That is ripgrep's behavior. Add `-g '!.git'`.",
+            ],
+            [
+              "`rg: regex parse error`",
+              "The pattern is not a valid regex. Escape special characters or pass `-F` to search for literal text. Errors keep ripgrep's `rg:` prefix.",
+            ],
+            [
+              "No colors or headings in CI",
+              "Output is plain when it is not a terminal. Pass `--color=always --heading -n` or `-p` to force the terminal layout.",
+            ],
           ],
         },
       ],

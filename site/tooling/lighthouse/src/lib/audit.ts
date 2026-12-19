@@ -12,7 +12,12 @@ export interface AuditJob {
 
 export type WorkerReply = { ready: true } | { lhr: Result } | { error: string };
 
-export const categories = ["performance", "accessibility", "best-practices", "seo"];
+export const categories = [
+  "performance",
+  "accessibility",
+  "best-practices",
+  "seo",
+];
 
 export const metrics: readonly (readonly [string, string])[] = [
   ["first-contentful-paint", "FCP"],
@@ -44,6 +49,8 @@ export function isAuditJob(value: unknown): value is AuditJob {
 export function isWorkerReply(value: unknown): value is WorkerReply {
   return (
     isRecord(value) &&
-    (value.ready === true || typeof value.error === "string" || isRecord(value.lhr))
+    (value.ready === true ||
+      typeof value.error === "string" ||
+      isRecord(value.lhr))
   );
 }

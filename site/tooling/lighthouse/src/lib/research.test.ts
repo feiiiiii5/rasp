@@ -44,7 +44,10 @@ function sections(audits: AuditResult[], score = 1): SiteSection[] {
                 fetchTime: "2026-01-01T00:00:00.000Z",
                 userAgent: "Synthetic browser",
                 environment: { benchmarkIndex: 123 },
-                configSettings: { formFactor: "mobile", throttlingMethod: "simulate" },
+                configSettings: {
+                  formFactor: "mobile",
+                  throttlingMethod: "simulate",
+                },
                 categories: {
                   performance: {
                     title: "Performance",
@@ -52,12 +55,17 @@ function sections(audits: AuditResult[], score = 1): SiteSection[] {
                     auditRefs: audits.map(({ id }) => ({
                       id,
                       weight: id === "largest-contentful-paint" ? 0.25 : 0,
-                      group: id === "largest-contentful-paint" ? "metrics" : "diagnostics",
+                      group:
+                        id === "largest-contentful-paint"
+                          ? "metrics"
+                          : "diagnostics",
                     })),
                   },
                 },
                 categoryGroups: { diagnostics: { title: "Diagnostics" } },
-                audits: Object.fromEntries(audits.map((result) => [result.id, result])),
+                audits: Object.fromEntries(
+                  audits.map((result) => [result.id, result]),
+                ),
                 runWarnings: ["Synthetic navigation warning"],
               } as unknown as Result,
             },
@@ -91,15 +99,24 @@ test("research preserves exact URLs, settings, scores, metrics and raw report pa
     requestedConcurrency: 5,
     effectiveConcurrency: 2,
   });
-  expect(page?.requestedUrl).toBe("https://example.test/example/?source=fixture");
+  expect(page?.requestedUrl).toBe(
+    "https://example.test/example/?source=fixture",
+  );
   expect(page?.finalUrl).toBe("https://example.test/final/");
   expect(page?.mainDocumentUrl).toBe("https://example.test/main-document/");
   expect(page?.jsonReport).toBe("json/example.test/example-mobile.json");
   expect(page?.categories.performance?.score).toBe(0.99567);
-  expect(page?.metrics["largest-contentful-paint"]?.numericValue).toBe(1234.56789);
+  expect(page?.metrics["largest-contentful-paint"]?.numericValue).toBe(
+    1234.56789,
+  );
   expect(page?.findings[0]?.score).toBe(0.95123);
   expect(page?.findings[0]?.categoryMemberships).toEqual([
-    { category: "performance", id: "largest-contentful-paint", weight: 0.25, group: "metrics" },
+    {
+      category: "performance",
+      id: "largest-contentful-paint",
+      weight: 0.25,
+      group: "metrics",
+    },
   ]);
 });
 
@@ -138,9 +155,16 @@ test("passed audits, manual checks and not-applicable audits are not failures", 
     sections([
       audit("passed"),
       audit("manual", { score: null, scoreDisplayMode: "manual" }),
-      audit("not-applicable", { score: null, scoreDisplayMode: "notApplicable" }),
+      audit("not-applicable", {
+        score: null,
+        scoreDisplayMode: "notApplicable",
+      }),
       audit("warning", { warnings: ["Synthetic audit warning"] }),
-      audit("error", { score: null, scoreDisplayMode: "error", errorMessage: "Synthetic error" }),
+      audit("error", {
+        score: null,
+        scoreDisplayMode: "error",
+        errorMessage: "Synthetic error",
+      }),
       audit("informative-insight", {
         score: null,
         scoreDisplayMode: "informative",
@@ -154,7 +178,10 @@ test("passed audits, manual checks and not-applicable audits are not failures", 
           items: [{ label: "Element render delay", duration: 123.456 }],
         },
       }),
-      audit("empty-information", { score: null, scoreDisplayMode: "informative" }),
+      audit("empty-information", {
+        score: null,
+        scoreDisplayMode: "informative",
+      }),
       audit("empty-details", {
         score: null,
         scoreDisplayMode: "informative",
@@ -179,7 +206,10 @@ test("runtime failures remain available for research", () => {
   if (!run) {
     throw new Error("Missing synthetic run");
   }
-  run.lhr.runtimeError = { code: "SYNTHETIC_ERROR", message: "Synthetic request failed" };
+  run.lhr.runtimeError = {
+    code: "SYNTHETIC_ERROR",
+    message: "Synthetic request failed",
+  };
   const page = researchReport(input, context).pages[0];
   expect(page?.runtimeError).toEqual(run.lhr.runtimeError);
 });
@@ -198,11 +228,18 @@ test("aggregate diagnostics omit screenshot data retained in the raw report", ()
     audit("final-screenshot", {
       score: null,
       scoreDisplayMode: "informative",
-      details: { type: "screenshot", timing: 100, timestamp: 100, data: "synthetic-image" },
+      details: {
+        type: "screenshot",
+        timing: 100,
+        timestamp: 100,
+        data: "synthetic-image",
+      },
     }),
   ]);
   const report = researchReport(input, context);
   expect(report.pages[0]?.findings).toEqual([]);
-  expect(input[0]?.results[0]?.runs[0]?.lhr.audits["final-screenshot"]?.details).toBeDefined();
+  expect(
+    input[0]?.results[0]?.runs[0]?.lhr.audits["final-screenshot"]?.details,
+  ).toBeDefined();
   expect(JSON.stringify(report)).not.toContain("synthetic-image");
 });

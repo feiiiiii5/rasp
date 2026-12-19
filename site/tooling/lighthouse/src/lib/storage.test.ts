@@ -13,7 +13,14 @@ const result = {
   audits: {
     "sample-insight": {
       details: {
-        items: [{ node: { selector: "main > p", boundingRect: { top: 120, height: 48 } } }],
+        items: [
+          {
+            node: {
+              selector: "main > p",
+              boundingRect: { top: 120, height: 48 },
+            },
+          },
+        ],
       },
     },
   },
@@ -33,7 +40,13 @@ function withDirectory(run: (directory: string) => void) {
 test("raw Lighthouse JSON preserves nested research data and runtime failures", () => {
   withDirectory((directory) => {
     writeRawResult(directory, "example.test", "/sample/", "mobile", result);
-    const path = reportPath(directory, "example.test", "/sample/", "mobile", "json");
+    const path = reportPath(
+      directory,
+      "example.test",
+      "/sample/",
+      "mobile",
+      "json",
+    );
     const source = readFileSync(path, "utf8");
     expect(JSON.parse(source)).toEqual(result);
     expect(source.endsWith("\n")).toBe(true);
@@ -43,14 +56,22 @@ test("raw Lighthouse JSON preserves nested research data and runtime failures", 
 test("completed device results stay available when a later audit fails", () => {
   withDirectory((directory) => {
     writeRawResult(directory, "example.test", "/sample/", "mobile", result);
-    const mobile = reportPath(directory, "example.test", "/sample/", "mobile", "json");
+    const mobile = reportPath(
+      directory,
+      "example.test",
+      "/sample/",
+      "mobile",
+      "json",
+    );
     expect(() => {
       throw new Error("later worker crashed");
     }).toThrow("later worker crashed");
     expect(JSON.parse(readFileSync(mobile, "utf8"))).toEqual(result);
-    expect(existsSync(reportPath(directory, "example.test", "/sample/", "desktop", "json"))).toBe(
-      false,
-    );
+    expect(
+      existsSync(
+        reportPath(directory, "example.test", "/sample/", "desktop", "json"),
+      ),
+    ).toBe(false);
     expect(existsSync(join(directory, "run.json"))).toBe(false);
   });
 });
@@ -59,16 +80,30 @@ test("HTML and raw JSON paths use the same route and device naming", () => {
   expect(reportPath("reports/run", "example.test", "/", "mobile", "json")).toBe(
     "reports/run/json/example.test/home-mobile.json",
   );
-  expect(reportPath("reports/run", "example.test", "/nested/sample/", "desktop", "html")).toBe(
-    "reports/run/html/example.test/nested-sample-desktop.html",
-  );
-  expect(reportPath("reports/run", "example.test", "/nested/sample/", "desktop", "json")).toBe(
-    "reports/run/json/example.test/nested-sample-desktop.json",
-  );
+  expect(
+    reportPath(
+      "reports/run",
+      "example.test",
+      "/nested/sample/",
+      "desktop",
+      "html",
+    ),
+  ).toBe("reports/run/html/example.test/nested-sample-desktop.html");
+  expect(
+    reportPath(
+      "reports/run",
+      "example.test",
+      "/nested/sample/",
+      "desktop",
+      "json",
+    ),
+  ).toBe("reports/run/json/example.test/nested-sample-desktop.json");
 });
 
 test("JSON escapes em dashes without altering decoded diagnostic data", () => {
-  const diagnostic = { warning: `sample${String.fromCodePoint(0x2014)}warning` };
+  const diagnostic = {
+    warning: `sample${String.fromCodePoint(0x2014)}warning`,
+  };
   const source = jsonReport(diagnostic);
   expect(source).not.toContain(String.fromCodePoint(0x2014));
   expect(source).toContain("\\u2014");

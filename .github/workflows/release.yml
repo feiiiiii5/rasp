@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -156,7 +156,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_PROVENANCE: '1'
+          NPM_PROVENANCE: "1"
           TAG: ${{ github.ref_name }}
         run: |
           if [ -z "$NODE_AUTH_TOKEN" ]; then
@@ -341,8 +341,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, platform: amd64, target: x86_64-unknown-linux-musl }
-          - { os: ubuntu-24.04-arm, platform: arm64, target: aarch64-unknown-linux-musl }
+          - {
+              os: ubuntu-24.04,
+              platform: amd64,
+              target: x86_64-unknown-linux-musl,
+            }
+          - {
+              os: ubuntu-24.04-arm,
+              platform: arm64,
+              target: aarch64-unknown-linux-musl,
+            }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

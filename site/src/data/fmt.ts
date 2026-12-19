@@ -12,13 +12,21 @@ export const engines = [
   { files: "TOML", engine: "oxc_formatter_toml" },
   { files: "GraphQL", engine: "oxc_formatter_graphql" },
   { files: "Svelte", engine: "markup_fmt" },
-  { files: "JS, TS, JSON, CSS and GraphQL in a project configured by biome.json", engine: "Biome's own formatter crates (biome_js_formatter and friends), so output matches the Biome CLI" },
-  { files: "Python", engine: "ruff format, with ruff.toml and pyproject.toml discovery" },
+  {
+    files:
+      "JS, TS, JSON, CSS and GraphQL in a project configured by biome.json",
+    engine:
+      "Biome's own formatter crates (biome_js_formatter and friends), so output matches the Biome CLI",
+  },
+  {
+    files: "Python",
+    engine: "ruff format, with ruff.toml and pyproject.toml discovery",
+  },
 ];
 
 export const sources = [
   "rasp.toml [fmt], with [fmt.javascript], [fmt.json], [fmt.css], [fmt.markdown], [fmt.html], [fmt.yaml], [fmt.toml], [fmt.graphql], [fmt.python] and [[fmt.overrides]] tables. These win over everything else.",
-  "Prettier config: package.json \"prettier\", package.yaml, .prettierrc (JSON or YAML), .prettierrc.json, .json5, .yaml, .yml, .toml, and .prettierrc / prettier.config in js, cjs, mjs, ts, cts and mts. JavaScript configs are read without running them, following require() and import into other config files and shared config packages; a config that computes its options is evaluated with node. A string value loads a shared config from node_modules. overrides with files and excludeFiles apply per glob.",
+  'Prettier config: package.json "prettier", package.yaml, .prettierrc (JSON or YAML), .prettierrc.json, .json5, .yaml, .yml, .toml, and .prettierrc / prettier.config in js, cjs, mjs, ts, cts and mts. JavaScript configs are read without running them, following require() and import into other config files and shared config packages; a config that computes its options is evaluated with node. A string value loads a shared config from node_modules. overrides with files and excludeFiles apply per glob.',
   "Biome config: biome.json or biome.jsonc, including extends, formatter, javascript.formatter, json.formatter, css.formatter, html.formatter, overrides and files.includes (or the older include and ignore). Under a Biome config, only the languages Biome formats are touched.",
   ".editorconfig: indent_style, indent_size, tab_width, max_line_length, end_of_line and quote_type, below the formatter config like Prettier does.",
   ".prettierignore in the project root, or the files given with --ignore-path, on top of .gitignore and .raspignore.",
@@ -28,12 +36,22 @@ export const prettierOptions: { option: string; support: string }[] = [
   { option: "printWidth", support: "all engines" },
   { option: "tabWidth", support: "all engines" },
   { option: "useTabs", support: "all engines" },
-  { option: "endOfLine", support: "all engines, auto keeps the first line ending found in the file" },
+  {
+    option: "endOfLine",
+    support: "all engines, auto keeps the first line ending found in the file",
+  },
   { option: "semi", support: "JS, TS and embedded scripts" },
-  { option: "singleQuote", support: "JS, TS, CSS, JSON5, YAML, Markdown, Python" },
+  {
+    option: "singleQuote",
+    support: "JS, TS, CSS, JSON5, YAML, Markdown, Python",
+  },
   { option: "jsxSingleQuote", support: "JSX, TSX" },
   { option: "quoteProps", support: "JS, TS, JSON5" },
-  { option: "trailingComma", support: "JS, TS, SCSS maps, JSONC, JSON5, YAML flow collections, TOML arrays" },
+  {
+    option: "trailingComma",
+    support:
+      "JS, TS, SCSS maps, JSONC, JSON5, YAML flow collections, TOML arrays",
+  },
   { option: "bracketSpacing", support: "JS, TS, JSON, YAML" },
   { option: "objectWrap", support: "JS, TS, JSON" },
   { option: "bracketSameLine", support: "JSX, HTML, Vue, Astro, Svelte" },
@@ -41,27 +59,79 @@ export const prettierOptions: { option: string; support: string }[] = [
   { option: "proseWrap", support: "Markdown, YAML" },
   { option: "htmlWhitespaceSensitivity", support: "HTML, Vue, Astro, Svelte" },
   { option: "vueIndentScriptAndStyle", support: "Vue script and style blocks" },
-  { option: "svelteIndentScriptAndStyle", support: "Svelte script and style blocks, on by default as in prettier-plugin-svelte" },
-  { option: "embeddedLanguageFormatting", support: "code in Markdown fences, HTML and Vue blocks, CSS in JS; TOML in Markdown and Vue is left as written, as Prettier does" },
-  { option: "singleAttributePerLine", support: "JSX, HTML, Vue, Astro, Svelte" },
+  {
+    option: "svelteIndentScriptAndStyle",
+    support:
+      "Svelte script and style blocks, on by default as in prettier-plugin-svelte",
+  },
+  {
+    option: "embeddedLanguageFormatting",
+    support:
+      "code in Markdown fences, HTML and Vue blocks, CSS in JS; TOML in Markdown and Vue is left as written, as Prettier does",
+  },
+  {
+    option: "singleAttributePerLine",
+    support: "JSX, HTML, Vue, Astro, Svelte",
+  },
   { option: "experimentalOperatorPosition", support: "JS, TS" },
-  { option: "requirePragma", support: "all engines except plain JSON, which Prettier formats regardless (JSONC, JSON5 and package.json still need the pragma)" },
-  { option: "experimentalTernaries", support: "not supported, reported and ignored" },
+  {
+    option: "requirePragma",
+    support:
+      "all engines except plain JSON, which Prettier formats regardless (JSONC, JSON5 and package.json still need the pragma)",
+  },
+  {
+    option: "experimentalTernaries",
+    support: "not supported, reported and ignored",
+  },
   { option: "insertPragma", support: "not supported, reported and ignored" },
   { option: "plugins, parser", support: "not supported, reported and ignored" },
 ];
 
 export const biomeOptions: { option: string; support: string }[] = [
-  { option: "indentStyle, indentWidth, lineWidth, lineEnding", support: "all languages, Biome's tab default included" },
-  { option: "bracketSpacing, bracketSameLine", support: "mapped to the Prettier options" },
-  { option: "attributePosition", support: "multiline maps to singleAttributePerLine" },
-  { option: "expand", support: "auto, always and never, as in Biome; package.json expands by default" },
-  { option: "quoteStyle, jsxQuoteStyle, quoteProperties", support: "mapped to singleQuote, jsxSingleQuote and quoteProps" },
-  { option: "trailingCommas, semicolons, arrowParentheses", support: "mapped to trailingComma, semi and arrowParens" },
-  { option: "operatorLinebreak", support: "mapped to experimentalOperatorPosition" },
-  { option: "whitespaceSensitivity, indentScriptAndStyle", support: "mapped to the HTML options" },
-  { option: "enabled per language, includes", support: "decide which files are formatted" },
-  { option: "css.parser.cssModules, css.parser.tailwindDirectives", support: "passed to the Biome CSS parser" },
+  {
+    option: "indentStyle, indentWidth, lineWidth, lineEnding",
+    support: "all languages, Biome's tab default included",
+  },
+  {
+    option: "bracketSpacing, bracketSameLine",
+    support: "mapped to the Prettier options",
+  },
+  {
+    option: "attributePosition",
+    support: "multiline maps to singleAttributePerLine",
+  },
+  {
+    option: "expand",
+    support:
+      "auto, always and never, as in Biome; package.json expands by default",
+  },
+  {
+    option: "quoteStyle, jsxQuoteStyle, quoteProperties",
+    support: "mapped to singleQuote, jsxSingleQuote and quoteProps",
+  },
+  {
+    option: "trailingCommas, semicolons, arrowParentheses",
+    support: "mapped to trailingComma, semi and arrowParens",
+  },
+  {
+    option: "operatorLinebreak",
+    support: "mapped to experimentalOperatorPosition",
+  },
+  {
+    option: "whitespaceSensitivity, indentScriptAndStyle",
+    support: "mapped to the HTML options",
+  },
+  {
+    option: "enabled per language, includes",
+    support: "decide which files are formatted",
+  },
+  {
+    option: "css.parser.cssModules, css.parser.tailwindDirectives",
+    support: "passed to the Biome CSS parser",
+  },
   { option: "useEditorconfig", support: "turns .editorconfig on or off" },
-  { option: "selfCloseVoidElements and anything else", support: "reported and ignored" },
+  {
+    option: "selfCloseVoidElements and anything else",
+    support: "reported and ignored",
+  },
 ];

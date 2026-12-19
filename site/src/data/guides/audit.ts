@@ -17,7 +17,7 @@ const guide: CommandGuide = {
           ],
         },
         { h3: "Chrome and Lighthouse" },
-        "rasp does not bundle a browser. With `chrome = \"auto\"` it uses `CHROME_PATH` or an installed Chrome or Chromium, and otherwise downloads a pinned Chrome for Testing (159.0.8154.107). Lighthouse is always a pinned npm release, 13.9.0, installed on first use. Both are stored in `rasp/audit` under the user cache folder (`~/.cache` on Linux and macOS, the local app data folder on Windows), or in `RASP_AUDIT_CACHE` when set. The Chrome archive is checked against a SHA-256 pinned in rasp for each platform, and the Lighthouse tarball against its npm integrity hash. Lighthouse needs Node.js 22.19 or newer on `PATH`.",
+        'rasp does not bundle a browser. With `chrome = "auto"` it uses `CHROME_PATH` or an installed Chrome or Chromium, and otherwise downloads a pinned Chrome for Testing (159.0.8154.107). Lighthouse is always a pinned npm release, 13.9.0, installed on first use. Both are stored in `rasp/audit` under the user cache folder (`~/.cache` on Linux and macOS, the local app data folder on Windows), or in `RASP_AUDIT_CACHE` when set. The Chrome archive is checked against a SHA-256 pinned in rasp for each platform, and the Lighthouse tarball against its npm integrity hash. Lighthouse needs Node.js 22.19 or newer on `PATH`.',
       ],
     },
     {
@@ -39,32 +39,72 @@ const guide: CommandGuide = {
         { h3: "What to audit" },
         {
           options: [
-            { flag: "[TARGETS]...", text: "URLs or one built static folder.", default: "`urls` and `dir` under `[audit.web]`" },
-            { flag: "--page <PATH>", text: "A page of a served folder to audit. Repeat it for more pages.", default: "`/`" },
-            { flag: "--form-factor <FORM_FACTORS>", text: "`mobile` or `desktop`. Repeat it for both.", default: "both" },
-            { flag: "--runs <RUNS>", text: "Lighthouse runs per page and form factor. The median counts.", default: "`3`" },
-            { flag: "--chrome <auto|managed|system|PATH>", text: "Which Chrome to drive: `auto`, the pinned `managed` Chrome for Testing, only the `system` install, or a path to a Chrome binary.", default: "`auto`" },
+            {
+              flag: "[TARGETS]...",
+              text: "URLs or one built static folder.",
+              default: "`urls` and `dir` under `[audit.web]`",
+            },
+            {
+              flag: "--page <PATH>",
+              text: "A page of a served folder to audit. Repeat it for more pages.",
+              default: "`/`",
+            },
+            {
+              flag: "--form-factor <FORM_FACTORS>",
+              text: "`mobile` or `desktop`. Repeat it for both.",
+              default: "both",
+            },
+            {
+              flag: "--runs <RUNS>",
+              text: "Lighthouse runs per page and form factor. The median counts.",
+              default: "`3`",
+            },
+            {
+              flag: "--chrome <auto|managed|system|PATH>",
+              text: "Which Chrome to drive: `auto`, the pinned `managed` Chrome for Testing, only the `system` install, or a path to a Chrome binary.",
+              default: "`auto`",
+            },
           ],
         },
         { h3: "Which passes run" },
         {
           options: [
-            { flag: "--static-only", text: "Only run the offline static audit. No browser, no Node.js." },
-            { flag: "--no-static", text: "Skip the static audit and only run Lighthouse." },
+            {
+              flag: "--static-only",
+              text: "Only run the offline static audit. No browser, no Node.js.",
+            },
+            {
+              flag: "--no-static",
+              text: "Skip the static audit and only run Lighthouse.",
+            },
           ],
         },
         { h3: "Baselines" },
         {
           options: [
-            { flag: "--baseline <BASELINE>", text: "The baseline file to compare against.", default: "`.rasp/audit/baseline.json`" },
-            { flag: "--update-baseline", text: "Write the medians of this run as the new baseline." },
+            {
+              flag: "--baseline <BASELINE>",
+              text: "The baseline file to compare against.",
+              default: "`.rasp/audit/baseline.json`",
+            },
+            {
+              flag: "--update-baseline",
+              text: "Write the medians of this run as the new baseline.",
+            },
           ],
         },
         { h3: "Reports" },
         {
           options: [
-            { flag: "--format <FORMAT>", text: "`pretty`, `json`, `markdown`, `html` or `github`.", default: "`pretty`, or `github` inside GitHub Actions" },
-            { flag: "--report-dir <DIR>", text: "Also write `report.json`, `report.md` and `report.html` into this folder." },
+            {
+              flag: "--format <FORMAT>",
+              text: "`pretty`, `json`, `markdown`, `html` or `github`.",
+              default: "`pretty`, or `github` inside GitHub Actions",
+            },
+            {
+              flag: "--report-dir <DIR>",
+              text: "Also write `report.json`, `report.md` and `report.html` into this folder.",
+            },
             { flag: "--config <CONFIG>", text: "Path to a `rasp.toml`." },
           ],
         },
@@ -79,11 +119,20 @@ const guide: CommandGuide = {
         },
         {
           defs: [
-            ["`dir`, `urls`", "What to audit when you pass no targets: a built folder to serve, or live URLs."],
-            ["`pages`", "Pages of the served folder. Default `[\"/\"]`."],
+            [
+              "`dir`, `urls`",
+              "What to audit when you pass no targets: a built folder to serve, or live URLs.",
+            ],
+            ["`pages`", 'Pages of the served folder. Default `["/"]`.'],
             ["`runs`", "Runs per page and form factor. Default `3`."],
-            ["`[audit.web.budgets]`", "Category scores from 0 to 1, metric limits in milliseconds (CLS is unitless) and resource budgets per type."],
-            ["`[audit.web.regression]`", "How far a score may drop (`score`, default `0.05`) and a metric or size may grow (`metric`, default `0.1`, which is 10%) against the baseline."],
+            [
+              "`[audit.web.budgets]`",
+              "Category scores from 0 to 1, metric limits in milliseconds (CLS is unitless) and resource budgets per type.",
+            ],
+            [
+              "`[audit.web.regression]`",
+              "How far a score may drop (`score`, default `0.05`) and a metric or size may grow (`metric`, default `0.1`, which is 10%) against the baseline.",
+            ],
           ],
         },
       ],
@@ -104,13 +153,35 @@ const guide: CommandGuide = {
       blocks: [
         {
           recipes: [
-            { command: "rasp audit web dist --static-only", text: "Check the HTML and assets of a build without a browser." },
-            { command: "rasp audit web dist", text: "Serve `dist`, run Lighthouse three times on `/` for mobile and desktop, and check budgets." },
-            { command: "rasp audit web dist --page / --page /docs/ --form-factor mobile", text: "Audit two pages on mobile only." },
-            { command: "rasp audit web https://preview.example.com --runs 5", text: "Audit a deployed URL with five runs per form factor." },
-            { command: "rasp audit web dist --update-baseline", text: "Save this run's medians as the baseline that later runs compare to." },
-            { command: "rasp audit web dist --report-dir .rasp/audit", text: "Also write JSON, markdown and HTML reports for a CI artifact." },
-            { command: "rasp audit web dist --chrome managed", text: "Ignore the system Chrome and use the pinned Chrome for Testing." },
+            {
+              command: "rasp audit web dist --static-only",
+              text: "Check the HTML and assets of a build without a browser.",
+            },
+            {
+              command: "rasp audit web dist",
+              text: "Serve `dist`, run Lighthouse three times on `/` for mobile and desktop, and check budgets.",
+            },
+            {
+              command:
+                "rasp audit web dist --page / --page /docs/ --form-factor mobile",
+              text: "Audit two pages on mobile only.",
+            },
+            {
+              command: "rasp audit web https://preview.example.com --runs 5",
+              text: "Audit a deployed URL with five runs per form factor.",
+            },
+            {
+              command: "rasp audit web dist --update-baseline",
+              text: "Save this run's medians as the baseline that later runs compare to.",
+            },
+            {
+              command: "rasp audit web dist --report-dir .rasp/audit",
+              text: "Also write JSON, markdown and HTML reports for a CI artifact.",
+            },
+            {
+              command: "rasp audit web dist --chrome managed",
+              text: "Ignore the system Chrome and use the pinned Chrome for Testing.",
+            },
           ],
         },
       ],
@@ -128,7 +199,7 @@ const guide: CommandGuide = {
           list: [
             "A lab navigation has no user input, so Lighthouse reports no INP. An INP budget prints a warning that it was not measured. Budget TBT instead.",
             "Lab numbers vary between runs. Keep `runs` at 3 or more and compare on the same kind of runner. A single run can flag a TBT jump that is only noise. Changes under 50 ms, 0.01 CLS or 1 KB never count as regressions.",
-            "`no system Chrome found` comes from `chrome = \"system\"`. Install Chrome or Chromium, set `CHROME_PATH`, or use `auto` or `managed`.",
+            '`no system Chrome found` comes from `chrome = "system"`. Install Chrome or Chromium, set `CHROME_PATH`, or use `auto` or `managed`.',
             "`Lighthouse needs Node.js 22.19 or newer` means Node.js is missing or too old on `PATH`. `--static-only` does not need it.",
             "The first Lighthouse run downloads Lighthouse and its npm dependencies, and possibly Chrome. Cache the `RASP_AUDIT_CACHE` folder in CI to skip that.",
           ],

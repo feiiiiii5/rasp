@@ -10,7 +10,11 @@ import {
 } from "./format.ts";
 
 const lhr = {
-  categories: { performance: { auditRefs: [{ id: "close" }, { id: "info" }, { id: "warning" }] } },
+  categories: {
+    performance: {
+      auditRefs: [{ id: "close" }, { id: "info" }, { id: "warning" }],
+    },
+  },
   audits: {
     close: { id: "close", score: 0.95, scoreDisplayMode: "numeric" },
     info: {
@@ -19,12 +23,19 @@ const lhr = {
       scoreDisplayMode: "informative",
       details: { type: "list", items: [] },
     },
-    warning: { id: "warning", score: 1, scoreDisplayMode: "binary", warnings: ["Sample warning"] },
+    warning: {
+      id: "warning",
+      score: 1,
+      scoreDisplayMode: "binary",
+      warnings: ["Sample warning"],
+    },
   },
 } as unknown as Result;
 
 test("non-perfect audits include scores above ninety without treating warnings as failures", () => {
-  expect(failingAudits(lhr, "performance").map((audit) => audit.id)).toEqual(["close"]);
+  expect(failingAudits(lhr, "performance").map((audit) => audit.id)).toEqual([
+    "close",
+  ]);
   expect(diagnosticAudits(lhr).map((audit) => audit.id)).toEqual(["warning"]);
 });
 
@@ -45,7 +56,10 @@ test("nested details retain resource URLs, element selectors and numeric savings
             subItems: {
               type: "subitems",
               items: [
-                { duration: 12.5, node: { selector: "img.hero", snippet: '<img alt="Sample">' } },
+                {
+                  duration: 12.5,
+                  node: { selector: "img.hero", snippet: '<img alt="Sample">' },
+                },
               ],
             },
           },
@@ -75,7 +89,13 @@ test("untyped numeric fields retain raw values instead of inferred units", () =>
   const labels = detailLabels({
     type: "table",
     items: [
-      { startTime: 1.2, fontSize: 16, transferSize: 100, wastedBytes: 1024, overallSavingsMs: 20 },
+      {
+        startTime: 1.2,
+        fontSize: 16,
+        transferSize: 100,
+        wastedBytes: 1024,
+        overallSavingsMs: 20,
+      },
     ],
   }).join("\n");
   expect(labels).toContain("startTime: 1.2; fontSize: 16; transferSize: 100");
@@ -96,10 +116,16 @@ test("binary screenshots and empty informative audits stay in JSON rather than M
         scoreDisplayMode: "informative",
         details: { type: "table", items: [] },
       },
-      numeric: { id: "numeric", scoreDisplayMode: "informative", numericValue: 0 },
+      numeric: {
+        id: "numeric",
+        scoreDisplayMode: "informative",
+        numericValue: 0,
+      },
     },
   } as unknown as Result;
-  expect(diagnosticAudits(report).map((audit) => audit.id)).toEqual(["numeric"]);
+  expect(diagnosticAudits(report).map((audit) => audit.id)).toEqual([
+    "numeric",
+  ]);
 });
 
 test("scores below the target name each category and a missing score always fails", () => {
@@ -110,9 +136,8 @@ test("scores below the target name each category and a missing score always fail
       seo: { title: "SEO", score: null },
     },
   } as unknown as Result;
-  expect(scoresBelow(scored, ["performance", "accessibility", "seo"], 95)).toEqual([
-    "Performance: 87 < 95",
-    "SEO: n/a < 95",
-  ]);
+  expect(
+    scoresBelow(scored, ["performance", "accessibility", "seo"], 95),
+  ).toEqual(["Performance: 87 < 95", "SEO: n/a < 95"]);
   expect(scoresBelow(scored, ["accessibility"], 95)).toEqual([]);
 });

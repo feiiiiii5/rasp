@@ -22,14 +22,18 @@ export function readOptions(): LighthouseOptions {
       site: { type: "string", multiple: true, default: [] },
       concurrency: {
         type: "string",
-        default: String(Math.min(5, Math.max(1, Math.floor(availableParallelism() / 2)))),
+        default: String(
+          Math.min(5, Math.max(1, Math.floor(availableParallelism() / 2))),
+        ),
       },
       output: { type: "string", default: "reports/lighthouse" },
       "min-score": { type: "string", default: "0" },
     },
   });
   const requested =
-    values["form-factor"] === "both" ? ["mobile", "desktop"] : [values["form-factor"]];
+    values["form-factor"] === "both"
+      ? ["mobile", "desktop"]
+      : [values["form-factor"]];
   const formFactors = requested.filter(isFormFactor);
   if (formFactors.length !== requested.length) {
     throw new Error("--form-factor must be mobile, desktop, or both");
@@ -39,7 +43,11 @@ export function readOptions(): LighthouseOptions {
     throw new Error("--concurrency must be a positive integer");
   }
   const minimumScore = Number(values["min-score"]);
-  if (!Number.isInteger(minimumScore) || minimumScore < 0 || minimumScore > 100) {
+  if (
+    !Number.isInteger(minimumScore) ||
+    minimumScore < 0 ||
+    minimumScore > 100
+  ) {
     throw new Error("--min-score must be an integer between 0 and 100");
   }
   return {
