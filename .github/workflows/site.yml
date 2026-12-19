@@ -7,6 +7,16 @@ on:
     paths:
       - "site/**"
       - ".github/workflows/site.yml"
+      - "packaging/keys/**"
+      - "packaging/nfpm.yaml"
+      - "packaging/rasp.repo"
+      - "scripts/build-repos.sh"
+      - "scripts/sign-arch.sh"
+      - "scripts/sign-packages.sh"
+      - "scripts/test-repos.sh"
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -17,8 +27,119 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  repositories:
+    name: Signed apt, rpm and apk repositories
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install nfpm and the repository tools
+        run: |
+          curl -fsSL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o nfpm.tar.gz https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz
+          echo "2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7  nfpm.tar.gz" | sha256sum -c -
+          tar -xzf nfpm.tar.gz -C "$RUNNER_TEMP" nfpm
+          rm nfpm.tar.gz
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq createrepo-c apt-utils dpkg-dev >/dev/null
+      - name: Find the latest release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+      - name: Use throwaway signing keys
+        if: github.event_name == 'pull_request'
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          install -d -m 0700 "$GNUPGHOME"
+          gpg --batch --passphrase '' --quick-generate-key 'rasp test <test@example.com>' rsa4096 sign never
+          gpg --batch --armor --export-secret-keys > "$RUNNER_TEMP/gpg.asc"
+          openssl genrsa -out "$RUNNER_TEMP/apk.rsa" 4096
+          {
+            echo "GNUPGHOME=$GNUPGHOME"
+            echo "RASP_GPG_KEY_FILE=$RUNNER_TEMP/gpg.asc"
+            echo "RASP_APK_KEY_FILE=$RUNNER_TEMP/apk.rsa"
+            echo "RASP_ALLOW_TEST_KEY=1"
+          } >> "$GITHUB_ENV"
+      - name: Import the signing keys
+        if: github.event_name != 'pull_request'
+        env:
+          PACKAGES_GPG_KEY: ${{ secrets.PACKAGES_GPG_KEY }}
+          APK_RSA_KEY: ${{ secrets.APK_RSA_KEY }}
+        run: |
+          test -n "$PACKAGES_GPG_KEY" && test -n "$APK_RSA_KEY"
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          install -d -m 0700 "$GNUPGHOME"
+          printf '%s\n' "$PACKAGES_GPG_KEY" > "$RUNNER_TEMP/gpg.asc"
+          printf '%s\n' "$APK_RSA_KEY" > "$RUNNER_TEMP/apk.rsa"
+          chmod 600 "$RUNNER_TEMP/gpg.asc" "$RUNNER_TEMP/apk.rsa"
+          gpg --batch --import "$RUNNER_TEMP/gpg.asc"
+          {
+            echo "GNUPGHOME=$GNUPGHOME"
+            echo "RASP_GPG_KEY_FILE=$RUNNER_TEMP/gpg.asc"
+            echo "RASP_APK_KEY_FILE=$RUNNER_TEMP/apk.rsa"
+          } >> "$GITHUB_ENV"
+      - name: Reuse the signed packages of the release
+        id: reuse
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir packages \
+            --pattern "rasp_${VERSION}-1_*.deb" --pattern "rasp-${VERSION}-1.*.rpm" --pattern "rasp-${VERSION}-r1.*.apk" \
+            && [ "$(find packages -type f | wc -l)" -eq 6 ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            rm -rf packages
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build and sign the packages
+        if: steps.reuse.outputs.found != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: scripts/sign-packages.sh "$TAG" packages
+      - name: Build the repositories
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          scripts/build-repos.sh packages repositories https://rasp.pulkit.page "$TAG"
+          scripts/build-repos.sh packages "$RUNNER_TEMP/local" http://127.0.0.1:8765 "$TAG" >/dev/null
+      - name: Install from each repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern rasp-x86_64.pkg.tar.zst --dir "$RUNNER_TEMP/local/arch"
+          scripts/sign-arch.sh "$RUNNER_TEMP/local/arch"
+          (cd "$RUNNER_TEMP/local" && nohup python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+          scripts/test-repos.sh http://127.0.0.1:8765 "$VERSION"
+      - name: Attach the signed packages to the release
+        if: github.event_name != 'pull_request' && steps.reuse.outputs.found != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: gh release upload "$TAG" packages/* --repo "$GITHUB_REPOSITORY"
+      - name: Leave the packages out of the site
+        run: find repositories -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.apk' \) -delete
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: repositories
+          path: repositories
+
   build:
     name: Build rasp.pulkit.page
+    needs: repositories
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -51,6 +172,10 @@ jobs:
           name: lighthouse
           path: site/reports/lighthouse
           if-no-files-found: ignore
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: repositories
+          path: site/dist
       - if: github.event_name != 'pull_request'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
       - if: github.event_name != 'pull_request'

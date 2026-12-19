@@ -88,6 +88,15 @@ jobs:
         run: |
           sudo dpkg -i dist/rasp-x86_64.deb
           rasp --version
+      - name: Sign the Arch packages
+        env:
+          PACKAGES_GPG_KEY: ${{ secrets.PACKAGES_GPG_KEY }}
+        run: |
+          test -n "$PACKAGES_GPG_KEY"
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          install -d -m 0700 "$GNUPGHOME"
+          printf '%s\n' "$PACKAGES_GPG_KEY" | gpg --batch --import
+          scripts/sign-arch.sh dist
       - name: Upload to the release
         env:
           GH_TOKEN: ${{ github.token }}
