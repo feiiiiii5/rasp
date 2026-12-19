@@ -95,7 +95,8 @@ fn check_fmt(config: &str, editorconfig: Option<&str>, flags: &[&str]) {
     assert_eq!(
         output.status.code(),
         Some(1),
-        "unformatted scripts fail --check"
+        "unformatted scripts fail --check: {}",
+        String::from_utf8_lossy(&output.stderr)
     );
     let output = rasp(&root, &["fmt", "."]);
     assert!(
@@ -108,7 +109,11 @@ fn check_fmt(config: &str, editorconfig: Option<&str>, flags: &[&str]) {
         assert_eq!(got, want, "{rel} differs from shfmt");
     }
     let output = rasp(&root, &["fmt", "--check", "."]);
-    assert!(output.status.success(), "formatted scripts pass --check");
+    assert!(
+        output.status.success(),
+        "formatted scripts pass --check: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 #[test]
@@ -166,6 +171,11 @@ fn shellcheck_findings(shellcheck: &Path, root: &Path) -> BTreeSet<Key> {
 
 fn rasp_findings(root: &Path) -> BTreeSet<Key> {
     let output = rasp(root, &["lint", "--output-format", "json", "."]);
+    assert!(
+        output.status.code().is_some_and(|code| code < 2),
+        "rasp lint failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
         panic!(
             "rasp lint printed invalid JSON ({e}): {}{}",

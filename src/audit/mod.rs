@@ -173,20 +173,22 @@ fn static_pass(targets: &[Target], root: &Path, web: &WebConfig) -> Result<Vec<D
             Target::Dir(dir) => {
                 found.extend(static_audit::audit_dir(dir, root, &web.static_audit)?);
             }
-            Target::Url(url) => match crate::schema::fetch::download(url, 16 * 1024 * 1024) {
-                Ok(bytes) => {
-                    let source = String::from_utf8_lossy(&bytes);
-                    found.extend(static_audit::audit_html(
-                        url,
-                        &source,
-                        &web.static_audit,
-                        &|_| None,
-                    ));
+            Target::Url(url) => {
+                match crate::schema::fetch::download("the page", url, 16 * 1024 * 1024) {
+                    Ok(bytes) => {
+                        let source = String::from_utf8_lossy(&bytes);
+                        found.extend(static_audit::audit_html(
+                            url,
+                            &source,
+                            &web.static_audit,
+                            &|_| None,
+                        ));
+                    }
+                    Err(error) => progress(&format!(
+                        "rasp audit: skipped the static audit of {url}: {error:#}"
+                    )),
                 }
-                Err(error) => progress(&format!(
-                    "rasp audit: skipped the static audit of {url}: {error:#}"
-                )),
-            },
+            }
         }
     }
     Ok(found)

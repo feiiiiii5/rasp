@@ -156,7 +156,7 @@ const guide: CommandGuide = {
       blocks: [
         "Inside GitHub Actions the official tools' findings become annotations without any flag. The built-in `lint` step of [rasp run](/docs/commands/run/) runs `rasp lint` and collects ruff's and oxlint's findings into the run's reports as `ruff/<code>` and `oxlint/<rule>`.",
         { code: "rasp lint --output-format github" },
-        "Cache the managed tools between CI runs by caching the directory in `RASP_TOOLS_DIR`. In a pre-commit hook, lint only what you commit:",
+        "Cache the managed tools between CI runs by caching the directory in `RASP_TOOLS_DIR`. A tool download that stalls fails within about two minutes after three attempts, naming the tool and URL with exit 2, instead of holding the job. In a pre-commit hook, lint only what you commit:",
         { code: '[[hooks.pre-commit.commands]]\nname = "lint"\nrun = "rasp lint --fix {staged_files}"' },
       ],
     },

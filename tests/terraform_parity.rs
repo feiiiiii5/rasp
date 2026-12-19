@@ -81,7 +81,12 @@ fn fmt_matches_terraform_fmt() {
             "{rel} differs from terraform fmt"
         );
     }
-    assert!(rasp(&root, &["fmt", "--check", "."]).status.success());
+    let output = rasp(&root, &["fmt", "--check", "."]);
+    assert!(
+        output.status.success(),
+        "rasp failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 #[test]

@@ -1,3 +1,4 @@
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
@@ -15,44 +16,124 @@ pub(crate) struct Fetcher {
     pub(crate) refresh: bool,
 }
 
-fn build_agent(timeout: Duration) -> ureq::Agent {
+pub(crate) struct Timeouts {
+    pub(crate) connect: Duration,
+    pub(crate) response: Duration,
+    pub(crate) stall: Duration,
+    pub(crate) total: Duration,
+    pub(crate) backoff: &'static [Duration],
+}
+
+const DOWNLOAD: Timeouts = Timeouts {
+    connect: Duration::from_secs(10),
+    response: Duration::from_secs(30),
+    stall: Duration::from_secs(30),
+    total: Duration::from_mins(15),
+    backoff: &[Duration::from_secs(1), Duration::from_secs(3)],
+};
+
+fn tls() -> ureq::tls::TlsConfig {
     #[expect(
         deprecated,
         reason = "ring builds on every release target without extra toolchains"
     )]
     let provider = rustls::crypto::ring::default_provider();
     let crypto = Arc::new(provider);
-    let tls = ureq::tls::TlsConfig::builder()
+    ureq::tls::TlsConfig::builder()
         .provider(ureq::tls::TlsProvider::Rustls)
         .root_certs(ureq::tls::RootCerts::PlatformVerifier)
         .unversioned_rustls_crypto_provider(crypto)
-        .build();
+        .build()
+}
+
+fn agent() -> &'static ureq::Agent {
+    static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
+    AGENT.get_or_init(|| {
+        ureq::Agent::config_builder()
+            .tls_config(tls())
+            .timeout_global(Some(Duration::from_secs(30)))
+            .user_agent(concat!("rasp/", env!("CARGO_PKG_VERSION")))
+            .build()
+            .into()
+    })
+}
+
+pub(crate) fn download_agent(timeouts: &Timeouts) -> ureq::Agent {
     ureq::Agent::config_builder()
-        .tls_config(tls)
-        .timeout_global(Some(timeout))
+        .tls_config(tls())
+        .timeout_connect(Some(timeouts.connect))
+        .timeout_recv_response(Some(timeouts.response))
+        .timeout_per_read(Some(timeouts.stall))
+        .timeout_global(Some(timeouts.total))
         .user_agent(concat!("rasp/", env!("CARGO_PKG_VERSION")))
         .build()
         .into()
 }
 
-fn agent() -> &'static ureq::Agent {
+pub(crate) fn download(what: &str, url: &str, limit: u64) -> Result<Vec<u8>> {
     static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
-    AGENT.get_or_init(|| build_agent(Duration::from_secs(30)))
+    let agent = AGENT.get_or_init(|| download_agent(&DOWNLOAD));
+    download_with(agent, &DOWNLOAD, what, url, limit)
 }
 
-pub(crate) fn download(url: &str, limit: u64) -> Result<Vec<u8>> {
-    static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
-    let agent = AGENT.get_or_init(|| build_agent(Duration::from_mins(15)));
-    let mut response = agent
+pub(crate) fn download_with(
+    agent: &ureq::Agent,
+    timeouts: &Timeouts,
+    what: &str,
+    url: &str,
+    limit: u64,
+) -> Result<Vec<u8>> {
+    let attempts = timeouts.backoff.len() + 1;
+    let mut attempt = 1;
+    loop {
+        let error = match fetch(agent, url, limit) {
+            Ok(bytes) => return Ok(bytes),
+            Err(error) => error,
+        };
+        let pause = timeouts
+            .backoff
+            .get(attempt - 1)
+            .filter(|_| transient(&error));
+        let Some(pause) = pause else {
+            let tries = if attempt > 1 {
+                format!(" after {attempt} attempts")
+            } else {
+                String::new()
+            };
+            return Err(anyhow::Error::new(error)
+                .context(format!("cannot download {what} from {url}{tries}")));
+        };
+        attempt += 1;
+        let mut err = std::io::stderr().lock();
+        drop(writeln!(
+            err,
+            "rasp: retrying download of {what} (attempt {attempt} of {attempts}): {error}"
+        ));
+        drop(err);
+        std::thread::sleep(*pause);
+    }
+}
+
+fn fetch(agent: &ureq::Agent, url: &str, limit: u64) -> Result<Vec<u8>, ureq::Error> {
+    agent
         .get(url)
-        .call()
-        .with_context(|| format!("cannot download {url}"))?;
-    response
+        .call()?
         .body_mut()
         .with_config()
         .limit(limit)
         .read_to_vec()
-        .with_context(|| format!("cannot read the download from {url}"))
+}
+
+fn transient(error: &ureq::Error) -> bool {
+    match error {
+        ureq::Error::StatusCode(code) => *code == 429 || (500..600).contains(code),
+        ureq::Error::Timeout(_)
+        | ureq::Error::Io(_)
+        | ureq::Error::ConnectionFailed
+        | ureq::Error::HostNotFound
+        | ureq::Error::ConnectProxyFailed(_) => true,
+        _ => false,
+    }
 }
 
 pub(crate) fn is_remote(location: &str) -> bool {
@@ -144,3 +225,6 @@ pub(crate) fn file_uri(path: &Path) -> String {
     url::Url::from_file_path(path)
         .map_or_else(|()| format!("file://{}", path.display()), |u| u.to_string())
 }
+
+#[cfg(test)]
+mod tests;

@@ -92,7 +92,12 @@ fn check(files: &[(&str, &str)], official: &Path, args: impl Fn(&Path, &str) -> 
         );
     }
     assert!(changed > 0, "the corpus needed formatting");
-    assert!(rasp(&root, &["fmt", "--check", "."]).status.success());
+    let output = rasp(&root, &["fmt", "--check", "."]);
+    assert!(
+        output.status.success(),
+        "rasp failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 #[test]
@@ -152,7 +157,12 @@ fn java_matches_google_java_format() {
         "[fmt.java]\nstyle = \"aosp\"\nremove_unused_imports = false\n",
     )
     .unwrap();
-    assert!(rasp(&root, &["fmt", "."]).status.success());
+    let output = rasp(&root, &["fmt", "."]);
+    assert!(
+        output.status.success(),
+        "rasp failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     for (rel, original) in files {
         let want = piped(
             &gjf,
@@ -238,6 +248,11 @@ fn proto_lint_matches_buf_lint() {
     want.sort();
     assert!(want.len() >= 3, "{want:?}");
     let output = rasp(&root, &["lint", "--output-format", "json", "."]);
+    assert!(
+        output.status.code().is_some_and(|code| code < 2),
+        "rasp lint failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
         panic!(
             "rasp lint printed invalid JSON ({e}): {}{}",

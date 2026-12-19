@@ -111,7 +111,7 @@ impl Tool {
             );
         }
         let asset = self.asset()?;
-        let bytes = download(asset.url)?;
+        let bytes = download(&format!("{} {}", self.name, self.version), asset.url)?;
         let digest = hex(&Sha256::digest(&bytes));
         if digest != asset.sha256 {
             bail!(
@@ -191,8 +191,8 @@ impl Tool {
     }
 }
 
-fn download(url: &str) -> Result<Vec<u8>> {
-    crate::schema::fetch::download(url, 512 * 1024 * 1024)
+fn download(what: &str, url: &str) -> Result<Vec<u8>> {
+    crate::schema::fetch::download(what, url, 512 * 1024 * 1024)
 }
 
 fn extract(bytes: &[u8], asset: &Asset) -> Result<Vec<u8>> {

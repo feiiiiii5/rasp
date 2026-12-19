@@ -75,6 +75,11 @@ fn rasp_findings(root: &Path) -> BTreeSet<Key> {
         .env_remove("GITHUB_ACTIONS")
         .output()
         .unwrap();
+    assert!(
+        output.status.code().is_some_and(|code| code < 2),
+        "rasp lint failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
         panic!(
             "rasp lint printed invalid JSON ({e}): {}{}",

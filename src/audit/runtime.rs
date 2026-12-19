@@ -227,7 +227,11 @@ fn managed_chrome() -> Result<(PathBuf, String)> {
     notice(&format!(
         "rasp audit: downloading Chrome for Testing {CHROME_VERSION} for {platform}"
     ));
-    let bytes = download(&url, DOWNLOAD_LIMIT)?;
+    let bytes = download(
+        &format!("Chrome for Testing {CHROME_VERSION}"),
+        &url,
+        DOWNLOAD_LIMIT,
+    )?;
     verify_sha256(&bytes, expected)?;
     fresh_dir(&dir)?;
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes))
@@ -294,7 +298,11 @@ fn install_lighthouse(dir: &Path) -> Result<()> {
     ));
     let url =
         format!("https://registry.npmjs.org/lighthouse/-/lighthouse-{LIGHTHOUSE_VERSION}.tgz");
-    let bytes = download(&url, DOWNLOAD_LIMIT)?;
+    let bytes = download(
+        &format!("Lighthouse {LIGHTHOUSE_VERSION}"),
+        &url,
+        DOWNLOAD_LIMIT,
+    )?;
     verify_integrity(&bytes, LIGHTHOUSE_INTEGRITY)?;
     fresh_dir(dir)?;
     let tarball = format!("lighthouse-{LIGHTHOUSE_VERSION}.tgz");
