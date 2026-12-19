@@ -54,6 +54,9 @@ jobs:
         with:
           tool: fd-find@10.5.2
       - name: Install tokei for the loc parity tests
+        env:
+          CARGO_NET_RETRY: "4"
+          CARGO_HTTP_TIMEOUT: "20"
         run: cargo install tokei --version 15.0.0 --locked
       - name: Install ripgrep for the grep parity tests
         shell: bash
@@ -67,7 +70,7 @@ jobs:
           esac
           name="ripgrep-$RG_VERSION-$target"
           cd "$RUNNER_TEMP"
-          curl -sSfL -o "ripgrep.$ext" "https://github.com/BurntSushi/ripgrep/releases/download/$RG_VERSION/$name.$ext"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "ripgrep.$ext" "https://github.com/BurntSushi/ripgrep/releases/download/$RG_VERSION/$name.$ext"
           if [ "$ext" = zip ]; then 7z x -y "ripgrep.$ext" > /dev/null; else tar xzf "ripgrep.$ext"; fi
           echo "RASP_PARITY_RG=$RUNNER_TEMP/$name/$exe" >> "$GITHUB_ENV"
       - name: Install ruff for the ruff parity tests
@@ -83,7 +86,7 @@ jobs:
           name="ruff-$target"
           mkdir -p "$RUNNER_TEMP/ruff"
           cd "$RUNNER_TEMP/ruff"
-          curl -sSfL -o "ruff.$ext" "https://github.com/astral-sh/ruff/releases/download/$RUFF_VERSION/$name.$ext"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "ruff.$ext" "https://github.com/astral-sh/ruff/releases/download/$RUFF_VERSION/$name.$ext"
           if [ "$ext" = zip ]; then 7z x -y "ruff.$ext" > /dev/null; else tar xzf "ruff.$ext"; fi
           found=$(find "$RUNNER_TEMP/ruff" -name "$exe" -type f | head -n 1)
           echo "RASP_PARITY_RUFF=$found" >> "$GITHUB_ENV"
@@ -95,13 +98,13 @@ jobs:
         run: |
           dir="$RUNNER_TEMP/deadcode"
           mkdir -p "$dir"
-          npm install --prefix "$dir" --no-audit --no-fund "knip@$KNIP_VERSION" typescript@5 @types/node@22 > /dev/null
+          npm install --prefix "$dir" --no-audit --no-fund --fetch-retries 4 --fetch-timeout 180000 "knip@$KNIP_VERSION" typescript@5 @types/node@22 > /dev/null
           python -m venv "$dir/venv"
           case "$RUNNER_OS" in
             Windows) bin="$dir/venv/Scripts"; knip="$dir/node_modules/.bin/knip.cmd"; exe=.exe ;;
             *) bin="$dir/venv/bin"; knip="$dir/node_modules/.bin/knip"; exe= ;;
           esac
-          "$bin/python$exe" -m pip install --quiet "vulture==$VULTURE_VERSION"
+          "$bin/python$exe" -m pip install --quiet --retries 4 --timeout 20 "vulture==$VULTURE_VERSION"
           echo "RASP_PARITY_KNIP=$knip" >> "$GITHUB_ENV"
           echo "RASP_PARITY_VULTURE=$bin/vulture$exe" >> "$GITHUB_ENV"
       - name: Install prettier and prettier-plugin-svelte for the formatter parity tests
@@ -113,7 +116,7 @@ jobs:
         run: |
           dir="$RUNNER_TEMP/prettier"
           mkdir -p "$dir"
-          npm install --prefix "$dir" --no-audit --no-fund "prettier@$PRETTIER_VERSION" "prettier-plugin-svelte@$PRETTIER_SVELTE_VERSION" "svelte@$SVELTE_VERSION" > /dev/null
+          npm install --prefix "$dir" --no-audit --no-fund --fetch-retries 4 --fetch-timeout 180000 "prettier@$PRETTIER_VERSION" "prettier-plugin-svelte@$PRETTIER_SVELTE_VERSION" "svelte@$SVELTE_VERSION" > /dev/null
           case "$RUNNER_OS" in
             Windows) prettier="$dir/node_modules/.bin/prettier.cmd" ;;
             *) prettier="$dir/node_modules/.bin/prettier" ;;
@@ -132,7 +135,7 @@ jobs:
           esac
           mkdir -p "$RUNNER_TEMP/oxlint"
           cd "$RUNNER_TEMP/oxlint"
-          curl -sSfL -o "oxlint.$ext" "https://github.com/oxc-project/oxc/releases/download/oxlint_v$OXLINT_VERSION/oxlint-$target.$ext"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "oxlint.$ext" "https://github.com/oxc-project/oxc/releases/download/oxlint_v$OXLINT_VERSION/oxlint-$target.$ext"
           if [ "$ext" = zip ]; then 7z x -y "oxlint.$ext" > /dev/null; else tar xzf "oxlint.$ext"; fi
           found=$(find "$RUNNER_TEMP/oxlint" -name "oxlint-$target*" -type f ! -name "*.$ext" | head -n 1)
           cp "$found" "$RUNNER_TEMP/oxlint/$exe"
@@ -152,9 +155,9 @@ jobs:
           dir="$RUNNER_TEMP/shell-tools"
           mkdir -p "$dir"
           cd "$dir"
-          curl -sSfL -o "shfmt$exe" "https://github.com/mvdan/sh/releases/download/v$SHFMT_VERSION/shfmt_v${SHFMT_VERSION}_$shfmt"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "shfmt$exe" "https://github.com/mvdan/sh/releases/download/v$SHFMT_VERSION/shfmt_v${SHFMT_VERSION}_$shfmt"
           chmod +x "shfmt$exe"
-          curl -sSfL -o "shellcheck.$sc" "https://github.com/koalaman/shellcheck/releases/download/v$SHELLCHECK_VERSION/shellcheck-v$SHELLCHECK_VERSION.$sc"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "shellcheck.$sc" "https://github.com/koalaman/shellcheck/releases/download/v$SHELLCHECK_VERSION/shellcheck-v$SHELLCHECK_VERSION.$sc"
           if [ "$sc" = zip ]; then 7z x -y "shellcheck.$sc" > /dev/null; else tar xzf "shellcheck.$sc"; fi
           found=$(find "$dir" -name "shellcheck$exe" -type f | head -n 1)
           echo "RASP_PARITY_SHFMT=$dir/shfmt$exe" >> "$GITHUB_ENV"
@@ -171,7 +174,7 @@ jobs:
           esac
           dir="$RUNNER_TEMP/hadolint"
           mkdir -p "$dir"
-          curl -sSfL -o "$dir/hadolint$exe" "https://github.com/hadolint/hadolint/releases/download/v$HADOLINT_VERSION/$asset"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "$dir/hadolint$exe" "https://github.com/hadolint/hadolint/releases/download/v$HADOLINT_VERSION/$asset"
           chmod +x "$dir/hadolint$exe"
           echo "RASP_PARITY_HADOLINT=$dir/hadolint$exe" >> "$GITHUB_ENV"
       - name: Install typos for the spell parity tests
@@ -187,7 +190,7 @@ jobs:
           dir="$RUNNER_TEMP/typos"
           mkdir -p "$dir"
           cd "$dir"
-          curl -sSfL -o "typos-$asset" "https://github.com/crate-ci/typos/releases/download/v$TYPOS_VERSION/typos-v$TYPOS_VERSION-$asset"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "typos-$asset" "https://github.com/crate-ci/typos/releases/download/v$TYPOS_VERSION/typos-v$TYPOS_VERSION-$asset"
           case "$asset" in
             *.zip) 7z x -y "typos-$asset" > /dev/null ;;
             *) tar xzf "typos-$asset" ;;
@@ -207,7 +210,7 @@ jobs:
           dir="$RUNNER_TEMP/actionlint"
           mkdir -p "$dir"
           cd "$dir"
-          curl -sSfL -o "actionlint.$asset" "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION}_$asset"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "actionlint.$asset" "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION}_$asset"
           case "$asset" in *.zip) 7z x -y "actionlint.$asset" > /dev/null ;; *) tar xzf "actionlint.$asset" ;; esac
           echo "RASP_PARITY_ACTIONLINT=$dir/actionlint$exe" >> "$GITHUB_ENV"
       - name: Install sqruff for the SQL parity tests
@@ -223,7 +226,7 @@ jobs:
           dir="$RUNNER_TEMP/sqruff"
           mkdir -p "$dir"
           cd "$dir"
-          curl -sSfL -o "sqruff-$asset" "https://github.com/quarylabs/sqruff/releases/download/v$SQRUFF_VERSION/sqruff-$asset"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "sqruff-$asset" "https://github.com/quarylabs/sqruff/releases/download/v$SQRUFF_VERSION/sqruff-$asset"
           case "$asset" in *.zip) 7z x -y "sqruff-$asset" > /dev/null ;; *) tar xzf "sqruff-$asset" ;; esac
           found=$(find "$dir" -name "sqruff$exe" -type f | head -n 1)
           echo "RASP_PARITY_SQRUFF=$found" >> "$GITHUB_ENV"
@@ -240,7 +243,7 @@ jobs:
           dir="$RUNNER_TEMP/golang"
           mkdir -p "$dir"
           cd "$dir"
-          curl -sSfL -o "go.$asset" "https://go.dev/dl/go$GO_VERSION.$asset"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "go.$asset" "https://go.dev/dl/go$GO_VERSION.$asset"
           case "$asset" in *.zip) 7z x -y "go.$asset" > /dev/null ;; *) tar xzf "go.$asset" ;; esac
           echo "RASP_PARITY_GO=$dir/go/bin/go$exe" >> "$GITHUB_ENV"
           echo "RASP_PARITY_GOFMT=$dir/go/bin/gofmt$exe" >> "$GITHUB_ENV"
@@ -260,9 +263,9 @@ jobs:
           mkdir -p "$dir"
           cd "$dir"
           case "$RUNNER_OS" in
-            Linux) curl -sSfL -o s.zip "$base/swiftlint_linux_amd64.zip"; unzip -q s.zip; exe="$dir/swiftlint-static" ;;
-            macOS) curl -sSfL -o s.zip "$base/portable_swiftlint.zip"; unzip -q s.zip; exe="$dir/swiftlint" ;;
-            Windows) curl -sSfL -o s.zip "$base/SwiftLint.amd64.zip"; 7z x -y s.zip > /dev/null; exe="$dir/swiftlint.exe" ;;
+            Linux) curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o s.zip "$base/swiftlint_linux_amd64.zip"; unzip -q s.zip; exe="$dir/swiftlint-static" ;;
+            macOS) curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o s.zip "$base/portable_swiftlint.zip"; unzip -q s.zip; exe="$dir/swiftlint" ;;
+            Windows) curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o s.zip "$base/SwiftLint.amd64.zip"; 7z x -y s.zip > /dev/null; exe="$dir/swiftlint.exe" ;;
           esac
           echo "RASP_PARITY_SWIFTLINT=$exe" >> "$GITHUB_ENV"
           if [ "$RUNNER_OS" = Windows ]; then exit 0; fi
@@ -280,7 +283,7 @@ jobs:
         run: |
           dir="$RUNNER_TEMP/ktlint"
           mkdir -p "$dir"
-          curl -sSfL -o "$dir/ktlint" https://github.com/pinterest/ktlint/releases/download/2.0.0/ktlint
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "$dir/ktlint" https://github.com/pinterest/ktlint/releases/download/2.0.0/ktlint
           echo "RASP_PARITY_KTLINT=$dir/ktlint" >> "$GITHUB_ENV"
           echo "RASP_PARITY_JAVA=$JAVA_HOME/bin/java" >> "$GITHUB_ENV"
       - name: Install Dart and Terraform for their parity tests
@@ -297,8 +300,8 @@ jobs:
           dir="$RUNNER_TEMP/langs"
           mkdir -p "$dir"
           cd "$dir"
-          curl -sSfL -o dart.zip "https://storage.googleapis.com/dart-archive/channels/stable/release/$DART_VERSION/sdk/dartsdk-$dart-release.zip"
-          curl -sSfL -o tf.zip "https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION/terraform_${TERRAFORM_VERSION}_$tf.zip"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o dart.zip "https://storage.googleapis.com/dart-archive/channels/stable/release/$DART_VERSION/sdk/dartsdk-$dart-release.zip"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o tf.zip "https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION/terraform_${TERRAFORM_VERSION}_$tf.zip"
           7z x -y dart.zip > /dev/null
           7z x -y -otf tf.zip > /dev/null
           echo "RASP_PARITY_DART=$dir/dart-sdk/bin/dart$exe" >> "$GITHUB_ENV"
@@ -317,13 +320,15 @@ jobs:
           esac
           dir="$RUNNER_TEMP/formatters"
           mkdir -p "$dir"
-          python -m pip install --quiet --target "$dir/cf" "clang-format==$CLANG_FORMAT_VERSION"
-          curl -sSfL -o "$dir/google-java-format$exe" "https://github.com/google/google-java-format/releases/download/v$GJF_VERSION/google-java-format_$gjf"
-          curl -sSfL -o "$dir/buf$exe" "https://github.com/bufbuild/buf/releases/download/v$BUF_VERSION/buf-$buf"
+          python -m pip install --quiet --retries 4 --timeout 20 --target "$dir/cf" "clang-format==$CLANG_FORMAT_VERSION"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "$dir/google-java-format$exe" "https://github.com/google/google-java-format/releases/download/v$GJF_VERSION/google-java-format_$gjf"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "$dir/buf$exe" "https://github.com/bufbuild/buf/releases/download/v$BUF_VERSION/buf-$buf"
           chmod +x "$dir/google-java-format$exe" "$dir/buf$exe"
-          echo "RASP_PARITY_CLANG_FORMAT=$dir/cf/clang_format/data/bin/clang-format$exe" >> "$GITHUB_ENV"
-          echo "RASP_PARITY_GOOGLE_JAVA_FORMAT=$dir/google-java-format$exe" >> "$GITHUB_ENV"
-          echo "RASP_PARITY_BUF=$dir/buf$exe" >> "$GITHUB_ENV"
+          {
+            echo "RASP_PARITY_CLANG_FORMAT=$dir/cf/clang_format/data/bin/clang-format$exe"
+            echo "RASP_PARITY_GOOGLE_JAVA_FORMAT=$dir/google-java-format$exe"
+            echo "RASP_PARITY_BUF=$dir/buf$exe"
+          } >> "$GITHUB_ENV"
       - name: Install clang-tidy, Checkstyle, PMD and tflint for their lint parity tests
         shell: bash
         env:
@@ -340,17 +345,19 @@ jobs:
           dir="$RUNNER_TEMP/linters"
           mkdir -p "$dir"
           cd "$dir"
-          python -m pip install --quiet --target "$dir/ct" "clang-tidy==$CLANG_TIDY_VERSION"
-          curl -sSfL -o checkstyle.jar "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-$CHECKSTYLE_VERSION/checkstyle-$CHECKSTYLE_VERSION-all.jar"
-          curl -sSfL -o pmd.zip "https://github.com/pmd/pmd/releases/download/pmd_releases%2F$PMD_VERSION/pmd-dist-$PMD_VERSION-bin.zip"
+          python -m pip install --quiet --retries 4 --timeout 20 --target "$dir/ct" "clang-tidy==$CLANG_TIDY_VERSION"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o checkstyle.jar "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-$CHECKSTYLE_VERSION/checkstyle-$CHECKSTYLE_VERSION-all.jar"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o pmd.zip "https://github.com/pmd/pmd/releases/download/pmd_releases%2F$PMD_VERSION/pmd-dist-$PMD_VERSION-bin.zip"
           7z x -y pmd.zip > /dev/null
-          curl -sSfL -o tflint.zip "https://github.com/terraform-linters/tflint/releases/download/v$TFLINT_VERSION/tflint_$tfl.zip"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o tflint.zip "https://github.com/terraform-linters/tflint/releases/download/v$TFLINT_VERSION/tflint_$tfl.zip"
           7z x -y -otfl tflint.zip > /dev/null
           chmod +x "$dir/pmd-bin-$PMD_VERSION/bin/pmd" "$dir/tfl/tflint$exe"
-          echo "RASP_PARITY_CLANG_TIDY=$dir/ct/clang_tidy/data/bin/clang-tidy$exe" >> "$GITHUB_ENV"
-          echo "RASP_PARITY_CHECKSTYLE=$dir/checkstyle.jar" >> "$GITHUB_ENV"
-          echo "RASP_PARITY_PMD=$dir/pmd-bin-$PMD_VERSION/bin/$pmd" >> "$GITHUB_ENV"
-          echo "RASP_PARITY_TFLINT=$dir/tfl/tflint$exe" >> "$GITHUB_ENV"
+          {
+            echo "RASP_PARITY_CLANG_TIDY=$dir/ct/clang_tidy/data/bin/clang-tidy$exe"
+            echo "RASP_PARITY_CHECKSTYLE=$dir/checkstyle.jar"
+            echo "RASP_PARITY_PMD=$dir/pmd-bin-$PMD_VERSION/bin/$pmd"
+            echo "RASP_PARITY_TFLINT=$dir/tfl/tflint$exe"
+          } >> "$GITHUB_ENV"
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.4"
@@ -369,10 +376,10 @@ jobs:
           dir="$RUNNER_TEMP/mago"
           mkdir -p "$dir"
           cd "$dir"
-          curl -sSfL -o "mago.$ext" "https://github.com/carthage-software/mago/releases/download/$MAGO_VERSION/mago-$MAGO_VERSION-$target.$ext"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "mago.$ext" "https://github.com/carthage-software/mago/releases/download/$MAGO_VERSION/mago-$MAGO_VERSION-$target.$ext"
           case "$ext" in zip) 7z x -y "mago.$ext" > /dev/null ;; *) tar xzf "mago.$ext" ;; esac
           echo "RASP_PARITY_MAGO=$dir/mago-$MAGO_VERSION-$target/mago$exe" >> "$GITHUB_ENV"
-          curl -sSfL -o "lychee.$ext" "https://github.com/lycheeverse/lychee/releases/download/lychee-v$LYCHEE_VERSION/lychee-$target.$ext"
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "lychee.$ext" "https://github.com/lycheeverse/lychee/releases/download/lychee-v$LYCHEE_VERSION/lychee-$target.$ext"
           case "$ext" in zip) 7z x -y "lychee.$ext" > /dev/null ;; *) tar xzf "lychee.$ext" ;; esac
           echo "RASP_PARITY_LYCHEE=$dir/lychee-$target/lychee$exe" >> "$GITHUB_ENV"
           gem install rubocop -v "$RUBOCOP_VERSION" --no-document
@@ -457,5 +464,5 @@ jobs:
       - name: Build the site from this branch's binary
         working-directory: site
         run: |
-          npm ci
+          npm ci --fetch-retries 4 --fetch-timeout 180000
           RASP_BIN="$GITHUB_WORKSPACE/target/debug/rasp" npm run build

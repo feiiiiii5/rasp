@@ -75,7 +75,7 @@ jobs:
           persist-credentials: false
       - name: Install nfpm
         run: |
-          curl -fsSL -o nfpm.tar.gz https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz
+          curl -fsSL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o nfpm.tar.gz https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz
           echo "2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7  nfpm.tar.gz" | sha256sum -c -
           tar -xzf nfpm.tar.gz -C "$RUNNER_TEMP" nfpm
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
@@ -116,7 +116,7 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          status=$(curl -s -o /dev/null -w '%{http_code}' -A rasp-release "https://crates.io/api/v1/crates/rasp-cli/${TAG#v}")
+          status=$(curl -s --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o /dev/null -w '%{http_code}' -A rasp-release "https://crates.io/api/v1/crates/rasp-cli/${TAG#v}")
           echo "exists=$([ "$status" = 200 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
         id: oidc
@@ -285,7 +285,7 @@ jobs:
             echo "WinGet: skipped, WINGET_TOKEN is not set" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          curl -fsSL -o "$RUNNER_TEMP/pukbot" https://github.com/pulkitxm/pukbot/releases/download/v0.3.37/pukbot-linux-x86_64
+          curl -fsSL --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 -o "$RUNNER_TEMP/pukbot" https://github.com/pulkitxm/pukbot/releases/download/v0.3.37/pukbot-linux-x86_64
           echo "a16ec77ffd424cd2a3f81c72c5546dca410d84d52e4f7fad67edcf7ffa2983af  $RUNNER_TEMP/pukbot" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/pukbot"
           export PATH="$RUNNER_TEMP:$PATH"

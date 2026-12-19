@@ -34,7 +34,7 @@ jobs:
       - name: Build the site
         working-directory: site
         run: |
-          npm ci
+          npm ci --fetch-retries 4 --fetch-timeout 180000
           RASP_BIN="$GITHUB_WORKSPACE/target/debug/rasp" npm run build
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
