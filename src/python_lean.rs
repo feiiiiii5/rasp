@@ -25,6 +25,30 @@ pub(crate) struct Formattable {
     pub(crate) too_deep: Vec<PathBuf>,
 }
 
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Blocks;
+
+impl Blocks {
+    pub(crate) const fn format(&self, _: &Path, _: &str) -> Option<String> {
+        None
+    }
+
+    pub(crate) fn key(&self, _: &Path) -> String {
+        String::new()
+    }
+}
+
+pub(crate) const fn markdown_blocks(_: &[OsString], _: &[String]) -> Result<Blocks> {
+    Ok(Blocks)
+}
+
+pub(crate) const fn without_markdown(
+    invocation: Invocation,
+    _: &[String],
+) -> Result<Invocation, clap::Error> {
+    Ok(invocation)
+}
+
 pub(crate) const fn formattable(_: &[OsString], _: &[String]) -> Result<Formattable> {
     Ok(Formattable {
         files: Vec::new(),
@@ -55,15 +79,6 @@ pub(crate) fn parse(
         stdin: false,
         range: None,
     })
-}
-
-pub(crate) const fn exclude(
-    invocation: Invocation,
-    _: &[PathBuf],
-    _: &Path,
-    _: &[String],
-) -> Result<Invocation, clap::Error> {
-    Ok(invocation)
 }
 
 pub(crate) fn run(_: Invocation) -> Result<u8> {

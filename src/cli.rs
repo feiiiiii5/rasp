@@ -644,6 +644,7 @@ struct Prepared {
     paths: Vec<PathBuf>,
     only: Option<HashSet<PathBuf>>,
     invocation: Option<python::Invocation>,
+    ruff_args: Vec<OsString>,
 }
 
 #[derive(Debug)]
@@ -685,6 +686,7 @@ fn prepare_parsed(mode: python::Mode, setup: Setup, first: python::Invocation) -
         config,
         overrides,
     } = setup;
+    let ruff_args = extras.rest.clone();
     let paths = if first.stdin {
         Vec::new()
     } else {
@@ -733,6 +735,7 @@ fn prepare_parsed(mode: python::Mode, setup: Setup, first: python::Invocation) -
         paths,
         only,
         invocation,
+        ruff_args,
     })
 }
 
@@ -1347,6 +1350,17 @@ fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
             None => 0,
         }));
     }
+    let stdin = flags.stdin_filepath.is_some()
+        || prepared
+            .invocation
+            .as_ref()
+            .is_some_and(|invocation| invocation.stdin);
+    let blocks = if stdin {
+        python::Blocks::default()
+    } else {
+        python::markdown_blocks(&prepared.ruff_args, &python::overrides(&prepared.config))
+            .unwrap_or_default()
+    };
     let range = flags.span()?;
     let mut codes = Vec::new();
     let mut native = true;
@@ -1355,7 +1369,8 @@ fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
         && let Some(invocation) = python_targets(invocation, &flags, &rest, &prepared.config)
     {
         native = !invocation.stdin && invocation.range.is_none();
-        let invocation = without_non_utf8_markdown(invocation, &prepared)?;
+        let invocation = python::without_markdown(invocation, &python::overrides(&prepared.config))
+            .unwrap_or_else(|error| error.exit());
         if invocation.stdin {
             codes.push(python::run(invocation)?);
         } else {
@@ -1387,40 +1402,11 @@ fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
         }
     }
     if native {
-        codes.push(format_web(&prepared, &flags, range, ruff.as_ref())?);
+        codes.push(format_web(&prepared, &flags, range, ruff.as_ref(), blocks)?);
     } else if let Some(captured) = ruff.as_ref().and_then(|ruff| ruff.captured.as_ref()) {
         captured.print(false)?;
     }
     Ok(combine(&codes))
-}
-
-fn without_non_utf8_markdown(
-    invocation: python::Invocation,
-    prepared: &Prepared,
-) -> Result<python::Invocation> {
-    if invocation.stdin {
-        return Ok(invocation);
-    }
-    let request = Request {
-        root: &prepared.root,
-        config: &prepared.config,
-        paths: prepared.paths.clone(),
-        only: prepared.only.clone(),
-        fix: false,
-        rule_filter: Vec::new(),
-    };
-    let excluded: Vec<PathBuf> = engine::select_files(&request)?
-        .into_iter()
-        .filter(|path| path.extension().is_some_and(|ext| ext == "md"))
-        .filter(|path| std::fs::read(path).is_ok_and(|bytes| std::str::from_utf8(&bytes).is_err()))
-        .collect();
-    Ok(python::exclude(
-        invocation,
-        &excluded,
-        &std::env::current_dir()?.canonicalize()?,
-        &python::overrides(&prepared.config),
-    )
-    .unwrap_or_else(|error| error.exit()))
 }
 
 fn format_web(
@@ -1428,8 +1414,9 @@ fn format_web(
     flags: &WebFlags,
     range: Option<fmt::Span>,
     ruff: Option<&Ruff>,
+    blocks: python::Blocks,
 ) -> Result<u8> {
-    let native = native_report(prepared, flags, range);
+    let native = native_report(prepared, flags, range, blocks);
     let others = match &native {
         Ok(Native::Report(report)) if report.files > 0 => ruff.and_then(|ruff| ruff.others),
         _ => None,
@@ -1497,6 +1484,7 @@ fn native_report(
     prepared: &Prepared,
     flags: &WebFlags,
     range: Option<fmt::Span>,
+    blocks: python::Blocks,
 ) -> Result<Native> {
     let level = flags.level();
     let discovery = if flags.no_config {
@@ -1532,6 +1520,7 @@ fn native_report(
         diff: flags.diff,
         range,
         trace: level >= LogLevel::Debug,
+        python_blocks: blocks,
     };
     let request = Request {
         root: &prepared.root,

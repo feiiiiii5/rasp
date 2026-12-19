@@ -422,6 +422,7 @@ pub(crate) struct Mode {
     pub(crate) diff: bool,
     pub(crate) range: Option<Span>,
     pub(crate) trace: bool,
+    pub(crate) python_blocks: crate::python::Blocks,
 }
 
 enum FileOutcome {
@@ -556,7 +557,8 @@ pub(crate) fn run(
                 if settings.skip {
                     return Some((FileOutcome::Skipped, trace));
                 }
-                let outcome = match format_text(path, *kind, &text, &settings.options) {
+                let outcome = match format_with_blocks(path, *kind, &text, &settings.options, mode)
+                {
                     Ok(formatted) => finish(path, rel, &text, &formatted, mode),
                     Err(error) => FileOutcome::Failed(Failed {
                         path: rel.clone(),
@@ -647,7 +649,14 @@ fn cached(
     }
     let key = format!(
         "{rel}\n{:032x}",
-        twox_hash::XxHash3_128::oneshot(format!("{kind:?}{:?}", settings.options).as_bytes())
+        twox_hash::XxHash3_128::oneshot(
+            format!(
+                "{kind:?}{:?}{}",
+                settings.options,
+                mode.python_blocks.key(path)
+            )
+            .as_bytes()
+        )
     );
     let mut fresh = None;
     let clean = results.get_or_compute(path, &key, |bytes| {
@@ -655,7 +664,7 @@ fn cached(
             fresh = Some(FileOutcome::NotText(rel.to_owned()));
             return Some(crate::cache::Computed::skip(false));
         };
-        let outcome = match format_text(path, kind, &text, &settings.options) {
+        let outcome = match format_with_blocks(path, kind, &text, &settings.options, mode) {
             Ok(formatted) => finish(path, rel, &text, &formatted, mode),
             Err(error) => FileOutcome::Failed(Failed {
                 path: rel.to_owned(),
@@ -676,6 +685,23 @@ fn cached(
         None if clean => Some((FileOutcome::Clean, trace)),
         None => None,
     }
+}
+
+fn format_with_blocks(
+    path: &Path,
+    kind: Kind,
+    text: &str,
+    options: &Options,
+    mode: &Mode,
+) -> Result<String> {
+    let formatted = format_text(path, kind, text, options)?;
+    if !matches!(kind.group(), Group::Markdown) {
+        return Ok(formatted);
+    }
+    Ok(mode
+        .python_blocks
+        .format(path, &formatted)
+        .unwrap_or(formatted))
 }
 
 fn finish(path: &Path, rel: &str, text: &str, formatted: &str, mode: &Mode) -> FileOutcome {

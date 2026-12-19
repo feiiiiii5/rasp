@@ -4421,6 +4421,7 @@ dependencies = [
  "regex-syntax",
  "ruff",
  "ruff_formatter",
+ "ruff_markdown",
  "ruff_python_ast",
  "ruff_python_formatter",
  "ruff_python_parser",

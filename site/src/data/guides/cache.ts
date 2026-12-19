@@ -71,7 +71,7 @@ const guide: CommandGuide = {
       blocks: [
         {
           defs: [
-            ["`RASP_CACHE_DIR`", "Moves both caches. The task cache uses the directory itself and the result cache its `results` subdirectory, with one directory per project. A relative value is resolved from the project root, a cache directory inside the project gets a `.gitignore` with `*` and is never checked, and `rasp cache clean` reports the shared directory on one line. Cleaning one never deletes the other."],
+            ["`RASP_CACHE_DIR`", "Moves both caches. The task cache uses the directory itself and the result cache its `results` subdirectory, with one directory per project. A relative value is resolved from the project root, a cache directory inside the project gets a `.gitignore` with `*` and is never checked, and `rasp cache clean` reports the shared directory on one line. Projects that share the directory also share its task cache: `rasp cache clean` in one of them keeps the others' file results but deletes every project's task results, so their next `rasp run` starts uncached."],
             ["`RASP_NO_CACHE`", "Any value other than empty or `0` turns the per-file result cache off for that command."],
           ],
         },

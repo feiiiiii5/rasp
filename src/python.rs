@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::ffi::OsString;
 use std::hash::{Hash, Hasher};
 use std::io::Write;
@@ -11,7 +12,9 @@ use ruff::args::Args;
 use serde::Serialize;
 
 use rayon::prelude::*;
+use ruff_markdown::{MarkdownResult, format_code_blocks};
 use ruff_workspace::resolver::{match_exclusion, project_files_in_path};
+use ruff_workspace::{FormatterSettings, Settings};
 
 use crate::config::Config;
 use crate::fmt::depth;
@@ -221,7 +224,59 @@ pub(crate) struct Formattable {
     pub(crate) too_deep: Vec<PathBuf>,
 }
 
-pub(crate) fn formattable(user_args: &[OsString], overrides: &[String]) -> Result<Formattable> {
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Blocks(HashMap<PathBuf, FormatterSettings>);
+
+impl Blocks {
+    fn settings(&self, path: &Path) -> Option<&FormatterSettings> {
+        if self.0.is_empty() {
+            return None;
+        }
+        self.0.get(&path.canonicalize().ok()?)
+    }
+
+    pub(crate) fn format(&self, path: &Path, text: &str) -> Option<String> {
+        match format_code_blocks(text, Some(path), self.settings(path)?) {
+            MarkdownResult::Formatted(formatted) => Some(formatted),
+            MarkdownResult::Unchanged => None,
+        }
+    }
+
+    pub(crate) fn key(&self, path: &Path) -> String {
+        self.settings(path)
+            .map_or_else(String::new, |settings| format!("{settings:?}"))
+    }
+}
+
+pub(crate) fn markdown_blocks(user_args: &[OsString], overrides: &[String]) -> Result<Blocks> {
+    let found = candidates(user_args, overrides, |path, settings| {
+        let markdown = path.extension().is_some_and(|ext| ext == "md");
+        markdown
+            .then(|| path.canonicalize().ok())
+            .flatten()
+            .map(|path| (path, settings.formatter.clone()))
+    })?;
+    Ok(Blocks(found.into_iter().collect()))
+}
+
+pub(crate) fn without_markdown(
+    invocation: Invocation,
+    overrides: &[String],
+) -> Result<Invocation, clap::Error> {
+    if invocation.stdin {
+        return Ok(invocation);
+    }
+    let mut args = invocation.user_args;
+    args.push("--extend-exclude".into());
+    args.push("*.md".into());
+    parse(invocation.mode, &args, overrides)
+}
+
+fn candidates<T>(
+    user_args: &[OsString],
+    overrides: &[String],
+    keep: impl Fn(&Path, &Settings) -> Option<T>,
+) -> Result<Vec<T>> {
     let matches = matches(Mode::Format, user_args, overrides)?;
     let global = ruff::args::GlobalConfigArgs::from_arg_matches(&matches)?;
     let sub = matches
@@ -235,17 +290,27 @@ pub(crate) fn formattable(user_args: &[OsString], overrides: &[String]) -> Resul
         cli.files
     };
     let (paths, resolver) = project_files_in_path(&roots, &root, &config)?;
-    let candidates: Vec<PathBuf> = paths
+    Ok(paths
         .iter()
         .flatten()
-        .filter(|file| {
+        .filter_map(|file| {
             let settings = resolver.resolve(file.path());
             let excluded = (settings.file_resolver.force_exclude || !file.is_root())
                 && match_exclusion(file.path(), file.file_name(), &settings.formatter.exclude);
-            !excluded && file.path().extension().is_none_or(|ext| ext != "toml")
+            if excluded {
+                return None;
+            }
+            keep(file.path(), settings)
         })
-        .map(|file| file.path().to_path_buf())
-        .collect();
+        .collect())
+}
+
+pub(crate) fn formattable(user_args: &[OsString], overrides: &[String]) -> Result<Formattable> {
+    let candidates = candidates(user_args, overrides, |path, _| {
+        path.extension()
+            .is_none_or(|ext| ext != "toml")
+            .then(|| path.to_path_buf())
+    })?;
     let deep = crate::fmt::on_large_stacks(|| {
         candidates
             .par_iter()
@@ -311,37 +376,6 @@ pub(crate) fn parse(
         stdin,
         range,
     })
-}
-
-pub(crate) fn exclude(
-    invocation: Invocation,
-    files: &[PathBuf],
-    cwd: &Path,
-    overrides: &[String],
-) -> Result<Invocation, clap::Error> {
-    let patterns: Vec<String> = files
-        .iter()
-        .filter_map(|file| exclude_pattern(file, cwd))
-        .collect();
-    if patterns.is_empty() {
-        return Ok(invocation);
-    }
-    let mut args = invocation.user_args;
-    for pattern in patterns {
-        args.push("--extend-exclude".into());
-        args.push(pattern.into());
-    }
-    parse(invocation.mode, &args, overrides)
-}
-
-fn exclude_pattern(file: &Path, cwd: &Path) -> Option<String> {
-    let parts: Vec<String> = file
-        .strip_prefix(cwd)
-        .ok()?
-        .components()
-        .map(|part| globset::escape(&part.as_os_str().to_string_lossy()))
-        .collect();
-    (!parts.is_empty()).then(|| format!("./{}", parts.join("/")))
 }
 
 pub(crate) fn run(invocation: Invocation) -> Result<u8> {
@@ -502,39 +536,4 @@ pub(crate) fn explain(rule: &str, rest: &[OsString]) -> Result<ExitCode> {
         .and_then(|matches| Args::from_arg_matches(&matches))
         .unwrap_or_else(|error| error.exit());
     Ok(ExitCode::from(code(ruff::run(parsed)?)))
-}
-
-#[cfg(test)]
-mod exclude_tests {
-    use super::*;
-
-    #[test]
-    fn the_pattern_is_relative_to_the_cwd_with_forward_slashes_and_escaped_globs() {
-        let cwd = Path::new("/work/repo");
-        assert_eq!(
-            exclude_pattern(&cwd.join("docs").join("[draft] notes?.md"), cwd).as_deref(),
-            Some("./docs/[[]draft[]] notes[?].md")
-        );
-        assert_eq!(
-            exclude_pattern(&cwd.join("README.md"), cwd).as_deref(),
-            Some("./README.md")
-        );
-        assert_eq!(
-            exclude_pattern(Path::new("/elsewhere/README.md"), cwd),
-            None
-        );
-        assert_eq!(exclude_pattern(cwd, cwd), None);
-    }
-
-    #[cfg(windows)]
-    #[test]
-    fn a_verbatim_windows_path_becomes_a_relative_pattern() {
-        let cwd = Path::new(r"\\?\C:\Users\runneradmin\AppData\Local\Temp\.tmpAb12");
-        let file =
-            Path::new(r"\\?\C:\Users\runneradmin\AppData\Local\Temp\.tmpAb12\docs\README.md");
-        assert_eq!(
-            exclude_pattern(file, cwd).as_deref(),
-            Some("./docs/README.md")
-        );
-    }
 }
