@@ -1,5 +1,12 @@
 ---
 import { installOptions } from "../data/install";
+
+const selectedTabs = installOptions
+  .map(
+    ({ id }) =>
+      `#install-${id}:checked ~ .cmd-${id} { display: flex; }\n#install-${id}:checked ~ .install-tabs .tab-${id} { color: var(--text); border-bottom-color: var(--text); }`,
+  )
+  .join("\n");
 ---
 
 <div class="install">
@@ -42,6 +49,8 @@ import { installOptions } from "../data/install";
   ))}
 </div>
 
+<style is:inline set:html={selectedTabs}></style>
+
 <style is:global>
   .install {
     max-width: 620px;
@@ -53,14 +62,10 @@ import { installOptions } from "../data/install";
   }
   .install-tabs {
     display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
     border-bottom: 1px solid var(--line);
     padding: 0 6px;
     background: var(--bg-2);
-  }
-  .install-tabs::-webkit-scrollbar {
-    display: none;
   }
   .install .tab {
     font-size: 13px;
@@ -101,23 +106,6 @@ import { installOptions } from "../data/install";
   .install .dollar {
     color: var(--faint);
     user-select: none;
-  }
-  #install-curl:checked ~ .cmd-curl,
-  #install-powershell:checked ~ .cmd-powershell,
-  #install-brew:checked ~ .cmd-brew,
-  #install-npm:checked ~ .cmd-npm,
-  #install-cargo:checked ~ .cmd-cargo,
-  #install-pypi:checked ~ .cmd-pypi {
-    display: flex;
-  }
-  #install-curl:checked ~ .install-tabs .tab-curl,
-  #install-powershell:checked ~ .install-tabs .tab-powershell,
-  #install-brew:checked ~ .install-tabs .tab-brew,
-  #install-npm:checked ~ .install-tabs .tab-npm,
-  #install-cargo:checked ~ .install-tabs .tab-cargo,
-  #install-pypi:checked ~ .install-tabs .tab-pypi {
-    color: var(--text);
-    border-bottom-color: var(--text);
   }
   .install:has(input:focus-visible) .install-tabs {
     outline: 2px solid var(--blue);
