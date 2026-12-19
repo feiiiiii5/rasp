@@ -9,6 +9,7 @@ use serde_json::Value;
 use super::config::Step;
 use super::graph::Node;
 use crate::diagnostic::{Diagnostic, Severity};
+use crate::engine::ToolFailure;
 
 #[derive(Debug, Clone)]
 pub(crate) struct Finished {
@@ -16,6 +17,7 @@ pub(crate) struct Finished {
     pub(crate) code: Option<i32>,
     pub(crate) log: String,
     pub(crate) diagnostics: Vec<Diagnostic>,
+    pub(crate) failed: Vec<ToolFailure>,
     pub(crate) duration: Duration,
 }
 
@@ -98,23 +100,27 @@ fn rasp(node: &Node, ctx: &Context<'_>) -> Result<Command> {
 
 pub(crate) fn run(node: &Node, ctx: &Context<'_>) -> Result<Finished> {
     let started = Instant::now();
-    let (code, log, diagnostics) = match (&node.spec.run, node.spec.step) {
+    let step = match (&node.spec.run, node.spec.step) {
         (Some(script), _) => {
             let mut command = Command::new(crate::hooks::run::shell());
             _ = command.arg("-c").arg(script);
             base_env(&mut command, node, ctx);
             let captured = capture(command)?;
-            (captured.code, captured.output, Vec::new())
+            StepResult::plain(captured.code, captured.output)
         }
         (None, Some(step)) => builtin(step, node, ctx)?,
-        (None, None) => (Some(0), String::new(), Vec::new()),
+        (None, None) => StepResult::plain(Some(0), String::new()),
     };
-    let errors = diagnostics.iter().any(|d| d.severity == Severity::Error);
+    let errors = step
+        .diagnostics
+        .iter()
+        .any(|d| d.severity == Severity::Error);
     Ok(Finished {
-        success: code == Some(0) && !errors,
-        code,
-        log,
-        diagnostics,
+        success: step.code == Some(0) && !errors && step.failed.is_empty(),
+        code: step.code,
+        log: step.log,
+        diagnostics: step.diagnostics,
+        failed: step.failed,
         duration: started.elapsed(),
     })
 }
@@ -126,7 +132,23 @@ fn affected_arg(step: Step, node: &Node, ctx: &Context<'_>) -> Option<String> {
     ctx.affected.map(|base| format!("--affected={base}"))
 }
 
-type StepResult = (Option<i32>, String, Vec<Diagnostic>);
+struct StepResult {
+    code: Option<i32>,
+    log: String,
+    diagnostics: Vec<Diagnostic>,
+    failed: Vec<ToolFailure>,
+}
+
+impl StepResult {
+    const fn plain(code: Option<i32>, log: String) -> Self {
+        Self {
+            code,
+            log,
+            diagnostics: Vec::new(),
+            failed: Vec::new(),
+        }
+    }
+}
 
 fn builtin(step: Step, node: &Node, ctx: &Context<'_>) -> Result<StepResult> {
     let affected = affected_arg(step, node, ctx);
@@ -143,12 +165,20 @@ fn builtin(step: Step, node: &Node, ctx: &Context<'_>) -> Result<StepResult> {
                 .args(affected.iter())
                 .args(&node.spec.args);
             let out = split(command)?;
-            let diagnostics = parse_report(&out.stdout, ctx.root, &node.dir);
+            let value: Option<Value> = serde_json::from_str(out.stdout.trim()).ok();
+            let diagnostics = value
+                .as_ref()
+                .and_then(|value| report(value, ctx.root, &node.dir));
             let mut log = out.stderr;
             if diagnostics.is_none() {
                 log.insert_str(0, &out.stdout);
             }
-            Ok((out.code, log, diagnostics.unwrap_or_default()))
+            Ok(StepResult {
+                code: out.code,
+                log,
+                diagnostics: diagnostics.unwrap_or_default(),
+                failed: value.as_ref().map_or_else(Vec::new, failures),
+            })
         }
         Step::Fmt => {
             let mut command = rasp(node, ctx)?;
@@ -158,7 +188,10 @@ fn builtin(step: Step, node: &Node, ctx: &Context<'_>) -> Result<StepResult> {
                 .args(&node.spec.args);
             let captured = capture(command)?;
             let diagnostics = parse_fmt(&captured.output, ctx.root, &node.dir);
-            Ok((captured.code, captured.output, diagnostics))
+            Ok(StepResult {
+                diagnostics,
+                ..StepResult::plain(captured.code, captured.output)
+            })
         }
         Step::Lint if node.spec.args.is_empty() => {
             let mut command = rasp(node, ctx)?;
@@ -168,12 +201,18 @@ fn builtin(step: Step, node: &Node, ctx: &Context<'_>) -> Result<StepResult> {
                 .args(affected.iter());
             let out = split(command)?;
             let mut log = String::new();
-            let diagnostics = parse_lint(&out.stdout, ctx.root, &node.dir).unwrap_or_else(|| {
-                log.push_str(&out.stdout);
-                Vec::new()
-            });
+            let (diagnostics, failed) = parse_lint(&out.stdout, ctx.root, &node.dir)
+                .unwrap_or_else(|| {
+                    log.push_str(&out.stdout);
+                    (Vec::new(), Vec::new())
+                });
             log.push_str(&quiet_stderr(&out.stderr));
-            Ok((out.code, log, diagnostics))
+            Ok(StepResult {
+                code: out.code,
+                log,
+                diagnostics,
+                failed,
+            })
         }
         Step::Audit => {
             let mut command = rasp(node, ctx)?;
@@ -181,7 +220,7 @@ fn builtin(step: Step, node: &Node, ctx: &Context<'_>) -> Result<StepResult> {
                 .args(["audit", "web", "--format", "pretty"])
                 .args(&node.spec.args);
             let captured = capture(command)?;
-            Ok((captured.code, captured.output, Vec::new()))
+            Ok(StepResult::plain(captured.code, captured.output))
         }
         Step::Lint | Step::Loc => {
             let mut command = rasp(node, ctx)?;
@@ -191,7 +230,7 @@ fn builtin(step: Step, node: &Node, ctx: &Context<'_>) -> Result<StepResult> {
             }
             _ = command.args(&node.spec.args);
             let captured = capture(command)?;
-            Ok((captured.code, captured.output, Vec::new()))
+            Ok(StepResult::plain(captured.code, captured.output))
         }
     }
 }
@@ -222,9 +261,11 @@ pub(crate) fn rebase(path: &str, child_root: &Path, root: &Path) -> String {
     )
 }
 
-fn parse_report(stdout: &str, root: &Path, dir: &Path) -> Option<Vec<Diagnostic>> {
-    let value: Value = serde_json::from_str(stdout.trim()).ok()?;
-    report(&value, root, dir)
+fn failures(value: &Value) -> Vec<ToolFailure> {
+    value
+        .get("failed")
+        .and_then(|failed| serde_json::from_value(failed.clone()).ok())
+        .unwrap_or_default()
 }
 
 fn report(value: &Value, root: &Path, dir: &Path) -> Option<Vec<Diagnostic>> {
@@ -299,7 +340,11 @@ fn number(value: Option<&Value>) -> usize {
         .max(1)
 }
 
-fn parse_lint(stdout: &str, root: &Path, dir: &Path) -> Option<Vec<Diagnostic>> {
+fn parse_lint(
+    stdout: &str,
+    root: &Path,
+    dir: &Path,
+) -> Option<(Vec<Diagnostic>, Vec<ToolFailure>)> {
     let documents: Vec<Value> = serde_json::Deserializer::from_str(stdout)
         .into_iter::<Value>()
         .collect::<Result<_, _>>()
@@ -308,14 +353,18 @@ fn parse_lint(stdout: &str, root: &Path, dir: &Path) -> Option<Vec<Diagnostic>> 
         return None;
     }
     let mut found = Vec::new();
+    let mut failed = Vec::new();
     for document in &documents {
         match document {
             Value::Array(items) => found.extend(ruff(items, root)),
-            _ if document.get("version").is_some() => found.extend(report(document, root, dir)?),
+            _ if document.get("version").is_some() => {
+                found.extend(report(document, root, dir)?);
+                failed.extend(failures(document));
+            }
             _ => found.extend(oxlint(document, root, dir)?),
         }
     }
-    Some(found)
+    Some((found, failed))
 }
 
 fn ruff(items: &[Value], root: &Path) -> Vec<Diagnostic> {

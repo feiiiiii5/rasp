@@ -116,7 +116,9 @@ pub(crate) fn summary(out: &mut dyn Write, outcome: &Outcome, style: Style) -> R
         )?;
     }
     if errors + warnings == 0 {
-        writeln!(out, "{} no problems", style.green("✓"))?;
+        if outcome.failed.is_empty() {
+            writeln!(out, "{} no problems", style.green("✓"))?;
+        }
     } else {
         let mark = if errors > 0 {
             style.red("✗")
@@ -133,6 +135,14 @@ pub(crate) fn summary(out: &mut dyn Write, outcome: &Outcome, style: Style) -> R
             line.push_str(&style.dim(&format!(" · {fixable} fixable with --fix")));
         }
         writeln!(out, "{line}")?;
+    }
+    if !outcome.failed.is_empty() {
+        writeln!(
+            out,
+            "{} incomplete: {}",
+            style.red("✗"),
+            crate::engine::describe(&outcome.failed)
+        )?;
     }
     writeln!(
         out,
@@ -159,14 +169,21 @@ fn compact(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
             d.message
         )?;
     }
-    writeln!(
-        out,
+    let mut line = format!(
         "{}, {}, {}, {}",
         plural(outcome.count(Severity::Error), "error"),
         plural(outcome.count(Severity::Warn), "warning"),
         plural(outcome.files_checked, "file"),
         duration(outcome.duration)
-    )?;
+    );
+    if !outcome.failed.is_empty() {
+        _ = write!(
+            line,
+            ", incomplete: {}",
+            crate::engine::describe(&outcome.failed)
+        );
+    }
+    writeln!(out, "{line}")?;
     Ok(())
 }
 
@@ -181,7 +198,9 @@ fn json_report(out: &mut dyn Write, outcome: &Outcome, root: &str) -> Result<()>
             "warnings": outcome.count(Severity::Warn),
             "fixable": outcome.diagnostics.iter().filter(|d| d.fixable).count(),
             "fixesApplied": outcome.fixes_applied,
+            "complete": outcome.failed.is_empty(),
         },
+        "failed": outcome.failed,
         "diagnostics": outcome.diagnostics,
     });
     serde_json::to_writer_pretty(&mut *out, &value)?;
@@ -227,6 +246,14 @@ fn sarif(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
         "version": "2.1.0",
         "runs": [{
             "tool": { "driver": { "name": "rasp", "version": env!("CARGO_PKG_VERSION"), "informationUri": "https://rasp.pulkit.page", "rules": rules_json } },
+            "invocations": [{
+                "executionSuccessful": outcome.failed.is_empty(),
+                "toolExecutionNotifications": outcome.failed.iter().map(|failure| json!({
+                    "level": "error",
+                    "message": { "text": failure.message },
+                    "properties": { "tool": failure.tool, "problem": failure.problem },
+                })).collect::<Vec<_>>(),
+            }],
             "results": results
         }]
     });
@@ -295,6 +322,17 @@ pub(crate) fn append_step_summary(markdown: &str) -> Result<()> {
 
 pub(crate) fn github(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
     annotations(out, &outcome.diagnostics)?;
+    for failure in &outcome.failed {
+        annotation(
+            out,
+            "error",
+            &format!(
+                "rasp {}",
+                crate::engine::describe(std::slice::from_ref(failure))
+            ),
+            &failure.message,
+        )?;
+    }
     if std::env::var_os("GITHUB_STEP_SUMMARY").is_some() {
         let mut table = String::from("### rasp\n\n");
         writeln!(
@@ -306,6 +344,13 @@ pub(crate) fn github(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
             plural(outcome.files_checked, "file"),
             duration(outcome.duration)
         )?;
+        if !outcome.failed.is_empty() {
+            writeln!(
+                table,
+                "Incomplete: {}\n",
+                crate::engine::describe(&outcome.failed)
+            )?;
+        }
         let mut per_rule: BTreeMap<&str, usize> = BTreeMap::new();
         for d in &outcome.diagnostics {
             *per_rule.entry(d.rule.as_str()).or_default() += 1;
@@ -360,17 +405,29 @@ fn junit(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
         .values()
         .filter(|ds| ds.iter().any(|d| d.severity == Severity::Error))
         .count();
-    let tests = by_file.len().max(1);
+    let errors = outcome.failed.len();
+    let tests = (by_file.len() + errors).max(1);
     writeln!(out, r#"<?xml version="1.0" encoding="UTF-8"?>"#)?;
     writeln!(
         out,
-        r#"<testsuites name="rasp" tests="{tests}" failures="{failures}" errors="0" time="{seconds:.3}">"#
+        r#"<testsuites name="rasp" tests="{tests}" failures="{failures}" errors="{errors}" time="{seconds:.3}">"#
     )?;
     writeln!(
         out,
-        r#"  <testsuite name="rasp" tests="{tests}" failures="{failures}" errors="0" skipped="0" time="{seconds:.3}">"#
+        r#"  <testsuite name="rasp" tests="{tests}" failures="{failures}" errors="{errors}" skipped="0" time="{seconds:.3}">"#
     )?;
-    if by_file.is_empty() {
+    for failure in &outcome.failed {
+        let tool = xml_escape(&failure.tool);
+        writeln!(out, r#"    <testcase classname="rasp" name="{tool}">"#)?;
+        writeln!(
+            out,
+            r#"      <error message="{}" type="rasp">{}</error>"#,
+            xml_escape(&crate::engine::describe(std::slice::from_ref(failure))),
+            xml_escape(&failure.message)
+        )?;
+        writeln!(out, "    </testcase>")?;
+    }
+    if by_file.is_empty() && errors == 0 {
         writeln!(
             out,
             r#"    <testcase classname="rasp" name="{} files checked" time="{seconds:.3}"/>"#,
@@ -521,6 +578,17 @@ pub(crate) fn fmt_report(
     };
     if failed > 0 {
         _ = write!(line, ", {} could not be formatted", plural(failed, "file"));
+    }
+    let mut missing: Vec<&str> = report.failed.iter().filter_map(|f| f.missing).collect();
+    missing.sort_unstable();
+    missing.dedup();
+    if let Some((last, rest)) = missing.split_last() {
+        let names = if rest.is_empty() {
+            (*last).to_owned()
+        } else {
+            format!("{} and {last}", rest.join(", "))
+        };
+        _ = write!(line, " because {names} could not be installed");
     }
     writeln!(out, "{line}")?;
     writeln!(

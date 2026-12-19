@@ -108,6 +108,7 @@ pub(crate) struct Outcome {
     pub(crate) code: Option<i32>,
     pub(crate) log: String,
     pub(crate) diagnostics: Vec<crate::diagnostic::Diagnostic>,
+    pub(crate) failed: Vec<crate::engine::ToolFailure>,
     pub(crate) duration: Duration,
     pub(crate) reason: Option<String>,
 }
@@ -386,10 +387,17 @@ impl Printer {
         let detail = match outcome.status {
             Status::Cached => style.dim("cached"),
             Status::Skipped => style.dim(outcome.reason.as_deref().unwrap_or("skipped")),
-            Status::Failed => style.red(&outcome.code.map_or_else(
-                || format!("failed, {}", duration(outcome.duration)),
-                |code| format!("failed, exit {code}, {}", duration(outcome.duration)),
-            )),
+            Status::Failed => {
+                let verdict = if outcome.failed.is_empty() {
+                    "failed".to_owned()
+                } else {
+                    format!("incomplete: {}", crate::engine::describe(&outcome.failed))
+                };
+                style.red(&outcome.code.map_or_else(
+                    || format!("{verdict}, {}", duration(outcome.duration)),
+                    |code| format!("{verdict}, exit {code}, {}", duration(outcome.duration)),
+                ))
+            }
             Status::Passed => style.dim(&duration(outcome.duration)),
         };
         let body = !self.quiet
@@ -477,6 +485,7 @@ impl Scheduler<'_> {
             code: None,
             log: String::new(),
             diagnostics: Vec::new(),
+            failed: Vec::new(),
             duration: Duration::ZERO,
             reason: Some(reason),
         }
@@ -510,6 +519,7 @@ impl Scheduler<'_> {
             code: Some(0),
             log: record.log,
             diagnostics: record.diagnostics,
+            failed: Vec::new(),
             duration: Duration::from_millis(u64::try_from(record.duration_ms).unwrap_or(u64::MAX)),
             reason: None,
         }))
@@ -572,6 +582,7 @@ impl Scheduler<'_> {
             code: None,
             log: format!("{error:#}"),
             diagnostics: Vec::new(),
+            failed: Vec::new(),
             duration: Duration::ZERO,
         });
         if finished.success
@@ -610,6 +621,7 @@ impl Scheduler<'_> {
             code: finished.code,
             log: finished.log,
             diagnostics: finished.diagnostics,
+            failed: finished.failed,
             duration: finished.duration,
             reason: None,
         };

@@ -373,6 +373,7 @@ mod checker {
         notes.sort();
         Ok(Outcome {
             notes,
+            failed: Vec::new(),
             diagnostics,
             files_checked: files.len(),
             files_fixed: fixed_files.into_inner(),

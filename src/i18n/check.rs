@@ -875,6 +875,7 @@ pub(crate) fn run(
             fixes_applied: 0,
             duration: started.elapsed(),
             notes: Vec::new(),
+            failed: Vec::new(),
         },
         stats,
         bundles,

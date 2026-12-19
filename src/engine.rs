@@ -94,6 +94,62 @@ pub(crate) struct Outcome {
     pub(crate) duration: Duration,
     #[serde(default)]
     pub(crate) notes: Vec<String>,
+    #[serde(default)]
+    pub(crate) failed: Vec<ToolFailure>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum Problem {
+    NotInstalled,
+    Failed,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub(crate) struct ToolFailure {
+    pub(crate) tool: String,
+    pub(crate) problem: Problem,
+    pub(crate) message: String,
+}
+
+impl ToolFailure {
+    pub(crate) fn new(tool: &str, error: &anyhow::Error) -> Self {
+        let missing = error.downcast_ref::<crate::tools::managed::NotInstalled>();
+        Self {
+            tool: missing.map_or(tool, |missing| missing.tool).to_owned(),
+            problem: if missing.is_some() {
+                Problem::NotInstalled
+            } else {
+                Problem::Failed
+            },
+            message: format!("{error:#}"),
+        }
+    }
+}
+
+pub(crate) fn describe(failures: &[ToolFailure]) -> String {
+    let mut parts = Vec::new();
+    for (problem, phrase) in [
+        (Problem::NotInstalled, "could not be installed"),
+        (Problem::Failed, "could not run"),
+    ] {
+        let mut tools: Vec<&str> = failures
+            .iter()
+            .filter(|failure| failure.problem == problem)
+            .map(|failure| failure.tool.as_str())
+            .collect();
+        tools.sort_unstable();
+        tools.dedup();
+        if let Some((last, rest)) = tools.split_last() {
+            let names = if rest.is_empty() {
+                (*last).to_owned()
+            } else {
+                format!("{} and {last}", rest.join(", "))
+            };
+            parts.push(format!("{names} {phrase}"));
+        }
+    }
+    parts.join("; ")
 }
 
 impl Outcome {
@@ -453,6 +509,7 @@ pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> R
     progress(files.len());
     Ok(Outcome {
         notes: Vec::new(),
+        failed: Vec::new(),
         diagnostics,
         files_checked: files.len(),
         files_fixed: fixed_files.into_inner(),

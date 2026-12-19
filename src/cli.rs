@@ -932,23 +932,22 @@ fn lint_format(rest: &[OsString]) -> Format {
     }
 }
 
-fn lint_external(setup: &Setup) -> Result<u8> {
+fn lint_external(setup: &Setup) -> Result<(u8, Option<String>)> {
     let files = external_files(setup)?;
     if files.is_empty() {
-        return Ok(0);
+        return Ok((0, None));
     }
     let options = tools::LintOptions {
         fix: setup.extras.rest.iter().any(|arg| arg == "--fix"),
         online: setup.extras.online,
     };
     let (outcome, failures, warnings) = tools::lint(&setup.root, &setup.config, &files, options)?;
+    let format = lint_format(&setup.extras.rest);
     let mut out = std::io::stdout().lock();
-    output::render(
-        &mut out,
-        lint_format(&setup.extras.rest),
-        &outcome,
-        &setup.root.to_string_lossy(),
-    )?;
+    output::render(&mut out, format, &outcome, &setup.root.to_string_lossy())?;
+    let incomplete = (!outcome.failed.is_empty()
+        && matches!(format, Format::Pretty | Format::Compact | Format::Github))
+    .then(|| engine::describe(&outcome.failed));
     let mut err = std::io::stderr().lock();
     for warning in &warnings {
         writeln!(err, "warning: {warning}")?;
@@ -957,10 +956,13 @@ fn lint_external(setup: &Setup) -> Result<u8> {
         writeln!(err, "rasp: {failure:#}")?;
     }
     if !failures.is_empty() {
-        return Ok(2);
+        return Ok((2, incomplete));
     }
     let exit_zero = setup.extras.rest.iter().any(|arg| arg == "--exit-zero");
-    Ok(u8::from(!exit_zero && outcome.count(Severity::Error) > 0))
+    Ok((
+        u8::from(!exit_zero && outcome.count(Severity::Error) > 0),
+        None,
+    ))
 }
 
 fn finish_lint(
@@ -974,7 +976,13 @@ fn finish_lint(
         setup.extras.changed.as_deref(),
         setup.extras.affected.as_deref(),
     )?;
-    let mut codes = vec![lint_external(&setup)?];
+    let (external, incomplete) = lint_external(&setup)?;
+    let quiet = setup
+        .extras
+        .rest
+        .iter()
+        .any(|arg| arg == "-q" || arg == "--quiet");
+    let mut codes = vec![external];
     if let Some(mut script) = script {
         let run = only.as_ref().is_none_or(|selected| {
             let roots: Vec<PathBuf> = script
@@ -1001,6 +1009,10 @@ fn finish_lint(
         if let Some(invocation) = prepared.invocation.take() {
             codes.push(python::run(invocation)?);
         }
+    }
+    if let Some(text) = incomplete.filter(|_| codes.len() > 1 && !quiet) {
+        let mut out = std::io::stdout().lock();
+        writeln!(out, "{} lint incomplete: {text}", Style::stdout().red("✗"))?;
     }
     Ok(combine(&codes))
 }

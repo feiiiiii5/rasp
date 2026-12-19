@@ -87,6 +87,7 @@ fn json_value(graph: &Graph, outcomes: &[Outcome], elapsed: Duration) -> serde_j
             "reason": o.reason,
             "log": o.log,
             "diagnostics": o.diagnostics,
+            "failed": o.failed,
         })).collect::<Vec<_>>(),
     })
 }

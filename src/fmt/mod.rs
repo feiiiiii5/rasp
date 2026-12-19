@@ -404,6 +404,19 @@ pub(crate) struct Changed {
 pub(crate) struct Failed {
     pub(crate) path: String,
     pub(crate) message: String,
+    pub(crate) missing: Option<&'static str>,
+}
+
+impl Failed {
+    fn external(path: &str, error: &anyhow::Error) -> Self {
+        Self {
+            path: path.to_owned(),
+            message: format!("{error:#}"),
+            missing: error
+                .downcast_ref::<crate::tools::managed::NotInstalled>()
+                .map(|missing| missing.tool),
+        }
+    }
 }
 
 #[derive(Debug, Default)]
@@ -526,10 +539,7 @@ pub(crate) fn run(
                     let outcome =
                         match crate::tools::format(*formatter, path, &text, resolver.external()) {
                             Ok(formatted) => finish(path, rel, &text, &formatted, mode),
-                            Err(error) => FileOutcome::Failed(Failed {
-                                path: rel.clone(),
-                                message: format!("{error:#}"),
-                            }),
+                            Err(error) => FileOutcome::Failed(Failed::external(rel, &error)),
                         };
                     return Some((outcome, None));
                 }
@@ -541,6 +551,7 @@ pub(crate) fn run(
                             Err(error) => FileOutcome::Failed(Failed {
                                 path: rel.clone(),
                                 message: format!("{error:#}"),
+                                missing: None,
                             }),
                         };
                         return Some((outcome, None));
@@ -563,6 +574,7 @@ pub(crate) fn run(
                     Err(error) => FileOutcome::Failed(Failed {
                         path: rel.clone(),
                         message: format!("{error:#}"),
+                        missing: None,
                     }),
                 };
                 Some((outcome, trace))
@@ -593,6 +605,7 @@ pub(crate) fn run(
                     report.failed.push(Failed {
                         path: engine::relative(request.root, &config.path),
                         message: config.reason,
+                        missing: None,
                     });
                 }
             }
@@ -629,6 +642,7 @@ fn cached(
                 Err(error) => FileOutcome::Failed(Failed {
                     path: rel.to_owned(),
                     message: format!("{error:#}"),
+                    missing: None,
                 }),
             };
             return Some((outcome, None));
@@ -669,6 +683,7 @@ fn cached(
             Err(error) => FileOutcome::Failed(Failed {
                 path: rel.to_owned(),
                 message: format!("{error:#}"),
+                missing: None,
             }),
         };
         let is_clean = matches!(outcome, FileOutcome::Clean);
@@ -724,6 +739,7 @@ fn changed(path: &Path, rel: &str, text: &str, formatted: &str, mode: &Mode) -> 
         return FileOutcome::Failed(Failed {
             path: rel.to_owned(),
             message: error.to_string(),
+            missing: None,
         });
     }
     FileOutcome::Changed(Changed {

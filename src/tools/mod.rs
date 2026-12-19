@@ -34,7 +34,7 @@ use anyhow::{Context as _, Result};
 
 use crate::config::{Config, FmtConfig};
 use crate::diagnostic::{Diagnostic, Fix, LineIndex, Severity};
-use crate::engine::{self, Outcome, Plan};
+use crate::engine::{self, Outcome, Plan, ToolFailure};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Formatter {
@@ -73,6 +73,30 @@ pub(crate) enum Linter {
     Tflint,
     #[cfg(feature = "sql")]
     Sqruff,
+}
+
+impl Linter {
+    const fn tool(self) -> &'static str {
+        match self {
+            Self::Shellcheck => "shellcheck",
+            Self::Hadolint => "hadolint",
+            Self::Actionlint => "actionlint",
+            Self::Govet => "go vet",
+            Self::Swiftlint => "swiftlint",
+            Self::Ktlint => "ktlint",
+            Self::Dart => "dart analyze",
+            Self::Clippy => "clippy",
+            Self::Buf => "buf lint",
+            Self::Mago => "mago",
+            Self::Rubocop => "rubocop",
+            Self::Lychee => "lychee",
+            Self::ClangTidy => "clang-tidy",
+            Self::Java => "checkstyle or pmd",
+            Self::Tflint => "tflint",
+            #[cfg(feature = "sql")]
+            Self::Sqruff => "sqruff",
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -260,7 +284,7 @@ fn collect(
     files: &[PathBuf],
     options: LintOptions,
     jobs: usize,
-    failures: &mut Vec<anyhow::Error>,
+    failures: &mut Vec<(Linter, anyhow::Error)>,
 ) -> Vec<Found> {
     let mut by_linter: BTreeMap<Linter, Vec<PathBuf>> = BTreeMap::new();
     for file in files {
@@ -276,11 +300,14 @@ fn collect(
     for (linter, result) in engines.into_iter().zip(results) {
         match result {
             Ok(Ok(items)) => found.extend(items),
-            Ok(Err(error)) => failures.push(error),
-            Err(panic) => failures.push(anyhow::anyhow!(
-                "{} panicked: {}",
-                format!("{linter:?}").to_lowercase(),
-                panic_message(panic.as_ref())
+            Ok(Err(error)) => failures.push((linter, error)),
+            Err(panic) => failures.push((
+                linter,
+                anyhow::anyhow!(
+                    "{} panicked: {}",
+                    linter.tool(),
+                    panic_message(panic.as_ref())
+                ),
             )),
         }
     }
@@ -571,9 +598,17 @@ pub(crate) fn lint(
         .filter(|engine| requirement(*engine).is_none_or(|(needed, _)| (needed.available)()))
         .count();
     outcome.duration = started.elapsed();
+    outcome.failed = failures
+        .iter()
+        .map(|(linter, error)| ToolFailure::new(linter.tool(), error))
+        .collect();
     let mut warnings = missing_runtimes(files);
     warnings.extend(jobs_warning);
-    Ok((outcome, failures, warnings))
+    Ok((
+        outcome,
+        failures.into_iter().map(|(_, error)| error).collect(),
+        warnings,
+    ))
 }
 
 #[derive(Debug, Clone, Copy)]

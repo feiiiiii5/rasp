@@ -26,6 +26,20 @@ pub(crate) struct Asset {
 }
 
 #[derive(Debug)]
+pub(crate) struct NotInstalled {
+    pub(crate) tool: &'static str,
+    pub(crate) version: &'static str,
+}
+
+impl std::fmt::Display for NotInstalled {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} {} could not be installed", self.tool, self.version)
+    }
+}
+
+const TOOLS_DIR_HINT: &str = "set RASP_TOOLS_DIR to a writable directory";
+
+#[derive(Debug)]
 pub(crate) struct Tool {
     pub(crate) name: &'static str,
     pub(crate) version: &'static str,
@@ -41,7 +55,8 @@ fn tools_dir() -> Result<PathBuf> {
     if let Some(dir) = std::env::var_os("RASP_TOOLS_DIR") {
         return Ok(PathBuf::from(dir));
     }
-    let base = etcetera::choose_base_strategy().context("cannot find the user cache directory")?;
+    let base = etcetera::choose_base_strategy()
+        .with_context(|| format!("cannot find the user cache directory; {TOOLS_DIR_HINT}"))?;
     Ok(base.cache_dir().join("rasp").join("tools"))
 }
 
@@ -90,13 +105,17 @@ impl Tool {
         if let Some(path) = std::env::var_os(self.env) {
             return Ok(PathBuf::from(path));
         }
-        let path = self.installed_path()?;
+        let not_installed = || NotInstalled {
+            tool: self.name,
+            version: self.version,
+        };
+        let path = self.installed_path().with_context(not_installed)?;
         if path.is_file() {
             return Ok(path);
         }
         let guard = INSTALL.lock().unwrap_or_else(PoisonError::into_inner);
         if !path.is_file() {
-            self.install(&path)?;
+            self.install(&path).with_context(not_installed)?;
         }
         drop(guard);
         Ok(path)
@@ -111,6 +130,10 @@ impl Tool {
             );
         }
         let asset = self.asset()?;
+        let root = tools_dir()?;
+        std::fs::create_dir_all(&root)
+            .and_then(|()| tempfile::tempfile_in(&root).map(drop))
+            .with_context(|| format!("cannot write to {}; {TOOLS_DIR_HINT}", root.display()))?;
         let bytes = download(&format!("{} {}", self.name, self.version), asset.url)?;
         let digest = hex(&Sha256::digest(&bytes));
         if digest != asset.sha256 {
@@ -125,10 +148,11 @@ impl Tool {
         }
         let binary = extract(&bytes, asset)?;
         let dir = path.parent().context("tool path has no parent")?;
-        std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
+        std::fs::create_dir_all(dir)
+            .with_context(|| format!("cannot create {}; {TOOLS_DIR_HINT}", dir.display()))?;
         let staging = dir.join(format!(".{}.{}.tmp", self.name, std::process::id()));
         std::fs::write(&staging, binary)
-            .with_context(|| format!("cannot write {}", staging.display()))?;
+            .with_context(|| format!("cannot write {}; {TOOLS_DIR_HINT}", staging.display()))?;
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt as _;
@@ -151,7 +175,7 @@ impl Tool {
         let dir = tools_dir()?.join(format!("{}-{}", self.name, self.version));
         let parent = dir.parent().context("tool directory has no parent")?;
         std::fs::create_dir_all(parent)
-            .with_context(|| format!("cannot create {}", parent.display()))?;
+            .with_context(|| format!("cannot create {}; {TOOLS_DIR_HINT}", parent.display()))?;
         let staging = parent.join(format!(".{}.{}.tmp", self.name, std::process::id()));
         drop(std::fs::remove_dir_all(&staging));
         let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes))?;
