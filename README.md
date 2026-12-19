@@ -30,7 +30,43 @@ rasp walks your repository in parallel and checks, formats, lints and spell chec
 | Docker       | `docker run --rm -v "$PWD:/work" pulkitxm/rasp`                                                                                           |
 | Arch Linux   | `curl -fsSLO https://github.com/pulkitxm/rasp/releases/latest/download/rasp-x86_64.pkg.tar.zst && sudo pacman -U rasp-x86_64.pkg.tar.zst` |
 
-Coming soon: `winget install Pulkitxm.Rasp`, `choco install rasp`, `cargo binstall rasp-cli` and `cargo install rasp-cli --locked`, `sudo snap install rasp`, `yay -S rasp-bin`, and signed apt, dnf, zypper and apk repositories.
+Coming soon: `winget install Pulkitxm.Rasp`, `choco install rasp`, `cargo binstall rasp-cli` and `cargo install rasp-cli --locked`, `sudo snap install rasp` and `yay -S rasp-bin`.
+
+<details>
+<summary>Debian, Ubuntu, Fedora, RHEL, openSUSE and Alpine repositories</summary>
+
+Debian and Ubuntu:
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://rasp.pulkit.page/apt/rasp.asc | sudo tee /etc/apt/keyrings/rasp.asc >/dev/null
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/rasp.asc] https://rasp.pulkit.page/apt stable main" | sudo tee /etc/apt/sources.list.d/rasp.list >/dev/null
+sudo apt update && sudo apt install rasp
+```
+
+Fedora, RHEL, Rocky, Alma and Amazon Linux:
+
+```bash
+sudo curl -fsSLo /etc/yum.repos.d/rasp.repo https://rasp.pulkit.page/rpm/rasp.repo
+sudo dnf install rasp
+```
+
+openSUSE:
+
+```bash
+sudo zypper addrepo https://rasp.pulkit.page/rpm/rasp.repo
+sudo zypper install rasp
+```
+
+Alpine, as root:
+
+```bash
+wget -qO /etc/apk/keys/rasp.rsa.pub https://rasp.pulkit.page/apk/rasp.rsa.pub
+echo https://rasp.pulkit.page/apk >> /etc/apk/repositories
+apk add rasp
+```
+
+</details>
 
 Every [GitHub release](https://github.com/pulkitxm/rasp/releases) also has `.deb`, `.rpm`, `.apk` and Arch packages. The install scripts check the download against the release `SHA256SUMS` and install to `~/.rasp/bin`; set `RASP_INSTALL_DIR` to choose another directory or `RASP_VERSION` to pin a release.
 
