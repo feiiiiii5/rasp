@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "lighthouse": "bun tooling/lighthouse/src/commands/lighthouse.ts",
     "lighthouse:prod": "bun tooling/lighthouse/src/commands/lighthouse.ts --prod",
-    "test": "bun test ./tooling"
+    "test": "bun test ./tooling ./integrations"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",

@@ -44,6 +44,9 @@ export function enhance(html) {
   );
   const entries = [];
   for (const heading of article.querySelectorAll("h2, h3")) {
+    if (heading.closest("a")) {
+      continue;
+    }
     const text = heading.textContent.trim();
     let id = heading.id;
     if (!id) {
@@ -84,6 +87,12 @@ export function enhance(html) {
       toc.remove();
     }
   }
+  const nested = root.querySelector("a a");
+  if (nested) {
+    throw new Error(
+      `a link inside a link breaks the page: ${nested.parentNode.toString().slice(0, 160)}`,
+    );
+  }
   return root.toString();
 }
 
@@ -94,7 +103,12 @@ export default function enhanceIntegration() {
       "astro:build:done": ({ dir }) => {
         for (const file of htmlFiles(fileURLToPath(dir))) {
           const html = readFileSync(file, "utf8");
-          const next = enhance(html);
+          let next;
+          try {
+            next = enhance(html);
+          } catch (error) {
+            throw new Error(`${file}: ${error.message}`);
+          }
           if (next !== html) {
             writeFileSync(file, next);
           }
