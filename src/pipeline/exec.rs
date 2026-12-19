@@ -161,32 +161,19 @@ fn builtin(step: Step, node: &Node, ctx: &Context<'_>) -> Result<StepResult> {
             Ok((captured.code, captured.output, diagnostics))
         }
         Step::Lint if node.spec.args.is_empty() => {
-            let mut python = rasp(node, ctx)?;
-            _ = python
-                .args(["lint", "--output-format", "json"])
+            let mut command = rasp(node, ctx)?;
+            _ = command
+                .env(crate::cli::LINT_JSON, "1")
+                .arg("lint")
                 .args(affected.iter());
-            let mut scripts = rasp(node, ctx)?;
-            _ = scripts
-                .args(["lint", "--format", "json"])
-                .args(affected.iter());
-            let python = split(python)?;
-            let scripts = split(scripts)?;
-            let mut diagnostics = Vec::new();
+            let out = split(command)?;
             let mut log = String::new();
-            match parse_lint(&python.stdout, ctx.root, &node.dir, false) {
-                Some(found) => diagnostics.extend(found),
-                None => log.push_str(&python.stdout),
-            }
-            match parse_lint(&scripts.stdout, ctx.root, &node.dir, true) {
-                Some(found) => diagnostics.extend(found),
-                None => log.push_str(&scripts.stdout),
-            }
-            log.push_str(&quiet_stderr(&python.stderr));
-            log.push_str(&quiet_stderr(&scripts.stderr));
-            let code = [python.code, scripts.code]
-                .into_iter()
-                .try_fold(0, |worst, code| code.map(|c| worst.max(c)));
-            Ok((code, log, diagnostics))
+            let diagnostics = parse_lint(&out.stdout, ctx.root, &node.dir).unwrap_or_else(|| {
+                log.push_str(&out.stdout);
+                Vec::new()
+            });
+            log.push_str(&quiet_stderr(&out.stderr));
+            Ok((out.code, log, diagnostics))
         }
         Step::Audit => {
             let mut command = rasp(node, ctx)?;
@@ -312,7 +299,7 @@ fn number(value: Option<&Value>) -> usize {
         .max(1)
 }
 
-fn parse_lint(stdout: &str, root: &Path, dir: &Path, with_report: bool) -> Option<Vec<Diagnostic>> {
+fn parse_lint(stdout: &str, root: &Path, dir: &Path) -> Option<Vec<Diagnostic>> {
     let documents: Vec<Value> = serde_json::Deserializer::from_str(stdout)
         .into_iter::<Value>()
         .collect::<Result<_, _>>()
@@ -324,11 +311,7 @@ fn parse_lint(stdout: &str, root: &Path, dir: &Path, with_report: bool) -> Optio
     for document in &documents {
         match document {
             Value::Array(items) => found.extend(ruff(items, root)),
-            _ if document.get("version").is_some() => {
-                if with_report {
-                    found.extend(report(document, root, dir)?);
-                }
-            }
+            _ if document.get("version").is_some() => found.extend(report(document, root, dir)?),
             _ => found.extend(oxlint(document, root, dir)?),
         }
     }

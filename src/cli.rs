@@ -757,8 +757,10 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
         return python::explain(rule, &rest);
     }
     let setup = setup(raw)?;
-    let ruff = python::parse(python::Mode::Check, &setup.extras.rest, &setup.overrides);
-    let script = oxlint::parse(&setup.extras.rest);
+    let ruff_rest = json_for(&setup.extras.rest, "--output-format");
+    let script_rest = json_for(&setup.extras.rest, "--format");
+    let ruff = python::parse(python::Mode::Check, &ruff_rest, &setup.overrides);
+    let script = oxlint::parse(&script_rest);
     let (ruff, mut script) = match (ruff, script) {
         (Err(error), Err(rejected)) => {
             let (python, scripts) = languages(std::slice::from_ref(&setup.cwd));
@@ -770,14 +772,8 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
         (ruff, script) => (ruff.ok(), script.ok()),
     };
     let ruff_parsed = ruff.is_some();
-    let ruff = ruff.and_then(|python| {
-        python_only(
-            python,
-            &setup.extras.rest,
-            python::Mode::Check,
-            &setup.overrides,
-        )
-    });
+    let ruff = ruff
+        .and_then(|python| python_only(python, &ruff_rest, python::Mode::Check, &setup.overrides));
     if script.as_ref().is_some_and(oxlint::Invocation::standalone) {
         return script.map_or(Ok(ExitCode::SUCCESS), |s| Ok(combine(&[oxlint::run(s)?])));
     }
@@ -881,7 +877,20 @@ fn external_files(setup: &Setup) -> Result<Vec<PathBuf>> {
     Ok(files)
 }
 
+pub(crate) const LINT_JSON: &str = "RASP_LINT_JSON";
+
+fn json_for(rest: &[OsString], flag: &str) -> Vec<OsString> {
+    let mut args = rest.to_vec();
+    if std::env::var_os(LINT_JSON).is_some() {
+        args.extend([OsString::from(flag), OsString::from("json")]);
+    }
+    args
+}
+
 fn lint_format(rest: &[OsString]) -> Format {
+    if std::env::var_os(LINT_JSON).is_some() {
+        return Format::Json;
+    }
     let mut value = None;
     let mut iter = rest.iter().filter_map(|arg| arg.to_str());
     while let Some(arg) = iter.next() {

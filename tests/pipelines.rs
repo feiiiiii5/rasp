@@ -665,3 +665,64 @@ fn check_writes_junit_and_gitlab_formats() {
     assert_eq!(gitlab[0]["check_name"], "trailing-whitespace", "{gitlab}");
     assert_eq!(gitlab[0]["severity"], "minor", "{gitlab}");
 }
+
+#[cfg(unix)]
+#[test]
+fn ci_lint_runs_each_linter_once() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let dir = repo();
+    let root = dir.path();
+    write(
+        root,
+        "Cargo.toml",
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+    );
+    write(
+        root,
+        "src/lib.rs",
+        "pub fn size(text: &String) -> usize {\n    text.len()\n}\n",
+    );
+    write(root, "app.py", "import os\n");
+    write(root, "web/app.js", "debugger;\n");
+    write(root, ".gitignore", "/target\n/calls.log\n/cargo\n");
+    let cargo = Command::new("sh")
+        .args(["-c", "command -v cargo"])
+        .output()
+        .unwrap();
+    let cargo = text(&cargo.stdout).trim().to_owned();
+    let wrapper = root.join("cargo");
+    std::fs::write(
+        &wrapper,
+        format!(
+            "#!/bin/sh\necho \"$1\" >> \"{}\"\nexec \"{cargo}\" \"$@\"\n",
+            root.join("calls.log").display()
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(&wrapper, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let out = rasp_env(
+        root,
+        &["run", "lint", "--no-cache", "--report", "gitlab=gl.json"],
+        &[("RASP_CARGO", wrapper.to_str().unwrap())],
+    );
+    let calls = read(root, "calls.log");
+    assert_eq!(
+        calls.lines().filter(|call| *call == "clippy").count(),
+        1,
+        "{calls} {}",
+        text(&out.stdout)
+    );
+    let gitlab: Value = serde_json::from_str(&read(root, "gl.json")).unwrap();
+    let rules: Vec<&str> = gitlab
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["check_name"].as_str().unwrap())
+        .collect();
+    assert!(rules.contains(&"ruff/F401"), "{gitlab}");
+    assert!(rules.contains(&"clippy/ptr_arg"), "{gitlab}");
+    assert!(
+        rules.iter().any(|rule| rule.starts_with("oxlint/")),
+        "{gitlab}"
+    );
+}
