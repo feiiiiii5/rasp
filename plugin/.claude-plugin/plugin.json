@@ -1,6 +1,6 @@
 {
   "name": "rasp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Check every file Claude edits with rasp, feed findings back to Claude, and expose rasp as an MCP server and skill",
   "author": { "name": "pulkitxm" },
   "homepage": "https://rasp.pulkit.page/docs/agents",
