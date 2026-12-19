@@ -25,12 +25,13 @@ rasp walks your repository in parallel and checks, formats, lints and spell chec
 | Windows      | `powershell -c "irm https://rasp.pulkit.page/install.ps1 \| iex"`                                                                         |
 | Node         | `npm i -g @pulkitxm/rasp` (or `bun`, `pnpm`, `yarn`, `deno`)                                                                              |
 | Python       | `uvx --from rasp-cli rasp`, `uv tool install rasp-cli` or `pipx install rasp-cli`                                                         |
+| Rust         | `cargo binstall rasp-cli` or `cargo install rasp-cli --locked`                                                                            |
 | Nix          | `nix profile install github:pulkitxm/rasp`                                                                                                |
 | mise         | `mise use -g github:pulkitxm/rasp`                                                                                                        |
 | Docker       | `docker run --rm -v "$PWD:/work" pulkitxm/rasp`                                                                                           |
 | Arch Linux   | `curl -fsSLO https://github.com/pulkitxm/rasp/releases/latest/download/rasp-x86_64.pkg.tar.zst && sudo pacman -U rasp-x86_64.pkg.tar.zst` |
 
-Coming soon: `winget install Pulkitxm.Rasp`, `choco install rasp`, `cargo binstall rasp-cli` and `cargo install rasp-cli --locked`, `sudo snap install rasp` and `yay -S rasp-bin`.
+Coming soon: `winget install Pulkitxm.Rasp`, `choco install rasp`, `sudo snap install rasp` and `yay -S rasp-bin`.
 
 <details>
 <summary>Debian, Ubuntu, Fedora, RHEL, openSUSE and Alpine repositories</summary>
