@@ -75,15 +75,14 @@ fn skip_quoted(bytes: &[u8], start: usize) -> usize {
 }
 
 fn find(bytes: &[u8], from: usize, needle: &[u8]) -> Option<usize> {
-    bytes
-        .get(from..)?
-        .windows(needle.len())
-        .position(|window| window == needle)
-        .map(|at| from + at)
+    memchr::memmem::find(bytes.get(from..)?, needle).map(|at| from + at)
 }
 
 fn line_end(bytes: &[u8], from: usize) -> usize {
-    find(bytes, from, b"\n").unwrap_or(bytes.len())
+    bytes
+        .get(from..)
+        .and_then(|rest| memchr::memchr(b'\n', rest))
+        .map_or(bytes.len(), |at| from + at)
 }
 
 fn plain(bytes: &[u8], comments: Comments) -> usize {

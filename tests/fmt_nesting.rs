@@ -296,6 +296,54 @@ fn python_files_nested_too_deep_are_skipped_and_the_rest_formats() {
 }
 
 #[test]
+fn cached_depth_checks_follow_edits() {
+    let deep = format!("x = {}1{}\n", "[".repeat(15000), "]".repeat(15000));
+    let (_dir, root) = project(&[("deep.py", deep.clone()), ("ok.py", "y=2\n".to_owned())]);
+    let cache = tempfile::tempdir().unwrap();
+    let cached = |args: &[&str]| {
+        run(
+            &root,
+            args,
+            &[("RASP_CACHE_DIR", cache.path().to_str().unwrap())],
+            None,
+        )
+    };
+
+    for _ in 0..2 {
+        let output = cached(&["fmt", "--check", "."]);
+        let text = printed(&output);
+        assert_eq!(output.status.code(), Some(2), "{text}");
+        assert!(
+            text.contains(&format!("error: Failed to format deep.py: {TOO_DEEP}")),
+            "{text}"
+        );
+        assert!(!text.contains("invalid-syntax"), "{text}");
+    }
+
+    std::fs::write(root.join("deep.py"), "x=1\n").unwrap();
+    let output = cached(&["fmt", "."]);
+    assert_eq!(output.status.code(), Some(0), "{}", printed(&output));
+    assert_eq!(
+        std::fs::read_to_string(root.join("deep.py")).unwrap(),
+        "x = 1\n"
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.join("ok.py")).unwrap(),
+        "y = 2\n"
+    );
+
+    std::fs::write(root.join("deep.py"), &deep).unwrap();
+    let output = cached(&["fmt", "."]);
+    let text = printed(&output);
+    assert_eq!(output.status.code(), Some(2), "{text}");
+    assert!(
+        text.contains(&format!("error: Failed to format deep.py: {TOO_DEEP}")),
+        "{text}"
+    );
+    assert_eq!(std::fs::read_to_string(root.join("deep.py")).unwrap(), deep);
+}
+
+#[test]
 #[cfg(target_os = "linux")]
 fn formatting_stops_with_an_error_when_large_stacks_cannot_be_allocated() {
     let (_dir, root) = project(&[("a.json", "{\"a\":1}\n".to_owned())]);

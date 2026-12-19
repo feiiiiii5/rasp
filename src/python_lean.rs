@@ -49,7 +49,7 @@ pub(crate) const fn without_markdown(
     Ok(invocation)
 }
 
-pub(crate) const fn formattable(_: &[OsString], _: &[String]) -> Result<Formattable> {
+pub(crate) const fn formattable(_: &Path, _: &[OsString], _: &[String]) -> Result<Formattable> {
     Ok(Formattable {
         files: Vec::new(),
         too_deep: Vec::new(),

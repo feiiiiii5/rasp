@@ -9,13 +9,14 @@ use anyhow::Result;
 use clap::parser::ValueSource;
 use clap::{CommandFactory, FromArgMatches};
 use ruff::args::Args;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use rayon::prelude::*;
 use ruff_markdown::{MarkdownResult, format_code_blocks};
-use ruff_workspace::resolver::{match_exclusion, project_files_in_path};
+use ruff_workspace::resolver::{ResolvedFile, Resolver, match_exclusion, project_files_in_path};
 use ruff_workspace::{FormatterSettings, Settings};
 
+use crate::cache::{Computed, ResultCache};
 use crate::config::Config;
 use crate::fmt::depth;
 use crate::ruff_capture::CHILD;
@@ -52,6 +53,9 @@ pub(crate) struct Invocation {
     mode: Mode,
     pub(crate) user_args: Vec<OsString>,
     notebook_stdout: bool,
+    writes: bool,
+    selection: Vec<OsString>,
+    overrides: Vec<String>,
     pub(crate) files: Vec<PathBuf>,
     pub(crate) stdin: bool,
     pub(crate) range: Option<String>,
@@ -357,12 +361,12 @@ pub(crate) fn without_markdown(
     parse(invocation.mode, &args, overrides)
 }
 
-fn candidates<T>(
-    user_args: &[OsString],
+fn discover<T>(
+    format_args: &[OsString],
     overrides: &[String],
-    keep: impl Fn(&Path, &Settings) -> Option<T>,
-) -> Result<Vec<T>> {
-    let matches = matches(Mode::Format, user_args, overrides)?;
+    pick: impl FnOnce(&[ResolvedFile], &Resolver<'_>) -> T,
+) -> Result<T> {
+    let matches = matches(Mode::Format, format_args, overrides)?;
     let global = ruff::args::GlobalConfigArgs::from_arg_matches(&matches)?;
     let sub = matches
         .subcommand_matches(Mode::Format.subcommand())
@@ -375,36 +379,69 @@ fn candidates<T>(
         cli.files
     };
     let (paths, resolver) = project_files_in_path(&roots, &root, &config)?;
-    Ok(paths
-        .iter()
-        .flatten()
-        .filter_map(|file| {
-            let settings = resolver.resolve(file.path());
-            let excluded = (settings.file_resolver.force_exclude || !file.is_root())
-                && match_exclusion(file.path(), file.file_name(), &settings.formatter.exclude);
-            if excluded {
-                return None;
-            }
-            keep(file.path(), settings)
-        })
-        .collect())
+    let files: Vec<ResolvedFile> = paths.into_iter().flatten().collect();
+    Ok(pick(&files, &resolver))
 }
 
-pub(crate) fn formattable(user_args: &[OsString], overrides: &[String]) -> Result<Formattable> {
+fn candidates<T>(
+    user_args: &[OsString],
+    overrides: &[String],
+    keep: impl Fn(&Path, &Settings) -> Option<T>,
+) -> Result<Vec<T>> {
+    discover(user_args, overrides, |files, resolver| {
+        files
+            .iter()
+            .filter_map(|file| {
+                let settings = resolver.resolve(file.path());
+                let excluded = (settings.file_resolver.force_exclude || !file.is_root())
+                    && match_exclusion(file.path(), file.file_name(), &settings.formatter.exclude);
+                if excluded {
+                    return None;
+                }
+                keep(file.path(), settings)
+            })
+            .collect()
+    })
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+struct TooDeep(bool);
+
+fn too_deep(bytes: Option<Vec<u8>>) -> Computed<TooDeep> {
+    let Some(bytes) = bytes else {
+        return Computed::skip(TooDeep(false));
+    };
+    Computed::keep(TooDeep(std::str::from_utf8(&bytes).is_ok_and(|text| {
+        depth::nesting(text, depth::Syntax::Python) > depth::MAX_NESTING
+    })))
+}
+
+pub(crate) fn formattable(
+    root: &Path,
+    user_args: &[OsString],
+    overrides: &[String],
+) -> Result<Formattable> {
     let candidates = candidates(user_args, overrides, |path, _| {
         path.extension()
             .is_none_or(|ext| ext != "toml")
             .then(|| path.to_path_buf())
     })?;
+    let results = ResultCache::open(
+        root,
+        "python-depth",
+        crate::cache::namespace("python-depth", &[&depth::MAX_NESTING.to_string()]),
+    );
     let deep = crate::fmt::on_large_stacks(|| {
         candidates
             .par_iter()
             .map(|path| {
                 path.extension()
                     .is_some_and(|ext| ext == "py" || ext == "pyi")
-                    && std::fs::read_to_string(path).is_ok_and(|text| {
-                        depth::nesting(&text, depth::Syntax::Python) > depth::MAX_NESTING
-                    })
+                    && results
+                        .get_or_compute(path, &crate::engine::relative(root, path), |bytes| {
+                            Some(too_deep(bytes))
+                        })
+                        .is_some_and(|TooDeep(deep)| deep)
             })
             .collect::<Vec<bool>>()
     })?;
@@ -444,6 +481,16 @@ pub(crate) fn parse(
     let check = mode == Mode::Format && flag("check");
     let diff = flag("diff");
     let range = (mode == Mode::Format && explicit("range")).then(String::new);
+    let writes = !stdin
+        && !diff
+        && match mode {
+            Mode::Check => !flag("no_fix"),
+            Mode::Format => !check,
+        };
+    let selection = match mode {
+        Mode::Format => user_args.to_vec(),
+        Mode::Check => selection_args(sub, &files),
+    };
     let notebook_stdout = sub
         .get_one::<PathBuf>("stdin_filename")
         .is_some_and(|name| name.extension().is_some_and(|ext| ext == "ipynb"))
@@ -457,24 +504,60 @@ pub(crate) fn parse(
         mode,
         user_args: user_args.to_vec(),
         notebook_stdout,
+        writes,
+        selection,
+        overrides: overrides.to_vec(),
         files,
         stdin,
         range,
     })
 }
 
+const SELECTION_VALUES: &[(&str, &str)] = &[
+    ("exclude", "--exclude"),
+    ("extend_exclude", "--extend-exclude"),
+    ("extension", "--extension"),
+];
+
+const SELECTION_FLAGS: &[(&str, &str)] = &[
+    ("respect_gitignore", "--respect-gitignore"),
+    ("no_respect_gitignore", "--no-respect-gitignore"),
+    ("force_exclude", "--force-exclude"),
+    ("no_force_exclude", "--no-force-exclude"),
+];
+
+fn selection_args(sub: &clap::ArgMatches, files: &[PathBuf]) -> Vec<OsString> {
+    let explicit = |id: &str| {
+        matches!(
+            sub.value_source(id),
+            Some(ValueSource::CommandLine | ValueSource::EnvVariable)
+        )
+    };
+    let mut args: Vec<OsString> = Vec::new();
+    for (id, flag) in SELECTION_VALUES {
+        if explicit(id)
+            && let Some(values) = sub.get_raw(id)
+        {
+            for value in values {
+                args.push((*flag).into());
+                args.push(value.to_owned());
+            }
+        }
+    }
+    for (id, flag) in SELECTION_FLAGS {
+        if explicit(id) && sub.get_flag(id) {
+            args.push((*flag).into());
+        }
+    }
+    args.extend(files.iter().map(|file| file.as_os_str().to_owned()));
+    args
+}
+
 pub(crate) fn run(invocation: Invocation) -> Result<u8> {
     if invocation.notebook_stdout && std::env::var_os(CHILD).is_none() {
         return relay(invocation.mode, &invocation.user_args);
     }
-    let roots = if invocation.stdin {
-        Vec::new()
-    } else if invocation.files.is_empty() {
-        vec![PathBuf::from(".")]
-    } else {
-        invocation.files.clone()
-    };
-    let before = notebooks(&roots);
+    let before = notebooks(&invocation)?;
     let status = code(match invocation.mode {
         Mode::Format => crate::fmt::on_large_stacks(|| ruff::run(invocation.args))??,
         Mode::Check => ruff::run(invocation.args)?,
@@ -520,22 +603,26 @@ fn hash(bytes: &[u8]) -> u64 {
     hasher.finish()
 }
 
-fn notebooks(roots: &[PathBuf]) -> Vec<(PathBuf, u64)> {
-    roots
-        .iter()
-        .flat_map(|root| {
-            ignore::WalkBuilder::new(root)
-                .standard_filters(false)
-                .build()
-                .filter_map(Result::ok)
-                .map(ignore::DirEntry::into_path)
+fn notebooks(invocation: &Invocation) -> Result<Vec<(PathBuf, u64)>> {
+    if !invocation.writes {
+        return Ok(Vec::new());
+    }
+    let paths: Vec<PathBuf> =
+        discover(&invocation.selection, &invocation.overrides, |files, _| {
+            files
+                .iter()
+                .map(ResolvedFile::path)
                 .filter(|path| path.extension().is_some_and(|ext| ext == "ipynb"))
-        })
+                .map(Path::to_path_buf)
+                .collect()
+        })?;
+    Ok(paths
+        .into_iter()
         .filter_map(|path| {
             let bytes = std::fs::read(&path).ok()?;
             Some((path, hash(&bytes)))
         })
-        .collect()
+        .collect())
 }
 
 fn sorted(value: serde_json::Value) -> serde_json::Value {

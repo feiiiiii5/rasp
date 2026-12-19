@@ -1265,11 +1265,11 @@ fn python_only(
 
 fn without_too_deep(
     invocation: python::Invocation,
-    config: &config::Config,
+    prepared: &Prepared,
     level: LogLevel,
 ) -> Result<(Option<python::Invocation>, u8, PythonFiles)> {
-    let overrides = python::overrides(config);
-    let found = python::formattable(&invocation.user_args, &overrides)?;
+    let overrides = python::overrides(&prepared.config);
+    let found = python::formattable(&prepared.root, &invocation.user_args, &overrides)?;
     let counted = PythonFiles {
         formattable: found.files.len(),
         too_deep: found.too_deep.len(),
@@ -1400,8 +1400,7 @@ fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
         if invocation.stdin {
             codes.push(python::run(invocation)?);
         } else {
-            let (invocation, code, files) =
-                without_too_deep(invocation, &prepared.config, flags.level())?;
+            let (invocation, code, files) = without_too_deep(invocation, &prepared, flags.level())?;
             codes.push(code);
             let summarized = native && !flags.diff;
             let captured = match invocation {
