@@ -22,6 +22,29 @@ const FILES: &[(&str, &str)] = &[
     ),
 ];
 
+const SPLIT_FILES: &[(&str, &str)] = &[
+    (
+        "Cargo.toml",
+        "[workspace]\nmembers = [\"alpha\", \"beta\"]\nresolver = \"3\"\n\n[workspace.package]\nedition = \"2024\"\n",
+    ),
+    (
+        "alpha/Cargo.toml",
+        "[package]\nname = \"alpha\"\nversion = \"0.1.0\"\nedition.workspace = true\n",
+    ),
+    (
+        "alpha/src/lib.rs",
+        "#![deny(clippy::needless_return)]\npub fn one() -> i32 {\n    return 1;\n}\n",
+    ),
+    (
+        "beta/Cargo.toml",
+        "[package]\nname = \"beta\"\nversion = \"0.1.0\"\nedition.workspace = true\n",
+    ),
+    (
+        "beta/src/lib.rs",
+        "pub fn two(name: &String) -> usize {\n    name.len()\n}\n",
+    ),
+];
+
 type Key = (String, u64, u64, String);
 
 fn cargo() -> Option<PathBuf> {
@@ -40,6 +63,10 @@ fn cargo() -> Option<PathBuf> {
 }
 
 fn project(name: &str) -> (tempfile::TempDir, PathBuf) {
+    project_with(name, FILES)
+}
+
+fn project_with(name: &str, files: &[(&str, &str)]) -> (tempfile::TempDir, PathBuf) {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().canonicalize().unwrap();
     _ = Command::new("git")
@@ -47,7 +74,7 @@ fn project(name: &str) -> (tempfile::TempDir, PathBuf) {
         .current_dir(&root)
         .status()
         .unwrap();
-    for (rel, text) in FILES {
+    for (rel, text) in files {
         let path = root.join(rel);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, text).unwrap();
@@ -60,6 +87,7 @@ fn rasp(root: &Path, args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_rasp"))
         .args(args)
         .current_dir(root)
+        .env("CARGO_BUILD_JOBS", "1")
         .env_remove("CARGO_TARGET_DIR")
         .env_remove("GITHUB_ACTIONS")
         .output()
@@ -70,6 +98,7 @@ fn official(cargo: &Path, root: &Path, args: &[&str]) -> std::process::Output {
     Command::new(cargo)
         .args(args)
         .current_dir(root)
+        .env("CARGO_BUILD_JOBS", "1")
         .env_remove("CARGO_TARGET_DIR")
         .output()
         .unwrap()
@@ -113,6 +142,7 @@ fn clippy_findings(cargo: &Path, root: &Path) -> BTreeSet<Key> {
             "clippy",
             "--workspace",
             "--all-targets",
+            "--keep-going",
             "--message-format=json",
         ],
     );
@@ -186,6 +216,20 @@ fn lint_matches_cargo_clippy() {
     assert!(
         want.iter().any(|k| k.3 == "rustc/unused_variables"),
         "rustc lints fire: {want:?}"
+    );
+    assert_eq!(rasp_findings(&root), want);
+}
+
+#[test]
+fn lint_reports_crates_checked_after_a_failing_one() {
+    let Some(cargo) = cargo() else {
+        return;
+    };
+    let (_dir, root) = project_with("split", SPLIT_FILES);
+    let want = clippy_findings(&cargo, &root);
+    assert!(
+        want.iter().any(|k| k.0 == "beta/src/lib.rs"),
+        "the crate after the failing one is checked: {want:?}"
     );
     assert_eq!(rasp_findings(&root), want);
 }

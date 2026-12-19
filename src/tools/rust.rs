@@ -152,7 +152,12 @@ fn clippy(cargo: &Path, root: &Path, workspace: &Path, fix: bool) -> Result<Vec<
     let mut command = Command::new(cargo);
     _ = command
         .arg("clippy")
-        .args(["--workspace", "--all-targets", "--message-format=json"])
+        .args([
+            "--workspace",
+            "--all-targets",
+            "--keep-going",
+            "--message-format=json",
+        ])
         .current_dir(workspace);
     if fix {
         _ = command.args(["--fix", "--allow-dirty", "--allow-staged", "--allow-no-vcs"]);

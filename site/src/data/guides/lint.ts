@@ -37,7 +37,7 @@ const guide: CommandGuide = {
               ["PHP", "mago 1.66.3", "managed", "`mago/strict-types`"],
               ["Swift", "SwiftLint 0.65.1", "managed", "`swiftlint/identifier_name`"],
               ["Go", "`go vet` and `go mod tidy -diff`", "toolchain", "`govet/printf`, `gomod/tidy`"],
-              ["Rust", "`cargo clippy --workspace --all-targets`", "toolchain", "`clippy/eq_op`, `rustc/unused_variables`"],
+              ["Rust", "`cargo clippy --workspace --all-targets --keep-going`", "toolchain", "`clippy/eq_op`, `rustc/unused_variables`"],
               ["Dart", "`dart analyze`", "toolchain", "`dart/unused_import`"],
               ["Ruby", "RuboCop", "toolchain", "`rubocop/Style/StringLiterals`"],
             ],
