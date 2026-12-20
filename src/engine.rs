@@ -640,8 +640,7 @@ pub(crate) fn to_diagnostics(
             continue;
         }
         let source = Some(
-            index
-                .line_text(text, line)
+            rules::mask_secrets(index.line_text(text, line))
                 .chars()
                 .take(240)
                 .collect::<String>(),

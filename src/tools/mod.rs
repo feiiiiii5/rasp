@@ -579,7 +579,7 @@ pub(crate) fn lint(
             (text, index)
         });
         outcome.diagnostics.push(Diagnostic {
-            source: Some(index.line_text(text, item.line).to_owned()),
+            source: Some(crate::rules::mask_secrets(index.line_text(text, item.line)).into_owned()),
             rule: item.rule,
             severity,
             path: item.path,

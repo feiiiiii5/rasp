@@ -402,6 +402,31 @@ pub(crate) fn secrets(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     }
 }
 
+const SECRET_SHOWN_CHARS: usize = 4;
+
+pub(crate) fn mask_secrets(line: &str) -> std::borrow::Cow<'_, str> {
+    let spans: Vec<(usize, usize)> = SECRET_PATTERNS
+        .iter()
+        .flat_map(|(_, re)| re.find_iter(line).map(|m| (m.start(), m.end())))
+        .collect();
+    if spans.is_empty() {
+        return std::borrow::Cow::Borrowed(line);
+    }
+    let hidden = |at: usize| {
+        spans.iter().any(|&(start, end)| {
+            (start..end).contains(&at)
+                && line
+                    .get(start..at)
+                    .is_some_and(|shown| shown.chars().count() >= SECRET_SHOWN_CHARS)
+        })
+    };
+    std::borrow::Cow::Owned(
+        line.char_indices()
+            .map(|(at, c)| if hidden(at) { '*' } else { c })
+            .collect(),
+    )
+}
+
 pub(crate) fn conflict_markers(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     let mut offset = 0;
     for line in ctx.text.split_inclusive('\n') {

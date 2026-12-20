@@ -93,6 +93,7 @@ export const ruleDocs: Record<string, RuleDoc> = {
       "Rotate the credential first: once it was committed, assume it leaked. Then remove it from the file, load it from the environment or a secret store, and rewrite git history if the repository is public.",
     ],
     notes: [
+      "Every output masks the matched value wherever it shows the source line, in every format, the agent hook, MCP, the result cache and the excerpts `rasp lint` shows for the external linters: the first 4 characters stay and the rest become `*`, so the column and the caret still line up. A line flagged by another rule is masked the same way.",
       "Test fixtures that need a key-shaped string can use a `rasp-ignore secrets` comment on the line, or an `[[overrides]]` entry for the fixtures folder.",
       `A PEM block is reported on its \`${keyHeader}\` line.`,
       "The rule matches fixed patterns. It does not measure entropy, so a random password with no known prefix is not found.",
