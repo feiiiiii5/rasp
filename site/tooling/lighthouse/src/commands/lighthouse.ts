@@ -173,12 +173,12 @@ try {
         );
         if (
           job.attempt < maximumAttempts &&
-          scoresBelow(lhr, categories, options.minimumScore).length > 0
+          scoresBelow(lhr, categories, options.minimumScores).length > 0
         ) {
           jobs.push({ ...job, attempt: job.attempt + 1 });
           total += 1;
           process.stdout.write(
-            `${site.domain}${route} ${formFactor} is below ${options.minimumScore}, auditing again (attempt ${job.attempt + 1} of ${maximumAttempts})\n`,
+            `${site.domain}${route} ${formFactor} is below its minimum, auditing again (attempt ${job.attempt + 1} of ${maximumAttempts})\n`,
           );
         }
       }
@@ -236,7 +236,7 @@ for (const failure of failed) {
 const belowTarget = sections.flatMap(({ domain, results }) =>
   results.flatMap(({ route, runs: pageRuns }) =>
     pageRuns.flatMap(({ formFactor, lhr }) =>
-      scoresBelow(lhr, categories, options.minimumScore).map(
+      scoresBelow(lhr, categories, options.minimumScores).map(
         (failure) => `${domain}${route} ${formFactor} ${failure}`,
       ),
     ),
@@ -254,7 +254,7 @@ writeFileSync(
     researchReport(sections, {
       runId,
       production,
-      minimumScore: options.minimumScore,
+      minimumScores: options.minimumScores,
       concurrency: options.concurrency,
       effectiveConcurrency: workers.length,
       runnerRevision: provenance.runnerRevision,
@@ -274,7 +274,7 @@ writeFileSync(
 );
 writeFileSync(
   join(outputDirectory, "run.json"),
-  `${JSON.stringify({ id: runId, sites: siteNames, pages: pageCount, formFactors, failed: failed.length, minimumScore: options.minimumScore, belowTarget }, null, 2)}\n`,
+  `${JSON.stringify({ id: runId, sites: siteNames, pages: pageCount, formFactors, failed: failed.length, minimumScores: options.minimumScores, belowTarget }, null, 2)}\n`,
 );
 writeFileSync(join(reportsDirectory, "README.md"), runIndex(reportsDirectory));
 process.stdout.write(

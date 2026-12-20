@@ -7,7 +7,7 @@ import type { SiteSection } from "./reports.ts";
 export interface ResearchContext {
   runId: string;
   production: boolean;
-  minimumScore: number;
+  minimumScores: Record<string, number>;
   concurrency: number;
   effectiveConcurrency: number;
   runnerRevision: string | null;
@@ -99,7 +99,7 @@ export function researchReport(
       runnerRevisionScope: "runner-checkout",
     },
     settings: {
-      minimumScore: context.minimumScore,
+      minimumScores: context.minimumScores,
       requestedConcurrency: context.concurrency,
       effectiveConcurrency: context.effectiveConcurrency,
     },

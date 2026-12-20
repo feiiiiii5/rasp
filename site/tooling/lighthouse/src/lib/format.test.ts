@@ -137,7 +137,28 @@ test("scores below the target name each category and a missing score always fail
     },
   } as unknown as Result;
   expect(
-    scoresBelow(scored, ["performance", "accessibility", "seo"], 95),
+    scoresBelow(scored, ["performance", "accessibility", "seo"], {
+      performance: 95,
+      accessibility: 95,
+      seo: 95,
+    }),
   ).toEqual(["Performance: 87 < 95", "SEO: n/a < 95"]);
-  expect(scoresBelow(scored, ["accessibility"], 95)).toEqual([]);
+  expect(scoresBelow(scored, ["accessibility"], { accessibility: 95 })).toEqual(
+    [],
+  );
+});
+
+test("each category is held to its own minimum", () => {
+  const scored = {
+    categories: {
+      performance: { title: "Performance", score: 0.99 },
+      accessibility: { title: "Accessibility", score: 0.96 },
+    },
+  } as unknown as Result;
+  expect(
+    scoresBelow(scored, ["performance", "accessibility"], {
+      performance: 99,
+      accessibility: 100,
+    }),
+  ).toEqual(["Accessibility: 96 < 100"]);
 });

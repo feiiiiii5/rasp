@@ -133,14 +133,15 @@ export function categoryOf(lhr: Result, category: string): Result.Category {
 export function scoresBelow(
   lhr: Result,
   categories: readonly string[],
-  minimumScore: number,
+  minimumScores: Record<string, number>,
 ): string[] {
   return categories.flatMap((category) => {
     const result = categoryOf(lhr, category);
+    const minimum = minimumScores[category] ?? 0;
     const actual =
       result.score === null ? null : Math.round(result.score * 100);
-    return actual === null || actual < minimumScore
-      ? [`${result.title}: ${actual ?? "n/a"} < ${minimumScore}`]
+    return actual === null || actual < minimum
+      ? [`${result.title}: ${actual ?? "n/a"} < ${minimum}`]
       : [];
   });
 }

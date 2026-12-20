@@ -10,7 +10,7 @@ export interface LighthouseOptions {
   routes: string[];
   concurrency: number;
   reportsDirectory: string;
-  minimumScore: number;
+  minimumScores: Record<string, number>;
 }
 
 export function readOptions(): LighthouseOptions {
@@ -28,6 +28,7 @@ export function readOptions(): LighthouseOptions {
       },
       output: { type: "string", default: "reports/lighthouse" },
       "min-score": { type: "string", default: "0" },
+      "min-performance": { type: "string" },
     },
   });
   const requested =
@@ -42,16 +43,18 @@ export function readOptions(): LighthouseOptions {
   if (!Number.isInteger(concurrency) || concurrency < 1) {
     throw new Error("--concurrency must be a positive integer");
   }
-  const minimumScore = Number(values["min-score"]);
-  if (
-    !Number.isInteger(minimumScore) ||
-    minimumScore < 0 ||
-    minimumScore > 100
-  ) {
-    throw new Error("--min-score must be an integer between 0 and 100");
-  }
+  const minimumScore = scoreOption("--min-score", values["min-score"]);
+  const minimumScores = {
+    performance: scoreOption(
+      "--min-performance",
+      values["min-performance"] ?? values["min-score"],
+    ),
+    accessibility: minimumScore,
+    "best-practices": minimumScore,
+    seo: minimumScore,
+  };
   return {
-    minimumScore,
+    minimumScores,
     formFactors,
     production: values.prod,
     sites: values.site,
@@ -59,4 +62,12 @@ export function readOptions(): LighthouseOptions {
     concurrency,
     reportsDirectory: values.output,
   };
+}
+
+function scoreOption(name: string, value: string): number {
+  const score = Number(value);
+  if (!Number.isInteger(score) || score < 0 || score > 100) {
+    throw new Error(`${name} must be an integer between 0 and 100`);
+  }
+  return score;
 }

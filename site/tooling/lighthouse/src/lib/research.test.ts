@@ -7,7 +7,7 @@ import { type ResearchContext, researchReport } from "./research.ts";
 const context: ResearchContext = {
   runId: "synthetic-run",
   production: true,
-  minimumScore: 100,
+  minimumScores: { performance: 99, accessibility: 100 },
   concurrency: 5,
   effectiveConcurrency: 2,
   runnerRevision: "synthetic-runner-revision",
@@ -95,7 +95,7 @@ test("research preserves exact URLs, settings, scores, metrics and raw report pa
   expect(report.schemaVersion).toBe(1);
   expect(report.provenance.runnerRevisionScope).toBe("runner-checkout");
   expect(report.settings).toEqual({
-    minimumScore: 100,
+    minimumScores: { performance: 99, accessibility: 100 },
     requestedConcurrency: 5,
     effectiveConcurrency: 2,
   });
