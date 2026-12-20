@@ -111,5 +111,12 @@ expect "files lists the project" 0 $? "README.md" "app.js" "notes.txt" "package.
 run loc
 expect "loc counts" 0 $? "JavaScript" "Python" "Markdown"
 
-echo "release smoke: $((8 - fails)) of 8 passed in $((SECONDS - started))s"
+checks=8
+if [[ "$archive" == *-linux-musl.* ]]; then
+  checks=$((checks + 1))
+  readelf -h -r "$binary" >"$out" 2>&1
+  expect "starts without relocating" 0 $? "EXEC (Executable file)" "There are no relocations in this file."
+fi
+
+echo "release smoke: $((checks - fails)) of $checks passed in $((SECONDS - started))s"
 [ "$fails" -eq 0 ]
