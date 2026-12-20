@@ -340,7 +340,7 @@ fn number(value: Option<&Value>) -> usize {
         .max(1)
 }
 
-fn parse_lint(
+pub(crate) fn parse_lint(
     stdout: &str,
     root: &Path,
     dir: &Path,

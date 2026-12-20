@@ -775,6 +775,7 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
             .collect();
         return python::explain(rule, &rest);
     }
+    let original = raw.clone();
     let setup = setup(raw)?;
     let ruff_rest = json_for(&setup.extras.rest, "--output-format");
     let script_rest = json_for(&setup.extras.rest, "--format");
@@ -816,7 +817,7 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
     if ruff.as_ref().is_none_or(|python| !python.stdin) {
         let (has_python, has_scripts) = languages(&lint_targets(&setup));
         if !has_python && !has_scripts && !external_files(&setup)?.is_empty() {
-            return finish_lint(setup, None, None);
+            return finish_lint(&original, setup, None, None);
         }
     }
     if ruff_parsed && let Some(scripts) = &script {
@@ -829,10 +830,10 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
         if !has_scripts {
             script = None;
         } else if !has_python && ruff.as_ref().is_some_and(|python| !python.stdin) {
-            return finish_lint(setup, None, script);
+            return finish_lint(&original, setup, None, script);
         }
     }
-    finish_lint(setup, ruff, script)
+    finish_lint(&original, setup, ruff, script)
 }
 
 fn lint_targets(setup: &Setup) -> Vec<PathBuf> {
@@ -906,6 +907,8 @@ fn external_files(setup: &Setup) -> Result<Vec<PathBuf>> {
 }
 
 pub(crate) const LINT_JSON: &str = "RASP_LINT_JSON";
+const LINT_CHILD: &str = "RASP_LINT_CHILD";
+const FORMAT_FLAGS: [&str; 3] = ["--output-format", "--format", "-f"];
 
 fn json_for(rest: &[OsString], flag: &str) -> Vec<OsString> {
     let mut args = rest.to_vec();
@@ -915,14 +918,11 @@ fn json_for(rest: &[OsString], flag: &str) -> Vec<OsString> {
     args
 }
 
-fn lint_format(rest: &[OsString]) -> Format {
-    if std::env::var_os(LINT_JSON).is_some() {
-        return Format::Json;
-    }
+fn format_value(rest: &[OsString]) -> Option<&str> {
     let mut value = None;
     let mut iter = rest.iter().filter_map(|arg| arg.to_str());
     while let Some(arg) = iter.next() {
-        if arg == "--output-format" || arg == "--format" || arg == "-f" {
+        if FORMAT_FLAGS.contains(&arg) {
             value = iter.next();
         } else if let Some(v) = arg
             .strip_prefix("--output-format=")
@@ -931,7 +931,116 @@ fn lint_format(rest: &[OsString]) -> Format {
             value = Some(v);
         }
     }
-    match value {
+    value
+}
+
+fn single_document(rest: &[OsString]) -> bool {
+    std::env::var_os(LINT_JSON).is_none()
+        && std::env::var_os(LINT_CHILD).is_none()
+        && matches!(
+            format_value(rest),
+            Some("json" | "sarif" | "junit" | "gitlab")
+        )
+}
+
+fn as_json(raw: &[OsString]) -> Vec<OsString> {
+    let mut args = Vec::with_capacity(raw.len());
+    let mut value_next = false;
+    for arg in raw {
+        let text = arg.to_str().unwrap_or_default();
+        if value_next {
+            args.push(OsString::from("json"));
+            value_next = false;
+        } else if FORMAT_FLAGS.contains(&text) {
+            args.push(arg.clone());
+            value_next = true;
+        } else if let Some((flag, _)) = text
+            .split_once('=')
+            .filter(|(flag, _)| matches!(*flag, "--output-format" | "--format"))
+        {
+            args.push(OsString::from(format!("{flag}=json")));
+        } else {
+            args.push(arg.clone());
+        }
+    }
+    args
+}
+
+fn merged_lint(raw: &[OsString], setup: &Setup, python: bool, scripts: bool) -> Result<ExitCode> {
+    let started = std::time::Instant::now();
+    let output = std::process::Command::new(std::env::current_exe()?)
+        .arg("lint")
+        .args(as_json(raw))
+        .env(LINT_CHILD, "1")
+        .current_dir(&setup.cwd)
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::inherit())
+        .output()?;
+    let code = output
+        .status
+        .code()
+        .and_then(|code| u8::try_from(code).ok())
+        .unwrap_or(2);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let mut out = std::io::stdout().lock();
+    let Some((mut diagnostics, failed)) = pipeline::parse_lint(&stdout, &setup.root, &setup.cwd)
+    else {
+        out.write_all(&output.stdout)?;
+        return Ok(ExitCode::from(code));
+    };
+    diagnostics.sort_by(|a, b| {
+        (&a.path, a.line, a.column, &a.rule).cmp(&(&b.path, b.line, b.column, &b.rule))
+    });
+    let outcome = engine::Outcome {
+        diagnostics,
+        files_checked: lintable_files(setup, python, scripts)?,
+        duration: started.elapsed(),
+        failed,
+        ..engine::Outcome::default()
+    };
+    output::render(
+        &mut out,
+        lint_format(&setup.extras.rest),
+        &outcome,
+        &setup.root.to_string_lossy(),
+    )?;
+    Ok(ExitCode::from(code))
+}
+
+fn lintable_files(setup: &Setup, python: bool, scripts: bool) -> Result<usize> {
+    let only = selection(
+        &setup.root,
+        setup.extras.staged,
+        setup.extras.changed.as_deref(),
+        setup.extras.affected.as_deref(),
+    )?;
+    let mut files = HashSet::new();
+    for target in lint_targets(setup) {
+        for entry in tools::walk(&target) {
+            let path = entry.path();
+            let lintable = (python && python::is_python(path))
+                || (scripts && oxlint::is_lintable(path))
+                || tools::linter(path).is_some();
+            if !lintable || !path.is_file() {
+                continue;
+            }
+            let path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+            if only
+                .as_ref()
+                .is_none_or(|selected| selected.contains(&path))
+            {
+                _ = files.insert(path);
+            }
+        }
+    }
+    Ok(files.len())
+}
+
+fn lint_format(rest: &[OsString]) -> Format {
+    if std::env::var_os(LINT_JSON).is_some() {
+        return Format::Json;
+    }
+    match format_value(rest) {
         Some("json" | "json-lines") => Format::Json,
         Some("github") => Format::Github,
         Some("sarif") => Format::Sarif,
@@ -977,10 +1086,20 @@ fn lint_external(setup: &Setup) -> Result<(u8, Option<String>)> {
 }
 
 fn finish_lint(
+    raw: &[OsString],
     setup: Setup,
     ruff: Option<python::Invocation>,
     script: Option<oxlint::Invocation>,
 ) -> Result<ExitCode> {
+    if single_document(&setup.extras.rest)
+        && ruff.as_ref().is_none_or(|python| !python.stdin)
+        && usize::from(!external_files(&setup)?.is_empty())
+            + usize::from(script.is_some())
+            + usize::from(ruff.is_some())
+            > 1
+    {
+        return merged_lint(raw, &setup, ruff.is_some(), script.is_some());
+    }
     let only = selection(
         &setup.root,
         setup.extras.staged,

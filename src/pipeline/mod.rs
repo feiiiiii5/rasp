@@ -5,6 +5,8 @@ mod graph;
 pub(crate) mod init;
 mod report;
 
+pub(crate) use exec::parse_lint;
+
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::io::Write as _;

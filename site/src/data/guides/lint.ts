@@ -172,13 +172,13 @@ const guide: CommandGuide = {
           options: [
             {
               flag: "--output-format <FORMAT>",
-              text: "ruff's output format, and the format of the official tools' findings. `json`, `github`, `sarif`, `junit` and `gitlab` map to rasp's formats of the same name, and `concise` to rasp's compact format. Runs ruff alone among the compiled linters.",
+              text: "ruff's output format, and the format of the official tools' findings. `json`, `github`, `sarif`, `junit` and `gitlab` map to rasp's formats of the same name, and `concise` to rasp's compact format. Runs ruff alone among the compiled linters. When ruff and the official tools both have files to lint, `json`, `sarif`, `junit` and `gitlab` print one rasp report with every finding, ruff's included, so the output stays one document; with ruff alone, the output is ruff's own.",
               default:
                 "`full` for ruff, and rasp's pretty format for the official tools, or `github` inside GitHub Actions",
             },
             {
               flag: "-f, --format <FORMAT>",
-              text: "oxlint's output format, such as `github`, `json` or `unix`, also used for the official tools' findings. Runs oxlint alone among the compiled linters.",
+              text: "oxlint's output format, such as `github`, `json` or `unix`, also used for the official tools' findings. Runs oxlint alone among the compiled linters. With `json`, `sarif`, `junit` or `gitlab`, findings from oxlint and the official tools come out as one rasp report.",
             },
             {
               flag: "--exit-zero",
