@@ -1,0 +1,662 @@
+---
+import Docs from "../../../layouts/Docs.astro";
+
+const awsKey = "AKIA" + "ABCDEFGHIJKLMNOP";
+
+const packageJson = `{
+  "name": "shop",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  }
+}`;
+
+const files = `// src/api.ts
+export async function load(url: string): Promise<unknown> {
+  const response = await fetch(url);
+  debugger;
+  return response.json();
+}
+
+// src/config.ts
+export const awsKey = "${awsKey}";
+
+// src/Cart.tsx
+import { useEffect, useState } from "react";
+
+export function Cart({ items }: { items: string[] }) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    setCount(items.length);
+  }, [items]);
+  return (
+    <ul>
+      {items.map((item, index) => (
+        <li key={index}>{item}</li>
+      ))}
+      <li>{count} items</li>
+    </ul>
+  );
+}`;
+
+const firstRun =
+  "$ rasp doctor\nrasp doctor  shop  53/100 Needs work\n\n  Security            80  ■■■■■■■■··  1 error\n  Correctness         86  ■■■■■■■■··  1 error\n  State and effects   86  ■■■■■■■■··  1 error\n  Accessibility      100  ■■■■■■■■■■  clean\n  Performance         89  ■■■■■■■■··  1 error\n  Architecture       100  ■■■■■■■■■■  clean\n  Maintainability    100  ■■■■■■■■■■  clean\n  Dead code          100  ■■■■■■■■■■  clean\n\nSecurity\n  src/config.ts\n       1:24  error  possible AWS access key committed  secrets\n\nCorrectness\n  src/api.ts\n       3:3   error  `debugger` statement is not allowed: Remove the debugger statement  eslint/no-debugger\n\nState and effects\n  src/Cart.tsx\n       6:5   error  Calling setState synchronously within an effect can trigger cascading renders: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.  react/set-state-in-effect\n\nPerformance\n  src/Cart.tsx\n      11:13  error  Usage of Array index in keys is not allowed: Use a unique data-dependent key to avoid unnecessary rerenders  react/no-array-index-key\n\npacks rasp/strict 1.1.0 (built-in), rasp/react 1.0.0 (built-in)\nengines rasp, oxlint, ruff skipped (no Python files)\n4 errors in 4 files\nScored 4 files in 180ms";
+const jsonReport =
+  '$ rasp doctor --format json | jq \'{score, label, scoreVersion, packs, engines: [.engines[] | {name, status}]}\'\n{\n  "score": 53,\n  "label": "Needs work",\n  "scoreVersion": 1,\n  "packs": [\n    {\n      "name": "rasp/strict",\n      "version": "1.1.0",\n      "source": "built-in"\n    },\n    {\n      "name": "rasp/react",\n      "version": "1.0.0",\n      "source": "built-in"\n    }\n  ],\n  "engines": [\n    {\n      "name": "rasp",\n      "status": "ran"\n    },\n    {\n      "name": "oxlint",\n      "status": "ran"\n    },\n    {\n      "name": "ruff",\n      "status": "skipped"\n    }\n  ]\n}';
+const plainRun =
+  "$ rasp doctor\nrasp doctor  tools  100/100 Great\n\n  Security           100  ■■■■■■■■■■  clean\n  Correctness        100  ■■■■■■■■■■  clean\n  State and effects  100  ■■■■■■■■■■  clean\n  Accessibility      100  ■■■■■■■■■■  clean\n  Performance        100  ■■■■■■■■■■  clean\n  Architecture       100  ■■■■■■■■■■  clean\n  Maintainability    100  ■■■■■■■■■■  clean\n  Dead code          100  ■■■■■■■■■■  clean\n\npacks rasp/strict 1.1.0 (built-in)\nengines rasp, oxlint, ruff skipped (no Python files)\nclean in 2 files\nScored 2 files in 144ms";
+const overlay = `[doctor.rules]
+"react/no-array-index-key" = "off"
+"eslint/no-debugger" = "warn"`;
+const overlayRun =
+  "$ rasp doctor\nrasp doctor  shop  59/100 Needs work\n\n  Security            80  ■■■■■■■■··  1 error\n  Correctness         95  ■■■■■■■■■·  1 warning\n  State and effects   86  ■■■■■■■■··  1 error\n  Accessibility      100  ■■■■■■■■■■  clean\n  Performance        100  ■■■■■■■■■■  clean\n  Architecture       100  ■■■■■■■■■■  clean\n  Maintainability    100  ■■■■■■■■■■  clean\n  Dead code          100  ■■■■■■■■■■  clean\n\n  capped by security errors\n\nSecurity\n  src/config.ts\n       1:24  error  possible AWS access key committed  secrets\n\nCorrectness\n  src/api.ts\n       3:3   warn   `debugger` statement is not allowed: Remove the debugger statement  eslint/no-debugger\n\nState and effects\n  src/Cart.tsx\n       6:5   error  Calling setState synchronously within an effect can trigger cascading renders: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.  react/set-state-in-effect\n\npacks rasp/strict 1.1.0 (built-in), rasp/react 1.0.0 (built-in)\nengines rasp, oxlint, ruff skipped (no Python files)\nturned off in rasp.toml react/no-array-index-key\n2 errors, 1 warning in 5 files\nScored 5 files in 148ms";
+const markdown =
+  "$ rasp doctor --format markdown\n<!-- rasp-doctor -->\n## rasp doctor: 53/100 Needs work\n\n| Category | Score | Findings |\n| --- | ---: | --- |\n| Security | 80 | 1 error |\n| Correctness | 86 | 1 error |\n| State and effects | 86 | 1 error |\n| Accessibility | 100 | clean |\n| Performance | 89 | 1 error |\n| Architecture | 100 | clean |\n| Maintainability | 100 | clean |\n| Dead code | 100 | clean |\n\n<details><summary>4 errors</summary>\n\n### Security\n\n- `src/config.ts:1` **error** `secrets`: possible AWS access key committed\n\n### Correctness\n\n- `src/api.ts:3` **error** `eslint/no-debugger`: `debugger` statement is not allowed: Remove the debugger statement\n\n### State and effects\n\n- `src/Cart.tsx:6` **error** `react/set-state-in-effect`: Calling setState synchronously within an effect can trigger cascading renders: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.\n\n### Performance\n\n- `src/Cart.tsx:11` **error** `react/no-array-index-key`: Usage of Array index in keys is not allowed: Use a unique data-dependent key to avoid unnecessary rerenders\n\n</details>\n\nPacks: rasp/strict 1.1.0, rasp/react 1.0.0. Score version 1.";
+const gate =
+  "$ rasp doctor --min-score 80 --fail-on none\nrasp doctor  shop  53/100 Needs work\n\n  Security            80  ■■■■■■■■··  1 error\n  Correctness         86  ■■■■■■■■··  1 error\n  State and effects   86  ■■■■■■■■··  1 error\n  Accessibility      100  ■■■■■■■■■■  clean\n  Performance         89  ■■■■■■■■··  1 error\n  Architecture       100  ■■■■■■■■■■  clean\n  Maintainability    100  ■■■■■■■■■■  clean\n  Dead code          100  ■■■■■■■■■■  clean\n\nSecurity\n  src/config.ts\n       1:24  error  possible AWS access key committed  secrets\n\nCorrectness\n  src/api.ts\n       3:3   error  `debugger` statement is not allowed: Remove the debugger statement  eslint/no-debugger\n\nState and effects\n  src/Cart.tsx\n       6:5   error  Calling setState synchronously within an effect can trigger cascading renders: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.  react/set-state-in-effect\n\nPerformance\n  src/Cart.tsx\n      11:13  error  Usage of Array index in keys is not allowed: Use a unique data-dependent key to avoid unnecessary rerenders  react/no-array-index-key\n\npacks rasp/strict 1.1.0 (built-in), rasp/react 1.0.0 (built-in)\nengines rasp, oxlint, ruff skipped (no Python files)\n4 errors in 4 files\ngate failed: score 53 is below 80\nScored 4 files in 131ms";
+const teamPack =
+  '$ cat packs/team.json\n{\n  "$schema": "https://rasp.pulkit.page/schemas/doctor-pack-v1.json",\n  "schemaVersion": 1,\n  "name": "acme/team",\n  "version": "1.0.0",\n  "minRasp": "0.1.0",\n  "extends": ["rasp/strict@^1"],\n  "custom": [\n    {\n      "id": "acme/no-legacy-api",\n      "pattern": "legacyFetch\\\\(",\n      "message": "Use the v2 API client",\n      "level": "warn"\n    }\n  ],\n  "meta": { "acme/no-legacy-api": { "category": "architecture" } }\n}'
+    .split("\n")
+    .slice(1)
+    .join("\n");
+const teamConfig = `[doctor]
+packs = ["./packs/team.json"]`;
+const teamRun =
+  "$ rasp doctor\nrasp doctor  shop  98/100 Great\n\n  Security           100  ■■■■■■■■■■  clean\n  Correctness        100  ■■■■■■■■■■  clean\n  State and effects  100  ■■■■■■■■■■  clean\n  Accessibility      100  ■■■■■■■■■■  clean\n  Performance        100  ■■■■■■■■■■  clean\n  Architecture        98  ■■■■■■■■■·  1 warning\n  Maintainability    100  ■■■■■■■■■■  clean\n  Dead code          100  ■■■■■■■■■■  clean\n\nArchitecture\n  src/api.js\n       1:27  warn   Use the v2 API client  acme/no-legacy-api\n\npacks rasp/strict 1.1.0 (built-in), acme/team 1.0.0 (./packs/team.json)\nengines rasp, oxlint, ruff skipped (no Python files)\n1 warning in 4 files\nScored 4 files in 212ms";
+const teamValidate =
+  "$ rasp schema validate --schema https://rasp.pulkit.page/schemas/doctor-pack-v1.json packs/team.json\n✓ no problems\nChecked 1 file in 676ms";
+const selfExtends =
+  "$ rasp doctor --pack ./packs/self.json\nrasp: pack acme/self extends itself: acme/self -> acme/self";
+const runField =
+  "$ rasp doctor --pack ./packs/run.json\nrasp: ./packs/run.json is not a valid doctor pack: Additional properties are not allowed ('run' was unexpected) at ";
+const urlPack =
+  "$ rasp doctor --pack https://packs.example.com/acme.json\nrasp: pack https://packs.example.com/acme.json: packs from a URL need rasp doctor update, which is not available yet";
+const noMatch =
+  "$ rasp doctor --pack rasp/strict@^2\nrasp: pack rasp/strict@^2: no built-in pack matches";
+---
+
+<Docs
+  title="Project health"
+  description="Score a project from 0 to 100 with rasp doctor: how the rule packs combine, how the score is computed, the eight categories, team packs and why a pack can never run code."
+>
+  <h1>Project health</h1>
+  <p class="lead">
+    <code>rasp doctor</code> runs strict rules over a whole project and turns
+    what it finds into one score from 0 to 100, with a score for each of eight
+    categories. The rules come from packs: data files that say which rules to
+    run, at what level and in which category. This guide takes a small React
+    project through a first report, explains where every number comes from, and
+    shows how to add your own rules.
+  </p>
+  <p>
+    Every option, output format and the full list of settings are on the{" "}
+    <a href="/docs/commands/doctor/">rasp doctor</a> page. Every rule the
+    official packs turn on has a page under{" "}
+    <a href="/docs/doctor/rules/">Doctor rules</a>.
+  </p>
+
+  <h2 id="first-report">1. Get a first report</h2>
+  <p>
+    The example is a React project with a <code>debugger</code> statement left
+    in, an access key committed by mistake, state set inside an effect and an
+    array index used as a key:
+  </p>
+  <pre data-title="package.json"><code>{packageJson}</code></pre>
+  <pre data-lang="tsx"><code>{files}</code></pre>
+  <p>Run doctor from anywhere in the repository:</p>
+  <pre><code>{firstRun}</code></pre>
+  <p>
+    Each finding is listed under its category with the rule that found it:{" "}
+    <code>secrets</code> is one of rasp's{" "}
+    <a href="/docs/rules/">native rules</a>, and the others come from oxlint.
+    The footer names the packs that applied and the engines that ran. ruff was
+    skipped because there is no Python here.
+  </p>
+  <p>
+    The exit code is 0 even with four errors, because on your machine doctor
+    reports and does not judge. With the <code>CI</code> variable set it fails
+    on errors by default, and <code>--fail-on</code> or <code>fail-on</code> in{" "}
+    <code>rasp.toml</code> sets the level yourself.
+  </p>
+
+  <h2 id="packs">2. Which packs apply</h2>
+  <p>
+    rasp ships four official packs, and each one has a condition,{" "}
+    <code>when</code>, that decides whether it applies to a project:
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Pack</th>
+          <th>Applies when</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <code>rasp/strict</code>
+          </td>
+          <td>always</td>
+        </tr>
+        <tr>
+          <td>
+            <code>rasp/react</code>
+          </td>
+          <td>
+            a <code>package.json</code> lists <code>react</code> in any
+            dependency field
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>rasp/next</code>
+          </td>
+          <td>
+            a <code>package.json</code> lists <code>next</code>, or there is a{" "}
+            <code>next.config.*</code>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>rasp/swift</code>
+          </td>
+          <td>
+            there is a <code>Package.swift</code>, an <code>.xcodeproj</code> or
+            any <code>.swift</code> file
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Without a <code>[doctor]</code> table, all four are listed and the
+    conditions pick. The shop above got <code>rasp/strict</code> and{" "}
+    <code>rasp/react</code>. A plain JavaScript package with no React gets only{" "}
+    <code>rasp/strict</code>:
+  </p>
+  <pre><code>{plainRun}</code></pre>
+  <p>
+    The JSON report says the same in a form a script can read, with each pack's
+    source and each engine's status: <code>ran</code>, <code>skipped</code> when
+    the project has no files for it, <code>unavailable</code> when the tool has
+    no build for this platform, or <code>failed</code>:
+  </p>
+  <pre><code>{jsonReport}</code></pre>
+
+  <h2 id="combining">3. How packs combine</h2>
+  <p>
+    Packs are applied in a fixed order, and when two of them set the same rule,
+    the later one wins:
+  </p>
+  <ol>
+    <li>
+      The packs a pack <code>extends</code>, before the pack itself. A pack is
+      applied once even when several packs extend it.
+    </li>
+    <li>
+      The packs in the order <code>[doctor] packs</code> lists them, or the
+      order you pass <code>--pack</code>, which replaces the list.
+    </li>
+    <li>
+      <code>[doctor.rules]</code> in <code>rasp.toml</code>, last of all.
+    </li>
+  </ol>
+  <p>
+    The official packs build on each other: <code>rasp/react</code> and{" "}
+    <code>rasp/swift</code> extend <code>rasp/strict</code>, and{" "}
+    <code>rasp/next</code> extends <code>rasp/react</code>. A pack whose{" "}
+    <code>when</code> does not match the project is left out wherever it
+    appears, so listing <code>rasp/next</code> in a project without Next.js does
+    nothing.
+  </p>
+  <p>
+    <code>[doctor.rules]</code> is the project's own say. Here it turns one rule
+    off and lowers another to a warning:
+  </p>
+  <pre data-title="rasp.toml"><code>{overlay}</code></pre>
+  <pre><code>{overlayRun}</code></pre>
+  <p>
+    The array index finding is gone, and the footer lists the rule as turned
+    off, so nobody has to guess why it is quiet. The <code>debugger</code>{" "}
+    statement is now a warning. The score went up, but it stops at 59: the next
+    section explains why.
+  </p>
+
+  <h2 id="score">4. How the score is computed</h2>
+  <p>
+    The score is computed from the findings and the size of the project only,
+    with no network and no history, so the same code and packs always give the
+    same number.
+  </p>
+  <ol>
+    <li>
+      Each rule with findings adds a penalty of{" "}
+      <code>severity × category weight × (1 + ln n)</code>, where <code>n</code>{" "}
+      is how many findings that rule has. An error weighs 3 and a warning 1. The
+      category weights are in the table in the next section.
+    </li>
+    <li>
+      The penalties add up to <code>P</code>.
+    </li>
+    <li>
+      The size factor <code>N</code> is the square root of the thousands of
+      lines of code, blank lines and comments left out, and at least 1.
+    </li>
+    <li>
+      The score is <code>round(100 × e^(-P / (40 × N)))</code>.
+    </li>
+    <li>
+      Any security error caps the score at 59, and any correctness error at 89.
+    </li>
+  </ol>
+  <p>
+    The shop is far below a thousand lines, so <code>N</code> is 1. Each rule
+    has one finding, so <code>1 + ln 1</code> is 1:
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Rule</th>
+          <th>Category</th>
+          <th>Penalty</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <code>secrets</code>
+          </td>
+          <td>Security</td>
+          <td>3 × 3 = 9</td>
+        </tr>
+        <tr>
+          <td>
+            <code>eslint/no-debugger</code>
+          </td>
+          <td>Correctness</td>
+          <td>3 × 2 = 6</td>
+        </tr>
+        <tr>
+          <td>
+            <code>react/set-state-in-effect</code>
+          </td>
+          <td>State and effects</td>
+          <td>3 × 2 = 6</td>
+        </tr>
+        <tr>
+          <td>
+            <code>react/no-array-index-key</code>
+          </td>
+          <td>Performance</td>
+          <td>3 × 1.5 = 4.5</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    <code>P</code> is 25.5, and <code>100 × e^(-25.5 / 40)</code> rounds to 53.
+    The cap of 59 does not change it. In the run with{" "}
+    <code>[doctor.rules]</code>, the index rule is off and the{" "}
+    <code>debugger</code> warning costs 1 × 2 = 2, so <code>P</code> is 17 and
+    the raw score is 65. The security error caps it at 59, which is what the
+    report's <code>capped by security errors</code> line says.
+  </p>
+  <p>
+    Each category's score uses the same formula with only that category's
+    findings and no caps: security is <code>100 × e^(-9 / 40)</code>, which
+    rounds to 80. Category scores are for reading; the gate uses the overall
+    score.
+  </p>
+  <h3 id="worked-example">A larger project</h3>
+  <p>
+    Take an app with 20,000 lines of code: <code>N</code> is √20, about 4.47, so
+    the divisor is 178.9. It has three findings from one security rule at error,
+    twelve <code>react-hooks/exhaustive-deps</code> warnings, forty{" "}
+    <code>react/no-array-index-key</code> warnings and one dead code warning:
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Findings</th>
+          <th>Penalty</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>3 security errors from one rule</td>
+          <td>3 × 3 × (1 + ln 3) = 18.9</td>
+        </tr>
+        <tr>
+          <td>12 state and effects warnings</td>
+          <td>1 × 2 × (1 + ln 12) = 7.0</td>
+        </tr>
+        <tr>
+          <td>40 performance warnings</td>
+          <td>1 × 1.5 × (1 + ln 40) = 7.0</td>
+        </tr>
+        <tr>
+          <td>1 dead code warning</td>
+          <td>1 × 0.5 × 1 = 0.5</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    <code>P</code> is 33.4, and the raw score is{" "}
+    <code>100 × e^(-33.4 / 178.9)</code>, which rounds to 83. The security
+    errors cap it at 59: Needs work. Fix the security rule and <code>P</code>{" "}
+    drops to 14.5, so the score is <code>100 × e^(-14.5 / 178.9)</code>, which
+    rounds to 92: Great. No cap applies, because the remaining findings are
+    warnings.
+  </p>
+  <p>
+    Two things follow from the formula. The logarithm means forty findings of
+    one rule cost about 4.7 times one finding, not forty times, so fixing a
+    whole kind of problem moves the score more than chasing one noisy rule, and
+    one rule cannot sink a large project on its own. The caps mean a project
+    with a live security error never looks healthy, however clean the rest is.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Score</th>
+          <th>Label</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>90 to 100</td>
+          <td>Great</td>
+        </tr>
+        <tr>
+          <td>75 to 89</td>
+          <td>Good</td>
+        </tr>
+        <tr>
+          <td>50 to 74</td>
+          <td>Needs work</td>
+        </tr>
+        <tr>
+          <td>0 to 49</td>
+          <td>Critical</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The JSON report carries <code>scoreVersion</code>, which changes whenever
+    the formula or the weights do, so two scores are only compared when they
+    share it.
+  </p>
+
+  <h2 id="categories">5. Categories</h2>
+  <p>
+    Every rule belongs to one category, which sets its weight in the score and
+    where it appears in the report:
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Weight</th>
+          <th>What it catches</th>
+          <th>Rules from the official packs</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Security</td>
+          <td>3</td>
+          <td>Secrets and code an attacker can use</td>
+          <td>
+            <code>secrets</code>, <code>invisible-unicode</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Correctness</td>
+          <td>2</td>
+          <td>Code that does something other than what it says</td>
+          <td>
+            <code>eslint/eqeqeq</code>, <code>eslint/no-debugger</code>,{" "}
+            <code>react/jsx-key</code>
+          </td>
+        </tr>
+        <tr>
+          <td>State and effects</td>
+          <td>2</td>
+          <td>
+            React state, effects and hooks used in ways that cause extra renders
+            or stale values
+          </td>
+          <td>
+            <code>react-hooks/rules-of-hooks</code>,{" "}
+            <code>react/set-state-in-effect</code>, <code>react/purity</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Accessibility</td>
+          <td>1.5</td>
+          <td>Markup that keyboard and screen reader users cannot use</td>
+          <td>
+            <code>jsx-a11y/alt-text</code>, <code>jsx-a11y/no-autofocus</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Performance</td>
+          <td>1.5</td>
+          <td>Wasted renders, unoptimized images and blocking scripts</td>
+          <td>
+            <code>react/no-array-index-key</code>,{" "}
+            <code>nextjs/no-img-element</code>,{" "}
+            <code>nextjs/no-sync-scripts</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Architecture</td>
+          <td>1</td>
+          <td>How modules depend on each other</td>
+          <td>
+            <code>import/no-cycle</code>, <code>import/no-default-export</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Maintainability</td>
+          <td>1</td>
+          <td>Code that is harder to read and change than it needs to be</td>
+          <td>
+            <code>eslint/complexity</code>, <code>eslint/max-depth</code>,{" "}
+            <code>eslint/no-console</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Dead code</td>
+          <td>0.5</td>
+          <td>Code nothing uses</td>
+          <td>
+            <code>eslint/no-unused-vars</code>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    A pack sets a rule's category in its <code>meta</code>. A ruff code without
+    one is placed by its prefix: <code>S</code> is security, <code>F</code>,{" "}
+    <code>B</code>, <code>E</code>, <code>PLE</code>, <code>ASYNC</code>,{" "}
+    <code>BLE</code>, <code>TRY</code> and <code>RUF</code> are correctness,{" "}
+    <code>PERF</code> is performance, and <code>ARG</code> and <code>ERA</code>{" "}
+    are dead code. Any other rule without a category counts as maintainability.{" "}
+    <code>--category</code> limits the findings shown to some categories, while
+    the score still counts all of them.
+  </p>
+
+  <h2 id="output">6. Output formats and exit codes</h2>
+  <p>
+    Besides the pretty report and JSON, doctor writes SARIF for code scanning,
+    GitHub annotations, and markdown for a pull request comment. The markdown
+    starts with a hidden marker, so a sticky comment action can find its earlier
+    comment and update it:
+  </p>
+  <pre><code>{markdown}</code></pre>
+  <p>
+    To hold a project to a score, pass <code>--min-score</code>. The gate checks
+    the score on top of <code>--fail-on</code>:
+  </p>
+  <pre><code>{gate}</code></pre>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Exit code</th>
+          <th>Meaning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <code>0</code>
+          </td>
+          <td>
+            The gate passed, which locally, with no gate set, is every run that
+            finished.
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>1</code>
+          </td>
+          <td>
+            The gate failed: a finding at or above <code>--fail-on</code>, or a
+            score below <code>--min-score</code>.
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>2</code>
+          </td>
+          <td>
+            doctor could not score the project: a pack it cannot read or that
+            breaks the rules below, or an installed engine that failed.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    When a tool has no build for your platform, such as SwiftLint on Windows on
+    Arm, doctor skips it, marks the score as partial in every format, and the
+    gate still decides the exit code.
+  </p>
+
+  <h2 id="team-packs">7. Write a team pack</h2>
+  <p>
+    A pack in your repository can build on an official one, change levels and
+    add rules of its own. This one keeps everything in <code>rasp/strict</code>{" "}
+    and adds a regex rule that flags calls to an old API client:
+  </p>
+  <pre data-title="packs/team.json"><code>{teamPack}</code></pre>
+  <pre data-title="rasp.toml"><code>{teamConfig}</code></pre>
+  <pre><code>{teamRun}</code></pre>
+  <p>
+    The custom rule's findings count in the score like any other, in the
+    category its <code>meta</code> gives. Setting <code>[doctor] packs</code>{" "}
+    replaces the default list, so only the team pack and the{" "}
+    <code>rasp/strict</code> it extends apply. In a React project, add{" "}
+    <code>"rasp/react@^1"</code> to the list, or extend it from the team pack,
+    to keep its rules. Pack files can be JSON or YAML, and the{" "}
+    <code>$schema</code> line gives editors completion. To check a pack before
+    anyone runs it:
+  </p>
+  <pre><code>{teamValidate}</code></pre>
+  <p>
+    A pack names the packs it builds on as <code>scope/name@range</code>, and
+    doctor refuses a chain that loops back on itself. Here the pack{" "}
+    <code>acme/self</code> lists <code>"acme/self@^1"</code> in its own{" "}
+    <code>extends</code>:
+  </p>
+  <pre><code>{selfExtends}</code></pre>
+
+  <h2 id="trust">8. Why a pack cannot run code</h2>
+  <p>
+    Packs change the rules a project is held to, so rasp treats them as data
+    that can never do more than that:
+  </p>
+  <ul>
+    <li>
+      <strong>No field can carry a command.</strong> The{" "}
+      <a href="/schemas/doctor-pack-v1.json">pack schema</a> lists every field a
+      pack may have, and none of them is a command, script, module, download URL
+      or binary. rasp checks every pack against the schema built into the binary
+      before using it, and refuses one with anything extra:
+    </li>
+  </ul>
+  <pre><code>{runField}</code></pre>
+  <ul>
+    <li>
+      <strong>The official packs are built in.</strong> The version of each
+      official pack that matches a rasp release is compiled into the binary, so
+      the rules a release runs are fixed when it is built and reviewed with its
+      source.
+    </li>
+    <li>
+      <strong>Tools stay pinned.</strong> Which oxlint, ruff and SwiftLint
+      versions run, and where managed tools are downloaded from, is compiled
+      into rasp. A pack chooses rules and levels, never a different tool.
+    </li>
+    <li>
+      <strong>Published versions never change.</strong> The site publishes the
+      official packs under <code>/doctor/v1/</code>, and its build fails if a
+      version that is already published would change or disappear. A fix ships
+      as a new version.
+    </li>
+    <li>
+      <strong>The index is signed.</strong> <code>/doctor/v1/index.json</code>,
+      which lists every published version with its size and SHA-256, is signed
+      with an Ed25519 key whose public half is in the rasp repository.
+    </li>
+  </ul>
+
+  <h2 id="offline">9. Offline use</h2>
+  <p>
+    doctor never uses the network. Official packs come from the snapshot built
+    into the binary and your own packs from the repository, so it works on a
+    plane and in a locked-down CI runner, and a given rasp version always picks
+    the same official pack versions. A pack range the snapshot cannot satisfy,
+    or a pack from a URL, is an error rather than a download:
+  </p>
+  <pre><code>{noMatch}
+
+{urlPack}</code></pre>
+  <div class="callout">
+    <p>
+      Coming next: a lock file that pins the exact pack versions a project uses,
+      and <code>rasp doctor update</code>, which fetches newer official packs
+      from the signed index, checks the signature with a key compiled into rasp
+      and each pack against the hash the index lists, and updates the lock.
+      Until then, official packs change only when you upgrade rasp.
+    </p>
+  </div>
+
+  <h2 id="related">Related</h2>
+  <ul>
+    <li>
+      <a href="/docs/commands/doctor/">rasp doctor</a>
+    </li>
+    <li>
+      <a href="/docs/doctor/rules/">Doctor rules</a>
+    </li>
+    <li>
+      <a href="/docs/rules/">Native rules</a>
+    </li>
+    <li>
+      <a href="/docs/ci/">CI</a>
+    </li>
+  </ul>
+</Docs>

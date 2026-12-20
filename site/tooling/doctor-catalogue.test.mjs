@@ -4,6 +4,7 @@ import {
   byCategory,
   catalogue,
   latest,
+  oxlintDocs,
   ruleSlug,
 } from "../scripts/doctor-catalogue.mjs";
 import { readPacks } from "../scripts/doctor-packs.mjs";
@@ -135,6 +136,19 @@ describe("the doctor rules catalogue", () => {
     expect(rule("example/public-secret").message).toBe(
       "NEXT_PUBLIC_ variables are sent to the browser.",
     );
+  });
+
+  test("links oxlint rules to oxlint's docs when the pack gives no link", () => {
+    expect(rule("react/no-danger").docs).toBe(
+      "https://oxc.rs/docs/guide/usage/linter/rules/react/no-danger.html",
+    );
+    expect(oxlintDocs("jsx-a11y/alt-text")).toBe(
+      "https://oxc.rs/docs/guide/usage/linter/rules/jsx_a11y/alt-text.html",
+    );
+    expect(oxlintDocs("react-hooks/exhaustive-deps")).toBe(
+      "https://oxc.rs/docs/guide/usage/linter/rules/react/exhaustive-deps.html",
+    );
+    expect(rule("secrets").docs).toBeUndefined();
   });
 
   test("does not link a rule's page to itself", () => {

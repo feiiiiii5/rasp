@@ -20,10 +20,16 @@ const groups = byCategory(doctor.rules);
 const levels = (entry: (typeof doctor.rules)[number]) =>
   entry.settings
     .map(
-      (setting) =>
-        `${setting.level} in ${setting.pack}${setting.files ? ` for ${setting.files.join(", ")}` : ""}`,
+      (setting) => `${setting.level} in ${setting.pack}${scope(setting.files)}`,
     )
     .join(", ");
+function scope(files?: string[]) {
+  if (!files) return "";
+  return files.length === 1
+    ? ` for ${files[0]}`
+    : ` for ${files.length} file patterns`;
+}
+const article = (label: string) => (/^[aeiou]/i.test(label) ? "An" : "A");
 const nativeRule =
   rule?.engine === "rasp" &&
   reference.rules.some((native) => native.id === rule.id);
@@ -40,7 +46,7 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
     <p class="lead">
       {rule.hint ??
         rule.message ??
-        `A ${engineLabels[rule.engine]} that rasp doctor runs.`}
+        `${article(engineLabels[rule.engine])} ${engineLabels[rule.engine]} that rasp doctor runs.`}
     </p>
     <ul>
       <li>
@@ -108,6 +114,10 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
       <li>
         <a href="/docs/doctor/rules/">All doctor rules</a>
       </li>
+      <li>
+        <a href="/docs/doctor/">Project health</a>: how packs, levels and the
+        score fit together.
+      </li>
     </ul>
   </Docs>
 ) : (
@@ -140,7 +150,9 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
                 <th>Rule</th>
                 <th>Engine</th>
                 <th>Level</th>
-                <th>Why</th>
+                {group.rules.some((entry) => entry.hint ?? entry.message) && (
+                  <th>Why</th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -153,9 +165,9 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
                   </td>
                   <td>{engineLabels[entry.engine]}</td>
                   <td>{levels(entry)}</td>
-                  <td>
-                    {entry.hint ?? entry.message ?? "No hint in the pack"}
-                  </td>
+                  {group.rules.some((other) => other.hint ?? other.message) && (
+                    <td>{entry.hint ?? entry.message ?? ""}</td>
+                  )}
                 </tr>
               ))}
             </tbody>

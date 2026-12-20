@@ -12,6 +12,8 @@ export const pageTitles: Record<string, string> = {
   "/docs/monorepos/": "Monorepos: workspaces and affected-only checks",
   "/docs/deadcode/":
     "Find dead code in JavaScript, TypeScript, Python and Rust",
+  "/docs/doctor/":
+    "Project health: score a codebase with rasp doctor and rule packs",
   "/docs/agents/": "Coding agents: rasp hooks and MCP tools",
   "/docs/i18n/": "Translations: check, extract and translate locale files",
   "/docs/audit/": "Web audits: Lighthouse budgets and regressions in CI",

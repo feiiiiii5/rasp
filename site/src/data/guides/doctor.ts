@@ -138,7 +138,7 @@ const guide: CommandGuide = {
         { h3: "Your own packs" },
         "A pack in the repository can extend an official one, change levels and add custom regex rules. It must match the [pack schema](/schemas/doctor-pack-v1.json):",
         { code: teamPack, lang: "json", title: "packs/team.json" },
-        "Packs are applied in order: what a pack extends first, then the pack, then the next one, and `[doctor.rules]` last. A later setting for the same rule wins.",
+        "Packs are applied in order: what a pack extends first, then the pack, then the next one, and `[doctor.rules]` last. A later setting for the same rule wins. The [Project health](/docs/doctor/) guide walks through this, the score and the trust model with real output.",
         "`overrides` sets levels and options of native rules for the files that match its globs, like `[[overrides]]` in `rasp.toml`. `rasp/strict` uses it for its file budgets: `max-lines` warns at 800 lines, is an error at 500 in Rust files and is off for Markdown, JSON and text, and `debug-leftovers` is off in scripts and tests and in JavaScript, TypeScript and Python files, where oxlint and ruff already flag debug leftovers. `ignorePatterns` lists files no engine checks; the lists of every pack are combined.",
         {
           callout:
@@ -248,6 +248,7 @@ const guide: CommandGuide = {
     },
   ],
   related: [
+    { href: "/docs/doctor/", label: "Project health guide" },
     { href: "/docs/doctor/rules/", label: "Doctor rules" },
     { href: "/docs/commands/check/", label: "rasp check" },
     { href: "/docs/commands/lint/", label: "rasp lint" },

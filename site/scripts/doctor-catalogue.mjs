@@ -1,6 +1,14 @@
 import { compareVersions } from "./doctor-packs.mjs";
 
 const selfDocs = "https://rasp.pulkit.page/docs/doctor/rules/";
+const oxlintPlugins = { "react-hooks": "react", "react-perf": "react_perf" };
+
+export function oxlintDocs(id) {
+  const [plugin, rule] = id.split("/", 2);
+  if (!rule) return undefined;
+  const folder = (oxlintPlugins[plugin] ?? plugin).replaceAll("-", "_");
+  return `https://oxc.rs/docs/guide/usage/linter/rules/${folder}/${rule}.html`;
+}
 
 export function ruleSlug(id) {
   return id
@@ -118,6 +126,7 @@ export function catalogue(packs) {
       rule.message ??= entry.message;
       rule.files ??= entry.files;
       if (meta.docs && !meta.docs.startsWith(selfDocs)) rule.docs ??= meta.docs;
+      if (entry.engine === "oxlint") rule.docs ??= oxlintDocs(entry.id);
       rule.settings.push({
         pack: pack.name,
         version: pack.version,
