@@ -141,11 +141,8 @@ jobs:
 
   build:
     name: Build rasp.pulkit.page
-    needs: repositories
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -164,41 +161,159 @@ jobs:
         run: |
           npm ci --fetch-retries 4 --fetch-timeout 180000
           RASP_BIN="$GITHUB_WORKSPACE/target/debug/rasp" npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: site
+          path: site/dist
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: site-generated
+          path: site/src/generated
+          retention-days: 1
+
+  layout:
+    name: Layout audit (${{ matrix.shard }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: chromium
+            engines: --engine chromium
+            title: Audit the layout of every page in Chromium at 1440 and 390 wide, dark and light
+          - shard: webkit, firefox
+            key: webkit-firefox
+            engines: --engine webkit --engine firefox
+            browsers: webkit firefox
+            title: Audit the layout of every page in WebKit and Firefox at 390 light and 1440 dark
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+          package-manager-cache: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: 1.4.5
-      - name: Install the pinned WebKit and Firefox for the layout audit
+      - name: Install the site tooling
         working-directory: site
-        run: npx playwright-core install --with-deps webkit firefox
+        run: npm ci --fetch-retries 4 --fetch-timeout 180000
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: site
+          path: site/dist
+      - name: Install the pinned ${{ matrix.browsers }}
+        if: matrix.browsers
+        working-directory: site
+        run: npx playwright-core install --with-deps ${{ matrix.browsers }}
+      - if: matrix.browsers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: site-generated
+          path: site/src/generated
       - name: Test the site tooling
+        if: matrix.browsers
         working-directory: site
         run: npm test
-      - name: Audit the layout of every page in Chromium at 1440 and 390 wide, dark and light, and in WebKit and Firefox at 390 light and 1440 dark
+      - name: ${{ matrix.title }}
         working-directory: site
-        run: npm run audit -- --screenshots reports/layout
+        run: npm run audit -- ${{ matrix.engines }} --screenshots reports/layout
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: layout-screenshots
+          name: layout-screenshots-${{ matrix.key || matrix.shard }}
           path: site/reports/layout
           if-no-files-found: ignore
-      - name: Compare every page with main's screenshots
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+
+  layout-screenshots:
+    name: Layout screenshots
+    needs: layout
+    if: always() && needs.layout.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: layout-screenshots
+          pattern: layout-screenshots-*
+          delete-merged: true
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - if: github.event_name == 'pull_request'
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - if: github.event_name == 'pull_request'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+      - if: github.event_name == 'pull_request'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: layout-screenshots
+          path: site/reports/layout
+      - name: Compare every page with the base commit's screenshots
+        if: github.event_name == 'pull_request'
         continue-on-error: true
         timeout-minutes: 5
         working-directory: site
         env:
           GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          read -r run url < <(gh run list --repo "$GITHUB_REPOSITORY" --workflow site.yml --branch main --event push --status success --limit 1 --json databaseId,url --jq '.[0] | "\(.databaseId) \(.url)"')
-          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name layout-screenshots --dir reports/main-layout
-          npm run visual-diff -- --base reports/main-layout --head reports/layout --out reports/visual-diff --summary "$GITHUB_STEP_SUMMARY" --base-label "[main]($url)"
-      - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+          npm ci --fetch-retries 4 --fetch-timeout 180000
+          runs="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs"
+          run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow site.yml --commit "$BASE_SHA" --event push --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          if [ -n "$run" ] && gh run download "$run" --repo "$GITHUB_REPOSITORY" --name layout-screenshots --dir reports/base-layout; then
+            label="[base ${BASE_SHA::7}]($runs/$run)"
+          else
+            rm -rf reports/base-layout
+            run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow site.yml --branch main --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" --name layout-screenshots --dir reports/base-layout
+            label="[latest main]($runs/$run) (base ${BASE_SHA::7} has no screenshots yet)"
+          fi
+          npm run visual-diff -- --base reports/base-layout --head reports/layout --out reports/visual-diff --summary "$GITHUB_STEP_SUMMARY" --base-label "$label"
+      - if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: visual-diff
           path: site/reports/visual-diff
           if-no-files-found: ignore
+
+  lighthouse:
+    name: Lighthouse
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+      - name: Install the site tooling
+        working-directory: site
+        run: npm ci --fetch-retries 4 --fetch-timeout 180000
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: site
+          path: site/dist
       - name: Audit every page with Lighthouse on mobile and desktop
         working-directory: site
         run: npm run lighthouse -- --min-score 100 --min-performance 99
@@ -208,21 +323,31 @@ jobs:
           name: lighthouse
           path: site/reports/lighthouse
           if-no-files-found: ignore
+
+  pages:
+    name: GitHub Pages artifact
+    if: github.event_name != 'pull_request'
+    needs: [repositories, build, layout, lighthouse]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: site
+          path: site/dist
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: repositories
           path: site/dist
-      - if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
-      - if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: site/dist
 
   deploy:
     name: Deploy to GitHub Pages
     if: github.event_name != 'pull_request'
-    needs: build
+    needs: pages
     runs-on: ubuntu-latest
     permissions:
       pages: write
