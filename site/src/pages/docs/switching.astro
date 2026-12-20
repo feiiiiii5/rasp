@@ -85,7 +85,7 @@ const sections: Section[] = [
       },
       "On the Python package, the imported `line-length` keeps a 100-character line that Black accepted, and the imported rule groups find nothing new:",
       {
-        code: "$ rasp fmt --check\n✓ 0 files need formatting\nScanned 5 files in 92ms\n\n$ rasp lint\nAll checks passed!",
+        code: "$ rasp fmt --check\n✓ 0 files need formatting\nScanned 5 files in 86ms\n\n$ rasp lint\n✓ no problems\nLinted 3 files in 96ms",
       },
       "Repeat until rasp agrees with the old tools on everything you care about. What does not carry over is listed in [What carries over](#what-carries-over).",
     ],
@@ -139,11 +139,11 @@ const sections: Section[] = [
       },
       "Then commit as usual. The `no-debugger` rule imported in step 2 blocks a commit with a `debugger` statement:",
       {
-        code: '$ git commit -m "add cart"\nrasp hooks pre-commit\n> rasp lint --fix {staged_files}\n\n  x eslint(no-debugger): `debugger` statement is not allowed\n   ,-[src/cart.ts:2:3]\n 1 | export function total(items: number[]): number {\n 2 |   debugger;\n   :   ^^^^^^^^^\n 3 |   return items.reduce((a, b) => a + b, 0)\n   `----\n  help: Remove the debugger statement\n\nFound 0 warnings and 1 error.\nFinished in 34ms on 1 file with 96 rules using 14 threads.\n  fail rasp lint --fix {staged_files} exit 1, 108ms\n  stop rasp fmt {staged_files} (not run after a failure)\nRan 1 command in 108ms',
+        code: '$ git commit -m "add cart"\nrasp hooks pre-commit\n> rasp lint --fix {staged_files}\nsrc/cart.ts\n       2:3  error  `debugger` statement is not allowed: Remove the debugger statement  oxlint/eslint/no-debugger\n\n✗ 1 error and 0 warnings in 1 file\nLinted 1 file in 114ms\n  fail rasp lint --fix {staged_files} exit 1, 196ms\n  stop rasp fmt {staged_files} (not run after a failure)\nRan 1 command in 196ms',
       },
       "Fix it and commit again. The hook formats the staged file and stages the result:",
       {
-        code: '$ git commit -m "add cart"\nrasp hooks pre-commit\n> rasp lint --fix {staged_files}\nFound 0 warnings and 0 errors.\nFinished in 38ms on 1 file with 96 rules using 14 threads.\n> rasp fmt {staged_files}\nformatted src/cart.ts  +1 -1\n✓ formatted 1 file\nScanned 1 file in 3ms\n  pass rasp lint --fix {staged_files} 117ms\n  pass rasp fmt {staged_files} 101ms\n  restaged 1 fixed file\nRan 2 commands in 243ms\n[main ecb7e8c] add cart\n 1 file changed, 3 insertions(+)\n create mode 100644 src/cart.ts',
+        code: '$ git commit -m "add cart"\nrasp hooks pre-commit\n> rasp lint --fix {staged_files}\n✓ no problems\nLinted 1 file in 97ms\n> rasp fmt {staged_files}\nformatted src/cart.ts  +1 -1\n✓ formatted 1 file\nScanned 1 file in 1ms\n  pass rasp lint --fix {staged_files} 113ms\n  pass rasp fmt {staged_files} 26ms\n  restaged 1 fixed file\nRan 2 commands in 145ms\n[main f1f1ec8] add cart\n 1 file changed, 3 insertions(+)\n create mode 100644 src/cart.ts',
       },
     ],
   },

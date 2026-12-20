@@ -173,13 +173,13 @@ const guide: CommandGuide = {
           options: [
             {
               flag: "--output-format <FORMAT>",
-              text: "The output format for every linter. ruff gets it as `--output-format` and oxlint as `--format`, with `concise` and `unix`, and `full` and `default`, translated between them. `json`, `github`, `sarif`, `junit` and `gitlab` map to rasp's formats of the same name, and `concise` to rasp's compact format. When more than one linter has files to lint, the output is one rasp report with every finding; with ruff alone, the output is ruff's own.",
+              text: "The output format for every linter. ruff gets it as `--output-format` and oxlint as `--format`, with `concise` and `unix`, and `full` and `default`, translated between them. `json`, `github`, `sarif`, `junit` and `gitlab` map to rasp's formats of the same name, and `concise` to rasp's compact format. With ruff alone, the output is ruff's own, as the standalone tool prints it; when other linters also have files to lint, it is one rasp report with every finding.",
               default:
-                "`full` for ruff, and rasp's pretty format for the official tools, or `github` inside GitHub Actions",
+                "rasp's pretty format for every linter, or `github` inside GitHub Actions",
             },
             {
               flag: "-f, --format <FORMAT>",
-              text: "The same as `--output-format`, spelled the way oxlint spells it, such as `github`, `json` or `unix`. When more than one linter has files to lint, the output is one rasp report; with oxlint alone, the output is oxlint's own.",
+              text: "The same as `--output-format`, spelled the way oxlint spells it, such as `github`, `json` or `unix`. With oxlint alone, the output is oxlint's own; when other linters also have files to lint, it is one rasp report.",
             },
             {
               flag: "-o, --output-file <FILE>",
@@ -292,7 +292,7 @@ const guide: CommandGuide = {
         {
           code: "Dockerfile:1:1: error [hadolint/DL3006] Always tag the version of an image explicitly\nREADME.md:3:5: error [links/missing-file] File not found. Check if file exists and path is correct: setup.md\nREADME.md:3:27: error [links/missing-fragment] Cannot find fragment: README.md#intro",
         },
-        "When ruff or oxlint also have files to lint, their findings join the same report, with one summary and one timing line for every linter. A project with only Python or only JavaScript and TypeScript files gets ruff's or oxlint's own output, exactly as the standalone tool prints it.",
+        "ruff's and oxlint's findings join the same report, with one summary and one timing line for every linter, even when one of them has all the files. To get ruff's or oxlint's own output, exactly as the standalone tool prints it, pass its format flag, such as `--output-format full` for ruff or `--format default` for oxlint, in a project where it is the only linter with files.",
         "Each finding keeps its tool's severity: the tool's errors are rasp errors and its lower levels are rasp warnings. ShellCheck, hadolint, mago and RuboCop also count their `warning` level as an error, PMD counts priorities 1 and 2 as errors, and actionlint, go vet, ktlint, buf and lychee findings are always errors.",
         {
           table: {

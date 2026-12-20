@@ -247,9 +247,22 @@ fn canonical(text: String, unordered: bool) -> String {
     lines.join("\n")
 }
 
+fn in_ruff_format<'a>(rasp_args: &[&'a str]) -> Vec<&'a str> {
+    let chooses_format = rasp_args
+        .iter()
+        .any(|arg| *arg == "--output-format" || arg.starts_with("--output-format="));
+    match rasp_args.split_first() {
+        Some((&"lint", rest)) if !chooses_format => ["lint", "--output-format", "full"]
+            .into_iter()
+            .chain(rest.iter().copied())
+            .collect(),
+        _ => rasp_args.to_vec(),
+    }
+}
+
 fn compare(root: &Path, ruff_args: &[&str], rasp_args: &[&str], stdin: Option<&str>) {
     let expected = run(&ruff(), root, ruff_args, stdin);
-    let actual = run(&rasp_bin(), root, rasp_args, stdin);
+    let actual = run(&rasp_bin(), root, &in_ruff_format(rasp_args), stdin);
     let unordered = stdin.is_none() && ruff_args.contains(&"--diff");
     assert_eq!(
         canonical(normalize(&actual.stdout, root), unordered),
@@ -321,7 +334,7 @@ fn mutate(ruff_args: &[&str], rasp_args: &[&str]) {
     let expected = project();
     let actual = project();
     let ruff_out = run(&ruff(), expected.path(), ruff_args, None);
-    let rasp_out = run(&rasp_bin(), actual.path(), rasp_args, None);
+    let rasp_out = run(&rasp_bin(), actual.path(), &in_ruff_format(rasp_args), None);
     assert_eq!(
         normalize(&rasp_out.stdout, actual.path()),
         normalize(&tool_paths::forward(&ruff_out.stdout), expected.path()),

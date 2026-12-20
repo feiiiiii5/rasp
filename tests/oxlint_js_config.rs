@@ -77,7 +77,7 @@ fn a_typescript_config_turns_rules_on() {
     let (_dir, root) = project(&[("oxlint.config.ts", CONFIG), ("index.ts", SOURCE)]);
     let output = rasp(&root, &["lint", "index.ts"], None, None);
     let text = printed(&output);
-    assert!(text.contains("eslint(eqeqeq)"), "{text}");
+    assert!(text.contains("oxlint/eslint/eqeqeq"), "{text}");
     assert!(!text.contains("JS runtime not available"), "{text}");
     assert_eq!(output.status.code(), Some(1), "{text}");
 }
@@ -139,7 +139,7 @@ fn an_evaluated_config_is_cached_until_it_changes() {
             Some(cache.path()),
         );
         let text = printed(&output);
-        assert!(text.contains("eslint(eqeqeq)"), "{text}");
+        assert!(text.contains("oxlint/eslint/eqeqeq"), "{text}");
     };
     lint();
     assert_eq!(count(), 1);
@@ -161,7 +161,7 @@ fn lint_reports_eqeqeq(root: &Path, cache: &Path) -> bool {
     let output = rasp(root, &["lint", "index.ts"], None, Some(cache));
     let text = printed(&output);
     assert!(!text.contains("Failed"), "{text}");
-    text.contains("eslint(eqeqeq)")
+    text.contains("oxlint/eslint/eqeqeq")
 }
 
 #[test]

@@ -296,7 +296,7 @@ fn a_typescript_app_moves_from_prettier_eslint_husky_and_lint_staged() {
         "export function total(items: number[]): number {\n  debugger;\n  return items.reduce((a, b) => a + b, 0)\n}\n",
     );
     let blocked = app.commit("add cart", 1);
-    assert!(blocked.contains("eslint(no-debugger)"), "{blocked}");
+    assert!(blocked.contains("oxlint/eslint/no-debugger"), "{blocked}");
     assert!(blocked.contains("fail rasp lint --fix"), "{blocked}");
     assert_eq!(app.head(), before, "the blocked commit landed");
 

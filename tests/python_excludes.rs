@@ -100,7 +100,7 @@ fn fmt_skips_python_that_rasp_excludes() {
 #[test]
 fn lint_skips_python_that_rasp_excludes() {
     let dir = project();
-    let (text, code) = rasp(dir.path(), &["lint"]);
+    let (text, code) = rasp(dir.path(), &["lint", "--output-format", "full"]);
     assert_eq!(code, Some(1), "{text}");
     assert_only_kept(&text);
 }

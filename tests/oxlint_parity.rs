@@ -349,12 +349,15 @@ fn compare_in(args: &[&str], build: fn() -> tempfile::TempDir) {
     let expected_dir = build();
     let actual_dir = build();
     let expected = run(&oxlint(), &["--threads", "1"], args, expected_dir.path());
-    let actual = run(
-        &rasp_bin(),
-        &["lint", "--threads", "1"],
-        args,
-        actual_dir.path(),
-    );
+    let chooses_format = args
+        .iter()
+        .any(|arg| matches!(*arg, "-f" | "--format") || arg.starts_with("--format="));
+    let prefix: &[&str] = if chooses_format {
+        &["lint", "--threads", "1"]
+    } else {
+        &["lint", "--threads", "1", "--format", "default"]
+    };
+    let actual = run(&rasp_bin(), prefix, args, actual_dir.path());
     let label = args.join(" ");
     assert_eq!(
         normalize(&actual.stdout, actual_dir.path()),
