@@ -149,6 +149,8 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo build --locked
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
@@ -207,8 +209,6 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
-      - run: echo "Deployed ${{ steps.deployment.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+      - run: echo "Deployed to GitHub Pages. rasp.pulkit.page is served by the Cloudflare Worker rasp-site; deploy this run's github-pages artifact there with wrangler." >> "$GITHUB_STEP_SUMMARY"

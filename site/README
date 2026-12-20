@@ -1,1 +1,3 @@
-Deploy: push to main; .github/workflows/site.yml builds the site and publishes it to GitHub Pages at rasp.pulkit.page.
+Build: .github/workflows/site.yml builds the site on every push to main and after each release, with the signed apt, rpm, apk and pacman repositories of the latest release, and uploads it as the run's github-pages artifact.
+
+Deploy: rasp.pulkit.page is served by the Cloudflare Worker rasp-site. Deploy a site.yml run's github-pages artifact to it with wrangler; after a release, use a run that started after the Release workflow finished. The run's own GitHub Pages deploy does not change what the domain serves.

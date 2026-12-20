@@ -63,7 +63,7 @@ Both repositories also have an `update.yml` workflow on a schedule, but GitHub r
 
 ## 8. Deploy the site
 
-The site carries the signed apt, rpm, apk and pacman repositories, built from the latest release. Only a `site.yml` run that started after the Release workflow finished picks up the new version: the run for the release commit itself starts before the tag exists. The domain is served by a Cloudflare Worker, so deploy the `github-pages` artifact of such a run (for example the one for the pin PR's merge commit) to the Worker with `wrangler deploy`. `site.yml`'s own GitHub Pages deploy does not change what the domain serves.
+The site carries the signed apt, rpm, apk and pacman repositories, built from the latest release. Only a `site.yml` run that started after the Release workflow finished picks up the new version: the run for the release commit itself starts before the tag exists. The domain is served by the Cloudflare Worker `rasp-site`, so deploy the `github-pages` artifact of such a run (for example the one for the pin PR's merge commit) to the Worker with `wrangler deploy`. `site.yml`'s own GitHub Pages deploy does not change what the domain serves.
 
 Check that the repositories serve the new version:
 
