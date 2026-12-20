@@ -1,0 +1,80 @@
+{
+  "$schema": "https://rasp.pulkit.page/schemas/doctor-pack-v1.json",
+  "schemaVersion": 1,
+  "minRasp": "0.2.0",
+  "name": "example/strict",
+  "version": "1.1.0",
+  "description": "A synthetic strict pack used to test the rules catalogue.",
+  "oxlint": {
+    "plugins": ["react"],
+    "rules": {
+      "eslint/no-debugger": "error",
+      "react/no-danger": [
+        "error",
+        {
+          "customComponentNames": ["Html"]
+        }
+      ],
+      "eslint/max-depth": {
+        "level": "warn",
+        "max": 4
+      }
+    }
+  },
+  "native": {
+    "secrets": "error"
+  },
+  "deadcode": {
+    "exports": "warn"
+  },
+  "ruff": {
+    "select": ["B"],
+    "levels": {
+      "B006": "error"
+    }
+  },
+  "swiftlint": {
+    "opt_in_rules": ["force_unwrapping"],
+    "rules": {
+      "function_body_length": {
+        "warning": 40,
+        "error": 80
+      }
+    },
+    "custom_rules": {
+      "no_print": {
+        "regex": "\\bprint\\(",
+        "message": "Use a logger instead of print.",
+        "severity": "warning"
+      }
+    }
+  },
+  "custom": [
+    {
+      "id": "example/public-secret",
+      "pattern": "NEXT_PUBLIC_[A-Z_]*(SECRET|TOKEN)",
+      "message": "NEXT_PUBLIC_ variables are sent to the browser.",
+      "files": [".env*"],
+      "level": "error"
+    }
+  ],
+  "meta": {
+    "eslint/no-debugger": {
+      "category": "correctness",
+      "hint": "Remove debugger statements before you commit.",
+      "docs": "https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-debugger.html"
+    },
+    "react/no-danger": {
+      "category": "security",
+      "hint": "Render text, or sanitize the HTML first."
+    },
+    "secrets": {
+      "category": "security",
+      "hint": "Move the secret to an environment variable."
+    },
+    "example/public-secret": {
+      "category": "security",
+      "docs": "https://rasp.pulkit.page/docs/doctor/rules/example-public-secret/"
+    }
+  }
+}

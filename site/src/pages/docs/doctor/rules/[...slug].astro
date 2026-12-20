@@ -1,0 +1,163 @@
+---
+import Docs from "../../../../layouts/Docs.astro";
+import { byCategory } from "../../../../../scripts/doctor-catalogue.mjs";
+import { categoryLabels, doctor, engineLabels } from "../../../../data/doctor";
+import { reference } from "../../../../data/site";
+
+export function getStaticPaths() {
+  if (!doctor.rules.length) return [];
+  return [
+    { params: { slug: undefined }, props: { rule: undefined } },
+    ...doctor.rules.map((rule) => ({
+      params: { slug: rule.slug },
+      props: { rule },
+    })),
+  ];
+}
+
+const { rule } = Astro.props;
+const groups = byCategory(doctor.rules);
+const levels = (entry: (typeof doctor.rules)[number]) =>
+  entry.settings
+    .map((setting) => `${setting.level} in ${setting.pack}`)
+    .join(", ");
+const nativeRule =
+  rule?.engine === "rasp" &&
+  reference.rules.some((native) => native.id === rule.id);
+const json = (value: unknown) => JSON.stringify(value, null, 2);
+---
+
+{rule ? (
+  <Docs
+    title={rule.id}
+    seoTitle={`rasp doctor ${rule.id} rule`}
+    description={`${rule.hint ?? rule.message ?? `The ${rule.id} rule`}. Which rasp doctor packs turn on ${rule.id}, at what level and with which options.`}
+  >
+    <h1 class="rule-id">{rule.id}</h1>
+    <p class="lead">
+      {rule.hint ??
+        rule.message ??
+        `A ${engineLabels[rule.engine]} that rasp doctor runs.`}
+    </p>
+    <ul>
+      <li>
+        Category:{" "}
+        {categoryLabels[rule.category ?? "uncategorized"] ?? rule.category}
+      </li>
+      <li>Engine: {engineLabels[rule.engine]}</li>
+      {rule.message && rule.hint && <li>Message: {rule.message}</li>}
+      {rule.files && (
+        <li>
+          Files: <code>{rule.files.join(", ")}</code>
+        </li>
+      )}
+    </ul>
+    <h2 id="packs">Packs that set it</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Pack</th>
+            <th>Version</th>
+            <th>Level</th>
+            <th>Options</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rule.settings.map((setting) => (
+            <tr>
+              <td>{setting.pack}</td>
+              <td>{setting.version}</td>
+              <td>{setting.level}</td>
+              <td>
+                {setting.options ? (
+                  <pre tabindex="0"><code>{json(setting.options)}</code></pre>
+                ) : (
+                  "none"
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h2 id="related">Related</h2>
+    <ul>
+      {nativeRule && (
+        <li>
+          <a href={`/docs/rules/${rule.id}/`}>{rule.id}</a>: what the rule flags
+          and how to fix it.
+        </li>
+      )}
+      {rule.docs && (
+        <li>
+          <a href={rule.docs}>Upstream documentation</a> for {rule.id}.
+        </li>
+      )}
+      <li>
+        <a href="/docs/doctor/rules/">All doctor rules</a>
+      </li>
+    </ul>
+  </Docs>
+) : (
+  <Docs
+    title="Doctor rules"
+    description={`The ${doctor.rules.length} rules the rasp doctor packs turn on, by category, with the level each pack sets.`}
+  >
+    <h1>Doctor rules</h1>
+    <p class="lead">
+      The {doctor.rules.length} rules that the latest version of each rasp
+      doctor pack turns on, by category, with the level each pack sets.
+    </p>
+    <ul>
+      {doctor.packs.map((pack) => (
+        <li>
+          <code>{pack.name}</code> {pack.version}
+          {pack.description && `: ${pack.description}`}
+        </li>
+      ))}
+    </ul>
+    {groups.map((group) => (
+      <>
+        <h2 id={group.category}>
+          {categoryLabels[group.category] ?? group.category}
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rule</th>
+                <th>Engine</th>
+                <th>Level</th>
+                <th>Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              {group.rules.map((entry) => (
+                <tr>
+                  <td>
+                    <a href={`/docs/doctor/rules/${entry.slug}/`}>
+                      <code>{entry.id}</code>
+                    </a>
+                  </td>
+                  <td>{engineLabels[entry.engine]}</td>
+                  <td>{levels(entry)}</td>
+                  <td>
+                    {entry.hint ?? entry.message ?? "No hint in the pack"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ))}
+  </Docs>
+)}
+
+<style>
+  .rule-id {
+    font-family: var(--mono);
+    overflow-wrap: anywhere;
+  }
+</style>

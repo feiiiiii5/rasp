@@ -1,0 +1,12 @@
+{
+  "$schema": "https://rasp.pulkit.page/schemas/doctor-pack-v1.json",
+  "schemaVersion": 1,
+  "minRasp": "0.2.0",
+  "name": "example/strict",
+  "version": "1.0.0",
+  "oxlint": {
+    "rules": {
+      "eslint/no-debugger": "warn"
+    }
+  }
+}

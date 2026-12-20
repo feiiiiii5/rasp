@@ -1,0 +1,45 @@
+{
+  "$schema": "https://rasp.pulkit.page/schemas/doctor-pack-v1.json",
+  "schemaVersion": 1,
+  "minRasp": "0.2.0",
+  "name": "example/next",
+  "version": "1.0.0",
+  "extends": ["example/strict@^1"],
+  "when": {
+    "any": [
+      {
+        "dependency": "next"
+      },
+      {
+        "file": "next.config.*"
+      }
+    ]
+  },
+  "oxlint": {
+    "plugins": ["nextjs"],
+    "rules": {
+      "nextjs/no-img-element": "error",
+      "eslint/no-debugger": "warn"
+    }
+  },
+  "patterns": [
+    {
+      "id": "example/server-action-guard",
+      "language": "tsx",
+      "category": "security",
+      "level": "error",
+      "message": "Server Action does not call an auth guard.",
+      "hint": "Call an auth guard first; Server Actions are public POST endpoints.",
+      "rule": {
+        "semantic": "server-action"
+      },
+      "files": ["app/**/*.tsx"]
+    }
+  ],
+  "meta": {
+    "nextjs/no-img-element": {
+      "category": "performance",
+      "hint": "Use next/image for sizing and lazy loading."
+    }
+  }
+}
