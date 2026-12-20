@@ -197,10 +197,14 @@ fn lint_ends_with_the_incomplete_line_after_other_engines() {
     let dir = scripts();
     std::fs::write(dir.path().join("index.js"), "export const x = 1;\n").unwrap();
     let (stdout, _) = offline(dir.path(), &["lint"]);
+    let lines: Vec<&str> = stdout.trim_end().lines().collect();
     assert!(
-        stdout
-            .trim_end()
-            .ends_with(&format!("✗ lint incomplete: {MISSING}")),
+        lines.last().is_some_and(|line| line.starts_with("Linted ")),
+        "{stdout}"
+    );
+    assert_eq!(
+        lines.iter().rev().nth(1).copied(),
+        Some(format!("✗ incomplete: {MISSING}").as_str()),
         "{stdout}"
     );
 }

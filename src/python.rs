@@ -48,6 +48,10 @@ impl Mode {
 }
 
 #[derive(Debug)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent facts about one ruff command line"
+)]
 pub(crate) struct Invocation {
     args: Args,
     mode: Mode,
@@ -59,6 +63,7 @@ pub(crate) struct Invocation {
     pub(crate) files: Vec<PathBuf>,
     pub(crate) stdin: bool,
     pub(crate) range: Option<String>,
+    pub(crate) standalone: bool,
 }
 
 pub(crate) fn is_python(path: &Path) -> bool {
@@ -209,6 +214,7 @@ pub(crate) fn flag_takes_value(flag: &str) -> Option<bool> {
     let long = flag.strip_prefix("--");
     check
         .get_arguments()
+        .chain(CHECK_COMMAND.get_arguments())
         .find(|arg| match (long, short) {
             (Some(long), _) => {
                 arg.get_long() == Some(long)
@@ -530,6 +536,11 @@ pub(crate) fn parse(
     let check = mode == Mode::Format && flag("check");
     let diff = flag("diff");
     let range = (mode == Mode::Format && explicit("range")).then(String::new);
+    let standalone = mode == Mode::Check
+        && (["show_files", "show_settings", "statistics", "watch"]
+            .into_iter()
+            .any(flag)
+            || explicit("add_noqa"));
     let writes = !stdin
         && !diff
         && match mode {
@@ -559,6 +570,7 @@ pub(crate) fn parse(
         files,
         stdin,
         range,
+        standalone,
     })
 }
 

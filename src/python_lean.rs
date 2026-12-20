@@ -18,6 +18,7 @@ pub(crate) struct Invocation {
     pub(crate) files: Vec<PathBuf>,
     pub(crate) stdin: bool,
     pub(crate) range: Option<String>,
+    pub(crate) standalone: bool,
 }
 
 pub(crate) struct Formattable {
@@ -82,6 +83,7 @@ pub(crate) fn parse(
             .collect(),
         stdin: false,
         range: None,
+        standalone: false,
     })
 }
 

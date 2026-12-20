@@ -73,51 +73,81 @@ fn rules(report: &Value) -> Vec<(String, String)> {
         .collect()
 }
 
-#[test]
-fn output_format_json_merges_ruff_and_official_tools_into_one_report() {
-    let dir = mixed();
-    let output = lint(dir.path(), &["--output-format", "json", "."]);
-    assert_eq!(output.status.code(), Some(1));
-    let report = one_document(&output);
-    let found = rules(&report);
-    assert!(
-        found.contains(&("ruff/F401".to_owned(), "app.py".to_owned())),
-        "{found:?}"
-    );
-    assert!(
-        found
-            .iter()
-            .any(|(rule, path)| rule.starts_with("links/") && path == "README.md"),
-        "{found:?}"
-    );
-    assert!(found.iter().all(|(_, path)| path != "web.js"), "{found:?}");
-    let errors = report["diagnostics"]
-        .as_array()
-        .unwrap()
+fn has(found: &[(String, String)], rule: &str, path: &str) -> bool {
+    found
         .iter()
-        .filter(|d| d["severity"] == "error")
-        .count();
-    assert_eq!(report["summary"]["errors"], errors);
-    assert_eq!(report["summary"]["complete"], true);
-    assert_eq!(report["filesChecked"], 2);
+        .any(|(found_rule, found_path)| found_rule.starts_with(rule) && found_path == path)
 }
 
 #[test]
-fn format_json_merges_oxlint_and_official_tools_into_one_report() {
-    let dir = mixed();
-    let output = lint(dir.path(), &["--format=json", "."]);
-    let report = one_document(&output);
-    let found = rules(&report);
-    assert!(found.iter().any(|(_, path)| path == "web.js"), "{found:?}");
-    assert!(
-        found
+fn either_format_flag_merges_every_engine_into_one_report() {
+    for args in [
+        &["--output-format", "json", "."][..],
+        &["--format=json", "."],
+        &["-f", "json", "."],
+    ] {
+        let dir = mixed();
+        let output = lint(dir.path(), args);
+        assert_eq!(output.status.code(), Some(1), "{args:?}");
+        let report = one_document(&output);
+        let found = rules(&report);
+        assert!(has(&found, "ruff/F401", "app.py"), "{args:?} {found:?}");
+        assert!(has(&found, "oxlint/", "web.js"), "{args:?} {found:?}");
+        assert!(has(&found, "links/", "README.md"), "{args:?} {found:?}");
+        let errors = report["diagnostics"]
+            .as_array()
+            .unwrap()
             .iter()
-            .any(|(rule, path)| rule.starts_with("links/") && path == "README.md"),
-        "{found:?}"
+            .filter(|d| d["severity"] == "error")
+            .count();
+        assert_eq!(report["summary"]["errors"], errors, "{args:?}");
+        assert_eq!(report["summary"]["complete"], true, "{args:?}");
+        assert_eq!(report["filesChecked"], 3, "{args:?}");
+    }
+}
+
+#[test]
+fn an_oxlint_only_flag_reaches_oxlint_and_ruff_still_runs() {
+    let dir = mixed();
+    let output = lint(
+        dir.path(),
+        &["--format", "json", "-A", "no-unused-vars", "."],
     );
-    assert!(
-        found.iter().all(|(rule, _)| !rule.starts_with("ruff/")),
-        "{found:?}"
+    let found = rules(&one_document(&output));
+    assert!(has(&found, "ruff/F401", "app.py"), "{found:?}");
+    assert!(!has(&found, "oxlint/", "web.js"), "{found:?}");
+}
+
+#[test]
+fn a_ruff_only_flag_reaches_ruff_and_oxlint_still_runs() {
+    let dir = mixed();
+    let output = lint(dir.path(), &["--format", "json", "--ignore", "F401", "."]);
+    let found = rules(&one_document(&output));
+    assert!(!has(&found, "ruff/", "app.py"), "{found:?}");
+    assert!(has(&found, "oxlint/", "web.js"), "{found:?}");
+}
+
+#[test]
+fn a_flag_value_one_engine_rejects_fails_instead_of_skipping_it() {
+    let dir = mixed();
+    let output = lint(dir.path(), &["--select", "NOPE999", "."]);
+    assert_eq!(output.status.code(), Some(2));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("NOPE999"), "{stderr}");
+}
+
+#[test]
+fn a_flag_for_an_engine_without_files_is_ignored() {
+    let dir = project(&[("web.js", "const unused = 1;\n")]);
+    let output = lint(
+        dir.path(),
+        &["--format", "json", "--select", "NOPE999", "."],
+    );
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
     );
 }
 
@@ -140,4 +170,16 @@ fn python_alone_keeps_ruff_json() {
     let items = items.as_array().unwrap();
     assert_eq!(items.len(), 1);
     assert_eq!(items[0]["code"], "F401");
+}
+
+#[test]
+fn a_ruff_only_flag_beside_a_script_path_still_lints_the_script() {
+    let dir = project(&[("a.js", "debugger;\n")]);
+    let output = lint(dir.path(), &["--force-exclude", "a.js"]);
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        text.contains("no-debugger"),
+        "{text}{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }

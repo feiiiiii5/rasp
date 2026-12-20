@@ -15,7 +15,7 @@ const guide: CommandGuide = {
             "Python files (`.py`, `.pyi`, `.ipynb`, and scripts without an extension whose shebang runs Python) go to ruff 0.17.7, which runs inside rasp and prints its own report. A file you name that is not Python, such as `action.yml` or `notes.txt`, is never sent to ruff.",
           ],
         },
-        "Your arguments are parsed by both ruff's and oxlint's command line parsers. A flag only ruff knows, such as `--output-format` or `--select`, runs ruff alone. A flag only oxlint knows, such as `-D`, `-A` or `--max-warnings`, runs oxlint alone. Flags both know, such as `--fix` or a list of paths, run both. The official tools run in every case. `rasp lint --help` lists ruff's flags, which pass straight through, with rasp's own `--staged`, `--changed`, `--affected`, `--explain` and `--online`. In a directory with only JavaScript or TypeScript files it prints oxlint's help instead.",
+        "Your arguments are parsed by both ruff's and oxlint's command line parsers. A flag only ruff knows, such as `--select` or `--force-exclude`, goes to ruff alone, and oxlint still runs as usual. A flag only oxlint knows, such as `-D`, `-A` or `--max-warnings`, goes to oxlint alone, and ruff still runs. Flags both know, such as `--fix` or a list of paths, go to both. When the linter that owns a flag rejects it and has files to lint, the run stops with that linter's error instead of skipping it. The official tools run in every case. `rasp lint --help` lists ruff's flags, which pass straight through, with rasp's own `--staged`, `--changed`, `--affected`, `--explain` and `--online`. In a directory with only JavaScript or TypeScript files it prints oxlint's help instead.",
         "Each linter finds its own config the way it does on its own: `ruff.toml`, `.ruff.toml` and `pyproject.toml` for ruff, `.oxlintrc.json` (nested configs included) for oxlint, and each tool's file for the rest, such as `.shellcheckrc`, `.hadolint.yaml` or `.swiftlint.yml`. An `oxlint.config.ts` or `oxlint.config.mts` is run with the Node.js 22.18 or newer, Bun or Deno already on your PATH, which needs the packages it imports installed. With Node or Deno, rasp caches the result until the config, any file it imported (local or in `node_modules`) or a lockfile next to it or above it changes; files the config reads with `fs`, environment variables and packages relinked without a lockfile change do not refresh it, so run `rasp cache clean` after those. With Bun it runs the config every time. When no runtime can load the config, rasp fails the run and names the file. Directives in code keep working: `# noqa`, `eslint-disable` and `oxlint-disable`, `# shellcheck disable=` and the rest.",
         "Findings of shellcheck, hadolint, ktlint, actionlint and lychee are kept in rasp's result cache, so a repeat run only starts those tools for files that changed, or whose config, tool version or linked files changed. Online link checks are never cached. [rasp cache](/docs/commands/cache/#what-rasp-lint-caches) lists what each result depends on; `RASP_NO_CACHE=1` runs every linter from scratch.",
         { h3: "Languages and linters" },
@@ -173,13 +173,13 @@ const guide: CommandGuide = {
           options: [
             {
               flag: "--output-format <FORMAT>",
-              text: "ruff's output format, and the format of the official tools' findings. `json`, `github`, `sarif`, `junit` and `gitlab` map to rasp's formats of the same name, and `concise` to rasp's compact format. Runs ruff alone among the compiled linters. When ruff and the official tools both have files to lint, `json`, `sarif`, `junit` and `gitlab` print one rasp report with every finding, ruff's included, so the output stays one document; with ruff alone, the output is ruff's own.",
+              text: "The output format for every linter. ruff gets it as `--output-format` and oxlint as `--format`, with `concise` and `unix`, and `full` and `default`, translated between them. `json`, `github`, `sarif`, `junit` and `gitlab` map to rasp's formats of the same name, and `concise` to rasp's compact format. When more than one linter has files to lint, the output is one rasp report with every finding; with ruff alone, the output is ruff's own.",
               default:
                 "`full` for ruff, and rasp's pretty format for the official tools, or `github` inside GitHub Actions",
             },
             {
               flag: "-f, --format <FORMAT>",
-              text: "oxlint's output format, such as `github`, `json` or `unix`, also used for the official tools' findings. Runs oxlint alone among the compiled linters. With `json`, `sarif`, `junit` or `gitlab`, findings from oxlint and the official tools come out as one rasp report.",
+              text: "The same as `--output-format`, spelled the way oxlint spells it, such as `github`, `json` or `unix`. When more than one linter has files to lint, the output is one rasp report; with oxlint alone, the output is oxlint's own.",
             },
             {
               flag: "-o, --output-file <FILE>",
@@ -292,7 +292,7 @@ const guide: CommandGuide = {
         {
           code: "Dockerfile:1:1: error [hadolint/DL3006] Always tag the version of an image explicitly\nREADME.md:3:5: error [links/missing-file] File not found. Check if file exists and path is correct: setup.md\nREADME.md:3:27: error [links/missing-fragment] Cannot find fragment: README.md#intro",
         },
-        "ruff and oxlint print their own reports after that, exactly as the standalone tools do.",
+        "When ruff or oxlint also have files to lint, their findings join the same report, with one summary and one timing line for every linter. A project with only Python or only JavaScript and TypeScript files gets ruff's or oxlint's own output, exactly as the standalone tool prints it.",
         "Each finding keeps its tool's severity: the tool's errors are rasp errors and its lower levels are rasp warnings. ShellCheck, hadolint, mago and RuboCop also count their `warning` level as an error, PMD counts priorities 1 and 2 as errors, and actionlint, go vet, ktlint, buf and lychee findings are always errors.",
         {
           table: {
@@ -383,7 +383,6 @@ const guide: CommandGuide = {
       blocks: [
         {
           list: [
-            "`--output-format` and `-f` each run only one of ruff and oxlint. To get both in one format, run them separately or use [rasp run](/docs/commands/run/), whose reports merge them.",
             "`[rules]` levels apply to the official tools and sqruff only. Configure ruff in `[lint.python]` or `ruff.toml`, and oxlint in `.oxlintrc.json`.",
             "`--fix` applies every fix a tool offers, including fixes for rules you set to `off` in `[rules]`.",
             "If a tool cannot run, rasp still lints with the others and prints their findings, then prints `rasp: hadolint failed: ...` or the like for the broken tool and exits `2`. Java and Kotlin linting need a working `java`, Dart linting the Dart SDK, Ruby linting RuboCop, Go linting `go` and Rust linting `cargo`. When one is missing, or is a stub such as the macOS `/usr/bin/java` without a JDK, rasp skips those files with one warning, like `warning: Java is not installed, so Java and Kotlin files were not linted; install a JDK or set JAVA_HOME or RASP_JAVA`, and the exit code comes from the other tools.",

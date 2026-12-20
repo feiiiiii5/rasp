@@ -339,3 +339,33 @@ fn missing_go_and_cargo_skip_their_files_with_one_warning_each() {
     assert_eq!(stderr.matches("is not installed").count(), 2, "{stderr}");
     assert_eq!(output.status.code(), Some(0), "{stdout}{stderr}");
 }
+
+#[test]
+fn ruff_s_listing_modes_run_ruff_alone_in_a_mixed_project() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    std::fs::write(root.join("app.py"), "import os\n").unwrap();
+    std::fs::write(root.join("index.js"), "debugger;\n").unwrap();
+    for flag in ["--show-files", "--statistics"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+            .args(["lint", flag])
+            .current_dir(&root)
+            .env("NO_COLOR", "1")
+            .env_remove("GITHUB_ACTIONS")
+            .output()
+            .unwrap();
+        let text = format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(!text.contains("no-debugger"), "{flag}: {text}");
+        assert!(!text.contains("\"diagnostics\""), "{flag}: {text}");
+        assert!(!text.contains("Linted "), "{flag}: {text}");
+    }
+}

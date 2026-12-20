@@ -99,9 +99,22 @@ fn oxlint_flags_without_scripts_lint_nothing() {
 #[test]
 fn a_missing_explicit_script_still_reaches_oxlint() {
     let dir = repo(&[("app.py", "def add(a, b):\n    return a + b\n")]);
-    let (text, code) = rasp(dir.path(), &["lint", "--format", "json", "missing.js"]);
-    assert!(text.contains("No files found"), "{text}");
-    assert_eq!(code, Some(1), "{text}");
+    for args in [
+        &["lint", "missing.js"][..],
+        &["lint", "--format", "json", "missing.js"],
+    ] {
+        let (text, code) = rasp(dir.path(), args);
+        assert!(text.contains("No files found"), "{args:?}: {text}");
+        assert_eq!(code, Some(1), "{args:?}: {text}");
+    }
+}
+
+#[test]
+fn a_missing_python_path_is_still_an_error() {
+    let dir = repo(&[("app.py", "def add(a, b):\n    return a + b\n")]);
+    let (text, code) = rasp(dir.path(), &["lint", "missing.py"]);
+    assert!(text.contains("no such path missing.py"), "{text}");
+    assert_eq!(code, Some(2), "{text}");
 }
 
 #[test]

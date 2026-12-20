@@ -301,7 +301,7 @@ fn deny_warnings_before_one_shell_file_lints_only_that_file() {
             String::from_utf8_lossy(&output.stderr)
         );
         assert!(text.contains("shellcheck/SC2086"), "{flags:?}: {text}");
-        assert!(text.contains("Checked 1 file"), "{flags:?}: {text}");
+        assert!(text.contains("Linted 1 file"), "{flags:?}: {text}");
         assert!(
             !text.contains("No files found to lint"),
             "{flags:?}: {text}"
