@@ -140,7 +140,7 @@ fn namespace(
             key.env(&["DART_", "FLUTTER_", "PUB_"]);
         }
         Formatter::Rustfmt => {
-            tools::rust::format_identity(&mut key)?;
+            tools::rust::format_identity(&mut key, files)?;
             key.ancestors(
                 files,
                 &[

@@ -1,7 +1,8 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
+use std::sync::{LazyLock, Mutex, PoisonError};
 
 use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
@@ -28,8 +29,130 @@ fn program(env: &str, name: &str) -> Option<PathBuf> {
         .find(|path| path.is_file())
 }
 
+const MISSING: &str = "rustfmt is not installed; run `rustup component add rustfmt`";
+
+type Resolved = Result<PathBuf, String>;
+
+static RESOLVED: LazyLock<Mutex<HashMap<Option<PathBuf>, Resolved>>> =
+    LazyLock::new(Mutex::default);
+
+static NOTES: LazyLock<Mutex<BTreeSet<String>>> = LazyLock::new(Mutex::default);
+
 pub(crate) fn can_format() -> bool {
-    program("RASP_RUSTFMT", "rustfmt").is_some()
+    program("RASP_RUSTFMT", "rustfmt").is_some() || program("RASP_RUSTUP", "rustup").is_some()
+}
+
+pub(crate) fn take_notes() -> Vec<String> {
+    std::mem::take(&mut *NOTES.lock().unwrap_or_else(PoisonError::into_inner))
+        .into_iter()
+        .collect()
+}
+
+fn rustup_home() -> Option<PathBuf> {
+    std::env::var_os("RUSTUP_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::home_dir().map(|home| home.join(".rustup")))
+}
+
+fn overrides() -> &'static BTreeSet<PathBuf> {
+    static OVERRIDES: LazyLock<BTreeSet<PathBuf>> = LazyLock::new(|| {
+        rustup_home()
+            .and_then(|home| std::fs::read_to_string(home.join("settings.toml")).ok())
+            .and_then(|text| toml::from_str::<toml::Table>(&text).ok())
+            .and_then(|settings| settings.get("overrides")?.as_table().cloned())
+            .map_or_else(BTreeSet::new, |table| {
+                table.keys().map(PathBuf::from).collect()
+            })
+    });
+    &OVERRIDES
+}
+
+fn scope(dir: &Path) -> Option<PathBuf> {
+    dir.ancestors()
+        .find(|dir| {
+            overrides().contains(*dir)
+                || dir.join("rust-toolchain.toml").is_file()
+                || dir.join("rust-toolchain").is_file()
+        })
+        .map(Path::to_path_buf)
+}
+
+fn rustup(rustup: &Path, dir: &Path, args: &[&str]) -> Result<String, String> {
+    let output = Command::new(rustup)
+        .args(args)
+        .current_dir(dir)
+        .env("RUSTUP_AUTO_INSTALL", "0")
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|error| error.to_string())?;
+    if output.status.success() {
+        return Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned());
+    }
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    Err(stderr
+        .lines()
+        .next()
+        .unwrap_or("rustup failed")
+        .trim_start_matches("error: ")
+        .to_owned())
+}
+
+fn installed(rustup_binary: &Path, dir: &Path, scope: Option<&Path>) -> Resolved {
+    let pinned = rustup(rustup_binary, dir, &["which", "rustfmt"]);
+    if let Ok(path) = pinned {
+        return Ok(PathBuf::from(path));
+    }
+    let reason = pinned.err().unwrap_or_default();
+    let default = rustup(rustup_binary, dir, &["default"])
+        .ok()
+        .and_then(|line| line.split_whitespace().next().map(str::to_owned))
+        .ok_or_else(|| MISSING.to_owned())?;
+    let path = rustup(
+        rustup_binary,
+        dir,
+        &["which", "rustfmt", "--toolchain", &default],
+    )
+    .map_err(|_| MISSING.to_owned())?;
+    let place = scope.map_or_else(
+        || dir.display().to_string(),
+        |scope| scope.display().to_string(),
+    );
+    _ = NOTES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(format!(
+            "formatted the Rust files under {place} with rustfmt from {default}, because {reason}; rasp does not install toolchains"
+        ));
+    Ok(PathBuf::from(path))
+}
+
+fn resolve(dir: &Path) -> Resolved {
+    if let Some(path) = std::env::var_os("RASP_RUSTFMT") {
+        return Ok(PathBuf::from(path));
+    }
+    let Some(rustup_binary) = program("RASP_RUSTUP", "rustup") else {
+        return program("RASP_RUSTFMT", "rustfmt").ok_or_else(|| MISSING.to_owned());
+    };
+    let scope = scope(dir);
+    if let Some(known) = RESOLVED
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&scope)
+    {
+        return known.clone();
+    }
+    let resolved = installed(&rustup_binary, dir, scope.as_deref());
+    RESOLVED
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .entry(scope)
+        .or_insert(resolved)
+        .clone()
+}
+
+fn file_dir(path: &Path) -> PathBuf {
+    let dir = path.parent().unwrap_or_else(|| Path::new("."));
+    std::path::absolute(dir).unwrap_or_else(|_| dir.to_path_buf())
 }
 
 fn manifest(path: &Path) -> Option<PathBuf> {
@@ -78,40 +201,34 @@ fn piped(mut command: Command, stdin: &str) -> Result<Output> {
     Ok(output)
 }
 
-pub(crate) fn format_identity(key: &mut Key) -> Option<()> {
-    key.binary(&program("RASP_RUSTFMT", "rustfmt")?)?;
-    let rustup = std::env::var_os("RUSTUP_HOME")
-        .map(PathBuf::from)
-        .or_else(|| std::env::home_dir().map(|home| home.join(".rustup")))?;
-    key.file(rustup.join("settings.toml"));
-    if let Ok(toolchains) = std::fs::read_dir(rustup.join("toolchains")) {
-        let mut binaries: Vec<PathBuf> = toolchains
-            .filter_map(Result::ok)
-            .map(|entry| {
-                entry.path().join("bin").join(if cfg!(windows) {
-                    "rustfmt.exe"
-                } else {
-                    "rustfmt"
-                })
-            })
-            .filter(|binary| binary.is_file())
-            .collect();
-        binaries.sort();
-        for binary in binaries {
-            key.binary(&binary)?;
+pub(crate) fn format_identity(key: &mut Key, files: &[PathBuf]) -> Option<()> {
+    if let Some(home) = rustup_home() {
+        key.file(home.join("settings.toml"));
+    }
+    let dirs: BTreeSet<PathBuf> = files.iter().map(|file| file_dir(file)).collect();
+    let mut used = BTreeSet::new();
+    for dir in dirs {
+        let scope = scope(&dir);
+        if used.insert(scope.clone()) {
+            key.part(Some(format!("{scope:?}")))?;
+            match resolve(&dir) {
+                Ok(binary) => key.binary(&binary)?,
+                Err(error) => key.part(Some(error))?,
+            }
         }
     }
     Some(())
 }
 
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
-    let rustfmt = program("RASP_RUSTFMT", "rustfmt")
-        .context("rustfmt is not installed; run `rustup component add rustfmt`")?;
+    let dir = file_dir(path);
+    let rustfmt = resolve(&dir).map_err(anyhow::Error::msg)?;
     let mut command = Command::new(&rustfmt);
     _ = command
         .arg("--emit=stdout")
         .arg("--quiet")
-        .current_dir(path.parent().unwrap_or_else(|| Path::new(".")));
+        .env("RUSTUP_AUTO_INSTALL", "0")
+        .current_dir(&dir);
     if let Some(edition) = edition(path) {
         _ = command.arg(format!("--edition={edition}"));
     }
