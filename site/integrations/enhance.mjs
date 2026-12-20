@@ -87,6 +87,25 @@ function labelTable(table) {
 
 const desktopColumn = 608;
 
+function sectionOf(node) {
+  for (
+    let sibling = node.previousElementSibling;
+    sibling;
+    sibling = sibling.previousElementSibling
+  ) {
+    if (/^H[2-4]$/.test(sibling.tagName))
+      return (
+        sibling.querySelector(".anchor")
+          ? sibling.childNodes
+              .filter((child) => child.classList?.contains("anchor") !== true)
+              .map((child) => child.text)
+              .join("")
+          : sibling.text
+      ).trim();
+  }
+  return "Data";
+}
+
 function unbreakable(cell) {
   let widest = 0;
   for (const code of cell.querySelectorAll("code")) {
@@ -161,14 +180,16 @@ export function enhance(html) {
     }
   }
   for (const table of article.querySelectorAll("table")) {
-    const kind = labelTable(table);
-    if (table.parentNode?.classList?.contains("table-wrap")) {
-      table.parentNode.classList.add(kind);
-      continue;
-    }
-    table.replaceWith(
-      `<div class="table-wrap ${kind}">${table.toString()}</div>`,
-    );
+    if (!table.parentNode?.classList?.contains("table-wrap"))
+      table.replaceWith(`<div class="table-wrap">${table.toString()}</div>`);
+  }
+  for (const wrap of article.querySelectorAll(".table-wrap")) {
+    const kind = labelTable(wrap.querySelector("table"));
+    wrap.classList.add(...kind.split(" "));
+    if (!kind.includes("data-table")) continue;
+    wrap.setAttribute("tabindex", "0");
+    wrap.setAttribute("role", "region");
+    wrap.setAttribute("aria-label", `${sectionOf(wrap)} table`);
   }
   const textOf = (pre) =>
     (pre.querySelector("code") ?? pre).text.replace(/\n+$/, "");

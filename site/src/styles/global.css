@@ -912,6 +912,9 @@ p {
   user-select: none;
   -webkit-user-select: none;
 }
+.code-block[data-kind="term"] .code-label {
+  color: #8f8f8f;
+}
 .code-block[data-kind="term"] .prompt {
   color: #8f8f8f;
 }
@@ -1096,6 +1099,9 @@ p {
 .search-btn .search-label,
 .search-btn kbd {
   display: none;
+}
+.search-btn kbd::after {
+  content: "\2318K" / "";
 }
 .search-btn kbd {
   font-size: 11px;

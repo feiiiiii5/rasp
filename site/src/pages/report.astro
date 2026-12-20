@@ -116,7 +116,12 @@ const best = (
       left slower.
     </p>
 
-    <div class="table data-table">
+    <div
+      class="table data-table"
+      tabindex="0"
+      role="region"
+      aria-label="Median speedup by command table"
+    >
       <table>
         <thead>
           <tr>
@@ -182,7 +187,12 @@ const best = (
         <span class="value">{megabytes(summary.toolchain.rasp_bytes)}</span>
       </div>
     </div>
-    <div class="table data-table">
+    <div
+      class="table data-table"
+      tabindex="0"
+      role="region"
+      aria-label="Toolchain size table"
+    >
       <table>
         <thead>
           <tr>
@@ -252,7 +262,12 @@ const best = (
     </div>
 
     <h2>Per repository</h2>
-    <div class="table data-table">
+    <div
+      class="table data-table"
+      tabindex="0"
+      role="region"
+      aria-label="Per repository table"
+    >
       <table>
         <thead>
           <tr>

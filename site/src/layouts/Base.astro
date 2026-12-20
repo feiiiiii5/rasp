@@ -134,6 +134,17 @@ const structuredData = JSON.stringify({
           } catch {}
         });
 
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        const menu = (
+          event.target as Element | null
+        )?.closest<HTMLDetailsElement>("details[open]:has(> nav)");
+        const summary = menu?.querySelector<HTMLElement>(":scope > summary");
+        if (!menu || !summary?.checkVisibility()) return;
+        menu.open = false;
+        summary.focus();
+      });
+
       const dialog = document.querySelector<HTMLDialogElement>("[data-search]");
       let searchReady: Promise<void> | undefined;
       const loadSearch = () =>

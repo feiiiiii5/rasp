@@ -19,7 +19,7 @@ const rows: Row[] = reference.demo.flatMap((step, index) => [
     <i></i>
     <span>~/shop</span>
   </div>
-  <pre><code>{rows.map((row) =>
+  <pre tabindex="0"><code>{rows.map((row) =>
     row.kind === "prompt" ? (
       <span class="line"><span class="prompt">$ </span>{row.command}</span>
     ) : (

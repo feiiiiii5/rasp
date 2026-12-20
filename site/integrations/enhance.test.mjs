@@ -129,6 +129,20 @@ describe("enhance", () => {
     expect(root.querySelector("td.row-head").text).toBe("swr");
   });
 
+  test("makes a data table a keyboard-reachable region named after its section", () => {
+    const root = parse(
+      enhance(
+        page(
+          "<h2>Timings</h2><table><tr><th>Repo</th><th>Before</th></tr><tr><td>swr</td><td>63 ms</td></tr></table>",
+        ),
+      ),
+    );
+    const wrap = root.querySelector(".table-wrap");
+    expect(wrap.getAttribute("tabindex")).toBe("0");
+    expect(wrap.getAttribute("role")).toBe("region");
+    expect(wrap.getAttribute("aria-label")).toBe("Timings table");
+  });
+
   test("stacks a prose table at every width when it cannot fit the desktop column", () => {
     const token = (name) =>
       `<code>${name}.hookSpecificOutput.additionalContext</code>`;

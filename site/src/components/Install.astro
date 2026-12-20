@@ -254,8 +254,12 @@ const firstOption = first.options[0];
       .forEach((select) => {
         const group = select.dataset.pick ?? "";
         select.addEventListener("change", () => choose(group, select.value));
-        select.addEventListener("focus", () => {
+        const activate = () => {
           if (state.group !== group) choose(group);
+        };
+        select.addEventListener("pointerdown", activate);
+        select.addEventListener("keydown", (event) => {
+          if (/^(Enter| |ArrowUp|ArrowDown)$/.test(event.key)) activate();
         });
       });
     root

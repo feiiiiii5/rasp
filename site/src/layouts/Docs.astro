@@ -160,11 +160,25 @@ const jsonLd: object[] = [
   </div>
 </Base>
 
+<script>
+  const sidebarMenu =
+    document.querySelector<HTMLDetailsElement>(".sidebar-menu");
+  const desktop = matchMedia("(min-width: 1024px)");
+  const syncSidebar = () => {
+    if (sidebarMenu) sidebarMenu.open = desktop.matches;
+  };
+  syncSidebar();
+  desktop.addEventListener("change", syncSidebar);
+</script>
+
 <style>
   .docs {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+  }
+  :global(html) {
+    scroll-padding-top: calc(var(--header) + 64px);
   }
   .sidebar {
     position: sticky;
@@ -314,6 +328,9 @@ const jsonLd: object[] = [
     .docs {
       grid-template-columns: 248px minmax(0, 1fr);
       gap: 48px;
+    }
+    :global(html) {
+      scroll-padding-top: calc(var(--header) + 16px);
     }
     .sidebar {
       margin: 0;

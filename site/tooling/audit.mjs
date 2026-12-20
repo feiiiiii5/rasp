@@ -5,6 +5,7 @@ import {
   readdirSync,
   statSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { join, relative, resolve, sep } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -20,6 +21,12 @@ export const views = [1440, 390].flatMap((width) =>
 const longTokenWidth = 600;
 const longTokenLength = 30;
 const overlapMargin = 2;
+const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+const axeSource = readFileSync(
+  createRequire(import.meta.url).resolve("axe-core/axe.min.js"),
+  "utf8",
+);
+const tabLimit = 800;
 
 function htmlFiles(root) {
   return readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
@@ -393,6 +400,370 @@ function inspect({ codeLimit, overlapMargin }) {
   return { faults, links, ids };
 }
 
+async function axeFaults(page) {
+  await page.addScriptTag({ content: axeSource });
+  const violations = await page.evaluate(async (tags) => {
+    const { violations } = await window.axe.run(document, {
+      runOnly: { type: "tag", values: tags },
+      resultTypes: ["violations"],
+    });
+    return violations.map(({ id, nodes }) => ({
+      id,
+      nodes: nodes.map((node) => ({
+        target: node.target.join(" "),
+        html: node.html,
+      })),
+    }));
+  }, wcagTags);
+  return violations.flatMap(({ id, nodes }) =>
+    nodes.map((node) => ({
+      kind: `axe ${id}`,
+      selector: node.target,
+      text: node.html.replaceAll(/\s+/g, " ").slice(0, 80),
+    })),
+  );
+}
+
+function focusState() {
+  const element = document.activeElement;
+  if (!element || element === document.body) return { done: true };
+  if (window.auditVisited.has(element)) return { done: true };
+  window.auditVisited.add(element);
+  const describe = (node) => {
+    const parts = [];
+    for (
+      let current = node;
+      current && current !== document.body && parts.length < 4;
+      current = current.parentElement
+    ) {
+      if (current.id) {
+        parts.unshift(`#${CSS.escape(current.id)}`);
+        break;
+      }
+      const classes = [...current.classList].slice(0, 2);
+      parts.unshift(
+        current.tagName.toLowerCase() +
+          (classes.length
+            ? `.${classes.map((name) => CSS.escape(name)).join(".")}`
+            : ""),
+      );
+    }
+    return parts.join(" > ");
+  };
+  const text = (element.getAttribute("aria-label") ?? element.textContent ?? "")
+    .replaceAll(/\s+/g, " ")
+    .trim()
+    .slice(0, 60);
+  const faults = [];
+  const rect = element.getBoundingClientRect();
+  let visible =
+    rect.width > 0 &&
+    rect.height > 0 &&
+    element.checkVisibility({
+      opacityProperty: true,
+      visibilityProperty: true,
+    });
+  for (
+    let ancestor = element.parentElement;
+    visible && ancestor;
+    ancestor = ancestor.parentElement
+  ) {
+    const style = getComputedStyle(ancestor);
+    if (style.overflowX === "visible" && style.overflowY === "visible")
+      continue;
+    const box = ancestor.getBoundingClientRect();
+    if (
+      rect.right <= box.left ||
+      rect.left >= box.right ||
+      rect.bottom <= box.top ||
+      rect.top >= box.bottom
+    )
+      visible = false;
+  }
+  if (
+    visible &&
+    (rect.bottom <= 0 ||
+      rect.top >= innerHeight ||
+      rect.right <= 0 ||
+      rect.left >= innerWidth)
+  )
+    visible = false;
+  if (!visible) {
+    faults.push({
+      kind: "focus on hidden element",
+      selector: describe(element),
+      text,
+    });
+    return { faults };
+  }
+  const before = window.auditUnfocused.get(element);
+  const style = getComputedStyle(element);
+  const outline =
+    style.outlineStyle !== "none" &&
+    Number.parseFloat(style.outlineWidth) > 0 &&
+    !/rgba\([^)]*,\s*0\)|transparent/.test(style.outlineColor);
+  const ring =
+    style.boxShadow !== "none" && style.boxShadow !== before?.boxShadow;
+  const changed =
+    (outline &&
+      (!before ||
+        before.outline !==
+          `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`)) ||
+    ring;
+  if (!changed)
+    faults.push({
+      kind: "focus not visible",
+      selector: describe(element),
+      text,
+    });
+  const x = Math.min(Math.max(rect.left + rect.width / 2, 0), innerWidth - 1);
+  const y = Math.min(Math.max(rect.top + rect.height / 2, 0), innerHeight - 1);
+  const top = document.elementFromPoint(x, y);
+  if (
+    top &&
+    top !== element &&
+    !element.contains(top) &&
+    !top.contains(element)
+  )
+    faults.push({ kind: "focus obscured", selector: describe(element), text });
+  return { faults };
+}
+
+function focusStart() {
+  const start = document.createElement("span");
+  start.tabIndex = -1;
+  document.body.prepend(start);
+  start.focus({ preventScroll: true });
+  start.remove();
+  window.scrollTo(0, 0);
+}
+
+async function tabFaults(page) {
+  await page.addStyleTag({
+    content:
+      "*, *::before, *::after { transition: none !important; animation: none !important; }",
+  });
+  await page.evaluate(() => {
+    window.auditVisited = new Set();
+    window.auditUnfocused = new Map();
+    for (const element of document.querySelectorAll("*")) {
+      if (element.tabIndex < 0) continue;
+      const style = getComputedStyle(element);
+      window.auditUnfocused.set(element, {
+        outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`,
+        boxShadow: style.boxShadow,
+      });
+    }
+  });
+  await page.evaluate(focusStart);
+  const faults = [];
+  for (let step = 0; step < tabLimit; step += 1) {
+    await page.keyboard.press("Tab");
+    const state = await page.evaluate(focusState);
+    if (state.done) break;
+    faults.push(...state.faults);
+  }
+  return faults;
+}
+
+async function tabTo(page, selector) {
+  await page.evaluate(focusStart);
+  for (let step = 0; step < tabLimit; step += 1) {
+    await page.keyboard.press("Tab");
+    const state = await page.evaluate(
+      (target) => ({
+        found: document.activeElement?.matches(target) ?? false,
+        end:
+          !document.activeElement || document.activeElement === document.body,
+      }),
+      selector,
+    );
+    if (state.found) return true;
+    if (state.end && step > 0) return false;
+  }
+  return false;
+}
+
+async function waitFor(page, check, argument) {
+  try {
+    await page.waitForFunction(check, argument, { timeout: 3000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function themeFaults(page) {
+  if (!(await page.$("[data-theme-toggle]"))) return [];
+  const fault = (text) => [
+    { kind: "keyboard theme toggle", selector: "[data-theme-toggle]", text },
+  ];
+  if (!(await tabTo(page, "[data-theme-toggle]")))
+    return fault("not reachable with Tab");
+  const theme = () =>
+    page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const before = await theme();
+  await page.keyboard.press("Enter");
+  const afterEnter = await theme();
+  if (afterEnter === before) return fault("Enter does not change the theme");
+  await page.keyboard.press("Space");
+  if ((await theme()) !== before)
+    return fault("Space does not change the theme back");
+  return [];
+}
+
+async function searchFaults(page) {
+  if (
+    !(await page.$("[data-search-open]")) ||
+    !(await page.$("dialog[data-search]"))
+  )
+    return [];
+  const fault = (text) => [
+    { kind: "keyboard search", selector: "[data-search-open]", text },
+  ];
+  if (!(await tabTo(page, "[data-search-open]")))
+    return fault("not reachable with Tab");
+  await page.keyboard.press("Enter");
+  const focused = await waitFor(page, () => {
+    const dialog = document.querySelector("dialog[data-search]");
+    return (
+      dialog?.open &&
+      document.activeElement?.matches("input") &&
+      dialog.contains(document.activeElement)
+    );
+  });
+  if (!focused)
+    return fault("Enter does not open the search with focus in its input");
+  await page.keyboard.type("rasp");
+  const results = await waitFor(page, () =>
+    document.querySelector("dialog[data-search]")?.querySelector("a[href]"),
+  );
+  if (!results) return fault("typing a query shows no results");
+  await page.keyboard.press("Escape");
+  const closed = await waitFor(
+    page,
+    () =>
+      !document.querySelector("dialog[data-search]").open &&
+      document.activeElement?.matches("[data-search-open]"),
+  );
+  if (!closed)
+    return fault("Escape does not close the search and return focus");
+  return [];
+}
+
+async function menuFaults(page) {
+  const menus = await page.$$eval("details:has(> nav)", (all) =>
+    all.map((menu, index) => ({
+      index,
+      name: `details${[...menu.classList].map((name) => `.${name}`).join("")}`,
+      shown: menu.querySelector(":scope > summary")?.checkVisibility() ?? false,
+    })),
+  );
+  const faults = [];
+  for (const { index, name, shown } of menus) {
+    if (!shown) continue;
+    await page.evaluate((position) => {
+      for (const [at, menu] of document
+        .querySelectorAll("details:has(> nav)")
+        .entries())
+        menu.toggleAttribute("data-audit-menu", at === position);
+    }, index);
+    const target = "details[data-audit-menu] > summary";
+    const fault = (text) =>
+      faults.push({ kind: "keyboard menu", selector: name, text });
+    const isOpen = () =>
+      page.evaluate(
+        () => document.querySelector("details[data-audit-menu]").open,
+      );
+    if (!(await tabTo(page, target))) {
+      fault("not reachable with Tab");
+      continue;
+    }
+    await page.keyboard.press("Enter");
+    if (!(await isOpen())) {
+      fault("Enter does not open the menu");
+      continue;
+    }
+    await page.keyboard.press("Tab");
+    const inside = await page.evaluate(() => {
+      const menu = document.querySelector("details[data-audit-menu]");
+      const active = document.activeElement;
+      return menu.contains(active) && active.checkVisibility();
+    });
+    if (!inside) fault("Tab does not move into the open menu");
+    await page.keyboard.press("Escape");
+    const closed = await page.evaluate(
+      (selector) =>
+        !document.querySelector("details[data-audit-menu]").open &&
+        document.activeElement?.matches(selector),
+      target,
+    );
+    if (!closed) {
+      fault("Escape does not close the menu and return focus to its button");
+      continue;
+    }
+    await page.keyboard.press("Space");
+    if (!(await isOpen())) fault("Space does not open the menu");
+    await page.keyboard.press("Escape");
+  }
+  return faults;
+}
+
+async function installFaults(page) {
+  if (!(await page.$("[data-install]"))) return [];
+  const faults = [];
+  const fault = (text) =>
+    faults.push({ kind: "keyboard install", selector: "[data-install]", text });
+  const command = () =>
+    page.$eval(
+      "[data-install] [data-install-command]",
+      (code) => code.textContent,
+    );
+  for (const key of ["Enter", "Space"]) {
+    const marked = await page.evaluate(() => {
+      for (const tab of document.querySelectorAll(
+        "[data-install] [data-target]",
+      ))
+        tab.removeAttribute("data-target");
+      const idle = document.querySelector(
+        '[data-install] button[aria-pressed="false"]',
+      );
+      idle?.setAttribute("data-target", "");
+      return Boolean(idle);
+    });
+    if (!marked) break;
+    if (!(await tabTo(page, "[data-install] [data-target]"))) {
+      fault("an install method is not reachable with Tab");
+      return faults;
+    }
+    const before = await command();
+    await page.keyboard.press(key);
+    const pressed = await page.$eval("[data-install] [data-target]", (tab) =>
+      tab.getAttribute("aria-pressed"),
+    );
+    if (pressed !== "true" || (await command()) === before)
+      fault(`${key} does not choose an install method`);
+  }
+  const marked = await page.evaluate(() => {
+    const select = document.querySelector("[data-install] select[data-pick]");
+    select?.setAttribute("data-target", "");
+    return Boolean(select);
+  });
+  if (marked) {
+    const before = await command();
+    if (!(await tabTo(page, "[data-install] select[data-target]")))
+      fault("an install picker is not reachable with Tab");
+    else if ((await command()) !== before)
+      fault("focusing an install picker changes the command");
+    else {
+      await page.keyboard.press("ArrowDown");
+      if ((await command()) === before)
+        fault("arrow keys on an install picker do not change the command");
+    }
+  }
+  return faults;
+}
+
 async function settle(page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -486,6 +857,7 @@ export async function audit({ dist, screenshots, executablePath }) {
             overlapMargin,
           });
           for (const fault of result.faults) record(route, view, fault);
+          for (const fault of await axeFaults(page)) record(route, view, fault);
           for (const error of errors)
             record(route, view, {
               kind: "console error",
@@ -506,6 +878,14 @@ export async function audit({ dist, screenshots, executablePath }) {
               type: "jpeg",
               quality: 70,
             });
+          for (const check of [
+            tabFaults,
+            menuFaults,
+            searchFaults,
+            themeFaults,
+            installFaults,
+          ])
+            for (const fault of await check(page)) record(route, view, fault);
           await page.close();
         }
         await context.close();

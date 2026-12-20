@@ -7,6 +7,32 @@ import { audit, nestedInteractive, views } from "./audit.mjs";
 const page = (body) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>fixture</title><style>body{font:16px/1.5 sans-serif;margin:16px}</style></head><body><main>${body}</main></body></html>`;
 
+const widgets = `<style>body{background:#fff;color:#111}[data-theme=dark] body{background:#111;color:#eee}[data-tab]{min-width:32px;min-height:32px}</style>
+<header style="display:flex;gap:8px"><button type="button" data-search-open>Search docs</button><button type="button" data-theme-toggle>Theme</button>
+<details class="nav-menu"><summary>Menu</summary><nav aria-label="Mobile"><a href="/clean/">Home</a></nav></details></header>
+<dialog data-search aria-label="Search"><input aria-label="Query" data-query><div data-results></div></dialog>
+<div data-install><div role="group" aria-label="Install method"><button type="button" data-tab="a" aria-pressed="true">a</button><button type="button" data-tab="b" aria-pressed="false">b</button><button type="button" data-tab="c" aria-pressed="false">c</button><select data-pick="d" aria-label="d install method"><option value="d1">d1</option><option value="d2">d2</option></select></div><code data-install-command>install a</code></div>`;
+
+const widgetScript = (pickOnFocus) => `<script>
+const html = document.documentElement;
+html.dataset.theme = "light";
+document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => { html.dataset.theme = html.dataset.theme === "light" ? "dark" : "light"; });
+const dialog = document.querySelector("dialog[data-search]");
+document.querySelector("[data-search-open]")?.addEventListener("click", () => { dialog.showModal(); dialog.querySelector("input").focus(); });
+dialog?.querySelector("[data-query]")?.addEventListener("input", () => { dialog.querySelector("[data-results]").innerHTML = '<a href="/clean/">result</a>'; });
+document.addEventListener("keydown", (event) => {
+  const menu = event.key === "Escape" && event.target.closest?.("details[open]:has(> nav)");
+  if (menu) { menu.open = false; menu.querySelector("summary").focus(); }
+});
+const command = document.querySelector("[data-install-command]");
+const choose = (group) => { command.textContent = "install " + group; for (const tab of document.querySelectorAll("[data-tab]")) tab.setAttribute("aria-pressed", String(tab.dataset.tab === group)); };
+for (const tab of document.querySelectorAll("button[data-tab]")) tab.addEventListener("click", () => choose(tab.dataset.tab));
+for (const select of document.querySelectorAll("select[data-pick]")) {
+  select.addEventListener(${pickOnFocus ? '"focus"' : '"keydown"'}, () => choose(select.value));
+  select.addEventListener("change", () => choose(select.value));
+}
+</script>`;
+
 const fixtures = {
   clean: {
     kinds: [],
@@ -16,10 +42,11 @@ const fixtures = {
 <table><tr><th>Name</th><td>rasp audit web</td></tr></table>
 <p><code>--short-flag</code></p>
 <p><a href="/clean/#intro">this page</a> and <a href="/box/">another page</a></p>
-<div class="table-wrap data-table" style="overflow-x:auto;background:linear-gradient(to left,#fff,transparent) right / 24px 100% no-repeat"><table style="width:900px"><tr><th style="position:sticky;left:0;background:#fff">Repo</th><th>Before</th><th>After</th></tr><tr><td>swr</td><td>63 ms</td><td>48 ms</td></tr></table></div>
+<div class="table-wrap data-table" tabindex="0" role="region" aria-label="Timings" style="overflow-x:auto;background:linear-gradient(to left,#fff,transparent) right / 24px 100% no-repeat"><table style="width:900px"><tr><th style="position:sticky;left:0;background:#fff">Repo</th><th>Before</th><th>After</th></tr><tr><td>swr</td><td>63 ms</td><td>48 ms</td></tr></table></div>
 <div style="position:relative;line-height:1.1;font-size:28px;width:200px"><p style="margin:0">A heading that wraps <code>onto</code> two lines</p><span style="position:absolute;left:0;top:0;opacity:0">Copy</span></div>
 <div style="position:relative;overflow:hidden;height:24px"><p style="margin:0">Clipped line</p><p style="margin:0;position:absolute;top:30px">Hidden below the clip</p></div>
-<details><summary>More</summary><div style="border:1px solid #888;width:200px;height:100px"></div></details>`,
+<details><summary>More</summary><div style="border:1px solid #888;width:200px;height:100px"></div></details>
+${widgets}${widgetScript(false)}`,
   },
   box: {
     kinds: ["empty box"],
@@ -63,11 +90,43 @@ const fixtures = {
   },
   widetable: {
     kinds: ["table cut off"],
-    body: '<div class="table-wrap prose-table" style="overflow-x:auto"><table><tr><th>Option</th><th>Handling</th></tr><tr><td><code style="white-space:nowrap">an-option-name-far-too-long-to-fit-a-phone-screen</code></td><td>mapped</td></tr></table></div>',
+    body: '<div class="table-wrap prose-table" tabindex="0" role="region" aria-label="Options" style="overflow-x:auto"><table><tr><th>Option</th><th>Handling</th></tr><tr><td><code style="white-space:nowrap">an-option-name-far-too-long-to-fit-a-phone-screen</code></td><td>mapped</td></tr></table></div>',
   },
   datatable: {
     kinds: ["table scrolls without cue"],
-    body: '<div class="table-wrap data-table" style="overflow-x:auto"><table style="width:900px"><tr><th>Repo</th><th>Before</th><th>After</th></tr><tr><td>swr</td><td>63 ms</td><td>48 ms</td></tr></table></div>',
+    body: '<div class="table-wrap data-table" tabindex="0" role="region" aria-label="Timings" style="overflow-x:auto"><table style="width:900px"><tr><th>Repo</th><th>Before</th><th>After</th></tr><tr><td>swr</td><td>63 ms</td><td>48 ms</td></tr></table></div>',
+  },
+  axe: {
+    kinds: ["axe button-name"],
+    body: '<button type="button"></button>',
+  },
+  ring: {
+    kinds: ["focus not visible"],
+    body: '<style>a:focus{outline:none}</style><a href="/clean/">no focus ring</a>',
+  },
+  hiddenfocus: {
+    kinds: ["focus on hidden element"],
+    body: '<a href="/clean/" style="position:absolute;left:-9999px">off screen</a><p>text</p>',
+  },
+  obscured: {
+    kinds: ["focus obscured"],
+    body: '<div style="position:fixed;top:0;left:0;right:0;height:120px;background:#ddd;color:#111;text-align:right">Bar</div><p style="margin-top:70px"><a href="/clean/">under the bar</a></p>',
+  },
+  theme: {
+    kinds: ["keyboard theme toggle"],
+    body: '<div data-theme-toggle onclick="document.body.style.background=\'#000\'">Theme</div><a href="/clean/">home</a>',
+  },
+  menu: {
+    kinds: ["keyboard menu"],
+    body: '<details><summary>Menu</summary><nav aria-label="Main"><a href="/clean/">Home</a></nav></details>',
+  },
+  search: {
+    kinds: ["keyboard search"],
+    body: '<button type="button" data-search-open onclick="this.nextElementSibling.showModal()">Search</button><dialog data-search aria-label="Search"><input aria-label="Query"></dialog>',
+  },
+  install: {
+    kinds: ["keyboard install"],
+    body: `${widgets}${widgetScript(true)}`,
   },
   code: {
     kinds: ["code split"],
