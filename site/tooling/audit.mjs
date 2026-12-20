@@ -899,6 +899,7 @@ async function auditView({
         fullPage: true,
         type: "jpeg",
         quality: 70,
+        style: "[data-timing] { visibility: hidden; }",
         ...(engine.name !== "chromium" && height > shotLimit
           ? {
               clip: { x: 0, y: 0, width: view.width, height: shotLimit },

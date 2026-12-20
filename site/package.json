@@ -10,7 +10,8 @@
     "audit": "bun tooling/audit.mjs",
     "lighthouse": "bun tooling/lighthouse/src/commands/lighthouse.ts",
     "lighthouse:prod": "bun tooling/lighthouse/src/commands/lighthouse.ts --prod",
-    "test": "bun test ./tooling ./integrations"
+    "test": "bun test ./tooling ./integrations",
+    "visual-diff": "bun tooling/visual-diff.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",
@@ -25,7 +26,9 @@
     "lighthouse": "13.5.0",
     "node-html-parser": "9.0.22",
     "pagefind": "1.6.0",
+    "pixelmatch": "8.0.0",
     "playwright-core": "1.66.1",
+    "sharp": "0.35.6",
     "vite": "8.4.4"
   }
 }

@@ -23,6 +23,6 @@ const rows: Row[] = reference.demo.flatMap((step, index) => [
     row.kind === "prompt" ? (
       <span class="line"><span class="prompt">$ </span>{row.command}</span>
     ) : (
-      <span class="line">{row.segments.map((segment) => <span class={segment.classes.join(" ") || undefined}>{segment.text}</span>)}</span>
+      <span class="line">{row.segments.map((segment) => <span class={segment.classes.join(" ") || undefined} data-timing={/^\d+(?:\.\d+)?(?:µs|ms|s)$/.test(segment.text) ? "" : undefined}>{segment.text}</span>)}</span>
     ))}</code></pre>
 </figure>
