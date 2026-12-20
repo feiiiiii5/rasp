@@ -30,6 +30,7 @@ jobs:
   repositories:
     name: Signed apt, rpm and apk repositories
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: write
     steps:
@@ -114,6 +115,7 @@ jobs:
           scripts/build-repos.sh packages repositories https://rasp.pulkit.page "$TAG"
           scripts/build-repos.sh packages "$RUNNER_TEMP/local" http://127.0.0.1:8765 "$TAG" >/dev/null
       - name: Install from each repository
+        timeout-minutes: 15
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release.outputs.tag }}

@@ -34,6 +34,7 @@ jobs:
     name: ${{ matrix.route }}
     needs: version
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -287,6 +288,7 @@ jobs:
               cargo binstall -q --no-confirm --disable-strategies compile rasp-cli
           - route: cargo install
             image: rust:1
+            minutes: 25
             probe: curl -fsS -A 'rasp published installs' https://crates.io/api/v1/crates/rasp-cli >/dev/null
             script: cargo install -q rasp-cli --locked
     steps:
@@ -297,6 +299,7 @@ jobs:
           PROBE: ${{ matrix.probe }}
           SCRIPT: ${{ matrix.script }}
           ROUTE: ${{ matrix.route }}
+          MINUTES: ${{ matrix.minutes || 10 }}
           GITHUB_TOKEN: ${{ github.token }}
           PROTO_PLUGIN: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/packaging/proto.toml
         run: |
@@ -307,13 +310,23 @@ jobs:
           check="cmd=\"\${RASP_CMD:-rasp}\"
           \$cmd --version
           test \"\$(\$cmd --version)\" = \"rasp \$VERSION\""
-          docker run --rm -e VERSION -e GITHUB_TOKEN -e PROTO_PLUGIN "$IMAGE" sh -euc "$SCRIPT
-          $check"
+          name="published-$GITHUB_RUN_ID-$GITHUB_JOB-$RANDOM"
+          code=0
+          timeout -k 10 "$((MINUTES * 60))" docker run --rm --name "$name" -e VERSION -e GITHUB_TOKEN -e PROTO_PLUGIN "$IMAGE" sh -euc "$SCRIPT
+          $check" || code=$?
+          if [ "$code" -ne 0 ]; then
+            docker rm -f "$name" >/dev/null 2>&1 || true
+            if [ "$code" -eq 124 ] || [ "$code" -eq 137 ]; then
+              echo "::error::$ROUTE ($IMAGE) did not finish within $MINUTES minutes"
+            fi
+            exit "$code"
+          fi
 
   container:
     name: Container images
     needs: version
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Docker Hub and GitHub Container Registry
         env:
@@ -338,6 +351,7 @@ jobs:
     name: Snap
     needs: version
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: snap install
         env:
@@ -355,6 +369,7 @@ jobs:
     name: Nix
     needs: version
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
       - name: nix profile install
@@ -381,6 +396,7 @@ jobs:
     name: macOS
     needs: version
     runs-on: macos-latest
+    timeout-minutes: 20
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -404,6 +420,7 @@ jobs:
     name: Windows
     needs: version
     runs-on: windows-latest
+    timeout-minutes: 20
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -437,6 +454,7 @@ jobs:
   chocolatey:
     name: Chocolatey
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - name: choco install
         shell: pwsh
@@ -454,6 +472,7 @@ jobs:
   winget:
     name: WinGet
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - name: winget install
         shell: pwsh
