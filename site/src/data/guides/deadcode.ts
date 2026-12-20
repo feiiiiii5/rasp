@@ -301,6 +301,7 @@ const guide: CommandGuide = {
         { h3: "knip config for JavaScript and TypeScript" },
         "rasp reads the first of `knip.json`, `knip.jsonc`, `.knip.json`, `.knip.jsonc`, `knip.ts`, `knip.js`, `knip.config.ts` and `knip.config.js` in the project root, or the `knip` key in `package.json`. TypeScript and JavaScript configs are read statically from the exported object, so they must be a plain object literal.",
         {
+          title: "knip.json",
           code: '{\n  "entry": ["src/index.ts", "scripts/*.ts"],\n  "project": ["src/**/*.ts", "scripts/**/*.ts"],\n  "ignore": ["src/legacy.ts"],\n  "ignoreDependencies": ["chalk"],\n  "rules": { "types": "warn", "enumMembers": "off" }\n}',
         },
         {
@@ -347,6 +348,7 @@ const guide: CommandGuide = {
         },
         { h3: "pyproject.toml for Python" },
         {
+          title: "pyproject.toml",
           code: '[tool.vulture]\nmin_confidence = 70\nignore_names = ["legacy_*"]\nignore_decorators = ["@app.route"]\nexclude = ["migrations"]\npaths = ["app"]\n\n[tool.deptry]\nknown_first_party = ["app"]\nignore = ["click"]\nextend_exclude = ["scripts"]\n\n[tool.deptry.per_rule_ignores]\nDEP001 = ["yaml"]\n\n[tool.deptry.package_module_name_map]\npyyaml = "yaml"',
         },
         {
@@ -375,7 +377,10 @@ const guide: CommandGuide = {
           ],
         },
         { h3: "Cargo.toml for Rust" },
-        { code: '[package.metadata.cargo-machete]\nignored = ["serde"]' },
+        {
+          title: "Cargo.toml",
+          code: '[package.metadata.cargo-machete]\nignored = ["serde"]',
+        },
         "A crate listed in `ignored` is never reported, which is how you keep a dependency that is only used by a macro or a build script rasp cannot see.",
       ],
     },
@@ -407,6 +412,7 @@ const guide: CommandGuide = {
         { h3: "markdown" },
         "A report with a heading and table per issue type, for a pull request comment or a job summary:",
         {
+          lang: "markdown",
           code: "# Dead code report\n\n## rust (2)\n\n| Name | Kind | Location | Confidence |\n| :--- | :--- | :--- | :--- |\n| serde | dependencies | Cargo.toml:8 | - |\n| tempfile | dev-dependencies | Cargo.toml:12 | - |",
         },
         { h3: "codeclimate" },
@@ -422,6 +428,7 @@ const guide: CommandGuide = {
         { h3: "whitelist" },
         "A Python file that names every finding, so vulture style analysis treats them as used. `--make-whitelist` does the same.",
         {
+          title: "whitelist.py",
           code: "os  # unused import (app/cart.py:1)\nlegacy_total  # unused function (app/cart.py:10)\n# unreachable code after 'return' (app/cart.py:15)\nCart  # unused class (app/cart.py:18)\n_.discount  # unused attribute (app/cart.py:21)\n_.add  # unused method (app/cart.py:23)\nfetch  # unused function (app/cart.py:27)",
         },
         { h3: "Exit codes" },
@@ -449,6 +456,7 @@ const guide: CommandGuide = {
       blocks: [
         "Run `--fix` on a clean git tree so you can review the result with `git diff`. In the TypeScript example it turned the unused exports into local declarations and dropped `left-pad`:",
         {
+          lang: "diff",
           code: '-export function parsePrice(text: string) {\n+function parsePrice(text: string) {\n\n-export type Currency = "USD" | "EUR";\n+type Currency = "USD" | "EUR";\n\n-export enum Region {\n+enum Region {',
         },
         {

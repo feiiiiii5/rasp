@@ -172,7 +172,7 @@ const annotations = `::group::check failed
     The workflow it writes runs on every pull request and on pushes to{" "}
     <code>main</code>:
   </p>
-  <pre><code>{workflow}</code></pre>
+  <pre data-title=".github/workflows/rasp.yml"><code>{workflow}</code></pre>
   <p>
     Both the action and the release it installs are pinned to the rasp version
     that wrote the file, so CI runs the same rasp you ran locally.{" "}
@@ -256,7 +256,7 @@ const annotations = `::group::check failed
   <p>For a file with a leftover merge conflict marker, the job log holds:</p>
   <pre><code>{annotations}</code></pre>
   <p>and the job summary holds:</p>
-  <pre><code>{summary}</code></pre>
+  <pre data-lang="markdown"><code>{summary}</code></pre>
   <p>
     Commands run on their own behave the same way: <code>rasp check</code>{" "}
     defaults to <code>--format github</code> inside GitHub Actions.
@@ -388,7 +388,7 @@ const annotations = `::group::check failed
     The workflow checks out the repository without persisting credentials and
     runs the action for you, so your file shrinks to one job:
   </p>
-  <pre><code>{reusableOutput}</code></pre>
+  <pre data-title=".github/workflows/rasp.yml"><code>{reusableOutput}</code></pre>
   <table>
     <thead>
       <tr>
@@ -479,7 +479,7 @@ const annotations = `::group::check failed
     the packages the pull request touches and the packages that depend on them,
     and the built-in steps check only those packages:
   </p>
-  <pre><code>{affected}</code></pre>
+  <pre data-title=".github/workflows/rasp.yml"><code>{affected}</code></pre>
   <p>
     <code>github.base_ref</code> is the target branch on pull requests; on
     pushes the expression falls back to <code>main</code>. The comparison needs
@@ -497,19 +497,19 @@ const annotations = `::group::check failed
     Keep JUnit and markdown reports as a build artifact, even when the run
     fails:
   </p>
-  <pre><code>{junit}</code></pre>
+  <pre data-title=".github/workflows/rasp.yml"><code>{junit}</code></pre>
   <p>
     Send findings to GitHub code scanning. Uploading SARIF needs the{" "}
     <code>security-events: write</code> permission:
   </p>
-  <pre><code>{sarif}</code></pre>
+  <pre data-title=".github/workflows/rasp.yml"><code>{sarif}</code></pre>
   <p>Install rasp and run single commands yourself:</p>
-  <pre><code>{installOnly}</code></pre>
+  <pre data-title=".github/workflows/rasp.yml"><code>{installOnly}</code></pre>
   <p>
     Run on Linux, macOS and Windows. On Windows, <code>run</code> tasks use the{" "}
     <code>sh.exe</code> that ships with Git for Windows on the runner:
   </p>
-  <pre><code>{matrix}</code></pre>
+  <pre data-title=".github/workflows/rasp.yml"><code>{matrix}</code></pre>
 
   <h2>GitLab CI</h2>
   <p>
@@ -519,7 +519,7 @@ const annotations = `::group::check failed
     <code>SHA256SUMS</code>, installs to <code>~/.rasp/bin</code>, and honors{" "}
     <code>RASP_VERSION</code> to pin a release:
   </p>
-  <pre><code>{gitlab}</code></pre>
+  <pre data-title=".gitlab-ci.yml"><code>{gitlab}</code></pre>
   <p>
     GitLab shows the JUnit report in the pipeline's test tab and the Code
     Quality report in the merge request widget.

@@ -1,0 +1,475 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import { reference } from "../../data/site";
+
+const areas = [
+  {
+    title: "Keep code clean",
+    rows: [
+      [
+        "rasp check",
+        "/docs/commands/check/",
+        "Runs the native rules on every text file: secrets, conflict markers, invisible Unicode, debug leftovers, whitespace, line endings, file budgets and broken JSON or TOML.",
+        "File checks from pre-commit-hooks, ESLint no-console and no-debugger",
+      ],
+      [
+        "rasp fmt",
+        "/docs/commands/fmt/",
+        "Formats every language with the engine that language expects, and reads your existing Prettier, Biome, ruff and EditorConfig settings.",
+        "Prettier, Biome, Black, ruff format, gofmt, rustfmt, shfmt, clang-format",
+      ],
+      [
+        "rasp lint",
+        "/docs/commands/lint/",
+        "Lints every language and reports every finding in one format, with one exit code.",
+        "oxlint and most ESLint setups, ruff, Flake8, ShellCheck, hadolint, actionlint, clippy, SwiftLint",
+      ],
+      [
+        "rasp spell",
+        "/docs/commands/spell/",
+        "Finds known misspellings in code, comments, strings and docs with the typos engine compiled in.",
+        "typos",
+      ],
+      [
+        "rasp deadcode",
+        "/docs/commands/deadcode/",
+        "Finds unused files, exports and dependencies in JavaScript and TypeScript, Python and Rust.",
+        "knip, vulture, deptry, cargo-machete",
+      ],
+    ],
+  },
+  {
+    title: "Validate data and config",
+    rows: [
+      [
+        "rasp env",
+        "/docs/commands/env/",
+        "Checks .env files against a typed schema and keeps .env.example in sync, without printing values.",
+        "An env linter, startup validation and scripts that diff .env.example",
+      ],
+      [
+        "rasp schema",
+        "/docs/commands/schema/",
+        "Validates JSON, YAML and TOML files against JSON Schema, SchemaStore or rules written in rasp.toml.",
+        "ajv-cli, check-jsonschema",
+      ],
+      [
+        "rasp i18n",
+        "/docs/commands/i18n/",
+        "Keeps every locale complete, extracts hardcoded strings and hands missing translations to a coding agent.",
+        "Scripts that diff locale files and one-off extraction tools",
+      ],
+      [
+        "rasp audit",
+        "/docs/commands/audit/",
+        "Holds a built site to Lighthouse budgets and catches regressions against a saved baseline.",
+        "A Lighthouse CI setup with lhci and a budgets file",
+      ],
+    ],
+  },
+  {
+    title: "Explore a repository",
+    rows: [
+      [
+        "rasp grep",
+        "/docs/commands/grep/",
+        "Searches file contents. It is ripgrep compiled in, so every rg flag works.",
+        "ripgrep",
+      ],
+      [
+        "rasp files",
+        "/docs/commands/files/",
+        "Finds files and folders by name with fd's flags.",
+        "fd",
+      ],
+      [
+        "rasp loc",
+        "/docs/commands/loc/",
+        "Counts lines of code, comments and blanks per language.",
+        "tokei",
+      ],
+      [
+        "rasp workspaces",
+        "/docs/commands/workspaces/",
+        "Lists monorepo packages and their dependency graph, and what a change affects.",
+        "Per-tool workspace listings for pnpm, npm, yarn, bun, Cargo, go.work, uv, Turborepo and Nx",
+      ],
+    ],
+  },
+  {
+    title: "Automate",
+    rows: [
+      [
+        "rasp hooks",
+        "/docs/commands/hooks/",
+        "Installs and runs git hooks from rasp.toml, on staged files only, and imports your existing setup.",
+        "husky, lint-staged, lefthook, pre-commit, simple-git-hooks",
+      ],
+      [
+        "rasp run",
+        "/docs/commands/run/",
+        "Runs tasks and pipelines with dependencies, parallelism and a cache, the same way locally and in CI.",
+        "The core of Turborepo, Nx and Lerna, simple Makefiles and chains of npm scripts",
+      ],
+      [
+        "rasp init",
+        "/docs/commands/init/",
+        "Sets rasp up: managed tools, a CI workflow and coding agent hooks.",
+        "Setup scripts and config copied between repositories",
+      ],
+      [
+        "rasp mcp and rasp hook",
+        "/docs/agents/",
+        "Give coding agents rasp as hooks that run after each edit and as MCP tools.",
+        "Per-agent lint scripts",
+      ],
+    ],
+  },
+];
+
+const faq = [
+  {
+    question: "Do I need Node.js or Python installed?",
+    answer:
+      "No, not for the languages whose engines are compiled in: JavaScript, TypeScript, JSX, Vue, Astro, Svelte, HTML, CSS, JSON, YAML, TOML, GraphQL, Markdown, Python and SQL. Some languages run on the official tool at a pinned version, which rasp downloads once and verifies. A few use the toolchain you already have, such as cargo clippy for Rust and go vet for Go.",
+  },
+  {
+    question: "Do my existing configs keep working?",
+    answer:
+      "Yes. rasp fmt reads Prettier configs, biome.json and .editorconfig. Python reads ruff.toml and pyproject.toml. rasp deadcode reads knip.json, and rasp hooks migrate imports husky, lint-staged, lefthook, pre-commit and simple-git-hooks. rasp.toml is only needed for what is new.",
+  },
+  {
+    question: "Does it produce the same output as the tools it replaces?",
+    answer:
+      "That is the goal, and it is tested. CI runs the real ruff, oxlint and every managed tool next to rasp and checks that formatting writes the same bytes and linting reports the same findings at the same positions, on Linux, macOS and Windows.",
+  },
+  {
+    question: "Can I adopt it one piece at a time?",
+    answer:
+      "Yes. Each command stands alone. Many teams start with rasp check in a pre-commit hook, then move formatting and linting over, then the CI pipeline.",
+  },
+  {
+    question: "Is it fast enough for a pre-commit hook?",
+    answer:
+      "Yes. It walks files on every core, reads each file once, skips files whose results are cached and can limit any run to staged or changed files. The Performance page explains each layer.",
+  },
+  {
+    question: "Which platforms does it run on?",
+    answer:
+      "Linux and macOS on x64 and ARM64, and Windows. Install it with the shell or PowerShell script, Homebrew, Scoop, or the .deb, .rpm, .apk and Arch packages on each GitHub release.",
+  },
+  {
+    question: "Is it free?",
+    answer: "Yes. rasp is open source under the MIT License.",
+  },
+];
+---
+
+<Docs
+  title="What is rasp"
+  description="rasp is one Rust binary that checks, formats, lints and spell checks every language in a repository, and runs its git hooks and CI pipeline from one rasp.toml."
+  faq={faq}
+>
+  <h1>What is rasp</h1>
+  <p class="lead">
+    rasp is a single program that keeps a repository clean. It checks, formats,
+    lints and spell checks every language in the project, finds dead code and
+    broken config, and runs your git hooks and CI pipeline, all from one binary
+    and one <code>rasp.toml</code>. This page explains what it does, how it
+    works and when it fits.
+  </p>
+
+  <h2 id="the-problem">The problem it solves</h2>
+  <p>
+    A typical repository collects a tool for every job. Prettier and ESLint for
+    the frontend, Black or ruff for Python, ShellCheck for scripts, hadolint for
+    the Dockerfile, typos for spelling, knip for dead code, husky and
+    lint-staged for hooks, and a CI file that runs them all again in a slightly
+    different way. Each tool has its own install, its own runtime, its own
+    config file, its own output format and its own idea of which files to skip.
+  </p>
+  <p>
+    The cost shows up as slow hooks, CI failures nobody can reproduce locally,
+    configs that drift between repositories and new contributors who spend their
+    first day installing toolchains.
+  </p>
+  <p>
+    rasp replaces that pile with one executable. You install it once, it finds
+    every file in the project the same way for every job, and every finding
+    comes back in one format with one exit code.
+  </p>
+
+  <h2 id="what-it-is">What rasp is</h2>
+  <ul>
+    <li>
+      <strong>One binary.</strong> rasp is written in Rust and ships as a single
+      executable for Linux, macOS and Windows. The engines for web languages,
+      Python, SQL, search, spelling and line counting are compiled into it.
+    </li>
+    <li>
+      <strong>One config file.</strong> Everything lives in{" "}
+      <code>rasp.toml</code>, which has a JSON Schema so your editor completes
+      and validates every key. rasp works with no config at all, and reads the
+      configs your tools already use.
+    </li>
+    <li>
+      <strong>Every language.</strong> rasp formats and lints more than twenty
+      languages, from TypeScript and Python to Go, Rust, Swift, Kotlin, Java, C
+      and C++, Terraform, SQL and shell. See{" "}
+      <a href="/docs/languages/">Languages</a>.
+    </li>
+    <li>
+      <strong>Compatible, not new.</strong> Where a language already has a
+      standard tool, rasp runs that tool's engine or the tool itself at a pinned
+      version, so the result matches what your team gets today.
+    </li>
+  </ul>
+
+  <h2 id="what-it-does">What it does</h2>
+  <p>
+    rasp has {reference.commands.length} commands. They share the same file
+    walk, the same config, the same output formats and the same exit codes, so
+    learning one teaches you the rest.
+  </p>
+  {areas.map((area) => (
+    <>
+      <h3>{area.title}</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What it does</th>
+            <th>Replaces</th>
+          </tr>
+        </thead>
+        <tbody>
+          {area.rows.map(([command, href, text, replaces]) => (
+            <tr>
+              <td>
+                <a href={href}>
+                  <code>{command}</code>
+                </a>
+              </td>
+              <td>{text}</td>
+              <td>{replaces}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  ))}
+
+  <h2 id="native-rules">The native rules</h2>
+  <p>
+    <code>rasp check</code>, the default command, runs {reference.rules.length}{" "}
+    rules of its own. They catch problems that no single language linter looks
+    for, because they cut across every file type:
+  </p>
+  <ul>
+    {reference.rules.map((rule) => (
+      <li>
+        <a href={`/docs/rules/${rule.id}/`}>
+          <code>{rule.id}</code>
+        </a>
+        : {rule.summary}.
+      </li>
+    ))}
+  </ul>
+  <p>
+    Two presets set their levels. <code>recommended</code> is the default and
+    keeps noise low. <code>strict</code> turns every rule on. Any rule can be
+    set to <code>error</code>, <code>warn</code> or <code>off</code>, per
+    project or per path. See <a href="/docs/rules/">Rules</a>.
+  </p>
+
+  <h2 id="how-it-works">How it works</h2>
+  <ol class="steps">
+    <li>
+      <p>
+        <strong>Find the project.</strong> rasp looks for <code>rasp.toml</code>{" "}
+        from the current directory up to the git root and merges every config it
+        finds, the nearest one winning. With no config, the git root is the
+        project root and the recommended preset applies.
+      </p>
+    </li>
+    <li>
+      <p>
+        <strong>Walk the files.</strong> It walks the project on every CPU core
+        with ripgrep's walker, honoring <code>.gitignore</code>,{" "}
+        <code>.ignore</code>, <code>.raspignore</code> and{" "}
+        <code>files.exclude</code>. It skips build and dependency folders,
+        lockfiles, minified files, binary files and files that are not UTF-8.{" "}
+        <code>--staged</code> and <code>--changed</code> limit the walk to your
+        diff.
+      </p>
+    </li>
+    <li>
+      <p>
+        <strong>Run the engines.</strong> Each file is read once and matched to
+        its language by name. The native rules, the compiled-in formatters and
+        linters, and the typos and ripgrep engines run in process. For languages
+        that need an official tool, rasp downloads it the first time, checks it
+        against a SHA-256 built into rasp and caches it.
+      </p>
+    </li>
+    <li>
+      <p>
+        <strong>Skip what did not change.</strong> Per-file results are cached,
+        keyed by the file's content and the config, so a second run only looks
+        at files you edited. Pipeline tasks are cached by their inputs in{" "}
+        <code>.rasp/cache</code>. See{" "}
+        <a href="/docs/performance/">Performance</a>.
+      </p>
+    </li>
+    <li>
+      <p>
+        <strong>Report.</strong> Findings print as readable text in a terminal,
+        as annotations inside GitHub Actions, or as <code>compact</code>,{" "}
+        <code>json</code>, <code>sarif</code>, <code>junit</code> or{" "}
+        <code>gitlab</code> output for other tools. The exit code is{" "}
+        <code>0</code> when nothing is wrong, <code>1</code> when there are
+        errors and <code>2</code> when rasp could not run.
+      </p>
+    </li>
+  </ol>
+
+  <h2 id="design">Design principles</h2>
+  <dl>
+    <dt>Works with no setup</dt>
+    <dd>
+      Run <code>rasp</code> in any repository and get a useful result.
+      Configuration is for changing defaults, not for getting started.
+    </dd>
+    <dt>Safe fixes only</dt>
+    <dd>
+      <code>--fix</code> rewrites only what a rule owns and is always safe, such
+      as whitespace, line endings and invisible characters. Anything that needs
+      judgment is reported and left to you.
+    </dd>
+    <dt>Loud about mistakes</dt>
+    <dd>
+      An unknown key or a typo in <code>rasp.toml</code> stops every command
+      with exit code <code>2</code> and names the valid keys, so a setting never
+      silently does nothing.
+    </dd>
+    <dt>The same everywhere</dt>
+    <dd>
+      The hook, the editor, the agent and CI run the same binary with the same
+      config, so a check that passes on your laptop passes in CI.
+    </dd>
+    <dt>Never leaks values</dt>
+    <dd>
+      Secret, env and schema findings name the file, the line and the key, and
+      mask the value.
+    </dd>
+  </dl>
+
+  <h2 id="where-it-runs">Where it runs</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Place</th>
+        <th>How</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <a href="/docs/">Terminal</a>
+        </td>
+        <td>
+          <code>rasp</code>, <code>rasp fmt</code>, <code>rasp lint</code> or
+          any command, anywhere in the repository
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <a href="/docs/hooks/">Git hooks</a>
+        </td>
+        <td>
+          <code>[hooks.pre-commit]</code> in <code>rasp.toml</code>, installed
+          with <code>rasp hooks install</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <a href="/docs/ci/">CI</a>
+        </td>
+        <td>
+          The <code>pulkitxm/rasp</code> GitHub Action, or the install script on
+          GitLab and other runners
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <a href="/docs/monorepos/">Monorepos</a>
+        </td>
+        <td>
+          <code>--affected</code> checks the packages a change touches and the
+          packages that depend on them
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <a href="/docs/agents/">Agents</a>
+        </td>
+        <td>
+          Hooks and an MCP server for Claude Code, Codex, Cursor, Gemini CLI,
+          Windsurf, Cline, Zed and GitHub Copilot
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="when-to-use">When rasp fits, and when it does not</h2>
+  <p>
+    rasp fits when you want one consistent quality gate across a repository,
+    especially one with more than one language, and when hook and CI speed
+    matter.
+  </p>
+  <p>It does not replace everything:</p>
+  <ul>
+    <li>
+      It is not a type checker. Keep <code>tsc</code>, mypy or your compiler,
+      and run them as tasks in a rasp pipeline.
+    </li>
+    <li>
+      It does not run your tests. Define them as tasks and <code>rasp run</code>{" "}
+      runs and caches them.
+    </li>
+    <li>
+      For JavaScript and TypeScript, <code>rasp lint</code> runs oxlint's rules,
+      which cover most ESLint setups. If you rely on an ESLint plugin that
+      oxlint does not implement, keep ESLint for those rules and let rasp handle
+      the rest.
+    </li>
+  </ul>
+
+  <h2 id="faq">FAQ</h2>
+  {faq.map((item) => (
+    <>
+      <h3>{item.question}</h3>
+      <p>{item.answer}</p>
+    </>
+  ))}
+
+  <h2 id="next">Next steps</h2>
+  <div class="cards">
+    <a class="card" href="/docs/">
+      <h3>Getting started</h3>
+      <p>Install rasp and go from a messy project to a passing CI run.</p>
+    </a>
+    <a class="card" href="/docs/commands/">
+      <h3>Commands</h3>
+      <p>Every command, what it does and every option.</p>
+    </a>
+    <a class="card" href="/docs/configuration/">
+      <h3>Configuration</h3>
+      <p>Every key in rasp.toml, presets and overrides.</p>
+    </a>
+    <a class="card" href="/docs/languages/">
+      <h3>Languages</h3>
+      <p>The formatter and linter behind each language.</p>
+    </a>
+  </div>
+</Docs>

@@ -70,7 +70,7 @@ const S = {
     Start with a build whose home page has a few common problems.{" "}
     <code>dist/index.html</code>:
   </p>
-  <pre><code>{S.broken}</code></pre>
+  <pre data-title="dist/index.html"><code>{S.broken}</code></pre>
   <p>
     Next to it sit <code>dist/app.js</code>, a 293 KB <code>dist/hero.png</code>{" "}
     and a correct <code>dist/docs/index.html</code>. Run the static pass, which
@@ -90,7 +90,7 @@ const S = {
     script, and <code>alt</code>, <code>width</code> and <code>height</code> on
     the image. Then shrink the image below 250 KB:
   </p>
-  <pre><code>{S.fixed}</code></pre>
+  <pre data-title="dist/index.html"><code>{S.fixed}</code></pre>
   <pre><code>{S.static2}</code></pre>
 
   <h3>3. Run Lighthouse</h3>
@@ -133,7 +133,7 @@ const S = {
     This writes <code>.rasp/audit/baseline.json</code>, keyed by page and form
     factor (trimmed here):
   </p>
-  <pre><code>{S.baselinejson}</code></pre>
+  <pre data-title=".rasp/audit/baseline.json"><code>{S.baselinejson}</code></pre>
   <p>
     Commit it. Later runs compare against it and fail when a score drops by more
     than <code>regression.score</code> (default <code>0.05</code>), or when a
@@ -184,13 +184,13 @@ const S = {
     When <code>GITHUB_STEP_SUMMARY</code> is set, rasp appends the markdown
     report to the job summary:
   </p>
-  <pre><code>{S.summary}</code></pre>
+  <pre data-lang="markdown"><code>{S.summary}</code></pre>
   <p>
     A workflow that runs the pipeline above with the rasp action. It sets up
     Node.js for Lighthouse and caches the Lighthouse install, which lives in{" "}
     <code>~/.cache/rasp/audit</code> on Linux:
   </p>
-  <pre><code>{S.gha}</code></pre>
+  <pre data-title=".github/workflows/site.yml"><code>{S.gha}</code></pre>
 
   <h2>Chrome and Lighthouse</h2>
   <p>

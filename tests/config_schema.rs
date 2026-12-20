@@ -140,15 +140,29 @@ fn string_fields(page: &str, field: &str) -> Vec<String> {
         .collect()
 }
 
+fn pre_title(attributes: &str) -> Option<&str> {
+    let (_, rest) = attributes.split_once("data-title=\"")?;
+    rest.split_once('"').map(|(title, _)| title)
+}
+
 fn pre_blocks(page: &str) -> Vec<String> {
-    page.split("<pre><code>")
+    page.split("<pre")
         .skip(1)
         .filter_map(|chunk| {
-            let (block, _) = chunk.split_once("</code></pre>")?;
-            match block.strip_prefix('{') {
-                Some(literal) if literal.starts_with('`') => js_string(literal),
-                _ => Some(unescape_html(block)),
+            let (attributes, rest) = chunk.split_once("><code>")?;
+            if attributes.contains('>') {
+                return None;
             }
+            let (block, _) = rest.split_once("</code></pre>")?;
+            let text = match block.strip_prefix('{') {
+                Some(literal) if literal.starts_with('`') => js_string(literal)?,
+                Some(_) => return None,
+                None => unescape_html(block),
+            };
+            Some(match pre_title(attributes) {
+                Some(title) => format!("# {title}\n{text}"),
+                None => text,
+            })
         })
         .collect()
 }
@@ -278,7 +292,7 @@ const EXAMPLES_PER_PAGE: &[(&str, usize)] = &[
     ("site/src/data/guides/spell.ts", 3),
     ("site/src/data/rules.ts", 4),
     ("site/src/pages/docs/agents.astro", 2),
-    ("site/src/pages/docs/configuration.astro", 8),
+    ("site/src/pages/docs/configuration.astro", 9),
     ("site/src/pages/docs/env.astro", 3),
     ("site/src/pages/docs/hooks.astro", 6),
     ("site/src/pages/docs/index.astro", 1),

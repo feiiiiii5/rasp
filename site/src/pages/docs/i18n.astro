@@ -90,19 +90,19 @@ const S = {
     <code>package.json</code> lists <code>next-intl</code>, which tells rasp
     which framework conventions to expect:
   </p>
-  <pre><code>{S.pkg}</code></pre>
+  <pre data-title="package.json"><code>{S.pkg}</code></pre>
   <p>
     <code>messages/en.json</code>:
   </p>
-  <pre><code>{S.en}</code></pre>
+  <pre data-title="messages/en.json"><code>{S.en}</code></pre>
   <p>
     <code>messages/de.json</code>:
   </p>
-  <pre><code>{S.de}</code></pre>
+  <pre data-title="messages/de.json"><code>{S.de}</code></pre>
   <p>
     <code>src/app/page.tsx</code>:
   </p>
-  <pre><code>{S.page}</code></pre>
+  <pre data-title="src/app/page.tsx"><code>{S.page}</code></pre>
 
   <h3>2. Run the check</h3>
   <pre><code>{S.first}</code></pre>
@@ -146,12 +146,12 @@ const S = {
   <p>
     Add <code>home.subtitle</code> to English, then bring German up to date:
   </p>
-  <pre><code>{S.defix}</code></pre>
+  <pre data-title="messages/de.json"><code>{S.defix}</code></pre>
   <p>
     The plural and cart keys were unused because no code called them. Add a
     component that does:
   </p>
-  <pre><code>{S.cart}</code></pre>
+  <pre data-title="src/app/cart.tsx"><code>{S.cart}</code></pre>
   <pre><code>{S.pass}</code></pre>
   <p>
     The check passes and exits <code>0</code>.
@@ -159,7 +159,7 @@ const S = {
 
   <h3>4. Move hardcoded text into the catalog</h3>
   <p>A new login form was written with plain English text:</p>
-  <pre><code>{S.login}</code></pre>
+  <pre data-title="src/app/login.tsx"><code>{S.login}</code></pre>
   <p>
     Run <code>extract</code> to see what it would move. Nothing is written yet:
   </p>
@@ -176,11 +176,11 @@ const S = {
   <p>
     The component now calls <code>t()</code>:
   </p>
-  <pre><code>{S.after}</code></pre>
+  <pre data-title="src/app/login.tsx"><code>{S.after}</code></pre>
   <p>
     And <code>messages/en.json</code> gained a <code>login</code> section:
   </p>
-  <pre><code>{S.endiff}</code></pre>
+  <pre data-title="messages/en.json"><code>{S.endiff}</code></pre>
   <div class="callout">
     <p>
       <code>extract</code> does not add imports or hooks. Add{" "}
@@ -203,12 +203,15 @@ const S = {
     The prompt starts with rules for placeholders, ICU structure and tags, and
     ends with the work to do:
   </p>
-  <pre><code>{S.prompttail}</code></pre>
+  <pre
+    data-title="prompt.md"
+    data-lang="markdown"
+  ><code>{S.prompttail}</code></pre>
   <p>
     Save the answer to a file. This one forgot the <code>{"{name}"}</code>{" "}
     placeholder:
   </p>
-  <pre><code>{S.reply}</code></pre>
+  <pre data-title="reply.json"><code>{S.reply}</code></pre>
   <p>
     Validate it first with <code>--dry-run</code>. Every translation goes
     through the same checks as <code>rasp i18n check</code>, so the broken one
@@ -256,7 +259,7 @@ const S = {
     <code>messages/en/home.json</code> now holds only the <code>home</code>{" "}
     keys, without the prefix:
   </p>
-  <pre><code>{S.home}</code></pre>
+  <pre data-title="messages/en/home.json"><code>{S.home}</code></pre>
   <p>
     The originals stay until you pass <code>--remove</code>. Each folder gets a{" "}
     <code>.rasp-split.json</code> that records the original key order.{" "}
@@ -278,7 +281,7 @@ const S = {
   <p>
     A workflow that installs rasp with the rasp action and gates on both checks:
   </p>
-  <pre><code>{S.gha}</code></pre>
+  <pre data-title=".github/workflows/i18n.yml"><code>{S.gha}</code></pre>
   <p>
     <code>--deny-warnings</code> also fails on untranslated, unused and extra
     keys. <code>extract --check</code> fails when new hardcoded text appears.

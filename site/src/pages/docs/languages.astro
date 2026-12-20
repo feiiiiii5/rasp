@@ -271,7 +271,11 @@ const sections: Section[] = [
     title: "SQL",
     blocks: [
       "SQL runs on sqruff 0.44.0, compiled into rasp. `rasp fmt` rewrites `.sql` files the way `sqruff fix` does, `rasp lint` reports sqruff's rules as `sqruff/LT01`, `sqruff/CP01` and so on, and `rasp lint --fix` applies sqruff's fixes. Settings come from `.sqruff` or `.sqlfluff` files, plus `-- noqa` comments in the SQL:",
-      { code: "[sqruff]\ndialect = postgres\nexclude_rules = LT05" },
+      {
+        title: ".sqruff",
+        lang: "ini",
+        code: "[sqruff]\ndialect = postgres\nexclude_rules = LT05",
+      },
     ],
   },
   {

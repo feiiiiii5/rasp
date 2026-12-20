@@ -1,13 +1,17 @@
 ---
 import Base from "./Base.astro";
 import { docsNav } from "../lib/nav";
+import { siteName, siteUrl } from "../data/site";
+import { pageTitles } from "../data/seo";
 
 interface Props {
   title: string;
   description: string;
+  faq?: { question: string; answer: string }[];
+  seoTitle?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, faq = [], seoTitle } = Astro.props;
 const path = Astro.url.pathname;
 const flat = docsNav.flatMap((group) =>
   group.items.map((item) => ({ ...item, group: group.title })),
@@ -21,9 +25,60 @@ const openGroup = (group: (typeof docsNav)[number], position: number) =>
   position === 0 ||
   group.items.length <= 14 ||
   group.items.some((item) => item.href === path);
+const url = new URL(path, siteUrl).href;
+const crumbs = [
+  { name: "Docs", url: new URL("/docs/", siteUrl).href },
+  ...(current && current.href !== "/docs/"
+    ? [{ name: current.label, url }]
+    : []),
+];
+const jsonLd: object[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: title,
+    description,
+    url,
+    inLanguage: "en",
+    isPartOf: { "@type": "WebSite", name: siteName, url: siteUrl },
+    about: {
+      "@type": "SoftwareApplication",
+      name: siteName,
+      applicationCategory: "DeveloperApplication",
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, position) => ({
+      "@type": "ListItem",
+      position: position + 1,
+      name: crumb.name,
+      item: crumb.url,
+    })),
+  },
+  ...(faq.length > 0
+    ? [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faq.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: { "@type": "Answer", text: item.answer },
+          })),
+        },
+      ]
+    : []),
+];
 ---
 
-<Base title={`${title} | rasp`} description={description} type="article">
+<Base
+  title={`${seoTitle ?? pageTitles[path] ?? title} | rasp docs`}
+  description={description}
+  type="article"
+  jsonLd={jsonLd}
+>
   <div class="wrap docs">
     <aside class="sidebar" aria-label="Documentation">
       <details class="sidebar-menu">
@@ -45,15 +100,23 @@ const openGroup = (group: (typeof docsNav)[number], position: number) =>
             <details class="group" open={openGroup(group, position)}>
               <summary>{group.title}</summary>
               <ul>
-                {group.items.map((item) => (
-                  <li>
-                    <a
-                      href={item.href}
-                      aria-current={item.href === path ? "page" : undefined}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
+                {group.items.map((item, position) => (
+                  <>
+                    {item.section &&
+                      item.section !== group.items[position - 1]?.section && (
+                        <li class="nav-section" aria-hidden="true">
+                          {item.section}
+                        </li>
+                      )}
+                    <li>
+                      <a
+                        href={item.href}
+                        aria-current={item.href === path ? "page" : undefined}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  </>
                 ))}
               </ul>
             </details>
@@ -69,7 +132,7 @@ const openGroup = (group: (typeof docsNav)[number], position: number) =>
           {current.group}
         </p>
       )}
-      <article class="prose">
+      <article class="prose" data-pagefind-body>
         <slot />
       </article>
       {(previous || next) && (
@@ -186,6 +249,14 @@ const openGroup = (group: (typeof docsNav)[number], position: number) =>
     color: var(--text);
     font-weight: 500;
     border-left-color: var(--text);
+  }
+  .nav-section {
+    padding: 14px 12px 4px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--faint);
   }
   .docs-main {
     min-width: 0;

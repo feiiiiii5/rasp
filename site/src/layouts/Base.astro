@@ -12,11 +12,26 @@ interface Props {
   description: string;
   type?: "website" | "article";
   noindex?: boolean;
+  jsonLd?: object[];
 }
 
-const { title, description, type = "website", noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  type = "website",
+  noindex = false,
+  jsonLd = [],
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
 const image = new URL("/og.png", siteUrl).href;
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": jsonLd.map((item) =>
+    Object.fromEntries(
+      Object.entries(item).filter(([key]) => key !== "@context"),
+    ),
+  ),
+});
 ---
 
 <!doctype html>
@@ -30,8 +45,9 @@ const image = new URL("/og.png", siteUrl).href;
     {noindex && <meta name="robots" content="noindex" />}
     <script is:inline>
       try {
-        if (localStorage.getItem("rasp-theme") === "light")
-          document.documentElement.dataset.theme = "light";
+        const saved = localStorage.getItem("rasp-theme");
+        if (saved === "light" || saved === "dark")
+          document.documentElement.dataset.theme = saved;
       } catch {}
     </script>
     <meta
@@ -72,6 +88,9 @@ const image = new URL("/og.png", siteUrl).href;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
+    {jsonLd.length > 0 && (
+      <script type="application/ld+json" set:html={structuredData} />
+    )}
   </head>
   <body>
     <a class="skip" href="#main">
@@ -82,18 +101,87 @@ const image = new URL("/og.png", siteUrl).href;
       <slot />
     </main>
     <Footer />
+    <dialog class="search-dialog" data-search aria-label="Search the docs">
+      <div class="search-panel">
+        <div data-search-root></div>
+        <p class="search-hint">
+          <kbd>Esc</kbd> to close
+        </p>
+      </div>
+    </dialog>
     <script>
       document
         .querySelector("[data-theme-toggle]")
         ?.addEventListener("click", () => {
           const root = document.documentElement;
-          const light = root.dataset.theme !== "light";
-          if (light) root.dataset.theme = "light";
-          else delete root.dataset.theme;
+          const current =
+            root.dataset.theme ??
+            (matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark");
+          const next = current === "light" ? "dark" : "light";
+          root.dataset.theme = next;
           try {
-            localStorage.setItem("rasp-theme", light ? "light" : "dark");
+            localStorage.setItem("rasp-theme", next);
           } catch {}
         });
+
+      const dialog = document.querySelector<HTMLDialogElement>("[data-search]");
+      let searchReady: Promise<void> | undefined;
+      const loadSearch = () =>
+        (searchReady ??= new Promise<void>((resolve, reject) => {
+          const style = document.createElement("link");
+          style.rel = "stylesheet";
+          style.href = "/pagefind/pagefind-ui.css";
+          document.head.append(style);
+          const script = document.createElement("script");
+          script.src = "/pagefind/pagefind-ui.js";
+          script.onload = () => {
+            const { PagefindUI } = window as unknown as {
+              PagefindUI: new (options: object) => unknown;
+            };
+            new PagefindUI({
+              element: "[data-search-root]",
+              showSubResults: true,
+              showImages: false,
+              resetStyles: false,
+              translations: { placeholder: "Search the docs" },
+            });
+            resolve();
+          };
+          script.onerror = () => reject(new Error("search index missing"));
+          document.head.append(script);
+        }));
+      const openSearch = async () => {
+        if (!dialog || dialog.open) return;
+        dialog.showModal();
+        try {
+          await loadSearch();
+          dialog.querySelector<HTMLInputElement>("input")?.focus();
+        } catch {
+          dialog.querySelector("[data-search-root]")!.textContent =
+            "Search is available on the built site.";
+        }
+      };
+      document
+        .querySelector("[data-search-open]")
+        ?.addEventListener("click", openSearch);
+      dialog?.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+      document.addEventListener("keydown", (event) => {
+        const typing =
+          event.target instanceof HTMLElement &&
+          (event.target.isContentEditable ||
+            /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName));
+        if (
+          (event.key === "k" && (event.metaKey || event.ctrlKey)) ||
+          (event.key === "/" && !typing)
+        ) {
+          event.preventDefault();
+          openSearch();
+        }
+      });
 
       document.addEventListener("click", async (event) => {
         const button = (

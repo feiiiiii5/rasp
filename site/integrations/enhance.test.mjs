@@ -1,6 +1,9 @@
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 import { parse } from "node-html-parser";
 import { enhance } from "./enhance.mjs";
+import { loadHighlighter } from "./highlight.mjs";
+
+beforeAll(loadHighlighter);
 
 const page = (body) =>
   `<html><body><nav data-toc></nav><article class="prose">${body}</article></body></html>`;
@@ -44,7 +47,7 @@ describe("enhance", () => {
       '<code class="token">--include-entry-exports</code>',
     );
     expect(html).toContain("<code>rasp check --fix</code>");
-    expect(html).toContain("<pre><code>rasp</code></pre>");
+    expect(parse(html).querySelector("pre code.token")).toBeNull();
   });
 
   test("marks single-token code longer than 30 characters separately", () => {

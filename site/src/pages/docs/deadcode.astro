@@ -64,7 +64,7 @@ tasks = ["check", "fmt", "lint", "deadcode"]`;
 
   <h2 id="first-report">1. Get a first report</h2>
   <p>The example is a TypeScript package with an entry file, a price module, a file nothing imports and a dependency nothing uses:</p>
-  <pre><code>{packageJson}</code></pre>
+  <pre data-title="package.json"><code>{packageJson}</code></pre>
   <p><code>src/index.ts</code> imports <code>zod</code> and <code>formatPrice</code> from <code>src/price.ts</code>. <code>src/price.ts</code> also exports <code>parsePrice</code>, which nothing imports, and <code>src/legacy.ts</code> is imported by nothing. Run the command from the project root:</p>
   <pre><code>{firstRun}</code></pre>
   <p>The exit code is <code>1</code> because issues were found. rasp analyzes every language it finds; pass <code>--lang js</code>, <code>--lang python</code> or <code>--lang rust</code> to pick one.</p>
@@ -77,13 +77,13 @@ tasks = ["check", "fmt", "lint", "deadcode"]`;
 
   <h2 id="ignore">3. Keep what you mean to keep</h2>
   <p>Say <code>src/legacy.ts</code> stays for now. Tell rasp in <code>knip.json</code>, the same file knip reads:</p>
-  <pre><code>{knip}</code></pre>
+  <pre data-title="knip.json"><code>{knip}</code></pre>
   <p>rasp also reads <code>knip.jsonc</code>, <code>.knip.json</code>, <code>knip.ts</code> and the <code>knip</code> key in <code>package.json</code>, with <code>entry</code>, <code>project</code>, <code>ignore</code>, <code>ignoreDependencies</code> and the other knip settings. For Python, settings go in <code>[tool.vulture]</code> and <code>[tool.deptry]</code> in <code>pyproject.toml</code>; for Rust, in <code>[package.metadata.cargo-machete]</code> in <code>Cargo.toml</code>. There is no <code>rasp.toml</code> table for dead code.</p>
 
   <h2 id="fix">4. Remove the rest</h2>
   <pre><code>{fix}</code></pre>
   <p>The report still lists what was found before the fix, and the exit code is <code>0</code>. The changes are small and safe to review:</p>
-  <pre><code>{diff}</code></pre>
+  <pre data-lang="diff"><code>{diff}</code></pre>
   <p><code>--fix</code> removes unused dependencies from the manifest and the <code>export</code> keyword from unused exports. It does not delete the function itself, because it may still be used inside its own file. Delete what is now dead by hand. Files are only deleted when you add <code>--allow-remove-files</code>, and <code>--fix-type</code> limits fixes to <code>exports</code>, <code>types</code>, <code>dependencies</code>, <code>devDependencies</code> or <code>files</code>.</p>
   <p>Run <code>rasp deadcode</code> again. It prints nothing and exits <code>0</code>.</p>
 

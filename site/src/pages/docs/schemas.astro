@@ -22,8 +22,7 @@ import Docs from "../../layouts/Docs.astro";
         Write a JSON Schema for the files you want to check. Here, every service
         definition needs a name and a valid port:
       </p>
-      <pre><code>{`$ cat schemas/service.json
-{
+      <pre data-title="schemas/service.json"><code>{`{
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "required": ["name", "port"],
@@ -45,21 +44,16 @@ import Docs from "../../layouts/Docs.astro";
         so you get completion in the editor and validation in rasp from one
         line:
       </p>
-      <pre><code>{`$ cat services/billing.json
-{
+      <pre data-title="services/billing.json"><code>{`{
   "$schema": "../schemas/service.json",
   "name": "billing",
   "port": 70000
-}
-
-$ cat services/search.yaml
-# yaml-language-server: $schema=../schemas/service.json
+}`}</code></pre>
+      <pre data-title="services/search.yaml"><code>{`# yaml-language-server: $schema=../schemas/service.json
 name: search
 port: 8080
-owner: not-an-email
-
-$ cat services/auth.toml
-#:schema ../schemas/service.json
+owner: not-an-email`}</code></pre>
+      <pre data-title="services/auth.toml"><code>{`#:schema ../schemas/service.json
 name = "auth"
 port = 443
 api_token = "short"

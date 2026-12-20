@@ -59,6 +59,7 @@ const guide: CommandGuide = {
         "If a workspace-wide file such as a lockfile changed, every package is listed and the last line says `a workspace-wide file changed since HEAD`.",
         "`--json` prints `root`, `managers`, `tools` and `packages`. Each package has `name`, `path`, `kinds`, `dependencies`, `dependents`, and `aliases` when it has more than one name. With `--affected` there is also:",
         {
+          lang: "json",
           code: '"affected": {\n  "base": "HEAD",\n  "all": false,\n  "changed_files": 1,\n  "changed": ["@acme/ui"],\n  "packages": ["@acme/web", "@acme/ui"]\n}',
         },
         "`changed` holds the packages that contain a changed file, and `packages` adds their dependents. `all` is `true` when a workspace-wide file changed.",

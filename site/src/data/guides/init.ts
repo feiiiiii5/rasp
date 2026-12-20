@@ -96,6 +96,7 @@ const guide: CommandGuide = {
       blocks: [
         "Plain init in a repository with a shell script, a SQL file and a README prints one line per tool:",
         {
+          lang: "output",
           code: "sql: uses sqruff, compiled into rasp\nshell: shfmt 3.15.0 at ~/.cache/rasp/tools/shfmt-3.15.0/shfmt\nshell: shellcheck 0.12.0 at ~/.cache/rasp/tools/shellcheck-0.12.0/shellcheck\nmarkdown: lychee 0.24.2 at ~/.cache/rasp/tools/lychee-0.24.2/lychee",
         },
         "In a project with nothing that needs a tool it prints:",
@@ -114,6 +115,7 @@ const guide: CommandGuide = {
         },
         "The workflow it writes, for rasp " + version + ":",
         {
+          title: ".github/workflows/rasp.yml",
           code:
             "name: rasp\n\non:\n  pull_request:\n  push:\n    branches: [main]\n\npermissions:\n  contents: read\n\njobs:\n  rasp:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n        with:\n          fetch-depth: 0\n      - uses: pulkitxm/rasp@v" +
             version +
@@ -123,6 +125,7 @@ const guide: CommandGuide = {
         },
         "With `--pipeline release --reusable` the job calls the reusable workflow instead:",
         {
+          title: ".github/workflows/rasp.yml",
           code:
             "jobs:\n  rasp:\n    uses: pulkitxm/rasp/.github/workflows/rasp.yml@v" +
             version +

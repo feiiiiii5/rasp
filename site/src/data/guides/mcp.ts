@@ -154,10 +154,14 @@ const guide: CommandGuide = {
       blocks: [
         "`rasp init --agents` registers the server for every agent it sets up. The entry it writes to `.mcp.json` for Claude Code, and to `.cursor/mcp.json` and `.gemini/settings.json`, is:",
         {
+          title: ".mcp.json",
           code: '{\n  "mcpServers": {\n    "rasp": {\n      "command": "rasp",\n      "args": [\n        "mcp"\n      ]\n    }\n  }\n}',
         },
         "Codex gets a table in `.codex/config.toml`:",
-        { code: '[mcp_servers.rasp]\ncommand = "rasp"\nargs = ["mcp"]' },
+        {
+          title: ".codex/config.toml",
+          code: '[mcp_servers.rasp]\ncommand = "rasp"\nargs = ["mcp"]',
+        },
         'Zed gets `context_servers.rasp` in `.zed/settings.json`, and GitHub Copilot gets `servers.rasp` with `"type": "stdio"` in `.vscode/mcp.json`. For any other client, register the command `rasp` with the argument `mcp`.',
         "The tools read the project's `rasp.toml` on every call, so changes apply without restarting the server.",
       ],

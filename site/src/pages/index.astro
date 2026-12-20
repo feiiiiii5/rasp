@@ -2,7 +2,13 @@
 import Base from "../layouts/Base.astro";
 import Install from "../components/Install.astro";
 import Terminal from "../components/Terminal.astro";
-import { description, reference, repoUrl, tagline } from "../data/site";
+import {
+  description,
+  reference,
+  repoUrl,
+  siteUrl,
+  tagline,
+} from "../data/site";
 
 const replaces = [
   {
@@ -109,9 +115,25 @@ const groups: { title: string; names: string[] }[] = [
   { title: "Explore a repo", names: ["grep", "files", "loc", "workspaces"] },
   {
     title: "Automate",
-    names: ["init", "hooks", "run", "plan", "tasks", "new", "daemon", "cache"],
+    names: ["init", "hooks", "run", "plan", "tasks", "new", "cache"],
   },
   { title: "Agents", names: ["mcp", "hook"] },
+];
+const jsonLd = [
+  {
+    "@type": "SoftwareApplication",
+    name: "rasp",
+    description,
+    url: siteUrl,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Linux, macOS, Windows",
+    softwareVersion: reference.version,
+    license: "https://opensource.org/licenses/MIT",
+    downloadUrl: `${repoUrl}/releases`,
+    codeRepository: repoUrl,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  { "@type": "WebSite", name: "rasp", url: siteUrl },
 ];
 const known = new Set(groups.flatMap((group) => group.names));
 const byName = new Map(
@@ -132,6 +154,7 @@ const commandGroups = [
 <Base
   title="rasp: one fast binary that keeps any project clean"
   description={description}
+  jsonLd={jsonLd}
 >
   <section class="hero">
     <div class="wrap hero-inner">
@@ -147,6 +170,9 @@ const commandGroups = [
       <div class="ctas">
         <a class="btn primary" href="/docs/">
           Get started
+        </a>
+        <a class="btn" href="/docs/overview/">
+          What is rasp
         </a>
         <a class="btn" href={repoUrl}>
           Star on GitHub

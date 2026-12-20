@@ -274,7 +274,10 @@ const sections: Section[] = [
     title: "Run hooks in CI",
     blocks: [
       "Hooks only run where they are installed, so run the same commands in CI. `rasp hooks run` works without installing anything. With `{files}` in your commands, `--all-files` checks the whole repository:",
-      { code: "- run: rasp hooks run --all-files pre-commit" },
+      {
+        title: ".github/workflows/rasp.yml",
+        code: "- run: rasp hooks run --all-files pre-commit",
+      },
       "In this mode fixed files are not staged and the exit code is `1` if any command fails. For most projects a rasp [pipeline](/docs/pipelines/) is the better CI entry point; use this when you want CI to match the hook exactly.",
     ],
   },
@@ -293,6 +296,7 @@ const sections: Section[] = [
       { h3: "husky and lint-staged" },
       "Before: `.husky/pre-commit` runs lint-staged, `.husky/commit-msg` runs commitlint, `.husky/pre-push` runs the tests, and package.json has:",
       {
+        title: "package.json",
         code: '{\n  "scripts": {\n    "prepare": "husky",\n    "test": "vitest run"\n  },\n  "lint-staged": {\n    "*.{ts,tsx}": ["eslint --fix", "prettier --write"],\n    "*.py": "ruff format"\n  }\n}',
       },
       "After `rasp hooks migrate`:",
@@ -306,6 +310,7 @@ const sections: Section[] = [
       { h3: "lefthook" },
       "Before, `lefthook.yml`:",
       {
+        title: "lefthook.yml",
         code: 'pre-commit:\n  parallel: true\n  commands:\n    lint:\n      glob: "*.{js,ts}"\n      run: npx eslint --fix {staged_files}\n      stage_fixed: true\n    types:\n      root: "packages/api/"\n      run: npx tsc --noEmit\n      skip:\n        - merge\n        - rebase\npre-push:\n  commands:\n    test:\n      run: npm test',
       },
       "After. lefthook keeps going after a failure, so rasp sets `fail_fast = false` to match:",
@@ -315,6 +320,7 @@ const sections: Section[] = [
       { h3: "pre-commit" },
       "Before, `.pre-commit-config.yaml`:",
       {
+        title: ".pre-commit-config.yaml",
         code: "repos:\n  - repo: https://github.com/pre-commit/pre-commit-hooks\n    rev: v5.0.0\n    hooks:\n      - id: trailing-whitespace\n      - id: end-of-file-fixer\n      - id: check-merge-conflict\n      - id: detect-private-key\n  - repo: https://github.com/astral-sh/ruff-pre-commit\n    rev: v0.8.0\n    hooks:\n      - id: ruff\n        args: [--fix]\n      - id: ruff-format\n  - repo: https://github.com/compilerla/conventional-pre-commit\n    rev: v3.6.0\n    hooks:\n      - id: conventional-pre-commit\n        stages: [commit-msg]\n  - repo: https://github.com/example/custom\n    rev: v1.0.0\n    hooks:\n      - id: sort-imports\n  - repo: local\n    hooks:\n      - id: pytest\n        name: pytest\n        entry: pytest -q\n        language: system\n        types: [python]\n        stages: [pre-push]",
       },
       "After. Known hooks become rasp commands, the local hook keeps its entry, and the unknown remote hook still runs through pre-commit:",

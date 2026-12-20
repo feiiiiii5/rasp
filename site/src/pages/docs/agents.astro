@@ -136,17 +136,17 @@ rasp checks edited files after each write and changed files before stopping; run
   </table>
   <h3>Claude Code</h3>
   <p><code>.claude/settings.json</code> after <code>rasp init --agents claude</code>:</p>
-  <pre><code>{reference.init.settings}</code></pre>
+  <pre data-title=".claude/settings.json"><code>{reference.init.settings}</code></pre>
   <p><code>.mcp.json</code>:</p>
-  <pre><code>{reference.init.mcp}</code></pre>
+  <pre data-title=".mcp.json"><code>{reference.init.mcp}</code></pre>
   <p>rasp also writes the rasp skill to <code>.claude/skills/rasp/SKILL.md</code>, unless that file already exists. The skill tells Claude to run <code>rasp check</code> on the files it changed, apply fixes with <code>--fix</code>, look rules up with <code>rasp explain</code>, and not finish while <code>rasp check --changed</code> reports errors.</p>
   <h3>Codex</h3>
   <p><code>.codex/hooks.json</code> holds the same three events as Claude Code, with the matcher <code>apply_patch|Edit|Write</code>. rasp reads the edited paths out of the patch text for <code>apply_patch</code> calls. The MCP server is added to <code>.codex/config.toml</code> without touching the rest of the file:</p>
-  <pre><code>{`[mcp_servers.rasp]
+  <pre data-title=".codex/config.toml"><code>{`[mcp_servers.rasp]
 command = "rasp"
 args = ["mcp"]`}</code></pre>
   <h3>Cursor</h3>
-  <pre><code>{`{
+  <pre data-title=".cursor/hooks.json"><code>{`{
   "version": 1,
   "hooks": {
     "afterFileEdit": [
@@ -169,11 +169,11 @@ args = ["mcp"]`}</code></pre>
 }`}</code></pre>
   <h3>Cline</h3>
   <p>Cline runs executable scripts from <code>.clinerules/hooks</code>. Each script is two lines, for example <code>PostToolUse</code>:</p>
-  <pre><code>{`#!/bin/sh
+  <pre data-title=".clinerules/hooks/PostToolUse"><code>{`#!/bin/sh
 exec rasp hook cline post-tool`}</code></pre>
   <h3>GitHub Copilot</h3>
   <p>Each event in <code>.github/hooks/rasp.json</code> runs the same command under <code>bash</code> and <code>powershell</code>:</p>
-  <pre><code>{`{
+  <pre data-title=".github/hooks/rasp.json"><code>{`{
   "type": "command",
   "bash": "rasp hook copilot post-tool",
   "powershell": "rasp hook copilot post-tool",

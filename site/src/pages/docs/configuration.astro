@@ -126,14 +126,11 @@ autofix = true`}</code></pre>
     root. Tables merge key by key, so a package can change one rule and keep the
     rest:
   </p>
-  <pre><code>{`# rasp.toml at the repository root
-preset = "recommended"
+  <pre data-title="rasp.toml"><code>{`preset = "recommended"
 
 [rules]
-todo-comments = "warn"
-
-# packages/api/rasp.toml
-[rules]
+todo-comments = "warn"`}</code></pre>
+  <pre data-title="packages/api/rasp.toml"><code>{`[rules]
 todo-comments = "error"`}</code></pre>
   <p>
     Running <code>rasp</code> inside <code>packages/api</code> reports TODO
@@ -704,7 +701,7 @@ level = "warn"`}</code></pre>
     them on the next line. Separate several ids with spaces or commas. With no
     ids, every rule on that line is silenced.
   </p>
-  <pre><code>{`const padded = "  ";  // rasp-ignore trailing-whitespace
+  <pre data-lang="text"><code>{`const padded = "  ";  // rasp-ignore trailing-whitespace
 # rasp-ignore-next-line secrets
 TOKEN = "fixture-not-a-real-key"`}</code></pre>
   <p>
@@ -738,7 +735,7 @@ TOKEN = "fixture-not-a-real-key"`}</code></pre>
     as Taplo or Even Better TOML at the published schema with a comment on the
     first line of <code>rasp.toml</code>:
   </p>
-  <pre><code>#:schema https://raw.githubusercontent.com/pulkitxm/rasp/main/schema/rasp.schema.json</code></pre>
+  <pre data-title="rasp.toml"><code>#:schema https://raw.githubusercontent.com/pulkitxm/rasp/main/schema/rasp.schema.json</code></pre>
 
   <h2>Related</h2>
   <ul>

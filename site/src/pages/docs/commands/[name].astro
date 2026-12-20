@@ -3,6 +3,11 @@ import Docs from "../../../layouts/Docs.astro";
 import { commandGuides } from "../../../data/commands";
 import { blocks, inline, plain, slug } from "../../../data/markup";
 import { reference } from "../../../data/site";
+import {
+  commandDescriptions,
+  commandTitles,
+  summarize,
+} from "../../../data/seo";
 
 type Command = {
   name: string;
@@ -28,7 +33,12 @@ const subcommands = flatten(command.subcommands);
 
 <Docs
   title={`rasp ${command.name}`}
-  description={plain(lead).split(". ")[0].replace(/\.$/, "") + "."}
+  seoTitle={
+    commandTitles[command.name]
+      ? `rasp ${command.name}: ${commandTitles[command.name]}`
+      : undefined
+  }
+  description={commandDescriptions[command.name] ?? summarize(plain(lead))}
 >
   <h1>rasp {command.name}</h1>
   <p class="lead" set:html={inline(lead)} />
@@ -43,11 +53,11 @@ const subcommands = flatten(command.subcommands);
     The help text below is generated from the rasp {reference.version} binary
     when this site is built.
   </p>
-  <pre><code>{command.help}</code></pre>
+  <pre data-lang="console"><code>{`$ rasp ${command.name} --help\n${command.help}`}</code></pre>
   {subcommands.map((sub) => (
     <>
       <h3 id={slug(sub.name)}>rasp {sub.name}</h3>
-      <pre><code>{sub.help}</code></pre>
+      <pre data-lang="console"><code>{`$ rasp ${sub.name} --help\n${sub.help}`}</code></pre>
     </>
   ))}
   {guide && guide.related.length > 0 && (

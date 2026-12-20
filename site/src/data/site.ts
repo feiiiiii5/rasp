@@ -6,5 +6,5 @@ export const repoUrl = "https://github.com/pulkitxm/rasp";
 export const version = reference.version;
 export const tagline = "One fast binary that keeps any project clean.";
 export const description =
-  "rasp walks your repository in parallel and runs native policy checks across every language: em-dashes, code comments, secrets, conflict markers, invisible Unicode, debug leftovers, whitespace, budgets and broken JSON or TOML.";
+  "rasp is one fast Rust binary that checks, formats, lints and spell checks every language in your repository, and runs your git hooks and CI pipeline from one config.";
 export { reference };

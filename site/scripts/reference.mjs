@@ -158,22 +158,28 @@ function listedCommands(help) {
   const lines = help.split("\n");
   const start = lines.findIndex((line) => line.trim() === "Commands:");
   if (start === -1) return [];
-  const names = [];
+  const listed = [];
   for (const line of lines.slice(start + 1)) {
     if (/^\S/.test(line)) break;
-    const match = line.match(/^  ([a-z][a-z0-9-]*)\s/);
-    if (match && match[1] !== "help") names.push(match[1]);
+    const match = line.match(/^  ([a-z][a-z0-9-]*)\s+(.*)$/);
+    if (match) {
+      listed.push({ name: match[1], summary: match[2].trim() });
+    } else if (listed.length > 0 && line.trim()) {
+      listed.at(-1).summary += ` ${line.trim()}`;
+    }
   }
-  return names;
+  return listed.filter((entry) => entry.name !== "help");
 }
 
-function describe(path) {
+function describe(path, listedSummary) {
   const help = text([...path, "--help"]).trim();
   return {
     name: path.join(" "),
-    summary: help.split("\n")[0],
+    summary: listedSummary ?? help.split("\n")[0],
     help,
-    subcommands: listedCommands(help).map((name) => describe([...path, name])),
+    subcommands: listedCommands(help).map((entry) =>
+      describe([...path, entry.name], entry.summary),
+    ),
   };
 }
 
@@ -198,7 +204,9 @@ if (broken.length > 0) {
 const reference = {
   version: text(["--version"]).trim().split(" ").pop(),
   help: globalHelp,
-  commands: listedCommands(globalHelp).map((name) => describe([name])),
+  commands: listedCommands(globalHelp).map((entry) =>
+    describe([entry.name], entry.summary),
+  ),
   rules,
   rulesTable: text(["rules"]).trim(),
   mcpTools: mcpTools(),

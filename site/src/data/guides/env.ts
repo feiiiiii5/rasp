@@ -167,6 +167,7 @@ const guide: CommandGuide = {
       blocks: [
         "In GitHub Actions the default format is `github`, so findings show up as annotations. Check the variables your workflow injects with `--process`:",
         {
+          title: ".github/workflows/rasp.yml",
           code: "- run: rasp env check --process --deny-warnings\n  env:\n    DATABASE_URL: ${{ secrets.DATABASE_URL }}",
         },
         "In a [pipeline](/docs/pipelines/), the built-in `env` task runs `rasp env check`:",

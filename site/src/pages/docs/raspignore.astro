@@ -33,7 +33,7 @@ import Docs from "../../layouts/Docs.astro";
       files.
     </li>
   </ol>
-  <pre><code>{`fixtures/
+  <pre data-title=".raspignore"><code>{`fixtures/
 *.min.js
 docs/legacy/**
 !docs/legacy/README.md`}</code></pre>
@@ -115,8 +115,7 @@ docs/legacy/**
     relative to that folder. A package in a monorepo can carry its own{" "}
     <code>.raspignore</code> next to its code.
   </p>
-  <pre><code>{`# packages/api/.raspignore
-generated/
+  <pre data-title="packages/api/.raspignore"><code>{`generated/
 openapi.json`}</code></pre>
 
   <h2>How rasp chooses files</h2>

@@ -20,7 +20,11 @@ const doc = ruleDocs[rule.id];
 const label = (value: string) => (value === "warn" ? "warning" : value);
 ---
 
-<Docs title={rule.id} description={`${rule.summary}.`}>
+<Docs
+  title={rule.id}
+  seoTitle={`rasp ${rule.id} rule`}
+  description={`${rule.summary}. What the rasp ${rule.id} rule flags, how to fix it and how to configure it.`}
+>
   <h1>
     <code>{rule.id}</code>
   </h1>
@@ -56,7 +60,9 @@ const label = (value: string) => (value === "warn" ? "warning" : value);
           <p>
             A file <code>{doc.example.path}</code> with this content:
           </p>
-          <pre><code>{doc.example.code}</code></pre>
+          <pre
+            data-title={doc.example.path}
+          ><code>{doc.example.code}</code></pre>
           <p>
             reports, with <code>--format compact</code>:
           </p>
@@ -70,7 +76,9 @@ const label = (value: string) => (value === "warn" ? "warning" : value);
         <>
           <h2>Options</h2>
           <Fragment set:html={blocks([{ options: doc.options }])} />
-          {doc.optionExample && <pre><code>{doc.optionExample}</code></pre>}
+          {doc.optionExample && (
+            <pre data-title="rasp.toml"><code>{doc.optionExample}</code></pre>
+          )}
         </>
       )}
     </>
@@ -82,9 +90,9 @@ const label = (value: string) => (value === "warn" ? "warning" : value);
     <code>rasp check</code>; a warning only fails it with{" "}
     <code>--deny-warnings</code>.
   </p>
-  <pre><code>{`[rules]\n${rule.id} = "error"`}</code></pre>
+  <pre data-title="rasp.toml"><code>{`[rules]\n${rule.id} = "error"`}</code></pre>
   <p>To change it for some paths only, use an override. Later overrides win.</p>
-  <pre><code>{`[[overrides]]\nfiles = ["tests/**"]\nrules = { ${rule.id} = "off" }`}</code></pre>
+  <pre data-title="rasp.toml"><code>{`[[overrides]]\nfiles = ["tests/**"]\nrules = { ${rule.id} = "off" }`}</code></pre>
   <p>
     To run only this rule, use <code>rasp check --rule {rule.id}</code>.
   </p>
@@ -94,7 +102,7 @@ const label = (value: string) => (value === "warn" ? "warning" : value);
     <code>rasp-ignore-next-line {rule.id}</code> on the line above. Without a
     rule name, the comment silences every rule on that line.
   </p>
-  <pre><code>{`const sample = load();  // rasp-ignore ${rule.id}\n# rasp-ignore-next-line ${rule.id}\nvalue = fixture()`}</code></pre>
+  <pre data-lang="text"><code>{`const sample = load();  // rasp-ignore ${rule.id}\n# rasp-ignore-next-line ${rule.id}\nvalue = fixture()`}</code></pre>
   {doc?.notes && (
     <>
       <h2>Notes</h2>
@@ -106,7 +114,7 @@ const label = (value: string) => (value === "warn" ? "warning" : value);
     </>
   )}
   <h2>rasp explain {rule.id}</h2>
-  <pre><code>{rule.explain}</code></pre>
+  <pre data-lang="console"><code>{`$ rasp explain ${rule.id}\n${rule.explain}`}</code></pre>
   <h2>Related</h2>
   <ul>
     <li>
