@@ -35,27 +35,27 @@
  "config_files": {
   "oxlint": [
    ".oxlintrc.json",
+   "packages/react-native-reanimated/.oxlintrc.json",
    "packages/react-native-worklets/.oxlintrc.json",
    "packages/react-native-worklets/plugin/.oxlintrc.json",
-   "packages/react-native-reanimated/.oxlintrc.json",
    "packages/eslint-plugin-reanimated/.oxlintrc.json",
    "apps/common-app/.oxlintrc.json",
-   "apps/common-app/src/apps/worklets/.oxlintrc.json",
+   "apps/common-app/runtime-tests/.oxlintrc.json",
    "apps/common-app/src/apps/reanimated/.oxlintrc.json",
-   "apps/common-app/runtime-tests/.oxlintrc.json"
+   "apps/common-app/src/apps/worklets/.oxlintrc.json"
   ],
   "knip": [
-   "packages/react-native-worklets/knip.json",
-   "packages/react-native-reanimated/knip.json"
+   "packages/react-native-reanimated/knip.json",
+   "packages/react-native-worklets/knip.json"
   ],
   "prettier": [
    "packages/react-native-worklets/plugin/.prettierignore",
-   "docs/docs-worklets/.prettierignore",
-   "docs/docs-reanimated/.prettierignore",
-   "apps/tvos-example/.prettierignore",
    "apps/macos-example/.prettierignore",
+   "apps/tvos-example/.prettierignore",
+   "apps/common-app/.prettierignore",
    "apps/fabric-example/.prettierignore",
-   "apps/common-app/.prettierignore"
+   "docs/docs-worklets/.prettierignore",
+   "docs/docs-reanimated/.prettierignore"
   ]
  },
  "commands": {
@@ -63,47 +63,65 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.20257256797049195,
-    "rss_mb": 39.125,
+    "probe_s": 0.4416944119999968,
+    "rss_mb": 38.13671875,
     "stderr": "",
-    "median_s": 0.201396598,
-    "mean_s": 0.21862628150000002,
-    "stddev_s": 0.0395995692986103,
-    "runs": 10
+    "median_s": 0.09038017400000001,
+    "mean_s": 0.09052318660000001,
+    "stddev_s": 0.0012218974511979507,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.052585387999997124,
+     "rss_mb": 35.6484375,
+     "stderr": "",
+     "median_s": 0.048278099000000005,
+     "mean_s": 0.0484298686,
+     "stddev_s": 0.0005449645848585439,
+     "runs": 10,
+     "prime_s": 0.10922138100000467
+    }
    }
   },
   "fmt": {
    "rasp": {
-    "exit": 1,
-    "status": "ok",
-    "probe_s": 1.1019419180229306,
-    "rss_mb": 163.375,
+    "exit": 2,
+    "status": "error",
+    "probe_s": 66.877166099,
+    "rss_mb": 269.60546875,
     "stderr": "",
-    "median_s": 1.000806952,
-    "mean_s": 1.0220652438,
-    "stddev_s": 0.10228579309366002,
-    "runs": 5
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 60.95000494199999,
+     "rss_mb": 220.9140625,
+     "stderr": "",
+     "median_s": null,
+     "prime_s": 61.888304503000015
+    }
    },
    "prettier": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 202.4961190239992,
-    "rss_mb": 1063.234375,
-    "stderr": "/validate-compatibility-peer-dependencies.js\n[warn] scripts/validate-docs-redirects.mts\n[warn] scripts/validate-docs-released-versions.mts\n[warn] scripts/validate-docs-versions.js\n[warn] scripts/validate-jsi-signatures.mts\n[warn] scripts/validate-mock.mts\n[warn] scripts/validate-urls.js\n[warn] scripts/version-utils.js\n[warn] Code style issues found in 2977 files. Run Prettier with --write to fix.\n",
-    "median_s": 202.4961190239992,
-    "mean_s": 202.4961190239992,
+    "probe_s": 34.18420621200002,
+    "rss_mb": 1082.78125,
+    "stderr": "ocs-redirects.mts\n[\u001b[33mwarn\u001b[39m] scripts/validate-docs-released-versions.mts\n[\u001b[33mwarn\u001b[39m] scripts/validate-docs-versions.js\n[\u001b[33mwarn\u001b[39m] scripts/validate-jsi-signatures.mts\n[\u001b[33mwarn\u001b[39m] scripts/validate-mock.mts\n[\u001b[33mwarn\u001b[39m] scripts/validate-urls.js\n[\u001b[33mwarn\u001b[39m] scripts/version-utils.js\n[\u001b[33mwarn\u001b[39m] Code style issues found in 2977 files. Run Prettier with --write to fix.\n",
+    "median_s": 34.18420621200002,
+    "mean_s": 34.18420621200002,
     "stddev_s": null,
     "runs": 1
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 2.9947455880464986,
-    "rss_mb": 237.26171875,
-    "stderr": "*/__typetests__/**/*.tst.*\"]\n    4 4 \u2502   }\n    5 5 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2673.\nChecked 2921 files in 2s. No fixes applied.\nFound 2693 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 2.792909604,
-    "mean_s": 2.8353456402,
-    "stddev_s": 0.17501777642511943,
+    "probe_s": 0.8492392840000207,
+    "rss_mb": 232.9140625,
+    "stderr": "/.*\",\u00b7\".github/**/*\"]\n    32 32 \u2502   }\n    33 33 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2673.\nChecked 2921 files in 709ms. No fixes applied.\nFound 2693 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.7761640040000001,
+    "mean_s": 0.7810897058,
+    "stddev_s": 0.01055068728358144,
     "runs": 5
    }
   },
@@ -111,82 +129,106 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.2900646660127677,
-    "rss_mb": 36.375,
-    "stderr": "",
-    "median_s": 0.2540154,
-    "mean_s": 0.2611555692,
-    "stddev_s": 0.06250923600243441,
-    "runs": 10
+    "probe_s": 58.36393361199998,
+    "rss_mb": 422.19921875,
+    "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\n",
+    "median_s": 58.36393361199998,
+    "mean_s": 58.36393361199998,
+    "stddev_s": null,
+    "runs": 1,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 29.68079256699997,
+     "rss_mb": 277.88671875,
+     "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\n",
+     "median_s": 29.68079256699997,
+     "mean_s": 29.68079256699997,
+     "stddev_s": null,
+     "runs": 1,
+     "prime_s": 46.36015683099998
+    }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 180.18435048800893,
-    "rss_mb": 2711.23828125,
+    "probe_s": 25.554594198000018,
+    "rss_mb": 2734.9296875,
     "stderr": "",
-    "median_s": 180.18435048800893,
-    "mean_s": 180.18435048800893,
+    "median_s": 25.554594198000018,
+    "mean_s": 25.554594198000018,
     "stddev_s": null,
     "runs": 1
    },
    "oxlint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.6112859900458716,
-    "rss_mb": 123.6796875,
+    "probe_s": 0.13113911099998177,
+    "rss_mb": 108.5625,
     "stderr": "",
-    "median_s": 0.613358058,
-    "mean_s": 0.6796769374,
-    "stddev_s": 0.19853461216495533,
-    "runs": 5
+    "median_s": 0.11632516000000001,
+    "mean_s": 0.11680965429999998,
+    "stddev_s": 0.002674561012284824,
+    "runs": 10
    }
   },
   "spell": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 3.706409450038336,
-    "rss_mb": 39.1875,
+    "probe_s": 0.43107283000000507,
+    "rss_mb": 90.21875,
     "stderr": "",
-    "median_s": 2.584277809,
-    "mean_s": 2.6423181846,
-    "stddev_s": 0.508727688471037,
-    "runs": 5
+    "median_s": 0.417540739,
+    "mean_s": 0.41823410930000005,
+    "stddev_s": 0.002517172747701727,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.06983812599997918,
+     "rss_mb": 40.828125,
+     "stderr": "",
+     "median_s": 0.0660216495,
+     "mean_s": 0.06609519420000001,
+     "stddev_s": 0.0006584421385919288,
+     "runs": 10,
+     "prime_s": 0.4413837729999841
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 1.178362045029644,
-    "rss_mb": 52.2421875,
+    "probe_s": 0.446675660999972,
+    "rss_mb": 32.03125,
     "stderr": "",
-    "median_s": 1.209720428,
-    "mean_s": 1.2597581364,
-    "stddev_s": 0.08339489395291944,
-    "runs": 5
+    "median_s": 0.43871525050000004,
+    "mean_s": 0.4662752618,
+    "stddev_s": 0.05783666923894632,
+    "runs": 10
    }
   },
   "grep": {
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.09661477099871263,
-    "rss_mb": 27.375,
+    "probe_s": 0.030553613999984464,
+    "rss_mb": 26.19921875,
     "stderr": "",
-    "median_s": 0.106287673,
-    "mean_s": 0.12139897680000003,
-    "stddev_s": 0.03369087995475879,
+    "median_s": 0.026379006000000003,
+    "mean_s": 0.026542387500000004,
+    "stddev_s": 0.0005211822687985998,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.10430852300487459,
-    "rss_mb": 7.75,
+    "probe_s": 0.02588323599997011,
+    "rss_mb": 6.5703125,
     "stderr": "",
-    "median_s": 0.09994541800000001,
-    "mean_s": 0.1000873454,
-    "stddev_s": 0.0016491474100616811,
+    "median_s": 0.0208634335,
+    "mean_s": 0.0210664198,
+    "stddev_s": 0.0006296643883432929,
     "runs": 10
    }
   },
@@ -194,23 +236,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08724423899548128,
-    "rss_mb": 30.875,
+    "probe_s": 0.021949710000001232,
+    "rss_mb": 30.01171875,
     "stderr": "",
-    "median_s": 0.09822047850000001,
-    "mean_s": 0.08984758450000001,
-    "stddev_s": 0.022858531751737448,
+    "median_s": 0.0190843675,
+    "mean_s": 0.0191113645,
+    "stddev_s": 0.0005305652894353441,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08910567400744185,
-    "rss_mb": 11.375,
+    "probe_s": 0.017123892000029173,
+    "rss_mb": 7.4453125,
     "stderr": "",
-    "median_s": 0.08378139100000001,
-    "mean_s": 0.0582320273,
-    "stddev_s": 0.036763748792612586,
+    "median_s": 0.012625246500000001,
+    "mean_s": 0.0127195727,
+    "stddev_s": 0.0003343278632786319,
     "runs": 10
    }
   },
@@ -218,25 +260,26 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.20416322705568746,
-    "rss_mb": 36.375,
+    "probe_s": 0.04594133299997338,
+    "rss_mb": 32.19921875,
     "stderr": "",
-    "median_s": 0.19139184150000002,
-    "mean_s": 0.16985932400000003,
-    "stddev_s": 0.038215232525281306,
+    "median_s": 0.042169075,
+    "mean_s": 0.042383183799999995,
+    "stddev_s": 0.0010717056202289889,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.30765542399603873,
-    "rss_mb": 9.1796875,
+    "probe_s": 0.08051037000001315,
+    "rss_mb": 10.78125,
     "stderr": "",
-    "median_s": 0.3066847105,
-    "mean_s": 0.32941733170000004,
-    "stddev_s": 0.039898259986302684,
+    "median_s": 0.07703844600000001,
+    "mean_s": 0.07716829030000001,
+    "stddev_s": 0.0004662241141215851,
     "runs": 10
    }
   }
- }
+ },
+ "python_files": 0
 }

@@ -36,86 +36,122 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.11640639195684344,
-    "rss_mb": 36.875,
+    "probe_s": 0.08595140499997456,
+    "rss_mb": 36.55078125,
     "stderr": "",
-    "median_s": 0.18329214650000003,
-    "mean_s": 0.16072684180000002,
-    "stddev_s": 0.04255616690221735,
-    "runs": 10
+    "median_s": 0.0410688325,
+    "mean_s": 0.0409784531,
+    "stddev_s": 0.00032287740048385436,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.03065706099999943,
+     "rss_mb": 34.74609375,
+     "stderr": "",
+     "median_s": 0.025804853000000003,
+     "mean_s": 0.026019752100000005,
+     "stddev_s": 0.000619169933287112,
+     "runs": 10,
+     "prime_s": 0.06060560200000964
+    }
    }
   },
   "fmt": {
    "rasp": {
-    "exit": 1,
-    "status": "ok",
-    "probe_s": 0.1095436469768174,
-    "rss_mb": 46.625,
+    "exit": 2,
+    "status": "error",
+    "probe_s": 68.42409576899999,
+    "rss_mb": 717.12890625,
     "stderr": "",
-    "median_s": 0.192064441,
-    "mean_s": 0.178498345,
-    "stddev_s": 0.03221243755990316,
-    "runs": 10
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 11.863933429999975,
+     "rss_mb": 216.25390625,
+     "stderr": "",
+     "median_s": null,
+     "prime_s": 22.852632513999993
+    }
    }
   },
   "lint": {
    "rasp": {
-    "exit": 0,
-    "status": "ok",
-    "probe_s": 0.18798224203055725,
-    "rss_mb": 32.625,
-    "stderr": "warning: No Python files found under the given path(s)\n",
-    "median_s": 0.1087010535,
-    "mean_s": 0.1204490727,
-    "stddev_s": 0.031912079114347236,
-    "runs": 10
+    "exit": 2,
+    "status": "error",
+    "probe_s": 12.353255355999977,
+    "rss_mb": 341.91015625,
+    "stderr": "warning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\nrasp: cargo clippy failed in $RASP_EVAL_CACHE/repos/localsend__localsend: /home/runner/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/bin/cargo-clippy: error while loading shared libraries: librustc_driver-832cf6cfb1386559.so: cannot open shared object file: No such file or directory\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 8.047029175000034,
+     "rss_mb": 182.43359375,
+     "stderr": "warning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\nrasp: cargo clippy failed in $RASP_EVAL_CACHE/repos/localsend__localsend: /home/runner/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/bin/cargo-clippy: error while loading shared libraries: librustc_driver-832cf6cfb1386559.so: cannot open shared object file: No such file or directory\n",
+     "median_s": null,
+     "prime_s": 8.096398233999992
+    }
    }
   },
   "spell": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.5775246420525946,
-    "rss_mb": 33.875,
+    "probe_s": 0.24792494000001852,
+    "rss_mb": 41.67578125,
     "stderr": "",
-    "median_s": 0.690729342,
-    "mean_s": 0.6637448112000001,
-    "stddev_s": 0.0504159941409567,
-    "runs": 5
+    "median_s": 0.2450016585,
+    "mean_s": 0.2453984126,
+    "stddev_s": 0.00257992997102192,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.052659976000029474,
+     "rss_mb": 38.54296875,
+     "stderr": "",
+     "median_s": 0.04718876250000001,
+     "mean_s": 0.04707915580000001,
+     "stddev_s": 0.0006308239577305568,
+     "runs": 10,
+     "prime_s": 0.2649462329999892
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.6867722760071047,
-    "rss_mb": 24.80078125,
+    "probe_s": 0.2583184839999717,
+    "rss_mb": 20.6953125,
     "stderr": "",
-    "median_s": 0.6910221440000001,
-    "mean_s": 0.6815463760000001,
-    "stddev_s": 0.06714995261847428,
-    "runs": 5
+    "median_s": 0.25271395950000003,
+    "mean_s": 0.2532949833,
+    "stddev_s": 0.002561272421578731,
+    "runs": 10
    }
   },
   "grep": {
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08613876602612436,
-    "rss_mb": 26.75,
+    "probe_s": 0.021054395000021486,
+    "rss_mb": 25.82421875,
     "stderr": "",
-    "median_s": 0.0969621365,
-    "mean_s": 0.09109887410000002,
-    "stddev_s": 0.04389980765804366,
+    "median_s": 0.016215015,
+    "mean_s": 0.0165218242,
+    "stddev_s": 0.0008457318504415508,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08833181398222223,
-    "rss_mb": 7.0,
+    "probe_s": 0.015023495000036746,
+    "rss_mb": 6.0703125,
     "stderr": "",
-    "median_s": 0.085373161,
-    "mean_s": 0.05863257850000001,
-    "stddev_s": 0.037510138986013956,
+    "median_s": 0.0103594095,
+    "mean_s": 0.0104866799,
+    "stddev_s": 0.0005329622586861828,
     "runs": 10
    }
   },
@@ -123,23 +159,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.0914773239637725,
-    "rss_mb": 28.875,
+    "probe_s": 0.01777277500002583,
+    "rss_mb": 28.69921875,
     "stderr": "",
-    "median_s": 0.08936787600000001,
-    "mean_s": 0.07686417640000001,
-    "stddev_s": 0.03005614706120626,
+    "median_s": 0.014119116000000001,
+    "mean_s": 0.014088578500000004,
+    "stddev_s": 0.0005527081311685518,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08675459795631468,
-    "rss_mb": 9.0,
+    "probe_s": 0.012883597999973517,
+    "rss_mb": 6.0703125,
     "stderr": "",
-    "median_s": 0.009389083,
-    "mean_s": 0.021745347100000003,
-    "stddev_s": 0.02621690557828405,
+    "median_s": 0.00722512,
+    "mean_s": 0.0072594643,
+    "stddev_s": 0.0005284964770297905,
     "runs": 10
    }
   },
@@ -147,25 +183,26 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.17998422496020794,
-    "rss_mb": 33.75,
+    "probe_s": 0.029173854000021038,
+    "rss_mb": 31.69921875,
     "stderr": "",
-    "median_s": 0.10253997000000001,
-    "mean_s": 0.11041066030000002,
-    "stddev_s": 0.02322217902442288,
+    "median_s": 0.024794015500000002,
+    "mean_s": 0.025121300800000003,
+    "stddev_s": 0.0006336360773463305,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.10088406899012625,
-    "rss_mb": 8.20703125,
+    "probe_s": 0.0412210349999782,
+    "rss_mb": 8.0390625,
     "stderr": "",
-    "median_s": 0.18610385350000003,
-    "mean_s": 0.16974399040000004,
-    "stddev_s": 0.05702279594578602,
+    "median_s": 0.0374692685,
+    "mean_s": 0.037573947499999996,
+    "stddev_s": 0.00030691110797473217,
     "runs": 10
    }
   }
- }
+ },
+ "python_files": 0
 }

@@ -23,79 +23,106 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.08811001799767837,
-    "rss_mb": 32.75,
+    "probe_s": 0.03551185200000262,
+    "rss_mb": 33.32421875,
     "stderr": "",
-    "median_s": 0.083094536,
-    "mean_s": 0.0803328784,
-    "stddev_s": 0.03724139322829136,
-    "runs": 10
+    "median_s": 0.0234622755,
+    "mean_s": 0.0235053734,
+    "stddev_s": 0.0004076001998413525,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.01936822200000421,
+     "rss_mb": 32.36328125,
+     "stderr": "",
+     "median_s": 0.015053787,
+     "mean_s": 0.015078173800000002,
+     "stddev_s": 0.0005708610534442785,
+     "runs": 10,
+     "prime_s": 0.03905972999999818
+    }
    }
   },
   "fmt": {
    "rasp": {
-    "exit": 1,
-    "status": "ok",
-    "probe_s": 0.10236933699343354,
-    "rss_mb": 49.25,
+    "exit": 2,
+    "status": "error",
+    "probe_s": 1.3887711290000055,
+    "rss_mb": 175.140625,
     "stderr": "",
-    "median_s": 0.0996573825,
-    "mean_s": 0.1081504102,
-    "stddev_s": 0.04326231953945469,
-    "runs": 10
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 0.383049144999994,
+     "rss_mb": 50.80078125,
+     "stderr": "",
+     "median_s": null,
+     "prime_s": 0.3778145759999987
+    }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 10.906206060026307,
-    "rss_mb": 291.578125,
-    "stderr": "d}}\n[error]   1090 | \t\t\t\t\t\t<td class=\"timestamp hideable\">\n[error] > 1091 | \t\t\t\t\t\t\t<time datetime=\"{{.HumanModTime \"2006-01-02T15:04:05Z\"}}\">{{.HumanModTime \"01/02/2006 03:04:05 PM -07:00\"}}</time>\n[error]        | \t\t\t\t\t\t\t^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n[error]   1092 | \t\t\t\t\t\t</td>\n[error]   1093 | \t\t\t\t\t\t<td class=\"hideable\"></td>\n[error]   1094 | \t\t\t\t\t</tr>\n[warn] README.md\n",
+    "probe_s": 1.3643034979999982,
+    "rss_mb": 273.19140625,
+    "stderr": "\u001b[31merror\u001b[39m] > 1091 | \t\t\t\t\t\t\t<time datetime=\"{{.HumanModTime \"2006-01-02T15:04:05Z\"}}\">{{.HumanModTime \"01/02/2006 03:04:05 PM -07:00\"}}</time>\n[\u001b[31merror\u001b[39m]        | \t\t\t\t\t\t\t^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n[\u001b[31merror\u001b[39m]   1092 | \t\t\t\t\t\t</td>\n[\u001b[31merror\u001b[39m]   1093 | \t\t\t\t\t\t<td class=\"hideable\"></td>\n[\u001b[31merror\u001b[39m]   1094 | \t\t\t\t\t</tr>\n[\u001b[33mwarn\u001b[39m] README.md\n",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.5814849409507588,
-    "rss_mb": 66.25,
-    "stderr": "\n    212     \u2502 - \n    213 202 \u2502   \n    214 203 \u2502   ## About\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 3.\nChecked 25 files in 175ms. No fixes applied.\nFound 23 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.4702464,
-    "mean_s": 0.7574323662,
-    "stddev_s": 0.6951815043371556,
-    "runs": 5
+    "probe_s": 0.30802971900000387,
+    "rss_mb": 65.6328125,
+    "stderr": "      149 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 ],\n  3643 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 3.\nChecked 25 files in 22ms. No fixes applied.\nFound 23 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.09113618550000001,
+    "mean_s": 0.1557802447,
+    "stddev_s": 0.08573766433247278,
+    "runs": 10
    }
   },
   "lint": {
    "rasp": {
-    "exit": 0,
-    "status": "ok",
-    "probe_s": 0.12011089298175648,
-    "rss_mb": 39.375,
-    "stderr": "",
-    "median_s": 0.070907787,
-    "mean_s": 0.074796375,
-    "stddev_s": 0.02425963641412939,
-    "runs": 10
+    "exit": 2,
+    "status": "error",
+    "probe_s": 73.147462475,
+    "rss_mb": 420.3671875,
+    "stderr": "n/go-isatty v0.0.24\ngo: downloading github.com/googleapis/gax-go/v2 v2.27.0\ngo: downloading cloud.google.com/go/auth v0.24.1-0.20261001053825-dbc26066f70a\ngo: downloading cloud.google.com/go/auth/oauth2adapt v0.3.0\ngo: downloading cloud.google.com/go/compute/metadata v0.10.0\ngo: downloading github.com/google/s2a-go v0.1.11\ngo: downloading github.com/googleapis/enterprise-certificate-proxy v0.3.24\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.6299084399999941,
+     "rss_mb": 86.5390625,
+     "stderr": "",
+     "median_s": 0.622509631,
+     "mean_s": 0.6343800938,
+     "stddev_s": 0.05246952313715503,
+     "runs": 5,
+     "prime_s": 2.263397768999994
+    }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 5.866546605946496,
-    "rss_mb": 287.0703125,
+    "probe_s": 0.8537246030000034,
+    "rss_mb": 295.6953125,
     "stderr": "",
-    "median_s": 5.501998912,
-    "mean_s": 5.469521542333333,
-    "stddev_s": 0.06305787625917135,
-    "runs": 3
+    "median_s": 0.680112448,
+    "mean_s": 0.6914638158,
+    "stddev_s": 0.05062930752854709,
+    "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.21203600999433547,
-    "rss_mb": 115.70703125,
+    "probe_s": 0.044207748000005154,
+    "rss_mb": 102.2890625,
     "stderr": "",
-    "median_s": 0.2045937485,
-    "mean_s": 0.2183955289,
-    "stddev_s": 0.030987632542079042,
+    "median_s": 0.041279457500000005,
+    "mean_s": 0.0415898184,
+    "stddev_s": 0.0009087446827423464,
     "runs": 10
    }
   },
@@ -103,23 +130,35 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.21589659998426214,
-    "rss_mb": 31.125,
+    "probe_s": 0.10287170700000559,
+    "rss_mb": 38.81640625,
     "stderr": "",
-    "median_s": 0.2127861135,
-    "mean_s": 0.2322500871,
-    "stddev_s": 0.04075638780880022,
-    "runs": 10
+    "median_s": 0.09571085900000001,
+    "mean_s": 0.09544084230000001,
+    "stddev_s": 0.0018856667836877608,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.03173710899999094,
+     "rss_mb": 36.57421875,
+     "stderr": "",
+     "median_s": 0.027168655,
+     "mean_s": 0.027094173399999998,
+     "stddev_s": 0.0005944097466540879,
+     "runs": 10,
+     "prime_s": 0.11060579000000814
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.3868732710252516,
-    "rss_mb": 23.125,
+    "probe_s": 0.11626621599999964,
+    "rss_mb": 20.375,
     "stderr": "",
-    "median_s": 0.38442493850000004,
-    "mean_s": 0.36943445830000005,
-    "stddev_s": 0.05713665664987212,
+    "median_s": 0.10980687350000001,
+    "mean_s": 0.1098763551,
+    "stddev_s": 0.0022811905072603563,
     "runs": 10
    }
   },
@@ -127,23 +166,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02081556699704379,
-    "rss_mb": 27.75,
+    "probe_s": 0.015292440999999712,
+    "rss_mb": 26.32421875,
     "stderr": "",
-    "median_s": 0.0199703105,
-    "mean_s": 0.033832986800000006,
-    "stddev_s": 0.023481999214974836,
+    "median_s": 0.0106162345,
+    "mean_s": 0.0106398376,
+    "stddev_s": 0.0004640510475169732,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.012860467948485166,
-    "rss_mb": 7.5,
+    "probe_s": 0.01051991399999963,
+    "rss_mb": 7.1953125,
     "stderr": "",
-    "median_s": 0.008973997000000001,
-    "mean_s": 0.012768278099999999,
-    "stddev_s": 0.012622796752849375,
+    "median_s": 0.0068990135000000005,
+    "mean_s": 0.0066158925000000006,
+    "stddev_s": 0.0005381520460097684,
     "runs": 10
    }
   },
@@ -151,23 +190,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.021655671996995807,
-    "rss_mb": 28.25,
+    "probe_s": 0.013478966000008086,
+    "rss_mb": 27.82421875,
     "stderr": "",
-    "median_s": 0.0198162225,
-    "mean_s": 0.036953514400000005,
-    "stddev_s": 0.023952068796059354,
+    "median_s": 0.010045072,
+    "mean_s": 0.010162151099999999,
+    "stddev_s": 0.00032959221208182224,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01087543199537322,
-    "rss_mb": 8.0,
+    "probe_s": 0.008492857000007348,
+    "rss_mb": 5.4453125,
     "stderr": "",
-    "median_s": 0.008792313500000001,
-    "mean_s": 0.013323510800000002,
-    "stddev_s": 0.014633531107356284,
+    "median_s": 0.00501308,
+    "mean_s": 0.0052575454,
+    "stddev_s": 0.0005420763024825524,
     "runs": 10
    }
   },
@@ -175,25 +214,26 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.06125953496666625,
-    "rss_mb": 33.5,
+    "probe_s": 0.018340005999988307,
+    "rss_mb": 31.07421875,
     "stderr": "",
-    "median_s": 0.076449343,
-    "mean_s": 0.0568236491,
-    "stddev_s": 0.029160663439659604,
+    "median_s": 0.0134085195,
+    "mean_s": 0.013445585700000002,
+    "stddev_s": 0.00026416060872635377,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01859094901010394,
-    "rss_mb": 7.34375,
+    "probe_s": 0.01731626100000483,
+    "rss_mb": 7.99609375,
     "stderr": "",
-    "median_s": 0.0168385485,
-    "mean_s": 0.041569922200000005,
-    "stddev_s": 0.03284619669890111,
+    "median_s": 0.013734030000000001,
+    "mean_s": 0.013692622400000002,
+    "stddev_s": 0.0001554891716152605,
     "runs": 10
    }
   }
- }
+ },
+ "python_files": 0
 }

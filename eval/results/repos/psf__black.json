@@ -22,14 +22,14 @@
  "has_js": false,
  "has_py": true,
  "config_files": {
+  "prettier": [
+   ".prettierrc.yaml"
+  ],
   "flake8": [
    ".flake8"
   ],
   "black": [
    "pyproject.toml [tool.black]"
-  ],
-  "prettier": [
-   ".prettierrc.yaml"
   ]
  },
  "commands": {
@@ -37,76 +37,109 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08816774096339941,
-    "rss_mb": 33.5,
+    "probe_s": 0.024415056999998797,
+    "rss_mb": 34.57421875,
     "stderr": "",
-    "median_s": 0.062040204,
-    "mean_s": 0.06008578529999999,
-    "stddev_s": 0.027981333705823612,
-    "runs": 10
+    "median_s": 0.019280936000000002,
+    "mean_s": 0.0191637245,
+    "stddev_s": 0.0008385204287810562,
+    "runs": 10,
+    "repeat": {
+     "exit": 0,
+     "status": "ok",
+     "probe_s": 0.0129353919999744,
+     "rss_mb": 32.51171875,
+     "stderr": "",
+     "median_s": 0.010219994,
+     "mean_s": 0.0103852516,
+     "stddev_s": 0.00047816608966950227,
+     "runs": 10,
+     "prime_s": 0.02631036099995754
+    }
    }
   },
   "fmt": {
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 1.3070787340402603,
-    "rss_mb": 127.375,
+    "probe_s": 0.42353777699997863,
+    "rss_mb": 82.90234375,
     "stderr": "warning: $RASP_EVAL_CACHE/repos/psf__black: option `parser` is not supported and was ignored\n",
-    "median_s": null
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 0.3633414530000323,
+     "rss_mb": 82.8984375,
+     "stderr": "warning: $RASP_EVAL_CACHE/repos/psf__black: option `parser` is not supported and was ignored\n",
+     "median_s": null,
+     "prime_s": 0.43322295699999813
+    }
    },
    "ruff format": {
     "exit": 2,
     "status": "error",
-    "probe_s": 1.2921903239912353,
-    "rss_mb": 106.72265625,
+    "probe_s": 0.22633199899996725,
+    "rss_mb": 79.66796875,
     "stderr": "",
     "median_s": null
    },
    "black": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 6.979648957960308,
-    "rss_mb": 31.375,
+    "probe_s": 1.2621247920000087,
+    "rss_mb": 36.125,
     "stderr": "",
-    "median_s": 1.078639178,
-    "mean_s": 1.059857635,
-    "stddev_s": 0.052499840597229654,
-    "runs": 3
+    "median_s": 1.246090926,
+    "mean_s": 1.2414949180000001,
+    "stddev_s": 0.01082688147325366,
+    "runs": 5
    }
   },
   "lint": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 2.8035090540070087,
-    "rss_mb": 125.125,
+    "probe_s": 1.479420241000014,
+    "rss_mb": 114.30859375,
     "stderr": "",
-    "median_s": 2.892068703,
-    "mean_s": 2.9426900696,
-    "stddev_s": 0.11030863287294213,
-    "runs": 5
+    "median_s": 0.754107108,
+    "mean_s": 0.7536336796,
+    "stddev_s": 0.0013399660092178992,
+    "runs": 5,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.7455280019999577,
+     "rss_mb": 114.2265625,
+     "stderr": "",
+     "median_s": 0.749853082,
+     "mean_s": 0.7539557568000002,
+     "stddev_s": 0.011987674135271848,
+     "runs": 5,
+     "prime_s": 0.7570872160000022
+    }
    },
    "ruff check": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 3.3728520779986866,
-    "rss_mb": 105.7890625,
+    "probe_s": 0.49691985000004024,
+    "rss_mb": 90.91015625,
     "stderr": "",
-    "median_s": 3.295275159,
-    "mean_s": 3.3393469384,
-    "stddev_s": 0.14553595358626442,
-    "runs": 5
+    "median_s": 0.49271312800000006,
+    "mean_s": 0.49566696400000004,
+    "stddev_s": 0.0070929520366740766,
+    "runs": 10
    },
    "flake8": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.9974654859979637,
-    "rss_mb": 36.5,
-    "stderr": "_parallel()\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.12/site-packages/flake8/checker.py\", line 203, in run_parallel\n    self.results = list(pool.imap_unordered(_mp_run, self.filenames))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/multiprocessing/pool.py\", line 873, in next\n    raise value\nIndexError: string index out of range\n",
-    "median_s": 1.801541688,
-    "mean_s": 1.8236500096000001,
-    "stddev_s": 0.16263393679149246,
+    "probe_s": 0.6360202600000093,
+    "rss_mb": 29.67578125,
+    "stderr": "\n    ~~~~~~~~~~~~~~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/checker.py\", line 203, in run_parallel\n    self.results = list(pool.imap_unordered(_mp_run, self.filenames))\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/multiprocessing/pool.py\", line 873, in next\n    raise value\nIndexError: string index out of range\n",
+    "median_s": 0.62509884,
+    "mean_s": 0.6308153548000001,
+    "stddev_s": 0.011505541985455434,
     "runs": 5
    }
   },
@@ -114,23 +147,35 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.27761411195388064,
-    "rss_mb": 34.625,
+    "probe_s": 0.10346225099999629,
+    "rss_mb": 41.69921875,
     "stderr": "",
-    "median_s": 0.20247940050000002,
-    "mean_s": 0.21015940130000002,
-    "stddev_s": 0.026351350157729055,
-    "runs": 10
+    "median_s": 0.100249425,
+    "mean_s": 0.09893841670000002,
+    "stddev_s": 0.0027809757447436827,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.029833968000048117,
+     "rss_mb": 36.5703125,
+     "stderr": "",
+     "median_s": 0.025319339500000003,
+     "mean_s": 0.025239054800000004,
+     "stddev_s": 0.0008334527852904451,
+     "runs": 10,
+     "prime_s": 0.10924145399997087
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.17440583102870733,
-    "rss_mb": 25.921875,
+    "probe_s": 0.08968927600005827,
+    "rss_mb": 23.0,
     "stderr": "",
-    "median_s": 0.21072503650000002,
-    "mean_s": 0.23155024010000003,
-    "stddev_s": 0.043002983124443124,
+    "median_s": 0.0853404455,
+    "mean_s": 0.084108238,
+    "stddev_s": 0.0036537274646849197,
     "runs": 10
    }
   },
@@ -138,23 +183,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.021111375011969358,
-    "rss_mb": 26.5,
+    "probe_s": 0.012586942999973871,
+    "rss_mb": 25.19921875,
     "stderr": "",
-    "median_s": 0.020660188000000003,
-    "mean_s": 0.04000458660000001,
-    "stddev_s": 0.026307262484701905,
+    "median_s": 0.0080018845,
+    "mean_s": 0.0082860499,
+    "stddev_s": 0.0006928465082277843,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.011578564997762442,
-    "rss_mb": 6.75,
+    "probe_s": 0.00850787699994271,
+    "rss_mb": 5.8203125,
     "stderr": "",
-    "median_s": 0.0087659915,
-    "mean_s": 0.010761704100000002,
-    "stddev_s": 0.0063135730715281006,
+    "median_s": 0.006207979000000001,
+    "mean_s": 0.0060080988,
+    "stddev_s": 0.0004926774827319255,
     "runs": 10
    }
   },
@@ -162,23 +207,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.021607665985357016,
-    "rss_mb": 27.875,
+    "probe_s": 0.011797981999961848,
+    "rss_mb": 27.57421875,
     "stderr": "",
-    "median_s": 0.018901679,
-    "mean_s": 0.024153734899999998,
-    "stddev_s": 0.01730078453067416,
+    "median_s": 0.007591352,
+    "mean_s": 0.007556364699999998,
+    "stddev_s": 0.0005509784285138273,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.009687811019830406,
-    "rss_mb": 7.875,
+    "probe_s": 0.007373046999987309,
+    "rss_mb": 5.0703125,
     "stderr": "",
-    "median_s": 0.007894328,
-    "mean_s": 0.013391261900000001,
-    "stddev_s": 0.017028152222318533,
+    "median_s": 0.004419537500000001,
+    "mean_s": 0.004535888700000001,
+    "stddev_s": 0.0004044505758675176,
     "runs": 10
    }
   },
@@ -186,25 +231,87 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.05189532699296251,
-    "rss_mb": 36.25,
+    "probe_s": 0.01872924300005252,
+    "rss_mb": 34.13671875,
     "stderr": "",
-    "median_s": 0.063823518,
-    "mean_s": 0.05563371130000001,
-    "stddev_s": 0.026476316140336797,
+    "median_s": 0.012258888,
+    "mean_s": 0.0122384124,
+    "stddev_s": 0.0006982748531571217,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.09947295900201425,
-    "rss_mb": 11.7421875,
+    "probe_s": 0.032225839000034284,
+    "rss_mb": 11.65234375,
     "stderr": "",
-    "median_s": 0.107426012,
-    "mean_s": 0.1310937277,
-    "stddev_s": 0.04612930571485504,
+    "median_s": 0.031549469,
+    "mean_s": 0.0306323699,
+    "stddev_s": 0.0016207618654161423,
     "runs": 10
    }
+  },
+  "fmt-python": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.4194488589999992,
+    "rss_mb": 82.46484375,
+    "stderr": "",
+    "median_s": null
+   },
+   "ruff format": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.22838878100003512,
+    "rss_mb": 77.82421875,
+    "stderr": "",
+    "median_s": null
+   },
+   "black": {
+    "exit": 123,
+    "status": "error",
+    "probe_s": 14.09250634,
+    "rss_mb": 39.015625,
+    "stderr": "not valid Python syntax\n                     ^\nParseError: bad input\nerror: cannot parse for target version Python 3.10: tests/data/miscellaneous/pattern_matching_invalid.py:10:11\n        case a := b:\n              ^\nParseError: bad input\nerror: cannot parse for target version Python 3.10: tests/data/miscellaneous/python2_detection.py:3:6\n    print \"hello, world!\"\n         ^\nParseError: bad input\n",
+    "median_s": null
+   }
+  },
+  "lint-python": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.587617573999978,
+    "rss_mb": 112.4921875,
+    "stderr": "",
+    "median_s": 0.580174402,
+    "mean_s": 0.5806441276000001,
+    "stddev_s": 0.0016111092246037268,
+    "runs": 5
+   },
+   "ruff check": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.5007236189999276,
+    "rss_mb": 91.4140625,
+    "stderr": "",
+    "median_s": 0.49811767300000004,
+    "mean_s": 0.498821509,
+    "stddev_s": 0.003363397698024942,
+    "runs": 5
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.2400935590000017,
+    "rss_mb": 44.4375,
+    "stderr": "\n    ~~~~~~~~~~~~~~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/checker.py\", line 203, in run_parallel\n    self.results = list(pool.imap_unordered(_mp_run, self.filenames))\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/multiprocessing/pool.py\", line 873, in next\n    raise value\nIndexError: string index out of range\n",
+    "median_s": 2.221269792,
+    "mean_s": 2.2627017371999996,
+    "stddev_s": 0.08540063778922964,
+    "runs": 5
+   }
   }
- }
+ },
+ "python_files": 465
 }

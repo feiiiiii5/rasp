@@ -25,56 +25,98 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.08574141899589449,
-    "rss_mb": 31.125,
+    "probe_s": 0.03185344599999951,
+    "rss_mb": 32.82421875,
     "stderr": "",
-    "median_s": 0.04962364150000001,
-    "mean_s": 0.05143889180000001,
-    "stddev_s": 0.030554361828631662,
-    "runs": 10
+    "median_s": 0.0145652745,
+    "mean_s": 0.0153339489,
+    "stddev_s": 0.0011519499925157297,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.016979140999993092,
+     "rss_mb": 30.38671875,
+     "stderr": "",
+     "median_s": 0.013288453500000002,
+     "mean_s": 0.0133652869,
+     "stddev_s": 0.001060875450125189,
+     "runs": 10,
+     "prime_s": 0.026823718000002827
+    }
    }
   },
   "fmt": {
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.0875010960153304,
-    "rss_mb": 45.25,
+    "probe_s": 3.474089006,
+    "rss_mb": 215.484375,
     "stderr": "",
-    "median_s": null
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 0.2225256390000112,
+     "rss_mb": 123.171875,
+     "stderr": "",
+     "median_s": null,
+     "prime_s": 0.22926904000000548
+    }
    }
   },
   "lint": {
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.10379051201744005,
-    "rss_mb": 34.875,
-    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n",
-    "median_s": null
+    "probe_s": 54.89880334,
+    "rss_mb": 407.46484375,
+    "stderr": " failed: Failed to run in tests/data; exit status 1\n\nFailed to load the root module; tests/data/hcl.tf:2,16-21: Extraneous label for variable; Only 1 labels (name) are expected for variable blocks.:\n\n\u001b[31mError\u001b[0m: Extraneous label for variable\n\n  on tests/data/hcl.tf line 2, in variable \"foo\" \"bar\":\n   2: variable \"foo\" \u001b[1;4m\"bar\"\u001b[0m {\n\nOnly 1 labels (name) are expected for variable blocks.\n\n\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 9.552105939,
+     "rss_mb": 184.37890625,
+     "stderr": " failed: Failed to run in tests/data; exit status 1\n\nFailed to load the root module; tests/data/hcl.tf:2,16-21: Extraneous label for variable; Only 1 labels (name) are expected for variable blocks.:\n\n\u001b[31mError\u001b[0m: Extraneous label for variable\n\n  on tests/data/hcl.tf line 2, in variable \"foo\" \"bar\":\n   2: variable \"foo\" \u001b[1;4m\"bar\"\u001b[0m {\n\nOnly 1 labels (name) are expected for variable blocks.\n\n\n",
+     "median_s": null,
+     "prime_s": 45.489463547000014
+    }
    }
   },
   "spell": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.08411137101938948,
-    "rss_mb": 28.625,
+    "probe_s": 0.05023621600000183,
+    "rss_mb": 37.32421875,
     "stderr": "",
-    "median_s": 0.0968068185,
-    "mean_s": 0.08933534790000001,
-    "stddev_s": 0.02137772073152679,
-    "runs": 10
+    "median_s": 0.0462630815,
+    "mean_s": 0.046368553500000007,
+    "stddev_s": 0.0009500516440925431,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.03809925499999167,
+     "rss_mb": 36.19921875,
+     "stderr": "",
+     "median_s": 0.033757814,
+     "mean_s": 0.03379474380000001,
+     "stddev_s": 0.00035746248824544084,
+     "runs": 10,
+     "prime_s": 0.057770024999996394
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.17621375498129055,
-    "rss_mb": 22.375,
+    "probe_s": 0.044564390000005005,
+    "rss_mb": 19.875,
     "stderr": "",
-    "median_s": 0.100645095,
-    "mean_s": 0.10871904240000001,
-    "stddev_s": 0.025781424654930885,
+    "median_s": 0.038638204,
+    "mean_s": 0.03889992120000001,
+    "stddev_s": 0.0008693112553834785,
     "runs": 10
    }
   },
@@ -82,23 +124,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.019332766009029,
-    "rss_mb": 26.0,
+    "probe_s": 0.016095642999999882,
+    "rss_mb": 24.94921875,
     "stderr": "",
-    "median_s": 0.047931680500000004,
-    "mean_s": 0.0523745115,
-    "stddev_s": 0.03635538471665327,
+    "median_s": 0.0111806985,
+    "mean_s": 0.0112785212,
+    "stddev_s": 0.00046665823465020357,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.061576104955747724,
-    "rss_mb": 6.625,
+    "probe_s": 0.011124236000000565,
+    "rss_mb": 5.4453125,
     "stderr": "",
-    "median_s": 0.0077476045000000006,
-    "mean_s": 0.022431018100000002,
-    "stddev_s": 0.031329022573585705,
+    "median_s": 0.005928209,
+    "mean_s": 0.0059331004,
+    "stddev_s": 0.0005004297470479638,
     "runs": 10
    }
   },
@@ -106,23 +148,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.05972863297211006,
-    "rss_mb": 27.125,
+    "probe_s": 0.01490841999998338,
+    "rss_mb": 27.07421875,
     "stderr": "",
-    "median_s": 0.0468249805,
-    "mean_s": 0.0503251212,
-    "stddev_s": 0.035457512020843455,
+    "median_s": 0.010740002500000002,
+    "mean_s": 0.010837431900000001,
+    "stddev_s": 0.00041946742560046023,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.009693442028947175,
-    "rss_mb": 7.375,
+    "probe_s": 0.008345182999988765,
+    "rss_mb": 4.8203125,
     "stderr": "",
-    "median_s": 0.008054224,
-    "mean_s": 0.019448559400000003,
-    "stddev_s": 0.025044267967337424,
+    "median_s": 0.0038669005,
+    "mean_s": 0.004101155300000001,
+    "stddev_s": 0.0005150908958172225,
     "runs": 10
    }
   },
@@ -130,25 +172,26 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08407098095631227,
-    "rss_mb": 30.625,
+    "probe_s": 0.016312757999997984,
+    "rss_mb": 29.94921875,
     "stderr": "",
-    "median_s": 0.087108196,
-    "mean_s": 0.06842532800000001,
-    "stddev_s": 0.03397963662217484,
+    "median_s": 0.011798661000000002,
+    "mean_s": 0.0118138965,
+    "stddev_s": 0.00011566069355782773,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.012261762050911784,
-    "rss_mb": 6.3203125,
+    "probe_s": 0.009113474999992377,
+    "rss_mb": 6.82421875,
     "stderr": "",
-    "median_s": 0.0090190635,
-    "mean_s": 0.030746243099999997,
-    "stddev_s": 0.03572466709258163,
+    "median_s": 0.005095893000000001,
+    "mean_s": 0.0051476137,
+    "stddev_s": 0.00020902259745621862,
     "runs": 10
    }
   }
- }
+ },
+ "python_files": 0
 }

@@ -1,5 +1,25 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import data from "../../data/eval.json";
+
+const { environment, summary } = data;
+const repeatRows = Object.entries(summary.repeat);
+const tasks = ["check", "fmt", "lint", "spell"] as const;
+const examples = [
+  "vercel/swr",
+  "fastapi/fastapi",
+  "BurntSushi/ripgrep",
+  "streamlit/streamlit",
+].map((name) => data.repos.find((repo) => repo.name === name)!);
+const command = (task: string) => (task === "fmt" ? "fmt --check" : task);
+const seconds = (value: number | null | undefined) =>
+  value == null
+    ? "n/a"
+    : value < 1
+      ? `${Math.round(value * 1000)} ms`
+      : `${value.toFixed(2)} s`;
+const times = (value: number | null | undefined) =>
+  value == null ? "n/a" : `${value.toFixed(2)}x`;
 
 const stats = `$ rasp cache stats
 cache     /home/you/.cache/rasp/results/a11c237b94b741d1
@@ -226,226 +246,83 @@ rasp check src/payments`}</code></pre>
 
   <h3 id="measurements">What to expect</h3>
   <p>
-    Measured with <a href="https://github.com/sharkdp/hyperfine">hyperfine</a>{" "}
-    (2 warmup runs, 10 timed runs, mean and standard deviation) on four public
-    repositories, on an 8-core Linux machine shared with other work, starting
-    each benchmark only when the one-minute load average was below 1.5. Both
-    binaries were release builds with thin LTO and 16 codegen units.{" "}
-    <em>Before</em> is rasp just before the result cache and parallel lint
-    engines, <em>first run</em> starts with an empty cache, and{" "}
-    <em>repeat run</em> reuses the cache from the run before.
+    These numbers come from the <a href="/report/">real-world evaluation</a>,
+    measured with {environment.rasp} on {environment.cpu}. <em>Cold</em> runs
+    with <code>RASP_NO_CACHE=1</code>, so nothing is reused from an earlier run.{" "}
+    <em>Repeat run</em> first fills a fresh cache directory with one untimed
+    run, then times the same command with the cache on, which is what a
+    pre-commit hook or a CI job that restores the cache pays. Each time is the
+    median of hyperfine runs after a warmup; commands that take 10 s or more are
+    timed once.
   </p>
+  <table class="timings">
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Repos</th>
+        <th>Median cold</th>
+        <th>Median repeat run</th>
+        <th>Median speedup</th>
+      </tr>
+    </thead>
+    <tbody>
+      {repeatRows.map(([task, row]) => (
+        <tr>
+          <td>
+            <code>{command(task)}</code>
+          </td>
+          <td>{row.repos}</td>
+          <td>{seconds(row.median_cold_s)}</td>
+          <td>{seconds(row.median_repeat_s)}</td>
+          <td>{times(row.median_ratio)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
   <table class="timings">
     <thead>
       <tr>
         <th>Repository</th>
         <th>Command</th>
-        <th>Before</th>
-        <th>First run</th>
+        <th>Cold</th>
         <th>Repeat run</th>
       </tr>
     </thead>
     <tbody>
-      <tr>
-        <td rowspan="4">swr (346 files)</td>
-        <td>
-          <code>check</code>
-        </td>
-        <td>63 ± 32 ms</td>
-        <td>59 ± 27 ms</td>
-        <td>48 ± 29 ms</td>
-      </tr>
-      <tr>
-        <td>
-          <code>spell</code>
-        </td>
-        <td>180 ± 48 ms</td>
-        <td>189 ± 24 ms</td>
-        <td>129 ± 39 ms</td>
-      </tr>
-      <tr>
-        <td>
-          <code>fmt --check</code>
-        </td>
-        <td>150 ± 44 ms</td>
-        <td>128 ± 47 ms</td>
-        <td>138 ± 41 ms</td>
-      </tr>
-      <tr>
-        <td>
-          <code>lint</code>
-        </td>
-        <td>290 ± 23 ms</td>
-        <td>239 ± 44 ms</td>
-        <td>230 ± 38 ms</td>
-      </tr>
-      <tr>
-        <td rowspan="4">fastapi (3,303 files)</td>
-        <td>
-          <code>check</code>
-        </td>
-        <td>190 ± 28 ms</td>
-        <td>157 ± 44 ms</td>
-        <td>89 ± 34 ms</td>
-      </tr>
-      <tr>
-        <td>
-          <code>spell</code>
-        </td>
-        <td>320 ± 41 ms</td>
-        <td>367 ± 42 ms</td>
-        <td>173 ± 47 ms</td>
-      </tr>
-      <tr>
-        <td>
-          <code>fmt --check</code>
-        </td>
-        <td>499 ± 47 ms</td>
-        <td>487 ± 29 ms</td>
-        <td>469 ± 40 ms</td>
-      </tr>
-      <tr>
-        <td>
-          <code>lint</code>
-        </td>
-        <td>2.14 ± 0.08 s</td>
-        <td>1.97 ± 0.08 s</td>
-        <td>1.96 ± 0.14 s</td>
-      </tr>
-      <tr>
-        <td rowspan="4">ripgrep (231 files)</td>
-        <td>
-          <code>check</code>
-        </td>
-        <td>51 ± 25 ms</td>
-        <td>75 ± 25 ms</td>
-        <td>32 ± 17 ms</td>
-      </tr>
-      <tr>
-        <td>
-          <code>spell</code>
-        </td>
-        <td>220 ± 41 ms</td>
-        <td>217 ± 37 ms</td>
-        <td>120 ± 37 ms</td>
-      </tr>
-      <tr>
-        <td>
-          <code>fmt --check</code>
-        </td>
-        <td>1.83 ± 0.11 s</td>
-        <td>2.06 ± 0.19 s</td>
-        <td>2.02 ± 0.09 s</td>
-      </tr>
-      <tr>
-        <td>
-          <code>lint</code>
-        </td>
-        <td>8.32 ± 1.00 s</td>
-        <td>7.09 ± 0.35 s</td>
-        <td>7.60 ± 1.34 s</td>
-      </tr>
-      <tr>
-        <td rowspan="4">prometheus (1,797 files)</td>
-        <td>
-          <code>check</code>
-        </td>
-        <td>130 ± 39 ms</td>
-        <td>158 ± 47 ms</td>
-        <td>101 ± 3 ms</td>
-      </tr>
-      <tr>
-        <td>
-          <code>spell</code>
-        </td>
-        <td>2.40 ± 0.36 s</td>
-        <td>2.10 ± 0.25 s</td>
-        <td>302 ± 75 ms</td>
-      </tr>
-      <tr>
-        <td>
-          <code>fmt --check</code>
-        </td>
-        <td>4.81 ± 0.65 s</td>
-        <td>4.28 ± 0.21 s</td>
-        <td>3.93 ± 0.22 s</td>
-      </tr>
-      <tr>
-        <td>
-          <code>lint</code>
-        </td>
-        <td>3.97 ± 0.18 s</td>
-        <td>3.16 ± 0.21 s</td>
-        <td>3.14 ± 0.18 s</td>
-      </tr>
+      {examples.map((repo) =>
+        tasks.map((task, index) => (
+          <tr>
+            {index === 0 && (
+              <td rowspan={tasks.length}>
+                {repo.name.split("/")[1]} (
+                {repo.code_lines.toLocaleString("en-US")} lines)
+              </td>
+            )}
+            <td>
+              <code>{command(task)}</code>
+            </td>
+            <td>{seconds(repo.commands[task].rasp.median_s)}</td>
+            <td>{seconds(repo.commands[task].rasp.repeat_s)}</td>
+          </tr>
+        )),
+      )}
     </tbody>
   </table>
   <p>
-    Every command reported the same findings and exit code before and after: on
-    a first run, on a repeat run and with <code>RASP_NO_CACHE=1</code>. The
-    biggest gain is <code>rasp spell</code> on a large repository, about eight
-    times faster on a repeat run. <code>rasp check</code> is already fast, so
-    the cache mostly saves reading files. <code>rasp fmt</code> gains little
-    where an external formatter such as rustfmt or gofmt does most of the work,
-    because those files are not cached: on ripgrep, three more alternating
-    rounds of <code>fmt --check</code> ranged from 1% faster to 10% slower than
-    before, within the noise of a shared machine. <code>rasp lint</code> is not
-    cached; its gain comes from running the lint engines in parallel. Timings
-    under about 100 ms vary more from run to run than they differ between
-    columns.
+    The spell cache pays off most, because checking a file's words costs far
+    more than finding its stored result. <code>rasp check</code> is already
+    fast, so the cache mostly saves reading files. <code>rasp fmt</code> gains
+    little where an external formatter such as rustfmt or gofmt does most of the
+    work, because those files are not cached. <code>rasp lint</code> does not
+    cache findings, so a repeat run costs about the same, except in Rust
+    projects: rasp keeps clippy's build directory next to its result cache, so a
+    repeat run skips most of the compile. Timings under about 100 ms vary more
+    from run to run than they differ between columns.
   </p>
   <p>
-    Splitting the results into shards pays off most when a hook or an editor
-    checks the file you just changed. Measured with release builds and hyperfine
-    (2 warmup runs, 10 timed runs), appending a new line to one file before
-    every run. <em>One file</em> is the result cache before it was sharded, when
-    every run read and rewrote the results of the whole project.
-  </p>
-  <table class="timings">
-    <thead>
-      <tr>
-        <th>Repository</th>
-        <th>Command</th>
-        <th>One file</th>
-        <th>Sharded</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td rowspan="2">linux (97,074 files)</td>
-        <td>
-          <code>rasp check &lt;file&gt;</code>
-        </td>
-        <td>986 ± 86 ms</td>
-        <td>39 ± 24 ms</td>
-      </tr>
-      <tr>
-        <td>
-          <code>rasp check</code>
-        </td>
-        <td>3.13 ± 0.21 s</td>
-        <td>1.79 ± 0.06 s</td>
-      </tr>
-      <tr>
-        <td rowspan="2">next.js (34,726 files)</td>
-        <td>
-          <code>rasp check &lt;file&gt;</code>
-        </td>
-        <td>376 ± 71 ms</td>
-        <td>51 ± 32 ms</td>
-      </tr>
-      <tr>
-        <td>
-          <code>rasp check</code>
-        </td>
-        <td>1.59 ± 0.10 s</td>
-        <td>1.05 ± 0.11 s</td>
-      </tr>
-    </tbody>
-  </table>
-  <p>
-    Findings were identical with and without shards, and the cache stays about
-    the same size: 137 MB became 138 MB on linux.
+    Results are split into shards so that a hook or an editor checking the file
+    you just changed reads and rewrites only that file's shard, not the results
+    of the whole project.
   </p>
 
   <h2 id="the-task-cache">The task cache</h2>

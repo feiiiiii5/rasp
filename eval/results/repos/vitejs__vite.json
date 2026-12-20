@@ -39,79 +39,109 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.09779491898370907,
-    "rss_mb": 34.375,
+    "probe_s": 0.07690095799999952,
+    "rss_mb": 35.26171875,
     "stderr": "",
-    "median_s": 0.1030576655,
-    "mean_s": 0.1190201853,
-    "stddev_s": 0.03487213867754806,
-    "runs": 10
+    "median_s": 0.039208185500000006,
+    "mean_s": 0.0391088755,
+    "stddev_s": 0.0003845989105121936,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.033111806999997384,
+     "rss_mb": 34.25390625,
+     "stderr": "",
+     "median_s": 0.029170915000000002,
+     "mean_s": 0.0291349509,
+     "stddev_s": 0.0008295675955175477,
+     "runs": 10,
+     "prime_s": 0.0518342390000015
+    }
    }
   },
   "fmt": {
    "rasp": {
-    "exit": 1,
-    "status": "ok",
-    "probe_s": 0.7003329340368509,
-    "rss_mb": 78.125,
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.4141431890000007,
+    "rss_mb": 69.703125,
     "stderr": "",
-    "median_s": 0.580840162,
-    "mean_s": 0.5592584190000001,
-    "stddev_s": 0.04768358714032188,
-    "runs": 5
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 0.18265092899999757,
+     "rss_mb": 58.08984375,
+     "stderr": "",
+     "median_s": null,
+     "prime_s": 0.21105570099999937
+    }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 88.43458573595854,
-    "rss_mb": 483.1484375,
-    "stderr": "rker/main-module.js\n[warn] playground/worker/worker/main-url.js\n[warn] playground/worker/worker/main.js\n[warn] pnpm-lock.yaml\n[warn] pnpm-workspace.yaml\n[warn] scripts/detect-release.ts\n[warn] scripts/extract-changelog.ts\n[warn] scripts/mergeChangelog.ts\n[warn] scripts/prepare-release.ts\n[warn] scripts/publishCI.ts\n[warn] scripts/releaseUtils.ts\n[warn] vitest.config.e2e.ts\n[warn] vitest.config.ts\n",
+    "probe_s": 13.162387408999997,
+    "rss_mb": 540.296875,
+    "stderr": ".js\n[\u001b[33mwarn\u001b[39m] pnpm-lock.yaml\n[\u001b[33mwarn\u001b[39m] pnpm-workspace.yaml\n[\u001b[33mwarn\u001b[39m] scripts/detect-release.ts\n[\u001b[33mwarn\u001b[39m] scripts/extract-changelog.ts\n[\u001b[33mwarn\u001b[39m] scripts/mergeChangelog.ts\n[\u001b[33mwarn\u001b[39m] scripts/prepare-release.ts\n[\u001b[33mwarn\u001b[39m] scripts/publishCI.ts\n[\u001b[33mwarn\u001b[39m] scripts/releaseUtils.ts\n[\u001b[33mwarn\u001b[39m] vitest.config.e2e.ts\n[\u001b[33mwarn\u001b[39m] vitest.config.ts\n",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.4058498779777437,
-    "rss_mb": 121.8046875,
-    "stderr": "\u2192 publicDir:\u00b7false,\n       77 \u2502 + });\n    78 78 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2451.\nChecked 2538 files in 970ms. No fixes applied.\nFound 2455 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 1.413292306,
-    "mean_s": 1.4011851664,
-    "stddev_s": 0.07197904313751227,
-    "runs": 5
+    "probe_s": 0.35558394499999935,
+    "rss_mb": 117.34765625,
+    "stderr": "\u2192 publicDir:\u00b7false,\n       77 \u2502 + });\n    78 78 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2451.\nChecked 2538 files in 272ms. No fixes applied.\nFound 2455 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.30695238150000004,
+    "mean_s": 0.3074616018,
+    "stddev_s": 0.004656869704607891,
+    "runs": 10
    }
   },
   "lint": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.1949974099989049,
-    "rss_mb": 30.125,
+    "probe_s": 0.7803823899999998,
+    "rss_mb": 37.37109375,
     "stderr": "",
-    "median_s": 0.10045561050000001,
-    "mean_s": 0.1097611431,
-    "stddev_s": 0.030207024955603814,
-    "runs": 10
+    "median_s": 0.203464942,
+    "mean_s": 0.205045264,
+    "stddev_s": 0.008509909021735047,
+    "runs": 5,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.2012948570000006,
+     "rss_mb": 37.57421875,
+     "stderr": "",
+     "median_s": 0.197257721,
+     "mean_s": 0.1988326702,
+     "stddev_s": 0.004920157660014198,
+     "runs": 10,
+     "prime_s": 0.20130739699999367
+    }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 44.1919261610019,
-    "rss_mb": 687.671875,
+    "probe_s": 6.241720522000001,
+    "rss_mb": 750.01953125,
     "stderr": "",
-    "median_s": 44.010288484,
-    "mean_s": 44.010288484,
-    "stddev_s": null,
-    "runs": 1
+    "median_s": 6.041059494,
+    "mean_s": 6.042397082333333,
+    "stddev_s": 0.15200479742777576,
+    "runs": 3
    },
    "oxlint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.4231022600433789,
-    "rss_mb": 118.85546875,
+    "probe_s": 0.09598789100000715,
+    "rss_mb": 105.6640625,
     "stderr": "",
-    "median_s": 0.45454947700000004,
-    "mean_s": 0.44812965770000013,
-    "stddev_s": 0.05344037795526698,
+    "median_s": 0.0878774675,
+    "mean_s": 0.0880312253,
+    "stddev_s": 0.0034523467775957883,
     "runs": 10
    }
   },
@@ -119,23 +149,35 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.407313086965587,
-    "rss_mb": 33.25,
+    "probe_s": 0.14770655799999588,
+    "rss_mb": 43.375,
     "stderr": "",
-    "median_s": 0.44428325050000006,
-    "mean_s": 0.4413191606,
-    "stddev_s": 0.05957827796442358,
-    "runs": 10
+    "median_s": 0.14497463100000002,
+    "mean_s": 0.1447258266,
+    "stddev_s": 0.00119399601397261,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.049084882000002494,
+     "rss_mb": 38.43359375,
+     "stderr": "",
+     "median_s": 0.0427376215,
+     "mean_s": 0.043004257700000006,
+     "stddev_s": 0.0010255039285211112,
+     "runs": 10,
+     "prime_s": 0.1710946169999943
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.42337138595758006,
-    "rss_mb": 26.671875,
+    "probe_s": 0.15109433100001013,
+    "rss_mb": 21.453125,
     "stderr": "",
-    "median_s": 0.49628007,
-    "mean_s": 0.4881330344,
-    "stddev_s": 0.05173681013559351,
+    "median_s": 0.1362473905,
+    "mean_s": 0.13638450710000002,
+    "stddev_s": 0.0007832031704653593,
     "runs": 10
    }
   },
@@ -143,23 +185,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.10201511601917446,
-    "rss_mb": 27.625,
+    "probe_s": 0.022682279999997945,
+    "rss_mb": 26.19921875,
     "stderr": "",
-    "median_s": 0.07660775950000001,
-    "mean_s": 0.06231134540000001,
-    "stddev_s": 0.03280804547346167,
+    "median_s": 0.018741816,
+    "mean_s": 0.0186548521,
+    "stddev_s": 0.0006458579864074782,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.017563273024279624,
-    "rss_mb": 7.5,
+    "probe_s": 0.017485311000001502,
+    "rss_mb": 6.9453125,
     "stderr": "",
-    "median_s": 0.015571456000000001,
-    "mean_s": 0.0418284332,
-    "stddev_s": 0.03527845667559992,
+    "median_s": 0.013824723,
+    "mean_s": 0.013709639200000002,
+    "stddev_s": 0.0005571969517526099,
     "runs": 10
    }
   },
@@ -167,23 +209,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.025569819030351937,
-    "rss_mb": 29.75,
+    "probe_s": 0.01909070800000734,
+    "rss_mb": 28.94921875,
     "stderr": "",
-    "median_s": 0.0905231055,
-    "mean_s": 0.07014904520000001,
-    "stddev_s": 0.033589178358336934,
+    "median_s": 0.0143277125,
+    "mean_s": 0.0143775182,
+    "stddev_s": 0.00043956572727050125,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.014750610978808254,
-    "rss_mb": 10.0,
+    "probe_s": 0.012998559000010346,
+    "rss_mb": 6.5703125,
     "stderr": "",
-    "median_s": 0.011998217500000002,
-    "mean_s": 0.03834506680000001,
-    "stddev_s": 0.03496970225879344,
+    "median_s": 0.009261744500000002,
+    "mean_s": 0.0094543009,
+    "stddev_s": 0.0004536618726096072,
     "runs": 10
    }
   },
@@ -191,25 +233,26 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.10627369198482484,
-    "rss_mb": 35.375,
+    "probe_s": 0.028438962999999262,
+    "rss_mb": 32.44921875,
     "stderr": "",
-    "median_s": 0.09988635800000001,
-    "mean_s": 0.09991731479999999,
-    "stddev_s": 0.0009405889047287606,
+    "median_s": 0.025757616000000004,
+    "mean_s": 0.025715908400000004,
+    "stddev_s": 0.0007485002443543283,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.1682969499961473,
-    "rss_mb": 9.81640625,
+    "probe_s": 0.03555567499999768,
+    "rss_mb": 8.796875,
     "stderr": "",
-    "median_s": 0.1101391225,
-    "mean_s": 0.1306935742,
-    "stddev_s": 0.038147496375904616,
+    "median_s": 0.033028101000000004,
+    "mean_s": 0.03375708040000001,
+    "stddev_s": 0.0017784852558701124,
     "runs": 10
    }
   }
- }
+ },
+ "python_files": 0
 }

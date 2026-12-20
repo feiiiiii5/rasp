@@ -17,62 +17,107 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.09113665402401239,
-    "rss_mb": 29.375,
+    "probe_s": 0.04057705400000344,
+    "rss_mb": 30.87890625,
     "stderr": "",
-    "median_s": 0.045970856000000004,
-    "mean_s": 0.0494422657,
-    "stddev_s": 0.03149738892161661,
-    "runs": 10
+    "median_s": 0.010855506000000001,
+    "mean_s": 0.0113972551,
+    "stddev_s": 0.0010068147185097551,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.013115394999999808,
+     "rss_mb": 29.51171875,
+     "stderr": "",
+     "median_s": 0.0099159875,
+     "mean_s": 0.010161221100000001,
+     "stddev_s": 0.0005296162096632809,
+     "runs": 10,
+     "prime_s": 0.02027907600000134
+    }
    }
   },
   "fmt": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.10373160499148071,
-    "rss_mb": 36.125,
+    "probe_s": 0.7628882500000032,
+    "rss_mb": 39.34765625,
     "stderr": "",
-    "median_s": 0.08818556,
-    "mean_s": 0.0769189027,
-    "stddev_s": 0.026692627973276283,
-    "runs": 10
+    "median_s": 0.106073306,
+    "mean_s": 0.10640984919999999,
+    "stddev_s": 0.0010560467845255267,
+    "runs": 5,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.10843097000000057,
+     "rss_mb": 39.9921875,
+     "stderr": "",
+     "median_s": 0.1081787115,
+     "mean_s": 0.1082976524,
+     "stddev_s": 0.00254459065358284,
+     "runs": 10,
+     "prime_s": 0.11102390400000672
+    }
    }
   },
   "lint": {
    "rasp": {
-    "exit": 0,
-    "status": "ok",
-    "probe_s": 0.09272549295565113,
-    "rss_mb": 31.25,
-    "stderr": "warning: No Python files found under the given path(s)\n",
-    "median_s": 0.0703800135,
-    "mean_s": 0.05929028250000001,
-    "stddev_s": 0.03338940287935153,
-    "runs": 10
+    "exit": 2,
+    "status": "error",
+    "probe_s": 7.855535999000004,
+    "rss_mb": 282.1328125,
+    "stderr": "o-runewidth v0.0.30\ngo: downloading github.com/bits-and-blooms/bitset v1.24.6\ngo: downloading github.com/charmbracelet/x/termios v0.1.1\ngo: downloading github.com/charmbracelet/x/windows v0.2.2\ngo: downloading github.com/rivo/uniseg v0.4.7\ngo: downloading golang.org/x/sync v0.22.0\ngo: downloading github.com/charmbracelet/x/exp/ordered v0.1.0\ngo: downloading github.com/aymanbagabas/go-udiff v0.2.0\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.4320269159999981,
+     "rss_mb": 41.88671875,
+     "stderr": "",
+     "median_s": 0.364169263,
+     "mean_s": 0.3666888387000001,
+     "stddev_s": 0.007098417132595148,
+     "runs": 10,
+     "prime_s": 9.193366948000005
+    }
    }
   },
   "spell": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.07839395699556917,
-    "rss_mb": 27.75,
+    "probe_s": 0.06763640500000179,
+    "rss_mb": 38.8203125,
     "stderr": "",
-    "median_s": 0.09424605550000001,
-    "mean_s": 0.0825260734,
-    "stddev_s": 0.027956514726452168,
-    "runs": 10
+    "median_s": 0.034571000500000004,
+    "mean_s": 0.0349034382,
+    "stddev_s": 0.0016244559009023995,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.039953342000004,
+     "rss_mb": 35.69921875,
+     "stderr": "",
+     "median_s": 0.022171832000000002,
+     "mean_s": 0.022086090300000003,
+     "stddev_s": 0.00040603619812853845,
+     "runs": 10,
+     "prime_s": 0.0981517150000002
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.08339392696507275,
-    "rss_mb": 22.875,
+    "probe_s": 0.06758053100000438,
+    "rss_mb": 20.1171875,
     "stderr": "",
-    "median_s": 0.0972845365,
-    "mean_s": 0.09914527870000002,
-    "stddev_s": 0.0054791543396185164,
+    "median_s": 0.028272304500000005,
+    "mean_s": 0.028404628900000006,
+    "stddev_s": 0.0004497587794452713,
     "runs": 10
    }
   },
@@ -80,23 +125,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01914013596251607,
-    "rss_mb": 25.75,
+    "probe_s": 0.012591503999999532,
+    "rss_mb": 25.07421875,
     "stderr": "",
-    "median_s": 0.019827446999999998,
-    "mean_s": 0.0312741464,
-    "stddev_s": 0.023480158526782684,
+    "median_s": 0.008165088000000001,
+    "mean_s": 0.008441520800000001,
+    "stddev_s": 0.0005134656803632005,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.009256944991648197,
-    "rss_mb": 6.5,
+    "probe_s": 0.008116189999995527,
+    "rss_mb": 5.4453125,
     "stderr": "",
-    "median_s": 0.0072999715,
-    "mean_s": 0.0105585341,
-    "stddev_s": 0.011143706017780872,
+    "median_s": 0.004637047,
+    "mean_s": 0.0048642683,
+    "stddev_s": 0.00045844444102567585,
     "runs": 10
    }
   },
@@ -104,23 +149,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02275342302164063,
-    "rss_mb": 27.125,
+    "probe_s": 0.014607741999995483,
+    "rss_mb": 27.19921875,
     "stderr": "",
-    "median_s": 0.017555824,
-    "mean_s": 0.0237761461,
-    "stddev_s": 0.013796190547252651,
+    "median_s": 0.0084649465,
+    "mean_s": 0.0086494111,
+    "stddev_s": 0.0005655243111788582,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.010878494998905808,
-    "rss_mb": 7.125,
+    "probe_s": 0.00795226600000376,
+    "rss_mb": 4.8203125,
     "stderr": "",
-    "median_s": 0.0079624425,
-    "mean_s": 0.011441802099999999,
-    "stddev_s": 0.012602017469066307,
+    "median_s": 0.004259718500000001,
+    "mean_s": 0.0045745791,
+    "stddev_s": 0.000513631288940585,
     "runs": 10
    }
   },
@@ -128,25 +173,26 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.06158772500930354,
-    "rss_mb": 30.25,
+    "probe_s": 0.01800045200000966,
+    "rss_mb": 29.19921875,
     "stderr": "",
-    "median_s": 0.018832645500000002,
-    "mean_s": 0.030255344400000005,
-    "stddev_s": 0.019318329229244303,
+    "median_s": 0.00929418,
+    "mean_s": 0.0093792708,
+    "stddev_s": 0.000614388456090517,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01073402602924034,
-    "rss_mb": 5.89453125,
+    "probe_s": 0.008734524999994164,
+    "rss_mb": 6.20703125,
     "stderr": "",
-    "median_s": 0.008521223500000001,
-    "mean_s": 0.0133607156,
-    "stddev_s": 0.01576212929446504,
+    "median_s": 0.005374424500000001,
+    "mean_s": 0.0053735326,
+    "stddev_s": 4.8487129064663543e-05,
     "runs": 10
    }
   }
- }
+ },
+ "python_files": 0
 }

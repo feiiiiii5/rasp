@@ -29,41 +29,62 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.4178821729728952,
-    "rss_mb": 41.125,
+    "probe_s": 0.195082266,
+    "rss_mb": 38.890625,
     "stderr": "",
-    "median_s": 0.39057765350000007,
-    "mean_s": 0.3696093279000001,
-    "stddev_s": 0.04251947802864157,
-    "runs": 10
+    "median_s": 0.18240846250000003,
+    "mean_s": 0.19538340420000003,
+    "stddev_s": 0.020558962472083386,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.14603099800000052,
+     "rss_mb": 41.6171875,
+     "stderr": "",
+     "median_s": 0.13427721600000003,
+     "mean_s": 0.1350072934,
+     "stddev_s": 0.004345401050058943,
+     "runs": 10,
+     "prime_s": 0.24529786000000087
+    }
    }
   },
   "fmt": {
    "rasp": {
-    "exit": 139,
+    "exit": 2,
     "status": "error",
-    "probe_s": 3.4924301829887554,
-    "rss_mb": 72.25,
-    "stderr": "timeout: the monitored command dumped core\n",
-    "median_s": null
+    "probe_s": 0.9636006310000056,
+    "rss_mb": 62.2421875,
+    "stderr": "",
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 0.8388733229999943,
+     "rss_mb": 61.30078125,
+     "stderr": "",
+     "median_s": null,
+     "prime_s": 1.0079132139999984
+    }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 150.08976117998827,
-    "rss_mb": 490.34375,
-    "stderr": "grounds/sandbox/scripts/download.js\n[warn] playgrounds/sandbox/scripts/hash.js\n[warn] playgrounds/sandbox/ssr-dev.js\n[warn] playgrounds/sandbox/ssr-prod.js\n[warn] playgrounds/sandbox/svelte.config.js\n[warn] playgrounds/sandbox/vite.config.js\n[warn] pnpm-lock.yaml\n[warn] pnpm-workspace.yaml\n[warn] svelte.config.js\n[warn] vitest-reporter.js\n[warn] vitest-xhtml-environment.ts\n[warn] vitest.config.js\n",
+    "probe_s": 26.883544064000006,
+    "rss_mb": 499.80859375,
+    "stderr": "grounds/sandbox/ssr-dev.js\n[\u001b[33mwarn\u001b[39m] playgrounds/sandbox/ssr-prod.js\n[\u001b[33mwarn\u001b[39m] playgrounds/sandbox/svelte.config.js\n[\u001b[33mwarn\u001b[39m] playgrounds/sandbox/vite.config.js\n[\u001b[33mwarn\u001b[39m] pnpm-lock.yaml\n[\u001b[33mwarn\u001b[39m] pnpm-workspace.yaml\n[\u001b[33mwarn\u001b[39m] svelte.config.js\n[\u001b[33mwarn\u001b[39m] vitest-reporter.js\n[\u001b[33mwarn\u001b[39m] vitest-xhtml-environment.ts\n[\u001b[33mwarn\u001b[39m] vitest.config.js\n",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 2.82299974799389,
-    "rss_mb": 180.97265625,
-    "stderr": "rer-server',\u00b7color:\u00b7'red'\u00b7},\n  15 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 8708.\nChecked 10373 files in 2s. No fixes applied.\nFound 8721 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 2.516762084,
-    "mean_s": 2.5675899274000002,
-    "stddev_s": 0.25990377008291,
+    "probe_s": 1.0440334399999927,
+    "rss_mb": 176.71875,
+    "stderr": "-server',\u00b7color:\u00b7'red'\u00b7},\n  15 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 8708.\nChecked 10373 files in 928ms. No fixes applied.\nFound 8721 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 1.19539952,
+    "mean_s": 1.1751699824000004,
+    "stddev_s": 0.08258850981020543,
     "runs": 5
    }
   },
@@ -71,82 +92,106 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.7011882400256582,
-    "rss_mb": 61.0,
+    "probe_s": 2.0226408340000006,
+    "rss_mb": 57.8515625,
     "stderr": "",
-    "median_s": 0.6190964560000001,
-    "mean_s": 0.6598382204000001,
-    "stddev_s": 0.10192106324379341,
-    "runs": 5
+    "median_s": 0.7393155800000001,
+    "mean_s": 0.7399061642,
+    "stddev_s": 0.0043763597670991704,
+    "runs": 5,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.7335520039999892,
+     "rss_mb": 58.2109375,
+     "stderr": "",
+     "median_s": 0.7308804950000001,
+     "mean_s": 0.7292991752000001,
+     "stddev_s": 0.00540890079433637,
+     "runs": 5,
+     "prime_s": 0.7568307270000076
+    }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 72.20527176000178,
-    "rss_mb": 694.0390625,
+    "probe_s": 12.28218879100001,
+    "rss_mb": 774.671875,
     "stderr": "",
-    "median_s": 76.573463987,
-    "mean_s": 76.573463987,
+    "median_s": 12.28218879100001,
+    "mean_s": 12.28218879100001,
     "stddev_s": null,
     "runs": 1
    },
    "oxlint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.6935460990061983,
-    "rss_mb": 171.89453125,
+    "probe_s": 0.25373606299999096,
+    "rss_mb": 133.19140625,
     "stderr": "",
-    "median_s": 0.5917421890000001,
-    "mean_s": 0.5800388092000001,
-    "stddev_s": 0.04344595916887678,
-    "runs": 5
+    "median_s": 0.2533236735,
+    "mean_s": 0.25229493150000004,
+    "stddev_s": 0.006284203086490865,
+    "runs": 10
    }
   },
   "spell": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.7172581589547917,
-    "rss_mb": 37.0,
+    "probe_s": 0.38772860899999273,
+    "rss_mb": 42.17578125,
     "stderr": "",
-    "median_s": 0.68376928,
-    "mean_s": 0.6780910244,
-    "stddev_s": 0.07688650517108309,
-    "runs": 5
+    "median_s": 0.38164141,
+    "mean_s": 0.38249772800000004,
+    "stddev_s": 0.002182447503953408,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.1430166730000053,
+     "rss_mb": 44.625,
+     "stderr": "",
+     "median_s": 0.139252969,
+     "mean_s": 0.13939322469999998,
+     "stddev_s": 0.0013781565397718823,
+     "runs": 10,
+     "prime_s": 0.4215802490000016
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.6180159919895232,
-    "rss_mb": 24.05078125,
+    "probe_s": 0.33148545400000273,
+    "rss_mb": 20.80078125,
     "stderr": "",
-    "median_s": 0.6875809180000001,
-    "mean_s": 0.6576606774,
-    "stddev_s": 0.046263742957456534,
-    "runs": 5
+    "median_s": 0.326091754,
+    "mean_s": 0.3263116318,
+    "stddev_s": 0.0016799045117437727,
+    "runs": 10
    }
   },
   "grep": {
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.19702066702302545,
-    "rss_mb": 28.375,
+    "probe_s": 0.0932797849999929,
+    "rss_mb": 27.1953125,
     "stderr": "",
-    "median_s": 0.1876041115,
-    "mean_s": 0.15915660280000005,
-    "stddev_s": 0.04419438387479021,
+    "median_s": 0.08517430000000001,
+    "mean_s": 0.0854939337,
+    "stddev_s": 0.0010689280181335424,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.09824028395814821,
-    "rss_mb": 8.25,
+    "probe_s": 0.08378015399999583,
+    "rss_mb": 7.8203125,
     "stderr": "",
-    "median_s": 0.14779287800000002,
-    "mean_s": 0.1479825365,
-    "stddev_s": 0.040391132931973786,
+    "median_s": 0.078451836,
+    "mean_s": 0.07834451890000001,
+    "stddev_s": 0.0005366305022768237,
     "runs": 10
    }
   },
@@ -154,23 +199,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.10741194494767115,
-    "rss_mb": 32.25,
+    "probe_s": 0.06150405200000364,
+    "rss_mb": 30.57421875,
     "stderr": "",
-    "median_s": 0.10053504,
-    "mean_s": 0.10884991370000001,
-    "stddev_s": 0.024465536601140776,
+    "median_s": 0.055305965500000005,
+    "mean_s": 0.055009758500000006,
+    "stddev_s": 0.0011583370429659782,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.09733995801070705,
-    "rss_mb": 13.0,
+    "probe_s": 0.055794617000003655,
+    "rss_mb": 8.3203125,
     "stderr": "",
-    "median_s": 0.091971406,
-    "mean_s": 0.07868583840000001,
-    "stddev_s": 0.029959311923069495,
+    "median_s": 0.049018596000000005,
+    "mean_s": 0.0494007715,
+    "stddev_s": 0.001300691824957972,
     "runs": 10
    }
   },
@@ -178,25 +223,26 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.3025287610362284,
-    "rss_mb": 45.875,
+    "probe_s": 0.12606418800000085,
+    "rss_mb": 42.84765625,
     "stderr": "",
-    "median_s": 0.300053277,
-    "mean_s": 0.29982667719999995,
-    "stddev_s": 0.057616413729602654,
+    "median_s": 0.12080882000000001,
+    "mean_s": 0.120947096,
+    "stddev_s": 0.0010615665214973567,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.5853173549985513,
-    "rss_mb": 22.06640625,
+    "probe_s": 0.1490549950000002,
+    "rss_mb": 21.26171875,
     "stderr": "",
-    "median_s": 0.502885542,
-    "mean_s": 0.4957006460000001,
-    "stddev_s": 0.06172534085424783,
-    "runs": 5
+    "median_s": 0.14487945750000003,
+    "mean_s": 0.1452508937,
+    "stddev_s": 0.0009429362754805407,
+    "runs": 10
    }
   }
- }
+ },
+ "python_files": 0
 }

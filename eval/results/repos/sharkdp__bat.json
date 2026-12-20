@@ -121,56 +121,77 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.19177768600638956,
-    "rss_mb": 35.75,
+    "probe_s": 0.028104693000003067,
+    "rss_mb": 35.984375,
     "stderr": "",
-    "median_s": 0.18868681250000002,
-    "mean_s": 0.17733495470000002,
-    "stddev_s": 0.0555623647896086,
-    "runs": 10
+    "median_s": 0.0220322875,
+    "mean_s": 0.023095296600000002,
+    "stddev_s": 0.0024509744366001405,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.01868150500000354,
+     "rss_mb": 33.5078125,
+     "stderr": "",
+     "median_s": 0.014681467,
+     "mean_s": 0.014730064300000002,
+     "stddev_s": 0.0005911622524723933,
+     "runs": 10,
+     "prime_s": 0.032000543999998854
+    }
    }
   },
   "fmt": {
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.7028636780451052,
-    "rss_mb": 73.125,
-    "stderr": "",
-    "median_s": null
+    "probe_s": 10.904743252999992,
+    "rss_mb": 281.38671875,
+    "stderr": "warning: tests/snapshots/sample.modified.rs could not be read as UTF-8 text, so it was left unformatted\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 2.3608850950000146,
+     "rss_mb": 163.47265625,
+     "stderr": "warning: tests/snapshots/sample.modified.rs could not be read as UTF-8 text, so it was left unformatted\n",
+     "median_s": null,
+     "prime_s": 2.223293897000019
+    }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 25.7776503849891,
-    "rss_mb": 300.34765625,
-    "stderr": "s/source/TypeScript/example.ts\n[warn] tests/syntax-tests/source/TypeScript/LICENSE.md\n[warn] tests/syntax-tests/source/TypeScriptReact/LICENSE.md\n[warn] tests/syntax-tests/source/varlink/LICENSE.md\n[warn] tests/syntax-tests/source/Verilog/LICENSE.md\n[warn] tests/syntax-tests/source/Vue/example.vue\n[warn] tests/syntax-tests/source/Vyper/LICENSE.md\n[warn] tests/syntax-tests/source/YAML/example.yaml\n",
+    "probe_s": 2.917253388000006,
+    "rss_mb": 305.3203125,
+    "stderr": "rce/TypeScript/LICENSE.md\n[\u001b[33mwarn\u001b[39m] tests/syntax-tests/source/TypeScriptReact/LICENSE.md\n[\u001b[33mwarn\u001b[39m] tests/syntax-tests/source/varlink/LICENSE.md\n[\u001b[33mwarn\u001b[39m] tests/syntax-tests/source/Verilog/LICENSE.md\n[\u001b[33mwarn\u001b[39m] tests/syntax-tests/source/Vue/example.vue\n[\u001b[33mwarn\u001b[39m] tests/syntax-tests/source/Vyper/LICENSE.md\n[\u001b[33mwarn\u001b[39m] tests/syntax-tests/source/YAML/example.yaml\n",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 204.42032535898034,
-    "rss_mb": 87.640625,
-    "stderr": "ED\u00b7OF\u00b7THE\u00b7POSSIBILITY\u00b7OF\u00b7SUCH\u00b7DAMAGE.\n       13 \u2502 + \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 15590.\nChecked 156 files in 203s. No fixes applied.\nFound 15600 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 204.42032535898034,
-    "mean_s": 204.42032535898034,
+    "probe_s": 26.24682098599999,
+    "rss_mb": 77.59375,
+    "stderr": "/>\n       34 \u2502 + \u2192 );\n    35 35 \u2502   };\n    36 36 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 15590.\nChecked 156 files in 26s. No fixes applied.\nFound 15600 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 26.24682098599999,
+    "mean_s": 26.24682098599999,
     "stddev_s": null,
     "runs": 1
    },
    "ruff format": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.29894891497679055,
-    "rss_mb": 33.96484375,
+    "probe_s": 0.04483193199999391,
+    "rss_mb": 31.90234375,
     "stderr": "",
     "median_s": null
    },
    "black": {
     "exit": 123,
     "status": "error",
-    "probe_s": 38.295304569997825,
-    "rss_mb": 161.26953125,
+    "probe_s": 3.7954704999999933,
+    "rss_mb": 35.6796875,
     "stderr": "error: cannot parse: $RASP_EVAL_CACHE/repos/sharkdp__bat/tests/syntax-tests/highlighted/Python/battest.py:1:0\n    from os import getcwd\n    ^\nParseError: bad input\n",
     "median_s": null
    }
@@ -179,77 +200,98 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.10462854598881677,
-    "rss_mb": 43.125,
-    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n",
-    "median_s": null
+    "probe_s": 55.95829612999998,
+    "rss_mb": 345.25,
+    "stderr": "not used within the language.\n\n\u001b[31mError\u001b[0m: Argument or block definition required\n\n  on tests/syntax-tests/highlighted/Terraform/main.tf line 1:\n   1: \u001b[1;4m\u001b\u001b[0m[3;38;2;102;217;239mprovider\u001b[0m\u001b[38;2;248;248;242m \u001b[0m\u001b[38;2;230;219;116m\"\u001b[0m\u001b[38;2;230;219;116mgithub\u001b[0m\u001b[38;2;230;219;116m\"\u001b[0m\u001b[38;2;248;248;242m \u001b[0m\u001b[38;2;248;248;242m{\u001b[0m\n\nAn argument or block definition is required here.\n\n\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 11.565538248999985,
+     "rss_mb": 197.7734375,
+     "stderr": "not used within the language.\n\n\u001b[31mError\u001b[0m: Argument or block definition required\n\n  on tests/syntax-tests/highlighted/Terraform/main.tf line 1:\n   1: \u001b[1;4m\u001b\u001b[0m[3;38;2;102;217;239mprovider\u001b[0m\u001b[38;2;248;248;242m \u001b[0m\u001b[38;2;230;219;116m\"\u001b[0m\u001b[38;2;230;219;116mgithub\u001b[0m\u001b[38;2;230;219;116m\"\u001b[0m\u001b[38;2;248;248;242m \u001b[0m\u001b[38;2;248;248;242m{\u001b[0m\n\nAn argument or block definition is required here.\n\n\n",
+     "median_s": null,
+     "prime_s": 32.55431670600004
+    }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 8.408737419988029,
-    "rss_mb": 376.4609375,
+    "probe_s": 1.175123674999952,
+    "rss_mb": 356.7890625,
     "stderr": "",
-    "median_s": 9.016076849,
-    "mean_s": 9.167609266333335,
-    "stddev_s": 0.5613544558252638,
-    "runs": 3
+    "median_s": 0.9749550840000001,
+    "mean_s": 0.9708548020000001,
+    "stddev_s": 0.013025404476258842,
+    "runs": 5
    },
    "oxlint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.3824950730195269,
-    "rss_mb": 130.01953125,
+    "probe_s": 0.049299003000044195,
+    "rss_mb": 110.96484375,
     "stderr": "",
-    "median_s": 0.32272218350000004,
-    "mean_s": 0.33251378170000007,
-    "stddev_s": 0.052989185354498036,
+    "median_s": 0.0446235315,
+    "mean_s": 0.0445381042,
+    "stddev_s": 0.0009171639337119378,
     "runs": 10
    },
    "ruff check": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.5849928960087709,
-    "rss_mb": 34.31640625,
+    "probe_s": 0.08840075499995237,
+    "rss_mb": 32.9609375,
     "stderr": "",
-    "median_s": 0.6058403480000001,
-    "mean_s": 0.6014192812,
-    "stddev_s": 0.012974448059492046,
-    "runs": 5
+    "median_s": 0.0841969775,
+    "mean_s": 0.0840759113,
+    "stddev_s": 0.0006138003085559213,
+    "runs": 10
    },
    "flake8": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 7.97624198300764,
-    "rss_mb": 82.03515625,
+    "probe_s": 0.9223410760000093,
+    "rss_mb": 27.62109375,
     "stderr": "",
-    "median_s": 8.497902009,
-    "mean_s": 8.697796583333334,
-    "stddev_s": 0.6301644555340391,
-    "runs": 3
+    "median_s": 0.9024339880000001,
+    "mean_s": 0.9013358984,
+    "stddev_s": 0.0038999391420566193,
+    "runs": 5
    }
   },
   "spell": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.5837129919673316,
-    "rss_mb": 33.0,
+    "probe_s": 0.1277524329999551,
+    "rss_mb": 41.1875,
     "stderr": "",
-    "median_s": 0.506616136,
-    "mean_s": 0.5394583475999999,
-    "stddev_s": 0.05342214457729023,
-    "runs": 5
+    "median_s": 0.125823813,
+    "mean_s": 0.12662010370000004,
+    "stddev_s": 0.004692602114482112,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.034698453000032714,
+     "rss_mb": 37.6328125,
+     "stderr": "",
+     "median_s": 0.030759419000000003,
+     "mean_s": 0.030925751200000007,
+     "stddev_s": 0.0007435171255954591,
+     "runs": 10,
+     "prime_s": 0.1397209210000483
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.4211528319865465,
-    "rss_mb": 24.8828125,
+    "probe_s": 0.12104654300003403,
+    "rss_mb": 21.52734375,
     "stderr": "",
-    "median_s": 0.5474206405,
-    "mean_s": 0.5588123327000001,
-    "stddev_s": 0.09220746283875567,
+    "median_s": 0.11794135950000001,
+    "mean_s": 0.11801504770000001,
+    "stddev_s": 0.0007753328682175497,
     "runs": 10
    }
   },
@@ -257,23 +299,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.023657085956074297,
-    "rss_mb": 26.75,
+    "probe_s": 0.014035006000028716,
+    "rss_mb": 25.5078125,
     "stderr": "",
-    "median_s": 0.0901205015,
-    "mean_s": 0.07066010780000001,
-    "stddev_s": 0.03324372644096396,
+    "median_s": 0.0100714445,
+    "mean_s": 0.010147733700000001,
+    "stddev_s": 0.0007458810246566808,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.017291002033744007,
-    "rss_mb": 6.75,
+    "probe_s": 0.010741842000015822,
+    "rss_mb": 5.9453125,
     "stderr": "",
-    "median_s": 0.013031002500000001,
-    "mean_s": 0.032485267,
-    "stddev_s": 0.03222792516281566,
+    "median_s": 0.006871342000000001,
+    "mean_s": 0.006918609900000002,
+    "stddev_s": 0.0005288198880552495,
     "runs": 10
    }
   },
@@ -281,23 +323,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.09778747195377946,
-    "rss_mb": 28.5,
+    "probe_s": 0.013285472000006848,
+    "rss_mb": 28.19921875,
     "stderr": "",
-    "median_s": 0.050281239500000005,
-    "mean_s": 0.0521065425,
-    "stddev_s": 0.033432678100427916,
+    "median_s": 0.008520616000000002,
+    "mean_s": 0.008649816900000001,
+    "stddev_s": 0.0007583888457069807,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.011013083043508232,
-    "rss_mb": 8.75,
+    "probe_s": 0.00938380499997038,
+    "rss_mb": 5.6953125,
     "stderr": "",
-    "median_s": 0.0101682635,
-    "mean_s": 0.027907394300000006,
-    "stddev_s": 0.026924288386084277,
+    "median_s": 0.0056022955,
+    "mean_s": 0.005698191200000001,
+    "stddev_s": 0.0005799031952430222,
     "runs": 10
    }
   },
@@ -305,25 +347,87 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08779563696589321,
-    "rss_mb": 34.25,
+    "probe_s": 0.017885291000027337,
+    "rss_mb": 32.07421875,
     "stderr": "",
-    "median_s": 0.100237933,
-    "mean_s": 0.0987210463,
-    "stddev_s": 0.004065915199888378,
+    "median_s": 0.0140254795,
+    "mean_s": 0.014138161399999998,
+    "stddev_s": 0.0005094277784338468,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08937283995328471,
-    "rss_mb": 9.359375,
+    "probe_s": 0.018215779999991355,
+    "rss_mb": 8.453125,
     "stderr": "",
-    "median_s": 0.099743413,
-    "mean_s": 0.09958240410000001,
-    "stddev_s": 0.00458220535963698,
+    "median_s": 0.015294738000000002,
+    "mean_s": 0.015287177999999998,
+    "stddev_s": 8.537624635303028e-05,
     "runs": 10
    }
+  },
+  "fmt-python": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.07481279300003507,
+    "rss_mb": 48.8671875,
+    "stderr": "",
+    "median_s": null
+   },
+   "ruff format": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.039927824000017154,
+    "rss_mb": 29.77734375,
+    "stderr": "",
+    "median_s": null
+   },
+   "black": {
+    "exit": 123,
+    "status": "error",
+    "probe_s": 3.6244508200000496,
+    "rss_mb": 35.18359375,
+    "stderr": "error: cannot parse: tests/syntax-tests/highlighted/Python/battest.py:1:0\n    from os import getcwd\n    ^\nParseError: bad input\n",
+    "median_s": null
+   }
+  },
+  "lint-python": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.0961640310000007,
+    "rss_mb": 53.80859375,
+    "stderr": "",
+    "median_s": 0.093842982,
+    "mean_s": 0.0940224699,
+    "stddev_s": 0.0010382551823739292,
+    "runs": 10
+   },
+   "ruff check": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.08707255800004532,
+    "rss_mb": 32.74609375,
+    "stderr": "",
+    "median_s": 0.0818893665,
+    "mean_s": 0.08196757930000001,
+    "stddev_s": 0.000445395540621806,
+    "runs": 10
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.9129597180000246,
+    "rss_mb": 27.6328125,
+    "stderr": "",
+    "median_s": 0.882209816,
+    "mean_s": 0.8854398964000001,
+    "stddev_s": 0.008154807633873176,
+    "runs": 5
+   }
   }
- }
+ },
+ "python_files": 7
 }

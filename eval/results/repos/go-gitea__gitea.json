@@ -41,76 +41,109 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.18902703298954293,
-    "rss_mb": 42.875,
+    "probe_s": 0.1427077629999971,
+    "rss_mb": 39.68359375,
     "stderr": "",
-    "median_s": 0.2015561575,
-    "mean_s": 0.20945920450000002,
-    "stddev_s": 0.031019208003723816,
-    "runs": 10
+    "median_s": 0.12494979150000002,
+    "mean_s": 0.12878311060000003,
+    "stddev_s": 0.01627734624499169,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.058122301000004484,
+     "rss_mb": 34.51953125,
+     "stderr": "",
+     "median_s": 0.0532539495,
+     "mean_s": 0.05304523480000001,
+     "stddev_s": 0.0005309976511236603,
+     "runs": 10,
+     "prime_s": 0.14250422700000343
+    }
    }
   },
   "fmt": {
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.40168820205144584,
-    "rss_mb": 119.875,
+    "probe_s": 4.370672080999995,
+    "rss_mb": 178.01171875,
     "stderr": "",
-    "median_s": null
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 3.884517794000004,
+     "rss_mb": 70.921875,
+     "stderr": "",
+     "median_s": null,
+     "prime_s": 3.9632603430000017
+    }
    },
    "prettier": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 81.97641737101367,
-    "rss_mb": 444.9140625,
-    "stderr": "ts\n[warn] web_src/js/vitest.setup.ts\n[warn] web_src/js/webcomponents/index.ts\n[warn] web_src/js/webcomponents/overflow-menu.ts\n[warn] web_src/js/webcomponents/polyfill.test.ts\n[warn] web_src/js/webcomponents/README.md\n[warn] web_src/js/webcomponents/relative-time.test.ts\n[warn] web_src/js/webcomponents/relative-time.ts\n[warn] Code style issues found in 507 files. Run Prettier with --write to fix.\n",
-    "median_s": 81.97641737101367,
-    "mean_s": 81.97641737101367,
+    "probe_s": 16.85101556100001,
+    "rss_mb": 506.51953125,
+    "stderr": "mponents/index.ts\n[\u001b[33mwarn\u001b[39m] web_src/js/webcomponents/overflow-menu.ts\n[\u001b[33mwarn\u001b[39m] web_src/js/webcomponents/polyfill.test.ts\n[\u001b[33mwarn\u001b[39m] web_src/js/webcomponents/README.md\n[\u001b[33mwarn\u001b[39m] web_src/js/webcomponents/relative-time.test.ts\n[\u001b[33mwarn\u001b[39m] web_src/js/webcomponents/relative-time.ts\n[\u001b[33mwarn\u001b[39m] Code style issues found in 507 files. Run Prettier with --write to fix.\n",
+    "median_s": 16.85101556100001,
+    "mean_s": 16.85101556100001,
     "stddev_s": null,
     "runs": 1
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.925508264976088,
-    "rss_mb": 145.46875,
-    "stderr": "\u2502 + \u2192 }\n    49 49 \u2502   }\n    50 50 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 559.\nChecked 674 files in 589ms. No fixes applied.\nFound 577 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.906410877,
-    "mean_s": 0.9373895950000002,
-    "stddev_s": 0.05334645878971275,
-    "runs": 5
+    "probe_s": 0.3642567870000022,
+    "rss_mb": 132.41796875,
+    "stderr": " \u2192 ],\n    52 52 \u2502   });\n    53 53 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 559.\nChecked 674 files in 275ms. No fixes applied.\nFound 577 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.3506512585,
+    "mean_s": 0.34983551180000005,
+    "stddev_s": 0.003298904862483937,
+    "runs": 10
    }
   },
   "lint": {
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.2042523970012553,
-    "rss_mb": 47.375,
-    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n",
-    "median_s": null
+    "probe_s": 250.06708770299997,
+    "rss_mb": 1562.28515625,
+    "stderr": "hub.com/olekukonko/cat v0.0.0-20250911104152-50322a0618f6\ngo: downloading github.com/clipperhouse/displaywidth v0.11.0\ngo: downloading github.com/fatih/color v1.19.0\ngo: downloading github.com/goccy/go-json v0.10.6\ngo: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec\ngo: downloading github.com/mattn/go-colorable v0.1.15\ngo: downloading github.com/mschoch/smat v0.2.0\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 3.350494523000009,
+     "rss_mb": 142.234375,
+     "stderr": "",
+     "median_s": 3.352305885,
+     "mean_s": 3.3745471526000004,
+     "stddev_s": 0.03893423178759986,
+     "runs": 5,
+     "prime_s": 4.628339853999989
+    }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 16.66797052999027,
-    "rss_mb": 514.91796875,
+    "probe_s": 3.560740064000015,
+    "rss_mb": 600.9296875,
     "stderr": "",
-    "median_s": 16.66797052999027,
-    "mean_s": 16.66797052999027,
-    "stddev_s": null,
-    "runs": 1
+    "median_s": 3.186051782,
+    "mean_s": 3.1763499114,
+    "stddev_s": 0.09190636779124028,
+    "runs": 5
    },
    "oxlint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.2725533560151234,
-    "rss_mb": 165.96875,
+    "probe_s": 0.09651466599996184,
+    "rss_mb": 124.84375,
     "stderr": "",
-    "median_s": 0.281448281,
-    "mean_s": 0.2638167093,
-    "stddev_s": 0.03953791703944473,
+    "median_s": 0.08397734500000001,
+    "mean_s": 0.08391008220000001,
+    "stddev_s": 0.004105842258015301,
     "runs": 10
    }
   },
@@ -118,23 +151,35 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.5982472040341236,
-    "rss_mb": 41.80078125,
+    "probe_s": 1.0673524060000545,
+    "rss_mb": 45.23828125,
     "stderr": "",
-    "median_s": 1.386237699,
-    "mean_s": 1.5377810996,
-    "stddev_s": 0.3132385007371014,
-    "runs": 5
+    "median_s": 1.060892821,
+    "mean_s": 1.0615584886,
+    "stddev_s": 0.0041054936095388525,
+    "runs": 5,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.11699076299998978,
+     "rss_mb": 46.015625,
+     "stderr": "",
+     "median_s": 0.1135485665,
+     "mean_s": 0.11792920470000004,
+     "stddev_s": 0.008086205922486905,
+     "runs": 10,
+     "prime_s": 1.2771056430000272
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 1.2920125179807656,
-    "rss_mb": 27.33984375,
+    "probe_s": 1.0311134110000353,
+    "rss_mb": 21.99609375,
     "stderr": "",
-    "median_s": 1.487721201,
-    "mean_s": 1.5609224657999998,
-    "stddev_s": 0.17868216345099527,
+    "median_s": 0.9563089610000001,
+    "mean_s": 0.9532672877999999,
+    "stddev_s": 0.012065487399892091,
     "runs": 5
    }
   },
@@ -142,23 +187,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08533701999112964,
-    "rss_mb": 27.375,
+    "probe_s": 0.04601951900002632,
+    "rss_mb": 25.94921875,
     "stderr": "",
-    "median_s": 0.071956784,
-    "mean_s": 0.0597230174,
-    "stddev_s": 0.028303494024198052,
+    "median_s": 0.0408134095,
+    "mean_s": 0.0409260139,
+    "stddev_s": 0.0006877120473970106,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.07666993699967861,
-    "rss_mb": 7.375,
+    "probe_s": 0.04050515000000132,
+    "rss_mb": 6.8203125,
     "stderr": "",
-    "median_s": 0.077380894,
-    "mean_s": 0.0578912756,
-    "stddev_s": 0.032822964124907296,
+    "median_s": 0.034771553000000004,
+    "mean_s": 0.034671515699999995,
+    "stddev_s": 0.0006505311051873178,
     "runs": 10
    }
   },
@@ -166,23 +211,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.054356304986868054,
-    "rss_mb": 30.875,
+    "probe_s": 0.0333167059999937,
+    "rss_mb": 29.94921875,
     "stderr": "",
-    "median_s": 0.0637037725,
-    "mean_s": 0.0571729277,
-    "stddev_s": 0.029248284974974982,
+    "median_s": 0.028255886,
+    "mean_s": 0.0282638255,
+    "stddev_s": 0.0004938871514112977,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01329375198110938,
-    "rss_mb": 11.125,
+    "probe_s": 0.02499443700003212,
+    "rss_mb": 7.4453125,
     "stderr": "",
-    "median_s": 0.014042535000000002,
-    "mean_s": 0.0363501815,
-    "stddev_s": 0.030687723336073763,
+    "median_s": 0.020920583,
+    "mean_s": 0.0204449237,
+    "stddev_s": 0.001163012850919738,
     "runs": 10
    }
   },
@@ -190,25 +235,26 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.09035514097195119,
-    "rss_mb": 42.75,
+    "probe_s": 0.07436151400003155,
+    "rss_mb": 36.44921875,
     "stderr": "",
-    "median_s": 0.11334717700000001,
-    "mean_s": 0.13054691080000003,
-    "stddev_s": 0.035326667025617445,
+    "median_s": 0.07005422900000001,
+    "mean_s": 0.0698815995,
+    "stddev_s": 0.0006679349845649891,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.28282326098997146,
-    "rss_mb": 13.24609375,
+    "probe_s": 0.1480961089999937,
+    "rss_mb": 11.6796875,
     "stderr": "",
-    "median_s": 0.2994717445,
-    "mean_s": 0.2994453987,
-    "stddev_s": 0.005889459195176115,
+    "median_s": 0.14282063,
+    "mean_s": 0.14432087760000004,
+    "stddev_s": 0.004936769407246294,
     "runs": 10
    }
   }
- }
+ },
+ "python_files": 0
 }

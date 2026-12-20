@@ -37,8 +37,8 @@
   ],
   "eslint": [
    "web/ui/react-app/eslint.config.mjs",
-   "web/ui/module/codemirror-promql/eslint.config.mjs",
-   "web/ui/mantine-ui/eslint.config.mjs"
+   "web/ui/mantine-ui/eslint.config.mjs",
+   "web/ui/module/codemirror-promql/eslint.config.mjs"
   ]
  },
  "commands": {
@@ -46,79 +46,103 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.09509551903465763,
-    "rss_mb": 39.625,
+    "probe_s": 0.07535867999996526,
+    "rss_mb": 36.046875,
     "stderr": "",
-    "median_s": 0.1036740025,
-    "mean_s": 0.1112617834,
-    "stddev_s": 0.023462225019227068,
-    "runs": 10
+    "median_s": 0.05241889000000001,
+    "mean_s": 0.0538293774,
+    "stddev_s": 0.0028804487598283945,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.031625770000005105,
+     "rss_mb": 35.484375,
+     "stderr": "",
+     "median_s": 0.027893409,
+     "mean_s": 0.027990185500000004,
+     "stddev_s": 0.0005716736034300712,
+     "runs": 10,
+     "prime_s": 0.07421524900001941
+    }
    }
   },
   "fmt": {
    "rasp": {
-    "exit": 1,
-    "status": "ok",
-    "probe_s": 0.29186286096228287,
-    "rss_mb": 115.5,
+    "exit": 2,
+    "status": "error",
+    "probe_s": 2.436665270999981,
+    "rss_mb": 179.6796875,
     "stderr": "",
-    "median_s": 0.30100022150000005,
-    "mean_s": 0.3004145245,
-    "stddev_s": 0.04485961176481386,
-    "runs": 10
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 1.601313303999973,
+     "rss_mb": 88.16796875,
+     "stderr": "",
+     "median_s": null,
+     "prime_s": 1.643081861999974
+    }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 64.57912137301173,
-    "rss_mb": 785.76953125,
-    "stderr": "dor/flot/jquery.flot.crosshair.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.heatmap.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.selection.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.stack.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.time.js\n[warn] web/ui/react-app/tsconfig.json\n[warn] web/ui/README.md\n",
+    "probe_s": 12.796744476000015,
+    "rss_mb": 792.6015625,
+    "stderr": "c/vendor/flot/jquery.flot.heatmap.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/src/vendor/flot/jquery.flot.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/src/vendor/flot/jquery.flot.selection.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/src/vendor/flot/jquery.flot.stack.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/src/vendor/flot/jquery.flot.time.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/tsconfig.json\n[\u001b[33mwarn\u001b[39m] web/ui/README.md\n",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.6988748770090751,
-    "rss_mb": 103.890625,
-    "stderr": " 26 26 \u2502       runs-on: ubuntu-latest\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 483.\nChecked 816 files in 398ms. No fixes applied.\nFound 497 errors.\nFound 2 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.7233366720000001,
-    "mean_s": 0.781504771,
-    "stddev_s": 0.11182138876632083,
-    "runs": 5
+    "probe_s": 0.3792048290000025,
+    "rss_mb": 106.70703125,
+    "stderr": "\u00b7false\n    15 15 \u2502   }\n    16 16 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 483.\nChecked 816 files in 265ms. No fixes applied.\nFound 497 errors.\nFound 2 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.28496712700000004,
+    "mean_s": 0.29704167410000004,
+    "stddev_s": 0.026631287414581588,
+    "runs": 10
    }
   },
   "lint": {
    "rasp": {
-    "exit": 0,
-    "status": "ok",
-    "probe_s": 0.0741594530409202,
-    "rss_mb": 47.25,
-    "stderr": "",
-    "median_s": 0.1038015015,
-    "mean_s": 0.10127027229999999,
-    "stddev_s": 0.02910741620036715,
-    "runs": 10
+    "exit": 2,
+    "status": "error",
+    "probe_s": 380.558011057,
+    "rss_mb": 3048.0625,
+    "stderr": "go: downloading github.com/emicklei/go-restful/v3 v3.13.0\ngo: downloading github.com/hashicorp/go-immutable-radix v1.3.1\ngo: downloading github.com/mitchellh/copystructure v1.2.0\ngo: downloading github.com/hashicorp/go-version v1.9.0\ngo: downloading github.com/mitchellh/reflectwalk v1.0.2\ngo: downloading github.com/hashicorp/golang-lru v1.0.2\ngo: downloading github.com/jmespath/go-jmespath v0.4.0\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 11.596909953000022,
+     "rss_mb": 969.046875,
+     "stderr": "rasp: go vet failed in $RASP_EVAL_CACHE/repos/prometheus__prometheus/documentation/examples/remote_storage: go: downloading github.com/influxdata/influxdb-client-go/v2 v2.14.0\ngo: downloading github.com/oapi-codegen/runtime v1.7.0\ngo: downloading github.com/influxdata/line-protocol v0.0.0-20200327222509-2487e7298839\ngo: downloading github.com/apapsch/go-jsonmerge/v2 v2.0.0\n",
+     "median_s": null,
+     "prime_s": 5.054113758999961
+    }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 17.756116645003203,
-    "rss_mb": 598.6015625,
+    "probe_s": 3.4732771709999497,
+    "rss_mb": 565.82421875,
     "stderr": "",
-    "median_s": 17.756116645003203,
-    "mean_s": 17.756116645003203,
-    "stddev_s": null,
-    "runs": 1
+    "median_s": 3.216024434,
+    "mean_s": 3.2603486036,
+    "stddev_s": 0.12104475894715035,
+    "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.19438511499902233,
-    "rss_mb": 161.98046875,
+    "probe_s": 0.07278877599992484,
+    "rss_mb": 122.98046875,
     "stderr": "",
-    "median_s": 0.28424166900000003,
-    "mean_s": 0.2803016352,
-    "stddev_s": 0.051293612737684686,
+    "median_s": 0.0750265865,
+    "mean_s": 0.07536097030000001,
+    "stddev_s": 0.004524583784907565,
     "runs": 10
    }
   },
@@ -126,23 +150,35 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 2.38347097102087,
-    "rss_mb": 48.875,
+    "probe_s": 0.7414612939999188,
+    "rss_mb": 52.44140625,
     "stderr": "",
-    "median_s": 1.8210738260000001,
-    "mean_s": 1.841100713,
-    "stddev_s": 0.17254659027631183,
-    "runs": 5
+    "median_s": 0.8278009190000001,
+    "mean_s": 0.835107257,
+    "stddev_s": 0.050019034387643116,
+    "runs": 5,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.05837971300002209,
+     "rss_mb": 38.984375,
+     "stderr": "",
+     "median_s": 0.052995731500000004,
+     "mean_s": 0.0529831686,
+     "stddev_s": 0.000477270289348639,
+     "runs": 10,
+     "prime_s": 0.7516652920000979
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 1.9640504330163822,
-    "rss_mb": 34.53515625,
+    "probe_s": 0.7826807709999457,
+    "rss_mb": 30.71875,
     "stderr": "",
-    "median_s": 1.797912479,
-    "mean_s": 1.7796573374000002,
-    "stddev_s": 0.14645578655439526,
+    "median_s": 0.7780049520000001,
+    "mean_s": 0.7812300136,
+    "stddev_s": 0.017320895280304484,
     "runs": 5
    }
   },
@@ -150,23 +186,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08702895505120978,
-    "rss_mb": 26.625,
+    "probe_s": 0.024474933999954374,
+    "rss_mb": 25.44921875,
     "stderr": "",
-    "median_s": 0.050361031,
-    "mean_s": 0.05406975470000001,
-    "stddev_s": 0.03276894579187484,
+    "median_s": 0.020919694000000003,
+    "mean_s": 0.02078348,
+    "stddev_s": 0.0006872877502605609,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.015819565975107253,
-    "rss_mb": 7.0,
+    "probe_s": 0.018143243999929837,
+    "rss_mb": 6.0703125,
     "stderr": "",
-    "median_s": 0.014046124,
-    "mean_s": 0.028433016000000005,
-    "stddev_s": 0.024836475846151805,
+    "median_s": 0.014905511500000001,
+    "mean_s": 0.0148067939,
+    "stddev_s": 0.0006325615366738727,
     "runs": 10
    }
   },
@@ -174,23 +210,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.07385516999056563,
-    "rss_mb": 29.25,
+    "probe_s": 0.018685694000055264,
+    "rss_mb": 28.69921875,
     "stderr": "",
-    "median_s": 0.0190899565,
-    "mean_s": 0.028326752499999996,
-    "stddev_s": 0.016230773864820497,
+    "median_s": 0.014679540500000001,
+    "mean_s": 0.014815505299999998,
+    "stddev_s": 0.0005792823286170665,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.010552463005296886,
-    "rss_mb": 9.125,
+    "probe_s": 0.013519438999992417,
+    "rss_mb": 6.1953125,
     "stderr": "",
-    "median_s": 0.0081040655,
-    "mean_s": 0.0276382752,
-    "stddev_s": 0.0318718245391619,
+    "median_s": 0.008215645,
+    "mean_s": 0.008254876500000001,
+    "stddev_s": 0.0004299103203271974,
     "runs": 10
    }
   },
@@ -198,25 +234,26 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.1995115579920821,
-    "rss_mb": 50.75,
+    "probe_s": 0.09926545500002248,
+    "rss_mb": 44.69921875,
     "stderr": "",
-    "median_s": 0.20303638400000001,
-    "mean_s": 0.21992627329999997,
-    "stddev_s": 0.04055062983693368,
+    "median_s": 0.1063483335,
+    "mean_s": 0.1025653385,
+    "stddev_s": 0.007552778239266488,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.28086477698525414,
-    "rss_mb": 21.16796875,
+    "probe_s": 0.1137511289999793,
+    "rss_mb": 27.71875,
     "stderr": "",
-    "median_s": 0.29418079150000004,
-    "mean_s": 0.2800021783,
-    "stddev_s": 0.036263762057941566,
+    "median_s": 0.109454262,
+    "mean_s": 0.10983080110000001,
+    "stddev_s": 0.0033982362824702497,
     "runs": 10
    }
   }
- }
+ },
+ "python_files": 0
 }

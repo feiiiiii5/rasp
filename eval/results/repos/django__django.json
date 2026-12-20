@@ -29,14 +29,14 @@
  "has_js": true,
  "has_py": true,
  "config_files": {
+  "biome": [
+   "biome.json"
+  ],
   "flake8": [
    ".flake8"
   ],
   "black": [
    "pyproject.toml [tool.black]"
-  ],
-  "biome": [
-   "biome.json"
   ]
  },
  "commands": {
@@ -44,113 +44,149 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.2164807880180888,
-    "rss_mb": 41.875,
+    "probe_s": 0.1618950969999986,
+    "rss_mb": 38.953125,
     "stderr": "",
-    "median_s": 0.286449555,
-    "mean_s": 0.27047446070000003,
-    "stddev_s": 0.041554131835168456,
-    "runs": 10
+    "median_s": 0.13388478650000002,
+    "mean_s": 0.1342889746,
+    "stddev_s": 0.001425570933616286,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.06337005200000334,
+     "rss_mb": 35.97265625,
+     "stderr": "",
+     "median_s": 0.0606720185,
+     "mean_s": 0.060495551300000006,
+     "stddev_s": 0.0010472255783952875,
+     "runs": 10,
+     "prime_s": 0.15697171299999724
+    }
    }
   },
   "fmt": {
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.9127544169896282,
-    "rss_mb": 116.125,
-    "stderr": "",
-    "median_s": null
+    "probe_s": 0.611959297999995,
+    "rss_mb": 77.2109375,
+    "stderr": "warning: tests/staticfiles_tests/project/nonutf8/nonutf8.css could not be read as UTF-8 text, so it was left unformatted\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 0.31972646500000224,
+     "rss_mb": 69.51953125,
+     "stderr": "warning: tests/staticfiles_tests/project/nonutf8/nonutf8.css could not be read as UTF-8 text, so it was left unformatted\n",
+     "median_s": null,
+     "prime_s": 0.539170709000004
+    }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 62.69375981402118,
-    "rss_mb": 363.27734375,
-    "stderr": "_templates/404.html\n[warn] tests/test_client_regress/templates/unicode.html\n[warn] tests/test_utils/fixtures/person.json\n[warn] tests/utils_tests/files/strip_tags1.html\n[warn] tests/view_tests/templates/debug/template_error.html\n[warn] tests/view_tests/templates/debug/template_exception.html\n[warn] tests/view_tests/templates/jsi18n-multi-catalogs.html\n[warn] tests/view_tests/templates/jsi18n.html\n",
+    "probe_s": 10.200510844999997,
+    "rss_mb": 393.28125,
+    "stderr": "es/unicode.html\n[\u001b[33mwarn\u001b[39m] tests/test_utils/fixtures/person.json\n[\u001b[33mwarn\u001b[39m] tests/utils_tests/files/strip_tags1.html\n[\u001b[33mwarn\u001b[39m] tests/view_tests/templates/debug/template_error.html\n[\u001b[33mwarn\u001b[39m] tests/view_tests/templates/debug/template_exception.html\n[\u001b[33mwarn\u001b[39m] tests/view_tests/templates/jsi18n-multi-catalogs.html\n[\u001b[33mwarn\u001b[39m] tests/view_tests/templates/jsi18n.html\n",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.3165300179971382,
-    "rss_mb": 48.5,
-    "stderr": "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    14 \u2502 \u00b7\u00b7\u00b7\u00b7input[type=\"submit\"].unset-password\u00b7{\n       \u2502 ++++                                     \n\nChecked 48 files in 166ms. No fixes applied.\nFound 1 error.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.34861359199999997,
-    "mean_s": 0.35030552299999995,
-    "stddev_s": 0.04936348186044814,
+    "probe_s": 0.16087604500000197,
+    "rss_mb": 48.1328125,
+    "stderr": "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    14 \u2502 \u00b7\u00b7\u00b7\u00b7input[type=\"submit\"].unset-password\u00b7{\n       \u2502 ++++                                     \n\nChecked 48 files in 60ms. No fixes applied.\nFound 1 error.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.105962433,
+    "mean_s": 0.11597445440000001,
+    "stddev_s": 0.03005713384045834,
     "runs": 10
    },
    "ruff format": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.7113243049825542,
-    "rss_mb": 73.97265625,
+    "probe_s": 0.2847535749999963,
+    "rss_mb": 58.51171875,
     "stderr": "",
     "median_s": null
    },
    "black": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 82.1017316809739,
-    "rss_mb": 80.85546875,
+    "probe_s": 19.727211386,
+    "rss_mb": 51.84375,
     "stderr": "",
-    "median_s": 82.1017316809739,
-    "mean_s": 82.1017316809739,
+    "median_s": 19.727211386,
+    "mean_s": 19.727211386,
     "stddev_s": null,
     "runs": 1
    }
   },
   "lint": {
    "rasp": {
-    "exit": 2,
-    "status": "error",
-    "probe_s": 0.40732477203710005,
-    "rss_mb": 52.875,
-    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n",
-    "median_s": null
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.3695109949999988,
+    "rss_mb": 96.83984375,
+    "stderr": " on tests/model_forms/models.py:167: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\nwarning: Invalid `# noqa` directive on tests/timezones/urls.py:3: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\nwarning: Invalid `# noqa` directive on tests/utils_tests/test_module_loading.py:45: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+    "median_s": 0.9160009,
+    "mean_s": 0.9173581331999999,
+    "stddev_s": 0.0072073946239056864,
+    "runs": 5,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 1.0761545179999956,
+     "rss_mb": 96.6640625,
+     "stderr": "warning: Invalid `# noqa` directive on tests/model_forms/models.py:167: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\nwarning: Invalid `# noqa` directive on tests/utils_tests/test_module_loading.py:45: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+     "median_s": 0.92230307,
+     "mean_s": 1.1577239224,
+     "stddev_s": 0.45773067007217694,
+     "runs": 5,
+     "prime_s": 1.1006041330000045
+    }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 7.003879665979184,
-    "rss_mb": 307.09765625,
+    "probe_s": 1.3095960659999974,
+    "rss_mb": 308.06640625,
     "stderr": "",
-    "median_s": 6.701739281,
-    "mean_s": 6.601156787,
-    "stddev_s": 0.3818736134174683,
-    "runs": 3
+    "median_s": 1.091737695,
+    "mean_s": 1.0945544288,
+    "stddev_s": 0.01734736064340816,
+    "runs": 5
    },
    "oxlint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.4181743289809674,
-    "rss_mb": 168.75,
+    "probe_s": 0.09219333400000096,
+    "rss_mb": 131.90625,
     "stderr": "",
-    "median_s": 0.392317636,
-    "mean_s": 0.36909427210000006,
-    "stddev_s": 0.04393959077997825,
+    "median_s": 0.08497763650000001,
+    "mean_s": 0.08579265290000002,
+    "stddev_s": 0.004847361694783176,
     "runs": 10
    },
    "ruff check": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.8235007539624348,
-    "rss_mb": 80.265625,
+    "probe_s": 0.4155028630000004,
+    "rss_mb": 67.96484375,
     "stderr": "",
-    "median_s": 1.602218912,
-    "mean_s": 1.6045360164000002,
-    "stddev_s": 0.06254903642006757,
-    "runs": 5
+    "median_s": 0.40994031900000005,
+    "mean_s": 0.41067298930000007,
+    "stddev_s": 0.003926086181373564,
+    "runs": 10
    },
    "flake8": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 40.715289557003416,
-    "rss_mb": 54.1875,
+    "probe_s": 12.830646951000006,
+    "rss_mb": 29.95703125,
     "stderr": "",
-    "median_s": 40.715289557003416,
-    "mean_s": 40.715289557003416,
+    "median_s": 12.830646951000006,
+    "mean_s": 12.830646951000006,
     "stddev_s": null,
     "runs": 1
    }
@@ -159,23 +195,35 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.716235723986756,
-    "rss_mb": 40.51953125,
+    "probe_s": 0.7277443569999917,
+    "rss_mb": 44.47265625,
     "stderr": "",
-    "median_s": 1.6926860760000002,
-    "mean_s": 1.6979395750000001,
-    "stddev_s": 0.015120040895738077,
-    "runs": 5
+    "median_s": 0.7207417100000001,
+    "mean_s": 0.7204400972,
+    "stddev_s": 0.0031213972469851556,
+    "runs": 5,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.10308298700000762,
+     "rss_mb": 44.73828125,
+     "stderr": "",
+     "median_s": 0.09826699250000001,
+     "mean_s": 0.09846554830000001,
+     "stddev_s": 0.0009372451576750594,
+     "runs": 10,
+     "prime_s": 0.7467470509999998
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 1.72031785704894,
-    "rss_mb": 25.4296875,
+    "probe_s": 0.7874227940000083,
+    "rss_mb": 21.0859375,
     "stderr": "",
-    "median_s": 1.8846328,
-    "mean_s": 1.8604717788000003,
-    "stddev_s": 0.05651479384924734,
+    "median_s": 0.7768120190000001,
+    "mean_s": 0.7769481442000001,
+    "stddev_s": 0.002689263005484189,
     "runs": 5
    }
   },
@@ -183,23 +231,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.09372733195777982,
-    "rss_mb": 27.125,
+    "probe_s": 0.05236132599999621,
+    "rss_mb": 25.82421875,
     "stderr": "",
-    "median_s": 0.1000147185,
-    "mean_s": 0.1097452985,
-    "stddev_s": 0.025953544161908742,
+    "median_s": 0.0476198055,
+    "mean_s": 0.0477085952,
+    "stddev_s": 0.0005973542686213761,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.0893756999867037,
-    "rss_mb": 7.375,
+    "probe_s": 0.04764688400000239,
+    "rss_mb": 6.5703125,
     "stderr": "",
-    "median_s": 0.08848012250000001,
-    "mean_s": 0.07092812360000002,
-    "stddev_s": 0.03238277037006515,
+    "median_s": 0.0424033355,
+    "mean_s": 0.0425628287,
+    "stddev_s": 0.000912306651900804,
     "runs": 10
    }
   },
@@ -207,23 +255,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08279863902134821,
-    "rss_mb": 30.375,
+    "probe_s": 0.03752462299999593,
+    "rss_mb": 29.07421875,
     "stderr": "",
-    "median_s": 0.082803502,
-    "mean_s": 0.07012995849999999,
-    "stddev_s": 0.029745002905830733,
+    "median_s": 0.0324498315,
+    "mean_s": 0.0325731644,
+    "stddev_s": 0.000785153987524203,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01929629099322483,
-    "rss_mb": 11.375,
+    "probe_s": 0.03143857999999966,
+    "rss_mb": 7.0703125,
     "stderr": "",
-    "median_s": 0.0484291685,
-    "mean_s": 0.050751784900000006,
-    "stddev_s": 0.03530783060316223,
+    "median_s": 0.0275365255,
+    "mean_s": 0.027430220499999998,
+    "stddev_s": 0.0005218885696743338,
     "runs": 10
    }
   },
@@ -231,25 +279,90 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.2922604880295694,
-    "rss_mb": 42.375,
+    "probe_s": 0.0785728510000041,
+    "rss_mb": 34.32421875,
     "stderr": "",
-    "median_s": 0.1963061175,
-    "mean_s": 0.19901014720000004,
-    "stddev_s": 0.04077501661930969,
+    "median_s": 0.0742718265,
+    "mean_s": 0.07495491929999999,
+    "stddev_s": 0.0018617673266590944,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.40891915798420087,
-    "rss_mb": 11.8125,
+    "probe_s": 0.18585637600000382,
+    "rss_mb": 11.37109375,
     "stderr": "",
-    "median_s": 0.49679345,
-    "mean_s": 0.47992918539999996,
-    "stddev_s": 0.03815252564389343,
+    "median_s": 0.182048722,
+    "mean_s": 0.1829885287,
+    "stddev_s": 0.0024332439874942455,
     "runs": 10
    }
+  },
+  "fmt-python": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.5446235379999962,
+    "rss_mb": 78.89453125,
+    "stderr": "",
+    "median_s": null
+   },
+   "ruff format": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.25190732300001173,
+    "rss_mb": 58.28515625,
+    "stderr": "",
+    "median_s": null
+   },
+   "black": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 18.82070606000002,
+    "rss_mb": 51.015625,
+    "stderr": "",
+    "median_s": 18.82070606000002,
+    "mean_s": 18.82070606000002,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "lint-python": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.7952024180000024,
+    "rss_mb": 89.4453125,
+    "stderr": " on tests/model_forms/models.py:167: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\nwarning: Invalid `# noqa` directive on tests/timezones/urls.py:3: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\nwarning: Invalid `# noqa` directive on tests/utils_tests/test_module_loading.py:45: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+    "median_s": 0.7384798960000001,
+    "mean_s": 0.7379910676,
+    "stddev_s": 0.0036348735595481715,
+    "runs": 5
+   },
+   "ruff check": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.4235993200000223,
+    "rss_mb": 67.07421875,
+    "stderr": "",
+    "median_s": 0.4196225885,
+    "mean_s": 0.4202354335000001,
+    "stddev_s": 0.0025474248314230484,
+    "runs": 10
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 12.764717471000012,
+    "rss_mb": 32.03125,
+    "stderr": "",
+    "median_s": 12.764717471000012,
+    "mean_s": 12.764717471000012,
+    "stddev_s": null,
+    "runs": 1
+   }
   }
- }
+ },
+ "python_files": 2943
 }

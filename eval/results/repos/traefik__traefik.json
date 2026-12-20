@@ -28,11 +28,11 @@
  "has_js": true,
  "has_py": false,
  "config_files": {
-  "prettier": [
-   "webui/.prettierrc.json"
-  ],
   "eslint": [
    "webui/eslint.config.mjs"
+  ],
+  "prettier": [
+   "webui/.prettierrc.json"
   ]
  },
  "commands": {
@@ -40,79 +40,103 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.10634470195509493,
-    "rss_mb": 39.5,
+    "probe_s": 0.07382060600000528,
+    "rss_mb": 38.16796875,
     "stderr": "",
-    "median_s": 0.099960246,
-    "mean_s": 0.1001020987,
-    "stddev_s": 0.001194010886430834,
-    "runs": 10
+    "median_s": 0.03611203,
+    "mean_s": 0.0360461931,
+    "stddev_s": 0.0007382526344475624,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.02476518099999936,
+     "rss_mb": 35.6328125,
+     "stderr": "",
+     "median_s": 0.021342588000000003,
+     "mean_s": 0.021907154900000003,
+     "stddev_s": 0.0017389148731463066,
+     "runs": 10,
+     "prime_s": 0.045892778999998995
+    }
    }
   },
   "fmt": {
    "rasp": {
-    "exit": 1,
-    "status": "ok",
-    "probe_s": 0.5026404290110804,
-    "rss_mb": 109.625,
+    "exit": 2,
+    "status": "error",
+    "probe_s": 1.5399141729999997,
+    "rss_mb": 187.76953125,
     "stderr": "",
-    "median_s": 0.6975881220000001,
-    "mean_s": 0.7021431126000001,
-    "stddev_s": 0.07275459172642053,
-    "runs": 5
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 1.0787080710000012,
+     "rss_mb": 70.03515625,
+     "stderr": "",
+     "median_s": null,
+     "prime_s": 1.0994003690000014
+    }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 86.08028141700197,
-    "rss_mb": 676.9765625,
-    "stderr": "warn] webui/src/mocks/data/api-certificates.json\n[warn] webui/src/mocks/data/api-entrypoints.json\n[warn] webui/src/mocks/data/api-tcp_routers.json\n[warn] webui/src/mocks/data/api-tcp_services.json\n[warn] webui/src/mocks/data/api-udp_routers.json\n[warn] webui/src/mocks/data/api-udp_services.json\n[warn] webui/src/mocks/data/ee-api-errors.json\n[warn] webui/static/DONT-EDIT-FILES-IN-THIS-DIRECTORY.md\n",
+    "probe_s": 11.343358926,
+    "rss_mb": 1387.23828125,
+    "stderr": "i/src/mocks/data/api-entrypoints.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/api-tcp_routers.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/api-tcp_services.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/api-udp_routers.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/api-udp_services.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/ee-api-errors.json\n[\u001b[33mwarn\u001b[39m] webui/static/DONT-EDIT-FILES-IN-THIS-DIRECTORY.md\n",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.2949335540179163,
-    "rss_mb": 104.25,
-    "stderr": "151 \u2502 + #\n  5 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1034.\nChecked 1288 files in 499ms. No fixes applied.\nFound 1048 errors.\nFound 3 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 1.306285501,
-    "mean_s": 1.4218504572000001,
-    "stddev_s": 0.5108918067795105,
-    "runs": 5
+    "probe_s": 0.2452900509999978,
+    "rss_mb": 96.5625,
+    "stderr": "h\":\u00b7120\n      6 \u2502 + }\n      7 \u2502 + \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1034.\nChecked 1288 files in 147ms. No fixes applied.\nFound 1048 errors.\nFound 3 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.21962043650000002,
+    "mean_s": 0.22000995510000002,
+    "stddev_s": 0.0019823989869303706,
+    "runs": 10
    }
   },
   "lint": {
    "rasp": {
-    "exit": 0,
-    "status": "ok",
-    "probe_s": 0.18723535700701177,
-    "rss_mb": 40.375,
-    "stderr": "",
-    "median_s": 0.114433804,
-    "mean_s": 0.130516039,
-    "stddev_s": 0.03696632182057418,
-    "runs": 10
+    "exit": 2,
+    "status": "error",
+    "probe_s": 251.92250321300003,
+    "rss_mb": 3115.5625,
+    "stderr": "6.0\ngo: downloading github.com/sourcegraph/conc v0.3.1-0.20240121214520-5f936abd7ae8\ngo: downloading github.com/googleapis/enterprise-certificate-proxy v0.3.25\ngo: downloading github.com/jcmturner/aescts/v2 v2.0.0\ngo: downloading github.com/jcmturner/rpc/v2 v2.0.3\ngo: downloading github.com/go-openapi/swag/pools v0.28.0\ngo: downloading github.com/k0kubun/go-ansi v0.0.0-20180517002512-3bf9e2903213\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 13.230217936999964,
+     "rss_mb": 292.87890625,
+     "stderr": "rasp: go vet failed in $RASP_EVAL_CACHE/repos/traefik__traefik/pkg/plugins/fixtures/withoutsocket: go: downloading github.com/http-wasm/http-wasm-guest-tinygo v0.4.0\n",
+     "median_s": null,
+     "prime_s": 18.440069533999974
+    }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 9.88945497199893,
-    "rss_mb": 377.19140625,
+    "probe_s": 1.5423663259999785,
+    "rss_mb": 391.15625,
     "stderr": "",
-    "median_s": 9.791680399,
-    "mean_s": 9.800543071,
-    "stddev_s": 0.31524385979651204,
-    "runs": 3
+    "median_s": 1.317148649,
+    "mean_s": 1.3199283765999998,
+    "stddev_s": 0.011532856965342512,
+    "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.19777922297362238,
-    "rss_mb": 146.0546875,
+    "probe_s": 0.04917568600001232,
+    "rss_mb": 112.6171875,
     "stderr": "",
-    "median_s": 0.222353052,
-    "mean_s": 0.24191952889999996,
-    "stddev_s": 0.03769403901830384,
+    "median_s": 0.0461894315,
+    "mean_s": 0.046498831100000006,
+    "stddev_s": 0.003016919034888423,
     "runs": 10
    }
   },
@@ -120,47 +144,59 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.4032701620017178,
-    "rss_mb": 43.125,
+    "probe_s": 0.3948002170000109,
+    "rss_mb": 48.43359375,
     "stderr": "",
-    "median_s": 1.082277766,
-    "mean_s": 1.1204537903999998,
-    "stddev_s": 0.13377871676683636,
-    "runs": 5
+    "median_s": 0.37304388850000003,
+    "mean_s": 0.37338915419999996,
+    "stddev_s": 0.018518026715446802,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.03952615600002218,
+     "rss_mb": 37.94921875,
+     "stderr": "",
+     "median_s": 0.03519670650000001,
+     "mean_s": 0.0353566152,
+     "stddev_s": 0.0006397394563927831,
+     "runs": 10,
+     "prime_s": 0.3674282029999745
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 1.6740427620243281,
-    "rss_mb": 29.62890625,
+    "probe_s": 0.3813291610000533,
+    "rss_mb": 24.8984375,
     "stderr": "",
-    "median_s": 1.6992136,
-    "mean_s": 1.6761165151999997,
-    "stddev_s": 0.10772365229797794,
-    "runs": 5
+    "median_s": 0.363269971,
+    "mean_s": 0.36444057240000005,
+    "stddev_s": 0.007094870975870132,
+    "runs": 10
    }
   },
   "grep": {
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08936159597942606,
-    "rss_mb": 27.125,
+    "probe_s": 0.019067280000001574,
+    "rss_mb": 25.82421875,
     "stderr": "",
-    "median_s": 0.082694028,
-    "mean_s": 0.0699181385,
-    "stddev_s": 0.03359854835797329,
+    "median_s": 0.0137028665,
+    "mean_s": 0.013606631400000003,
+    "stddev_s": 0.0007226106613713917,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.016167522000614554,
-    "rss_mb": 7.25,
+    "probe_s": 0.01375278799997659,
+    "rss_mb": 6.4453125,
     "stderr": "",
-    "median_s": 0.0154370915,
-    "mean_s": 0.039639696099999996,
-    "stddev_s": 0.03356490744891649,
+    "median_s": 0.010140769,
+    "mean_s": 0.010097542,
+    "stddev_s": 0.0005058227973731952,
     "runs": 10
    }
   },
@@ -168,23 +204,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.09087753802305087,
-    "rss_mb": 29.75,
+    "probe_s": 0.014945646999990458,
+    "rss_mb": 28.69921875,
     "stderr": "",
-    "median_s": 0.045768193500000005,
-    "mean_s": 0.0506499342,
-    "stddev_s": 0.03427416508569439,
+    "median_s": 0.010056065,
+    "mean_s": 0.010072002200000001,
+    "stddev_s": 0.0004801648252582535,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.010721741011366248,
-    "rss_mb": 9.5,
+    "probe_s": 0.008942590999993172,
+    "rss_mb": 6.5703125,
     "stderr": "",
-    "median_s": 0.0093072055,
-    "mean_s": 0.0216706645,
-    "stddev_s": 0.02657991428693504,
+    "median_s": 0.006558953500000001,
+    "mean_s": 0.0063194183,
+    "stddev_s": 0.0005225804538958678,
     "runs": 10
    }
   },
@@ -192,25 +228,26 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.10687698604306206,
-    "rss_mb": 44.625,
+    "probe_s": 0.02979574699998011,
+    "rss_mb": 39.1328125,
     "stderr": "",
-    "median_s": 0.101902665,
-    "mean_s": 0.11023012859999999,
-    "stddev_s": 0.025307058667280193,
+    "median_s": 0.026330629,
+    "mean_s": 0.026296013400000002,
+    "stddev_s": 0.00046183087088774537,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.296884770039469,
-    "rss_mb": 19.921875,
+    "probe_s": 0.06793845300001067,
+    "rss_mb": 16.15625,
     "stderr": "",
-    "median_s": 0.20730472700000002,
-    "mean_s": 0.23948987550000003,
-    "stddev_s": 0.04674129047215097,
+    "median_s": 0.059229136,
+    "mean_s": 0.06040346700000001,
+    "stddev_s": 0.002462858197447295,
     "runs": 10
    }
   }
- }
+ },
+ "python_files": 0
 }

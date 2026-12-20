@@ -30,6 +30,9 @@ const maxBytes = Math.max(
 );
 
 const ciRows = Object.entries(summary.ci);
+const repeatRows = Object.entries(summary.repeat);
+const command = (task: string) =>
+  task === "fmt" ? "rasp fmt --check" : `rasp ${task}`;
 const maxCi = Math.max(...ciRows.map(([, row]) => row.median_cold_s ?? 0));
 
 const best = (
@@ -55,11 +58,12 @@ const best = (
     <h1>Real-world evaluation</h1>
     <p class="sub">
       rasp against the tools it replaces on {summary.repo_count} popular public
-      repositories, each pinned to a commit. Measured on {environment.cpu} (
-      {environment.cores} cores, {environment.memory_gb} GB RAM) with{" "}
-      {environment.rasp} and {environment.hyperfine}, one benchmark at a time.
-      Speedup is the other tool's median wall time divided by rasp's on the same
-      repo, so below 1x means rasp was slower.
+      repositories, each pinned to a commit. Measured on {environment.cpu} with{" "}
+      {environment.memory_gb} GB RAM each, with {environment.rasp} and{" "}
+      {environment.hyperfine}, one benchmark at a time. Every timed run is cold:
+      no tool reuses a result cache from an earlier run. Speedup is the other
+      tool's median wall time divided by rasp's on the same repo, so below 1x
+      means rasp was slower.
     </p>
 
     <div class="stats">
@@ -129,6 +133,8 @@ const best = (
             <th>Compared with</th>
             <th>Repos</th>
             <th>Median</th>
+            <th>rasp cold</th>
+            <th>rasp repeat run</th>
             <th>Geomean</th>
             <th>Range</th>
             <th>RSS ratio</th>
@@ -145,6 +151,8 @@ const best = (
               <td>{row.tool}</td>
               <td>{row.repos}</td>
               <td>{times(row.median_speedup)}</td>
+              <td>{seconds(row.median_rasp_s)}</td>
+              <td>{seconds(row.median_rasp_repeat_s)}</td>
               <td>{times(row.geomean_speedup)}</td>
               <td>
                 {times(row.min_speedup)} to {times(row.max_speedup)}
@@ -154,6 +162,45 @@ const best = (
               <td>
                 {row.failed_tool} / {row.failed_rasp}
               </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      rasp cold and rasp repeat run are rasp's median times on the same repos. A
+      repeat run first fills a fresh cache with one untimed run, then times the
+      command with the cache on, as a pre-commit hook or a CI job that restores
+      the cache would. It is never part of a speedup.
+    </p>
+
+    <h2>Repeat run</h2>
+    <div
+      class="table data-table"
+      tabindex="0"
+      role="region"
+      aria-label="rasp cold and repeat run table"
+    >
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>Repos</th>
+            <th>Median cold</th>
+            <th>Median repeat run</th>
+            <th>Median speedup</th>
+          </tr>
+        </thead>
+        <tbody>
+          {repeatRows.map(([task, row]) => (
+            <tr>
+              <td class="row-head">
+                <code>{command(task)}</code>
+              </td>
+              <td>{row.repos}</td>
+              <td>{seconds(row.median_cold_s)}</td>
+              <td>{seconds(row.median_repeat_s)}</td>
+              <td>{times(row.median_ratio)}</td>
             </tr>
           ))}
         </tbody>
@@ -219,8 +266,8 @@ const best = (
       </table>
     </div>
     <p class="note">
-      knip is shown for reference; this run predates <code>rasp deadcode</code>,
-      so it is not counted as replaced.
+      knip is shown for reference; this benchmark does not time{" "}
+      <code>rasp deadcode</code>, so knip is not counted as replaced.
     </p>
 
     <h2>Simulated CI</h2>
@@ -228,7 +275,10 @@ const best = (
       Install the tools, then run format check, lint and spell check (plus{" "}
       <code>rasp check</code>). Classic is prettier, eslint, black, flake8 and
       typos; modern is biome, oxlint, ruff and typos; each repo only gets the
-      tools for its languages. Medians over repos where every setup completed.
+      tools for its languages. No tool reuses a result cache. Medians over repos
+      where every setup completed; the rasp repeat run, a second CI run that
+      restores rasp's cache from the first, counts only the repos where every
+      repeat-run command also completed.
     </p>
     <div
       class="chart"
@@ -240,7 +290,7 @@ const best = (
           <span class="label">{stack} cold</span>
           <span class="track">
             <span
-              class={`fill ${stack === "rasp" ? "faster" : "slower"}`}
+              class={`fill ${stack.startsWith("rasp") ? "faster" : "slower"}`}
               style={`left:0;width:${((row.median_cold_s ?? 0) / maxCi) * 100}%`}
             />
           </span>
@@ -252,7 +302,7 @@ const best = (
           <span class="label">{stack} cached</span>
           <span class="track">
             <span
-              class={`fill ${stack === "rasp" ? "faster" : "slower"}`}
+              class={`fill ${stack.startsWith("rasp") ? "faster" : "slower"}`}
               style={`left:0;width:${((row.median_cached_s ?? 0) / maxCi) * 100}%`}
             />
           </span>

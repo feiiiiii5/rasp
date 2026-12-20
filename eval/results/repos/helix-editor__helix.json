@@ -102,168 +102,207 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.30412550596520305,
-    "rss_mb": 47.5,
+    "probe_s": 0.10531488799999522,
+    "rss_mb": 43.1796875,
     "stderr": "",
-    "median_s": 0.220500525,
-    "mean_s": 0.24020992870000005,
-    "stddev_s": 0.037373402925409326,
-    "runs": 10
+    "median_s": 0.0460242565,
+    "mean_s": 0.046434264700000005,
+    "stddev_s": 0.0017801584349147778,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.032695404000001815,
+     "rss_mb": 33.81640625,
+     "stderr": "",
+     "median_s": 0.0279468455,
+     "mean_s": 0.030100921600000004,
+     "stddev_s": 0.004033312800144352,
+     "runs": 10,
+     "prime_s": 0.06370661500000097
+    }
    }
   },
   "fmt": {
    "rasp": {
-    "exit": 1,
-    "status": "ok",
-    "probe_s": 0.2756851409794763,
-    "rss_mb": 59.875,
+    "exit": 2,
+    "status": "error",
+    "probe_s": 28.362185000999993,
+    "rss_mb": 602.06640625,
     "stderr": "",
-    "median_s": 0.28651688900000005,
-    "mean_s": 0.2600960003,
-    "stddev_s": 0.048811491710261216,
-    "runs": 10
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 4.474242613000001,
+     "rss_mb": 135.2109375,
+     "stderr": "",
+     "median_s": null,
+     "prime_s": 4.508935052999988
+    }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 23.88966117997188,
-    "rss_mb": 359.28125,
-    "stderr": "\n[warn] tests/query/highlights/javascript/constructs.js\n[warn] tests/query/highlights/jsx/components.jsx\n[warn] tests/query/highlights/jsx/elements.jsx\n[warn] tests/query/highlights/tsx/components.tsx\n[warn] tests/query/highlights/tsx/elements.tsx\n[warn] tests/query/highlights/typescript/calls.ts\n[warn] tests/query/highlights/typescript/constructs.ts\n[warn] tests/query/highlights/vue/template.vue\n",
+    "probe_s": 2.833356777000006,
+    "rss_mb": 339.29296875,
+    "stderr": "m] tests/query/highlights/jsx/components.jsx\n[\u001b[33mwarn\u001b[39m] tests/query/highlights/jsx/elements.jsx\n[\u001b[33mwarn\u001b[39m] tests/query/highlights/tsx/components.tsx\n[\u001b[33mwarn\u001b[39m] tests/query/highlights/tsx/elements.tsx\n[\u001b[33mwarn\u001b[39m] tests/query/highlights/typescript/calls.ts\n[\u001b[33mwarn\u001b[39m] tests/query/highlights/typescript/constructs.ts\n[\u001b[33mwarn\u001b[39m] tests/query/highlights/vue/template.vue\n",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.602146012999583,
-    "rss_mb": 57.75,
-    "stderr": "on.method\n       13 \u2502 + \u2192 }\n    12 14 \u2502   }\n    13 15 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 73.\nChecked 81 files in 359ms. No fixes applied.\nFound 92 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.5902098090000001,
-    "mean_s": 0.5583067056,
-    "stddev_s": 0.083774263537014,
-    "runs": 5
+    "probe_s": 0.09616880300001185,
+    "rss_mb": 55.66796875,
+    "stderr": "  },\n  \n  i Use an array for a sequence of values: `[1, 2]`\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 73.\nChecked 81 files in 40ms. No fixes applied.\nFound 92 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.0894801305,
+    "mean_s": 0.092612473,
+    "stddev_s": 0.01078576355064091,
+    "runs": 10
    },
    "ruff format": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.08770654600812122,
-    "rss_mb": 18.484375,
+    "probe_s": 0.015375497999997378,
+    "rss_mb": 17.5703125,
     "stderr": "",
-    "median_s": 0.08444496500000001,
-    "mean_s": 0.0601921046,
-    "stddev_s": 0.0372790887069112,
+    "median_s": 0.011883585000000002,
+    "mean_s": 0.0118584933,
+    "stddev_s": 0.0006413994407484742,
     "runs": 10
    },
    "black": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 5.813981934974436,
-    "rss_mb": 32.125,
+    "probe_s": 0.5312684050000058,
+    "rss_mb": 35.69140625,
     "stderr": "",
-    "median_s": 5.605824054,
-    "mean_s": 5.6061750166666675,
-    "stddev_s": 0.20011256582295694,
-    "runs": 3
+    "median_s": 0.487779542,
+    "mean_s": 0.49012299000000004,
+    "stddev_s": 0.0089482441934645,
+    "runs": 5
    }
   },
   "lint": {
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.20175294898217544,
-    "rss_mb": 36.625,
-    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n",
-    "median_s": null
+    "probe_s": 13.55899051499999,
+    "rss_mb": 348.62890625,
+    "stderr": "all rubocop`\nwarning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\nrasp: cargo clippy failed in $RASP_EVAL_CACHE/repos/helix-editor__helix: /home/runner/.rustup/toolchains/1.90.0-x86_64-unknown-linux-gnu/bin/cargo-clippy: error while loading shared libraries: librustc_driver-890dfd19c9b338c0.so: cannot open shared object file: No such file or directory\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 9.928090975999993,
+     "rss_mb": 197.75,
+     "stderr": "all rubocop`\nwarning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\nrasp: cargo clippy failed in $RASP_EVAL_CACHE/repos/helix-editor__helix: /home/runner/.rustup/toolchains/1.90.0-x86_64-unknown-linux-gnu/bin/cargo-clippy: error while loading shared libraries: librustc_driver-890dfd19c9b338c0.so: cannot open shared object file: No such file or directory\n",
+     "median_s": null,
+     "prime_s": 9.860679454999996
+    }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 3.7866261339513585,
-    "rss_mb": 199.81640625,
+    "probe_s": 0.7052380300000038,
+    "rss_mb": 201.0625,
     "stderr": "",
-    "median_s": 4.798586912,
-    "mean_s": 4.8206463152,
-    "stddev_s": 0.2242014261251017,
+    "median_s": 0.49308631500000005,
+    "mean_s": 0.4881850088000001,
+    "stddev_s": 0.011181027772810763,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.5160719209816307,
-    "rss_mb": 115.234375,
+    "probe_s": 0.04640091699999971,
+    "rss_mb": 96.53515625,
     "stderr": "",
-    "median_s": 0.486454041,
-    "mean_s": 0.5185360232,
-    "stddev_s": 0.2816192010647511,
-    "runs": 5
+    "median_s": 0.044069289,
+    "mean_s": 0.0436313832,
+    "stddev_s": 0.0024743196052229893,
+    "runs": 10
    },
    "ruff check": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.07333905203267932,
-    "rss_mb": 19.35546875,
+    "probe_s": 0.014142802999998594,
+    "rss_mb": 18.14453125,
     "stderr": "",
-    "median_s": 0.082359681,
-    "mean_s": 0.05985916840000002,
-    "stddev_s": 0.03618601349049163,
+    "median_s": 0.010541790500000002,
+    "mean_s": 0.010809775,
+    "stddev_s": 0.0006066424606767975,
     "runs": 10
    },
    "flake8": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.8134041180019267,
-    "rss_mb": 20.625,
+    "probe_s": 0.23039867600000719,
+    "rss_mb": 27.2734375,
     "stderr": "",
-    "median_s": 0.8897778430000001,
-    "mean_s": 0.9975559934,
-    "stddev_s": 0.22935646700611878,
-    "runs": 5
+    "median_s": 0.200774613,
+    "mean_s": 0.2020260941,
+    "stddev_s": 0.005159843372525511,
+    "runs": 10
    }
   },
   "spell": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.7104674400179647,
-    "rss_mb": 35.5,
+    "probe_s": 0.14494180000001222,
+    "rss_mb": 41.26171875,
     "stderr": "",
-    "median_s": 0.6992148800000001,
-    "mean_s": 0.6566975466,
-    "stddev_s": 0.14959941961331044,
-    "runs": 5
+    "median_s": 0.14150891300000001,
+    "mean_s": 0.14180768270000002,
+    "stddev_s": 0.001721356011246436,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.06894847399999549,
+     "rss_mb": 37.9375,
+     "stderr": "",
+     "median_s": 0.037008338,
+     "mean_s": 0.0369906081,
+     "stddev_s": 0.000750119883492032,
+     "runs": 10,
+     "prime_s": 0.16405974399999934
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.68526426499011,
-    "rss_mb": 23.94140625,
+    "probe_s": 0.14834605899999076,
+    "rss_mb": 20.33984375,
     "stderr": "",
-    "median_s": 0.801157875,
-    "mean_s": 0.9999591179999999,
-    "stddev_s": 0.4099971696997935,
-    "runs": 5
+    "median_s": 0.148020861,
+    "mean_s": 0.1476767564,
+    "stddev_s": 0.0018447386972394533,
+    "runs": 10
    }
   },
   "grep": {
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.4937115639913827,
-    "rss_mb": 26.5,
+    "probe_s": 0.02137366899999904,
+    "rss_mb": 25.44921875,
     "stderr": "",
-    "median_s": 0.098999416,
-    "mean_s": 0.0900768241,
-    "stddev_s": 0.025709487985555574,
+    "median_s": 0.0164960595,
+    "mean_s": 0.016430904500000003,
+    "stddev_s": 0.000491097223897955,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08454455999890342,
-    "rss_mb": 7.0,
+    "probe_s": 0.015100184000004901,
+    "rss_mb": 6.0703125,
     "stderr": "",
-    "median_s": 0.050605827500000006,
-    "mean_s": 0.051360912800000005,
-    "stddev_s": 0.03826644244572984,
+    "median_s": 0.011894449000000001,
+    "mean_s": 0.0116866367,
+    "stddev_s": 0.0006077968885217148,
     "runs": 10
    }
   },
@@ -271,23 +310,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.022084355994593352,
-    "rss_mb": 29.0,
+    "probe_s": 0.016155714000007038,
+    "rss_mb": 28.32421875,
     "stderr": "",
-    "median_s": 0.0919416125,
-    "mean_s": 0.0798588607,
-    "stddev_s": 0.032248559979864436,
+    "median_s": 0.0129204945,
+    "mean_s": 0.012946454400000001,
+    "stddev_s": 0.0005513186260574028,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.015052387025207281,
-    "rss_mb": 9.125,
+    "probe_s": 0.011138797000000977,
+    "rss_mb": 6.0703125,
     "stderr": "",
-    "median_s": 0.0144243745,
-    "mean_s": 0.038875991299999996,
-    "stddev_s": 0.03568589729271234,
+    "median_s": 0.007360791,
+    "mean_s": 0.007444307300000001,
+    "stddev_s": 0.0003652379867565957,
     "runs": 10
    }
   },
@@ -295,25 +334,96 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.10709634603699669,
-    "rss_mb": 35.5,
+    "probe_s": 0.029552137999999673,
+    "rss_mb": 31.8828125,
     "stderr": "",
-    "median_s": 0.10059925350000001,
-    "mean_s": 0.1101965201,
-    "stddev_s": 0.02658543178558004,
+    "median_s": 0.026142488000000002,
+    "mean_s": 0.0263399985,
+    "stddev_s": 0.0005096528803261325,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.1801397649687715,
-    "rss_mb": 8.8046875,
+    "probe_s": 0.03346774499999583,
+    "rss_mb": 8.61328125,
     "stderr": "",
-    "median_s": 0.106036036,
-    "mean_s": 0.1291410241,
-    "stddev_s": 0.0401822447217754,
+    "median_s": 0.029212265,
+    "mean_s": 0.029277885300000007,
+    "stddev_s": 0.00018439077173404772,
+    "runs": 10
+   }
+  },
+  "fmt-python": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.04187277900000197,
+    "rss_mb": 35.62890625,
+    "stderr": "",
+    "median_s": 0.037157335,
+    "mean_s": 0.03769524860000001,
+    "stddev_s": 0.0009960283111385942,
+    "runs": 10
+   },
+   "ruff format": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.011135672000008867,
+    "rss_mb": 14.98828125,
+    "stderr": "",
+    "median_s": 0.0072521575,
+    "mean_s": 0.0072475948,
+    "stddev_s": 8.144868638023983e-05,
+    "runs": 10
+   },
+   "black": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.3232795779999833,
+    "rss_mb": 35.20703125,
+    "stderr": "",
+    "median_s": 0.285177718,
+    "mean_s": 0.2876964162,
+    "stddev_s": 0.007207034216766253,
+    "runs": 10
+   }
+  },
+  "lint-python": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.02619699799998898,
+    "rss_mb": 40.38671875,
+    "stderr": "",
+    "median_s": 0.021561166,
+    "mean_s": 0.021622930500000005,
+    "stddev_s": 0.00044749874867292515,
+    "runs": 10
+   },
+   "ruff check": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.011750368999997818,
+    "rss_mb": 17.72265625,
+    "stderr": "",
+    "median_s": 0.0076693180000000005,
+    "mean_s": 0.0076882229,
+    "stddev_s": 0.00012433413361266141,
+    "runs": 10
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.20215639699998178,
+    "rss_mb": 27.2734375,
+    "stderr": "",
+    "median_s": 0.1872118705,
+    "mean_s": 0.1885450817,
+    "stddev_s": 0.006683623334475551,
     "runs": 10
    }
   }
- }
+ },
+ "python_files": 4
 }

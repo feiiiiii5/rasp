@@ -40,27 +40,27 @@
  "config_files": {
   "prettier": [
    ".prettierrc",
-   "e2e/.prettierrc",
-   "e2e/.prettierignore",
-   "server/.prettierrc",
-   "server/.prettierignore",
-   "packages/cli/.prettierrc",
-   "packages/cli/.prettierignore",
-   "packages/plugin-core/.prettierrc",
-   "docs/.prettierrc",
-   "docs/.prettierignore",
    ".github/.prettierignore",
+   "server/.prettierignore",
+   "server/.prettierrc",
+   "web/.prettierignore",
    "web/.prettierrc",
-   "web/.prettierignore"
-  ],
-  "eslint": [
-   "e2e/eslint.config.mjs",
-   "server/eslint.config.mjs",
-   "packages/cli/eslint.config.mjs",
-   "web/eslint.config.js"
+   "packages/cli/.prettierignore",
+   "packages/cli/.prettierrc",
+   "packages/plugin-core/.prettierrc",
+   "e2e/.prettierignore",
+   "e2e/.prettierrc",
+   "docs/.prettierignore",
+   "docs/.prettierrc"
   ],
   "ruff": [
    "machine-learning/pyproject.toml [tool.ruff]"
+  ],
+  "eslint": [
+   "server/eslint.config.mjs",
+   "web/eslint.config.js",
+   "packages/cli/eslint.config.mjs",
+   "e2e/eslint.config.mjs"
   ]
  },
  "commands": {
@@ -68,123 +68,150 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.3055899310274981,
-    "rss_mb": 43.25,
+    "probe_s": 0.10236812600004441,
+    "rss_mb": 40.109375,
     "stderr": "",
-    "median_s": 0.30884037200000003,
-    "mean_s": 0.33850528130000007,
-    "stddev_s": 0.04824438026794868,
-    "runs": 10
+    "median_s": 0.099238607,
+    "mean_s": 0.10258655940000001,
+    "stddev_s": 0.009139263599954092,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.04977607600000056,
+     "rss_mb": 37.78515625,
+     "stderr": "",
+     "median_s": 0.046518695,
+     "mean_s": 0.0465046694,
+     "stddev_s": 0.0010014404560418845,
+     "runs": 10,
+     "prime_s": 0.11491441399999758
+    }
    }
   },
   "fmt": {
    "rasp": {
-    "exit": 1,
-    "status": "ok",
-    "probe_s": 1.0501125060254708,
-    "rss_mb": 123.84375,
-    "stderr": "eSort` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/immich-app__immich: option `jsonSortOrder` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/immich-app__immich: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/immich-app__immich: prettier option `plugins` is not supported and was ignored\n",
-    "median_s": 1.011837016,
-    "mean_s": 1.0414055624,
-    "stddev_s": 0.04837595715910444,
-    "runs": 5
+    "exit": 2,
+    "status": "error",
+    "probe_s": 57.564151498,
+    "rss_mb": 697.4765625,
+    "stderr": "pos/immich-app__immich/web: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/immich-app__immich: option `jsonRecursiveSort` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/immich-app__immich: option `jsonSortOrder` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/immich-app__immich: option `plugins` is not supported and was ignored\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 33.874029431,
+     "rss_mb": 271.515625,
+     "stderr": "pos/immich-app__immich/web: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/immich-app__immich: option `jsonRecursiveSort` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/immich-app__immich: option `jsonSortOrder` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/immich-app__immich: option `plugins` is not supported and was ignored\n",
+     "median_s": null,
+     "prime_s": 33.912999125
+    }
    },
    "prettier": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.6930868230410852,
-    "rss_mb": 73.55078125,
-    "stderr": "[error] Cannot find package 'prettier-plugin-sort-json' imported from $RASP_EVAL_CACHE/repos/immich-app__immich/noop.js\n",
-    "median_s": 0.684350891,
-    "mean_s": 0.703563405,
-    "stddev_s": 0.10536637349100411,
-    "runs": 5
+    "probe_s": 0.12823205599988796,
+    "rss_mb": 74.64453125,
+    "stderr": "[\u001b[31merror\u001b[39m] Cannot find package 'prettier-plugin-sort-json' imported from $RASP_EVAL_CACHE/repos/immich-app__immich/noop.js\n",
+    "median_s": 0.10845056250000001,
+    "mean_s": 0.1082215517,
+    "stddev_s": 0.0022174170641462323,
+    "runs": 10
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 2.411731600004714,
-    "rss_mb": 240.04296875,
-    "stderr": "nputStyle);\n  267 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2665.\nChecked 2071 files in 2s. No fixes applied.\nFound 2570 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 2.786053602,
-    "mean_s": 2.7182528442000002,
-    "stddev_s": 0.2759513869545567,
+    "probe_s": 0.6897509130000117,
+    "rss_mb": 236.14453125,
+    "stderr": "mmich/walkrs@0.0.17\"\n    80 80 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2665.\nChecked 2071 files in 542ms. No fixes applied.\nFound 2570 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.6554811620000001,
+    "mean_s": 0.6891898174000001,
+    "stddev_s": 0.08405975120630586,
     "runs": 5
    },
    "ruff format": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.1737557880114764,
-    "rss_mb": 20.3359375,
+    "probe_s": 0.029794974999958868,
+    "rss_mb": 23.890625,
     "stderr": "",
-    "median_s": 0.0938967965,
-    "mean_s": 0.08064252200000001,
-    "stddev_s": 0.030282613457846972,
+    "median_s": 0.026318999500000002,
+    "mean_s": 0.026618848299999998,
+    "stddev_s": 0.0014838074214881607,
     "runs": 10
    },
    "black": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 23.70575626200298,
-    "rss_mb": 64.21484375,
+    "probe_s": 2.6335374999999885,
+    "rss_mb": 36.125,
     "stderr": "",
-    "median_s": 23.70575626200298,
-    "mean_s": 23.70575626200298,
-    "stddev_s": null,
-    "runs": 1
+    "median_s": 2.433622918,
+    "mean_s": 2.4336032,
+    "stddev_s": 0.009323684647575355,
+    "runs": 5
    }
   },
   "lint": {
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.3854543589986861,
-    "rss_mb": 63.75,
-    "stderr": "rasp: attempted to set a logger after the logging system was already initialized\n",
-    "median_s": null
+    "probe_s": 88.94268982400001,
+    "rss_mb": 859.890625,
+    "stderr": "[0m itoa v1.0.18\n\u001b[1m\u001b[92m   Compiling\u001b[0m fastrand v2.5.0\n\u001b[1m\u001b[92m   Compiling\u001b[0m tempfile v3.27.0\n\u001b[1m\u001b[92m   Compiling\u001b[0m toml v0.9.12+spec-1.1.0\n\u001b[1m\u001b[92m   Compiling\u001b[0m native_core_node v0.1.0 ($RASP_EVAL_CACHE/repos/immich-app__immich/native/crates/native_core_node)\n\u001b[1m\u001b[92m   Compiling\u001b[0m native_core_ffi v0.1.0 ($RASP_EVAL_CACHE/repos/immich-app__immich/native/crates/native_core_ffi)\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 16.331825542000047,
+     "rss_mb": 288.40234375,
+     "stderr": "nicked at /home/runner/.cargo/git/checkouts/rav1d-5d5dc04e65ea4217/2e7216c/build.rs:303:17:\n  NASM build failed. Make sure you have nasm installed or disable the \"asm\" feature.\n  You can get NASM from https://nasm.us or your system's package manager.\n\n  error: Unable to run nasm: No such file or directory (os error 2)\n  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+     "median_s": null,
+     "prime_s": 49.85662840600003
+    }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 86.9921419750317,
-    "rss_mb": 818.703125,
+    "probe_s": 10.225485863000017,
+    "rss_mb": 843.5234375,
     "stderr": "",
-    "median_s": 86.9921419750317,
-    "mean_s": 86.9921419750317,
+    "median_s": 10.225485863000017,
+    "mean_s": 10.225485863000017,
     "stddev_s": null,
     "runs": 1
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.592489228991326,
-    "rss_mb": 178.26953125,
+    "probe_s": 0.1438298529999429,
+    "rss_mb": 137.61328125,
     "stderr": "",
-    "median_s": 0.501736469,
-    "mean_s": 0.5609290472,
-    "stddev_s": 0.12475493299269855,
-    "runs": 5
+    "median_s": 0.1435452285,
+    "mean_s": 0.143570579,
+    "stddev_s": 0.005419689973992585,
+    "runs": 10
    },
    "ruff check": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.10710518003907055,
-    "rss_mb": 20.37109375,
+    "probe_s": 0.033224176000089756,
+    "rss_mb": 23.6640625,
     "stderr": "",
-    "median_s": 0.08910168600000001,
-    "mean_s": 0.0787569544,
-    "stddev_s": 0.02856393473264752,
+    "median_s": 0.024751892000000005,
+    "mean_s": 0.0244943207,
+    "stddev_s": 0.0011472387978104502,
     "runs": 10
    },
    "flake8": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 3.784267518960405,
-    "rss_mb": 34.67578125,
+    "probe_s": 0.6004725100000314,
+    "rss_mb": 27.79296875,
     "stderr": "",
-    "median_s": 4.003143942,
-    "mean_s": 3.979117026600001,
-    "stddev_s": 0.3083128756058092,
+    "median_s": 0.5367343720000001,
+    "mean_s": 0.5411896382,
+    "stddev_s": 0.009812037021862726,
     "runs": 5
    }
   },
@@ -192,23 +219,35 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 2.2982256489922293,
-    "rss_mb": 42.3828125,
+    "probe_s": 0.5427978760000087,
+    "rss_mb": 69.11328125,
     "stderr": "",
-    "median_s": 2.1088423880000002,
-    "mean_s": 1.9784033022000003,
-    "stddev_s": 0.24201125386571867,
-    "runs": 5
+    "median_s": 0.612503054,
+    "mean_s": 0.5866109264,
+    "stddev_s": 0.04613752601025496,
+    "runs": 5,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.08694157400009317,
+     "rss_mb": 45.41796875,
+     "stderr": "",
+     "median_s": 0.08319085450000001,
+     "mean_s": 0.0832172474,
+     "stddev_s": 0.0011567551202203697,
+     "runs": 10,
+     "prime_s": 0.5416185899999846
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 2.1107006249949336,
-    "rss_mb": 41.890625,
+    "probe_s": 0.6026079010000558,
+    "rss_mb": 30.25,
     "stderr": "",
-    "median_s": 2.487392333,
-    "mean_s": 2.33719206,
-    "stddev_s": 0.3440209485177357,
+    "median_s": 0.566524343,
+    "mean_s": 0.6218137394000001,
+    "stddev_s": 0.09887103350622498,
     "runs": 5
    }
   },
@@ -216,23 +255,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.193483370996546,
-    "rss_mb": 28.25,
+    "probe_s": 0.03049839899995277,
+    "rss_mb": 26.57421875,
     "stderr": "",
-    "median_s": 0.2022393985,
-    "mean_s": 0.2393720778,
-    "stddev_s": 0.07018899137656755,
+    "median_s": 0.026459984500000002,
+    "mean_s": 0.026337252200000005,
+    "stddev_s": 0.0005450902654078503,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.2869176430394873,
-    "rss_mb": 8.375,
+    "probe_s": 0.025616071000058582,
+    "rss_mb": 7.0703125,
     "stderr": "",
-    "median_s": 0.208455399,
-    "mean_s": 0.20023701440000002,
-    "stddev_s": 0.08464482025837108,
+    "median_s": 0.0208332725,
+    "mean_s": 0.020914806299999998,
+    "stddev_s": 0.0005856418959356665,
     "runs": 10
    }
   },
@@ -240,23 +279,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.1055442180368118,
-    "rss_mb": 31.25,
+    "probe_s": 0.022033888000009938,
+    "rss_mb": 29.82421875,
     "stderr": "",
-    "median_s": 0.14757015950000002,
-    "mean_s": 0.14947277099999998,
-    "stddev_s": 0.043702447304360036,
+    "median_s": 0.017619482,
+    "mean_s": 0.0176860072,
+    "stddev_s": 0.0005640156252894259,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.18184324295725673,
-    "rss_mb": 10.875,
+    "probe_s": 0.014988807999998244,
+    "rss_mb": 7.1953125,
     "stderr": "",
-    "median_s": 0.10041170900000002,
-    "mean_s": 0.11058243490000001,
-    "stddev_s": 0.032140451899645386,
+    "median_s": 0.011072772000000002,
+    "mean_s": 0.0110563479,
+    "stddev_s": 0.000438294331252527,
     "runs": 10
    }
   },
@@ -264,25 +303,96 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.5088814430055209,
-    "rss_mb": 43.375,
+    "probe_s": 0.058563002000028064,
+    "rss_mb": 36.57421875,
     "stderr": "",
-    "median_s": 0.38690831000000003,
-    "mean_s": 0.41808198060000007,
-    "stddev_s": 0.1235734921813687,
-    "runs": 5
+    "median_s": 0.053088878000000006,
+    "mean_s": 0.053282157,
+    "stddev_s": 0.001028366822236977,
+    "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.5213169770431705,
-    "rss_mb": 14.4296875,
+    "probe_s": 0.09007386300004327,
+    "rss_mb": 12.01953125,
     "stderr": "",
-    "median_s": 0.5975552070000001,
-    "mean_s": 0.5975799574,
-    "stddev_s": 0.07319805573861438,
+    "median_s": 0.0860286725,
+    "mean_s": 0.08608580860000001,
+    "stddev_s": 0.00041178430108929537,
+    "runs": 10
+   }
+  },
+  "fmt-python": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.06428288899996915,
+    "rss_mb": 37.57421875,
+    "stderr": "",
+    "median_s": 0.04939895750000001,
+    "mean_s": 0.0495164382,
+    "stddev_s": 0.0005572506560861104,
+    "runs": 10
+   },
+   "ruff format": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.019886289000055513,
+    "rss_mb": 22.3671875,
+    "stderr": "",
+    "median_s": 0.0159405185,
+    "mean_s": 0.015905139800000002,
+    "stddev_s": 0.000272702743347567,
+    "runs": 10
+   },
+   "black": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.9531238210000765,
+    "rss_mb": 35.6640625,
+    "stderr": "",
+    "median_s": 1.9099128360000002,
+    "mean_s": 1.9169534524000003,
+    "stddev_s": 0.037656947679585245,
+    "runs": 5
+   }
+  },
+  "lint-python": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.04060789400000431,
+    "rss_mb": 40.046875,
+    "stderr": "",
+    "median_s": 0.0292753615,
+    "mean_s": 0.029473304999999998,
+    "stddev_s": 0.0007815576865070305,
+    "runs": 10
+   },
+   "ruff check": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.018853818000025058,
+    "rss_mb": 23.0703125,
+    "stderr": "",
+    "median_s": 0.0144414855,
+    "mean_s": 0.014538875999999997,
+    "stddev_s": 0.000612030379699316,
+    "runs": 10
+   },
+   "flake8": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.5418515019999859,
+    "rss_mb": 28.0390625,
+    "stderr": "",
+    "median_s": 0.518908087,
+    "mean_s": 0.5177819850000001,
+    "stddev_s": 0.010839869552078638,
     "runs": 5
    }
   }
- }
+ },
+ "python_files": 39
 }

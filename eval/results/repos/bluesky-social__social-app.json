@@ -45,79 +45,106 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.2126722559914924,
-    "rss_mb": 46.875,
+    "probe_s": 0.16775839299999973,
+    "rss_mb": 39.03515625,
     "stderr": "",
-    "median_s": 0.9865648800000001,
-    "mean_s": 0.9832025896000001,
-    "stddev_s": 0.1509073130597482,
-    "runs": 5
+    "median_s": 0.1520891205,
+    "mean_s": 0.15225766450000003,
+    "stddev_s": 0.0016029443946929019,
+    "runs": 10,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.03997185500000455,
+     "rss_mb": 34.2265625,
+     "stderr": "",
+     "median_s": 0.037118269,
+     "mean_s": 0.03739188490000001,
+     "stddev_s": 0.0010589180599936744,
+     "runs": 10,
+     "prime_s": 0.16664351800000077
+    }
    }
   },
   "fmt": {
    "rasp": {
-    "exit": 1,
-    "status": "ok",
-    "probe_s": 1.89586732594762,
-    "rss_mb": 67.625,
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.30018381600000055,
+    "rss_mb": 51.76953125,
     "stderr": "",
-    "median_s": 1.6931736179999999,
-    "mean_s": 1.6389366758000001,
-    "stddev_s": 0.09076516851122104,
-    "runs": 5
+    "median_s": null,
+    "repeat": {
+     "exit": 2,
+     "status": "error",
+     "probe_s": 0.10108243200001255,
+     "rss_mb": 41.50390625,
+     "stderr": "",
+     "median_s": null,
+     "prime_s": 0.3175608669999974
+    }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 1.8059654629905708,
-    "rss_mb": 91.4296875,
-    "stderr": "[error] Invalid configuration for file \"$RASP_EVAL_CACHE/repos/bluesky-social__social-app/__e2e__/setupServer.js\":\n[error] Cannot find package 'prettier' imported from $RASP_EVAL_CACHE/repos/bluesky-social__social-app/prettier.config.ts\n",
+    "probe_s": 0.1969093609999959,
+    "rss_mb": 92.37109375,
+    "stderr": "[\u001b[31merror\u001b[39m] Invalid configuration for file \"$RASP_EVAL_CACHE/repos/bluesky-social__social-app/__e2e__/setupServer.js\":\n[\u001b[31merror\u001b[39m] Cannot find package 'prettier' imported from $RASP_EVAL_CACHE/repos/bluesky-social__social-app/prettier.config.ts\n",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 4.48942432901822,
-    "rss_mb": 210.17578125,
-    "stderr": "d\",\u00b7\"web-build\",\u00b7\"dist\"]\n    41 41 \u2502   }\n    42 42 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2949.\nChecked 3061 files in 3s. No fixes applied.\nFound 2969 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 4.593224154,
-    "mean_s": 5.019781055599999,
-    "stddev_s": 0.8170388556580187,
+    "probe_s": 0.8568477540000004,
+    "rss_mb": 205.40234375,
+    "stderr": "\u00b7\"web-build\",\u00b7\"dist\"]\n    41 41 \u2502   }\n    42 42 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2949.\nChecked 3061 files in 744ms. No fixes applied.\nFound 2969 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "median_s": 0.8369409940000001,
+    "mean_s": 0.8406060984000001,
+    "stddev_s": 0.007905781911859379,
     "runs": 5
    }
   },
   "lint": {
    "rasp": {
-    "exit": 1,
-    "status": "ok",
-    "probe_s": 0.41306560998782516,
-    "rss_mb": 35.625,
-    "stderr": "",
-    "median_s": 0.5075656420000001,
-    "mean_s": 0.5013575866,
-    "stddev_s": 0.09947765976542372,
-    "runs": 10
+    "exit": 2,
+    "status": "error",
+    "probe_s": 93.09983533900001,
+    "rss_mb": 590.99609375,
+    "stderr": "com/spaolacci/murmur3 v1.1.0\ngo: downloading github.com/go-logr/stdr v1.2.2\ngo: downloading github.com/klauspost/cpuid/v2 v2.2.7\n# github.com/mattn/go-sqlite3\nsqlite3-binding.c: In function \u2018sqlite3ShadowTableName\u2019:\nsqlite3-binding.c:123133:9: warning: assignment discards \u2018const\u2019 qualifier from pointer target type [-Wdiscarded-qualifiers]\n123133 |   zTail = strrchr(zName, '_');\n       |         ^\n",
+    "median_s": null,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 4.791390493000023,
+     "rss_mb": 294.86328125,
+     "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\n",
+     "median_s": 4.636610876,
+     "mean_s": 4.7245278604,
+     "stddev_s": 0.22152197659292067,
+     "runs": 5,
+     "prime_s": 5.34613212299999
+    }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 111.40904121700441,
-    "rss_mb": 725.85546875,
+    "probe_s": 16.63445902699999,
+    "rss_mb": 713.09765625,
     "stderr": "",
-    "median_s": 111.40904121700441,
-    "mean_s": 111.40904121700441,
+    "median_s": 16.63445902699999,
+    "mean_s": 16.63445902699999,
     "stddev_s": null,
     "runs": 1
    },
    "oxlint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.305299511004705,
-    "rss_mb": 109.83984375,
+    "probe_s": 0.05790546700001187,
+    "rss_mb": 92.3984375,
     "stderr": "",
-    "median_s": 0.198814352,
-    "mean_s": 0.20196411740000003,
-    "stddev_s": 0.008691525983193097,
+    "median_s": 0.057491657,
+    "mean_s": 0.057328665599999995,
+    "stddev_s": 0.002100619099929732,
     "runs": 10
    }
   },
@@ -125,47 +152,59 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 3.5035444459645078,
-    "rss_mb": 56.890625,
+    "probe_s": 3.8033248810000373,
+    "rss_mb": 57.27734375,
     "stderr": "",
-    "median_s": 3.716118029,
-    "mean_s": 3.8000131484,
-    "stddev_s": 0.1614772442290161,
-    "runs": 5
+    "median_s": 3.85769296,
+    "mean_s": 3.8623824352,
+    "stddev_s": 0.016536299427719857,
+    "runs": 5,
+    "repeat": {
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.10800629100003789,
+     "rss_mb": 47.50390625,
+     "stderr": "",
+     "median_s": 0.104073067,
+     "mean_s": 0.10435519580000001,
+     "stddev_s": 0.001213173869004016,
+     "runs": 10,
+     "prime_s": 3.8806692500000395
+    }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 34.38817645102972,
-    "rss_mb": 42.421875,
+    "probe_s": 6.287248335000015,
+    "rss_mb": 32.30859375,
     "stderr": "",
-    "median_s": 34.38817645102972,
-    "mean_s": 34.38817645102972,
-    "stddev_s": null,
-    "runs": 1
+    "median_s": 6.265571732,
+    "mean_s": 6.273340798666666,
+    "stddev_s": 0.03186241492632891,
+    "runs": 3
    }
   },
   "grep": {
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.07881587999872863,
-    "rss_mb": 30.125,
+    "probe_s": 0.03363691999999219,
+    "rss_mb": 28.32421875,
     "stderr": "",
-    "median_s": 0.0930135955,
-    "mean_s": 0.0875323365,
-    "stddev_s": 0.02148775214871053,
+    "median_s": 0.029292868500000003,
+    "mean_s": 0.0292299411,
+    "stddev_s": 0.0006951659219480469,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.0676190520171076,
-    "rss_mb": 9.375,
+    "probe_s": 0.027932404000011957,
+    "rss_mb": 9.1953125,
     "stderr": "",
-    "median_s": 0.084642456,
-    "mean_s": 0.068810446,
-    "stddev_s": 0.0328586998668935,
+    "median_s": 0.024023712000000003,
+    "mean_s": 0.024157862300000003,
+    "stddev_s": 0.000977857662631604,
     "runs": 10
    }
   },
@@ -173,23 +212,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.022836062009446323,
-    "rss_mb": 31.25,
+    "probe_s": 0.022560337000015807,
+    "rss_mb": 29.94921875,
     "stderr": "",
-    "median_s": 0.0209375495,
-    "mean_s": 0.04134069450000001,
-    "stddev_s": 0.028675239331283076,
+    "median_s": 0.0172444765,
+    "mean_s": 0.017530090600000003,
+    "stddev_s": 0.000816536249187886,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.013459627982228994,
-    "rss_mb": 11.0,
+    "probe_s": 0.016089705000013055,
+    "rss_mb": 7.1953125,
     "stderr": "",
-    "median_s": 0.010027564000000001,
-    "mean_s": 0.0204257207,
-    "stddev_s": 0.021892105797148415,
+    "median_s": 0.011819825,
+    "mean_s": 0.011828321700000002,
+    "stddev_s": 0.00032960178749348406,
     "runs": 10
    }
   },
@@ -197,25 +236,26 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.17506936204154044,
-    "rss_mb": 47.875,
+    "probe_s": 0.09553094000000328,
+    "rss_mb": 36.82421875,
     "stderr": "",
-    "median_s": 0.19730496200000003,
-    "mean_s": 0.1895712259,
-    "stddev_s": 0.04224009689702481,
+    "median_s": 0.092815019,
+    "mean_s": 0.0930818393,
+    "stddev_s": 0.0013342790920881466,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.3751380110043101,
-    "rss_mb": 19.078125,
+    "probe_s": 0.1403949980000334,
+    "rss_mb": 12.56640625,
     "stderr": "",
-    "median_s": 0.30090139250000003,
-    "mean_s": 0.3084647481,
-    "stddev_s": 0.044233550998429634,
+    "median_s": 0.1370874385,
+    "mean_s": 0.13745454240000002,
+    "stddev_s": 0.0009443910625057333,
     "runs": 10
    }
   }
- }
+ },
+ "python_files": 0
 }
