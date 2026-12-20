@@ -214,6 +214,27 @@ def with_files(cmd, files, scripts):
     return ["sh", str(script)]
 
 
+def spec(cmd, env=None, fresh=()):
+    return {"cmd": cmd, "env": env or {}, "fresh": list(fresh)}
+
+
+def cold(pairs, scratch):
+    black_cache = str(scratch / "black-cache")
+    out = {}
+    for task, tools in pairs.items():
+        out[task] = {}
+        for tool, cmd in tools.items():
+            if tool == "rasp":
+                out[task][tool] = spec(cmd, {"RASP_NO_CACHE": "1"})
+            elif tool == "black":
+                out[task][tool] = spec(
+                    cmd, {"BLACK_CACHE_DIR": black_cache}, [black_cache]
+                )
+            else:
+                out[task][tool] = spec(cmd)
+    return out
+
+
 def commands(info, py_files=(), scripts=None):
     rasp = rasp_binary()
     pairs = {
@@ -242,9 +263,21 @@ def commands(info, py_files=(), scripts=None):
         ]
         pairs["lint"]["oxlint"] = [str(JS_BIN / "oxlint"), "."]
     if info["py"]:
-        pairs["fmt"]["ruff format"] = [str(PY_BIN / "ruff"), "format", "--check", "."]
+        pairs["fmt"]["ruff format"] = [
+            str(PY_BIN / "ruff"),
+            "format",
+            "--check",
+            "--no-cache",
+            ".",
+        ]
         pairs["fmt"]["black"] = [str(PY_BIN / "black"), "--check", "--quiet", "."]
-        pairs["lint"]["ruff check"] = [str(PY_BIN / "ruff"), "check", "--quiet", "."]
+        pairs["lint"]["ruff check"] = [
+            str(PY_BIN / "ruff"),
+            "check",
+            "--quiet",
+            "--no-cache",
+            ".",
+        ]
         pairs["lint"]["flake8"] = [str(PY_BIN / "flake8"), "--quiet", "."]
     if py_files and scripts:
         pairs["fmt-python"] = {
@@ -252,7 +285,13 @@ def commands(info, py_files=(), scripts=None):
                 [rasp, "fmt", "--check", "--force-exclude"], py_files, scripts
             ),
             "ruff format": with_files(
-                [str(PY_BIN / "ruff"), "format", "--check", "--force-exclude"],
+                [
+                    str(PY_BIN / "ruff"),
+                    "format",
+                    "--check",
+                    "--no-cache",
+                    "--force-exclude",
+                ],
                 py_files,
                 scripts,
             ),
@@ -263,7 +302,13 @@ def commands(info, py_files=(), scripts=None):
         pairs["lint-python"] = {
             "rasp": with_files([rasp, "lint", "--force-exclude"], py_files, scripts),
             "ruff check": with_files(
-                [str(PY_BIN / "ruff"), "check", "--quiet", "--force-exclude"],
+                [
+                    str(PY_BIN / "ruff"),
+                    "check",
+                    "--quiet",
+                    "--no-cache",
+                    "--force-exclude",
+                ],
                 py_files,
                 scripts,
             ),
@@ -271,10 +316,21 @@ def commands(info, py_files=(), scripts=None):
                 [str(PY_BIN / "flake8"), "--quiet"], py_files, scripts
             ),
         }
-    return pairs
+    return cold(pairs, scripts or Path(tempfile.gettempdir()))
 
 
-def probe(cmd, cwd):
+def empty(dirs):
+    for directory in dirs:
+        shutil.rmtree(directory, ignore_errors=True)
+        Path(directory).mkdir(parents=True)
+
+
+def run_env(extra):
+    return {**os.environ, **extra}
+
+
+def probe(cmd, cwd, env=None, fresh=()):
+    empty(fresh)
     with tempfile.NamedTemporaryFile("r", suffix=".time") as out:
         start = time.perf_counter()
         try:
@@ -290,6 +346,7 @@ def probe(cmd, cwd):
                     *cmd,
                 ],
                 cwd=cwd,
+                env=run_env(env or {}),
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.PIPE,
@@ -319,7 +376,16 @@ def probe(cmd, cwd):
     }
 
 
-def hyperfine(cmd, cwd, probe_s):
+def prepare_args(fresh):
+    if not fresh:
+        return []
+    script = " && ".join(
+        f"rm -rf {shlex.quote(d)} && mkdir -p {shlex.quote(d)}" for d in fresh
+    )
+    return ["--prepare", shlex.join(["sh", "-c", script])]
+
+
+def hyperfine(cmd, cwd, probe_s, env=None, fresh=()):
     runs = 10 if probe_s < 0.5 else 5 if probe_s < 5 else 3
     with tempfile.NamedTemporaryFile("r", suffix=".json") as out:
         subprocess.run(
@@ -333,11 +399,13 @@ def hyperfine(cmd, cwd, probe_s):
                 "0" if runs == 1 else "1",
                 "--runs",
                 str(runs),
+                *prepare_args(fresh),
                 "--export-json",
                 out.name,
                 subprocess.list2cmdline(cmd),
             ],
             cwd=cwd,
+            env=run_env(env or {}),
             check=True,
             capture_output=True,
         )
@@ -384,33 +452,60 @@ def bench_repo(name, path, meta):
     return result
 
 
+REPEAT_TASKS = ("check", "fmt", "lint", "spell")
+
+
+def timed_run(command, path, env, fresh=()):
+    measured = probe(command, path, env, fresh)
+    if measured["status"] == "ok" and measured["probe_s"] >= 10:
+        measured.update(
+            {
+                "median_s": measured["probe_s"],
+                "mean_s": measured["probe_s"],
+                "stddev_s": None,
+                "runs": 1,
+            }
+        )
+    elif measured["status"] == "ok":
+        measured.update(hyperfine(command, path, measured["probe_s"], env, fresh))
+    else:
+        measured["median_s"] = None
+    return measured
+
+
+def repeat_run(command, path):
+    cache = Path(tempfile.mkdtemp(prefix="rasp-eval-repeat-", dir=CACHE))
+    env = {"RASP_CACHE_DIR": str(cache)}
+    try:
+        prime = probe(command, path, env)
+        measured = timed_run(command, path, env)
+        measured["prime_s"] = prime["probe_s"]
+    finally:
+        shutil.rmtree(cache, ignore_errors=True)
+    return measured
+
+
+def reset(path):
+    subprocess.run(["git", "checkout", "-q", "--", "."], cwd=path, capture_output=True)
+    subprocess.run(
+        ["git", "clean", "-qfdx", "-e", ".git"], cwd=path, capture_output=True
+    )
+
+
 def measure_commands(result, pairs, path):
     for task, tools in pairs.items():
         result["commands"][task] = {}
-        for tool, cmd in tools.items():
-            measured = probe(cmd, path)
-            if measured["status"] == "ok" and measured["probe_s"] >= 10:
-                measured.update(
-                    {
-                        "median_s": measured["probe_s"],
-                        "mean_s": measured["probe_s"],
-                        "stddev_s": None,
-                        "runs": 1,
-                    }
-                )
-            elif measured["status"] == "ok":
-                measured.update(hyperfine(cmd, path, measured["probe_s"]))
-            else:
-                measured["median_s"] = None
+        for tool, command in tools.items():
+            measured = timed_run(command["cmd"], path, command["env"], command["fresh"])
+            reset(path)
+            if tool == "rasp" and task in REPEAT_TASKS:
+                measured["repeat"] = repeat_run(command["cmd"], path)
+                reset(path)
             result["commands"][task][tool] = measured
-            subprocess.run(
-                ["git", "checkout", "-q", "--", "."], cwd=path, capture_output=True
-            )
-            subprocess.run(
-                ["git", "clean", "-qfdx", "-e", ".git"], cwd=path, capture_output=True
-            )
+            repeat = measured.get("repeat", {}).get("median_s")
             print(
-                f"  {task:11} {tool:12} {measured['status']:8} {measured.get('median_s') or 0:8.3f}s",
+                f"  {task:11} {tool:12} {measured['status']:8} {measured.get('median_s') or 0:8.3f}s"
+                + (f"  repeat run {repeat:8.3f}s" if repeat is not None else ""),
                 flush=True,
             )
 
@@ -638,10 +733,12 @@ TOOL_COMMANDS = {
 RASP_CI = [("check", "rasp"), ("fmt", "rasp"), ("lint", "rasp"), ("spell", "rasp")]
 
 
-def run_time(repo, pairs):
+def run_time(repo, pairs, repeat=False):
     total = 0.0
     for task, tool in pairs:
         entry = repo["commands"].get(task, {}).get(tool)
+        if entry and repeat:
+            entry = entry.get("repeat")
         if not entry or entry.get("median_s") is None:
             return None
         total += entry["median_s"]
@@ -663,17 +760,18 @@ def ci_times(repo, toolchain):
             "cold_s": runtime + sum(toolchain[t]["install_cold_s"] for t in tools),
             "cached_s": runtime + sum(toolchain[t]["install_cached_s"] for t in tools),
         }
-    runtime = run_time(repo, RASP_CI)
-    out["rasp"] = (
-        None
-        if runtime is None
-        else {
-            "tools": ["rasp"],
-            "run_s": runtime,
-            "cold_s": runtime + toolchain["rasp"]["install_cold_s"],
-            "cached_s": runtime + toolchain["rasp"]["install_cached_s"],
-        }
-    )
+    for stack, repeat in (("rasp", False), ("rasp repeat run", True)):
+        runtime = run_time(repo, RASP_CI, repeat)
+        out[stack] = (
+            None
+            if runtime is None
+            else {
+                "tools": ["rasp"],
+                "run_s": runtime,
+                "cold_s": runtime + toolchain["rasp"]["install_cold_s"],
+                "cached_s": runtime + toolchain["rasp"]["install_cached_s"],
+            }
+        )
     return out
 
 
@@ -724,6 +822,7 @@ def summarize(repos, toolchain):
                         "failed_tool": 0,
                         "failed_rasp": 0,
                         "rasp_s": [],
+                        "rasp_repeat_s": [],
                         "tool_s": [],
                     },
                 )
@@ -736,6 +835,9 @@ def summarize(repos, toolchain):
                 speedup = entry["median_s"] / rasp["median_s"]
                 bucket["speedups"].append(speedup)
                 bucket["rasp_s"].append(rasp["median_s"])
+                repeat = rasp.get("repeat", {}).get("median_s")
+                if repeat is not None:
+                    bucket["rasp_repeat_s"].append(repeat)
                 bucket["tool_s"].append(entry["median_s"])
                 if entry.get("rss_mb") and rasp.get("rss_mb"):
                     bucket["rss_ratios"].append(entry["rss_mb"] / rasp["rss_mb"])
@@ -753,6 +855,8 @@ def summarize(repos, toolchain):
                 "min_speedup": min(bucket["speedups"], default=None),
                 "max_speedup": max(bucket["speedups"], default=None),
                 "total_rasp_s": sum(bucket["rasp_s"]),
+                "median_rasp_s": median(bucket["rasp_s"]),
+                "median_rasp_repeat_s": median(bucket["rasp_repeat_s"]),
                 "total_tool_s": sum(bucket["tool_s"]),
                 "median_rss_ratio": median(bucket["rss_ratios"]),
                 "rasp_slower": sorted(bucket["slower"], key=lambda s: s["speedup"]),
@@ -774,7 +878,7 @@ def summarize(repos, toolchain):
     table.sort(key=lambda row: (order.index(row["task"]), row["tool"]))
     replaced = [t for t in toolchain if t not in ("rasp", "knip")]
     ci = {}
-    for stack in [*STACKS, "rasp"]:
+    for stack in [*STACKS, "rasp", "rasp repeat run"]:
         rows = [
             repo["ci"][stack]
             for repo in repos
@@ -803,9 +907,24 @@ def summarize(repos, toolchain):
                         "stderr": entry.get("stderr", "")[-200:],
                     }
                 )
+    repeat = {}
+    for task in REPEAT_TASKS:
+        pairs = [
+            (entry.get("median_s"), entry.get("repeat", {}).get("median_s"))
+            for repo in repos
+            for entry in [repo["commands"].get(task, {}).get("rasp", {})]
+        ]
+        pairs = [(c, r) for c, r in pairs if c is not None and r is not None]
+        repeat[task] = {
+            "repos": len(pairs),
+            "median_cold_s": median([c for c, _ in pairs]),
+            "median_repeat_s": median([r for _, r in pairs]),
+            "median_ratio": median([c / r for c, r in pairs if r]),
+        }
     return {
         "repo_count": len(repos),
         "comparisons": table,
+        "repeat": repeat,
         "toolchain": {
             "tools": toolchain,
             "replaced_bytes": sum(
@@ -863,7 +982,7 @@ def startup():
         "tokei": ["tokei", "--version"],
         "typos": ["typos", "--version"],
     }.items():
-        rows[name] = hyperfine(cmd, Path.cwd(), 0)["median_s"]
+        rows[name] = hyperfine(cmd, Path.cwd(), 0, {"RASP_NO_CACHE": "1"})["median_s"]
     return rows
 
 
@@ -880,6 +999,11 @@ def render_markdown(summary, repos, title, intro, env):
     lines.append(
         f"- `rasp check` (native policy rules, nothing comparable to time it against): median {fmt_s(median(check_times))}, slowest {fmt_s(max([t for t in check_times if t is not None], default=None))}."
     )
+    for task, row in summary["repeat"].items():
+        if row["repos"]:
+            lines.append(
+                f"- `rasp {task}` repeat run, with its result cache kept from a priming run as in a pre-commit hook or a CI run that restores the cache: median {fmt_s(row['median_repeat_s'])} against {fmt_s(row['median_cold_s'])} cold over {row['repos']} repos ({fmt_x(row['median_ratio'])} faster at the median). The comparisons above are all cold."
+            )
     tc = summary["toolchain"]
     lines += [
         f"- Toolchain: {len(tc['replaced_tools'])} replaced tools take {fmt_mb(tc['replaced_bytes'])} with {tc['replaced_dependencies']} transitive dependencies; rasp is one {fmt_mb(tc['rasp_bytes'])} binary with none.",
@@ -893,15 +1017,15 @@ def render_markdown(summary, repos, title, intro, env):
         )
         + ". Process start is not the gap, but `rasp grep` and `rasp files` still carry a fixed cost of tens of milliseconds per run even on tiny repos (in an empty directory `rasp files` ranged from 14 ms to 91 ms across runs), which dominates against rg and fd, which finish in a few milliseconds.",
         "",
-        "Speedup is the replaced tool's median wall time divided by rasp's on the same repo; below 1x means rasp was slower. RSS ratio is the tool's peak RSS divided by rasp's.",
+        "Speedup is the replaced tool's median wall time divided by rasp's on the same repo, both cold; below 1x means rasp was slower. RSS ratio is the tool's peak RSS divided by rasp's. Repeat run is rasp's median time on the same repos with its result cache kept from a priming run; it is not part of the speedup.",
         "",
-        "| Command | Compared with | Repos | Median speedup | Geomean | Range | Total rasp | Total tool | Median RSS ratio | rasp slower on | Tool failed | rasp failed |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Command | Compared with | Repos | Median speedup | Geomean | Range | Median rasp | Repeat run | Total rasp | Total tool | Median RSS ratio | rasp slower on | Tool failed | rasp failed |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in summary["comparisons"]:
         lines.append(
             f"| `rasp {label(row['task'])}` | {row['tool']} | {row['repos']} | {fmt_x(row['median_speedup'])} | {fmt_x(row['geomean_speedup'])} | "
-            f"{fmt_x(row['min_speedup'])} to {fmt_x(row['max_speedup'])} | {fmt_s(row['total_rasp_s'])} | {fmt_s(row['total_tool_s'])} | "
+            f"{fmt_x(row['min_speedup'])} to {fmt_x(row['max_speedup'])} | {fmt_s(row['median_rasp_s'])} | {fmt_s(row['median_rasp_repeat_s'])} | {fmt_s(row['total_rasp_s'])} | {fmt_s(row['total_tool_s'])} | "
             f"{fmt_x(row['median_rss_ratio'])} | {len(row['rasp_slower'])} | {row['failed_tool']} | {row['failed_rasp']} |"
         )
     skipped = [
@@ -953,7 +1077,7 @@ def render_markdown(summary, repos, title, intro, env):
         "",
         "## Simulated CI",
         "",
-        "Each setup installs its tools (cold: empty package cache; cached: warm cache) and then runs format check, lint and spell check, plus `rasp check` for rasp. Classic is prettier, eslint, black, flake8 and typos; modern is biome, oxlint, ruff and typos; each repo only installs and runs the tools for the languages it contains. Only repos where every setup completed are counted.",
+        "Each setup installs its tools (cold: empty package cache; cached: warm cache) and then runs format check, lint and spell check, plus `rasp check` for rasp. Classic is prettier, eslint, black, flake8 and typos; modern is biome, oxlint, ruff and typos; each repo only installs and runs the tools for the languages it contains. Every tool runs without a result cache. The rasp repeat run row is a second CI run that restores rasp's result cache from the first. Only repos where every setup completed are counted.",
         "",
         "| Setup | Repos | Median cold | Median cached | Median run only | Total cold | Total cached |",
         "| --- | --- | --- | --- | --- | --- | --- |",
@@ -991,8 +1115,8 @@ def render_markdown(summary, repos, title, intro, env):
         "",
         "Median wall time per command; the replaced tool shown is the fastest that completed.",
         "",
-        "| Repo | Category | Code lines | Configs | check | fmt rasp | fmt best other | lint rasp | lint best other | spell rasp / typos | grep rasp / rg | files rasp / fd | loc rasp / tokei | CI cold classic / modern / rasp |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Repo | Category | Code lines | Configs | check | fmt rasp | fmt best other | lint rasp | lint best other | spell rasp / typos | grep rasp / rg | files rasp / fd | loc rasp / tokei | Repeat run check / fmt / lint / spell | CI cold classic / modern / rasp |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for repo in repos:
         c = repo["commands"]
@@ -1011,6 +1135,10 @@ def render_markdown(summary, repos, title, intro, env):
         def pair(task, other):
             return f"{fmt_s(c[task]['rasp'].get('median_s'))} / {fmt_s(c[task].get(other, {}).get('median_s'))}"
 
+        repeats = " / ".join(
+            fmt_s(c.get(task, {}).get("rasp", {}).get("repeat", {}).get("median_s"))
+            for task in REPEAT_TASKS
+        )
         ci = repo["ci"]
         cold = " / ".join(
             fmt_s(ci[s]["cold_s"]) if ci.get(s) else "n/a"
@@ -1024,7 +1152,7 @@ def render_markdown(summary, repos, title, intro, env):
         lines.append(
             f"| {name} | {repo['category']} | {repo['code_lines']:,} | {sum(len(v) for v in repo['config_files'].values())} | {fmt_s(c['check']['rasp'].get('median_s'))} | "
             f"{fmt_s(c['fmt']['rasp'].get('median_s'))} | {best('fmt')} | {fmt_s(c['lint']['rasp'].get('median_s'))} | {best('lint')} | "
-            f"{pair('spell', 'typos')} | {pair('grep', 'rg')} | {pair('files', 'fd')} | {pair('loc', 'tokei')} | {cold} |"
+            f"{pair('spell', 'typos')} | {pair('grep', 'rg')} | {pair('files', 'fd')} | {pair('loc', 'tokei')} | {repeats} | {cold} |"
         )
     return "\n".join(lines) + "\n"
 
@@ -1058,8 +1186,15 @@ def cmd_report(args):
     ]
     summary = summarize(repos, toolchain)
     env = json.loads((source.parent / "environment.json").read_text())
+    machine = (
+        f"{env['cpu']} with {env['memory_gb']} GB RAM each"
+        if env.get("cpu_models")
+        else f"{env['cpu']} ({env['cores']} cores, {env['memory_gb']} GB RAM)"
+    )
     intro = [
-        f"Measured on {env['cpu']} ({env['cores']} cores, {env['memory_gb']} GB RAM) with {env['rasp']} built in release mode and {env['hyperfine']}. Benchmarks ran one at a time; every tool used its default parallelism.",
+        f"Measured on {machine} with {env['rasp']} built in release mode and {env['hyperfine']}. Benchmarks ran one at a time; every tool used its default parallelism.",
+        "",
+        "Every timed run is cold: no tool can answer from a result cache it wrote on an earlier run. rasp runs with `RASP_NO_CACHE=1`, ruff with `--no-cache`, and Black with `BLACK_CACHE_DIR` pointing at a directory that is emptied before every run. prettier, ESLint, Biome, oxlint, flake8, typos, ripgrep, fd and tokei keep no result cache unless asked to, and none is asked. The operating system's file cache is warm for every tool alike, since each command gets an untimed warmup run first. Separately, `rasp check`, `rasp fmt --check`, `rasp lint` and `rasp spell` are also timed as a repeat run: a priming run fills a fresh rasp cache directory, then the same command is timed with the cache on, which is what a pre-commit hook or a CI run that restores the cache pays. Repeat runs are reported in their own column and never enter a speedup.",
         "",
         "Every command runs from the repository root with the repository's own configuration where the tool finds one. ESLint uses a fixed config (`@eslint/js` recommended plus `typescript-eslint` recommended) because most repos' configs need plugins that are not installed. JS tools run only on repos that contain JS or TS, Python tools only on repos that contain Python. `rasp fmt --check` and `rasp lint` always cover every language they support, so on mixed repos they do more work than any single tool they are compared with. This matters most against ruff: ruff format and ruff check only touch Python, while rasp also formats the repo's Markdown, YAML, JSON and other files in the same run. So ruff format and Black are compared with `rasp fmt`, and ruff check and flake8 with `rasp lint`, on the same Python files: the `.py` and `.pyi` files `ruff check --show-files` lists, passed to every tool (with `--force-exclude` for ruff and rasp) through a small `sh` script that execs the tool, so each pays the same wrapper cost. Their whole-repository runs are still measured for the simulated CI below. A repo whose list would make a command line over 500 KB, which could pass the argument limit on macOS, is left out of this comparison and named under it. A tool that crashed or timed out on a repo is left out of that comparison and counted in the failure columns. When prettier or ESLint finished the run but exited 2 (a file it could not parse, or stale ESLint suppressions), its single timed run is kept. Commands that take 10 s or more are timed once; faster ones get a warmup and 3 to 10 hyperfine runs. Only speed and memory are compared here, not whether the outputs agree; formatter parity is measured separately on the fmt docs page.",
         "",
@@ -1102,6 +1237,7 @@ def cmd_report(args):
                     task: {
                         tool: {
                             "median_s": e.get("median_s"),
+                            "repeat_s": e.get("repeat", {}).get("median_s"),
                             "rss_mb": e.get("rss_mb"),
                             "status": e["status"],
                         }

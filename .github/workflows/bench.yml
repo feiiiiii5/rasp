@@ -204,9 +204,14 @@ jobs:
           if not envs:
               raise SystemExit("no results to report")
           models = collections.Counter(r["cpu"] for r in runners)
+          cores = statistics.median_low(e["cores"] for e in envs)
+          known = {"AMD EPYC": "epyc", "Intel Xeon": "xeon"}
+          families = [f for f, key in known.items() if any(key in m.lower() for m in models)]
+          families += sorted(m for m in models if not any(key in m.lower() for key in known.values()))
           environment = {
-              "cpu": " or ".join(m for m, _ in models.most_common()) + " (GitHub-hosted ubuntu-latest runners, one repo per runner)",
-              "cores": statistics.median_low(e["cores"] for e in envs),
+              "cpu": f"GitHub-hosted ubuntu-latest runners ({cores} vCPU; {' or '.join(families)}, one repo per runner)",
+              "cpu_models": dict(models.most_common()),
+              "cores": cores,
               "memory_gb": statistics.median_low(e["memory_gb"] for e in envs),
               "rasp": envs[0]["rasp"],
               "hyperfine": envs[0]["hyperfine"],
