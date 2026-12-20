@@ -780,7 +780,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatParenHeadExpression<'a, '_> {
             // an ungrouped head (for-in/for-of) must emit `line_suffix_boundary()` before its `)` instead.
             // (The boundary must NOT be emitted here for grouped heads:
             // its presence poisons the enclosing fits measurement, breaking content that fits.)
-            write!(f, [space(), FormatTrailingComments::Comments(comments)]);
+            write!(f, FormatTrailingComments::Comments(comments));
         }
     }
 }
