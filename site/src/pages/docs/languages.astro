@@ -16,7 +16,7 @@ const overview: string[][] = [
     "oxc_formatter, or Biome's formatter under a `biome.json`",
     "oxlint 1.98.0",
     "compiled in",
-    "Prettier config, `biome.json`, `.editorconfig`, `.oxlintrc.json`, `[fmt]`",
+    "Prettier config, `biome.json`, `.editorconfig`, `.oxlintrc.json`, `oxlint.config.ts`, `[fmt]`",
     "oxlint names, such as `eslint(no-debugger)`",
   ],
   [
@@ -248,14 +248,14 @@ const sections: Section[] = [
       {
         code: '[rules]\n"shellcheck/SC2034" = "off"\n"hadolint/DL3008" = "warn"\nactionlint = "warn"\n\n[[overrides]]\nfiles = ["legacy/**"]\nrules = { clippy = "off" }',
       },
-      "ruff and oxlint keep their own configuration: `ruff.toml` or `[lint.python]`, and `.oxlintrc.json`.",
+      "ruff and oxlint keep their own configuration: `ruff.toml` or `[lint.python]`, and `.oxlintrc.json` or `oxlint.config.ts`.",
     ],
   },
   {
     title: "Web languages",
     blocks: [
       "JavaScript, TypeScript, JSX, TSX, CSS, SCSS, Less, JSON, Markdown, YAML, TOML, GraphQL, HTML, Vue and Astro are formatted by the oxc formatters compiled into rasp, and Svelte by markup_fmt. They follow Prettier's output and read Prettier configs, `.editorconfig` and `[fmt]` in `rasp.toml`. In a project with a `biome.json`, JavaScript, TypeScript, JSON, CSS and GraphQL go through Biome's own formatter crates instead. A file Biome does not format takes the nearest Prettier config, as a project that runs both tools does; without one, SCSS and Less are formatted with Biome's settings, HTML, Vue and Svelte too when `html.formatter.enabled` is true, and the rest are left alone. Measured parity with Prettier is on the [rasp fmt](/docs/commands/fmt/) page.",
-      "oxlint 1.98.0 lints JavaScript, TypeScript, JSX, TSX and the scripts in Vue, Svelte and Astro files, with every rule and plugin, `.oxlintrc.json` and `oxlint.config.ts` discovery and `eslint-disable` directives.",
+      "oxlint 1.98.0 lints JavaScript, TypeScript, JSX, TSX and the scripts in Vue, Svelte and Astro files, with every rule and plugin, `eslint-disable` directives and the same config discovery as oxlint: `.oxlintrc.json`, `.oxlintrc.jsonc`, `oxlint.config.ts` and `oxlint.config.mts`. A TypeScript config is run with the Node.js 22.18 or newer, Bun or Deno on your `PATH`; [rasp lint](/docs/commands/lint/#how-it-works) explains when its result is reused and when to run `rasp cache clean`.",
     ],
   },
   {

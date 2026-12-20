@@ -87,8 +87,8 @@ const fileWide = ["max-file-size", "lockfile-conflict"];
   <h2>Configure</h2>
   <p>
     Set the level in <code>rasp.toml</code> to <code>"error"</code>,{" "}
-    <code>"warn"</code> or <code>"off"</code>. An error fails{" "}
-    <code>rasp check</code>; a warning only fails it with{" "}
+    <code>"warn"</code> (or <code>"warning"</code>) or <code>"off"</code>. An
+    error fails <code>rasp check</code>; a warning only fails it with{" "}
     <code>--deny-warnings</code>.
   </p>
   <pre data-title="rasp.toml"><code>{`[rules]\n${rule.id} = "error"`}</code></pre>

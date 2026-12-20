@@ -406,8 +406,12 @@ exclude = ["fixtures/**", "*.generated.ts", "src/gen", "**/legacy/**"]`}</code><
   <p>
     Each key is a rule id. The value is a level, <code>"error"</code>,{" "}
     <code>"warn"</code> or <code>"off"</code>, or a table with{" "}
-    <code>level</code> and the rule's options. A level here beats the preset.
-    Keys are rasp's own rule ids, custom rule ids, official tool rules such as{" "}
+    <code>level</code> and the rule's options. <code>"warning"</code> is read as{" "}
+    <code>"warn"</code> here and wherever else <code>rasp.toml</code> takes a
+    rule level: <code>[[overrides]]</code>, <code>[[custom]]</code>,{" "}
+    <code>[i18n.rules]</code>, the audit's static rules and the commit message
+    checks of <code>[hooks]</code>. A level here beats the preset. Keys are
+    rasp's own rule ids, custom rule ids, official tool rules such as{" "}
     <code>shellcheck/SC2086</code> and whole tools such as{" "}
     <code>shellcheck</code>. Any other id without a <code>/</code> is an error
     that names the closest known id, here and in <code>[[overrides]]</code>.
@@ -450,7 +454,7 @@ debug-leftovers = { level = "error", allow_paths = ["scripts/"] }`}</code></pre>
     <a href="/docs/commands/lint/#output-and-exit-codes">rasp lint</a>{" "}
     describes. These levels do not apply to ruff or oxlint: configure ruff in{" "}
     <code>[lint.python]</code> or <code>ruff.toml</code>, and oxlint in{" "}
-    <code>.oxlintrc.json</code>.
+    <code>.oxlintrc.json</code> or <code>oxlint.config.ts</code>.
   </p>
   <pre><code>{`[rules]
 sqruff = "warn"
@@ -459,7 +463,8 @@ sqruff = "warn"
   <p>
     Python and JavaScript linting run ruff and oxlint with their own output and
     their own settings, so configure those rules in <code>ruff.toml</code>,{" "}
-    <code>[lint.python]</code> or <code>.oxlintrc.json</code> instead. The{" "}
+    <code>[lint.python]</code>, <code>.oxlintrc.json</code> or{" "}
+    <code>oxlint.config.ts</code> instead. The{" "}
     <a href="/docs/commands/lint/">rasp lint</a> page has the details.
   </p>
   <div class="callout warn">
@@ -526,8 +531,8 @@ rules = { no-crlf = "off" }`}</code></pre>
       <code>level</code>
     </dt>
     <dd>
-      <code>"error"</code>, <code>"warn"</code> or <code>"off"</code>. Default{" "}
-      <code>"error"</code>.
+      <code>"error"</code>, <code>"warn"</code> (or <code>"warning"</code>) or{" "}
+      <code>"off"</code>. Default <code>"error"</code>.
     </dd>
     <dt>
       <code>replace</code>

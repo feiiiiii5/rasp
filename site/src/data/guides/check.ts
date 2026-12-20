@@ -127,7 +127,7 @@ const guide: CommandGuide = {
             ],
             [
               "`[rules]`",
-              'A level per rule, `"error"`, `"warn"` or `"off"`, or a table with `level` and the rule\'s options.',
+              'A level per rule, `"error"`, `"warn"` (or `"warning"`) or `"off"`, or a table with `level` and the rule\'s options.',
             ],
             [
               "`[[overrides]]`",

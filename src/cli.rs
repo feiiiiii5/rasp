@@ -428,39 +428,57 @@ fn cache_stats(all: bool, json: bool) -> Result<ExitCode> {
         writeln!(out)?;
         return Ok(ExitCode::SUCCESS);
     }
+    let width = stats
+        .tools
+        .iter()
+        .map(|(tool, _, _)| tool.len())
+        .chain([9])
+        .max()
+        .unwrap_or(9);
+    let label = |name: &str| format!("{name:<width$}");
     if let Some(dir) = dir {
-        writeln!(out, "cache     {}", dir.display())?;
+        writeln!(out, "{} {}", label("cache"), dir.display())?;
     }
     if all {
-        writeln!(out, "repos     {}", stats.repos)?;
+        writeln!(out, "{} {}", label("repos"), stats.repos)?;
     }
     for (tool, entries, bytes) in &stats.tools {
-        writeln!(out, "{tool:<9} {entries} files, {}", human_bytes(*bytes))?;
+        writeln!(
+            out,
+            "{} {}, {}",
+            label(tool),
+            plural(*entries, "file"),
+            human_bytes(*bytes)
+        )?;
     }
     writeln!(
         out,
-        "total     {} files, {}",
-        stats.entries,
+        "{} {}, {}",
+        label("total"),
+        plural(stats.entries, "file"),
         human_bytes(stats.bytes)
     )?;
     match limit {
         Some(bytes) => writeln!(
             out,
-            "limit     {}, all projects use {}; set {} to change it",
+            "{} {}, all projects use {}; set {} to change it",
+            label("limit"),
             human_bytes(bytes),
             human_bytes(stats.every_repo_bytes),
             crate::cache::MAX_SIZE_ENV
         )?,
         None => writeln!(
             out,
-            "limit     none, all projects use {}",
+            "{} none, all projects use {}",
+            label("limit"),
             human_bytes(stats.every_repo_bytes)
         )?,
     }
     if stats.cargo_builds > 0 {
         writeln!(
             out,
-            "cargo     {} {}, {}, removed by rasp cache clean",
+            "{} {} {}, {}, removed by rasp cache clean",
+            label("cargo"),
             stats.cargo_builds,
             if stats.cargo_builds == 1 {
                 "build"
@@ -473,14 +491,16 @@ fn cache_stats(all: bool, json: bool) -> Result<ExitCode> {
     if stats.ruff_bytes > 0 {
         writeln!(
             out,
-            "ruff      {}, removed by rasp cache clean",
+            "{} {}, removed by rasp cache clean",
+            label("ruff"),
             human_bytes(stats.ruff_bytes)
         )?;
     }
     if stats.stale > 0 {
         writeln!(
             out,
-            "stale     {}, removed by rasp cache clean",
+            "{} {}, removed by rasp cache clean",
+            label("stale"),
             gone_projects(stats.stale)
         )?;
     }
