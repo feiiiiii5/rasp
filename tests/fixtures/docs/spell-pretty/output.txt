@@ -1,0 +1,12 @@
+docs/guide.md
+       3:9  error  `teh` should be `the` (fixable)  typos
+         │  This is teh order service.
+         │          ^^^
+
+src/orders.ts
+      1:17  error  `recieve` should be `receive` (fixable)  typos
+         │  export function recieveOrder(id: string) {
+         │                  ^^^^^^^
+
+✗ 2 errors and 0 warnings in 2 files · 2 fixable with --fix
+Checked 2 files in 11ms

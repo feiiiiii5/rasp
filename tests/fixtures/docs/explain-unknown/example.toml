@@ -1,0 +1,5 @@
+[[step]]
+rasp = ["explain", "nope"]
+exit = 2
+show = "stderr"
+echo = true

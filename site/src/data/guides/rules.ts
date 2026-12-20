@@ -1,4 +1,6 @@
 import type { CommandGuide } from "../commands";
+import rulesTable from "../../../../tests/fixtures/docs/rules-table/output.txt?raw";
+import rulesJson from "../../../../tests/fixtures/docs/rules-json/output.txt?raw";
 
 const guide: CommandGuide = {
   group: "Setup",
@@ -28,11 +30,11 @@ const guide: CommandGuide = {
       blocks: [
         "The table has one row per rule: the id, the level in the recommended preset, the level in the strict preset, `fix` when the rule autofixes, and the summary.",
         {
-          code: "no-em-dash            warning  error     fix  Forbids the em-dash character (U+2014) in code, docs and strings\nno-comments           off      error          Forbids code comments in every language, except machine-read directives and license blocks\nsecrets               error    error          Finds committed API keys, tokens and private keys\nconflict-markers      error    error          Finds leftover git merge conflict markers\n...",
+          code: rulesTable,
         },
         "With `--json`:",
         {
-          code: '[\n  {\n    "id": "no-em-dash",\n    "summary": "Forbids the em-dash character (U+2014) in code, docs and strings",\n    "recommended": "warn",\n    "strict": "error",\n    "fixable": true\n  },\n  ...\n]',
+          code: rulesJson,
         },
         "The exit code is always `0`.",
       ],

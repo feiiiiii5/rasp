@@ -1,0 +1,13 @@
+[tasks.build]
+run = "npm run build"
+deps = ["^build"]
+inputs = ["src/**", "package.json"]
+workspaces = true
+
+[tasks.test]
+run = "npm test"
+deps = ["build"]
+workspaces = ["apps/*"]
+
+[pipelines.ci]
+tasks = ["check", "build", "test"]

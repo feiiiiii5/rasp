@@ -1,0 +1,26 @@
+os = ["linux", "macos"]
+
+[[step]]
+git = ["init", "-q", "-b", "main"]
+
+[[step]]
+git = ["add", "."]
+
+[[step]]
+git = ["commit", "-q", "--no-verify", "-m", "start"]
+
+[[step]]
+write = "src/new.ts"
+text = "console.log(order);\n"
+
+[[step]]
+write = "src/cart.ts"
+text = "export const total = 2;\n"
+
+[[step]]
+git = ["add", "src/new.ts", "src/cart.ts"]
+
+[[step]]
+rasp = ["hooks", "run", "pre-commit"]
+exit = 1
+show = "merged"

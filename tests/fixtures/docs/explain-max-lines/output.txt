@@ -1,0 +1,15 @@
+$ rasp explain max-lines
+max-lines
+
+Keeps files under a line budget (option: max, default 800)
+
+recommended preset: off
+strict preset:      warning
+autofix:            no
+
+Configure in rasp.toml:
+
+[rules]
+max-lines = "error"
+
+Suppress one line with a `rasp-ignore max-lines` comment.

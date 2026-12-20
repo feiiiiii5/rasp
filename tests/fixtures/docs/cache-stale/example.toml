@@ -1,0 +1,19 @@
+os = ["linux", "macos"]
+
+[[step]]
+rasp = ["check"]
+dir = "old"
+show = "none"
+
+[[step]]
+remove = "old"
+
+[[step]]
+rasp = ["check"]
+dir = "shop"
+show = "none"
+
+[[step]]
+rasp = ["cache", "stats"]
+dir = "shop"
+keep = ["stale"]

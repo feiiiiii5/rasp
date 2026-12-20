@@ -1,0 +1,20 @@
+config/app.json
+       4:1  error  invalid JSON: key must be a string at line 4 column 1  json-syntax
+         │  }
+         │  ^
+
+src/cart.py
+       2:5  warn   debug leftover `breakpoint()`  debug-leftovers
+         │  breakpoint()
+         │  ^^^^^^^^^^^^
+      3:22  warn   trailing whitespace (fixable)  trailing-whitespace
+         │  return sum(items)   
+         │                   ^^^
+
+src/greet.ts
+       2:3  warn   debug leftover `console.log(`  debug-leftovers
+         │  console.log("hi", name);
+         │  ^^^^^^^^^^^^
+
+✗ 1 error and 3 warnings in 3 files · 1 fixable with --fix
+Checked 4 files in 73ms

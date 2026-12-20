@@ -1,0 +1,10 @@
+rasp run release pipeline: 4 tasks, up to 14 at once
+✗ flaky failed, exit 3, 17ms
+  boom
+- test skipped after an earlier failure
+- deploy skipped, test did not pass
+✓ build 793ms
+
+  > build
+  > mkdir -p dist && cp src/math.ts dist/app.js
+✗ pipeline release: 1 passed (0 cached), 1 failed, 2 skipped in 797ms

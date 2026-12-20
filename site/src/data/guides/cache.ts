@@ -1,4 +1,8 @@
 import type { CommandGuide } from "../commands";
+import cacheStats from "../../../../tests/fixtures/docs/cache-stats/output.txt?raw";
+import cacheStale from "../../../../tests/fixtures/docs/cache-stale/output.txt?raw";
+import cacheStatsJson from "../../../../tests/fixtures/docs/cache-stats-json/output.txt?raw";
+import cacheClean from "../../../../tests/fixtures/docs/cache-clean/output.txt?raw";
 
 const guide: CommandGuide = {
   group: "Performance",
@@ -42,13 +46,13 @@ const guide: CommandGuide = {
     {
       title: "rasp cache stats",
       blocks: [
-        "Prints the result cache directory for the current project, then the number of files and bytes cached per tool, and a total. This is the ripgrep repository after one `rasp check`, `rasp spell` and `rasp fmt --check`:",
+        "Prints the result cache directory for the current project, then the number of files and bytes cached per tool, and a total. This is a small project after one `rasp check`, `rasp spell` and `rasp fmt --check`, with one file still unformatted:",
         {
-          code: "$ rasp cache stats\ncache     /home/you/.cache/rasp/results/a11c237b94b741d1\ncheck     225 files, 36.3 KiB\nfmt       11 files, 2.0 KiB\nspell     207 files, 46.9 KiB\ntotal     443 files, 85.3 KiB",
+          code: cacheStats,
         },
         "`rasp fmt` only stores files that are already formatted by a formatter built into rasp, so its count is lower. When the cache holds results of projects whose root directory no longer exists, such as deleted checkouts or temporary folders, a last line says so:",
         {
-          code: "stale     1 project that no longer exists, removed by rasp cache clean",
+          code: cacheStale,
         },
         "When `rasp lint` has built a Rust crate whose `target` directory would otherwise appear untracked in the project, as described on the Languages page, that build lives under `cargo-target` next to `results` and a `cargo` line shows how many builds and how much space they take. These builds can reach gigabytes:",
         { code: "cargo     1 build, 412.6 MiB, removed by rasp cache clean" },
@@ -65,7 +69,7 @@ const guide: CommandGuide = {
           ],
         },
         {
-          code: '$ rasp cache stats --json\n{\n  "dir": "/home/you/.cache/rasp/results/a11c237b94b741d1",\n  "repos": 1,\n  "entries": 443,\n  "bytes": 87340,\n  "tools": {\n    "check": {\n      "entries": 225,\n      "bytes": 37211\n    },\n    "fmt": {\n      "entries": 11,\n      "bytes": 2096\n    },\n    "spell": {\n      "entries": 207,\n      "bytes": 48033\n    }\n  },\n  "cargo_builds": {\n    "count": 0,\n    "bytes": 0\n  },\n  "stale_repos": 0\n}',
+          code: cacheStatsJson,
         },
         "`rasp cache stats` covers the result cache only. To see how much space the task cache uses, measure the directory: `du -sh .rasp/cache`.",
       ],
@@ -75,7 +79,7 @@ const guide: CommandGuide = {
       blocks: [
         "Deletes the task cache of the current project, its per-file results, the cargo builds `rasp lint` made for it, and the results of every project that no longer exists, and prints one line for each:",
         {
-          code: "$ rasp cache clean\nremoved /home/you/ripgrep/.rasp/cache\nremoved /home/you/.cache/rasp/results/a11c237b94b741d1\nremoved results of 1 project that no longer exists\n$ rasp cache clean\nno cache at /home/you/ripgrep/.rasp/cache\nno file results cached",
+          code: cacheClean,
         },
         {
           options: [

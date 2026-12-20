@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p dist && cp src/math.ts dist/app.js",
+    "test": "test -f dist/app.js"
+  }
+}

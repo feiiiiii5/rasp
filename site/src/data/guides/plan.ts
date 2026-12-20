@@ -1,4 +1,6 @@
 import type { CommandGuide } from "../commands";
+import planCi from "../../../../tests/fixtures/docs/plan-ci/output.txt?raw";
+import planAffected from "../../../../tests/fixtures/docs/plan-affected/output.txt?raw";
 
 const guide: CommandGuide = {
   group: "Pipelines",
@@ -72,11 +74,11 @@ const guide: CommandGuide = {
       blocks: [
         "The text output starts with a summary line, then lists each level. Dependencies follow `<-`. This is the pipeline from the [rasp run](/docs/commands/run/#configuration) example:",
         {
-          code: "pipeline ci (Checks, build and tests): 5 tasks, 5 would run, 0 cached, up to 4 at once\nlevel 1\n  build  run       npm run build\n  check  run       rasp check\n  fmt    run       rasp fmt --check\n  typos  run       rasp spell src\nlevel 2\n  test   run       npm test  <- build",
+          code: planCi,
         },
         "With `--affected`, a second line names the packages selected, or says that every package is in scope because a file outside every package changed. In this monorepo `web` depends on `@shop/ui`, and only `web` changed:",
         {
-          code: "pipeline ci: 4 tasks, 4 would run, 0 cached, up to 14 at once\naffected since HEAD~1: web\nlevel 1\n  build#@shop/ui  run       npm run build\n  check           run       rasp check\nlevel 2\n  build#web       run       npm run build  <- build#@shop/ui\nlevel 3\n  test#web        uncached  npm test  <- build#web",
+          code: planAffected,
         },
         "`--json` prints one object with `target`, `kind` (`pipeline` or `task`), `description`, `parallel`, `failFast`, `affected` (the base, whether `all` packages are in scope, and the `packages` list, or `null`), `levels` and `nodes`. Each node has:",
         {

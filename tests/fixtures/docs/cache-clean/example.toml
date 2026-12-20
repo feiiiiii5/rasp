@@ -1,0 +1,24 @@
+os = ["linux", "macos"]
+
+[[step]]
+rasp = ["check"]
+dir = "old"
+show = "none"
+
+[[step]]
+remove = "old"
+
+[[step]]
+rasp = ["run", "check"]
+dir = "shop"
+show = "none"
+
+[[step]]
+rasp = ["cache", "clean"]
+dir = "shop"
+echo = true
+
+[[step]]
+rasp = ["cache", "clean"]
+dir = "shop"
+echo = true

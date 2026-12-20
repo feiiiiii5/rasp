@@ -1,4 +1,6 @@
 import type { CommandGuide } from "../commands";
+import runCached from "../../../../tests/fixtures/docs/run-cached/output.txt?raw";
+import runFailure from "../../../../tests/fixtures/docs/run-failure/output.txt?raw";
 
 const guide: CommandGuide = {
   group: "Pipelines",
@@ -113,11 +115,11 @@ const guide: CommandGuide = {
       blocks: [
         "Each task prints one line when it ends, followed by its log indented underneath. A second run with nothing changed replays every task from the cache:",
         {
-          code: "rasp run ci pipeline: 5 tasks, up to 4 at once\n✓ check cached\n✓ fmt cached\n  ✓ 0 files need formatting\n  Scanned 3 files in 22ms\n✓ typos cached\n✓ build cached\n\n  > build\n  > mkdir -p dist && cp src/math.ts dist/app.js\n✓ test cached\n\n  > test\n  > test -f dist/app.js\n✓ pipeline ci: 5 passed (5 cached), 0 failed, 0 skipped in 10ms",
+          code: runCached,
         },
         "When a task fails, the tasks that depend on it are skipped and say why. In this run a `release` pipeline lists `flaky`, which exits 3, and `deploy`, which depends on `test`:",
         {
-          code: "rasp run release pipeline: 4 tasks, up to 14 at once\n✗ flaky failed, exit 3, 17ms\n  boom\n- test skipped after an earlier failure\n- deploy skipped, test did not pass\n✓ build 793ms\n\n  > build\n  > mkdir -p dist && cp src/math.ts dist/app.js\n✗ pipeline release: 1 passed (0 cached), 1 failed, 2 skipped in 797ms",
+          code: runFailure,
         },
         {
           table: {

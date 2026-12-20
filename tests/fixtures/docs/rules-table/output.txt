@@ -1,0 +1,5 @@
+no-em-dash            warning  error     fix  Forbids the em-dash character (U+2014) in code, docs and strings
+no-comments           off      error          Forbids code comments in every language, except machine-read directives and license blocks
+secrets               error    error          Finds committed API keys, tokens and private keys
+conflict-markers      error    error          Finds leftover git merge conflict markers
+...

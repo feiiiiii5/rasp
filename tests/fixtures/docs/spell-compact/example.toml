@@ -1,0 +1,3 @@
+[[step]]
+rasp = ["spell", "--format", "compact"]
+exit = 1

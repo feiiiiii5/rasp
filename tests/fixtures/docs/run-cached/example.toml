@@ -1,0 +1,15 @@
+os = ["linux", "macos"]
+
+[[step]]
+rasp = ["run", "ci"]
+dir = "shop"
+show = "none"
+
+[[step]]
+rasp = ["run", "ci"]
+dir = "shop"
+show = "none"
+
+[[step]]
+rasp = ["run", "ci"]
+dir = "shop"

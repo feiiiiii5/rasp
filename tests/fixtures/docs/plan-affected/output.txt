@@ -1,0 +1,9 @@
+pipeline ci: 4 tasks, 4 would run, 0 cached, up to 14 at once
+affected since HEAD~1: web
+level 1
+  build#@shop/ui  run       npm run build
+  check           run       rasp check
+level 2
+  build#web       run       npm run build  <- build#@shop/ui
+level 3
+  test#web        uncached  npm test  <- build#web

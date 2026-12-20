@@ -1,5 +1,7 @@
 import type { CommandGuide } from "../commands";
 import { version } from "../site";
+import checkPretty from "../../../../tests/fixtures/docs/check-pretty/output.txt?raw";
+import checkHook from "../../../../tests/fixtures/docs/check-hook/output.txt?raw";
 
 const guide: CommandGuide = {
   group: "Check and fix",
@@ -145,7 +147,7 @@ const guide: CommandGuide = {
       blocks: [
         "The default `pretty` output groups findings by file and underlines the offending text, then prints a summary. In a small project with a broken JSON file, a Python `breakpoint()` and a TypeScript debug call it looks like this:",
         {
-          code: 'config/app.json\n       4:1  error  invalid JSON: key must be a string at line 4 column 1  json-syntax\n         \u2502  }\n         \u2502  ^\n\nsrc/cart.py\n       2:5  warn   debug leftover `breakpoint()`  debug-leftovers\n         \u2502  breakpoint()\n         \u2502  ^^^^^^^^^^^^\n      3:22  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  return sum(items)   \n         \u2502                   ^^^\n\nsrc/greet.ts\n       2:3  warn   debug leftover `console.log\u0028`  debug-leftovers\n         \u2502  console.log\u0028"hi", name);\n         \u2502  ^^^^^^^^^^^^\n\n\u2717 1 error and 3 warnings in 3 files \u00b7 1 fixable with --fix\nChecked 4 files in 73ms',
+          code: checkPretty,
         },
         {
           table: {
@@ -220,7 +222,7 @@ const guide: CommandGuide = {
         },
         "Then `rasp hooks install` writes the git hook. A failing check blocks the commit and prints the findings:",
         {
-          code: "rasp hooks pre-commit\n> rasp\nsrc/new.ts\n       1:1  warn   debug leftover `console.log\u0028`  debug-leftovers\n         │  console.log\u0028order);\n         │  ^^^^^^^^^^^^\n\n! 0 errors and 1 warning in 1 file\nChecked 2 files in 42ms\n  fail rasp exit 1, 138ms\n  141ms",
+          code: checkHook,
         },
       ],
     },

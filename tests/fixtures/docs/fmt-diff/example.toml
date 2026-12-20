@@ -1,0 +1,4 @@
+[[step]]
+rasp = ["fmt", "--diff", "src/greet.ts"]
+exit = 1
+show = "all"

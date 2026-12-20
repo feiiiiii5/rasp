@@ -1,0 +1,8 @@
+pipeline ci (Checks, build and tests): 5 tasks, 5 would run, 0 cached, up to 4 at once
+level 1
+  build  run       npm run build
+  check  run       rasp check
+  fmt    run       rasp fmt --check
+  typos  run       rasp spell src
+level 2
+  test   run       npm test  <- build

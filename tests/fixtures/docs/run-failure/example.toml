@@ -1,0 +1,5 @@
+os = ["linux", "macos"]
+
+[[step]]
+rasp = ["run", "release", "--parallel", "14"]
+exit = 1

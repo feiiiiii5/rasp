@@ -1,0 +1,1 @@
+stale     1 project that no longer exists, removed by rasp cache clean

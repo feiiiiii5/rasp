@@ -1,0 +1,8 @@
+os = ["linux", "macos"]
+
+[[step]]
+rasp = ["fmt", "--check"]
+dir = "project"
+exit = 1
+show = "stderr"
+keep = ["warning:"]

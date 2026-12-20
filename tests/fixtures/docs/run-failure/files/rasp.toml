@@ -1,0 +1,16 @@
+[tasks.build]
+run = "npm run build"
+
+[tasks.flaky]
+run = "echo boom && exit 3"
+
+[tasks.test]
+run = "npm test"
+deps = ["build"]
+
+[tasks.deploy]
+run = "echo deployed"
+deps = ["test"]
+
+[pipelines.release]
+tasks = ["flaky", "build", "test", "deploy"]

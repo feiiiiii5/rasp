@@ -1,0 +1,16 @@
+unformatted: File would be reformatted
+ --> src/cart.py:1:11
+  |
+  - def total( items ):
+  -     return sum( items )
+1 + def total(items):
+2 +     return sum(items)
+  |
+
+would reformat README.md  +2 -2
+would reformat config.yml  +2 -2
+would reformat package.json  +4 -1
+would reformat src/greet.ts  +4 -2
+would reformat styles/main.css  +4 -1
+✗ 6 files need formatting
+Scanned 7 files in 71ms

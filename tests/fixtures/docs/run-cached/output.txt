@@ -1,0 +1,15 @@
+rasp run ci pipeline: 5 tasks, up to 4 at once
+✓ check cached
+✓ fmt cached
+  ✓ 0 files need formatting
+  Scanned 3 files in 22ms
+✓ typos cached
+✓ build cached
+
+  > build
+  > mkdir -p dist && cp src/math.ts dist/app.js
+✓ test cached
+
+  > test
+  > test -f dist/app.js
+✓ pipeline ci: 5 passed (5 cached), 0 failed, 0 skipped in 10ms

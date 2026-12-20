@@ -1,0 +1,12 @@
+--- a/src/greet.ts
++++ b/src/greet.ts
+@@ -1,2 +1,4 @@
+-export function greet(name:string){return `Hello, ${name}`}
+-const list=[1,2,3]
++export function greet(name: string) {
++  return `Hello, ${name}`;
++}
++const list = [1, 2, 3];
+would reformat src/greet.ts  +4 -2
+✗ 1 file needs formatting
+Scanned 1 file in 1ms

@@ -1,0 +1,2 @@
+$ rasp explain nope
+rasp: unknown rule `nope`; run `rasp rules` to list them

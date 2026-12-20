@@ -1,0 +1,11 @@
+rasp hooks pre-commit
+> rasp
+src/new.ts
+       1:1  warn   debug leftover `console.log(`  debug-leftovers
+         │  console.log(order);
+         │  ^^^^^^^^^^^^
+
+! 0 errors and 1 warning in 1 file
+Checked 2 files in 42ms
+  fail rasp exit 1, 138ms
+  141ms

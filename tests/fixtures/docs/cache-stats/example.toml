@@ -1,0 +1,22 @@
+os = ["linux", "macos"]
+
+[[step]]
+rasp = ["check"]
+dir = "shop"
+show = "none"
+
+[[step]]
+rasp = ["spell"]
+dir = "shop"
+show = "none"
+
+[[step]]
+rasp = ["fmt", "--check"]
+dir = "shop"
+exit = 1
+show = "none"
+
+[[step]]
+rasp = ["cache", "stats"]
+dir = "shop"
+echo = true

@@ -1,0 +1,18 @@
+[[step]]
+git = ["init", "-q", "-b", "main"]
+
+[[step]]
+git = ["add", "."]
+
+[[step]]
+git = ["commit", "-q", "--no-verify", "-m", "start"]
+
+[[step]]
+write = "apps/web/src/index.ts"
+text = "export const page = \"cart\";\n"
+
+[[step]]
+git = ["commit", "-q", "--no-verify", "-am", "cart page"]
+
+[[step]]
+rasp = ["plan", "ci", "--affected", "HEAD~1", "--parallel", "14"]

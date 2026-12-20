@@ -1,0 +1,1 @@
+warning: /home/you/project: biome formatter option `experimentalTernaries` is not supported and was ignored

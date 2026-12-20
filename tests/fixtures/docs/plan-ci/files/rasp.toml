@@ -1,0 +1,19 @@
+[tasks.build]
+description = "Bundle the app"
+run = "npm run build"
+inputs = ["src/**", "package.json"]
+outputs = ["dist/**"]
+
+[tasks.test]
+run = "npm test"
+deps = ["build"]
+inputs = ["src/**", "tests/**"]
+
+[tasks.typos]
+step = "spell"
+args = ["src"]
+
+[pipelines.ci]
+description = "Checks, build and tests"
+tasks = ["check", "fmt", "typos", "test"]
+parallel = 4

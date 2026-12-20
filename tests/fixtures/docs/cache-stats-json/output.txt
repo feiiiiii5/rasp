@@ -1,0 +1,26 @@
+$ rasp cache stats --json
+{
+  "dir": "/home/you/.cache/rasp/results/a11c237b94b741d1",
+  "repos": 1,
+  "entries": 8,
+  "bytes": 1300,
+  "tools": {
+    "check": {
+      "entries": 3,
+      "bytes": 421
+    },
+    "fmt": {
+      "entries": 2,
+      "bytes": 350
+    },
+    "spell": {
+      "entries": 3,
+      "bytes": 529
+    }
+  },
+  "cargo_builds": {
+    "count": 0,
+    "bytes": 0
+  },
+  "stale_repos": 0
+}

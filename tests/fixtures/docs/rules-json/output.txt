@@ -1,0 +1,10 @@
+[
+  {
+    "id": "no-em-dash",
+    "summary": "Forbids the em-dash character (U+2014) in code, docs and strings",
+    "recommended": "warn",
+    "strict": "error",
+    "fixable": true
+  },
+  ...
+]

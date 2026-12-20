@@ -1,4 +1,6 @@
 import type { CommandGuide } from "../commands";
+import explainMaxLines from "../../../../tests/fixtures/docs/explain-max-lines/output.txt?raw";
+import explainUnknown from "../../../../tests/fixtures/docs/explain-unknown/output.txt?raw";
 
 const guide: CommandGuide = {
   group: "Setup",
@@ -27,11 +29,11 @@ const guide: CommandGuide = {
       title: "Output and exit codes",
       blocks: [
         {
-          code: '$ rasp explain max-lines\nmax-lines\n\nKeeps files under a line budget (option: max, default 800)\n\nrecommended preset: off\nstrict preset:      warning\nautofix:            no\n\nConfigure in rasp.toml:\n\n[rules]\nmax-lines = "error"\n\nSuppress one line with a `rasp-ignore max-lines` comment.',
+          code: explainMaxLines,
         },
         "The exit code is `0` for a known rule. An unknown id prints an error on stderr and exits `2`:",
         {
-          code: "$ rasp explain nope\nrasp: unknown rule `nope`; run `rasp rules` to list them",
+          code: explainUnknown,
         },
       ],
     },

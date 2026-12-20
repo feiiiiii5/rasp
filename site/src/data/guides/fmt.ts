@@ -6,6 +6,9 @@ import {
   prettierOptions,
   sources,
 } from "../fmt";
+import fmtUnsupported from "../../../../tests/fixtures/docs/fmt-unsupported/output.txt?raw";
+import fmtCheck from "../../../../tests/fixtures/docs/fmt-check/output.txt?raw";
+import fmtDiff from "../../../../tests/fixtures/docs/fmt-diff/output.txt?raw";
 
 const percentRows = (
   rows: Record<string, { files: number; matched: number; percent: number }>,
@@ -273,7 +276,7 @@ const guide: CommandGuide = {
         },
         "An option rasp cannot honor is reported as a warning on stderr, and the rest of the config still applies:",
         {
-          code: "warning: /path/to/project: biome formatter option `experimentalTernaries` is not supported and was ignored",
+          code: fmtUnsupported,
         },
       ],
     },
@@ -282,11 +285,11 @@ const guide: CommandGuide = {
       blocks: [
         "`rasp fmt --check` in a project with two Python files and five web files prints ruff's report for the Python file that needs formatting, then one line per web file with the lines added and removed, then a total for all seven files:",
         {
-          code: "unformatted: File would be reformatted\n --> src/cart.py:1:11\n  |\n  - def total( items ):\n  -     return sum( items )\n1 + def total(items):\n2 +     return sum(items)\n  |\n\nwould reformat README.md  +2 -2\nwould reformat config.yml  +2 -2\nwould reformat package.json  +4 -1\nwould reformat src/greet.ts  +4 -2\nwould reformat styles/main.css  +4 -1\n✗ 6 files need formatting\nScanned 7 files in 71ms",
+          code: fmtCheck,
         },
         "Without `--check` the same lines read `formatted README.md  +2 -2` and the files are written. `--diff` prints a unified diff above the summary:",
         {
-          code: "--- a/src/greet.ts\n+++ b/src/greet.ts\n@@ -1,2 +1,4 @@\n-export function greet(name:string){return `Hello, ${name}`}\n-const list=[1,2,3]\n+export function greet(name: string) {\n+  return `Hello, ${name}`;\n+}\n+const list = [1, 2, 3];",
+          code: fmtDiff,
         },
         {
           table: {

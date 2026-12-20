@@ -1,0 +1,6 @@
+[[step]]
+rasp = ["rules", "--json"]
+head = 8
+more = """
+  ...
+]"""

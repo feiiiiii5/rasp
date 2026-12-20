@@ -1,6 +1,7 @@
 import type { CommandGuide } from "../commands";
+import spellPretty from "../../../../tests/fixtures/docs/spell-pretty/output.txt?raw";
+import spellCompact from "../../../../tests/fixtures/docs/spell-compact/output.txt?raw";
 
-const article = ["te", "h"].join("");
 const verb = ["recie", "ve"].join("");
 
 const guide: CommandGuide = {
@@ -116,11 +117,11 @@ const guide: CommandGuide = {
       blocks: [
         "The default output groups findings by file and points at the word:",
         {
-          code: `docs/guide.md\n       3:9  error  \`${article}\` should be \`the\` (fixable)  typos\n         │  This is ${article} order service.\n         │          ^^^\n\nsrc/orders.ts\n      1:17  error  \`${verb}\` should be \`receive\` (fixable)  typos\n         │  export function ${verb}Order(id: string) {\n         │                  ^^^^^^^\n\n✗ 2 errors and 0 warnings in 2 files · 2 fixable with --fix\nChecked 2 files in 11ms`,
+          code: spellPretty,
         },
         "`--format compact` prints one line per finding, for scripts and editors:",
         {
-          code: `docs/guide.md:3:9: error [typos] \`${article}\` should be \`the\`\nsrc/orders.ts:1:17: error [typos] \`${verb}\` should be \`receive\`\n2 errors, 0 warnings, 2 files, 13ms`,
+          code: spellCompact,
         },
         "`--format json` prints a summary and a `diagnostics` array with `rule`, `severity`, `path`, `line`, `column`, `end_line`, `end_column`, `message`, `source` and `fixable` for each finding. `sarif`, `junit` and `gitlab` write the reports CI systems read.",
         {
