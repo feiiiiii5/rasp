@@ -27,6 +27,7 @@ mod engine;
 mod env;
 mod files;
 mod fmt;
+mod github;
 mod hooks;
 mod i18n;
 mod lang;

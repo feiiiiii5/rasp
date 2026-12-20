@@ -33,7 +33,7 @@ pub(crate) fn render(
         Format::Json => json_report(out, outcome, root),
         Format::Sarif => sarif(out, outcome),
         Format::Github => {
-            github(out, outcome)?;
+            github(out, outcome, root)?;
             pretty(out, outcome, Style { color: false })
         }
         Format::Junit => junit(out, outcome),
@@ -320,8 +320,16 @@ pub(crate) fn append_step_summary(markdown: &str) -> Result<()> {
     Ok(())
 }
 
-pub(crate) fn github(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
-    annotations(out, &outcome.diagnostics)?;
+pub(crate) fn github(out: &mut dyn Write, outcome: &Outcome, root: &str) -> Result<()> {
+    let summary = github_summary(outcome)?;
+    crate::github::annotate(
+        out,
+        &crate::github::command_name(),
+        &outcome.diagnostics,
+        std::path::Path::new(root),
+        &summary,
+        !outcome.failed.is_empty(),
+    )?;
     for failure in &outcome.failed {
         annotation(
             out,
@@ -333,37 +341,38 @@ pub(crate) fn github(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
             &failure.message,
         )?;
     }
-    if std::env::var_os("GITHUB_STEP_SUMMARY").is_some() {
-        let mut table = String::from("### rasp\n\n");
+    append_step_summary(&summary)
+}
+
+fn github_summary(outcome: &Outcome) -> Result<String> {
+    let mut table = String::from("### rasp\n\n");
+    writeln!(
+        table,
+        "{}, {} across {}, checked {} in {}\n",
+        plural(outcome.count(Severity::Error), "error"),
+        plural(outcome.count(Severity::Warn), "warning"),
+        plural(outcome.files_with_problems(), "file"),
+        plural(outcome.files_checked, "file"),
+        duration(outcome.duration)
+    )?;
+    if !outcome.failed.is_empty() {
         writeln!(
             table,
-            "{}, {} across {}, checked {} in {}\n",
-            plural(outcome.count(Severity::Error), "error"),
-            plural(outcome.count(Severity::Warn), "warning"),
-            plural(outcome.files_with_problems(), "file"),
-            plural(outcome.files_checked, "file"),
-            duration(outcome.duration)
+            "Incomplete: {}\n",
+            crate::engine::describe(&outcome.failed)
         )?;
-        if !outcome.failed.is_empty() {
-            writeln!(
-                table,
-                "Incomplete: {}\n",
-                crate::engine::describe(&outcome.failed)
-            )?;
-        }
-        let mut per_rule: BTreeMap<&str, usize> = BTreeMap::new();
-        for d in &outcome.diagnostics {
-            *per_rule.entry(d.rule.as_str()).or_default() += 1;
-        }
-        if !per_rule.is_empty() {
-            table.push_str("| Rule | Findings |\n| --- | --- |\n");
-            for (rule, count) in per_rule {
-                writeln!(table, "| `{rule}` | {count} |")?;
-            }
-        }
-        append_step_summary(&table)?;
     }
-    Ok(())
+    let mut per_rule: BTreeMap<&str, usize> = BTreeMap::new();
+    for d in &outcome.diagnostics {
+        *per_rule.entry(d.rule.as_str()).or_default() += 1;
+    }
+    if !per_rule.is_empty() {
+        table.push_str("| Rule | Findings |\n| --- | --- |\n");
+        for (rule, count) in per_rule {
+            writeln!(table, "| `{rule}` | {count} |")?;
+        }
+    }
+    Ok(table)
 }
 
 pub(crate) fn xml_escape(text: &str) -> String {

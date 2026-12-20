@@ -204,6 +204,10 @@ const summary = `### rasp pipeline \`ci\` failed
 | \`fmt\` | **failed** | 93ms | 0 |
 | \`lint\` | **failed** | 150ms | 1 |`;
 
+const checksPermissions = `permissions:
+  contents: read
+  checks: write`;
+
 const annotations = `::group::check failed
 ✗ check failed, exit 1, 80ms
   web/src/bad.ts:2:1: error [conflict-markers] merge conflict marker
@@ -336,6 +340,23 @@ const annotations = `::group::check failed
   <p>
     Commands run on their own behave the same way: <code>rasp check</code>{" "}
     defaults to <code>--format github</code> inside GitHub Actions.
+  </p>
+  <h3 id="check-runs">Every finding in a check run</h3>
+  <p>
+    GitHub shows at most 10 error and 10 warning annotations per step from the
+    job log and drops the rest. When <code>GITHUB_TOKEN</code> (or{" "}
+    <code>RASP_GITHUB_TOKEN</code>) is set and the token may write checks, rasp
+    instead creates a check run on the pull request's head commit with every
+    finding as an annotation, up to 1,000, and the job summary as its summary.
+    The rasp action passes the token for you; give the job the permission:
+  </p>
+  <pre data-title=".github/workflows/rasp.yml"><code>{checksPermissions}</code></pre>
+  <p>
+    The check run is named after the command, such as <code>rasp run ci</code>{" "}
+    or <code>rasp lint</code>; set <code>RASP_CHECK_NAME</code> to tell apart
+    the same command in several jobs, such as a matrix. Without a token, or when
+    GitHub refuses it (a pull request from a fork gets a read-only token), rasp
+    falls back to the job log annotations and says so when that drops findings.
   </p>
 
   <h2 id="the-rasp-action">The rasp action</h2>

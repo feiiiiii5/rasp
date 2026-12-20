@@ -423,6 +423,9 @@ jobs:
   dogfood:
     name: rasp checks itself
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -431,8 +434,20 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app
+        continue-on-error: true
+        with:
+          client-id: ${{ vars.RASP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RASP_APP_PRIVATE_KEY }}
+          repositories: rasp
+          permission-checks: write
       - run: cargo run --locked -- --deny-warnings
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token || github.token }}
       - run: cargo run --locked -- fmt --check
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token || github.token }}
 
   versions:
     name: Versions match

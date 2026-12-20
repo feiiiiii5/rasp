@@ -662,7 +662,15 @@ fn github_report(
         .iter()
         .flat_map(|o| o.diagnostics.clone())
         .collect();
-    crate::output::annotations(out, &diagnostics)?;
+    let summary = report::markdown(graph, outcomes, elapsed);
+    crate::github::annotate(
+        out,
+        &format!("rasp run {}", graph.name),
+        &diagnostics,
+        &std::env::current_dir()?,
+        &summary,
+        outcomes.iter().any(|o| o.status == Status::Failed),
+    )?;
     for outcome in outcomes.iter().filter(|o| o.status == Status::Failed) {
         crate::output::annotation(
             out,
@@ -671,7 +679,7 @@ fn github_report(
             &report::tail(&outcome.log, 20),
         )?;
     }
-    crate::output::append_step_summary(&report::markdown(graph, outcomes, elapsed))
+    crate::output::append_step_summary(&summary)
 }
 
 fn worker<'a>(

@@ -32,7 +32,7 @@ const DOWNLOAD: Timeouts = Timeouts {
     backoff: &[Duration::from_secs(1), Duration::from_secs(3)],
 };
 
-fn tls() -> ureq::tls::TlsConfig {
+pub(crate) fn tls() -> ureq::tls::TlsConfig {
     #[expect(
         deprecated,
         reason = "ring builds on every release target without extra toolchains"
