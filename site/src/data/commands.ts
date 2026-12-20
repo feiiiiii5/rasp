@@ -25,7 +25,7 @@ export const commandGroups: { title: CommandGroup; text: string }[] = [
   },
   {
     title: "Search and count",
-    text: "Search contents, find files and count code, with the same file walk as the checks.",
+    text: "Search contents, find files and count code with ripgrep, fd and tokei behavior, honoring .gitignore and .raspignore.",
   },
   {
     title: "Validate",

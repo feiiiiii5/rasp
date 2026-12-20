@@ -66,8 +66,8 @@ region = "eu"`}</code></pre>
       </p>
       <pre><code>{`$ rasp schema validate
 services/auth.toml
-       1:1  error  /: Additional properties are not allowed ('region' was unexpected) (../schemas/service.json)  schema
        4:1  error  /api_token: *** is shorter than 20 characters (../schemas/service.json)  schema
+       5:1  error  /: Additional properties are not allowed ('region' was unexpected) (../schemas/service.json)  schema
 
 services/billing.json
        4:1  error  /port: *** is greater than the maximum of 65535 (../schemas/service.json)  schema
@@ -75,7 +75,8 @@ services/billing.json
 services/search.yaml
        4:1  error  /owner: *** is not a "email" (../schemas/service.json)  schema
 
-✗ 4 errors and 0 warnings in 3 files`}</code></pre>
+✗ 4 errors and 0 warnings in 3 files
+Checked 3 files in 1ms`}</code></pre>
       <p>
         <code>--show-values</code> prints <code>70000</code> and{" "}
         <code>"not-an-email"</code>, but <code>api_token</code> stays masked
@@ -115,13 +116,30 @@ version = { type = "literal", value = 2 }`}</code></pre>
       <p>
         With <code>replicas: 0</code>, <code>mode: purple</code>,{" "}
         <code>owners: []</code>, an unknown key under <code>db</code> and{" "}
-        <code>retry: "3"</code>, the run reports:
+        <code>retry: "3"</code>:
+      </p>
+      <pre data-title="config/app.yaml"><code>{`name: checkout
+tags: [web]
+replicas: 0
+mode: purple
+region: eu
+owners: []
+db:
+  url: https://db.example.com
+  pool: 5
+  extra: true
+retry: "3"
+version: 2`}</code></pre>
+      <p>
+        The run reports each error on the line of the value at fault, so the
+        unknown <code>extra</code> key is reported on line 10, not on{" "}
+        <code>db:</code>:
       </p>
       <pre><code>{`config/app.yaml
        3:1  error  /replicas: *** is less than the minimum of 1 (app config)  schema
        4:1  error  /mode: *** is not one of "blue" or "green" (app config)  schema
        6:1  error  /owners: *** has less than 1 item (app config)  schema
-       7:1  error  /db: Additional properties are not allowed ('extra' was unexpected) (app config)  schema
+      10:1  error  /db: Additional properties are not allowed ('extra' was unexpected) (app config)  schema
       11:1  error  /retry: *** is not valid under any of the schemas listed in the 'anyOf' keyword (app config)  schema`}</code></pre>
     </li>
     <li>

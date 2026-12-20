@@ -1,4 +1,5 @@
 import type { CommandGuide } from "../commands";
+import { version } from "../site";
 
 const guide: CommandGuide = {
   group: "Search and count",
@@ -7,7 +8,9 @@ const guide: CommandGuide = {
     {
       title: "How it works",
       blocks: [
-        "`rasp grep` hands its arguments to the ripgrep 16.0.0 code built into the binary. Nothing is translated or reinterpreted: the pattern syntax, flag names, defaults, output and exit codes are ripgrep's. `rasp grep --help` prints ripgrep's own help, and `rasp grep -V` prints `rasp grep 0.1.0 (ripgrep 16.0.0)`.",
+        "`rasp grep` hands its arguments to the ripgrep 16.0.0 code built into the binary. Nothing is translated or reinterpreted: the pattern syntax, flag names, defaults, output and exit codes are ripgrep's. `rasp grep --help` prints ripgrep's own help, and `rasp grep -V` prints `rasp grep " +
+          version +
+          " (ripgrep 16.0.0)`.",
         "The search walks the current directory, or the paths you give, in parallel. It skips hidden files and directories, binary files, and anything matched by `.gitignore`, `.ignore`, `.rgignore` or `.raspignore`, including those files in parent directories. A path you name on the command line is always searched, even if an ignore rule matches it.",
         "Patterns use Rust regex syntax by default. `-P` switches to PCRE2 for look-around and backreferences. A pattern with no uppercase letters is still case sensitive unless you pass `-i` or `-S`.",
         "`rasp grep` does not read `rasp.toml`. It reads a ripgrep config file from `RIPGREP_CONFIG_PATH` exactly like `rg` does, and `--no-config` turns that off.",

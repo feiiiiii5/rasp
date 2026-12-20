@@ -431,7 +431,7 @@ const guide: CommandGuide = {
       blocks: [
         {
           list: [
-            "`! no locale files found` means discovery found no catalogs, or `--locale` named a locale that does not exist. Set `[i18n] paths` when your files use a custom layout.",
+            "`! no locale files found` means discovery found no catalogs; set `[i18n] paths` when your files use a custom layout. `unknown locale X; found ...` with exit `2` means `--locale` named a locale that does not exist.",
             "A key built at run time, such as a template literal, is reported as dynamic and marks every key under its static prefix as used. Fully dynamic keys cannot be checked.",
             "Unused keys are reported only once at least one key in code resolves, so a project whose calls rasp cannot read does not report every key as unused. Add custom function names to `[i18n.usage] functions`.",
             "`split` and `merge` work on JSON catalogs only.",

@@ -96,7 +96,7 @@ const guide: CommandGuide = {
             ],
             [
               "`inputs`, `outputs`",
-              "The globs that are hashed and the globs that are stored. `inputs` is `null` when the task is not cached.",
+              "The globs that are hashed and the globs that are stored. `inputs` is `null` when the task itself is never cached: `cache = false`, or a `run` task with no `inputs`. A task that is uncached only because of a dependency still lists its `inputs`, with `key` `null`.",
             ],
             [
               "`key`, `status`",

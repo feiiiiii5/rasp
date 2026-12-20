@@ -98,9 +98,14 @@ const guide: CommandGuide = {
                 "One value exported under more than one name.",
               ],
               [
+                "`namespaceMembers`",
+                "Unused exported namespace members",
+                "Unused members of an exported namespace.",
+              ],
+              [
                 "`nsExports`, `nsTypes`",
                 "Exports in used namespace, Exported types in used namespace",
-                "Unused exports of a module imported as a namespace. Off unless you include them.",
+                "Unused exports of a module imported as a namespace. Off unless you include them, and including them keeps every default type on.",
               ],
               [
                 "`cycles`",
@@ -426,10 +431,10 @@ const guide: CommandGuide = {
           code: "::error file=src/legacy.ts,title=Unused files::src/legacy.ts\n::error file=src/price.ts,line=5,col=17,title=Unused exports::parsePrice\n::error file=src/index.ts,line=3,col=19,title=Unlisted dependencies::chalk\n::error file=package.json,line=7,col=22,title=Unused dependencies::left-pad\n::error file=Cargo.toml,line=8,endLine=8,title=unused-dependency::unused dependency 'serde' in [dependencies]",
         },
         { h3: "whitelist" },
-        "A Python file that names every finding, so vulture style analysis treats them as used. `--make-whitelist` does the same.",
+        "A Python file that names every finding, so vulture style analysis treats them as used. `--make-whitelist` writes the same file without the unused dependency lines. In a project with other languages, add `--lang python` so the output stays valid Python.",
         {
           title: "whitelist.py",
-          code: "os  # unused import (app/cart.py:1)\nlegacy_total  # unused function (app/cart.py:10)\n# unreachable code after 'return' (app/cart.py:15)\nCart  # unused class (app/cart.py:18)\n_.discount  # unused attribute (app/cart.py:21)\n_.add  # unused method (app/cart.py:23)\nfetch  # unused function (app/cart.py:27)",
+          code: "os  # unused import (app/cart.py:1)\nlegacy_total  # unused function (app/cart.py:10)\n# unreachable code after 'return' (app/cart.py:15)\nCart  # unused class (app/cart.py:18)\n_.discount  # unused attribute (app/cart.py:21)\n_.add  # unused method (app/cart.py:23)\nfetch  # unused function (app/cart.py:27)\nyaml  # unused dependency (app/cart.py:3)\nclick  # unused dependency (pyproject.toml:4)",
         },
         { h3: "Exit codes" },
         {
@@ -463,7 +468,7 @@ const guide: CommandGuide = {
           callout:
             "`--fix` rewrites `package.json` with each object on its own lines, so a compact manifest comes back expanded. Run `rasp fmt package.json` afterwards if your formatter prefers another layout.",
         },
-        "Unlisted dependencies, unresolved imports and Python findings are never changed. Files are deleted only with `--allow-remove-files`, and `--fix-type files --allow-remove-files` deletes them without touching anything else.",
+        "Unlisted dependencies, unresolved imports and Python findings are never changed. Files are deleted only with `--allow-remove-files`, and `--fix-type files --allow-remove-files` deletes them without the other JavaScript fixes. Rust fixes still apply; add `--lang js` to leave `Cargo.toml` alone.",
       ],
     },
     {
@@ -471,7 +476,7 @@ const guide: CommandGuide = {
       blocks: [
         "`rasp deadcode` is not a built-in pipeline step. Add it as a task in `rasp.toml` so `rasp run` runs it with your other checks:",
         {
-          code: '[tasks.deadcode]\nrun = "rasp deadcode --reporter github-actions"\ninputs = ["src/**", "package.json", "Cargo.toml", "pyproject.toml"]\n\n[pipelines.ci]\ntasks = ["check", "fmt", "lint", "deadcode"]',
+          code: '[tasks.deadcode]\nrun = "rasp deadcode --reporter github-actions"\ninputs = ["src/**", "package.json", "Cargo.toml", "pyproject.toml"]\n\n[pipelines.ci]\ntasks = ["check", "deadcode"]',
         },
         {
           code: "rasp run ci pipeline: 2 tasks, up to 14 at once\n✓ check 34ms\n✗ deadcode failed, exit 1, 36ms\n  ::error file=Cargo.toml,line=8,endLine=8,title=unused-dependency::unused dependency 'serde' in [dependencies]\n  ::error file=Cargo.toml,line=12,endLine=12,title=unused-dependency::unused dependency 'tempfile' in [dev-dependencies]\n✗ pipeline ci: 1 passed (0 cached), 1 failed, 0 skipped in 39ms",

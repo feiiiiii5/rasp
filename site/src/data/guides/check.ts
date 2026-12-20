@@ -15,7 +15,7 @@ const guide: CommandGuide = {
         "rasp walks the root, or the paths you pass, in parallel. It honors `.gitignore`, `.ignore`, `.git/info/exclude` and [`.raspignore`](/docs/raspignore/) files, even outside a git repository, plus `files.exclude` from `rasp.toml`. It always skips build and dependency folders such as `node_modules`, `target`, `dist`, `build`, `.next`, `vendor` and `.venv`. Hidden files like `.github/workflows/ci.yml` are checked; `.git` is not.",
         "Some files are never read: lockfiles (`package-lock.json`, `Cargo.lock`, `go.sum` and the like), minified files (`*.min.*`), source maps, snapshots, binary formats by extension, files with a NUL byte in the first 8 KiB and files that are not valid UTF-8.",
         { h3: "Running the rules" },
-        "Each file is read once, matched to a language by its name, and every enabled rule runs on it. Some rules only apply to some files: `json-syntax` to JSON, `toml-syntax` to TOML, `debug-leftovers` to JavaScript, TypeScript, Python, Rust and Ruby, and `no-smart-quotes` to code. A file larger than the `max-file-size` budget is reported once and skipped by the other rules. `lockfile-conflict` looks at the whole file list once.",
+        "Each file is read once, matched to a language by its name, and every enabled rule runs on it. Some rules only apply to some files: `json-syntax` to JSON, `toml-syntax` to TOML, `debug-leftovers` to JavaScript, TypeScript, Vue, Svelte, Astro, Python, Rust and Ruby, and `no-smart-quotes` to code. A file larger than the `max-file-size` budget is reported once and skipped by the other rules. `lockfile-conflict` looks at the whole file list once.",
         "With `--fix`, rasp applies every safe fix to the file, writes it, runs the rules again and reports only what is left. Fixes never overlap: when two fixes touch the same text, the first one wins and the other is reported.",
         "Results are kept per file in the [result cache](/docs/performance/#the-result-cache), so files that did not change since the last run with the same config are not checked again. On a large project, also scope runs with `--changed` or `--staged`.",
         { h3: "What it does not do" },
@@ -178,7 +178,7 @@ const guide: CommandGuide = {
               ],
               [
                 "`junit`",
-                "A JUnit XML report with one test case per file. Errors are failures, warnings go to `system-out`.",
+                "A JUnit XML report with one test case per file that has findings. Errors are failures, warnings go to `system-out`.",
                 "CI systems that show test reports.",
               ],
               [
@@ -254,7 +254,7 @@ const guide: CommandGuide = {
             },
             {
               command: "rasp --fix",
-              text: "Fix whitespace, final newlines, line endings, invisible characters, em-dashes and curly quotes in place.",
+              text: "Fix trailing whitespace, final newlines, invisible characters and em-dashes in place. Line endings and curly quotes are fixed too once you turn on `no-crlf` and `no-smart-quotes`.",
             },
             {
               command: "rasp --changed main",

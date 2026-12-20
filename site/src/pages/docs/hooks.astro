@@ -414,8 +414,8 @@ const sections: Section[] = [
             "Check the summary line. `skip (no matching files)` means its placeholder or filters matched nothing. `stop (not run after a failure)` means an earlier command failed with `fail_fast` on.",
           ],
           [
-            "A hook waits forever when run by hand",
-            "pre-push and post-rewrite read git's refs from stdin. Run `rasp hooks run pre-push < /dev/null` to try one from a terminal script.",
+            "A hook waits forever when run from a script",
+            "pre-push and post-rewrite read git's refs from stdin unless stdin is a terminal, so a script or tool that leaves stdin open makes them wait. Run `rasp hooks run pre-push < /dev/null` there.",
           ],
         ],
       },
@@ -433,7 +433,7 @@ const sections: Section[] = [
     rasp runs your git hooks from <code>rasp.toml</code>, so one binary replaces
     husky, lefthook, pre-commit, simple-git-hooks and lint-staged. Commands see
     only staged content, files fixed by a formatter are staged again, and commit
-    messages are checked for format and em-dashes.
+    messages are checked for format, em-dashes and AI attribution.
   </p>
   {sections.map((section) => (
     <>

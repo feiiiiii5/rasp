@@ -540,7 +540,7 @@ const junit = `<?xml version="1.0" encoding="UTF-8"?>
           <code>lint</code>
         </td>
         <td>
-          <code>rasp lint</code>, as separate ruff and oxlint passes
+          <code>rasp lint</code>, one run for every linter it covers
         </td>
         <td>
           yes, unless <code>args</code> are set
@@ -784,7 +784,8 @@ const junit = `<?xml version="1.0" encoding="UTF-8"?>
     <dt>A task never hits the cache</dt>
     <dd>
       Run <code>rasp plan</code>. <code>uncached</code> means the task, or one
-      of its dependencies, has no <code>inputs</code> and no{" "}
+      of its dependencies, sets <code>cache = false</code>, or is a{" "}
+      <code>run</code> task with no <code>inputs</code> and no{" "}
       <code>cache = true</code>.
     </dd>
     <dt>A task hits the cache when it should not</dt>

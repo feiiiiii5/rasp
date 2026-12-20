@@ -9,7 +9,7 @@ One fast binary that keeps any project clean, written in Rust!
 rasp walks your repository in parallel and checks, formats, lints and spell checks every language in it. It also runs your git hooks and your CI pipeline, so one tool replaces a pile of linters, formatters and hook managers.
 
 - Native checks for secrets, conflict markers, invisible Unicode, debug leftovers, whitespace, file budgets and broken JSON or TOML
-- `rasp fmt` and `rasp lint` with Prettier and Biome compatible formatting, ruff and oxlint built in, and pinned official tools for shell, Docker, Go, Rust, Java, C and more
+- `rasp fmt` and `rasp lint` with Prettier and Biome compatible formatting, ruff and oxlint built in, pinned official tools for shell, Docker, Go, Java, C and more, and your own toolchain for Rust
 - `rasp grep`, `rasp files`, `rasp loc` and `rasp spell` with ripgrep, fd, tokei and typos behavior
 - Git hooks, monorepo workspaces and cached, parallel pipelines from one `rasp.toml`
 - Dead code, env and schema validation, translations and Lighthouse budgets
@@ -93,7 +93,7 @@ rasp fmt
 rasp lint
 ```
 
-Run it before every commit and in CI:
+Run it before every commit and in CI. Add a `[hooks.pre-commit]` table to `rasp.toml`, or import your husky, lefthook or pre-commit setup with `rasp hooks migrate`, then:
 
 ```bash
 rasp hooks install

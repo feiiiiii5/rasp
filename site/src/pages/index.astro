@@ -67,7 +67,7 @@ const stats = [
   { value: String(reference.commands.length), label: "commands" },
   { value: String(reference.rules.length), label: "native rules" },
   { value: "1", label: "config file" },
-  { value: "0", label: "runtime dependencies" },
+  { value: "0", label: "plugins to install" },
 ];
 
 const features = [
@@ -288,9 +288,9 @@ const commandGroups = [
       <p class="kicker">Agents</p>
       <h2 id="agents-title">Made for coding agents</h2>
       <p class="section-sub">
-        One command wires rasp into Claude Code, Codex, Cursor and Gemini. Every
-        edit is checked and safely fixed, and the agent cannot stop while errors
-        remain.
+        One command wires rasp into Claude Code, Codex, Cursor, Gemini and four
+        more agents. Every edit is checked and safely fixed, and the agent
+        cannot stop while errors remain.
       </p>
       <a class="btn" href="/docs/agents/">
         Agent docs
@@ -308,8 +308,9 @@ rasp mcp      {reference.mcpTools.map((tool) => tool.name).join(", ")}</code></p
   <section class="wrap cta" aria-labelledby="cta-title">
     <h2 id="cta-title">Clean up your repo in one command</h2>
     <p>
-      <code>rasp init</code> detects your languages, writes a rasp.toml and
-      wires up hooks and CI.
+      <code>rasp init</code> installs the tools your languages need,{" "}
+      <code>rasp init --ci github</code> adds a CI workflow and{" "}
+      <code>rasp init --agents</code> wires up coding agents.
     </p>
     <div class="ctas">
       <a class="btn primary" href="/docs/">

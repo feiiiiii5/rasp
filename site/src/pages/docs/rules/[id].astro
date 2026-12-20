@@ -18,6 +18,7 @@ export function getStaticPaths() {
 const { rule, previous, next } = Astro.props;
 const doc = ruleDocs[rule.id];
 const label = (value: string) => (value === "warn" ? "warning" : value);
+const fileWide = ["max-file-size", "lockfile-conflict"];
 ---
 
 <Docs
@@ -97,12 +98,22 @@ const label = (value: string) => (value === "warn" ? "warning" : value);
     To run only this rule, use <code>rasp check --rule {rule.id}</code>.
   </p>
   <h2>Suppress one finding</h2>
-  <p>
-    Write <code>rasp-ignore {rule.id}</code> in a comment on the same line, or{" "}
-    <code>rasp-ignore-next-line {rule.id}</code> on the line above. Without a
-    rule name, the comment silences every rule on that line.
-  </p>
-  <pre data-lang="text"><code>{`const sample = load();  // rasp-ignore ${rule.id}\n# rasp-ignore-next-line ${rule.id}\nvalue = fixture()`}</code></pre>
+  {fileWide.includes(rule.id) ? (
+    <p>
+      A comment cannot suppress this rule, because it reports the whole file.
+      Turn it off for the paths it should skip with{" "}
+      <a href="/docs/configuration/#overrides">overrides</a>.
+    </p>
+  ) : (
+    <>
+      <p>
+        Write <code>rasp-ignore {rule.id}</code> in a comment on the same line,
+        or <code>rasp-ignore-next-line {rule.id}</code> on the line above.
+        Without a rule name, the comment silences every rule on that line.
+      </p>
+      <pre data-lang="text"><code>{`const sample = load();  // rasp-ignore ${rule.id}\n# rasp-ignore-next-line ${rule.id}\nvalue = fixture()`}</code></pre>
+    </>
+  )}
   {doc?.notes && (
     <>
       <h2>Notes</h2>

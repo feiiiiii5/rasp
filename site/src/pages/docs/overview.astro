@@ -21,8 +21,8 @@ const areas = [
       [
         "rasp lint",
         "/docs/commands/lint/",
-        "Lints every language and reports every finding in one format, with one exit code.",
-        "oxlint and most ESLint setups, ruff, Flake8, ShellCheck, hadolint, actionlint, clippy, SwiftLint",
+        "Lints every language with one command and one exit code. Python and JavaScript findings keep ruff's and oxlint's output.",
+        "oxlint and most ESLint setups, ruff, Flake8, ShellCheck, hadolint, actionlint, SwiftLint",
       ],
       [
         "rasp spell",
@@ -195,8 +195,8 @@ const faq = [
   </p>
   <p>
     rasp replaces that pile with one executable. You install it once, it finds
-    every file in the project the same way for every job, and every finding
-    comes back in one format with one exit code.
+    every file in the project the same way for every check, and every job ends
+    with the same exit codes.
   </p>
 
   <h2 id="what-it-is">What rasp is</h2>
@@ -227,9 +227,8 @@ const faq = [
 
   <h2 id="what-it-does">What it does</h2>
   <p>
-    rasp has {reference.commands.length} commands. They share the same file
-    walk, the same config, the same output formats and the same exit codes, so
-    learning one teaches you the rest.
+    rasp has {reference.commands.length} commands. They share one config and one
+    set of exit codes, so learning one teaches you the rest.
   </p>
   {areas.map((area) => (
     <>
@@ -294,13 +293,16 @@ const faq = [
     </li>
     <li>
       <p>
-        <strong>Walk the files.</strong> It walks the project on every CPU core
-        with ripgrep's walker, honoring <code>.gitignore</code>,{" "}
+        <strong>Walk the files.</strong> <code>rasp check</code>,{" "}
+        <code>rasp fmt</code> and <code>rasp spell</code> walk the project on
+        every CPU core with ripgrep's walker, honoring <code>.gitignore</code>,{" "}
         <code>.ignore</code>, <code>.raspignore</code> and{" "}
         <code>files.exclude</code>. It skips build and dependency folders,
         lockfiles, minified files, binary files and files that are not UTF-8.{" "}
         <code>--staged</code> and <code>--changed</code> limit the walk to your
-        diff.
+        diff. <code>rasp grep</code>, <code>rasp files</code> and{" "}
+        <code>rasp loc</code> keep ripgrep's, fd's and tokei's own ignore rules,
+        plus <code>.raspignore</code>.
       </p>
     </li>
     <li>
@@ -349,8 +351,8 @@ const faq = [
     <dt>Loud about mistakes</dt>
     <dd>
       An unknown key or a typo in <code>rasp.toml</code> stops every command
-      with exit code <code>2</code> and names the valid keys, so a setting never
-      silently does nothing.
+      that reads it with exit code <code>2</code> and names the valid keys, so a
+      setting never silently does nothing.
     </dd>
     <dt>The same everywhere</dt>
     <dd>
@@ -359,8 +361,8 @@ const faq = [
     </dd>
     <dt>Never leaks values</dt>
     <dd>
-      Secret, env and schema findings name the file, the line and the key, and
-      mask the value.
+      Env findings name the file, the line and the variable, and never print its
+      value.
     </dd>
   </dl>
 

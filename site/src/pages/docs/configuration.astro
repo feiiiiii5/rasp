@@ -152,7 +152,8 @@ todo-comments = "error"`}</code></pre>
   <h3>Invalid config</h3>
   <p>
     A config that does not parse, or has a key rasp does not know, stops every
-    command with exit code 2 and names the accepted keys:
+    command that reads it, which is all but <code>rasp files</code> and{" "}
+    <code>rasp rules</code>, with exit code 2 and names the accepted keys:
   </p>
   <pre><code>{`rasp: invalid config /work/shop/rasp.toml: unknown field \`nope\`, expected one of \`$schema\`, \`root\`, \`preset\`, \`files\`, \`rules\`, \`overrides\`, \`custom\`, \`agents\`, \`fmt\`, \`loc\`, \`lint\`, \`hooks\`, \`tasks\`, \`pipelines\`, \`env\`, \`schema\`, \`i18n\`, \`audit\``}</code></pre>
   <p>
@@ -195,7 +196,10 @@ todo-comments = "error"`}</code></pre>
           </a>
         </td>
         <td>table</td>
-        <td>Files to leave out of every command that walks the project.</td>
+        <td>
+          Files to leave out of <code>rasp check</code>, <code>rasp fmt</code>,{" "}
+          <code>rasp spell</code> and ruff in <code>rasp lint</code>.
+        </td>
       </tr>
       <tr>
         <td>
@@ -460,9 +464,10 @@ sqruff = "warn"
   </p>
   <div class="callout warn">
     <p>
-      Rule ids under <code>[rules]</code> are not checked against a list,
-      because engine rules can have any name. A misspelled id is ignored without
-      a warning, so compare it with <code>rasp rules</code>.
+      Rule ids that contain a <code>/</code>, such as{" "}
+      <code>"shellcheck/SC2086"</code>, are not checked against a list, because
+      engine rules can have any name. A misspelled one is ignored without a
+      warning, so compare it with the ids <code>rasp lint</code> prints.
     </p>
   </div>
 

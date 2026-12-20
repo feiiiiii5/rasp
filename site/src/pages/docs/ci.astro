@@ -133,9 +133,11 @@ const summary = `### rasp pipeline \`ci\` failed
 const annotations = `::group::check failed
 ✗ check failed, exit 1, 80ms
   web/src/bad.ts:2:1: error [conflict-markers] merge conflict marker
+  web/src/bad.ts:6:1: error [conflict-markers] merge conflict marker
 ::endgroup::
 ...
-::error file=web/src/bad.ts,line=2,col=1,endLine=2,endColumn=13,title=rasp conflict-markers::merge conflict marker`;
+::error file=web/src/bad.ts,line=2,col=1,endLine=2,endColumn=13,title=rasp conflict-markers::merge conflict marker
+::error file=web/src/bad.ts,line=6,col=1,endLine=6,endColumn=14,title=rasp conflict-markers::merge conflict marker`;
 ---
 
 <Docs
@@ -253,9 +255,9 @@ const annotations = `::group::check failed
       the job summary, with the findings in a collapsed block.
     </li>
   </ul>
-  <p>For a file with a leftover merge conflict marker, the job log holds:</p>
+  <p>For a file with a leftover merge conflict, the job log holds:</p>
   <pre><code>{annotations}</code></pre>
-  <p>and the job summary holds:</p>
+  <p>and the job summary starts with:</p>
   <pre data-lang="markdown"><code>{summary}</code></pre>
   <p>
     Commands run on their own behave the same way: <code>rasp check</code>{" "}

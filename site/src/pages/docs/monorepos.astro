@@ -76,7 +76,7 @@ const sections: Section[] = [
         },
       },
       "For npm, yarn and bun, the manager is read from `packageManager` in the root package.json. Without it, rasp looks at the lockfile: `bun.lock` or `bun.lockb` means bun, `yarn.lock` means yarn, `pnpm-lock.yaml` means pnpm, and anything else means npm.",
-      "A package's name is its manifest name: package.json `name`, Cargo `[package] name`, go.mod `module`, pyproject `[project] name`, or project.json `name`. Without a name, the last part of the directory is used.",
+      "A package's name is its manifest name: package.json `name`, Cargo `[package] name`, go.mod `module`, pyproject `[project] name`, or project.json `name`. Without a name, a package.json or project.json package uses the last part of its directory. Cargo, Go and uv members without a name are skipped.",
       "Several managers can live in one repository. rasp merges them by directory: a directory with both a package.json and a Cargo.toml becomes one package with two kinds, and its second name is kept as an alias. `rasp workspaces` then reports, for example, `pnpm + cargo workspace`.",
     ],
   },
@@ -104,7 +104,7 @@ const sections: Section[] = [
             ],
             [
               "`rasp fmt`, `rasp lint`",
-              "Formats or lints the files of the affected packages. Write the ref with `=`, as in `--affected=origin/main`.",
+              "Formats or lints the files of the affected packages, as in `--affected=origin/main`.",
             ],
             [
               "`rasp workspaces`",
@@ -119,7 +119,7 @@ const sections: Section[] = [
       },
       {
         callout:
-          "Always write the ref as `--affected=REF`. `rasp fmt` and `rasp lint` only recognize that form, and it reads the same everywhere.",
+          "Prefer `--affected=REF`. With a space, `--affected` takes the next word as the ref, so `rasp fmt --affected src` reads `src` as a git ref, not a path. The `=` form is never ambiguous.",
       },
       { h3: "In CI" },
       "On a pull request, compare against the base branch. The checkout needs enough history for git to find it:",
@@ -222,7 +222,7 @@ const sections: Section[] = [
           ],
           [
             "A package is not listed",
-            "Its directory must match a member pattern and contain the manifest for its manager. Cargo members without `[package] name` and Go modules without a `module` line are skipped.",
+            "Its directory must match a member pattern and contain the manifest for its manager. Cargo members without `[package] name`, uv members without `[project] name` and Go modules without a `module` line are skipped.",
           ],
           [
             "A dependency is missing",

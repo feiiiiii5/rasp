@@ -217,9 +217,10 @@ rasp ${reference.version}`}</code></pre>
 
   <h2 id="format-and-lint">4. Format and lint</h2>
   <p>
-    Formatters and linters for every supported language are compiled into rasp
-    or downloaded on first use, so you do not install Prettier, ruff or oxlint
-    yourself. First see what would change:
+    Formatters and linters are compiled into rasp or downloaded on first use, so
+    you do not install Prettier, ruff or oxlint yourself. A few languages, such
+    as Rust, Dart and Ruby, use the toolchain you already have. First see what
+    would change:
   </p>
   <pre><code>rasp fmt --check</code></pre>
   <pre><code>{fmtCheck}</code></pre>
