@@ -741,18 +741,41 @@ const TOOLCHAINS: &[(&str, &str)] = &[
     ("sql", "sqruff, compiled into rasp"),
 ];
 
-pub(crate) fn walk(root: &Path) -> impl Iterator<Item = ignore::DirEntry> {
-    ignore::WalkBuilder::new(root)
-        .hidden(false)
-        .filter_entry(|entry| entry.file_name() != ".git")
-        .build()
-        .filter_map(Result::ok)
+pub(crate) fn walk(roots: &[PathBuf]) -> impl Iterator<Item = PathBuf> {
+    paths(roots, |builder| {
+        _ = builder
+            .hidden(false)
+            .filter_entry(|entry| entry.file_name() != ".git");
+    })
+}
+
+pub(crate) fn paths(
+    roots: &[PathBuf],
+    configure: impl FnOnce(&mut ignore::WalkBuilder),
+) -> impl Iterator<Item = PathBuf> {
+    let (files, dirs): (Vec<PathBuf>, Vec<PathBuf>) =
+        roots.iter().cloned().partition(|root| root.is_file());
+    let walked = dirs.split_first().map(|(first, rest)| {
+        let mut builder = ignore::WalkBuilder::new(first);
+        for dir in rest {
+            _ = builder.add(dir);
+        }
+        configure(&mut builder);
+        builder.build()
+    });
+    files.into_iter().chain(
+        walked
+            .into_iter()
+            .flatten()
+            .filter_map(Result::ok)
+            .map(ignore::DirEntry::into_path),
+    )
 }
 
 pub(crate) fn detect(root: &Path) -> Vec<&'static str> {
     let mut found = Vec::new();
-    for entry in walk(root) {
-        if let Some(name) = ecosystem(entry.path())
+    for path in walk(&[root.to_path_buf()]) {
+        if let Some(name) = ecosystem(&path)
             && !found.contains(&name)
         {
             found.push(name);
