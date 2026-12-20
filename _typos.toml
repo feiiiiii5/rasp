@@ -1,5 +1,5 @@
 [files]
-extend-exclude = ["Cargo.lock", "target/", "data/languages.json", "schema/rasp.schema.json", "tests/fixtures/", "eval/results/", "data/vulture-whitelists/", "data/knip-plugins.json", "data/knip-global-binaries.json", "data/LICENSE-knip", "data/LICENSE-vulture", "crates/rasp-oxc-*/", "crates/rasp-oxlint/", "crates/rasp-markup-fmt/", "src/i18n/plural.rs", "packaging/keys/"]
+extend-exclude = ["Cargo.lock", "target/", "data/languages.json", "schema/rasp.schema.json", "tests/fixtures/", "eval/results/", "REPORT.md", "data/vulture-whitelists/", "data/knip-plugins.json", "data/knip-global-binaries.json", "data/LICENSE-knip", "data/LICENSE-vulture", "crates/rasp-oxc-*/", "crates/rasp-oxlint/", "crates/rasp-markup-fmt/", "src/i18n/plural.rs", "packaging/keys/"]
 
 [default]
 locale = "en"

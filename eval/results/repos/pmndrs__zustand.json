@@ -35,24 +35,24 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02892472799999979,
-    "rss_mb": 31.48046875,
+    "probe_s": 0.03877917500000194,
+    "rss_mb": 17.765625,
     "stderr": "",
-    "median_s": 0.0103854415,
-    "mean_s": 0.0104152803,
-    "stddev_s": 0.0001367352009494183,
+    "median_s": 0.0116846085,
+    "mean_s": 0.011691880200000001,
+    "stddev_s": 0.000123291858135077,
     "runs": 10,
     "repeat": {
      "exit": 0,
      "status": "ok",
-     "probe_s": 0.01377359000000311,
-     "rss_mb": 29.98046875,
+     "probe_s": 0.010678193999979158,
+     "rss_mb": 15.94921875,
      "stderr": "",
-     "median_s": 0.010140485500000001,
-     "mean_s": 0.009914768900000004,
-     "stddev_s": 0.000674691159516782,
+     "median_s": 0.006585693,
+     "mean_s": 0.006790399800000001,
+     "stddev_s": 0.0004505233130208567,
      "runs": 10,
-     "prime_s": 0.01790895599999942
+     "prime_s": 0.019293102999995426
     }
    }
   },
@@ -60,46 +60,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.031875624000001324,
-    "rss_mb": 46.359375,
+    "probe_s": 0.036371337999980824,
+    "rss_mb": 34.3203125,
     "stderr": "",
-    "median_s": 0.027239111500000003,
-    "mean_s": 0.031866243100000004,
-    "stddev_s": 0.009039437229809775,
+    "stdout_tail": "would reformat .github/FUNDING.yml  +2 -1\n\u2717 1 file needs formatting\nScanned 82 files in 17ms",
+    "stderr_tail": "",
+    "median_s": 0.03272491600000001,
+    "mean_s": 0.032575665600000005,
+    "stddev_s": 0.0011538860080548305,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.02161502399999904,
-     "rss_mb": 36.61328125,
+     "probe_s": 0.024868652000009206,
+     "rss_mb": 23.26953125,
      "stderr": "",
-     "median_s": 0.016298671,
-     "mean_s": 0.016455462900000002,
-     "stddev_s": 0.0006711871006538344,
+     "stdout_tail": "would reformat .github/FUNDING.yml  +2 -1\n\u2717 1 file needs formatting\nScanned 82 files in 4ms",
+     "stderr_tail": "",
+     "median_s": 0.0189276955,
+     "mean_s": 0.019375201100000003,
+     "stddev_s": 0.001126182164671561,
      "runs": 10,
-     "prime_s": 0.032661678000000194
+     "prime_s": 0.03847764599998982
     }
    },
    "prettier": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 1.231880383,
-    "rss_mb": 340.5546875,
+    "probe_s": 1.8179537309999887,
+    "rss_mb": 340.24609375,
     "stderr": "",
-    "median_s": 1.19302558,
-    "mean_s": 1.2047807252,
-    "stddev_s": 0.08086453096929094,
+    "median_s": 1.806579348,
+    "mean_s": 1.8134220926000002,
+    "stddev_s": 0.08790433742788004,
     "runs": 5
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.0956363259999975,
-    "rss_mb": 48.66796875,
-    "stderr": "e\":\u00b7[\"node_modules\",\u00b7\"dist\"]\n    25 25 \u2502   }\n    26 26 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 53.\nChecked 80 files in 24ms. No fixes applied.\nFound 73 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.0766077195,
-    "mean_s": 0.07670378689999999,
-    "stddev_s": 0.0018636903980378653,
+    "probe_s": 0.13923940099999754,
+    "rss_mb": 48.265625,
+    "stderr": "e\":\u00b7[\"node_modules\",\u00b7\"dist\"]\n    25 25 \u2502   }\n    26 26 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 53.\nChecked 80 files in 40ms. No fixes applied.\nFound 73 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    21    \u2502 - \u00b7\u00b7\u00b7\u00b7}\n    22    \u2502 - \u00b7\u00b7},\n    23    \u2502 - \u00b7\u00b7\"include\":\u00b7[\"src/**/*\",\u00b7\"tests/**/*\"],\n    24    \u2502 - \u00b7\u00b7\"exclude\":\u00b7[\"node_modules\",\u00b7\"dist\"]\n        2 \u2502 + \u2192 \"compilerOptions\":\u00b7{\n        3 \u2502 + \u2192 \u2192 \"target\":\u00b7\"esnext\",\n        4 \u2502 + \u2192 \u2192 \"strict\":\u00b7true,\n        5 \u2502 + \u2192 \u2192 \"jsx\":\u00b7\"react-jsx\",\n        6 \u2502 + \u2192 \u2192 \"esModuleInterop\":\u00b7true,\n        7 \u2502 + \u2192 \u2192 \"module\":\u00b7\"esnext\",\n        8 \u2502 + \u2192 \u2192 \"moduleResolution\":\u00b7\"bundler\",\n        9 \u2502 + \u2192 \u2192 \"skipLibCheck\":\u00b7true\u00b7/*\u00b7FIXME\u00b7remove\u00b7this\u00b7once\u00b7redux-devtools/extension\u00b7fixes\u00b7it\u00b7*/,\n       10 \u2502 + \u2192 \u2192 \"allowImportingTsExtensions\":\u00b7true,\n       11 \u2502 + \u2192 \u2192 \"noUncheckedIndexedAccess\":\u00b7true,\n       12 \u2502 + \u2192 \u2192 \"exactOptionalPropertyTypes\":\u00b7true,\n       13 \u2502 + \u2192 \u2192 \"verbatimModuleSyntax\":\u00b7true,\n       14 \u2502 + \u2192 \u2192 \"declaration\":\u00b7true,\n       15 \u2502 + \u2192 \u2192 \"isolatedDeclarations\":\u00b7true,\n       16 \u2502 + \u2192 \u2192 \"types\":\u00b7[\"@testing-library/jest-dom/vitest\"],\n       17 \u2502 + \u2192 \u2192 \"noEmit\":\u00b7true,\n       18 \u2502 + \u2192 \u2192 \"paths\":\u00b7{\n       19 \u2502 + \u2192 \u2192 \u2192 \"zustand\":\u00b7[\"./src/index.ts\"],\n       20 \u2502 + \u2192 \u2192 \u2192 \"zustand/*\":\u00b7[\"./src/*.ts\"]\n       21 \u2502 + \u2192 \u2192 }\n       22 \u2502 + \u2192 },\n       23 \u2502 + \u2192 \"include\":\u00b7[\"src/**/*\",\u00b7\"tests/**/*\"],\n       24 \u2502 + \u2192 \"exclude\":\u00b7[\"node_modules\",\u00b7\"dist\"]\n    25 25 \u2502   }\n    26 26 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 53.\nChecked 80 files in 40ms. No fixes applied.\nFound 73 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.11645864250000001,
+    "mean_s": 0.11608042440000002,
+    "stddev_s": 0.001595646857610156,
     "runs": 10
    }
   },
@@ -107,46 +113,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.6026404859999985,
-    "rss_mb": 42.8671875,
+    "probe_s": 0.7871063430000049,
+    "rss_mb": 29.82421875,
     "stderr": "",
-    "median_s": 0.09335908400000001,
-    "mean_s": 0.09287642280000001,
-    "stddev_s": 0.001672912780416455,
+    "stdout_tail": "::error file=.github/workflows/test-multiple-versions.yml,line=38,col=44,endLine=38,endColumn=63,title=rasp actionlint/expression::property \"devtools-skip\" is not defined in object type {react: string}\n::error file=.github/workflows/test-multiple-versions.yml,line=39,col=9,endLine=39,endColumn=12,title=rasp actionlint/shellcheck::shellcheck reported issue in this script: SC2086:info:1:19: Double quote to prevent globbing and word splitting\n::error file=.github/workflows/test-multiple-versions.yml,line=39,col=9,endLine=39,endColumn=12,title=rasp actionlint/shellcheck::shellcheck reported issue in this script: SC2086:info:1:40: Double quote to prevent globbing and word splitting\n::error file=.github/workflows/test-old-typescript.yml,line=66,col=9,endLine=66,endColumn=12,title=rasp actionlint/shellcheck::shellcheck reported issue in this script: SC2086:info:1:24: Double quote to prevent globbing and word splitting\n.github/workflows/test-multiple-versions.yml\n     38:44  error  property \"devtools-skip\" is not defined in object type {react: string}  actionlint/expression\n         \u2502  - name: Test ${{ matrix.react }} ${{ matrix.devtools-skip }}\n         \u2502                                       ^^^^^^^^^^^^^^^^^^^\n      39:9  error  shellcheck reported issue in this script: SC2086:info:1:19: Double quote to prevent globbing and word splitting  actionlint/shellcheck\n         \u2502  run: |\n         \u2502  ^^^\n      39:9  error  shellcheck reported issue in this script: SC2086:info:1:40: Double quote to prevent globbing and word splitting  actionlint/shellcheck\n         \u2502  run: |\n         \u2502  ^^^\n\n.github/workflows/test-old-typescript.yml\n      66:9  error  shellcheck reported issue in this script: SC2086:info:1:24: Double quote to prevent globbing and word splitting  actionlint/shellcheck\n         \u2502  run: pnpm add -D typescript@$TS_VER\n         \u2502  ^^^\n\n\u2717 4 errors and 0 warnings in 2 files\nChecked 13 files in 756ms\n::warning file=examples/demo/src/components/Fireflies.jsx,line=34,endLine=34,col=7,endColumn=23,title=unicorn(no-new-array)::examples/demo/src/components/Fireflies.jsx:34:7: Do not use `new Array(singleArgument)`.\n::warning file=examples/demo/src/components/Fireflies.jsx,line=40,endLine=40,col=24,endColumn=37,title=unicorn(no-new-array)::examples/demo/src/components/Fireflies.jsx:40:24: Do not use `new Array(singleArgument)`.\n::warning file=tests/persistSync.test.tsx,line=182,endLine=182,col=17,endColumn=18,title=eslint(no-unused-vars)::tests/persistSync.test.tsx:182:17: Parameter '_' is declared but never used.\n::warning file=tests/persistPromiseLike.test.ts,line=19,endLine=19,col=5,endColumn=9,title=unicorn(no-thenable)::tests/persistPromiseLike.test.ts:19:5: Do not add `then` to an object.\n::warning file=src/middleware/persist.ts,line=152,endLine=152,col=3,endColumn=7,title=unicorn(no-thenable)::src/middleware/persist.ts:152:3: Do not add `then` to an object.\n::warning file=src/middleware/persist.ts,line=167,endLine=167,col=9,endColumn=13,title=unicorn(no-thenable)::src/middleware/persist.ts:167:9: Do not add `then` to an object.\n::warning file=tests/persistAsync.test.tsx,line=345,endLine=345,col=17,endColumn=18,title=eslint(no-unused-vars)::tests/persistAsync.test.tsx:345:17: Parameter '_' is declared but never used.\n\nFound 7 warnings and 0 errors.\nFinished in 15ms on 52 files with 96 rules using 4 threads.",
+    "stderr_tail": "",
+    "median_s": 0.12441291300000001,
+    "mean_s": 0.12530349040000002,
+    "stddev_s": 0.004532218445576051,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.09458629999999602,
-     "rss_mb": 42.796875,
+     "probe_s": 0.13345517200002632,
+     "rss_mb": 29.89453125,
      "stderr": "",
-     "median_s": 0.09118313700000001,
-     "mean_s": 0.09097859570000001,
-     "stddev_s": 0.003917049940526731,
+     "stdout_tail": "::error file=.github/workflows/test-multiple-versions.yml,line=38,col=44,endLine=38,endColumn=63,title=rasp actionlint/expression::property \"devtools-skip\" is not defined in object type {react: string}\n::error file=.github/workflows/test-multiple-versions.yml,line=39,col=9,endLine=39,endColumn=12,title=rasp actionlint/shellcheck::shellcheck reported issue in this script: SC2086:info:1:19: Double quote to prevent globbing and word splitting\n::error file=.github/workflows/test-multiple-versions.yml,line=39,col=9,endLine=39,endColumn=12,title=rasp actionlint/shellcheck::shellcheck reported issue in this script: SC2086:info:1:40: Double quote to prevent globbing and word splitting\n::error file=.github/workflows/test-old-typescript.yml,line=66,col=9,endLine=66,endColumn=12,title=rasp actionlint/shellcheck::shellcheck reported issue in this script: SC2086:info:1:24: Double quote to prevent globbing and word splitting\n.github/workflows/test-multiple-versions.yml\n     38:44  error  property \"devtools-skip\" is not defined in object type {react: string}  actionlint/expression\n         \u2502  - name: Test ${{ matrix.react }} ${{ matrix.devtools-skip }}\n         \u2502                                       ^^^^^^^^^^^^^^^^^^^\n      39:9  error  shellcheck reported issue in this script: SC2086:info:1:19: Double quote to prevent globbing and word splitting  actionlint/shellcheck\n         \u2502  run: |\n         \u2502  ^^^\n      39:9  error  shellcheck reported issue in this script: SC2086:info:1:40: Double quote to prevent globbing and word splitting  actionlint/shellcheck\n         \u2502  run: |\n         \u2502  ^^^\n\n.github/workflows/test-old-typescript.yml\n      66:9  error  shellcheck reported issue in this script: SC2086:info:1:24: Double quote to prevent globbing and word splitting  actionlint/shellcheck\n         \u2502  run: pnpm add -D typescript@$TS_VER\n         \u2502  ^^^\n\n\u2717 4 errors and 0 warnings in 2 files\nChecked 13 files in 101ms\n::warning file=examples/demo/src/components/Fireflies.jsx,line=34,endLine=34,col=7,endColumn=23,title=unicorn(no-new-array)::examples/demo/src/components/Fireflies.jsx:34:7: Do not use `new Array(singleArgument)`.\n::warning file=examples/demo/src/components/Fireflies.jsx,line=40,endLine=40,col=24,endColumn=37,title=unicorn(no-new-array)::examples/demo/src/components/Fireflies.jsx:40:24: Do not use `new Array(singleArgument)`.\n::warning file=src/middleware/persist.ts,line=152,endLine=152,col=3,endColumn=7,title=unicorn(no-thenable)::src/middleware/persist.ts:152:3: Do not add `then` to an object.\n::warning file=src/middleware/persist.ts,line=167,endLine=167,col=9,endColumn=13,title=unicorn(no-thenable)::src/middleware/persist.ts:167:9: Do not add `then` to an object.\n::warning file=tests/persistSync.test.tsx,line=182,endLine=182,col=17,endColumn=18,title=eslint(no-unused-vars)::tests/persistSync.test.tsx:182:17: Parameter '_' is declared but never used.\n::warning file=tests/persistPromiseLike.test.ts,line=19,endLine=19,col=5,endColumn=9,title=unicorn(no-thenable)::tests/persistPromiseLike.test.ts:19:5: Do not add `then` to an object.\n::warning file=tests/persistAsync.test.tsx,line=345,endLine=345,col=17,endColumn=18,title=eslint(no-unused-vars)::tests/persistAsync.test.tsx:345:17: Parameter '_' is declared but never used.\n\nFound 7 warnings and 0 errors.\nFinished in 16ms on 52 files with 96 rules using 4 threads.",
+     "stderr_tail": "",
+     "median_s": 0.1230332385,
+     "mean_s": 0.12283405570000001,
+     "stddev_s": 0.0052199193791030085,
      "runs": 10,
-     "prime_s": 0.09582873500000488
+     "prime_s": 0.12889675799999623
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.2047861980000008,
-    "rss_mb": 403.921875,
+    "probe_s": 1.808850198000016,
+    "rss_mb": 403.80078125,
     "stderr": "",
-    "median_s": 1.100310241,
-    "mean_s": 1.100329164,
-    "stddev_s": 0.03787715586909081,
+    "stdout_tail": "   96:63  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  188:17  error  '_set' is defined but never used          @typescript-eslint/no-unused-vars\n  195:52  error  '_set' is defined but never used          @typescript-eslint/no-unused-vars\n  739:32  error  '_username' is defined but never used     @typescript-eslint/no-unused-vars\n  739:43  error  '_password' is defined but never used     @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/pmndrs__zustand/tests/persistAsync.test.tsx\n  345:17  error  '_' is defined but never used             @typescript-eslint/no-unused-vars\n  345:28  error  '_value' is defined but never used        @typescript-eslint/no-unused-vars\n  541:53  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/pmndrs__zustand/tests/persistSync.test.tsx\n  182:17  error  '_' is defined but never used             @typescript-eslint/no-unused-vars\n  182:28  error  '_value' is defined but never used        @typescript-eslint/no-unused-vars\n  316:53  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/pmndrs__zustand/tests/shallow.test.tsx\n  175:47  error  The value assigned to 'prev' is not used in subsequent statements  no-useless-assignment\n\n$RASP_EVAL_CACHE/repos/pmndrs__zustand/tests/test-utils.ts\n  27:31  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/pmndrs__zustand/tests/types.test.tsx\n  72:5  error  '_getState' is defined but never used       @typescript-eslint/no-unused-vars\n  73:5  error  '_partialState' is defined but never used   @typescript-eslint/no-unused-vars\n  75:5  error  '_setState' is defined but never used       @typescript-eslint/no-unused-vars\n  76:5  error  '_state' is defined but never used          @typescript-eslint/no-unused-vars\n  77:5  error  '_stateListener' is defined but never used  @typescript-eslint/no-unused-vars\n  78:5  error  '_stateSelector' is defined but never used  @typescript-eslint/no-unused-vars\n  79:5  error  '_storeApi' is defined but never used       @typescript-eslint/no-unused-vars\n  80:5  error  '_subscribe' is defined but never used      @typescript-eslint/no-unused-vars\n  81:5  error  '_equalityFn' is defined but never used     @typescript-eslint/no-unused-vars\n  82:5  error  '_stateCreator' is defined but never used   @typescript-eslint/no-unused-vars\n  83:5  error  '_useBoundStore' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/pmndrs__zustand/tests/vanilla/basic.test.ts\n  111:6  error  '_set' is defined but never used  @typescript-eslint/no-unused-vars\n\n\u2716 138 problems (138 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 1.494895354,
+    "mean_s": 1.4878584816,
+    "stddev_s": 0.015941852352155086,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.04926975599999395,
-    "rss_mb": 108.703125,
+    "probe_s": 0.05599453499996798,
+    "rss_mb": 108.7421875,
     "stderr": "",
-    "median_s": 0.048521754,
-    "mean_s": 0.0489594131,
-    "stddev_s": 0.004064038179268318,
+    "median_s": 0.05832161400000001,
+    "mean_s": 0.05850964030000001,
+    "stddev_s": 0.0023380150562106235,
     "runs": 10
    }
   },
@@ -154,35 +166,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.036336715999993885,
-    "rss_mb": 37.2890625,
+    "probe_s": 0.04784976100000904,
+    "rss_mb": 27.41015625,
     "stderr": "",
-    "median_s": 0.0299385565,
-    "mean_s": 0.029906249399999994,
-    "stddev_s": 0.0005324493357872342,
+    "stdout_tail": "::error file=tests/persistAsync.test.tsx,line=149,col=43,endLine=149,endColumn=53,title=rasp typos::`Persistant` should be `Persistent`\n::error file=tests/persistAsync.test.tsx,line=862,col=43,endLine=862,endColumn=53,title=rasp typos::`Persistant` should be `Persistent`\n::error file=tests/types.test.tsx,line=199,col=34,endLine=199,endColumn=43,title=rasp typos::`Identfier` should be `Identifier`\nsrc/middleware/devtools.ts\n    106:25  error  `leafs` should be `leaves` (fixable)  typos\n         \u2502  // Allow overriding leafs\n         \u2502                      ^^^^^\n\nsrc/vanilla.ts\n      30:3  error  `Mis` should be `Miss`, `Mist`  typos\n         \u2502  Mis extends [StoreMutatorIdentifier, unknown][] = [],\n         \u2502  ^^^\n     34:37  error  `Mis` should be `Miss`, `Mist`  typos\n         \u2502  setState: Get<Mutate<StoreApi<T>, Mis>, 'setState', never>,\n         \u2502                                    ^^^\n     35:37  error  `Mis` should be `Miss`, `Mist`  typos\n         \u2502  getState: Get<Mutate<StoreApi<T>, Mis>, 'getState', never>,\n         \u2502                                    ^^^\n     36:30  error  `Mis` should be `Miss`, `Mist`  typos\n         \u2502  store: Mutate<StoreApi<T>, Mis>,\n         \u2502                             ^^^\n\ntests/persistAsync.test.tsx\n     11:13  error  `Persistant` should be `Persistent` (fixable)  typos\n         \u2502  const createPersistantStore = (initialValue: string | null) => {\n         \u2502              ^^^^^^^^^^\n    149:43  error  `Persistant` should be `Persistent` (fixable)  typos\n         \u2502  const { storage, setItemSpy } = createPersistantStore(null)\n         \u2502                                        ^^^^^^^^^^\n    862:43  error  `Persistant` should be `Persistent` (fixable)  typos\n         \u2502  const { storage, setItemSpy } = createPersistantStore(null)\n         \u2502                                        ^^^^^^^^^^\n\ntests/types.test.tsx\n    199:34  error  `Identfier` should be `Identifier` (fixable)  typos\n         \u2502  it('StateCreator<T, [StoreMutatorIdentfier, unknown][]> is StateCreator<T, []>', () => {\n         \u2502                                   ^^^^^^^^^\n\n\u2717 9 errors and 0 warnings in 4 files \u00b7 5 fixable with --fix\nChecked 101 files in 38ms",
+    "stderr_tail": "",
+    "median_s": 0.038750112,
+    "mean_s": 0.03875952430000001,
+    "stddev_s": 0.001199310380312976,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.025595717999998158,
-     "rss_mb": 35.65625,
+     "probe_s": 0.032804923000014696,
+     "rss_mb": 21.6015625,
      "stderr": "",
-     "median_s": 0.021727612,
-     "mean_s": 0.021826537700000002,
-     "stddev_s": 0.00035534026079896673,
+     "stdout_tail": "::error file=tests/persistAsync.test.tsx,line=149,col=43,endLine=149,endColumn=53,title=rasp typos::`Persistant` should be `Persistent`\n::error file=tests/persistAsync.test.tsx,line=862,col=43,endLine=862,endColumn=53,title=rasp typos::`Persistant` should be `Persistent`\n::error file=tests/types.test.tsx,line=199,col=34,endLine=199,endColumn=43,title=rasp typos::`Identfier` should be `Identifier`\nsrc/middleware/devtools.ts\n    106:25  error  `leafs` should be `leaves` (fixable)  typos\n         \u2502  // Allow overriding leafs\n         \u2502                      ^^^^^\n\nsrc/vanilla.ts\n      30:3  error  `Mis` should be `Miss`, `Mist`  typos\n         \u2502  Mis extends [StoreMutatorIdentifier, unknown][] = [],\n         \u2502  ^^^\n     34:37  error  `Mis` should be `Miss`, `Mist`  typos\n         \u2502  setState: Get<Mutate<StoreApi<T>, Mis>, 'setState', never>,\n         \u2502                                    ^^^\n     35:37  error  `Mis` should be `Miss`, `Mist`  typos\n         \u2502  getState: Get<Mutate<StoreApi<T>, Mis>, 'getState', never>,\n         \u2502                                    ^^^\n     36:30  error  `Mis` should be `Miss`, `Mist`  typos\n         \u2502  store: Mutate<StoreApi<T>, Mis>,\n         \u2502                             ^^^\n\ntests/persistAsync.test.tsx\n     11:13  error  `Persistant` should be `Persistent` (fixable)  typos\n         \u2502  const createPersistantStore = (initialValue: string | null) => {\n         \u2502              ^^^^^^^^^^\n    149:43  error  `Persistant` should be `Persistent` (fixable)  typos\n         \u2502  const { storage, setItemSpy } = createPersistantStore(null)\n         \u2502                                        ^^^^^^^^^^\n    862:43  error  `Persistant` should be `Persistent` (fixable)  typos\n         \u2502  const { storage, setItemSpy } = createPersistantStore(null)\n         \u2502                                        ^^^^^^^^^^\n\ntests/types.test.tsx\n    199:34  error  `Identfier` should be `Identifier` (fixable)  typos\n         \u2502  it('StateCreator<T, [StoreMutatorIdentfier, unknown][]> is StateCreator<T, []>', () => {\n         \u2502                                   ^^^^^^^^^\n\n\u2717 9 errors and 0 warnings in 4 files \u00b7 5 fixable with --fix\nChecked 101 files in 25ms",
+     "stderr_tail": "",
+     "median_s": 0.028074802000000003,
+     "mean_s": 0.028095473599999997,
+     "stddev_s": 0.00028454289598746574,
      "runs": 10,
-     "prime_s": 0.03535247500000338
+     "prime_s": 0.04772879099999727
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.03409561899999858,
-    "rss_mb": 20.0,
+    "probe_s": 0.041803340999990724,
+    "rss_mb": 19.875,
     "stderr": "",
-    "median_s": 0.027201014000000003,
-    "mean_s": 0.027448115000000002,
-    "stddev_s": 0.001451738296152581,
+    "stdout_tail": "error: `Identfier` should be `Identifier`\n    \u256d\u25b8 ./tests/types.test.tsx:199:34\n    \u2502\n199 \u2502 it('StateCreator<T, [StoreMutatorIdentfier, unknown][]> is StateCreator<T, []>', () => {\n    \u2570\u2574                                 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `Mis` should be `Miss`, `Mist`\n   \u256d\u25b8 ./src/vanilla.ts:30:3\n   \u2502\n30 \u2502   Mis extends [StoreMutatorIdentifier, unknown][] = [],\n   \u2570\u2574  \u2501\u2501\u2501\nerror: `Mis` should be `Miss`, `Mist`\n   \u256d\u25b8 ./src/vanilla.ts:34:37\n   \u2502\n34 \u2502   setState: Get<Mutate<StoreApi<T>, Mis>, 'setState', never>,\n   \u2570\u2574                                    \u2501\u2501\u2501\nerror: `Mis` should be `Miss`, `Mist`\n   \u256d\u25b8 ./src/vanilla.ts:35:37\n   \u2502\n35 \u2502   getState: Get<Mutate<StoreApi<T>, Mis>, 'getState', never>,\n   \u2570\u2574                                    \u2501\u2501\u2501\nerror: `Mis` should be `Miss`, `Mist`\n   \u256d\u25b8 ./src/vanilla.ts:36:30\n   \u2502\n36 \u2502   store: Mutate<StoreApi<T>, Mis>,\n   \u2570\u2574                             \u2501\u2501\u2501\nerror: `Persistant` should be `Persistent`\n   \u256d\u25b8 ./tests/persistAsync.test.tsx:11:13\n   \u2502\n11 \u2502 const createPersistantStore = (initialValue: string | null) => {\n   \u2570\u2574            \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `Persistant` should be `Persistent`\n    \u256d\u25b8 ./tests/persistAsync.test.tsx:149:43\n    \u2502\n149 \u2502     const { storage, setItemSpy } = createPersistantStore(null)\n    \u2570\u2574                                          \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `Persistant` should be `Persistent`\n    \u256d\u25b8 ./tests/persistAsync.test.tsx:862:43\n    \u2502\n862 \u2502     const { storage, setItemSpy } = createPersistantStore(null)\n    \u2570\u2574                                          \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.036834572,
+    "mean_s": 0.036863168,
+    "stddev_s": 0.0004512757547270232,
     "runs": 10
    }
   },
@@ -190,23 +208,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.012396599999995317,
-    "rss_mb": 25.07421875,
+    "probe_s": 0.009962715000028766,
+    "rss_mb": 11.60546875,
     "stderr": "",
-    "median_s": 0.008448830000000001,
-    "mean_s": 0.0085370559,
-    "stddev_s": 0.0003508568907430461,
+    "median_s": 0.005542991000000001,
+    "mean_s": 0.005846872,
+    "stddev_s": 0.0005228459207370117,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.008317317999996021,
-    "rss_mb": 5.5703125,
+    "probe_s": 0.009943566999993436,
+    "rss_mb": 5.6953125,
     "stderr": "",
-    "median_s": 0.004296765500000001,
-    "mean_s": 0.0044333065,
-    "stddev_s": 0.00033999732782095363,
+    "median_s": 0.006417348000000001,
+    "mean_s": 0.006237569500000001,
+    "stddev_s": 0.0004696955342541354,
     "runs": 10
    }
   },
@@ -214,23 +232,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01255201099999681,
-    "rss_mb": 27.05859375,
+    "probe_s": 0.009976235000010547,
+    "rss_mb": 12.98046875,
     "stderr": "",
-    "median_s": 0.008480908,
-    "mean_s": 0.008596499500000002,
-    "stddev_s": 0.00041012875847476916,
+    "median_s": 0.005361269,
+    "mean_s": 0.0055719004,
+    "stddev_s": 0.00044539636044868325,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.007696983000002433,
-    "rss_mb": 4.6953125,
+    "probe_s": 0.008878031000051578,
+    "rss_mb": 4.5703125,
     "stderr": "",
-    "median_s": 0.0029942055000000004,
-    "mean_s": 0.0032271475000000003,
-    "stddev_s": 0.0004116928208121654,
+    "median_s": 0.004785696000000001,
+    "mean_s": 0.004887138800000001,
+    "stddev_s": 0.0003609560392149345,
     "runs": 10
    }
   },
@@ -238,26 +256,147 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.013529612000006352,
-    "rss_mb": 30.19921875,
+    "probe_s": 0.011996663000047647,
+    "rss_mb": 16.53515625,
     "stderr": "",
-    "median_s": 0.0095984515,
-    "mean_s": 0.009626942400000001,
-    "stddev_s": 0.00016240277341994172,
+    "median_s": 0.0069156815000000005,
+    "mean_s": 0.0069816192,
+    "stddev_s": 0.0002809720685144502,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.008633941999995898,
-    "rss_mb": 7.125,
+    "probe_s": 0.011868493999998009,
+    "rss_mb": 7.1640625,
     "stderr": "",
-    "median_s": 0.004597767500000001,
-    "mean_s": 0.0045806938,
-    "stddev_s": 7.94845716137555e-05,
+    "median_s": 0.0076986350000000005,
+    "mean_s": 0.0077638044,
+    "stddev_s": 0.00019117694203840444,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.03318935599997985,
+    "rss_mb": 33.9453125,
+    "stderr": "",
+    "stdout_tail": "would reformat .github/FUNDING.yml  +2 -1\n\u2717 1 file needs formatting\nScanned 82 files in 14ms",
+    "stderr_tail": "",
+    "median_s": 0.028301541,
+    "mean_s": 0.0287628447,
+    "stddev_s": 0.0016580757175801407,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 1.7483421640000074,
+    "rss_mb": 340.5703125,
+    "stderr": "",
+    "median_s": 1.7503559929999999,
+    "mean_s": 1.74716718,
+    "stddev_s": 0.011846479024225677,
+    "runs": 5
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.03231407099997341,
+    "rss_mb": 33.5703125,
+    "stderr": "",
+    "stdout_tail": "would reformat .github/FUNDING.yml  +2 -1\n\u2717 1 file needs formatting\nScanned 80 files in 14ms",
+    "stderr_tail": "",
+    "median_s": 0.02773457,
+    "mean_s": 0.027877298300000002,
+    "stddev_s": 0.0014527890624330582,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.13848687399996606,
+    "rss_mb": 49.16796875,
+    "stderr": "e\":\u00b7[\"node_modules\",\u00b7\"dist\"]\n    25 25 \u2502   }\n    26 26 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 53.\nChecked 80 files in 37ms. No fixes applied.\nFound 73 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    21    \u2502 - \u00b7\u00b7\u00b7\u00b7}\n    22    \u2502 - \u00b7\u00b7},\n    23    \u2502 - \u00b7\u00b7\"include\":\u00b7[\"src/**/*\",\u00b7\"tests/**/*\"],\n    24    \u2502 - \u00b7\u00b7\"exclude\":\u00b7[\"node_modules\",\u00b7\"dist\"]\n        2 \u2502 + \u2192 \"compilerOptions\":\u00b7{\n        3 \u2502 + \u2192 \u2192 \"target\":\u00b7\"esnext\",\n        4 \u2502 + \u2192 \u2192 \"strict\":\u00b7true,\n        5 \u2502 + \u2192 \u2192 \"jsx\":\u00b7\"react-jsx\",\n        6 \u2502 + \u2192 \u2192 \"esModuleInterop\":\u00b7true,\n        7 \u2502 + \u2192 \u2192 \"module\":\u00b7\"esnext\",\n        8 \u2502 + \u2192 \u2192 \"moduleResolution\":\u00b7\"bundler\",\n        9 \u2502 + \u2192 \u2192 \"skipLibCheck\":\u00b7true\u00b7/*\u00b7FIXME\u00b7remove\u00b7this\u00b7once\u00b7redux-devtools/extension\u00b7fixes\u00b7it\u00b7*/,\n       10 \u2502 + \u2192 \u2192 \"allowImportingTsExtensions\":\u00b7true,\n       11 \u2502 + \u2192 \u2192 \"noUncheckedIndexedAccess\":\u00b7true,\n       12 \u2502 + \u2192 \u2192 \"exactOptionalPropertyTypes\":\u00b7true,\n       13 \u2502 + \u2192 \u2192 \"verbatimModuleSyntax\":\u00b7true,\n       14 \u2502 + \u2192 \u2192 \"declaration\":\u00b7true,\n       15 \u2502 + \u2192 \u2192 \"isolatedDeclarations\":\u00b7true,\n       16 \u2502 + \u2192 \u2192 \"types\":\u00b7[\"@testing-library/jest-dom/vitest\"],\n       17 \u2502 + \u2192 \u2192 \"noEmit\":\u00b7true,\n       18 \u2502 + \u2192 \u2192 \"paths\":\u00b7{\n       19 \u2502 + \u2192 \u2192 \u2192 \"zustand\":\u00b7[\"./src/index.ts\"],\n       20 \u2502 + \u2192 \u2192 \u2192 \"zustand/*\":\u00b7[\"./src/*.ts\"]\n       21 \u2502 + \u2192 \u2192 }\n       22 \u2502 + \u2192 },\n       23 \u2502 + \u2192 \"include\":\u00b7[\"src/**/*\",\u00b7\"tests/**/*\"],\n       24 \u2502 + \u2192 \"exclude\":\u00b7[\"node_modules\",\u00b7\"dist\"]\n    25 25 \u2502   }\n    26 26 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 53.\nChecked 80 files in 37ms. No fixes applied.\nFound 73 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.118408706,
+    "mean_s": 0.1185629778,
+    "stddev_s": 0.001270757646971006,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.029661846999999852,
+    "rss_mb": 27.828125,
+    "stderr": "",
+    "median_s": 0.026197658,
+    "mean_s": 0.0262412123,
+    "stddev_s": 0.0011432621345351158,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.4494459370000072,
+    "rss_mb": 394.17578125,
+    "stderr": "",
+    "stdout_tail": "   96:63  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  188:17  error  '_set' is defined but never used          @typescript-eslint/no-unused-vars\n  195:52  error  '_set' is defined but never used          @typescript-eslint/no-unused-vars\n  739:32  error  '_username' is defined but never used     @typescript-eslint/no-unused-vars\n  739:43  error  '_password' is defined but never used     @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/pmndrs__zustand/tests/persistAsync.test.tsx\n  345:17  error  '_' is defined but never used             @typescript-eslint/no-unused-vars\n  345:28  error  '_value' is defined but never used        @typescript-eslint/no-unused-vars\n  541:53  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/pmndrs__zustand/tests/persistSync.test.tsx\n  182:17  error  '_' is defined but never used             @typescript-eslint/no-unused-vars\n  182:28  error  '_value' is defined but never used        @typescript-eslint/no-unused-vars\n  316:53  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/pmndrs__zustand/tests/shallow.test.tsx\n  175:47  error  The value assigned to 'prev' is not used in subsequent statements  no-useless-assignment\n\n$RASP_EVAL_CACHE/repos/pmndrs__zustand/tests/test-utils.ts\n  27:31  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/pmndrs__zustand/tests/types.test.tsx\n  72:5  error  '_getState' is defined but never used       @typescript-eslint/no-unused-vars\n  73:5  error  '_partialState' is defined but never used   @typescript-eslint/no-unused-vars\n  75:5  error  '_setState' is defined but never used       @typescript-eslint/no-unused-vars\n  76:5  error  '_state' is defined but never used          @typescript-eslint/no-unused-vars\n  77:5  error  '_stateListener' is defined but never used  @typescript-eslint/no-unused-vars\n  78:5  error  '_stateSelector' is defined but never used  @typescript-eslint/no-unused-vars\n  79:5  error  '_storeApi' is defined but never used       @typescript-eslint/no-unused-vars\n  80:5  error  '_subscribe' is defined but never used      @typescript-eslint/no-unused-vars\n  81:5  error  '_equalityFn' is defined but never used     @typescript-eslint/no-unused-vars\n  82:5  error  '_stateCreator' is defined but never used   @typescript-eslint/no-unused-vars\n  83:5  error  '_useBoundStore' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/pmndrs__zustand/tests/vanilla/basic.test.ts\n  111:6  error  '_set' is defined but never used  @typescript-eslint/no-unused-vars\n\n\u2716 138 problems (138 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 1.463920027,
+    "mean_s": 1.4701528568,
+    "stddev_s": 0.041635036205168216,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.029636041000003388,
+    "rss_mb": 28.015625,
+    "stderr": "",
+    "median_s": 0.026919428000000002,
+    "mean_s": 0.027198125000000007,
+    "stddev_s": 0.0013892418761046932,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0615975960000128,
+    "rss_mb": 108.87890625,
+    "stderr": "",
+    "median_s": 0.058059623000000005,
+    "mean_s": 0.058586543000000005,
+    "stddev_s": 0.003069478081319,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 82,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 80,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 44,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 52,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

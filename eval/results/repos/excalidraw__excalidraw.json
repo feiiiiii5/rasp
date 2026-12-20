@@ -29,11 +29,11 @@
    "excalidraw-app/package.json [prettier]"
   ],
   "eslint": [
-   ".eslintignore",
    ".eslintrc.json",
+   ".eslintignore",
+   "packages/element/.eslintrc.json",
    "packages/common/.eslintrc.json",
-   "packages/history/.eslintrc.json",
-   "packages/element/.eslintrc.json"
+   "packages/history/.eslintrc.json"
   ]
  },
  "commands": {
@@ -41,62 +41,83 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.07994333300000278,
-    "rss_mb": 37.51953125,
+    "probe_s": 0.10509610399998337,
+    "rss_mb": 23.3046875,
     "stderr": "",
-    "median_s": 0.050415798500000004,
-    "mean_s": 0.051087374200000014,
-    "stddev_s": 0.0019045790014320632,
+    "stdout_tail": "    376:67  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * time between frames only moves in whole frames; a frame's work \u2014 from its\n         \u2502                                                                   ^\n    379:14  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * and paint \u2014 shows every millisecond.\n         \u2502              ^\n    433:24  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * The mean frame work \u2014 the interaction's main-thread work spread over its\n         \u2502                        ^\n    434:55  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * frames, so a slower part of it shows however short \u2014 its 95th percentile,\n         \u2502                                                       ^\n    643:43  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * Builds a checkout's app for production \u2014 as Vercel does (`build:app`),\n         \u2502                                           ^\n    644:18  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * minus linting \u2014 and serves it with `vite preview`: its url, and how to stop\n         \u2502                  ^\n    734:66  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * samples' ranks are this far apart if the builds didn't differ \u2014 no\n         \u2502                                                                  ^\n    907:10  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  ? \"\u2014\"\n         \u2502     ^\n\nscripts/stats/post.mjs\n      4:28  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * Posts a performance run \u2014 a commit's build and the commit before's, measured\n         \u2502                            ^\n      5:72  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * side by side (`perf.mjs --compare --base <commit> --out perf.json`) \u2014 or a\n         \u2502                                                                        ^\n\nvitest.config.mts\n     26:53  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // don't list skipped tests in the failure tree \u2014 keeps output readable\n         \u2502                                                  ^\n\n\u2717 315 errors and 819 warnings in 199 files \u00b7 1129 fixable with --fix\nChecked 1,469 files in 83ms",
+    "stderr_tail": "",
+    "median_s": 0.09414567000000001,
+    "mean_s": 0.09378232350000001,
+    "stddev_s": 0.002511063015482455,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.02666554099999985,
-     "rss_mb": 36.24609375,
+     "probe_s": 0.020975107999959164,
+     "rss_mb": 17.89453125,
      "stderr": "",
-     "median_s": 0.022567452,
-     "mean_s": 0.022759507200000004,
-     "stddev_s": 0.00046243761523493966,
+     "stdout_tail": "    376:67  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * time between frames only moves in whole frames; a frame's work \u2014 from its\n         \u2502                                                                   ^\n    379:14  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * and paint \u2014 shows every millisecond.\n         \u2502              ^\n    433:24  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * The mean frame work \u2014 the interaction's main-thread work spread over its\n         \u2502                        ^\n    434:55  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * frames, so a slower part of it shows however short \u2014 its 95th percentile,\n         \u2502                                                       ^\n    643:43  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * Builds a checkout's app for production \u2014 as Vercel does (`build:app`),\n         \u2502                                           ^\n    644:18  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * minus linting \u2014 and serves it with `vite preview`: its url, and how to stop\n         \u2502                  ^\n    734:66  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * samples' ranks are this far apart if the builds didn't differ \u2014 no\n         \u2502                                                                  ^\n    907:10  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  ? \"\u2014\"\n         \u2502     ^\n\nscripts/stats/post.mjs\n      4:28  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * Posts a performance run \u2014 a commit's build and the commit before's, measured\n         \u2502                            ^\n      5:72  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * side by side (`perf.mjs --compare --base <commit> --out perf.json`) \u2014 or a\n         \u2502                                                                        ^\n\nvitest.config.mts\n     26:53  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // don't list skipped tests in the failure tree \u2014 keeps output readable\n         \u2502                                                  ^\n\n\u2717 315 errors and 819 warnings in 199 files \u00b7 1129 fixable with --fix\nChecked 1,469 files in 9ms",
+     "stderr_tail": "",
+     "median_s": 0.0156971165,
+     "mean_s": 0.015781045599999998,
+     "stddev_s": 0.0004910100726697527,
      "runs": 10,
-     "prime_s": 0.06412844900000891
+     "prime_s": 0.08180322700002307
     }
    }
   },
   "fmt": {
    "rasp": {
-    "exit": 2,
-    "status": "error",
-    "probe_s": 0.09536588999999651,
-    "rss_mb": 47.6171875,
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.15788520899997138,
+    "rss_mb": 53.2734375,
     "stderr": "",
-    "median_s": null,
+    "stdout_tail": "would reformat packages/excalidraw/scene/export.ts  +4 -4\nwould reformat packages/excalidraw/scene/types.ts  +1 -5\nwould reformat packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts  +18 -10\nwould reformat packages/excalidraw/subset/woff2/woff2-bindings.ts  +9 -11\nwould reformat packages/excalidraw/subset/woff2/woff2-wasm.ts  +18 -10\nwould reformat packages/excalidraw/tests/clipboard.test.tsx  +2 -2\nwould reformat packages/excalidraw/tests/colorTargets.test.ts  +1 -1\nwould reformat packages/excalidraw/tests/crossDocument.test.tsx  +1 -2\nwould reformat packages/excalidraw/tests/data/restore.test.ts  +3 -6\nwould reformat packages/excalidraw/tests/element/binding.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/element/bounds.test.ts  +1 -1\nwould reformat packages/excalidraw/tests/element/bucketFill.test.ts  +12 -10\nwould reformat packages/excalidraw/tests/element/collision.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/element/dragElements.test.ts  +2 -3\nwould reformat packages/excalidraw/tests/element/flowchart.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/element/textElement.test.ts  +2 -2\nwould reformat packages/excalidraw/tests/googleFonts.test.ts  +2 -2\nwould reformat packages/excalidraw/tests/helpers/api.ts  +94 -67\nwould reformat packages/excalidraw/tests/helpers/ui.ts  +10 -10\nwould reformat packages/excalidraw/tests/laser.test.tsx  +3 -1\nwould reformat packages/excalidraw/tests/lasso.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/remoteCursors.test.ts  +1 -1\nwould reformat packages/excalidraw/tests/renderCaches.test.ts  +2 -3\nwould reformat packages/excalidraw/tests/scrollConstraints.test.tsx  +2 -2\nwould reformat packages/excalidraw/tests/selection.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/test-utils.ts  +17 -14\nwould reformat packages/excalidraw/tests/tool.test.tsx  +1 -1\nwould reformat packages/excalidraw/types.ts  +2 -9\nwould reformat packages/excalidraw/wysiwyg/textWysiwyg.test.tsx  +3 -3\nwould reformat packages/excalidraw/wysiwyg/textWysiwyg.tsx  +7 -6\nwould reformat packages/history/src/delta.ts  +7 -9\nwould reformat packages/history/src/store.ts  +4 -7\nwould reformat public/404.html  +18 -10\nwould reformat scripts/buildWasm.js  +3 -8\nwould reformat scripts/release.js  +3 -3\nwould reformat scripts/stats/bundle-stats-plugin.mts  +6 -6\nwould reformat scripts/stats/perf.mjs  +8 -8\nwould reformat setupTests.ts  +4 -3\n\u2717 169 files need formatting\nScanned 1,080 files in 135ms",
+    "stderr_tail": "",
+    "median_s": 0.15404185450000002,
+    "mean_s": 0.15395807160000002,
+    "stddev_s": 0.001394221115544856,
+    "runs": 10,
     "repeat": {
-     "exit": 2,
-     "status": "error",
-     "probe_s": 0.09749901899999713,
-     "rss_mb": 47.5234375,
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.10586843400000134,
+     "rss_mb": 52.03515625,
      "stderr": "",
-     "median_s": null,
-     "prime_s": 0.09513688500000228
+     "stdout_tail": "would reformat packages/excalidraw/scene/export.ts  +4 -4\nwould reformat packages/excalidraw/scene/types.ts  +1 -5\nwould reformat packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts  +18 -10\nwould reformat packages/excalidraw/subset/woff2/woff2-bindings.ts  +9 -11\nwould reformat packages/excalidraw/subset/woff2/woff2-wasm.ts  +18 -10\nwould reformat packages/excalidraw/tests/clipboard.test.tsx  +2 -2\nwould reformat packages/excalidraw/tests/colorTargets.test.ts  +1 -1\nwould reformat packages/excalidraw/tests/crossDocument.test.tsx  +1 -2\nwould reformat packages/excalidraw/tests/data/restore.test.ts  +3 -6\nwould reformat packages/excalidraw/tests/element/binding.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/element/bounds.test.ts  +1 -1\nwould reformat packages/excalidraw/tests/element/bucketFill.test.ts  +12 -10\nwould reformat packages/excalidraw/tests/element/collision.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/element/dragElements.test.ts  +2 -3\nwould reformat packages/excalidraw/tests/element/flowchart.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/element/textElement.test.ts  +2 -2\nwould reformat packages/excalidraw/tests/googleFonts.test.ts  +2 -2\nwould reformat packages/excalidraw/tests/helpers/api.ts  +94 -67\nwould reformat packages/excalidraw/tests/helpers/ui.ts  +10 -10\nwould reformat packages/excalidraw/tests/laser.test.tsx  +3 -1\nwould reformat packages/excalidraw/tests/lasso.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/remoteCursors.test.ts  +1 -1\nwould reformat packages/excalidraw/tests/renderCaches.test.ts  +2 -3\nwould reformat packages/excalidraw/tests/scrollConstraints.test.tsx  +2 -2\nwould reformat packages/excalidraw/tests/selection.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/test-utils.ts  +17 -14\nwould reformat packages/excalidraw/tests/tool.test.tsx  +1 -1\nwould reformat packages/excalidraw/types.ts  +2 -9\nwould reformat packages/excalidraw/wysiwyg/textWysiwyg.test.tsx  +3 -3\nwould reformat packages/excalidraw/wysiwyg/textWysiwyg.tsx  +7 -6\nwould reformat packages/history/src/delta.ts  +7 -9\nwould reformat packages/history/src/store.ts  +4 -7\nwould reformat public/404.html  +18 -10\nwould reformat scripts/buildWasm.js  +3 -8\nwould reformat scripts/release.js  +3 -3\nwould reformat scripts/stats/bundle-stats-plugin.mts  +6 -6\nwould reformat scripts/stats/perf.mjs  +8 -8\nwould reformat setupTests.ts  +4 -3\n\u2717 169 files need formatting\nScanned 1,080 files in 83ms",
+     "stderr_tail": "",
+     "median_s": 0.09565951650000001,
+     "mean_s": 0.0951764007,
+     "stddev_s": 0.0022801981796717694,
+     "runs": 10,
+     "prime_s": 0.17381862899998168
     }
    },
    "prettier": {
-    "exit": 2,
-    "status": "error",
-    "probe_s": 0.09872415499999931,
-    "rss_mb": 67.33984375,
-    "stderr": "[\u001b[31merror\u001b[39m] Invalid configuration for file \"$RASP_EVAL_CACHE/repos/excalidraw__excalidraw/.codesandbox/Dockerfile\":\n[\u001b[31merror\u001b[39m] Cannot find package '@excalidraw/prettier-config' imported from $RASP_EVAL_CACHE/repos/excalidraw__excalidraw/package.json\n",
-    "median_s": null
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 13.902303225000026,
+    "rss_mb": 618.8125,
+    "stderr": "\u001b[33mwarn\u001b[39m] packages/history/src/store.ts\n[\u001b[33mwarn\u001b[39m] pnpm-lock.yaml\n[\u001b[33mwarn\u001b[39m] public/404.html\n[\u001b[33mwarn\u001b[39m] scripts/buildWasm.js\n[\u001b[33mwarn\u001b[39m] scripts/release.js\n[\u001b[33mwarn\u001b[39m] scripts/stats/bundle-stats-plugin.mts\n[\u001b[33mwarn\u001b[39m] scripts/stats/perf.mjs\n[\u001b[33mwarn\u001b[39m] setupTests.ts\n[\u001b[33mwarn\u001b[39m] Code style issues found in 191 files. Run Prettier with --write to fix.\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] packages/excalidraw/scene/export.ts\n[warn] packages/excalidraw/scene/types.ts\n[warn] packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts\n[warn] packages/excalidraw/subset/woff2/woff2-bindings.ts\n[warn] packages/excalidraw/subset/woff2/woff2-wasm.ts\n[warn] packages/excalidraw/tests/clipboard.test.tsx\n[warn] packages/excalidraw/tests/colorTargets.test.ts\n[warn] packages/excalidraw/tests/crossDocument.test.tsx\n[warn] packages/excalidraw/tests/data/restore.test.ts\n[warn] packages/excalidraw/tests/element/binding.test.tsx\n[warn] packages/excalidraw/tests/element/bounds.test.ts\n[warn] packages/excalidraw/tests/element/bucketFill.test.ts\n[warn] packages/excalidraw/tests/element/collision.test.tsx\n[warn] packages/excalidraw/tests/element/dragElements.test.ts\n[warn] packages/excalidraw/tests/element/flowchart.test.tsx\n[warn] packages/excalidraw/tests/element/textElement.test.ts\n[warn] packages/excalidraw/tests/googleFonts.test.ts\n[warn] packages/excalidraw/tests/helpers/api.ts\n[warn] packages/excalidraw/tests/helpers/ui.ts\n[warn] packages/excalidraw/tests/laser.test.tsx\n[warn] packages/excalidraw/tests/lasso.test.tsx\n[warn] packages/excalidraw/tests/remoteCursors.test.ts\n[warn] packages/excalidraw/tests/renderCaches.test.ts\n[warn] packages/excalidraw/tests/scrollConstraints.test.tsx\n[warn] packages/excalidraw/tests/selection.test.tsx\n[warn] packages/excalidraw/tests/test-utils.ts\n[warn] packages/excalidraw/tests/tool.test.tsx\n[warn] packages/excalidraw/types.ts\n[warn] packages/excalidraw/wysiwyg/textWysiwyg.test.tsx\n[warn] packages/excalidraw/wysiwyg/textWysiwyg.tsx\n[warn] packages/history/src/delta.ts\n[warn] packages/history/src/store.ts\n[warn] pnpm-lock.yaml\n[warn] public/404.html\n[warn] scripts/buildWasm.js\n[warn] scripts/release.js\n[warn] scripts/stats/bundle-stats-plugin.mts\n[warn] scripts/stats/perf.mjs\n[warn] setupTests.ts\n[warn] Code style issues found in 191 files. Run Prettier with --write to fix.",
+    "median_s": 13.902303225000026,
+    "mean_s": 13.902303225000026,
+    "stddev_s": null,
+    "runs": 1
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.4431913039999955,
-    "rss_mb": 169.62109375,
-    "stderr": "y\":\u00b7\"excalidraw-app/build\",\n  3 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1022.\nChecked 1075 files in 367ms. No fixes applied.\nFound 1040 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.422976709,
-    "mean_s": 0.42247720210000006,
-    "stddev_s": 0.00432236014409608,
+    "probe_s": 0.4412932149999733,
+    "rss_mb": 167.39453125,
+    "stderr": "y\":\u00b7\"excalidraw-app/build\",\n  3 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1022.\nChecked 1075 files in 379ms. No fixes applied.\nFound 1040 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "       48 \u2502 + \u2192 \u2192 \u2192 ]\n       49 \u2502 + \u2192 \u2192 }\n       50 \u2502 + \u2192 ],\n       51 \u2502 + \u2192 \"redirects\":\u00b7[\n       52 \u2502 + \u2192 \u2192 {\n       53 \u2502 + \u2192 \u2192 \u2192 \"source\":\u00b7\"/webex/:match*\",\n       54 \u2502 + \u2192 \u2192 \u2192 \"destination\":\u00b7\"https://for-webex.excalidraw.com\"\n       55 \u2502 + \u2192 \u2192 },\n       56 \u2502 + \u2192 \u2192 {\n       57 \u2502 + \u2192 \u2192 \u2192 \"source\":\u00b7\"/:path*\",\n       58 \u2502 + \u2192 \u2192 \u2192 \"has\":\u00b7[\n       59 \u2502 + \u2192 \u2192 \u2192 \u2192 {\n       60 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \"type\":\u00b7\"host\",\n       61 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \"value\":\u00b7\"vscode.excalidraw.com\"\n       62 \u2502 + \u2192 \u2192 \u2192 \u2192 }\n       63 \u2502 + \u2192 \u2192 \u2192 ],\n       64 \u2502 + \u2192 \u2192 \u2192 \"destination\":\u00b7\"https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor\"\n       65 \u2502 + \u2192 \u2192 }\n       66 \u2502 + \u2192 ],\n       67 \u2502 + \u2192 \"rewrites\":\u00b7[\n       68 \u2502 + \u2192 \u2192 {\n       69 \u2502 + \u2192 \u2192 \u2192 \"source\":\u00b7\"/excalidraw-plus-export\",\n       70 \u2502 + \u2192 \u2192 \u2192 \"destination\":\u00b7\"/index.html\"\n       71 \u2502 + \u2192 \u2192 }\n       72 \u2502 + \u2192 ],\n       73 \u2502 + \u2192 \"framework\":\u00b7null,\n       74 \u2502 + \u2192 \"buildCommand\":\u00b7\"yarn\u00b7build\",\n       75 \u2502 + \u2192 \"outputDirectory\":\u00b7\"excalidraw-app/build\",\n  3 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1022.\nChecked 1075 files in 379ms. No fixes applied.\nFound 1040 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.40849622750000003,
+    "mean_s": 0.40920826680000005,
+    "stddev_s": 0.002072600895773648,
     "runs": 10
    }
   },
@@ -104,46 +125,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.0819134850000012,
-    "rss_mb": 63.3203125,
+    "probe_s": 1.2179800819999969,
+    "rss_mb": 63.9765625,
     "stderr": "",
-    "median_s": 0.18433449100000002,
-    "mean_s": 0.18250320420000005,
-    "stddev_s": 0.0034145682505094498,
+    "stdout_tail": "::warning file=packages/excalidraw/tests/library.test.tsx,line=250,endLine=250,col=52,endColumn=80,title=eslint(no-unsafe-optional-chaining)::packages/excalidraw/tests/library.test.tsx:250:52: Unsafe usage of optional chaining\n::warning file=packages/excalidraw/components/LayerUI.tsx,line=1002,endLine=1002,col=5,endColumn=17,title=eslint(no-unused-vars)::packages/excalidraw/components/LayerUI.tsx:1002:5: Variable 'cursorButton' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/excalidraw/components/LayerUI.tsx,line=1003,endLine=1003,col=5,endColumn=12,title=eslint(no-unused-vars)::packages/excalidraw/components/LayerUI.tsx:1003:5: Variable 'scrollX' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/excalidraw/components/LayerUI.tsx,line=1004,endLine=1004,col=5,endColumn=12,title=eslint(no-unused-vars)::packages/excalidraw/components/LayerUI.tsx:1004:5: Variable 'scrollY' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/excalidraw/components/LayerUI.tsx,line=1005,endLine=1005,col=5,endColumn=9,title=eslint(no-unused-vars)::packages/excalidraw/components/LayerUI.tsx:1005:5: Variable 'zoom' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/excalidraw/components/LayerUI.tsx,line=1006,endLine=1006,col=5,endColumn=26,title=eslint(no-unused-vars)::packages/excalidraw/components/LayerUI.tsx:1006:5: Variable 'shouldCacheIgnoreZoom' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/excalidraw/components/LayerUI.tsx,line=1007,endLine=1007,col=5,endColumn=14,title=eslint(no-unused-vars)::packages/excalidraw/components/LayerUI.tsx:1007:5: Variable 'snapLines' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/excalidraw/components/LayerUI.tsx,line=1008,endLine=1008,col=5,endColumn=21,title=eslint(no-unused-vars)::packages/excalidraw/components/LayerUI.tsx:1008:5: Variable 'originSnapOffset' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/excalidraw/components/LayerUI.tsx,line=1009,endLine=1009,col=5,endColumn=21,title=eslint(no-unused-vars)::packages/excalidraw/components/LayerUI.tsx:1009:5: Variable 'suggestedBinding' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/excalidraw/components/LayerUI.tsx,line=1010,endLine=1010,col=5,endColumn=21,title=eslint(no-unused-vars)::packages/excalidraw/components/LayerUI.tsx:1010:5: Variable 'frameToHighlight' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/excalidraw/components/LayerUI.tsx,line=1011,endLine=1011,col=5,endColumn=24,title=eslint(no-unused-vars)::packages/excalidraw/components/LayerUI.tsx:1011:5: Variable 'elementsToHighlight' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/excalidraw/components/ColorPicker/keyboardNavHandlers.ts,line=146,endLine=146,col=3,endColumn=13,title=eslint(no-unused-vars)::packages/excalidraw/components/ColorPicker/keyboardNavHandlers.ts:146:3: Parameter 'updateData' is declared but never used. Unused parameters should \n::warning file=packages/excalidraw/components/ColorPicker/ColorPicker.tsx,line=241,endLine=241,col=22,endColumn=27,title=eslint(no-unused-vars)::packages/excalidraw/components/ColorPicker/ColorPicker.tsx:241:22: Parameter 'event' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/excalidraw/tests/flip.test.tsx,line=138,endLine=138,col=3,endColumn=13,title=eslint(no-unused-vars)::packages/excalidraw/tests/flip.test.tsx:138:3: Parameter 'extraProps' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/excalidraw/tests/flip.test.tsx,line=203,endLine=203,col=3,endColumn=16,title=eslint(no-unused-vars)::packages/excalidraw/tests/flip.test.tsx:203:3: Parameter 'toleranceInPx' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/excalidraw/components/Button.tsx,line=36,endLine=36,col=52,endColumn=57,title=eslint(no-unused-vars)::packages/excalidraw/components/Button.tsx:36:52: Parameter 'event' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/excalidraw/components/LibraryMenuItems.tsx,line=345,endLine=345,col=23,endColumn=28,title=eslint(no-unused-vars)::packages/excalidraw/components/LibraryMenuItems.tsx:345:23: Parameter 'event' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/excalidraw/tests/renderCaches.test.ts,line=506,endLine=506,col=13,endColumn=28,title=eslint(no-unused-vars)::packages/excalidraw/tests/renderCaches.test.ts:506:13: Variable 'fromNewerClient' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/excalidraw/components/icons.tsx,line=16,endLine=16,col=31,endColumn=36,title=eslint(no-unused-vars)::packages/excalidraw/components/icons.tsx:16:31: Parameter 'theme' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/excalidraw/components/icons.tsx,line=1797,endLine=1797,col=47,endColumn=52,title=eslint(no-unused-vars)::packages/excalidraw/components/icons.tsx:1797:47: Parameter 'theme' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/excalidraw/components/icons.tsx,line=1815,endLine=1815,col=50,endColumn=55,title=eslint(no-unused-vars)::packages/excalidraw/components/icons.tsx:1815:50: Parameter 'theme' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/excalidraw/components/icons.tsx,line=1833,endLine=1833,col=50,endColumn=55,title=eslint(no-unused-vars)::packages/excalidraw/components/icons.tsx:1833:50: Parameter 'theme' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/excalidraw/components/App.text.ts,line=262,endLine=262,col=9,endColumn=12,title=unicorn(no-useless-spread)::packages/excalidraw/components/App.text.ts:262:9: Using a spread operator here creates a new array unnecessarily.\n::warning file=packages/excalidraw/data/index.ts,line=173,endLine=173,col=16,endColumn=17,title=eslint(no-unused-vars)::packages/excalidraw/data/index.ts:173:16: Catch parameter 'e' is caught but never used.\n::warning file=packages/excalidraw/tests/data/reconcile.test.ts,line=89,endLine=89,col=14,endColumn=17,title=unicorn(no-useless-spread)::packages/excalidraw/tests/data/reconcile.test.ts:89:14: `Set` accepts an iterable, so it's unnecessary to convert the iterable to an array.\n::warning file=packages/excalidraw/data/blob.ts,line=435,endLine=435,col=12,endColumn=17,title=eslint(no-unused-vars)::packages/excalidraw/data/blob.ts:435:12: Catch parameter 'error' is caught but never used.\n::warning file=packages/excalidraw/data/blob.ts,line=100,endLine=100,col=14,endColumn=27,title=unicorn(prefer-string-starts-ends-with)::packages/excalidraw/data/blob.ts:100:14: Prefer String#endsWith over a regex with a dollar sign.\n::warning file=packages/excalidraw/data/blob.ts,line=104,endLine=104,col=14,endColumn=27,title=unicorn(prefer-string-starts-ends-with)::packages/excalidraw/data/blob.ts:104:14: Prefer String#endsWith over a regex with a dollar sign.\n::warning file=packages/excalidraw/data/blob.ts,line=106,endLine=106,col=14,endColumn=37,title=unicorn(prefer-string-starts-ends-with)::packages/excalidraw/data/blob.ts:106:14: Prefer String#endsWith over a regex with a dollar sign.\n::warning file=packages/excalidraw/data/blob.ts,line=246,endLine=246,col=22,endColumn=27,title=eslint(no-async-promise-executor)::packages/excalidraw/data/blob.ts:246:22: Promise executor functions should not be `async`.\n::warning file=packages/excalidraw/tests/data/restore.test.ts,line=1681,endLine=1681,col=15,endColumn=22,title=eslint(no-unused-vars)::packages/excalidraw/tests/data/restore.test.ts:1681:15: Variable 'created' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/excalidraw/data/library.ts,line=278,endLine=278,col=16,endColumn=21,title=eslint(no-unused-vars)::packages/excalidraw/data/library.ts:278:16: Catch parameter 'error' is caught but never used.\n::warning file=packages/excalidraw/data/library.ts,line=269,endLine=269,col=24,endColumn=29,title=eslint(no-async-promise-executor)::packages/excalidraw/data/library.ts:269:24: Promise executor functions should not be `async`.\n::warning file=packages/excalidraw/data/library.ts,line=307,endLine=307,col=40,endColumn=45,title=eslint(no-async-promise-executor)::packages/excalidraw/data/library.ts:307:40: Promise executor functions should not be `async`.\n::warning file=packages/excalidraw/data/library.ts,line=369,endLine=369,col=44,endColumn=49,title=eslint(no-async-promise-executor)::packages/excalidraw/data/library.ts:369:44: Promise executor functions should not be `async`.\n::warning file=packages/excalidraw/data/library.ts,line=554,endLine=554,col=33,endColumn=38,title=eslint(no-async-promise-executor)::packages/excalidraw/data/library.ts:554:33: Promise executor functions should not be `async`.\n::warning file=packages/excalidraw/data/library.ts,line=725,endLine=725,col=48,endColumn=53,title=eslint(no-async-promise-executor)::packages/excalidraw/data/library.ts:725:48: Promise executor functions should not be `async`.\n\nFound 267 warnings and 0 errors.\nFinished in 58ms on 848 files with 96 rules using 4 threads.",
+    "stderr_tail": "",
+    "median_s": 0.17554539900000002,
+    "mean_s": 0.17574461680000003,
+    "stddev_s": 0.002795501619270715,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.18538853900000163,
-     "rss_mb": 63.8671875,
+     "probe_s": 0.1751742489999515,
+     "rss_mb": 63.859375,
      "stderr": "",
-     "median_s": 0.18489283,
-     "mean_s": 0.18758758840000003,
-     "stddev_s": 0.009371208964707068,
+     "stdout_tail": "::warning file=packages/history/src/delta.ts,line=509,endLine=509,col=7,endColumn=28,title=eslint(no-unused-vars)::packages/history/src/delta.ts:509:7: Variable 'selectedLinearElement' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/history/src/delta.ts,line=510,endLine=510,col=7,endColumn=24,title=eslint(no-unused-vars)::packages/history/src/delta.ts:510:7: Variable 'croppingElementId' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/history/src/delta.ts,line=511,endLine=511,col=7,endColumn=28,title=eslint(no-unused-vars)::packages/history/src/delta.ts:511:7: Variable 'lockedMultiSelections' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/history/src/delta.ts,line=512,endLine=512,col=7,endColumn=21,title=eslint(no-unused-vars)::packages/history/src/delta.ts:512:7: Variable 'activeLockedId' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/history/src/delta.ts,line=526,endLine=526,col=13,endColumn=17,title=eslint(no-unused-vars)::packages/history/src/delta.ts:526:13: Variable 'name' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/history/src/delta.ts,line=526,endLine=526,col=19,endColumn=38,title=eslint(no-unused-vars)::packages/history/src/delta.ts:526:19: Variable 'viewBackgroundColor' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/history/src/delta.ts,line=549,endLine=549,col=10,endColumn=11,title=eslint(no-unused-vars)::packages/history/src/delta.ts:549:10: Parameter '_' is declared but never used.\n::warning file=packages/history/src/delta.ts,line=1527,endLine=1527,col=9,endColumn=10,title=eslint(no-unused-vars)::packages/history/src/delta.ts:1527:9: Parameter '_' is declared but never used.\n::warning file=packages/history/src/delta.ts,line=1828,endLine=1828,col=13,endColumn=15,title=eslint(no-unused-vars)::packages/history/src/delta.ts:1828:13: Variable 'id' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/history/src/delta.ts,line=1828,endLine=1828,col=17,endColumn=24,title=eslint(no-unused-vars)::packages/history/src/delta.ts:1828:17: Variable 'updated' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/history/src/delta.ts,line=571,endLine=571,col=7,endColumn=34,title=eslint(no-unsafe-finally)::packages/history/src/delta.ts:571:7: Unsafe `finally` block.\n::warning file=packages/history/src/delta.ts,line=1643,endLine=1643,col=7,endColumn=27,title=eslint(no-unsafe-finally)::packages/history/src/delta.ts:1643:7: Unsafe `finally` block.\n::warning file=packages/history/src/delta.ts,line=1821,endLine=1821,col=7,endColumn=34,title=eslint(no-unsafe-finally)::packages/history/src/delta.ts:1821:7: Unsafe `finally` block.\n::warning file=packages/element/src/embeddable.ts,line=72,endLine=72,col=12,endColumn=17,title=eslint(no-unused-vars)::packages/element/src/embeddable.ts:72:12: Catch parameter 'error' is caught but never used.\n::warning file=packages/element/src/embeddable.ts,line=134,endLine=134,col=12,endColumn=17,title=eslint(no-unused-vars)::packages/element/src/embeddable.ts:134:12: Catch parameter 'error' is caught but never used.\n::warning file=packages/element/src/embeddable.ts,line=502,endLine=502,col=12,endColumn=17,title=eslint(no-unused-vars)::packages/element/src/embeddable.ts:502:12: Catch parameter 'error' is caught but never used.\n::warning file=packages/element/src/elementLink.ts,line=14,endLine=14,col=3,endColumn=7,title=eslint(no-unused-vars)::packages/element/src/elementLink.ts:14:3: Parameter 'type' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/element/src/elementLink.ts,line=88,endLine=88,col=12,endColumn=17,title=eslint(no-unused-vars)::packages/element/src/elementLink.ts:88:12: Catch parameter 'error' is caught but never used.\n::warning file=packages/history/global.d.ts,line=2,endLine=2,col=1,endColumn=48,title=typescript(triple-slash-reference)::packages/history/global.d.ts:2:1: Do not use a triple slash reference for ../element/global.d.ts, use `import` style instead.\n::warning file=setupTests.ts,line=104,endLine=104,col=13,endColumn=19,title=eslint(no-unused-private-class-members)::setupTests.ts:104:13: 'family' is defined but never used.\n::warning file=setupTests.ts,line=105,endLine=105,col=13,endColumn=19,title=eslint(no-unused-private-class-members)::setupTests.ts:105:13: 'source' is defined but never used.\n::warning file=setupTests.ts,line=106,endLine=106,col=13,endColumn=24,title=eslint(no-unused-private-class-members)::setupTests.ts:106:13: 'descriptors' is defined but never used.\n::warning file=setupTests.ts,line=107,endLine=107,col=13,endColumn=19,title=eslint(no-unused-private-class-members)::setupTests.ts:107:13: 'status' is defined but never used.\n::warning file=setupTests.ts,line=108,endLine=108,col=13,endColumn=25,title=eslint(no-unused-private-class-members)::setupTests.ts:108:13: 'unicodeRange' is defined but never used.\n::warning file=packages/element/src/linearElementEditor.ts,line=2890,endLine=2890,col=22,endColumn=59,title=unicorn(no-new-array)::packages/element/src/linearElementEditor.ts:2890:22: Do not use `new Array(singleArgument)`.\n::warning file=packages/common/src/utils.test.ts,line=233,endLine=233,col=41,endColumn=50,title=oxc(erasing-op)::packages/common/src/utils.test.ts:233:41: Unexpected erasing operation. This expression will always evaluate to zero.\n::warning file=vitest.config.mts,line=1,endLine=1,col=8,endColumn=12,title=eslint(no-unused-vars)::vitest.config.mts:1:8: Identifier 'path' is imported but never used.\n::warning file=packages/element/tests/textWrapping.test.ts,line=655,endLine=655,col=13,endColumn=16,title=eslint(no-irregular-whitespace)::packages/element/tests/textWrapping.test.ts:655:13: Unexpected irregular whitespace\n::warning file=packages/excalidraw/lasso/index.ts,line=143,endLine=143,col=28,endColumn=31,title=unicorn(no-useless-spread)::packages/excalidraw/lasso/index.ts:143:28: Using a spread operator here creates a new array unnecessarily.\n::warning file=packages/excalidraw/lasso/index.ts,line=144,endLine=144,col=33,endColumn=36,title=unicorn(no-useless-spread)::packages/excalidraw/lasso/index.ts:144:33: Using a spread operator here creates a new array unnecessarily.\n::warning file=packages/fractional-indexing/global.d.ts,line=1,endLine=1,col=1,endColumn=1,title=unicorn(no-empty-file)::packages/fractional-indexing/global.d.ts:1:1: Empty files are not allowed.\n::warning file=packages/element/global.d.ts,line=2,endLine=2,col=1,endColumn=47,title=typescript(triple-slash-reference)::packages/element/global.d.ts:2:1: Do not use a triple slash reference for ../common/global.d.ts, use `import` style instead.\n::warning file=packages/excalidraw/components/RadioSelection.tsx,line=7,endLine=7,col=42,endColumn=48,title=typescript(no-wrapper-object-types)::packages/excalidraw/components/RadioSelection.tsx:7:42: Do not use wrapper object types.\n::warning file=packages/excalidraw/tests/search.test.tsx,line=26,endLine=28,col=5,endColumn=6,title=typescript(no-non-null-asserted-optional-chain)::packages/excalidraw/tests/search.test.tsx:26:5: Optional chain expressions can return undefined by design: using a non-null assertion is unsafe and wro\n::warning file=packages/excalidraw/snapping.ts,line=835,endLine=835,col=7,endColumn=31,title=unicorn(no-useless-length-check)::packages/excalidraw/snapping.ts:835:7: Found a useless array length check\n::warning file=packages/excalidraw/snapping.ts,line=852,endLine=852,col=7,endColumn=31,title=unicorn(no-useless-length-check)::packages/excalidraw/snapping.ts:852:7: Found a useless array length check\n::warning file=packages/excalidraw/components/FontPicker/FontPickerTrigger.tsx,line=20,endLine=20,col=3,endColumn=21,title=eslint(no-unused-vars)::packages/excalidraw/components/FontPicker/FontPickerTrigger.tsx:20:3: Parameter 'selectedFontFamily' is declared but never used. Unused parameters should\n\nFound 267 warnings and 0 errors.\nFinished in 57ms on 848 files with 96 rules using 4 threads.",
+     "stderr_tail": "",
+     "median_s": 0.1888905935,
+     "mean_s": 0.19132582880000001,
+     "stddev_s": 0.016079099199051292,
      "runs": 10,
-     "prime_s": 0.18007918400000733
+     "prime_s": 0.17566288500006522
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 9.425846022000002,
-    "rss_mb": 1155.3203125,
-    "stderr": "(node:5072) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
-    "median_s": 9.159886509,
-    "mean_s": 9.148049246333333,
-    "stddev_s": 0.04035634340893278,
+    "probe_s": 9.272504917999981,
+    "rss_mb": 910.20703125,
+    "stderr": "(node:5493) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+    "stdout_tail": "\n$RASP_EVAL_CACHE/repos/excalidraw__excalidraw/scripts/woff2/woff2-esbuild-plugins.js\n    1:22  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    1:22  error  'require' is not defined                 no-undef\n    2:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    2:12  error  'require' is not defined                 no-undef\n    3:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    3:14  error  'require' is not defined                 no-undef\n    5:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    5:18  error  'require' is not defined                 no-undef\n    6:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    6:16  error  'require' is not defined                 no-undef\n    7:15  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    7:15  error  'require' is not defined                 no-undef\n   20:1   error  'module' is not defined                  no-undef\n  107:11  error  'console' is not defined                 no-undef\n  114:11  error  '__dirname' is not defined               no-undef\n  118:11  error  '__dirname' is not defined               no-undef\n  124:11  error  '__dirname' is not defined               no-undef\n  129:11  error  '__dirname' is not defined               no-undef\n  135:11  error  '__dirname' is not defined               no-undef\n  238:11  error  'console' is not defined                 no-undef\n  240:13  error  'console' is not defined                 no-undef\n  244:11  error  'console' is not defined                 no-undef\n  247:11  error  'console' is not defined                 no-undef\n\n$RASP_EVAL_CACHE/repos/excalidraw__excalidraw/scripts/woff2/woff2-vite-plugins.js\n  10:1  error  'module' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/excalidraw__excalidraw/setupTests.ts\n   81:1   error  A `require()` style import is forbidden   @typescript-eslint/no-require-imports\n  106:26  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/excalidraw__excalidraw/vitest.config.mts\n   1:8  error  'path' is defined but never used                                                                                     @typescript-eslint/no-unused-vars\n  12:3  error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment\n\n\u2716 1316 problems (1291 errors, 25 warnings)\n  11 errors and 25 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "(node:5493) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)",
+    "median_s": 9.262606465,
+    "mean_s": 9.235074277,
+    "stddev_s": 0.1524552385440208,
     "runs": 3
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.10903150599999378,
-    "rss_mb": 137.65625,
+    "probe_s": 0.11736995500007197,
+    "rss_mb": 137.53125,
     "stderr": "",
-    "median_s": 0.1087929375,
-    "mean_s": 0.10958276050000001,
-    "stddev_s": 0.0048868509741592,
+    "median_s": 0.112086527,
+    "mean_s": 0.11183003120000001,
+    "stddev_s": 0.00402204081604727,
     "runs": 10
    }
   },
@@ -151,35 +178,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.23942076599999496,
-    "rss_mb": 65.32421875,
+    "probe_s": 0.21368302199994105,
+    "rss_mb": 55.87109375,
     "stderr": "",
-    "median_s": 0.2375292615,
-    "mean_s": 0.23785184809999999,
-    "stddev_s": 0.0021690634388488892,
+    "stdout_tail": "     98:36  error  `numbe` should be `number`, `numb`  typos\n         \u2502  params[params.length] = +numbeToken.text;\n         \u2502                           ^^^^^\n    100:58  error  `numbe` should be `number`, `numb`  typos\n         \u2502  throw new Error(`Param not a number: ${mode},${numbeToken.text}`);\n         \u2502                                                 ^^^^^\n\nscripts/buildPackage.js\n    131:26  error  `buld` should be `build`, `bulb`  typos\n         \u2502  // production minified buld without sourcemaps\n         \u2502                         ^^^^\n\nscripts/locales-coverage-description.js\n       4:7  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  const THRESSHOLD = 85;\n         \u2502        ^^^^^^^^^^\n    203:30  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  const isOver = coverage >= THRESSHOLD;\n         \u2502                             ^^^^^^^^^^\n    239:18  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  if (before < THRESSHOLD && after >= THRESSHOLD) {\n         \u2502               ^^^^^^^^^^\n    239:41  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  if (before < THRESSHOLD && after >= THRESSHOLD) {\n         \u2502                                      ^^^^^^^^^^\n    241:26  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  } else if (before >= THRESSHOLD && after < THRESSHOLD) {\n         \u2502                       ^^^^^^^^^^\n    241:48  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  } else if (before >= THRESSHOLD && after < THRESSHOLD) {\n         \u2502                                             ^^^^^^^^^^\n    248:45  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  console.info(`No language crossed the ${THRESSHOLD}% threshold.`);\n         \u2502                                          ^^^^^^^^^^\n    260:39  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  `Each language must be at least **${THRESSHOLD}%** translated in order to appear on Excalidraw. Join\n         \u2502                                      ^^^^^^^^^^\n\n\u2717 1,970 errors and 0 warnings in 155 files \u00b7 1458 fixable with --fix\nChecked 1,469 files in 195ms",
+    "stderr_tail": "",
+    "median_s": 0.20646956250000004,
+    "mean_s": 0.20680070830000002,
+    "stddev_s": 0.0009779592654953657,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.0449763809999979,
-     "rss_mb": 39.109375,
+     "probe_s": 0.042431305000036446,
+     "rss_mb": 24.87890625,
      "stderr": "",
-     "median_s": 0.041796957,
-     "mean_s": 0.0417564062,
-     "stddev_s": 0.000538877029091218,
+     "stdout_tail": "     98:36  error  `numbe` should be `number`, `numb`  typos\n         \u2502  params[params.length] = +numbeToken.text;\n         \u2502                           ^^^^^\n    100:58  error  `numbe` should be `number`, `numb`  typos\n         \u2502  throw new Error(`Param not a number: ${mode},${numbeToken.text}`);\n         \u2502                                                 ^^^^^\n\nscripts/buildPackage.js\n    131:26  error  `buld` should be `build`, `bulb`  typos\n         \u2502  // production minified buld without sourcemaps\n         \u2502                         ^^^^\n\nscripts/locales-coverage-description.js\n       4:7  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  const THRESSHOLD = 85;\n         \u2502        ^^^^^^^^^^\n    203:30  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  const isOver = coverage >= THRESSHOLD;\n         \u2502                             ^^^^^^^^^^\n    239:18  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  if (before < THRESSHOLD && after >= THRESSHOLD) {\n         \u2502               ^^^^^^^^^^\n    239:41  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  if (before < THRESSHOLD && after >= THRESSHOLD) {\n         \u2502                                      ^^^^^^^^^^\n    241:26  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  } else if (before >= THRESSHOLD && after < THRESSHOLD) {\n         \u2502                       ^^^^^^^^^^\n    241:48  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  } else if (before >= THRESSHOLD && after < THRESSHOLD) {\n         \u2502                                             ^^^^^^^^^^\n    248:45  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  console.info(`No language crossed the ${THRESSHOLD}% threshold.`);\n         \u2502                                          ^^^^^^^^^^\n    260:39  error  `THRESSHOLD` should be `THRESHOLD` (fixable)  typos\n         \u2502  `Each language must be at least **${THRESSHOLD}%** translated in order to appear on Excalidraw. Join\n         \u2502                                      ^^^^^^^^^^\n\n\u2717 1,970 errors and 0 warnings in 155 files \u00b7 1458 fixable with --fix\nChecked 1,469 files in 25ms",
+     "stderr_tail": "",
+     "median_s": 0.0361737365,
+     "mean_s": 0.0362791682,
+     "stddev_s": 0.0009306457423307754,
      "runs": 10,
-     "prime_s": 0.24587639199999956
+     "prime_s": 0.21939206100000774
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.24472371900000667,
-    "rss_mb": 40.546875,
+    "probe_s": 0.2311335169999893,
+    "rss_mb": 41.140625,
     "stderr": "",
-    "median_s": 0.23436843400000001,
-    "mean_s": 0.2355172955,
-    "stddev_s": 0.0024929704175462963,
+    "stdout_tail": "error: `caf` should be `calf`\n     \u256d\u25b8 ./packages/excalidraw/fonts/Xiaolai/index.ts:1222:219\n     \u2502\n1222 \u2502 \u2026+7c96,U+7c99-7c9b,U+7ca0-7ca1,U+7ca3,U+7ca6-7ca9,U+7cab-7cad,U+7caf-7cb0,U+7cb4-7cb8,U+7cba-7cbb,U+7cbf-7cc0,U+7cc2-7cc4,U+7cc6,U+7\u2026\n     \u2570\u2574                                                                 \u2501\u2501\u2501\nerror: `ba` should be `by`, `be`\n     \u256d\u25b8 ./packages/excalidraw/fonts/Xiaolai/index.ts:1249:222\n     \u2502\n1249 \u2502 \u2026859d-85a3,U+85a5-85a7,U+85a9,U+85ab-85ad,U+85b1-85b6,U+85b8,U+85ba-85c0,U+85c2-85c8,U+85ca-85ce,U+85d1-85d2,U+85d4,U+85d6-85db,U+85\u2026\n     \u2570\u2574                                                                 \u2501\u2501\nerror: `ba` should be `by`, `be`\n     \u256d\u25b8 ./packages/excalidraw/fonts/Xiaolai/index.ts:1259:49\n     \u2502\n1259 \u2502   { uri: _194, descriptors: { unicodeRange: \"U+4ba1-4c2c\" } },\n     \u2570\u2574                                                \u2501\u2501\nerror: `abd` should be `and`, `bad`\n     \u256d\u25b8 ./packages/excalidraw/fonts/Xiaolai/index.ts:1264:122\n     \u2502\n1264 \u2502 \u2026     \"U+9a54-9a6b,U+9a72,U+9a83,U+9a89,U+9a8d-9a8e,U+9a94-9a95,U+9a99,U+9aa6,U+9aa9-9aaf,U+9ab2-9ab5,U+9ab9,U+9abb,U+9abd-9abf,U+9a\u2026\n     \u2570\u2574                                                                                                                       \u2501\u2501\u2501\nerror: `ede` should be `edge`\n     \u256d\u25b8 ./packages/excalidraw/fonts/Xiaolai/index.ts:1272:377\n     \u2502\n1272 \u2502 \u2026-9ec8,U+9eca-9ecc,U+9ed0,U+9ed2-9ed3,U+9ed5-9ed7,U+9ed9-9eda,U+9ede,U+9ee1,U+9ee3-9ee4,U+9ee6,U+9ee8,U+9eeb-9eee,U+9ef0-9ef8\",\n     \u2570\u2574                                                                 \u2501\u2501\u2501\nerror: `caf` should be `calf`\n     \u256d\u25b8 ./packages/excalidraw/fonts/Xiaolai/index.ts:1287:122\n     \u2502\n1287 \u2502 \u2026     \"U+9c4b-9c7b,U+9c7d-9c7e,U+9c80,U+9c83-9c84,U+9c89-9c8a,U+9c8c,U+9c8f,U+9c93,U+9c96-9c99,U+9c9d,U+9caa,U+9cac,U+9caf,U+9cb9,U+\u2026\n     \u2570\u2574                                                                                                                       \u2501\u2501\u2501\nerror: `ba` should be `by`, `be`\n     \u256d\u25b8 ./packages/excalidraw/fonts/Xiaolai/index.ts:1300:31\n     \u2502\n1300 \u2502 \u2026     \"U+20a0-20b5,U+20b9-20ba,U+20bc-20bd,U+4e2c,U+5107,U+5216,U+5293,U+54f3,U+5523,U+5819,U+5adc,U+5c88,U+5e3b,U+5fee,U+62f6,U+63b\u2026\n     \u2570\u2574                            \u2501\u2501\nerror: `ba` should be `by`, `be`\n     \u256d\u25b8 ./packages/excalidraw/fonts/Xiaolai/index.ts:1300:273\n     \u2502\n1300 \u2502 \u202675b0,U+7603,U+7722,U+7809,U+7811,U+7946,U+7967,U+799a,U+7b45,U+7ba2,U+8014,U+80d9,U+8159,U+817d,U+81a3,U+81aa,U+8201,U+833c,U+836e,\u2026\n     \u2570\u2574                                                                 \u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.22699491800000002,
+    "mean_s": 0.22735696830000002,
+    "stddev_s": 0.002225664499155953,
     "runs": 10
    }
   },
@@ -187,23 +220,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.017420923000003086,
-    "rss_mb": 30.19921875,
+    "probe_s": 0.012537253999994391,
+    "rss_mb": 16.35546875,
     "stderr": "",
-    "median_s": 0.013495296,
-    "mean_s": 0.013441103800000001,
-    "stddev_s": 0.00039543074609336537,
+    "median_s": 0.0091762445,
+    "mean_s": 0.0092015211,
+    "stddev_s": 0.0006697717608755405,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.013252639000000954,
-    "rss_mb": 11.1953125,
+    "probe_s": 0.011986069999920801,
+    "rss_mb": 11.0703125,
     "stderr": "",
-    "median_s": 0.008771691500000001,
-    "mean_s": 0.0088512446,
-    "stddev_s": 0.000671854483907573,
+    "median_s": 0.0091254765,
+    "mean_s": 0.0090016285,
+    "stddev_s": 0.00047775743934326504,
     "runs": 10
    }
   },
@@ -211,23 +244,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.013706557999995539,
-    "rss_mb": 28.63671875,
+    "probe_s": 0.00868286000002172,
+    "rss_mb": 14.23046875,
     "stderr": "",
-    "median_s": 0.0092224,
-    "mean_s": 0.0093428186,
-    "stddev_s": 0.0006325773945801586,
+    "median_s": 0.0053961375,
+    "mean_s": 0.0056123719,
+    "stddev_s": 0.0006205402326594054,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.008015830999994478,
+    "probe_s": 0.008569140999952651,
     "rss_mb": 6.3203125,
     "stderr": "",
-    "median_s": 0.005541919500000001,
-    "mean_s": 0.0052887009,
-    "stddev_s": 0.0005007014128321388,
+    "median_s": 0.005799248,
+    "mean_s": 0.005678230300000001,
+    "stddev_s": 0.0005220714790249938,
     "runs": 10
    }
   },
@@ -235,26 +268,155 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.025286441000019977,
-    "rss_mb": 34.51171875,
+    "probe_s": 0.02029658800006473,
+    "rss_mb": 19.66015625,
     "stderr": "",
-    "median_s": 0.021478485000000002,
-    "mean_s": 0.021680217699999997,
-    "stddev_s": 0.0005406375221643526,
+    "median_s": 0.017106157,
+    "mean_s": 0.017216861499999996,
+    "stddev_s": 0.0007909224500180148,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.04035878399997728,
-    "rss_mb": 10.859375,
+    "probe_s": 0.04177497000000585,
+    "rss_mb": 10.72265625,
     "stderr": "",
-    "median_s": 0.036713718500000006,
-    "mean_s": 0.0366508305,
-    "stddev_s": 0.0002690203663009968,
+    "median_s": 0.034759319,
+    "mean_s": 0.035528238499999996,
+    "stddev_s": 0.0018633055356429363,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.16036516100007248,
+    "rss_mb": 54.1484375,
+    "stderr": "",
+    "stdout_tail": "would reformat packages/excalidraw/scene/export.ts  +4 -4\nwould reformat packages/excalidraw/scene/types.ts  +1 -5\nwould reformat packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts  +18 -10\nwould reformat packages/excalidraw/subset/woff2/woff2-bindings.ts  +9 -11\nwould reformat packages/excalidraw/subset/woff2/woff2-wasm.ts  +18 -10\nwould reformat packages/excalidraw/tests/clipboard.test.tsx  +2 -2\nwould reformat packages/excalidraw/tests/colorTargets.test.ts  +1 -1\nwould reformat packages/excalidraw/tests/crossDocument.test.tsx  +1 -2\nwould reformat packages/excalidraw/tests/data/restore.test.ts  +3 -6\nwould reformat packages/excalidraw/tests/element/binding.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/element/bounds.test.ts  +1 -1\nwould reformat packages/excalidraw/tests/element/bucketFill.test.ts  +12 -10\nwould reformat packages/excalidraw/tests/element/collision.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/element/dragElements.test.ts  +2 -3\nwould reformat packages/excalidraw/tests/element/flowchart.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/element/textElement.test.ts  +2 -2\nwould reformat packages/excalidraw/tests/googleFonts.test.ts  +2 -2\nwould reformat packages/excalidraw/tests/helpers/api.ts  +94 -67\nwould reformat packages/excalidraw/tests/helpers/ui.ts  +10 -10\nwould reformat packages/excalidraw/tests/laser.test.tsx  +3 -1\nwould reformat packages/excalidraw/tests/lasso.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/remoteCursors.test.ts  +1 -1\nwould reformat packages/excalidraw/tests/renderCaches.test.ts  +2 -3\nwould reformat packages/excalidraw/tests/scrollConstraints.test.tsx  +2 -2\nwould reformat packages/excalidraw/tests/selection.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/test-utils.ts  +17 -14\nwould reformat packages/excalidraw/tests/tool.test.tsx  +1 -1\nwould reformat packages/excalidraw/types.ts  +2 -9\nwould reformat packages/excalidraw/wysiwyg/textWysiwyg.test.tsx  +3 -3\nwould reformat packages/excalidraw/wysiwyg/textWysiwyg.tsx  +7 -6\nwould reformat packages/history/src/delta.ts  +7 -9\nwould reformat packages/history/src/store.ts  +4 -7\nwould reformat public/404.html  +18 -10\nwould reformat scripts/buildWasm.js  +3 -8\nwould reformat scripts/release.js  +3 -3\nwould reformat scripts/stats/bundle-stats-plugin.mts  +6 -6\nwould reformat scripts/stats/perf.mjs  +8 -8\nwould reformat setupTests.ts  +4 -3\n\u2717 169 files need formatting\nScanned 1,080 files in 130ms",
+    "stderr_tail": "",
+    "median_s": 0.15856016450000002,
+    "mean_s": 0.1586174878,
+    "stddev_s": 0.0011871779890379455,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 13.93590261099996,
+    "rss_mb": 621.125,
+    "stderr": "\u001b[33mwarn\u001b[39m] packages/history/src/store.ts\n[\u001b[33mwarn\u001b[39m] pnpm-lock.yaml\n[\u001b[33mwarn\u001b[39m] public/404.html\n[\u001b[33mwarn\u001b[39m] scripts/buildWasm.js\n[\u001b[33mwarn\u001b[39m] scripts/release.js\n[\u001b[33mwarn\u001b[39m] scripts/stats/bundle-stats-plugin.mts\n[\u001b[33mwarn\u001b[39m] scripts/stats/perf.mjs\n[\u001b[33mwarn\u001b[39m] setupTests.ts\n[\u001b[33mwarn\u001b[39m] Code style issues found in 191 files. Run Prettier with --write to fix.\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] packages/excalidraw/scene/export.ts\n[warn] packages/excalidraw/scene/types.ts\n[warn] packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts\n[warn] packages/excalidraw/subset/woff2/woff2-bindings.ts\n[warn] packages/excalidraw/subset/woff2/woff2-wasm.ts\n[warn] packages/excalidraw/tests/clipboard.test.tsx\n[warn] packages/excalidraw/tests/colorTargets.test.ts\n[warn] packages/excalidraw/tests/crossDocument.test.tsx\n[warn] packages/excalidraw/tests/data/restore.test.ts\n[warn] packages/excalidraw/tests/element/binding.test.tsx\n[warn] packages/excalidraw/tests/element/bounds.test.ts\n[warn] packages/excalidraw/tests/element/bucketFill.test.ts\n[warn] packages/excalidraw/tests/element/collision.test.tsx\n[warn] packages/excalidraw/tests/element/dragElements.test.ts\n[warn] packages/excalidraw/tests/element/flowchart.test.tsx\n[warn] packages/excalidraw/tests/element/textElement.test.ts\n[warn] packages/excalidraw/tests/googleFonts.test.ts\n[warn] packages/excalidraw/tests/helpers/api.ts\n[warn] packages/excalidraw/tests/helpers/ui.ts\n[warn] packages/excalidraw/tests/laser.test.tsx\n[warn] packages/excalidraw/tests/lasso.test.tsx\n[warn] packages/excalidraw/tests/remoteCursors.test.ts\n[warn] packages/excalidraw/tests/renderCaches.test.ts\n[warn] packages/excalidraw/tests/scrollConstraints.test.tsx\n[warn] packages/excalidraw/tests/selection.test.tsx\n[warn] packages/excalidraw/tests/test-utils.ts\n[warn] packages/excalidraw/tests/tool.test.tsx\n[warn] packages/excalidraw/types.ts\n[warn] packages/excalidraw/wysiwyg/textWysiwyg.test.tsx\n[warn] packages/excalidraw/wysiwyg/textWysiwyg.tsx\n[warn] packages/history/src/delta.ts\n[warn] packages/history/src/store.ts\n[warn] pnpm-lock.yaml\n[warn] public/404.html\n[warn] scripts/buildWasm.js\n[warn] scripts/release.js\n[warn] scripts/stats/bundle-stats-plugin.mts\n[warn] scripts/stats/perf.mjs\n[warn] setupTests.ts\n[warn] Code style issues found in 191 files. Run Prettier with --write to fix.",
+    "median_s": 13.93590261099996,
+    "mean_s": 13.93590261099996,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.16120927099996152,
+    "rss_mb": 53.62890625,
+    "stderr": "",
+    "stdout_tail": "would reformat packages/excalidraw/renderer/staticSvgScene.ts  +4 -4\nwould reformat packages/excalidraw/scene/export.ts  +4 -4\nwould reformat packages/excalidraw/scene/types.ts  +1 -5\nwould reformat packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts  +18 -10\nwould reformat packages/excalidraw/subset/woff2/woff2-bindings.ts  +9 -11\nwould reformat packages/excalidraw/subset/woff2/woff2-wasm.ts  +18 -10\nwould reformat packages/excalidraw/tests/clipboard.test.tsx  +2 -2\nwould reformat packages/excalidraw/tests/colorTargets.test.ts  +1 -1\nwould reformat packages/excalidraw/tests/crossDocument.test.tsx  +1 -2\nwould reformat packages/excalidraw/tests/data/restore.test.ts  +3 -6\nwould reformat packages/excalidraw/tests/element/binding.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/element/bounds.test.ts  +1 -1\nwould reformat packages/excalidraw/tests/element/bucketFill.test.ts  +12 -10\nwould reformat packages/excalidraw/tests/element/collision.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/element/dragElements.test.ts  +2 -3\nwould reformat packages/excalidraw/tests/element/flowchart.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/element/textElement.test.ts  +2 -2\nwould reformat packages/excalidraw/tests/googleFonts.test.ts  +2 -2\nwould reformat packages/excalidraw/tests/helpers/api.ts  +94 -67\nwould reformat packages/excalidraw/tests/helpers/ui.ts  +10 -10\nwould reformat packages/excalidraw/tests/laser.test.tsx  +3 -1\nwould reformat packages/excalidraw/tests/lasso.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/remoteCursors.test.ts  +1 -1\nwould reformat packages/excalidraw/tests/renderCaches.test.ts  +2 -3\nwould reformat packages/excalidraw/tests/scrollConstraints.test.tsx  +2 -2\nwould reformat packages/excalidraw/tests/selection.test.tsx  +1 -1\nwould reformat packages/excalidraw/tests/test-utils.ts  +17 -14\nwould reformat packages/excalidraw/tests/tool.test.tsx  +1 -1\nwould reformat packages/excalidraw/types.ts  +2 -9\nwould reformat packages/excalidraw/wysiwyg/textWysiwyg.test.tsx  +3 -3\nwould reformat packages/excalidraw/wysiwyg/textWysiwyg.tsx  +7 -6\nwould reformat packages/history/src/delta.ts  +7 -9\nwould reformat packages/history/src/store.ts  +4 -7\nwould reformat scripts/buildWasm.js  +3 -8\nwould reformat scripts/release.js  +3 -3\nwould reformat scripts/stats/bundle-stats-plugin.mts  +6 -6\nwould reformat scripts/stats/perf.mjs  +8 -8\nwould reformat setupTests.ts  +4 -3\n\u2717 165 files need formatting\nScanned 1,075 files in 131ms",
+    "stderr_tail": "",
+    "median_s": 0.1571401755,
+    "mean_s": 0.1586485813,
+    "stddev_s": 0.0035154142676736356,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.4438571120000461,
+    "rss_mb": 168.89453125,
+    "stderr": ",\u00b7\"examples\",\u00b7\"dist\"]\n     9  9 \u2502   }\n    10 10 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1022.\nChecked 1075 files in 366ms. No fixes applied.\nFound 1040 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "       40 \u2502 + \u2192 \u2192 \"gen:types\":\u00b7\"rimraf\u00b7types\u00b7&&\u00b7tsc\",\n       41 \u2502 + \u2192 \u2192 \"build:esm\":\u00b7\"rimraf\u00b7dist\u00b7&&\u00b7node\u00b7../../scripts/buildBase.js\u00b7&&\u00b7pnpm\u00b7gen:types\",\n       42 \u2502 + \u2192 \u2192 \"prepublishOnly\":\u00b7\"node\u00b7../../scripts/ensure-pnpm-publish.js\"\n       43 \u2502 + \u2192 }\n    44 44 \u2502   }\n    45 45 \u2502   \n  \n\npackages/laser-pointer/tsconfig.json format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n     1  1 \u2502   {\n     2    \u2502 - \u00b7\u00b7\"extends\":\u00b7\"../tsconfig.base.json\",\n     3    \u2502 - \u00b7\u00b7\"compilerOptions\":\u00b7{\n     4    \u2502 - \u00b7\u00b7\u00b7\u00b7\"outDir\":\u00b7\"./dist/types\",\n     5    \u2502 - \u00b7\u00b7\u00b7\u00b7\"rootDir\":\u00b7\"../\"\n     6    \u2502 - \u00b7\u00b7},\n     7    \u2502 - \u00b7\u00b7\"include\":\u00b7[\"src/**/*\",\u00b7\"global.d.ts\"],\n     8    \u2502 - \u00b7\u00b7\"exclude\":\u00b7[\"**/*.test.*\",\u00b7\"tests\",\u00b7\"types\",\u00b7\"examples\",\u00b7\"dist\"]\n        2 \u2502 + \u2192 \"extends\":\u00b7\"../tsconfig.base.json\",\n        3 \u2502 + \u2192 \"compilerOptions\":\u00b7{\n        4 \u2502 + \u2192 \u2192 \"outDir\":\u00b7\"./dist/types\",\n        5 \u2502 + \u2192 \u2192 \"rootDir\":\u00b7\"../\"\n        6 \u2502 + \u2192 },\n        7 \u2502 + \u2192 \"include\":\u00b7[\"src/**/*\",\u00b7\"global.d.ts\"],\n        8 \u2502 + \u2192 \"exclude\":\u00b7[\"**/*.test.*\",\u00b7\"tests\",\u00b7\"types\",\u00b7\"examples\",\u00b7\"dist\"]\n     9  9 \u2502   }\n    10 10 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1022.\nChecked 1075 files in 366ms. No fixes applied.\nFound 1040 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.43184552600000004,
+    "mean_s": 0.4320449172,
+    "stddev_s": 0.001990596452870949,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10806079100007082,
+    "rss_mb": 42.81640625,
+    "stderr": "",
+    "median_s": 0.105579372,
+    "mean_s": 0.1053404424,
+    "stddev_s": 0.0014501191615535292,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 9.282584262,
+    "rss_mb": 1057.51171875,
+    "stderr": "(node:7321) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+    "stdout_tail": "\n$RASP_EVAL_CACHE/repos/excalidraw__excalidraw/scripts/woff2/woff2-esbuild-plugins.js\n    1:22  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    1:22  error  'require' is not defined                 no-undef\n    2:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    2:12  error  'require' is not defined                 no-undef\n    3:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    3:14  error  'require' is not defined                 no-undef\n    5:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    5:18  error  'require' is not defined                 no-undef\n    6:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    6:16  error  'require' is not defined                 no-undef\n    7:15  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    7:15  error  'require' is not defined                 no-undef\n   20:1   error  'module' is not defined                  no-undef\n  107:11  error  'console' is not defined                 no-undef\n  114:11  error  '__dirname' is not defined               no-undef\n  118:11  error  '__dirname' is not defined               no-undef\n  124:11  error  '__dirname' is not defined               no-undef\n  129:11  error  '__dirname' is not defined               no-undef\n  135:11  error  '__dirname' is not defined               no-undef\n  238:11  error  'console' is not defined                 no-undef\n  240:13  error  'console' is not defined                 no-undef\n  244:11  error  'console' is not defined                 no-undef\n  247:11  error  'console' is not defined                 no-undef\n\n$RASP_EVAL_CACHE/repos/excalidraw__excalidraw/scripts/woff2/woff2-vite-plugins.js\n  10:1  error  'module' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/excalidraw__excalidraw/setupTests.ts\n   81:1   error  A `require()` style import is forbidden   @typescript-eslint/no-require-imports\n  106:26  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/excalidraw__excalidraw/vitest.config.mts\n   1:8  error  'path' is defined but never used                                                                                     @typescript-eslint/no-unused-vars\n  12:3  error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment\n\n\u2716 1316 problems (1291 errors, 25 warnings)\n  11 errors and 25 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "(node:7321) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)",
+    "median_s": 9.045702095,
+    "mean_s": 9.104857581,
+    "stddev_s": 0.10910752598282013,
+    "runs": 3
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10529260099997373,
+    "rss_mb": 42.76171875,
+    "stderr": "",
+    "median_s": 0.10370417600000001,
+    "mean_s": 0.104611117,
+    "stddev_s": 0.002663932939188433,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.11399403400002939,
+    "rss_mb": 134.0234375,
+    "stderr": "",
+    "median_s": 0.1158785785,
+    "mean_s": 0.1149686,
+    "stddev_s": 0.002838858914955992,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "prettier_packages": {
+  "installed": [
+   "@excalidraw/prettier-config@1.0.2"
+  ],
+  "failed": {}
+ },
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 1115,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 1075,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 848,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 848,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

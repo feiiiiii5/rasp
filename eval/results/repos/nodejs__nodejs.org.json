@@ -39,24 +39,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.21770240099999683,
-    "rss_mb": 48.03125,
+    "probe_s": 0.1928949629999579,
+    "rss_mb": 34.2890625,
     "stderr": "",
-    "median_s": 0.1143397035,
-    "mean_s": 0.1145383818,
-    "stddev_s": 0.0014637354928987373,
+    "stdout_tail": "         \u2502  \"vp\": \"\u00abVite+\u00bb \u2014 \u0446\u0435 \u0443\u043d\u0456\u0444\u0456\u043a\u043e\u0432\u0430\u043d\u0438\u0439 \u043d\u0430\u0431\u0456\u0440 \u0456\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u0456\u0432 \u0434\u043b\u044f \u0432\u0435\u0431\u0440\u043e\u0437\u0440\u043e\u0431\u043a\u0438 \u0437 \u043c\u0435\u043d\u0435\u0434\u0436\u0435\u0440\u043e\u043c \u0432\u0435\u0440\u0441\u0456\u0439 Node.js.\",\n         \u2502                 ^\n\npackages/ui-components/.stylelintignore\n       2:5  warn   missing final newline (fixable)  final-newline\n         \u2502  dist\n         \u2502      ^\n\npackages/ui-components/src/Common/Blockquote/index.module.css\n     26:24  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  @apply content-['\u2014_'];\n         \u2502                   ^\n\npackages/ui-components/src/Common/Blockquote/index.stories.tsx\n     31:60  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  \u201cWords can be like X-rays, if you use them properly\u2014they\u2019ll go through\n         \u2502                                                     ^\n\nplatforms/cloudflare/analytics.mjs\n      5:35  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * Deliberately not a `.tsx` file \u2014 keeping it JSX-free means this package\n         \u2502                                   ^\n\nplatforms/cloudflare/next.config.mjs\n     23:78  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // own set of conditions, so it must be told about `cloudflare` separately \u2014\n         \u2502                                                                             ^\n\nplatforms/default/analytics.mjs\n      5:35  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * Deliberately not a `.tsx` file \u2014 keeping it JSX-free means this package\n         \u2502                                   ^\n\nplatforms/vercel/shiki.mjs\n      6:12  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * another \u2014 a deployment installs only its own (see the `installCommand` in\n         \u2502            ^\n\n\u2717 234 errors and 13,542 warnings in 102 files \u00b7 13774 fixable with --fix\nChecked 2,290 files in 61ms",
+    "stderr_tail": "",
+    "median_s": 0.12786819,
+    "mean_s": 0.13210347910000003,
+    "stddev_s": 0.00896798365355537,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.14443795700000095,
-     "rss_mb": 49.25,
+     "probe_s": 0.14131293999997752,
+     "rss_mb": 34.96484375,
      "stderr": "",
-     "median_s": 0.094661248,
-     "mean_s": 0.0947611322,
-     "stddev_s": 0.002431649224905134,
+     "stdout_tail": "         \u2502  \"vp\": \"\u00abVite+\u00bb \u2014 \u0446\u0435 \u0443\u043d\u0456\u0444\u0456\u043a\u043e\u0432\u0430\u043d\u0438\u0439 \u043d\u0430\u0431\u0456\u0440 \u0456\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u0456\u0432 \u0434\u043b\u044f \u0432\u0435\u0431\u0440\u043e\u0437\u0440\u043e\u0431\u043a\u0438 \u0437 \u043c\u0435\u043d\u0435\u0434\u0436\u0435\u0440\u043e\u043c \u0432\u0435\u0440\u0441\u0456\u0439 Node.js.\",\n         \u2502                 ^\n\npackages/ui-components/.stylelintignore\n       2:5  warn   missing final newline (fixable)  final-newline\n         \u2502  dist\n         \u2502      ^\n\npackages/ui-components/src/Common/Blockquote/index.module.css\n     26:24  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  @apply content-['\u2014_'];\n         \u2502                   ^\n\npackages/ui-components/src/Common/Blockquote/index.stories.tsx\n     31:60  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  \u201cWords can be like X-rays, if you use them properly\u2014they\u2019ll go through\n         \u2502                                                     ^\n\nplatforms/cloudflare/analytics.mjs\n      5:35  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * Deliberately not a `.tsx` file \u2014 keeping it JSX-free means this package\n         \u2502                                   ^\n\nplatforms/cloudflare/next.config.mjs\n     23:78  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // own set of conditions, so it must be told about `cloudflare` separately \u2014\n         \u2502                                                                             ^\n\nplatforms/default/analytics.mjs\n      5:35  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * Deliberately not a `.tsx` file \u2014 keeping it JSX-free means this package\n         \u2502                                   ^\n\nplatforms/vercel/shiki.mjs\n      6:12  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * another \u2014 a deployment installs only its own (see the `installCommand` in\n         \u2502            ^\n\n\u2717 234 errors and 13,542 warnings in 102 files \u00b7 13774 fixable with --fix\nChecked 2,290 files in 32ms",
+     "stderr_tail": "",
+     "median_s": 0.0966917245,
+     "mean_s": 0.09694710869999999,
+     "stddev_s": 0.0008929789873284997,
      "runs": 10,
-     "prime_s": 0.1387742490000008
+     "prime_s": 0.2016771699999822
     }
    }
   },
@@ -64,40 +68,45 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.636662268000002,
-    "rss_mb": 74.1015625,
+    "probe_s": 0.6423436489999972,
+    "rss_mb": 62.59765625,
     "stderr": "warning: $RASP_EVAL_CACHE/repos/nodejs__nodejs.org: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/nodejs__nodejs.org: option `tailwindPreserveWhitespace` is not supported and was ignored\n",
+    "stdout_tail": "failed apps/site/snippets/ro/download/vp.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ro/download/vp.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ro/download/yarn.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ro/download/yarn.bash:1:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ro/download/zeroinstall.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ro/download/zeroinstall.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ta/download/brew.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ta/download/brew.bash:5:26: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ta/download/choco.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ta/download/choco.bash:5:40: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ta/download/docker.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ta/download/docker.bash:5:25: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ta/download/fnm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ta/download/fnm.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ta/download/n.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ta/download/n.bash:2:104: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ta/download/nvm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ta/download/nvm.bash:8:20: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/tr/download/brew.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/tr/download/brew.bash:5:26: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/tr/download/docker.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/tr/download/docker.bash:4:26: a command can only contain words and redirects; encountered `(`\nfailed apps/site/snippets/tr/download/fnm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/tr/download/fnm.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/tr/download/n.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/tr/download/n.bash:2:104: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/asdf.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/asdf.bash:9:28: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/brew.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/brew.bash:5:26: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/choco.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/choco.bash:5:40: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/corepack.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/corepack.bash:1:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/docker.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/docker.bash:5:25: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/fnm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/fnm.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/n.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/n.bash:2:104: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/nvm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/nvm.bash:8:20: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/nvmwindows.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/nvmwindows.bash:7:20: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/pnpm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/pnpm.bash:1:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/vp.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/vp.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/yarn.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/yarn.bash:1:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/zeroinstall.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/zeroinstall.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-cn/download/brew.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-cn/download/brew.bash:5:26: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-cn/download/choco.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-cn/download/choco.bash:5:40: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-cn/download/docker.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-cn/download/docker.bash:5:25: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-cn/download/fnm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-cn/download/fnm.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-cn/download/n.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-cn/download/n.bash:2:104: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-cn/download/nvm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-cn/download/nvm.bash:8:20: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-tw/download/brew.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-tw/download/brew.bash:5:26: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-tw/download/choco.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-tw/download/choco.bash:5:44: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-tw/download/docker.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-tw/download/docker.bash:5:25: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-tw/download/fnm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-tw/download/fnm.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-tw/download/n.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-tw/download/n.bash:2:104: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-tw/download/nvm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-tw/download/nvm.bash:8:20: not a valid parameter expansion operator: `.`\n\u2717 0 files need formatting, 121 files could not be formatted\nScanned 2,056 files in 585ms",
+    "stderr_tail": "warning: $RASP_EVAL_CACHE/repos/nodejs__nodejs.org: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/nodejs__nodejs.org: option `tailwindPreserveWhitespace` is not supported and was ignored",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 0.21045891900000413,
-     "rss_mb": 38.578125,
+     "probe_s": 0.254724350999993,
+     "rss_mb": 25.56640625,
      "stderr": "warning: $RASP_EVAL_CACHE/repos/nodejs__nodejs.org: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/nodejs__nodejs.org: option `tailwindPreserveWhitespace` is not supported and was ignored\n",
+     "stdout_tail": "failed apps/site/snippets/ro/download/vp.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ro/download/vp.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ro/download/yarn.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ro/download/yarn.bash:1:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ro/download/zeroinstall.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ro/download/zeroinstall.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ta/download/brew.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ta/download/brew.bash:5:26: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ta/download/choco.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ta/download/choco.bash:5:40: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ta/download/docker.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ta/download/docker.bash:5:25: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ta/download/fnm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ta/download/fnm.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ta/download/n.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ta/download/n.bash:2:104: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/ta/download/nvm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/ta/download/nvm.bash:8:20: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/tr/download/brew.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/tr/download/brew.bash:5:26: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/tr/download/docker.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/tr/download/docker.bash:4:26: a command can only contain words and redirects; encountered `(`\nfailed apps/site/snippets/tr/download/fnm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/tr/download/fnm.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/tr/download/n.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/tr/download/n.bash:2:104: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/asdf.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/asdf.bash:9:28: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/brew.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/brew.bash:5:26: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/choco.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/choco.bash:5:40: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/corepack.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/corepack.bash:1:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/docker.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/docker.bash:5:25: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/fnm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/fnm.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/n.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/n.bash:2:104: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/nvm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/nvm.bash:8:20: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/nvmwindows.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/nvmwindows.bash:7:20: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/pnpm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/pnpm.bash:1:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/vp.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/vp.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/yarn.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/yarn.bash:1:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/uk/download/zeroinstall.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/uk/download/zeroinstall.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-cn/download/brew.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-cn/download/brew.bash:5:26: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-cn/download/choco.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-cn/download/choco.bash:5:40: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-cn/download/docker.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-cn/download/docker.bash:5:25: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-cn/download/fnm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-cn/download/fnm.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-cn/download/n.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-cn/download/n.bash:2:104: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-cn/download/nvm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-cn/download/nvm.bash:8:20: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-tw/download/brew.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-tw/download/brew.bash:5:26: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-tw/download/choco.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-tw/download/choco.bash:5:44: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-tw/download/docker.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-tw/download/docker.bash:5:25: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-tw/download/fnm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-tw/download/fnm.bash:2:8: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-tw/download/n.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-tw/download/n.bash:2:104: not a valid parameter expansion operator: `.`\nfailed apps/site/snippets/zh-tw/download/nvm.bash  $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/apps/site/snippets/zh-tw/download/nvm.bash:8:20: not a valid parameter expansion operator: `.`\n\u2717 0 files need formatting, 121 files could not be formatted\nScanned 2,056 files in 199ms",
+     "stderr_tail": "warning: $RASP_EVAL_CACHE/repos/nodejs__nodejs.org: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/nodejs__nodejs.org: option `tailwindPreserveWhitespace` is not supported and was ignored",
      "median_s": null,
-     "prime_s": 0.4105482730000034
+     "prime_s": 0.518940251999993
     }
    },
    "prettier": {
-    "exit": 1,
-    "status": "ok",
-    "probe_s": 0.1080826940000037,
-    "rss_mb": 71.0546875,
-    "stderr": "[\u001b[31merror\u001b[39m] Cannot find package 'prettier-plugin-tailwindcss' imported from $RASP_EVAL_CACHE/repos/nodejs__nodejs.org/noop.js\n",
-    "median_s": 0.089630929,
-    "mean_s": 0.0899891151,
-    "stddev_s": 0.0013093174046722423,
-    "runs": 10
+    "exit": 2,
+    "status": "error",
+    "probe_s": 37.58853474400007,
+    "rss_mb": 615.796875,
+    "stderr": "ck for a path with a trailing '.' (12:3)\n[\u001b[31merror\u001b[39m]   10 |\n[\u001b[31merror\u001b[39m]   11 | {{#files}}\n[\u001b[31merror\u001b[39m] > 12 | {{.}} \\\n[\u001b[31merror\u001b[39m]      |   ^\n[\u001b[31merror\u001b[39m]   13 | {{/files}}\n[\u001b[31merror\u001b[39m]   14 | Other release files: https://nodejs.org/dist/v{{version}}/ \\\n[\u001b[31merror\u001b[39m]   15 | Documentation: https://nodejs.org/docs/v{{version}}/api/\n[\u001b[33mwarn\u001b[39m] pnpm-lock.yaml\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in the above file.",
+    "stderr_tail": "[error] apps/site/scripts/release-post/template.hbs: SyntaxError: '.' is not a supported path in Glimmer; check for a path with a trailing '.' (12:3)\n[error]   10 |\n[error]   11 | {{#files}}\n[error] > 12 | {{.}} \\\n[error]      |   ^\n[error]   13 | {{/files}}\n[error]   14 | Other release files: https://nodejs.org/dist/v{{version}}/ \\\n[error]   15 | Documentation: https://nodejs.org/docs/v{{version}}/api/\n[warn] pnpm-lock.yaml",
+    "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.7740408319999972,
-    "rss_mb": 231.43359375,
-    "stderr": "\u2192 }\n       73 \u2502 + \u2192 }\n    74 74 \u2502   }\n    75 75 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2489.\nChecked 1884 files in 705ms. No fixes applied.\nFound 2431 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.7756721320000001,
-    "mean_s": 0.7718596348,
-    "stddev_s": 0.014239794356463201,
+    "probe_s": 1.0389241290000655,
+    "rss_mb": 231.20703125,
+    "stderr": "lassnames: ~2.5.1\n    36 36 \u2502     cross-env: ^10.1.0\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2489.\nChecked 1884 files in 956ms. No fixes applied.\nFound 2431 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    18 18 \u2502   \n    19 19 \u2502   # Dependencies shared by more than one workspace package are declared here and\n    \u00b7\u00b7\u00b7\u00b7\u00b7 \u2502 \n    22 22 \u2502   \n    23 23 \u2502   catalog:\n    24    \u2502 - \u00b7\u00b7'@eslint-react/eslint-plugin':\u00b7~5.30.6\n    25    \u2502 - \u00b7\u00b7'@heroicons/react':\u00b7^2.2.0\n    26    \u2502 - \u00b7\u00b7'@orama/core':\u00b7^1.2.19\n    27    \u2502 - \u00b7\u00b7'@orama/orama':\u00b7^3.1.18\n    28    \u2502 - \u00b7\u00b7'@playwright/test':\u00b7^1.65.1\n    29    \u2502 - \u00b7\u00b7'@radix-ui/react-tabs':\u00b7^1.2.1\n    30    \u2502 - \u00b7\u00b7'@radix-ui/react-tooltip':\u00b7^1.4.1\n    31    \u2502 - \u00b7\u00b7'@tailwindcss/postcss':\u00b7~4.3.5\n    32    \u2502 - \u00b7\u00b7'@testing-library/user-event':\u00b7~14.6.13\n    33    \u2502 - \u00b7\u00b7'@types/node':\u00b7^24.19.2\n    34    \u2502 - \u00b7\u00b7'@types/react':\u00b7^19.3.0\n       24 \u2502 + \u00b7\u00b7\"@eslint-react/eslint-plugin\":\u00b7~5.30.6\n       25 \u2502 + \u00b7\u00b7\"@heroicons/react\":\u00b7^2.2.0\n       26 \u2502 + \u00b7\u00b7\"@orama/core\":\u00b7^1.2.19\n       27 \u2502 + \u00b7\u00b7\"@orama/orama\":\u00b7^3.1.18\n       28 \u2502 + \u00b7\u00b7\"@playwright/test\":\u00b7^1.65.1\n       29 \u2502 + \u00b7\u00b7\"@radix-ui/react-tabs\":\u00b7^1.2.1\n       30 \u2502 + \u00b7\u00b7\"@radix-ui/react-tooltip\":\u00b7^1.4.1\n       31 \u2502 + \u00b7\u00b7\"@tailwindcss/postcss\":\u00b7~4.3.5\n       32 \u2502 + \u00b7\u00b7\"@testing-library/user-event\":\u00b7~14.6.13\n       33 \u2502 + \u00b7\u00b7\"@types/node\":\u00b7^24.19.2\n       34 \u2502 + \u00b7\u00b7\"@types/react\":\u00b7^19.3.0\n    35 35 \u2502     classnames: ~2.5.1\n    36 36 \u2502     cross-env: ^10.1.0\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2489.\nChecked 1884 files in 956ms. No fixes applied.\nFound 2431 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 1.030344928,
+    "mean_s": 1.0325483161999998,
+    "stddev_s": 0.006432882509415756,
     "runs": 5
    }
   },
@@ -105,46 +114,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.8649023799999966,
-    "rss_mb": 112.765625,
+    "probe_s": 2.1903539520000095,
+    "rss_mb": 105.19140625,
     "stderr": "",
-    "median_s": 1.3669411710000001,
-    "mean_s": 1.3695084108000002,
-    "stddev_s": 0.01428356761205563,
+    "stdout_tail": "         \u2502  curl -fsSL https://raw.githubusercontent.com/mklement0/n-install/stable/bin/n-install | bash -s ${pr\n         \u2502                                                                                                  ^^^^^^^^^^^^^^^^^^^^^^\n\napps/site/snippets/zh-tw/download/nvm.bash\n       5:4  warn   Not following: ./.nvm/nvm.sh was not specified as input (see shellcheck -x).  shellcheck/SC1091\n         \u2502  \\. \"$HOME/.nvm/nvm.sh\"\n         \u2502     ^^^^^^^^^^^^^^^^^^^\n      8:13  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  nvm install ${props.release.major}\n         \u2502              ^^^^^^^^^^^^^^^^^^^^^^\n      8:13  error  props is referenced but not assigned.  shellcheck/SC2154\n         \u2502  nvm install ${props.release.major}\n         \u2502              ^^^^^^^^^^^^^^^^^^^^^^\n\ndocs/README.md\n     38:33  error  Cannot find fragment: docs/technologies.md#structure-of-this-repository  links/missing-fragment\n         \u2502  - **Repository Structure**: See [Technologies](./technologies.md#structure-of-this-repository)\n         \u2502                                  ^\n\ndocs/code-style.md\n      15:5  error  Cannot find fragment: docs/code-style.md#tailwind-configuration  links/missing-fragment\n         \u2502  - [Tailwind Configuration](#tailwind-configuration)\n         \u2502    ^\n\ndocs/getting-started.md\n     72:45  error  Cannot find fragment: docs/technologies.md#structure-of-this-repository  links/missing-fragment\n         \u2502  - For repository structure guidance, see [Technologies](./technologies.md#structure-of-this-reposito\n         \u2502                                           ^\n\ndocs/technologies.md\n      23:7  error  Cannot find fragment: docs/technologies.md#pathts---dynamic-route-handler  links/missing-fragment\n         \u2502  - [`[...path].tsx` - Dynamic Route Handler](#pathts---dynamic-route-handler)\n         \u2502    ^\n\n\u2717 830 errors and 211 warnings in 404 files \u00b7 157 fixable with --fix\nChecked 1,540 files in 2.07s\n::warning file=packages/ui-components/src/Common/BasePagination/__tests__/index.test.jsx,line=25,endLine=25,col=23,endColumn=39,title=unicorn(no-new-array)::packages/ui-components/src/Common/BasePagination/__tests__/index.test.jsx:25:23: Do not use `new Array(singleArgument)`.\n\nFound 1 warning and 0 errors.\nFinished in 23ms on 523 files with 96 rules using 4 threads.",
+    "stderr_tail": "",
+    "median_s": 1.673832585,
+    "mean_s": 1.7275369918000003,
+    "stddev_s": 0.1491021792739932,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 1.3792252809999965,
-     "rss_mb": 111.6171875,
+     "probe_s": 1.6766323970000485,
+     "rss_mb": 113.13671875,
      "stderr": "",
-     "median_s": 1.390436719,
-     "mean_s": 1.3914308714000003,
-     "stddev_s": 0.014320260490573286,
+     "stdout_tail": "         \u2502  curl -fsSL https://raw.githubusercontent.com/mklement0/n-install/stable/bin/n-install | bash -s ${pr\n         \u2502                                                                                                  ^^^^^^^^^^^^^^^^^^^^^^\n\napps/site/snippets/zh-tw/download/nvm.bash\n       5:4  warn   Not following: ./.nvm/nvm.sh was not specified as input (see shellcheck -x).  shellcheck/SC1091\n         \u2502  \\. \"$HOME/.nvm/nvm.sh\"\n         \u2502     ^^^^^^^^^^^^^^^^^^^\n      8:13  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  nvm install ${props.release.major}\n         \u2502              ^^^^^^^^^^^^^^^^^^^^^^\n      8:13  error  props is referenced but not assigned.  shellcheck/SC2154\n         \u2502  nvm install ${props.release.major}\n         \u2502              ^^^^^^^^^^^^^^^^^^^^^^\n\ndocs/README.md\n     38:33  error  Cannot find fragment: docs/technologies.md#structure-of-this-repository  links/missing-fragment\n         \u2502  - **Repository Structure**: See [Technologies](./technologies.md#structure-of-this-repository)\n         \u2502                                  ^\n\ndocs/code-style.md\n      15:5  error  Cannot find fragment: docs/code-style.md#tailwind-configuration  links/missing-fragment\n         \u2502  - [Tailwind Configuration](#tailwind-configuration)\n         \u2502    ^\n\ndocs/getting-started.md\n     72:45  error  Cannot find fragment: docs/technologies.md#structure-of-this-repository  links/missing-fragment\n         \u2502  - For repository structure guidance, see [Technologies](./technologies.md#structure-of-this-reposito\n         \u2502                                           ^\n\ndocs/technologies.md\n      23:7  error  Cannot find fragment: docs/technologies.md#pathts---dynamic-route-handler  links/missing-fragment\n         \u2502  - [`[...path].tsx` - Dynamic Route Handler](#pathts---dynamic-route-handler)\n         \u2502    ^\n\n\u2717 830 errors and 211 warnings in 404 files \u00b7 157 fixable with --fix\nChecked 1,540 files in 1.56s\n::warning file=packages/ui-components/src/Common/BasePagination/__tests__/index.test.jsx,line=25,endLine=25,col=23,endColumn=39,title=unicorn(no-new-array)::packages/ui-components/src/Common/BasePagination/__tests__/index.test.jsx:25:23: Do not use `new Array(singleArgument)`.\n\nFound 1 warning and 0 errors.\nFinished in 25ms on 523 files with 96 rules using 4 threads.",
+     "stderr_tail": "",
+     "median_s": 1.658326041,
+     "mean_s": 1.6585281219999999,
+     "stddev_s": 0.010218089575522707,
      "runs": 5,
-     "prime_s": 1.3704638800000026
+     "prime_s": 1.6412666989999707
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 2.1273630980000036,
-    "rss_mb": 493.40234375,
+    "probe_s": 2.7362732129998903,
+    "rss_mb": 468.109375,
     "stderr": "",
-    "median_s": 1.914716222,
-    "mean_s": 1.9389194036,
-    "stddev_s": 0.049425560559104895,
+    "stdout_tail": "   11:21  error  'URL' is not defined      no-undef\n   26:21  error  'URL' is not defined      no-undef\n   36:28  error  'URL' is not defined      no-undef\n  135:40  error  'process' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/packages/ui-components/src/Common/BaseCodeBox/index.tsx\n  51:11  error  Definition for rule '@eslint-react/no-array-index-key' was not found  @eslint-react/no-array-index-key\n  54:15  error  Definition for rule '@eslint-react/no-array-index-key' was not found  @eslint-react/no-array-index-key\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/packages/ui-components/src/Common/Select/index.stories.tsx\n  114:5  error  Definition for rule '@eslint-react/rules-of-hooks' was not found  @eslint-react/rules-of-hooks\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/packages/ui-components/src/Common/Select/index.tsx\n  118:5  error  Definition for rule '@eslint-react/exhaustive-deps' was not found  @eslint-react/exhaustive-deps\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/platforms/cloudflare/scripts/twoslash-fsmap/index.mjs\n   9:24  error  'URL' is not defined  no-undef\n  14:15  error  'URL' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/platforms/vercel/next.config.mjs\n  10:6   error  'process' is not defined  no-undef\n  10:42  error  'process' is not defined  no-undef\n  11:44  error  'process' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/scripts/check-catalog.mjs\n  77:3  error  'console' is not defined  no-undef\n  78:3  error  'process' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/tests/loader.mjs\n   6:17  error  'URL' is not defined  no-undef\n  39:24  error  'URL' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/tests/setup.mjs\n   9:1   error  'global' is not defined  no-undef\n   9:16  error  'window' is not defined  no-undef\n  10:1   error  'global' is not defined  no-undef\n  10:22  error  'window' is not defined  no-undef\n\n\u2716 108 problems (108 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 2.451257844,
+    "mean_s": 2.4401714616,
+    "stddev_s": 0.043386974165082824,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.05280803099999787,
-    "rss_mb": 108.69921875,
+    "probe_s": 0.06641871699991952,
+    "rss_mb": 108.80078125,
     "stderr": "",
-    "median_s": 0.05523412850000001,
-    "mean_s": 0.05505757500000001,
-    "stddev_s": 0.0012278633521600765,
+    "median_s": 0.069440126,
+    "mean_s": 0.0696999667,
+    "stddev_s": 0.001983281401916982,
     "runs": 10
    }
   },
@@ -152,59 +167,65 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.37214728200000025,
-    "rss_mb": 46.953125,
+    "probe_s": 0.501600481999958,
+    "rss_mb": 37.9140625,
     "stderr": "",
-    "median_s": 0.368658925,
-    "mean_s": 0.3685927830000001,
-    "stddev_s": 0.003190123406931884,
-    "runs": 10,
+    "stdout_tail": "         \u2502  \"description\": \"Aceast\u0103 pagin\u0103 a generat o eroare nerecuperabil\u0103.\"\n         \u2502                                   ^^^^^^^\n    237:20  error  `Binar` should be `Binary` (fixable)  typos\n         \u2502  \"binary\": \"Binar autonom (.{extension})\"\n         \u2502             ^^^^^\n    241:16  error  `Sistem` should be `System` (fixable)  typos\n         \u2502  \"os\": \"Sistem de operare\",\n         \u2502         ^^^^^^\n    241:26  error  `operare` should be `operate` (fixable)  typos\n         \u2502  \"os\": \"Sistem de operare\",\n         \u2502                   ^^^^^^^\n\npackages/remark-lint/src/api.mjs\n     57:39  error  `upport` should be `support` (fixable)  typos\n         \u2502  { no: '[Ll]ong[ -][Tt]erm [Ss]upport', yes: 'Long Term Support' },\n         \u2502                                ^^^^^^\n\npackages/ui-components/src/Common/AlertBox/index.stories.tsx\n      92:9  error  `nam` should be `name` (fixable)  typos\n         \u2502  nam aut molestias ex ad sequi eum!\n         \u2502  ^^^\n    106:54  error  `nam` should be `name` (fixable)  typos\n         \u2502  praesentium quis magni explicabo repudiandae nam aut molestias ex ad\n         \u2502                                               ^^^\n    127:54  error  `nam` should be `name` (fixable)  typos\n         \u2502  praesentium quis magni explicabo repudiandae nam aut molestias ex ad\n         \u2502                                               ^^^\n\npackages/ui-components/src/Common/Select/index.tsx\n     76:13  error  `tirgger` should be `trigger` (fixable)  typos\n         \u2502  // of the tirgger flashing on the initial render\n         \u2502            ^^^^^^^\n\npackages/ui-components/src/Common/Skeleton/index.tsx\n     17:17  error  `criterias` should be `criteria` (fixable)  typos\n         \u2502  // If certain criterias do not match. This is useful for conditional rendering without\n         \u2502                ^^^^^^^^^\n\n\u2717 3,563 errors and 0 warnings in 598 files \u00b7 2139 fixable with --fix\nChecked 2,290 files in 465ms",
+    "stderr_tail": "",
+    "median_s": 0.49095883500000004,
+    "mean_s": 0.493297206,
+    "stddev_s": 0.008940517823103579,
+    "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.062264650999992455,
-     "rss_mb": 41.2734375,
+     "probe_s": 0.07751334799991128,
+     "rss_mb": 27.1484375,
      "stderr": "",
-     "median_s": 0.0575216085,
-     "mean_s": 0.05776499060000001,
-     "stddev_s": 0.0010062973484021292,
+     "stdout_tail": "         \u2502  \"description\": \"Aceast\u0103 pagin\u0103 a generat o eroare nerecuperabil\u0103.\"\n         \u2502                                   ^^^^^^^\n    237:20  error  `Binar` should be `Binary` (fixable)  typos\n         \u2502  \"binary\": \"Binar autonom (.{extension})\"\n         \u2502             ^^^^^\n    241:16  error  `Sistem` should be `System` (fixable)  typos\n         \u2502  \"os\": \"Sistem de operare\",\n         \u2502         ^^^^^^\n    241:26  error  `operare` should be `operate` (fixable)  typos\n         \u2502  \"os\": \"Sistem de operare\",\n         \u2502                   ^^^^^^^\n\npackages/remark-lint/src/api.mjs\n     57:39  error  `upport` should be `support` (fixable)  typos\n         \u2502  { no: '[Ll]ong[ -][Tt]erm [Ss]upport', yes: 'Long Term Support' },\n         \u2502                                ^^^^^^\n\npackages/ui-components/src/Common/AlertBox/index.stories.tsx\n      92:9  error  `nam` should be `name` (fixable)  typos\n         \u2502  nam aut molestias ex ad sequi eum!\n         \u2502  ^^^\n    106:54  error  `nam` should be `name` (fixable)  typos\n         \u2502  praesentium quis magni explicabo repudiandae nam aut molestias ex ad\n         \u2502                                               ^^^\n    127:54  error  `nam` should be `name` (fixable)  typos\n         \u2502  praesentium quis magni explicabo repudiandae nam aut molestias ex ad\n         \u2502                                               ^^^\n\npackages/ui-components/src/Common/Select/index.tsx\n     76:13  error  `tirgger` should be `trigger` (fixable)  typos\n         \u2502  // of the tirgger flashing on the initial render\n         \u2502            ^^^^^^^\n\npackages/ui-components/src/Common/Skeleton/index.tsx\n     17:17  error  `criterias` should be `criteria` (fixable)  typos\n         \u2502  // If certain criterias do not match. This is useful for conditional rendering without\n         \u2502                ^^^^^^^^^\n\n\u2717 3,563 errors and 0 warnings in 598 files \u00b7 2139 fixable with --fix\nChecked 2,290 files in 42ms",
+     "stderr_tail": "",
+     "median_s": 0.0628717405,
+     "mean_s": 0.0628554251,
+     "stddev_s": 0.0009278634308521727,
      "runs": 10,
-     "prime_s": 0.39611264599999174
+     "prime_s": 0.5268920180000123
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.38927518500000247,
-    "rss_mb": 23.1796875,
+    "probe_s": 0.5482502700000396,
+    "rss_mb": 22.81640625,
     "stderr": "",
-    "median_s": 0.38782184750000004,
-    "mean_s": 0.3884762395,
-    "stddev_s": 0.002833306729898713,
-    "runs": 10
+    "stdout_tail": "error: `oject` should be `object`\n    \u256d\u25b8 ./apps/site/pages/en/blog/release/v16.0.0.md:226:90\n    \u2502\n226 \u2502 - \\[[`6d04cc6849`](https://github.com/nodejs/node/commit/6d04cc6849)] - **doc**: change \"oject\" to \"object\" (Arkerone) [#38256](https\u2026\n    \u2570\u2574                                                                                         \u2501\u2501\u2501\u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./apps/site/pages/en/blog/release/v16.0.0.md:235:15\n    \u2502\n235 \u2502 - \\[[`5823fc79ba`](https://github.com/nodejs/node/commit/5823fc79ba)] - **doc**: update links in ICU guide (Micha\u00ebl Zasso) [#38177](h\u2026\n    \u2570\u2574              \u2501\u2501\nerror: `ba` should be `by`, `be`\n   \u256d\u25b8 ./apps/site/pages/en/blog/release/v23.6.0.md:62:9\n   \u2502\n62 \u2502 - \\[[`e5ba216501`](https://github.com/nodejs/node/commit/e5ba216501)] - **(SEMVER-MINOR)** **module**: unflag --experimental-strip-typ\u2026\n   \u2570\u2574        \u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./apps/site/pages/en/blog/release/v16.0.0.md:237:8\n    \u2502\n237 \u2502 - \\[[`5ba5cc8619`](https://github.com/nodejs/node/commit/5ba5cc8619)] - **doc**: fix typos in doc/api/cli.md (Arkerone) [#38163](http\u2026\n    \u2570\u2574       \u2501\u2501\nerror: `conistently` should be `consistently`\n    \u256d\u25b8 ./apps/site/pages/en/blog/release/v16.0.0.md:258:92\n    \u2502\n258 \u2502 - \\[[`f4d3d12327`](https://github.com/nodejs/node/commit/f4d3d12327)] - **http**: use CRLF conistently in \\_http_outgoing.js (Daniel \u2026\n    \u2570\u2574                                                                                           \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `abd` should be `and`, `bad`\n    \u256d\u25b8 ./apps/site/pages/en/blog/release/v10.15.3.md:197:13\n    \u2502\n197 \u2502 - \\[[`0e63d0abd5`](https://github.com/nodejs/node/commit/0e63d0abd5)] - **test**: confirm tls server suite default is its own (Sam Ro\u2026\n    \u2570\u2574            \u2501\u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./apps/site/pages/en/blog/release/v10.15.3.md:198:13\n    \u2502\n198 \u2502 - \\[[`3c2b40ba04`](https://github.com/nodejs/node/commit/3c2b40ba04)] - **test**: rename agent1-pfx.pem to agent1.pfx (Sam Roberts) [\u2026\n    \u2570\u2574            \u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./apps/site/pages/en/blog/release/v16.0.0.md:323:12\n    \u2502\n323 \u2502 - \\[[`a0492ba391`](https://github.com/nodejs/node/commit/a0492ba391)] - **test**: fix test-vm-memleak for high baseline platforms (Ri\u2026\n    \u2570\u2574           \u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.531663357,
+    "mean_s": 0.5322883291999999,
+    "stddev_s": 0.0013927620771133921,
+    "runs": 5
    }
   },
   "grep": {
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.022168663000002198,
-    "rss_mb": 25.69921875,
+    "probe_s": 0.02117761600004542,
+    "rss_mb": 12.23046875,
     "stderr": "",
-    "median_s": 0.017167164500000002,
-    "mean_s": 0.0173555075,
-    "stddev_s": 0.00046976452054956896,
+    "median_s": 0.016044001500000002,
+    "mean_s": 0.0159771645,
+    "stddev_s": 0.0005273264878431053,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.017184623000005672,
+    "probe_s": 0.01953862699997444,
     "rss_mb": 6.3203125,
     "stderr": "",
-    "median_s": 0.013389507,
-    "mean_s": 0.0131705177,
-    "stddev_s": 0.00047185132105499543,
+    "median_s": 0.015782496,
+    "mean_s": 0.0158715548,
+    "stddev_s": 0.0005895290086889137,
     "runs": 10
    }
   },
@@ -212,23 +233,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01637668899999767,
-    "rss_mb": 28.69921875,
+    "probe_s": 0.013728813000057016,
+    "rss_mb": 14.35546875,
     "stderr": "",
-    "median_s": 0.0121005525,
-    "mean_s": 0.012315613200000002,
-    "stddev_s": 0.0005936816900372721,
+    "median_s": 0.0093811335,
+    "mean_s": 0.0094508232,
+    "stddev_s": 0.0004116553635227735,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01143363100000272,
-    "rss_mb": 6.5703125,
+    "probe_s": 0.012835902999995596,
+    "rss_mb": 6.4453125,
     "stderr": "",
-    "median_s": 0.0069827280000000005,
-    "mean_s": 0.0070391581,
-    "stddev_s": 0.0002837377717280713,
+    "median_s": 0.008747792,
+    "mean_s": 0.0087068634,
+    "stddev_s": 0.0005421758178023067,
     "runs": 10
    }
   },
@@ -236,26 +257,148 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02767328999999563,
-    "rss_mb": 33.57421875,
+    "probe_s": 0.027965547999997398,
+    "rss_mb": 20.03515625,
     "stderr": "",
-    "median_s": 0.0240030695,
-    "mean_s": 0.024442207,
-    "stddev_s": 0.0013902586301395706,
+    "median_s": 0.023842387,
+    "mean_s": 0.0239930782,
+    "stddev_s": 0.0005517698864929114,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.03537291500001061,
-    "rss_mb": 9.44921875,
+    "probe_s": 0.04460736300006829,
+    "rss_mb": 9.0703125,
     "stderr": "",
-    "median_s": 0.032045351,
-    "mean_s": 0.0321400001,
-    "stddev_s": 0.0005145378973813834,
+    "median_s": 0.040456354,
+    "mean_s": 0.04069324650000001,
+    "stddev_s": 0.0008761508393911599,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.37477500900001814,
+    "rss_mb": 52.203125,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/nodejs__nodejs.org: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/nodejs__nodejs.org: option `tailwindPreserveWhitespace` is not supported and was ignored\n",
+    "median_s": 0.36759590000000003,
+    "mean_s": 0.3724280942,
+    "stddev_s": 0.012099725040530062,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 40.15372994000006,
+    "rss_mb": 1002.2109375,
+    "stderr": "ck for a path with a trailing '.' (12:3)\n[\u001b[31merror\u001b[39m]   10 |\n[\u001b[31merror\u001b[39m]   11 | {{#files}}\n[\u001b[31merror\u001b[39m] > 12 | {{.}} \\\n[\u001b[31merror\u001b[39m]      |   ^\n[\u001b[31merror\u001b[39m]   13 | {{/files}}\n[\u001b[31merror\u001b[39m]   14 | Other release files: https://nodejs.org/dist/v{{version}}/ \\\n[\u001b[31merror\u001b[39m]   15 | Documentation: https://nodejs.org/docs/v{{version}}/api/\n[\u001b[33mwarn\u001b[39m] pnpm-lock.yaml\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in the above file.",
+    "stderr_tail": "[error] apps/site/scripts/release-post/template.hbs: SyntaxError: '.' is not a supported path in Glimmer; check for a path with a trailing '.' (12:3)\n[error]   10 |\n[error]   11 | {{#files}}\n[error] > 12 | {{.}} \\\n[error]      |   ^\n[error]   13 | {{/files}}\n[error]   14 | Other release files: https://nodejs.org/dist/v{{version}}/ \\\n[error]   15 | Documentation: https://nodejs.org/docs/v{{version}}/api/\n[warn] pnpm-lock.yaml",
+    "median_s": null
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.36301124399994933,
+    "rss_mb": 51.80859375,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/nodejs__nodejs.org: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/nodejs__nodejs.org: option `tailwindPreserveWhitespace` is not supported and was ignored\n",
+    "median_s": 0.36094752,
+    "mean_s": 0.36559415920000005,
+    "stddev_s": 0.01208972268970069,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.2010882089999768,
+    "rss_mb": 232.328125,
+    "stderr": "e\":\u00b7[\"node_modules\"]\n    16 16 \u2502   }\n    17 17 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2489.\nChecked 1884 files in 1038ms. No fixes applied.\nFound 2431 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "     3    \u2502 - \u00b7\u00b7\u00b7\u00b7\"target\":\u00b7\"esnext\",\n     4    \u2502 - \u00b7\u00b7\u00b7\u00b7\"lib\":\u00b7[\"dom\",\u00b7\"dom.iterable\",\u00b7\"esnext\"],\n     5    \u2502 - \u00b7\u00b7\u00b7\u00b7\"module\":\u00b7\"esnext\",\n     6    \u2502 - \u00b7\u00b7\u00b7\u00b7\"moduleResolution\":\u00b7\"Bundler\",\n     7    \u2502 - \u00b7\u00b7\u00b7\u00b7\"strict\":\u00b7true,\n     8    \u2502 - \u00b7\u00b7\u00b7\u00b7\"skipLibCheck\":\u00b7true,\n     9    \u2502 - \u00b7\u00b7\u00b7\u00b7\"noEmit\":\u00b7true,\n    10    \u2502 - \u00b7\u00b7\u00b7\u00b7\"esModuleInterop\":\u00b7true,\n    11    \u2502 - \u00b7\u00b7\u00b7\u00b7\"isolatedModules\":\u00b7true,\n    12    \u2502 - \u00b7\u00b7\u00b7\u00b7\"jsx\":\u00b7\"react-jsx\"\n    13    \u2502 - \u00b7\u00b7},\n    14    \u2502 - \u00b7\u00b7\"include\":\u00b7[\"**/*.ts\",\u00b7\"**/*.tsx\"],\n    15    \u2502 - \u00b7\u00b7\"exclude\":\u00b7[\"node_modules\"]\n        2 \u2502 + \u2192 \"compilerOptions\":\u00b7{\n        3 \u2502 + \u2192 \u2192 \"target\":\u00b7\"esnext\",\n        4 \u2502 + \u2192 \u2192 \"lib\":\u00b7[\"dom\",\u00b7\"dom.iterable\",\u00b7\"esnext\"],\n        5 \u2502 + \u2192 \u2192 \"module\":\u00b7\"esnext\",\n        6 \u2502 + \u2192 \u2192 \"moduleResolution\":\u00b7\"Bundler\",\n        7 \u2502 + \u2192 \u2192 \"strict\":\u00b7true,\n        8 \u2502 + \u2192 \u2192 \"skipLibCheck\":\u00b7true,\n        9 \u2502 + \u2192 \u2192 \"noEmit\":\u00b7true,\n       10 \u2502 + \u2192 \u2192 \"esModuleInterop\":\u00b7true,\n       11 \u2502 + \u2192 \u2192 \"isolatedModules\":\u00b7true,\n       12 \u2502 + \u2192 \u2192 \"jsx\":\u00b7\"react-jsx\"\n       13 \u2502 + \u2192 },\n       14 \u2502 + \u2192 \"include\":\u00b7[\"**/*.ts\",\u00b7\"**/*.tsx\"],\n       15 \u2502 + \u2192 \"exclude\":\u00b7[\"node_modules\"]\n    16 16 \u2502   }\n    17 17 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2489.\nChecked 1884 files in 1038ms. No fixes applied.\nFound 2431 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 1.169516657,
+    "mean_s": 1.1689215864000002,
+    "stddev_s": 0.0038245678307985073,
+    "runs": 5
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10162597999999434,
+    "rss_mb": 27.0234375,
+    "stderr": "",
+    "median_s": 0.09524583050000002,
+    "mean_s": 0.0952482476,
+    "stddev_s": 0.001316824207900223,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.4428904559999864,
+    "rss_mb": 487.16015625,
+    "stderr": "",
+    "stdout_tail": "   11:21  error  'URL' is not defined      no-undef\n   26:21  error  'URL' is not defined      no-undef\n   36:28  error  'URL' is not defined      no-undef\n  135:40  error  'process' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/packages/ui-components/src/Common/BaseCodeBox/index.tsx\n  51:11  error  Definition for rule '@eslint-react/no-array-index-key' was not found  @eslint-react/no-array-index-key\n  54:15  error  Definition for rule '@eslint-react/no-array-index-key' was not found  @eslint-react/no-array-index-key\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/packages/ui-components/src/Common/Select/index.stories.tsx\n  114:5  error  Definition for rule '@eslint-react/rules-of-hooks' was not found  @eslint-react/rules-of-hooks\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/packages/ui-components/src/Common/Select/index.tsx\n  118:5  error  Definition for rule '@eslint-react/exhaustive-deps' was not found  @eslint-react/exhaustive-deps\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/platforms/cloudflare/scripts/twoslash-fsmap/index.mjs\n   9:24  error  'URL' is not defined  no-undef\n  14:15  error  'URL' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/platforms/vercel/next.config.mjs\n  10:6   error  'process' is not defined  no-undef\n  10:42  error  'process' is not defined  no-undef\n  11:44  error  'process' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/scripts/check-catalog.mjs\n  77:3  error  'console' is not defined  no-undef\n  78:3  error  'process' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/tests/loader.mjs\n   6:17  error  'URL' is not defined  no-undef\n  39:24  error  'URL' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/nodejs__nodejs.org/tests/setup.mjs\n   9:1   error  'global' is not defined  no-undef\n   9:16  error  'window' is not defined  no-undef\n  10:1   error  'global' is not defined  no-undef\n  10:22  error  'window' is not defined  no-undef\n\n\u2716 108 problems (108 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 2.472373481,
+    "mean_s": 2.4916878648000003,
+    "stddev_s": 0.07593082733561192,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10299555799997506,
+    "rss_mb": 27.625,
+    "stderr": "",
+    "median_s": 0.10034430500000001,
+    "mean_s": 0.10036529600000002,
+    "stddev_s": 0.0009308735785332672,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07321357199998602,
+    "rss_mb": 108.828125,
+    "stderr": "",
+    "median_s": 0.0755176015,
+    "mean_s": 0.07568477850000001,
+    "stddev_s": 0.0037064659219024614,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "prettier_packages": {
+  "installed": [
+   "prettier-plugin-tailwindcss@0.8.1"
+  ],
+  "failed": {}
+ },
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 2040,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 1884,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 499,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 523,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

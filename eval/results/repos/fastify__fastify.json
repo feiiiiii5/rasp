@@ -27,24 +27,24 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.039160717000001455,
-    "rss_mb": 32.49609375,
+    "probe_s": 0.05576665200000264,
+    "rss_mb": 19.03125,
     "stderr": "",
-    "median_s": 0.0224418135,
-    "mean_s": 0.0232372341,
-    "stddev_s": 0.0017470177387736091,
+    "median_s": 0.0309686095,
+    "mean_s": 0.033899142800000004,
+    "stddev_s": 0.005742297099505115,
     "runs": 10,
     "repeat": {
      "exit": 0,
      "status": "ok",
-     "probe_s": 0.018290152999995257,
-     "rss_mb": 31.62890625,
+     "probe_s": 0.049845954999995,
+     "rss_mb": 16.015625,
      "stderr": "",
-     "median_s": 0.0144680285,
-     "mean_s": 0.014451772000000002,
-     "stddev_s": 0.0005417325881225903,
+     "median_s": 0.0072809715,
+     "mean_s": 0.007383519400000001,
+     "stddev_s": 0.000429970846352065,
      "runs": 10,
-     "prime_s": 0.032309388999998134
+     "prime_s": 0.04452535100000432
     }
    }
   },
@@ -52,46 +52,48 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.030205637000001673,
-    "rss_mb": 32.953125,
+    "probe_s": 0.1057183340000023,
+    "rss_mb": 18.9296875,
     "stderr": "",
-    "median_s": 0.026041281000000003,
-    "mean_s": 0.026059281400000002,
-    "stddev_s": 0.0012184336497682588,
+    "median_s": 0.018678196,
+    "mean_s": 0.0189166918,
+    "stddev_s": 0.0008912895356309807,
     "runs": 10,
     "repeat": {
      "exit": 0,
      "status": "ok",
-     "probe_s": 0.029856031999997867,
-     "rss_mb": 32.80859375,
+     "probe_s": 0.02246816699999954,
+     "rss_mb": 18.859375,
      "stderr": "",
-     "median_s": 0.025632572,
-     "mean_s": 0.0255633494,
-     "stddev_s": 0.0015063203740648715,
+     "median_s": 0.019179368000000002,
+     "mean_s": 0.019036517300000003,
+     "stddev_s": 0.000944254937314901,
      "runs": 10,
-     "prime_s": 0.028622615000003293
+     "prime_s": 0.055298411999999075
     }
    },
    "prettier": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.1321923240000018,
-    "rss_mb": 72.84375,
+    "probe_s": 0.12542201499999805,
+    "rss_mb": 73.25390625,
     "stderr": "",
-    "median_s": 0.11151282600000001,
-    "mean_s": 0.11204788610000001,
-    "stddev_s": 0.004206265547486021,
+    "median_s": 0.1050794795,
+    "mean_s": 0.1051316694,
+    "stddev_s": 0.0028134508771625872,
     "runs": 10
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.43178006899999843,
-    "rss_mb": 83.390625,
-    "stderr": "chema,\n        112 \u2502 + >\u00b7=\u00b7{\n  105 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 362.\nChecked 392 files in 231ms. No fixes applied.\nFound 382 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.42247710450000003,
-    "mean_s": 0.4313852503000001,
-    "stddev_s": 0.05067636231607622,
+    "probe_s": 0.4016666720000046,
+    "rss_mb": 83.90234375,
+    "stderr": "chema,\n        112 \u2502 + >\u00b7=\u00b7{\n  105 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 362.\nChecked 392 files in 225ms. No fixes applied.\nFound 382 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "         92 \u2502 + \u2192 TypeProvider\u00b7extends\u00b7FastifyTypeProvider,\n         93 \u2502 + \u2192 SchemaCompiler\u00b7extends\u00b7FastifySchema,\n         94 \u2502 + \u2192 RouteGeneric\u00b7extends\u00b7RouteGenericInterface,\n     73  95 \u2502   > extends FastifyRequestType {\n     74     \u2502 - \u00b7\u00b7params:\u00b7ResolveRequestParams<TypeProvider,\u00b7SchemaCompiler,\u00b7RouteGeneric>,\n     75     \u2502 - \u00b7\u00b7query:\u00b7ResolveRequestQuerystring<TypeProvider,\u00b7SchemaCompiler,\u00b7RouteGeneric>,\n     76     \u2502 - \u00b7\u00b7headers:\u00b7RecordKeysToLowercase<ResolveRequestHeaders<TypeProvider,\u00b7SchemaCompiler,\u00b7RouteGeneric>>,\n     77     \u2502 - \u00b7\u00b7body:\u00b7ResolveRequestBody<TypeProvider,\u00b7SchemaCompiler,\u00b7RouteGeneric>\n         96 \u2502 + \u2192 params:\u00b7ResolveRequestParams<TypeProvider,\u00b7SchemaCompiler,\u00b7RouteGeneric>;\n         97 \u2502 + \u2192 query:\u00b7ResolveRequestQuerystring<TypeProvider,\u00b7SchemaCompiler,\u00b7RouteGeneric>;\n         98 \u2502 + \u2192 headers:\u00b7RecordKeysToLowercase<\n         99 \u2502 + \u2192 \u2192 ResolveRequestHeaders<TypeProvider,\u00b7SchemaCompiler,\u00b7RouteGeneric>\n        100 \u2502 + \u2192 >;\n        101 \u2502 + \u2192 body:\u00b7ResolveRequestBody<TypeProvider,\u00b7SchemaCompiler,\u00b7RouteGeneric>;\n     78 102 \u2502   }\n     79 103 \u2502   \n    \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7 \u2502 \n     83 107 \u2502   \n     84 108 \u2502   // Resolves the Reply type by taking a union of response status codes and content-types\n     85     \u2502 - type\u00b7ResolveReplyFromSchemaCompiler<TypeProvider\u00b7extends\u00b7FastifyTypeProvider,\u00b7SchemaCompiler\u00b7extends\u00b7FastifySchema>\u00b7=\u00b7{\n     86     \u2502 - \u00b7\u00b7[K1\u00b7in\u00b7keyof\u00b7SchemaCompiler['response']]:\u00b7SchemaCompiler['response'][K1]\u00b7extends\u00b7{\u00b7content:\u00b7{\u00b7[keyof:\u00b7string]:\u00b7{\u00b7schema:\u00b7unknown\u00b7}\u00b7}\u00b7}\u00b7?\u00b7({\n     87     \u2502 - \u00b7\u00b7\u00b7\u00b7[K2\u00b7in\u00b7keyof\u00b7SchemaCompiler['response'][K1]['content']]:\u00b7CallSerializerTypeProvider<TypeProvider,\u00b7SchemaCompiler['response'][K1]['content'][K2]['schema']>\n     88     \u2502 - \u00b7\u00b7}\u00b7extends\u00b7infer\u00b7Result\u00b7?\u00b7Result[keyof\u00b7Result]\u00b7:\u00b7unknown)\u00b7:\u00b7CallSerializerTypeProvider<TypeProvider,\u00b7SchemaCompiler['response'][K1]>\n     89     \u2502 - }\u00b7extends\u00b7infer\u00b7Result\u00b7?\u00b7Result[keyof\u00b7Result]\u00b7:\u00b7unknown\n        109 \u2502 + type\u00b7ResolveReplyFromSchemaCompiler<\n        110 \u2502 + \u2192 TypeProvider\u00b7extends\u00b7FastifyTypeProvider,\n        111 \u2502 + \u2192 SchemaCompiler\u00b7extends\u00b7FastifySchema,\n        112 \u2502 + >\u00b7=\u00b7{\n  105 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 362.\nChecked 392 files in 225ms. No fixes applied.\nFound 382 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.4353874605,
+    "mean_s": 0.4412946218,
+    "stddev_s": 0.04914563177653951,
     "runs": 10
    }
   },
@@ -99,46 +101,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.6073265310000124,
-    "rss_mb": 50.68359375,
+    "probe_s": 0.9194380630000012,
+    "rss_mb": 37.62109375,
     "stderr": "",
-    "median_s": 0.255394287,
-    "mean_s": 0.2572914378,
-    "stddev_s": 0.008196971774485478,
+    "stdout_tail": "::warning file=test/types/type-provider.tst.ts,line=392,endLine=392,col=41,endColumn=45,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:392:41: Parameter 'done' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=593,endLine=593,col=10,endColumn=11,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:593:10: Parameter '_' is declared but never used.\n::warning file=test/types/type-provider.tst.ts,line=593,endLine=593,col=13,endColumn=16,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:593:13: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=630,endLine=630,col=10,endColumn=11,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:630:10: Parameter '_' is declared but never used.\n::warning file=test/types/type-provider.tst.ts,line=630,endLine=630,col=13,endColumn=16,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:630:13: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=658,endLine=658,col=10,endColumn=11,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:658:10: Parameter '_' is declared but never used.\n::warning file=test/types/type-provider.tst.ts,line=658,endLine=658,col=13,endColumn=16,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:658:13: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=691,endLine=691,col=10,endColumn=11,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:691:10: Parameter '_' is declared but never used.\n::warning file=test/types/type-provider.tst.ts,line=691,endLine=691,col=13,endColumn=16,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:691:13: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=816,endLine=816,col=10,endColumn=11,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:816:10: Parameter '_' is declared but never used.\n::warning file=test/types/type-provider.tst.ts,line=816,endLine=816,col=13,endColumn=16,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:816:13: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=849,endLine=849,col=10,endColumn=11,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:849:10: Parameter '_' is declared but never used.\n::warning file=test/types/type-provider.tst.ts,line=849,endLine=849,col=13,endColumn=16,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:849:13: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=875,endLine=875,col=10,endColumn=11,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:875:10: Parameter '_' is declared but never used.\n::warning file=test/types/type-provider.tst.ts,line=875,endLine=875,col=13,endColumn=16,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:875:13: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=888,endLine=888,col=5,endColumn=6,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:888:5: Parameter '_' is declared but never used.\n::warning file=test/types/type-provider.tst.ts,line=888,endLine=888,col=8,endColumn=11,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:888:8: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=916,endLine=916,col=10,endColumn=11,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:916:10: Parameter '_' is declared but never used.\n::warning file=test/types/type-provider.tst.ts,line=916,endLine=916,col=13,endColumn=16,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:916:13: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=984,endLine=984,col=10,endColumn=11,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:984:10: Parameter '_' is declared but never used.\n::warning file=test/types/type-provider.tst.ts,line=984,endLine=984,col=13,endColumn=16,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:984:13: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=1012,endLine=1012,col=10,endColumn=11,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:1012:10: Parameter '_' is declared but never used.\n::warning file=test/types/type-provider.tst.ts,line=1012,endLine=1012,col=13,endColumn=16,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:1012:13: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=1060,endLine=1060,col=10,endColumn=11,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:1060:10: Parameter '_' is declared but never used.\n::warning file=test/types/type-provider.tst.ts,line=1060,endLine=1060,col=13,endColumn=16,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:1060:13: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=1108,endLine=1108,col=10,endColumn=11,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:1108:10: Parameter '_' is declared but never used.\n::warning file=test/types/type-provider.tst.ts,line=1108,endLine=1108,col=13,endColumn=16,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:1108:13: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=1152,endLine=1152,col=22,endColumn=25,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:1152:22: Parameter 'res' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=1152,endLine=1152,col=27,endColumn=31,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:1152:27: Parameter 'done' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=1169,endLine=1169,col=53,endColumn=58,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:1169:53: Parameter 'reply' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=1169,endLine=1169,col=74,endColumn=78,title=eslint(no-unused-vars)::test/types/type-provider.tst.ts:1169:74: Parameter 'done' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/types/type-provider.tst.ts,line=1188,endLine=1188,col=3,endColumn=7,title=unicorn(no-thenable)::test/types/type-provider.tst.ts:1188:3: Do not add `then` to an object.\n::warning file=test/custom-parser.0.test.js,line=469,endLine=469,col=14,endColumn=15,title=eslint(no-unused-vars)::test/custom-parser.0.test.js:469:14: Catch parameter 'e' is caught but never used.\n::warning file=test/http2/secure-with-fallback.test.js,line=26,endLine=26,col=12,endColumn=13,title=eslint(no-unused-vars)::test/http2/secure-with-fallback.test.js:26:12: Catch parameter 'e' is caught but never used.\n::warning file=test/http2/secure-with-fallback.test.js,line=38,endLine=38,col=41,endColumn=44,title=eslint(no-unused-vars)::test/http2/secure-with-fallback.test.js:38:41: Parameter 'req' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/http2/secure-with-fallback.test.js,line=38,endLine=38,col=46,endColumn=51,title=eslint(no-unused-vars)::test/http2/secure-with-fallback.test.js:38:46: Parameter 'reply' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/http2/constraint.test.js,line=26,endLine=26,col=12,endColumn=13,title=eslint(no-unused-vars)::test/http2/constraint.test.js:26:12: Catch parameter 'e' is caught but never used.\n\nFound 1352 warnings and 0 errors.\nFinished in 40ms on 310 files with 96 rules using 4 threads.",
+    "stderr_tail": "",
+    "median_s": 0.230694008,
+    "mean_s": 0.22937095640000002,
+    "stddev_s": 0.0040732700466866705,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.26530251699999496,
-     "rss_mb": 50.9765625,
+     "probe_s": 0.23515120100000786,
+     "rss_mb": 38.00390625,
      "stderr": "",
-     "median_s": 0.25065502500000003,
-     "mean_s": 0.2543254281,
-     "stddev_s": 0.011735557104890096,
+     "stdout_tail": "::warning file=test/types/serverFactory.tst.ts,line=15,endLine=15,col=68,endColumn=72,title=eslint(no-unused-vars)::test/types/serverFactory.tst.ts:15:68: Parameter 'opts' is declared but never used. Unused parameters should start with a '_'.\n::warning file=lib/error-serializer.js,line=20,endLine=20,col=3,endColumn=12,title=eslint(no-unused-vars)::lib/error-serializer.js:20:3: Variable 'asBoolean' is declared but never used. Unused variables should start with a '_'.\n::warning file=lib/error-serializer.js,line=21,endLine=21,col=3,endColumn=13,title=eslint(no-unused-vars)::lib/error-serializer.js:21:3: Variable 'asDateTime' is declared but never used. Unused variables should start with a '_'.\n::warning file=lib/error-serializer.js,line=22,endLine=22,col=3,endColumn=9,title=eslint(no-unused-vars)::lib/error-serializer.js:22:3: Variable 'asDate' is declared but never used. Unused variables should start with a '_'.\n::warning file=lib/error-serializer.js,line=23,endLine=23,col=3,endColumn=9,title=eslint(no-unused-vars)::lib/error-serializer.js:23:3: Variable 'asTime' is declared but never used. Unused variables should start with a '_'.\n::warning file=lib/error-serializer.js,line=24,endLine=24,col=3,endColumn=17,title=eslint(no-unused-vars)::lib/error-serializer.js:24:3: Variable 'asUnsafeString' is declared but never used. Unused variables should start with a '_'.\n::warning file=lib/error-serializer.js,line=27,endLine=27,col=7,endColumn=16,title=eslint(no-unused-vars)::lib/error-serializer.js:27:7: Variable 'asInteger' is declared but never used. Unused variables should start with a '_'.\n::warning file=lib/error-serializer.js,line=35,endLine=35,col=11,endColumn=26,title=eslint(no-unused-vars)::lib/error-serializer.js:35:11: Variable 'JSON_STR_COLONS' is declared but never used. Unused variables should start with a '_'.\n::warning file=lib/error-serializer.js,line=38,endLine=38,col=11,endColumn=31,title=eslint(no-unused-vars)::lib/error-serializer.js:38:11: Variable 'JSON_STR_EMPTY_ARRAY' is declared but never used. Unused variables should start with a '_'.\n::warning file=lib/error-serializer.js,line=40,endLine=40,col=11,endColumn=24,title=eslint(no-unused-vars)::lib/error-serializer.js:40:11: Variable 'JSON_STR_NULL' is declared but never used. Unused variables should start with a '_'.\n::warning file=lib/error-serializer.js,line=57,endLine=57,col=13,endColumn=75,title=eslint(no-unused-expressions)::lib/error-serializer.js:57:13: Expected expression to be used\n::warning file=lib/error-serializer.js,line=64,endLine=64,col=13,endColumn=75,title=eslint(no-unused-expressions)::lib/error-serializer.js:64:13: Expected expression to be used\n::warning file=lib/error-serializer.js,line=85,endLine=85,col=13,endColumn=75,title=eslint(no-unused-expressions)::lib/error-serializer.js:85:13: Expected expression to be used\n::warning file=lib/error-serializer.js,line=106,endLine=106,col=13,endColumn=75,title=eslint(no-unused-expressions)::lib/error-serializer.js:106:13: Expected expression to be used\n::warning file=test/schema-validation.test.js,line=548,endLine=548,col=43,endColumn=49,title=eslint(no-unused-vars)::test/schema-validation.test.js:548:43: Parameter 'method' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=548,endLine=548,col=51,endColumn=54,title=eslint(no-unused-vars)::test/schema-validation.test.js:548:51: Parameter 'url' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=548,endLine=548,col=56,endColumn=64,title=eslint(no-unused-vars)::test/schema-validation.test.js:548:56: Parameter 'httpPart' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=598,endLine=598,col=34,endColumn=40,title=eslint(no-unused-vars)::test/schema-validation.test.js:598:34: Parameter 'method' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=598,endLine=598,col=42,endColumn=45,title=eslint(no-unused-vars)::test/schema-validation.test.js:598:42: Parameter 'url' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=598,endLine=598,col=47,endColumn=55,title=eslint(no-unused-vars)::test/schema-validation.test.js:598:47: Parameter 'httpPart' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=621,endLine=621,col=35,endColumn=41,title=eslint(no-unused-vars)::test/schema-validation.test.js:621:35: Parameter 'schema' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=621,endLine=621,col=43,endColumn=49,title=eslint(no-unused-vars)::test/schema-validation.test.js:621:43: Parameter 'method' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=621,endLine=621,col=51,endColumn=54,title=eslint(no-unused-vars)::test/schema-validation.test.js:621:51: Parameter 'url' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=621,endLine=621,col=56,endColumn=64,title=eslint(no-unused-vars)::test/schema-validation.test.js:621:56: Parameter 'httpPart' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=723,endLine=723,col=43,endColumn=49,title=eslint(no-unused-vars)::test/schema-validation.test.js:723:43: Parameter 'method' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=723,endLine=723,col=51,endColumn=54,title=eslint(no-unused-vars)::test/schema-validation.test.js:723:51: Parameter 'url' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=723,endLine=723,col=56,endColumn=64,title=eslint(no-unused-vars)::test/schema-validation.test.js:723:56: Parameter 'httpPart' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=1334,endLine=1334,col=15,endColumn=18,title=eslint(no-unused-vars)::test/schema-validation.test.js:1334:15: Parameter 'req' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=1334,endLine=1334,col=20,endColumn=25,title=eslint(no-unused-vars)::test/schema-validation.test.js:1334:20: Parameter 'reply' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=1373,endLine=1373,col=15,endColumn=18,title=eslint(no-unused-vars)::test/schema-validation.test.js:1373:15: Parameter 'req' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=1373,endLine=1373,col=20,endColumn=25,title=eslint(no-unused-vars)::test/schema-validation.test.js:1373:20: Parameter 'reply' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=1413,endLine=1413,col=20,endColumn=25,title=eslint(no-unused-vars)::test/schema-validation.test.js:1413:20: Parameter 'reply' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=1508,endLine=1508,col=43,endColumn=49,title=eslint(no-unused-vars)::test/schema-validation.test.js:1508:43: Parameter 'method' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=1508,endLine=1508,col=51,endColumn=54,title=eslint(no-unused-vars)::test/schema-validation.test.js:1508:51: Parameter 'url' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=1508,endLine=1508,col=56,endColumn=64,title=eslint(no-unused-vars)::test/schema-validation.test.js:1508:56: Parameter 'httpPart' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=1882,endLine=1882,col=68,endColumn=69,title=eslint(no-unused-vars)::test/schema-validation.test.js:1882:68: Parameter 't' is declared but never used. Unused parameters should start with a '_'.\n::warning file=test/schema-validation.test.js,line=1894,endLine=1894,col=18,endColumn=23,title=eslint(no-unused-vars)::test/schema-validation.test.js:1894:18: Parameter 'reply' is declared but never used. Unused parameters should start with a '_'.\n\nFound 1352 warnings and 0 errors.\nFinished in 36ms on 310 files with 96 rules using 4 threads.",
+     "stderr_tail": "",
+     "median_s": 0.2354835285,
+     "mean_s": 0.23397135319999998,
+     "stddev_s": 0.006286046848768715,
      "runs": 10,
-     "prime_s": 0.29277489100000764
+     "prime_s": 0.23990125399998874
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 5.595652708999992,
-    "rss_mb": 1045.796875,
+    "probe_s": 5.128197968000009,
+    "rss_mb": 848.59765625,
     "stderr": "",
-    "median_s": 5.390572405,
-    "mean_s": 5.371278995333334,
-    "stddev_s": 0.14744408628134384,
+    "stdout_tail": "  10:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/fastify__fastify/types/reply.d.ts\n  56:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  72:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  74:22  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/fastify__fastify/types/request.d.ts\n   19:11  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n   68:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  106:50  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  107:52  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  108:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  108:54  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  109:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/fastify__fastify/types/route.d.ts\n  35:59  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  37:14  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  37:22  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  37:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  49:42  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  49:56  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  49:64  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  71:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  71:51  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/fastify__fastify/types/schema.d.ts\n  36:10   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  36:42   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  36:107  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  45:94   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/fastify__fastify/types/type-provider.d.ts\n  15:18  error  An interface declaring no members is equivalent to its supertype  @typescript-eslint/no-empty-object-type\n  32:28  error  Unexpected any. Specify a different type                          @typescript-eslint/no-explicit-any\n\n\u2716 4497 problems (4485 errors, 12 warnings)\n  0 errors and 12 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 4.94478312,
+    "mean_s": 4.951139926,
+    "stddev_s": 0.028492328851396555,
     "runs": 3
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.09336457899999573,
-    "rss_mb": 126.9765625,
+    "probe_s": 0.08845588299999463,
+    "rss_mb": 124.984375,
     "stderr": "",
-    "median_s": 0.09221190900000001,
-    "mean_s": 0.09210715500000002,
-    "stddev_s": 0.0017335189046774199,
+    "median_s": 0.08846920850000001,
+    "mean_s": 0.08899693090000001,
+    "stddev_s": 0.003820207600972739,
     "runs": 10
    }
   },
@@ -146,35 +154,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.12378144200000918,
-    "rss_mb": 37.94140625,
+    "probe_s": 0.11304995200001144,
+    "rss_mb": 28.26171875,
     "stderr": "",
-    "median_s": 0.1209843105,
-    "mean_s": 0.12108370840000002,
-    "stddev_s": 0.0014688325381639513,
+    "stdout_tail": "         \u2502                       ^^^^^^^^\n    140:33  error  `shouldbe` should be `should` (fixable)  typos\n         \u2502  t.assert.strictEqual(order, shouldbe)\n         \u2502                              ^^^^^^^^\n    177:24  error  `shouldbe` should be `should` (fixable)  typos\n         \u2502  function checkOrder (shouldbe) {\n         \u2502                       ^^^^^^^^\n    178:33  error  `shouldbe` should be `should` (fixable)  typos\n         \u2502  t.assert.strictEqual(order, shouldbe)\n         \u2502                              ^^^^^^^^\n\ntest/input-validation.js\n    190:13  error  `restult` should be `result` (fixable)  typos\n         \u2502  const restult = await fetch('http://localhost:' + fastify.server.address().port, {\n         \u2502        ^^^^^^^\n    198:19  error  `restult` should be `result` (fixable)  typos\n         \u2502  t.assert.ok(restult.ok)\n         \u2502              ^^^^^^^\n    199:28  error  `restult` should be `result` (fixable)  typos\n         \u2502  t.assert.strictEqual(restult.status, 200)\n         \u2502                       ^^^^^^^\n    200:38  error  `restult` should be `result` (fixable)  typos\n         \u2502  t.assert.deepStrictEqual(await restult.json(), { hello: 42 })\n         \u2502                                 ^^^^^^^\n\ntest/internals/reply.test.js\n   1160:48  error  `Fo` should be `Of`, `For`, `Do`, `Go`, `To`  typos\n         \u2502  t.assert.strictEqual(reply.removeHeader('x-FoO'), reply)\n         \u2502                                             ^^\n\ntest/pretty-print.test.js\n     266:9  error  `hel` should be `help`, `hell`, `heal`  typos\n         \u2502  \u2514\u2500\u2500 hel\n         \u2502      ^^^\n     301:9  error  `hel` should be `help`, `hell`, `heal`  typos\n         \u2502  \u2514\u2500\u2500 hel\n         \u2502      ^^^\n\n\u2717 28 errors and 0 warnings in 13 files \u00b7 19 fixable with --fix\nChecked 398 files in 105ms",
+    "stderr_tail": "",
+    "median_s": 0.109698473,
+    "mean_s": 0.10962535379999998,
+    "stddev_s": 0.0005254236566261544,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.03557386900000381,
-     "rss_mb": 36.171875,
+     "probe_s": 0.029552416999990783,
+     "rss_mb": 21.84375,
      "stderr": "",
-     "median_s": 0.031952531500000006,
-     "mean_s": 0.0322323828,
-     "stddev_s": 0.0005752296893558248,
+     "stdout_tail": "         \u2502                       ^^^^^^^^\n    140:33  error  `shouldbe` should be `should` (fixable)  typos\n         \u2502  t.assert.strictEqual(order, shouldbe)\n         \u2502                              ^^^^^^^^\n    177:24  error  `shouldbe` should be `should` (fixable)  typos\n         \u2502  function checkOrder (shouldbe) {\n         \u2502                       ^^^^^^^^\n    178:33  error  `shouldbe` should be `should` (fixable)  typos\n         \u2502  t.assert.strictEqual(order, shouldbe)\n         \u2502                              ^^^^^^^^\n\ntest/input-validation.js\n    190:13  error  `restult` should be `result` (fixable)  typos\n         \u2502  const restult = await fetch('http://localhost:' + fastify.server.address().port, {\n         \u2502        ^^^^^^^\n    198:19  error  `restult` should be `result` (fixable)  typos\n         \u2502  t.assert.ok(restult.ok)\n         \u2502              ^^^^^^^\n    199:28  error  `restult` should be `result` (fixable)  typos\n         \u2502  t.assert.strictEqual(restult.status, 200)\n         \u2502                       ^^^^^^^\n    200:38  error  `restult` should be `result` (fixable)  typos\n         \u2502  t.assert.deepStrictEqual(await restult.json(), { hello: 42 })\n         \u2502                                 ^^^^^^^\n\ntest/internals/reply.test.js\n   1160:48  error  `Fo` should be `Of`, `For`, `Do`, `Go`, `To`  typos\n         \u2502  t.assert.strictEqual(reply.removeHeader('x-FoO'), reply)\n         \u2502                                             ^^\n\ntest/pretty-print.test.js\n     266:9  error  `hel` should be `help`, `hell`, `heal`  typos\n         \u2502  \u2514\u2500\u2500 hel\n         \u2502      ^^^\n     301:9  error  `hel` should be `help`, `hell`, `heal`  typos\n         \u2502  \u2514\u2500\u2500 hel\n         \u2502      ^^^\n\n\u2717 28 errors and 0 warnings in 13 files \u00b7 19 fixable with --fix\nChecked 398 files in 23ms",
+     "stderr_tail": "",
+     "median_s": 0.026382887,
+     "mean_s": 0.026446504599999997,
+     "stddev_s": 0.0004425460734025827,
      "runs": 10,
-     "prime_s": 0.1288014980000014
+     "prime_s": 0.11759829700000068
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.11882946100000424,
-    "rss_mb": 19.99609375,
+    "probe_s": 0.11479691900001399,
+    "rss_mb": 20.0,
     "stderr": "",
-    "median_s": 0.11511583850000001,
-    "mean_s": 0.1148062156,
-    "stddev_s": 0.0008292479004143442,
+    "stdout_tail": "error: `Fo` should be `Of`, `For`, `Do`, `Go`, `To`\n     \u256d\u25b8 ./test/internals/reply.test.js:1160:48\n     \u2502\n1160 \u2502     t.assert.strictEqual(reply.removeHeader('x-FoO'), reply)\n     \u2570\u2574                                               \u2501\u2501\nerror: `restult` should be `result`\n    \u256d\u25b8 ./test/input-validation.js:190:13\n    \u2502\n190 \u2502       const restult = await fetch('http://localhost:' + fastify.server.address().port, {\n    \u2570\u2574            \u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `restult` should be `result`\n    \u256d\u25b8 ./test/input-validation.js:198:19\n    \u2502\n198 \u2502       t.assert.ok(restult.ok)\n    \u2570\u2574                  \u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `restult` should be `result`\n    \u256d\u25b8 ./test/input-validation.js:199:28\n    \u2502\n199 \u2502       t.assert.strictEqual(restult.status, 200)\n    \u2570\u2574                           \u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `restult` should be `result`\n    \u256d\u25b8 ./test/input-validation.js:200:38\n    \u2502\n200 \u2502       t.assert.deepStrictEqual(await restult.json(), { hello: 42 })\n    \u2570\u2574                                     \u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `encapuslates` should be `encapsulates`\n    \u256d\u25b8 ./test/encapsulated-error-handler.test.js:103:7\n    \u2502\n103 \u2502 test('encapuslates an error handler, for errors thrown in hooks', async t => {\n    \u2570\u2574      \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `encapuslates` should be `encapsulates`\n    \u256d\u25b8 ./test/encapsulated-error-handler.test.js:134:7\n    \u2502\n134 \u2502 test('encapuslates many synchronous error handlers that rethrow errors', async t => {\n    \u2570\u2574      \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `encapuslates` should be `encapsulates`\n    \u256d\u25b8 ./test/encapsulated-error-handler.test.js:188:7\n    \u2502\n188 \u2502 test('encapuslates many asynchronous error handlers that rethrow errors', async t => {\n    \u2570\u2574      \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.11148996650000001,
+    "mean_s": 0.1115210383,
+    "stddev_s": 0.000678143961381038,
     "runs": 10
    }
   },
@@ -182,23 +196,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.014783872999998948,
-    "rss_mb": 25.19921875,
+    "probe_s": 0.009783483999996179,
+    "rss_mb": 11.73046875,
     "stderr": "",
-    "median_s": 0.011459647500000001,
-    "mean_s": 0.011576517400000003,
-    "stddev_s": 0.0006435336352444472,
+    "median_s": 0.005802117000000001,
+    "mean_s": 0.0059683741,
+    "stddev_s": 0.0004387916624816764,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.010517325999998661,
+    "probe_s": 0.008935303000015438,
     "rss_mb": 5.8203125,
     "stderr": "",
-    "median_s": 0.007015887500000001,
-    "mean_s": 0.007007467000000001,
-    "stddev_s": 0.000603572031429003,
+    "median_s": 0.005534884,
+    "mean_s": 0.005682806,
+    "stddev_s": 0.0003946431609227646,
     "runs": 10
    }
   },
@@ -206,23 +220,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.014452054000003045,
-    "rss_mb": 27.5703125,
+    "probe_s": 0.009138755999998693,
+    "rss_mb": 13.3046875,
     "stderr": "",
-    "median_s": 0.010892047000000002,
-    "mean_s": 0.010972739200000001,
-    "stddev_s": 0.0003384903364318295,
+    "median_s": 0.005303935000000001,
+    "mean_s": 0.0054910847,
+    "stddev_s": 0.0004482358021562732,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.00907123999999726,
-    "rss_mb": 5.1953125,
+    "probe_s": 0.007947281999975075,
+    "rss_mb": 5.0703125,
     "stderr": "",
-    "median_s": 0.005976457500000001,
-    "mean_s": 0.005871712200000001,
-    "stddev_s": 0.0004982764033960358,
+    "median_s": 0.0048262545,
+    "mean_s": 0.0051804999,
+    "stddev_s": 0.0005183742691859813,
     "runs": 10
    }
   },
@@ -230,26 +244,119 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.0192716650000051,
-    "rss_mb": 30.38671875,
+    "probe_s": 0.01301308400002199,
+    "rss_mb": 16.6015625,
     "stderr": "",
-    "median_s": 0.015415698500000002,
-    "mean_s": 0.0156823154,
-    "stddev_s": 0.000525041594294776,
+    "median_s": 0.009612515,
+    "mean_s": 0.009676854600000003,
+    "stddev_s": 0.00034653436190119273,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.024220212000003016,
-    "rss_mb": 6.73046875,
+    "probe_s": 0.0226542620000032,
+    "rss_mb": 6.66796875,
     "stderr": "",
-    "median_s": 0.020353968,
-    "mean_s": 0.0211122143,
-    "stddev_s": 0.0019790895177397468,
+    "median_s": 0.019587818,
+    "mean_s": 0.019672621100000003,
+    "stddev_s": 0.0002489621941962045,
+    "runs": 10
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.020130520000009255,
+    "rss_mb": 18.4765625,
+    "stderr": "",
+    "median_s": 0.016671467000000002,
+    "mean_s": 0.016617790599999998,
+    "stddev_s": 0.0007997589710105303,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.30704646300000604,
+    "rss_mb": 79.76171875,
+    "stderr": "node\"]\n        8 \u2502 + \u2192 }\n     9  9 \u2502   }\n    10 10 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 362.\nChecked 392 files in 226ms. No fixes applied.\nFound 382 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "        7 \u2502 + \u2192 \"devDependencies\":\u00b7{\n        8 \u2502 + \u2192 \u2192 \"webpack\":\u00b7\"^5.49.0\",\n        9 \u2502 + \u2192 \u2192 \"webpack-cli\":\u00b7\"^4.7.2\"\n       10 \u2502 + \u2192 }\n    11 11 \u2502   }\n    12 12 \u2502   \n  \n\ntest/types/tsconfig.json format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n     1  1 \u2502   {\n     2    \u2502 - \u00b7\u00b7\"extends\":\u00b7\"fastify-tsconfig\",\n     3    \u2502 - \u00b7\u00b7\"compilerOptions\":\u00b7{\n     4    \u2502 - \u00b7\u00b7\u00b7\u00b7\"noEmit\":\u00b7true,\n     5    \u2502 - \u00b7\u00b7\u00b7\u00b7\"noUnusedLocals\":\u00b7false,\n     6    \u2502 - \u00b7\u00b7\u00b7\u00b7\"noUnusedParameters\":\u00b7false,\n     7    \u2502 - \u00b7\u00b7\u00b7\u00b7\"types\":\u00b7[\"node\"]\n     8    \u2502 - \u00b7\u00b7}\n        2 \u2502 + \u2192 \"extends\":\u00b7\"fastify-tsconfig\",\n        3 \u2502 + \u2192 \"compilerOptions\":\u00b7{\n        4 \u2502 + \u2192 \u2192 \"noEmit\":\u00b7true,\n        5 \u2502 + \u2192 \u2192 \"noUnusedLocals\":\u00b7false,\n        6 \u2502 + \u2192 \u2192 \"noUnusedParameters\":\u00b7false,\n        7 \u2502 + \u2192 \u2192 \"types\":\u00b7[\"node\"]\n        8 \u2502 + \u2192 }\n     9  9 \u2502   }\n    10 10 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 362.\nChecked 392 files in 226ms. No fixes applied.\nFound 382 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.29443939950000003,
+    "mean_s": 0.29987566660000003,
+    "stddev_s": 0.014982660513002139,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06455365600001528,
+    "rss_mb": 35.70703125,
+    "stderr": "",
+    "median_s": 0.062445517000000006,
+    "mean_s": 0.062309413800000005,
+    "stddev_s": 0.0016145065522040257,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 4.952580390999998,
+    "rss_mb": 701.6328125,
+    "stderr": "",
+    "stdout_tail": "  10:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/fastify__fastify/types/reply.d.ts\n  56:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  72:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  74:22  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/fastify__fastify/types/request.d.ts\n   19:11  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n   68:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  106:50  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  107:52  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  108:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  108:54  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  109:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/fastify__fastify/types/route.d.ts\n  35:59  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  37:14  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  37:22  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  37:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  49:42  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  49:56  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  49:64  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  71:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  71:51  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/fastify__fastify/types/schema.d.ts\n  36:10   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  36:42   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  36:107  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  45:94   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/fastify__fastify/types/type-provider.d.ts\n  15:18  error  An interface declaring no members is equivalent to its supertype  @typescript-eslint/no-empty-object-type\n  32:28  error  Unexpected any. Specify a different type                          @typescript-eslint/no-explicit-any\n\n\u2716 4497 problems (4485 errors, 12 warnings)\n  0 errors and 12 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 4.840532382,
+    "mean_s": 4.8226206914,
+    "stddev_s": 0.05055057905938836,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06661518600000704,
+    "rss_mb": 35.25,
+    "stderr": "",
+    "median_s": 0.0627203395,
+    "mean_s": 0.06291578140000001,
+    "stddev_s": 0.0013317865735096998,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08127590499998405,
+    "rss_mb": 124.96875,
+    "stderr": "",
+    "median_s": 0.08848701350000002,
+    "mean_s": 0.0890941135,
+    "stddev_s": 0.0023372726356349727,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 0,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 392,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 305,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 310,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

@@ -33,24 +33,24 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.052992572000007954,
-    "rss_mb": 32.26171875,
+    "probe_s": 0.02181033700000512,
+    "rss_mb": 18.2265625,
     "stderr": "",
-    "median_s": 0.010256003999999999,
-    "mean_s": 0.0104050319,
-    "stddev_s": 0.0004404783486214985,
+    "median_s": 0.0106881765,
+    "mean_s": 0.0109533339,
+    "stddev_s": 0.0010644095801324112,
     "runs": 10,
     "repeat": {
      "exit": 0,
      "status": "ok",
-     "probe_s": 0.010243197000008308,
-     "rss_mb": 29.390625,
+     "probe_s": 0.009000808999999776,
+     "rss_mb": 15.22265625,
      "stderr": "",
-     "median_s": 0.006898475500000001,
-     "mean_s": 0.006935532500000001,
-     "stddev_s": 0.00022274885420493442,
+     "median_s": 0.004970136,
+     "mean_s": 0.004949050500000001,
+     "stddev_s": 9.233375235915734e-05,
      "runs": 10,
-     "prime_s": 0.01558678899999677
+     "prime_s": 0.017568165000000135
     }
    }
   },
@@ -58,40 +58,51 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.8950241900000009,
-    "rss_mb": 177.75,
+    "probe_s": 2.5849634759999986,
+    "rss_mb": 163.90625,
     "stderr": "",
+    "stdout_tail": "would reformat .github/dependabot.yml  +1 -1\nwould reformat .github/labeler.yml  +1 -1\nwould reformat .github/workflows/codeql-analysis.yml  +19 -19\nwould reformat .github/workflows/depsreview.yaml  +3 -3\nwould reformat .github/workflows/linux.yml  +36 -36\nwould reformat .github/workflows/macos.yml  +23 -23\nwould reformat .github/workflows/release.yml  +8 -8\nwould reformat .github/workflows/typos.yml  +2 -2\nwould reformat .github/workflows/winget.yml  +1 -1\nwould reformat .goreleaser.yml  +3 -2\nwould reformat ADVANCED.md  +76 -76\nwould reformat BUILD.md  +5 -5\nwould reformat CHANGELOG.md  +1147 -1020\nwould reformat README-VIM.md  +53 -52\nwould reformat README.md  +154 -151\nwould reformat RELEASE.md  +26 -26\nwould reformat bin/fzf-preview.sh  +1 -1\nwould reformat shell/completion.bash  +502 -503\nwould reformat shell/key-bindings.bash  +150 -151\nwould reformat src/algo/SIMD.md  +4 -1\nfailed test/lib/common.sh  $RASP_EVAL_CACHE/repos/junegunn__fzf/test/lib/common.sh:3:22: a command can only contain words and redirects; encountered `(`\n\u2717 20 files need formatting, 1 file could not be formatted\nScanned 121 files in 2.56s",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 0.1017786630000046,
-     "rss_mb": 42.01171875,
+     "probe_s": 0.12804197900000247,
+     "rss_mb": 28.96875,
      "stderr": "",
+     "stdout_tail": "would reformat .github/dependabot.yml  +1 -1\nwould reformat .github/labeler.yml  +1 -1\nwould reformat .github/workflows/codeql-analysis.yml  +19 -19\nwould reformat .github/workflows/depsreview.yaml  +3 -3\nwould reformat .github/workflows/linux.yml  +36 -36\nwould reformat .github/workflows/macos.yml  +23 -23\nwould reformat .github/workflows/release.yml  +8 -8\nwould reformat .github/workflows/typos.yml  +2 -2\nwould reformat .github/workflows/winget.yml  +1 -1\nwould reformat .goreleaser.yml  +3 -2\nwould reformat ADVANCED.md  +76 -76\nwould reformat BUILD.md  +5 -5\nwould reformat CHANGELOG.md  +1147 -1020\nwould reformat README-VIM.md  +53 -52\nwould reformat README.md  +154 -151\nwould reformat RELEASE.md  +26 -26\nwould reformat bin/fzf-preview.sh  +1 -1\nwould reformat shell/completion.bash  +502 -503\nwould reformat shell/key-bindings.bash  +150 -151\nwould reformat src/algo/SIMD.md  +4 -1\nfailed test/lib/common.sh  $RASP_EVAL_CACHE/repos/junegunn__fzf/test/lib/common.sh:3:22: a command can only contain words and redirects; encountered `(`\n\u2717 20 files need formatting, 1 file could not be formatted\nScanned 121 files in 114ms",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 0.09969254599999999
+     "prime_s": 0.1269668629999927
     }
    }
   },
   "lint": {
    "rasp": {
-    "exit": 2,
-    "status": "error",
-    "probe_s": 14.860286642999995,
-    "rss_mb": 296.23046875,
-    "stderr": "ASP_EVAL_CACHE/repos/junegunn__fzf: go: downloading github.com/rivo/uniseg v0.4.7\ngo: downloading golang.org/x/sys v0.35.0\ngo: downloading golang.org/x/term v0.34.0\ngo: downloading github.com/junegunn/go-shellwords v0.0.0-20250127100254-2aa3b3277741\ngo: downloading github.com/mattn/go-isatty v0.0.24\ngo: downloading github.com/charlievieth/fastwalk v1.0.14\ngo: downloading golang.org/x/text v0.28.0\n",
-    "median_s": null,
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 3.210590656000008,
+    "rss_mb": 51.2265625,
+    "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\nwarning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/junegunn__fzf: src/reader.go:16:2: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online\n",
+    "stdout_tail": "         \u2502  offsets=($(sort -rnu \"$1\"))\n         \u2502           ^^^^^^^^^^^^^^^^^\n     97:12  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  script='BEGIN { getc; $/ = \"\\n\\t\"; $HISTCOUNT = $ENV{last_hist} + 1 } s/^[ *]//; s/\\n\\z//; s/\\n/\\n\\t\n         \u2502         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n   120:114  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  script='function P(b) { ++n; sub(/^[ *]/, \"\", b); if (!seen[b]++) { printf \"%d\\t%s%c\", '$((BASH_REMA\n    154:28  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  bind -m emacs-standard '\"\\C-t\": \" \\C-b\\C-k \\C-u`__fzf_select__`\\e\\C-e\\C-\\e(\\C-a\\C-y\\C-h\\C-e\\e \\C-y\\e\n         \u2502                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    164:28  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  bind -m emacs-standard '\"\\C-r\": \"\\C-e \\C-u\\C-y\\ey\\C-u`__fzf_history__`\\e\\C-e\\C-\\e(\"'\n         \u2502                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    189:26  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  bind -m emacs-standard '\"\\ec\": \" \\C-b\\C-k \\C-u`__fzf_cd__`\\e\\C-e\\C-\\e(\\C-m\\C-y\\C-h\\e \\C-y\\ey\\C-x\\C-x\n         \u2502                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest/lib/common.sh\n       1:1  error  Tips depend on target shell and yours is unknown. Add a shebang or a 'shell' directive.  shellcheck/SC2148\n         \u2502  set -u\n         \u2502  ^\n       2:5  error  Remove space after = if trying to assign a value (for empty string, use var='' ... ).  shellcheck/SC1007\n         \u2502  PS1= PROMPT_COMMAND= HISTFILE= HISTSIZE=100\n         \u2502      ^\n      2:21  error  Remove space after = if trying to assign a value (for empty string, use var='' ... ).  shellcheck/SC1007\n         \u2502  PS1= PROMPT_COMMAND= HISTFILE= HISTSIZE=100\n         \u2502                      ^\n      2:31  error  Remove space after = if trying to assign a value (for empty string, use var='' ... ).  shellcheck/SC1007\n         \u2502  PS1= PROMPT_COMMAND= HISTFILE= HISTSIZE=100\n         \u2502                                ^\n      3:22  error  '(' is invalid here. Did you forget to escape it?  shellcheck/SC1036\n         \u2502  unset <%= UNSETS.join(' ') %>\n         \u2502                       ^\n      3:22  error  Parsing stopped here. Invalid use of parentheses?  shellcheck/SC1088\n         \u2502  unset <%= UNSETS.join(' ') %>\n         \u2502                       ^\n\n\u2717 35 errors and 21 warnings in 7 files \u00b7 5 fixable with --fix\n\u2717 incomplete: go vet could not run\nChecked 116 files in 3.19s",
+    "stderr_tail": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\nwarning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/junegunn__fzf: src/reader.go:16:2: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online",
+    "median_s": 0.469239813,
+    "mean_s": 0.47000886640000006,
+    "stddev_s": 0.006025940225537498,
+    "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.4717665069999981,
-     "rss_mb": 55.14453125,
-     "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\n",
-     "median_s": 0.46518337200000004,
-     "mean_s": 0.46431712550000004,
-     "stddev_s": 0.005288755925956424,
+     "probe_s": 0.46503324500000076,
+     "rss_mb": 55.109375,
+     "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\nwarning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/junegunn__fzf: src/reader.go:16:2: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online\n",
+     "stdout_tail": "         \u2502  offsets=($(sort -rnu \"$1\"))\n         \u2502           ^^^^^^^^^^^^^^^^^\n     97:12  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  script='BEGIN { getc; $/ = \"\\n\\t\"; $HISTCOUNT = $ENV{last_hist} + 1 } s/^[ *]//; s/\\n\\z//; s/\\n/\\n\\t\n         \u2502         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n   120:114  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  script='function P(b) { ++n; sub(/^[ *]/, \"\", b); if (!seen[b]++) { printf \"%d\\t%s%c\", '$((BASH_REMA\n    154:28  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  bind -m emacs-standard '\"\\C-t\": \" \\C-b\\C-k \\C-u`__fzf_select__`\\e\\C-e\\C-\\e(\\C-a\\C-y\\C-h\\C-e\\e \\C-y\\e\n         \u2502                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    164:28  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  bind -m emacs-standard '\"\\C-r\": \"\\C-e \\C-u\\C-y\\ey\\C-u`__fzf_history__`\\e\\C-e\\C-\\e(\"'\n         \u2502                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    189:26  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  bind -m emacs-standard '\"\\ec\": \" \\C-b\\C-k \\C-u`__fzf_cd__`\\e\\C-e\\C-\\e(\\C-m\\C-y\\C-h\\e \\C-y\\ey\\C-x\\C-x\n         \u2502                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest/lib/common.sh\n       1:1  error  Tips depend on target shell and yours is unknown. Add a shebang or a 'shell' directive.  shellcheck/SC2148\n         \u2502  set -u\n         \u2502  ^\n       2:5  error  Remove space after = if trying to assign a value (for empty string, use var='' ... ).  shellcheck/SC1007\n         \u2502  PS1= PROMPT_COMMAND= HISTFILE= HISTSIZE=100\n         \u2502      ^\n      2:21  error  Remove space after = if trying to assign a value (for empty string, use var='' ... ).  shellcheck/SC1007\n         \u2502  PS1= PROMPT_COMMAND= HISTFILE= HISTSIZE=100\n         \u2502                      ^\n      2:31  error  Remove space after = if trying to assign a value (for empty string, use var='' ... ).  shellcheck/SC1007\n         \u2502  PS1= PROMPT_COMMAND= HISTFILE= HISTSIZE=100\n         \u2502                                ^\n      3:22  error  '(' is invalid here. Did you forget to escape it?  shellcheck/SC1036\n         \u2502  unset <%= UNSETS.join(' ') %>\n         \u2502                       ^\n      3:22  error  Parsing stopped here. Invalid use of parentheses?  shellcheck/SC1088\n         \u2502  unset <%= UNSETS.join(' ') %>\n         \u2502                       ^\n\n\u2717 35 errors and 21 warnings in 7 files \u00b7 5 fixable with --fix\n\u2717 incomplete: go vet could not run\nChecked 116 files in 450ms",
+     "stderr_tail": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\nwarning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/junegunn__fzf: src/reader.go:16:2: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online",
+     "median_s": 0.475014496,
+     "mean_s": 0.47446055600000003,
+     "stddev_s": 0.006844835559089898,
      "runs": 10,
-     "prime_s": 1.0767462740000013
+     "prime_s": 0.455135987999995
     }
    }
   },
@@ -99,35 +110,35 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.06454482700000597,
-    "rss_mb": 36.82421875,
+    "probe_s": 0.06670318999999836,
+    "rss_mb": 26.78515625,
     "stderr": "",
-    "median_s": 0.0637860095,
-    "mean_s": 0.0639347898,
-    "stddev_s": 0.0019329806663972368,
+    "median_s": 0.0627728285,
+    "mean_s": 0.06269089800000001,
+    "stddev_s": 0.001571235055876108,
     "runs": 10,
     "repeat": {
      "exit": 0,
      "status": "ok",
-     "probe_s": 0.02649842300000671,
-     "rss_mb": 35.56640625,
+     "probe_s": 0.02746645300000239,
+     "rss_mb": 21.3515625,
      "stderr": "",
-     "median_s": 0.022637003500000002,
-     "mean_s": 0.022617147000000004,
-     "stddev_s": 0.0003308028036781629,
+     "median_s": 0.0220968915,
+     "mean_s": 0.022189240600000004,
+     "stddev_s": 0.0006338578911516018,
      "runs": 10,
-     "prime_s": 0.06567436000000271
+     "prime_s": 0.07013793699999837
     }
    },
    "typos": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.06162723799999981,
-    "rss_mb": 19.8671875,
+    "probe_s": 0.069812811999995,
+    "rss_mb": 19.875,
     "stderr": "",
-    "median_s": 0.058491584000000006,
-    "mean_s": 0.058132531,
-    "stddev_s": 0.0013161898155095678,
+    "median_s": 0.062415896500000005,
+    "mean_s": 0.06228447869999999,
+    "stddev_s": 0.0010552614139540178,
     "runs": 10
    }
   },
@@ -135,23 +146,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.013118310999999494,
-    "rss_mb": 24.94921875,
+    "probe_s": 0.008681668000008358,
+    "rss_mb": 11.35546875,
     "stderr": "",
-    "median_s": 0.007715803,
-    "mean_s": 0.0076131475,
-    "stddev_s": 0.0005878365856355073,
+    "median_s": 0.0052533665,
+    "mean_s": 0.0051861576,
+    "stddev_s": 0.000628210497998738,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.006356234999998378,
-    "rss_mb": 5.3203125,
+    "probe_s": 0.00819717000000253,
+    "rss_mb": 5.4453125,
     "stderr": "",
-    "median_s": 0.0032155485,
-    "mean_s": 0.0032168326999999996,
-    "stddev_s": 0.0003425350228559118,
+    "median_s": 0.0054836880000000005,
+    "mean_s": 0.005181837,
+    "stddev_s": 0.0004887607607831599,
     "runs": 10
    }
   },
@@ -159,23 +170,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.010736534000002962,
-    "rss_mb": 26.63671875,
+    "probe_s": 0.007939762999995992,
+    "rss_mb": 12.48046875,
     "stderr": "",
-    "median_s": 0.006459434,
-    "mean_s": 0.006476227000000001,
-    "stddev_s": 0.0003538400896572724,
+    "median_s": 0.0037077795,
+    "mean_s": 0.0039090579,
+    "stddev_s": 0.0003853433956876646,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.006003875000004655,
+    "probe_s": 0.012219305000002123,
     "rss_mb": 4.5703125,
     "stderr": "",
-    "median_s": 0.0027353465,
-    "mean_s": 0.0027331629,
-    "stddev_s": 3.445945112882674e-05,
+    "median_s": 0.0032771040000000003,
+    "mean_s": 0.0034323129,
+    "stddev_s": 0.00031004102245328396,
     "runs": 10
    }
   },
@@ -183,26 +194,26 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.013221602000001553,
-    "rss_mb": 29.63671875,
+    "probe_s": 0.017077987999996935,
+    "rss_mb": 15.9765625,
     "stderr": "",
-    "median_s": 0.0093453345,
-    "mean_s": 0.009359157600000001,
-    "stddev_s": 0.0007534105983387514,
+    "median_s": 0.0067336035,
+    "mean_s": 0.006870335900000001,
+    "stddev_s": 0.00039368257244566136,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.010590887999995857,
-    "rss_mb": 6.53515625,
+    "probe_s": 0.01736972599999831,
+    "rss_mb": 6.921875,
     "stderr": "",
-    "median_s": 0.007444283500000001,
-    "mean_s": 0.007414794400000001,
-    "stddev_s": 7.246836962457784e-05,
+    "median_s": 0.009104115999999999,
+    "mean_s": 0.0090771566,
+    "stddev_s": 0.00018285668625529295,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {}
 }

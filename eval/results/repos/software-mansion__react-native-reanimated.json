@@ -63,24 +63,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.4416944119999968,
-    "rss_mb": 38.13671875,
+    "probe_s": 0.10007738200000205,
+    "rss_mb": 24.7421875,
     "stderr": "",
-    "median_s": 0.09038017400000001,
-    "mean_s": 0.09052318660000001,
-    "stddev_s": 0.0012218974511979507,
+    "stdout_tail": "      50:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(message);\n         \u2502  ^^^^^^^^^^^^\n\nscripts/validate-docs-versions.js\n     40:69  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Only validate dependencies declared in more than one package \u2014 extras are allowed.\n         \u2502                                                                  ^\n      53:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n      59:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`  ${section} > ${name}`);\n         \u2502  ^^^^^^^^^^^^\n      61:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`    ${relativePath}: ${version}`);\n         \u2502  ^^^^^^^^^^^^\n      64:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n\nscripts/validate-mock.mts\n      52:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n      56:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`  - ${name}`);\n         \u2502  ^^^^^^^^^^^^\n      59:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`All value exports of ${source} are present in ${mock}.`);\n         \u2502  ^^^^^^^^^^^^\n      62:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n      66:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`  - ${name}`);\n         \u2502  ^^^^^^^^^^^^\n\n\u2717 30 errors and 1,534 warnings in 397 files \u00b7 1004 fixable with --fix\nChecked 4,748 files in 78ms",
+    "stderr_tail": "",
+    "median_s": 0.085529774,
+    "mean_s": 0.0851467224,
+    "stddev_s": 0.0016086379042294847,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.052585387999997124,
-     "rss_mb": 35.6484375,
+     "probe_s": 0.03922797099999542,
+     "rss_mb": 21.43359375,
      "stderr": "",
-     "median_s": 0.048278099000000005,
-     "mean_s": 0.0484298686,
-     "stddev_s": 0.0005449645848585439,
+     "stdout_tail": "      50:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(message);\n         \u2502  ^^^^^^^^^^^^\n\nscripts/validate-docs-versions.js\n     40:69  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Only validate dependencies declared in more than one package \u2014 extras are allowed.\n         \u2502                                                                  ^\n      53:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n      59:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`  ${section} > ${name}`);\n         \u2502  ^^^^^^^^^^^^\n      61:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`    ${relativePath}: ${version}`);\n         \u2502  ^^^^^^^^^^^^\n      64:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n\nscripts/validate-mock.mts\n      52:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n      56:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`  - ${name}`);\n         \u2502  ^^^^^^^^^^^^\n      59:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`All value exports of ${source} are present in ${mock}.`);\n         \u2502  ^^^^^^^^^^^^\n      62:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n      66:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`  - ${name}`);\n         \u2502  ^^^^^^^^^^^^\n\n\u2717 30 errors and 1,534 warnings in 397 files \u00b7 1004 fixable with --fix\nChecked 4,748 files in 24ms",
+     "stderr_tail": "",
+     "median_s": 0.031556261,
+     "mean_s": 0.0316951337,
+     "stddev_s": 0.0007855111873202992,
      "runs": 10,
-     "prime_s": 0.10922138100000467
+     "prime_s": 0.1064161639999952
     }
    }
   },
@@ -88,40 +92,48 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 66.877166099,
-    "rss_mb": 269.60546875,
+    "probe_s": 7.496059361999997,
+    "rss_mb": 322.5546875,
     "stderr": "",
+    "stdout_tail": "would reformat scripts/disallow-non-exact.js  +14 -14\nwould reformat scripts/fetch-unpatched-typescript.sh  +2 -2\nwould reformat scripts/format-cmake.sh  +2 -2\nwould reformat scripts/format-java.js  +3 -3\nwould reformat scripts/lint-cmake.sh  +4 -4\nwould reformat scripts/llvm-tools/android-hook.gradle.kts  +9 -8\nwould reformat scripts/llvm-tools/clang-tidy-lint.sh  +96 -86\nwould reformat scripts/llvm-tools/cli.js  +12 -12\nwould reformat scripts/llvm-tools/emit.js  +1 -1\nwould reformat scripts/llvm-tools/filter-platform.js  +7 -7\nwould reformat scripts/llvm-tools/generate-xcode-metadata.sh  +73 -73\nwould reformat scripts/llvm-tools/inputs.js  +5 -5\nwould reformat scripts/llvm-tools/normalize.js  +15 -15\nwould reformat scripts/measure-bundle-cost.metro.cjs  +3 -3\nwould reformat scripts/measure-bundle-cost.mts  +44 -44\nwould reformat scripts/metro.js  +13 -13\nwould reformat scripts/oxlint/eslint-core-rules.cjs  +7 -7\nwould reformat scripts/prepare-bundle-cost.mts  +22 -22\nwould reformat scripts/prepare-vscode.sh  +2 -2\nwould reformat scripts/releasing.js  +27 -27\nwould reformat scripts/remark-lint-docs-title.mjs  +10 -10\nwould reformat scripts/resolve-release-version.js  +1 -1\nwould reformat scripts/set-version.js  +4 -4\nwould reformat scripts/test-ts.sh  +55 -55\nwould reformat scripts/toggle-bundle-mode.sh  +30 -30\nwould reformat scripts/validate-android.sh  +8 -8\nwould reformat scripts/validate-apple.sh  +12 -12\nwould reformat scripts/validate-common.sh  +6 -6\nwould reformat scripts/validate-compat-includes.sh  +22 -22\nwould reformat scripts/validate-compatibility-peer-dependencies.js  +25 -25\nwould reformat scripts/validate-docs-redirects.mts  +111 -111\nwould reformat scripts/validate-docs-released-versions.mts  +46 -45\nwould reformat scripts/validate-docs-versions.js  +12 -12\nwould reformat scripts/validate-jsi-signatures.mts  +158 -157\nwould reformat scripts/validate-mock.mts  +17 -17\nwould reformat scripts/validate-urls.js  +67 -67\nwould reformat scripts/version-utils.js  +10 -10\nfailed .yarn/releases/yarn-4.13.0.cjs  nested more than 1000 levels deep, too deep to format\n\u2717 2,453 files need formatting, 1 file could not be formatted\nScanned 3,532 files in 7.44s",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 60.95000494199999,
-     "rss_mb": 220.9140625,
+     "probe_s": 4.224502588000007,
+     "rss_mb": 311.10546875,
      "stderr": "",
+     "stdout_tail": "would reformat scripts/disallow-non-exact.js  +14 -14\nwould reformat scripts/fetch-unpatched-typescript.sh  +2 -2\nwould reformat scripts/format-cmake.sh  +2 -2\nwould reformat scripts/format-java.js  +3 -3\nwould reformat scripts/lint-cmake.sh  +4 -4\nwould reformat scripts/llvm-tools/android-hook.gradle.kts  +9 -8\nwould reformat scripts/llvm-tools/clang-tidy-lint.sh  +96 -86\nwould reformat scripts/llvm-tools/cli.js  +12 -12\nwould reformat scripts/llvm-tools/emit.js  +1 -1\nwould reformat scripts/llvm-tools/filter-platform.js  +7 -7\nwould reformat scripts/llvm-tools/generate-xcode-metadata.sh  +73 -73\nwould reformat scripts/llvm-tools/inputs.js  +5 -5\nwould reformat scripts/llvm-tools/normalize.js  +15 -15\nwould reformat scripts/measure-bundle-cost.metro.cjs  +3 -3\nwould reformat scripts/measure-bundle-cost.mts  +44 -44\nwould reformat scripts/metro.js  +13 -13\nwould reformat scripts/oxlint/eslint-core-rules.cjs  +7 -7\nwould reformat scripts/prepare-bundle-cost.mts  +22 -22\nwould reformat scripts/prepare-vscode.sh  +2 -2\nwould reformat scripts/releasing.js  +27 -27\nwould reformat scripts/remark-lint-docs-title.mjs  +10 -10\nwould reformat scripts/resolve-release-version.js  +1 -1\nwould reformat scripts/set-version.js  +4 -4\nwould reformat scripts/test-ts.sh  +55 -55\nwould reformat scripts/toggle-bundle-mode.sh  +30 -30\nwould reformat scripts/validate-android.sh  +8 -8\nwould reformat scripts/validate-apple.sh  +12 -12\nwould reformat scripts/validate-common.sh  +6 -6\nwould reformat scripts/validate-compat-includes.sh  +22 -22\nwould reformat scripts/validate-compatibility-peer-dependencies.js  +25 -25\nwould reformat scripts/validate-docs-redirects.mts  +111 -111\nwould reformat scripts/validate-docs-released-versions.mts  +46 -45\nwould reformat scripts/validate-docs-versions.js  +12 -12\nwould reformat scripts/validate-jsi-signatures.mts  +158 -157\nwould reformat scripts/validate-mock.mts  +17 -17\nwould reformat scripts/validate-urls.js  +67 -67\nwould reformat scripts/version-utils.js  +10 -10\nfailed .yarn/releases/yarn-4.13.0.cjs  nested more than 1000 levels deep, too deep to format\n\u2717 2,453 files need formatting, 1 file could not be formatted\nScanned 3,532 files in 4.17s",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 61.888304503000015
+     "prime_s": 4.348875982999999
     }
    },
    "prettier": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 34.18420621200002,
-    "rss_mb": 1082.78125,
+    "probe_s": 23.023515718,
+    "rss_mb": 986.953125,
     "stderr": "ocs-redirects.mts\n[\u001b[33mwarn\u001b[39m] scripts/validate-docs-released-versions.mts\n[\u001b[33mwarn\u001b[39m] scripts/validate-docs-versions.js\n[\u001b[33mwarn\u001b[39m] scripts/validate-jsi-signatures.mts\n[\u001b[33mwarn\u001b[39m] scripts/validate-mock.mts\n[\u001b[33mwarn\u001b[39m] scripts/validate-urls.js\n[\u001b[33mwarn\u001b[39m] scripts/version-utils.js\n[\u001b[33mwarn\u001b[39m] Code style issues found in 2977 files. Run Prettier with --write to fix.\n",
-    "median_s": 34.18420621200002,
-    "mean_s": 34.18420621200002,
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] scripts/__tests__/releasing.test.mts\n[warn] scripts/__tests__/validate-docs-redirects.test.mts\n[warn] scripts/__tests__/validate-docs-released-versions.test.mts\n[warn] scripts/__tests__/validate-jsi-signatures.test.mts\n[warn] scripts/__tests__/validate-mock.test.mts\n[warn] scripts/__tests__/validate-urls.test.mts\n[warn] scripts/changelog/__tests__/add.test.mts\n[warn] scripts/changelog/__tests__/check.test.mts\n[warn] scripts/changelog/__tests__/fragments.test.mts\n[warn] scripts/changelog/__tests__/squash.test.mts\n[warn] scripts/changelog/add.mts\n[warn] scripts/changelog/check.mts\n[warn] scripts/changelog/fragments.mts\n[warn] scripts/changelog/squash.mts\n[warn] scripts/cpp-scanner.mts\n[warn] scripts/disallow-non-exact.js\n[warn] scripts/format-java.js\n[warn] scripts/llvm-tools/cli.js\n[warn] scripts/llvm-tools/emit.js\n[warn] scripts/llvm-tools/filter-platform.js\n[warn] scripts/llvm-tools/inputs.js\n[warn] scripts/llvm-tools/normalize.js\n[warn] scripts/measure-bundle-cost.metro.cjs\n[warn] scripts/measure-bundle-cost.mts\n[warn] scripts/metro.js\n[warn] scripts/oxlint/eslint-core-rules.cjs\n[warn] scripts/prepare-bundle-cost.mts\n[warn] scripts/releasing.js\n[warn] scripts/remark-lint-docs-title.mjs\n[warn] scripts/resolve-release-version.js\n[warn] scripts/set-version.js\n[warn] scripts/validate-compatibility-peer-dependencies.js\n[warn] scripts/validate-docs-redirects.mts\n[warn] scripts/validate-docs-released-versions.mts\n[warn] scripts/validate-docs-versions.js\n[warn] scripts/validate-jsi-signatures.mts\n[warn] scripts/validate-mock.mts\n[warn] scripts/validate-urls.js\n[warn] scripts/version-utils.js\n[warn] Code style issues found in 2977 files. Run Prettier with --write to fix.",
+    "median_s": 23.023515718,
+    "mean_s": 23.023515718,
     "stddev_s": null,
     "runs": 1
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.8492392840000207,
-    "rss_mb": 232.9140625,
-    "stderr": "/.*\",\u00b7\".github/**/*\"]\n    32 32 \u2502   }\n    33 33 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2673.\nChecked 2921 files in 709ms. No fixes applied.\nFound 2693 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.7761640040000001,
-    "mean_s": 0.7810897058,
-    "stddev_s": 0.01055068728358144,
+    "probe_s": 0.5411854740000024,
+    "rss_mb": 232.53515625,
+    "stderr": "/.*\",\u00b7\".github/**/*\"]\n    32 32 \u2502   }\n    33 33 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2673.\nChecked 2921 files in 456ms. No fixes applied.\nFound 2693 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "        5 \u2502 + \u2192 \u2192 \"target\":\u00b7\"es6\",\n        6 \u2502 + \u2192 \u2192 \"module\":\u00b7\"esnext\",\n        7 \u2502 + \u2192 \u2192 \"jsx\":\u00b7\"react-native\",\n        8 \u2502 + \u2192 \u2192 \"skipLibCheck\":\u00b7true,\n        9 \u2502 + \u2192 \u2192 \"allowSyntheticDefaultImports\":\u00b7true,\n       10 \u2502 + \u2192 \u2192 \"moduleResolution\":\u00b7\"bundler\",\n       11 \u2502 + \u2192 \u2192 \"lib\":\u00b7[\"es6\",\u00b7\"dom\",\u00b7\"ES2021\"],\n       12 \u2502 + \u2192 \u2192 \"esModuleInterop\":\u00b7true,\n       13 \u2502 + \u2192 \u2192 \"strict\":\u00b7true,\n       14 \u2502 + \u2192 \u2192 \"forceConsistentCasingInFileNames\":\u00b7true,\n       15 \u2502 + \u2192 \u2192 \"resolveJsonModule\":\u00b7true,\n       16 \u2502 + \u2192 \u2192 \"allowJs\":\u00b7true,\n       17 \u2502 + \u2192 \u2192 \"checkJs\":\u00b7true,\n       18 \u2502 + \u2192 \u2192 \"noEmit\":\u00b7true,\n       19 \u2502 + \u2192 \u2192 \"types\":\u00b7[\"node\"],\n       20 \u2502 + \u2192 \u2192 \"moduleSuffixes\":\u00b7[\n       21 \u2502 + \u2192 \u2192 \u2192 \".native.test\",\n       22 \u2502 + \u2192 \u2192 \u2192 \".native\",\n       23 \u2502 + \u2192 \u2192 \u2192 \".ios.test\",\n       24 \u2502 + \u2192 \u2192 \u2192 \".ios\",\n       25 \u2502 + \u2192 \u2192 \u2192 \".android.test\",\n       26 \u2502 + \u2192 \u2192 \u2192 \".android\",\n       27 \u2502 + \u2192 \u2192 \u2192 \".test\",\n       28 \u2502 + \u2192 \u2192 \u2192 \"\"\n       29 \u2502 + \u2192 \u2192 ]\n       30 \u2502 + \u2192 },\n       31 \u2502 + \u2192 \"include\":\u00b7[\".\",\u00b7\"**/.*\",\u00b7\".github/**/*\"]\n    32 32 \u2502   }\n    33 33 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2673.\nChecked 2921 files in 456ms. No fixes applied.\nFound 2693 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.495800469,
+    "mean_s": 0.4958026864000001,
+    "stddev_s": 0.008227697281381065,
     "runs": 5
    }
   },
@@ -129,82 +141,94 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 58.36393361199998,
-    "rss_mb": 422.19921875,
-    "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\n",
-    "median_s": 58.36393361199998,
-    "mean_s": 58.36393361199998,
+    "probe_s": 21.844245526999998,
+    "rss_mb": 331.51171875,
+    "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\nwarning: clippy could not run, so its files were not linted: cargo clippy failed in $RASP_EVAL_CACHE/repos/software-mansion__react-native-reanimated/packages/react-native-worklets/plugin-oxc: error: no matching package named `base64` found\n",
+    "stdout_tail": "     19:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found `#import <RNWorklets/...>` in `apple/` directory. Convert it to `#import <worklets/...>`\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     24:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found DEBUG macro in `apple/` directory. Use `#ifndef NDEBUG` macro instead.'\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     29:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found `#ifndef` in `apple/` directory. Use `#ifdef ... #else` instead.'\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nscripts/validate-common.sh\n      4:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found `#include \"...\"` in `Common/cpp/` directory. Convert it to `#include <...>`, e.g. `#incl\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n      9:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found DEBUG macro in `Common/cpp/` directory. Use `#ifndef NDEBUG` macro instead.'\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     14:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found `#ifndef` in `Common/cpp/` directory. Use `#ifdef ... #else` instead.'\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nscripts/validate-compat-includes.sh\n     14:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found no `Common/cpp/*/Compat/ReactNative*.h` headers. Run this script from a package director\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     30:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found a direct include of a React Native header that a `Compat/ReactNative*.h` header wraps. I\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     36:53  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  if source_files | xargs awk -v include=\"$INCLUDE\" '\n         \u2502                                                    ^\n     46:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found a React Native umbrella header include without a `#if __has_include(<React/...>)` check \n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\u2717 1,850 errors and 37 warnings in 832 files\n\u2717 incomplete: clippy could not run\nChecked 1,578 files in 21.70s\nFailed to find type-aware linter executable. You may need to add the `tsrs` or `oxlint-tsgolint` package to your project?\n\u2717 lint incomplete: clippy could not run",
+    "stderr_tail": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\nwarning: clippy could not run, so its files were not linted: cargo clippy failed in $RASP_EVAL_CACHE/repos/software-mansion__react-native-reanimated/packages/react-native-worklets/plugin-oxc: error: no matching package named `base64` found",
+    "median_s": 21.844245526999998,
+    "mean_s": 21.844245526999998,
     "stddev_s": null,
     "runs": 1,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 29.68079256699997,
-     "rss_mb": 277.88671875,
-     "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\n",
-     "median_s": 29.68079256699997,
-     "mean_s": 29.68079256699997,
+     "probe_s": 18.37495199099999,
+     "rss_mb": 279.7421875,
+     "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\nwarning: clippy could not run, so its files were not linted: cargo clippy failed in $RASP_EVAL_CACHE/repos/software-mansion__react-native-reanimated/packages/react-native-worklets/plugin-oxc: error: no matching package named `base64` found\n",
+     "stdout_tail": "     19:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found `#import <RNWorklets/...>` in `apple/` directory. Convert it to `#import <worklets/...>`\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     24:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found DEBUG macro in `apple/` directory. Use `#ifndef NDEBUG` macro instead.'\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     29:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found `#ifndef` in `apple/` directory. Use `#ifdef ... #else` instead.'\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nscripts/validate-common.sh\n      4:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found `#include \"...\"` in `Common/cpp/` directory. Convert it to `#include <...>`, e.g. `#incl\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n      9:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found DEBUG macro in `Common/cpp/` directory. Use `#ifndef NDEBUG` macro instead.'\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     14:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found `#ifndef` in `Common/cpp/` directory. Use `#ifdef ... #else` instead.'\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nscripts/validate-compat-includes.sh\n     14:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found no `Common/cpp/*/Compat/ReactNative*.h` headers. Run this script from a package director\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     30:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found a direct include of a React Native header that a `Compat/ReactNative*.h` header wraps. I\n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     36:53  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  if source_files | xargs awk -v include=\"$INCLUDE\" '\n         \u2502                                                    ^\n     46:10  warn   Expressions don't expand in single quotes, use double quotes for that.  shellcheck/SC2016\n         \u2502  echo 'Found a React Native umbrella header include without a `#if __has_include(<React/...>)` check \n         \u2502       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\u2717 1,850 errors and 37 warnings in 832 files\n\u2717 incomplete: clippy could not run\nChecked 1,578 files in 18.24s\nFailed to find type-aware linter executable. You may need to add the `tsrs` or `oxlint-tsgolint` package to your project?\n\u2717 lint incomplete: clippy could not run",
+     "stderr_tail": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\nwarning: clippy could not run, so its files were not linted: cargo clippy failed in $RASP_EVAL_CACHE/repos/software-mansion__react-native-reanimated/packages/react-native-worklets/plugin-oxc: error: no matching package named `base64` found",
+     "median_s": 18.37495199099999,
+     "mean_s": 18.37495199099999,
      "stddev_s": null,
      "runs": 1,
-     "prime_s": 46.36015683099998
+     "prime_s": 19.003831822999985
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 25.554594198000018,
-    "rss_mb": 2734.9296875,
+    "probe_s": 18.904690603000006,
+    "rss_mb": 2960.75390625,
     "stderr": "",
-    "median_s": 25.554594198000018,
-    "mean_s": 25.554594198000018,
+    "stdout_tail": "$RASP_EVAL_CACHE/repos/software-mansion__react-native-reanimated/scripts/validate-docs-versions.js\n   5:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   5:12  error  'require' is not defined                 no-undef\n   6:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   6:14  error  'require' is not defined                 no-undef\n   8:27  error  '__dirname' is not defined               no-undef\n  53:3   error  'console' is not defined                 no-undef\n  59:5   error  'console' is not defined                 no-undef\n  61:7   error  'console' is not defined                 no-undef\n  64:3   error  'console' is not defined                 no-undef\n  67:3   error  'process' is not defined                 no-undef\n\n$RASP_EVAL_CACHE/repos/software-mansion__react-native-reanimated/scripts/validate-urls.js\n    1:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    1:12  error  'require' is not defined                 no-undef\n    2:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    2:14  error  'require' is not defined                 no-undef\n    3:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    3:14  error  'require' is not defined                 no-undef\n    6:15  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    6:15  error  'require' is not defined                 no-undef\n   89:20  error  'URL' is not defined                     no-undef\n  131:9   error  'console' is not defined                 no-undef\n  138:7   error  'console' is not defined                 no-undef\n  145:5   error  'console' is not defined                 no-undef\n  146:5   error  'process' is not defined                 no-undef\n  154:28  error  'URL' is not defined                     no-undef\n  162:37  error  'process' is not defined                 no-undef\n  203:5   error  'require' is not defined                 no-undef\n  203:22  error  'module' is not defined                  no-undef\n  207:1   error  'module' is not defined                  no-undef\n\n$RASP_EVAL_CACHE/repos/software-mansion__react-native-reanimated/scripts/version-utils.js\n   1:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   1:12  error  'require' is not defined                 no-undef\n  48:1   error  'module' is not defined                  no-undef\n\n\u2716 2154 problems (2064 errors, 90 warnings)\n  6 errors and 90 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 18.904690603000006,
+    "mean_s": 18.904690603000006,
     "stddev_s": null,
     "runs": 1
    },
    "oxlint": {
     "exit": 1,
-    "status": "ok",
-    "probe_s": 0.13113911099998177,
-    "rss_mb": 108.5625,
+    "status": "error",
+    "probe_s": 0.08849789399999963,
+    "rss_mb": 108.12109375,
     "stderr": "",
-    "median_s": 0.11632516000000001,
-    "mean_s": 0.11680965429999998,
-    "stddev_s": 0.002674561012284824,
-    "runs": 10
+    "stdout_tail": "Failed to build configuration from $RASP_EVAL_CACHE/repos/software-mansion__react-native-reanimated/apps/common-app/.oxlintrc.json.\n\n  \u00d7 Failed to load JS plugin: ../../scripts/oxlint/eslint-core-rules.cjs\n  \u2502   Error: Cannot find module 'eslint/use-at-your-own-risk'\n  \u2502 Require stack:\n  \u2502 - $RASP_EVAL_CACHE/repos/software-mansion__react-native-reanimated/scripts/oxlint/eslint-core-rules.cjs\n  \u2502     at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)\n  \u2502     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n  \u2502     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n  \u2502     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n  \u2502     at Module._load (node:internal/modules/cjs/loader:1341:5)\n  \u2502     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n  \u2502     at Module.require (node:internal/modules/cjs/loader:1674:12)\n  \u2502     at require (node:internal/modules/helpers:157:16)\n  \u2502     at Object.<anonymous> ($RASP_EVAL_CACHE/repos/software-mansion__react-native-reanimated/scripts/oxlint/eslint-core-rules.cjs:1:26)\n  \u2502     at Module._compile (node:internal/modules/cjs/loader:1929:14)\n",
+    "stderr_tail": "",
+    "setup_error": "\u00d7 Failed to load JS plugin: ../../scripts/oxlint/eslint-core-rules.cjs",
+    "median_s": null
    }
   },
   "spell": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.43107283000000507,
-    "rss_mb": 90.21875,
+    "probe_s": 0.2418465709999964,
+    "rss_mb": 71.6953125,
     "stderr": "",
-    "median_s": 0.417540739,
-    "mean_s": 0.41823410930000005,
-    "stddev_s": 0.002517172747701727,
+    "stdout_tail": "         \u2502                                  ^^^^^\n\npackages/react-native-worklets/plugin/__tests__/__snapshots__/plugin-legacy.test.ts.snap\n  4270:124  error  `BA` should be `BY`, `BE`  typos\n         \u2502  sourceMap: \"{\\\\\"version\\\\\":3,\\\\\"names\\\\\":[\\\\\"foo_nullQuery1\\\\\"],\\\\\"sources\\\\\":[\\\\\"/dev/null?query\\\\\"\n  4291:122  error  `BA` should be `BY`, `BE`  typos\n         \u2502  sourceMap: \"{\\\\\"version\\\\\":3,\\\\\"names\\\\\":[\\\\\"foo_nullHash1\\\\\"],\\\\\"sources\\\\\":[\\\\\"/dev/null#hash\\\\\"],\n  4312:133  error  `BA` should be `BY`, `BE`  typos\n         \u2502  sourceMap: \"{\\\\\"version\\\\\":3,\\\\\"names\\\\\":[\\\\\"foo_nullQueryHash1\\\\\"],\\\\\"sources\\\\\":[\\\\\"/dev/null?quer\n\npackages/react-native-worklets/plugin/__tests__/plugin-legacy.test.ts\n    291:32  error  `BA` should be `BY`, `BE`  typos\n         \u2502  expect(code).toContain('qBACuB,CAEb,GAAI,CAAAA,SAAG,CAAG,KAAK,CACjB');\n         \u2502                           ^^\n\npackages/react-native-worklets/plugin/src/workletStringCode.ts\n    161:48  error  `bandwith` should be `bandwidth` (fixable)  typos\n         \u2502  // Therefore, we remove it to reduce the bandwith and avoid sending it potentially multiple times\n         \u2502                                           ^^^^^^^^\n\npackages/react-native-worklets/src/mock.ts\n    171:46  error  `ommiting` should be `omitting` (fixable)  typos\n         \u2502  // mechanism we just schedule the work ommiting the queue. This is ok for the\n         \u2502                                         ^^^^^^^^\n\npackages/react-native-worklets/src/threads.native.ts\n    105:21  error  `particularily` should be `particularly` (fixable)  typos\n         \u2502  // make the app particularily less efficient as converted objects are cached\n         \u2502                  ^^^^^^^^^^^^^\n    367:23  error  `particularily` should be `particularly` (fixable)  typos\n         \u2502  // make the app particularily less efficient as converted objects are cached\n         \u2502                  ^^^^^^^^^^^^^\n\nscripts/fetch-unpatched-typescript.sh\n      4:32  error  `Pn` should be `On` (fixable)  typos\n         \u2502  # Yarn patches TypeScript with PnP code that uses Node-only APIs,\n         \u2502                                 ^^\n\n\u2717 438 errors and 0 warnings in 83 files \u00b7 328 fixable with --fix\nChecked 4,748 files in 229ms",
+    "stderr_tail": "",
+    "median_s": 0.224658759,
+    "mean_s": 0.22528544260000002,
+    "stddev_s": 0.002410557923165287,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.06983812599997918,
-     "rss_mb": 40.828125,
+     "probe_s": 0.04920934000000443,
+     "rss_mb": 26.63671875,
      "stderr": "",
-     "median_s": 0.0660216495,
-     "mean_s": 0.06609519420000001,
-     "stddev_s": 0.0006584421385919288,
+     "stdout_tail": "         \u2502                                  ^^^^^\n\npackages/react-native-worklets/plugin/__tests__/__snapshots__/plugin-legacy.test.ts.snap\n  4270:124  error  `BA` should be `BY`, `BE`  typos\n         \u2502  sourceMap: \"{\\\\\"version\\\\\":3,\\\\\"names\\\\\":[\\\\\"foo_nullQuery1\\\\\"],\\\\\"sources\\\\\":[\\\\\"/dev/null?query\\\\\"\n  4291:122  error  `BA` should be `BY`, `BE`  typos\n         \u2502  sourceMap: \"{\\\\\"version\\\\\":3,\\\\\"names\\\\\":[\\\\\"foo_nullHash1\\\\\"],\\\\\"sources\\\\\":[\\\\\"/dev/null#hash\\\\\"],\n  4312:133  error  `BA` should be `BY`, `BE`  typos\n         \u2502  sourceMap: \"{\\\\\"version\\\\\":3,\\\\\"names\\\\\":[\\\\\"foo_nullQueryHash1\\\\\"],\\\\\"sources\\\\\":[\\\\\"/dev/null?quer\n\npackages/react-native-worklets/plugin/__tests__/plugin-legacy.test.ts\n    291:32  error  `BA` should be `BY`, `BE`  typos\n         \u2502  expect(code).toContain('qBACuB,CAEb,GAAI,CAAAA,SAAG,CAAG,KAAK,CACjB');\n         \u2502                           ^^\n\npackages/react-native-worklets/plugin/src/workletStringCode.ts\n    161:48  error  `bandwith` should be `bandwidth` (fixable)  typos\n         \u2502  // Therefore, we remove it to reduce the bandwith and avoid sending it potentially multiple times\n         \u2502                                           ^^^^^^^^\n\npackages/react-native-worklets/src/mock.ts\n    171:46  error  `ommiting` should be `omitting` (fixable)  typos\n         \u2502  // mechanism we just schedule the work ommiting the queue. This is ok for the\n         \u2502                                         ^^^^^^^^\n\npackages/react-native-worklets/src/threads.native.ts\n    105:21  error  `particularily` should be `particularly` (fixable)  typos\n         \u2502  // make the app particularily less efficient as converted objects are cached\n         \u2502                  ^^^^^^^^^^^^^\n    367:23  error  `particularily` should be `particularly` (fixable)  typos\n         \u2502  // make the app particularily less efficient as converted objects are cached\n         \u2502                  ^^^^^^^^^^^^^\n\nscripts/fetch-unpatched-typescript.sh\n      4:32  error  `Pn` should be `On` (fixable)  typos\n         \u2502  # Yarn patches TypeScript with PnP code that uses Node-only APIs,\n         \u2502                                 ^^\n\n\u2717 438 errors and 0 warnings in 83 files \u00b7 328 fixable with --fix\nChecked 4,748 files in 39ms",
+     "stderr_tail": "",
+     "median_s": 0.04477503050000001,
+     "mean_s": 0.0448330975,
+     "stddev_s": 0.0005770147193896161,
      "runs": 10,
-     "prime_s": 0.4413837729999841
+     "prime_s": 0.24349229999998556
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.446675660999972,
-    "rss_mb": 32.03125,
+    "probe_s": 0.27763136800001575,
+    "rss_mb": 30.3359375,
     "stderr": "",
-    "median_s": 0.43871525050000004,
-    "mean_s": 0.4662752618,
-    "stddev_s": 0.05783666923894632,
+    "stdout_tail": "error: `nd` should be `and`\n    \u256d\u25b8 ./packages/react-native-reanimated/Common/cpp/reanimated/CSS/svg/values/SVGPath.cpp:211:15\n    \u2502\n211 \u2502     auto [st, nd] = singleSplitCubic(cubic, t);\n    \u2570\u2574              \u2501\u2501\nerror: `nd` should be `and`\n    \u256d\u25b8 ./packages/react-native-reanimated/Common/cpp/reanimated/CSS/svg/values/SVGPath.cpp:213:13\n    \u2502\n213 \u2502     cubic = nd;\n    \u2570\u2574            \u2501\u2501\nerror: `efectively` should be `effectively`\n    \u256d\u25b8 ./packages/react-native-reanimated/Common/cpp/reanimated/CSS/svg/values/SVGPath.cpp:266:77\n    \u2502\n266 \u2502       // of the same element (so another control point or beginning/end) we efectively get rid of\n    \u2570\u2574                                                                            \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `unplesant` should be `unpleasant`\n    \u256d\u25b8 ./packages/react-native-reanimated/Common/cpp/reanimated/CSS/svg/values/SVGPath.cpp:268:99\n    \u2502\n268 \u2502       // 'nudging' the point a bit when I detect a collision, which is imperfect and can cause an unplesant 'jump'\n    \u2570\u2574                                                                                                  \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `commited` should be `committed`\n   \u256d\u25b8 ./packages/react-native-reanimated/Common/cpp/reanimated/Fabric/ReanimatedCommitHook.cpp:85:19\n   \u2502\n85 \u2502     // ShadowTree commited by Reanimated, no need to apply updates from\n   \u2570\u2574                  \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `commited` should be `committed`\n    \u256d\u25b8 ./packages/react-native-reanimated/Common/cpp/reanimated/Fabric/ReanimatedCommitHook.cpp:107:21\n    \u2502\n107 \u2502   // ShadowTree not commited by Reanimated, apply updates from the updates\n    \u2570\u2574                    \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `Transfrom` should be `Transform`\n    \u256d\u25b8 ./packages/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/SharedTransitions.cpp:838:40\n    \u2502\n838 \u2502   ReanimatedSystraceSection s(\"overrideTransfrom\");\n    \u2570\u2574                                       \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `Indicies` should be `Indices`\n    \u256d\u25b8 ./packages/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsProxy.cpp:918:14\n    \u2502\n918 \u2502             \"Indicies are wrong in Remove mutation\");\n    \u2570\u2574             \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.27192506150000006,
+    "mean_s": 0.2701750563000001,
+    "stddev_s": 0.005453583965596024,
     "runs": 10
    }
   },
@@ -212,23 +236,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.030553613999984464,
-    "rss_mb": 26.19921875,
+    "probe_s": 0.022778343999988238,
+    "rss_mb": 12.60546875,
     "stderr": "",
-    "median_s": 0.026379006000000003,
-    "mean_s": 0.026542387500000004,
-    "stddev_s": 0.0005211822687985998,
+    "median_s": 0.01975962,
+    "mean_s": 0.0197117319,
+    "stddev_s": 0.00040978299489945495,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02588323599997011,
-    "rss_mb": 6.5703125,
+    "probe_s": 0.024148427999989508,
+    "rss_mb": 6.6953125,
     "stderr": "",
-    "median_s": 0.0208634335,
-    "mean_s": 0.0210664198,
-    "stddev_s": 0.0006296643883432929,
+    "median_s": 0.018990297500000003,
+    "mean_s": 0.0192279915,
+    "stddev_s": 0.0008748525787764666,
     "runs": 10
    }
   },
@@ -236,23 +260,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.021949710000001232,
-    "rss_mb": 30.01171875,
+    "probe_s": 0.014955088000021988,
+    "rss_mb": 15.48046875,
     "stderr": "",
-    "median_s": 0.0190843675,
-    "mean_s": 0.0191113645,
-    "stddev_s": 0.0005305652894353441,
+    "median_s": 0.011737977,
+    "mean_s": 0.011836038200000001,
+    "stddev_s": 0.0005895425773263728,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.017123892000029173,
-    "rss_mb": 7.4453125,
+    "probe_s": 0.01418528600001423,
+    "rss_mb": 6.9453125,
     "stderr": "",
-    "median_s": 0.012625246500000001,
-    "mean_s": 0.0127195727,
-    "stddev_s": 0.0003343278632786319,
+    "median_s": 0.010635357500000001,
+    "mean_s": 0.010789077000000001,
+    "stddev_s": 0.0004986518950260902,
     "runs": 10
    }
   },
@@ -260,26 +284,124 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.04594133299997338,
-    "rss_mb": 32.19921875,
+    "probe_s": 0.03239873800001192,
+    "rss_mb": 18.7265625,
     "stderr": "",
-    "median_s": 0.042169075,
-    "mean_s": 0.042383183799999995,
-    "stddev_s": 0.0010717056202289889,
+    "median_s": 0.028778814,
+    "mean_s": 0.0289885514,
+    "stddev_s": 0.0007733681755649834,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08051037000001315,
-    "rss_mb": 10.78125,
+    "probe_s": 0.06160045199999331,
+    "rss_mb": 10.73828125,
     "stderr": "",
-    "median_s": 0.07703844600000001,
-    "mean_s": 0.07716829030000001,
-    "stddev_s": 0.0004662241141215851,
+    "median_s": 0.056941795,
+    "mean_s": 0.0606069211,
+    "stddev_s": 0.00937391535571156,
     "runs": 10
    }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.32770803200000387,
+    "rss_mb": 61.2578125,
+    "stderr": "",
+    "stdout_tail": "would reformat scripts/__tests__/validate-docs-released-versions.test.mts  +126 -126\nwould reformat scripts/__tests__/validate-jsi-signatures.test.mts  +67 -67\nwould reformat scripts/__tests__/validate-mock.test.mts  +36 -36\nwould reformat scripts/__tests__/validate-urls.test.mts  +39 -39\nwould reformat scripts/changelog/__tests__/add.test.mts  +67 -67\nwould reformat scripts/changelog/__tests__/check.test.mts  +81 -81\nwould reformat scripts/changelog/__tests__/fragments.test.mts  +58 -58\nwould reformat scripts/changelog/__tests__/squash.test.mts  +123 -123\nwould reformat scripts/changelog/add.mts  +36 -36\nwould reformat scripts/changelog/check.mts  +38 -37\nwould reformat scripts/changelog/fragments.mts  +26 -26\nwould reformat scripts/changelog/squash.mts  +55 -55\nwould reformat scripts/cpp-scanner.mts  +28 -28\nwould reformat scripts/disallow-non-exact.js  +14 -14\nwould reformat scripts/format-java.js  +3 -3\nwould reformat scripts/llvm-tools/cli.js  +12 -12\nwould reformat scripts/llvm-tools/emit.js  +1 -1\nwould reformat scripts/llvm-tools/filter-platform.js  +7 -7\nwould reformat scripts/llvm-tools/inputs.js  +5 -5\nwould reformat scripts/llvm-tools/normalize.js  +15 -15\nwould reformat scripts/measure-bundle-cost.metro.cjs  +3 -3\nwould reformat scripts/measure-bundle-cost.mts  +44 -44\nwould reformat scripts/metro.js  +13 -13\nwould reformat scripts/oxlint/eslint-core-rules.cjs  +7 -7\nwould reformat scripts/prepare-bundle-cost.mts  +22 -22\nwould reformat scripts/releasing.js  +27 -27\nwould reformat scripts/remark-lint-docs-title.mjs  +10 -10\nwould reformat scripts/resolve-release-version.js  +1 -1\nwould reformat scripts/set-version.js  +4 -4\nwould reformat scripts/validate-compatibility-peer-dependencies.js  +25 -25\nwould reformat scripts/validate-docs-redirects.mts  +111 -111\nwould reformat scripts/validate-docs-released-versions.mts  +46 -45\nwould reformat scripts/validate-docs-versions.js  +12 -12\nwould reformat scripts/validate-jsi-signatures.mts  +158 -157\nwould reformat scripts/validate-mock.mts  +17 -17\nwould reformat scripts/validate-urls.js  +67 -67\nwould reformat scripts/version-utils.js  +10 -10\nfailed .yarn/releases/yarn-4.13.0.cjs  nested more than 1000 levels deep, too deep to format\n\u2717 2,384 files need formatting, 1 file could not be formatted\nScanned 2,928 files in 203ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 22.63909676099999,
+    "rss_mb": 898.55859375,
+    "stderr": "ocs-redirects.mts\n[\u001b[33mwarn\u001b[39m] scripts/validate-docs-released-versions.mts\n[\u001b[33mwarn\u001b[39m] scripts/validate-docs-versions.js\n[\u001b[33mwarn\u001b[39m] scripts/validate-jsi-signatures.mts\n[\u001b[33mwarn\u001b[39m] scripts/validate-mock.mts\n[\u001b[33mwarn\u001b[39m] scripts/validate-urls.js\n[\u001b[33mwarn\u001b[39m] scripts/version-utils.js\n[\u001b[33mwarn\u001b[39m] Code style issues found in 2977 files. Run Prettier with --write to fix.\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] scripts/__tests__/releasing.test.mts\n[warn] scripts/__tests__/validate-docs-redirects.test.mts\n[warn] scripts/__tests__/validate-docs-released-versions.test.mts\n[warn] scripts/__tests__/validate-jsi-signatures.test.mts\n[warn] scripts/__tests__/validate-mock.test.mts\n[warn] scripts/__tests__/validate-urls.test.mts\n[warn] scripts/changelog/__tests__/add.test.mts\n[warn] scripts/changelog/__tests__/check.test.mts\n[warn] scripts/changelog/__tests__/fragments.test.mts\n[warn] scripts/changelog/__tests__/squash.test.mts\n[warn] scripts/changelog/add.mts\n[warn] scripts/changelog/check.mts\n[warn] scripts/changelog/fragments.mts\n[warn] scripts/changelog/squash.mts\n[warn] scripts/cpp-scanner.mts\n[warn] scripts/disallow-non-exact.js\n[warn] scripts/format-java.js\n[warn] scripts/llvm-tools/cli.js\n[warn] scripts/llvm-tools/emit.js\n[warn] scripts/llvm-tools/filter-platform.js\n[warn] scripts/llvm-tools/inputs.js\n[warn] scripts/llvm-tools/normalize.js\n[warn] scripts/measure-bundle-cost.metro.cjs\n[warn] scripts/measure-bundle-cost.mts\n[warn] scripts/metro.js\n[warn] scripts/oxlint/eslint-core-rules.cjs\n[warn] scripts/prepare-bundle-cost.mts\n[warn] scripts/releasing.js\n[warn] scripts/remark-lint-docs-title.mjs\n[warn] scripts/resolve-release-version.js\n[warn] scripts/set-version.js\n[warn] scripts/validate-compatibility-peer-dependencies.js\n[warn] scripts/validate-docs-redirects.mts\n[warn] scripts/validate-docs-released-versions.mts\n[warn] scripts/validate-docs-versions.js\n[warn] scripts/validate-jsi-signatures.mts\n[warn] scripts/validate-mock.mts\n[warn] scripts/validate-urls.js\n[warn] scripts/version-utils.js\n[warn] Code style issues found in 2977 files. Run Prettier with --write to fix.",
+    "median_s": 22.63909676099999,
+    "mean_s": 22.63909676099999,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.29550565100001336,
+    "rss_mb": 59.34765625,
+    "stderr": "",
+    "stdout_tail": "would reformat scripts/__tests__/validate-docs-redirects.test.mts  +266 -263\nwould reformat scripts/__tests__/validate-docs-released-versions.test.mts  +126 -126\nwould reformat scripts/__tests__/validate-jsi-signatures.test.mts  +67 -67\nwould reformat scripts/__tests__/validate-mock.test.mts  +36 -36\nwould reformat scripts/__tests__/validate-urls.test.mts  +39 -39\nwould reformat scripts/changelog/__tests__/add.test.mts  +67 -67\nwould reformat scripts/changelog/__tests__/check.test.mts  +81 -81\nwould reformat scripts/changelog/__tests__/fragments.test.mts  +58 -58\nwould reformat scripts/changelog/__tests__/squash.test.mts  +123 -123\nwould reformat scripts/changelog/add.mts  +36 -36\nwould reformat scripts/changelog/check.mts  +38 -37\nwould reformat scripts/changelog/fragments.mts  +26 -26\nwould reformat scripts/changelog/squash.mts  +55 -55\nwould reformat scripts/cpp-scanner.mts  +28 -28\nwould reformat scripts/disallow-non-exact.js  +14 -14\nwould reformat scripts/format-java.js  +3 -3\nwould reformat scripts/llvm-tools/cli.js  +12 -12\nwould reformat scripts/llvm-tools/emit.js  +1 -1\nwould reformat scripts/llvm-tools/filter-platform.js  +7 -7\nwould reformat scripts/llvm-tools/inputs.js  +5 -5\nwould reformat scripts/llvm-tools/normalize.js  +15 -15\nwould reformat scripts/measure-bundle-cost.metro.cjs  +3 -3\nwould reformat scripts/measure-bundle-cost.mts  +44 -44\nwould reformat scripts/metro.js  +13 -13\nwould reformat scripts/oxlint/eslint-core-rules.cjs  +7 -7\nwould reformat scripts/prepare-bundle-cost.mts  +22 -22\nwould reformat scripts/releasing.js  +27 -27\nwould reformat scripts/remark-lint-docs-title.mjs  +10 -10\nwould reformat scripts/resolve-release-version.js  +1 -1\nwould reformat scripts/set-version.js  +4 -4\nwould reformat scripts/validate-compatibility-peer-dependencies.js  +25 -25\nwould reformat scripts/validate-docs-redirects.mts  +111 -111\nwould reformat scripts/validate-docs-released-versions.mts  +46 -45\nwould reformat scripts/validate-docs-versions.js  +12 -12\nwould reformat scripts/validate-jsi-signatures.mts  +158 -157\nwould reformat scripts/validate-mock.mts  +17 -17\nwould reformat scripts/validate-urls.js  +67 -67\nwould reformat scripts/version-utils.js  +10 -10\n\u2717 2,384 files need formatting\nScanned 2,921 files in 191ms",
+    "stderr_tail": "",
+    "median_s": 0.2949579365,
+    "mean_s": 0.2975415984,
+    "stddev_s": 0.006163826842385668,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.6588379389999943,
+    "rss_mb": 200.4765625,
+    "stderr": ".3\"\n       23 \u2502 + \u2192 }\n    24 24 \u2502   }\n    25 25 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2673.\nChecked 2921 files in 537ms. No fixes applied.\nFound 2693 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    19    \u2502 - \u00b7\u00b7\u00b7\u00b7\"esbuild\":\u00b7\"0.25.10\",\n    20    \u2502 - \u00b7\u00b7\u00b7\u00b7\"eslint\":\u00b7\"9.37.0\",\n    21    \u2502 - \u00b7\u00b7\u00b7\u00b7\"ts-jest\":\u00b7\"29.4.12\",\n    22    \u2502 - \u00b7\u00b7\u00b7\u00b7\"typescript\":\u00b7\"5.9.3\"\n    23    \u2502 - \u00b7\u00b7}\n        2 \u2502 + \u2192 \"name\":\u00b7\"eslint-plugin-reanimated\",\n        3 \u2502 + \u2192 \"version\":\u00b7\"0.0.0\",\n        4 \u2502 + \u2192 \"private\":\u00b7true,\n        5 \u2502 + \u2192 \"license\":\u00b7\"MIT\",\n        6 \u2502 + \u2192 \"types\":\u00b7\"types/index.d.ts\",\n        7 \u2502 + \u2192 \"scripts\":\u00b7{\n        8 \u2502 + \u2192 \u2192 \"test\":\u00b7\"yarn\u00b7run\u00b7--top-level\u00b7jest\",\n        9 \u2502 + \u2192 \u2192 \"bundle\":\u00b7\"yarn\u00b7esbuild\u00b7./public/index.js\u00b7--external:espree\u00b7--external:@typescript-eslint\u00b7--platform=node\u00b7--bundle\u00b7--outfile=./index.js\",\n       10 \u2502 + \u2192 \u2192 \"build\":\u00b7\"yarn\u00b7tsc\u00b7&&\u00b7yarn\u00b7bundle\u00b7&&\u00b7rm\u00b7-rf\u00b7./public/*\u00b7&&\u00b7yarn\u00b7format\",\n       11 \u2502 + \u2192 \u2192 \"lint\":\u00b7\"yarn\u00b7run\u00b7--top-level\u00b7oxlint\u00b7--max-warnings=0\u00b7src\u00b7--ignore-pattern\u00b7'types/**'\",\n       12 \u2502 + \u2192 \u2192 \"format\":\u00b7\"yarn\u00b7run\u00b7--top-level\u00b7oxfmt\u00b7.\"\n       13 \u2502 + \u2192 },\n       14 \u2502 + \u2192 \"devDependencies\":\u00b7{\n       15 \u2502 + \u2192 \u2192 \"@types/node\":\u00b7\"24.0.14\",\n       16 \u2502 + \u2192 \u2192 \"@typescript-eslint/parser\":\u00b7\"8.62.1\",\n       17 \u2502 + \u2192 \u2192 \"@typescript-eslint/rule-tester\":\u00b7\"8.62.1\",\n       18 \u2502 + \u2192 \u2192 \"@typescript-eslint/utils\":\u00b7\"8.62.1\",\n       19 \u2502 + \u2192 \u2192 \"esbuild\":\u00b7\"0.25.10\",\n       20 \u2502 + \u2192 \u2192 \"eslint\":\u00b7\"9.37.0\",\n       21 \u2502 + \u2192 \u2192 \"ts-jest\":\u00b7\"29.4.12\",\n       22 \u2502 + \u2192 \u2192 \"typescript\":\u00b7\"5.9.3\"\n       23 \u2502 + \u2192 }\n    24 24 \u2502   }\n    25 25 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2673.\nChecked 2921 files in 537ms. No fixes applied.\nFound 2693 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.639328777,
+    "mean_s": 0.6394319956000001,
+    "stddev_s": 0.010939391614253979,
+    "runs": 5
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.27243907999999806,
+    "rss_mb": 25.96484375,
+    "stderr": "",
+    "stdout_tail": "Failed to find type-aware linter executable. You may need to add the `tsrs` or `oxlint-tsgolint` package to your project?",
+    "stderr_tail": "",
+    "median_s": 0.26435069899999997,
+    "mean_s": 0.2662468628,
+    "stddev_s": 0.005310015460059575,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 18.287050577000002,
+    "rss_mb": 3042.34765625,
+    "stderr": "",
+    "stdout_tail": "$RASP_EVAL_CACHE/repos/software-mansion__react-native-reanimated/scripts/validate-docs-versions.js\n   5:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   5:12  error  'require' is not defined                 no-undef\n   6:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   6:14  error  'require' is not defined                 no-undef\n   8:27  error  '__dirname' is not defined               no-undef\n  53:3   error  'console' is not defined                 no-undef\n  59:5   error  'console' is not defined                 no-undef\n  61:7   error  'console' is not defined                 no-undef\n  64:3   error  'console' is not defined                 no-undef\n  67:3   error  'process' is not defined                 no-undef\n\n$RASP_EVAL_CACHE/repos/software-mansion__react-native-reanimated/scripts/validate-urls.js\n    1:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    1:12  error  'require' is not defined                 no-undef\n    2:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    2:14  error  'require' is not defined                 no-undef\n    3:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    3:14  error  'require' is not defined                 no-undef\n    6:15  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    6:15  error  'require' is not defined                 no-undef\n   89:20  error  'URL' is not defined                     no-undef\n  131:9   error  'console' is not defined                 no-undef\n  138:7   error  'console' is not defined                 no-undef\n  145:5   error  'console' is not defined                 no-undef\n  146:5   error  'process' is not defined                 no-undef\n  154:28  error  'URL' is not defined                     no-undef\n  162:37  error  'process' is not defined                 no-undef\n  203:5   error  'require' is not defined                 no-undef\n  203:22  error  'module' is not defined                  no-undef\n  207:1   error  'module' is not defined                  no-undef\n\n$RASP_EVAL_CACHE/repos/software-mansion__react-native-reanimated/scripts/version-utils.js\n   1:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   1:12  error  'require' is not defined                 no-undef\n  48:1   error  'module' is not defined                  no-undef\n\n\u2716 2154 problems (2064 errors, 90 warnings)\n  6 errors and 90 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 18.287050577000002,
+    "mean_s": 18.287050577000002,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "lint-oxlint": {}
+ },
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 3542,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 2921,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 2211,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
   }
  },
- "python_files": 0
+ "skipped": {
+  "lint-oxlint": "listing its files failed: \u00d7 Failed to load JS plugin: ../../scripts/oxlint/eslint-core-rules.cjs"
+ }
 }

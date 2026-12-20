@@ -35,24 +35,24 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.07480652799998211,
-    "rss_mb": 36.05859375,
+    "probe_s": 0.08544633300000015,
+    "rss_mb": 22.5078125,
     "stderr": "",
-    "median_s": 0.036611344000000004,
-    "mean_s": 0.036761227900000006,
-    "stddev_s": 0.0008604116221187327,
+    "median_s": 0.058117154000000004,
+    "mean_s": 0.05877025579999999,
+    "stddev_s": 0.0019039101247921245,
     "runs": 10,
     "repeat": {
      "exit": 0,
      "status": "ok",
-     "probe_s": 0.022230949999993754,
-     "rss_mb": 34.57421875,
+     "probe_s": 0.01969228100000464,
+     "rss_mb": 17.22265625,
      "stderr": "",
-     "median_s": 0.017721166500000003,
-     "mean_s": 0.0176191188,
-     "stddev_s": 0.0005582629471106094,
+     "median_s": 0.014751332,
+     "mean_s": 0.014759596800000002,
+     "stddev_s": 0.0006552290132827692,
      "runs": 10,
-     "prime_s": 0.04608958999997981
+     "prime_s": 0.0742796090000013
     }
    }
   },
@@ -60,93 +60,107 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.3469966430000113,
-    "rss_mb": 67.56640625,
+    "probe_s": 0.32156022000000206,
+    "rss_mb": 55.31640625,
     "stderr": "",
-    "median_s": 0.14353905250000001,
-    "mean_s": 0.14445289340000003,
-    "stddev_s": 0.0025058714447692278,
+    "stdout_tail": "would reformat CHANGELOG.md  +1 -3\nwould reformat GOVERNANCE.md  +1 -0\nwould reformat decisions/0003-infer-types-for-useloaderdata-and-useactiondata-from-loader-and-action-via-generics.md  +6 -18\nwould reformat integration/helpers/vite.ts  +2 -5\nwould reformat integration/vite-css-test.ts  +1 -3\nwould reformat packages/create-react-router/prompt.ts  +1 -1\nwould reformat packages/react-router-dev/vite/plugin.ts  +1 -2\nwould reformat packages/react-router-dev/vite/plugins/prerender.ts  +1 -2\nwould reformat packages/react-router-dev/vite/with-props.ts  +1 -1\nwould reformat packages/react-router-fs-routes/flatRoutes.ts  +1 -1\nwould reformat packages/react-router/CHANGELOG.md  +1 -3\nwould reformat packages/react-router/__tests__/dom/partial-hydration-test.tsx  +1 -2\nwould reformat packages/react-router/__tests__/utils/renderStrict.tsx  +1 -2\nwould reformat packages/react-router/lib/dom/lib.tsx  +2 -5\nwould reformat packages/react-router/lib/dom/ssr/route-discovery.ts  +1 -3\nwould reformat packages/react-router/lib/dom/ssr/routes.tsx  +1 -2\nwould reformat packages/react-router/lib/dom/ssr/single-fetch.tsx  +1 -3\nwould reformat packages/react-router/lib/hooks.tsx  +1 -2\nwould reformat packages/react-router/lib/router/instrumentation.ts  +3 -7\nwould reformat packages/react-router/lib/router/links.ts  +1 -2\nwould reformat packages/react-router/lib/router/matcher-route-pattern.ts  +1 -1\nwould reformat packages/react-router/lib/router/router.ts  +8 -13\nwould reformat packages/react-router/lib/router/utils.ts  +6 -12\nwould reformat packages/react-router/lib/rsc/server.rsc.ts  +3 -8\nwould reformat packages/react-router/lib/server-runtime/routes.ts  +1 -2\nwould reformat packages/react-router/lib/types/route-module-annotations.ts  +1 -2\nwould reformat packages/react-router/lib/types/utils.ts  +1 -1\nwould reformat scripts/clean-v6-artifacts.sh  +1 -1\nwould reformat scripts/delete-nightly-tags.sh  +5 -5\nwould reformat scripts/delete-pre-tags.sh  +2 -2\nwould reformat scripts/use-react-version.sh  +16 -13\n\u2717 31 files need formatting\nScanned 898 files in 291ms",
+    "stderr_tail": "",
+    "median_s": 0.150560859,
+    "mean_s": 0.1508691923,
+    "stddev_s": 0.001858377560236167,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.06463905699999373,
-     "rss_mb": 56.1015625,
+     "probe_s": 0.06760066300000034,
+     "rss_mb": 43.671875,
      "stderr": "",
-     "median_s": 0.059233836500000005,
-     "mean_s": 0.0590671762,
-     "stddev_s": 0.0021771099297955535,
+     "stdout_tail": "would reformat CHANGELOG.md  +1 -3\nwould reformat GOVERNANCE.md  +1 -0\nwould reformat decisions/0003-infer-types-for-useloaderdata-and-useactiondata-from-loader-and-action-via-generics.md  +6 -18\nwould reformat integration/helpers/vite.ts  +2 -5\nwould reformat integration/vite-css-test.ts  +1 -3\nwould reformat packages/create-react-router/prompt.ts  +1 -1\nwould reformat packages/react-router-dev/vite/plugin.ts  +1 -2\nwould reformat packages/react-router-dev/vite/plugins/prerender.ts  +1 -2\nwould reformat packages/react-router-dev/vite/with-props.ts  +1 -1\nwould reformat packages/react-router-fs-routes/flatRoutes.ts  +1 -1\nwould reformat packages/react-router/CHANGELOG.md  +1 -3\nwould reformat packages/react-router/__tests__/dom/partial-hydration-test.tsx  +1 -2\nwould reformat packages/react-router/__tests__/utils/renderStrict.tsx  +1 -2\nwould reformat packages/react-router/lib/dom/lib.tsx  +2 -5\nwould reformat packages/react-router/lib/dom/ssr/route-discovery.ts  +1 -3\nwould reformat packages/react-router/lib/dom/ssr/routes.tsx  +1 -2\nwould reformat packages/react-router/lib/dom/ssr/single-fetch.tsx  +1 -3\nwould reformat packages/react-router/lib/hooks.tsx  +1 -2\nwould reformat packages/react-router/lib/router/instrumentation.ts  +3 -7\nwould reformat packages/react-router/lib/router/links.ts  +1 -2\nwould reformat packages/react-router/lib/router/matcher-route-pattern.ts  +1 -1\nwould reformat packages/react-router/lib/router/router.ts  +8 -13\nwould reformat packages/react-router/lib/router/utils.ts  +6 -12\nwould reformat packages/react-router/lib/rsc/server.rsc.ts  +3 -8\nwould reformat packages/react-router/lib/server-runtime/routes.ts  +1 -2\nwould reformat packages/react-router/lib/types/route-module-annotations.ts  +1 -2\nwould reformat packages/react-router/lib/types/utils.ts  +1 -1\nwould reformat scripts/clean-v6-artifacts.sh  +1 -1\nwould reformat scripts/delete-nightly-tags.sh  +5 -5\nwould reformat scripts/delete-pre-tags.sh  +2 -2\nwould reformat scripts/use-react-version.sh  +16 -13\n\u2717 31 files need formatting\nScanned 898 files in 38ms",
+     "stderr_tail": "",
+     "median_s": 0.06761686250000001,
+     "mean_s": 0.0673146108,
+     "stddev_s": 0.002047403127098152,
      "runs": 10,
-     "prime_s": 0.15895027700000242
+     "prime_s": 0.1729960300000002
     }
    },
    "prettier": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 11.587294738999987,
-    "rss_mb": 561.66015625,
+    "probe_s": 13.065508524999998,
+    "rss_mb": 509.078125,
     "stderr": "[39m] packages/react-router/lib/router/utils.ts\n[\u001b[33mwarn\u001b[39m] packages/react-router/lib/rsc/server.rsc.ts\n[\u001b[33mwarn\u001b[39m] packages/react-router/lib/server-runtime/routes.ts\n[\u001b[33mwarn\u001b[39m] packages/react-router/lib/types/route-module-annotations.ts\n[\u001b[33mwarn\u001b[39m] packages/react-router/lib/types/utils.ts\n[\u001b[33mwarn\u001b[39m] Code style issues found in 27 files. Run Prettier with --write to fix.\n",
-    "median_s": 11.587294738999987,
-    "mean_s": 11.587294738999987,
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] CHANGELOG.md\n[warn] decisions/0003-infer-types-for-useloaderdata-and-useactiondata-from-loader-and-action-via-generics.md\n[warn] GOVERNANCE.md\n[warn] integration/helpers/vite.ts\n[warn] integration/vite-css-test.ts\n[warn] packages/create-react-router/prompt.ts\n[warn] packages/react-router-dev/vite/plugin.ts\n[warn] packages/react-router-dev/vite/plugins/prerender.ts\n[warn] packages/react-router-dev/vite/with-props.ts\n[warn] packages/react-router-fs-routes/flatRoutes.ts\n[warn] packages/react-router/__tests__/dom/partial-hydration-test.tsx\n[warn] packages/react-router/__tests__/utils/renderStrict.tsx\n[warn] packages/react-router/CHANGELOG.md\n[warn] packages/react-router/lib/dom/lib.tsx\n[warn] packages/react-router/lib/dom/ssr/route-discovery.ts\n[warn] packages/react-router/lib/dom/ssr/routes.tsx\n[warn] packages/react-router/lib/dom/ssr/single-fetch.tsx\n[warn] packages/react-router/lib/hooks.tsx\n[warn] packages/react-router/lib/router/instrumentation.ts\n[warn] packages/react-router/lib/router/links.ts\n[warn] packages/react-router/lib/router/matcher-route-pattern.ts\n[warn] packages/react-router/lib/router/router.ts\n[warn] packages/react-router/lib/router/utils.ts\n[warn] packages/react-router/lib/rsc/server.rsc.ts\n[warn] packages/react-router/lib/server-runtime/routes.ts\n[warn] packages/react-router/lib/types/route-module-annotations.ts\n[warn] packages/react-router/lib/types/utils.ts\n[warn] Code style issues found in 27 files. Run Prettier with --write to fix.",
+    "median_s": 13.065508524999998,
+    "mean_s": 13.065508524999998,
     "stddev_s": null,
     "runs": 1
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.4177023130000066,
-    "rss_mb": 145.52734375,
-    "stderr": "additionalExamples\",\n    24 24 \u2502   ];\n    25 25 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1092.\nChecked 1216 files in 342ms. No fixes applied.\nFound 1112 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.3812794365,
-    "mean_s": 0.381963794,
-    "stddev_s": 0.0033249700331648225,
-    "runs": 10
+    "probe_s": 0.5235754680000042,
+    "rss_mb": 145.734375,
+    "stderr": "ugins:\u00b7[reactRouter()],\n    7 7 \u2502   });\n    8 8 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1092.\nChecked 1216 files in 442ms. No fixes applied.\nFound 1112 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "      6 \u2502 + \u2192 plugins:\u00b7[reactRouter()],\n    7 7 \u2502   });\n    8 8 \u2502   \n  \n\nplayground/split-route-modules-spa/react-router.config.ts format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    2 2 \u2502   \n    3 3 \u2502   export default {\n    4   \u2502 - \u00b7\u00b7ssr:\u00b7false,\n      4 \u2502 + \u2192 ssr:\u00b7false,\n    5 5 \u2502   } satisfies Config;\n    6 6 \u2502   \n  \n\nplayground/split-route-modules-spa/vite.config.ts format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    3 3 \u2502   \n    4 4 \u2502   export default defineConfig({\n    5   \u2502 - \u00b7\u00b7resolve:\u00b7{\u00b7tsconfigPaths:\u00b7true\u00b7},\n    6   \u2502 - \u00b7\u00b7plugins:\u00b7[reactRouter()],\n      5 \u2502 + \u2192 resolve:\u00b7{\u00b7tsconfigPaths:\u00b7true\u00b7},\n      6 \u2502 + \u2192 plugins:\u00b7[reactRouter()],\n    7 7 \u2502   });\n    8 8 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1092.\nChecked 1216 files in 442ms. No fixes applied.\nFound 1112 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.449674,
+    "mean_s": 0.4504580064,
+    "stddev_s": 0.0029071859748785005,
+    "runs": 5
    }
   },
   "lint": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.5060890080000036,
-    "rss_mb": 59.06640625,
+    "probe_s": 1.876793008,
+    "rss_mb": 45.47265625,
     "stderr": "",
-    "median_s": 1.021763417,
-    "mean_s": 1.0381327622,
-    "stddev_s": 0.042649414022293636,
+    "stdout_tail": "::warning file=packages/react-router-dev/vite/plugin.ts,line=3555,endLine=3555,col=15,endColumn=16,title=eslint(no-unused-vars)::packages/react-router-dev/vite/plugin.ts:3555:15: Parameter '_' is declared but never used.\n::warning file=packages/react-router-dev/vite/plugin.ts,line=3769,endLine=3769,col=7,endColumn=10,title=unicorn(no-useless-spread)::packages/react-router-dev/vite/plugin.ts:3769:7: Using a spread operator here creates a new array unnecessarily.\n::warning file=integration/rsc/rsc-test.ts,line=2240,endLine=2240,col=25,endColumn=44,title=eslint(no-unsafe-optional-chaining)::integration/rsc/rsc-test.ts:2240:25: Unsafe usage of optional chaining\n::warning file=integration/rsc/rsc-test.ts,line=2248,endLine=2248,col=25,endColumn=45,title=eslint(no-unsafe-optional-chaining)::integration/rsc/rsc-test.ts:2248:25: Unsafe usage of optional chaining\n::warning file=integration/rsc/rsc-test.ts,line=2800,endLine=2800,col=21,endColumn=78,title=eslint(no-extra-boolean-cast)::integration/rsc/rsc-test.ts:2800:21: Redundant double negation\n::warning file=packages/react-router/__tests__/router/data-strategy-test.ts,line=410,endLine=410,col=24,endColumn=31,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/data-strategy-test.ts:410:24: Parameter 'matches' is declared but never used. Unused parameters should start with \n::warning file=packages/react-router/__tests__/router/data-strategy-test.ts,line=642,endLine=642,col=18,endColumn=25,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/data-strategy-test.ts:642:18: Parameter 'request' is declared but never used. Unused parameters should start with \n::warning file=packages/react-router/__tests__/router/data-strategy-test.ts,line=2093,endLine=2093,col=27,endColumn=45,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/data-strategy-test.ts:2093:27: Parameter 'unstable_initiator' is declared but never used. Unused parameters shou\n::warning file=integration/vite-basename-test.ts,line=238,endLine=238,col=11,endColumn=15,title=eslint(no-unused-vars)::integration/vite-basename-test.ts:238:11: Parameter 'page' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/react-router/__tests__/router/fetchers-test.ts,line=2572,endLine=2572,col=39,endColumn=43,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/fetchers-test.ts:2572:39: Parameter 'args' is declared but never used. Unused parameters should start with a '_'.\n::warning file=playground/framework/app/routes/_index.tsx,line=3,endLine=3,col=26,endColumn=32,title=eslint(no-unused-vars)::playground/framework/app/routes/_index.tsx:3:26: Parameter 'params' is declared but never used. Unused parameters should start with a '_'.\n::warning file=integration/helpers/stream.ts,line=15,endLine=15,col=22,endColumn=27,title=eslint(no-async-promise-executor)::integration/helpers/stream.ts:15:22: Promise executor functions should not be `async`.\n::warning file=playground/rsc-vite-7-framework/app/routes/_index/route.tsx,line=5,endLine=5,col=24,endColumn=26,title=eslint(no-empty-pattern)::playground/rsc-vite-7-framework/app/routes/_index/route.tsx:5:24: Empty object binding pattern\n::warning file=packages/create-react-router/prompts-multi-select.ts,line=103,endLine=103,col=16,endColumn=19,title=eslint(no-unused-vars)::packages/create-react-router/prompts-multi-select.ts:103:16: Parameter 'key' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/prompts-select.ts,line=99,endLine=99,col=16,endColumn=19,title=eslint(no-unused-vars)::packages/create-react-router/prompts-select.ts:99:16: Parameter 'key' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/prompts-confirm.ts,line=120,endLine=120,col=16,endColumn=19,title=eslint(no-unused-vars)::packages/create-react-router/prompts-confirm.ts:120:16: Parameter 'key' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/prompts-prompt-base.ts,line=91,endLine=91,col=5,endColumn=6,title=eslint(no-unused-vars)::packages/create-react-router/prompts-prompt-base.ts:91:5: Parameter 'c' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/prompts-prompt-base.ts,line=91,endLine=91,col=16,endColumn=19,title=eslint(no-unused-vars)::packages/create-react-router/prompts-prompt-base.ts:91:16: Parameter 'key' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/index.ts,line=773,endLine=773,col=9,endColumn=12,title=eslint(no-unused-vars)::packages/create-react-router/index.ts:773:9: Variable 'ctx' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/create-react-router/index.ts,line=784,endLine=784,col=20,endColumn=23,title=eslint(no-unused-vars)::packages/create-react-router/index.ts:784:20: Parameter 'ctx' is declared but never used. Unused parameters should start with a '_'.\n::warning file=integration/helpers/create-fixture.ts,line=332,endLine=332,col=26,endColumn=31,title=eslint(no-async-promise-executor)::integration/helpers/create-fixture.ts:332:26: Promise executor functions should not be `async`.\n::warning file=integration/helpers/create-fixture.ts,line=347,endLine=347,col=26,endColumn=31,title=eslint(no-async-promise-executor)::integration/helpers/create-fixture.ts:347:26: Promise executor functions should not be `async`.\n::warning file=integration/helpers/create-fixture.ts,line=409,endLine=409,col=24,endColumn=29,title=eslint(no-async-promise-executor)::integration/helpers/create-fixture.ts:409:24: Promise executor functions should not be `async`.\n::warning file=packages/create-react-router/loading-indicator.ts,line=100,endLine=100,col=38,endColumn=39,title=eslint(no-unused-vars)::packages/create-react-router/loading-indicator.ts:100:38: Parameter 'i' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/loading-indicator.ts,line=171,endLine=171,col=29,endColumn=39,title=eslint(no-unused-vars)::packages/create-react-router/loading-indicator.ts:171:29: Parameter 'frameIndex' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/loading-indicator.ts,line=90,endLine=90,col=18,endColumn=59,title=unicorn(no-new-array)::packages/create-react-router/loading-indicator.ts:90:18: Do not use `new Array(singleArgument)`.\n::warning file=packages/react-router/__tests__/router/lazy-discovery-test.ts,line=788,endLine=788,col=39,endColumn=46,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/lazy-discovery-test.ts:788:39: Parameter 'matches' is declared but never used. Unused parameters should start wit\n::warning file=packages/react-router/__tests__/router/lazy-discovery-test.ts,line=788,endLine=788,col=48,endColumn=53,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/lazy-discovery-test.ts:788:48: Parameter 'patch' is declared but never used. Unused parameters should start with \n::warning file=packages/react-router/__tests__/router/lazy-discovery-test.ts,line=844,endLine=844,col=39,endColumn=46,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/lazy-discovery-test.ts:844:39: Parameter 'matches' is declared but never used. Unused parameters should start wit\n::warning file=packages/react-router/__tests__/router/lazy-discovery-test.ts,line=2256,endLine=2256,col=41,endColumn=46,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/lazy-discovery-test.ts:2256:41: Parameter 'patch' is declared but never used. Unused parameters should start wi\n::warning file=packages/react-router/__tests__/router/lazy-discovery-test.ts,line=2296,endLine=2296,col=41,endColumn=46,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/lazy-discovery-test.ts:2296:41: Parameter 'patch' is declared but never used. Unused parameters should start wi\n::warning file=packages/create-react-router/__tests__/create-react-router-test.ts,line=1425,endLine=1425,col=37,endColumn=43,title=typescript(no-wrapper-object-types)::packages/create-react-router/__tests__/create-react-router-test.ts:1425:37: Do not use wrapper object types.\n::warning file=packages/react-router-dev/__tests__/rsc-virtual-route-modules-test.ts,line=18,endLine=18,col=37,endColumn=45,title=eslint(no-unused-vars)::packages/react-router-dev/__tests__/rsc-virtual-route-modules-test.ts:18:37: Parameter 'filename' is declared but never used. Unused parameters sh\n::warning file=packages/react-router-dev/__tests__/utils/cli.ts,line=93,endLine=93,col=45,endColumn=68,title=unicorn(no-useless-fallback-in-spread)::packages/react-router-dev/__tests__/utils/cli.ts:93:45: Empty fallbacks in spreads are unnecessary\n::warning file=packages/react-router/__tests__/await-test.tsx,line=297,endLine=297,col=7,endColumn=11,title=unicorn(no-thenable)::packages/react-router/__tests__/await-test.tsx:297:7: Do not add `then` to an object.\n::warning file=packages/react-router/__tests__/vendor/turbo-stream-test.ts,line=585,endLine=585,col=10,endColumn=15,title=eslint(no-unused-vars)::packages/react-router/__tests__/vendor/turbo-stream-test.ts:585:10: Parameter 'value' is declared but never used. Unused parameters should start with a '_\n::warning file=integration/vite-spa-mode-test.ts,line=714,endLine=714,col=11,endColumn=15,title=eslint(no-unused-vars)::integration/vite-spa-mode-test.ts:714:11: Parameter 'page' is declared but never used. Unused parameters should start with a '_'.\n\nFound 94 warnings and 0 errors.\nFinished in 46ms on 791 files with 96 rules using 4 threads.",
+    "stderr_tail": "",
+    "median_s": 1.363298506,
+    "mean_s": 1.3799624038,
+    "stddev_s": 0.03617034545149214,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 1.0413376879999987,
-     "rss_mb": 58.94921875,
+     "probe_s": 1.355204686999997,
+     "rss_mb": 46.27734375,
      "stderr": "",
-     "median_s": 1.039008686,
-     "mean_s": 1.0336423192000002,
-     "stddev_s": 0.011933924957953406,
+     "stdout_tail": "::warning file=packages/react-router/lib/dom/ssr/components.tsx,line=169,endLine=169,col=5,endColumn=41,title=eslint(no-unused-expressions)::packages/react-router/lib/dom/ssr/components.tsx:169:5: Expected expression to be used\n::warning file=packages/react-router/__tests__/router/fetchers-test.ts,line=2572,endLine=2572,col=39,endColumn=43,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/fetchers-test.ts:2572:39: Parameter 'args' is declared but never used. Unused parameters should start with a '_'.\n::warning file=integration/helpers/stream.ts,line=15,endLine=15,col=22,endColumn=27,title=eslint(no-async-promise-executor)::integration/helpers/stream.ts:15:22: Promise executor functions should not be `async`.\n::warning file=packages/react-router/lib/dom/lib.tsx,line=1975,endLine=1975,col=7,endColumn=35,title=eslint(no-unused-expressions)::packages/react-router/lib/dom/lib.tsx:1975:7: Expected expression to be used\n::warning file=packages/react-router/lib/dom/global.ts,line=40,endLine=40,col=1,endColumn=11,title=typescript(no-useless-empty-export)::packages/react-router/lib/dom/global.ts:40:1: Empty exports do nothing in module files\n::warning file=integration/helpers/create-fixture.ts,line=332,endLine=332,col=26,endColumn=31,title=eslint(no-async-promise-executor)::integration/helpers/create-fixture.ts:332:26: Promise executor functions should not be `async`.\n::warning file=integration/helpers/create-fixture.ts,line=347,endLine=347,col=26,endColumn=31,title=eslint(no-async-promise-executor)::integration/helpers/create-fixture.ts:347:26: Promise executor functions should not be `async`.\n::warning file=integration/helpers/create-fixture.ts,line=409,endLine=409,col=24,endColumn=29,title=eslint(no-async-promise-executor)::integration/helpers/create-fixture.ts:409:24: Promise executor functions should not be `async`.\n::warning file=packages/react-router/__tests__/router/lazy-discovery-test.ts,line=788,endLine=788,col=39,endColumn=46,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/lazy-discovery-test.ts:788:39: Parameter 'matches' is declared but never used. Unused parameters should start wit\n::warning file=packages/react-router/__tests__/router/lazy-discovery-test.ts,line=788,endLine=788,col=48,endColumn=53,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/lazy-discovery-test.ts:788:48: Parameter 'patch' is declared but never used. Unused parameters should start with \n::warning file=packages/react-router/__tests__/router/lazy-discovery-test.ts,line=844,endLine=844,col=39,endColumn=46,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/lazy-discovery-test.ts:844:39: Parameter 'matches' is declared but never used. Unused parameters should start wit\n::warning file=packages/react-router/__tests__/router/lazy-discovery-test.ts,line=2256,endLine=2256,col=41,endColumn=46,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/lazy-discovery-test.ts:2256:41: Parameter 'patch' is declared but never used. Unused parameters should start wi\n::warning file=packages/react-router/__tests__/router/lazy-discovery-test.ts,line=2296,endLine=2296,col=41,endColumn=46,title=eslint(no-unused-vars)::packages/react-router/__tests__/router/lazy-discovery-test.ts:2296:41: Parameter 'patch' is declared but never used. Unused parameters should start wi\n::warning file=packages/react-router/lib/rsc/server.rsc.ts,line=1858,endLine=1858,col=3,endColumn=11,title=eslint(no-unused-vars)::packages/react-router/lib/rsc/server.rsc.ts:1858:3: Parameter 'basename' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/react-router/lib/rsc/browser.tsx,line=434,endLine=434,col=62,endColumn=72,title=eslint(no-unused-vars)::packages/react-router/lib/rsc/browser.tsx:434:62: Parameter 'actionData' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/prompts-select.ts,line=99,endLine=99,col=16,endColumn=19,title=eslint(no-unused-vars)::packages/create-react-router/prompts-select.ts:99:16: Parameter 'key' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/prompts-prompt-base.ts,line=91,endLine=91,col=5,endColumn=6,title=eslint(no-unused-vars)::packages/create-react-router/prompts-prompt-base.ts:91:5: Parameter 'c' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/prompts-prompt-base.ts,line=91,endLine=91,col=16,endColumn=19,title=eslint(no-unused-vars)::packages/create-react-router/prompts-prompt-base.ts:91:16: Parameter 'key' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/react-router/vendor/turbo-stream-v2/turbo-stream.ts,line=189,endLine=189,col=49,endColumn=54,title=eslint(no-unused-vars)::packages/react-router/vendor/turbo-stream-v2/turbo-stream.ts:189:49: Parameter 'event' is declared but never used. Unused parameters should start with a \n::warning file=packages/create-react-router/prompts-multi-select.ts,line=103,endLine=103,col=16,endColumn=19,title=eslint(no-unused-vars)::packages/create-react-router/prompts-multi-select.ts:103:16: Parameter 'key' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/prompts-confirm.ts,line=120,endLine=120,col=16,endColumn=19,title=eslint(no-unused-vars)::packages/create-react-router/prompts-confirm.ts:120:16: Parameter 'key' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/__tests__/create-react-router-test.ts,line=1425,endLine=1425,col=37,endColumn=43,title=typescript(no-wrapper-object-types)::packages/create-react-router/__tests__/create-react-router-test.ts:1425:37: Do not use wrapper object types.\n::warning file=packages/react-router/__tests__/await-test.tsx,line=297,endLine=297,col=7,endColumn=11,title=unicorn(no-thenable)::packages/react-router/__tests__/await-test.tsx:297:7: Do not add `then` to an object.\n::warning file=packages/create-react-router/index.ts,line=773,endLine=773,col=9,endColumn=12,title=eslint(no-unused-vars)::packages/create-react-router/index.ts:773:9: Variable 'ctx' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/create-react-router/index.ts,line=784,endLine=784,col=20,endColumn=23,title=eslint(no-unused-vars)::packages/create-react-router/index.ts:784:20: Parameter 'ctx' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/loading-indicator.ts,line=100,endLine=100,col=38,endColumn=39,title=eslint(no-unused-vars)::packages/create-react-router/loading-indicator.ts:100:38: Parameter 'i' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/loading-indicator.ts,line=171,endLine=171,col=29,endColumn=39,title=eslint(no-unused-vars)::packages/create-react-router/loading-indicator.ts:171:29: Parameter 'frameIndex' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/create-react-router/loading-indicator.ts,line=90,endLine=90,col=18,endColumn=59,title=unicorn(no-new-array)::packages/create-react-router/loading-indicator.ts:90:18: Do not use `new Array(singleArgument)`.\n::warning file=packages/react-router/__tests__/vendor/turbo-stream-test.ts,line=585,endLine=585,col=10,endColumn=15,title=eslint(no-unused-vars)::packages/react-router/__tests__/vendor/turbo-stream-test.ts:585:10: Parameter 'value' is declared but never used. Unused parameters should start with a '_\n::warning file=packages/react-router-dev/__tests__/rsc-virtual-route-modules-test.ts,line=18,endLine=18,col=37,endColumn=45,title=eslint(no-unused-vars)::packages/react-router-dev/__tests__/rsc-virtual-route-modules-test.ts:18:37: Parameter 'filename' is declared but never used. Unused parameters sh\n::warning file=packages/react-router-dev/__tests__/utils/cli.ts,line=93,endLine=93,col=45,endColumn=68,title=unicorn(no-useless-fallback-in-spread)::packages/react-router-dev/__tests__/utils/cli.ts:93:45: Empty fallbacks in spreads are unnecessary\n::warning file=packages/react-router/__tests__/Routes-test.tsx,line=118,endLine=118,col=29,endColumn=33,title=eslint(no-unused-vars)::packages/react-router/__tests__/Routes-test.tsx:118:29: Parameter 'args' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/react-router-dev/config/defaults/entry.server.node.tsx,line=17,endLine=17,col=3,endColumn=14,title=eslint(no-unused-vars)::packages/react-router-dev/config/defaults/entry.server.node.tsx:17:3: Parameter 'loadContext' is declared but never used. Unused parameters should start \n::warning file=playground/framework/app/routes/_index.tsx,line=3,endLine=3,col=26,endColumn=32,title=eslint(no-unused-vars)::playground/framework/app/routes/_index.tsx:3:26: Parameter 'params' is declared but never used. Unused parameters should start with a '_'.\n::warning file=playground/rsc-vite-7-framework/app/routes/_index/route.tsx,line=5,endLine=5,col=24,endColumn=26,title=eslint(no-empty-pattern)::playground/rsc-vite-7-framework/app/routes/_index/route.tsx:5:24: Empty object binding pattern\n::warning file=packages/react-router-dev/vite/rsc/virtual-route-modules.ts,line=630,endLine=630,col=15,endColumn=16,title=eslint(no-unused-vars)::packages/react-router-dev/vite/rsc/virtual-route-modules.ts:630:15: Parameter '_' is declared but never used.\n::warning file=packages/react-router/__tests__/useResolvedPath-test.tsx,line=254,endLine=254,col=20,endColumn=30,title=eslint(no-unused-vars)::packages/react-router/__tests__/useResolvedPath-test.tsx:254:20: Parameter 'enableFlag' is declared but never used. Unused parameters should start with a '_'\n\nFound 94 warnings and 0 errors.\nFinished in 49ms on 791 files with 96 rules using 4 threads.",
+     "stderr_tail": "",
+     "median_s": 1.411702432,
+     "mean_s": 1.4175432552,
+     "stddev_s": 0.03317156532341756,
      "runs": 5,
-     "prime_s": 1.030717251999988
+     "prime_s": 1.3925351399999926
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 6.813951962000033,
-    "rss_mb": 959.1953125,
+    "probe_s": 7.8292015209999875,
+    "rss_mb": 956.30078125,
     "stderr": "",
-    "median_s": 6.630613033,
-    "mean_s": 6.6460602526666674,
-    "stddev_s": 0.04659457399657456,
+    "stdout_tail": "  94:7   error  'squashMatch' is never reassigned. Use 'const' instead     prefer-const\n  97:7   error  'mergeMatch' is never reassigned. Use 'const' instead      prefer-const\n\n$RASP_EVAL_CACHE/repos/remix-run__react-router/scripts/utils/github.ts\n    9:7  error  'token' is never reassigned. Use 'const' instead        prefer-const\n   57:7  error  'tagName' is never reassigned. Use 'const' instead      prefer-const\n   58:7  error  'releaseName' is never reassigned. Use 'const' instead  prefer-const\n   65:9  error  'message' is never reassigned. Use 'const' instead      prefer-const\n   70:9  error  'response' is never reassigned. Use 'const' instead     prefer-const\n   80:9  error  'message' is never reassigned. Use 'const' instead      prefer-const\n   89:7  error  'response' is never reassigned. Use 'const' instead     prefer-const\n  108:7  error  'response' is never reassigned. Use 'const' instead     prefer-const\n  156:7  error  'response' is never reassigned. Use 'const' instead     prefer-const\n  171:7  error  'response' is never reassigned. Use 'const' instead     prefer-const\n  198:7  error  'getPage' is never reassigned. Use 'const' instead      prefer-const\n  207:7  error  'files' is never reassigned. Use 'const' instead        prefer-const\n\n$RASP_EVAL_CACHE/repos/remix-run__react-router/scripts/utils/packages.ts\n   16:9   error  'packagePath' is never reassigned. Use 'const' instead                      prefer-const\n   36:5   error  'getNpmPackageNameToDirectoryMap' is never reassigned. Use 'const' instead  prefer-const\n   45:9   error  'dirNames' is never reassigned. Use 'const' instead                         prefer-const\n   47:14  error  'dirName' is never reassigned. Use 'const' instead                          prefer-const\n   48:11  error  'packageJsonPath' is never reassigned. Use 'const' instead                  prefer-const\n   51:15  error  'packageJson' is never reassigned. Use 'const' instead                      prefer-const\n   93:7   error  'tag' is never reassigned. Use 'const' instead                              prefer-const\n  108:5   error  'getPackageInfoMap' is never reassigned. Use 'const' instead                prefer-const\n  117:9   error  'dirNames' is never reassigned. Use 'const' instead                         prefer-const\n  119:14  error  'dirName' is never reassigned. Use 'const' instead                          prefer-const\n  120:11  error  'packageJsonPath' is never reassigned. Use 'const' instead                  prefer-const\n  123:15  error  'packageJson' is never reassigned. Use 'const' instead                      prefer-const\n  126:15  error  'name' is never reassigned. Use 'const' instead                             prefer-const\n  127:15  error  'version' is never reassigned. Use 'const' instead                          prefer-const\n  130:15  error  'dependencies' is never reassigned. Use 'const' instead                     prefer-const\n  131:15  error  'deps' is never reassigned. Use 'const' instead                             prefer-const\n  136:22  error  'depName' is never reassigned. Use 'const' instead                          prefer-const\n  161:7   error  'info' is never reassigned. Use 'const' instead                             prefer-const\n\n\u2716 14518 problems (14508 errors, 10 warnings)\n  13335 errors and 10 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 7.414926604,
+    "mean_s": 7.444048267333334,
+    "stddev_s": 0.06841498458181713,
     "runs": 3
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08591876399998455,
-    "rss_mb": 135.51953125,
+    "probe_s": 0.09331054300000119,
+    "rss_mb": 137.2578125,
     "stderr": "",
-    "median_s": 0.083453323,
-    "mean_s": 0.0843882759,
-    "stddev_s": 0.0032263638713753446,
+    "median_s": 0.0941117185,
+    "mean_s": 0.0949758472,
+    "stddev_s": 0.003395718699401476,
     "runs": 10
    }
   },
@@ -154,35 +168,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.16847536199998103,
-    "rss_mb": 40.6171875,
+    "probe_s": 0.16433459900000003,
+    "rss_mb": 30.77734375,
     "stderr": "",
-    "median_s": 0.15891208,
-    "mean_s": 0.1611869069,
-    "stddev_s": 0.004175796670029815,
+    "stdout_tail": "   2350:55  error  `caf` should be `calf` (fixable)  typos\n         \u2502  expect(router.state.location.pathname).toBe(\"/caf%C3%A9\");\n         \u2502                                                ^^^\n\npackages/react-router/__tests__/router/fetchers-test.ts\n    718:22  error  `witout` should be `without` (fixable)  typos\n         \u2502  id: \"witout\",\n         \u2502       ^^^^^^\n    719:24  error  `witout` should be `without` (fixable)  typos\n         \u2502  path: \"witout\",\n         \u2502         ^^^^^^\n    787:23  error  `witout` should be `without` (fixable)  typos\n         \u2502  // Navigate to /witout and fetch a 404, handled at the root boundary\n         \u2502                  ^^^^^^\n    788:34  error  `witout` should be `without` (fixable)  typos\n         \u2502  let D = await t.navigate(\"/witout\");\n         \u2502                             ^^^^^^\n    789:23  error  `witout` should be `without` (fixable)  typos\n         \u2502  await D.loaders.witout.resolve(\"WITOUT\");\n         \u2502                  ^^^^^^\n    789:39  error  `WITOUT` should be `WITHOUT` (fixable)  typos\n         \u2502  await D.loaders.witout.resolve(\"WITOUT\");\n         \u2502                                  ^^^^^^\n    791:48  error  `witout` should be `without` (fixable)  typos\n         \u2502  let E = await t.fetch(\"/error\", \"key6\", \"witout\");\n         \u2502                                           ^^^^^^\n    798:44  error  `witout` should be `without` (fixable)  typos\n         \u2502  await t.fetch(\"/not-found\", \"key7\", \"witout\");\n         \u2502                                       ^^^^^^\n\npackages/react-router/__tests__/router/utils/data-router-setup.ts\n    277:70  error  `ths` should be `the`, `this`  typos\n         \u2502  // loaders as a follow up.  In the case of a redirect, ths navigation\n         \u2502                                                         ^^^\n    403:35  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  // transform.  Doesn't seem ot be an issue in ts-jest but that's a\n         \u2502                              ^^\n\n\u2717 46 errors and 0 warnings in 18 files \u00b7 40 fixable with --fix\nChecked 1,295 files in 156ms",
+    "stderr_tail": "",
+    "median_s": 0.15910852350000002,
+    "mean_s": 0.1584115027,
+    "stddev_s": 0.0022944556449171144,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.03282794400001876,
-     "rss_mb": 36.91015625,
+     "probe_s": 0.03490733299999249,
+     "rss_mb": 22.75,
      "stderr": "",
-     "median_s": 0.029034436000000004,
-     "mean_s": 0.028724705,
-     "stddev_s": 0.0005838990610580259,
+     "stdout_tail": "   2350:55  error  `caf` should be `calf` (fixable)  typos\n         \u2502  expect(router.state.location.pathname).toBe(\"/caf%C3%A9\");\n         \u2502                                                ^^^\n\npackages/react-router/__tests__/router/fetchers-test.ts\n    718:22  error  `witout` should be `without` (fixable)  typos\n         \u2502  id: \"witout\",\n         \u2502       ^^^^^^\n    719:24  error  `witout` should be `without` (fixable)  typos\n         \u2502  path: \"witout\",\n         \u2502         ^^^^^^\n    787:23  error  `witout` should be `without` (fixable)  typos\n         \u2502  // Navigate to /witout and fetch a 404, handled at the root boundary\n         \u2502                  ^^^^^^\n    788:34  error  `witout` should be `without` (fixable)  typos\n         \u2502  let D = await t.navigate(\"/witout\");\n         \u2502                             ^^^^^^\n    789:23  error  `witout` should be `without` (fixable)  typos\n         \u2502  await D.loaders.witout.resolve(\"WITOUT\");\n         \u2502                  ^^^^^^\n    789:39  error  `WITOUT` should be `WITHOUT` (fixable)  typos\n         \u2502  await D.loaders.witout.resolve(\"WITOUT\");\n         \u2502                                  ^^^^^^\n    791:48  error  `witout` should be `without` (fixable)  typos\n         \u2502  let E = await t.fetch(\"/error\", \"key6\", \"witout\");\n         \u2502                                           ^^^^^^\n    798:44  error  `witout` should be `without` (fixable)  typos\n         \u2502  await t.fetch(\"/not-found\", \"key7\", \"witout\");\n         \u2502                                       ^^^^^^\n\npackages/react-router/__tests__/router/utils/data-router-setup.ts\n    277:70  error  `ths` should be `the`, `this`  typos\n         \u2502  // loaders as a follow up.  In the case of a redirect, ths navigation\n         \u2502                                                         ^^^\n    403:35  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  // transform.  Doesn't seem ot be an issue in ts-jest but that's a\n         \u2502                              ^^\n\n\u2717 46 errors and 0 warnings in 18 files \u00b7 40 fixable with --fix\nChecked 1,295 files in 27ms",
+     "stderr_tail": "",
+     "median_s": 0.029545169000000003,
+     "mean_s": 0.029469318,
+     "stddev_s": 0.0007181482025113076,
      "runs": 10,
-     "prime_s": 0.16894564400001855
+     "prime_s": 0.17540031499999031
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.15765834000001178,
-    "rss_mb": 20.5546875,
+    "probe_s": 0.16884949500000346,
+    "rss_mb": 20.8203125,
     "stderr": "",
-    "median_s": 0.1539531375,
-    "mean_s": 0.1539180643,
-    "stddev_s": 0.0007560492342247207,
+    "stdout_tail": "error: `caf` should be `calf`\n    \u256d\u25b8 ./packages/react-router-architect/__tests__/server-test.ts:387:22\n    \u2502\n387 \u2502     let text = \"name=caf\\u00e9&emoji=\\ud83d\\udc4b\";\n    \u2570\u2574                     \u2501\u2501\u2501\nerror: `becaue` should be `because`\n     \u256d\u25b8 ./packages/react-router/CHANGELOG.md:1734:134\n     \u2502\n1734 \u2502 \u2026 value of `Response | undefined` instead of `Response | void` becaue you should not return anything if you aren't returning the `Re\u2026\n     \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\nerror: `caf` should be `calf`\n    \u256d\u25b8 ./packages/react-router-architect/__tests__/server-test.ts:405:40\n    \u2502\n405 \u2502     expect(formData.get(\"name\")).toBe(\"caf\\u00e9\");\n    \u2570\u2574                                       \u2501\u2501\u2501\nerror: `caf` should be `calf`\n    \u256d\u25b8 ./packages/react-router-architect/__tests__/server-test.ts:466:21\n    \u2502\n466 \u2502     [\"utf-8 text\", \"caf\\u00e9 \\ud83d\\udc4b\"],\n    \u2570\u2574                    \u2501\u2501\u2501\nerror: `contruct` should be `construct`\n    \u256d\u25b8 ./packages/react-router-architect/CHANGELOG.md:339:217\n    \u2502\n339 \u2502 \u2026le_RouterContextProvider` instance instead of a `Map` used to contruct the instance internally ([#14097](https://github.com/remix-ru\u2026\n    \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `unneccesary` should be `unnecessary`\n     \u256d\u25b8 ./packages/react-router/CHANGELOG.md:2062:145\n     \u2502\n2062 \u2502 \u2026g the static file server would serve it but that makes some unneccesary assumptions about the static file server behaviors\n     \u2570\u2574                                                             \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `Sumbit` should be `Submit`\n     \u256d\u25b8 ./packages/react-router/CHANGELOG.md:2710:56\n     \u2502\n2710 \u2502 - Add `unstable_flushSync` option to `useNavigate`/`useSumbit`/`fetcher.load`/`fetcher.submit` to opt-out of `React.startTransition`\u2026\n     \u2570\u2574                                                       \u2501\u2501\u2501\u2501\u2501\u2501\nerror: `refered` should be `referred`\n    \u256d\u25b8 ./packages/react-router-serve/CHANGELOG.md:957:248\n    \u2502\n957 \u2502 \u2026 returning promises instead of resolved values. This has been refered to as _\"sending a promise over the wire\"_. ([#4920](https://gi\u2026\n    \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.16685239950000003,
+    "mean_s": 0.16747390640000004,
+    "stddev_s": 0.0021956678223003494,
     "runs": 10
    }
   },
@@ -190,23 +210,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01575906899995516,
-    "rss_mb": 25.5078125,
+    "probe_s": 0.013378757999987556,
+    "rss_mb": 11.85546875,
     "stderr": "",
-    "median_s": 0.010303900000000001,
-    "mean_s": 0.0101680359,
-    "stddev_s": 0.0005890751025281446,
+    "median_s": 0.008927460000000002,
+    "mean_s": 0.0092611661,
+    "stddev_s": 0.0005095231433996673,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.010894552999957341,
+    "probe_s": 0.012596560999995177,
     "rss_mb": 5.9453125,
     "stderr": "",
-    "median_s": 0.007547388,
-    "mean_s": 0.0071822626,
-    "stddev_s": 0.0005281684788447297,
+    "median_s": 0.009558212,
+    "mean_s": 0.009370576700000001,
+    "stddev_s": 0.0004702896783983368,
     "runs": 10
    }
   },
@@ -214,23 +234,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.012730927999996311,
-    "rss_mb": 28.44921875,
+    "probe_s": 0.010310868999994227,
+    "rss_mb": 13.98046875,
     "stderr": "",
-    "median_s": 0.008093946000000001,
-    "mean_s": 0.0081836031,
-    "stddev_s": 0.0006977648658194965,
+    "median_s": 0.006526083,
+    "mean_s": 0.006603207900000001,
+    "stddev_s": 0.00033210037748195275,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.009189317999982904,
-    "rss_mb": 5.9453125,
+    "probe_s": 0.010353605000005928,
+    "rss_mb": 6.0703125,
     "stderr": "",
-    "median_s": 0.00492565,
-    "mean_s": 0.005116942,
-    "stddev_s": 0.0004181194748657374,
+    "median_s": 0.0060079685,
+    "mean_s": 0.006140195400000001,
+    "stddev_s": 0.00037252065795818635,
     "runs": 10
    }
   },
@@ -238,26 +258,149 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02201340099998106,
-    "rss_mb": 32.32421875,
+    "probe_s": 0.020968432000003645,
+    "rss_mb": 18.7265625,
     "stderr": "",
-    "median_s": 0.017769732,
-    "mean_s": 0.017883703400000003,
-    "stddev_s": 0.000393991974622778,
+    "median_s": 0.017310864000000002,
+    "mean_s": 0.0175290537,
+    "stddev_s": 0.0005639793805448823,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.03845338200000015,
-    "rss_mb": 8.9609375,
+    "probe_s": 0.046231247999998004,
+    "rss_mb": 8.82421875,
     "stderr": "",
-    "median_s": 0.035467066000000005,
-    "mean_s": 0.03547521840000001,
-    "stddev_s": 0.00027763489615648584,
+    "median_s": 0.042936058,
+    "mean_s": 0.042993837300000004,
+    "stddev_s": 0.0003066038951898136,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.16244901199999617,
+    "rss_mb": 54.73046875,
+    "stderr": "",
+    "stdout_tail": "would reformat CHANGELOG.md  +1 -3\nwould reformat GOVERNANCE.md  +1 -0\nwould reformat decisions/0003-infer-types-for-useloaderdata-and-useactiondata-from-loader-and-action-via-generics.md  +6 -18\nwould reformat integration/helpers/vite.ts  +2 -5\nwould reformat integration/vite-css-test.ts  +1 -3\nwould reformat packages/create-react-router/prompt.ts  +1 -1\nwould reformat packages/react-router-dev/vite/plugin.ts  +1 -2\nwould reformat packages/react-router-dev/vite/plugins/prerender.ts  +1 -2\nwould reformat packages/react-router-dev/vite/with-props.ts  +1 -1\nwould reformat packages/react-router-fs-routes/flatRoutes.ts  +1 -1\nwould reformat packages/react-router/CHANGELOG.md  +1 -3\nwould reformat packages/react-router/__tests__/dom/partial-hydration-test.tsx  +1 -2\nwould reformat packages/react-router/__tests__/utils/renderStrict.tsx  +1 -2\nwould reformat packages/react-router/lib/dom/lib.tsx  +2 -5\nwould reformat packages/react-router/lib/dom/ssr/route-discovery.ts  +1 -3\nwould reformat packages/react-router/lib/dom/ssr/routes.tsx  +1 -2\nwould reformat packages/react-router/lib/dom/ssr/single-fetch.tsx  +1 -3\nwould reformat packages/react-router/lib/hooks.tsx  +1 -2\nwould reformat packages/react-router/lib/router/instrumentation.ts  +3 -7\nwould reformat packages/react-router/lib/router/links.ts  +1 -2\nwould reformat packages/react-router/lib/router/matcher-route-pattern.ts  +1 -1\nwould reformat packages/react-router/lib/router/router.ts  +8 -13\nwould reformat packages/react-router/lib/router/utils.ts  +6 -12\nwould reformat packages/react-router/lib/rsc/server.rsc.ts  +3 -8\nwould reformat packages/react-router/lib/server-runtime/routes.ts  +1 -2\nwould reformat packages/react-router/lib/types/route-module-annotations.ts  +1 -2\nwould reformat packages/react-router/lib/types/utils.ts  +1 -1\n\u2717 27 files need formatting\nScanned 899 files in 120ms",
+    "stderr_tail": "",
+    "median_s": 0.16321713850000003,
+    "mean_s": 0.1625406472,
+    "stddev_s": 0.002321003799936085,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 13.15879571699999,
+    "rss_mb": 492.25390625,
+    "stderr": "[39m] packages/react-router/lib/router/utils.ts\n[\u001b[33mwarn\u001b[39m] packages/react-router/lib/rsc/server.rsc.ts\n[\u001b[33mwarn\u001b[39m] packages/react-router/lib/server-runtime/routes.ts\n[\u001b[33mwarn\u001b[39m] packages/react-router/lib/types/route-module-annotations.ts\n[\u001b[33mwarn\u001b[39m] packages/react-router/lib/types/utils.ts\n[\u001b[33mwarn\u001b[39m] Code style issues found in 27 files. Run Prettier with --write to fix.\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] CHANGELOG.md\n[warn] GOVERNANCE.md\n[warn] decisions/0003-infer-types-for-useloaderdata-and-useactiondata-from-loader-and-action-via-generics.md\n[warn] integration/helpers/vite.ts\n[warn] integration/vite-css-test.ts\n[warn] packages/create-react-router/prompt.ts\n[warn] packages/react-router-dev/vite/plugin.ts\n[warn] packages/react-router-dev/vite/plugins/prerender.ts\n[warn] packages/react-router-dev/vite/with-props.ts\n[warn] packages/react-router-fs-routes/flatRoutes.ts\n[warn] packages/react-router/CHANGELOG.md\n[warn] packages/react-router/__tests__/dom/partial-hydration-test.tsx\n[warn] packages/react-router/__tests__/utils/renderStrict.tsx\n[warn] packages/react-router/lib/dom/lib.tsx\n[warn] packages/react-router/lib/dom/ssr/route-discovery.ts\n[warn] packages/react-router/lib/dom/ssr/routes.tsx\n[warn] packages/react-router/lib/dom/ssr/single-fetch.tsx\n[warn] packages/react-router/lib/hooks.tsx\n[warn] packages/react-router/lib/router/instrumentation.ts\n[warn] packages/react-router/lib/router/links.ts\n[warn] packages/react-router/lib/router/matcher-route-pattern.ts\n[warn] packages/react-router/lib/router/router.ts\n[warn] packages/react-router/lib/router/utils.ts\n[warn] packages/react-router/lib/rsc/server.rsc.ts\n[warn] packages/react-router/lib/server-runtime/routes.ts\n[warn] packages/react-router/lib/types/route-module-annotations.ts\n[warn] packages/react-router/lib/types/utils.ts\n[warn] Code style issues found in 27 files. Run Prettier with --write to fix.",
+    "median_s": 13.15879571699999,
+    "mean_s": 13.15879571699999,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.16843831499997464,
+    "rss_mb": 55.9921875,
+    "stderr": "",
+    "stdout_tail": "would reformat CHANGELOG.md  +1 -3\nwould reformat GOVERNANCE.md  +1 -0\nwould reformat decisions/0003-infer-types-for-useloaderdata-and-useactiondata-from-loader-and-action-via-generics.md  +6 -18\nwould reformat integration/helpers/vite.ts  +2 -5\nwould reformat integration/vite-css-test.ts  +1 -3\nwould reformat packages/create-react-router/prompt.ts  +1 -1\nwould reformat packages/react-router-dev/vite/plugin.ts  +1 -2\nwould reformat packages/react-router-dev/vite/plugins/prerender.ts  +1 -2\nwould reformat packages/react-router-dev/vite/with-props.ts  +1 -1\nwould reformat packages/react-router-fs-routes/flatRoutes.ts  +1 -1\nwould reformat packages/react-router/CHANGELOG.md  +1 -3\nwould reformat packages/react-router/__tests__/dom/partial-hydration-test.tsx  +1 -2\nwould reformat packages/react-router/__tests__/utils/renderStrict.tsx  +1 -2\nwould reformat packages/react-router/lib/dom/lib.tsx  +2 -5\nwould reformat packages/react-router/lib/dom/ssr/route-discovery.ts  +1 -3\nwould reformat packages/react-router/lib/dom/ssr/routes.tsx  +1 -2\nwould reformat packages/react-router/lib/dom/ssr/single-fetch.tsx  +1 -3\nwould reformat packages/react-router/lib/hooks.tsx  +1 -2\nwould reformat packages/react-router/lib/router/instrumentation.ts  +3 -7\nwould reformat packages/react-router/lib/router/links.ts  +1 -2\nwould reformat packages/react-router/lib/router/matcher-route-pattern.ts  +1 -1\nwould reformat packages/react-router/lib/router/router.ts  +8 -13\nwould reformat packages/react-router/lib/router/utils.ts  +6 -12\nwould reformat packages/react-router/lib/rsc/server.rsc.ts  +3 -8\nwould reformat packages/react-router/lib/server-runtime/routes.ts  +1 -2\nwould reformat packages/react-router/lib/types/route-module-annotations.ts  +1 -2\nwould reformat packages/react-router/lib/types/utils.ts  +1 -1\n\u2717 27 files need formatting\nScanned 899 files in 118ms",
+    "stderr_tail": "",
+    "median_s": 0.1714611955,
+    "mean_s": 0.1703454673,
+    "stddev_s": 0.0031848400619651613,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.5053378899999927,
+    "rss_mb": 143.796875,
+    "stderr": "\u2192 }\n       20 \u2502 + \u2192 }\n    21 21 \u2502   }\n    22 22 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1092.\nChecked 1216 files in 399ms. No fixes applied.\nFound 1112 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    13    \u2502 - \u00b7\u00b7\u00b7\u00b7\"resolveJsonModule\":\u00b7true,\n    14    \u2502 - \u00b7\u00b7\u00b7\u00b7\"paths\":\u00b7{\n    15    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"react-router\":\u00b7[\"./index.ts\"],\n    16    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"react-router/internal/react-server-client\":\u00b7[\n    17    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"./index-react-server-client.ts\"\n    18    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7]\n    19    \u2502 - \u00b7\u00b7\u00b7\u00b7}\n    20    \u2502 - \u00b7\u00b7}\n        2 \u2502 + \u2192 \"extends\":\u00b7\"../../tsconfig.base.json\",\n        3 \u2502 + \u2192 \"include\":\u00b7[\"**/*.ts\"],\n        4 \u2502 + \u2192 \"exclude\":\u00b7[\"dist\",\u00b7\"__tests__\",\u00b7\"node_modules\"],\n        5 \u2502 + \u2192 \"compilerOptions\":\u00b7{\n        6 \u2502 + \u2192 \u2192 \"lib\":\u00b7[\"ES2022\",\u00b7\"DOM\",\u00b7\"DOM.Iterable\"],\n        7 \u2502 + \u2192 \u2192 \"types\":\u00b7[\"node\"],\n        8 \u2502 + \u2192 \u2192 \"jsx\":\u00b7\"react\",\n        9 \u2502 + \u2192 \u2192 \"declaration\":\u00b7true,\n       10 \u2502 + \u2192 \u2192 \"outDir\":\u00b7\"dist\",\n       11 \u2502 + \u2192 \u2192 \"rootDir\":\u00b7\".\",\n       12 \u2502 + \u2192 \u2192 \"noEmit\":\u00b7true,\n       13 \u2502 + \u2192 \u2192 \"resolveJsonModule\":\u00b7true,\n       14 \u2502 + \u2192 \u2192 \"paths\":\u00b7{\n       15 \u2502 + \u2192 \u2192 \u2192 \"react-router\":\u00b7[\"./index.ts\"],\n       16 \u2502 + \u2192 \u2192 \u2192 \"react-router/internal/react-server-client\":\u00b7[\n       17 \u2502 + \u2192 \u2192 \u2192 \u2192 \"./index-react-server-client.ts\"\n       18 \u2502 + \u2192 \u2192 \u2192 ]\n       19 \u2502 + \u2192 \u2192 }\n       20 \u2502 + \u2192 }\n    21 21 \u2502   }\n    22 22 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1092.\nChecked 1216 files in 399ms. No fixes applied.\nFound 1112 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.48636819900000006,
+    "mean_s": 0.49357047400000004,
+    "stddev_s": 0.014197146086094474,
+    "runs": 5
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.14933688200000006,
+    "rss_mb": 41.32421875,
+    "stderr": "",
+    "median_s": 0.1431596715,
+    "mean_s": 0.1429954419,
+    "stddev_s": 0.0013756924165199667,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 7.344096296000004,
+    "rss_mb": 1384.75,
+    "stderr": "",
+    "stdout_tail": "  94:7   error  'squashMatch' is never reassigned. Use 'const' instead     prefer-const\n  97:7   error  'mergeMatch' is never reassigned. Use 'const' instead      prefer-const\n\n$RASP_EVAL_CACHE/repos/remix-run__react-router/scripts/utils/github.ts\n    9:7  error  'token' is never reassigned. Use 'const' instead        prefer-const\n   57:7  error  'tagName' is never reassigned. Use 'const' instead      prefer-const\n   58:7  error  'releaseName' is never reassigned. Use 'const' instead  prefer-const\n   65:9  error  'message' is never reassigned. Use 'const' instead      prefer-const\n   70:9  error  'response' is never reassigned. Use 'const' instead     prefer-const\n   80:9  error  'message' is never reassigned. Use 'const' instead      prefer-const\n   89:7  error  'response' is never reassigned. Use 'const' instead     prefer-const\n  108:7  error  'response' is never reassigned. Use 'const' instead     prefer-const\n  156:7  error  'response' is never reassigned. Use 'const' instead     prefer-const\n  171:7  error  'response' is never reassigned. Use 'const' instead     prefer-const\n  198:7  error  'getPage' is never reassigned. Use 'const' instead      prefer-const\n  207:7  error  'files' is never reassigned. Use 'const' instead        prefer-const\n\n$RASP_EVAL_CACHE/repos/remix-run__react-router/scripts/utils/packages.ts\n   16:9   error  'packagePath' is never reassigned. Use 'const' instead                      prefer-const\n   36:5   error  'getNpmPackageNameToDirectoryMap' is never reassigned. Use 'const' instead  prefer-const\n   45:9   error  'dirNames' is never reassigned. Use 'const' instead                         prefer-const\n   47:14  error  'dirName' is never reassigned. Use 'const' instead                          prefer-const\n   48:11  error  'packageJsonPath' is never reassigned. Use 'const' instead                  prefer-const\n   51:15  error  'packageJson' is never reassigned. Use 'const' instead                      prefer-const\n   93:7   error  'tag' is never reassigned. Use 'const' instead                              prefer-const\n  108:5   error  'getPackageInfoMap' is never reassigned. Use 'const' instead                prefer-const\n  117:9   error  'dirNames' is never reassigned. Use 'const' instead                         prefer-const\n  119:14  error  'dirName' is never reassigned. Use 'const' instead                          prefer-const\n  120:11  error  'packageJsonPath' is never reassigned. Use 'const' instead                  prefer-const\n  123:15  error  'packageJson' is never reassigned. Use 'const' instead                      prefer-const\n  126:15  error  'name' is never reassigned. Use 'const' instead                             prefer-const\n  127:15  error  'version' is never reassigned. Use 'const' instead                          prefer-const\n  130:15  error  'dependencies' is never reassigned. Use 'const' instead                     prefer-const\n  131:15  error  'deps' is never reassigned. Use 'const' instead                             prefer-const\n  136:22  error  'depName' is never reassigned. Use 'const' instead                          prefer-const\n  161:7   error  'info' is never reassigned. Use 'const' instead                             prefer-const\n\n\u2716 14518 problems (14508 errors, 10 warnings)\n  13335 errors and 10 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 7.451582438,
+    "mean_s": 7.484996798,
+    "stddev_s": 0.14251032993183207,
+    "runs": 3
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.14814874999999006,
+    "rss_mb": 42.14453125,
+    "stderr": "",
+    "median_s": 0.1436244625,
+    "mean_s": 0.1445805271,
+    "stddev_s": 0.00328831106235589,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09778737899998191,
+    "rss_mb": 131.79296875,
+    "stderr": "",
+    "median_s": 0.103509872,
+    "mean_s": 0.10297785159999999,
+    "stddev_s": 0.003926721214384653,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 904,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 1216,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 785,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 791,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

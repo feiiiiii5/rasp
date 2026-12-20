@@ -55,24 +55,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.03545548399999632,
-    "rss_mb": 33.0703125,
+    "probe_s": 0.049543524000000616,
+    "rss_mb": 19.63671875,
     "stderr": "",
-    "median_s": 0.024362654,
-    "mean_s": 0.0247404823,
-    "stddev_s": 0.001251266852497638,
+    "stdout_tail": "         \u2502  *     console.log(`got event ${event}`);\n         \u2502        ^^^^^^^^^^^^\n    967:10  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *     console.log(`got event ${event}`);\n         \u2502        ^^^^^^^^^^^^\n   1016:10  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *     console.log(`sent event ${event}`);\n         \u2502        ^^^^^^^^^^^^\n   1035:10  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *     console.log(`sent event ${event}`);\n         \u2502        ^^^^^^^^^^^^\n   1053:10  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *     console.log(`sent event ${event}`);\n         \u2502        ^^^^^^^^^^^^\n\npackages/socket.io/test/fixtures/big.json\n       1:1  warn   6168664 bytes, budget is 1048576  max-file-size\n\npackages/socket.io/test/socket.ts\n    124:29  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  expect(a).to.be(\"utf8 \u2014 string\");\n         \u2502                        ^\n    132:28  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  s.emit(\"hoot\", \"utf8 \u2014 string\");\n         \u2502                       ^\n    133:28  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  s.emit(\"hoot\", \"utf8 \u2014 string\");\n         \u2502                       ^\n    134:28  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  s.emit(\"hoot\", \"utf8 \u2014 string\");\n         \u2502                       ^\n     809:9  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n     827:9  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n\n\u2717 4 errors and 322 warnings in 115 files \u00b7 44 fixable with --fix\nChecked 854 files in 29ms",
+    "stderr_tail": "",
+    "median_s": 0.031449055000000004,
+    "mean_s": 0.031907757200000005,
+    "stddev_s": 0.0013383499022753351,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.024571852999997645,
-     "rss_mb": 32.0546875,
+     "probe_s": 0.019965509999998687,
+     "rss_mb": 17.13671875,
      "stderr": "",
-     "median_s": 0.0196253355,
-     "mean_s": 0.0197574745,
-     "stddev_s": 0.0006701548810677608,
+     "stdout_tail": "         \u2502  *     console.log(`got event ${event}`);\n         \u2502        ^^^^^^^^^^^^\n    967:10  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *     console.log(`got event ${event}`);\n         \u2502        ^^^^^^^^^^^^\n   1016:10  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *     console.log(`sent event ${event}`);\n         \u2502        ^^^^^^^^^^^^\n   1035:10  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *     console.log(`sent event ${event}`);\n         \u2502        ^^^^^^^^^^^^\n   1053:10  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *     console.log(`sent event ${event}`);\n         \u2502        ^^^^^^^^^^^^\n\npackages/socket.io/test/fixtures/big.json\n       1:1  warn   6168664 bytes, budget is 1048576  max-file-size\n\npackages/socket.io/test/socket.ts\n    124:29  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  expect(a).to.be(\"utf8 \u2014 string\");\n         \u2502                        ^\n    132:28  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  s.emit(\"hoot\", \"utf8 \u2014 string\");\n         \u2502                       ^\n    133:28  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  s.emit(\"hoot\", \"utf8 \u2014 string\");\n         \u2502                       ^\n    134:28  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  s.emit(\"hoot\", \"utf8 \u2014 string\");\n         \u2502                       ^\n     809:9  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n     827:9  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n\n\u2717 4 errors and 322 warnings in 115 files \u00b7 44 fixable with --fix\nChecked 854 files in 10ms",
+     "stderr_tail": "",
+     "median_s": 0.015208925500000001,
+     "mean_s": 0.015210320999999999,
+     "stddev_s": 0.0005135319517729912,
      "runs": 10,
-     "prime_s": 0.03960443299999383
+     "prime_s": 0.050063203000000556
     }
    }
   },
@@ -80,46 +84,54 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 3.089054305999994,
-    "rss_mb": 161.140625,
+    "probe_s": 3.579746710000002,
+    "rss_mb": 176.90234375,
     "stderr": "",
-    "median_s": 2.268718861,
-    "mean_s": 2.2843659522,
-    "stddev_s": 0.05239106968113627,
+    "stdout_tail": "would reformat packages/socket.io-cluster-adapter/tsconfig.json  +2 -4\nwould reformat packages/socket.io-cluster-engine/CHANGELOG.md  +5 -7\nwould reformat packages/socket.io-cluster-engine/README.md  +20 -21\nwould reformat packages/socket.io-cluster-engine/docs/sequence_diagrams.md  +9 -7\nwould reformat packages/socket.io-cluster-engine/test/worker.js  +2 -2\nwould reformat packages/socket.io-cluster-engine/tsconfig.json  +1 -3\nwould reformat packages/socket.io-component-emitter/History.md  +30 -45\nwould reformat packages/socket.io-component-emitter/Readme.md  +24 -24\nwould reformat packages/socket.io-component-emitter/component.json  +2 -7\nwould reformat packages/socket.io-component-emitter/lib/cjs/index.d.ts  +115 -115\nwould reformat packages/socket.io-component-emitter/lib/cjs/index.js  +47 -46\nwould reformat packages/socket.io-component-emitter/lib/esm/index.d.ts  +115 -115\nwould reformat packages/socket.io-component-emitter/lib/esm/index.js  +47 -45\nwould reformat packages/socket.io-component-emitter/test/emitter.js  +167 -154\nwould reformat packages/socket.io-parser/CHANGELOG.md  +40 -125\nwould reformat packages/socket.io-parser/Readme.md  +15 -18\nwould reformat packages/socket.io-parser/bench/index.js  +74 -56\nwould reformat packages/socket.io-parser/bench/results.md  +4 -4\nwould reformat packages/socket.io-parser/tsconfig.esm.json  +1 -3\nwould reformat packages/socket.io-parser/tsconfig.json  +2 -4\nwould reformat packages/socket.io-postgres-emitter/CHANGELOG.md  +2 -3\nwould reformat packages/socket.io-postgres-emitter/README.md  +1 -0\nwould reformat packages/socket.io-postgres-emitter/lib/index.ts  +1 -2\nwould reformat packages/socket.io-postgres-emitter/tsconfig.json  +2 -4\nwould reformat packages/socket.io-redis-streams-emitter/CHANGELOG.md  +2 -5\nwould reformat packages/socket.io-redis-streams-emitter/README.md  +23 -20\nwould reformat packages/socket.io-redis-streams-emitter/lib/index.ts  +1 -2\nwould reformat packages/socket.io-redis-streams-emitter/tsconfig.json  +2 -4\nwould reformat packages/socket.io/CHANGELOG.md  +173 -325\nwould reformat packages/socket.io/Readme.md  +39 -28\nwould reformat packages/socket.io/client-dist/socket.io.js  +1386 -753\nwould reformat packages/socket.io/lib/broadcast-operator.ts  +8 -6\nwould reformat packages/socket.io/lib/index.ts  +1 -4\nwould reformat packages/socket.io/lib/namespace.ts  +5 -5\nwould reformat packages/socket.io/lib/typed-events.ts  +4 -4\nwould reformat packages/socket.io/test/fixtures/big.json  +157320 -174064\nwould reformat packages/socket.io/tsconfig.json  +2 -4\nwould reformat packages/socket.io/wrapper.mjs  +1 -1\n\u2717 294 files need formatting\nScanned 699 files in 3.54s",
+    "stderr_tail": "",
+    "median_s": 1.7820230380000002,
+    "mean_s": 1.7828270722,
+    "stddev_s": 0.022817890399120487,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 2.1648974109999983,
-     "rss_mb": 167.03515625,
+     "probe_s": 1.742927557999998,
+     "rss_mb": 176.1171875,
      "stderr": "",
-     "median_s": 2.199530589,
-     "mean_s": 2.196833556,
-     "stddev_s": 0.015313695189622414,
+     "stdout_tail": "would reformat packages/socket.io-cluster-adapter/tsconfig.json  +2 -4\nwould reformat packages/socket.io-cluster-engine/CHANGELOG.md  +5 -7\nwould reformat packages/socket.io-cluster-engine/README.md  +20 -21\nwould reformat packages/socket.io-cluster-engine/docs/sequence_diagrams.md  +9 -7\nwould reformat packages/socket.io-cluster-engine/test/worker.js  +2 -2\nwould reformat packages/socket.io-cluster-engine/tsconfig.json  +1 -3\nwould reformat packages/socket.io-component-emitter/History.md  +30 -45\nwould reformat packages/socket.io-component-emitter/Readme.md  +24 -24\nwould reformat packages/socket.io-component-emitter/component.json  +2 -7\nwould reformat packages/socket.io-component-emitter/lib/cjs/index.d.ts  +115 -115\nwould reformat packages/socket.io-component-emitter/lib/cjs/index.js  +47 -46\nwould reformat packages/socket.io-component-emitter/lib/esm/index.d.ts  +115 -115\nwould reformat packages/socket.io-component-emitter/lib/esm/index.js  +47 -45\nwould reformat packages/socket.io-component-emitter/test/emitter.js  +167 -154\nwould reformat packages/socket.io-parser/CHANGELOG.md  +40 -125\nwould reformat packages/socket.io-parser/Readme.md  +15 -18\nwould reformat packages/socket.io-parser/bench/index.js  +74 -56\nwould reformat packages/socket.io-parser/bench/results.md  +4 -4\nwould reformat packages/socket.io-parser/tsconfig.esm.json  +1 -3\nwould reformat packages/socket.io-parser/tsconfig.json  +2 -4\nwould reformat packages/socket.io-postgres-emitter/CHANGELOG.md  +2 -3\nwould reformat packages/socket.io-postgres-emitter/README.md  +1 -0\nwould reformat packages/socket.io-postgres-emitter/lib/index.ts  +1 -2\nwould reformat packages/socket.io-postgres-emitter/tsconfig.json  +2 -4\nwould reformat packages/socket.io-redis-streams-emitter/CHANGELOG.md  +2 -5\nwould reformat packages/socket.io-redis-streams-emitter/README.md  +23 -20\nwould reformat packages/socket.io-redis-streams-emitter/lib/index.ts  +1 -2\nwould reformat packages/socket.io-redis-streams-emitter/tsconfig.json  +2 -4\nwould reformat packages/socket.io/CHANGELOG.md  +173 -325\nwould reformat packages/socket.io/Readme.md  +39 -28\nwould reformat packages/socket.io/client-dist/socket.io.js  +1386 -753\nwould reformat packages/socket.io/lib/broadcast-operator.ts  +8 -6\nwould reformat packages/socket.io/lib/index.ts  +1 -4\nwould reformat packages/socket.io/lib/namespace.ts  +5 -5\nwould reformat packages/socket.io/lib/typed-events.ts  +4 -4\nwould reformat packages/socket.io/test/fixtures/big.json  +157320 -174064\nwould reformat packages/socket.io/tsconfig.json  +2 -4\nwould reformat packages/socket.io/wrapper.mjs  +1 -1\n\u2717 294 files need formatting\nScanned 699 files in 1.70s",
+     "stderr_tail": "",
+     "median_s": 1.729116502,
+     "mean_s": 1.7090853088000002,
+     "stddev_s": 0.04048719585700752,
      "runs": 5,
-     "prime_s": 2.2178585229999896
+     "prime_s": 1.7604147330000046
     }
    },
    "prettier": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 7.650483214000005,
-    "rss_mb": 666.72265625,
+    "probe_s": 10.052462337000009,
+    "rss_mb": 642.2265625,
     "stderr": "et.io/lib/namespace.ts\n[\u001b[33mwarn\u001b[39m] packages/socket.io/lib/typed-events.ts\n[\u001b[33mwarn\u001b[39m] packages/socket.io/Readme.md\n[\u001b[33mwarn\u001b[39m] packages/socket.io/test/fixtures/big.json\n[\u001b[33mwarn\u001b[39m] packages/socket.io/tsconfig.json\n[\u001b[33mwarn\u001b[39m] packages/socket.io/wrapper.mjs\n[\u001b[33mwarn\u001b[39m] SECURITY.md\n[\u001b[33mwarn\u001b[39m] Code style issues found in 291 files. Run Prettier with --write to fix.\n",
-    "median_s": 7.346998952,
-    "mean_s": 7.362975979666667,
-    "stddev_s": 0.0991086823776797,
-    "runs": 3
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] packages/socket.io-cluster-engine/README.md\n[warn] packages/socket.io-cluster-engine/test/worker.js\n[warn] packages/socket.io-cluster-engine/tsconfig.json\n[warn] packages/socket.io-component-emitter/component.json\n[warn] packages/socket.io-component-emitter/History.md\n[warn] packages/socket.io-component-emitter/lib/cjs/index.d.ts\n[warn] packages/socket.io-component-emitter/lib/cjs/index.js\n[warn] packages/socket.io-component-emitter/lib/esm/index.d.ts\n[warn] packages/socket.io-component-emitter/lib/esm/index.js\n[warn] packages/socket.io-component-emitter/Readme.md\n[warn] packages/socket.io-component-emitter/test/emitter.js\n[warn] packages/socket.io-parser/bench/index.js\n[warn] packages/socket.io-parser/bench/results.md\n[warn] packages/socket.io-parser/CHANGELOG.md\n[warn] packages/socket.io-parser/Readme.md\n[warn] packages/socket.io-parser/tsconfig.esm.json\n[warn] packages/socket.io-parser/tsconfig.json\n[warn] packages/socket.io-postgres-emitter/CHANGELOG.md\n[warn] packages/socket.io-postgres-emitter/lib/index.ts\n[warn] packages/socket.io-postgres-emitter/README.md\n[warn] packages/socket.io-postgres-emitter/tsconfig.json\n[warn] packages/socket.io-redis-streams-emitter/CHANGELOG.md\n[warn] packages/socket.io-redis-streams-emitter/lib/index.ts\n[warn] packages/socket.io-redis-streams-emitter/README.md\n[warn] packages/socket.io-redis-streams-emitter/tsconfig.json\n[warn] packages/socket.io/CHANGELOG.md\n[warn] packages/socket.io/client-dist/socket.io.esm.min.js\n[warn] packages/socket.io/client-dist/socket.io.js\n[warn] packages/socket.io/client-dist/socket.io.min.js\n[warn] packages/socket.io/client-dist/socket.io.msgpack.min.js\n[warn] packages/socket.io/lib/broadcast-operator.ts\n[warn] packages/socket.io/lib/index.ts\n[warn] packages/socket.io/lib/namespace.ts\n[warn] packages/socket.io/lib/typed-events.ts\n[warn] packages/socket.io/Readme.md\n[warn] packages/socket.io/test/fixtures/big.json\n[warn] packages/socket.io/tsconfig.json\n[warn] packages/socket.io/wrapper.mjs\n[warn] SECURITY.md\n[warn] Code style issues found in 291 files. Run Prettier with --write to fix.",
+    "median_s": 10.052462337000009,
+    "mean_s": 10.052462337000009,
+    "stddev_s": null,
+    "runs": 1
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.2420321280000053,
-    "rss_mb": 100.76171875,
-    "stderr": ";\n    12 12 \u2502   }, 50);\n    13 13 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 676.\nChecked 657 files in 158ms. No fixes applied.\nFound 689 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.2232788135,
-    "mean_s": 0.2231399852,
-    "stddev_s": 0.002271474164797139,
+    "probe_s": 0.3220200370000015,
+    "rss_mb": 98.51171875,
+    "stderr": ";\n    12 12 \u2502   }, 50);\n    13 13 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 676.\nChecked 657 files in 232ms. No fixes applied.\nFound 689 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    10 10 \u2502   \n    11 11 \u2502   setTimeout(() => {\n    12    \u2502 - \u00b7\u00b7console.log(\"process\u00b7should\u00b7exit\u00b7now\");\n       12 \u2502 + \u2192 console.log(\"process\u00b7should\u00b7exit\u00b7now\");\n    13 13 \u2502   }, 50);\n    14 14 \u2502   \n  \n\npackages/socket.io-client/test/fixtures/unref.ts format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n     1  1 \u2502   const { io } = require(\"../..\");\n     2  2 \u2502   const socket = io(\"http://localhost:3210\", {\n     3    \u2502 - \u00b7\u00b7autoUnref:\u00b7true,\n        3 \u2502 + \u2192 autoUnref:\u00b7true,\n     4  4 \u2502   });\n     5  5 \u2502   \n     6  6 \u2502   socket.on(\"open\", () => {\n     7    \u2502 - \u00b7\u00b7console.log(\"open\");\n        7 \u2502 + \u2192 console.log(\"open\");\n     8  8 \u2502   });\n     9  9 \u2502   \n    10 10 \u2502   setTimeout(() => {\n    11    \u2502 - \u00b7\u00b7console.log(\"process\u00b7should\u00b7exit\u00b7now\");\n       11 \u2502 + \u2192 console.log(\"process\u00b7should\u00b7exit\u00b7now\");\n    12 12 \u2502   }, 50);\n    13 13 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 676.\nChecked 657 files in 232ms. No fixes applied.\nFound 689 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.2968031165,
+    "mean_s": 0.2977010515,
+    "stddev_s": 0.004121918201525552,
     "runs": 10
    }
   },
@@ -127,46 +139,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 2.6190937050000116,
-    "rss_mb": 158.16796875,
+    "probe_s": 3.5655685100000056,
+    "rss_mb": 159.57421875,
     "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\n",
-    "median_s": 1.344952954,
-    "mean_s": 1.3415664840000001,
-    "stddev_s": 0.02405819996517175,
+    "stdout_tail": "::warning file=packages/engine.io/test/server.js,line=3003,endLine=3003,col=29,endColumn=38,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3003:29: Parameter 'transport' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3009,endLine=3009,col=35,endColumn=38,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3009:35: Parameter 'msg' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3061,endLine=3061,col=29,endColumn=38,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3061:29: Parameter 'transport' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3065,endLine=3065,col=29,endColumn=38,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3065:29: Parameter 'transport' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3069,endLine=3069,col=29,endColumn=38,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3069:29: Parameter 'transport' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3073,endLine=3073,col=29,endColumn=38,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3073:29: Parameter 'transport' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3078,endLine=3078,col=35,endColumn=38,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3078:35: Parameter 'msg' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3099,endLine=3099,col=29,endColumn=38,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3099:29: Parameter 'transport' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3103,endLine=3103,col=29,endColumn=38,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3103:29: Parameter 'transport' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3107,endLine=3107,col=29,endColumn=38,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3107:29: Parameter 'transport' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3111,endLine=3111,col=29,endColumn=38,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3111:29: Parameter 'transport' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3116,endLine=3116,col=35,endColumn=38,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3116:35: Parameter 'msg' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3136,endLine=3136,col=31,endColumn=40,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3136:31: Parameter 'transport' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3148,endLine=3148,col=31,endColumn=37,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3148:31: Parameter 'reason' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3163,endLine=3163,col=48,endColumn=51,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3163:48: Parameter 'msg' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3170,endLine=3170,col=29,endColumn=38,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3170:29: Parameter 'transport' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=3173,endLine=3173,col=31,endColumn=37,title=eslint(no-unused-vars)::packages/engine.io/test/server.js:3173:31: Parameter 'reason' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/engine.io/test/server.js,line=963,endLine=963,col=11,endColumn=29,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:963:11: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=988,endLine=988,col=13,endColumn=31,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:988:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=998,endLine=998,col=13,endColumn=31,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:998:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=1015,endLine=1015,col=13,endColumn=31,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:1015:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=1025,endLine=1025,col=13,endColumn=31,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:1025:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=1065,endLine=1065,col=13,endColumn=31,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:1065:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=1072,endLine=1072,col=13,endColumn=31,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:1072:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=1093,endLine=1093,col=13,endColumn=31,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:1093:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=1100,endLine=1100,col=13,endColumn=31,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:1100:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=2254,endLine=2254,col=13,endColumn=37,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:2254:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=2258,endLine=2258,col=13,endColumn=37,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:2258:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=2264,endLine=2264,col=13,endColumn=37,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:2264:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=2268,endLine=2268,col=13,endColumn=37,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:2268:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=2296,endLine=2296,col=34,endColumn=54,title=unicorn(no-new-array)::packages/engine.io/test/server.js:2296:34: Do not use `new Array(singleArgument)`.\n::warning file=packages/engine.io/test/server.js,line=2751,endLine=2751,col=13,endColumn=35,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:2751:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=2770,endLine=2770,col=13,endColumn=35,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:2770:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=3320,endLine=3320,col=15,endColumn=35,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:3320:15: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=3344,endLine=3344,col=13,endColumn=32,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:3344:13: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=3359,endLine=3359,col=15,endColumn=35,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:3359:15: Expected expression to be used\n::warning file=packages/engine.io/test/server.js,line=3387,endLine=3387,col=13,endColumn=32,title=eslint(no-unused-expressions)::packages/engine.io/test/server.js:3387:13: Expected expression to be used\n\nFound 369 warnings and 0 errors.\nFinished in 36ms on 382 files with 96 rules using 4 threads.",
+    "stderr_tail": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`",
+    "median_s": 1.7477359780000001,
+    "mean_s": 1.7542854404,
+    "stddev_s": 0.03385197161112959,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 1.3819850360000032,
-     "rss_mb": 156.71484375,
+     "probe_s": 1.7917437220000068,
+     "rss_mb": 156.45703125,
      "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\n",
-     "median_s": 1.346408654,
-     "mean_s": 1.3477839623999999,
-     "stddev_s": 0.006817754770748108,
+     "stdout_tail": "::warning file=packages/socket.io/test/namespaces.ts,line=157,endLine=157,col=32,endColumn=38,title=eslint(no-unused-vars)::packages/socket.io/test/namespaces.ts:157:32: Parameter 'reason' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/namespaces.ts,line=177,endLine=177,col=30,endColumn=36,title=eslint(no-unused-vars)::packages/socket.io/test/namespaces.ts:177:30: Parameter 'reason' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/namespaces.ts,line=182,endLine=182,col=27,endColumn=33,title=eslint(no-unused-vars)::packages/socket.io/test/namespaces.ts:182:27: Parameter 'reason' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/namespaces.ts,line=321,endLine=321,col=38,endColumn=39,title=eslint(no-unused-vars)::packages/socket.io/test/namespaces.ts:321:38: Parameter 's' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/namespaces.ts,line=344,endLine=344,col=38,endColumn=39,title=eslint(no-unused-vars)::packages/socket.io/test/namespaces.ts:344:38: Parameter 's' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/namespaces.ts,line=514,endLine=514,col=35,endColumn=38,title=eslint(no-unused-vars)::packages/socket.io/test/namespaces.ts:514:35: Parameter 'err' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/namespaces.ts,line=545,endLine=545,col=35,endColumn=38,title=eslint(no-unused-vars)::packages/socket.io/test/namespaces.ts:545:35: Parameter 'err' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/namespaces.ts,line=599,endLine=599,col=31,endColumn=40,title=eslint(no-unused-vars)::packages/socket.io/test/namespaces.ts:599:31: Parameter 'namespace' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/namespaces.ts,line=615,endLine=615,col=28,endColumn=34,title=eslint(no-unused-vars)::packages/socket.io/test/namespaces.ts:615:28: Parameter 'socket' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/namespaces.ts,line=81,endLine=81,col=7,endColumn=48,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:81:7: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=84,endLine=84,col=7,endColumn=48,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:84:7: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=95,endLine=95,col=7,endColumn=44,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:95:7: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=98,endLine=98,col=7,endColumn=44,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:98:7: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=117,endLine=117,col=7,endColumn=48,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:117:7: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=121,endLine=121,col=7,endColumn=48,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:121:7: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=133,endLine=133,col=7,endColumn=48,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:133:7: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=137,endLine=137,col=7,endColumn=48,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:137:7: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=151,endLine=151,col=9,endColumn=51,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:151:9: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=153,endLine=153,col=7,endColumn=26,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:153:7: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=158,endLine=158,col=9,endColumn=51,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:158:9: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=160,endLine=160,col=7,endColumn=26,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:160:7: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=184,endLine=184,col=9,endColumn=46,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:184:9: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=225,endLine=225,col=7,endColumn=31,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:225:7: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=229,endLine=229,col=7,endColumn=31,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:229:7: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=257,endLine=257,col=9,endColumn=33,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:257:9: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=261,endLine=261,col=9,endColumn=33,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:261:9: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=267,endLine=267,col=7,endColumn=31,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:267:7: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=296,endLine=296,col=9,endColumn=33,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:296:9: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=300,endLine=300,col=9,endColumn=33,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:300:9: Expected expression to be used\n::warning file=packages/socket.io/test/namespaces.ts,line=306,endLine=306,col=7,endColumn=31,title=eslint(no-unused-expressions)::packages/socket.io/test/namespaces.ts:306:7: Expected expression to be used\n::warning file=packages/socket.io/test/connection-state-recovery.ts,line=224,endLine=224,col=22,endColumn=29,title=eslint(no-unused-vars)::packages/socket.io/test/connection-state-recovery.ts:224:22: Parameter 'session' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/connection-state-recovery.ts,line=228,endLine=228,col=22,endColumn=25,title=eslint(no-unused-vars)::packages/socket.io/test/connection-state-recovery.ts:228:22: Parameter 'pid' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/connection-state-recovery.ts,line=228,endLine=228,col=27,endColumn=33,title=eslint(no-unused-vars)::packages/socket.io/test/connection-state-recovery.ts:228:27: Parameter 'offset' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/middleware.ts,line=40,endLine=40,col=13,endColumn=19,title=eslint(no-unused-vars)::packages/socket.io/test/middleware.ts:40:13: Parameter 'socket' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/middleware.ts,line=40,endLine=40,col=21,endColumn=25,title=eslint(no-unused-vars)::packages/socket.io/test/middleware.ts:40:21: Parameter 'next' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/socket.io/test/middleware.ts,line=130,endLine=130,col=26,endColumn=32,title=eslint(no-unused-vars)::packages/socket.io/test/middleware.ts:130:26: Parameter 'socket' is declared but never used. Unused parameters should start with a '_'.\n::warning file=examples/cluster-haproxy/server/public/main.js,line=174,endLine=174,col=50,endColumn=51,title=eslint(no-unused-vars)::examples/cluster-haproxy/server/public/main.js:174:50: Parameter 'i' is declared but never used. Unused parameters should start with a '_'.\n\nFound 369 warnings and 0 errors.\nFinished in 37ms on 382 files with 96 rules using 4 threads.",
+     "stderr_tail": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`",
+     "median_s": 1.757304547,
+     "mean_s": 1.7475448996,
+     "stddev_s": 0.033750958252464894,
      "runs": 5,
-     "prime_s": 1.3760894959999916
+     "prime_s": 1.7276374460000028
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 3.4061123459999862,
-    "rss_mb": 766.26953125,
+    "probe_s": 4.605067420000012,
+    "rss_mb": 767.0,
     "stderr": "",
-    "median_s": 3.214906879,
-    "mean_s": 3.2505168760000003,
-    "stddev_s": 0.0870235780670158,
+    "stdout_tail": "   872:5   error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free                                                                                                                                                                       \n   993:23  error  'event' is defined but never used                                                                                                                                                                                                                                                         \n   993:30  error  'arg1' is defined but never used                                                                                                                                                                                                                                                          \n  1084:31  error  'event' is defined but never used                                                                                                                                                                                                                                                         \n  1084:38  error  'arg1' is defined but never used                                                                                                                                                                                                                                                          \n\n$RASP_EVAL_CACHE/repos/socketio__socket.io/packages/socket.io/test/support/expectjs.d.ts\n    1:34  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n   13:23  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n   20:33  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n   27:37  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n   51:16  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n   56:14  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n   74:13  error  The `Function` type accepts any function-like value.\nPrefer explicitly defining any function parameters and return type  @typescript-eslint/no-unsafe-function-type\n  121:34  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n  132:22  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n  133:17  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n  170:11  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n  184:12  error  The `Function` type accepts any function-like value.\nPrefer explicitly defining any function parameters and return type  @typescript-eslint/no-unsafe-function-type\n  219:3   error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free      @typescript-eslint/ban-ts-comment\n\n$RASP_EVAL_CACHE/repos/socketio__socket.io/packages/socket.io/test/support/util.ts\n  13:16  error  A `require()` style import is forbidden                                                                                  @typescript-eslint/no-require-imports\n  49:9   error  The `Function` type accepts any function-like value.\nPrefer explicitly defining any function parameters and return type  @typescript-eslint/no-unsafe-function-type\n  72:35  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/socketio__socket.io/packages/socket.io/test/utility-methods.ts\n  14:16  error  'opts' is defined but never used          @typescript-eslint/no-unused-vars\n  14:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/socketio__socket.io/packages/socket.io/test/uws.ts\n   26:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  231:27  error  A `require()` style import is forbidden   @typescript-eslint/no-require-imports\n\n\u2716 3181 problems (3169 errors, 12 warnings)\n  111 errors and 12 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 4.223233444,
+    "mean_s": 4.2261308636,
+    "stddev_s": 0.03266611086174462,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.07100315400001023,
-    "rss_mb": 121.30078125,
+    "probe_s": 0.08425527700001112,
+    "rss_mb": 121.18359375,
     "stderr": "",
-    "median_s": 0.061797082,
-    "mean_s": 0.06329074080000001,
-    "stddev_s": 0.0037852526920075795,
+    "median_s": 0.08215067200000001,
+    "mean_s": 0.08234523750000002,
+    "stddev_s": 0.002767528152744221,
     "runs": 10
    }
   },
@@ -174,35 +192,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.21315215100000273,
-    "rss_mb": 51.91796875,
+    "probe_s": 0.24951318800000877,
+    "rss_mb": 42.21875,
     "stderr": "",
-    "median_s": 0.19553894300000002,
-    "mean_s": 0.19461463459999997,
-    "stddev_s": 0.005970628476378832,
+    "stdout_tail": "         \u2502           ^^^^\n  145859:29  error  `Ines` should be `Lines` (fixable)  typos\n         \u2502  \"greeting\": \"Hello, Ines Jarvis! You have 10 unread messages.\",\n         \u2502                      ^^^^\n  152408:32  error  `Shepard` should be `Shepherd` (fixable)  typos\n         \u2502  \"name\": \"Bette Shepard\"\n         \u2502                 ^^^^^^^\n  162196:21  error  `PORTALIS` should be `PORTALS` (fixable)  typos\n         \u2502  \"company\": \"PORTALIS\",\n         \u2502              ^^^^^^^^\n  162590:18  error  `Shepard` should be `Shepherd` (fixable)  typos\n         \u2502  \"name\": \"Shepard Crane\",\n         \u2502           ^^^^^^^\n  162623:29  error  `Shepard` should be `Shepherd` (fixable)  typos\n         \u2502  \"greeting\": \"Hello, Shepard Crane! You have 10 unread messages.\",\n         \u2502                      ^^^^^^^\n  163079:25  error  `Fane` should be `Fan`, `Feign`  typos\n         \u2502  \"address\": \"114 Fane Court, Grayhawk, Utah, 3813\",\n         \u2502                  ^^^^\n  163404:33  error  `Shepard` should be `Shepherd` (fixable)  typos\n         \u2502  \"name\": \"Garcia Shepard\"\n         \u2502                  ^^^^^^^\n  165056:21  error  `COMVERGES` should be `CONVERGES` (fixable)  typos\n         \u2502  \"company\": \"COMVERGES\",\n         \u2502              ^^^^^^^^^\n  165848:21  error  `DIGIAL` should be `DIGITAL` (fixable)  typos\n         \u2502  \"company\": \"DIGIAL\",\n         \u2502              ^^^^^^\n  167256:21  error  `SYNTAC` should be `SYNTAX` (fixable)  typos\n         \u2502  \"company\": \"SYNTAC\",\n         \u2502              ^^^^^^\n  167368:26  error  `Ines` should be `Lines` (fixable)  typos\n         \u2502  \"name\": \"Ines Hutchinson\"\n         \u2502           ^^^^\n  168048:21  error  `COMFIRM` should be `CONFIRM` (fixable)  typos\n         \u2502  \"company\": \"COMFIRM\",\n         \u2502              ^^^^^^^\n\n\u2717 197 errors and 0 warnings in 20 files \u00b7 85 fixable with --fix\nChecked 854 files in 237ms",
+    "stderr_tail": "",
+    "median_s": 0.23940614100000002,
+    "mean_s": 0.240643617,
+    "stddev_s": 0.0029616007662763163,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.03863766499998178,
-     "rss_mb": 37.16015625,
+     "probe_s": 0.03993774299999586,
+     "rss_mb": 23.10546875,
      "stderr": "",
-     "median_s": 0.033786026999999996,
-     "mean_s": 0.0339199358,
-     "stddev_s": 0.00041188789056915883,
+     "stdout_tail": "         \u2502           ^^^^\n  145859:29  error  `Ines` should be `Lines` (fixable)  typos\n         \u2502  \"greeting\": \"Hello, Ines Jarvis! You have 10 unread messages.\",\n         \u2502                      ^^^^\n  152408:32  error  `Shepard` should be `Shepherd` (fixable)  typos\n         \u2502  \"name\": \"Bette Shepard\"\n         \u2502                 ^^^^^^^\n  162196:21  error  `PORTALIS` should be `PORTALS` (fixable)  typos\n         \u2502  \"company\": \"PORTALIS\",\n         \u2502              ^^^^^^^^\n  162590:18  error  `Shepard` should be `Shepherd` (fixable)  typos\n         \u2502  \"name\": \"Shepard Crane\",\n         \u2502           ^^^^^^^\n  162623:29  error  `Shepard` should be `Shepherd` (fixable)  typos\n         \u2502  \"greeting\": \"Hello, Shepard Crane! You have 10 unread messages.\",\n         \u2502                      ^^^^^^^\n  163079:25  error  `Fane` should be `Fan`, `Feign`  typos\n         \u2502  \"address\": \"114 Fane Court, Grayhawk, Utah, 3813\",\n         \u2502                  ^^^^\n  163404:33  error  `Shepard` should be `Shepherd` (fixable)  typos\n         \u2502  \"name\": \"Garcia Shepard\"\n         \u2502                  ^^^^^^^\n  165056:21  error  `COMVERGES` should be `CONVERGES` (fixable)  typos\n         \u2502  \"company\": \"COMVERGES\",\n         \u2502              ^^^^^^^^^\n  165848:21  error  `DIGIAL` should be `DIGITAL` (fixable)  typos\n         \u2502  \"company\": \"DIGIAL\",\n         \u2502              ^^^^^^\n  167256:21  error  `SYNTAC` should be `SYNTAX` (fixable)  typos\n         \u2502  \"company\": \"SYNTAC\",\n         \u2502              ^^^^^^\n  167368:26  error  `Ines` should be `Lines` (fixable)  typos\n         \u2502  \"name\": \"Ines Hutchinson\"\n         \u2502           ^^^^\n  168048:21  error  `COMFIRM` should be `CONFIRM` (fixable)  typos\n         \u2502  \"company\": \"COMFIRM\",\n         \u2502              ^^^^^^^\n\n\u2717 197 errors and 0 warnings in 20 files \u00b7 85 fixable with --fix\nChecked 854 files in 31ms",
+     "stderr_tail": "",
+     "median_s": 0.0359671605,
+     "mean_s": 0.0361266383,
+     "stddev_s": 0.0006879480611499759,
      "runs": 10,
-     "prime_s": 0.19920405399997776
+     "prime_s": 0.25625005200001283
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.2293449350000003,
-    "rss_mb": 30.671875,
+    "probe_s": 0.3121896419999928,
+    "rss_mb": 30.796875,
     "stderr": "",
-    "median_s": 0.22016736600000003,
-    "mean_s": 0.22011656570000002,
-    "stddev_s": 0.0037043130961029423,
+    "stdout_tail": "error: `Shepard` should be `Shepherd`\n       \u256d\u25b8 ./packages/socket.io/test/fixtures/big.json:162623:29\n       \u2502\n162623 \u2502         \"greeting\": \"Hello, Shepard Crane! You have 10 unread messages.\",\n       \u2570\u2574                            \u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `Fane` should be `Fan`, `Feign`\n       \u256d\u25b8 ./packages/socket.io/test/fixtures/big.json:163079:25\n       \u2502\n163079 \u2502         \"address\": \"114 Fane Court, Grayhawk, Utah, 3813\",\n       \u2570\u2574                        \u2501\u2501\u2501\u2501\nerror: `Shepard` should be `Shepherd`\n       \u256d\u25b8 ./packages/socket.io/test/fixtures/big.json:163404:33\n       \u2502\n163404 \u2502                 \"name\": \"Garcia Shepard\"\n       \u2570\u2574                                \u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `COMVERGES` should be `CONVERGES`\n       \u256d\u25b8 ./packages/socket.io/test/fixtures/big.json:165056:21\n       \u2502\n165056 \u2502         \"company\": \"COMVERGES\",\n       \u2570\u2574                    \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `DIGIAL` should be `DIGITAL`\n       \u256d\u25b8 ./packages/socket.io/test/fixtures/big.json:165848:21\n       \u2502\n165848 \u2502         \"company\": \"DIGIAL\",\n       \u2570\u2574                    \u2501\u2501\u2501\u2501\u2501\u2501\nerror: `SYNTAC` should be `SYNTAX`\n       \u256d\u25b8 ./packages/socket.io/test/fixtures/big.json:167256:21\n       \u2502\n167256 \u2502         \"company\": \"SYNTAC\",\n       \u2570\u2574                    \u2501\u2501\u2501\u2501\u2501\u2501\nerror: `Ines` should be `Lines`\n       \u256d\u25b8 ./packages/socket.io/test/fixtures/big.json:167368:26\n       \u2502\n167368 \u2502                 \"name\": \"Ines Hutchinson\"\n       \u2570\u2574                         \u2501\u2501\u2501\u2501\nerror: `COMFIRM` should be `CONFIRM`\n       \u256d\u25b8 ./packages/socket.io/test/fixtures/big.json:168048:21\n       \u2502\n168048 \u2502         \"company\": \"COMFIRM\",\n       \u2570\u2574                    \u2501\u2501\u2501\u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.3151799525,
+    "mean_s": 0.3314986085,
+    "stddev_s": 0.032087820579715993,
     "runs": 10
    }
   },
@@ -210,23 +234,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.017826508000013064,
-    "rss_mb": 27.82421875,
+    "probe_s": 0.016411438000005774,
+    "rss_mb": 14.23046875,
     "stderr": "",
-    "median_s": 0.0142348165,
-    "mean_s": 0.014246503500000002,
-    "stddev_s": 0.0003377696399185726,
+    "median_s": 0.011198518000000001,
+    "mean_s": 0.0113718597,
+    "stddev_s": 0.0005527833747727245,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01407949099998973,
-    "rss_mb": 8.9453125,
+    "probe_s": 0.015256367999995746,
+    "rss_mb": 9.1953125,
     "stderr": "",
-    "median_s": 0.0092984685,
-    "mean_s": 0.009438335600000002,
-    "stddev_s": 0.00035969624605528867,
+    "median_s": 0.011046756000000001,
+    "mean_s": 0.011041076200000001,
+    "stddev_s": 0.000181204321987823,
     "runs": 10
    }
   },
@@ -234,23 +258,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.016195277000008446,
-    "rss_mb": 28.57421875,
+    "probe_s": 0.014314609000024348,
+    "rss_mb": 14.23046875,
     "stderr": "",
-    "median_s": 0.012257827,
-    "mean_s": 0.0123533011,
-    "stddev_s": 0.0005621210880229457,
+    "median_s": 0.008844006500000001,
+    "mean_s": 0.0089441561,
+    "stddev_s": 0.0003990021370378441,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.010093960999995488,
-    "rss_mb": 6.0703125,
+    "probe_s": 0.013343606000006503,
+    "rss_mb": 5.9453125,
     "stderr": "",
-    "median_s": 0.006449387000000001,
-    "mean_s": 0.006656190300000001,
-    "stddev_s": 0.0005184575804413723,
+    "median_s": 0.0081792895,
+    "mean_s": 0.0082924113,
+    "stddev_s": 0.00046009894392451655,
     "runs": 10
    }
   },
@@ -258,26 +282,149 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.04376549099998783,
-    "rss_mb": 37.57421875,
+    "probe_s": 0.049559999999985394,
+    "rss_mb": 23.6015625,
     "stderr": "",
-    "median_s": 0.039388404,
-    "mean_s": 0.0393716744,
-    "stddev_s": 0.0007120839348039124,
+    "median_s": 0.04541023450000001,
+    "mean_s": 0.0450660224,
+    "stddev_s": 0.001416439714075337,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.043668617999998105,
-    "rss_mb": 17.34765625,
+    "probe_s": 0.05579813800000011,
+    "rss_mb": 17.19140625,
     "stderr": "",
-    "median_s": 0.0402203885,
-    "mean_s": 0.0402900764,
-    "stddev_s": 0.0009888174793782943,
+    "median_s": 0.0527864985,
+    "mean_s": 0.05301671710000001,
+    "stddev_s": 0.0013708289245242535,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.23604871199998456,
+    "rss_mb": 93.62109375,
+    "stderr": "",
+    "stdout_tail": "would reformat packages/socket.io-cluster-adapter/tsconfig.json  +2 -4\nwould reformat packages/socket.io-cluster-engine/CHANGELOG.md  +5 -7\nwould reformat packages/socket.io-cluster-engine/README.md  +20 -21\nwould reformat packages/socket.io-cluster-engine/docs/sequence_diagrams.md  +9 -7\nwould reformat packages/socket.io-cluster-engine/test/worker.js  +2 -2\nwould reformat packages/socket.io-cluster-engine/tsconfig.json  +1 -3\nwould reformat packages/socket.io-component-emitter/History.md  +30 -45\nwould reformat packages/socket.io-component-emitter/Readme.md  +24 -24\nwould reformat packages/socket.io-component-emitter/component.json  +2 -7\nwould reformat packages/socket.io-component-emitter/lib/cjs/index.d.ts  +115 -115\nwould reformat packages/socket.io-component-emitter/lib/cjs/index.js  +47 -46\nwould reformat packages/socket.io-component-emitter/lib/esm/index.d.ts  +115 -115\nwould reformat packages/socket.io-component-emitter/lib/esm/index.js  +47 -45\nwould reformat packages/socket.io-component-emitter/test/emitter.js  +167 -154\nwould reformat packages/socket.io-parser/CHANGELOG.md  +40 -125\nwould reformat packages/socket.io-parser/Readme.md  +15 -18\nwould reformat packages/socket.io-parser/bench/index.js  +74 -56\nwould reformat packages/socket.io-parser/bench/results.md  +4 -4\nwould reformat packages/socket.io-parser/tsconfig.esm.json  +1 -3\nwould reformat packages/socket.io-parser/tsconfig.json  +2 -4\nwould reformat packages/socket.io-postgres-emitter/CHANGELOG.md  +2 -3\nwould reformat packages/socket.io-postgres-emitter/README.md  +1 -0\nwould reformat packages/socket.io-postgres-emitter/lib/index.ts  +1 -2\nwould reformat packages/socket.io-postgres-emitter/tsconfig.json  +2 -4\nwould reformat packages/socket.io-redis-streams-emitter/CHANGELOG.md  +2 -5\nwould reformat packages/socket.io-redis-streams-emitter/README.md  +23 -20\nwould reformat packages/socket.io-redis-streams-emitter/lib/index.ts  +1 -2\nwould reformat packages/socket.io-redis-streams-emitter/tsconfig.json  +2 -4\nwould reformat packages/socket.io/CHANGELOG.md  +173 -325\nwould reformat packages/socket.io/Readme.md  +39 -28\nwould reformat packages/socket.io/client-dist/socket.io.js  +1386 -753\nwould reformat packages/socket.io/lib/broadcast-operator.ts  +8 -6\nwould reformat packages/socket.io/lib/index.ts  +1 -4\nwould reformat packages/socket.io/lib/namespace.ts  +5 -5\nwould reformat packages/socket.io/lib/typed-events.ts  +4 -4\nwould reformat packages/socket.io/test/fixtures/big.json  +157320 -174064\nwould reformat packages/socket.io/tsconfig.json  +2 -4\nwould reformat packages/socket.io/wrapper.mjs  +1 -1\n\u2717 285 files need formatting\nScanned 686 files in 191ms",
+    "stderr_tail": "",
+    "median_s": 0.2257035945,
+    "mean_s": 0.22598407480000002,
+    "stddev_s": 0.0014118838357097274,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 9.756189215000006,
+    "rss_mb": 632.80078125,
+    "stderr": "3mwarn\u001b[39m] packages/socket.io/lib/index.ts\n[\u001b[33mwarn\u001b[39m] packages/socket.io/lib/namespace.ts\n[\u001b[33mwarn\u001b[39m] packages/socket.io/lib/typed-events.ts\n[\u001b[33mwarn\u001b[39m] packages/socket.io/test/fixtures/big.json\n[\u001b[33mwarn\u001b[39m] packages/socket.io/tsconfig.json\n[\u001b[33mwarn\u001b[39m] packages/socket.io/wrapper.mjs\n[\u001b[33mwarn\u001b[39m] Code style issues found in 291 files. Run Prettier with --write to fix.\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] packages/socket.io-cluster-engine/README.md\n[warn] packages/socket.io-cluster-engine/docs/sequence_diagrams.md\n[warn] packages/socket.io-cluster-engine/test/worker.js\n[warn] packages/socket.io-cluster-engine/tsconfig.json\n[warn] packages/socket.io-component-emitter/History.md\n[warn] packages/socket.io-component-emitter/Readme.md\n[warn] packages/socket.io-component-emitter/component.json\n[warn] packages/socket.io-component-emitter/lib/cjs/index.d.ts\n[warn] packages/socket.io-component-emitter/lib/cjs/index.js\n[warn] packages/socket.io-component-emitter/lib/esm/index.d.ts\n[warn] packages/socket.io-component-emitter/lib/esm/index.js\n[warn] packages/socket.io-component-emitter/test/emitter.js\n[warn] packages/socket.io-parser/CHANGELOG.md\n[warn] packages/socket.io-parser/Readme.md\n[warn] packages/socket.io-parser/bench/index.js\n[warn] packages/socket.io-parser/bench/results.md\n[warn] packages/socket.io-parser/tsconfig.esm.json\n[warn] packages/socket.io-parser/tsconfig.json\n[warn] packages/socket.io-postgres-emitter/CHANGELOG.md\n[warn] packages/socket.io-postgres-emitter/README.md\n[warn] packages/socket.io-postgres-emitter/lib/index.ts\n[warn] packages/socket.io-postgres-emitter/tsconfig.json\n[warn] packages/socket.io-redis-streams-emitter/CHANGELOG.md\n[warn] packages/socket.io-redis-streams-emitter/README.md\n[warn] packages/socket.io-redis-streams-emitter/lib/index.ts\n[warn] packages/socket.io-redis-streams-emitter/tsconfig.json\n[warn] packages/socket.io/CHANGELOG.md\n[warn] packages/socket.io/Readme.md\n[warn] packages/socket.io/client-dist/socket.io.esm.min.js\n[warn] packages/socket.io/client-dist/socket.io.js\n[warn] packages/socket.io/client-dist/socket.io.min.js\n[warn] packages/socket.io/client-dist/socket.io.msgpack.min.js\n[warn] packages/socket.io/lib/broadcast-operator.ts\n[warn] packages/socket.io/lib/index.ts\n[warn] packages/socket.io/lib/namespace.ts\n[warn] packages/socket.io/lib/typed-events.ts\n[warn] packages/socket.io/test/fixtures/big.json\n[warn] packages/socket.io/tsconfig.json\n[warn] packages/socket.io/wrapper.mjs\n[warn] Code style issues found in 291 files. Run Prettier with --write to fix.",
+    "median_s": 9.710679468,
+    "mean_s": 9.795195532666666,
+    "stddev_s": 0.17411129439170828,
+    "runs": 3
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.22826143300000012,
+    "rss_mb": 96.6953125,
+    "stderr": "",
+    "stdout_tail": "would reformat packages/socket.io-cluster-adapter/tsconfig.json  +2 -4\nwould reformat packages/socket.io-cluster-engine/CHANGELOG.md  +5 -7\nwould reformat packages/socket.io-cluster-engine/README.md  +20 -21\nwould reformat packages/socket.io-cluster-engine/docs/sequence_diagrams.md  +9 -7\nwould reformat packages/socket.io-cluster-engine/test/worker.js  +2 -2\nwould reformat packages/socket.io-cluster-engine/tsconfig.json  +1 -3\nwould reformat packages/socket.io-component-emitter/History.md  +30 -45\nwould reformat packages/socket.io-component-emitter/Readme.md  +24 -24\nwould reformat packages/socket.io-component-emitter/component.json  +2 -7\nwould reformat packages/socket.io-component-emitter/lib/cjs/index.d.ts  +115 -115\nwould reformat packages/socket.io-component-emitter/lib/cjs/index.js  +47 -46\nwould reformat packages/socket.io-component-emitter/lib/esm/index.d.ts  +115 -115\nwould reformat packages/socket.io-component-emitter/lib/esm/index.js  +47 -45\nwould reformat packages/socket.io-component-emitter/test/emitter.js  +167 -154\nwould reformat packages/socket.io-parser/CHANGELOG.md  +40 -125\nwould reformat packages/socket.io-parser/Readme.md  +15 -18\nwould reformat packages/socket.io-parser/bench/index.js  +74 -56\nwould reformat packages/socket.io-parser/bench/results.md  +4 -4\nwould reformat packages/socket.io-parser/tsconfig.esm.json  +1 -3\nwould reformat packages/socket.io-parser/tsconfig.json  +2 -4\nwould reformat packages/socket.io-postgres-emitter/CHANGELOG.md  +2 -3\nwould reformat packages/socket.io-postgres-emitter/README.md  +1 -0\nwould reformat packages/socket.io-postgres-emitter/lib/index.ts  +1 -2\nwould reformat packages/socket.io-postgres-emitter/tsconfig.json  +2 -4\nwould reformat packages/socket.io-redis-streams-emitter/CHANGELOG.md  +2 -5\nwould reformat packages/socket.io-redis-streams-emitter/README.md  +23 -20\nwould reformat packages/socket.io-redis-streams-emitter/lib/index.ts  +1 -2\nwould reformat packages/socket.io-redis-streams-emitter/tsconfig.json  +2 -4\nwould reformat packages/socket.io/CHANGELOG.md  +173 -325\nwould reformat packages/socket.io/Readme.md  +39 -28\nwould reformat packages/socket.io/client-dist/socket.io.js  +1386 -753\nwould reformat packages/socket.io/lib/broadcast-operator.ts  +8 -6\nwould reformat packages/socket.io/lib/index.ts  +1 -4\nwould reformat packages/socket.io/lib/namespace.ts  +5 -5\nwould reformat packages/socket.io/lib/typed-events.ts  +4 -4\nwould reformat packages/socket.io/test/fixtures/big.json  +157320 -174064\nwould reformat packages/socket.io/tsconfig.json  +2 -4\nwould reformat packages/socket.io/wrapper.mjs  +1 -1\n\u2717 253 files need formatting\nScanned 649 files in 186ms",
+    "stderr_tail": "",
+    "median_s": 0.22272438500000002,
+    "mean_s": 0.22297676240000003,
+    "stddev_s": 0.0043712500988461024,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.33872456000000284,
+    "rss_mb": 106.36328125,
+    "stderr": "\u2502 + \u2192 }\n    12 12 \u2502   }\n    13 13 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 676.\nChecked 657 files in 239ms. No fixes applied.\nFound 689 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "\nexamples/cluster-engine-node-cluster/package.json format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n     1  1 \u2502   {\n     2    \u2502 - \u00b7\u00b7\"private\":\u00b7true,\n     3    \u2502 - \u00b7\u00b7\"name\":\u00b7\"cluster-engine-node-cluster\",\n     4    \u2502 - \u00b7\u00b7\"version\":\u00b7\"0.0.1\",\n     5    \u2502 - \u00b7\u00b7\"type\":\u00b7\"module\",\n     6    \u2502 - \u00b7\u00b7\"dependencies\":\u00b7{\n     7    \u2502 - \u00b7\u00b7\u00b7\u00b7\"@socket.io/cluster-adapter\":\u00b7\"^0.2.2\",\n     8    \u2502 - \u00b7\u00b7\u00b7\u00b7\"@socket.io/cluster-engine\":\u00b7\"^0.1.0\",\n     9    \u2502 - \u00b7\u00b7\u00b7\u00b7\"socket.io\":\u00b7\"^4.7.5\",\n    10    \u2502 - \u00b7\u00b7\u00b7\u00b7\"socket.io-client\":\u00b7\"^4.7.5\"\n    11    \u2502 - \u00b7\u00b7}\n        2 \u2502 + \u2192 \"private\":\u00b7true,\n        3 \u2502 + \u2192 \"name\":\u00b7\"cluster-engine-node-cluster\",\n        4 \u2502 + \u2192 \"version\":\u00b7\"0.0.1\",\n        5 \u2502 + \u2192 \"type\":\u00b7\"module\",\n        6 \u2502 + \u2192 \"dependencies\":\u00b7{\n        7 \u2502 + \u2192 \u2192 \"@socket.io/cluster-adapter\":\u00b7\"^0.2.2\",\n        8 \u2502 + \u2192 \u2192 \"@socket.io/cluster-engine\":\u00b7\"^0.1.0\",\n        9 \u2502 + \u2192 \u2192 \"socket.io\":\u00b7\"^4.7.5\",\n       10 \u2502 + \u2192 \u2192 \"socket.io-client\":\u00b7\"^4.7.5\"\n       11 \u2502 + \u2192 }\n    12 12 \u2502   }\n    13 13 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 676.\nChecked 657 files in 239ms. No fixes applied.\nFound 689 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.31374004450000004,
+    "mean_s": 0.31480964650000004,
+    "stddev_s": 0.0033181547894321336,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09128570200002173,
+    "rss_mb": 33.859375,
+    "stderr": "",
+    "median_s": 0.0867597065,
+    "mean_s": 0.08723596689999999,
+    "stddev_s": 0.001642929101771147,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 3.837098585000007,
+    "rss_mb": 635.671875,
+    "stderr": "",
+    "stdout_tail": "   872:5   error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free                                                                                                                                                                       \n   993:23  error  'event' is defined but never used                                                                                                                                                                                                                                                         \n   993:30  error  'arg1' is defined but never used                                                                                                                                                                                                                                                          \n  1084:31  error  'event' is defined but never used                                                                                                                                                                                                                                                         \n  1084:38  error  'arg1' is defined but never used                                                                                                                                                                                                                                                          \n\n$RASP_EVAL_CACHE/repos/socketio__socket.io/packages/socket.io/test/support/expectjs.d.ts\n    1:34  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n   13:23  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n   20:33  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n   27:37  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n   51:16  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n   56:14  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n   74:13  error  The `Function` type accepts any function-like value.\nPrefer explicitly defining any function parameters and return type  @typescript-eslint/no-unsafe-function-type\n  121:34  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n  132:22  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n  133:17  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n  170:11  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n  184:12  error  The `Function` type accepts any function-like value.\nPrefer explicitly defining any function parameters and return type  @typescript-eslint/no-unsafe-function-type\n  219:3   error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free      @typescript-eslint/ban-ts-comment\n\n$RASP_EVAL_CACHE/repos/socketio__socket.io/packages/socket.io/test/support/util.ts\n  13:16  error  A `require()` style import is forbidden                                                                                  @typescript-eslint/no-require-imports\n  49:9   error  The `Function` type accepts any function-like value.\nPrefer explicitly defining any function parameters and return type  @typescript-eslint/no-unsafe-function-type\n  72:35  error  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/socketio__socket.io/packages/socket.io/test/utility-methods.ts\n  14:16  error  'opts' is defined but never used          @typescript-eslint/no-unused-vars\n  14:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/socketio__socket.io/packages/socket.io/test/uws.ts\n   26:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  231:27  error  A `require()` style import is forbidden   @typescript-eslint/no-require-imports\n\n\u2716 3181 problems (3169 errors, 12 warnings)\n  111 errors and 12 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 4.065027734,
+    "mean_s": 4.1007708208,
+    "stddev_s": 0.14480447930840928,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10287127500001247,
+    "rss_mb": 33.78515625,
+    "stderr": "",
+    "median_s": 0.09940457450000001,
+    "mean_s": 0.10086824999999999,
+    "stddev_s": 0.0052254493628305495,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10389028900002018,
+    "rss_mb": 119.36328125,
+    "stderr": "",
+    "median_s": 0.08618656,
+    "mean_s": 0.08651245360000001,
+    "stddev_s": 0.0018684632107165392,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 699,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 658,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 373,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 382,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

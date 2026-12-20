@@ -34,24 +34,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.041938313999999366,
-    "rss_mb": 34.01171875,
+    "probe_s": 0.06239494599999773,
+    "rss_mb": 20.28515625,
     "stderr": "",
-    "median_s": 0.026113303000000004,
-    "mean_s": 0.0263133952,
-    "stddev_s": 0.0005962571941925729,
+    "stdout_tail": "         \u2502  ^^^^^^^^^^^^\n     314:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`Skipped (dry run)`)\n         \u2502  ^^^^^^^^^^^^\n     407:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`(skipped)`)\n         \u2502  ^^^^^^^^^^^^\n     457:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(pico.yellow(`Skipping already published: ${pkgVersion}`))\n         \u2502  ^^^^^^^^^^^^\n     481:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(pico.green(`Successfully published ${packageName}@${version}`))\n         \u2502  ^^^^^^^^^^^^\n     485:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(pico.red(`Skipping already published: ${pkgVersion}`))\n         \u2502  ^^^^^^^^^^^^\n\nscripts/usage-size.js\n      63:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log()\n         \u2502  ^^^^^^^^^^^^\n      72:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n\nscripts/utils.js\n      47:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log()\n         \u2502  ^^^^^^^^^^^^\n      53:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log()\n         \u2502  ^^^^^^^^^^^^\n\nscripts/verify-commit.js\n      13:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log()\n         \u2502  ^^^^^^^^^^^^\n\n\u2717 2 errors and 86 warnings in 33 files \u00b7 42 fixable with --fix\nChecked 705 files in 46ms",
+    "stderr_tail": "",
+    "median_s": 0.046562726500000005,
+    "mean_s": 0.0467505115,
+    "stddev_s": 0.0008633613203068892,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.017922708999996928,
-     "rss_mb": 31.88671875,
+     "probe_s": 0.013147642999996378,
+     "rss_mb": 15.03515625,
      "stderr": "",
-     "median_s": 0.014856391500000002,
-     "mean_s": 0.015139587300000002,
-     "stddev_s": 0.0009324999102171002,
+     "stdout_tail": "         \u2502  ^^^^^^^^^^^^\n     314:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`Skipped (dry run)`)\n         \u2502  ^^^^^^^^^^^^\n     407:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`(skipped)`)\n         \u2502  ^^^^^^^^^^^^\n     457:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(pico.yellow(`Skipping already published: ${pkgVersion}`))\n         \u2502  ^^^^^^^^^^^^\n     481:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(pico.green(`Successfully published ${packageName}@${version}`))\n         \u2502  ^^^^^^^^^^^^\n     485:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(pico.red(`Skipping already published: ${pkgVersion}`))\n         \u2502  ^^^^^^^^^^^^\n\nscripts/usage-size.js\n      63:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log()\n         \u2502  ^^^^^^^^^^^^\n      72:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n\nscripts/utils.js\n      47:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log()\n         \u2502  ^^^^^^^^^^^^\n      53:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log()\n         \u2502  ^^^^^^^^^^^^\n\nscripts/verify-commit.js\n      13:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log()\n         \u2502  ^^^^^^^^^^^^\n\n\u2717 2 errors and 86 warnings in 33 files \u00b7 42 fixable with --fix\nChecked 705 files in 7ms",
+     "stderr_tail": "",
+     "median_s": 0.008416926500000001,
+     "mean_s": 0.008642717599999999,
+     "stddev_s": 0.00047832310591788623,
      "runs": 10,
-     "prime_s": 0.03977782299999788
+     "prime_s": 0.05543227500000114
     }
    }
   },
@@ -59,46 +63,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.1151199649999981,
-    "rss_mb": 59.23828125,
+    "probe_s": 0.12511148900000535,
+    "rss_mb": 46.72265625,
     "stderr": "",
-    "median_s": 0.10765057350000001,
-    "mean_s": 0.10762674970000001,
-    "stddev_s": 0.0018251542695732167,
+    "stdout_tail": "would reformat netlify.toml  +2 -2\nwould reformat packages/compiler-sfc/src/script/definePropsDestructure.ts  +4 -2\n\u2717 2 files need formatting\nScanned 640 files in 105ms",
+    "stderr_tail": "",
+    "median_s": 0.1244736055,
+    "mean_s": 0.12358517070000001,
+    "stddev_s": 0.0023020278334581964,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.03544291000000044,
-     "rss_mb": 39.3671875,
+     "probe_s": 0.033450775000005706,
+     "rss_mb": 27.20703125,
      "stderr": "",
-     "median_s": 0.031756197,
-     "mean_s": 0.0315624772,
-     "stddev_s": 0.0011051829978143695,
+     "stdout_tail": "would reformat netlify.toml  +2 -2\nwould reformat packages/compiler-sfc/src/script/definePropsDestructure.ts  +4 -2\n\u2717 2 files need formatting\nScanned 640 files in 11ms",
+     "stderr_tail": "",
+     "median_s": 0.027448978000000002,
+     "mean_s": 0.027436662700000003,
+     "stddev_s": 0.0010334951249153473,
      "runs": 10,
-     "prime_s": 0.12502310400000027
+     "prime_s": 0.13840113999999915
     }
    },
    "prettier": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 7.796975709000002,
-    "rss_mb": 477.3515625,
+    "probe_s": 9.115758344,
+    "rss_mb": 610.78515625,
     "stderr": "",
-    "median_s": 7.770759982,
-    "mean_s": 7.805411568333334,
-    "stddev_s": 0.07710553865756004,
+    "median_s": 9.176697416,
+    "mean_s": 9.166725618,
+    "stddev_s": 0.06913412330804906,
     "runs": 3
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.35685496700000385,
-    "rss_mb": 113.62890625,
-    "stderr": "103     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7define:\u00b7{\n  92 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 568.\nChecked 619 files in 252ms. No fixes applied.\nFound 588 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.3459776405,
-    "mean_s": 0.35487500559999996,
-    "stddev_s": 0.028777718332514635,
+    "probe_s": 0.41100632499998824,
+    "rss_mb": 111.88671875,
+    "stderr": "103     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7define:\u00b7{\n  92 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 568.\nChecked 619 files in 314ms. No fixes applied.\nFound 588 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "     76     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7execArgv:\u00b7['--expose-gc'],\n     77     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7},\n     78     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7},\n     79     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7{\n     80     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7extends:\u00b7true,\n     81     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7test:\u00b7{\n     82     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7name:\u00b7'unit-jsdom',\n     83     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7include:\u00b7['packages/{vue,vue-compat,runtime-dom}/**/*.{test,spec}.*'],\n     84     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7exclude:\u00b7[...configDefaults.exclude,\u00b7'**/e2e/**'],\n     85     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7environment:\u00b7'jsdom',\n     86     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7},\n     87     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7},\n     88     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7{\n     89     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7extends:\u00b7true,\n     90     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7test:\u00b7{\n     91     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7name:\u00b7'e2e',\n     92     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7environment:\u00b7'jsdom',\n     93     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7isolate:\u00b7true,\n     94     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7include:\u00b7['packages/vue/__tests__/e2e/*.spec.ts'],\n     95     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7exclude:\u00b7[\n     96     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7'packages/vue/__tests__/e2e/Transition.spec.ts',\n     97     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7'packages/vue/__tests__/e2e/TransitionGroup.spec.ts',\n     98     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7],\n     99     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7},\n    100     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7},\n    101     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7{\n    102     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7extends:\u00b7true,\n    103     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7define:\u00b7{\n  92 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 568.\nChecked 619 files in 314ms. No fixes applied.\nFound 588 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.40109695600000006,
+    "mean_s": 0.4025722741,
+    "stddev_s": 0.008884954720577305,
     "runs": 10
    }
   },
@@ -106,46 +116,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.5920576830000073,
-    "rss_mb": 54.484375,
+    "probe_s": 0.833754128999999,
+    "rss_mb": 40.578125,
     "stderr": "",
-    "median_s": 0.19897176700000002,
-    "mean_s": 0.19959618020000003,
-    "stddev_s": 0.0079591634918084,
+    "stdout_tail": "::warning file=packages/runtime-core/src/hydration.ts,line=496,endLine=502,col=14,endColumn=16,title=eslint(no-unused-expressions)::packages/runtime-core/src/hydration.ts:496:14: Expected expression to be used\n::warning file=packages/runtime-core/src/hydration.ts,line=569,endLine=569,col=42,endColumn=58,title=eslint(no-unused-expressions)::packages/runtime-core/src/hydration.ts:569:42: Expected expression to be used\n::warning file=packages/runtime-core/src/hydration.ts,line=587,endLine=587,col=11,endColumn=76,title=eslint(no-unused-expressions)::packages/runtime-core/src/hydration.ts:587:11: Expected expression to be used\n::warning file=packages/runtime-core/src/hydration.ts,line=588,endLine=588,col=11,endColumn=59,title=eslint(no-unused-expressions)::packages/runtime-core/src/hydration.ts:588:11: Expected expression to be used\n::warning file=packages/runtime-core/src/hydration.ts,line=589,endLine=589,col=11,endColumn=79,title=eslint(no-unused-expressions)::packages/runtime-core/src/hydration.ts:589:11: Expected expression to be used\n::warning file=packages/runtime-core/src/hydration.ts,line=655,endLine=660,col=14,endColumn=16,title=eslint(no-unused-expressions)::packages/runtime-core/src/hydration.ts:655:14: Expected expression to be used\n::warning file=packages/runtime-core/src/hydration.ts,line=729,endLine=740,col=8,endColumn=10,title=eslint(no-unused-expressions)::packages/runtime-core/src/hydration.ts:729:8: Expected expression to be used\n::warning file=packages/runtime-dom/src/apiCustomElement.ts,line=232,endLine=232,col=11,endColumn=20,title=eslint(no-unused-private-class-members)::packages/runtime-dom/src/apiCustomElement.ts:232:11: '_patching' is defined but never used.\n::warning file=packages/runtime-dom/src/apiCustomElement.ts,line=389,endLine=389,col=46,endColumn=53,title=eslint(no-unused-vars)::packages/runtime-dom/src/apiCustomElement.ts:389:46: Parameter 'isAsync' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/runtime-dom/src/apiCustomElement.ts,line=294,endLine=294,col=9,endColumn=15,title=typescript(no-this-alias)::packages/runtime-dom/src/apiCustomElement.ts:294:9: Unexpected aliasing of 'this' to local variable.\n::warning file=packages/runtime-dom/src/apiCustomElement.ts,line=354,endLine=354,col=9,endColumn=41,title=eslint(no-unused-expressions)::packages/runtime-dom/src/apiCustomElement.ts:354:9: Expected expression to be used\n::warning file=packages/runtime-dom/src/apiCustomElement.ts,line=558,endLine=558,col=9,endColumn=53,title=eslint(no-unused-expressions)::packages/runtime-dom/src/apiCustomElement.ts:558:9: Expected expression to be used\n::warning file=packages/runtime-core/src/componentPublicInstance.ts,line=511,endLine=511,col=9,endColumn=39,title=eslint(no-unused-expressions)::packages/runtime-core/src/componentPublicInstance.ts:511:9: Expected expression to be used\n::warning file=packages/runtime-core/src/componentPublicInstance.ts,line=591,endLine=591,col=7,endColumn=81,title=eslint(no-unused-expressions)::packages/runtime-core/src/componentPublicInstance.ts:591:7: Expected expression to be used\n::warning file=packages/runtime-core/src/componentPublicInstance.ts,line=595,endLine=599,col=7,endColumn=10,title=eslint(no-unused-expressions)::packages/runtime-core/src/componentPublicInstance.ts:595:7: Expected expression to be used\n::warning file=packages/runtime-core/src/devtools.ts,line=10,endLine=10,col=34,endColumn=40,title=typescript(no-wrapper-object-types)::packages/runtime-core/src/devtools.ts:10:34: Do not use wrapper object types.\n::warning file=packages/runtime-dom/src/directives/vModel.ts,line=314,endLine=318,col=5,endColumn=8,title=eslint(no-unused-expressions)::packages/runtime-dom/src/directives/vModel.ts:314:5: Expected expression to be used\n::warning file=packages/runtime-dom/src/directives/vModel.ts,line=412,endLine=412,col=3,endColumn=42,title=eslint(no-unused-expressions)::packages/runtime-dom/src/directives/vModel.ts:412:3: Expected expression to be used\n::warning file=packages/runtime-core/src/compat/global.ts,line=235,endLine=235,col=11,endColumn=16,title=typescript(no-this-alias)::packages/runtime-core/src/compat/global.ts:235:11: Unexpected aliasing of 'this' to local variable.\n::warning file=packages/runtime-core/src/compat/global.ts,line=373,endLine=373,col=9,endColumn=76,title=eslint(no-unused-expressions)::packages/runtime-core/src/compat/global.ts:373:9: Expected expression to be used\n::warning file=packages/runtime-core/src/compat/global.ts,line=492,endLine=492,col=9,endColumn=61,title=eslint(no-unused-expressions)::packages/runtime-core/src/compat/global.ts:492:9: Expected expression to be used\n::warning file=packages/runtime-core/src/compat/global.ts,line=501,endLine=504,col=11,endColumn=14,title=eslint(no-unused-expressions)::packages/runtime-core/src/compat/global.ts:501:11: Expected expression to be used\n::warning file=packages/runtime-core/src/compat/props.ts,line=23,endLine=24,col=9,endColumn=78,title=eslint(no-unused-expressions)::packages/runtime-core/src/compat/props.ts:23:9: Expected expression to be used\n::warning file=packages/runtime-core/src/apiSetupHelpers.ts,line=183,endLine=183,col=3,endColumn=10,title=eslint(no-unused-vars)::packages/runtime-core/src/apiSetupHelpers.ts:183:3: Parameter 'exposed' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/runtime-core/src/apiSetupHelpers.ts,line=204,endLine=204,col=3,endColumn=10,title=eslint(no-unused-vars)::packages/runtime-core/src/apiSetupHelpers.ts:204:3: Parameter 'options' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/runtime-core/src/apiSetupHelpers.ts,line=399,endLine=399,col=3,endColumn=8,title=eslint(no-unused-vars)::packages/runtime-core/src/apiSetupHelpers.ts:399:3: Parameter 'props' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/runtime-core/src/apiSetupHelpers.ts,line=400,endLine=400,col=3,endColumn=11,title=eslint(no-unused-vars)::packages/runtime-core/src/apiSetupHelpers.ts:400:3: Parameter 'defaults' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/runtime-core/src/compat/data.ts,line=9,endLine=9,col=7,endColumn=81,title=eslint(no-unused-expressions)::packages/runtime-core/src/compat/data.ts:9:7: Expected expression to be used\n::warning file=packages/runtime-core/src/compat/renderHelpers.ts,line=17,endLine=17,col=37,endColumn=43,title=typescript(no-wrapper-object-types)::packages/runtime-core/src/compat/renderHelpers.ts:17:37: Do not use wrapper object types.\n::warning file=packages/runtime-core/src/rendererTemplateRef.ts,line=155,endLine=155,col=13,endColumn=60,title=eslint(no-unused-expressions)::packages/runtime-core/src/rendererTemplateRef.ts:155:13: Expected expression to be used\n::warning file=packages/runtime-core/src/compat/renderFn.ts,line=323,endLine=323,col=56,endColumn=71,title=eslint(no-setter-return)::packages/runtime-core/src/compat/renderFn.ts:323:56: Setter cannot return a value\n::warning file=packages/runtime-core/src/compat/componentAsync.ts,line=38,endLine=38,col=6,endColumn=36,title=eslint(no-unused-expressions)::packages/runtime-core/src/compat/componentAsync.ts:38:6: Expected expression to be used\n::warning file=packages/runtime-core/__tests__/rendererOptimizedMode.spec.ts,line=1072,endLine=1072,col=35,endColumn=39,title=eslint(no-unused-vars)::packages/runtime-core/__tests__/rendererOptimizedMode.spec.ts:1072:35: Parameter 'item' is declared but never used. Unused parameters should start wit\n::warning file=packages/runtime-core/__tests__/rendererOptimizedMode.spec.ts,line=356,endLine=356,col=11,endColumn=22,title=eslint(no-unused-expressions)::packages/runtime-core/__tests__/rendererOptimizedMode.spec.ts:356:11: Expected expression to be used\n::warning file=packages/runtime-core/__tests__/rendererOptimizedMode.spec.ts,line=752,endLine=752,col=17,endColumn=21,title=eslint(no-constant-condition)::packages/runtime-core/__tests__/rendererOptimizedMode.spec.ts:752:17: Unexpected constant condition\n::warning file=packages/runtime-core/__tests__/rendererOptimizedMode.spec.ts,line=755,endLine=755,col=17,endColumn=21,title=eslint(no-constant-condition)::packages/runtime-core/__tests__/rendererOptimizedMode.spec.ts:755:17: Unexpected constant condition\n::warning file=packages/runtime-core/__tests__/rendererOptimizedMode.spec.ts,line=1184,endLine=1184,col=7,endColumn=14,title=eslint(no-unused-expressions)::packages/runtime-core/__tests__/rendererOptimizedMode.spec.ts:1184:7: Expected expression to be used\n\nFound 490 warnings and 0 errors.\nFinished in 55ms on 540 files with 96 rules using 4 threads.",
+    "stderr_tail": "",
+    "median_s": 0.16952707,
+    "mean_s": 0.169468628,
+    "stddev_s": 0.0008105861044290688,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.17135838900000522,
-     "rss_mb": 53.2578125,
+     "probe_s": 0.17010966300000518,
+     "rss_mb": 40.76953125,
      "stderr": "",
-     "median_s": 0.1627619145,
-     "mean_s": 0.16253372230000002,
-     "stddev_s": 0.003944658485223248,
+     "stdout_tail": "::warning file=packages/compiler-dom/src/transforms/vModel.ts,line=83,endLine=83,col=15,endColumn=48,title=eslint(no-unused-expressions)::packages/compiler-dom/src/transforms/vModel.ts:83:15: Expected expression to be used\n::warning file=packages/compiler-dom/src/transforms/vModel.ts,line=93,endLine=93,col=9,endColumn=42,title=eslint(no-unused-expressions)::packages/compiler-dom/src/transforms/vModel.ts:93:9: Expected expression to be used\n::warning file=packages/compiler-dom/src/transforms/vModel.ts,line=99,endLine=99,col=7,endColumn=40,title=eslint(no-unused-expressions)::packages/compiler-dom/src/transforms/vModel.ts:99:7: Expected expression to be used\n::warning file=packages/compiler-core/src/transforms/transformElement.ts,line=706,endLine=706,col=9,endColumn=48,title=eslint(no-unused-expressions)::packages/compiler-core/src/transforms/transformElement.ts:706:9: Expected expression to be used\n::warning file=packages/compiler-sfc/__tests__/compileScript/defineProps.spec.ts,line=809,endLine=809,col=50,endColumn=67,title=unicorn(prefer-string-starts-ends-with)::packages/compiler-sfc/__tests__/compileScript/defineProps.spec.ts:809:50: Prefer String#endsWith over a regex with a dollar sign.\n::warning file=packages/compiler-sfc/__tests__/compileScript/defineProps.spec.ts,line=827,endLine=827,col=50,endColumn=67,title=unicorn(prefer-string-starts-ends-with)::packages/compiler-sfc/__tests__/compileScript/defineProps.spec.ts:827:50: Prefer String#endsWith over a regex with a dollar sign.\n::warning file=packages/compiler-core/src/transforms/vOn.ts,line=89,endLine=89,col=7,endColumn=60,title=eslint(no-unused-expressions)::packages/compiler-core/src/transforms/vOn.ts:89:7: Expected expression to be used\n::warning file=packages/compiler-core/src/transforms/vOn.ts,line=96,endLine=96,col=7,endColumn=63,title=eslint(no-unused-expressions)::packages/compiler-core/src/transforms/vOn.ts:96:7: Expected expression to be used\n::warning file=packages/compiler-sfc/__tests__/compileScript/defineModel.spec.ts,line=419,endLine=419,col=50,endColumn=67,title=unicorn(prefer-string-starts-ends-with)::packages/compiler-sfc/__tests__/compileScript/defineModel.spec.ts:419:50: Prefer String#endsWith over a regex with a dollar sign.\n::warning file=packages/compiler-core/src/transforms/cacheStatic.ts,line=67,endLine=67,col=3,endColumn=8,title=oxc(only-used-in-recursion)::packages/compiler-core/src/transforms/cacheStatic.ts:67:3: Parameter `inFor` is only used in recursive calls\n::warning file=packages/compiler-core/src/transforms/cacheStatic.ts,line=390,endLine=390,col=9,endColumn=24,title=eslint(no-unused-expressions)::packages/compiler-core/src/transforms/cacheStatic.ts:390:9: Expected expression to be used\n::warning file=packages/compiler-core/src/transforms/vFor.ts,line=304,endLine=304,col=5,endColumn=35,title=eslint(no-unused-expressions)::packages/compiler-core/src/transforms/vFor.ts:304:5: Expected expression to be used\n::warning file=packages/compiler-core/src/transforms/vFor.ts,line=305,endLine=305,col=5,endColumn=31,title=eslint(no-unused-expressions)::packages/compiler-core/src/transforms/vFor.ts:305:5: Expected expression to be used\n::warning file=packages/compiler-core/src/transforms/vFor.ts,line=306,endLine=306,col=5,endColumn=35,title=eslint(no-unused-expressions)::packages/compiler-core/src/transforms/vFor.ts:306:5: Expected expression to be used\n::warning file=packages/compiler-core/src/transforms/vFor.ts,line=314,endLine=314,col=7,endColumn=40,title=eslint(no-unused-expressions)::packages/compiler-core/src/transforms/vFor.ts:314:7: Expected expression to be used\n::warning file=packages/compiler-core/src/transforms/vFor.ts,line=315,endLine=315,col=7,endColumn=36,title=eslint(no-unused-expressions)::packages/compiler-core/src/transforms/vFor.ts:315:7: Expected expression to be used\n::warning file=packages/compiler-core/src/transforms/vFor.ts,line=316,endLine=316,col=7,endColumn=40,title=eslint(no-unused-expressions)::packages/compiler-core/src/transforms/vFor.ts:316:7: Expected expression to be used\n::warning file=packages/reactivity/__benchmarks__/computed.bench.ts,line=43,endLine=43,col=7,endColumn=14,title=eslint(no-unused-expressions)::packages/reactivity/__benchmarks__/computed.bench.ts:43:7: Expected expression to be used\n::warning file=packages/reactivity/__benchmarks__/computed.bench.ts,line=56,endLine=56,col=7,endColumn=14,title=eslint(no-unused-expressions)::packages/reactivity/__benchmarks__/computed.bench.ts:56:7: Expected expression to be used\n::warning file=packages/reactivity/__benchmarks__/computed.bench.ts,line=105,endLine=105,col=9,endColumn=27,title=eslint(no-unused-expressions)::packages/reactivity/__benchmarks__/computed.bench.ts:105:9: Expected expression to be used\n::warning file=packages/reactivity/__benchmarks__/computed.bench.ts,line=159,endLine=159,col=9,endColumn=27,title=eslint(no-unused-expressions)::packages/reactivity/__benchmarks__/computed.bench.ts:159:9: Expected expression to be used\n::warning file=packages/reactivity/__benchmarks__/computed.bench.ts,line=183,endLine=183,col=7,endColumn=14,title=eslint(no-unused-expressions)::packages/reactivity/__benchmarks__/computed.bench.ts:183:7: Expected expression to be used\n::warning file=packages/reactivity/__benchmarks__/computed.bench.ts,line=202,endLine=202,col=7,endColumn=14,title=eslint(no-unused-expressions)::packages/reactivity/__benchmarks__/computed.bench.ts:202:7: Expected expression to be used\n::warning file=packages/runtime-dom/__tests__/customElement.spec.ts,line=525,endLine=525,col=17,endColumn=18,title=eslint(no-unused-vars)::packages/runtime-dom/__tests__/customElement.spec.ts:525:17: Parameter '_' is declared but never used.\n::warning file=packages/runtime-dom/__tests__/customElement.spec.ts,line=529,endLine=529,col=17,endColumn=18,title=eslint(no-unused-vars)::packages/runtime-dom/__tests__/customElement.spec.ts:529:17: Parameter '_' is declared but never used.\n::warning file=packages/runtime-dom/__tests__/customElement.spec.ts,line=616,endLine=616,col=23,endColumn=24,title=eslint(no-unused-vars)::packages/runtime-dom/__tests__/customElement.spec.ts:616:23: Parameter '_' is declared but never used.\n::warning file=packages/runtime-dom/__tests__/customElement.spec.ts,line=620,endLine=620,col=23,endColumn=24,title=eslint(no-unused-vars)::packages/runtime-dom/__tests__/customElement.spec.ts:620:23: Parameter '_' is declared but never used.\n::warning file=packages/runtime-dom/__tests__/customElement.spec.ts,line=2135,endLine=2135,col=17,endColumn=22,title=eslint(no-unused-vars)::packages/runtime-dom/__tests__/customElement.spec.ts:2135:17: Parameter 'props' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/runtime-dom/__tests__/customElement.spec.ts,line=2146,endLine=2146,col=13,endColumn=18,title=eslint(no-unused-vars)::packages/runtime-dom/__tests__/customElement.spec.ts:2146:13: Parameter 'props' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/runtime-dom/__tests__/customElement.spec.ts,line=2169,endLine=2169,col=17,endColumn=22,title=eslint(no-unused-vars)::packages/runtime-dom/__tests__/customElement.spec.ts:2169:17: Parameter 'props' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/runtime-dom/__tests__/customElement.spec.ts,line=2180,endLine=2180,col=13,endColumn=18,title=eslint(no-unused-vars)::packages/runtime-dom/__tests__/customElement.spec.ts:2180:13: Parameter 'props' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/runtime-dom/__tests__/customElement.spec.ts,line=2189,endLine=2189,col=13,endColumn=18,title=eslint(no-unused-vars)::packages/runtime-dom/__tests__/customElement.spec.ts:2189:13: Parameter 'props' is declared but never used. Unused parameters should start with a '_'.\n::warning file=packages/runtime-dom/__tests__/customElement.spec.ts,line=1143,endLine=1143,col=22,endColumn=62,title=typescript(no-non-null-asserted-optional-chain)::packages/runtime-dom/__tests__/customElement.spec.ts:1143:22: Optional chain expressions can return undefined by design: using a non-n\n::warning file=packages/runtime-dom/__tests__/customElement.spec.ts,line=1162,endLine=1162,col=21,endColumn=58,title=typescript(no-non-null-asserted-optional-chain)::packages/runtime-dom/__tests__/customElement.spec.ts:1162:21: Optional chain expressions can return undefined by design: using a non-n\n::warning file=packages/runtime-dom/__tests__/customElement.spec.ts,line=1443,endLine=1443,col=21,endColumn=58,title=typescript(no-non-null-asserted-optional-chain)::packages/runtime-dom/__tests__/customElement.spec.ts:1443:21: Optional chain expressions can return undefined by design: using a non-n\n::warning file=packages/runtime-dom/__tests__/customElement.spec.ts,line=2037,endLine=2037,col=21,endColumn=58,title=typescript(no-non-null-asserted-optional-chain)::packages/runtime-dom/__tests__/customElement.spec.ts:2037:21: Optional chain expressions can return undefined by design: using a non-n\n::warning file=packages/runtime-core/__tests__/components/Suspense.spec.ts,line=3933,endLine=3933,col=9,endColumn=14,title=unicorn(no-unnecessary-await)::packages/runtime-core/__tests__/components/Suspense.spec.ts:3933:9: Unexpected `await` on a non-Promise value\n\nFound 490 warnings and 0 errors.\nFinished in 52ms on 540 files with 96 rules using 4 threads.",
+     "stderr_tail": "",
+     "median_s": 0.169008516,
+     "mean_s": 0.171254536,
+     "stddev_s": 0.006163433071424487,
      "runs": 10,
-     "prime_s": 0.1916669000000013
+     "prime_s": 0.1686160309999991
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 6.959936071999991,
-    "rss_mb": 1469.296875,
+    "probe_s": 7.569640557999989,
+    "rss_mb": 1126.1953125,
     "stderr": "",
-    "median_s": 6.368299461,
-    "mean_s": 6.415368939333334,
-    "stddev_s": 0.17147080224856512,
+    "stdout_tail": "  342:23  error  'fetch' is not defined                                                                                                                                         no-undef\n  360:5   error  'console' is not defined                                                                                                                                       no-undef\n  407:5   error  'console' is not defined                                                                                                                                       no-undef\n  422:30  error  'process' is not defined                                                                                                                                       no-undef\n  427:7   error  'process' is not defined                                                                                                                                       no-undef\n  457:5   error  'console' is not defined                                                                                                                                       no-undef\n  481:5   error  'console' is not defined                                                                                                                                       no-undef\n  485:7   error  'console' is not defined                                                                                                                                       no-undef\n  537:3   error  'console' is not defined                                                                                                                                       no-undef\n  538:3   error  'process' is not defined                                                                                                                                       no-undef\n\n$RASP_EVAL_CACHE/repos/vuejs__core/scripts/setup-vitest.ts\n  4:13  error  An interface declaring no members is equivalent to its supertype  @typescript-eslint/no-empty-object-type\n  4:27  error  Unexpected any. Specify a different type                          @typescript-eslint/no-explicit-any\n  5:13  error  An interface declaring no members is equivalent to its supertype  @typescript-eslint/no-empty-object-type\n\n$RASP_EVAL_CACHE/repos/vuejs__core/scripts/size-report.js\n  38:3  error  'process' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/vuejs__core/scripts/usage-size.js\n  63:3  error  'console' is not defined  no-undef\n  72:5  error  'console' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/vuejs__core/scripts/utils.js\n   47:5   error  'console' is not defined  no-undef\n   48:5   error  'console' is not defined  no-undef\n   53:5   error  'console' is not defined  no-undef\n   55:5   error  'process' is not defined  no-undef\n   73:14  error  'process' is not defined  no-undef\n   99:22  error  'Buffer' is not defined   no-undef\n  100:22  error  'Buffer' is not defined   no-undef\n\n$RASP_EVAL_CACHE/repos/vuejs__core/scripts/verify-commit.js\n  13:3  error  'console' is not defined  no-undef\n  14:3  error  'console' is not defined  no-undef\n  27:3  error  'process' is not defined  no-undef\n\n\u2716 3825 problems (3810 errors, 15 warnings)\n  118 errors and 15 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 7.54537472,
+    "mean_s": 7.557281734,
+    "stddev_s": 0.03337594026727667,
     "runs": 3
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08662230400000226,
-    "rss_mb": 131.2421875,
+    "probe_s": 0.11082276799999136,
+    "rss_mb": 127.41796875,
     "stderr": "",
-    "median_s": 0.0859145015,
-    "mean_s": 0.0864614356,
-    "stddev_s": 0.004306106543327927,
+    "median_s": 0.1080376465,
+    "mean_s": 0.1076950131,
+    "stddev_s": 0.003961026093165409,
     "runs": 10
    }
   },
@@ -153,35 +169,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.11975233800001206,
-    "rss_mb": 39.51171875,
+    "probe_s": 0.14853145300000392,
+    "rss_mb": 29.34765625,
     "stderr": "",
-    "median_s": 0.11457645250000001,
-    "mean_s": 0.11502650440000002,
-    "stddev_s": 0.0015621839928481316,
+    "stdout_tail": "packages/shared/__tests__/toDisplayString.spec.ts\n     50:21  error  `Invokable` should be `Invocable` (fixable)  typos\n         \u2502  const objWithNonInvokableToString = {\n         \u2502                  ^^^^^^^^^\n     54:38  error  `Invokable` should be `Invocable` (fixable)  typos\n         \u2502  expect(toDisplayString(objWithNonInvokableToString)).toBe(\n         \u2502                                   ^^^^^^^^^\n\npackages/vue-compat/__tests__/compiler.spec.ts\n     19:41  error  `Infor` should be `Info`, `Inform`  typos\n         \u2502  // COMPILER_V_FOR_REF is tested in ./refInfor.spec.ts\n         \u2502                                          ^^^^^\n\npackages/vue/README.md\n     9:100  error  `IIF` should be `IF` (fixable)  typos\n         \u2502  - Note that global builds are not [UMD](https://github.com/umdjs/umd) builds. They are built as [IIF\n         \u2502                                                                                                   ^^^\n\npackages/vue/__tests__/e2e/hydration-strat-custom.html\n       1:1  error  file name `strat` should be `start`, `strata`  typos\n\npackages/vue/__tests__/e2e/hydration-strat-idle.html\n       1:1  error  file name `strat` should be `start`, `strata`  typos\n\npackages/vue/__tests__/e2e/hydration-strat-interaction.html\n       1:1  error  file name `strat` should be `start`, `strata`  typos\n\npackages/vue/__tests__/e2e/hydration-strat-media.html\n       1:1  error  file name `strat` should be `start`, `strata`  typos\n\npackages/vue/__tests__/e2e/hydration-strat-visible.html\n       1:1  error  file name `strat` should be `start`, `strata`  typos\n\npackages/vue/__tests__/e2e/hydrationStrategies.spec.ts\n     17:65  error  `strat` should be `start`, `strata`  typos\n         \u2502  const file = `file://${path.resolve(__dirname, `./hydration-strat-${name}.html${query}`)}`\n         \u2502                                                              ^^^^^\n\n\u2717 125 errors and 0 warnings in 28 files \u00b7 55 fixable with --fix\nChecked 705 files in 141ms",
+    "stderr_tail": "",
+    "median_s": 0.13929051,
+    "mean_s": 0.1392756051,
+    "stddev_s": 0.0023520891637624575,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.03442734799999414,
-     "rss_mb": 36.44921875,
+     "probe_s": 0.032898993999992854,
+     "rss_mb": 22.28515625,
      "stderr": "",
-     "median_s": 0.0306085635,
-     "mean_s": 0.030571741899999994,
-     "stddev_s": 0.0004998883839973008,
+     "stdout_tail": "packages/shared/__tests__/toDisplayString.spec.ts\n     50:21  error  `Invokable` should be `Invocable` (fixable)  typos\n         \u2502  const objWithNonInvokableToString = {\n         \u2502                  ^^^^^^^^^\n     54:38  error  `Invokable` should be `Invocable` (fixable)  typos\n         \u2502  expect(toDisplayString(objWithNonInvokableToString)).toBe(\n         \u2502                                   ^^^^^^^^^\n\npackages/vue-compat/__tests__/compiler.spec.ts\n     19:41  error  `Infor` should be `Info`, `Inform`  typos\n         \u2502  // COMPILER_V_FOR_REF is tested in ./refInfor.spec.ts\n         \u2502                                          ^^^^^\n\npackages/vue/README.md\n     9:100  error  `IIF` should be `IF` (fixable)  typos\n         \u2502  - Note that global builds are not [UMD](https://github.com/umdjs/umd) builds. They are built as [IIF\n         \u2502                                                                                                   ^^^\n\npackages/vue/__tests__/e2e/hydration-strat-custom.html\n       1:1  error  file name `strat` should be `start`, `strata`  typos\n\npackages/vue/__tests__/e2e/hydration-strat-idle.html\n       1:1  error  file name `strat` should be `start`, `strata`  typos\n\npackages/vue/__tests__/e2e/hydration-strat-interaction.html\n       1:1  error  file name `strat` should be `start`, `strata`  typos\n\npackages/vue/__tests__/e2e/hydration-strat-media.html\n       1:1  error  file name `strat` should be `start`, `strata`  typos\n\npackages/vue/__tests__/e2e/hydration-strat-visible.html\n       1:1  error  file name `strat` should be `start`, `strata`  typos\n\npackages/vue/__tests__/e2e/hydrationStrategies.spec.ts\n     17:65  error  `strat` should be `start`, `strata`  typos\n         \u2502  const file = `file://${path.resolve(__dirname, `./hydration-strat-${name}.html${query}`)}`\n         \u2502                                                              ^^^^^\n\n\u2717 125 errors and 0 warnings in 28 files \u00b7 55 fixable with --fix\nChecked 705 files in 25ms",
+     "stderr_tail": "",
+     "median_s": 0.028934277,
+     "mean_s": 0.028897780500000005,
+     "stddev_s": 0.0005325181489602544,
      "runs": 10,
-     "prime_s": 0.12932420999999295
+     "prime_s": 0.15008927899998525
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.11752060799999242,
-    "rss_mb": 20.125,
+    "probe_s": 0.15214831000000117,
+    "rss_mb": 20.12109375,
     "stderr": "",
-    "median_s": 0.1139557705,
-    "mean_s": 0.1142904941,
-    "stddev_s": 0.0008128994810715072,
+    "stdout_tail": "error: `BA` should be `BY`, `BE`\n    \u256d\u25b8 ./packages/runtime-core/__tests__/components/KeepAlive.spec.ts:551:16\n    \u2502\n551 \u2502       const spyBA = vi.fn()\n    \u2570\u2574               \u2501\u2501\nerror: `BA` should be `BY`, `BE`\n    \u256d\u25b8 ./packages/runtime-core/__tests__/components/KeepAlive.spec.ts:567:14\n    \u2502\n567 \u2502           spyBA.mock.calls.length,\n    \u2570\u2574             \u2501\u2501\nerror: `BA` should be `BY`, `BE`\n    \u256d\u25b8 ./packages/runtime-core/__tests__/components/KeepAlive.spec.ts:589:25\n    \u2502\n589 \u2502           activated: spyBA,\n    \u2570\u2574                        \u2501\u2501\nerror: `nd` should be `and`\n    \u256d\u25b8 ./packages/runtime-core/src/compat/renderFn.ts:140:12\n    \u2502\n140 \u2502   const is2ndArgArrayChildren = isArray(propsOrChildren)\n    \u2570\u2574           \u2501\u2501\nerror: `nd` should be `and`\n    \u256d\u25b8 ./packages/runtime-core/src/compat/renderFn.ts:141:21\n    \u2502\n141 \u2502   if (l === 2 || is2ndArgArrayChildren) {\n    \u2570\u2574                    \u2501\u2501\nerror: `nd` should be `and`\n    \u256d\u25b8 ./packages/runtime-core/src/compat/renderFn.ts:142:42\n    \u2502\n142 \u2502     if (isObject(propsOrChildren) && !is2ndArgArrayChildren) {\n    \u2570\u2574                                         \u2501\u2501\nerror: `fo` should be `of`, `for`, `do`, `go`, `to`\n    \u256d\u25b8 ./packages/runtime-core/__tests__/hydration.spec.ts:303:18\n    \u2502\n303 \u2502       h('div', ['fo', createTextVNode('o'), 0, 'o']),\n    \u2570\u2574                 \u2501\u2501\nerror: `fo` should be `of`, `for`, `do`, `go`, `to`\n    \u256d\u25b8 ./packages/runtime-core/__tests__/hydration.spec.ts:403:8\n    \u2502\n403 \u2502       'fo',\n    \u2570\u2574       \u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.147270489,
+    "mean_s": 0.14698929160000002,
+    "stddev_s": 0.0014210545492344931,
     "runs": 10
    }
   },
@@ -189,23 +211,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.015511187999990739,
-    "rss_mb": 25.07421875,
+    "probe_s": 0.01089379399999757,
+    "rss_mb": 11.48046875,
     "stderr": "",
-    "median_s": 0.011598760000000001,
-    "mean_s": 0.011503143300000001,
-    "stddev_s": 0.0005230455783298961,
+    "median_s": 0.006686048500000001,
+    "mean_s": 0.0067622701,
+    "stddev_s": 0.0005879356784175648,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.011617920000006166,
+    "probe_s": 0.010616308000010122,
     "rss_mb": 5.4453125,
     "stderr": "",
-    "median_s": 0.007669427000000001,
-    "mean_s": 0.007660568600000001,
-    "stddev_s": 0.00043070171129660275,
+    "median_s": 0.0061529845,
+    "mean_s": 0.0063392927000000005,
+    "stddev_s": 0.0004930823896645919,
     "runs": 10
    }
   },
@@ -213,23 +235,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.014115308000000937,
-    "rss_mb": 27.57421875,
+    "probe_s": 0.009754409999999325,
+    "rss_mb": 13.10546875,
     "stderr": "",
-    "median_s": 0.0099980035,
-    "mean_s": 0.010373536300000001,
-    "stddev_s": 0.0005725218513927949,
+    "median_s": 0.006125645000000001,
+    "mean_s": 0.0065201750000000004,
+    "stddev_s": 0.0005909815240238527,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.008580125999998245,
+    "probe_s": 0.00903688700000771,
     "rss_mb": 5.3203125,
     "stderr": "",
-    "median_s": 0.006044619500000001,
-    "mean_s": 0.005905839500000001,
-    "stddev_s": 0.0005295516758901398,
+    "median_s": 0.005671267000000001,
+    "mean_s": 0.005710330600000001,
+    "stddev_s": 0.0003313777401989727,
     "runs": 10
    }
   },
@@ -237,26 +259,147 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.020331980000008798,
-    "rss_mb": 30.94921875,
+    "probe_s": 0.01719502500000658,
+    "rss_mb": 17.4765625,
     "stderr": "",
-    "median_s": 0.016536485500000003,
-    "mean_s": 0.016793463800000002,
-    "stddev_s": 0.0005430837250156228,
+    "median_s": 0.013146578000000003,
+    "mean_s": 0.0133133101,
+    "stddev_s": 0.000582673800147685,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02766780799998969,
-    "rss_mb": 7.73046875,
+    "probe_s": 0.02945306399999481,
+    "rss_mb": 7.8125,
     "stderr": "",
-    "median_s": 0.024028362,
-    "mean_s": 0.0240452734,
-    "stddev_s": 7.189991371065778e-05,
+    "median_s": 0.027071349,
+    "mean_s": 0.0269894403,
+    "stddev_s": 0.0004631956726263632,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.12666625599999293,
+    "rss_mb": 46.72265625,
+    "stderr": "",
+    "stdout_tail": "would reformat packages/compiler-sfc/src/script/definePropsDestructure.ts  +4 -2\n\u2717 1 file needs formatting\nScanned 639 files in 100ms",
+    "stderr_tail": "",
+    "median_s": 0.124359997,
+    "mean_s": 0.124613097,
+    "stddev_s": 0.0020081418936614016,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 9.56149502400001,
+    "rss_mb": 463.84375,
+    "stderr": "",
+    "median_s": 9.619524853,
+    "mean_s": 9.62051725,
+    "stddev_s": 0.07195019966993635,
+    "runs": 3
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.1262678699999924,
+    "rss_mb": 46.15625,
+    "stderr": "",
+    "stdout_tail": "would reformat packages/compiler-sfc/src/script/definePropsDestructure.ts  +4 -2\n\u2717 1 file needs formatting\nScanned 613 files in 100ms",
+    "stderr_tail": "",
+    "median_s": 0.1238221245,
+    "mean_s": 0.12396672370000002,
+    "stddev_s": 0.0022384563612165113,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.412218074000009,
+    "rss_mb": 113.2421875,
+    "stderr": " \u2502 + \u2192 \"module\":\u00b7\"index.mjs\"\n    4 4 \u2502   }\n    5 5 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 568.\nChecked 619 files in 323ms. No fixes applied.\nFound 588 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "         26 \u2502 + \u2192 \u2192 \u2192 \"require\":\u00b7{\n         27 \u2502 + \u2192 \u2192 \u2192 \u2192 \"types\":\u00b7\"./dist/vue.d.ts\",\n         28 \u2502 + \u2192 \u2192 \u2192 \u2192 \"node\":\u00b7{\n         29 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \"production\":\u00b7\"./dist/vue.cjs.prod.js\",\n         30 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \"development\":\u00b7\"./dist/vue.cjs.js\",\n         31 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \"default\":\u00b7\"./index.js\"\n         32 \u2502 + \u2192 \u2192 \u2192 \u2192 },\n         33 \u2502 + \u2192 \u2192 \u2192 \u2192 \"default\":\u00b7\"./index.js\"\n         34 \u2502 + \u2192 \u2192 \u2192 }\n         35 \u2502 + \u2192 \u2192 },\n         36 \u2502 + \u2192 \u2192 \"./server-renderer\":\u00b7{\n         37 \u2502 + \u2192 \u2192 \u2192 \"import\":\u00b7{\n         38 \u2502 + \u2192 \u2192 \u2192 \u2192 \"types\":\u00b7\"./server-renderer/index.d.mts\",\n         39 \u2502 + \u2192 \u2192 \u2192 \u2192 \"default\":\u00b7\"./server-renderer/index.mjs\"\n         40 \u2502 + \u2192 \u2192 \u2192 },\n  73 more lines truncated\n  \n\npackages/vue/server-renderer/package.json format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    1 1 \u2502   {\n    2   \u2502 - \u00b7\u00b7\"main\":\u00b7\"index.js\",\n    3   \u2502 - \u00b7\u00b7\"module\":\u00b7\"index.mjs\"\n      2 \u2502 + \u2192 \"main\":\u00b7\"index.js\",\n      3 \u2502 + \u2192 \"module\":\u00b7\"index.mjs\"\n    4 4 \u2502   }\n    5 5 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 568.\nChecked 619 files in 323ms. No fixes applied.\nFound 588 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.39686888000000003,
+    "mean_s": 0.39674511619999997,
+    "stddev_s": 0.004702656763102123,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09410219500000494,
+    "rss_mb": 39.48046875,
+    "stderr": "",
+    "median_s": 0.0939781425,
+    "mean_s": 0.09385437850000002,
+    "stddev_s": 0.001223510509796684,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 7.485818819000002,
+    "rss_mb": 808.53515625,
+    "stderr": "",
+    "stdout_tail": "  342:23  error  'fetch' is not defined                                                                                                                                         no-undef\n  360:5   error  'console' is not defined                                                                                                                                       no-undef\n  407:5   error  'console' is not defined                                                                                                                                       no-undef\n  422:30  error  'process' is not defined                                                                                                                                       no-undef\n  427:7   error  'process' is not defined                                                                                                                                       no-undef\n  457:5   error  'console' is not defined                                                                                                                                       no-undef\n  481:5   error  'console' is not defined                                                                                                                                       no-undef\n  485:7   error  'console' is not defined                                                                                                                                       no-undef\n  537:3   error  'console' is not defined                                                                                                                                       no-undef\n  538:3   error  'process' is not defined                                                                                                                                       no-undef\n\n$RASP_EVAL_CACHE/repos/vuejs__core/scripts/setup-vitest.ts\n  4:13  error  An interface declaring no members is equivalent to its supertype  @typescript-eslint/no-empty-object-type\n  4:27  error  Unexpected any. Specify a different type                          @typescript-eslint/no-explicit-any\n  5:13  error  An interface declaring no members is equivalent to its supertype  @typescript-eslint/no-empty-object-type\n\n$RASP_EVAL_CACHE/repos/vuejs__core/scripts/size-report.js\n  38:3  error  'process' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/vuejs__core/scripts/usage-size.js\n  63:3  error  'console' is not defined  no-undef\n  72:5  error  'console' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/vuejs__core/scripts/utils.js\n   47:5   error  'console' is not defined  no-undef\n   48:5   error  'console' is not defined  no-undef\n   53:5   error  'console' is not defined  no-undef\n   55:5   error  'process' is not defined  no-undef\n   73:14  error  'process' is not defined  no-undef\n   99:22  error  'Buffer' is not defined   no-undef\n  100:22  error  'Buffer' is not defined   no-undef\n\n$RASP_EVAL_CACHE/repos/vuejs__core/scripts/verify-commit.js\n  13:3  error  'console' is not defined  no-undef\n  14:3  error  'console' is not defined  no-undef\n  27:3  error  'process' is not defined  no-undef\n\n\u2716 3825 problems (3810 errors, 15 warnings)\n  118 errors and 15 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 7.301429689,
+    "mean_s": 7.298386400666666,
+    "stddev_s": 0.061101261694769406,
+    "runs": 3
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0996835270000247,
+    "rss_mb": 40.10546875,
+    "stderr": "",
+    "median_s": 0.09441632750000001,
+    "mean_s": 0.0944506342,
+    "stddev_s": 0.0015889281481762598,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.11527422500000739,
+    "rss_mb": 129.5703125,
+    "stderr": "",
+    "median_s": 0.11202872750000001,
+    "mean_s": 0.11166004680000001,
+    "stddev_s": 0.0028586752858786317,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 640,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 619,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 529,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 540,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

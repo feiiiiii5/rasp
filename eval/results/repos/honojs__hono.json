@@ -24,25 +24,25 @@
   "check": {
    "rasp": {
     "exit": 1,
-    "status": "ok",
-    "probe_s": 0.03410328000000007,
-    "rss_mb": 34.046875,
+    "status": "error",
+    "probe_s": 0.0446316510000031,
+    "rss_mb": 19.90234375,
     "stderr": "",
-    "median_s": 0.019327722500000002,
-    "mean_s": 0.0196274812,
-    "stddev_s": 0.0008594709114690915,
-    "runs": 10,
+    "stdout_tail": "src/middleware/basic-auth/index.ts\n     76:10  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *       console.log(`User ${username} authenticated`)\n         \u2502          ^^^^^^^^^^^^\n\nsrc/middleware/body-limit/index.ts\n     43:10  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *       console.log(`Got file sized: ${body['file'].size}`)\n         \u2502          ^^^^^^^^^^^^\n\nsrc/middleware/cache/index.ts\n      91:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(reason)\n         \u2502  ^^^^^^^^^^^^\n\nsrc/middleware/language/language.ts\n    253:11  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`Language detected from ${detectorName}: ${detectedLang}`)\n         \u2502  ^^^^^^^^^^^^\n\nsrc/middleware/request-id/request-id.ts\n      36:6  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *   console.log(c.get('requestId')) // Debug\n         \u2502      ^^^^^^^^^^^^\n\nsrc/router/common.case.test.ts\n      37:9  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`Skip: ${isSkip.reason}`)\n         \u2502  ^^^^^^^^^^^^\n\nsrc/utils/jwt/jwt.test.ts\n   1637:16  error  possible private key committed  secrets\n         \u2502  const pem = `----***********************\\n${encodeBase64(exported)}\\n-----END PRIVATE KEY-----`\n         \u2502               ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n   1870:23  error  possible private key committed  secrets\n         \u2502  const privateKey = `----***********************\\n${base64Key}\\n-----END PRIVATE KEY-----`\n         \u2502                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\u2717 3 errors and 72 warnings in 32 files \u00b7 12 fixable with --fix\nChecked 542 files in 30ms",
+    "stderr_tail": "",
+    "setup_error": "\u2502  console.log('\u274c Failed to parse result')",
+    "median_s": null,
     "repeat": {
      "exit": 1,
-     "status": "ok",
-     "probe_s": 0.01685486100000233,
-     "rss_mb": 32.82421875,
+     "status": "error",
+     "probe_s": 0.012557453999995971,
+     "rss_mb": 16.15625,
      "stderr": "",
-     "median_s": 0.0153885545,
-     "mean_s": 0.017502895700000003,
-     "stddev_s": 0.005610645306529863,
-     "runs": 10,
-     "prime_s": 0.033036787000000345
+     "stdout_tail": "src/middleware/basic-auth/index.ts\n     76:10  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *       console.log(`User ${username} authenticated`)\n         \u2502          ^^^^^^^^^^^^\n\nsrc/middleware/body-limit/index.ts\n     43:10  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *       console.log(`Got file sized: ${body['file'].size}`)\n         \u2502          ^^^^^^^^^^^^\n\nsrc/middleware/cache/index.ts\n      91:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(reason)\n         \u2502  ^^^^^^^^^^^^\n\nsrc/middleware/language/language.ts\n    253:11  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`Language detected from ${detectorName}: ${detectedLang}`)\n         \u2502  ^^^^^^^^^^^^\n\nsrc/middleware/request-id/request-id.ts\n      36:6  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *   console.log(c.get('requestId')) // Debug\n         \u2502      ^^^^^^^^^^^^\n\nsrc/router/common.case.test.ts\n      37:9  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`Skip: ${isSkip.reason}`)\n         \u2502  ^^^^^^^^^^^^\n\nsrc/utils/jwt/jwt.test.ts\n   1637:16  error  possible private key committed  secrets\n         \u2502  const pem = `----***********************\\n${encodeBase64(exported)}\\n-----END PRIVATE KEY-----`\n         \u2502               ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n   1870:23  error  possible private key committed  secrets\n         \u2502  const privateKey = `----***********************\\n${base64Key}\\n-----END PRIVATE KEY-----`\n         \u2502                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\u2717 3 errors and 72 warnings in 32 files \u00b7 12 fixable with --fix\nChecked 542 files in 6ms",
+     "stderr_tail": "",
+     "setup_error": "\u2502  console.log('\u274c Failed to parse result')",
+     "median_s": null,
+     "prime_s": 0.04142307400000078
     }
    }
   },
@@ -50,46 +50,54 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.24197192799999812,
-    "rss_mb": 58.3671875,
+    "probe_s": 0.23327899199999536,
+    "rss_mb": 46.18359375,
     "stderr": "",
-    "median_s": 0.09740263300000002,
-    "mean_s": 0.09892722240000001,
-    "stddev_s": 0.006365768511063532,
+    "stdout_tail": "would reformat src/utils/crypto.ts  +34 -30\nwould reformat src/utils/encode.test.ts  +44 -44\nwould reformat src/utils/encode.ts  +17 -15\nwould reformat src/utils/filepath.test.ts  +105 -57\nwould reformat src/utils/filepath.ts  +25 -25\nwould reformat src/utils/handler.ts  +4 -4\nwould reformat src/utils/headers.ts  +341 -341\nwould reformat src/utils/html.test.ts  +14 -14\nwould reformat src/utils/html.ts  +103 -88\nwould reformat src/utils/http-status.ts  +13 -10\nwould reformat src/utils/ipaddr.test.ts  +137 -111\nwould reformat src/utils/ipaddr.ts  +168 -156\nwould reformat src/utils/jwt/index.ts  +2 -2\nwould reformat src/utils/jwt/jwa.test.ts  +67 -63\nwould reformat src/utils/jwt/jwa.ts  +25 -25\nwould reformat src/utils/jwt/jws.ts  +154 -114\nwould reformat src/utils/jwt/jwt.test.ts  +1406 -1242\nwould reformat src/utils/jwt/jwt.ts  +160 -121\nwould reformat src/utils/jwt/types.ts  +51 -49\nwould reformat src/utils/jwt/utf8.ts  +2 -2\nwould reformat src/utils/mime.test.ts  +70 -66\nwould reformat src/utils/mime.ts  +72 -72\nwould reformat src/utils/mount.test.ts  +361 -313\nwould reformat src/utils/mount.ts  +63 -54\nwould reformat src/utils/stream.test.ts  +179 -161\nwould reformat src/utils/stream.ts  +36 -33\nwould reformat src/utils/types.test.ts  +271 -268\nwould reformat src/utils/types.ts  +54 -38\nwould reformat src/utils/url.test.ts  +449 -353\nwould reformat src/utils/url.ts  +156 -123\nwould reformat src/validator/index.ts  +3 -3\nwould reformat src/validator/utils.test.ts  +80 -68\nwould reformat src/validator/utils.ts  +15 -14\nwould reformat src/validator/validator.test.ts  +1134 -1107\nwould reformat src/validator/validator.ts  +100 -80\nwould reformat tsconfig.build.json  +2 -8\nwould reformat vite.config.ts  +272 -261\nwould reformat vitest.config.ts  +38 -28\n\u2717 452 files need formatting\nScanned 510 files in 210ms",
+    "stderr_tail": "",
+    "median_s": 0.13408034600000002,
+    "mean_s": 0.13462553500000002,
+    "stddev_s": 0.0011041778926788271,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.10149857799999751,
-     "rss_mb": 58.515625,
+     "probe_s": 0.14508990400000243,
+     "rss_mb": 46.234375,
      "stderr": "",
-     "median_s": 0.1012328435,
-     "mean_s": 0.10244573460000002,
-     "stddev_s": 0.0045759465923469675,
+     "stdout_tail": "would reformat src/utils/crypto.ts  +34 -30\nwould reformat src/utils/encode.test.ts  +44 -44\nwould reformat src/utils/encode.ts  +17 -15\nwould reformat src/utils/filepath.test.ts  +105 -57\nwould reformat src/utils/filepath.ts  +25 -25\nwould reformat src/utils/handler.ts  +4 -4\nwould reformat src/utils/headers.ts  +341 -341\nwould reformat src/utils/html.test.ts  +14 -14\nwould reformat src/utils/html.ts  +103 -88\nwould reformat src/utils/http-status.ts  +13 -10\nwould reformat src/utils/ipaddr.test.ts  +137 -111\nwould reformat src/utils/ipaddr.ts  +168 -156\nwould reformat src/utils/jwt/index.ts  +2 -2\nwould reformat src/utils/jwt/jwa.test.ts  +67 -63\nwould reformat src/utils/jwt/jwa.ts  +25 -25\nwould reformat src/utils/jwt/jws.ts  +154 -114\nwould reformat src/utils/jwt/jwt.test.ts  +1406 -1242\nwould reformat src/utils/jwt/jwt.ts  +160 -121\nwould reformat src/utils/jwt/types.ts  +51 -49\nwould reformat src/utils/jwt/utf8.ts  +2 -2\nwould reformat src/utils/mime.test.ts  +70 -66\nwould reformat src/utils/mime.ts  +72 -72\nwould reformat src/utils/mount.test.ts  +361 -313\nwould reformat src/utils/mount.ts  +63 -54\nwould reformat src/utils/stream.test.ts  +179 -161\nwould reformat src/utils/stream.ts  +36 -33\nwould reformat src/utils/types.test.ts  +271 -268\nwould reformat src/utils/types.ts  +54 -38\nwould reformat src/utils/url.test.ts  +449 -353\nwould reformat src/utils/url.ts  +156 -123\nwould reformat src/validator/index.ts  +3 -3\nwould reformat src/validator/utils.test.ts  +80 -68\nwould reformat src/validator/utils.ts  +15 -14\nwould reformat src/validator/validator.test.ts  +1134 -1107\nwould reformat src/validator/validator.ts  +100 -80\nwould reformat tsconfig.build.json  +2 -8\nwould reformat vite.config.ts  +272 -261\nwould reformat vitest.config.ts  +38 -28\n\u2717 452 files need formatting\nScanned 510 files in 120ms",
+     "stderr_tail": "",
+     "median_s": 0.138767768,
+     "mean_s": 0.1385459435,
+     "stddev_s": 0.0022243380298965507,
      "runs": 10,
-     "prime_s": 0.10440182199999981
+     "prime_s": 0.14248615500000028
     }
    },
    "prettier": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 5.753953246000002,
-    "rss_mb": 557.44921875,
+    "probe_s": 8.529946668000001,
+    "rss_mb": 544.9453125,
     "stderr": "\u001b[39m] src/validator/index.ts\n[\u001b[33mwarn\u001b[39m] src/validator/utils.test.ts\n[\u001b[33mwarn\u001b[39m] src/validator/utils.ts\n[\u001b[33mwarn\u001b[39m] src/validator/validator.test.ts\n[\u001b[33mwarn\u001b[39m] src/validator/validator.ts\n[\u001b[33mwarn\u001b[39m] tsconfig.build.json\n[\u001b[33mwarn\u001b[39m] vite.config.ts\n[\u001b[33mwarn\u001b[39m] vitest.config.ts\n[\u001b[33mwarn\u001b[39m] Code style issues found in 462 files. Run Prettier with --write to fix.\n",
-    "median_s": 5.841490484,
-    "mean_s": 5.8144449683333335,
-    "stddev_s": 0.06731654485239823,
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] src/utils/crypto.test.ts\n[warn] src/utils/crypto.ts\n[warn] src/utils/encode.test.ts\n[warn] src/utils/encode.ts\n[warn] src/utils/filepath.test.ts\n[warn] src/utils/filepath.ts\n[warn] src/utils/handler.ts\n[warn] src/utils/headers.ts\n[warn] src/utils/html.test.ts\n[warn] src/utils/html.ts\n[warn] src/utils/http-status.ts\n[warn] src/utils/ipaddr.test.ts\n[warn] src/utils/ipaddr.ts\n[warn] src/utils/jwt/index.ts\n[warn] src/utils/jwt/jwa.test.ts\n[warn] src/utils/jwt/jwa.ts\n[warn] src/utils/jwt/jws.ts\n[warn] src/utils/jwt/jwt.test.ts\n[warn] src/utils/jwt/jwt.ts\n[warn] src/utils/jwt/types.ts\n[warn] src/utils/jwt/utf8.ts\n[warn] src/utils/mime.test.ts\n[warn] src/utils/mime.ts\n[warn] src/utils/mount.test.ts\n[warn] src/utils/mount.ts\n[warn] src/utils/stream.test.ts\n[warn] src/utils/stream.ts\n[warn] src/utils/types.test.ts\n[warn] src/utils/types.ts\n[warn] src/utils/url.test.ts\n[warn] src/utils/url.ts\n[warn] src/validator/index.ts\n[warn] src/validator/utils.test.ts\n[warn] src/validator/utils.ts\n[warn] src/validator/validator.test.ts\n[warn] src/validator/validator.ts\n[warn] tsconfig.build.json\n[warn] vite.config.ts\n[warn] vitest.config.ts\n[warn] Code style issues found in 462 files. Run Prettier with --write to fix.",
+    "median_s": 7.918068949,
+    "mean_s": 7.889563947333333,
+    "stddev_s": 0.0695709136306831,
     "runs": 3
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.21256856000000113,
-    "rss_mb": 88.24609375,
-    "stderr": "son\"\u00b7}\n       11 \u2502 + \u2192 ]\n    12 12 \u2502   }\n    13 13 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 479.\nChecked 519 files in 131ms. No fixes applied.\nFound 499 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.19414693650000003,
-    "mean_s": 0.19401548110000003,
-    "stddev_s": 0.002210669905768259,
+    "probe_s": 0.32567698600000483,
+    "rss_mb": 87.015625,
+    "stderr": "son\"\u00b7}\n       11 \u2502 + \u2192 ]\n    12 12 \u2502   }\n    13 13 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 479.\nChecked 519 files in 219ms. No fixes applied.\nFound 499 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "  \n\ntsconfig.json format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n     1  1 \u2502   {\n     2    \u2502 - \u00b7\u00b7\"files\":\u00b7[],\n     3    \u2502 - \u00b7\u00b7\"references\":\u00b7[\n     4    \u2502 - \u00b7\u00b7\u00b7\u00b7{\u00b7\"path\":\u00b7\"./tsconfig.build.json\"\u00b7},\n     5    \u2502 - \u00b7\u00b7\u00b7\u00b7{\u00b7\"path\":\u00b7\"./tsconfig.spec.json\"\u00b7},\n     6    \u2502 - \u00b7\u00b7\u00b7\u00b7{\u00b7\"path\":\u00b7\"./perf-measures/type-check/scripts/tsconfig.json\"\u00b7},\n     7    \u2502 - \u00b7\u00b7\u00b7\u00b7{\u00b7\"path\":\u00b7\"./runtime-tests/bun/tsconfig.json\"\u00b7},\n     8    \u2502 - \u00b7\u00b7\u00b7\u00b7{\u00b7\"path\":\u00b7\"./runtime-tests/fastly/tsconfig.json\"\u00b7},\n     9    \u2502 - \u00b7\u00b7\u00b7\u00b7{\u00b7\"path\":\u00b7\"./runtime-tests/node/tsconfig.json\"\u00b7},\n    10    \u2502 - \u00b7\u00b7\u00b7\u00b7{\u00b7\"path\":\u00b7\"./runtime-tests/workerd/tsconfig.json\"\u00b7}\n    11    \u2502 - \u00b7\u00b7]\n        2 \u2502 + \u2192 \"files\":\u00b7[],\n        3 \u2502 + \u2192 \"references\":\u00b7[\n        4 \u2502 + \u2192 \u2192 {\u00b7\"path\":\u00b7\"./tsconfig.build.json\"\u00b7},\n        5 \u2502 + \u2192 \u2192 {\u00b7\"path\":\u00b7\"./tsconfig.spec.json\"\u00b7},\n        6 \u2502 + \u2192 \u2192 {\u00b7\"path\":\u00b7\"./perf-measures/type-check/scripts/tsconfig.json\"\u00b7},\n        7 \u2502 + \u2192 \u2192 {\u00b7\"path\":\u00b7\"./runtime-tests/bun/tsconfig.json\"\u00b7},\n        8 \u2502 + \u2192 \u2192 {\u00b7\"path\":\u00b7\"./runtime-tests/fastly/tsconfig.json\"\u00b7},\n        9 \u2502 + \u2192 \u2192 {\u00b7\"path\":\u00b7\"./runtime-tests/node/tsconfig.json\"\u00b7},\n       10 \u2502 + \u2192 \u2192 {\u00b7\"path\":\u00b7\"./runtime-tests/workerd/tsconfig.json\"\u00b7}\n       11 \u2502 + \u2192 ]\n    12 12 \u2502   }\n    13 13 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 479.\nChecked 519 files in 219ms. No fixes applied.\nFound 499 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.284136885,
+    "mean_s": 0.2846471676000001,
+    "stddev_s": 0.0036503716033506016,
     "runs": 10
    }
   },
@@ -97,46 +105,48 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.6275028820000017,
-    "rss_mb": 52.3515625,
+    "probe_s": 0.642478398999998,
+    "rss_mb": 38.90625,
     "stderr": "",
-    "median_s": 0.166787706,
-    "mean_s": 0.1677706746,
-    "stddev_s": 0.0030498045667750303,
+    "median_s": 0.18913121900000002,
+    "mean_s": 0.18929849920000003,
+    "stddev_s": 0.003880471379260858,
     "runs": 5,
     "repeat": {
      "exit": 0,
      "status": "ok",
-     "probe_s": 0.1664327270000001,
-     "rss_mb": 51.83984375,
+     "probe_s": 0.1901845199999883,
+     "rss_mb": 38.890625,
      "stderr": "",
-     "median_s": 0.164060496,
-     "mean_s": 0.16538648109999998,
-     "stddev_s": 0.005268096013134017,
+     "median_s": 0.1883871655,
+     "mean_s": 0.18922486119999998,
+     "stddev_s": 0.006592145848630169,
      "runs": 10,
-     "prime_s": 0.16425881000000686
+     "prime_s": 0.20145434799999862
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 4.644739643999998,
-    "rss_mb": 782.3203125,
+    "probe_s": 6.055031173999993,
+    "rss_mb": 781.609375,
     "stderr": "",
-    "median_s": 4.431397654,
-    "mean_s": 4.5343254544,
-    "stddev_s": 0.2416295587641095,
-    "runs": 5
+    "stdout_tail": "\n$RASP_EVAL_CACHE/repos/honojs__hono/src/validator/utils.ts\n  64:5  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n  69:7  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n\n$RASP_EVAL_CACHE/repos/honojs__hono/src/validator/validator.test.ts\n   38:13  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n   87:22  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n   95:22  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n  669:21  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n\n$RASP_EVAL_CACHE/repos/honojs__hono/src/validator/validator.ts\n  17:19  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n  33:64  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                    \n  33:72  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                    \n\n\u2716 449 problems (446 errors, 3 warnings)\n  0 errors and 3 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 5.825682591,
+    "mean_s": 5.831180465666667,
+    "stddev_s": 0.012331941975809372,
+    "runs": 3
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.06719848999999556,
-    "rss_mb": 126.58984375,
+    "probe_s": 0.08980313799999351,
+    "rss_mb": 128.84375,
     "stderr": "",
-    "median_s": 0.063533855,
-    "mean_s": 0.0628145822,
-    "stddev_s": 0.0025299287825050116,
+    "median_s": 0.092794349,
+    "mean_s": 0.095629092,
+    "stddev_s": 0.009932756159663072,
     "runs": 10
    }
   },
@@ -144,35 +154,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.07180595500000209,
-    "rss_mb": 39.19921875,
+    "probe_s": 0.1024911239999966,
+    "rss_mb": 29.16015625,
     "stderr": "",
-    "median_s": 0.06575931200000001,
-    "mean_s": 0.0658751987,
-    "stddev_s": 0.0008728193778105326,
+    "stdout_tail": "   567:165  error  `Ot` should be `To`, `Of`, `Or`, `Not`, `It`  typos\n         \u2502  'cookie_name=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtZXNzYWdlIjoiaGVsbG8gd29ybGQifQ.B54pAqIiLbu170t\n\nsrc/router/common.case.test.ts\n   1633:44  error  `ba` should be `by`, `be`  typos\n         \u2502  router.add('get', '/foo/:capture{ba(?:r|z)}', 'ok')\n         \u2502                                   ^^\n   1658:44  error  `ba` should be `by`, `be`  typos\n         \u2502  router.add('get', '/foo/:capture{ba(r|z)}', 'ok')\n         \u2502                                   ^^\n\nsrc/router/reg-exp-router/router.test.ts\n    173:46  error  `ba` should be `by`, `be`  typos\n         \u2502  router.add('GET', '/foo/:capture{ba(r|z)}', 'ok')\n         \u2502                                   ^^\n\nsrc/router/trie-router/node.test.ts\n    843:35  error  `ba` should be `by`, `be`  typos\n         \u2502  node.insert('get', '/:b/:a', 'ba')\n         \u2502                                ^^\n    848:34  error  `ba` should be `by`, `be`  typos\n         \u2502  expect(res[0][0]).toEqual('ba')\n         \u2502                             ^^\n\nsrc/utils/encode.test.ts\n     34:22  error  `fo` should be `of`, `for`, `do`, `go`, `to`  typos\n         \u2502  [str2UInt8Array('fo'), 'Zm8='],\n         \u2502                   ^^\n     43:22  error  `sur` should be `sure` (fixable)  typos\n         \u2502  [str2UInt8Array('sur'), 'c3Vy'],\n         \u2502                   ^^^\n     45:22  error  `leasure` should be `leisure` (fixable)  typos\n         \u2502  [str2UInt8Array('leasure.'), 'bGVhc3VyZS4='],\n         \u2502                   ^^^^^^^\n     47:22  error  `asure` should be `assure` (fixable)  typos\n         \u2502  [str2UInt8Array('asure.'), 'YXN1cmUu'],\n         \u2502                   ^^^^^\n\n\u2717 26 errors and 0 warnings in 11 files \u00b7 13 fixable with --fix\nChecked 542 files in 95ms",
+    "stderr_tail": "",
+    "median_s": 0.0979799945,
+    "mean_s": 0.09787408380000001,
+    "stddev_s": 0.0008048896815274054,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.029501842000001943,
-     "rss_mb": 36.26171875,
+     "probe_s": 0.03201942600000507,
+     "rss_mb": 22.01171875,
      "stderr": "",
-     "median_s": 0.0257199585,
-     "mean_s": 0.025736384499999997,
-     "stddev_s": 0.00045430169407595003,
+     "stdout_tail": "   567:165  error  `Ot` should be `To`, `Of`, `Or`, `Not`, `It`  typos\n         \u2502  'cookie_name=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtZXNzYWdlIjoiaGVsbG8gd29ybGQifQ.B54pAqIiLbu170t\n\nsrc/router/common.case.test.ts\n   1633:44  error  `ba` should be `by`, `be`  typos\n         \u2502  router.add('get', '/foo/:capture{ba(?:r|z)}', 'ok')\n         \u2502                                   ^^\n   1658:44  error  `ba` should be `by`, `be`  typos\n         \u2502  router.add('get', '/foo/:capture{ba(r|z)}', 'ok')\n         \u2502                                   ^^\n\nsrc/router/reg-exp-router/router.test.ts\n    173:46  error  `ba` should be `by`, `be`  typos\n         \u2502  router.add('GET', '/foo/:capture{ba(r|z)}', 'ok')\n         \u2502                                   ^^\n\nsrc/router/trie-router/node.test.ts\n    843:35  error  `ba` should be `by`, `be`  typos\n         \u2502  node.insert('get', '/:b/:a', 'ba')\n         \u2502                                ^^\n    848:34  error  `ba` should be `by`, `be`  typos\n         \u2502  expect(res[0][0]).toEqual('ba')\n         \u2502                             ^^\n\nsrc/utils/encode.test.ts\n     34:22  error  `fo` should be `of`, `for`, `do`, `go`, `to`  typos\n         \u2502  [str2UInt8Array('fo'), 'Zm8='],\n         \u2502                   ^^\n     43:22  error  `sur` should be `sure` (fixable)  typos\n         \u2502  [str2UInt8Array('sur'), 'c3Vy'],\n         \u2502                   ^^^\n     45:22  error  `leasure` should be `leisure` (fixable)  typos\n         \u2502  [str2UInt8Array('leasure.'), 'bGVhc3VyZS4='],\n         \u2502                   ^^^^^^^\n     47:22  error  `asure` should be `assure` (fixable)  typos\n         \u2502  [str2UInt8Array('asure.'), 'YXN1cmUu'],\n         \u2502                   ^^^^^\n\n\u2717 26 errors and 0 warnings in 11 files \u00b7 13 fixable with --fix\nChecked 542 files in 25ms",
+     "stderr_tail": "",
+     "median_s": 0.0281641975,
+     "mean_s": 0.028117029800000005,
+     "stddev_s": 0.0005094044523281414,
      "runs": 10,
-     "prime_s": 0.0798355120000025
+     "prime_s": 0.10920868099999836
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.0676578699999908,
-    "rss_mb": 20.08984375,
+    "probe_s": 0.10514317399999129,
+    "rss_mb": 20.0859375,
     "stderr": "",
-    "median_s": 0.0640887915,
-    "mean_s": 0.06405530570000001,
-    "stddev_s": 0.0005442494358555845,
+    "stdout_tail": "error: `sur` should be `sure`\n   \u256d\u25b8 ./src/utils/encode.test.ts:43:22\n   \u2502\n43 \u2502     [str2UInt8Array('sur'), 'c3Vy'],\n   \u2570\u2574                     \u2501\u2501\u2501\nerror: `leasure` should be `leisure`\n   \u256d\u25b8 ./src/utils/encode.test.ts:45:22\n   \u2502\n45 \u2502     [str2UInt8Array('leasure.'), 'bGVhc3VyZS4='],\n   \u2570\u2574                     \u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `asure` should be `assure`\n   \u256d\u25b8 ./src/utils/encode.test.ts:47:22\n   \u2502\n47 \u2502     [str2UInt8Array('asure.'), 'YXN1cmUu'],\n   \u2570\u2574                     \u2501\u2501\u2501\u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./src/router/reg-exp-router/router.test.ts:173:46\n    \u2502\n173 \u2502             router.add('GET', '/foo/:capture{ba(r|z)}', 'ok')\n    \u2570\u2574                                             \u2501\u2501\nerror: `ba` should be `by`, `be`\n     \u256d\u25b8 ./src/router/common.case.test.ts:1633:44\n     \u2502\n1633 \u2502           router.add('get', '/foo/:capture{ba(?:r|z)}', 'ok')\n     \u2570\u2574                                           \u2501\u2501\nerror: `ba` should be `by`, `be`\n     \u256d\u25b8 ./src/router/common.case.test.ts:1658:44\n     \u2502\n1658 \u2502           router.add('get', '/foo/:capture{ba(r|z)}', 'ok')\n     \u2570\u2574                                           \u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./src/router/trie-router/node.test.ts:843:35\n    \u2502\n843 \u2502     node.insert('get', '/:b/:a', 'ba')\n    \u2570\u2574                                  \u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./src/router/trie-router/node.test.ts:848:34\n    \u2502\n848 \u2502       expect(res[0][0]).toEqual('ba')\n    \u2570\u2574                                 \u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.1009607745,
+    "mean_s": 0.10133602850000001,
+    "stddev_s": 0.000866334903344898,
     "runs": 10
    }
   },
@@ -180,23 +196,27 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.014256606000003558,
-    "rss_mb": 25.19921875,
+    "probe_s": 0.010742502999988801,
+    "rss_mb": 11.6953125,
     "stderr": "",
-    "median_s": 0.010298633000000001,
-    "mean_s": 0.0104627634,
-    "stddev_s": 0.0005010608550388531,
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "median_s": 0.007131186000000001,
+    "mean_s": 0.0071875669,
+    "stddev_s": 0.0005863622777037058,
     "runs": 10
    },
    "rg": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.009904665999997064,
+    "probe_s": 0.011363485000003948,
     "rss_mb": 5.6953125,
     "stderr": "",
-    "median_s": 0.006873240000000001,
-    "mean_s": 0.006964734700000001,
-    "stddev_s": 0.0008298353940824715,
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "median_s": 0.007377055,
+    "mean_s": 0.0072018902,
+    "stddev_s": 0.0004323751105311734,
     "runs": 10
    }
   },
@@ -204,23 +224,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.016924514999999474,
-    "rss_mb": 27.796875,
+    "probe_s": 0.010457049000009988,
+    "rss_mb": 13.48046875,
     "stderr": "",
-    "median_s": 0.010973141,
-    "mean_s": 0.013607983000000004,
-    "stddev_s": 0.005587078588910089,
+    "median_s": 0.0066283175,
+    "mean_s": 0.006726114900000001,
+    "stddev_s": 0.0004105322233573956,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.009080496999999355,
+    "probe_s": 0.00964813800000286,
     "rss_mb": 5.3203125,
     "stderr": "",
-    "median_s": 0.005336182,
-    "mean_s": 0.005303862500000001,
-    "stddev_s": 0.00011041049518677519,
+    "median_s": 0.006045199500000001,
+    "mean_s": 0.006144222100000001,
+    "stddev_s": 0.000313048836686848,
     "runs": 10
    }
   },
@@ -228,26 +248,149 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01728075100000126,
-    "rss_mb": 30.69921875,
+    "probe_s": 0.015106068999998001,
+    "rss_mb": 16.91015625,
     "stderr": "",
-    "median_s": 0.013880515500000001,
-    "mean_s": 0.013868280200000003,
-    "stddev_s": 0.0004957458515466708,
+    "median_s": 0.011157089000000002,
+    "mean_s": 0.0112316623,
+    "stddev_s": 0.00029236596396679527,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02025006300000598,
-    "rss_mb": 7.26171875,
+    "probe_s": 0.027441472000006684,
+    "rss_mb": 7.30859375,
     "stderr": "",
-    "median_s": 0.0164957155,
-    "mean_s": 0.0164835511,
-    "stddev_s": 0.00015499043167918418,
+    "median_s": 0.023566169,
+    "mean_s": 0.023634235300000004,
+    "stddev_s": 0.00018993430276577846,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.1393573229999987,
+    "rss_mb": 44.84375,
+    "stderr": "",
+    "stdout_tail": "would reformat src/utils/crypto.ts  +34 -30\nwould reformat src/utils/encode.test.ts  +44 -44\nwould reformat src/utils/encode.ts  +17 -15\nwould reformat src/utils/filepath.test.ts  +105 -57\nwould reformat src/utils/filepath.ts  +25 -25\nwould reformat src/utils/handler.ts  +4 -4\nwould reformat src/utils/headers.ts  +341 -341\nwould reformat src/utils/html.test.ts  +14 -14\nwould reformat src/utils/html.ts  +103 -88\nwould reformat src/utils/http-status.ts  +13 -10\nwould reformat src/utils/ipaddr.test.ts  +137 -111\nwould reformat src/utils/ipaddr.ts  +168 -156\nwould reformat src/utils/jwt/index.ts  +2 -2\nwould reformat src/utils/jwt/jwa.test.ts  +67 -63\nwould reformat src/utils/jwt/jwa.ts  +25 -25\nwould reformat src/utils/jwt/jws.ts  +154 -114\nwould reformat src/utils/jwt/jwt.test.ts  +1406 -1242\nwould reformat src/utils/jwt/jwt.ts  +160 -121\nwould reformat src/utils/jwt/types.ts  +51 -49\nwould reformat src/utils/jwt/utf8.ts  +2 -2\nwould reformat src/utils/mime.test.ts  +70 -66\nwould reformat src/utils/mime.ts  +72 -72\nwould reformat src/utils/mount.test.ts  +361 -313\nwould reformat src/utils/mount.ts  +63 -54\nwould reformat src/utils/stream.test.ts  +179 -161\nwould reformat src/utils/stream.ts  +36 -33\nwould reformat src/utils/types.test.ts  +271 -268\nwould reformat src/utils/types.ts  +54 -38\nwould reformat src/utils/url.test.ts  +449 -353\nwould reformat src/utils/url.ts  +156 -123\nwould reformat src/validator/index.ts  +3 -3\nwould reformat src/validator/utils.test.ts  +80 -68\nwould reformat src/validator/utils.ts  +15 -14\nwould reformat src/validator/validator.test.ts  +1134 -1107\nwould reformat src/validator/validator.ts  +100 -80\nwould reformat tsconfig.build.json  +2 -8\nwould reformat vite.config.ts  +272 -261\nwould reformat vitest.config.ts  +38 -28\n\u2717 461 files need formatting\nScanned 523 files in 112ms",
+    "stderr_tail": "",
+    "median_s": 0.134456758,
+    "mean_s": 0.1343151153,
+    "stddev_s": 0.0016068915298687763,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 8.143970145999987,
+    "rss_mb": 486.99609375,
+    "stderr": "\u001b[39m] src/validator/index.ts\n[\u001b[33mwarn\u001b[39m] src/validator/utils.test.ts\n[\u001b[33mwarn\u001b[39m] src/validator/utils.ts\n[\u001b[33mwarn\u001b[39m] src/validator/validator.test.ts\n[\u001b[33mwarn\u001b[39m] src/validator/validator.ts\n[\u001b[33mwarn\u001b[39m] tsconfig.build.json\n[\u001b[33mwarn\u001b[39m] vite.config.ts\n[\u001b[33mwarn\u001b[39m] vitest.config.ts\n[\u001b[33mwarn\u001b[39m] Code style issues found in 462 files. Run Prettier with --write to fix.\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] src/utils/crypto.test.ts\n[warn] src/utils/crypto.ts\n[warn] src/utils/encode.test.ts\n[warn] src/utils/encode.ts\n[warn] src/utils/filepath.test.ts\n[warn] src/utils/filepath.ts\n[warn] src/utils/handler.ts\n[warn] src/utils/headers.ts\n[warn] src/utils/html.test.ts\n[warn] src/utils/html.ts\n[warn] src/utils/http-status.ts\n[warn] src/utils/ipaddr.test.ts\n[warn] src/utils/ipaddr.ts\n[warn] src/utils/jwt/index.ts\n[warn] src/utils/jwt/jwa.test.ts\n[warn] src/utils/jwt/jwa.ts\n[warn] src/utils/jwt/jws.ts\n[warn] src/utils/jwt/jwt.test.ts\n[warn] src/utils/jwt/jwt.ts\n[warn] src/utils/jwt/types.ts\n[warn] src/utils/jwt/utf8.ts\n[warn] src/utils/mime.test.ts\n[warn] src/utils/mime.ts\n[warn] src/utils/mount.test.ts\n[warn] src/utils/mount.ts\n[warn] src/utils/stream.test.ts\n[warn] src/utils/stream.ts\n[warn] src/utils/types.test.ts\n[warn] src/utils/types.ts\n[warn] src/utils/url.test.ts\n[warn] src/utils/url.ts\n[warn] src/validator/index.ts\n[warn] src/validator/utils.test.ts\n[warn] src/validator/utils.ts\n[warn] src/validator/validator.test.ts\n[warn] src/validator/validator.ts\n[warn] tsconfig.build.json\n[warn] vite.config.ts\n[warn] vitest.config.ts\n[warn] Code style issues found in 462 files. Run Prettier with --write to fix.",
+    "median_s": 8.052621775,
+    "mean_s": 8.068104719666666,
+    "stddev_s": 0.050562082752021606,
+    "runs": 3
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.13600769600000717,
+    "rss_mb": 45.140625,
+    "stderr": "",
+    "stdout_tail": "would reformat src/utils/crypto.ts  +34 -30\nwould reformat src/utils/encode.test.ts  +44 -44\nwould reformat src/utils/encode.ts  +17 -15\nwould reformat src/utils/filepath.test.ts  +105 -57\nwould reformat src/utils/filepath.ts  +25 -25\nwould reformat src/utils/handler.ts  +4 -4\nwould reformat src/utils/headers.ts  +341 -341\nwould reformat src/utils/html.test.ts  +14 -14\nwould reformat src/utils/html.ts  +103 -88\nwould reformat src/utils/http-status.ts  +13 -10\nwould reformat src/utils/ipaddr.test.ts  +137 -111\nwould reformat src/utils/ipaddr.ts  +168 -156\nwould reformat src/utils/jwt/index.ts  +2 -2\nwould reformat src/utils/jwt/jwa.test.ts  +67 -63\nwould reformat src/utils/jwt/jwa.ts  +25 -25\nwould reformat src/utils/jwt/jws.ts  +154 -114\nwould reformat src/utils/jwt/jwt.test.ts  +1406 -1242\nwould reformat src/utils/jwt/jwt.ts  +160 -121\nwould reformat src/utils/jwt/types.ts  +51 -49\nwould reformat src/utils/jwt/utf8.ts  +2 -2\nwould reformat src/utils/mime.test.ts  +70 -66\nwould reformat src/utils/mime.ts  +72 -72\nwould reformat src/utils/mount.test.ts  +361 -313\nwould reformat src/utils/mount.ts  +63 -54\nwould reformat src/utils/stream.test.ts  +179 -161\nwould reformat src/utils/stream.ts  +36 -33\nwould reformat src/utils/types.test.ts  +271 -268\nwould reformat src/utils/types.ts  +54 -38\nwould reformat src/utils/url.test.ts  +449 -353\nwould reformat src/utils/url.ts  +156 -123\nwould reformat src/validator/index.ts  +3 -3\nwould reformat src/validator/utils.test.ts  +80 -68\nwould reformat src/validator/utils.ts  +15 -14\nwould reformat src/validator/validator.test.ts  +1134 -1107\nwould reformat src/validator/validator.ts  +100 -80\nwould reformat tsconfig.build.json  +2 -8\nwould reformat vite.config.ts  +272 -261\nwould reformat vitest.config.ts  +38 -28\n\u2717 461 files need formatting\nScanned 519 files in 111ms",
+    "stderr_tail": "",
+    "median_s": 0.13314897450000002,
+    "mean_s": 0.1332551668,
+    "stddev_s": 0.0010263848057796344,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.29279811300000347,
+    "rss_mb": 81.71875,
+    "stderr": "\u00b7\"react-jsx\"\n      4 \u2502 + \u2192 }\n    5 5 \u2502   }\n    6 6 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 479.\nChecked 519 files in 219ms. No fixes applied.\nFound 499 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "\n  \u00d7 Formatter would have printed the following content:\n  \n    1 1 \u2502   {\n    2   \u2502 - \u00b7\u00b7\"devDependencies\":\u00b7{\n    3   \u2502 - \u00b7\u00b7\u00b7\u00b7\"@types/node\":\u00b7\"^26.1.1\",\n    4   \u2502 - \u00b7\u00b7\u00b7\u00b7\"mitata\":\u00b7\"^1.0.34\"\n    5   \u2502 - \u00b7\u00b7}\n      2 \u2502 + \u2192 \"devDependencies\":\u00b7{\n      3 \u2502 + \u2192 \u2192 \"@types/node\":\u00b7\"^26.1.1\",\n      4 \u2502 + \u2192 \u2192 \"mitata\":\u00b7\"^1.0.34\"\n      5 \u2502 + \u2192 }\n    6 6 \u2502   }\n    7 7 \u2502   \n  \n\nbenchmarks/jsx/src/react-jsx/tsconfig.json format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    1 1 \u2502   {\n    2   \u2502 - \u00b7\u00b7\"compilerOptions\":\u00b7{\n    3   \u2502 - \u00b7\u00b7\u00b7\u00b7\"jsx\":\u00b7\"react-jsx\"\n    4   \u2502 - \u00b7\u00b7}\n      2 \u2502 + \u2192 \"compilerOptions\":\u00b7{\n      3 \u2502 + \u2192 \u2192 \"jsx\":\u00b7\"react-jsx\"\n      4 \u2502 + \u2192 }\n    5 5 \u2502   }\n    6 6 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 479.\nChecked 519 files in 219ms. No fixes applied.\nFound 499 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.27693475300000003,
+    "mean_s": 0.2773279834,
+    "stddev_s": 0.0022985504296244427,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07886339099999873,
+    "rss_mb": 37.9765625,
+    "stderr": "",
+    "median_s": 0.072435728,
+    "mean_s": 0.0724399395,
+    "stddev_s": 0.0016859566405398065,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 5.7483930769999745,
+    "rss_mb": 756.18359375,
+    "stderr": "",
+    "stdout_tail": "\n$RASP_EVAL_CACHE/repos/honojs__hono/src/validator/utils.ts\n  64:5  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n  69:7  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n\n$RASP_EVAL_CACHE/repos/honojs__hono/src/validator/validator.test.ts\n   38:13  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n   87:22  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n   95:22  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n  669:21  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n\n$RASP_EVAL_CACHE/repos/honojs__hono/src/validator/validator.ts\n  17:19  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n  33:64  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                    \n  33:72  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                    \n\n\u2716 449 problems (446 errors, 3 warnings)\n  0 errors and 3 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 5.900409279,
+    "mean_s": 5.891986716999999,
+    "stddev_s": 0.09353249681810538,
+    "runs": 3
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07723776699998552,
+    "rss_mb": 37.78515625,
+    "stderr": "",
+    "median_s": 0.0730541705,
+    "mean_s": 0.0733341103,
+    "stddev_s": 0.0016100239385120974,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09300434599998653,
+    "rss_mb": 126.875,
+    "stderr": "",
+    "median_s": 0.094512073,
+    "mean_s": 0.09531558470000001,
+    "stddev_s": 0.003132031319107812,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 525,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 519,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 418,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 428,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

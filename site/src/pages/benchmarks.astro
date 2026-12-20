@@ -23,27 +23,27 @@ import {
 const repo = "https://github.com/pulkitxm/rasp";
 const run = environment.run;
 const ms = (value: number) => `${Math.round(value * 1000)} ms`;
+const fine = (value: number) => `${(value * 1000).toFixed(1)} ms`;
 const startup = environment.startup_s;
 
 const notesByVersion: Record<string, Record<string, string>> = {
-  "rasp 0.1.3": {
+  "rasp 0.1.4": {
     claims:
-      "Each comparison below says why rasp was slower on the repos where it was, checked against that repo's raw results. The next run, on the next release, compares the same files for every tool.",
-    grep: "In 0.1.3 the rasp binary paid this startup cost on every run; #175 removed it after this run, so the next run will show it.",
-    prettier:
-      "Why rasp was slower on 16 repos. On 5 (immich, react, nodejs.org, shadcn-ui, typeorm) prettier stopped at once because the repo's config names a prettier plugin that was not installed, so it checked no files, yet its time was counted. On 6, Kotlin took most of rasp's time: 0.1.3 started one ktlint JVM per Kotlin file, about 0.8 s each. coil's 506 Kotlin files took 400 s, and 20 s with #196; at that rate Kotlin alone is two thirds or more of rasp's time on bloc, flutter/samples, mattermost-mobile, retrofit and reanimated. On the other 5 (AppFlowy, helix, bat, RxSwift, caddy), 84% or more of the files are in languages prettier does not format, mostly Dart, Rust, Scheme, Swift and Go, and rasp formats those it supports; caddy is about even (0.98x).",
+      "This is the first run where every comparison gives rasp the same files as the tool it is compared with, taken from that tool's own list, so rasp no longer formats or lints files the other tool skips.",
     eslint:
-      "Why rasp was slower on 10 repos. ESLint lints only JavaScript and TypeScript, while rasp lint lints every language in the repo. On 7 of the 10 (pydantic, bloc, flutter/samples, coil, retrofit, RxSwift, fastapi), JavaScript and TypeScript are under 5% of the files. On react-native and reanimated they are 35% and 53%, next to 1,061 and 65 Kotlin files and native code. The last, facebook/react, is the closest: 21.4 s against 18.0 s.",
+      "The 2 repos left out where rasp failed, TanStack/query and vitejs/vite, configure oxlint with an oxlint.config.ts, which rasp 0.1.4 could not load; #204 added that after this release.",
     black:
-      "The one slower repo, vercel/next.js, has 2 Python files, and both tools took 0.34 s.",
-    flake8:
-      "Why rasp was slower on 4 repos. Each has a single Python file, yet rasp took 0.9 to 34 s on it: in 0.1.3 a lint flag without a value swallowed the file names after it, so rasp lint linted the whole repository. #165 fixed this after the run; on kotlinx.coroutines the same file now takes 0.012 s instead of 34 s (run 50615209157).",
+      "On django/django, rasp formats Python with ruff, and ruff format failed on the same files, so that repo is left out for rasp.",
+    grep: "That is down from 5.0 ms in 0.1.3 (#175).",
+    biome:
+      "The top of the range, sharkdp/bat, is Biome's own time: it took 31 s on that repo's 156 files, as it took 26 s in the 0.1.3 run.",
+    ci: "On AppFlowy, helix, immich, localsend, next.js and turborepo, rasp fmt let rustup download the Rust toolchain each repo pins during the run, so rasp's times there include that download; #217 makes rasp fmt use a toolchain that is already installed instead.",
   },
 };
 const versionNote = notesByVersion[environment.rasp];
 
 const slowerNotes = Object.fromEntries(
-  ["prettier", "eslint", "black", "flake8"]
+  ["eslint", "black"]
     .filter((id) => versionNote?.[id])
     .map((id) => [id, () => versionNote[id]]),
 );
@@ -51,6 +51,7 @@ const slowerNotes = Object.fromEntries(
 const reasons: Record<string, (row: Comparison) => string> = {
   ...slowerNotes,
   biome: (row) => {
+    if (row.slower === 0) return versionNote?.biome ?? "";
     const stopped = row.points.filter(
       (point) => point.speedup < 1 && point.raspStatus === "partial",
     ).length;
@@ -61,13 +62,11 @@ const reasons: Record<string, (row: Comparison) => string> = {
   "ruff-check": (row) =>
     `rasp runs ruff ${environment.versions.ruff} itself, so on the same files it adds a fixed cost of about ${ms(row.medianExtraSeconds)} at the median.`,
   oxlint: (row) =>
-    row.scope
-      ? `rasp runs oxlint's rules itself; ${row.scope} it takes a median ${ms(Math.abs(row.medianExtraSeconds))} ${row.medianExtraSeconds >= 0 ? "more" : "less"}.`
-      : `rasp runs oxlint's rules itself, but over the whole repository it also lints every other language it supports, which oxlint does not: a median ${ms(row.medianExtraSeconds)} more.`,
+    `rasp runs oxlint's rules itself; ${row.scope} it takes a median ${ms(Math.abs(row.medianExtraSeconds))} ${row.medianExtraSeconds >= 0 ? "more" : "less"}.`,
   ripgrep: (row) =>
-    `rasp grep searches with ripgrep's own crates; the gap of a median ${ms(row.medianExtraSeconds)} is startup: rasp starts in ${ms(startup.rasp)}, ripgrep in ${ms(startup.rg)}. ${versionNote?.grep ?? ""}`,
+    `rasp grep searches with ripgrep's own crates and takes a median ${fine(row.medianExtraSeconds)} more per run; rasp starts in ${fine(startup.rasp)}, ripgrep in ${fine(startup.rg)}. ${versionNote?.grep ?? ""}`,
   fd: (row) =>
-    `rasp files walks with the same ignore crate as fd; the gap of a median ${ms(row.medianExtraSeconds)} is startup: rasp starts in ${ms(startup.rasp)}, fd in ${ms(startup.fd)}. ${versionNote?.grep ?? ""}`,
+    `rasp files walks with the same ignore crate as fd and takes a median ${fine(row.medianExtraSeconds)} more per run; rasp starts in ${fine(startup.rasp)}, fd in ${fine(startup.fd)}. ${versionNote?.grep ?? ""}`,
   typos: (row) =>
     `rasp spell runs the typos engine itself, so it checks the same way and ends up about even (${times(row.median)} at the median).`,
   tokei: (row) =>
@@ -175,10 +174,11 @@ python3 eval/run.py report --results local/repos --local swr.md`;
           once. Each time is the median of its runs.
         </li>
         <li>
-          <strong>Python.</strong> ruff format, Black, ruff check and Flake8 are
-          compared on the same files: the <code>.py</code> and <code>.pyi</code>{" "}
-          files <code>ruff check --show-files</code> lists, passed to every
-          tool.
+          <strong>Same files.</strong> Each comparison passes rasp the files the
+          other tool works on, from that tool's own list: the files prettier
+          checks, Biome formats, ESLint or oxlint lints, and for ruff format,
+          Black, ruff check and Flake8 the <code>.py</code> and{" "}
+          <code>.pyi</code> files <code>ruff check --show-files</code> lists.
         </li>
         <li>
           <strong>Median speedup.</strong> For each repository, the other tool's
@@ -289,7 +289,7 @@ python3 eval/run.py report --results local/repos --local swr.md`;
                   <span class="median">{times(row.median)}</span>
                 </h4>
                 <p id={`${row.id}-text`}>{describe(row)}</p>
-                {reasons[row.id] && (
+                {reasons[row.id]?.(row) && (
                   <p class="reason">{reasons[row.id](row)}</p>
                 )}
               </figcaption>
@@ -399,6 +399,7 @@ python3 eval/run.py report --results local/repos --local swr.md`;
         ruff, typos) and {seconds(ci.rasp.median_cold_s)} with rasp, cold, over
         the {ci.rasp.repos} repositories where every setup completed.
       </p>
+      {versionNote?.ci && <p class="claims-note">{versionNote.ci}</p>}
       <div
         class="bars"
         role="img"

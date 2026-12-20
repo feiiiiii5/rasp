@@ -27,24 +27,24 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.029732556999995552,
-    "rss_mb": 31.76171875,
+    "probe_s": 0.02851565599999617,
+    "rss_mb": 18.09765625,
     "stderr": "",
-    "median_s": 0.016861061500000003,
-    "mean_s": 0.017077995,
-    "stddev_s": 0.000731115375393879,
+    "median_s": 0.0142200875,
+    "mean_s": 0.0142898185,
+    "stddev_s": 0.00028928652570121187,
     "runs": 10,
     "repeat": {
      "exit": 0,
      "status": "ok",
-     "probe_s": 0.01908210799999921,
-     "rss_mb": 29.76171875,
+     "probe_s": 0.012283639000003177,
+     "rss_mb": 14.84375,
      "stderr": "",
-     "median_s": 0.013544855000000001,
-     "mean_s": 0.0137663645,
-     "stddev_s": 0.0006300878270210081,
+     "median_s": 0.007561624000000001,
+     "mean_s": 0.007655918799999999,
+     "stddev_s": 0.00036513078458966794,
      "runs": 10,
-     "prime_s": 0.028876338000003443
+     "prime_s": 0.026075243000008186
     }
    }
   },
@@ -52,43 +52,51 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.07063393300000342,
-    "rss_mb": 47.13671875,
+    "probe_s": 0.06346316400001228,
+    "rss_mb": 35.16015625,
     "stderr": "",
-    "median_s": 0.063285227,
-    "mean_s": 0.06341255900000001,
-    "stddev_s": 0.001004745161661846,
+    "stdout_tail": "would reformat test/req.ips.js  +39 -41\nwould reformat test/req.is.js  +200 -203\nwould reformat test/req.path.js  +12 -12\nwould reformat test/req.protocol.js  +53 -59\nwould reformat test/req.query.js  +40 -42\nwould reformat test/req.range.js  +69 -69\nwould reformat test/req.route.js  +17 -17\nwould reformat test/req.secure.js  +58 -60\nwould reformat test/req.signedCookies.js  +23 -24\nwould reformat test/req.stale.js  +24 -29\nwould reformat test/req.subdomains.js  +86 -97\nwould reformat test/req.xhr.js  +30 -32\nwould reformat test/res.append.js  +97 -82\nwould reformat test/res.attachment.js  +77 -71\nwould reformat test/res.clearCookie.js  +49 -37\nwould reformat test/res.cookie.js  +181 -174\nwould reformat test/res.download.js  +317 -318\nwould reformat test/res.format.js  +176 -151\nwould reformat test/res.get.js  +12 -14\nwould reformat test/res.json.js  +107 -111\nwould reformat test/res.jsonp.js  +230 -228\nwould reformat test/res.links.js  +41 -29\nwould reformat test/res.locals.js  +19 -23\nwould reformat test/res.location.js  +168 -171\nwould reformat test/res.redirect.js  +161 -129\nwould reformat test/res.render.js  +193 -229\nwould reformat test/res.send.js  +359 -382\nwould reformat test/res.sendFile.js  +681 -686\nwould reformat test/res.sendStatus.js  +22 -26\nwould reformat test/res.set.js  +72 -70\nwould reformat test/res.status.js  +72 -92\nwould reformat test/res.type.js  +63 -66\nwould reformat test/res.vary.js  +45 -48\nwould reformat test/support/env.js  +2 -3\nwould reformat test/support/tmpl.js  +4 -4\nwould reformat test/support/utils.js  +26 -24\nwould reformat test/utils.js  +94 -69\nwould reformat test/view.js  +9 -9\n\u2717 159 files need formatting\nScanned 166 files in 42ms",
+    "stderr_tail": "",
+    "median_s": 0.058845657,
+    "mean_s": 0.059041114900000004,
+    "stddev_s": 0.000990991637820023,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.06999604299999618,
-     "rss_mb": 48.12109375,
+     "probe_s": 0.06426015900001403,
+     "rss_mb": 36.01171875,
      "stderr": "",
-     "median_s": 0.064556344,
-     "mean_s": 0.06488285660000001,
-     "stddev_s": 0.0010375317061559765,
+     "stdout_tail": "would reformat test/req.ips.js  +39 -41\nwould reformat test/req.is.js  +200 -203\nwould reformat test/req.path.js  +12 -12\nwould reformat test/req.protocol.js  +53 -59\nwould reformat test/req.query.js  +40 -42\nwould reformat test/req.range.js  +69 -69\nwould reformat test/req.route.js  +17 -17\nwould reformat test/req.secure.js  +58 -60\nwould reformat test/req.signedCookies.js  +23 -24\nwould reformat test/req.stale.js  +24 -29\nwould reformat test/req.subdomains.js  +86 -97\nwould reformat test/req.xhr.js  +30 -32\nwould reformat test/res.append.js  +97 -82\nwould reformat test/res.attachment.js  +77 -71\nwould reformat test/res.clearCookie.js  +49 -37\nwould reformat test/res.cookie.js  +181 -174\nwould reformat test/res.download.js  +317 -318\nwould reformat test/res.format.js  +176 -151\nwould reformat test/res.get.js  +12 -14\nwould reformat test/res.json.js  +107 -111\nwould reformat test/res.jsonp.js  +230 -228\nwould reformat test/res.links.js  +41 -29\nwould reformat test/res.locals.js  +19 -23\nwould reformat test/res.location.js  +168 -171\nwould reformat test/res.redirect.js  +161 -129\nwould reformat test/res.render.js  +193 -229\nwould reformat test/res.send.js  +359 -382\nwould reformat test/res.sendFile.js  +681 -686\nwould reformat test/res.sendStatus.js  +22 -26\nwould reformat test/res.set.js  +72 -70\nwould reformat test/res.status.js  +72 -92\nwould reformat test/res.type.js  +63 -66\nwould reformat test/res.vary.js  +45 -48\nwould reformat test/support/env.js  +2 -3\nwould reformat test/support/tmpl.js  +4 -4\nwould reformat test/support/utils.js  +26 -24\nwould reformat test/utils.js  +94 -69\nwould reformat test/view.js  +9 -9\n\u2717 159 files need formatting\nScanned 166 files in 43ms",
+     "stderr_tail": "",
+     "median_s": 0.0596038275,
+     "mean_s": 0.059960086700000005,
+     "stddev_s": 0.0013670210271116325,
      "runs": 10,
-     "prime_s": 0.06952924600000188
+     "prime_s": 0.06339941399997429
     }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 2.6500825570000046,
-    "rss_mb": 342.8203125,
+    "probe_s": 2.70956791399999,
+    "rss_mb": 334.75390625,
     "stderr": "] test/res.sendStatus.js\n[\u001b[33mwarn\u001b[39m] test/res.set.js\n[\u001b[33mwarn\u001b[39m] test/res.status.js\n[\u001b[33mwarn\u001b[39m] test/res.type.js\n[\u001b[33mwarn\u001b[39m] test/res.vary.js\n[\u001b[33mwarn\u001b[39m] test/Route.js\n[\u001b[33mwarn\u001b[39m] test/Router.js\n[\u001b[33mwarn\u001b[39m] test/support/env.js\n[\u001b[33mwarn\u001b[39m] test/support/tmpl.js\n[\u001b[33mwarn\u001b[39m] test/support/utils.js\n[\u001b[33mwarn\u001b[39m] test/utils.js\n[\u001b[33mwarn\u001b[39m] test/view.js\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in the above file.",
+    "stderr_tail": "[warn] test/req.ips.js\n[warn] test/req.is.js\n[warn] test/req.path.js\n[warn] test/req.protocol.js\n[warn] test/req.query.js\n[warn] test/req.range.js\n[warn] test/req.route.js\n[warn] test/req.secure.js\n[warn] test/req.signedCookies.js\n[warn] test/req.stale.js\n[warn] test/req.subdomains.js\n[warn] test/req.xhr.js\n[warn] test/res.append.js\n[warn] test/res.attachment.js\n[warn] test/res.clearCookie.js\n[warn] test/res.cookie.js\n[warn] test/res.download.js\n[warn] test/res.format.js\n[warn] test/res.get.js\n[warn] test/res.json.js\n[warn] test/res.jsonp.js\n[warn] test/res.links.js\n[warn] test/res.locals.js\n[warn] test/res.location.js\n[warn] test/res.redirect.js\n[warn] test/res.render.js\n[warn] test/res.send.js\n[warn] test/res.sendFile.js\n[warn] test/res.sendStatus.js\n[warn] test/res.set.js\n[warn] test/res.status.js\n[warn] test/res.type.js\n[warn] test/res.vary.js\n[warn] test/Route.js\n[warn] test/Router.js\n[warn] test/support/env.js\n[warn] test/support/tmpl.js\n[warn] test/support/utils.js\n[warn] test/utils.js\n[warn] test/view.js",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.19299572900000328,
-    "rss_mb": 55.0859375,
-    "stderr": ");\n         84 \u2502 + \u2192 \u2192 \u2192 \u2192 });\n  42 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 134.\nChecked 158 files in 66ms. No fixes applied.\nFound 154 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.16627237,
-    "mean_s": 0.16785816320000005,
-    "stddev_s": 0.007519350333951743,
+    "probe_s": 0.20493458299998224,
+    "rss_mb": 53.703125,
+    "stderr": "});\n       44 \u2502 + \u2192 });\n       45 \u2502 + });\n    51 46 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 134.\nChecked 158 files in 66ms. No fixes applied.\nFound 154 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "       30 \u2502 + \u2192 \u2192 \u2192 \u2192 .set(\"If-None-Match\",\u00b7'\"12345\"')\n       31 \u2502 + \u2192 \u2192 \u2192 \u2192 .expect(200,\u00b7\"true\",\u00b7done);\n       32 \u2502 + \u2192 \u2192 });\n    36 33 \u2502   \n    37    \u2502 - \u00b7\u00b7\u00b7\u00b7it('should\u00b7return\u00b7true\u00b7without\u00b7response\u00b7headers',\u00b7function(done){\n    38    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7var\u00b7app\u00b7=\u00b7express();\n       34 \u2502 + \u2192 \u2192 it(\"should\u00b7return\u00b7true\u00b7without\u00b7response\u00b7headers\",\u00b7function\u00b7(done)\u00b7{\n       35 \u2502 + \u2192 \u2192 \u2192 var\u00b7app\u00b7=\u00b7express();\n    39 36 \u2502   \n    40    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7app.disable('x-powered-by')\n    41    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7app.use(function(req,\u00b7res){\n    42    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7res.send(req.stale);\n    43    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7});\n       37 \u2502 + \u2192 \u2192 \u2192 app.disable(\"x-powered-by\");\n       38 \u2502 + \u2192 \u2192 \u2192 app.use(function\u00b7(req,\u00b7res)\u00b7{\n       39 \u2502 + \u2192 \u2192 \u2192 \u2192 res.send(req.stale);\n       40 \u2502 + \u2192 \u2192 \u2192 });\n    44 41 \u2502   \n    45    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7request(app)\n    46    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7.get('/')\n    47    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7.expect(200,\u00b7'true',\u00b7done);\n    48    \u2502 - \u00b7\u00b7\u00b7\u00b7})\n    49    \u2502 - \u00b7\u00b7})\n    50    \u2502 - })\n       42 \u2502 + \u2192 \u2192 \u2192 request(app).get(\"/\").expect(200,\u00b7\"true\",\u00b7done);\n       43 \u2502 + \u2192 \u2192 });\n       44 \u2502 + \u2192 });\n       45 \u2502 + });\n    51 46 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 134.\nChecked 158 files in 66ms. No fixes applied.\nFound 154 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.16881270050000002,
+    "mean_s": 0.168806908,
+    "stddev_s": 0.005656166354822414,
     "runs": 10
    }
   },
@@ -96,46 +104,48 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.7170412199999987,
-    "rss_mb": 42.07421875,
+    "probe_s": 0.5292808240000113,
+    "rss_mb": 28.7734375,
     "stderr": "",
-    "median_s": 0.104052266,
-    "mean_s": 0.1049594018,
-    "stddev_s": 0.0025909676056695896,
+    "median_s": 0.101052872,
+    "mean_s": 0.10189343020000001,
+    "stddev_s": 0.003868140497251129,
     "runs": 5,
     "repeat": {
      "exit": 0,
      "status": "ok",
-     "probe_s": 0.1099822709999998,
-     "rss_mb": 42.19921875,
+     "probe_s": 0.10117279799999324,
+     "rss_mb": 29.04296875,
      "stderr": "",
-     "median_s": 0.1069993135,
-     "mean_s": 0.10688283370000003,
-     "stddev_s": 0.0034174769378375563,
+     "median_s": 0.09912883750000001,
+     "mean_s": 0.09904479320000001,
+     "stddev_s": 0.0025734045647510884,
      "runs": 10,
-     "prime_s": 0.11134212500000018
+     "prime_s": 0.10908370900000364
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 2.1531056090000007,
-    "rss_mb": 399.2890625,
-    "stderr": "(node:5003) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
-    "median_s": 1.879454632,
-    "mean_s": 1.8947638052000002,
-    "stddev_s": 0.05635623335896134,
+    "probe_s": 2.218842233999993,
+    "rss_mb": 398.640625,
+    "stderr": "(node:5139) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+    "stdout_tail": "    4:20  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    4:20  error  'require' is not defined                 no-undef\n    5:13  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    5:13  error  'require' is not defined                 no-undef\n    7:1   error  'describe' is not defined                no-undef\n    8:3   error  'it' is not defined                      no-undef\n   13:3   error  'it' is not defined                      no-undef\n   18:3   error  'it' is not defined                      no-undef\n   23:3   error  'it' is not defined                      no-undef\n   29:1   error  'describe' is not defined                no-undef\n   30:3   error  'it' is not defined                      no-undef\n   39:3   error  'it' is not defined                      no-undef\n   48:1   error  'describe' is not defined                no-undef\n   49:3   error  'it' is not defined                      no-undef\n   53:3   error  'it' is not defined                      no-undef\n   57:3   error  'it' is not defined                      no-undef\n   61:3   error  'it' is not defined                      no-undef\n   65:3   error  'it' is not defined                      no-undef\n   70:1   error  'describe' is not defined                no-undef\n   71:3   error  'it' is not defined                      no-undef\n   76:3   error  'it' is not defined                      no-undef\n   81:3   error  'it' is not defined                      no-undef\n   86:3   error  'it' is not defined                      no-undef\n   92:1   error  'describe' is not defined                no-undef\n   93:3   error  'it' is not defined                      no-undef\n   98:3   error  'it' is not defined                      no-undef\n  102:3   error  'it' is not defined                      no-undef\n  107:3   error  'it' is not defined                      no-undef\n  111:3   error  'it' is not defined                      no-undef\n\n$RASP_EVAL_CACHE/repos/expressjs__express/test/view.js\n  3:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n  3:14  error  'require' is not defined                 no-undef\n  4:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n  4:12  error  'require' is not defined                 no-undef\n  6:1   error  'describe' is not defined                no-undef\n  7:3   error  'it' is not defined                      no-undef\n\n\u2716 3150 problems (3150 errors, 0 warnings)\n",
+    "stderr_tail": "(node:5139) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)",
+    "median_s": 1.996683327,
+    "mean_s": 2.0168352744000004,
+    "stddev_s": 0.06670433692371187,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.06272645199999971,
+    "probe_s": 0.06466536400000678,
     "rss_mb": 112.7265625,
     "stderr": "",
-    "median_s": 0.062074866000000006,
-    "mean_s": 0.06220681560000001,
-    "stddev_s": 0.002381223212195185,
+    "median_s": 0.0608780005,
+    "mean_s": 0.0623854957,
+    "stddev_s": 0.003454618409598857,
     "runs": 10
    }
   },
@@ -143,35 +153,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.060607982000000504,
-    "rss_mb": 36.82421875,
+    "probe_s": 0.06534457099999713,
+    "rss_mb": 27.03515625,
     "stderr": "",
-    "median_s": 0.053421658500000004,
-    "mean_s": 0.0535163713,
-    "stddev_s": 0.0009177508458206163,
+    "stdout_tail": "         \u2502  - Remove no-longer-needed URL mis-parse work-around\n         \u2502                                ^^^\n   2389:35  error  `mis` should be `miss`, `mist`  typos\n         \u2502  - Remove no-longer-needed URL mis-parse work-around\n         \u2502                                ^^^\n   3599:19  error  `expresso` should be `espresso` (fixable)  typos\n         \u2502  * Added default expresso tests to `express(1)` generated app. Closes #384\n         \u2502                  ^^^^^^^^\n\ntest/app.render.js\n     92:22  error  `fale` should be `false`, `fail`  typos\n         \u2502  this.path = 'fale';\n         \u2502               ^^^^\n\ntest/app.router.js\n    262:20  error  `Ser` should be `Set` (fixable)  typos\n         \u2502  app.get('/uSer', function (req, res) {\n         \u2502             ^^^\n    267:19  error  `Ser` should be `Set` (fixable)  typos\n         \u2502  .get('/uSer')\n         \u2502          ^^^\n    276:20  error  `Ser` should be `Set` (fixable)  typos\n         \u2502  app.get('/uSer', function (req, res) {\n         \u2502             ^^^\n\ntest/res.attachment.js\n    102:61  error  `caf` should be `calf` (fixable)  typos\n         \u2502  .expect('Content-Disposition', 'attachment; filename=\"caf?.txt\"; filename*=UTF-8\\'\\'caf%C3%A9.txt')\n         \u2502                                                        ^^^\n    102:91  error  `caf` should be `calf` (fixable)  typos\n         \u2502  .expect('Content-Disposition', 'attachment; filename=\"caf?.txt\"; filename*=UTF-8\\'\\'caf%C3%A9.txt')\n         \u2502                                                                                      ^^^\n\ntest/res.redirect.js\n    167:64  error  `hax` should be `hex` (fixable)  typos\n         \u2502  res.redirect('http://example.com/?param=<script>alert(\"hax\");</script>');\n         \u2502                                                         ^^^\n\n\u2717 10 errors and 0 warnings in 5 files \u00b7 7 fixable with --fix\nChecked 216 files in 54ms",
+    "stderr_tail": "",
+    "median_s": 0.05127936450000001,
+    "mean_s": 0.052956506699999996,
+    "stddev_s": 0.004590417178660949,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.038457512000000804,
-     "rss_mb": 35.69921875,
+     "probe_s": 0.03548650900000894,
+     "rss_mb": 21.59765625,
      "stderr": "",
-     "median_s": 0.033602338,
-     "mean_s": 0.0337089935,
-     "stddev_s": 0.0004193514965322442,
+     "stdout_tail": "         \u2502  - Remove no-longer-needed URL mis-parse work-around\n         \u2502                                ^^^\n   2389:35  error  `mis` should be `miss`, `mist`  typos\n         \u2502  - Remove no-longer-needed URL mis-parse work-around\n         \u2502                                ^^^\n   3599:19  error  `expresso` should be `espresso` (fixable)  typos\n         \u2502  * Added default expresso tests to `express(1)` generated app. Closes #384\n         \u2502                  ^^^^^^^^\n\ntest/app.render.js\n     92:22  error  `fale` should be `false`, `fail`  typos\n         \u2502  this.path = 'fale';\n         \u2502               ^^^^\n\ntest/app.router.js\n    262:20  error  `Ser` should be `Set` (fixable)  typos\n         \u2502  app.get('/uSer', function (req, res) {\n         \u2502             ^^^\n    267:19  error  `Ser` should be `Set` (fixable)  typos\n         \u2502  .get('/uSer')\n         \u2502          ^^^\n    276:20  error  `Ser` should be `Set` (fixable)  typos\n         \u2502  app.get('/uSer', function (req, res) {\n         \u2502             ^^^\n\ntest/res.attachment.js\n    102:61  error  `caf` should be `calf` (fixable)  typos\n         \u2502  .expect('Content-Disposition', 'attachment; filename=\"caf?.txt\"; filename*=UTF-8\\'\\'caf%C3%A9.txt')\n         \u2502                                                        ^^^\n    102:91  error  `caf` should be `calf` (fixable)  typos\n         \u2502  .expect('Content-Disposition', 'attachment; filename=\"caf?.txt\"; filename*=UTF-8\\'\\'caf%C3%A9.txt')\n         \u2502                                                                                      ^^^\n\ntest/res.redirect.js\n    167:64  error  `hax` should be `hex` (fixable)  typos\n         \u2502  res.redirect('http://example.com/?param=<script>alert(\"hax\");</script>');\n         \u2502                                                         ^^^\n\n\u2717 10 errors and 0 warnings in 5 files \u00b7 7 fixable with --fix\nChecked 216 files in 26ms",
+     "stderr_tail": "",
+     "median_s": 0.029163575000000004,
+     "mean_s": 0.029530996500000007,
+     "stddev_s": 0.0012517879328364468,
      "runs": 10,
-     "prime_s": 0.06533622999999977
+     "prime_s": 0.06326350800000569
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.04900101199999796,
+    "probe_s": 0.054841554000006454,
     "rss_mb": 19.75,
     "stderr": "",
-    "median_s": 0.0443011715,
-    "mean_s": 0.0442903283,
-    "stddev_s": 0.0002981303908486477,
+    "stdout_tail": "error: `Ser` should be `Set`\n    \u256d\u25b8 ./test/app.router.js:276:20\n    \u2502\n276 \u2502         app.get('/uSer', function (req, res) {\n    \u2570\u2574                   \u2501\u2501\u2501\nerror: `mis` should be `miss`, `mist`\n     \u256d\u25b8 ./History.md:1501:35\n     \u2502\n1501 \u2502     - Remove no-longer-needed URL mis-parse work-around\n     \u2570\u2574                                  \u2501\u2501\u2501\nerror: `mis` should be `miss`, `mist`\n     \u256d\u25b8 ./History.md:2389:35\n     \u2502\n2389 \u2502     - Remove no-longer-needed URL mis-parse work-around\n     \u2570\u2574                                  \u2501\u2501\u2501\nerror: `expresso` should be `espresso`\n     \u256d\u25b8 ./History.md:3599:19\n     \u2502\n3599 \u2502   * Added default expresso tests to `express(1)` generated app. Closes #384\n     \u2570\u2574                  \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `fale` should be `false`, `fail`\n   \u256d\u25b8 ./test/app.render.js:92:22\n   \u2502\n92 \u2502         this.path = 'fale';\n   \u2570\u2574                     \u2501\u2501\u2501\u2501\nerror: `caf` should be `calf`\n    \u256d\u25b8 ./test/res.attachment.js:102:61\n    \u2502\n102 \u2502       .expect('Content-Disposition', 'attachment; filename=\"caf?.txt\"; filename*=UTF-8\\'\\'caf%C3%A9.txt')\n    \u2570\u2574                                                            \u2501\u2501\u2501\nerror: `caf` should be `calf`\n    \u256d\u25b8 ./test/res.attachment.js:102:91\n    \u2502\n102 \u2502       .expect('Content-Disposition', 'attachment; filename=\"caf?.txt\"; filename*=UTF-8\\'\\'caf%C3%A9.txt')\n    \u2570\u2574                                                                                          \u2501\u2501\u2501\nerror: `hax` should be `hex`\n    \u256d\u25b8 ./test/res.redirect.js:167:64\n    \u2502\n167 \u2502         res.redirect('http://example.com/?param=<script>alert(\"hax\");</script>');\n    \u2570\u2574                                                               \u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.050287475,
+    "mean_s": 0.05005751740000001,
+    "stddev_s": 0.004053465012793765,
     "runs": 10
    }
   },
@@ -179,23 +195,27 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.01574797099999614,
-    "rss_mb": 24.94921875,
+    "probe_s": 0.011596782999987454,
+    "rss_mb": 11.48046875,
     "stderr": "",
-    "median_s": 0.0113611965,
-    "mean_s": 0.011576888400000002,
-    "stddev_s": 0.0005645770621382976,
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "median_s": 0.006935183500000001,
+    "mean_s": 0.018850961800000003,
+    "stddev_s": 0.038008128833602654,
     "runs": 10
    },
    "rg": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.010922317999998654,
+    "probe_s": 0.009670471999982055,
     "rss_mb": 5.3203125,
     "stderr": "",
-    "median_s": 0.006378145,
-    "mean_s": 0.006090343000000001,
-    "stddev_s": 0.0005195699467972421,
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "median_s": 0.006481425000000001,
+    "mean_s": 0.0063083689999999994,
+    "stddev_s": 0.0005613417269815837,
     "runs": 10
    }
   },
@@ -203,23 +223,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.015920248999997,
-    "rss_mb": 26.94921875,
+    "probe_s": 0.010124154999999746,
+    "rss_mb": 12.85546875,
     "stderr": "",
-    "median_s": 0.011368958000000002,
-    "mean_s": 0.011647683500000002,
-    "stddev_s": 0.0005849466922796848,
+    "median_s": 0.0059805150000000005,
+    "mean_s": 0.0060536534,
+    "stddev_s": 0.000322767842621769,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.009292377000001295,
-    "rss_mb": 4.8203125,
+    "probe_s": 0.009819049000014957,
+    "rss_mb": 4.6953125,
     "stderr": "",
-    "median_s": 0.0052594195,
-    "mean_s": 0.0054395281,
-    "stddev_s": 0.0004929674273540799,
+    "median_s": 0.005348024,
+    "mean_s": 0.0054386546000000004,
+    "stddev_s": 0.0002759237371570469,
     "runs": 10
    }
   },
@@ -227,26 +247,146 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.017616420000003075,
-    "rss_mb": 29.94921875,
+    "probe_s": 0.011995059000014408,
+    "rss_mb": 16.16015625,
     "stderr": "",
-    "median_s": 0.012911528000000002,
-    "mean_s": 0.013113317900000001,
-    "stddev_s": 0.0004844146322043294,
+    "median_s": 0.0083583345,
+    "mean_s": 0.008413908500000001,
+    "stddev_s": 0.0005267904616360498,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.014902771999999231,
-    "rss_mb": 7.18359375,
+    "probe_s": 0.014888353000003463,
+    "rss_mb": 7.1328125,
     "stderr": "",
-    "median_s": 0.010570806500000002,
-    "mean_s": 0.0105883001,
-    "stddev_s": 0.00012383507582932842,
+    "median_s": 0.0109803255,
+    "mean_s": 0.011092718300000002,
+    "stddev_s": 0.00043766189219788534,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.05848550400000363,
+    "rss_mb": 34.53515625,
+    "stderr": "",
+    "stdout_tail": "would reformat test/req.ips.js  +39 -41\nwould reformat test/req.is.js  +200 -203\nwould reformat test/req.path.js  +12 -12\nwould reformat test/req.protocol.js  +53 -59\nwould reformat test/req.query.js  +40 -42\nwould reformat test/req.range.js  +69 -69\nwould reformat test/req.route.js  +17 -17\nwould reformat test/req.secure.js  +58 -60\nwould reformat test/req.signedCookies.js  +23 -24\nwould reformat test/req.stale.js  +24 -29\nwould reformat test/req.subdomains.js  +86 -97\nwould reformat test/req.xhr.js  +30 -32\nwould reformat test/res.append.js  +97 -82\nwould reformat test/res.attachment.js  +77 -71\nwould reformat test/res.clearCookie.js  +49 -37\nwould reformat test/res.cookie.js  +181 -174\nwould reformat test/res.download.js  +317 -318\nwould reformat test/res.format.js  +176 -151\nwould reformat test/res.get.js  +12 -14\nwould reformat test/res.json.js  +107 -111\nwould reformat test/res.jsonp.js  +230 -228\nwould reformat test/res.links.js  +41 -29\nwould reformat test/res.locals.js  +19 -23\nwould reformat test/res.location.js  +168 -171\nwould reformat test/res.redirect.js  +161 -129\nwould reformat test/res.render.js  +193 -229\nwould reformat test/res.send.js  +359 -382\nwould reformat test/res.sendFile.js  +681 -686\nwould reformat test/res.sendStatus.js  +22 -26\nwould reformat test/res.set.js  +72 -70\nwould reformat test/res.status.js  +72 -92\nwould reformat test/res.type.js  +63 -66\nwould reformat test/res.vary.js  +45 -48\nwould reformat test/support/env.js  +2 -3\nwould reformat test/support/tmpl.js  +4 -4\nwould reformat test/support/utils.js  +26 -24\nwould reformat test/utils.js  +94 -69\nwould reformat test/view.js  +9 -9\n\u2717 159 files need formatting\nScanned 166 files in 38ms",
+    "stderr_tail": "",
+    "median_s": 0.054615752000000004,
+    "mean_s": 0.0546805655,
+    "stddev_s": 0.0008726007420145121,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 2.694664447000008,
+    "rss_mb": 276.31640625,
+    "stderr": "s.send.js\n[\u001b[33mwarn\u001b[39m] test/res.sendFile.js\n[\u001b[33mwarn\u001b[39m] test/res.sendStatus.js\n[\u001b[33mwarn\u001b[39m] test/res.set.js\n[\u001b[33mwarn\u001b[39m] test/res.status.js\n[\u001b[33mwarn\u001b[39m] test/res.type.js\n[\u001b[33mwarn\u001b[39m] test/res.vary.js\n[\u001b[33mwarn\u001b[39m] test/support/env.js\n[\u001b[33mwarn\u001b[39m] test/support/tmpl.js\n[\u001b[33mwarn\u001b[39m] test/support/utils.js\n[\u001b[33mwarn\u001b[39m] test/utils.js\n[\u001b[33mwarn\u001b[39m] test/view.js\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in the above file.",
+    "stderr_tail": "[warn] test/req.hostname.js\n[warn] test/req.ip.js\n[warn] test/req.ips.js\n[warn] test/req.is.js\n[warn] test/req.path.js\n[warn] test/req.protocol.js\n[warn] test/req.query.js\n[warn] test/req.range.js\n[warn] test/req.route.js\n[warn] test/req.secure.js\n[warn] test/req.signedCookies.js\n[warn] test/req.stale.js\n[warn] test/req.subdomains.js\n[warn] test/req.xhr.js\n[warn] test/res.append.js\n[warn] test/res.attachment.js\n[warn] test/res.clearCookie.js\n[warn] test/res.cookie.js\n[warn] test/res.download.js\n[warn] test/res.format.js\n[warn] test/res.get.js\n[warn] test/res.json.js\n[warn] test/res.jsonp.js\n[warn] test/res.links.js\n[warn] test/res.locals.js\n[warn] test/res.location.js\n[warn] test/res.redirect.js\n[warn] test/res.render.js\n[warn] test/res.send.js\n[warn] test/res.sendFile.js\n[warn] test/res.sendStatus.js\n[warn] test/res.set.js\n[warn] test/res.status.js\n[warn] test/res.type.js\n[warn] test/res.vary.js\n[warn] test/support/env.js\n[warn] test/support/tmpl.js\n[warn] test/support/utils.js\n[warn] test/utils.js\n[warn] test/view.js",
+    "median_s": null
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.05763765200001103,
+    "rss_mb": 33.97265625,
+    "stderr": "",
+    "stdout_tail": "would reformat test/req.ips.js  +39 -41\nwould reformat test/req.is.js  +200 -203\nwould reformat test/req.path.js  +12 -12\nwould reformat test/req.protocol.js  +53 -59\nwould reformat test/req.query.js  +40 -42\nwould reformat test/req.range.js  +69 -69\nwould reformat test/req.route.js  +17 -17\nwould reformat test/req.secure.js  +58 -60\nwould reformat test/req.signedCookies.js  +23 -24\nwould reformat test/req.stale.js  +24 -29\nwould reformat test/req.subdomains.js  +86 -97\nwould reformat test/req.xhr.js  +30 -32\nwould reformat test/res.append.js  +97 -82\nwould reformat test/res.attachment.js  +77 -71\nwould reformat test/res.clearCookie.js  +49 -37\nwould reformat test/res.cookie.js  +181 -174\nwould reformat test/res.download.js  +317 -318\nwould reformat test/res.format.js  +176 -151\nwould reformat test/res.get.js  +12 -14\nwould reformat test/res.json.js  +107 -111\nwould reformat test/res.jsonp.js  +230 -228\nwould reformat test/res.links.js  +41 -29\nwould reformat test/res.locals.js  +19 -23\nwould reformat test/res.location.js  +168 -171\nwould reformat test/res.redirect.js  +161 -129\nwould reformat test/res.render.js  +193 -229\nwould reformat test/res.send.js  +359 -382\nwould reformat test/res.sendFile.js  +681 -686\nwould reformat test/res.sendStatus.js  +22 -26\nwould reformat test/res.set.js  +72 -70\nwould reformat test/res.status.js  +72 -92\nwould reformat test/res.type.js  +63 -66\nwould reformat test/res.vary.js  +45 -48\nwould reformat test/support/env.js  +2 -3\nwould reformat test/support/tmpl.js  +4 -4\nwould reformat test/support/utils.js  +26 -24\nwould reformat test/utils.js  +94 -69\nwould reformat test/view.js  +9 -9\n\u2717 152 files need formatting\nScanned 158 files in 38ms",
+    "stderr_tail": "",
+    "median_s": 0.053381177,
+    "mean_s": 0.05349540070000001,
+    "stddev_s": 0.0004657218086273406,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.18213071799999625,
+    "rss_mb": 52.3984375,
+    "stderr": "/);\n       11 \u2502 + \u2192 });\n       12 \u2502 + });\n    13 13 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 134.\nChecked 158 files in 65ms. No fixes applied.\nFound 154 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "  \n\ntest/view.js format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n     1    \u2502 - 'use\u00b7strict'\n        1 \u2502 + \"use\u00b7strict\";\n     2  2 \u2502   \n     3    \u2502 - var\u00b7assert\u00b7=\u00b7require('node:assert')\n     4    \u2502 - var\u00b7View\u00b7=\u00b7require('../lib/view')\n        3 \u2502 + var\u00b7assert\u00b7=\u00b7require(\"node:assert\");\n        4 \u2502 + var\u00b7View\u00b7=\u00b7require(\"../lib/view\");\n     5  5 \u2502   \n     6    \u2502 - describe('View',\u00b7function\u00b7()\u00b7{\n     7    \u2502 - \u00b7\u00b7it('should\u00b7handle\u00b7missing\u00b7options\u00b7object',\u00b7function\u00b7()\u00b7{\n     8    \u2502 - \u00b7\u00b7\u00b7\u00b7assert.throws(function\u00b7()\u00b7{\n     9    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7new\u00b7View('name')\n    10    \u2502 - \u00b7\u00b7\u00b7\u00b7},\u00b7/No\u00b7default\u00b7engine\u00b7was\u00b7specified\u00b7and\u00b7no\u00b7extension\u00b7was\u00b7provided\\./)\n    11    \u2502 - \u00b7\u00b7})\n    12    \u2502 - })\n        6 \u2502 + describe(\"View\",\u00b7function\u00b7()\u00b7{\n        7 \u2502 + \u2192 it(\"should\u00b7handle\u00b7missing\u00b7options\u00b7object\",\u00b7function\u00b7()\u00b7{\n        8 \u2502 + \u2192 \u2192 assert.throws(function\u00b7()\u00b7{\n        9 \u2502 + \u2192 \u2192 \u2192 new\u00b7View(\"name\");\n       10 \u2502 + \u2192 \u2192 },\u00b7/No\u00b7default\u00b7engine\u00b7was\u00b7specified\u00b7and\u00b7no\u00b7extension\u00b7was\u00b7provided\\./);\n       11 \u2502 + \u2192 });\n       12 \u2502 + });\n    13 13 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 134.\nChecked 158 files in 65ms. No fixes applied.\nFound 154 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.1507461535,
+    "mean_s": 0.15075014590000002,
+    "stddev_s": 0.0013489781508097551,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.04487998100000823,
+    "rss_mb": 27.73046875,
+    "stderr": "",
+    "median_s": 0.039821254,
+    "mean_s": 0.039616707999999994,
+    "stddev_s": 0.0007586011804878458,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.9151162109999973,
+    "rss_mb": 390.09765625,
+    "stderr": "(node:6945) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+    "stdout_tail": "    4:20  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    4:20  error  'require' is not defined                 no-undef\n    5:13  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    5:13  error  'require' is not defined                 no-undef\n    7:1   error  'describe' is not defined                no-undef\n    8:3   error  'it' is not defined                      no-undef\n   13:3   error  'it' is not defined                      no-undef\n   18:3   error  'it' is not defined                      no-undef\n   23:3   error  'it' is not defined                      no-undef\n   29:1   error  'describe' is not defined                no-undef\n   30:3   error  'it' is not defined                      no-undef\n   39:3   error  'it' is not defined                      no-undef\n   48:1   error  'describe' is not defined                no-undef\n   49:3   error  'it' is not defined                      no-undef\n   53:3   error  'it' is not defined                      no-undef\n   57:3   error  'it' is not defined                      no-undef\n   61:3   error  'it' is not defined                      no-undef\n   65:3   error  'it' is not defined                      no-undef\n   70:1   error  'describe' is not defined                no-undef\n   71:3   error  'it' is not defined                      no-undef\n   76:3   error  'it' is not defined                      no-undef\n   81:3   error  'it' is not defined                      no-undef\n   86:3   error  'it' is not defined                      no-undef\n   92:1   error  'describe' is not defined                no-undef\n   93:3   error  'it' is not defined                      no-undef\n   98:3   error  'it' is not defined                      no-undef\n  102:3   error  'it' is not defined                      no-undef\n  107:3   error  'it' is not defined                      no-undef\n  111:3   error  'it' is not defined                      no-undef\n\n$RASP_EVAL_CACHE/repos/expressjs__express/test/view.js\n  3:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n  3:14  error  'require' is not defined                 no-undef\n  4:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n  4:12  error  'require' is not defined                 no-undef\n  6:1   error  'describe' is not defined                no-undef\n  7:3   error  'it' is not defined                      no-undef\n\n\u2716 3150 problems (3150 errors, 0 warnings)\n",
+    "stderr_tail": "(node:6945) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)",
+    "median_s": 1.953334362,
+    "mean_s": 1.9520355244,
+    "stddev_s": 0.028316149319983896,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.04303463600001578,
+    "rss_mb": 27.54296875,
+    "stderr": "",
+    "median_s": 0.040508198,
+    "mean_s": 0.04021761080000001,
+    "stddev_s": 0.0011212551644339183,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06042504400002713,
+    "rss_mb": 110.640625,
+    "stderr": "",
+    "median_s": 0.0648382975,
+    "mean_s": 0.0643036632,
+    "stddev_s": 0.001549310297530257,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 169,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 158,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 142,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 142,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

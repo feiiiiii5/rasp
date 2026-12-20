@@ -40,24 +40,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.07382060600000528,
-    "rss_mb": 38.16796875,
+    "probe_s": 0.08065338200000127,
+    "rss_mb": 24.16015625,
     "stderr": "",
-    "median_s": 0.03611203,
-    "mean_s": 0.0360461931,
-    "stddev_s": 0.0007382526344475624,
+    "stdout_tail": "         \u2502                            ^\n     16:27  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  - `/release v3.8.0-rc.2`  \u2014 minor/major RC2+\n         \u2502                            ^\n\nwebui/.editorconfig\n     22:16  warn   missing final newline (fixable)  final-newline\n         \u2502  indent_size = 2\n         \u2502                 ^\n\nwebui/.prettierrc.json\n       6:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwebui/src/mocks/data/api-certificates.json\n     210:2  warn   missing final newline (fixable)  final-newline\n         \u2502  ]\n         \u2502   ^\n\nwebui/src/mocks/data/ee-api-errors.json\n      23:2  warn   missing final newline (fixable)  final-newline\n         \u2502  ]\n         \u2502   ^\n\nwebui/src/utils/workers/scriptVerificationWorker.ts\n      59:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('Web Crypto verification failed:', error instanceof Error ? error.message : 'Unknown err\n         \u2502  ^^^^^^^^^^^^\n     117:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('Noble verification failed:', error instanceof Error ? error.message : 'Unknown error')\n         \u2502  ^^^^^^^^^^^^\n\nwebui/static/DONT-EDIT-FILES-IN-THIS-DIRECTORY.md\n      1:43  warn   missing final newline (fixable)  final-newline\n         \u2502  For more information see `webui/readme.md`\n         \u2502                                            ^\n\n\u2717 69 errors and 316 warnings in 286 files \u00b7 309 fixable with --fix\nChecked 2,471 files in 39ms",
+    "stderr_tail": "",
+    "median_s": 0.0417385985,
+    "mean_s": 0.042998479500000006,
+    "stddev_s": 0.00226613357120847,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.02476518099999936,
-     "rss_mb": 35.6328125,
+     "probe_s": 0.02351573699999676,
+     "rss_mb": 17.72265625,
      "stderr": "",
-     "median_s": 0.021342588000000003,
-     "mean_s": 0.021907154900000003,
-     "stddev_s": 0.0017389148731463066,
+     "stdout_tail": "         \u2502                            ^\n     16:27  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  - `/release v3.8.0-rc.2`  \u2014 minor/major RC2+\n         \u2502                            ^\n\nwebui/.editorconfig\n     22:16  warn   missing final newline (fixable)  final-newline\n         \u2502  indent_size = 2\n         \u2502                 ^\n\nwebui/.prettierrc.json\n       6:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwebui/src/mocks/data/api-certificates.json\n     210:2  warn   missing final newline (fixable)  final-newline\n         \u2502  ]\n         \u2502   ^\n\nwebui/src/mocks/data/ee-api-errors.json\n      23:2  warn   missing final newline (fixable)  final-newline\n         \u2502  ]\n         \u2502   ^\n\nwebui/src/utils/workers/scriptVerificationWorker.ts\n      59:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('Web Crypto verification failed:', error instanceof Error ? error.message : 'Unknown err\n         \u2502  ^^^^^^^^^^^^\n     117:5  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('Noble verification failed:', error instanceof Error ? error.message : 'Unknown error')\n         \u2502  ^^^^^^^^^^^^\n\nwebui/static/DONT-EDIT-FILES-IN-THIS-DIRECTORY.md\n      1:43  warn   missing final newline (fixable)  final-newline\n         \u2502  For more information see `webui/readme.md`\n         \u2502                                            ^\n\n\u2717 69 errors and 316 warnings in 286 files \u00b7 309 fixable with --fix\nChecked 2,471 files in 14ms",
+     "stderr_tail": "",
+     "median_s": 0.019114772000000002,
+     "mean_s": 0.0193127399,
+     "stddev_s": 0.000802083497003959,
      "runs": 10,
-     "prime_s": 0.045892778999998995
+     "prime_s": 0.05889081699999821
     }
    }
   },
@@ -65,78 +69,98 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 1.5399141729999997,
-    "rss_mb": 187.76953125,
+    "probe_s": 1.8476466449999975,
+    "rss_mb": 173.5234375,
     "stderr": "",
+    "stdout_tail": "would reformat script/validate-misspell.sh  +2 -2\nwould reformat script/validate-shell-script.sh  +21 -24\nwould reformat script/validate-vendor.sh  +2 -1\nwould reformat traefik.sample.toml  +78 -78\nwould reformat traefik.sample.yml  +61 -61\nwould reformat webui/.prettierrc.json  +1 -1\nwould reformat webui/eslint.config.mjs  +1 -1\nwould reformat webui/index.dev.html  +2 -5\nwould reformat webui/index.html  +3 -7\nwould reformat webui/public/mockServiceWorker.js  +6 -24\nwould reformat webui/readme.md  +7 -6\nwould reformat webui/src/App.tsx  +3 -1\nwould reformat webui/src/components/InstanceBadge.tsx  +9 -1\nwould reformat webui/src/mocks/data/api-certificates.json  +8 -29\nwould reformat webui/src/mocks/data/api-entrypoints.json  +1 -1\nwould reformat webui/src/mocks/data/api-tcp_routers.json  +4 -13\nwould reformat webui/src/mocks/data/api-tcp_services.json  +1 -3\nwould reformat webui/src/mocks/data/api-udp_routers.json  +2 -6\nwould reformat webui/src/mocks/data/api-udp_services.json  +1 -3\nwould reformat webui/src/mocks/data/ee-api-errors.json  +1 -1\nwould reformat webui/static/DONT-EDIT-FILES-IN-THIS-DIRECTORY.md  +1 -1\nfailed integration/fixtures/acme/acme_base.toml  Syntax error: expected identifier at 15:1\nfailed integration/fixtures/acme/acme_domains.toml  Syntax error: expected identifier at 15:1\nfailed integration/fixtures/acme/acme_multiple_resolvers.toml  Syntax error: expected identifier at 15:1\nfailed integration/fixtures/acme/acme_store_domains.toml  Syntax error: expected identifier at 15:1\nfailed integration/fixtures/acme/acme_tcp.toml  Syntax error: expected identifier at 15:1\nfailed integration/fixtures/acme/acme_tls.toml  Syntax error: expected identifier at 14:1\nfailed integration/fixtures/acme/acme_tls_dynamic.toml  Syntax error: expected identifier at 14:1\nfailed integration/fixtures/acme/acme_tls_multiple_entrypoints.toml  Syntax error: expected identifier at 17:1\nfailed integration/fixtures/invalid_configuration.toml  Syntax error: expected identifier at 1:1\nfailed integration/fixtures/providers-precedence.toml  Syntax error: expected identifier at 17:17\nfailed integration/fixtures/tracing/simple-opentelemetry.toml  Syntax error: expected identifier at 24:1\nfailed pkg/provider/file/fixtures/toml/template_file.toml  Syntax error: expected identifier at 2:1\nfailed pkg/provider/file/fixtures/toml/template_in_directory_file01.toml  Syntax error: expected identifier at 2:1\nfailed pkg/provider/file/fixtures/toml/template_in_directory_file02.toml  Syntax error: expected identifier at 2:1\nfailed pkg/provider/file/fixtures/yaml/template_file.yml  Syntax error: invalid simple key at 3:3\nfailed pkg/provider/file/fixtures/yaml/template_in_directory_file01.yml  Syntax error: invalid simple key at 3:1\nfailed pkg/provider/file/fixtures/yaml/template_in_directory_file02.yml  Syntax error: invalid simple key at 3:1\n\u2717 782 files need formatting, 17 files could not be formatted\nScanned 2,318 files in 1.81s",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 1.0787080710000012,
-     "rss_mb": 70.03515625,
+     "probe_s": 1.3641873879999977,
+     "rss_mb": 58.42578125,
      "stderr": "",
+     "stdout_tail": "would reformat script/validate-misspell.sh  +2 -2\nwould reformat script/validate-shell-script.sh  +21 -24\nwould reformat script/validate-vendor.sh  +2 -1\nwould reformat traefik.sample.toml  +78 -78\nwould reformat traefik.sample.yml  +61 -61\nwould reformat webui/.prettierrc.json  +1 -1\nwould reformat webui/eslint.config.mjs  +1 -1\nwould reformat webui/index.dev.html  +2 -5\nwould reformat webui/index.html  +3 -7\nwould reformat webui/public/mockServiceWorker.js  +6 -24\nwould reformat webui/readme.md  +7 -6\nwould reformat webui/src/App.tsx  +3 -1\nwould reformat webui/src/components/InstanceBadge.tsx  +9 -1\nwould reformat webui/src/mocks/data/api-certificates.json  +8 -29\nwould reformat webui/src/mocks/data/api-entrypoints.json  +1 -1\nwould reformat webui/src/mocks/data/api-tcp_routers.json  +4 -13\nwould reformat webui/src/mocks/data/api-tcp_services.json  +1 -3\nwould reformat webui/src/mocks/data/api-udp_routers.json  +2 -6\nwould reformat webui/src/mocks/data/api-udp_services.json  +1 -3\nwould reformat webui/src/mocks/data/ee-api-errors.json  +1 -1\nwould reformat webui/static/DONT-EDIT-FILES-IN-THIS-DIRECTORY.md  +1 -1\nfailed integration/fixtures/acme/acme_base.toml  Syntax error: expected identifier at 15:1\nfailed integration/fixtures/acme/acme_domains.toml  Syntax error: expected identifier at 15:1\nfailed integration/fixtures/acme/acme_multiple_resolvers.toml  Syntax error: expected identifier at 15:1\nfailed integration/fixtures/acme/acme_store_domains.toml  Syntax error: expected identifier at 15:1\nfailed integration/fixtures/acme/acme_tcp.toml  Syntax error: expected identifier at 15:1\nfailed integration/fixtures/acme/acme_tls.toml  Syntax error: expected identifier at 14:1\nfailed integration/fixtures/acme/acme_tls_dynamic.toml  Syntax error: expected identifier at 14:1\nfailed integration/fixtures/acme/acme_tls_multiple_entrypoints.toml  Syntax error: expected identifier at 17:1\nfailed integration/fixtures/invalid_configuration.toml  Syntax error: expected identifier at 1:1\nfailed integration/fixtures/providers-precedence.toml  Syntax error: expected identifier at 17:17\nfailed integration/fixtures/tracing/simple-opentelemetry.toml  Syntax error: expected identifier at 24:1\nfailed pkg/provider/file/fixtures/toml/template_file.toml  Syntax error: expected identifier at 2:1\nfailed pkg/provider/file/fixtures/toml/template_in_directory_file01.toml  Syntax error: expected identifier at 2:1\nfailed pkg/provider/file/fixtures/toml/template_in_directory_file02.toml  Syntax error: expected identifier at 2:1\nfailed pkg/provider/file/fixtures/yaml/template_file.yml  Syntax error: invalid simple key at 3:3\nfailed pkg/provider/file/fixtures/yaml/template_in_directory_file01.yml  Syntax error: invalid simple key at 3:1\nfailed pkg/provider/file/fixtures/yaml/template_in_directory_file02.yml  Syntax error: invalid simple key at 3:1\n\u2717 782 files need formatting, 17 files could not be formatted\nScanned 2,318 files in 1.33s",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 1.0994003690000014
+     "prime_s": 1.3268256590000007
     }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 11.343358926,
-    "rss_mb": 1387.23828125,
+    "probe_s": 13.291284488999999,
+    "rss_mb": 1347.859375,
     "stderr": "i/src/mocks/data/api-entrypoints.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/api-tcp_routers.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/api-tcp_services.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/api-udp_routers.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/api-udp_services.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/ee-api-errors.json\n[\u001b[33mwarn\u001b[39m] webui/static/DONT-EDIT-FILES-IN-THIS-DIRECTORY.md\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 3 files.",
+    "stderr_tail": "[warn] pkg/provider/traefik/fixtures/full_configuration_secure.json\n[warn] pkg/provider/traefik/fixtures/full_configuration.json\n[warn] pkg/provider/traefik/fixtures/models.json\n[warn] pkg/provider/traefik/fixtures/ping_custom.json\n[warn] pkg/provider/traefik/fixtures/ping_simple.json\n[warn] pkg/provider/traefik/fixtures/prometheus_custom.json\n[warn] pkg/provider/traefik/fixtures/prometheus_simple.json\n[warn] pkg/provider/traefik/fixtures/redirection_port.json\n[warn] pkg/provider/traefik/fixtures/redirection_with_acme_bypass.json\n[warn] pkg/provider/traefik/fixtures/redirection_with_protocol.json\n[warn] pkg/provider/traefik/fixtures/redirection_without_acme_bypass.json\n[warn] pkg/provider/traefik/fixtures/redirection.json\n[warn] pkg/provider/traefik/fixtures/rest_insecure.json\n[warn] pkg/provider/traefik/fixtures/rest_secure.json\n[warn] pkg/provider/traefik/fixtures/servers_transport.json\n[warn] pkg/redactor/testdata/anonymized-dynamic-config.json\n[warn] pkg/redactor/testdata/anonymized-static-config.json\n[warn] pkg/redactor/testdata/example.json\n[warn] pkg/redactor/testdata/expected.json\n[warn] pkg/redactor/testdata/secured-dynamic-config.json\n[warn] pkg/redactor/testdata/secured-static-config.json\n[warn] README.md\n[warn] script/release/README.md\n[warn] traefik.sample.yml\n[warn] webui/.prettierrc.json\n[warn] webui/eslint.config.mjs\n[warn] webui/index.dev.html\n[warn] webui/index.html\n[warn] webui/public/mockServiceWorker.js\n[warn] webui/readme.md\n[warn] webui/src/App.tsx\n[warn] webui/src/components/InstanceBadge.tsx\n[warn] webui/src/mocks/data/api-certificates.json\n[warn] webui/src/mocks/data/api-entrypoints.json\n[warn] webui/src/mocks/data/api-tcp_routers.json\n[warn] webui/src/mocks/data/api-tcp_services.json\n[warn] webui/src/mocks/data/api-udp_routers.json\n[warn] webui/src/mocks/data/api-udp_services.json\n[warn] webui/src/mocks/data/ee-api-errors.json\n[warn] webui/static/DONT-EDIT-FILES-IN-THIS-DIRECTORY.md",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.2452900509999978,
-    "rss_mb": 96.5625,
-    "stderr": "h\":\u00b7120\n      6 \u2502 + }\n      7 \u2502 + \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1034.\nChecked 1288 files in 147ms. No fixes applied.\nFound 1048 errors.\nFound 3 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.21962043650000002,
-    "mean_s": 0.22000995510000002,
-    "stddev_s": 0.0019823989869303706,
+    "probe_s": 0.29599024600000234,
+    "rss_mb": 100.73828125,
+    "stderr": "151 \u2502 + #\n  5 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1034.\nChecked 1288 files in 171ms. No fixes applied.\nFound 1048 errors.\nFound 3 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    140     \u2502 - \u00b7\u00b7\u00b7\u00b7#\n        136 \u2502 + #\u00b7Docker\u00b7server\u00b7endpoint.\u00b7Can\u00b7be\u00b7a\u00b7tcp\u00b7or\u00b7a\u00b7unix\u00b7socket\u00b7endpoint.\n        137 \u2502 + #\n        138 \u2502 + #\u00b7Required\n        139 \u2502 + #\u00b7Default:\u00b7\"unix:///var/run/docker.sock\"\n        140 \u2502 + #\n    141 141 \u2502   #    endpoint: tcp://10.10.10.10:2375\n    142 142 \u2502   \n    143     \u2502 - \u00b7\u00b7\u00b7\u00b7#\u00b7Default\u00b7host\u00b7rule.\n    144     \u2502 - \u00b7\u00b7\u00b7\u00b7#\n    145     \u2502 - \u00b7\u00b7\u00b7\u00b7#\u00b7Optional\n    146     \u2502 - \u00b7\u00b7\u00b7\u00b7#\u00b7Default:\u00b7\"Host(`{{\u00b7normalize\u00b7.Name\u00b7}}`)\"\n    147     \u2502 - \u00b7\u00b7\u00b7\u00b7#\n        143 \u2502 + #\u00b7Default\u00b7host\u00b7rule.\n        144 \u2502 + #\n        145 \u2502 + #\u00b7Optional\n        146 \u2502 + #\u00b7Default:\u00b7\"Host(`{{\u00b7normalize\u00b7.Name\u00b7}}`)\"\n        147 \u2502 + #\n    148 148 \u2502   #    defaultRule: Host(`{{ normalize .Name }}.docker.localhost`)\n    149 149 \u2502   \n    150     \u2502 - \u00b7\u00b7\u00b7\u00b7#\u00b7Expose\u00b7containers\u00b7by\u00b7default\u00b7in\u00b7traefik\n    151     \u2502 - \u00b7\u00b7\u00b7\u00b7#\n    152     \u2502 - \u00b7\u00b7\u00b7\u00b7#\u00b7Optional\n    153     \u2502 - \u00b7\u00b7\u00b7\u00b7#\u00b7Default:\u00b7true\n    154     \u2502 - \u00b7\u00b7\u00b7\u00b7#\n        150 \u2502 + #\u00b7Expose\u00b7containers\u00b7by\u00b7default\u00b7in\u00b7traefik\n        151 \u2502 + #\n  5 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1034.\nChecked 1288 files in 171ms. No fixes applied.\nFound 1048 errors.\nFound 3 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.281895115,
+    "mean_s": 0.27725376490000003,
+    "stddev_s": 0.011709185664629786,
     "runs": 10
    }
   },
   "lint": {
    "rasp": {
-    "exit": 2,
-    "status": "error",
-    "probe_s": 251.92250321300003,
-    "rss_mb": 3115.5625,
-    "stderr": "6.0\ngo: downloading github.com/sourcegraph/conc v0.3.1-0.20240121214520-5f936abd7ae8\ngo: downloading github.com/googleapis/enterprise-certificate-proxy v0.3.25\ngo: downloading github.com/jcmturner/aescts/v2 v2.0.0\ngo: downloading github.com/jcmturner/rpc/v2 v2.0.3\ngo: downloading github.com/go-openapi/swag/pools v0.28.0\ngo: downloading github.com/k0kubun/go-ansi v0.0.0-20180517002512-3bf9e2903213\n",
-    "median_s": null,
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 3.168195768000004,
+    "rss_mb": 80.47265625,
+    "stderr": "warning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/traefik__traefik: go: go.mod requires go >= 1.27.0 (running go 1.26.12; GOTOOLCHAIN=local); rasp lint runs Go offline, so run `go mod download` first or pass --online\n",
+    "stdout_tail": "::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=6973,endColumn=7039,title=eslint(no-unused-expressions)::docs/content/assets/js/hljs/highlight.pack.js:2:6973: Expected expression to be used\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=7794,endColumn=7865,title=eslint(no-unused-expressions)::docs/content/assets/js/hljs/highlight.pack.js:2:7794: Expected expression to be used\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=7916,endColumn=7970,title=eslint(no-unused-expressions)::docs/content/assets/js/hljs/highlight.pack.js:2:7916: Expected expression to be used\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10063,endColumn=10065,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10063: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10130,endColumn=10132,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10130: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10132,endColumn=10134,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10132: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10134,endColumn=10136,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10134: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10147,endColumn=10149,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10147: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10149,endColumn=10151,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10149: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10151,endColumn=10153,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10151: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10153,endColumn=10155,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10153: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10221,endColumn=10223,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10221: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=12434,endColumn=12436,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:12434: Unnecessary escape character '['\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=12750,endColumn=12752,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:12750: Unnecessary escape character '.'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=15779,endColumn=15806,title=eslint(no-unused-expressions)::docs/content/assets/js/hljs/highlight.pack.js:2:15779: Expected expression to be used\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=21548,endColumn=21550,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:21548: Unnecessary escape character '['\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=21553,endColumn=21555,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:21553: Unnecessary escape character '.'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=21603,endColumn=21605,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:21603: Unnecessary escape character '['\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=21608,endColumn=21610,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:21608: Unnecessary escape character '.'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=21784,endColumn=21786,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:21784: Unnecessary escape character '+'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=21786,endColumn=21788,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:21786: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=22661,endColumn=22663,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:22661: Unnecessary escape character '/'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=22777,endColumn=22779,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:22777: Unnecessary escape character '/'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=23648,endColumn=23650,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:23648: Unnecessary escape character '^'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=23650,endColumn=23652,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:23650: Unnecessary escape character '+'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=23652,endColumn=23654,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:23652: Unnecessary escape character '*'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=24368,endColumn=24370,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:24368: Unnecessary escape character '.'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=28597,endColumn=28599,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:28597: Unnecessary escape character '_'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=28599,endColumn=28601,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:28599: Unnecessary escape character '.'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=28601,endColumn=28603,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:28601: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=28883,endColumn=28885,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:28883: Unnecessary escape character '/'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=28887,endColumn=28889,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:28887: Unnecessary escape character '$'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=29065,endColumn=29067,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:29065: Unnecessary escape character '_'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=29069,endColumn=29071,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:29069: Unnecessary escape character '+'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=29071,endColumn=29073,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:29071: Unnecessary escape character '('\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=29073,endColumn=29075,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:29073: Unnecessary escape character ')'\n\nFound 63 warnings and 0 errors.\nFinished in 16ms on 189 files with 96 rules using 4 threads.\n\u2717 lint incomplete: go vet could not run",
+    "stderr_tail": "warning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/traefik__traefik: go: go.mod requires go >= 1.27.0 (running go 1.26.12; GOTOOLCHAIN=local); rasp lint runs Go offline, so run `go mod download` first or pass --online",
+    "median_s": 0.737560705,
+    "mean_s": 0.742899592,
+    "stddev_s": 0.015241453243093827,
+    "runs": 5,
     "repeat": {
-     "exit": 2,
-     "status": "error",
-     "probe_s": 13.230217936999964,
-     "rss_mb": 292.87890625,
-     "stderr": "rasp: go vet failed in $RASP_EVAL_CACHE/repos/traefik__traefik/pkg/plugins/fixtures/withoutsocket: go: downloading github.com/http-wasm/http-wasm-guest-tinygo v0.4.0\n",
-     "median_s": null,
-     "prime_s": 18.440069533999974
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.7728200649999906,
+     "rss_mb": 79.84765625,
+     "stderr": "warning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/traefik__traefik: go: go.mod requires go >= 1.27.0 (running go 1.26.12; GOTOOLCHAIN=local); rasp lint runs Go offline, so run `go mod download` first or pass --online\n",
+     "stdout_tail": "::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=6973,endColumn=7039,title=eslint(no-unused-expressions)::docs/content/assets/js/hljs/highlight.pack.js:2:6973: Expected expression to be used\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=7794,endColumn=7865,title=eslint(no-unused-expressions)::docs/content/assets/js/hljs/highlight.pack.js:2:7794: Expected expression to be used\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=7916,endColumn=7970,title=eslint(no-unused-expressions)::docs/content/assets/js/hljs/highlight.pack.js:2:7916: Expected expression to be used\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10063,endColumn=10065,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10063: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10130,endColumn=10132,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10130: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10132,endColumn=10134,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10132: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10134,endColumn=10136,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10134: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10147,endColumn=10149,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10147: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10149,endColumn=10151,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10149: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10151,endColumn=10153,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10151: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10153,endColumn=10155,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10153: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=10221,endColumn=10223,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:10221: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=12434,endColumn=12436,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:12434: Unnecessary escape character '['\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=12750,endColumn=12752,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:12750: Unnecessary escape character '.'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=15779,endColumn=15806,title=eslint(no-unused-expressions)::docs/content/assets/js/hljs/highlight.pack.js:2:15779: Expected expression to be used\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=21548,endColumn=21550,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:21548: Unnecessary escape character '['\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=21553,endColumn=21555,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:21553: Unnecessary escape character '.'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=21603,endColumn=21605,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:21603: Unnecessary escape character '['\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=21608,endColumn=21610,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:21608: Unnecessary escape character '.'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=21784,endColumn=21786,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:21784: Unnecessary escape character '+'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=21786,endColumn=21788,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:21786: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=22661,endColumn=22663,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:22661: Unnecessary escape character '/'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=22777,endColumn=22779,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:22777: Unnecessary escape character '/'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=23648,endColumn=23650,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:23648: Unnecessary escape character '^'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=23650,endColumn=23652,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:23650: Unnecessary escape character '+'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=23652,endColumn=23654,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:23652: Unnecessary escape character '*'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=24368,endColumn=24370,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:24368: Unnecessary escape character '.'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=28597,endColumn=28599,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:28597: Unnecessary escape character '_'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=28599,endColumn=28601,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:28599: Unnecessary escape character '.'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=28601,endColumn=28603,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:28601: Unnecessary escape character '-'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=28883,endColumn=28885,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:28883: Unnecessary escape character '/'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=28887,endColumn=28889,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:28887: Unnecessary escape character '$'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=29065,endColumn=29067,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:29065: Unnecessary escape character '_'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=29069,endColumn=29071,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:29069: Unnecessary escape character '+'\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=29071,endColumn=29073,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:29071: Unnecessary escape character '('\n::warning file=docs/content/assets/js/hljs/highlight.pack.js,line=2,endLine=2,col=29073,endColumn=29075,title=eslint(no-useless-escape)::docs/content/assets/js/hljs/highlight.pack.js:2:29073: Unnecessary escape character ')'\n\nFound 63 warnings and 0 errors.\nFinished in 18ms on 189 files with 96 rules using 4 threads.\n\u2717 lint incomplete: go vet could not run",
+     "stderr_tail": "warning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/traefik__traefik: go: go.mod requires go >= 1.27.0 (running go 1.26.12; GOTOOLCHAIN=local); rasp lint runs Go offline, so run `go mod download` first or pass --online",
+     "median_s": 0.731475713,
+     "mean_s": 0.7346661656,
+     "stddev_s": 0.00705981693537609,
+     "runs": 5,
+     "prime_s": 0.7498118809999994
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.5423663259999785,
-    "rss_mb": 391.15625,
+    "probe_s": 1.728438772000004,
+    "rss_mb": 387.41015625,
     "stderr": "",
-    "median_s": 1.317148649,
-    "mean_s": 1.3199283765999998,
-    "stddev_s": 0.011532856965342512,
+    "stdout_tail": "  2:21820  error  'hljs' is not defined                                                      no-undef\n  2:22661  error  Unnecessary escape character: \\/                                           no-useless-escape\n  2:22777  error  Unnecessary escape character: \\/                                           no-useless-escape\n  2:22800  error  'hljs' is not defined                                                      no-undef\n  2:22842  error  'e' is defined but never used                                              @typescript-eslint/no-unused-vars\n  2:23534  error  'hljs' is not defined                                                      no-undef\n  2:23648  error  Unnecessary escape character: \\^                                           no-useless-escape\n  2:23650  error  Unnecessary escape character: \\+                                           no-useless-escape\n  2:23652  error  Unnecessary escape character: \\*                                           no-useless-escape\n  2:24368  error  Unnecessary escape character: \\.                                           no-useless-escape\n  2:24383  error  'hljs' is not defined                                                      no-undef\n  2:24421  error  'e' is defined but never used                                              @typescript-eslint/no-unused-vars\n  2:24757  error  'hljs' is not defined                                                      no-undef\n  2:26727  error  'hljs' is not defined                                                      no-undef\n  2:27384  error  'hljs' is not defined                                                      no-undef\n  2:27663  error  'hljs' is not defined                                                      no-undef\n  2:28543  error  'hljs' is not defined                                                      no-undef\n  2:28597  error  Unnecessary escape character: \\_                                           no-useless-escape\n  2:28599  error  Unnecessary escape character: \\.                                           no-useless-escape\n  2:28601  error  Unnecessary escape character: \\-                                           no-useless-escape\n  2:28883  error  Unnecessary escape character: \\/                                           no-useless-escape\n  2:28887  error  Unnecessary escape character: \\$                                           no-useless-escape\n  2:29065  error  Unnecessary escape character: \\_                                           no-useless-escape\n  2:29069  error  Unnecessary escape character: \\+                                           no-useless-escape\n  2:29071  error  Unnecessary escape character: \\(                                           no-useless-escape\n  2:29073  error  Unnecessary escape character: \\)                                           no-useless-escape\n\n$RASP_EVAL_CACHE/repos/traefik__traefik/webui/src/components/resources/TraefikResourceStatsCard.tsx\n  146:5  error  Definition for rule 'react-hooks/exhaustive-deps' was not found  react-hooks/exhaustive-deps\n\n$RASP_EVAL_CACHE/repos/traefik__traefik/webui/src/utils/test.tsx\n  23:1   error  Definition for rule 'import/export' was not found  import/export\n  27:35  error  Definition for rule 'import/export' was not found  import/export\n\n$RASP_EVAL_CACHE/repos/traefik__traefik/webui/src/utils/workers/scriptVerification.spec.ts\n  40:38  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  42:10  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n\u2716 113 problems (113 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 1.552069611,
+    "mean_s": 1.53185569,
+    "stddev_s": 0.06339357211733233,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.04917568600001232,
-    "rss_mb": 112.6171875,
+    "probe_s": 0.05262082899999143,
+    "rss_mb": 112.68359375,
     "stderr": "",
-    "median_s": 0.0461894315,
-    "mean_s": 0.046498831100000006,
-    "stddev_s": 0.003016919034888423,
+    "median_s": 0.051813498,
+    "mean_s": 0.051579080799999996,
+    "stddev_s": 0.0015152736006351984,
     "runs": 10
    }
   },
@@ -144,35 +168,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.3948002170000109,
-    "rss_mb": 48.43359375,
+    "probe_s": 0.36268187299999965,
+    "rss_mb": 38.12109375,
     "stderr": "",
-    "median_s": 0.37304388850000003,
-    "mean_s": 0.37338915419999996,
-    "stddev_s": 0.018518026715446802,
+    "stdout_tail": "     51:43  error  `Ba` should be `By`, `Be`  typos\n         \u2502  QTAeFw0yMzAxMDExMjAwMDBaFw0yMzAyMDExMjAwMDBaMBIxEDAOBgNVBAMTB1Rl\n         \u2502                                            ^^\n\npkg/tls/tlsmanager_test.go\n     37:56  error  `BA` should be `BY`, `BE`  typos\n         \u2502  MIIDOTCCAiGgAwIBAgIQSRJrEpBGFc7tNb1fb5pKFzANBgkqhkiG9w0BAQsFADAS\n         \u2502                                                         ^^\n     38:46  error  `Fo` should be `Of`, `For`, `Do`, `Go`, `To`  typos\n         \u2502  MRAwDgYDVQQKEwdBY21lIENvMCAXDTcwMDEwMTAwMDAwMFoYDzIwODQwMTI5MTYw\n         \u2502                                               ^^\n     48:48  error  `BA` should be `BY`, `BE`  typos\n         \u2502  bYcEfwAAAYcQAAAAAAAAAAAAAAAAAAAAATANBgkqhkiG9w0BAQsFAAOCAQEAxWGI\n         \u2502                                                 ^^\n\npkg/types/tls_test.go\n     13:46  error  `Fo` should be `Of`, `For`, `Do`, `Go`, `To`  typos\n         \u2502  MRAwDgYDVQQKEwdBY21lIENvMCAXDTcwMDEwMTAwMDAwMFoYDzIwODQwMTI5MTYw\n         \u2502                                               ^^\n\nscript/validate-misspell.sh\n     10:42  error  `internetbs` should be `internets` (fixable)  typos\n         \u2502  failedSpell=$(misspell -source=text -i \"internetbs\" \"$f\")\n         \u2502                                          ^^^^^^^^^^\n\nwebui/public/mockServiceWorker.js\n    141:64  error  `cancelations` should be `cancellations` (fixable)  typos\n         \u2502  // Cloning such responses would prevent client-side stream cancelations\n         \u2502                                                             ^^^^^^^^^^^^\n\nwebui/src/pages/hub-demo/HubDashboard.tsx\n     35:13  error  `splitted` should be `split` (fixable)  typos\n         \u2502  const splitted = path.split(':')\n         \u2502        ^^^^^^^^\n     36:17  error  `splitted` should be `split` (fixable)  typos\n         \u2502  return `${splitted[0]}/${id}`\n         \u2502            ^^^^^^^^\n\n\u2717 346 errors and 0 warnings in 66 files \u00b7 131 fixable with --fix\nChecked 2,471 files in 352ms",
+    "stderr_tail": "",
+    "median_s": 0.352680912,
+    "mean_s": 0.3574524822000001,
+    "stddev_s": 0.012855600935301395,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.03952615600002218,
-     "rss_mb": 37.94921875,
+     "probe_s": 0.04319732100000806,
+     "rss_mb": 23.8515625,
      "stderr": "",
-     "median_s": 0.03519670650000001,
-     "mean_s": 0.0353566152,
-     "stddev_s": 0.0006397394563927831,
+     "stdout_tail": "     51:43  error  `Ba` should be `By`, `Be`  typos\n         \u2502  QTAeFw0yMzAxMDExMjAwMDBaFw0yMzAyMDExMjAwMDBaMBIxEDAOBgNVBAMTB1Rl\n         \u2502                                            ^^\n\npkg/tls/tlsmanager_test.go\n     37:56  error  `BA` should be `BY`, `BE`  typos\n         \u2502  MIIDOTCCAiGgAwIBAgIQSRJrEpBGFc7tNb1fb5pKFzANBgkqhkiG9w0BAQsFADAS\n         \u2502                                                         ^^\n     38:46  error  `Fo` should be `Of`, `For`, `Do`, `Go`, `To`  typos\n         \u2502  MRAwDgYDVQQKEwdBY21lIENvMCAXDTcwMDEwMTAwMDAwMFoYDzIwODQwMTI5MTYw\n         \u2502                                               ^^\n     48:48  error  `BA` should be `BY`, `BE`  typos\n         \u2502  bYcEfwAAAYcQAAAAAAAAAAAAAAAAAAAAATANBgkqhkiG9w0BAQsFAAOCAQEAxWGI\n         \u2502                                                 ^^\n\npkg/types/tls_test.go\n     13:46  error  `Fo` should be `Of`, `For`, `Do`, `Go`, `To`  typos\n         \u2502  MRAwDgYDVQQKEwdBY21lIENvMCAXDTcwMDEwMTAwMDAwMFoYDzIwODQwMTI5MTYw\n         \u2502                                               ^^\n\nscript/validate-misspell.sh\n     10:42  error  `internetbs` should be `internets` (fixable)  typos\n         \u2502  failedSpell=$(misspell -source=text -i \"internetbs\" \"$f\")\n         \u2502                                          ^^^^^^^^^^\n\nwebui/public/mockServiceWorker.js\n    141:64  error  `cancelations` should be `cancellations` (fixable)  typos\n         \u2502  // Cloning such responses would prevent client-side stream cancelations\n         \u2502                                                             ^^^^^^^^^^^^\n\nwebui/src/pages/hub-demo/HubDashboard.tsx\n     35:13  error  `splitted` should be `split` (fixable)  typos\n         \u2502  const splitted = path.split(':')\n         \u2502        ^^^^^^^^\n     36:17  error  `splitted` should be `split` (fixable)  typos\n         \u2502  return `${splitted[0]}/${id}`\n         \u2502            ^^^^^^^^\n\n\u2717 346 errors and 0 warnings in 66 files \u00b7 131 fixable with --fix\nChecked 2,471 files in 33ms",
+     "stderr_tail": "",
+     "median_s": 0.0380351415,
+     "mean_s": 0.0382160571,
+     "stddev_s": 0.0008142234717548644,
      "runs": 10,
-     "prime_s": 0.3674282029999745
+     "prime_s": 0.36661701700001004
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.3813291610000533,
-    "rss_mb": 24.8984375,
+    "probe_s": 0.430933238999998,
+    "rss_mb": 23.7890625,
     "stderr": "",
-    "median_s": 0.363269971,
-    "mean_s": 0.36444057240000005,
-    "stddev_s": 0.007094870975870132,
+    "stdout_tail": "error: `ba` should be `by`, `be`\n    \u256d\u25b8 ./pkg/provider/kubernetes/gateway/httproute.go:742:9\n    \u2502\n742 \u2502     for _, ba := range backendAddresses {\n    \u2570\u2574           \u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./pkg/provider/kubernetes/gateway/httproute.go:744:59\n    \u2502\n744 \u2502             URL: fmt.Sprintf(\"%s://%s\", protocol, net.JoinHostPort(ba.IP, strconv.Itoa(int(ba.Port)))),\n    \u2570\u2574                                                                   \u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./pkg/provider/kubernetes/gateway/httproute.go:744:83\n    \u2502\n744 \u2502             URL: fmt.Sprintf(\"%s://%s\", protocol, net.JoinHostPort(ba.IP, strconv.Itoa(int(ba.Port)))),\n    \u2570\u2574                                                                                           \u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./pkg/provider/kubernetes/gateway/grpcroute.go:531:9\n    \u2502\n531 \u2502     for _, ba := range backendAddresses {\n    \u2570\u2574           \u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./pkg/provider/kubernetes/gateway/grpcroute.go:533:59\n    \u2502\n533 \u2502             URL: fmt.Sprintf(\"%s://%s\", protocol, net.JoinHostPort(ba.IP, strconv.Itoa(int(ba.Port)))),\n    \u2570\u2574                                                                   \u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./pkg/provider/kubernetes/gateway/grpcroute.go:533:83\n    \u2502\n533 \u2502             URL: fmt.Sprintf(\"%s://%s\", protocol, net.JoinHostPort(ba.IP, strconv.Itoa(int(ba.Port)))),\n    \u2570\u2574                                                                                           \u2501\u2501\nerror: `hel` should be `help`, `hell`, `heal`\n   \u256d\u25b8 ./pkg/provider/constraints/constraints_tags_test.go:81:25\n   \u2502\n81 \u2502             expr:     `TagRegex(\"hel\\\\w+\")`,\n   \u2570\u2574                                 \u2501\u2501\u2501\nerror: `hel` should be `help`, `hell`, `heal`\n   \u256d\u25b8 ./pkg/provider/constraints/constraints_tags_test.go:91:26\n   \u2502\n91 \u2502             expr:     `!TagRegex(\"hel\\\\w+\")`,\n   \u2570\u2574                                  \u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.418395732,
+    "mean_s": 0.41911913070000006,
+    "stddev_s": 0.0058967023774843105,
     "runs": 10
    }
   },
@@ -180,23 +210,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.019067280000001574,
-    "rss_mb": 25.82421875,
+    "probe_s": 0.018349592000006965,
+    "rss_mb": 12.10546875,
     "stderr": "",
-    "median_s": 0.0137028665,
-    "mean_s": 0.013606631400000003,
-    "stddev_s": 0.0007226106613713917,
+    "median_s": 0.0138795865,
+    "mean_s": 0.013900574000000002,
+    "stddev_s": 0.00043445001348882964,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01375278799997659,
+    "probe_s": 0.01775142799999685,
     "rss_mb": 6.4453125,
     "stderr": "",
-    "median_s": 0.010140769,
-    "mean_s": 0.010097542,
-    "stddev_s": 0.0005058227973731952,
+    "median_s": 0.013091443000000001,
+    "mean_s": 0.013303568500000001,
+    "stddev_s": 0.000501942227375544,
     "runs": 10
    }
   },
@@ -204,23 +234,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.014945646999990458,
-    "rss_mb": 28.69921875,
+    "probe_s": 0.012533314000009455,
+    "rss_mb": 14.48046875,
     "stderr": "",
-    "median_s": 0.010056065,
-    "mean_s": 0.010072002200000001,
-    "stddev_s": 0.0004801648252582535,
+    "median_s": 0.008315933000000001,
+    "mean_s": 0.008269296,
+    "stddev_s": 0.0004559833730401922,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.008942590999993172,
-    "rss_mb": 6.5703125,
+    "probe_s": 0.010773838000005753,
+    "rss_mb": 6.3203125,
     "stderr": "",
-    "median_s": 0.006558953500000001,
-    "mean_s": 0.0063194183,
-    "stddev_s": 0.0005225804538958678,
+    "median_s": 0.0072919215,
+    "mean_s": 0.007594521500000001,
+    "stddev_s": 0.0004839885726668096,
     "runs": 10
    }
   },
@@ -228,26 +258,140 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02979574699998011,
-    "rss_mb": 39.1328125,
+    "probe_s": 0.03176522999999065,
+    "rss_mb": 25.53515625,
     "stderr": "",
-    "median_s": 0.026330629,
-    "mean_s": 0.026296013400000002,
-    "stddev_s": 0.00046183087088774537,
+    "median_s": 0.0276421505,
+    "mean_s": 0.027575693900000003,
+    "stddev_s": 0.0007338774819962868,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.06793845300001067,
-    "rss_mb": 16.15625,
+    "probe_s": 0.07867223499999909,
+    "rss_mb": 14.70703125,
     "stderr": "",
-    "median_s": 0.059229136,
-    "mean_s": 0.06040346700000001,
-    "stddev_s": 0.002462858197447295,
+    "median_s": 0.07496267100000001,
+    "mean_s": 0.07495745870000001,
+    "stddev_s": 0.0007891443102462385,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.1981200529999967,
+    "rss_mb": 66.88671875,
+    "stderr": "",
+    "stdout_tail": "would reformat pkg/provider/traefik/fixtures/ping_simple.json  +1 -3\nwould reformat pkg/provider/traefik/fixtures/prometheus_custom.json  +1 -1\nwould reformat pkg/provider/traefik/fixtures/prometheus_simple.json  +1 -3\nwould reformat pkg/provider/traefik/fixtures/redirection.json  +3 -7\nwould reformat pkg/provider/traefik/fixtures/redirection_port.json  +3 -7\nwould reformat pkg/provider/traefik/fixtures/redirection_with_acme_bypass.json  +3 -7\nwould reformat pkg/provider/traefik/fixtures/redirection_with_protocol.json  +3 -7\nwould reformat pkg/provider/traefik/fixtures/redirection_without_acme_bypass.json  +4 -10\nwould reformat pkg/provider/traefik/fixtures/rest_insecure.json  +1 -3\nwould reformat pkg/provider/traefik/fixtures/rest_secure.json  +1 -1\nwould reformat pkg/provider/traefik/fixtures/servers_transport.json  +5 -13\nwould reformat pkg/redactor/testdata/anonymized-dynamic-config.json  +34 -100\nwould reformat pkg/redactor/testdata/anonymized-static-config.json  +25 -101\nwould reformat pkg/redactor/testdata/example.json  +1 -4\nwould reformat pkg/redactor/testdata/expected.json  +1 -4\nwould reformat pkg/redactor/testdata/secured-dynamic-config.json  +35 -103\nwould reformat pkg/redactor/testdata/secured-static-config.json  +25 -101\nwould reformat script/release/README.md  +13 -8\nwould reformat traefik.sample.yml  +61 -61\nwould reformat webui/.prettierrc.json  +1 -1\nwould reformat webui/eslint.config.mjs  +1 -1\nwould reformat webui/index.dev.html  +2 -5\nwould reformat webui/index.html  +3 -7\nwould reformat webui/public/mockServiceWorker.js  +6 -24\nwould reformat webui/readme.md  +7 -6\nwould reformat webui/src/App.tsx  +3 -1\nwould reformat webui/src/components/InstanceBadge.tsx  +9 -1\nwould reformat webui/src/mocks/data/api-certificates.json  +8 -29\nwould reformat webui/src/mocks/data/api-entrypoints.json  +1 -1\nwould reformat webui/src/mocks/data/api-tcp_routers.json  +4 -13\nwould reformat webui/src/mocks/data/api-tcp_services.json  +1 -3\nwould reformat webui/src/mocks/data/api-udp_routers.json  +2 -6\nwould reformat webui/src/mocks/data/api-udp_services.json  +1 -3\nwould reformat webui/src/mocks/data/ee-api-errors.json  +1 -1\nwould reformat webui/static/DONT-EDIT-FILES-IN-THIS-DIRECTORY.md  +1 -1\nfailed pkg/provider/file/fixtures/yaml/template_file.yml  Syntax error: invalid simple key at 3:3\nfailed pkg/provider/file/fixtures/yaml/template_in_directory_file01.yml  Syntax error: invalid simple key at 3:1\nfailed pkg/provider/file/fixtures/yaml/template_in_directory_file02.yml  Syntax error: invalid simple key at 3:1\n\u2717 596 files need formatting, 3 files could not be formatted\nScanned 1,293 files in 137ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 12.301191262999993,
+    "rss_mb": 1268.140625,
+    "stderr": "i/src/mocks/data/api-entrypoints.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/api-tcp_routers.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/api-tcp_services.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/api-udp_routers.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/api-udp_services.json\n[\u001b[33mwarn\u001b[39m] webui/src/mocks/data/ee-api-errors.json\n[\u001b[33mwarn\u001b[39m] webui/static/DONT-EDIT-FILES-IN-THIS-DIRECTORY.md\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 3 files.",
+    "stderr_tail": "[warn] pkg/provider/traefik/fixtures/api_secure_without_dashboard.json\n[warn] pkg/provider/traefik/fixtures/full_configuration.json\n[warn] pkg/provider/traefik/fixtures/full_configuration_secure.json\n[warn] pkg/provider/traefik/fixtures/models.json\n[warn] pkg/provider/traefik/fixtures/ping_custom.json\n[warn] pkg/provider/traefik/fixtures/ping_simple.json\n[warn] pkg/provider/traefik/fixtures/prometheus_custom.json\n[warn] pkg/provider/traefik/fixtures/prometheus_simple.json\n[warn] pkg/provider/traefik/fixtures/redirection.json\n[warn] pkg/provider/traefik/fixtures/redirection_port.json\n[warn] pkg/provider/traefik/fixtures/redirection_with_acme_bypass.json\n[warn] pkg/provider/traefik/fixtures/redirection_with_protocol.json\n[warn] pkg/provider/traefik/fixtures/redirection_without_acme_bypass.json\n[warn] pkg/provider/traefik/fixtures/rest_insecure.json\n[warn] pkg/provider/traefik/fixtures/rest_secure.json\n[warn] pkg/provider/traefik/fixtures/servers_transport.json\n[warn] pkg/redactor/testdata/anonymized-dynamic-config.json\n[warn] pkg/redactor/testdata/anonymized-static-config.json\n[warn] pkg/redactor/testdata/example.json\n[warn] pkg/redactor/testdata/expected.json\n[warn] pkg/redactor/testdata/secured-dynamic-config.json\n[warn] pkg/redactor/testdata/secured-static-config.json\n[warn] script/release/README.md\n[warn] traefik.sample.yml\n[warn] webui/.prettierrc.json\n[warn] webui/eslint.config.mjs\n[warn] webui/index.dev.html\n[warn] webui/index.html\n[warn] webui/public/mockServiceWorker.js\n[warn] webui/readme.md\n[warn] webui/src/App.tsx\n[warn] webui/src/components/InstanceBadge.tsx\n[warn] webui/src/mocks/data/api-certificates.json\n[warn] webui/src/mocks/data/api-entrypoints.json\n[warn] webui/src/mocks/data/api-tcp_routers.json\n[warn] webui/src/mocks/data/api-tcp_services.json\n[warn] webui/src/mocks/data/api-udp_routers.json\n[warn] webui/src/mocks/data/api-udp_services.json\n[warn] webui/src/mocks/data/ee-api-errors.json\n[warn] webui/static/DONT-EDIT-FILES-IN-THIS-DIRECTORY.md",
+    "median_s": null
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.1946385829999997,
+    "rss_mb": 66.47265625,
+    "stderr": "",
+    "stdout_tail": "would reformat pkg/provider/traefik/fixtures/models.json  +4 -12\nwould reformat pkg/provider/traefik/fixtures/ping_custom.json  +1 -1\nwould reformat pkg/provider/traefik/fixtures/ping_simple.json  +1 -3\nwould reformat pkg/provider/traefik/fixtures/prometheus_custom.json  +1 -1\nwould reformat pkg/provider/traefik/fixtures/prometheus_simple.json  +1 -3\nwould reformat pkg/provider/traefik/fixtures/redirection.json  +3 -7\nwould reformat pkg/provider/traefik/fixtures/redirection_port.json  +3 -7\nwould reformat pkg/provider/traefik/fixtures/redirection_with_acme_bypass.json  +3 -7\nwould reformat pkg/provider/traefik/fixtures/redirection_with_protocol.json  +3 -7\nwould reformat pkg/provider/traefik/fixtures/redirection_without_acme_bypass.json  +4 -10\nwould reformat pkg/provider/traefik/fixtures/rest_insecure.json  +1 -3\nwould reformat pkg/provider/traefik/fixtures/rest_secure.json  +1 -1\nwould reformat pkg/provider/traefik/fixtures/servers_transport.json  +5 -13\nwould reformat pkg/redactor/testdata/anonymized-dynamic-config.json  +34 -100\nwould reformat pkg/redactor/testdata/anonymized-static-config.json  +25 -101\nwould reformat pkg/redactor/testdata/example.json  +1 -4\nwould reformat pkg/redactor/testdata/expected.json  +1 -4\nwould reformat pkg/redactor/testdata/secured-dynamic-config.json  +35 -103\nwould reformat pkg/redactor/testdata/secured-static-config.json  +25 -101\nwould reformat script/release/README.md  +13 -8\nwould reformat traefik.sample.yml  +61 -61\nwould reformat webui/.prettierrc.json  +1 -1\nwould reformat webui/eslint.config.mjs  +1 -1\nwould reformat webui/public/mockServiceWorker.js  +6 -24\nwould reformat webui/readme.md  +7 -6\nwould reformat webui/src/App.tsx  +3 -1\nwould reformat webui/src/components/InstanceBadge.tsx  +9 -1\nwould reformat webui/src/mocks/data/api-certificates.json  +8 -29\nwould reformat webui/src/mocks/data/api-entrypoints.json  +1 -1\nwould reformat webui/src/mocks/data/api-tcp_routers.json  +4 -13\nwould reformat webui/src/mocks/data/api-tcp_services.json  +1 -3\nwould reformat webui/src/mocks/data/api-udp_routers.json  +2 -6\nwould reformat webui/src/mocks/data/api-udp_services.json  +1 -3\nwould reformat webui/src/mocks/data/ee-api-errors.json  +1 -1\nwould reformat webui/static/DONT-EDIT-FILES-IN-THIS-DIRECTORY.md  +1 -1\nfailed pkg/provider/file/fixtures/yaml/template_file.yml  Syntax error: invalid simple key at 3:3\nfailed pkg/provider/file/fixtures/yaml/template_in_directory_file01.yml  Syntax error: invalid simple key at 3:1\nfailed pkg/provider/file/fixtures/yaml/template_in_directory_file02.yml  Syntax error: invalid simple key at 3:1\n\u2717 594 files need formatting, 3 files could not be formatted\nScanned 1,291 files in 134ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.2944038010000014,
+    "rss_mb": 96.828125,
+    "stderr": "\u00b7}]\n    31 31 \u2502   }\n    32 32 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1034.\nChecked 1288 files in 193ms. No fixes applied.\nFound 1048 errors.\nFound 3 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    18    \u2502 - \u00b7\u00b7\u00b7\u00b7\"strict\":\u00b7true,\n    19    \u2502 - \u00b7\u00b7\u00b7\u00b7\"noUnusedLocals\":\u00b7true,\n    20    \u2502 - \u00b7\u00b7\u00b7\u00b7\"noUnusedParameters\":\u00b7true,\n    21    \u2502 - \u00b7\u00b7\u00b7\u00b7\"noFallthroughCasesInSwitch\":\u00b7true,\n       17 \u2502 + \u2192 \u2192 /*\u00b7Linting\u00b7*/\n       18 \u2502 + \u2192 \u2192 \"strict\":\u00b7true,\n       19 \u2502 + \u2192 \u2192 \"noUnusedLocals\":\u00b7true,\n       20 \u2502 + \u2192 \u2192 \"noUnusedParameters\":\u00b7true,\n       21 \u2502 + \u2192 \u2192 \"noFallthroughCasesInSwitch\":\u00b7true,\n    22 22 \u2502   \n    23    \u2502 - \u00b7\u00b7\u00b7\u00b7\"allowSyntheticDefaultImports\":\u00b7true,\n    24    \u2502 - \u00b7\u00b7\u00b7\u00b7\"baseUrl\":\u00b7\"./src\",\n    25    \u2502 - \u00b7\u00b7\u00b7\u00b7\"esModuleInterop\":\u00b7true,\n    26    \u2502 - \u00b7\u00b7\u00b7\u00b7\"noImplicitAny\":\u00b7false,\n    27    \u2502 - \u00b7\u00b7\u00b7\u00b7\"types\":\u00b7[\"vitest/globals\"]\n    28    \u2502 - \u00b7\u00b7},\n    29    \u2502 - \u00b7\u00b7\"include\":\u00b7[\"src\",\u00b7\"test/setup.ts\",\u00b7\"types/*.d.ts\"],\n    30    \u2502 - \u00b7\u00b7\"references\":\u00b7[{\u00b7\"path\":\u00b7\"./tsconfig.node.json\"\u00b7}]\n       23 \u2502 + \u2192 \u2192 \"allowSyntheticDefaultImports\":\u00b7true,\n       24 \u2502 + \u2192 \u2192 \"baseUrl\":\u00b7\"./src\",\n       25 \u2502 + \u2192 \u2192 \"esModuleInterop\":\u00b7true,\n       26 \u2502 + \u2192 \u2192 \"noImplicitAny\":\u00b7false,\n       27 \u2502 + \u2192 \u2192 \"types\":\u00b7[\"vitest/globals\"]\n       28 \u2502 + \u2192 },\n       29 \u2502 + \u2192 \"include\":\u00b7[\"src\",\u00b7\"test/setup.ts\",\u00b7\"types/*.d.ts\"],\n       30 \u2502 + \u2192 \"references\":\u00b7[{\u00b7\"path\":\u00b7\"./tsconfig.node.json\"\u00b7}]\n    31 31 \u2502   }\n    32 32 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1034.\nChecked 1288 files in 193ms. No fixes applied.\nFound 1048 errors.\nFound 3 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.27698848350000005,
+    "mean_s": 0.2771434406,
+    "stddev_s": 0.0013923374916264759,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.04628206900000009,
+    "rss_mb": 27.03515625,
+    "stderr": "",
+    "median_s": 0.0428903585,
+    "mean_s": 0.0433527648,
+    "stddev_s": 0.002023102497593832,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.4711793170000078,
+    "rss_mb": 408.80078125,
+    "stderr": "",
+    "stdout_tail": "  2:21820  error  'hljs' is not defined                                                      no-undef\n  2:22661  error  Unnecessary escape character: \\/                                           no-useless-escape\n  2:22777  error  Unnecessary escape character: \\/                                           no-useless-escape\n  2:22800  error  'hljs' is not defined                                                      no-undef\n  2:22842  error  'e' is defined but never used                                              @typescript-eslint/no-unused-vars\n  2:23534  error  'hljs' is not defined                                                      no-undef\n  2:23648  error  Unnecessary escape character: \\^                                           no-useless-escape\n  2:23650  error  Unnecessary escape character: \\+                                           no-useless-escape\n  2:23652  error  Unnecessary escape character: \\*                                           no-useless-escape\n  2:24368  error  Unnecessary escape character: \\.                                           no-useless-escape\n  2:24383  error  'hljs' is not defined                                                      no-undef\n  2:24421  error  'e' is defined but never used                                              @typescript-eslint/no-unused-vars\n  2:24757  error  'hljs' is not defined                                                      no-undef\n  2:26727  error  'hljs' is not defined                                                      no-undef\n  2:27384  error  'hljs' is not defined                                                      no-undef\n  2:27663  error  'hljs' is not defined                                                      no-undef\n  2:28543  error  'hljs' is not defined                                                      no-undef\n  2:28597  error  Unnecessary escape character: \\_                                           no-useless-escape\n  2:28599  error  Unnecessary escape character: \\.                                           no-useless-escape\n  2:28601  error  Unnecessary escape character: \\-                                           no-useless-escape\n  2:28883  error  Unnecessary escape character: \\/                                           no-useless-escape\n  2:28887  error  Unnecessary escape character: \\$                                           no-useless-escape\n  2:29065  error  Unnecessary escape character: \\_                                           no-useless-escape\n  2:29069  error  Unnecessary escape character: \\+                                           no-useless-escape\n  2:29071  error  Unnecessary escape character: \\(                                           no-useless-escape\n  2:29073  error  Unnecessary escape character: \\)                                           no-useless-escape\n\n$RASP_EVAL_CACHE/repos/traefik__traefik/webui/src/components/resources/TraefikResourceStatsCard.tsx\n  146:5  error  Definition for rule 'react-hooks/exhaustive-deps' was not found  react-hooks/exhaustive-deps\n\n$RASP_EVAL_CACHE/repos/traefik__traefik/webui/src/utils/test.tsx\n  23:1   error  Definition for rule 'import/export' was not found  import/export\n  27:35  error  Definition for rule 'import/export' was not found  import/export\n\n$RASP_EVAL_CACHE/repos/traefik__traefik/webui/src/utils/workers/scriptVerification.spec.ts\n  40:38  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  42:10  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n\u2716 113 problems (113 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 1.393396719,
+    "mean_s": 1.437158498,
+    "stddev_s": 0.07076191632287776,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.048209311000022126,
+    "rss_mb": 26.97265625,
+    "stderr": "",
+    "median_s": 0.043006708500000004,
+    "mean_s": 0.043131733600000007,
+    "stddev_s": 0.0006078300279065968,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.051084840000015674,
+    "rss_mb": 104.5859375,
+    "stderr": "",
+    "median_s": 0.051401007500000005,
+    "mean_s": 0.051338674200000003,
+    "stddev_s": 0.001811478079143585,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 1293,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 1291,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 189,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 189,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

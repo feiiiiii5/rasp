@@ -32,24 +32,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.03461391499999422,
-    "rss_mb": 34.26171875,
+    "probe_s": 0.04312342600002239,
+    "rss_mb": 20.71875,
     "stderr": "",
-    "median_s": 0.022990589000000002,
-    "mean_s": 0.0230099787,
-    "stddev_s": 0.0005187747634629228,
+    "stdout_tail": "         \u2502                                   ^\n     97:38  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  - **Hover, focus, and other states** \u2014 inline styles can\u2019t target states like hover or focus, but Ta\n         \u2502                                       ^\n     98:21  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  - **Media queries** \u2014 you can\u2019t use media queries in inline styles, but you can use Tailwind\u2019s [resp\n         \u2502                      ^\n   183:111  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  Notice how this class does nothing _unless_ the element is hovered? Its _only_ job is to provide hov\n   353:164  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  Just like with hover states or media queries, the important thing to understand is that a single uti\n    445:98  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  Tailwind CSS isn't one big static stylesheet like you might be used to with other CSS frameworks \u2014 i\n         \u2502                                                                                                   ^\n    922:83  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  In general, you should just never add two conflicting classes to the same element \u2014 only ever add th\n         \u2502                                                                                    ^\n\nsrc/docs/text-transform.mdx\n     85:81  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  Use the `normal-case` utility to preserve the original text casing of an element\u2014typically used to r\n         \u2502                                                                                  ^\n\nsrc/docs/theme.mdx\n     56:45  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  Theme variables aren't _just_ CSS variables \u2014 they also instruct Tailwind to create new utility clas\n         \u2502                                              ^\n    349:93  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  This is why utilities like `bg-red-200`, `font-serif`, and `shadow-sm` exist out of the box \u2014 they'r\n         \u2502                                                                                              ^\n\nsrc/docs/upgrade-guide.mdx\n    709:41  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  You likely have very few of these if any\u2014the direct child variant (`*`) and any typography plugin va\n         \u2502                                          ^\n   908:147  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  Tailwind CSS v4.0 is not designed to be used with CSS preprocessors like Sass, Less, or Stylus. Thin\n\n\u2717 15 errors and 471 warnings in 73 files \u00b7 485 fixable with --fix\nChecked 850 files in 25ms",
+    "stderr_tail": "",
+    "median_s": 0.0282786645,
+    "mean_s": 0.028356405,
+    "stddev_s": 0.00037905563316367036,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.020023238000007382,
-     "rss_mb": 33.00390625,
+     "probe_s": 0.015594495000016195,
+     "rss_mb": 16.8984375,
      "stderr": "",
-     "median_s": 0.0169956815,
-     "mean_s": 0.0170467922,
-     "stddev_s": 0.00039299644248935565,
+     "stdout_tail": "         \u2502                                   ^\n     97:38  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  - **Hover, focus, and other states** \u2014 inline styles can\u2019t target states like hover or focus, but Ta\n         \u2502                                       ^\n     98:21  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  - **Media queries** \u2014 you can\u2019t use media queries in inline styles, but you can use Tailwind\u2019s [resp\n         \u2502                      ^\n   183:111  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  Notice how this class does nothing _unless_ the element is hovered? Its _only_ job is to provide hov\n   353:164  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  Just like with hover states or media queries, the important thing to understand is that a single uti\n    445:98  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  Tailwind CSS isn't one big static stylesheet like you might be used to with other CSS frameworks \u2014 i\n         \u2502                                                                                                   ^\n    922:83  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  In general, you should just never add two conflicting classes to the same element \u2014 only ever add th\n         \u2502                                                                                    ^\n\nsrc/docs/text-transform.mdx\n     85:81  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  Use the `normal-case` utility to preserve the original text casing of an element\u2014typically used to r\n         \u2502                                                                                  ^\n\nsrc/docs/theme.mdx\n     56:45  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  Theme variables aren't _just_ CSS variables \u2014 they also instruct Tailwind to create new utility clas\n         \u2502                                              ^\n    349:93  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  This is why utilities like `bg-red-200`, `font-serif`, and `shadow-sm` exist out of the box \u2014 they'r\n         \u2502                                                                                              ^\n\nsrc/docs/upgrade-guide.mdx\n    709:41  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  You likely have very few of these if any\u2014the direct child variant (`*`) and any typography plugin va\n         \u2502                                          ^\n   908:147  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  Tailwind CSS v4.0 is not designed to be used with CSS preprocessors like Sass, Less, or Stylus. Thin\n\n\u2717 15 errors and 471 warnings in 73 files \u00b7 485 fixable with --fix\nChecked 850 files in 7ms",
+     "stderr_tail": "",
+     "median_s": 0.012234297000000002,
+     "mean_s": 0.012039841400000001,
+     "stddev_s": 0.0006113370322840113,
      "runs": 10,
-     "prime_s": 0.036717600000002903
+     "prime_s": 0.0387177119999933
     }
    }
   },
@@ -57,46 +61,50 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.0517319749999956,
-    "rss_mb": 54.87109375,
+    "probe_s": 0.053575116999979855,
+    "rss_mb": 42.48046875,
     "stderr": "warning: $RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com: option `tailwindStylesheet` is not supported and was ignored\n",
-    "median_s": 0.0485514625,
-    "mean_s": 0.0484449084,
-    "stddev_s": 0.0008768157983861836,
+    "median_s": 0.048652151000000005,
+    "mean_s": 0.048523051100000006,
+    "stddev_s": 0.0018038002924955993,
     "runs": 10,
     "repeat": {
      "exit": 0,
      "status": "ok",
-     "probe_s": 0.03320191599999589,
-     "rss_mb": 35.68359375,
+     "probe_s": 0.02939802299999883,
+     "rss_mb": 22.30859375,
      "stderr": "warning: $RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com: option `tailwindStylesheet` is not supported and was ignored\n",
-     "median_s": 0.028368724,
-     "mean_s": 0.028652035200000002,
-     "stddev_s": 0.000727777364334695,
+     "median_s": 0.0256679785,
+     "mean_s": 0.025991924500000003,
+     "stddev_s": 0.001224149984695072,
      "runs": 10,
-     "prime_s": 0.05682977600000072
+     "prime_s": 0.05500504799999817
     }
    },
    "prettier": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.09775350599998944,
-    "rss_mb": 65.58203125,
-    "stderr": "[\u001b[31merror\u001b[39m] Cannot find package 'prettier-plugin-svelte' imported from $RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com/noop.js\n",
-    "median_s": 0.07930910099999999,
-    "mean_s": 0.0803882039,
-    "stddev_s": 0.0027947169572966873,
-    "runs": 10
+    "probe_s": 14.585259279000013,
+    "rss_mb": 528.85546875,
+    "stderr": "n\u001b[39m] src/docs/scroll-margin.mdx\n[\u001b[33mwarn\u001b[39m] src/docs/scroll-padding.mdx\n[\u001b[33mwarn\u001b[39m] src/docs/scrollbar-color.mdx\n[\u001b[33mwarn\u001b[39m] src/docs/scrollbar-gutter.mdx\n[\u001b[33mwarn\u001b[39m] src/docs/scrollbar-width.mdx\n[\u001b[33mwarn\u001b[39m] src/docs/text-align.mdx\n[\u001b[33mwarn\u001b[39m] src/docs/top-right-bottom-left.mdx\n[\u001b[33mwarn\u001b[39m] Code style issues found in 15 files. Run Prettier with --write to fix.\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] src/blog/tailwind-is-joining-shopify/index.mdx\n[warn] src/blog/tailwindcss-v4-3/index.mdx\n[warn] src/docs/block-size.mdx\n[warn] src/docs/inline-size.mdx\n[warn] src/docs/max-block-size.mdx\n[warn] src/docs/max-inline-size.mdx\n[warn] src/docs/min-block-size.mdx\n[warn] src/docs/min-inline-size.mdx\n[warn] src/docs/scroll-margin.mdx\n[warn] src/docs/scroll-padding.mdx\n[warn] src/docs/scrollbar-color.mdx\n[warn] src/docs/scrollbar-gutter.mdx\n[warn] src/docs/scrollbar-width.mdx\n[warn] src/docs/text-align.mdx\n[warn] src/docs/top-right-bottom-left.mdx\n[warn] Code style issues found in 15 files. Run Prettier with --write to fix.",
+    "median_s": 14.585259279000013,
+    "mean_s": 14.585259279000013,
+    "stddev_s": null,
+    "runs": 1
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.14465269000000092,
-    "rss_mb": 61.03125,
-    "stderr": "xclude\":\u00b7[\"node_modules\"]\n    27 34 \u2502   }\n    28 35 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 185.\nChecked 168 files in 49ms. No fixes applied.\nFound 202 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.11908821150000001,
-    "mean_s": 0.1261347454,
-    "stddev_s": 0.014985912155991925,
+    "probe_s": 0.13801849899999752,
+    "rss_mb": 60.0625,
+    "stderr": "xclude\":\u00b7[\"node_modules\"]\n    27 34 \u2502   }\n    28 35 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 185.\nChecked 168 files in 64ms. No fixes applied.\nFound 202 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "        7 \u2502 + \u2192 \u2192 \"strict\":\u00b7true,\n        8 \u2502 + \u2192 \u2192 \"noEmit\":\u00b7true,\n        9 \u2502 + \u2192 \u2192 \"esModuleInterop\":\u00b7true,\n       10 \u2502 + \u2192 \u2192 \"module\":\u00b7\"esnext\",\n       11 \u2502 + \u2192 \u2192 \"moduleResolution\":\u00b7\"bundler\",\n       12 \u2502 + \u2192 \u2192 \"resolveJsonModule\":\u00b7true,\n       13 \u2502 + \u2192 \u2192 \"isolatedModules\":\u00b7true,\n       14 \u2502 + \u2192 \u2192 \"jsx\":\u00b7\"react-jsx\",\n       15 \u2502 + \u2192 \u2192 \"incremental\":\u00b7true,\n       16 \u2502 + \u2192 \u2192 \"plugins\":\u00b7[\n       17 \u2502 + \u2192 \u2192 \u2192 {\n       18 \u2502 + \u2192 \u2192 \u2192 \u2192 \"name\":\u00b7\"next\"\n       19 \u2502 + \u2192 \u2192 \u2192 }\n       20 \u2502 + \u2192 \u2192 ],\n       21 \u2502 + \u2192 \u2192 \"paths\":\u00b7{\n       22 \u2502 + \u2192 \u2192 \u2192 \"@/*\":\u00b7[\"./src/*\"]\n       23 \u2502 + \u2192 \u2192 }\n       24 \u2502 + \u2192 },\n       25 \u2502 + \u2192 \"include\":\u00b7[\n       26 \u2502 + \u2192 \u2192 \"next-env.d.ts\",\n       27 \u2502 + \u2192 \u2192 \"**/*.mdx\",\n       28 \u2502 + \u2192 \u2192 \"**/*.ts\",\n       29 \u2502 + \u2192 \u2192 \"**/*.tsx\",\n       30 \u2502 + \u2192 \u2192 \".next/types/**/*.ts\",\n       31 \u2502 + \u2192 \u2192 \".next/dev/types/**/*.ts\"\n       32 \u2502 + \u2192 ],\n       33 \u2502 + \u2192 \"exclude\":\u00b7[\"node_modules\"]\n    27 34 \u2502   }\n    28 35 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 185.\nChecked 168 files in 64ms. No fixes applied.\nFound 202 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.13517310250000003,
+    "mean_s": 0.1353083548,
+    "stddev_s": 0.009774934918808986,
     "runs": 10
    }
   },
@@ -104,46 +112,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.5659282870000055,
-    "rss_mb": 49.046875,
+    "probe_s": 0.4992335109999999,
+    "rss_mb": 36.4609375,
     "stderr": "",
-    "median_s": 0.108537092,
-    "mean_s": 0.1081857276,
-    "stddev_s": 0.001521677108196346,
-    "runs": 5,
+    "stdout_tail": "         \u2502  The `corePlugins`, `safelist`, and `separator` options from the JavaScript-based config are not supp\n    870:60  error  Error building URL for \"/docs/functions-and-directives#reference-directive\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/docs/functions-and-directives#reference-directive': error:  links/broken\n         \u2502  To make these definitions available in these contexts, use [`@reference`](/docs/functions-and-direct\n         \u2502                                                             ^\n    904:36  error  Error building URL for \"/docs/compatibility#css-modules\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/docs/compatibility#css-modules': error:  links/broken\n         \u2502  You can find more documentation on [using Tailwind with CSS modules](/docs/compatibility#css-modules\n         \u2502                                     ^\n    910:19  error  Error building URL for \"/docs/compatibility#sass-less-and-stylus\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/docs/compatibility#sass-less-and-stylus': error:  links/broken\n         \u2502  Learn more in the [compatibility documentation](/docs/compatibility#sass-less-and-stylus).\n         \u2502                    ^\n\nsrc/docs/visibility.mdx\n     50:60  error  Error building URL for \"/docs/display#hidden\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/docs/display#hidden': error:  links/broken\n         \u2502  To completely remove an element from the document, use the [display](/docs/display#hidden) property \n         \u2502                                                             ^\n\n\u2717 356 errors and 0 warnings in 81 files\nChecked 264 files in 454ms\n::warning file=src/components/multi-cursor/example.tsx,line=38,endLine=38,col=38,endColumn=41,title=eslint(no-unused-vars)::src/components/multi-cursor/example.tsx:38:38: Parameter 'idx' is declared but never used. Unused parameters should start with a '_'.\n::warning file=src/app/(docs)/docs/api.ts,line=92,endLine=92,col=48,endColumn=50,title=eslint(no-useless-escape)::src/app/(docs)/docs/api.ts:92:48: Unnecessary escape character '<'\n::warning file=src/app/(docs)/docs/installation/(tabs)/play-cdn/page.tsx,line=1,endLine=1,col=8,endColumn=12,title=eslint(no-unused-vars)::src/app/(docs)/docs/installation/(tabs)/play-cdn/page.tsx:1:8: Identifier 'Link' is imported but never used.\n::warning file=src/app/(docs)/docs/installation/(tabs)/layout.tsx,line=26,endLine=26,col=7,endColumn=15,title=eslint(no-unused-vars)::src/app/(docs)/docs/installation/(tabs)/layout.tsx:26:7: Variable 'readNext' is declared but never used. Unused variables should start with a '_'.\n::warning file=src/components/tooltip.tsx,line=100,endLine=100,col=7,endColumn=67,title=eslint(no-unused-expressions)::src/components/tooltip.tsx:100:7: Expected expression to be used\n::warning file=src/app/(docs)/docs/installation/framework-guides/gatsby.tsx,line=1,endLine=1,col=10,endColumn=15,title=eslint(no-unused-vars)::src/app/(docs)/docs/installation/framework-guides/gatsby.tsx:1:10: Identifier 'astro' is imported but never used.\n::warning file=src/app/(docs)/docs/installation/framework-guides/ruby-on-rails.tsx,line=1,endLine=1,col=10,endColumn=13,title=eslint(no-unused-vars)::src/app/(docs)/docs/installation/framework-guides/ruby-on-rails.tsx:1:10: Identifier 'css' is imported but never used.\n::warning file=src/app/(docs)/docs/installation/framework-guides/symfony.tsx,line=1,endLine=1,col=15,endColumn=19,title=eslint(no-unused-vars)::src/app/(docs)/docs/installation/framework-guides/symfony.tsx:1:15: Identifier 'html' is imported but never used.\n::warning file=src/app/partners/page.tsx,line=35,endLine=35,col=10,endColumn=25,title=eslint(no-unused-vars)::src/app/partners/page.tsx:35:10: Function 'LightButtonLink' is declared but never used.\n::warning file=src/app/partners/page.tsx,line=47,endLine=47,col=10,endColumn=17,title=eslint(no-unused-vars)::src/app/partners/page.tsx:47:10: Function 'Eyebrow' is declared but never used.\n::warning file=src/components/media.tsx,line=35,endLine=35,col=40,endColumn=48,title=eslint(no-unused-vars)::src/components/media.tsx:35:40: Parameter 'children' is declared but never used. Unused parameters should start with a '_'.\n::warning file=src/components/color.tsx,line=3,endLine=3,col=21,endColumn=27,title=eslint(no-unused-vars)::src/components/color.tsx:3:21: Identifier 'useRef' is imported but never used.\n::warning file=src/components/header.tsx,line=110,endLine=110,col=24,endColumn=29,title=eslint(no-unused-vars)::src/components/header.tsx:110:24: Parameter 'props' is declared but never used. Unused parameters should start with a '_'.\n::warning file=src/components/pagination.tsx,line=7,endLine=7,col=40,endColumn=41,title=eslint(no-unused-vars)::src/components/pagination.tsx:7:40: Parameter '_' is declared but never used.\n::warning file=src/mdx-components.tsx,line=43,endLine=43,col=19,endColumn=21,title=eslint(no-useless-escape)::src/mdx-components.tsx:43:19: Unnecessary escape character '-'\n::warning file=src/mdx-components.tsx,line=44,endLine=44,col=15,endColumn=17,title=eslint(no-useless-escape)::src/mdx-components.tsx:44:15: Unnecessary escape character '-'\n::warning file=src/mdx-components.tsx,line=44,endLine=44,col=17,endColumn=19,title=eslint(no-useless-escape)::src/mdx-components.tsx:44:17: Unnecessary escape character '-'\n::warning file=src/mdx-components.tsx,line=111,endLine=111,col=28,endColumn=30,title=eslint(no-useless-escape)::src/mdx-components.tsx:111:28: Unnecessary escape character '!'\n::warning file=src/mdx-components.tsx,line=111,endLine=111,col=43,endColumn=45,title=eslint(no-useless-escape)::src/mdx-components.tsx:111:43: Unnecessary escape character ':'\n\nFound 19 warnings and 0 errors.\nFinished in 20ms on 154 files with 96 rules using 4 threads.",
+    "stderr_tail": "",
+    "median_s": 0.10795437050000001,
+    "mean_s": 0.1075232602,
+    "stddev_s": 0.0022966730202349382,
+    "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.111528650000011,
-     "rss_mb": 49.2265625,
+     "probe_s": 0.1064775799999893,
+     "rss_mb": 36.3046875,
      "stderr": "",
-     "median_s": 0.108422461,
-     "mean_s": 0.10975600590000001,
-     "stddev_s": 0.005737599257849855,
+     "stdout_tail": "         \u2502  The `corePlugins`, `safelist`, and `separator` options from the JavaScript-based config are not supp\n    870:60  error  Error building URL for \"/docs/functions-and-directives#reference-directive\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/docs/functions-and-directives#reference-directive': error:  links/broken\n         \u2502  To make these definitions available in these contexts, use [`@reference`](/docs/functions-and-direct\n         \u2502                                                             ^\n    904:36  error  Error building URL for \"/docs/compatibility#css-modules\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/docs/compatibility#css-modules': error:  links/broken\n         \u2502  You can find more documentation on [using Tailwind with CSS modules](/docs/compatibility#css-modules\n         \u2502                                     ^\n    910:19  error  Error building URL for \"/docs/compatibility#sass-less-and-stylus\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/docs/compatibility#sass-less-and-stylus': error:  links/broken\n         \u2502  Learn more in the [compatibility documentation](/docs/compatibility#sass-less-and-stylus).\n         \u2502                    ^\n\nsrc/docs/visibility.mdx\n     50:60  error  Error building URL for \"/docs/display#hidden\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/docs/display#hidden': error:  links/broken\n         \u2502  To completely remove an element from the document, use the [display](/docs/display#hidden) property \n         \u2502                                                             ^\n\n\u2717 356 errors and 0 warnings in 81 files\nChecked 264 files in 65ms\n::warning file=src/components/pagination.tsx,line=7,endLine=7,col=40,endColumn=41,title=eslint(no-unused-vars)::src/components/pagination.tsx:7:40: Parameter '_' is declared but never used.\n::warning file=src/app/(docs)/docs/api.ts,line=92,endLine=92,col=48,endColumn=50,title=eslint(no-useless-escape)::src/app/(docs)/docs/api.ts:92:48: Unnecessary escape character '<'\n::warning file=src/components/header.tsx,line=110,endLine=110,col=24,endColumn=29,title=eslint(no-unused-vars)::src/components/header.tsx:110:24: Parameter 'props' is declared but never used. Unused parameters should start with a '_'.\n::warning file=src/components/media.tsx,line=35,endLine=35,col=40,endColumn=48,title=eslint(no-unused-vars)::src/components/media.tsx:35:40: Parameter 'children' is declared but never used. Unused parameters should start with a '_'.\n::warning file=src/app/(docs)/docs/installation/(tabs)/play-cdn/page.tsx,line=1,endLine=1,col=8,endColumn=12,title=eslint(no-unused-vars)::src/app/(docs)/docs/installation/(tabs)/play-cdn/page.tsx:1:8: Identifier 'Link' is imported but never used.\n::warning file=src/app/(docs)/docs/installation/(tabs)/layout.tsx,line=26,endLine=26,col=7,endColumn=15,title=eslint(no-unused-vars)::src/app/(docs)/docs/installation/(tabs)/layout.tsx:26:7: Variable 'readNext' is declared but never used. Unused variables should start with a '_'.\n::warning file=src/components/color.tsx,line=3,endLine=3,col=21,endColumn=27,title=eslint(no-unused-vars)::src/components/color.tsx:3:21: Identifier 'useRef' is imported but never used.\n::warning file=src/app/(docs)/docs/installation/framework-guides/gatsby.tsx,line=1,endLine=1,col=10,endColumn=15,title=eslint(no-unused-vars)::src/app/(docs)/docs/installation/framework-guides/gatsby.tsx:1:10: Identifier 'astro' is imported but never used.\n::warning file=src/app/(docs)/docs/installation/framework-guides/ruby-on-rails.tsx,line=1,endLine=1,col=10,endColumn=13,title=eslint(no-unused-vars)::src/app/(docs)/docs/installation/framework-guides/ruby-on-rails.tsx:1:10: Identifier 'css' is imported but never used.\n::warning file=src/app/(docs)/docs/installation/framework-guides/symfony.tsx,line=1,endLine=1,col=15,endColumn=19,title=eslint(no-unused-vars)::src/app/(docs)/docs/installation/framework-guides/symfony.tsx:1:15: Identifier 'html' is imported but never used.\n::warning file=src/app/partners/page.tsx,line=35,endLine=35,col=10,endColumn=25,title=eslint(no-unused-vars)::src/app/partners/page.tsx:35:10: Function 'LightButtonLink' is declared but never used.\n::warning file=src/app/partners/page.tsx,line=47,endLine=47,col=10,endColumn=17,title=eslint(no-unused-vars)::src/app/partners/page.tsx:47:10: Function 'Eyebrow' is declared but never used.\n::warning file=src/components/multi-cursor/example.tsx,line=38,endLine=38,col=38,endColumn=41,title=eslint(no-unused-vars)::src/components/multi-cursor/example.tsx:38:38: Parameter 'idx' is declared but never used. Unused parameters should start with a '_'.\n::warning file=src/mdx-components.tsx,line=43,endLine=43,col=19,endColumn=21,title=eslint(no-useless-escape)::src/mdx-components.tsx:43:19: Unnecessary escape character '-'\n::warning file=src/mdx-components.tsx,line=44,endLine=44,col=15,endColumn=17,title=eslint(no-useless-escape)::src/mdx-components.tsx:44:15: Unnecessary escape character '-'\n::warning file=src/mdx-components.tsx,line=44,endLine=44,col=17,endColumn=19,title=eslint(no-useless-escape)::src/mdx-components.tsx:44:17: Unnecessary escape character '-'\n::warning file=src/mdx-components.tsx,line=111,endLine=111,col=28,endColumn=30,title=eslint(no-useless-escape)::src/mdx-components.tsx:111:28: Unnecessary escape character '!'\n::warning file=src/mdx-components.tsx,line=111,endLine=111,col=43,endColumn=45,title=eslint(no-useless-escape)::src/mdx-components.tsx:111:43: Unnecessary escape character ':'\n::warning file=src/components/tooltip.tsx,line=100,endLine=100,col=7,endColumn=67,title=eslint(no-unused-expressions)::src/components/tooltip.tsx:100:7: Expected expression to be used\n\nFound 19 warnings and 0 errors.\nFinished in 17ms on 154 files with 96 rules using 4 threads.",
+     "stderr_tail": "",
+     "median_s": 0.10773751000000001,
+     "mean_s": 0.107987313,
+     "stddev_s": 0.0027336736147987933,
      "runs": 10,
-     "prime_s": 0.11263073300000315
+     "prime_s": 0.10726186299996243
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 2.072735770999998,
-    "rss_mb": 474.51953125,
+    "probe_s": 2.4824592919999873,
+    "rss_mb": 475.34765625,
     "stderr": "",
-    "median_s": 1.7711393260000001,
-    "mean_s": 1.7775962192,
-    "stddev_s": 0.015028540196812138,
+    "stdout_tail": "   58:7   error  'hideTimer' is never reassigned. Use 'const' instead                   prefer-const\n   66:9   error  'contentObserver' is never reassigned. Use 'const' instead             prefer-const\n   72:9   error  'state' is never reassigned. Use 'const' instead                       prefer-const\n   75:11  error  'el' is never reassigned. Use 'const' instead                          prefer-const\n   79:11  error  'content' is never reassigned. Use 'const' instead                     prefer-const\n  100:7   error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  118:11  error  'triggerRect' is never reassigned. Use 'const' instead                 prefer-const\n  119:11  error  'containerRect' is never reassigned. Use 'const' instead               prefer-const\n  120:11  error  'tooltipRect' is never reassigned. Use 'const' instead                 prefer-const\n  135:11  error  'xMin' is never reassigned. Use 'const' instead                        prefer-const\n  136:11  error  'xMax' is never reassigned. Use 'const' instead                        prefer-const\n  140:11  error  'minY' is never reassigned. Use 'const' instead                        prefer-const\n  157:11  error  'target' is never reassigned. Use 'const' instead                      prefer-const\n  172:13  error  'el' is never reassigned. Use 'const' instead                          prefer-const\n  173:13  error  'trigger' is never reassigned. Use 'const' instead                     prefer-const\n\n$RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com/src/docs/utils/colors.ts\n   7:10  error  'line' is never reassigned. Use 'const' instead  prefer-const\n  11:9   error  'name' is never reassigned. Use 'const' instead  prefer-const\n\n$RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com/src/mdx-components.tsx\n    8:3   error  ES2015 module syntax is preferred over namespaces                                                                    @typescript-eslint/no-namespace\n   26:5   error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment\n   43:19  error  Unnecessary escape character: \\-                                                                                     no-useless-escape\n   44:15  error  Unnecessary escape character: \\-                                                                                     no-useless-escape\n   44:17  error  Unnecessary escape character: \\-                                                                                     no-useless-escape\n   49:9   error  'slug' is never reassigned. Use 'const' instead                                                                      prefer-const\n  101:9   error  'child' is never reassigned. Use 'const' instead                                                                     prefer-const\n  104:5   error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment\n  105:11  error  'className' is never reassigned. Use 'const' instead                                                                 prefer-const\n  106:9   error  'lang' is never reassigned. Use 'const' instead                                                                      prefer-const\n  110:9   error  'lines' is never reassigned. Use 'const' instead                                                                     prefer-const\n  111:9   error  'filenameRegex' is never reassigned. Use 'const' instead                                                             prefer-const\n  111:28  error  Unnecessary escape character: \\!                                                                                     no-useless-escape\n  111:43  error  Unnecessary escape character: \\:                                                                                     no-useless-escape\n  112:9   error  'match' is never reassigned. Use 'const' instead                                                                     prefer-const\n\n\u2716 528 problems (528 errors, 0 warnings)\n  406 errors and 0 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 2.137036346,
+    "mean_s": 2.1411229536,
+    "stddev_s": 0.01605712453412394,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.05277712599999518,
-    "rss_mb": 116.77734375,
+    "probe_s": 0.05954369200003384,
+    "rss_mb": 118.640625,
     "stderr": "",
-    "median_s": 0.049841367,
-    "mean_s": 0.0504228746,
-    "stddev_s": 0.0031110639958348003,
+    "median_s": 0.062401082,
+    "mean_s": 0.062096848999999996,
+    "stddev_s": 0.002652443677691574,
     "runs": 10
    }
   },
@@ -151,35 +165,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.1697644070000024,
-    "rss_mb": 66.10546875,
+    "probe_s": 0.2039815219999923,
+    "rss_mb": 54.15625,
     "stderr": "",
-    "median_s": 0.15831185350000002,
-    "mean_s": 0.1597156921,
-    "stddev_s": 0.007816937867015967,
+    "stdout_tail": "         \u2502                         ^^^^^^\n    934:21  error  `Ceasar` should be `Cesar`, `Caesar`  typos\n         \u2502  { id: 639, name: \"Ceasar O'Connell\" },\n         \u2502                    ^^^^^^\n   1042:21  error  `Chanel` should be `Channel` (fixable)  typos\n         \u2502  { id: 747, name: \"Chanel Rodriguez\" },\n         \u2502                    ^^^^^^\n   1048:21  error  `Otho` should be `Otoh` (fixable)  typos\n         \u2502  { id: 753, name: \"Otho Rolfson\" },\n         \u2502                    ^^^^\n   1211:21  error  `Damon` should be `Daemon`, `Demon`  typos\n         \u2502  { id: 916, name: \"Damon Watsica\" },\n         \u2502                    ^^^^^\n   1254:21  error  `Cristal` should be `Crystal` (fixable)  typos\n         \u2502  { id: 959, name: \"Cristal Witting\" },\n         \u2502                    ^^^^^^^\n\nsrc/blog/simon-vrachliotis-joins-tailwind-labs/index.mdx\n     29:23  error  `aso` should be `also` (fixable)  typos\n         \u2502  <YouTubeVideo id=\"2-q4asoHUqU\" />\n         \u2502                        ^^^\n\nsrc/blog/tailwindcss-v2/index.mdx\n    378:50  error  `ba` should be `by`, `be`  typos\n         \u2502  <span class=\"group-hover:text-blue-600 ...\">Da ba dee da ba daa</span>\n         \u2502                                                 ^^\n    378:60  error  `ba` should be `by`, `be`  typos\n         \u2502  <span class=\"group-hover:text-blue-600 ...\">Da ba dee da ba daa</span>\n         \u2502                                                           ^^\n    378:63  error  `daa` should be `data` (fixable)  typos\n         \u2502  <span class=\"group-hover:text-blue-600 ...\">Da ba dee da ba daa</span>\n         \u2502                                                              ^^^\n\nsrc/blog/tailwindcss-v3/index.mdx\n    258:79  error  `Nam` should be `Name` (fixable)  typos\n         \u2502  Expedita quo ea quod laborum ullam ipsum enim. Deleniti commodi et. Nam id laborum placeat natus eum\n         \u2502                                                                      ^^^\n\n\u2717 17 errors and 0 warnings in 5 files \u00b7 11 fixable with --fix\nChecked 850 files in 195ms",
+    "stderr_tail": "",
+    "median_s": 0.1998289315,
+    "mean_s": 0.1993126318,
+    "stddev_s": 0.00471333414969988,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.035446950999997284,
-     "rss_mb": 36.3203125,
+     "probe_s": 0.03300185899996677,
+     "rss_mb": 22.20703125,
      "stderr": "",
-     "median_s": 0.0313195845,
-     "mean_s": 0.031504689200000005,
-     "stddev_s": 0.0005605264209187247,
+     "stdout_tail": "         \u2502                         ^^^^^^\n    934:21  error  `Ceasar` should be `Cesar`, `Caesar`  typos\n         \u2502  { id: 639, name: \"Ceasar O'Connell\" },\n         \u2502                    ^^^^^^\n   1042:21  error  `Chanel` should be `Channel` (fixable)  typos\n         \u2502  { id: 747, name: \"Chanel Rodriguez\" },\n         \u2502                    ^^^^^^\n   1048:21  error  `Otho` should be `Otoh` (fixable)  typos\n         \u2502  { id: 753, name: \"Otho Rolfson\" },\n         \u2502                    ^^^^\n   1211:21  error  `Damon` should be `Daemon`, `Demon`  typos\n         \u2502  { id: 916, name: \"Damon Watsica\" },\n         \u2502                    ^^^^^\n   1254:21  error  `Cristal` should be `Crystal` (fixable)  typos\n         \u2502  { id: 959, name: \"Cristal Witting\" },\n         \u2502                    ^^^^^^^\n\nsrc/blog/simon-vrachliotis-joins-tailwind-labs/index.mdx\n     29:23  error  `aso` should be `also` (fixable)  typos\n         \u2502  <YouTubeVideo id=\"2-q4asoHUqU\" />\n         \u2502                        ^^^\n\nsrc/blog/tailwindcss-v2/index.mdx\n    378:50  error  `ba` should be `by`, `be`  typos\n         \u2502  <span class=\"group-hover:text-blue-600 ...\">Da ba dee da ba daa</span>\n         \u2502                                                 ^^\n    378:60  error  `ba` should be `by`, `be`  typos\n         \u2502  <span class=\"group-hover:text-blue-600 ...\">Da ba dee da ba daa</span>\n         \u2502                                                           ^^\n    378:63  error  `daa` should be `data` (fixable)  typos\n         \u2502  <span class=\"group-hover:text-blue-600 ...\">Da ba dee da ba daa</span>\n         \u2502                                                              ^^^\n\nsrc/blog/tailwindcss-v3/index.mdx\n    258:79  error  `Nam` should be `Name` (fixable)  typos\n         \u2502  Expedita quo ea quod laborum ullam ipsum enim. Deleniti commodi et. Nam id laborum placeat natus eum\n         \u2502                                                                      ^^^\n\n\u2717 17 errors and 0 warnings in 5 files \u00b7 11 fixable with --fix\nChecked 850 files in 26ms",
+     "stderr_tail": "",
+     "median_s": 0.0289897915,
+     "mean_s": 0.028964228100000006,
+     "stddev_s": 0.00020300525046655578,
      "runs": 10,
-     "prime_s": 0.17559309899999676
+     "prime_s": 0.21788580199995522
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.16797477199999378,
-    "rss_mb": 56.92578125,
+    "probe_s": 0.21075282800001105,
+    "rss_mb": 56.80859375,
     "stderr": "",
-    "median_s": 0.163174186,
-    "mean_s": 0.16329748049999998,
-    "stddev_s": 0.002432463892208436,
+    "stdout_tail": "error: `Ceasar` should be `Cesar`, `Caesar`\n    \u256d\u25b8 ./src/blog/headless-ui-v2/examples/HeadlessUIV2Examples.tsx:934:21\n    \u2502\n934 \u2502   { id: 639, name: \"Ceasar O'Connell\" },\n    \u2570\u2574                    \u2501\u2501\u2501\u2501\u2501\u2501\nerror: `Chanel` should be `Channel`\n     \u256d\u25b8 ./src/blog/headless-ui-v2/examples/HeadlessUIV2Examples.tsx:1042:21\n     \u2502\n1042 \u2502   { id: 747, name: \"Chanel Rodriguez\" },\n     \u2570\u2574                    \u2501\u2501\u2501\u2501\u2501\u2501\nerror: `Otho` should be `Otoh`\n     \u256d\u25b8 ./src/blog/headless-ui-v2/examples/HeadlessUIV2Examples.tsx:1048:21\n     \u2502\n1048 \u2502   { id: 753, name: \"Otho Rolfson\" },\n     \u2570\u2574                    \u2501\u2501\u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./src/blog/tailwindcss-v2/index.mdx:378:50\n    \u2502\n378 \u2502   <span class=\"group-hover:text-blue-600 ...\">Da ba dee da ba daa</span>\n    \u2570\u2574                                                 \u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./src/blog/tailwindcss-v2/index.mdx:378:60\n    \u2502\n378 \u2502   <span class=\"group-hover:text-blue-600 ...\">Da ba dee da ba daa</span>\n    \u2570\u2574                                                           \u2501\u2501\nerror: `daa` should be `data`\n    \u256d\u25b8 ./src/blog/tailwindcss-v2/index.mdx:378:63\n    \u2502\n378 \u2502   <span class=\"group-hover:text-blue-600 ...\">Da ba dee da ba daa</span>\n    \u2570\u2574                                                              \u2501\u2501\u2501\nerror: `Damon` should be `Daemon`, `Demon`\n     \u256d\u25b8 ./src/blog/headless-ui-v2/examples/HeadlessUIV2Examples.tsx:1211:21\n     \u2502\n1211 \u2502   { id: 916, name: \"Damon Watsica\" },\n     \u2570\u2574                    \u2501\u2501\u2501\u2501\u2501\nerror: `Cristal` should be `Crystal`\n     \u256d\u25b8 ./src/blog/headless-ui-v2/examples/HeadlessUIV2Examples.tsx:1254:21\n     \u2502\n1254 \u2502   { id: 959, name: \"Cristal Witting\" },\n     \u2570\u2574                    \u2501\u2501\u2501\u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.20714797750000002,
+    "mean_s": 0.20714655960000003,
+    "stddev_s": 0.0016007637834549958,
     "runs": 10
    }
   },
@@ -187,23 +207,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01619072799999799,
-    "rss_mb": 25.44921875,
+    "probe_s": 0.011083170999995673,
+    "rss_mb": 11.8515625,
     "stderr": "",
-    "median_s": 0.012585482,
-    "mean_s": 0.012645932600000001,
-    "stddev_s": 0.0006989604061237741,
+    "median_s": 0.0076199415000000005,
+    "mean_s": 0.007898566200000002,
+    "stddev_s": 0.0004819189826154046,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.011150263000004657,
+    "probe_s": 0.010441082999989248,
     "rss_mb": 5.9453125,
     "stderr": "",
-    "median_s": 0.007481212000000001,
-    "mean_s": 0.0078545924,
-    "stddev_s": 0.0005274053705025513,
+    "median_s": 0.0076686110000000005,
+    "mean_s": 0.007637659399999999,
+    "stddev_s": 0.0005561008803252238,
     "runs": 10
    }
   },
@@ -211,23 +231,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.015165668999998161,
-    "rss_mb": 28.0703125,
+    "probe_s": 0.010236340000005839,
+    "rss_mb": 13.73046875,
     "stderr": "",
-    "median_s": 0.011084229000000001,
-    "mean_s": 0.0112178416,
-    "stddev_s": 0.000555600388514623,
+    "median_s": 0.006662033500000001,
+    "mean_s": 0.0067509132,
+    "stddev_s": 0.0004232803015399292,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.010851716000004785,
-    "rss_mb": 5.5703125,
+    "probe_s": 0.009339687000021968,
+    "rss_mb": 5.6953125,
     "stderr": "",
-    "median_s": 0.006272487500000001,
-    "mean_s": 0.0065003722,
-    "stddev_s": 0.0005668981151758714,
+    "median_s": 0.006266608000000001,
+    "mean_s": 0.006472898600000001,
+    "stddev_s": 0.00048220995585860255,
     "runs": 10
    }
   },
@@ -235,26 +255,152 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.017442004999992378,
-    "rss_mb": 31.44921875,
+    "probe_s": 0.013513006999971822,
+    "rss_mb": 17.53515625,
     "stderr": "",
-    "median_s": 0.013919504000000001,
-    "mean_s": 0.014116324400000001,
-    "stddev_s": 0.00041608268937054103,
+    "median_s": 0.009607519,
+    "mean_s": 0.009912346999999998,
+    "stddev_s": 0.0005538723914308544,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.025624223999997753,
-    "rss_mb": 8.6953125,
+    "probe_s": 0.02817182300003651,
+    "rss_mb": 8.47265625,
     "stderr": "",
-    "median_s": 0.021987502000000003,
-    "mean_s": 0.0221984604,
-    "stddev_s": 0.00046328959287306317,
+    "median_s": 0.024983802,
+    "mean_s": 0.025018014100000003,
+    "stddev_s": 0.00036939625978749314,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.046821020000038516,
+    "rss_mb": 41.91015625,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com: option `tailwindStylesheet` is not supported and was ignored\n",
+    "median_s": 0.044041727,
+    "mean_s": 0.04386587070000001,
+    "stddev_s": 0.0005235446222332385,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 11.403079687999991,
+    "rss_mb": 494.89453125,
+    "stderr": "n\u001b[39m] src/docs/scroll-margin.mdx\n[\u001b[33mwarn\u001b[39m] src/docs/scroll-padding.mdx\n[\u001b[33mwarn\u001b[39m] src/docs/scrollbar-color.mdx\n[\u001b[33mwarn\u001b[39m] src/docs/scrollbar-gutter.mdx\n[\u001b[33mwarn\u001b[39m] src/docs/scrollbar-width.mdx\n[\u001b[33mwarn\u001b[39m] src/docs/text-align.mdx\n[\u001b[33mwarn\u001b[39m] src/docs/top-right-bottom-left.mdx\n[\u001b[33mwarn\u001b[39m] Code style issues found in 15 files. Run Prettier with --write to fix.\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] src/blog/tailwind-is-joining-shopify/index.mdx\n[warn] src/blog/tailwindcss-v4-3/index.mdx\n[warn] src/docs/block-size.mdx\n[warn] src/docs/inline-size.mdx\n[warn] src/docs/max-block-size.mdx\n[warn] src/docs/max-inline-size.mdx\n[warn] src/docs/min-block-size.mdx\n[warn] src/docs/min-inline-size.mdx\n[warn] src/docs/scroll-margin.mdx\n[warn] src/docs/scroll-padding.mdx\n[warn] src/docs/scrollbar-color.mdx\n[warn] src/docs/scrollbar-gutter.mdx\n[warn] src/docs/scrollbar-width.mdx\n[warn] src/docs/text-align.mdx\n[warn] src/docs/top-right-bottom-left.mdx\n[warn] Code style issues found in 15 files. Run Prettier with --write to fix.",
+    "median_s": 11.403079687999991,
+    "mean_s": 11.403079687999991,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.04185095700000829,
+    "rss_mb": 41.40625,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com: option `plugins` is not supported and was ignored\nwarning: $RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com: option `tailwindStylesheet` is not supported and was ignored\n",
+    "median_s": 0.039725959000000005,
+    "mean_s": 0.0396032759,
+    "stddev_s": 0.0016196573799151651,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.14236118399998077,
+    "rss_mb": 59.75390625,
+    "stderr": "xclude\":\u00b7[\"node_modules\"]\n    27 34 \u2502   }\n    28 35 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 185.\nChecked 168 files in 69ms. No fixes applied.\nFound 202 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "        7 \u2502 + \u2192 \u2192 \"strict\":\u00b7true,\n        8 \u2502 + \u2192 \u2192 \"noEmit\":\u00b7true,\n        9 \u2502 + \u2192 \u2192 \"esModuleInterop\":\u00b7true,\n       10 \u2502 + \u2192 \u2192 \"module\":\u00b7\"esnext\",\n       11 \u2502 + \u2192 \u2192 \"moduleResolution\":\u00b7\"bundler\",\n       12 \u2502 + \u2192 \u2192 \"resolveJsonModule\":\u00b7true,\n       13 \u2502 + \u2192 \u2192 \"isolatedModules\":\u00b7true,\n       14 \u2502 + \u2192 \u2192 \"jsx\":\u00b7\"react-jsx\",\n       15 \u2502 + \u2192 \u2192 \"incremental\":\u00b7true,\n       16 \u2502 + \u2192 \u2192 \"plugins\":\u00b7[\n       17 \u2502 + \u2192 \u2192 \u2192 {\n       18 \u2502 + \u2192 \u2192 \u2192 \u2192 \"name\":\u00b7\"next\"\n       19 \u2502 + \u2192 \u2192 \u2192 }\n       20 \u2502 + \u2192 \u2192 ],\n       21 \u2502 + \u2192 \u2192 \"paths\":\u00b7{\n       22 \u2502 + \u2192 \u2192 \u2192 \"@/*\":\u00b7[\"./src/*\"]\n       23 \u2502 + \u2192 \u2192 }\n       24 \u2502 + \u2192 },\n       25 \u2502 + \u2192 \"include\":\u00b7[\n       26 \u2502 + \u2192 \u2192 \"next-env.d.ts\",\n       27 \u2502 + \u2192 \u2192 \"**/*.mdx\",\n       28 \u2502 + \u2192 \u2192 \"**/*.ts\",\n       29 \u2502 + \u2192 \u2192 \"**/*.tsx\",\n       30 \u2502 + \u2192 \u2192 \".next/types/**/*.ts\",\n       31 \u2502 + \u2192 \u2192 \".next/dev/types/**/*.ts\"\n       32 \u2502 + \u2192 ],\n       33 \u2502 + \u2192 \"exclude\":\u00b7[\"node_modules\"]\n    27 34 \u2502   }\n    28 35 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 185.\nChecked 168 files in 69ms. No fixes applied.\nFound 202 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.1322381835,
+    "mean_s": 0.13208163759999997,
+    "stddev_s": 0.0013753142619469646,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.03539592999999286,
+    "rss_mb": 32.78125,
+    "stderr": "",
+    "median_s": 0.033465816,
+    "mean_s": 0.0339344434,
+    "stddev_s": 0.0017817176709068131,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.0557468659999927,
+    "rss_mb": 444.02734375,
+    "stderr": "",
+    "stdout_tail": "   58:7   error  'hideTimer' is never reassigned. Use 'const' instead                   prefer-const\n   66:9   error  'contentObserver' is never reassigned. Use 'const' instead             prefer-const\n   72:9   error  'state' is never reassigned. Use 'const' instead                       prefer-const\n   75:11  error  'el' is never reassigned. Use 'const' instead                          prefer-const\n   79:11  error  'content' is never reassigned. Use 'const' instead                     prefer-const\n  100:7   error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  118:11  error  'triggerRect' is never reassigned. Use 'const' instead                 prefer-const\n  119:11  error  'containerRect' is never reassigned. Use 'const' instead               prefer-const\n  120:11  error  'tooltipRect' is never reassigned. Use 'const' instead                 prefer-const\n  135:11  error  'xMin' is never reassigned. Use 'const' instead                        prefer-const\n  136:11  error  'xMax' is never reassigned. Use 'const' instead                        prefer-const\n  140:11  error  'minY' is never reassigned. Use 'const' instead                        prefer-const\n  157:11  error  'target' is never reassigned. Use 'const' instead                      prefer-const\n  172:13  error  'el' is never reassigned. Use 'const' instead                          prefer-const\n  173:13  error  'trigger' is never reassigned. Use 'const' instead                     prefer-const\n\n$RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com/src/docs/utils/colors.ts\n   7:10  error  'line' is never reassigned. Use 'const' instead  prefer-const\n  11:9   error  'name' is never reassigned. Use 'const' instead  prefer-const\n\n$RASP_EVAL_CACHE/repos/tailwindlabs__tailwindcss.com/src/mdx-components.tsx\n    8:3   error  ES2015 module syntax is preferred over namespaces                                                                    @typescript-eslint/no-namespace\n   26:5   error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment\n   43:19  error  Unnecessary escape character: \\-                                                                                     no-useless-escape\n   44:15  error  Unnecessary escape character: \\-                                                                                     no-useless-escape\n   44:17  error  Unnecessary escape character: \\-                                                                                     no-useless-escape\n   49:9   error  'slug' is never reassigned. Use 'const' instead                                                                      prefer-const\n  101:9   error  'child' is never reassigned. Use 'const' instead                                                                     prefer-const\n  104:5   error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment\n  105:11  error  'className' is never reassigned. Use 'const' instead                                                                 prefer-const\n  106:9   error  'lang' is never reassigned. Use 'const' instead                                                                      prefer-const\n  110:9   error  'lines' is never reassigned. Use 'const' instead                                                                     prefer-const\n  111:9   error  'filenameRegex' is never reassigned. Use 'const' instead                                                             prefer-const\n  111:28  error  Unnecessary escape character: \\!                                                                                     no-useless-escape\n  111:43  error  Unnecessary escape character: \\:                                                                                     no-useless-escape\n  112:9   error  'match' is never reassigned. Use 'const' instead                                                                     prefer-const\n\n\u2716 528 problems (528 errors, 0 warnings)\n  406 errors and 0 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 2.037030942,
+    "mean_s": 2.0390187934,
+    "stddev_s": 0.013315349394949421,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.04212811400003602,
+    "rss_mb": 32.84375,
+    "stderr": "",
+    "median_s": 0.0343189745,
+    "mean_s": 0.0347699771,
+    "stddev_s": 0.002018127083608929,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.05940710000004401,
+    "rss_mb": 116.5390625,
+    "stderr": "",
+    "median_s": 0.0609725585,
+    "mean_s": 0.0614750391,
+    "stddev_s": 0.00241930221630689,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "prettier_packages": {
+  "installed": [
+   "prettier-plugin-svelte@^4.1.1",
+   "prettier-plugin-tailwindcss@0.8.1"
+  ],
+  "failed": {}
+ },
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 431,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 168,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 154,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 154,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

@@ -27,24 +27,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.07546621499999873,
-    "rss_mb": 36.13671875,
+    "probe_s": 0.08897574299999178,
+    "rss_mb": 23.62890625,
     "stderr": "",
-    "median_s": 0.058497406,
-    "mean_s": 0.0594203338,
-    "stddev_s": 0.002021049662421693,
+    "stdout_tail": "         \u2502    ^^^^^^^^\n\nintegration-tests/tests/singlestore/singlestore-common.ts\n    375:22  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  \\`city_id\\` int \n         \u2502                 ^\n\nintegration-tests/tests/sqlite/durable-objects/drizzle/meta/0000_snapshot.json\n      80:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nintegration-tests/tests/sqlite/durable-objects/drizzle/meta/_journal.json\n      13:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nintegration-tests/tests/sqlite/durable-objects/index.ts\n     338:4  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(error);\n         \u2502  ^^^^^^^^^^^^\n\nintegration-tests/tests/sqlite/durable-objects/wrangler.toml\n     20:10  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  [[rules]] \n         \u2502           ^\n     23:19  warn   extra blank lines at end of file (fixable)  final-newline\n         \u2502  fallthrough = true\n         \u2502                    ^\n\nintegration-tests/tests/sqlite/sqlite-proxy-batch.test.ts\n     225:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  // console.log(sql, params, method);\n         \u2502     ^^^^^^^^^^^^\n     228:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  // console.log('rowsTest', rows);\n         \u2502     ^^^^^^^^^^^^\n\n\u2717 3 errors and 822 warnings in 240 files \u00b7 512 fixable with --fix\nChecked 1,393 files in 74ms",
+    "stderr_tail": "",
+    "median_s": 0.07934589650000001,
+    "mean_s": 0.0794404197,
+    "stddev_s": 0.001246457450458436,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.027506381999998553,
-     "rss_mb": 33.94921875,
+     "probe_s": 0.02194717300000093,
+     "rss_mb": 17.53515625,
      "stderr": "",
-     "median_s": 0.024105433500000002,
-     "mean_s": 0.024240967900000004,
-     "stddev_s": 0.0004116022756306413,
+     "stdout_tail": "         \u2502    ^^^^^^^^\n\nintegration-tests/tests/singlestore/singlestore-common.ts\n    375:22  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  \\`city_id\\` int \n         \u2502                 ^\n\nintegration-tests/tests/sqlite/durable-objects/drizzle/meta/0000_snapshot.json\n      80:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nintegration-tests/tests/sqlite/durable-objects/drizzle/meta/_journal.json\n      13:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nintegration-tests/tests/sqlite/durable-objects/index.ts\n     338:4  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(error);\n         \u2502  ^^^^^^^^^^^^\n\nintegration-tests/tests/sqlite/durable-objects/wrangler.toml\n     20:10  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  [[rules]] \n         \u2502           ^\n     23:19  warn   extra blank lines at end of file (fixable)  final-newline\n         \u2502  fallthrough = true\n         \u2502                    ^\n\nintegration-tests/tests/sqlite/sqlite-proxy-batch.test.ts\n     225:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  // console.log(sql, params, method);\n         \u2502     ^^^^^^^^^^^^\n     228:7  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  // console.log('rowsTest', rows);\n         \u2502     ^^^^^^^^^^^^\n\n\u2717 3 errors and 822 warnings in 240 files \u00b7 512 fixable with --fix\nChecked 1,393 files in 10ms",
+     "stderr_tail": "",
+     "median_s": 0.0161015035,
+     "mean_s": 0.016173343200000002,
+     "stddev_s": 0.0006101833491964711,
      "runs": 10,
-     "prime_s": 0.07365516900000557
+     "prime_s": 0.09883036200000106
     }
    }
   },
@@ -52,40 +56,48 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.4651925830000039,
-    "rss_mb": 91.26953125,
+    "probe_s": 0.34835903600000506,
+    "rss_mb": 75.421875,
     "stderr": "",
+    "stdout_tail": "would reformat integration-tests/tests/sqlite/libsql-node.test.ts  +80 -67\nwould reformat integration-tests/tests/sqlite/libsql-sqlite3.test.ts  +81 -65\nwould reformat integration-tests/tests/sqlite/libsql-ws.test.ts  +160 -121\nwould reformat integration-tests/tests/sqlite/libsql.test.ts  +96 -73\nwould reformat integration-tests/tests/sqlite/sql-js.test.ts  +45 -39\nwould reformat integration-tests/tests/sqlite/sqlite-common-cache.ts  +349 -289\nwould reformat integration-tests/tests/sqlite/sqlite-common.ts  +4336 -3699\nwould reformat integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts  +690 -594\nwould reformat integration-tests/tests/sqlite/sqlite-proxy.test.ts  +122 -104\nwould reformat integration-tests/tests/utils.ts  +11 -6\nwould reformat integration-tests/tests/utils/is-config.test.ts  +368 -349\nwould reformat integration-tests/tests/version.test.ts  +10 -10\nwould reformat integration-tests/tests/xata/xata.ts  +10 -9\nwould reformat integration-tests/tsconfig.json  +10 -10\nwould reformat integration-tests/type-tests/join-nodenext/gel.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/mysql.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/package.json  +1 -1\nwould reformat integration-tests/type-tests/join-nodenext/pg.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/singlestore.ts  +32 -30\nwould reformat integration-tests/type-tests/join-nodenext/sqlite.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/tsconfig.json  +17 -17\nwould reformat integration-tests/vitest-ci.config.ts  +19 -19\nwould reformat integration-tests/vitest.config.ts  +82 -82\nwould reformat package.json  +41 -41\nwould reformat pnpm-workspace.yaml  +4 -4\nwould reformat tsconfig.json  +39 -39\nwould reformat turbo.json  +186 -252\nfailed integration-tests/js-tests/driver-init/commonjs/better-sqlite3.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/libsql.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/mysql2.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/neon-http.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/neon-ws.test.cjs  Cannot use import statement outside a module at 6:1\nfailed integration-tests/js-tests/driver-init/commonjs/node-pg.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/pglite.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/planetscale.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/postgres-js.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/tidb.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/vercel.test.cjs  Cannot use import statement outside a module at 5:1\n\u2717 1,217 files need formatting, 11 files could not be formatted\nScanned 1,370 files in 316ms",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 0.4612406359999994,
-     "rss_mb": 93.1953125,
+     "probe_s": 0.3622042359999966,
+     "rss_mb": 76.83984375,
      "stderr": "",
+     "stdout_tail": "would reformat integration-tests/tests/sqlite/libsql-node.test.ts  +80 -67\nwould reformat integration-tests/tests/sqlite/libsql-sqlite3.test.ts  +81 -65\nwould reformat integration-tests/tests/sqlite/libsql-ws.test.ts  +160 -121\nwould reformat integration-tests/tests/sqlite/libsql.test.ts  +96 -73\nwould reformat integration-tests/tests/sqlite/sql-js.test.ts  +45 -39\nwould reformat integration-tests/tests/sqlite/sqlite-common-cache.ts  +349 -289\nwould reformat integration-tests/tests/sqlite/sqlite-common.ts  +4336 -3699\nwould reformat integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts  +690 -594\nwould reformat integration-tests/tests/sqlite/sqlite-proxy.test.ts  +122 -104\nwould reformat integration-tests/tests/utils.ts  +11 -6\nwould reformat integration-tests/tests/utils/is-config.test.ts  +368 -349\nwould reformat integration-tests/tests/version.test.ts  +10 -10\nwould reformat integration-tests/tests/xata/xata.ts  +10 -9\nwould reformat integration-tests/tsconfig.json  +10 -10\nwould reformat integration-tests/type-tests/join-nodenext/gel.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/mysql.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/package.json  +1 -1\nwould reformat integration-tests/type-tests/join-nodenext/pg.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/singlestore.ts  +32 -30\nwould reformat integration-tests/type-tests/join-nodenext/sqlite.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/tsconfig.json  +17 -17\nwould reformat integration-tests/vitest-ci.config.ts  +19 -19\nwould reformat integration-tests/vitest.config.ts  +82 -82\nwould reformat package.json  +41 -41\nwould reformat pnpm-workspace.yaml  +4 -4\nwould reformat tsconfig.json  +39 -39\nwould reformat turbo.json  +186 -252\nfailed integration-tests/js-tests/driver-init/commonjs/better-sqlite3.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/libsql.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/mysql2.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/neon-http.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/neon-ws.test.cjs  Cannot use import statement outside a module at 6:1\nfailed integration-tests/js-tests/driver-init/commonjs/node-pg.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/pglite.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/planetscale.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/postgres-js.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/tidb.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/vercel.test.cjs  Cannot use import statement outside a module at 5:1\n\u2717 1,217 files need formatting, 11 files could not be formatted\nScanned 1,370 files in 329ms",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 0.4620021029999961
+     "prime_s": 0.3695757230000112
     }
    },
    "prettier": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 20.68281615600001,
-    "rss_mb": 544.41015625,
+    "probe_s": 17.43750562000001,
+    "rss_mb": 516.03515625,
     "stderr": "ext/tsconfig.json\n[\u001b[33mwarn\u001b[39m] integration-tests/vitest-ci.config.ts\n[\u001b[33mwarn\u001b[39m] integration-tests/vitest.config.ts\n[\u001b[33mwarn\u001b[39m] package.json\n[\u001b[33mwarn\u001b[39m] pnpm-lock.yaml\n[\u001b[33mwarn\u001b[39m] pnpm-workspace.yaml\n[\u001b[33mwarn\u001b[39m] README.md\n[\u001b[33mwarn\u001b[39m] tsconfig.json\n[\u001b[33mwarn\u001b[39m] turbo.json\n[\u001b[33mwarn\u001b[39m] Code style issues found in 1223 files. Run Prettier with --write to fix.\n",
-    "median_s": 20.68281615600001,
-    "mean_s": 20.68281615600001,
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] integration-tests/tests/sqlite/better-sqlite.test.ts\n[warn] integration-tests/tests/sqlite/d1-batch.test.ts\n[warn] integration-tests/tests/sqlite/d1.test.ts\n[warn] integration-tests/tests/sqlite/durable-objects/drizzle/meta/_journal.json\n[warn] integration-tests/tests/sqlite/durable-objects/drizzle/meta/0000_snapshot.json\n[warn] integration-tests/tests/sqlite/durable-objects/drizzle/migrations.js\n[warn] integration-tests/tests/sqlite/durable-objects/index.ts\n[warn] integration-tests/tests/sqlite/durable-objects/worker-configuration.d.ts\n[warn] integration-tests/tests/sqlite/libsql-batch.test.ts\n[warn] integration-tests/tests/sqlite/libsql-http.test.ts\n[warn] integration-tests/tests/sqlite/libsql-node.test.ts\n[warn] integration-tests/tests/sqlite/libsql-sqlite3.test.ts\n[warn] integration-tests/tests/sqlite/libsql-ws.test.ts\n[warn] integration-tests/tests/sqlite/libsql.test.ts\n[warn] integration-tests/tests/sqlite/sql-js.test.ts\n[warn] integration-tests/tests/sqlite/sqlite-common-cache.ts\n[warn] integration-tests/tests/sqlite/sqlite-common.ts\n[warn] integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts\n[warn] integration-tests/tests/sqlite/sqlite-proxy.test.ts\n[warn] integration-tests/tests/utils.ts\n[warn] integration-tests/tests/utils/is-config.test.ts\n[warn] integration-tests/tests/version.test.ts\n[warn] integration-tests/tests/xata/xata.ts\n[warn] integration-tests/tsconfig.json\n[warn] integration-tests/type-tests/join-nodenext/gel.ts\n[warn] integration-tests/type-tests/join-nodenext/mysql.ts\n[warn] integration-tests/type-tests/join-nodenext/package.json\n[warn] integration-tests/type-tests/join-nodenext/pg.ts\n[warn] integration-tests/type-tests/join-nodenext/singlestore.ts\n[warn] integration-tests/type-tests/join-nodenext/sqlite.ts\n[warn] integration-tests/type-tests/join-nodenext/tsconfig.json\n[warn] integration-tests/vitest-ci.config.ts\n[warn] integration-tests/vitest.config.ts\n[warn] package.json\n[warn] pnpm-lock.yaml\n[warn] pnpm-workspace.yaml\n[warn] README.md\n[warn] tsconfig.json\n[warn] turbo.json\n[warn] Code style issues found in 1223 files. Run Prettier with --write to fix.",
+    "median_s": 17.43750562000001,
+    "mean_s": 17.43750562000001,
     "stddev_s": null,
     "runs": 1
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.7875339489999931,
-    "rss_mb": 172.83984375,
-    "stderr": " 9 \u2502       },\n    10 10 \u2502       testTimeout: 100000,\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1172.\nChecked 1354 files in 691ms. No fixes applied.\nFound 1181 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.764737309,
-    "mean_s": 0.7651238608,
-    "stddev_s": 0.002983907959638209,
+    "probe_s": 0.6325486679999983,
+    "rss_mb": 177.578125,
+    "stderr": " 9 \u2502       },\n    10 10 \u2502       testTimeout: 100000,\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1172.\nChecked 1354 files in 518ms. No fixes applied.\nFound 1181 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "       35 \u2502 + \u2192 \u2192 \u2192 users:\u00b7{\n       36 \u2502 + \u2192 \u2192 \u2192 \u2192 id:\u00b7string;\n       37 \u2502 + \u2192 \u2192 \u2192 \u2192 name:\u00b7string;\n       38 \u2502 + \u2192 \u2192 \u2192 \u2192 username:\u00b7string;\n       39 \u2502 + \u2192 \u2192 \u2192 };\n       40 \u2502 + \u2192 \u2192 }[]\n       41 \u2502 + \u2192 >();\n       42 \u2502 + };\n    40 43 \u2502   \n  \n\nintegration-tests/vitest-ci.config.ts format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n     1    \u2502 - import\u00b7'dotenv/config';\n     2    \u2502 - import\u00b7tsconfigPaths\u00b7from\u00b7'vite-tsconfig-paths';\n     3    \u2502 - import\u00b7{\u00b7defineConfig\u00b7}\u00b7from\u00b7'vitest/config';\n        1 \u2502 + import\u00b7\"dotenv/config\";\n        2 \u2502 + import\u00b7tsconfigPaths\u00b7from\u00b7\"vite-tsconfig-paths\";\n        3 \u2502 + import\u00b7{\u00b7defineConfig\u00b7}\u00b7from\u00b7\"vitest/config\";\n     4  4 \u2502   \n     5  5 \u2502   export default defineConfig({\n     6  6 \u2502     test: {\n     7  7 \u2502       typecheck: {\n     8    \u2502 - \u2192 \u2192 \u2192 tsconfig:\u00b7'tsconfig.json',\n        8 \u2502 + \u2192 \u2192 \u2192 tsconfig:\u00b7\"tsconfig.json\",\n     9  9 \u2502       },\n    10 10 \u2502       testTimeout: 100000,\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1172.\nChecked 1354 files in 518ms. No fixes applied.\nFound 1181 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.61934634,
+    "mean_s": 0.6208272821999999,
+    "stddev_s": 0.009464304202730272,
     "runs": 5
    }
   },
@@ -93,46 +105,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.2438379029999993,
-    "rss_mb": 72.50390625,
+    "probe_s": 0.8912788370000015,
+    "rss_mb": 58.765625,
     "stderr": "",
-    "median_s": 0.334264324,
-    "mean_s": 0.3343130858000001,
-    "stddev_s": 0.0041686489613779725,
+    "stdout_tail": "::warning file=integration-tests/tests/pg/awsdatapi.test.ts,line=1578,endLine=1578,col=14,endColumn=31,title=eslint(no-unsafe-optional-chaining)::integration-tests/tests/pg/awsdatapi.test.ts:1578:14: Unsafe usage of optional chaining\n::warning file=integration-tests/tests/pg/pg-common-cache.ts,line=102,endLine=102,col=5,endColumn=16,title=eslint(no-unassigned-vars)::integration-tests/tests/pg/pg-common-cache.ts:102:5: 'pgContainer' is always 'undefined' because it's never assigned.\n::warning file=integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts,line=341,endLine=345,col=2,endColumn=4,title=eslint(no-unused-expressions)::integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts:341:2: Expected expression to be used\n::warning file=integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts,line=347,endLine=347,col=2,endColumn=60,title=eslint(no-unused-expressions)::integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts:347:2: Expected expression to be used\n::warning file=integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts,line=349,endLine=354,col=2,endColumn=7,title=eslint(no-unused-expressions)::integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts:349:2: Expected expression to be used\n::warning file=integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts,line=356,endLine=363,col=2,endColumn=4,title=eslint(no-unused-expressions)::integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts:356:2: Expected expression to be used\n::warning file=integration-tests/tests/singlestore/singlestore-common.ts,line=2417,endLine=2417,col=4,endColumn=65,title=eslint(no-unused-expressions)::integration-tests/tests/singlestore/singlestore-common.ts:2417:4: Expected expression to be used\n::warning file=integration-tests/tests/singlestore/singlestore-common.ts,line=2440,endLine=2445,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/singlestore/singlestore-common.ts:2440:4: Expected expression to be used\n::warning file=integration-tests/tests/singlestore/singlestore-common.ts,line=2468,endLine=2479,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/singlestore/singlestore-common.ts:2468:4: Expected expression to be used\n::warning file=integration-tests/tests/singlestore/singlestore-common.ts,line=2528,endLine=2539,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/singlestore/singlestore-common.ts:2528:4: Expected expression to be used\n::warning file=integration-tests/tests/sqlite/durable-objects/index.ts,line=1915,endLine=1915,col=4,endColumn=65,title=eslint(no-unused-expressions)::integration-tests/tests/sqlite/durable-objects/index.ts:1915:4: Expected expression to be used\n::warning file=integration-tests/tests/sqlite/durable-objects/index.ts,line=1938,endLine=1938,col=4,endColumn=101,title=eslint(no-unused-expressions)::integration-tests/tests/sqlite/durable-objects/index.ts:1938:4: Expected expression to be used\n::warning file=integration-tests/tests/sqlite/durable-objects/index.ts,line=1962,endLine=1964,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/sqlite/durable-objects/index.ts:1962:4: Expected expression to be used\n::warning file=integration-tests/tests/sqlite/durable-objects/index.ts,line=2008,endLine=2010,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/sqlite/durable-objects/index.ts:2008:4: Expected expression to be used\n::warning file=integration-tests/tests/singlestore/singlestore-prefixed.test.ts,line=1155,endLine=1155,col=2,endColumn=63,title=eslint(no-unused-expressions)::integration-tests/tests/singlestore/singlestore-prefixed.test.ts:1155:2: Expected expression to be used\n::warning file=integration-tests/tests/singlestore/singlestore-prefixed.test.ts,line=1173,endLine=1173,col=2,endColumn=99,title=eslint(no-unused-expressions)::integration-tests/tests/singlestore/singlestore-prefixed.test.ts:1173:2: Expected expression to be used\n::warning file=integration-tests/tests/singlestore/singlestore-prefixed.test.ts,line=1192,endLine=1192,col=2,endColumn=119,title=eslint(no-unused-expressions)::integration-tests/tests/singlestore/singlestore-prefixed.test.ts:1192:2: Expected expression to be used\n::warning file=integration-tests/tests/singlestore/singlestore-prefixed.test.ts,line=1231,endLine=1231,col=2,endColumn=119,title=eslint(no-unused-expressions)::integration-tests/tests/singlestore/singlestore-prefixed.test.ts:1231:2: Expected expression to be used\n::warning file=integration-tests/tests/pg/pg-common.ts,line=2465,endLine=2465,col=4,endColumn=65,title=eslint(no-unused-expressions)::integration-tests/tests/pg/pg-common.ts:2465:4: Expected expression to be used\n::warning file=integration-tests/tests/pg/pg-common.ts,line=2484,endLine=2484,col=4,endColumn=101,title=eslint(no-unused-expressions)::integration-tests/tests/pg/pg-common.ts:2484:4: Expected expression to be used\n::warning file=integration-tests/tests/pg/pg-common.ts,line=2505,endLine=2507,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/pg/pg-common.ts:2505:4: Expected expression to be used\n::warning file=integration-tests/tests/pg/pg-common.ts,line=2548,endLine=2550,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/pg/pg-common.ts:2548:4: Expected expression to be used\n::warning file=integration-tests/tests/pg/pg-common.ts,line=2941,endLine=2953,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/pg/pg-common.ts:2941:4: Expected expression to be used\n::warning file=integration-tests/tests/pg/pg-common.ts,line=2955,endLine=2967,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/pg/pg-common.ts:2955:4: Expected expression to be used\n::warning file=integration-tests/tests/pg/pg-common.ts,line=5494,endLine=5494,col=6,endColumn=65,title=eslint(no-unused-expressions)::integration-tests/tests/pg/pg-common.ts:5494:6: Expected expression to be used\n::warning file=integration-tests/tests/pg/pg-common.ts,line=5495,endLine=5495,col=6,endColumn=73,title=eslint(no-unused-expressions)::integration-tests/tests/pg/pg-common.ts:5495:6: Expected expression to be used\n::warning file=integration-tests/tests/sqlite/sqlite-common.ts,line=1656,endLine=1656,col=4,endColumn=65,title=eslint(no-unused-expressions)::integration-tests/tests/sqlite/sqlite-common.ts:1656:4: Expected expression to be used\n::warning file=integration-tests/tests/sqlite/sqlite-common.ts,line=1677,endLine=1677,col=4,endColumn=101,title=eslint(no-unused-expressions)::integration-tests/tests/sqlite/sqlite-common.ts:1677:4: Expected expression to be used\n::warning file=integration-tests/tests/sqlite/sqlite-common.ts,line=1699,endLine=1701,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/sqlite/sqlite-common.ts:1699:4: Expected expression to be used\n::warning file=integration-tests/tests/sqlite/sqlite-common.ts,line=1743,endLine=1745,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/sqlite/sqlite-common.ts:1743:4: Expected expression to be used\n::warning file=integration-tests/tests/gel/gel.test.ts,line=2396,endLine=2396,col=3,endColumn=64,title=eslint(no-unused-expressions)::integration-tests/tests/gel/gel.test.ts:2396:3: Expected expression to be used\n::warning file=integration-tests/tests/gel/gel.test.ts,line=2413,endLine=2413,col=3,endColumn=100,title=eslint(no-unused-expressions)::integration-tests/tests/gel/gel.test.ts:2413:3: Expected expression to be used\n::warning file=integration-tests/tests/gel/gel.test.ts,line=2432,endLine=2434,col=3,endColumn=5,title=eslint(no-unused-expressions)::integration-tests/tests/gel/gel.test.ts:2432:3: Expected expression to be used\n::warning file=integration-tests/tests/gel/gel.test.ts,line=2473,endLine=2475,col=3,endColumn=5,title=eslint(no-unused-expressions)::integration-tests/tests/gel/gel.test.ts:2473:3: Expected expression to be used\n::warning file=integration-tests/tests/gel/gel.test.ts,line=2523,endLine=2536,col=3,endColumn=5,title=eslint(no-unused-expressions)::integration-tests/tests/gel/gel.test.ts:2523:3: Expected expression to be used\n::warning file=integration-tests/tests/gel/gel.test.ts,line=2538,endLine=2551,col=3,endColumn=5,title=eslint(no-unused-expressions)::integration-tests/tests/gel/gel.test.ts:2538:3: Expected expression to be used\n::warning file=drizzle-valibot/src/column.types.ts,line=3,endLine=3,col=15,endColumn=40,title=eslint(no-unused-vars)::drizzle-valibot/src/column.types.ts:3:15: Type 'ColumnIsGeneratedAlwaysAs' is imported but never used.\n\nFound 953 warnings and 0 errors.\nFinished in 66ms on 792 files with 96 rules using 4 threads.",
+    "stderr_tail": "",
+    "median_s": 0.320651153,
+    "mean_s": 0.32236693420000007,
+    "stddev_s": 0.010760641891440825,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.3477167200000082,
-     "rss_mb": 71.58203125,
+     "probe_s": 0.32017976900000633,
+     "rss_mb": 57.546875,
      "stderr": "",
-     "median_s": 0.334405334,
-     "mean_s": 0.3431995998,
-     "stddev_s": 0.02435505563722729,
+     "stdout_tail": "::warning file=drizzle-orm/type-tests/singlestore/select.ts,line=942,endLine=947,col=2,endColumn=4,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/select.ts:942:2: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/select.ts,line=958,endLine=966,col=2,endColumn=4,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/select.ts:958:2: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/select.ts,line=972,endLine=984,col=2,endColumn=4,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/select.ts:972:2: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/select.ts,line=997,endLine=1002,col=2,endColumn=4,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/select.ts:997:2: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/insert.ts,line=18,endLine=18,col=1,endColumn=115,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/insert.ts:18:1: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/insert.ts,line=26,endLine=26,col=1,endColumn=57,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/insert.ts:26:1: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/insert.ts,line=35,endLine=35,col=1,endColumn=65,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/insert.ts:35:1: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/insert.ts,line=43,endLine=43,col=1,endColumn=60,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/insert.ts:43:1: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/insert.ts,line=52,endLine=52,col=1,endColumn=68,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/insert.ts:52:1: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/insert.ts,line=60,endLine=60,col=1,endColumn=66,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/insert.ts:60:1: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/insert.ts,line=69,endLine=69,col=1,endColumn=74,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/insert.ts:69:1: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/insert.ts,line=77,endLine=77,col=1,endColumn=73,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/insert.ts:77:1: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/insert.ts,line=86,endLine=86,col=1,endColumn=81,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/insert.ts:86:1: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/insert.ts,line=94,endLine=94,col=1,endColumn=69,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/insert.ts:94:1: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/insert.ts,line=103,endLine=103,col=1,endColumn=77,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/insert.ts:103:1: Expected expression to be used\n::warning file=drizzle-orm/type-tests/singlestore/insert.ts,line=125,endLine=125,col=2,endColumn=58,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/singlestore/insert.ts:125:2: Expected expression to be used\n::warning file=drizzle-orm/src/tracing.ts,line=5,endLine=5,col=5,endColumn=9,title=eslint(no-unassigned-vars)::drizzle-orm/src/tracing.ts:5:5: 'otel' is always 'undefined' because it's never assigned.\n::warning file=drizzle-orm/type-tests/mysql/with.ts,line=58,endLine=65,col=2,endColumn=4,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/mysql/with.ts:58:2: Expected expression to be used\n::warning file=drizzle-orm/type-tests/mysql/with.ts,line=70,endLine=79,col=2,endColumn=4,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/mysql/with.ts:70:2: Expected expression to be used\n::warning file=drizzle-orm/type-tests/mysql/with.ts,line=95,endLine=95,col=2,endColumn=47,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/mysql/with.ts:95:2: Expected expression to be used\n::warning file=drizzle-orm/type-tests/mysql/with.ts,line=103,endLine=103,col=2,endColumn=57,title=eslint(no-unused-expressions)::drizzle-orm/type-tests/mysql/with.ts:103:2: Expected expression to be used\n::warning file=drizzle-orm/src/d1/session.ts,line=43,endLine=43,col=3,endColumn=47,title=eslint(no-unused-private-class-members)::drizzle-orm/src/d1/session.ts:43:3: 'options' is defined but never used.\n::warning file=integration-tests/tests/mysql/mysql-prefixed.test.ts,line=1129,endLine=1129,col=2,endColumn=63,title=eslint(no-unused-expressions)::integration-tests/tests/mysql/mysql-prefixed.test.ts:1129:2: Expected expression to be used\n::warning file=integration-tests/tests/mysql/mysql-prefixed.test.ts,line=1147,endLine=1147,col=2,endColumn=99,title=eslint(no-unused-expressions)::integration-tests/tests/mysql/mysql-prefixed.test.ts:1147:2: Expected expression to be used\n::warning file=integration-tests/tests/mysql/mysql-prefixed.test.ts,line=1166,endLine=1166,col=2,endColumn=119,title=eslint(no-unused-expressions)::integration-tests/tests/mysql/mysql-prefixed.test.ts:1166:2: Expected expression to be used\n::warning file=integration-tests/tests/mysql/mysql-prefixed.test.ts,line=1205,endLine=1205,col=2,endColumn=119,title=eslint(no-unused-expressions)::integration-tests/tests/mysql/mysql-prefixed.test.ts:1205:2: Expected expression to be used\n::warning file=drizzle-orm/src/sqlite-core/query-builders/raw.ts,line=13,endLine=13,col=18,endColumn=27,title=typescript(no-unsafe-declaration-merging)::drizzle-orm/src/sqlite-core/query-builders/raw.ts:13:18: Unsafe declaration merging between classes and interfaces.\n::warning file=drizzle-orm/src/sqlite-core/query-builders/raw.ts,line=15,endLine=15,col=14,endColumn=23,title=typescript(no-unsafe-declaration-merging)::drizzle-orm/src/sqlite-core/query-builders/raw.ts:15:14: Unsafe declaration merging between classes and interfaces.\n::warning file=drizzle-orm/src/sqlite-core/db.ts,line=125,endLine=125,col=9,endColumn=13,title=typescript(no-this-alias)::drizzle-orm/src/sqlite-core/db.ts:125:9: Unexpected aliasing of 'this' to local variable.\n::warning file=drizzle-orm/src/sqlite-core/db.ts,line=176,endLine=176,col=9,endColumn=13,title=typescript(no-this-alias)::drizzle-orm/src/sqlite-core/db.ts:176:9: Unexpected aliasing of 'this' to local variable.\n::warning file=drizzle-orm/src/sqlite-core/query-builders/count.ts,line=48,endLine=48,col=2,endColumn=6,title=unicorn(no-thenable)::drizzle-orm/src/sqlite-core/query-builders/count.ts:48:2: Do not add `then` to a class.\n::warning file=drizzle-orm/src/sqlite-core/query-builders/update.ts,line=203,endLine=203,col=18,endColumn=34,title=typescript(no-unsafe-declaration-merging)::drizzle-orm/src/sqlite-core/query-builders/update.ts:203:18: Unsafe declaration merging between classes and interfaces.\n::warning file=drizzle-orm/src/sqlite-core/query-builders/update.ts,line=225,endLine=225,col=14,endColumn=30,title=typescript(no-unsafe-declaration-merging)::drizzle-orm/src/sqlite-core/query-builders/update.ts:225:14: Unsafe declaration merging between classes and interfaces.\n::warning file=integration-tests/tests/mysql/mysql-common.ts,line=2452,endLine=2452,col=4,endColumn=65,title=eslint(no-unused-expressions)::integration-tests/tests/mysql/mysql-common.ts:2452:4: Expected expression to be used\n::warning file=integration-tests/tests/mysql/mysql-common.ts,line=2475,endLine=2480,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/mysql/mysql-common.ts:2475:4: Expected expression to be used\n::warning file=integration-tests/tests/mysql/mysql-common.ts,line=2503,endLine=2514,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/mysql/mysql-common.ts:2503:4: Expected expression to be used\n::warning file=integration-tests/tests/mysql/mysql-common.ts,line=2563,endLine=2574,col=4,endColumn=6,title=eslint(no-unused-expressions)::integration-tests/tests/mysql/mysql-common.ts:2563:4: Expected expression to be used\n\nFound 953 warnings and 0 errors.\nFinished in 67ms on 792 files with 96 rules using 4 threads.",
+     "stderr_tail": "",
+     "median_s": 0.313455676,
+     "mean_s": 0.3140138847,
+     "stddev_s": 0.007556374712424557,
      "runs": 10,
-     "prime_s": 0.3295011960000096
+     "prime_s": 0.32412230799999975
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 14.419310859999996,
-    "rss_mb": 961.55859375,
-    "stderr": "(node:5715) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
-    "median_s": 14.419310859999996,
-    "mean_s": 14.419310859999996,
+    "probe_s": 12.931090691999998,
+    "rss_mb": 1590.2734375,
+    "stderr": "(node:5572) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+    "stdout_tail": "  15:35  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n  19:30  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n  20:16  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n  27:16  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n  34:16  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n  68:47  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n  77:15  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/tests/utils.ts\n  2:1  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-empty-function')\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/tests/utils/is-config.test.ts\n  60:23  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  70:23  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/tests/xata/xata.ts\n  10:30  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n  18:1   error  Definition for rule 'drizzle-internal/require-entity-kind' was not found                                                                                                                                                                                                                    \n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/type-tests/join-nodenext/gel.ts\n  22:1  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/type-tests/join-nodenext/mysql.ts\n  22:1  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/type-tests/join-nodenext/pg.ts\n  22:1  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/type-tests/join-nodenext/singlestore.ts\n  21:1  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/type-tests/join-nodenext/sqlite.ts\n  22:1  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n\u2716 6816 problems (6776 errors, 40 warnings)\n  165 errors and 40 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "(node:5572) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)",
+    "median_s": 12.931090691999998,
+    "mean_s": 12.931090691999998,
     "stddev_s": null,
     "runs": 1
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.1440933169999994,
-    "rss_mb": 151.4296875,
+    "probe_s": 0.10584201900000778,
+    "rss_mb": 153.53515625,
     "stderr": "",
-    "median_s": 0.1402337005,
-    "mean_s": 0.1409979396,
-    "stddev_s": 0.005291395371843447,
+    "median_s": 0.1186122815,
+    "mean_s": 0.11688531490000001,
+    "stddev_s": 0.00419343699074538,
     "runs": 10
    }
   },
@@ -140,35 +158,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.3101270559999989,
-    "rss_mb": 45.38671875,
+    "probe_s": 0.21684735899999907,
+    "rss_mb": 36.09765625,
     "stderr": "",
-    "median_s": 0.301716655,
-    "mean_s": 0.303905109,
-    "stddev_s": 0.008432285835750123,
+    "stdout_tail": "\nintegration-tests/tests/sqlite/durable-objects/index.ts\n     490:8  error  `returing` should be `returning` (fixable)  typos\n         \u2502  async returingSql(): Promise<void> {\n         \u2502        ^^^^^^^^\n    505:21  error  `returing` should be `returning` (fixable)  typos\n         \u2502  throw new Error('returingSql has broken');\n         \u2502                   ^^^^^^^^\n    711:22  error  `Overriden` should be `Overridden` (fixable)  typos\n         \u2502  async insertDataWithOverridenDefaultValues(): Promise<void> {\n         \u2502                      ^^^^^^^^^\n    721:35  error  `Overriden` should be `Overridden` (fixable)  typos\n         \u2502  throw new Error('insertDataWithOverridenDefaultValues has broken');\n         \u2502                                 ^^^^^^^^^\n   2331:30  error  `Nothin` should be `Nothing` (fixable)  typos\n         \u2502  async insertWithOnConflictDoNothinUsingCompositePk(): Promise<void> {\n         \u2502                              ^^^^^^\n   2348:43  error  `Nothin` should be `Nothing` (fixable)  typos\n         \u2502  throw new Error(`insertWithOnConflictDoNothinUsingCompositePk error`);\n         \u2502                                         ^^^^^^\n   3511:15  error  `returing` should be `returning` (fixable)  typos\n         \u2502  await stub.returingSql();\n         \u2502             ^^^^^^^^\n   3521:29  error  `Overriden` should be `Overridden` (fixable)  typos\n         \u2502  await stub.insertDataWithOverridenDefaultValues();\n         \u2502                           ^^^^^^^^^\n   3577:37  error  `Nothin` should be `Nothing` (fixable)  typos\n         \u2502  await stub.insertWithOnConflictDoNothinUsingCompositePk();\n         \u2502                                   ^^^^^^\n\nintegration-tests/tests/sqlite/sqlite-common.ts\n   3810:13  error  `Notications` should be `Notifications` (fixable)  typos\n         \u2502  const userNotications = sqliteTable('user_notifications_insert_into', {\n         \u2502            ^^^^^^^^^^^\n   3855:16  error  `Notications` should be `Notifications` (fixable)  typos\n         \u2502  .insert(userNotications)\n         \u2502              ^^^^^^^^^^^\n\n\u2717 1,640 errors and 0 warnings in 129 files \u00b7 1295 fixable with --fix\nChecked 1,393 files in 196ms",
+    "stderr_tail": "",
+    "median_s": 0.21263074450000002,
+    "mean_s": 0.2135448425,
+    "stddev_s": 0.0027236605990953173,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.050298573000006286,
-     "rss_mb": 38.36328125,
+     "probe_s": 0.047940291999992724,
+     "rss_mb": 24.22265625,
      "stderr": "",
-     "median_s": 0.0471741485,
-     "mean_s": 0.0473530206,
-     "stddev_s": 0.0006170105027813459,
+     "stdout_tail": "\nintegration-tests/tests/sqlite/durable-objects/index.ts\n     490:8  error  `returing` should be `returning` (fixable)  typos\n         \u2502  async returingSql(): Promise<void> {\n         \u2502        ^^^^^^^^\n    505:21  error  `returing` should be `returning` (fixable)  typos\n         \u2502  throw new Error('returingSql has broken');\n         \u2502                   ^^^^^^^^\n    711:22  error  `Overriden` should be `Overridden` (fixable)  typos\n         \u2502  async insertDataWithOverridenDefaultValues(): Promise<void> {\n         \u2502                      ^^^^^^^^^\n    721:35  error  `Overriden` should be `Overridden` (fixable)  typos\n         \u2502  throw new Error('insertDataWithOverridenDefaultValues has broken');\n         \u2502                                 ^^^^^^^^^\n   2331:30  error  `Nothin` should be `Nothing` (fixable)  typos\n         \u2502  async insertWithOnConflictDoNothinUsingCompositePk(): Promise<void> {\n         \u2502                              ^^^^^^\n   2348:43  error  `Nothin` should be `Nothing` (fixable)  typos\n         \u2502  throw new Error(`insertWithOnConflictDoNothinUsingCompositePk error`);\n         \u2502                                         ^^^^^^\n   3511:15  error  `returing` should be `returning` (fixable)  typos\n         \u2502  await stub.returingSql();\n         \u2502             ^^^^^^^^\n   3521:29  error  `Overriden` should be `Overridden` (fixable)  typos\n         \u2502  await stub.insertDataWithOverridenDefaultValues();\n         \u2502                           ^^^^^^^^^\n   3577:37  error  `Nothin` should be `Nothing` (fixable)  typos\n         \u2502  await stub.insertWithOnConflictDoNothinUsingCompositePk();\n         \u2502                                   ^^^^^^\n\nintegration-tests/tests/sqlite/sqlite-common.ts\n   3810:13  error  `Notications` should be `Notifications` (fixable)  typos\n         \u2502  const userNotications = sqliteTable('user_notifications_insert_into', {\n         \u2502            ^^^^^^^^^^^\n   3855:16  error  `Notications` should be `Notifications` (fixable)  typos\n         \u2502  .insert(userNotications)\n         \u2502              ^^^^^^^^^^^\n\n\u2717 1,640 errors and 0 warnings in 129 files \u00b7 1295 fixable with --fix\nChecked 1,393 files in 29ms",
+     "stderr_tail": "",
+     "median_s": 0.038885993,
+     "mean_s": 0.03912535860000001,
+     "stddev_s": 0.0006158609080939196,
      "runs": 10,
-     "prime_s": 0.3210465500000055
+     "prime_s": 0.23097312799998804
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.31336395600000344,
-    "rss_mb": 23.77734375,
+    "probe_s": 0.2425641880000029,
+    "rss_mb": 23.8046875,
     "stderr": "",
-    "median_s": 0.30987995,
-    "mean_s": 0.3100677287,
-    "stddev_s": 0.0022164419254982167,
+    "stdout_tail": "error: `exisiting` should be `existing`\n    \u256d\u25b8 ./drizzle-kit/tests/singlestore-generated.test.ts:486:56\n    \u2502\n486 \u2502 test('generated as sql: add generated constraint to an exisiting column as stored', async () => {\n    \u2570\u2574                                                       \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `contraint` should be `constraint`\n   \u256d\u25b8 ./drizzle-kit/tests/mysql-checks.test.ts:60:17\n   \u2502\n60 \u2502 test('add check contraint to existing table', async (t) => {\n   \u2570\u2574                \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `exisiting` should be `existing`\n    \u256d\u25b8 ./drizzle-kit/tests/singlestore-generated.test.ts:537:56\n    \u2502\n537 \u2502 test('generated as sql: add generated constraint to an exisiting column as virtual', async () => {\n    \u2570\u2574                                                       \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `contraint` should be `constraint`\n   \u256d\u25b8 ./drizzle-kit/tests/mysql-checks.test.ts:93:18\n   \u2502\n93 \u2502 test('drop check contraint in existing table', async (t) => {\n   \u2570\u2574                 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `exisiting` should be `existing`\n    \u256d\u25b8 ./drizzle-kit/tests/singlestore-generated.test.ts:917:59\n    \u2502\n917 \u2502 test('generated as string: add generated constraint to an exisiting column as stored', async () => {\n    \u2570\u2574                                                          \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `exisiting` should be `existing`\n    \u256d\u25b8 ./drizzle-kit/tests/singlestore-generated.test.ts:968:59\n    \u2502\n968 \u2502 test('generated as string: add generated constraint to an exisiting column as virtual', async () => {\n    \u2570\u2574                                                          \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `contrainer` should be `container`, `constrained`\n   \u256d\u25b8 ./drizzle-kit/tests/introspect/gel.ext.test.ts:66:48\n   \u2502\n66 \u2502         const { connectionString: conStr, container: contrainerObj } = await createDockerDB();\n   \u2570\u2574                                                     \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `contrainer` should be `container`, `constrained`\n   \u256d\u25b8 ./drizzle-kit/tests/introspect/gel.ext.test.ts:68:15\n   \u2502\n68 \u2502         container = contrainerObj;\n   \u2570\u2574                    \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.2341250755,
+    "mean_s": 0.23408038880000004,
+    "stddev_s": 0.001960757262603679,
     "runs": 10
    }
   },
@@ -176,23 +200,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.018266511000007313,
-    "rss_mb": 25.57421875,
+    "probe_s": 0.014639836000014839,
+    "rss_mb": 11.85546875,
     "stderr": "",
-    "median_s": 0.013757086000000002,
-    "mean_s": 0.014127488900000002,
-    "stddev_s": 0.0005461334812431543,
+    "median_s": 0.010205269,
+    "mean_s": 0.010244999,
+    "stddev_s": 0.0005220346240292239,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.012715905999996835,
-    "rss_mb": 5.9453125,
+    "probe_s": 0.013597527000001719,
+    "rss_mb": 5.8203125,
     "stderr": "",
-    "median_s": 0.009957646,
-    "mean_s": 0.009747635700000002,
-    "stddev_s": 0.0004451603122406953,
+    "median_s": 0.0105287285,
+    "mean_s": 0.010444703400000001,
+    "stddev_s": 0.00048489693098137415,
     "runs": 10
    }
   },
@@ -200,23 +224,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01475271799999689,
-    "rss_mb": 28.44921875,
+    "probe_s": 0.010762387999989187,
+    "rss_mb": 13.98046875,
     "stderr": "",
-    "median_s": 0.011134814,
-    "mean_s": 0.011214758800000002,
-    "stddev_s": 0.0002762236184192479,
+    "median_s": 0.006823916500000001,
+    "mean_s": 0.006981667699999999,
+    "stddev_s": 0.0004539549931908448,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.009295932000000562,
-    "rss_mb": 6.0703125,
+    "probe_s": 0.0097518879999825,
+    "rss_mb": 5.9453125,
     "stderr": "",
-    "median_s": 0.0057517455000000006,
-    "mean_s": 0.005876213,
-    "stddev_s": 0.00034466751447768067,
+    "median_s": 0.0062203235,
+    "mean_s": 0.0064536867999999996,
+    "stddev_s": 0.0005508952447695779,
     "runs": 10
    }
   },
@@ -224,26 +248,143 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.03368560300000922,
-    "rss_mb": 32.82421875,
+    "probe_s": 0.02615339100000824,
+    "rss_mb": 18.46875,
     "stderr": "",
-    "median_s": 0.029973021000000002,
-    "mean_s": 0.030059923,
-    "stddev_s": 0.0007535941951806697,
+    "median_s": 0.022688446,
+    "mean_s": 0.022685822799999998,
+    "stddev_s": 0.0004009760401999105,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.07457303500000023,
-    "rss_mb": 10.83984375,
+    "probe_s": 0.06284347700000126,
+    "rss_mb": 9.71875,
     "stderr": "",
-    "median_s": 0.07121363250000001,
-    "mean_s": 0.07135588150000001,
-    "stddev_s": 0.00029894116396532813,
+    "median_s": 0.05997590900000001,
+    "mean_s": 0.060028604799999996,
+    "stddev_s": 0.0005099261338191387,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.35727739300000394,
+    "rss_mb": 69.9921875,
+    "stderr": "",
+    "stdout_tail": "would reformat integration-tests/tests/sqlite/libsql-node.test.ts  +80 -67\nwould reformat integration-tests/tests/sqlite/libsql-sqlite3.test.ts  +81 -65\nwould reformat integration-tests/tests/sqlite/libsql-ws.test.ts  +160 -121\nwould reformat integration-tests/tests/sqlite/libsql.test.ts  +96 -73\nwould reformat integration-tests/tests/sqlite/sql-js.test.ts  +45 -39\nwould reformat integration-tests/tests/sqlite/sqlite-common-cache.ts  +349 -289\nwould reformat integration-tests/tests/sqlite/sqlite-common.ts  +4336 -3699\nwould reformat integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts  +690 -594\nwould reformat integration-tests/tests/sqlite/sqlite-proxy.test.ts  +122 -104\nwould reformat integration-tests/tests/utils.ts  +11 -6\nwould reformat integration-tests/tests/utils/is-config.test.ts  +368 -349\nwould reformat integration-tests/tests/version.test.ts  +10 -10\nwould reformat integration-tests/tests/xata/xata.ts  +10 -9\nwould reformat integration-tests/tsconfig.json  +10 -10\nwould reformat integration-tests/type-tests/join-nodenext/gel.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/mysql.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/package.json  +1 -1\nwould reformat integration-tests/type-tests/join-nodenext/pg.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/singlestore.ts  +32 -30\nwould reformat integration-tests/type-tests/join-nodenext/sqlite.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/tsconfig.json  +17 -17\nwould reformat integration-tests/vitest-ci.config.ts  +19 -19\nwould reformat integration-tests/vitest.config.ts  +82 -82\nwould reformat package.json  +41 -41\nwould reformat pnpm-workspace.yaml  +4 -4\nwould reformat tsconfig.json  +39 -39\nwould reformat turbo.json  +186 -252\nfailed integration-tests/js-tests/driver-init/commonjs/better-sqlite3.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/libsql.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/mysql2.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/neon-http.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/neon-ws.test.cjs  Cannot use import statement outside a module at 6:1\nfailed integration-tests/js-tests/driver-init/commonjs/node-pg.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/pglite.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/planetscale.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/postgres-js.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/tidb.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/vercel.test.cjs  Cannot use import statement outside a module at 5:1\n\u2717 1,211 files need formatting, 11 files could not be formatted\nScanned 1,354 files in 297ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 18.022852868,
+    "rss_mb": 503.296875,
+    "stderr": "tests/type-tests/join-nodenext/tsconfig.json\n[\u001b[33mwarn\u001b[39m] integration-tests/vitest-ci.config.ts\n[\u001b[33mwarn\u001b[39m] integration-tests/vitest.config.ts\n[\u001b[33mwarn\u001b[39m] package.json\n[\u001b[33mwarn\u001b[39m] pnpm-lock.yaml\n[\u001b[33mwarn\u001b[39m] pnpm-workspace.yaml\n[\u001b[33mwarn\u001b[39m] tsconfig.json\n[\u001b[33mwarn\u001b[39m] turbo.json\n[\u001b[33mwarn\u001b[39m] Code style issues found in 1223 files. Run Prettier with --write to fix.\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] integration-tests/tests/singlestore/singlestore.test.ts\n[warn] integration-tests/tests/sqlite/better-sqlite.test.ts\n[warn] integration-tests/tests/sqlite/d1-batch.test.ts\n[warn] integration-tests/tests/sqlite/d1.test.ts\n[warn] integration-tests/tests/sqlite/durable-objects/drizzle/meta/0000_snapshot.json\n[warn] integration-tests/tests/sqlite/durable-objects/drizzle/meta/_journal.json\n[warn] integration-tests/tests/sqlite/durable-objects/drizzle/migrations.js\n[warn] integration-tests/tests/sqlite/durable-objects/index.ts\n[warn] integration-tests/tests/sqlite/durable-objects/worker-configuration.d.ts\n[warn] integration-tests/tests/sqlite/libsql-batch.test.ts\n[warn] integration-tests/tests/sqlite/libsql-http.test.ts\n[warn] integration-tests/tests/sqlite/libsql-node.test.ts\n[warn] integration-tests/tests/sqlite/libsql-sqlite3.test.ts\n[warn] integration-tests/tests/sqlite/libsql-ws.test.ts\n[warn] integration-tests/tests/sqlite/libsql.test.ts\n[warn] integration-tests/tests/sqlite/sql-js.test.ts\n[warn] integration-tests/tests/sqlite/sqlite-common-cache.ts\n[warn] integration-tests/tests/sqlite/sqlite-common.ts\n[warn] integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts\n[warn] integration-tests/tests/sqlite/sqlite-proxy.test.ts\n[warn] integration-tests/tests/utils.ts\n[warn] integration-tests/tests/utils/is-config.test.ts\n[warn] integration-tests/tests/version.test.ts\n[warn] integration-tests/tests/xata/xata.ts\n[warn] integration-tests/tsconfig.json\n[warn] integration-tests/type-tests/join-nodenext/gel.ts\n[warn] integration-tests/type-tests/join-nodenext/mysql.ts\n[warn] integration-tests/type-tests/join-nodenext/package.json\n[warn] integration-tests/type-tests/join-nodenext/pg.ts\n[warn] integration-tests/type-tests/join-nodenext/singlestore.ts\n[warn] integration-tests/type-tests/join-nodenext/sqlite.ts\n[warn] integration-tests/type-tests/join-nodenext/tsconfig.json\n[warn] integration-tests/vitest-ci.config.ts\n[warn] integration-tests/vitest.config.ts\n[warn] package.json\n[warn] pnpm-lock.yaml\n[warn] pnpm-workspace.yaml\n[warn] tsconfig.json\n[warn] turbo.json\n[warn] Code style issues found in 1223 files. Run Prettier with --write to fix.",
+    "median_s": 18.022852868,
+    "mean_s": 18.022852868,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.36092427299999486,
+    "rss_mb": 73.40234375,
+    "stderr": "",
+    "stdout_tail": "would reformat integration-tests/tests/sqlite/libsql-node.test.ts  +80 -67\nwould reformat integration-tests/tests/sqlite/libsql-sqlite3.test.ts  +81 -65\nwould reformat integration-tests/tests/sqlite/libsql-ws.test.ts  +160 -121\nwould reformat integration-tests/tests/sqlite/libsql.test.ts  +96 -73\nwould reformat integration-tests/tests/sqlite/sql-js.test.ts  +45 -39\nwould reformat integration-tests/tests/sqlite/sqlite-common-cache.ts  +349 -289\nwould reformat integration-tests/tests/sqlite/sqlite-common.ts  +4336 -3699\nwould reformat integration-tests/tests/sqlite/sqlite-proxy-batch.test.ts  +690 -594\nwould reformat integration-tests/tests/sqlite/sqlite-proxy.test.ts  +122 -104\nwould reformat integration-tests/tests/utils.ts  +11 -6\nwould reformat integration-tests/tests/utils/is-config.test.ts  +368 -349\nwould reformat integration-tests/tests/version.test.ts  +10 -10\nwould reformat integration-tests/tests/xata/xata.ts  +10 -9\nwould reformat integration-tests/tsconfig.json  +10 -10\nwould reformat integration-tests/type-tests/join-nodenext/gel.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/mysql.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/package.json  +1 -1\nwould reformat integration-tests/type-tests/join-nodenext/pg.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/singlestore.ts  +32 -30\nwould reformat integration-tests/type-tests/join-nodenext/sqlite.ts  +34 -31\nwould reformat integration-tests/type-tests/join-nodenext/tsconfig.json  +17 -17\nwould reformat integration-tests/vitest-ci.config.ts  +19 -19\nwould reformat integration-tests/vitest.config.ts  +82 -82\nwould reformat package.json  +41 -41\nwould reformat pnpm-workspace.yaml  +4 -4\nwould reformat tsconfig.json  +39 -39\nwould reformat turbo.json  +186 -252\nfailed integration-tests/js-tests/driver-init/commonjs/better-sqlite3.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/libsql.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/mysql2.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/neon-http.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/neon-ws.test.cjs  Cannot use import statement outside a module at 6:1\nfailed integration-tests/js-tests/driver-init/commonjs/node-pg.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/pglite.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/planetscale.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/postgres-js.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/tidb.test.cjs  Cannot use import statement outside a module at 5:1\nfailed integration-tests/js-tests/driver-init/commonjs/vercel.test.cjs  Cannot use import statement outside a module at 5:1\n\u2717 1,211 files need formatting, 11 files could not be formatted\nScanned 1,354 files in 302ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.7068897709999931,
+    "rss_mb": 197.42578125,
+    "stderr": "\u2192 \u2192 \u2192 \"drizzle-seed#build\"\n  37 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1172.\nChecked 1354 files in 579ms. No fixes applied.\nFound 1181 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    177     \u2502 - \u2192 \u2192 \u2192 \"outputs\":\u00b7[\n    178     \u2502 - \u2192 \u2192 \u2192 \u2192 \"dist/**\",\n    179     \u2502 - \u2192 \u2192 \u2192 \u2192 \"dist-dts/**\"\n    180     \u2502 - \u2192 \u2192 \u2192 ],\n        135 \u2502 + \u2192 \u2192 \u2192 \"outputs\":\u00b7[\"dist/**\",\u00b7\"dist-dts/**\"],\n    181 136 \u2502         \"outputLogs\": \"new-only\"\n    182 137 \u2502       },\n    183 138 \u2502       \"drizzle-seed#build\": {\n    184     \u2502 - \u2192 \u2192 \u2192 \"dependsOn\":\u00b7[\n    185     \u2502 - \u2192 \u2192 \u2192 \u2192 \"drizzle-orm#build\"\n    186     \u2502 - \u2192 \u2192 \u2192 ],\n        139 \u2502 + \u2192 \u2192 \u2192 \"dependsOn\":\u00b7[\"drizzle-orm#build\"],\n    187 140 \u2502         \"inputs\": [\n    188 141 \u2502           \"src/**/*.ts\",\n    \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7 \u2502 \n    197 150 \u2502           \"../tsconfig.json\"\n    198 151 \u2502         ],\n    199     \u2502 - \u2192 \u2192 \u2192 \"outputs\":\u00b7[\n    200     \u2502 - \u2192 \u2192 \u2192 \u2192 \"dist/**\",\n    201     \u2502 - \u2192 \u2192 \u2192 \u2192 \"dist-dts/**\"\n    202     \u2502 - \u2192 \u2192 \u2192 ],\n        152 \u2502 + \u2192 \u2192 \u2192 \"outputs\":\u00b7[\"dist/**\",\u00b7\"dist-dts/**\"],\n    203 153 \u2502         \"outputLogs\": \"new-only\"\n    204 154 \u2502       },\n    205 155 \u2502       \"integration-tests#build\": {\n    206     \u2502 - \u2192 \u2192 \u2192 \"dependsOn\":\u00b7[\n    207     \u2502 - \u2192 \u2192 \u2192 \u2192 \"drizzle-orm#build\",\n    208     \u2502 - \u2192 \u2192 \u2192 \u2192 \"drizzle-seed#build\"\n  37 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 1172.\nChecked 1354 files in 579ms. No fixes applied.\nFound 1181 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.6773010570000001,
+    "mean_s": 0.6763262458000001,
+    "stddev_s": 0.00636049009905863,
+    "runs": 5
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.20174366800000598,
+    "rss_mb": 54.91015625,
+    "stderr": "",
+    "median_s": 0.20318613700000002,
+    "mean_s": 0.20245406040000002,
+    "stddev_s": 0.003883886123474166,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 12.28637043500001,
+    "rss_mb": 915.09765625,
+    "stderr": "(node:6969) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+    "stdout_tail": "  15:35  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n  19:30  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n  20:16  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n  27:16  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n  34:16  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n  68:47  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n  77:15  error  Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/tests/utils.ts\n  2:1  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-empty-function')\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/tests/utils/is-config.test.ts\n  60:23  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  70:23  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/tests/xata/xata.ts\n  10:30  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n  18:1   error  Definition for rule 'drizzle-internal/require-entity-kind' was not found                                                                                                                                                                                                                    \n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/type-tests/join-nodenext/gel.ts\n  22:1  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/type-tests/join-nodenext/mysql.ts\n  22:1  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/type-tests/join-nodenext/pg.ts\n  22:1  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/type-tests/join-nodenext/singlestore.ts\n  21:1  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n$RASP_EVAL_CACHE/repos/drizzle-team__drizzle-orm/integration-tests/type-tests/join-nodenext/sqlite.ts\n  22:1  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n\u2716 6816 problems (6776 errors, 40 warnings)\n  165 errors and 40 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "(node:6969) ESLintIgnoreWarning: The \".eslintignore\" file is no longer supported. Switch to using the \"ignores\" property in \"eslint.config.js\": https://eslint.org/docs/latest/use/configure/migration-guide#ignore-files\n(Use `node --trace-warnings ...` to show where the warning was created)",
+    "median_s": 12.28637043500001,
+    "mean_s": 12.28637043500001,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.16895708999999215,
+    "rss_mb": 54.34375,
+    "stderr": "",
+    "median_s": 0.16618193250000002,
+    "mean_s": 0.16614167280000003,
+    "stddev_s": 0.002141950298550819,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.13171725799998057,
+    "rss_mb": 149.63671875,
+    "stderr": "",
+    "median_s": 0.12464184750000001,
+    "mean_s": 0.1238729166,
+    "stddev_s": 0.0037276898983805602,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 1355,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 1354,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 972,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 792,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

@@ -32,24 +32,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.07020627999999363,
-    "rss_mb": 36.50390625,
+    "probe_s": 0.1143138209999961,
+    "rss_mb": 22.84375,
     "stderr": "",
-    "median_s": 0.0483630565,
-    "mean_s": 0.04847026460000001,
-    "stddev_s": 0.0007039240056150619,
+    "stdout_tail": "     122:4  warn   extra blank lines at end of file (fixable)  final-newline\n         \u2502  ```\n         \u2502     ^\n\nsrc/content/docs/zh-tw/reference/astro-syntax.mdx\n     310:4  warn   missing final newline (fixable)  final-newline\n         \u2502  ```\n         \u2502     ^\n\nsrc/content/docs/zh-tw/reference/errors/invalid-rewrite404.mdx\n     14:22  warn   extra blank lines at end of file (fixable)  final-newline\n         \u2502  \u4f7f\u7528\u8005\u5617\u8a66\u5728\u975c\u614b\u9801\u9762\u4e2d\u91cd\u5beb 404 \u9801\u9762\u3002\n         \u2502                       ^\n\nsrc/content/nav/de.ts\n     15:48  error  invisible character U+00AD (fixable)  invisible-unicode\n         \u2502  'guides.upgrade.major': 'Gro\u00dfe Aktualisierungs\u00adanleitungen',\n         \u2502                                                ^\n\nsrc/pages/open-graph/_fetchFont.ts\n      21:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('Downloading brand font');\n         \u2502  ^^^^^^^^^^^^\n      27:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('Creating directory', fontDir);\n         \u2502  ^^^^^^^^^^^^\n      29:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('Saving file', fontFile);\n         \u2502  ^^^^^^^^^^^^\n\nworker.js\n    162:23  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // No asset matched \u2014 check redirect rules\n         \u2502                      ^\n    170:26  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // No redirect matched \u2014 try to serve a localized 404 page\n         \u2502                         ^\n\n\u2717 132 errors and 1,078 warnings in 854 files \u00b7 1193 fixable with --fix\nChecked 3,180 files in 84ms",
+    "stderr_tail": "",
+    "median_s": 0.072878328,
+    "mean_s": 0.07261621700000001,
+    "stddev_s": 0.0007956745159941013,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.03399767099999451,
-     "rss_mb": 35.69140625,
+     "probe_s": 0.039659094000001005,
+     "rss_mb": 19.28515625,
      "stderr": "",
-     "median_s": 0.031196859,
-     "mean_s": 0.031456934500000006,
-     "stddev_s": 0.0009769452236000457,
+     "stdout_tail": "     122:4  warn   extra blank lines at end of file (fixable)  final-newline\n         \u2502  ```\n         \u2502     ^\n\nsrc/content/docs/zh-tw/reference/astro-syntax.mdx\n     310:4  warn   missing final newline (fixable)  final-newline\n         \u2502  ```\n         \u2502     ^\n\nsrc/content/docs/zh-tw/reference/errors/invalid-rewrite404.mdx\n     14:22  warn   extra blank lines at end of file (fixable)  final-newline\n         \u2502  \u4f7f\u7528\u8005\u5617\u8a66\u5728\u975c\u614b\u9801\u9762\u4e2d\u91cd\u5beb 404 \u9801\u9762\u3002\n         \u2502                       ^\n\nsrc/content/nav/de.ts\n     15:48  error  invisible character U+00AD (fixable)  invisible-unicode\n         \u2502  'guides.upgrade.major': 'Gro\u00dfe Aktualisierungs\u00adanleitungen',\n         \u2502                                                ^\n\nsrc/pages/open-graph/_fetchFont.ts\n      21:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('Downloading brand font');\n         \u2502  ^^^^^^^^^^^^\n      27:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('Creating directory', fontDir);\n         \u2502  ^^^^^^^^^^^^\n      29:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('Saving file', fontFile);\n         \u2502  ^^^^^^^^^^^^\n\nworker.js\n    162:23  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // No asset matched \u2014 check redirect rules\n         \u2502                      ^\n    170:26  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // No redirect matched \u2014 try to serve a localized 404 page\n         \u2502                         ^\n\n\u2717 132 errors and 1,078 warnings in 854 files \u00b7 1193 fixable with --fix\nChecked 3,180 files in 21ms",
+     "stderr_tail": "",
+     "median_s": 0.030194756500000003,
+     "mean_s": 0.030210267800000003,
+     "stddev_s": 0.00022609489510468867,
      "runs": 10,
-     "prime_s": 0.0660029350000002
+     "prime_s": 0.10020122000000242
     }
    }
   },
@@ -57,46 +61,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.04858236499998725,
-    "rss_mb": 44.671875,
+    "probe_s": 0.06781870000000367,
+    "rss_mb": 32.87890625,
     "stderr": "warning: $RASP_EVAL_CACHE/repos/withastro__docs: option `plugins` is not supported and was ignored\n",
-    "median_s": 0.042718712500000006,
-    "mean_s": 0.0437132302,
-    "stddev_s": 0.0028867642976870152,
+    "stdout_tail": "would reformat src/components/DontEditWarning.astro  +16 -18\nwould reformat src/components/FacePile.astro  +14 -16\nwould reformat src/components/FluidGrid.astro  +3 -1\nwould reformat src/components/FooterLinks.astro  +2 -4\nwould reformat src/components/IntegrationsNav.astro  +6 -8\nwould reformat src/components/IslandsDiagram.astro  +18 -6\nwould reformat src/components/Landing/Card.astro  +3 -1\nwould reformat src/components/Landing/Discord.astro  +3 -1\nwould reformat src/components/LoopingVideo.astro  +3 -1\nwould reformat src/components/NavGrid/CardsNav.astro  +19 -21\nwould reformat src/components/ReadMore.astro  +3 -1\nwould reformat src/components/RecipeLinks.astro  +16 -20\nwould reformat src/components/RightSidebar/LearnAstroAd.astro  +5 -5\nwould reformat src/components/RightSidebar/StarlightBanner.astro  +2 -1\nwould reformat src/components/ShowcaseCard.astro  +3 -1\nwould reformat src/components/Since.astro  +3 -1\nwould reformat src/components/SourcePR.astro  +7 -3\nwould reformat src/components/Spoiler.astro  +3 -1\nwould reformat src/components/starlight/EditLink.astro  +11 -13\nwould reformat src/components/starlight/Hero.astro  +5 -7\nwould reformat src/components/starlight/Hero/FacePile.astro  +30 -30\nwould reformat src/components/starlight/MarkdownContent.astro  +42 -52\nwould reformat src/components/starlight/MobileMenuFooter.astro  +3 -1\nwould reformat src/components/starlight/MobileTableOfContents.astro  +23 -25\nwould reformat src/components/starlight/PageSidebar.astro  +13 -15\nwould reformat src/components/starlight/PageTitle.astro  +28 -30\nwould reformat src/components/starlight/Search.astro  +2 -1\nwould reformat src/components/starlight/Sidebar.astro  +10 -14\nwould reformat src/components/starlight/TableOfContents.astro  +13 -17\nwould reformat src/components/tabs/TabbedContent.astro  +5 -7\nwould reformat src/components/tabs/UIFrameworkTabs.astro  +30 -42\nwould reformat src/components/tutorial/Blanks.astro  +3 -1\nwould reformat src/components/tutorial/MobileTutorialNav.astro  +1 -3\nwould reformat src/components/tutorial/MultipleChoice.astro  +3 -1\nwould reformat src/components/tutorial/Option.astro  +9 -8\nwould reformat src/components/tutorial/Progress.astro  +2 -4\nwould reformat src/components/tutorial/TutorialNav.astro  +44 -48\nwould reformat src/components/tutorial/UnitProgressIcon.astro  +7 -4\n\u2717 40 files need formatting\nScanned 216 files in 33ms",
+    "stderr_tail": "warning: $RASP_EVAL_CACHE/repos/withastro__docs: option `plugins` is not supported and was ignored",
+    "median_s": 0.060289350000000005,
+    "mean_s": 0.06029175490000001,
+    "stddev_s": 0.002020801304790447,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.0409030419999965,
-     "rss_mb": 43.87109375,
+     "probe_s": 0.057178990000011254,
+     "rss_mb": 32.07421875,
      "stderr": "warning: $RASP_EVAL_CACHE/repos/withastro__docs: option `plugins` is not supported and was ignored\n",
-     "median_s": 0.0377196095,
-     "mean_s": 0.037636742200000003,
-     "stddev_s": 0.000908666403877536,
+     "stdout_tail": "would reformat src/components/DontEditWarning.astro  +16 -18\nwould reformat src/components/FacePile.astro  +14 -16\nwould reformat src/components/FluidGrid.astro  +3 -1\nwould reformat src/components/FooterLinks.astro  +2 -4\nwould reformat src/components/IntegrationsNav.astro  +6 -8\nwould reformat src/components/IslandsDiagram.astro  +18 -6\nwould reformat src/components/Landing/Card.astro  +3 -1\nwould reformat src/components/Landing/Discord.astro  +3 -1\nwould reformat src/components/LoopingVideo.astro  +3 -1\nwould reformat src/components/NavGrid/CardsNav.astro  +19 -21\nwould reformat src/components/ReadMore.astro  +3 -1\nwould reformat src/components/RecipeLinks.astro  +16 -20\nwould reformat src/components/RightSidebar/LearnAstroAd.astro  +5 -5\nwould reformat src/components/RightSidebar/StarlightBanner.astro  +2 -1\nwould reformat src/components/ShowcaseCard.astro  +3 -1\nwould reformat src/components/Since.astro  +3 -1\nwould reformat src/components/SourcePR.astro  +7 -3\nwould reformat src/components/Spoiler.astro  +3 -1\nwould reformat src/components/starlight/EditLink.astro  +11 -13\nwould reformat src/components/starlight/Hero.astro  +5 -7\nwould reformat src/components/starlight/Hero/FacePile.astro  +30 -30\nwould reformat src/components/starlight/MarkdownContent.astro  +42 -52\nwould reformat src/components/starlight/MobileMenuFooter.astro  +3 -1\nwould reformat src/components/starlight/MobileTableOfContents.astro  +23 -25\nwould reformat src/components/starlight/PageSidebar.astro  +13 -15\nwould reformat src/components/starlight/PageTitle.astro  +28 -30\nwould reformat src/components/starlight/Search.astro  +2 -1\nwould reformat src/components/starlight/Sidebar.astro  +10 -14\nwould reformat src/components/starlight/TableOfContents.astro  +13 -17\nwould reformat src/components/tabs/TabbedContent.astro  +5 -7\nwould reformat src/components/tabs/UIFrameworkTabs.astro  +30 -42\nwould reformat src/components/tutorial/Blanks.astro  +3 -1\nwould reformat src/components/tutorial/MobileTutorialNav.astro  +1 -3\nwould reformat src/components/tutorial/MultipleChoice.astro  +3 -1\nwould reformat src/components/tutorial/Option.astro  +9 -8\nwould reformat src/components/tutorial/Progress.astro  +2 -4\nwould reformat src/components/tutorial/TutorialNav.astro  +44 -48\nwould reformat src/components/tutorial/UnitProgressIcon.astro  +7 -4\n\u2717 40 files need formatting\nScanned 216 files in 24ms",
+     "stderr_tail": "warning: $RASP_EVAL_CACHE/repos/withastro__docs: option `plugins` is not supported and was ignored",
+     "median_s": 0.0508980575,
+     "mean_s": 0.050925420900000004,
+     "stddev_s": 0.0005140704278197358,
      "runs": 10,
-     "prime_s": 0.05215940399999397
+     "prime_s": 0.07413047899999015
     }
    },
    "prettier": {
-    "exit": 1,
+    "exit": 0,
     "status": "ok",
-    "probe_s": 0.09356293499999424,
-    "rss_mb": 73.60546875,
-    "stderr": "[\u001b[31merror\u001b[39m] Cannot find package 'prettier-plugin-astro' imported from $RASP_EVAL_CACHE/repos/withastro__docs/noop.js\n",
-    "median_s": 0.07777336550000001,
-    "mean_s": 0.0780021751,
-    "stddev_s": 0.001654388219341146,
-    "runs": 10
+    "probe_s": 3.8171053960000023,
+    "rss_mb": 416.13671875,
+    "stderr": "",
+    "median_s": 3.7292761580000002,
+    "mean_s": 3.7369246748,
+    "stddev_s": 0.02804136020941224,
+    "runs": 5
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.10453271699999789,
-    "rss_mb": 51.32421875,
-    "stderr": "   9 \u2502 + \u2192 \"previews\":\u00b7{}\n    10 10 \u2502   }\n    11 11 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 215.\nChecked 254 files in 29ms. No fixes applied.\nFound 233 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.0855909135,
-    "mean_s": 0.08587713590000001,
-    "stddev_s": 0.0010290377272995784,
+    "probe_s": 0.16082600900000443,
+    "rss_mb": 51.03125,
+    "stderr": "   9 \u2502 + \u2192 \"previews\":\u00b7{}\n    10 10 \u2502   }\n    11 11 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 215.\nChecked 254 files in 51ms. No fixes applied.\nFound 233 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "     70     \u2502 - \u2192 ['/:lang/reference/experimental-flags/fonts/',\u00b7'/:lang/guides/fonts/'],\n         97 \u2502 + \u2192 [\"/:lang/reference/experimental-flags/fonts/\",\u00b7\"/:lang/guides/fonts/\"],\n     71  98 \u2502     [\n     72     \u2502 - \u2192 \u2192 '/:lang/reference/experimental-flags/heading-id-compat/',\n     73     \u2502 - \u2192 \u2192 '/:lang/guides/markdown-content/#heading-ids',\n         99 \u2502 + \u2192 \u2192 \"/:lang/reference/experimental-flags/heading-id-compat/\",\n        100 \u2502 + \u2192 \u2192 \"/:lang/guides/markdown-content/#heading-ids\",\n     74 101 \u2502     ],\n     75 102 \u2502     [\n     76     \u2502 - \u2192 \u2192 '/:lang/reference/experimental-flags/live-content-collections/',\n     77     \u2502 - \u2192 \u2192 '/:lang/guides/content-collections/#live-content-collections',\n        103 \u2502 + \u2192 \u2192 \"/:lang/reference/experimental-flags/live-content-collections/\",\n        104 \u2502 + \u2192 \u2192 \"/:lang/guides/content-collections/#live-content-collections\",\n  90 more lines truncated\n  \n\nwrangler.lunaria.jsonc format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n     5  5 \u2502     \"assets\": {\n     6  6 \u2502       \"directory\": \"./dist/lunaria\",\n     7    \u2502 - \u2192 \u2192 \"html_handling\":\u00b7\"auto-trailing-slash\",\n        7 \u2502 + \u2192 \u2192 \"html_handling\":\u00b7\"auto-trailing-slash\"\n     8  8 \u2502     },\n     9    \u2502 - \u2192 \"previews\":\u00b7{},\n        9 \u2502 + \u2192 \"previews\":\u00b7{}\n    10 10 \u2502   }\n    11 11 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 215.\nChecked 254 files in 51ms. No fixes applied.\nFound 233 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.13315889000000003,
+    "mean_s": 0.14025723890000003,
+    "stddev_s": 0.018326382549984647,
     "runs": 10
    }
   },
@@ -104,46 +114,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.033175215,
-    "rss_mb": 78.2265625,
+    "probe_s": 1.48093188,
+    "rss_mb": 64.9453125,
     "stderr": "",
-    "median_s": 0.642969629,
-    "mean_s": 0.6773723418,
-    "stddev_s": 0.08499808624246374,
+    "stdout_tail": "         \u2502  Astro \u652f\u63f4 `<> </>` \u8868\u793a\u6cd5\uff0c\u4e5f\u6709\u63d0\u4f9b\u5167\u5efa\u7684 `<Fragment />` \u5143\u4ef6\u3002\u6709\u4e86\u5b83\uff0c\u5728\u4f7f\u7528 [`set:*` \u6307\u4ee4](/zh-tw/reference/directives-ref\n         \u2502                                                          ^\n    221:24  error  Error building URL for \"/zh-tw/basics/astro-components/#\u63d2\u69fd\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/basics/astro-components/#\u63d2\u69fd': error:  links/broken\n         \u2502  \u9019\u662f\u7d66\u9032\u968e\u7684\u4f7f\u7528\u6848\u4f8b\u7528\u7684\uff01\u5728\u5927\u591a\u6578\u60c5\u6cc1\u4e0b\uff0c\u7528 [`<slot />` \u5143\u7d20](/zh-tw/basics/astro-components/#\u63d2\u69fd)\u7b97\u7e6a\u63d2\u69fd\u5167\u5bb9\u6bd4\u8f03\u7c21\u55ae\u3002\n         \u2502                         ^\n\nsrc/content/docs/zh-tw/reference/errors/invalid-rewrite404.mdx\n      8:42  error  Error building URL for \"/zh-tw/upgrade-astro/#\u820a\u7248\u6587\u4ef6\u4e0d\u518d\u7dad\u8b77\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/upgrade-astro/#\u820a\u7248\u6587\u4ef6\u4e0d\u518d\u7dad\u8b77': error:  links/broken\n         \u2502  \u6b64\u932f\u8aa4\u4f86\u81ea\u820a\u7248\u672c\u7684 Astro\uff0c\u5df2\u4e0d\u518d\u4f7f\u7528\u3002\u5982\u679c\u4f60\u7121\u6cd5\u5c07\u5c08\u6848\u5347\u7d1a\u5230\u65b0\u7248\u672c\uff0c\u53ef\u4ee5\u6aa2\u8996[\u4e0d\u518d\u7dad\u8b77\u7684\u820a\u6587\u4ef6\u5feb\u7167](/zh-tw/upgrade-astro/#\u820a\u7248\u6587\u4ef6\u4e0d\u518d\u7dad\u8b77)\u4ee5\u7372\u53d6\u5e6b\u52a9\u3002\n         \u2502                                           ^\n\nsrc/content/docs/zh-tw/reference/modules/astro-env.mdx\n     15:88  error  Error building URL for \"/zh-tw/guides/environment-variables/#type-safe-environment-variables\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/environment-variables/#type-safe-environment-variables': error:  links/broken\n         \u2502  `astro:env` API \u8b93\u4f60\u70ba\u5df2\u8a2d\u5b9a\u7684\u74b0\u5883\u8b8a\u6578\u8a2d\u5b9a\u578b\u5225\u5b89\u5168\u7684\u8cc7\u6599\u6a19\u6e96\u3002\u9019\u8b93\u4f60\u53ef\u4ee5\u6a19\u8a18\u5b83\u5011\u61c9\u8a72\u5728\u4f3a\u670d\u5668\u6216\u5ba2\u6236\u7aef\u4e0a\uff0c\u4e26\u5b9a\u7fa9\u5b83\u5011\u7684\u8cc7\u6599\u578b\u5225\u548c\u5176\u4ed6\u5c6c\u6027\u3002\u8981\u53d6\u5f97\u7bc4\u4f8b\u8207\u4f7f\u7528\u8aaa\u660e\uff0c[\u8acb\u53c3\u95b1 `astro:e\n         \u2502                                                                                         ^\n\nsrc/content/docs/zh-tw/upgrade-astro.mdx\n     105:3  error  Error building URL for \"/zh-tw/guides/upgrade-to/v6/\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/upgrade-to/v6/': error:  links/broken\n         \u2502  - [\u5347\u7d1a\u81f3 v6](/zh-tw/guides/upgrade-to/v6/)\n         \u2502    ^\n     106:3  error  Error building URL for \"/zh-tw/guides/upgrade-to/v5/\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/upgrade-to/v5/': error:  links/broken\n         \u2502  - [\u5347\u7d1a\u81f3 v5](/zh-tw/guides/upgrade-to/v5/)\n         \u2502    ^\n     107:3  error  Error building URL for \"/zh-tw/guides/upgrade-to/v4/\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/upgrade-to/v4/': error:  links/broken\n         \u2502  - [\u5347\u7d1a\u81f3 v4](/zh-tw/guides/upgrade-to/v4/)\n         \u2502    ^\n     108:3  error  Error building URL for \"/zh-tw/guides/upgrade-to/v3/\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/upgrade-to/v3/': error:  links/broken\n         \u2502  - [\u5347\u7d1a\u81f3 v3](/zh-tw/guides/upgrade-to/v3/)\n         \u2502    ^\n     109:3  error  Error building URL for \"/zh-tw/guides/upgrade-to/v2/\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/upgrade-to/v2/': error:  links/broken\n         \u2502  - [\u5347\u7d1a\u81f3 v2](/zh-tw/guides/upgrade-to/v2/)\n         \u2502    ^\n     110:3  error  Error building URL for \"/zh-tw/guides/upgrade-to/v1/\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/upgrade-to/v1/': error:  links/broken\n         \u2502  - [\u5347\u7d1a\u81f3 v1](/zh-tw/guides/upgrade-to/v1/)\n         \u2502    ^\n\n\u2717 12,497 errors and 0 warnings in 1,934 files\nChecked 2,772 files in 1.25s\nFound 0 warnings and 0 errors.\nFinished in 17ms on 190 files with 96 rules using 4 threads.",
+    "stderr_tail": "",
+    "median_s": 1.006979075,
+    "mean_s": 1.0091557065999999,
+    "stddev_s": 0.008139253288214248,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.6339981410000064,
-     "rss_mb": 78.08984375,
+     "probe_s": 1.0683509699999973,
+     "rss_mb": 64.91796875,
      "stderr": "",
-     "median_s": 0.627572001,
-     "mean_s": 0.628300314,
-     "stddev_s": 0.006026715252033345,
+     "stdout_tail": "         \u2502  Astro \u652f\u63f4 `<> </>` \u8868\u793a\u6cd5\uff0c\u4e5f\u6709\u63d0\u4f9b\u5167\u5efa\u7684 `<Fragment />` \u5143\u4ef6\u3002\u6709\u4e86\u5b83\uff0c\u5728\u4f7f\u7528 [`set:*` \u6307\u4ee4](/zh-tw/reference/directives-ref\n         \u2502                                                          ^\n    221:24  error  Error building URL for \"/zh-tw/basics/astro-components/#\u63d2\u69fd\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/basics/astro-components/#\u63d2\u69fd': error:  links/broken\n         \u2502  \u9019\u662f\u7d66\u9032\u968e\u7684\u4f7f\u7528\u6848\u4f8b\u7528\u7684\uff01\u5728\u5927\u591a\u6578\u60c5\u6cc1\u4e0b\uff0c\u7528 [`<slot />` \u5143\u7d20](/zh-tw/basics/astro-components/#\u63d2\u69fd)\u7b97\u7e6a\u63d2\u69fd\u5167\u5bb9\u6bd4\u8f03\u7c21\u55ae\u3002\n         \u2502                         ^\n\nsrc/content/docs/zh-tw/reference/errors/invalid-rewrite404.mdx\n      8:42  error  Error building URL for \"/zh-tw/upgrade-astro/#\u820a\u7248\u6587\u4ef6\u4e0d\u518d\u7dad\u8b77\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/upgrade-astro/#\u820a\u7248\u6587\u4ef6\u4e0d\u518d\u7dad\u8b77': error:  links/broken\n         \u2502  \u6b64\u932f\u8aa4\u4f86\u81ea\u820a\u7248\u672c\u7684 Astro\uff0c\u5df2\u4e0d\u518d\u4f7f\u7528\u3002\u5982\u679c\u4f60\u7121\u6cd5\u5c07\u5c08\u6848\u5347\u7d1a\u5230\u65b0\u7248\u672c\uff0c\u53ef\u4ee5\u6aa2\u8996[\u4e0d\u518d\u7dad\u8b77\u7684\u820a\u6587\u4ef6\u5feb\u7167](/zh-tw/upgrade-astro/#\u820a\u7248\u6587\u4ef6\u4e0d\u518d\u7dad\u8b77)\u4ee5\u7372\u53d6\u5e6b\u52a9\u3002\n         \u2502                                           ^\n\nsrc/content/docs/zh-tw/reference/modules/astro-env.mdx\n     15:88  error  Error building URL for \"/zh-tw/guides/environment-variables/#type-safe-environment-variables\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/environment-variables/#type-safe-environment-variables': error:  links/broken\n         \u2502  `astro:env` API \u8b93\u4f60\u70ba\u5df2\u8a2d\u5b9a\u7684\u74b0\u5883\u8b8a\u6578\u8a2d\u5b9a\u578b\u5225\u5b89\u5168\u7684\u8cc7\u6599\u6a19\u6e96\u3002\u9019\u8b93\u4f60\u53ef\u4ee5\u6a19\u8a18\u5b83\u5011\u61c9\u8a72\u5728\u4f3a\u670d\u5668\u6216\u5ba2\u6236\u7aef\u4e0a\uff0c\u4e26\u5b9a\u7fa9\u5b83\u5011\u7684\u8cc7\u6599\u578b\u5225\u548c\u5176\u4ed6\u5c6c\u6027\u3002\u8981\u53d6\u5f97\u7bc4\u4f8b\u8207\u4f7f\u7528\u8aaa\u660e\uff0c[\u8acb\u53c3\u95b1 `astro:e\n         \u2502                                                                                         ^\n\nsrc/content/docs/zh-tw/upgrade-astro.mdx\n     105:3  error  Error building URL for \"/zh-tw/guides/upgrade-to/v6/\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/upgrade-to/v6/': error:  links/broken\n         \u2502  - [\u5347\u7d1a\u81f3 v6](/zh-tw/guides/upgrade-to/v6/)\n         \u2502    ^\n     106:3  error  Error building URL for \"/zh-tw/guides/upgrade-to/v5/\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/upgrade-to/v5/': error:  links/broken\n         \u2502  - [\u5347\u7d1a\u81f3 v5](/zh-tw/guides/upgrade-to/v5/)\n         \u2502    ^\n     107:3  error  Error building URL for \"/zh-tw/guides/upgrade-to/v4/\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/upgrade-to/v4/': error:  links/broken\n         \u2502  - [\u5347\u7d1a\u81f3 v4](/zh-tw/guides/upgrade-to/v4/)\n         \u2502    ^\n     108:3  error  Error building URL for \"/zh-tw/guides/upgrade-to/v3/\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/upgrade-to/v3/': error:  links/broken\n         \u2502  - [\u5347\u7d1a\u81f3 v3](/zh-tw/guides/upgrade-to/v3/)\n         \u2502    ^\n     109:3  error  Error building URL for \"/zh-tw/guides/upgrade-to/v2/\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/upgrade-to/v2/': error:  links/broken\n         \u2502  - [\u5347\u7d1a\u81f3 v2](/zh-tw/guides/upgrade-to/v2/)\n         \u2502    ^\n     110:3  error  Error building URL for \"/zh-tw/guides/upgrade-to/v1/\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/zh-tw/guides/upgrade-to/v1/': error:  links/broken\n         \u2502  - [\u5347\u7d1a\u81f3 v1](/zh-tw/guides/upgrade-to/v1/)\n         \u2502    ^\n\n\u2717 12,497 errors and 0 warnings in 1,934 files\nChecked 2,772 files in 843ms\nFound 0 warnings and 0 errors.\nFinished in 15ms on 190 files with 96 rules using 4 threads.",
+     "stderr_tail": "",
+     "median_s": 1.0045925,
+     "mean_s": 1.003725931,
+     "stddev_s": 0.010193137546272473,
      "runs": 5,
-     "prime_s": 0.6356876230000097
+     "prime_s": 1.0647803089999996
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.0955621459999918,
-    "rss_mb": 385.51171875,
+    "probe_s": 1.8263228560000044,
+    "rss_mb": 387.19921875,
     "stderr": "",
-    "median_s": 0.9634199920000001,
-    "mean_s": 0.9635836544,
-    "stddev_s": 0.0512770186639582,
+    "stdout_tail": "$RASP_EVAL_CACHE/repos/withastro__docs/scripts/docgen.mjs\n   60:23  error  'process' is not defined  no-undef\n   61:21  error  'process' is not defined  no-undef\n   64:2   error  'console' is not defined  no-undef\n   68:10  error  'fetch' is not defined    no-undef\n   72:2   error  'console' is not defined  no-undef\n   74:2   error  'console' is not defined  no-undef\n  119:2   error  'console' is not defined  no-undef\n  121:2   error  'console' is not defined  no-undef\n  129:2   error  'console' is not defined  no-undef\n  131:2   error  'console' is not defined  no-undef\n  139:2   error  'console' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/withastro__docs/scripts/error-docgen.mjs\n    5:22  error  'process' is not defined  no-undef\n    6:20  error  'process' is not defined  no-undef\n  200:26  error  'fetch' is not defined    no-undef\n\n$RASP_EVAL_CACHE/repos/withastro__docs/scripts/lib/linkcheck/steps/build-index.ts\n  63:3  error  There is no `cause` attached to the symptom error being thrown  preserve-caught-error\n\n$RASP_EVAL_CACHE/repos/withastro__docs/scripts/lint-slugcheck.mjs\n  37:4  error  'console' is not defined  no-undef\n  45:4  error  'console' is not defined  no-undef\n  47:3  error  'console' is not defined  no-undef\n  48:3  error  'console' is not defined  no-undef\n  49:3  error  'process' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/withastro__docs/scripts/release-assistant/join/accepted-prs.ts\n  246:3  error  There is no `cause` attached to the symptom error being thrown  preserve-caught-error\n\n$RASP_EVAL_CACHE/repos/withastro__docs/src/components/tutorial/geometry.ts\n  50:6  error  The value assigned to 'startString' is not used in subsequent statements  no-useless-assignment\n\n$RASP_EVAL_CACHE/repos/withastro__docs/src/content.config.ts\n  194:26  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  204:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n\u2716 25 problems (25 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 1.533013581,
+    "mean_s": 1.5389524564000001,
+    "stddev_s": 0.024757046316008415,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.042310897999996655,
-    "rss_mb": 110.73046875,
+    "probe_s": 0.06410974100000999,
+    "rss_mb": 112.828125,
     "stderr": "",
-    "median_s": 0.040802713500000004,
-    "mean_s": 0.0411572853,
-    "stddev_s": 0.0017588852980617556,
+    "median_s": 0.06303645000000001,
+    "mean_s": 0.06271399650000001,
+    "stddev_s": 0.002659568806424174,
     "runs": 10
    }
   },
@@ -151,59 +167,65 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.45461126600000057,
-    "rss_mb": 73.3828125,
+    "probe_s": 0.8282890199999997,
+    "rss_mb": 57.2890625,
     "stderr": "",
-    "median_s": 0.46121657450000003,
-    "mean_s": 0.4612228462,
-    "stddev_s": 0.00328823192217978,
-    "runs": 10,
+    "stdout_tail": "         \u2502  # TELA DE ERRO\n         \u2502            ^^^^\n\nsrc/content/nav/de.ts\n      8:24  error  `Ein` should be `In` (fixable)  typos\n         \u2502  'guides.newProject': 'Ein neues Projekt starten',\n         \u2502                        ^^^\n      9:20  error  `Konfiguration` should be `Configuration` (fixable)  typos\n         \u2502  'guides.config': 'Konfiguration',\n         \u2502                    ^^^^^^^^^^^^^\n     11:21  error  `deine` should be `define` (fixable)  typos\n         \u2502  'guides.ui': 'Baue deine Benutzeroberfl\u00e4che',\n         \u2502                     ^^^^^\n     19:14  error  `Referenz` should be `Reference` (fixable)  typos\n         \u2502  reference: 'Referenz',\n         \u2502              ^^^^^^^^\n\nsrc/content/nav/fr.ts\n      4:13  error  `Tutoriel` should be `Tutorial` (fixable)  typos\n         \u2502  tutorial: 'Tutoriel',\n         \u2502             ^^^^^^^^\n      8:44  error  `projet` should be `project` (fixable)  typos\n         \u2502  'guides.newProject': 'D\u00e9marrer un nouveau projet',\n         \u2502                                            ^^^^^^\n     22:23  error  `Syntaxe` should be `Syntax` (fixable)  typos\n         \u2502  'reference.syntax': 'Syntaxe des mod\u00e8les Astro',\n         \u2502                       ^^^^^^^\n\nsrc/content/nav/pt-BR.ts\n     23:45  error  `experimentais` should be `experiments` (fixable)  typos\n         \u2502  'reference.experimental': 'Funcionalidades experimentais',\n         \u2502                                             ^^^^^^^^^^^^^\n\nsrc/data/contributors.json\n     20:15  error  `Nin` should be `Inn`, `Min`, `Bin`, `Nine`  typos\n         \u2502  \"login\": \"Nin3lee\"\n         \u2502            ^^^\n\n\u2717 21,281 errors and 0 warnings in 996 files \u00b7 18465 fixable with --fix\nChecked 3,180 files in 662ms",
+    "stderr_tail": "",
+    "median_s": 0.8829200800000001,
+    "mean_s": 0.8633982830000001,
+    "stddev_s": 0.0727598690316734,
+    "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.1252868610000064,
-     "rss_mb": 59.8828125,
+     "probe_s": 0.22160863100000938,
+     "rss_mb": 45.94921875,
      "stderr": "",
-     "median_s": 0.12278734050000001,
-     "mean_s": 0.12296987380000002,
-     "stddev_s": 0.002411768087826939,
+     "stdout_tail": "         \u2502  # TELA DE ERRO\n         \u2502            ^^^^\n\nsrc/content/nav/de.ts\n      8:24  error  `Ein` should be `In` (fixable)  typos\n         \u2502  'guides.newProject': 'Ein neues Projekt starten',\n         \u2502                        ^^^\n      9:20  error  `Konfiguration` should be `Configuration` (fixable)  typos\n         \u2502  'guides.config': 'Konfiguration',\n         \u2502                    ^^^^^^^^^^^^^\n     11:21  error  `deine` should be `define` (fixable)  typos\n         \u2502  'guides.ui': 'Baue deine Benutzeroberfl\u00e4che',\n         \u2502                     ^^^^^\n     19:14  error  `Referenz` should be `Reference` (fixable)  typos\n         \u2502  reference: 'Referenz',\n         \u2502              ^^^^^^^^\n\nsrc/content/nav/fr.ts\n      4:13  error  `Tutoriel` should be `Tutorial` (fixable)  typos\n         \u2502  tutorial: 'Tutoriel',\n         \u2502             ^^^^^^^^\n      8:44  error  `projet` should be `project` (fixable)  typos\n         \u2502  'guides.newProject': 'D\u00e9marrer un nouveau projet',\n         \u2502                                            ^^^^^^\n     22:23  error  `Syntaxe` should be `Syntax` (fixable)  typos\n         \u2502  'reference.syntax': 'Syntaxe des mod\u00e8les Astro',\n         \u2502                       ^^^^^^^\n\nsrc/content/nav/pt-BR.ts\n     23:45  error  `experimentais` should be `experiments` (fixable)  typos\n         \u2502  'reference.experimental': 'Funcionalidades experimentais',\n         \u2502                                             ^^^^^^^^^^^^^\n\nsrc/data/contributors.json\n     20:15  error  `Nin` should be `Inn`, `Min`, `Bin`, `Nine`  typos\n         \u2502  \"login\": \"Nin3lee\"\n         \u2502            ^^^\n\n\u2717 21,281 errors and 0 warnings in 996 files \u00b7 18465 fixable with --fix\nChecked 3,180 files in 58ms",
+     "stderr_tail": "",
+     "median_s": 0.16638477950000002,
+     "mean_s": 0.16553907720000002,
+     "stddev_s": 0.005059073068225196,
      "runs": 10,
-     "prime_s": 0.4823027240000073
+     "prime_s": 1.020549745000011
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.4801579299999901,
-    "rss_mb": 37.5234375,
+    "probe_s": 0.9506488369999886,
+    "rss_mb": 36.4296875,
     "stderr": "",
-    "median_s": 0.479447588,
-    "mean_s": 0.5010302599,
-    "stddev_s": 0.053777520068575134,
-    "runs": 10
+    "stdout_tail": "error: `tema` should be `team`\n   \u256d\u25b8 ./src/content/docs/es/guides/migrate-to-astro/from-wordpress.mdx:41:88\n   \u2502\n41 \u2502 Para convertir un blog de WordPress a Astro, comienza con nuestra plantilla inicial de tema para blog, o explora m\u00e1s temas de blog de \u2026\n   \u2570\u2574                                                                                       \u2501\u2501\u2501\u2501\nerror: `comando` should be `commando`\n   \u256d\u25b8 ./src/content/docs/es/guides/migrate-to-astro/from-wordpress.mdx:43:43\n   \u2502\n43 \u2502 Puedes pasar un argumento `--template` al comando `create astro` para iniciar un nuevo proyecto de Astro con una de nuestras plantilla\u2026\n   \u2570\u2574                                          \u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `aspectos` should be `aspects`\n   \u256d\u25b8 ./src/content/docs/es/guides/migrate-to-astro/from-wordpress.mdx:63:271\n   \u2502\n63 \u2502 \u2026Tu contenido se gestionar\u00e1 en WordPress, pero todos los dem\u00e1s aspectos de tu sitio de Astro se construir\u00e1n en tu entorno de edici\u00f3n d\u2026\n   \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `componentes` should be `components`\n   \u256d\u25b8 ./src/content/docs/es/guides/migrate-to-astro/from-wordpress.mdx:65:286\n   \u2502\n65 \u2502 \u2026 la configuraci\u00f3n que necesitas! Tambi\u00e9n aprender\u00e1s a [crear componentes de Astro por tu cuenta](/es/tutorial/3-components/), y te mo\u2026\n   \u2570\u2574                                                              \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `posible` should be `possible`\n   \u256d\u25b8 ./src/content/docs/es/guides/migrate-to-astro/from-wordpress.mdx:67:225\n   \u2502\n67 \u2502 \u2026ttps://github.com/lonekorean/wordpress-export-to-markdown). Es posible que necesites hacer algunos ajustes al resultado si tienes que\u2026\n   \u2570\u2574                                                                \u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `patrones` should be `patrons`\n   \u256d\u25b8 ./src/content/docs/es/guides/migrate-to-astro/from-wordpress.mdx:83:41\n   \u2502\n83 \u2502   <LinkCard title=\"Astro vs. WordPress: patrones de renderizado de la web moderna\" href=\"https://andrewkepson.com/blog/headless-wordpr\u2026\n   \u2570\u2574                                        \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `styl` should be `style`\n    \u256d\u25b8 ./src/content/docs/ru/guides/styling.mdx:207:53\n    \u2502\n207 \u2502 // \u042d\u0442\u043e \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0438 \u0441 \u0444\u0430\u0439\u043b\u0430\u043c\u0438 \u043f\u0440\u0435\u043f\u0440\u043e\u0446\u0435\u0441\u0441\u043e\u0440\u043e\u0432: .scss, .styl \u0438 \u0434\u0440.\n    \u2570\u2574                                                    \u2501\u2501\u2501\u2501\nerror: `styl` should be `style`\n    \u256d\u25b8 ./src/content/docs/ru/guides/styling.mdx:637:27\n    \u2502\n637 \u2502 \u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 `<style lang=\"styl\">` \u0438\u043b\u0438 `<style lang=\"stylus\">` \u0432 \u0444\u0430\u0439\u043b\u0430\u0445 `.astro`.\n    \u2570\u2574                          \u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.895180874,
+    "mean_s": 0.906141659,
+    "stddev_s": 0.02993511461586427,
+    "runs": 5
    }
   },
   "grep": {
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.021393848000002436,
-    "rss_mb": 25.94921875,
+    "probe_s": 0.022951799999987088,
+    "rss_mb": 12.23046875,
     "stderr": "",
-    "median_s": 0.016486293500000002,
-    "mean_s": 0.0166332974,
-    "stddev_s": 0.000610186998275155,
+    "median_s": 0.017913306,
+    "mean_s": 0.018090239599999995,
+    "stddev_s": 0.00042684882166203416,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.11378611399999272,
+    "probe_s": 0.02150567000001047,
     "rss_mb": 6.1953125,
     "stderr": "",
-    "median_s": 0.0121967365,
-    "mean_s": 0.012133016200000001,
-    "stddev_s": 0.000596080756372043,
+    "median_s": 0.017697845000000004,
+    "mean_s": 0.0178888101,
+    "stddev_s": 0.00046414905660441307,
     "runs": 10
    }
   },
@@ -211,23 +233,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.11394792400000142,
-    "rss_mb": 29.19921875,
+    "probe_s": 0.01499741399999266,
+    "rss_mb": 14.85546875,
     "stderr": "",
-    "median_s": 0.010417338000000002,
-    "mean_s": 0.0105501898,
-    "stddev_s": 0.0003515889128190602,
+    "median_s": 0.00977148,
+    "mean_s": 0.0097408794,
+    "stddev_s": 0.00041377735874667895,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.1137928149999965,
-    "rss_mb": 6.5703125,
+    "probe_s": 0.01375290800001494,
+    "rss_mb": 6.6953125,
     "stderr": "",
-    "median_s": 0.00613557,
-    "mean_s": 0.006154162100000001,
-    "stddev_s": 0.00022521019175647644,
+    "median_s": 0.009194132,
+    "mean_s": 0.009333921700000003,
+    "stddev_s": 0.0005799678967749568,
     "runs": 10
    }
   },
@@ -235,26 +257,153 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.11266105299999651,
-    "rss_mb": 31.69921875,
+    "probe_s": 0.032748247000000674,
+    "rss_mb": 17.7265625,
     "stderr": "",
-    "median_s": 0.0229774595,
-    "mean_s": 0.022895011399999998,
-    "stddev_s": 0.0005216283862008364,
+    "median_s": 0.028483496500000004,
+    "mean_s": 0.028617715,
+    "stddev_s": 0.00045664132751670845,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.1135780289999957,
-    "rss_mb": 8.34765625,
+    "probe_s": 0.043136344999993526,
+    "rss_mb": 8.37109375,
     "stderr": "",
-    "median_s": 0.025159076500000002,
-    "mean_s": 0.0254969671,
-    "stddev_s": 0.0006460181698993457,
+    "median_s": 0.039061046,
+    "mean_s": 0.039049685900000006,
+    "stddev_s": 0.0002901067068926536,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.04488959900001532,
+    "rss_mb": 31.5078125,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/withastro__docs: option `plugins` is not supported and was ignored\n",
+    "stdout_tail": "would reformat src/components/DontEditWarning.astro  +16 -18\nwould reformat src/components/FacePile.astro  +14 -16\nwould reformat src/components/FluidGrid.astro  +3 -1\nwould reformat src/components/FooterLinks.astro  +2 -4\nwould reformat src/components/IntegrationsNav.astro  +6 -8\nwould reformat src/components/IslandsDiagram.astro  +18 -6\nwould reformat src/components/Landing/Card.astro  +3 -1\nwould reformat src/components/Landing/Discord.astro  +3 -1\nwould reformat src/components/LoopingVideo.astro  +3 -1\nwould reformat src/components/NavGrid/CardsNav.astro  +19 -21\nwould reformat src/components/ReadMore.astro  +3 -1\nwould reformat src/components/RecipeLinks.astro  +16 -20\nwould reformat src/components/RightSidebar/LearnAstroAd.astro  +5 -5\nwould reformat src/components/RightSidebar/StarlightBanner.astro  +2 -1\nwould reformat src/components/ShowcaseCard.astro  +3 -1\nwould reformat src/components/Since.astro  +3 -1\nwould reformat src/components/SourcePR.astro  +7 -3\nwould reformat src/components/Spoiler.astro  +3 -1\nwould reformat src/components/starlight/EditLink.astro  +11 -13\nwould reformat src/components/starlight/Hero.astro  +5 -7\nwould reformat src/components/starlight/Hero/FacePile.astro  +30 -30\nwould reformat src/components/starlight/MarkdownContent.astro  +42 -52\nwould reformat src/components/starlight/MobileMenuFooter.astro  +3 -1\nwould reformat src/components/starlight/MobileTableOfContents.astro  +23 -25\nwould reformat src/components/starlight/PageSidebar.astro  +13 -15\nwould reformat src/components/starlight/PageTitle.astro  +28 -30\nwould reformat src/components/starlight/Search.astro  +2 -1\nwould reformat src/components/starlight/Sidebar.astro  +10 -14\nwould reformat src/components/starlight/TableOfContents.astro  +13 -17\nwould reformat src/components/tabs/TabbedContent.astro  +5 -7\nwould reformat src/components/tabs/UIFrameworkTabs.astro  +30 -42\nwould reformat src/components/tutorial/Blanks.astro  +3 -1\nwould reformat src/components/tutorial/MobileTutorialNav.astro  +1 -3\nwould reformat src/components/tutorial/MultipleChoice.astro  +3 -1\nwould reformat src/components/tutorial/Option.astro  +9 -8\nwould reformat src/components/tutorial/Progress.astro  +2 -4\nwould reformat src/components/tutorial/TutorialNav.astro  +44 -48\nwould reformat src/components/tutorial/UnitProgressIcon.astro  +7 -4\n\u2717 40 files need formatting\nScanned 216 files in 20ms",
+    "stderr_tail": "warning: $RASP_EVAL_CACHE/repos/withastro__docs: option `plugins` is not supported and was ignored",
+    "median_s": 0.039919207000000005,
+    "mean_s": 0.0402871841,
+    "stddev_s": 0.0011179435449698053,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 3.407366384999989,
+    "rss_mb": 353.69140625,
+    "stderr": "",
+    "median_s": 3.465621087,
+    "mean_s": 3.4846126722,
+    "stddev_s": 0.23235642653071564,
+    "runs": 5
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.04784328299999174,
+    "rss_mb": 31.6171875,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/withastro__docs: option `plugins` is not supported and was ignored\n",
+    "stdout_tail": "would reformat src/components/DontEditWarning.astro  +16 -18\nwould reformat src/components/FacePile.astro  +14 -16\nwould reformat src/components/FluidGrid.astro  +3 -1\nwould reformat src/components/FooterLinks.astro  +2 -4\nwould reformat src/components/IntegrationsNav.astro  +6 -8\nwould reformat src/components/IslandsDiagram.astro  +18 -6\nwould reformat src/components/Landing/Card.astro  +3 -1\nwould reformat src/components/Landing/Discord.astro  +3 -1\nwould reformat src/components/LoopingVideo.astro  +3 -1\nwould reformat src/components/NavGrid/CardsNav.astro  +19 -21\nwould reformat src/components/ReadMore.astro  +3 -1\nwould reformat src/components/RecipeLinks.astro  +16 -20\nwould reformat src/components/RightSidebar/LearnAstroAd.astro  +5 -5\nwould reformat src/components/RightSidebar/StarlightBanner.astro  +2 -1\nwould reformat src/components/ShowcaseCard.astro  +3 -1\nwould reformat src/components/Since.astro  +3 -1\nwould reformat src/components/SourcePR.astro  +7 -3\nwould reformat src/components/Spoiler.astro  +3 -1\nwould reformat src/components/starlight/EditLink.astro  +11 -13\nwould reformat src/components/starlight/Hero.astro  +5 -7\nwould reformat src/components/starlight/Hero/FacePile.astro  +30 -30\nwould reformat src/components/starlight/MarkdownContent.astro  +42 -52\nwould reformat src/components/starlight/MobileMenuFooter.astro  +3 -1\nwould reformat src/components/starlight/MobileTableOfContents.astro  +23 -25\nwould reformat src/components/starlight/PageSidebar.astro  +13 -15\nwould reformat src/components/starlight/PageTitle.astro  +28 -30\nwould reformat src/components/starlight/Search.astro  +2 -1\nwould reformat src/components/starlight/Sidebar.astro  +10 -14\nwould reformat src/components/starlight/TableOfContents.astro  +13 -17\nwould reformat src/components/tabs/TabbedContent.astro  +5 -7\nwould reformat src/components/tabs/UIFrameworkTabs.astro  +30 -42\nwould reformat src/components/tutorial/Blanks.astro  +3 -1\nwould reformat src/components/tutorial/MobileTutorialNav.astro  +1 -3\nwould reformat src/components/tutorial/MultipleChoice.astro  +3 -1\nwould reformat src/components/tutorial/Option.astro  +9 -8\nwould reformat src/components/tutorial/Progress.astro  +2 -4\nwould reformat src/components/tutorial/TutorialNav.astro  +44 -48\nwould reformat src/components/tutorial/UnitProgressIcon.astro  +7 -4\n\u2717 40 files need formatting\nScanned 217 files in 20ms",
+    "stderr_tail": "warning: $RASP_EVAL_CACHE/repos/withastro__docs: option `plugins` is not supported and was ignored",
+    "median_s": 0.04209861250000001,
+    "mean_s": 0.042143738400000005,
+    "stddev_s": 0.0006348750894493931,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.12503814100000454,
+    "rss_mb": 49.69921875,
+    "stderr": "+ \u2192 \u2192 }\n        9 \u2502 + \u2192 }\n    10 10 \u2502   }\n    11 11 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 215.\nChecked 254 files in 45ms. No fixes applied.\nFound 233 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "        8 \u2502 + \u2192 \u2192 \"verbatimModuleSyntax\":\u00b7true\n        9 \u2502 + \u2192 }\n    10 10 \u2502   }\n    11 11 \u2502   \n  \n\ntsconfig.json format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n     1  1 \u2502   {\n     2    \u2502 - \u00b7\u00b7\"extends\":\u00b7\"astro/tsconfigs/strict\",\n     3    \u2502 - \u00b7\u00b7\"exclude\":\u00b7[\"dist\"],\n     4    \u2502 - \u00b7\u00b7\"compilerOptions\":\u00b7{\n     5    \u2502 - \u00b7\u00b7\u00b7\u00b7\"allowJs\":\u00b7true,\n     6    \u2502 - \u00b7\u00b7\u00b7\u00b7\"paths\":\u00b7{\n     7    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"~/*\":\u00b7[\"./src/*\"]\n     8    \u2502 - \u00b7\u00b7\u00b7\u00b7}\n     9    \u2502 - \u00b7\u00b7}\n        2 \u2502 + \u2192 \"extends\":\u00b7\"astro/tsconfigs/strict\",\n        3 \u2502 + \u2192 \"exclude\":\u00b7[\"dist\"],\n        4 \u2502 + \u2192 \"compilerOptions\":\u00b7{\n        5 \u2502 + \u2192 \u2192 \"allowJs\":\u00b7true,\n        6 \u2502 + \u2192 \u2192 \"paths\":\u00b7{\n        7 \u2502 + \u2192 \u2192 \u2192 \"~/*\":\u00b7[\"./src/*\"]\n        8 \u2502 + \u2192 \u2192 }\n        9 \u2502 + \u2192 }\n    10 10 \u2502   }\n    11 11 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 215.\nChecked 254 files in 45ms. No fixes applied.\nFound 233 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.1093587875,
+    "mean_s": 0.10881773940000002,
+    "stddev_s": 0.0019949664582285987,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.04207315799999378,
+    "rss_mb": 26.1640625,
+    "stderr": "",
+    "median_s": 0.037437347,
+    "mean_s": 0.0376232254,
+    "stddev_s": 0.0015341932251248312,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.525168229000002,
+    "rss_mb": 388.76171875,
+    "stderr": "",
+    "stdout_tail": "$RASP_EVAL_CACHE/repos/withastro__docs/scripts/docgen.mjs\n   60:23  error  'process' is not defined  no-undef\n   61:21  error  'process' is not defined  no-undef\n   64:2   error  'console' is not defined  no-undef\n   68:10  error  'fetch' is not defined    no-undef\n   72:2   error  'console' is not defined  no-undef\n   74:2   error  'console' is not defined  no-undef\n  119:2   error  'console' is not defined  no-undef\n  121:2   error  'console' is not defined  no-undef\n  129:2   error  'console' is not defined  no-undef\n  131:2   error  'console' is not defined  no-undef\n  139:2   error  'console' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/withastro__docs/scripts/error-docgen.mjs\n    5:22  error  'process' is not defined  no-undef\n    6:20  error  'process' is not defined  no-undef\n  200:26  error  'fetch' is not defined    no-undef\n\n$RASP_EVAL_CACHE/repos/withastro__docs/scripts/lib/linkcheck/steps/build-index.ts\n  63:3  error  There is no `cause` attached to the symptom error being thrown  preserve-caught-error\n\n$RASP_EVAL_CACHE/repos/withastro__docs/scripts/lint-slugcheck.mjs\n  37:4  error  'console' is not defined  no-undef\n  45:4  error  'console' is not defined  no-undef\n  47:3  error  'console' is not defined  no-undef\n  48:3  error  'console' is not defined  no-undef\n  49:3  error  'process' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/withastro__docs/scripts/release-assistant/join/accepted-prs.ts\n  246:3  error  There is no `cause` attached to the symptom error being thrown  preserve-caught-error\n\n$RASP_EVAL_CACHE/repos/withastro__docs/src/components/tutorial/geometry.ts\n  50:6  error  The value assigned to 'startString' is not used in subsequent statements  no-useless-assignment\n\n$RASP_EVAL_CACHE/repos/withastro__docs/src/content.config.ts\n  194:26  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  204:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n\u2716 25 problems (25 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 1.528517506,
+    "mean_s": 1.5283904826,
+    "stddev_s": 0.029473733092793178,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0503228350000029,
+    "rss_mb": 26.22265625,
+    "stderr": "",
+    "median_s": 0.048285007000000005,
+    "mean_s": 0.048258756400000005,
+    "stddev_s": 0.0011874137539507348,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06193283499999325,
+    "rss_mb": 102.76953125,
+    "stderr": "",
+    "median_s": 0.062291883500000006,
+    "mean_s": 0.0629280145,
+    "stddev_s": 0.002122978919251136,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "prettier_packages": {
+  "installed": [
+   "prettier-plugin-astro@^0.14.1"
+  ],
+  "failed": {}
+ },
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 217,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 254,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 109,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 190,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

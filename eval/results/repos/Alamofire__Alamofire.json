@@ -24,24 +24,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.054054278000009504,
-    "rss_mb": 37.38671875,
+    "probe_s": 0.0705325989999892,
+    "rss_mb": 23.28515625,
     "stderr": "",
-    "median_s": 0.044890239,
-    "mean_s": 0.04512366720000001,
-    "stddev_s": 0.0007673208380055322,
+    "stdout_tail": "         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Circular.imageset/Contents.json\n      28:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Corner.imageset/Contents.json\n      28:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Large Rectangular.imageset/Contents.json\n      28:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Modular.imageset/Contents.json\n      28:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Utilitarian.imageset/Contents.json\n      28:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Contents.json\n       6:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Preview Content/Preview Assets.xcassets/Contents.json\n       6:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\n\u2717 2 errors and 2,173 warnings in 358 files \u00b7 2173 fixable with --fix\nChecked 573 files in 34ms",
+    "stderr_tail": "",
+    "median_s": 0.0417955525,
+    "mean_s": 0.0419906045,
+    "stddev_s": 0.0006499849479001202,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.02686116399999605,
-     "rss_mb": 35.69921875,
+     "probe_s": 0.022943264999980784,
+     "rss_mb": 17.09765625,
      "stderr": "",
-     "median_s": 0.023776392,
-     "mean_s": 0.023687247900000003,
-     "stddev_s": 0.00036819288078652145,
+     "stdout_tail": "         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Circular.imageset/Contents.json\n      28:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Corner.imageset/Contents.json\n      28:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Large Rectangular.imageset/Contents.json\n      28:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Modular.imageset/Contents.json\n      28:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Utilitarian.imageset/Contents.json\n      28:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Contents.json\n       6:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nwatchOS Example/watchOS Example WatchKit Extension/Preview Content/Preview Assets.xcassets/Contents.json\n       6:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\n\u2717 2 errors and 2,173 warnings in 358 files \u00b7 2173 fixable with --fix\nChecked 573 files in 8ms",
+     "stderr_tail": "",
+     "median_s": 0.015787080000000002,
+     "mean_s": 0.015875746099999997,
+     "stddev_s": 0.0003285410738649314,
      "runs": 10,
-     "prime_s": 0.0588218909999938
+     "prime_s": 0.059631071000012525
     }
    }
   },
@@ -49,37 +53,45 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 4.623156215000009,
-    "rss_mb": 61.76171875,
+    "probe_s": 7.417251705999888,
+    "rss_mb": 49.60546875,
     "stderr": "",
+    "stdout_tail": "would reformat watchOS Example/watchOS Example WatchKit Extension/ContentView.swift  +12 -11\nwould reformat watchOS Example/watchOS Example WatchKit Extension/ExtensionDelegate.swift  +30 -28\nwould reformat watchOS Example/watchOS Example WatchKit Extension/HostingController.swift  +4 -4\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Networking.swift  +21 -21\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Preview Content/Preview Assets.xcassets/Contents.json  +4 -4\nfailed Tests/Resources/Responses/JSON/invalid_data.json  Expected `,` or `)` but found `is` at 1:6\nfailed docs/Classes/DisabledEvaluator.html  Syntax error: unexpected end tag at 1103..1107 at 33:7\nfailed docs/Classes/MultipartUpload.html  Syntax error: unexpected end tag at 1097..1101 at 33:7\nfailed docs/Classes/NetworkReachabilityManager/ConnectionType.html  Syntax error: unexpected end tag at 1132..1136 at 33:7\nfailed docs/Enums/AF.html  Syntax error: unexpected end tag at 1069..1073 at 33:7\nfailed docs/Enums/HTTPMethod.html  Syntax error: unexpected end tag at 1093..1097 at 33:7\nfailed docs/Enums/Result.html  Syntax error: unexpected end tag at 1081..1085 at 33:7\nfailed docs/Extensions/Bundle.html  Syntax error: unexpected end tag at 1082..1086 at 33:7\nfailed docs/Extensions/Collection.html  Syntax error: unexpected end tag at 1094..1098 at 33:7\nfailed docs/Extensions/DispatchQueue.html  Syntax error: unexpected end tag at 1103..1107 at 33:7\nfailed docs/Extensions/NotificationCenter.html  Syntax error: unexpected end tag at 1118..1122 at 33:7\nfailed docs/Extensions/OperationQueue.html  Syntax error: unexpected end tag at 1106..1110 at 33:7\nfailed docs/Extensions/Result.html  Syntax error: unexpected end tag at 1082..1086 at 33:7\nfailed docs/Extensions/SCNetworkReachabilityFlags.html  Syntax error: unexpected end tag at 1142..1146 at 33:7\nfailed docs/Extensions/SecTrust.html  Syntax error: unexpected end tag at 1088..1092 at 33:7\nfailed docs/Functions.html  Syntax error: unexpected end tag at 1044..1048 at 33:7\nfailed docs/Protocols/SessionStateProvider.html  Syntax error: unexpected end tag at 1121..1125 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Classes/DisabledEvaluator.html  Syntax error: unexpected end tag at 1103..1107 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Classes/MultipartUpload.html  Syntax error: unexpected end tag at 1097..1101 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Classes/NetworkReachabilityManager/ConnectionType.html  Syntax error: unexpected end tag at 1132..1136 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Enums/AF.html  Syntax error: unexpected end tag at 1069..1073 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Enums/HTTPMethod.html  Syntax error: unexpected end tag at 1093..1097 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Enums/Result.html  Syntax error: unexpected end tag at 1081..1085 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/Bundle.html  Syntax error: unexpected end tag at 1082..1086 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/Collection.html  Syntax error: unexpected end tag at 1094..1098 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/DispatchQueue.html  Syntax error: unexpected end tag at 1103..1107 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/NotificationCenter.html  Syntax error: unexpected end tag at 1118..1122 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/OperationQueue.html  Syntax error: unexpected end tag at 1106..1110 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/Result.html  Syntax error: unexpected end tag at 1082..1086 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/SCNetworkReachabilityFlags.html  Syntax error: unexpected end tag at 1142..1146 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/SecTrust.html  Syntax error: unexpected end tag at 1088..1092 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Functions.html  Syntax error: unexpected end tag at 1044..1048 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Protocols/SessionStateProvider.html  Syntax error: unexpected end tag at 1121..1125 at 33:7\n\u2717 444 files need formatting, 33 files could not be formatted\nScanned 485 files in 7.39s",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 2.008125815000014,
-     "rss_mb": 62.26171875,
+     "probe_s": 2.101303317000088,
+     "rss_mb": 48.4453125,
      "stderr": "",
+     "stdout_tail": "would reformat watchOS Example/watchOS Example WatchKit Extension/ContentView.swift  +12 -11\nwould reformat watchOS Example/watchOS Example WatchKit Extension/ExtensionDelegate.swift  +30 -28\nwould reformat watchOS Example/watchOS Example WatchKit Extension/HostingController.swift  +4 -4\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Networking.swift  +21 -21\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Preview Content/Preview Assets.xcassets/Contents.json  +4 -4\nfailed Tests/Resources/Responses/JSON/invalid_data.json  Expected `,` or `)` but found `is` at 1:6\nfailed docs/Classes/DisabledEvaluator.html  Syntax error: unexpected end tag at 1103..1107 at 33:7\nfailed docs/Classes/MultipartUpload.html  Syntax error: unexpected end tag at 1097..1101 at 33:7\nfailed docs/Classes/NetworkReachabilityManager/ConnectionType.html  Syntax error: unexpected end tag at 1132..1136 at 33:7\nfailed docs/Enums/AF.html  Syntax error: unexpected end tag at 1069..1073 at 33:7\nfailed docs/Enums/HTTPMethod.html  Syntax error: unexpected end tag at 1093..1097 at 33:7\nfailed docs/Enums/Result.html  Syntax error: unexpected end tag at 1081..1085 at 33:7\nfailed docs/Extensions/Bundle.html  Syntax error: unexpected end tag at 1082..1086 at 33:7\nfailed docs/Extensions/Collection.html  Syntax error: unexpected end tag at 1094..1098 at 33:7\nfailed docs/Extensions/DispatchQueue.html  Syntax error: unexpected end tag at 1103..1107 at 33:7\nfailed docs/Extensions/NotificationCenter.html  Syntax error: unexpected end tag at 1118..1122 at 33:7\nfailed docs/Extensions/OperationQueue.html  Syntax error: unexpected end tag at 1106..1110 at 33:7\nfailed docs/Extensions/Result.html  Syntax error: unexpected end tag at 1082..1086 at 33:7\nfailed docs/Extensions/SCNetworkReachabilityFlags.html  Syntax error: unexpected end tag at 1142..1146 at 33:7\nfailed docs/Extensions/SecTrust.html  Syntax error: unexpected end tag at 1088..1092 at 33:7\nfailed docs/Functions.html  Syntax error: unexpected end tag at 1044..1048 at 33:7\nfailed docs/Protocols/SessionStateProvider.html  Syntax error: unexpected end tag at 1121..1125 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Classes/DisabledEvaluator.html  Syntax error: unexpected end tag at 1103..1107 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Classes/MultipartUpload.html  Syntax error: unexpected end tag at 1097..1101 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Classes/NetworkReachabilityManager/ConnectionType.html  Syntax error: unexpected end tag at 1132..1136 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Enums/AF.html  Syntax error: unexpected end tag at 1069..1073 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Enums/HTTPMethod.html  Syntax error: unexpected end tag at 1093..1097 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Enums/Result.html  Syntax error: unexpected end tag at 1081..1085 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/Bundle.html  Syntax error: unexpected end tag at 1082..1086 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/Collection.html  Syntax error: unexpected end tag at 1094..1098 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/DispatchQueue.html  Syntax error: unexpected end tag at 1103..1107 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/NotificationCenter.html  Syntax error: unexpected end tag at 1118..1122 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/OperationQueue.html  Syntax error: unexpected end tag at 1106..1110 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/Result.html  Syntax error: unexpected end tag at 1082..1086 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/SCNetworkReachabilityFlags.html  Syntax error: unexpected end tag at 1142..1146 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/SecTrust.html  Syntax error: unexpected end tag at 1088..1092 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Functions.html  Syntax error: unexpected end tag at 1044..1048 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Protocols/SessionStateProvider.html  Syntax error: unexpected end tag at 1121..1125 at 33:7\n\u2717 444 files need formatting, 33 files could not be formatted\nScanned 485 files in 2.07s",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 1.9967114210000005
+     "prime_s": 2.0965381559999514
     }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 13.582129186999992,
-    "rss_mb": 379.75390625,
+    "probe_s": 14.439758686000005,
+    "rss_mb": 381.08203125,
     "stderr": "/Modular.imageset/Contents.json\n[\u001b[33mwarn\u001b[39m] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Utilitarian.imageset/Contents.json\n[\u001b[33mwarn\u001b[39m] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Contents.json\n[\u001b[33mwarn\u001b[39m] watchOS Example/watchOS Example WatchKit Extension/Preview Content/Preview Assets.xcassets/Contents.json\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 33 files.",
+    "stderr_tail": "[warn] docs/Structs/ResponseCacher.html\n[warn] docs/Structs/ResponseCacher/Behavior.html\n[warn] docs/Structs/StreamOf.html\n[warn] docs/Structs/StreamOf/Iterator.html\n[warn] docs/Structs/StringStreamSerializer.html\n[warn] docs/Structs/URLEncoding.html\n[warn] docs/Structs/URLEncoding/ArrayEncoding.html\n[warn] docs/Structs/URLEncoding/BoolEncoding.html\n[warn] docs/Structs/URLEncoding/Destination.html\n[warn] docs/Structs/URLResponseSerializer.html\n[warn] docs/Typealiases.html\n[warn] docs/undocumented.json\n[warn] Documentation/AdvancedUsage.md\n[warn] Documentation/Alamofire 3.0 Migration Guide.md\n[warn] Documentation/Alamofire 4.0 Migration Guide.md\n[warn] Documentation/Alamofire 5.0 Migration Guide.md\n[warn] Documentation/Usage.md\n[warn] Example/Resources/Images.xcassets/AppIcon.appiconset/Contents.json\n[warn] Example/Resources/Images.xcassets/Contents.json\n[warn] Example/Resources/Images.xcassets/Logo.imageset/Contents.json\n[error] Tests/Resources/Responses/JSON/invalid_data.json: SyntaxError: The input should contain exactly one expression, but the first expression is followed by the unexpected character `i`. (1:6)\n[error] > 1 | this is not going\n[error]     |      ^\n[error]   2 | \"to\" be happy json\n[error]   3 | data at all\n[error]   4 | {\n[warn] Tests/Resources/Responses/JSON/valid_data.json\n[warn] watchOS Example/watchOS Example WatchKit App/Assets.xcassets/AppIcon.appiconset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit App/Assets.xcassets/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Circular.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Extra Large.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Bezel.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Circular.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Corner.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Large Rectangular.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Modular.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Utilitarian.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Preview Content/Preview Assets.xcassets/Contents.json",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.16227969199999848,
-    "rss_mb": 74.58984375,
+    "probe_s": 0.16864381200002754,
+    "rss_mb": 72.97265625,
     "stderr": "author\":\u00b7\"xcode\"\n      5 \u2502 + \u2192 }\n      6 \u2502 + }\n      7 \u2502 + \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 42.\nChecked 54 files in 60ms. No fixes applied.\nFound 60 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.1475032965,
-    "mean_s": 0.1472181648,
-    "stddev_s": 0.001857829903198999,
+    "stdout_tail": "",
+    "stderr_tail": "    2   \u2502 - \u00b7\u00b7\"info\"\u00b7:\u00b7{\n    3   \u2502 - \u00b7\u00b7\u00b7\u00b7\"version\"\u00b7:\u00b71,\n    4   \u2502 - \u00b7\u00b7\u00b7\u00b7\"author\"\u00b7:\u00b7\"xcode\"\n    5   \u2502 - \u00b7\u00b7}\n    6   \u2502 - }\n      2 \u2502 + \u2192 \"info\":\u00b7{\n      3 \u2502 + \u2192 \u2192 \"version\":\u00b71,\n      4 \u2502 + \u2192 \u2192 \"author\":\u00b7\"xcode\"\n      5 \u2502 + \u2192 }\n      6 \u2502 + }\n      7 \u2502 + \n  \n\nwatchOS Example/watchOS Example WatchKit Extension/Preview Content/Preview Assets.xcassets/Contents.json format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    1 1 \u2502   {\n    2   \u2502 - \u00b7\u00b7\"info\"\u00b7:\u00b7{\n    3   \u2502 - \u00b7\u00b7\u00b7\u00b7\"version\"\u00b7:\u00b71,\n    4   \u2502 - \u00b7\u00b7\u00b7\u00b7\"author\"\u00b7:\u00b7\"xcode\"\n    5   \u2502 - \u00b7\u00b7}\n    6   \u2502 - }\n      2 \u2502 + \u2192 \"info\":\u00b7{\n      3 \u2502 + \u2192 \u2192 \"version\":\u00b71,\n      4 \u2502 + \u2192 \u2192 \"author\":\u00b7\"xcode\"\n      5 \u2502 + \u2192 }\n      6 \u2502 + }\n      7 \u2502 + \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 42.\nChecked 54 files in 60ms. No fixes applied.\nFound 60 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.1481524535,
+    "mean_s": 0.14806516649999998,
+    "stddev_s": 0.003564732323747409,
     "runs": 10
    }
   },
@@ -87,46 +99,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 2.4823820330000075,
-    "rss_mb": 44.2890625,
+    "probe_s": 2.8417000189999726,
+    "rss_mb": 44.0078125,
     "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\n",
-    "median_s": 0.325899453,
-    "mean_s": 0.32610067039999996,
-    "stddev_s": 0.005868877695454106,
+    "stdout_tail": "::warning file=docs/js/typeahead.jquery.js,line=29,endLine=29,col=68,endColumn=70,title=eslint(no-useless-escape)::docs/js/typeahead.jquery.js:29:68: Unnecessary escape character '|'\n::warning file=docs/js/typeahead.jquery.js,line=79,endLine=79,col=32,endColumn=33,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:79:32: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=288,endLine=288,col=36,endColumn=37,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:288:36: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=312,endLine=312,col=25,endColumn=26,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:312:25: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=333,endLine=333,col=25,endColumn=26,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:333:25: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=348,endLine=348,col=17,endColumn=53,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:348:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=435,endLine=435,col=27,endColumn=28,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:435:27: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=437,endLine=437,col=21,endColumn=74,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:437:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=551,endLine=551,col=17,endColumn=55,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:551:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=651,endLine=651,col=17,endColumn=46,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:651:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=794,endLine=797,col=17,endColumn=21,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:794:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=802,endLine=805,col=17,endColumn=21,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:802:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=820,endLine=824,col=17,endColumn=20,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:820:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=855,endLine=855,col=21,endColumn=83,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:855:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=858,endLine=858,col=17,endColumn=41,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:858:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=878,endLine=878,col=25,endColumn=87,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:878:25: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=968,endLine=968,col=17,endColumn=77,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:968:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1024,endLine=1024,col=33,endColumn=34,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1024:33: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1127,endLine=1127,col=17,endColumn=59,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1127:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1138,endLine=1138,col=21,endColumn=51,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1138:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1146,endLine=1146,col=21,endColumn=51,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1146:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1185,endLine=1185,col=13,endColumn=54,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1185:13: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1248,endLine=1248,col=17,endColumn=81,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1248:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1257,endLine=1257,col=33,endColumn=34,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1257:33: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1271,endLine=1271,col=33,endColumn=34,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1271:33: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1272,endLine=1272,col=21,endColumn=69,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1272:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1274,endLine=1274,col=37,endColumn=38,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1274:37: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1275,endLine=1275,col=25,endColumn=79,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1275:25: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1299,endLine=1299,col=17,endColumn=89,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1299:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1311,endLine=1311,col=17,endColumn=48,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1311:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1327,endLine=1327,col=21,endColumn=65,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1327:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1485,endLine=1485,col=21,endColumn=78,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1485:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1486,endLine=1486,col=21,endColumn=81,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1486:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1487,endLine=1487,col=21,endColumn=44,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1487:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1636,endLine=1636,col=17,endColumn=84,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1636:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1659,endLine=1659,col=17,endColumn=67,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1659:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1680,endLine=1680,col=17,endColumn=85,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1680:17: Expected expression to be used\n\nFound 104 warnings and 0 errors.\nFinished in 12ms on 6 files with 96 rules using 4 threads.",
+    "stderr_tail": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`",
+    "median_s": 0.324840328,
+    "mean_s": 0.3263983912,
+    "stddev_s": 0.0025795128256632565,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.332950215000011,
-     "rss_mb": 44.421875,
+     "probe_s": 0.3335343589999411,
+     "rss_mb": 44.04296875,
      "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\n",
-     "median_s": 0.3230447045,
-     "mean_s": 0.3235295226,
-     "stddev_s": 0.0060549578574960435,
+     "stdout_tail": "::warning file=docs/js/typeahead.jquery.js,line=29,endLine=29,col=68,endColumn=70,title=eslint(no-useless-escape)::docs/js/typeahead.jquery.js:29:68: Unnecessary escape character '|'\n::warning file=docs/js/typeahead.jquery.js,line=79,endLine=79,col=32,endColumn=33,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:79:32: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=288,endLine=288,col=36,endColumn=37,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:288:36: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=312,endLine=312,col=25,endColumn=26,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:312:25: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=333,endLine=333,col=25,endColumn=26,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:333:25: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=348,endLine=348,col=17,endColumn=53,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:348:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=435,endLine=435,col=27,endColumn=28,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:435:27: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=437,endLine=437,col=21,endColumn=74,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:437:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=551,endLine=551,col=17,endColumn=55,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:551:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=651,endLine=651,col=17,endColumn=46,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:651:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=794,endLine=797,col=17,endColumn=21,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:794:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=802,endLine=805,col=17,endColumn=21,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:802:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=820,endLine=824,col=17,endColumn=20,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:820:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=855,endLine=855,col=21,endColumn=83,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:855:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=858,endLine=858,col=17,endColumn=41,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:858:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=878,endLine=878,col=25,endColumn=87,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:878:25: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=968,endLine=968,col=17,endColumn=77,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:968:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1024,endLine=1024,col=33,endColumn=34,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1024:33: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1127,endLine=1127,col=17,endColumn=59,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1127:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1138,endLine=1138,col=21,endColumn=51,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1138:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1146,endLine=1146,col=21,endColumn=51,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1146:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1185,endLine=1185,col=13,endColumn=54,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1185:13: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1248,endLine=1248,col=17,endColumn=81,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1248:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1257,endLine=1257,col=33,endColumn=34,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1257:33: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1271,endLine=1271,col=33,endColumn=34,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1271:33: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1272,endLine=1272,col=21,endColumn=69,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1272:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1274,endLine=1274,col=37,endColumn=38,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1274:37: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1275,endLine=1275,col=25,endColumn=79,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1275:25: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1299,endLine=1299,col=17,endColumn=89,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1299:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1311,endLine=1311,col=17,endColumn=48,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1311:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1327,endLine=1327,col=21,endColumn=65,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1327:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1485,endLine=1485,col=21,endColumn=78,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1485:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1486,endLine=1486,col=21,endColumn=81,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1486:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1487,endLine=1487,col=21,endColumn=44,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1487:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1636,endLine=1636,col=17,endColumn=84,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1636:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1659,endLine=1659,col=17,endColumn=67,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1659:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1680,endLine=1680,col=17,endColumn=85,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1680:17: Expected expression to be used\n\nFound 104 warnings and 0 errors.\nFinished in 10ms on 6 files with 96 rules using 4 threads.",
+     "stderr_tail": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`",
+     "median_s": 0.32944618150000005,
+     "mean_s": 0.32919275900000006,
+     "stddev_s": 0.006820079258785548,
      "runs": 10,
-     "prime_s": 0.32960452100000737
+     "prime_s": 0.3273339950000036
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.9867464800000079,
-    "rss_mb": 275.984375,
+    "probe_s": 0.9955499649997819,
+    "rss_mb": 277.8828125,
     "stderr": "",
-    "median_s": 0.7711515830000001,
-    "mean_s": 0.7688155576,
-    "stddev_s": 0.010410259385229863,
+    "stdout_tail": "   668:29  error  'document' is not defined                                              no-undef\n   794:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   802:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   812:21  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n   813:28  error  'document' is not defined                                              no-undef\n   820:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   850:21  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n   855:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   858:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   878:25  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   926:17  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n   968:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   983:21  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n  1024:21  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1127:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1138:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1146:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1185:13  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1209:30  error  'document' is not defined                                              no-undef\n  1248:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1257:21  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1271:21  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1272:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1274:25  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1275:25  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1299:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1311:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1327:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1485:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1486:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1487:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1507:21  error  'status' is assigned a value but never used                            @typescript-eslint/no-unused-vars\n  1636:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1659:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1660:22  error  'e' is defined but never used                                          @typescript-eslint/no-unused-vars\n  1660:25  error  Empty block statement                                                  no-empty\n  1680:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n\u2716 232 problems (232 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 0.7931773630000001,
+    "mean_s": 0.7961943324,
+    "stddev_s": 0.009404405733007992,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.04726239800000087,
-    "rss_mb": 102.55859375,
+    "probe_s": 0.046854209999992236,
+    "rss_mb": 102.515625,
     "stderr": "",
-    "median_s": 0.044056208,
-    "mean_s": 0.044531124,
-    "stddev_s": 0.001797504889594896,
+    "median_s": 0.046305121500000004,
+    "mean_s": 0.04606145830000001,
+    "stddev_s": 0.0012831514682673587,
     "runs": 10
    }
   },
@@ -134,35 +152,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.32051960399999757,
-    "rss_mb": 42.19921875,
+    "probe_s": 0.31209793100015304,
+    "rss_mb": 32.03515625,
     "stderr": "",
-    "median_s": 0.316186956,
-    "mean_s": 0.31646629600000004,
-    "stddev_s": 0.001884904577871189,
+    "stdout_tail": "         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:6849  error  `iz` should be `is` (fixable)  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:7105  error  `ative` should be `active`, `native`  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:7128  error  `ful` should be `full` (fixable)  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:7189  error  `ment` should be `meant` (fixable)  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n\ndocs/js/typeahead.jquery.js\n    424:25  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  return function hightlight(o) {\n         \u2502                  ^^^^^^^^^^\n    432:30  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  traverse(o.node, hightlightTextNode);\n         \u2502                   ^^^^^^^^^^\n    433:22  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  function hightlightTextNode(textNode) {\n         \u2502           ^^^^^^^^^^\n    445:35  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  function traverse(el, hightlightTextNode) {\n         \u2502                        ^^^^^^^^^^\n    450:30  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  i += hightlightTextNode(childNode) ? 1 : 0;\n         \u2502       ^^^^^^^^^^\n    452:45  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  traverse(childNode, hightlightTextNode);\n         \u2502                      ^^^^^^^^^^\n\nmise.toml\n   241:102  error  `udid` should be `uuid` (fixable)  typos\n         \u2502  was_booted=$(xcrun simctl list devices -j | jq -r --arg id \"$simulator\" '[.devices[][] | select(.udi\n         \u2502                                                                                                   ^^^^\n    455:23  error  `udid` should be `uuid` (fixable)  typos\n         \u2502  | \"\\(.udid)|\\(.name)|\\($runtime.version)|\\([$all[] | select(.identifier == $runtime.identifier)] | l\n         \u2502        ^^^^\n\n\u2717 293 errors and 0 warnings in 37 files \u00b7 93 fixable with --fix\nChecked 573 files in 301ms",
+    "stderr_tail": "",
+    "median_s": 0.30699078350000003,
+    "mean_s": 0.30768401339999996,
+    "stddev_s": 0.002248778869093885,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.035657982000003585,
-     "rss_mb": 36.69921875,
+     "probe_s": 0.03323956099984571,
+     "rss_mb": 22.52734375,
      "stderr": "",
-     "median_s": 0.032018592,
-     "mean_s": 0.03222562700000001,
-     "stddev_s": 0.0006352468819210716,
+     "stdout_tail": "         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:6849  error  `iz` should be `is` (fixable)  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:7105  error  `ative` should be `active`, `native`  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:7128  error  `ful` should be `full` (fixable)  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:7189  error  `ment` should be `meant` (fixable)  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n\ndocs/js/typeahead.jquery.js\n    424:25  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  return function hightlight(o) {\n         \u2502                  ^^^^^^^^^^\n    432:30  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  traverse(o.node, hightlightTextNode);\n         \u2502                   ^^^^^^^^^^\n    433:22  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  function hightlightTextNode(textNode) {\n         \u2502           ^^^^^^^^^^\n    445:35  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  function traverse(el, hightlightTextNode) {\n         \u2502                        ^^^^^^^^^^\n    450:30  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  i += hightlightTextNode(childNode) ? 1 : 0;\n         \u2502       ^^^^^^^^^^\n    452:45  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  traverse(childNode, hightlightTextNode);\n         \u2502                      ^^^^^^^^^^\n\nmise.toml\n   241:102  error  `udid` should be `uuid` (fixable)  typos\n         \u2502  was_booted=$(xcrun simctl list devices -j | jq -r --arg id \"$simulator\" '[.devices[][] | select(.udi\n         \u2502                                                                                                   ^^^^\n    455:23  error  `udid` should be `uuid` (fixable)  typos\n         \u2502  | \"\\(.udid)|\\(.name)|\\($runtime.version)|\\([$all[] | select(.identifier == $runtime.identifier)] | l\n         \u2502        ^^^^\n\n\u2717 293 errors and 0 warnings in 37 files \u00b7 93 fixable with --fix\nChecked 573 files in 23ms",
+     "stderr_tail": "",
+     "median_s": 0.028498598500000003,
+     "mean_s": 0.0284085135,
+     "stddev_s": 0.0005331631423806102,
      "runs": 10,
-     "prime_s": 0.32919077000001096
+     "prime_s": 0.32161354400000164
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.33217757100000256,
-    "rss_mb": 21.0703125,
+    "probe_s": 0.33177248000015425,
+    "rss_mb": 21.03515625,
     "stderr": "",
-    "median_s": 0.3281060965,
-    "mean_s": 0.3298192158,
-    "stddev_s": 0.004810188639693481,
+    "stdout_tail": "error: `Ot` should be `To`, `Of`, `Or`, `Not`, `It`\n     \u256d\u25b8 ./docs/docsets/Alamofire.docset/Contents/Resources/Documents/Protocols/EventMonitor.html:2068:128\n     \u2502\n2068 \u2502 \u2026     <a class=\"token\" href=\"#/s:9Alamofire12EventMonitorP7request_19didCreateUploadableyAA13UploadRequestC_AG0G0OtF\">request(_:<wbr\u2026\n     \u2570\u2574                                                                                                                 \u2501\u2501\nerror: `Ot` should be `To`, `Of`, `Or`, `Not`, `It`\n     \u256d\u25b8 ./docs/docsets/Alamofire.docset/Contents/Resources/Documents/Protocols/EventMonitor.html:2100:133\n     \u2502\n2100 \u2502 \u2026     <a name=\"/s:9Alamofire12EventMonitorP7request_34didFailToCreateUploadableWithErroryAA13UploadRequestC_AA7AFErrorOtF\"></a>\n     \u2570\u2574                                                                                                                      \u2501\u2501\nerror: `Ot` should be `To`, `Of`, `Or`, `Not`, `It`\n     \u256d\u25b8 ./docs/docsets/Alamofire.docset/Contents/Resources/Documents/Protocols/EventMonitor.html:2102:148\n     \u2502\n2102 \u2502 \u2026didFailToCreateUploadableWithErroryAA13UploadRequestC_AA7AFErrorOtF\">request(_:<wbr>didFailToCreateUploadableWithError:<wbr>)</a>\n     \u2570\u2574                                                                 \u2501\u2501\nerror: `paricular` should be `particular`\n    \u256d\u25b8 ./docs/docsets/Alamofire.docset/Contents/Resources/Documents/Protocols/RequestInterceptor.html:734:84\n    \u2502\n734 \u2502 \u2026                     <p>Predicate closure used to determine whether a paricular <code>any Error</code> indicates connectivity\n    \u2570\u2574                                                                       \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `paricular` should be `particular`\n    \u256d\u25b8 ./docs/docsets/Alamofire.docset/Contents/Resources/Documents/Protocols/RequestInterceptor.html:813:84\n    \u2502\n813 \u2502 \u2026                     <p>Predicate closure used to determine whether a paricular <code>any Error</code> indicates connectivity\n    \u2570\u2574                                                                       \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `paricular` should be `particular`\n    \u256d\u25b8 ./docs/docsets/Alamofire.docset/Contents/Resources/Documents/Protocols/RequestInterceptor.html:893:84\n    \u2502\n893 \u2502 \u2026                     <p>Predicate closure used to determine whether a paricular <code>any Error</code> indicates connectivity\n    \u2570\u2574                                                                       \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `Ot` should be `To`, `Of`, `Or`, `Not`, `It`\n    \u256d\u25b8 ./docs/docsets/Alamofire.docset/Contents/Resources/Documents/Protocols/ParameterEncoder.html:800:153\n    \u2502\n800 \u2502 \u2026zrlE010urlEncodedE07encoder11destinationAeA0deC0C_AE11DestinationOtFZ\"></a>\n    \u2570\u2574                                                                  \u2501\u2501\nerror: `Ot` should be `To`, `Of`, `Or`, `Not`, `It`\n    \u256d\u25b8 ./docs/docsets/Alamofire.docset/Contents/Resources/Documents/Protocols/ParameterEncoder.html:802:168\n    \u2502\n802 \u2502 \u2026zrlE010urlEncodedE07encoder11destinationAeA0deC0C_AE11DestinationOtFZ\">urlEncodedForm(encoder:<wbr>destination:<wbr>)</a>\n    \u2570\u2574                                                                  \u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.33167844300000004,
+    "mean_s": 0.33170717800000005,
+    "stddev_s": 0.0020148275636700775,
     "runs": 10
    }
   },
@@ -170,23 +194,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.016984704999998712,
-    "rss_mb": 26.19921875,
+    "probe_s": 0.012227416000087032,
+    "rss_mb": 12.48046875,
     "stderr": "",
-    "median_s": 0.012944006000000001,
-    "mean_s": 0.013095361699999999,
-    "stddev_s": 0.0006174184874599601,
+    "median_s": 0.008774553000000001,
+    "mean_s": 0.0088324808,
+    "stddev_s": 0.0005618124611362366,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.011380709999997407,
+    "probe_s": 0.012079974000016591,
     "rss_mb": 6.9453125,
     "stderr": "",
-    "median_s": 0.007524023500000001,
-    "mean_s": 0.007912328100000001,
-    "stddev_s": 0.0005600746783580541,
+    "median_s": 0.007788388,
+    "mean_s": 0.008000216000000001,
+    "stddev_s": 0.0004258061680767699,
     "runs": 10
    }
   },
@@ -194,23 +218,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01516967999999963,
-    "rss_mb": 27.57421875,
+    "probe_s": 0.010658342999931847,
+    "rss_mb": 13.10546875,
     "stderr": "",
-    "median_s": 0.010877646500000001,
-    "mean_s": 0.0111369183,
-    "stddev_s": 0.0005182106510717751,
+    "median_s": 0.006209201000000001,
+    "mean_s": 0.0063175121,
+    "stddev_s": 0.00033712588558099,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.009338403000000994,
+    "probe_s": 0.010386321000169119,
     "rss_mb": 5.3203125,
     "stderr": "",
-    "median_s": 0.005658512,
-    "mean_s": 0.0056638107,
-    "stddev_s": 9.285638848129346e-05,
+    "median_s": 0.0059340635000000004,
+    "mean_s": 0.0061391728,
+    "stddev_s": 0.0005062153312061753,
     "runs": 10
    }
   },
@@ -218,26 +242,140 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.04875565100000756,
-    "rss_mb": 32.82421875,
+    "probe_s": 0.04311913799983813,
+    "rss_mb": 19.2265625,
     "stderr": "",
-    "median_s": 0.044751121500000005,
-    "mean_s": 0.0447283504,
-    "stddev_s": 0.0003613986741530742,
+    "median_s": 0.0396890145,
+    "mean_s": 0.039796933300000004,
+    "stddev_s": 0.0005365009893910428,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.11622237900000698,
-    "rss_mb": 8.58984375,
+    "probe_s": 0.11873163299992484,
+    "rss_mb": 8.59765625,
     "stderr": "",
-    "median_s": 0.11292446850000001,
-    "mean_s": 0.11343125660000002,
-    "stddev_s": 0.0010807682943917674,
+    "median_s": 0.1131120775,
+    "mean_s": 0.11344100800000001,
+    "stddev_s": 0.0008543078509759318,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.18698799999992843,
+    "rss_mb": 47.88671875,
+    "stderr": "",
+    "stdout_tail": "would reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Large Rectangular.imageset/Contents.json  +17 -17\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Modular.imageset/Contents.json  +17 -17\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Utilitarian.imageset/Contents.json  +17 -17\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Contents.json  +4 -4\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Preview Content/Preview Assets.xcassets/Contents.json  +4 -4\nfailed Tests/Resources/Responses/JSON/invalid_data.json  Expected `,` or `)` but found `is` at 1:6\nfailed docs/Classes/DisabledEvaluator.html  Syntax error: unexpected end tag at 1103..1107 at 33:7\nfailed docs/Classes/MultipartUpload.html  Syntax error: unexpected end tag at 1097..1101 at 33:7\nfailed docs/Classes/NetworkReachabilityManager/ConnectionType.html  Syntax error: unexpected end tag at 1132..1136 at 33:7\nfailed docs/Enums/AF.html  Syntax error: unexpected end tag at 1069..1073 at 33:7\nfailed docs/Enums/HTTPMethod.html  Syntax error: unexpected end tag at 1093..1097 at 33:7\nfailed docs/Enums/Result.html  Syntax error: unexpected end tag at 1081..1085 at 33:7\nfailed docs/Extensions/Bundle.html  Syntax error: unexpected end tag at 1082..1086 at 33:7\nfailed docs/Extensions/Collection.html  Syntax error: unexpected end tag at 1094..1098 at 33:7\nfailed docs/Extensions/DispatchQueue.html  Syntax error: unexpected end tag at 1103..1107 at 33:7\nfailed docs/Extensions/NotificationCenter.html  Syntax error: unexpected end tag at 1118..1122 at 33:7\nfailed docs/Extensions/OperationQueue.html  Syntax error: unexpected end tag at 1106..1110 at 33:7\nfailed docs/Extensions/Result.html  Syntax error: unexpected end tag at 1082..1086 at 33:7\nfailed docs/Extensions/SCNetworkReachabilityFlags.html  Syntax error: unexpected end tag at 1142..1146 at 33:7\nfailed docs/Extensions/SecTrust.html  Syntax error: unexpected end tag at 1088..1092 at 33:7\nfailed docs/Functions.html  Syntax error: unexpected end tag at 1044..1048 at 33:7\nfailed docs/Protocols/SessionStateProvider.html  Syntax error: unexpected end tag at 1121..1125 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Classes/DisabledEvaluator.html  Syntax error: unexpected end tag at 1103..1107 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Classes/MultipartUpload.html  Syntax error: unexpected end tag at 1097..1101 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Classes/NetworkReachabilityManager/ConnectionType.html  Syntax error: unexpected end tag at 1132..1136 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Enums/AF.html  Syntax error: unexpected end tag at 1069..1073 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Enums/HTTPMethod.html  Syntax error: unexpected end tag at 1093..1097 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Enums/Result.html  Syntax error: unexpected end tag at 1081..1085 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/Bundle.html  Syntax error: unexpected end tag at 1082..1086 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/Collection.html  Syntax error: unexpected end tag at 1094..1098 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/DispatchQueue.html  Syntax error: unexpected end tag at 1103..1107 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/NotificationCenter.html  Syntax error: unexpected end tag at 1118..1122 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/OperationQueue.html  Syntax error: unexpected end tag at 1106..1110 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/Result.html  Syntax error: unexpected end tag at 1082..1086 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/SCNetworkReachabilityFlags.html  Syntax error: unexpected end tag at 1142..1146 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Extensions/SecTrust.html  Syntax error: unexpected end tag at 1088..1092 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Functions.html  Syntax error: unexpected end tag at 1044..1048 at 33:7\nfailed docs/docsets/Alamofire.docset/Contents/Resources/Documents/Protocols/SessionStateProvider.html  Syntax error: unexpected end tag at 1121..1125 at 33:7\n\u2717 342 files need formatting, 33 files could not be formatted\nScanned 382 files in 157ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 13.420571495999866,
+    "rss_mb": 435.98046875,
+    "stderr": "/Modular.imageset/Contents.json\n[\u001b[33mwarn\u001b[39m] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Utilitarian.imageset/Contents.json\n[\u001b[33mwarn\u001b[39m] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Contents.json\n[\u001b[33mwarn\u001b[39m] watchOS Example/watchOS Example WatchKit Extension/Preview Content/Preview Assets.xcassets/Contents.json\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 33 files.",
+    "stderr_tail": "[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/Structs/StreamOf.html\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/Structs/StreamOf/Iterator.html\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/Structs/StringStreamSerializer.html\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/Structs/URLEncoding.html\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/Structs/URLEncoding/ArrayEncoding.html\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/Structs/URLEncoding/BoolEncoding.html\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/Structs/URLEncoding/Destination.html\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/Structs/URLResponseSerializer.html\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/Typealiases.html\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/css/highlight.css\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/css/jazzy.css\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/index.html\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/js/jazzy.js\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/js/jazzy.search.js\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/js/jquery.min.js\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/js/lunr.min.js\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/js/typeahead.jquery.js\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/search.json\n[warn] docs/docsets/Alamofire.docset/Contents/Resources/Documents/undocumented.json\n[warn] docs/index.html\n[warn] docs/js/jazzy.js\n[warn] docs/js/jazzy.search.js\n[warn] docs/js/jquery.min.js\n[warn] docs/js/lunr.min.js\n[warn] docs/js/typeahead.jquery.js\n[warn] docs/search.json\n[warn] docs/undocumented.json\n[warn] watchOS Example/watchOS Example WatchKit App/Assets.xcassets/AppIcon.appiconset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit App/Assets.xcassets/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Circular.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Extra Large.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Bezel.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Circular.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Corner.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Large Rectangular.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Modular.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Utilitarian.imageset/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Contents.json\n[warn] watchOS Example/watchOS Example WatchKit Extension/Preview Content/Preview Assets.xcassets/Contents.json",
+    "median_s": null
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.032253813000124865,
+    "rss_mb": 39.09375,
+    "stderr": "",
+    "stdout_tail": "would reformat CONTRIBUTING.md  +23 -22\nwould reformat Documentation/AdvancedUsage.md  +1 -1\nwould reformat Documentation/Alamofire 3.0 Migration Guide.md  +10 -10\nwould reformat Documentation/Alamofire 4.0 Migration Guide.md  +33 -33\nwould reformat Documentation/Alamofire 5.0 Migration Guide.md  +8 -4\nwould reformat Documentation/Usage.md  +40 -36\nwould reformat Example/Resources/Images.xcassets/AppIcon.appiconset/Contents.json  +59 -59\nwould reformat Example/Resources/Images.xcassets/Contents.json  +4 -4\nwould reformat Example/Resources/Images.xcassets/Logo.imageset/Contents.json  +13 -13\nwould reformat Tests/Resources/Responses/JSON/valid_data.json  +2 -2\nwould reformat docs/css/highlight.css  +118 -59\nwould reformat docs/css/jazzy.css  +321 -189\nwould reformat docs/docsets/Alamofire.docset/Contents/Resources/Documents/css/highlight.css  +118 -59\nwould reformat docs/docsets/Alamofire.docset/Contents/Resources/Documents/css/jazzy.css  +321 -189\nwould reformat docs/docsets/Alamofire.docset/Contents/Resources/Documents/js/jazzy.js  +23 -21\nwould reformat docs/docsets/Alamofire.docset/Contents/Resources/Documents/js/jazzy.search.js  +32 -29\nwould reformat docs/docsets/Alamofire.docset/Contents/Resources/Documents/js/typeahead.jquery.js  +1854 -1662\nwould reformat docs/docsets/Alamofire.docset/Contents/Resources/Documents/search.json  +5828 -1\nwould reformat docs/docsets/Alamofire.docset/Contents/Resources/Documents/undocumented.json  +1 -1\nwould reformat docs/js/jazzy.js  +23 -21\nwould reformat docs/js/jazzy.search.js  +32 -29\nwould reformat docs/js/typeahead.jquery.js  +1854 -1662\nwould reformat docs/search.json  +5828 -1\nwould reformat docs/undocumented.json  +1 -1\nwould reformat watchOS Example/watchOS Example WatchKit App/Assets.xcassets/AppIcon.appiconset/Contents.json  +56 -56\nwould reformat watchOS Example/watchOS Example WatchKit App/Assets.xcassets/Contents.json  +4 -4\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Circular.imageset/Contents.json  +17 -17\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Contents.json  +29 -29\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Extra Large.imageset/Contents.json  +17 -17\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Bezel.imageset/Contents.json  +17 -17\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Circular.imageset/Contents.json  +17 -17\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Corner.imageset/Contents.json  +17 -17\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Graphic Large Rectangular.imageset/Contents.json  +17 -17\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Modular.imageset/Contents.json  +17 -17\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Complication.complicationset/Utilitarian.imageset/Contents.json  +17 -17\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Assets.xcassets/Contents.json  +4 -4\nwould reformat watchOS Example/watchOS Example WatchKit Extension/Preview Content/Preview Assets.xcassets/Contents.json  +4 -4\nfailed Tests/Resources/Responses/JSON/invalid_data.json  Expected `,` or `)` but found `is` at 1:6\n\u2717 42 files need formatting, 1 file could not be formatted\nScanned 50 files in 16ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.1610282299998289,
+    "rss_mb": 72.671875,
+    "stderr": "author\":\u00b7\"xcode\"\n      5 \u2502 + \u2192 }\n      6 \u2502 + }\n      7 \u2502 + \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 42.\nChecked 54 files in 65ms. No fixes applied.\nFound 60 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    2   \u2502 - \u00b7\u00b7\"info\"\u00b7:\u00b7{\n    3   \u2502 - \u00b7\u00b7\u00b7\u00b7\"version\"\u00b7:\u00b71,\n    4   \u2502 - \u00b7\u00b7\u00b7\u00b7\"author\"\u00b7:\u00b7\"xcode\"\n    5   \u2502 - \u00b7\u00b7}\n    6   \u2502 - }\n      2 \u2502 + \u2192 \"info\":\u00b7{\n      3 \u2502 + \u2192 \u2192 \"version\":\u00b71,\n      4 \u2502 + \u2192 \u2192 \"author\":\u00b7\"xcode\"\n      5 \u2502 + \u2192 }\n      6 \u2502 + }\n      7 \u2502 + \n  \n\nwatchOS Example/watchOS Example WatchKit Extension/Preview Content/Preview Assets.xcassets/Contents.json format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    1 1 \u2502   {\n    2   \u2502 - \u00b7\u00b7\"info\"\u00b7:\u00b7{\n    3   \u2502 - \u00b7\u00b7\u00b7\u00b7\"version\"\u00b7:\u00b71,\n    4   \u2502 - \u00b7\u00b7\u00b7\u00b7\"author\"\u00b7:\u00b7\"xcode\"\n    5   \u2502 - \u00b7\u00b7}\n    6   \u2502 - }\n      2 \u2502 + \u2192 \"info\":\u00b7{\n      3 \u2502 + \u2192 \u2192 \"version\":\u00b71,\n      4 \u2502 + \u2192 \u2192 \"author\":\u00b7\"xcode\"\n      5 \u2502 + \u2192 }\n      6 \u2502 + }\n      7 \u2502 + \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 42.\nChecked 54 files in 65ms. No fixes applied.\nFound 60 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.143667701,
+    "mean_s": 0.1436675866,
+    "stddev_s": 0.0023487125895924896,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02220637000004899,
+    "rss_mb": 26.23046875,
+    "stderr": "",
+    "median_s": 0.0179850935,
+    "mean_s": 0.0186336458,
+    "stddev_s": 0.0012303272375292684,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.7867392040000141,
+    "rss_mb": 248.296875,
+    "stderr": "",
+    "stdout_tail": "   668:29  error  'document' is not defined                                              no-undef\n   794:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   802:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   812:21  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n   813:28  error  'document' is not defined                                              no-undef\n   820:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   850:21  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n   855:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   858:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   878:25  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   926:17  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n   968:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   983:21  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n  1024:21  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1127:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1138:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1146:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1185:13  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1209:30  error  'document' is not defined                                              no-undef\n  1248:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1257:21  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1271:21  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1272:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1274:25  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1275:25  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1299:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1311:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1327:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1485:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1486:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1487:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1507:21  error  'status' is assigned a value but never used                            @typescript-eslint/no-unused-vars\n  1636:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1659:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1660:22  error  'e' is defined but never used                                          @typescript-eslint/no-unused-vars\n  1660:25  error  Empty block statement                                                  no-empty\n  1680:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n\u2716 232 problems (232 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 0.7382562930000001,
+    "mean_s": 0.7461313242000001,
+    "stddev_s": 0.026397353022340624,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02167766799993842,
+    "rss_mb": 26.2265625,
+    "stderr": "",
+    "median_s": 0.0178892855,
+    "mean_s": 0.017983996800000002,
+    "stddev_s": 0.0009847947883804466,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0433413149999069,
+    "rss_mb": 100.62890625,
+    "stderr": "",
+    "median_s": 0.0443545085,
+    "mean_s": 0.04443837270000001,
+    "stddev_s": 0.0017934601781320835,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 386,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 54,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 6,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 6,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

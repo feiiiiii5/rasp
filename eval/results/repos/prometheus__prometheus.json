@@ -46,24 +46,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.07535867999996526,
-    "rss_mb": 36.046875,
+    "probe_s": 0.07544151399999777,
+    "rss_mb": 22.5390625,
     "stderr": "",
-    "median_s": 0.05241889000000001,
-    "mean_s": 0.0538293774,
-    "stddev_s": 0.0028804487598283945,
+    "stdout_tail": "         \u2502                ^\n\nweb/ui/mantine-ui/public/favicon.svg\n   50:1028  warn   missing final newline (fixable)  final-newline\n         \u2502  d=\"M 56.667,0.667 C 25.372,0.667 0,26.036 0,57.332 c 0,31.295 25.372,56.666 56.667,56.666 31.295,0 5\n\nweb/ui/mantine-ui/src/pages/query/HistoryCompleteStrategy.tsx\n      45:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nweb/ui/module/codemirror-promql/src/complete/hybrid.ts\n     744:8  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  // console.log(syntaxTree(state).topNode.toString());\n         \u2502     ^^^^^^^^^^^^\n     745:8  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  // console.log(`current node: ${tree.type.name}`);\n         \u2502     ^^^^^^^^^^^^\n\nweb/ui/react-app/src/pages/graph/GraphHelpers.test.ts\n     135:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     137:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     138:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     156:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     158:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     159:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     175:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     177:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     178:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     181:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     184:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     185:1  warn   trailing whitespace (fixable)  trailing-whitespace\n\nweb/ui/react-app/src/pages/graph/HistogramHelpers.ts\n      69:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('findmaxneg returning: ', buckets[buckets.length - 1][2]);\n         \u2502  ^^^^^^^^^^^^\n\n\u2717 11 errors and 145 warnings in 87 files \u00b7 142 fixable with --fix\nChecked 1,790 files in 56ms",
+    "stderr_tail": "",
+    "median_s": 0.0583793505,
+    "mean_s": 0.05816325910000001,
+    "stddev_s": 0.0012013816518237526,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.031625770000005105,
-     "rss_mb": 35.484375,
+     "probe_s": 0.021554446999999755,
+     "rss_mb": 17.1328125,
      "stderr": "",
-     "median_s": 0.027893409,
-     "mean_s": 0.027990185500000004,
-     "stddev_s": 0.0005716736034300712,
+     "stdout_tail": "         \u2502                ^\n\nweb/ui/mantine-ui/public/favicon.svg\n   50:1028  warn   missing final newline (fixable)  final-newline\n         \u2502  d=\"M 56.667,0.667 C 25.372,0.667 0,26.036 0,57.332 c 0,31.295 25.372,56.666 56.667,56.666 31.295,0 5\n\nweb/ui/mantine-ui/src/pages/query/HistoryCompleteStrategy.tsx\n      45:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nweb/ui/module/codemirror-promql/src/complete/hybrid.ts\n     744:8  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  // console.log(syntaxTree(state).topNode.toString());\n         \u2502     ^^^^^^^^^^^^\n     745:8  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  // console.log(`current node: ${tree.type.name}`);\n         \u2502     ^^^^^^^^^^^^\n\nweb/ui/react-app/src/pages/graph/GraphHelpers.test.ts\n     135:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     137:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     138:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     156:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     158:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     159:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     175:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     177:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     178:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     181:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     184:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     185:1  warn   trailing whitespace (fixable)  trailing-whitespace\n\nweb/ui/react-app/src/pages/graph/HistogramHelpers.ts\n      69:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('findmaxneg returning: ', buckets[buckets.length - 1][2]);\n         \u2502  ^^^^^^^^^^^^\n\n\u2717 11 errors and 145 warnings in 87 files \u00b7 142 fixable with --fix\nChecked 1,790 files in 14ms",
+     "stderr_tail": "",
+     "median_s": 0.0182538255,
+     "mean_s": 0.0182242084,
+     "stddev_s": 0.001553710026437738,
      "runs": 10,
-     "prime_s": 0.07421524900001941
+     "prime_s": 0.07560301999999552
     }
    }
   },
@@ -71,78 +75,98 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 2.436665270999981,
-    "rss_mb": 179.6796875,
+    "probe_s": 2.3068243310000014,
+    "rss_mb": 166.7265625,
     "stderr": "",
+    "stdout_tail": "would reformat web/ui/mantine-ui/src/promql/utils.test.ts  +10 -10\nwould reformat web/ui/mantine-ui/src/promql/utils.ts  +2 -2\nwould reformat web/ui/mantine-ui/src/state/initializeFromLocalStorage.ts  +1 -1\nwould reformat web/ui/mantine-ui/src/state/localStorageMiddleware.ts  +2 -2\nwould reformat web/ui/mantine-ui/src/state/queryPageSlice.ts  +6 -6\nwould reformat web/ui/mantine-ui/src/state/serviceDiscoveryPageSlice.ts  +1 -1\nwould reformat web/ui/mantine-ui/src/state/settingsSlice.ts  +10 -10\nwould reformat web/ui/mantine-ui/src/state/targetsPageSlice.ts  +1 -1\nwould reformat web/ui/mantine-ui/src/state/useNotifications.ts  +3 -2\nwould reformat web/ui/mantine-ui/vite.config.ts  +2 -2\nwould reformat web/ui/module/codemirror-promql/README.md  +47 -47\nwould reformat web/ui/module/codemirror-promql/eslint.config.mjs  +24 -31\nwould reformat web/ui/module/codemirror-promql/jest.config.cjs  +15 -17\nwould reformat web/ui/module/codemirror-promql/setupJest.cjs  +1 -1\nwould reformat web/ui/module/codemirror-promql/src/test/label_env_values.json  +1 -6\nwould reformat web/ui/module/codemirror-promql/src/test/labels.json  +1 -7\nwould reformat web/ui/module/codemirror-promql/tsconfig.json  +2 -7\nwould reformat web/ui/module/lezer-promql/README.md  +1 -1\nwould reformat web/ui/module/lezer-promql/build.sh  +1 -1\nwould reformat web/ui/module/lezer-promql/generate-types.sh  +2 -2\nwould reformat web/ui/module/lezer-promql/jest.config.cjs  +7 -7\nwould reformat web/ui/module/lezer-promql/rollup.config.js  +17 -14\nwould reformat web/ui/module/lezer-promql/src/highlight.js  +24 -20\nwould reformat web/ui/module/lezer-promql/src/tokens.js  +14 -3\nwould reformat web/ui/module/lezer-promql/test/promql.test.js  +162 -99\nwould reformat web/ui/pnpm-workspace.yaml  +7 -7\nwould reformat web/ui/react-app/public/index.html  +6 -9\nwould reformat web/ui/react-app/src/components/withStatusIndicator.tsx  +2 -1\nwould reformat web/ui/react-app/src/pages/targets/ScrapePoolPanel.module.css  +4 -2\nwould reformat web/ui/react-app/src/setupProxy.js  +1 -1\nwould reformat web/ui/react-app/src/themes/_shared.scss  +3 -1\nwould reformat web/ui/react-app/src/themes/app.scss  +3 -1\nwould reformat web/ui/react-app/tsconfig.json  +2 -10\nfailed discovery/moby/testdata/dockeripv6/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed discovery/moby/testdata/dockerprom/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed discovery/moby/testdata/swarmprom-plugin/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed discovery/moby/testdata/swarmprom/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed tsdb/testdata/20kseries.json  Expected `,` or `)` but found `{` at 2:1\n\u2717 272 files need formatting, 5 files could not be formatted\nScanned 1,627 files in 2.26s",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 1.601313303999973,
-     "rss_mb": 88.16796875,
+     "probe_s": 1.3696623200000033,
+     "rss_mb": 73.46875,
      "stderr": "",
+     "stdout_tail": "would reformat web/ui/mantine-ui/src/promql/utils.test.ts  +10 -10\nwould reformat web/ui/mantine-ui/src/promql/utils.ts  +2 -2\nwould reformat web/ui/mantine-ui/src/state/initializeFromLocalStorage.ts  +1 -1\nwould reformat web/ui/mantine-ui/src/state/localStorageMiddleware.ts  +2 -2\nwould reformat web/ui/mantine-ui/src/state/queryPageSlice.ts  +6 -6\nwould reformat web/ui/mantine-ui/src/state/serviceDiscoveryPageSlice.ts  +1 -1\nwould reformat web/ui/mantine-ui/src/state/settingsSlice.ts  +10 -10\nwould reformat web/ui/mantine-ui/src/state/targetsPageSlice.ts  +1 -1\nwould reformat web/ui/mantine-ui/src/state/useNotifications.ts  +3 -2\nwould reformat web/ui/mantine-ui/vite.config.ts  +2 -2\nwould reformat web/ui/module/codemirror-promql/README.md  +47 -47\nwould reformat web/ui/module/codemirror-promql/eslint.config.mjs  +24 -31\nwould reformat web/ui/module/codemirror-promql/jest.config.cjs  +15 -17\nwould reformat web/ui/module/codemirror-promql/setupJest.cjs  +1 -1\nwould reformat web/ui/module/codemirror-promql/src/test/label_env_values.json  +1 -6\nwould reformat web/ui/module/codemirror-promql/src/test/labels.json  +1 -7\nwould reformat web/ui/module/codemirror-promql/tsconfig.json  +2 -7\nwould reformat web/ui/module/lezer-promql/README.md  +1 -1\nwould reformat web/ui/module/lezer-promql/build.sh  +1 -1\nwould reformat web/ui/module/lezer-promql/generate-types.sh  +2 -2\nwould reformat web/ui/module/lezer-promql/jest.config.cjs  +7 -7\nwould reformat web/ui/module/lezer-promql/rollup.config.js  +17 -14\nwould reformat web/ui/module/lezer-promql/src/highlight.js  +24 -20\nwould reformat web/ui/module/lezer-promql/src/tokens.js  +14 -3\nwould reformat web/ui/module/lezer-promql/test/promql.test.js  +162 -99\nwould reformat web/ui/pnpm-workspace.yaml  +7 -7\nwould reformat web/ui/react-app/public/index.html  +6 -9\nwould reformat web/ui/react-app/src/components/withStatusIndicator.tsx  +2 -1\nwould reformat web/ui/react-app/src/pages/targets/ScrapePoolPanel.module.css  +4 -2\nwould reformat web/ui/react-app/src/setupProxy.js  +1 -1\nwould reformat web/ui/react-app/src/themes/_shared.scss  +3 -1\nwould reformat web/ui/react-app/src/themes/app.scss  +3 -1\nwould reformat web/ui/react-app/tsconfig.json  +2 -10\nfailed discovery/moby/testdata/dockeripv6/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed discovery/moby/testdata/dockerprom/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed discovery/moby/testdata/swarmprom-plugin/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed discovery/moby/testdata/swarmprom/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed tsdb/testdata/20kseries.json  Expected `,` or `)` but found `{` at 2:1\n\u2717 272 files need formatting, 5 files could not be formatted\nScanned 1,627 files in 1.23s",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 1.643081861999974
+     "prime_s": 1.5395784910000003
     }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 12.796744476000015,
-    "rss_mb": 792.6015625,
+    "probe_s": 11.885065123000004,
+    "rss_mb": 783.73046875,
     "stderr": "c/vendor/flot/jquery.flot.heatmap.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/src/vendor/flot/jquery.flot.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/src/vendor/flot/jquery.flot.selection.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/src/vendor/flot/jquery.flot.stack.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/src/vendor/flot/jquery.flot.time.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/tsconfig.json\n[\u001b[33mwarn\u001b[39m] web/ui/README.md\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 6 files.",
+    "stderr_tail": "[warn] web/ui/mantine-ui/src/promql/serializeAndFormat.test.ts\n[warn] web/ui/mantine-ui/src/promql/utils.test.ts\n[warn] web/ui/mantine-ui/src/promql/utils.ts\n[warn] web/ui/mantine-ui/src/state/initializeFromLocalStorage.ts\n[warn] web/ui/mantine-ui/src/state/localStorageMiddleware.ts\n[warn] web/ui/mantine-ui/src/state/queryPageSlice.ts\n[warn] web/ui/mantine-ui/src/state/serviceDiscoveryPageSlice.ts\n[warn] web/ui/mantine-ui/src/state/settingsSlice.ts\n[warn] web/ui/mantine-ui/src/state/targetsPageSlice.ts\n[warn] web/ui/mantine-ui/src/state/useNotifications.ts\n[warn] web/ui/mantine-ui/vite.config.ts\n[warn] web/ui/module/codemirror-promql/eslint.config.mjs\n[warn] web/ui/module/codemirror-promql/jest.config.cjs\n[warn] web/ui/module/codemirror-promql/README.md\n[warn] web/ui/module/codemirror-promql/setupJest.cjs\n[warn] web/ui/module/codemirror-promql/src/test/label_env_values.json\n[warn] web/ui/module/codemirror-promql/src/test/labels.json\n[warn] web/ui/module/codemirror-promql/tsconfig.json\n[warn] web/ui/module/lezer-promql/jest.config.cjs\n[warn] web/ui/module/lezer-promql/README.md\n[warn] web/ui/module/lezer-promql/rollup.config.js\n[warn] web/ui/module/lezer-promql/src/highlight.js\n[warn] web/ui/module/lezer-promql/src/tokens.js\n[warn] web/ui/module/lezer-promql/test/promql.test.js\n[warn] web/ui/pnpm-lock.yaml\n[warn] web/ui/pnpm-workspace.yaml\n[warn] web/ui/react-app/pnpm-lock.yaml\n[warn] web/ui/react-app/public/index.html\n[warn] web/ui/react-app/src/pages/targets/ScrapePoolPanel.module.css\n[warn] web/ui/react-app/src/setupProxy.js\n[warn] web/ui/react-app/src/themes/_shared.scss\n[warn] web/ui/react-app/src/themes/app.scss\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.crosshair.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.heatmap.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.selection.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.stack.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.time.js\n[warn] web/ui/react-app/tsconfig.json\n[warn] web/ui/README.md",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.3792048290000025,
-    "rss_mb": 106.70703125,
-    "stderr": "\u00b7false\n    15 15 \u2502   }\n    16 16 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 483.\nChecked 816 files in 265ms. No fixes applied.\nFound 497 errors.\nFound 2 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.28496712700000004,
-    "mean_s": 0.29704167410000004,
-    "stddev_s": 0.026631287414581588,
+    "probe_s": 0.24080234500000586,
+    "rss_mb": 97.9609375,
+    "stderr": "\u00b7false\n    15 15 \u2502   }\n    16 16 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 483.\nChecked 816 files in 150ms. No fixes applied.\nFound 497 errors.\nFound 2 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "     2    \u2502 - \u00b7\u00b7\"version\":\u00b71,\n     3    \u2502 - \u00b7\u00b7\"dependencies\":\u00b7[\n     4    \u2502 - \u00b7\u00b7\u00b7\u00b7{\n     5    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"source\":\u00b7{\n     6    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"git\":\u00b7{\n     7    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"remote\":\u00b7\"https://github.com/grafana/grafonnet.git\",\n     8    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"subdir\":\u00b7\"gen/grafonnet-latest\"\n     9    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7}\n    10    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7},\n    11    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"version\":\u00b7\"main\"\n    12    \u2502 - \u00b7\u00b7\u00b7\u00b7}\n    13    \u2502 - \u00b7\u00b7],\n    14    \u2502 - \u00b7\u00b7\"legacyImports\":\u00b7false\n        2 \u2502 + \u2192 \"version\":\u00b71,\n        3 \u2502 + \u2192 \"dependencies\":\u00b7[\n        4 \u2502 + \u2192 \u2192 {\n        5 \u2502 + \u2192 \u2192 \u2192 \"source\":\u00b7{\n        6 \u2502 + \u2192 \u2192 \u2192 \u2192 \"git\":\u00b7{\n        7 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \"remote\":\u00b7\"https://github.com/grafana/grafonnet.git\",\n        8 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \"subdir\":\u00b7\"gen/grafonnet-latest\"\n        9 \u2502 + \u2192 \u2192 \u2192 \u2192 }\n       10 \u2502 + \u2192 \u2192 \u2192 },\n       11 \u2502 + \u2192 \u2192 \u2192 \"version\":\u00b7\"main\"\n       12 \u2502 + \u2192 \u2192 }\n       13 \u2502 + \u2192 ],\n       14 \u2502 + \u2192 \"legacyImports\":\u00b7false\n    15 15 \u2502   }\n    16 16 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 483.\nChecked 816 files in 150ms. No fixes applied.\nFound 497 errors.\nFound 2 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.225432356,
+    "mean_s": 0.22590454120000003,
+    "stddev_s": 0.009306354909360326,
     "runs": 10
    }
   },
   "lint": {
    "rasp": {
-    "exit": 2,
-    "status": "error",
-    "probe_s": 380.558011057,
-    "rss_mb": 3048.0625,
-    "stderr": "go: downloading github.com/emicklei/go-restful/v3 v3.13.0\ngo: downloading github.com/hashicorp/go-immutable-radix v1.3.1\ngo: downloading github.com/mitchellh/copystructure v1.2.0\ngo: downloading github.com/hashicorp/go-version v1.9.0\ngo: downloading github.com/mitchellh/reflectwalk v1.0.2\ngo: downloading github.com/hashicorp/golang-lru v1.0.2\ngo: downloading github.com/jmespath/go-jmespath v0.4.0\n",
-    "median_s": null,
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 12.132361220000007,
+    "rss_mb": 138.91015625,
+    "stderr": "warning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/prometheus__prometheus: cmd/prometheus/main.go:41:2: github.com/prometheus/compliance@v0.0.0-20261029144141-6ae8d35df52c: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online\n",
+    "stdout_tail": "     46:22  error  Argument mixes string and array. Use * or separate argument.  shellcheck/SC2145\n         \u2502  echo \"${org_repo}: $@\" 1>&2\n         \u2502                     ^^\n    143:51  warn   See if you can use ${variable//search/replace} instead.  shellcheck/SC2001\n         \u2502  repo_log_red \"push to ${safe_url} failed: $(echo \"${push_output}\" | sed \"s|${GITHUB_TOKEN}|***|g\")\"\n         \u2502                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nweb/ui/build_ui.sh\n     20:10  error  Declare and assign separately to avoid masking return values.  shellcheck/SC2155\n         \u2502  export npm_config_cache=$(mktemp -d)\n         \u2502         ^^^^^^^^^^^^^^^^\n\n\u2717 52 errors and 14 warnings in 21 files \u00b7 3 fixable with --fix\n\u2717 incomplete: go vet could not run\nChecked 901 files in 12.04s\n::warning file=web/ui/react-app/src/hooks/useFetch.ts,line=95,endLine=95,col=18,endColumn=23,title=eslint(no-unused-vars)::web/ui/react-app/src/hooks/useFetch.ts:95:18: Catch parameter 'error' is caught but never used.\n::warning file=web/ui/react-app/src/pages/graph/SeriesName.tsx,line=1,endLine=1,col=21,endColumn=31,title=eslint(no-unused-vars)::web/ui/react-app/src/pages/graph/SeriesName.tsx:1:21: Identifier 'useContext' is imported but never used.\n::warning file=web/ui/react-app/src/pages/targets/EndpointLink.tsx,line=15,endLine=15,col=12,endColumn=15,title=eslint(no-unused-vars)::web/ui/react-app/src/pages/targets/EndpointLink.tsx:15:12: Catch parameter 'err' is caught but never used.\n::warning file=web/ui/module/lezer-promql/rollup.config.js,line=13,endLine=13,col=30,endColumn=32,title=eslint(no-useless-escape)::web/ui/module/lezer-promql/rollup.config.js:13:30: Unnecessary escape character '/'\n::warning file=web/ui/module/lezer-promql/test/promql.test.js,line=10,endLine=10,col=10,endColumn=23,title=unicorn(prefer-string-starts-ends-with)::web/ui/module/lezer-promql/test/promql.test.js:10:10: Prefer String#endsWith over a regex with a dollar sign.\n::warning file=web/ui/react-app/src/vendor/flot/jquery.flot.heatmap.js,line=180,endLine=180,col=12,endColumn=28,title=unicorn(no-new-array)::web/ui/react-app/src/vendor/flot/jquery.flot.heatmap.js:180:12: Do not use `new Array(singleArgument)`.\n::warning file=web/ui/module/lezer-promql/src/tokens.js,line=112,endLine=112,col=45,endColumn=50,title=eslint(no-unused-vars)::web/ui/module/lezer-promql/src/tokens.js:112:45: Parameter 'stack' is declared but never used. Unused parameters should start with a '_'.\n::warning file=web/ui/module/lezer-promql/src/tokens.js,line=113,endLine=113,col=10,endColumn=14,title=eslint(no-control-regex)::web/ui/module/lezer-promql/src/tokens.js:113:10: Unexpected control character\n::warning file=web/ui/module/lezer-promql/src/tokens.js,line=154,endLine=154,col=10,endColumn=14,title=eslint(no-control-regex)::web/ui/module/lezer-promql/src/tokens.js:154:10: Unexpected control character\n::warning file=web/ui/react-app/src/contexts/ThemeContext.tsx,line=17,endLine=17,col=14,endColumn=15,title=eslint(no-unused-vars)::web/ui/react-app/src/contexts/ThemeContext.tsx:17:14: Parameter 's' is declared but never used. Unused parameters should start with a '_'.\n::warning file=web/ui/react-app/src/contexts/ToastContext.tsx,line=3,endLine=3,col=43,endColumn=46,title=eslint(no-unused-vars)::web/ui/react-app/src/contexts/ToastContext.tsx:3:43: Parameter 'msg' is declared but never used. Unused parameters should start with a '_'.\n::warning file=web/ui/react-app/src/pages/graph/ExpressionInput.tsx,line=171,endLine=171,col=23,endColumn=24,title=eslint(no-unused-vars)::web/ui/react-app/src/pages/graph/ExpressionInput.tsx:171:23: Parameter 'v' is declared but never used. Unused parameters should start with a '_'.\n::warning file=web/ui/react-app/src/pages/graph/HistogramChart.tsx,line=181,endLine=181,col=3,endColumn=17,title=eslint(no-unused-vars)::web/ui/react-app/src/pages/graph/HistogramChart.tsx:181:3: Parameter 'xWidthPositive' is declared but never used. Unused parameters should start with a '_'.\n::warning file=web/ui/module/codemirror-promql/src/parser/path-finder.ts,line=25,endLine=25,col=3,endColumn=15,title=eslint(no-unreachable)::web/ui/module/codemirror-promql/src/parser/path-finder.ts:25:3: Unreachable code.\n::warning file=web/ui/react-app/src/pages/graph/DataTable.tsx,line=204,endLine=204,col=79,endColumn=80,title=eslint(no-unused-vars)::web/ui/react-app/src/pages/graph/DataTable.tsx:204:79: Parameter '_' is declared but never used.\n::warning file=web/ui/react-app/src/pages/graph/Graph.tsx,line=154,endLine=154,col=35,endColumn=61,title=unicorn(no-new-array)::web/ui/react-app/src/pages/graph/Graph.tsx:154:35: Do not use `new Array(singleArgument)`.\n::warning file=web/ui/mantine-ui/src/pages/query/HistogramHelpers.ts,line=148,endLine=148,col=3,endColumn=4,title=eslint(no-unused-vars)::web/ui/mantine-ui/src/pages/query/HistogramHelpers.ts:148:3: Parameter '_' is declared but never used.\n::warning file=web/ui/react-app/src/pages/graph/PanelList.tsx,line=43,endLine=43,col=5,endColumn=34,title=eslint(no-unused-expressions)::web/ui/react-app/src/pages/graph/PanelList.tsx:43:5: Expected expression to be used\n::warning file=web/ui/mantine-ui/src/components/CustomInfiniteScroll.test.tsx,line=47,endLine=47,col=27,endColumn=30,title=unicorn(no-useless-spread)::web/ui/mantine-ui/src/components/CustomInfiniteScroll.test.tsx:47:27: Using a spread operator here creates a new array unnecessarily.\n::warning file=web/ui/mantine-ui/src/components/NotificationsProvider.tsx,line=50,endLine=50,col=13,endColumn=16,title=unicorn(no-useless-spread)::web/ui/mantine-ui/src/components/NotificationsProvider.tsx:50:13: Using a spread operator here creates a new array unnecessarily.\n::warning file=web/ui/mantine-ui/src/components/EndpointLink.tsx,line=15,endLine=15,col=12,endColumn=13,title=eslint(no-unused-vars)::web/ui/mantine-ui/src/components/EndpointLink.tsx:15:12: Catch parameter '_' is caught but never used.\n\nFound 21 warnings and 0 errors.\nFinished in 22ms on 271 files with 96 rules using 4 threads.\n\u2717 lint incomplete: go vet could not run",
+    "stderr_tail": "warning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/prometheus__prometheus: cmd/prometheus/main.go:41:2: github.com/prometheus/compliance@v0.0.0-20261029144141-6ae8d35df52c: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go ",
+    "median_s": 12.132361220000007,
+    "mean_s": 12.132361220000007,
+    "stddev_s": null,
+    "runs": 1,
     "repeat": {
-     "exit": 2,
-     "status": "error",
-     "probe_s": 11.596909953000022,
-     "rss_mb": 969.046875,
-     "stderr": "rasp: go vet failed in $RASP_EVAL_CACHE/repos/prometheus__prometheus/documentation/examples/remote_storage: go: downloading github.com/influxdata/influxdb-client-go/v2 v2.14.0\ngo: downloading github.com/oapi-codegen/runtime v1.7.0\ngo: downloading github.com/influxdata/line-protocol v0.0.0-20200327222509-2487e7298839\ngo: downloading github.com/apapsch/go-jsonmerge/v2 v2.0.0\n",
-     "median_s": null,
-     "prime_s": 5.054113758999961
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 0.9838701239999921,
+     "rss_mb": 72.22265625,
+     "stderr": "warning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/prometheus__prometheus: cmd/prometheus/main.go:41:2: github.com/prometheus/compliance@v0.0.0-20261029144141-6ae8d35df52c: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online\n",
+     "stdout_tail": "     46:22  error  Argument mixes string and array. Use * or separate argument.  shellcheck/SC2145\n         \u2502  echo \"${org_repo}: $@\" 1>&2\n         \u2502                     ^^\n    143:51  warn   See if you can use ${variable//search/replace} instead.  shellcheck/SC2001\n         \u2502  repo_log_red \"push to ${safe_url} failed: $(echo \"${push_output}\" | sed \"s|${GITHUB_TOKEN}|***|g\")\"\n         \u2502                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nweb/ui/build_ui.sh\n     20:10  error  Declare and assign separately to avoid masking return values.  shellcheck/SC2155\n         \u2502  export npm_config_cache=$(mktemp -d)\n         \u2502         ^^^^^^^^^^^^^^^^\n\n\u2717 52 errors and 14 warnings in 21 files \u00b7 3 fixable with --fix\n\u2717 incomplete: go vet could not run\nChecked 901 files in 894ms\n::warning file=web/ui/react-app/src/vendor/flot/jquery.flot.heatmap.js,line=180,endLine=180,col=12,endColumn=28,title=unicorn(no-new-array)::web/ui/react-app/src/vendor/flot/jquery.flot.heatmap.js:180:12: Do not use `new Array(singleArgument)`.\n::warning file=web/ui/module/lezer-promql/rollup.config.js,line=13,endLine=13,col=30,endColumn=32,title=eslint(no-useless-escape)::web/ui/module/lezer-promql/rollup.config.js:13:30: Unnecessary escape character '/'\n::warning file=web/ui/module/lezer-promql/test/promql.test.js,line=10,endLine=10,col=10,endColumn=23,title=unicorn(prefer-string-starts-ends-with)::web/ui/module/lezer-promql/test/promql.test.js:10:10: Prefer String#endsWith over a regex with a dollar sign.\n::warning file=web/ui/module/lezer-promql/src/tokens.js,line=112,endLine=112,col=45,endColumn=50,title=eslint(no-unused-vars)::web/ui/module/lezer-promql/src/tokens.js:112:45: Parameter 'stack' is declared but never used. Unused parameters should start with a '_'.\n::warning file=web/ui/module/lezer-promql/src/tokens.js,line=113,endLine=113,col=10,endColumn=14,title=eslint(no-control-regex)::web/ui/module/lezer-promql/src/tokens.js:113:10: Unexpected control character\n::warning file=web/ui/module/lezer-promql/src/tokens.js,line=154,endLine=154,col=10,endColumn=14,title=eslint(no-control-regex)::web/ui/module/lezer-promql/src/tokens.js:154:10: Unexpected control character\n::warning file=web/ui/react-app/src/hooks/useFetch.ts,line=95,endLine=95,col=18,endColumn=23,title=eslint(no-unused-vars)::web/ui/react-app/src/hooks/useFetch.ts:95:18: Catch parameter 'error' is caught but never used.\n::warning file=web/ui/mantine-ui/src/components/EndpointLink.tsx,line=15,endLine=15,col=12,endColumn=13,title=eslint(no-unused-vars)::web/ui/mantine-ui/src/components/EndpointLink.tsx:15:12: Catch parameter '_' is caught but never used.\n::warning file=web/ui/mantine-ui/src/components/CustomInfiniteScroll.test.tsx,line=47,endLine=47,col=27,endColumn=30,title=unicorn(no-useless-spread)::web/ui/mantine-ui/src/components/CustomInfiniteScroll.test.tsx:47:27: Using a spread operator here creates a new array unnecessarily.\n::warning file=web/ui/mantine-ui/src/pages/query/HistogramHelpers.ts,line=148,endLine=148,col=3,endColumn=4,title=eslint(no-unused-vars)::web/ui/mantine-ui/src/pages/query/HistogramHelpers.ts:148:3: Parameter '_' is declared but never used.\n::warning file=web/ui/react-app/src/contexts/ThemeContext.tsx,line=17,endLine=17,col=14,endColumn=15,title=eslint(no-unused-vars)::web/ui/react-app/src/contexts/ThemeContext.tsx:17:14: Parameter 's' is declared but never used. Unused parameters should start with a '_'.\n::warning file=web/ui/react-app/src/contexts/ToastContext.tsx,line=3,endLine=3,col=43,endColumn=46,title=eslint(no-unused-vars)::web/ui/react-app/src/contexts/ToastContext.tsx:3:43: Parameter 'msg' is declared but never used. Unused parameters should start with a '_'.\n::warning file=web/ui/react-app/src/pages/graph/ExpressionInput.tsx,line=171,endLine=171,col=23,endColumn=24,title=eslint(no-unused-vars)::web/ui/react-app/src/pages/graph/ExpressionInput.tsx:171:23: Parameter 'v' is declared but never used. Unused parameters should start with a '_'.\n::warning file=web/ui/module/codemirror-promql/src/parser/path-finder.ts,line=25,endLine=25,col=3,endColumn=15,title=eslint(no-unreachable)::web/ui/module/codemirror-promql/src/parser/path-finder.ts:25:3: Unreachable code.\n::warning file=web/ui/react-app/src/pages/graph/HistogramChart.tsx,line=181,endLine=181,col=3,endColumn=17,title=eslint(no-unused-vars)::web/ui/react-app/src/pages/graph/HistogramChart.tsx:181:3: Parameter 'xWidthPositive' is declared but never used. Unused parameters should start with a '_'.\n::warning file=web/ui/react-app/src/pages/graph/DataTable.tsx,line=204,endLine=204,col=79,endColumn=80,title=eslint(no-unused-vars)::web/ui/react-app/src/pages/graph/DataTable.tsx:204:79: Parameter '_' is declared but never used.\n::warning file=web/ui/react-app/src/pages/graph/Graph.tsx,line=154,endLine=154,col=35,endColumn=61,title=unicorn(no-new-array)::web/ui/react-app/src/pages/graph/Graph.tsx:154:35: Do not use `new Array(singleArgument)`.\n::warning file=web/ui/react-app/src/pages/graph/SeriesName.tsx,line=1,endLine=1,col=21,endColumn=31,title=eslint(no-unused-vars)::web/ui/react-app/src/pages/graph/SeriesName.tsx:1:21: Identifier 'useContext' is imported but never used.\n::warning file=web/ui/react-app/src/pages/targets/EndpointLink.tsx,line=15,endLine=15,col=12,endColumn=15,title=eslint(no-unused-vars)::web/ui/react-app/src/pages/targets/EndpointLink.tsx:15:12: Catch parameter 'err' is caught but never used.\n::warning file=web/ui/react-app/src/pages/graph/PanelList.tsx,line=43,endLine=43,col=5,endColumn=34,title=eslint(no-unused-expressions)::web/ui/react-app/src/pages/graph/PanelList.tsx:43:5: Expected expression to be used\n::warning file=web/ui/mantine-ui/src/components/NotificationsProvider.tsx,line=50,endLine=50,col=13,endColumn=16,title=unicorn(no-useless-spread)::web/ui/mantine-ui/src/components/NotificationsProvider.tsx:50:13: Using a spread operator here creates a new array unnecessarily.\n\nFound 21 warnings and 0 errors.\nFinished in 20ms on 271 files with 96 rules using 4 threads.\n\u2717 lint incomplete: go vet could not run",
+     "stderr_tail": "warning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/prometheus__prometheus: cmd/prometheus/main.go:41:2: github.com/prometheus/compliance@v0.0.0-20261029144141-6ae8d35df52c: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go ",
+     "median_s": 0.988997996,
+     "mean_s": 1.0243110724000002,
+     "stddev_s": 0.08394899851581168,
+     "runs": 5,
+     "prime_s": 1.080757755999997
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 3.4732771709999497,
-    "rss_mb": 565.82421875,
+    "probe_s": 2.94874794399999,
+    "rss_mb": 557.42578125,
     "stderr": "",
-    "median_s": 3.216024434,
-    "mean_s": 3.2603486036,
-    "stddev_s": 0.12104475894715035,
+    "stdout_tail": "  200:7  error    Unexpected lexical declaration in case block                                                                          no-case-declarations\n  210:7  error    Unexpected lexical declaration in case block                                                                          no-case-declarations\n  218:7  error    Unexpected lexical declaration in case block                                                                          no-case-declarations\n  287:3  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/explicit-module-boundary-types')\n\n$RASP_EVAL_CACHE/repos/prometheus__prometheus/web/ui/react-app/src/utils/utils.test.ts\n  206:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/prometheus__prometheus/web/ui/react-app/test/eslint.test.cjs\n    4:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    4:16  error  'require' is not defined                 no-undef\n    5:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    5:12  error  'require' is not defined                 no-undef\n    6:27  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    6:27  error  'require' is not defined                 no-undef\n    7:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    7:12  error  'require' is not defined                 no-undef\n    8:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    8:14  error  'require' is not defined                 no-undef\n    9:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    9:18  error  'require' is not defined                 no-undef\n   10:20  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   10:20  error  'require' is not defined                 no-undef\n   11:22  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   11:22  error  'require' is not defined                 no-undef\n   12:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   12:18  error  'require' is not defined                 no-undef\n   14:26  error  '__dirname' is not defined               no-undef\n   15:27  error  'require' is not defined                 no-undef\n   89:78  error  'process' is not defined                 no-undef\n   92:39  error  'process' is not defined                 no-undef\n   93:12  error  'process' is not defined                 no-undef\n   95:12  error  'require' is not defined                 no-undef\n   99:39  error  'process' is not defined                 no-undef\n  100:12  error  'process' is not defined                 no-undef\n  212:16  error  'setImmediate' is not defined            no-undef\n\n\u2716 117 problems (113 errors, 4 warnings)\n  0 errors and 4 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 2.901765519,
+    "mean_s": 2.9043002724,
+    "stddev_s": 0.1770553604839472,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.07278877599992484,
-    "rss_mb": 122.98046875,
+    "probe_s": 0.058401899000003255,
+    "rss_mb": 122.82421875,
     "stderr": "",
-    "median_s": 0.0750265865,
-    "mean_s": 0.07536097030000001,
-    "stddev_s": 0.004524583784907565,
+    "median_s": 0.0693492475,
+    "mean_s": 0.07098027700000001,
+    "stddev_s": 0.00686882474453726,
     "runs": 10
    }
   },
@@ -150,35 +174,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.7414612939999188,
-    "rss_mb": 52.44140625,
+    "probe_s": 0.4780744830000003,
+    "rss_mb": 42.46484375,
     "stderr": "",
-    "median_s": 0.8278009190000001,
-    "mean_s": 0.835107257,
-    "stddev_s": 0.050019034387643116,
-    "runs": 5,
+    "stdout_tail": "web/ui/mantine-ui/src/pages/targets/ScrapePoolsList.tsx\n     81:14  error  `pn` should be `on` (fixable)  typos\n         \u2502  for (const pn of poolNames) {\n         \u2502             ^^\n     82:11  error  `pn` should be `on` (fixable)  typos\n         \u2502  pools[pn] = {\n         \u2502        ^^\n    179:30  error  `pn` should be `on` (fixable)  typos\n         \u2502  : allPoolNames.filter((pn) => allPools[pn].targets.length !== 0);\n         \u2502                         ^^\n    179:46  error  `pn` should be `on` (fixable)  typos\n         \u2502  : allPoolNames.filter((pn) => allPools[pn].targets.length !== 0);\n         \u2502                                         ^^\n\nweb/ui/module/codemirror-promql/src/complete/hybrid.test.ts\n    199:28  error  `ignor` should be `ignore` (fixable)  typos\n         \u2502  expr: 'metric_name / ignor',\n         \u2502                       ^^^^^\n    202:54  error  `ignor` should be `ignore` (fixable)  typos\n         \u2502  { kind: ContextKind.MetricName, metricName: 'ignor' },\n         \u2502                                               ^^^^^\n   1295:28  error  `ignor` should be `ignore` (fixable)  typos\n         \u2502  expr: 'metric_name / ignor',\n         \u2502                       ^^^^^\n\nweb/ui/module/codemirror-promql/src/complete/hybrid.ts\n    467:27  error  `ignor` should be `ignore` (fixable)  typos\n         \u2502  // 1. metric_name / ignor --> we should autocomplete the BinOpModifier + metric/function/aggregation\n         \u2502                      ^^^^^\n\nweb/ui/module/codemirror-promql/src/parser/path-finder.test.ts\n     79:28  error  `ignor` should be `ignore` (fixable)  typos\n         \u2502  expr: 'metric_name / ignor',\n         \u2502                       ^^^^^\n\nweb/ui/react-app/src/pages/graph/HistorgramHelpers.test.tsx\n       1:1  error  file name `Historgram` should be `Histogram`  typos\n\n\u2717 1,882 errors and 0 warnings in 72 files \u00b7 1721 fixable with --fix\nChecked 1,790 files in 457ms",
+    "stderr_tail": "",
+    "median_s": 0.4704804775,
+    "mean_s": 0.47562753050000006,
+    "stddev_s": 0.01120804377866103,
+    "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.05837971300002209,
-     "rss_mb": 38.984375,
+     "probe_s": 0.049003292999998393,
+     "rss_mb": 24.8203125,
      "stderr": "",
-     "median_s": 0.052995731500000004,
-     "mean_s": 0.0529831686,
-     "stddev_s": 0.000477270289348639,
+     "stdout_tail": "web/ui/mantine-ui/src/pages/targets/ScrapePoolsList.tsx\n     81:14  error  `pn` should be `on` (fixable)  typos\n         \u2502  for (const pn of poolNames) {\n         \u2502             ^^\n     82:11  error  `pn` should be `on` (fixable)  typos\n         \u2502  pools[pn] = {\n         \u2502        ^^\n    179:30  error  `pn` should be `on` (fixable)  typos\n         \u2502  : allPoolNames.filter((pn) => allPools[pn].targets.length !== 0);\n         \u2502                         ^^\n    179:46  error  `pn` should be `on` (fixable)  typos\n         \u2502  : allPoolNames.filter((pn) => allPools[pn].targets.length !== 0);\n         \u2502                                         ^^\n\nweb/ui/module/codemirror-promql/src/complete/hybrid.test.ts\n    199:28  error  `ignor` should be `ignore` (fixable)  typos\n         \u2502  expr: 'metric_name / ignor',\n         \u2502                       ^^^^^\n    202:54  error  `ignor` should be `ignore` (fixable)  typos\n         \u2502  { kind: ContextKind.MetricName, metricName: 'ignor' },\n         \u2502                                               ^^^^^\n   1295:28  error  `ignor` should be `ignore` (fixable)  typos\n         \u2502  expr: 'metric_name / ignor',\n         \u2502                       ^^^^^\n\nweb/ui/module/codemirror-promql/src/complete/hybrid.ts\n    467:27  error  `ignor` should be `ignore` (fixable)  typos\n         \u2502  // 1. metric_name / ignor --> we should autocomplete the BinOpModifier + metric/function/aggregation\n         \u2502                      ^^^^^\n\nweb/ui/module/codemirror-promql/src/parser/path-finder.test.ts\n     79:28  error  `ignor` should be `ignore` (fixable)  typos\n         \u2502  expr: 'metric_name / ignor',\n         \u2502                       ^^^^^\n\nweb/ui/react-app/src/pages/graph/HistorgramHelpers.test.tsx\n       1:1  error  file name `Historgram` should be `Histogram`  typos\n\n\u2717 1,882 errors and 0 warnings in 72 files \u00b7 1721 fixable with --fix\nChecked 1,790 files in 30ms",
+     "stderr_tail": "",
+     "median_s": 0.043280030500000004,
+     "mean_s": 0.0431337814,
+     "stddev_s": 0.001695415724170735,
      "runs": 10,
-     "prime_s": 0.7516652920000979
+     "prime_s": 0.5134142069999967
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.7826807709999457,
-    "rss_mb": 30.71875,
+    "probe_s": 0.5676792710000029,
+    "rss_mb": 30.7265625,
     "stderr": "",
-    "median_s": 0.7780049520000001,
-    "mean_s": 0.7812300136,
-    "stddev_s": 0.017320895280304484,
+    "stdout_tail": "error: `Lables` should be `Labels`\n    \u256d\u25b8 ./rules/manager.go:663:15\n    \u2502\n663 \u2502         maps0.Copy(mLables, m)\n    \u2570\u2574                    \u2501\u2501\u2501\u2501\u2501\u2501\nerror: `Lables` should be `Labels`\n    \u256d\u25b8 ./rules/manager.go:666:25\n    \u2502\n666 \u2502     return labels.FromMap(mLables)\n    \u2570\u2574                           \u2501\u2501\u2501\u2501\u2501\u2501\nerror: `byt` should be `byte`\n    \u256d\u25b8 ./rules/recording.go:332:2\n    \u2502\n332 \u2502     byt, err := yaml.Marshal(r)\n    \u2570\u2574    \u2501\u2501\u2501\nerror: `byt` should be `byte`\n    \u256d\u25b8 ./rules/recording.go:337:16\n    \u2502\n337 \u2502     return string(byt)\n    \u2570\u2574                  \u2501\u2501\u2501\nerror: `Ded` should be `Dead`\n    \u256d\u25b8 ./rules/group.go:187:69\n    \u2502\n187 \u2502 // matchesMatcherSets ensures all matches in each matcher set are ANDed and the set of those is ORed.\n    \u2570\u2574                                                                    \u2501\u2501\u2501\nerror: `byt` should be `byte`\n    \u256d\u25b8 ./rules/alerting.go:665:2\n    \u2502\n665 \u2502     byt, err := yaml.Marshal(ar)\n    \u2570\u2574    \u2501\u2501\u2501\nerror: `byt` should be `byte`\n    \u256d\u25b8 ./rules/alerting.go:670:16\n    \u2502\n670 \u2502     return string(byt)\n    \u2570\u2574                  \u2501\u2501\u2501\nerror: `sudu` should be `sudo`\n      \u256d\u25b8 ./tsdb/testdata/20kseries.json:11254:280\n      \u2502\n11254 \u2502 \u2026lxdqtbxq\":\"gbvufglmirrddoqfjkeqnpxwgtwtlhuvffluwtumcsi\",\"evp\":\"sudu\",\"ieh\":\"wujiilwvqbedlzejisdbspvzjgffhqaxfzom\",\"igaxksxlcgqesc\"\u2026\n      \u2570\u2574                                                                \u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.5418504150000001,
+    "mean_s": 0.539539155,
+    "stddev_s": 0.006041392997748494,
     "runs": 5
    }
   },
@@ -186,23 +216,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.024474933999954374,
-    "rss_mb": 25.44921875,
+    "probe_s": 0.019075010000008774,
+    "rss_mb": 11.98046875,
     "stderr": "",
-    "median_s": 0.020919694000000003,
-    "mean_s": 0.02078348,
-    "stddev_s": 0.0006872877502605609,
+    "median_s": 0.014788955500000001,
+    "mean_s": 0.014685805800000003,
+    "stddev_s": 0.000811782125608261,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.018143243999929837,
+    "probe_s": 0.020302756999996063,
     "rss_mb": 6.0703125,
     "stderr": "",
-    "median_s": 0.014905511500000001,
-    "mean_s": 0.0148067939,
-    "stddev_s": 0.0006325615366738727,
+    "median_s": 0.0121782155,
+    "mean_s": 0.0125477038,
+    "stddev_s": 0.0006478895648102043,
     "runs": 10
    }
   },
@@ -210,23 +240,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.018685694000055264,
-    "rss_mb": 28.69921875,
+    "probe_s": 0.011356957000003831,
+    "rss_mb": 14.23046875,
     "stderr": "",
-    "median_s": 0.014679540500000001,
-    "mean_s": 0.014815505299999998,
-    "stddev_s": 0.0005792823286170665,
+    "median_s": 0.007507316500000001,
+    "mean_s": 0.007580750800000001,
+    "stddev_s": 0.0004060134899140394,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.013519438999992417,
-    "rss_mb": 6.1953125,
+    "probe_s": 0.011378499000002762,
+    "rss_mb": 6.3203125,
     "stderr": "",
-    "median_s": 0.008215645,
-    "mean_s": 0.008254876500000001,
-    "stddev_s": 0.0004299103203271974,
+    "median_s": 0.007428461000000001,
+    "mean_s": 0.0074384549000000005,
+    "stddev_s": 0.0005654390418740407,
     "runs": 10
    }
   },
@@ -234,26 +264,140 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.09926545500002248,
-    "rss_mb": 44.69921875,
+    "probe_s": 0.0648923309999958,
+    "rss_mb": 30.78515625,
     "stderr": "",
-    "median_s": 0.1063483335,
-    "mean_s": 0.1025653385,
-    "stddev_s": 0.007552778239266488,
+    "median_s": 0.0633203645,
+    "mean_s": 0.06473638640000001,
+    "stddev_s": 0.0036987262588138886,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.1137511289999793,
-    "rss_mb": 27.71875,
+    "probe_s": 0.09210142899999596,
+    "rss_mb": 27.7578125,
     "stderr": "",
-    "median_s": 0.109454262,
-    "mean_s": 0.10983080110000001,
-    "stddev_s": 0.0033982362824702497,
+    "median_s": 0.0864842205,
+    "mean_s": 0.0864692122,
+    "stddev_s": 0.0030589265940997,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.12752211000000102,
+    "rss_mb": 76.23828125,
+    "stderr": "",
+    "stdout_tail": "would reformat web/ui/mantine-ui/src/state/queryPageSlice.ts  +6 -6\nwould reformat web/ui/mantine-ui/src/state/serviceDiscoveryPageSlice.ts  +1 -1\nwould reformat web/ui/mantine-ui/src/state/settingsSlice.ts  +10 -10\nwould reformat web/ui/mantine-ui/src/state/targetsPageSlice.ts  +1 -1\nwould reformat web/ui/mantine-ui/src/state/useNotifications.ts  +3 -2\nwould reformat web/ui/mantine-ui/vite.config.ts  +2 -2\nwould reformat web/ui/module/codemirror-promql/README.md  +47 -47\nwould reformat web/ui/module/codemirror-promql/eslint.config.mjs  +24 -31\nwould reformat web/ui/module/codemirror-promql/jest.config.cjs  +15 -17\nwould reformat web/ui/module/codemirror-promql/setupJest.cjs  +1 -1\nwould reformat web/ui/module/codemirror-promql/src/test/label_env_values.json  +1 -6\nwould reformat web/ui/module/codemirror-promql/src/test/labels.json  +1 -7\nwould reformat web/ui/module/codemirror-promql/tsconfig.json  +2 -7\nwould reformat web/ui/module/lezer-promql/README.md  +1 -1\nwould reformat web/ui/module/lezer-promql/jest.config.cjs  +7 -7\nwould reformat web/ui/module/lezer-promql/rollup.config.js  +17 -14\nwould reformat web/ui/module/lezer-promql/src/highlight.js  +24 -20\nwould reformat web/ui/module/lezer-promql/src/tokens.js  +14 -3\nwould reformat web/ui/module/lezer-promql/test/promql.test.js  +162 -99\nwould reformat web/ui/pnpm-workspace.yaml  +7 -7\nwould reformat web/ui/react-app/public/index.html  +6 -9\nwould reformat web/ui/react-app/src/components/withStatusIndicator.tsx  +2 -1\nwould reformat web/ui/react-app/src/pages/targets/ScrapePoolPanel.module.css  +4 -2\nwould reformat web/ui/react-app/src/setupProxy.js  +1 -1\nwould reformat web/ui/react-app/src/themes/_shared.scss  +3 -1\nwould reformat web/ui/react-app/src/themes/app.scss  +3 -1\nwould reformat web/ui/react-app/src/vendor/flot/jquery.flot.crosshair.js  +4 -4\nwould reformat web/ui/react-app/src/vendor/flot/jquery.flot.heatmap.js  +31 -31\nwould reformat web/ui/react-app/src/vendor/flot/jquery.flot.js  +72 -90\nwould reformat web/ui/react-app/src/vendor/flot/jquery.flot.selection.js  +10 -10\nwould reformat web/ui/react-app/src/vendor/flot/jquery.flot.stack.js  +1 -1\nwould reformat web/ui/react-app/src/vendor/flot/jquery.flot.time.js  +17 -9\nwould reformat web/ui/react-app/tsconfig.json  +2 -10\nfailed discovery/moby/testdata/dockeripv6/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed discovery/moby/testdata/dockerprom/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed discovery/moby/testdata/swarmprom-plugin/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed discovery/moby/testdata/swarmprom/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed tsdb/testdata/20kseries.json  Expected `,` or `)` but found `{` at 2:1\n\u2717 253 files need formatting, 5 files could not be formatted\nScanned 820 files in 83ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 11.088360214000005,
+    "rss_mb": 728.53515625,
+    "stderr": "[33mwarn\u001b[39m] web/ui/react-app/src/vendor/flot/jquery.flot.heatmap.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/src/vendor/flot/jquery.flot.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/src/vendor/flot/jquery.flot.selection.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/src/vendor/flot/jquery.flot.stack.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/src/vendor/flot/jquery.flot.time.js\n[\u001b[33mwarn\u001b[39m] web/ui/react-app/tsconfig.json\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 6 files.",
+    "stderr_tail": "[warn] web/ui/mantine-ui/src/promql/serialize.ts\n[warn] web/ui/mantine-ui/src/promql/serializeAndFormat.test.ts\n[warn] web/ui/mantine-ui/src/promql/utils.test.ts\n[warn] web/ui/mantine-ui/src/promql/utils.ts\n[warn] web/ui/mantine-ui/src/state/initializeFromLocalStorage.ts\n[warn] web/ui/mantine-ui/src/state/localStorageMiddleware.ts\n[warn] web/ui/mantine-ui/src/state/queryPageSlice.ts\n[warn] web/ui/mantine-ui/src/state/serviceDiscoveryPageSlice.ts\n[warn] web/ui/mantine-ui/src/state/settingsSlice.ts\n[warn] web/ui/mantine-ui/src/state/targetsPageSlice.ts\n[warn] web/ui/mantine-ui/src/state/useNotifications.ts\n[warn] web/ui/mantine-ui/vite.config.ts\n[warn] web/ui/module/codemirror-promql/README.md\n[warn] web/ui/module/codemirror-promql/eslint.config.mjs\n[warn] web/ui/module/codemirror-promql/jest.config.cjs\n[warn] web/ui/module/codemirror-promql/setupJest.cjs\n[warn] web/ui/module/codemirror-promql/src/test/label_env_values.json\n[warn] web/ui/module/codemirror-promql/src/test/labels.json\n[warn] web/ui/module/codemirror-promql/tsconfig.json\n[warn] web/ui/module/lezer-promql/README.md\n[warn] web/ui/module/lezer-promql/jest.config.cjs\n[warn] web/ui/module/lezer-promql/rollup.config.js\n[warn] web/ui/module/lezer-promql/src/highlight.js\n[warn] web/ui/module/lezer-promql/src/tokens.js\n[warn] web/ui/module/lezer-promql/test/promql.test.js\n[warn] web/ui/pnpm-lock.yaml\n[warn] web/ui/pnpm-workspace.yaml\n[warn] web/ui/react-app/pnpm-lock.yaml\n[warn] web/ui/react-app/public/index.html\n[warn] web/ui/react-app/src/pages/targets/ScrapePoolPanel.module.css\n[warn] web/ui/react-app/src/setupProxy.js\n[warn] web/ui/react-app/src/themes/_shared.scss\n[warn] web/ui/react-app/src/themes/app.scss\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.crosshair.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.heatmap.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.selection.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.stack.js\n[warn] web/ui/react-app/src/vendor/flot/jquery.flot.time.js\n[warn] web/ui/react-app/tsconfig.json",
+    "median_s": null
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.12139451499999154,
+    "rss_mb": 75.30078125,
+    "stderr": "",
+    "stdout_tail": "would reformat web/ui/mantine-ui/src/state/localStorageMiddleware.ts  +2 -2\nwould reformat web/ui/mantine-ui/src/state/queryPageSlice.ts  +6 -6\nwould reformat web/ui/mantine-ui/src/state/serviceDiscoveryPageSlice.ts  +1 -1\nwould reformat web/ui/mantine-ui/src/state/settingsSlice.ts  +10 -10\nwould reformat web/ui/mantine-ui/src/state/targetsPageSlice.ts  +1 -1\nwould reformat web/ui/mantine-ui/src/state/useNotifications.ts  +3 -2\nwould reformat web/ui/mantine-ui/vite.config.ts  +2 -2\nwould reformat web/ui/module/codemirror-promql/README.md  +47 -47\nwould reformat web/ui/module/codemirror-promql/eslint.config.mjs  +24 -31\nwould reformat web/ui/module/codemirror-promql/jest.config.cjs  +15 -17\nwould reformat web/ui/module/codemirror-promql/setupJest.cjs  +1 -1\nwould reformat web/ui/module/codemirror-promql/src/test/label_env_values.json  +1 -6\nwould reformat web/ui/module/codemirror-promql/src/test/labels.json  +1 -7\nwould reformat web/ui/module/codemirror-promql/tsconfig.json  +2 -7\nwould reformat web/ui/module/lezer-promql/README.md  +1 -1\nwould reformat web/ui/module/lezer-promql/jest.config.cjs  +7 -7\nwould reformat web/ui/module/lezer-promql/rollup.config.js  +17 -14\nwould reformat web/ui/module/lezer-promql/src/highlight.js  +24 -20\nwould reformat web/ui/module/lezer-promql/src/tokens.js  +14 -3\nwould reformat web/ui/module/lezer-promql/test/promql.test.js  +162 -99\nwould reformat web/ui/pnpm-workspace.yaml  +7 -7\nwould reformat web/ui/react-app/src/components/withStatusIndicator.tsx  +2 -1\nwould reformat web/ui/react-app/src/pages/targets/ScrapePoolPanel.module.css  +4 -2\nwould reformat web/ui/react-app/src/setupProxy.js  +1 -1\nwould reformat web/ui/react-app/src/themes/_shared.scss  +3 -1\nwould reformat web/ui/react-app/src/themes/app.scss  +3 -1\nwould reformat web/ui/react-app/src/vendor/flot/jquery.flot.crosshair.js  +4 -4\nwould reformat web/ui/react-app/src/vendor/flot/jquery.flot.heatmap.js  +31 -31\nwould reformat web/ui/react-app/src/vendor/flot/jquery.flot.js  +72 -90\nwould reformat web/ui/react-app/src/vendor/flot/jquery.flot.selection.js  +10 -10\nwould reformat web/ui/react-app/src/vendor/flot/jquery.flot.stack.js  +1 -1\nwould reformat web/ui/react-app/src/vendor/flot/jquery.flot.time.js  +17 -9\nwould reformat web/ui/react-app/tsconfig.json  +2 -10\nfailed discovery/moby/testdata/dockeripv6/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed discovery/moby/testdata/dockerprom/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed discovery/moby/testdata/swarmprom-plugin/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed discovery/moby/testdata/swarmprom/_ping.json  This syntax is not allowed in JSON at 1:1\nfailed tsdb/testdata/20kseries.json  Expected `,` or `)` but found `{` at 2:1\n\u2717 252 files need formatting, 5 files could not be formatted\nScanned 818 files in 79ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.27265052699999615,
+    "rss_mb": 91.34375,
+    "stderr": "d.ts\"]\n    28 20 \u2502   }\n    29 21 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 483.\nChecked 816 files in 173ms. No fixes applied.\nFound 497 errors.\nFound 2 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    20    \u2502 - \u00b7\u00b7\u00b7\u00b7\"jsx\":\u00b7\"react-jsx\",\n    21    \u2502 - \u00b7\u00b7\u00b7\u00b7\"noFallthroughCasesInSwitch\":\u00b7true\n    22    \u2502 - \u00b7\u00b7},\n    23    \u2502 - \u00b7\u00b7\"include\":\u00b7[\n    24    \u2502 - \u00b7\u00b7\u00b7\u00b7\"src\",\n    25    \u2502 - \u00b7\u00b7\u00b7\u00b7\"test\",\n    26    \u2502 - \u00b7\u00b7\u00b7\u00b7\"react-app-env.d.ts\"\n    27    \u2502 - \u00b7\u00b7]\n        2 \u2502 + \u2192 \"compilerOptions\":\u00b7{\n        3 \u2502 + \u2192 \u2192 \"target\":\u00b7\"es5\",\n        4 \u2502 + \u2192 \u2192 \"lib\":\u00b7[\"dom\",\u00b7\"dom.iterable\",\u00b7\"esnext\"],\n        5 \u2502 + \u2192 \u2192 \"allowJs\":\u00b7true,\n        6 \u2502 + \u2192 \u2192 \"skipLibCheck\":\u00b7true,\n        7 \u2502 + \u2192 \u2192 \"esModuleInterop\":\u00b7true,\n        8 \u2502 + \u2192 \u2192 \"allowSyntheticDefaultImports\":\u00b7true,\n        9 \u2502 + \u2192 \u2192 \"strict\":\u00b7true,\n       10 \u2502 + \u2192 \u2192 \"forceConsistentCasingInFileNames\":\u00b7true,\n       11 \u2502 + \u2192 \u2192 \"module\":\u00b7\"esnext\",\n       12 \u2502 + \u2192 \u2192 \"moduleResolution\":\u00b7\"node\",\n       13 \u2502 + \u2192 \u2192 \"resolveJsonModule\":\u00b7true,\n       14 \u2502 + \u2192 \u2192 \"isolatedModules\":\u00b7true,\n       15 \u2502 + \u2192 \u2192 \"noEmit\":\u00b7true,\n       16 \u2502 + \u2192 \u2192 \"jsx\":\u00b7\"react-jsx\",\n       17 \u2502 + \u2192 \u2192 \"noFallthroughCasesInSwitch\":\u00b7true\n       18 \u2502 + \u2192 },\n       19 \u2502 + \u2192 \"include\":\u00b7[\"src\",\u00b7\"test\",\u00b7\"react-app-env.d.ts\"]\n    28 20 \u2502   }\n    29 21 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 483.\nChecked 816 files in 173ms. No fixes applied.\nFound 497 errors.\nFound 2 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.26289881950000005,
+    "mean_s": 0.2663796392,
+    "stddev_s": 0.021189047000795765,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.07312952899999914,
+    "rss_mb": 30.66796875,
+    "stderr": "",
+    "median_s": 0.06197749200000001,
+    "mean_s": 0.062379136099999996,
+    "stddev_s": 0.00238072837588702,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.999564026999991,
+    "rss_mb": 613.92578125,
+    "stderr": "",
+    "stdout_tail": "  200:7  error    Unexpected lexical declaration in case block                                                                          no-case-declarations\n  210:7  error    Unexpected lexical declaration in case block                                                                          no-case-declarations\n  218:7  error    Unexpected lexical declaration in case block                                                                          no-case-declarations\n  287:3  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/explicit-module-boundary-types')\n\n$RASP_EVAL_CACHE/repos/prometheus__prometheus/web/ui/react-app/src/utils/utils.test.ts\n  206:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/prometheus__prometheus/web/ui/react-app/test/eslint.test.cjs\n    4:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    4:16  error  'require' is not defined                 no-undef\n    5:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    5:12  error  'require' is not defined                 no-undef\n    6:27  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    6:27  error  'require' is not defined                 no-undef\n    7:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    7:12  error  'require' is not defined                 no-undef\n    8:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    8:14  error  'require' is not defined                 no-undef\n    9:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n    9:18  error  'require' is not defined                 no-undef\n   10:20  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   10:20  error  'require' is not defined                 no-undef\n   11:22  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   11:22  error  'require' is not defined                 no-undef\n   12:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   12:18  error  'require' is not defined                 no-undef\n   14:26  error  '__dirname' is not defined               no-undef\n   15:27  error  'require' is not defined                 no-undef\n   89:78  error  'process' is not defined                 no-undef\n   92:39  error  'process' is not defined                 no-undef\n   93:12  error  'process' is not defined                 no-undef\n   95:12  error  'require' is not defined                 no-undef\n   99:39  error  'process' is not defined                 no-undef\n  100:12  error  'process' is not defined                 no-undef\n  212:16  error  'setImmediate' is not defined            no-undef\n\n\u2716 117 problems (113 errors, 4 warnings)\n  0 errors and 4 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 3.233061824,
+    "mean_s": 3.2045637116,
+    "stddev_s": 0.0781201501747823,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06796683700000017,
+    "rss_mb": 32.23046875,
+    "stderr": "",
+    "median_s": 0.062107085000000006,
+    "mean_s": 0.062266347500000006,
+    "stddev_s": 0.00198695489865362,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.06187758099997609,
+    "rss_mb": 116.89453125,
+    "stderr": "",
+    "median_s": 0.06590760200000001,
+    "mean_s": 0.06852330079999999,
+    "stddev_s": 0.007882338556205256,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 822,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 818,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 265,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 271,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

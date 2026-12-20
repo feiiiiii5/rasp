@@ -6,7 +6,7 @@
 
 One fast binary that keeps any project clean, written in Rust!
 
-rasp fmt is a median 10.4x faster than prettier and 32.7x faster than Black. rasp lint is a median 11.8x faster than ESLint and 17.5x faster than Flake8. [See the benchmarks](https://rasp.pulkit.page/benchmarks/), with how each number is measured and how to check it.
+rasp fmt is a median 62.3x faster than prettier and 40.2x faster than Black. rasp lint is a median 40.2x faster than ESLint and 23.5x faster than Flake8. [See the benchmarks](https://rasp.pulkit.page/benchmarks/), with how each number is measured and how to check it.
 
 rasp walks your repository in parallel and checks, formats, lints and spell checks every language in it. It also runs your git hooks and your CI pipeline, so one tool replaces a pile of linters, formatters and hook managers.
 

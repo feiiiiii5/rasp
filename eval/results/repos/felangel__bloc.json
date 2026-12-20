@@ -42,24 +42,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.048406962000001386,
-    "rss_mb": 35.984375,
+    "probe_s": 0.0539444400000022,
+    "rss_mb": 22.73046875,
     "stderr": "",
-    "median_s": 0.040231186,
-    "mean_s": 0.040363671999999996,
-    "stddev_s": 0.00158858048259955,
+    "stdout_tail": "packages/bloc_tools/.gitignore\n     17:10  warn   missing final newline (fixable)  final-newline\n         \u2502  coverage/\n         \u2502           ^\n\npackages/flutter_bloc/example/pubspec_overrides.yaml\n      3:14  warn   missing final newline (fixable)  final-newline\n         \u2502  path: ../\n         \u2502           ^\n\npackages/hydrated_bloc/.gitignore\n    105:25  warn   missing final newline (fixable)  final-newline\n         \u2502  !/dev/ci/**/Gemfile.lock\n         \u2502                          ^\n\npackages/hydrated_bloc/LICENSE\n     21:39  warn   missing final newline (fixable)  final-newline\n         \u2502  USE OR OTHER DEALINGS IN THE SOFTWARE.\n         \u2502                                        ^\n\npackages/hydrated_bloc/benchmark/README.md\n     39:35  warn   missing final newline (fixable)  final-newline\n         \u2502  And its hard to disagree with him\ud83e\udd2a\n         \u2502                                    ^\n\npackages/hydrated_bloc/benchmark/general.svg\n       1:1  warn   4175181 bytes, budget is 1048576  max-file-size\n\npackages/hydrated_bloc/build.yaml\n      8:38  warn   missing final newline (fixable)  final-newline\n         \u2502  - unnecessary_null_checks\n         \u2502                           ^\n\npackages/replay_bloc/.gitignore\n     14:20  warn   missing final newline (fixable)  final-newline\n         \u2502  !coverage_badge.svg\n         \u2502                     ^\n\n\u2717 1,068 errors and 312 warnings in 204 files \u00b7 1376 fixable with --fix\nChecked 1,918 files in 33ms",
+    "stderr_tail": "",
+    "median_s": 0.040659744000000005,
+    "mean_s": 0.040939073799999996,
+    "stddev_s": 0.0007584757075885531,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.03537202300000075,
-     "rss_mb": 34.59765625,
+     "probe_s": 0.03722006299999947,
+     "rss_mb": 19.65234375,
      "stderr": "",
-     "median_s": 0.0329716455,
-     "mean_s": 0.0328156386,
-     "stddev_s": 0.0003821177243727674,
+     "stdout_tail": "packages/bloc_tools/.gitignore\n     17:10  warn   missing final newline (fixable)  final-newline\n         \u2502  coverage/\n         \u2502           ^\n\npackages/flutter_bloc/example/pubspec_overrides.yaml\n      3:14  warn   missing final newline (fixable)  final-newline\n         \u2502  path: ../\n         \u2502           ^\n\npackages/hydrated_bloc/.gitignore\n    105:25  warn   missing final newline (fixable)  final-newline\n         \u2502  !/dev/ci/**/Gemfile.lock\n         \u2502                          ^\n\npackages/hydrated_bloc/LICENSE\n     21:39  warn   missing final newline (fixable)  final-newline\n         \u2502  USE OR OTHER DEALINGS IN THE SOFTWARE.\n         \u2502                                        ^\n\npackages/hydrated_bloc/benchmark/README.md\n     39:35  warn   missing final newline (fixable)  final-newline\n         \u2502  And its hard to disagree with him\ud83e\udd2a\n         \u2502                                    ^\n\npackages/hydrated_bloc/benchmark/general.svg\n       1:1  warn   4175181 bytes, budget is 1048576  max-file-size\n\npackages/hydrated_bloc/build.yaml\n      8:38  warn   missing final newline (fixable)  final-newline\n         \u2502  - unnecessary_null_checks\n         \u2502                           ^\n\npackages/replay_bloc/.gitignore\n     14:20  warn   missing final newline (fixable)  final-newline\n         \u2502  !coverage_badge.svg\n         \u2502                     ^\n\n\u2717 1,068 errors and 312 warnings in 204 files \u00b7 1376 fixable with --fix\nChecked 1,918 files in 22ms",
+     "stderr_tail": "",
+     "median_s": 0.029759,
+     "mean_s": 0.0298704354,
+     "stddev_s": 0.0010491187436301216,
      "runs": 10,
-     "prime_s": 0.05081413999999995
+     "prime_s": 0.06123921100000018
     }
    }
   },
@@ -67,46 +71,54 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 27.323865793999992,
-    "rss_mb": 241.16796875,
+    "probe_s": 7.899041717999999,
+    "rss_mb": 290.92578125,
     "stderr": "warning: $RASP_EVAL_CACHE/repos/felangel__bloc/docs: option `plugins` is not supported and was ignored\n",
-    "median_s": 27.323865793999992,
-    "mean_s": 27.323865793999992,
-    "stddev_s": null,
-    "runs": 1,
+    "stdout_tail": "would reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocBuilderIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocConsumerIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocListenerIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocProviderIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocSelectorIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithRepositoryProviderIntentionAction/description.html  +4 -2\nwould reformat extensions/vscode/snippets/freezed_bloc.json  +1 -1\nwould reformat extensions/vscode/src/code-actions/bloc-code-action-provider.ts  +2 -2\nwould reformat extensions/vscode/src/commands/new-bloc.command.ts  +10 -10\nwould reformat extensions/vscode/src/commands/new-cubit.command.ts  +13 -8\nwould reformat extensions/vscode/src/language-server/language-server.ts  +4 -4\nwould reformat extensions/vscode/src/templates/bloc-event.template.ts  +3 -3\nwould reformat extensions/vscode/src/templates/bloc-state.template.ts  +3 -3\nwould reformat extensions/vscode/src/templates/cubit-state.template.ts  +3 -3\nwould reformat extensions/vscode/src/utils/analyze-dependencies.ts  +12 -12\nwould reformat extensions/vscode/src/utils/convert-to.ts  +1 -1\nwould reformat extensions/vscode/src/utils/downloader.ts  +13 -13\nwould reformat extensions/vscode/src/utils/get-bloc-tools-executable.ts  +2 -2\nwould reformat extensions/vscode/src/utils/get-pubspec-path.ts  +1 -4\nwould reformat extensions/vscode/src/utils/get-pubspec.ts  +6 -2\nwould reformat extensions/vscode/src/utils/get-selected-text.ts  +6 -6\nwould reformat extensions/vscode/src/utils/install-bloc-tools.ts  +3 -3\nwould reformat extensions/vscode/src/utils/retry.ts  +2 -2\nwould reformat extensions/vscode/src/utils/update-pubspec-dependency.ts  +2 -2\nwould reformat extensions/vscode/webpack.config.js  +17 -17\nwould reformat extensions/zed/extension.toml  +4 -1\nwould reformat extensions/zed/snippets/dart.json  +1 -5\nwould reformat packages/angular_bloc/dart_test.yaml  +1 -1\nwould reformat packages/angular_bloc/pubspec_overrides.yaml  +1 -1\nwould reformat packages/flutter_bloc/example/pubspec_overrides.yaml  +1 -1\nwould reformat packages/flutter_bloc/example/web/index.html  +20 -20\nwould reformat packages/flutter_bloc/example/web/manifest.json  +33 -33\nwould reformat packages/hydrated_bloc/benchmark/README.md  +7 -4\nwould reformat packages/hydrated_bloc/build.yaml  +1 -1\nwould reformat packages/hydrated_bloc/example/web/index.html  +20 -20\nwould reformat packages/hydrated_bloc/example/web/manifest.json  +33 -33\nwould reformat packages/replay_bloc/example/web/index.html  +20 -20\nwould reformat packages/replay_bloc/example/web/manifest.json  +33 -33\n\u2717 130 files need formatting\nScanned 580 files in 7.84s",
+    "stderr_tail": "warning: $RASP_EVAL_CACHE/repos/felangel__bloc/docs: option `plugins` is not supported and was ignored",
+    "median_s": 2.467473996,
+    "mean_s": 2.558884811,
+    "stddev_s": 0.2969342843974591,
+    "runs": 3,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 25.82813078400001,
-     "rss_mb": 178.64453125,
+     "probe_s": 2.5247001350000033,
+     "rss_mb": 282.453125,
      "stderr": "warning: $RASP_EVAL_CACHE/repos/felangel__bloc/docs: option `plugins` is not supported and was ignored\n",
-     "median_s": 25.82813078400001,
-     "mean_s": 25.82813078400001,
-     "stddev_s": null,
-     "runs": 1,
-     "prime_s": 25.458408352000006
+     "stdout_tail": "would reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocBuilderIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocConsumerIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocListenerIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocProviderIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocSelectorIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithRepositoryProviderIntentionAction/description.html  +4 -2\nwould reformat extensions/vscode/snippets/freezed_bloc.json  +1 -1\nwould reformat extensions/vscode/src/code-actions/bloc-code-action-provider.ts  +2 -2\nwould reformat extensions/vscode/src/commands/new-bloc.command.ts  +10 -10\nwould reformat extensions/vscode/src/commands/new-cubit.command.ts  +13 -8\nwould reformat extensions/vscode/src/language-server/language-server.ts  +4 -4\nwould reformat extensions/vscode/src/templates/bloc-event.template.ts  +3 -3\nwould reformat extensions/vscode/src/templates/bloc-state.template.ts  +3 -3\nwould reformat extensions/vscode/src/templates/cubit-state.template.ts  +3 -3\nwould reformat extensions/vscode/src/utils/analyze-dependencies.ts  +12 -12\nwould reformat extensions/vscode/src/utils/convert-to.ts  +1 -1\nwould reformat extensions/vscode/src/utils/downloader.ts  +13 -13\nwould reformat extensions/vscode/src/utils/get-bloc-tools-executable.ts  +2 -2\nwould reformat extensions/vscode/src/utils/get-pubspec-path.ts  +1 -4\nwould reformat extensions/vscode/src/utils/get-pubspec.ts  +6 -2\nwould reformat extensions/vscode/src/utils/get-selected-text.ts  +6 -6\nwould reformat extensions/vscode/src/utils/install-bloc-tools.ts  +3 -3\nwould reformat extensions/vscode/src/utils/retry.ts  +2 -2\nwould reformat extensions/vscode/src/utils/update-pubspec-dependency.ts  +2 -2\nwould reformat extensions/vscode/webpack.config.js  +17 -17\nwould reformat extensions/zed/extension.toml  +4 -1\nwould reformat extensions/zed/snippets/dart.json  +1 -5\nwould reformat packages/angular_bloc/dart_test.yaml  +1 -1\nwould reformat packages/angular_bloc/pubspec_overrides.yaml  +1 -1\nwould reformat packages/flutter_bloc/example/pubspec_overrides.yaml  +1 -1\nwould reformat packages/flutter_bloc/example/web/index.html  +20 -20\nwould reformat packages/flutter_bloc/example/web/manifest.json  +33 -33\nwould reformat packages/hydrated_bloc/benchmark/README.md  +7 -4\nwould reformat packages/hydrated_bloc/build.yaml  +1 -1\nwould reformat packages/hydrated_bloc/example/web/index.html  +20 -20\nwould reformat packages/hydrated_bloc/example/web/manifest.json  +33 -33\nwould reformat packages/replay_bloc/example/web/index.html  +20 -20\nwould reformat packages/replay_bloc/example/web/manifest.json  +33 -33\n\u2717 130 files need formatting\nScanned 580 files in 2.47s",
+     "stderr_tail": "warning: $RASP_EVAL_CACHE/repos/felangel__bloc/docs: option `plugins` is not supported and was ignored",
+     "median_s": 2.439044138,
+     "mean_s": 2.4668876588,
+     "stddev_s": 0.10174504452438106,
+     "runs": 5,
+     "prime_s": 2.5511572529999995
     }
    },
    "prettier": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.7211355010000204,
-    "rss_mb": 140.82421875,
-    "stderr": "[\u001b[33mwarn\u001b[39m] .github/actions/angular_dart_package/action.yaml\n[\u001b[33mwarn\u001b[39m] .github/ISSUE_TEMPLATE/config.yml\n[\u001b[33mwarn\u001b[39m] bricks/mason.yaml\n[\u001b[33mwarn\u001b[39m] CODE_OF_CONDUCT.md\n[\u001b[31merror\u001b[39m] Cannot find package 'prettier-plugin-astro' imported from $RASP_EVAL_CACHE/repos/felangel__bloc/noop.js\n",
-    "median_s": 0.6666410140000001,
-    "mean_s": 0.6688815062000002,
-    "stddev_s": 0.01046009428390487,
-    "runs": 5
+    "probe_s": 10.000801393000003,
+    "rss_mb": 445.09375,
+    "stderr": "ME.md\n[\u001b[33mwarn\u001b[39m] packages/hydrated_bloc/build.yaml\n[\u001b[33mwarn\u001b[39m] packages/hydrated_bloc/example/web/index.html\n[\u001b[33mwarn\u001b[39m] packages/hydrated_bloc/example/web/manifest.json\n[\u001b[33mwarn\u001b[39m] packages/replay_bloc/example/web/index.html\n[\u001b[33mwarn\u001b[39m] packages/replay_bloc/example/web/manifest.json\n[\u001b[33mwarn\u001b[39m] Code style issues found in 139 files. Run Prettier with --write to fix.\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocConvertToMultiBlocProviderIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocConvertToMultiRepositoryProviderIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocBuilderIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocConsumerIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocListenerIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocProviderIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocSelectorIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithRepositoryProviderIntentionAction/description.html\n[warn] extensions/vscode/snippets/freezed_bloc.json\n[warn] extensions/vscode/src/code-actions/bloc-code-action-provider.ts\n[warn] extensions/vscode/src/commands/new-bloc.command.ts\n[warn] extensions/vscode/src/commands/new-cubit.command.ts\n[warn] extensions/vscode/src/language-server/language-server.ts\n[warn] extensions/vscode/src/templates/bloc-event.template.ts\n[warn] extensions/vscode/src/templates/bloc-state.template.ts\n[warn] extensions/vscode/src/templates/cubit-state.template.ts\n[warn] extensions/vscode/src/utils/analyze-dependencies.ts\n[warn] extensions/vscode/src/utils/convert-to.ts\n[warn] extensions/vscode/src/utils/downloader.ts\n[warn] extensions/vscode/src/utils/get-bloc-tools-executable.ts\n[warn] extensions/vscode/src/utils/get-pubspec-path.ts\n[warn] extensions/vscode/src/utils/get-pubspec.ts\n[warn] extensions/vscode/src/utils/get-selected-text.ts\n[warn] extensions/vscode/src/utils/install-bloc-tools.ts\n[warn] extensions/vscode/src/utils/retry.ts\n[warn] extensions/vscode/src/utils/update-pubspec-dependency.ts\n[warn] extensions/vscode/webpack.config.js\n[warn] extensions/zed/snippets/dart.json\n[warn] packages/angular_bloc/dart_test.yaml\n[warn] packages/angular_bloc/pubspec_overrides.yaml\n[warn] packages/flutter_bloc/example/pubspec_overrides.yaml\n[warn] packages/flutter_bloc/example/web/index.html\n[warn] packages/flutter_bloc/example/web/manifest.json\n[warn] packages/hydrated_bloc/benchmark/README.md\n[warn] packages/hydrated_bloc/build.yaml\n[warn] packages/hydrated_bloc/example/web/index.html\n[warn] packages/hydrated_bloc/example/web/manifest.json\n[warn] packages/replay_bloc/example/web/index.html\n[warn] packages/replay_bloc/example/web/manifest.json\n[warn] Code style issues found in 139 files. Run Prettier with --write to fix.",
+    "median_s": 10.000801393000003,
+    "mean_s": 10.000801393000003,
+    "stddev_s": null,
+    "runs": 1
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.08925554600000396,
-    "rss_mb": 51.046875,
-    "stderr": "filter: drop-shadow(0 0 5rem #81d9ef);\n    55 55 \u2502     }\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 286.\nChecked 494 files in 37ms. No fixes applied.\nFound 304 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.080987948,
-    "mean_s": 0.0810114819,
-    "stddev_s": 0.0022961722141890094,
+    "probe_s": 0.10944720100000893,
+    "rss_mb": 51.2734375,
+    "stderr": "filter: drop-shadow(0 0 5rem #81d9ef);\n    55 55 \u2502     }\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 286.\nChecked 494 files in 49ms. No fixes applied.\nFound 304 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "      2 \u2502 + import\u00b7{\u00b7docsLoader\u00b7}\u00b7from\u00b7\"@astrojs/starlight/loaders\";\n      3 \u2502 + import\u00b7{\u00b7docsSchema\u00b7}\u00b7from\u00b7\"@astrojs/starlight/schema\";\n    4 4 \u2502   \n    5 5 \u2502   export const collections = {\n  \n\ndocs/src/styles/landing.css format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    22 22 \u2502   }\n    23 23 \u2502   \n    24    \u2502 - [data-theme='dark'][data-has-hero]\u00b7.page\u00b7{\n       24 \u2502 + [data-theme=\"dark\"][data-has-hero]\u00b7.page\u00b7{\n    25 25 \u2502     background:\n    26 26 \u2502       linear-gradient(215deg, var(--overlay-green), transparent 40%),\n    27    \u2502 - \u2192 \u2192 radial-gradient(var(--overlay-green),\u00b7transparent\u00b765%)\u00b7no-repeat\u00b750%\u00b7calc(100%\u00b7+\u00b720rem)\u00b7/\u00b760rem\n    28    \u2502 - \u2192 \u2192 \u2192 30rem;\n       27 \u2502 + \u2192 \u2192 radial-gradient(var(--overlay-green),\u00b7transparent\u00b765%)\u00b7no-repeat\u00b750%\n       28 \u2502 + \u2192 \u2192 calc(100%\u00b7+\u00b720rem)\u00b7/\u00b760rem\u00b730rem;\n    29 29 \u2502   }\n    30 30 \u2502   \n    \u00b7\u00b7\u00b7\u00b7\u00b7 \u2502 \n    51 51 \u2502     }\n    52 52 \u2502   \n    53    \u2502 - \u2192 [data-theme='dark'][data-has-hero]\u00b7.hero\u00b7>\u00b7img\u00b7{\n       53 \u2502 + \u2192 [data-theme=\"dark\"][data-has-hero]\u00b7.hero\u00b7>\u00b7img\u00b7{\n    54 54 \u2502       filter: drop-shadow(0 0 5rem #81d9ef);\n    55 55 \u2502     }\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 286.\nChecked 494 files in 49ms. No fixes applied.\nFound 304 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.1026181165,
+    "mean_s": 0.10222889260000001,
+    "stddev_s": 0.004097215868846015,
     "runs": 10
    }
   },
@@ -114,46 +126,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 28.660621063999997,
-    "rss_mb": 503.0,
-    "stderr": "warning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\n",
-    "median_s": 28.660621063999997,
-    "mean_s": 28.660621063999997,
-    "stddev_s": null,
-    "runs": 1,
+    "probe_s": 7.498557339000001,
+    "rss_mb": 253.4375,
+    "stderr": "warning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\nwarning: clippy could not run, so its files were not linted: cargo clippy failed in $RASP_EVAL_CACHE/repos/felangel__bloc/extensions/zed: error: no matching package named `zed_extension_api` found\n",
+    "stdout_tail": "     10:34  error  Parameter should start on a newline (can be auto-corrected)  ktlint/standard/function-signature\n         \u2502  fun notify(project: Project, content: String, type: NotificationType) {\n         \u2502                               ^\n     10:51  error  Parameter should start on a newline (can be auto-corrected)  ktlint/standard/function-signature\n         \u2502  fun notify(project: Project, content: String, type: NotificationType) {\n         \u2502                                                ^\n     10:73  error  Newline expected before closing parenthesis (can be auto-corrected)  ktlint/standard/function-signature\n         \u2502  fun notify(project: Project, content: String, type: NotificationType) {\n         \u2502                                                                      ^\n     11:33  error  Expected newline before '.' (can be auto-corrected)  ktlint/standard/chain-method-continuation\n         \u2502  NotificationGroupManager.getInstance()\n         \u2502                          ^\n      16:1  error  File must end with a newline (\\n) (can be auto-corrected)  ktlint/standard/final-newline\n         \u2502  }\n         \u2502  ^\n\n\u2717 932 errors and 45 warnings in 199 files\n\u2717 incomplete: clippy could not run\nChecked 440 files in 7.34s\n::warning file=docs/src/components/lint-rules/avoid_build_context_extensions/GoodSnippet.astro,line=16,endLine=16,col=53,endColumn=55,title=eslint(no-useless-escape)::docs/src/components/lint-rules/avoid_build_context_extensions/GoodSnippet.astro:16:53: Unnecessary escape character '$'\n::warning file=docs/src/env.d.ts,line=1,endLine=1,col=1,endColumn=46,title=typescript(triple-slash-reference)::docs/src/env.d.ts:1:1: Do not use a triple slash reference for ../.astro/types.d.ts, use `import` style instead.\n::warning file=extensions/vscode/src/utils/get-bloc-tools-executable.ts,line=14,endLine=14,col=12,endColumn=13,title=eslint(no-unused-vars)::extensions/vscode/src/utils/get-bloc-tools-executable.ts:14:12: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/utils/update-pubspec-dependency.ts,line=24,endLine=24,col=16,endColumn=17,title=eslint(no-unused-vars)::extensions/vscode/src/utils/update-pubspec-dependency.ts:24:16: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/commands/convert-to.command.ts,line=19,endLine=19,col=54,endColumn=56,title=eslint(no-useless-escape)::extensions/vscode/src/commands/convert-to.command.ts:19:54: Unnecessary escape character '$'\n::warning file=extensions/vscode/src/utils/downloader.ts,line=97,endLine=97,col=12,endColumn=17,title=eslint(no-unused-vars)::extensions/vscode/src/utils/downloader.ts:97:12: Catch parameter 'error' is caught but never used.\n::warning file=extensions/vscode/src/utils/get-pubspec.ts,line=20,endLine=20,col=14,endColumn=15,title=eslint(no-unused-vars)::extensions/vscode/src/utils/get-pubspec.ts:20:14: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/utils/get-latest-package-version.ts,line=10,endLine=10,col=12,endColumn=13,title=eslint(no-unused-vars)::extensions/vscode/src/utils/get-latest-package-version.ts:10:12: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/commands/new-bloc.command.ts,line=132,endLine=132,col=28,endColumn=33,title=eslint(no-async-promise-executor)::extensions/vscode/src/commands/new-bloc.command.ts:132:28: Promise executor functions should not be `async`.\n::warning file=extensions/vscode/src/commands/new-bloc.command.ts,line=159,endLine=159,col=28,endColumn=33,title=eslint(no-async-promise-executor)::extensions/vscode/src/commands/new-bloc.command.ts:159:28: Promise executor functions should not be `async`.\n::warning file=extensions/vscode/src/commands/new-bloc.command.ts,line=185,endLine=185,col=28,endColumn=33,title=eslint(no-async-promise-executor)::extensions/vscode/src/commands/new-bloc.command.ts:185:28: Promise executor functions should not be `async`.\n::warning file=extensions/vscode/src/utils/install-bloc-tools.ts,line=22,endLine=22,col=12,endColumn=13,title=eslint(no-unused-vars)::extensions/vscode/src/utils/install-bloc-tools.ts:22:12: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/commands/new-cubit.command.ts,line=118,endLine=118,col=28,endColumn=33,title=eslint(no-async-promise-executor)::extensions/vscode/src/commands/new-cubit.command.ts:118:28: Promise executor functions should not be `async`.\n::warning file=extensions/vscode/src/commands/new-cubit.command.ts,line=144,endLine=144,col=28,endColumn=33,title=eslint(no-async-promise-executor)::extensions/vscode/src/commands/new-cubit.command.ts:144:28: Promise executor functions should not be `async`.\n::warning file=extensions/vscode/src/utils/get-dart-version.ts,line=14,endLine=14,col=12,endColumn=13,title=eslint(no-unused-vars)::extensions/vscode/src/utils/get-dart-version.ts:14:12: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/utils/set-show-context-menu.ts,line=19,endLine=19,col=14,endColumn=15,title=eslint(no-unused-vars)::extensions/vscode/src/utils/set-show-context-menu.ts:19:14: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/utils/set-show-context-menu.ts,line=34,endLine=34,col=14,endColumn=15,title=eslint(no-unused-vars)::extensions/vscode/src/utils/set-show-context-menu.ts:34:14: Catch parameter '_' is caught but never used.\n\nFound 17 warnings and 0 errors.\nFinished in 18ms on 243 files with 96 rules using 4 threads.\n\u2717 lint incomplete: clippy could not run",
+    "stderr_tail": "warning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\nwarning: clippy could not run, so its files were not linted: cargo clippy failed in $RASP_EVAL_CACHE/repos/felangel__bloc/extensions/zed: error: no matching package named `zed_extension_api` found",
+    "median_s": 3.336996058,
+    "mean_s": 3.312621791,
+    "stddev_s": 0.13496116376117834,
+    "runs": 3,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 3.3578038210000045,
-     "rss_mb": 212.99609375,
-     "stderr": "warning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\n",
-     "median_s": 3.311360594,
-     "mean_s": 3.3311627362000005,
-     "stddev_s": 0.056778845673318555,
+     "probe_s": 3.3697913359999916,
+     "rss_mb": 213.5859375,
+     "stderr": "warning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\nwarning: clippy could not run, so its files were not linted: cargo clippy failed in $RASP_EVAL_CACHE/repos/felangel__bloc/extensions/zed: error: no matching package named `zed_extension_api` found\n",
+     "stdout_tail": "     10:34  error  Parameter should start on a newline (can be auto-corrected)  ktlint/standard/function-signature\n         \u2502  fun notify(project: Project, content: String, type: NotificationType) {\n         \u2502                               ^\n     10:51  error  Parameter should start on a newline (can be auto-corrected)  ktlint/standard/function-signature\n         \u2502  fun notify(project: Project, content: String, type: NotificationType) {\n         \u2502                                                ^\n     10:73  error  Newline expected before closing parenthesis (can be auto-corrected)  ktlint/standard/function-signature\n         \u2502  fun notify(project: Project, content: String, type: NotificationType) {\n         \u2502                                                                      ^\n     11:33  error  Expected newline before '.' (can be auto-corrected)  ktlint/standard/chain-method-continuation\n         \u2502  NotificationGroupManager.getInstance()\n         \u2502                          ^\n      16:1  error  File must end with a newline (\\n) (can be auto-corrected)  ktlint/standard/final-newline\n         \u2502  }\n         \u2502  ^\n\n\u2717 932 errors and 45 warnings in 199 files\n\u2717 incomplete: clippy could not run\nChecked 440 files in 3.21s\n::warning file=docs/src/components/lint-rules/avoid_build_context_extensions/GoodSnippet.astro,line=16,endLine=16,col=53,endColumn=55,title=eslint(no-useless-escape)::docs/src/components/lint-rules/avoid_build_context_extensions/GoodSnippet.astro:16:53: Unnecessary escape character '$'\n::warning file=docs/src/env.d.ts,line=1,endLine=1,col=1,endColumn=46,title=typescript(triple-slash-reference)::docs/src/env.d.ts:1:1: Do not use a triple slash reference for ../.astro/types.d.ts, use `import` style instead.\n::warning file=extensions/vscode/src/commands/convert-to.command.ts,line=19,endLine=19,col=54,endColumn=56,title=eslint(no-useless-escape)::extensions/vscode/src/commands/convert-to.command.ts:19:54: Unnecessary escape character '$'\n::warning file=extensions/vscode/src/utils/get-dart-version.ts,line=14,endLine=14,col=12,endColumn=13,title=eslint(no-unused-vars)::extensions/vscode/src/utils/get-dart-version.ts:14:12: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/utils/downloader.ts,line=97,endLine=97,col=12,endColumn=17,title=eslint(no-unused-vars)::extensions/vscode/src/utils/downloader.ts:97:12: Catch parameter 'error' is caught but never used.\n::warning file=extensions/vscode/src/commands/new-bloc.command.ts,line=132,endLine=132,col=28,endColumn=33,title=eslint(no-async-promise-executor)::extensions/vscode/src/commands/new-bloc.command.ts:132:28: Promise executor functions should not be `async`.\n::warning file=extensions/vscode/src/commands/new-bloc.command.ts,line=159,endLine=159,col=28,endColumn=33,title=eslint(no-async-promise-executor)::extensions/vscode/src/commands/new-bloc.command.ts:159:28: Promise executor functions should not be `async`.\n::warning file=extensions/vscode/src/commands/new-bloc.command.ts,line=185,endLine=185,col=28,endColumn=33,title=eslint(no-async-promise-executor)::extensions/vscode/src/commands/new-bloc.command.ts:185:28: Promise executor functions should not be `async`.\n::warning file=extensions/vscode/src/utils/get-pubspec.ts,line=20,endLine=20,col=14,endColumn=15,title=eslint(no-unused-vars)::extensions/vscode/src/utils/get-pubspec.ts:20:14: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/utils/get-latest-package-version.ts,line=10,endLine=10,col=12,endColumn=13,title=eslint(no-unused-vars)::extensions/vscode/src/utils/get-latest-package-version.ts:10:12: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/commands/new-cubit.command.ts,line=118,endLine=118,col=28,endColumn=33,title=eslint(no-async-promise-executor)::extensions/vscode/src/commands/new-cubit.command.ts:118:28: Promise executor functions should not be `async`.\n::warning file=extensions/vscode/src/commands/new-cubit.command.ts,line=144,endLine=144,col=28,endColumn=33,title=eslint(no-async-promise-executor)::extensions/vscode/src/commands/new-cubit.command.ts:144:28: Promise executor functions should not be `async`.\n::warning file=extensions/vscode/src/utils/set-show-context-menu.ts,line=19,endLine=19,col=14,endColumn=15,title=eslint(no-unused-vars)::extensions/vscode/src/utils/set-show-context-menu.ts:19:14: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/utils/set-show-context-menu.ts,line=34,endLine=34,col=14,endColumn=15,title=eslint(no-unused-vars)::extensions/vscode/src/utils/set-show-context-menu.ts:34:14: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/utils/install-bloc-tools.ts,line=22,endLine=22,col=12,endColumn=13,title=eslint(no-unused-vars)::extensions/vscode/src/utils/install-bloc-tools.ts:22:12: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/utils/get-bloc-tools-executable.ts,line=14,endLine=14,col=12,endColumn=13,title=eslint(no-unused-vars)::extensions/vscode/src/utils/get-bloc-tools-executable.ts:14:12: Catch parameter '_' is caught but never used.\n::warning file=extensions/vscode/src/utils/update-pubspec-dependency.ts,line=24,endLine=24,col=16,endColumn=17,title=eslint(no-unused-vars)::extensions/vscode/src/utils/update-pubspec-dependency.ts:24:16: Catch parameter '_' is caught but never used.\n\nFound 17 warnings and 0 errors.\nFinished in 20ms on 243 files with 96 rules using 4 threads.\n\u2717 lint incomplete: clippy could not run",
+     "stderr_tail": "warning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\nwarning: clippy could not run, so its files were not linted: cargo clippy failed in $RASP_EVAL_CACHE/repos/felangel__bloc/extensions/zed: error: no matching package named `zed_extension_api` found",
+     "median_s": 3.324344224,
+     "mean_s": 3.2721119,
+     "stddev_s": 0.09528791340170585,
      "runs": 5,
-     "prime_s": 18.895338406000008
+     "prime_s": 3.184257936999998
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.9262293859999886,
-    "rss_mb": 223.21875,
+    "probe_s": 0.9355707379999956,
+    "rss_mb": 221.98828125,
     "stderr": "",
-    "median_s": 0.6960794960000001,
-    "mean_s": 0.6972755194,
-    "stddev_s": 0.00893531711957735,
+    "stdout_tail": "  10:12  error  '_' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/src/utils/get-pubspec.ts\n   5:60  error  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any\n  10:64  error  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any\n  15:85  error  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any\n  18:11  error  'content' is never reassigned. Use 'const' instead  prefer-const\n  20:14  error  '_' is defined but never used                       @typescript-eslint/no-unused-vars\n  20:17  error  Empty block statement                               no-empty\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/src/utils/install-bloc-tools.ts\n  22:12  error  '_' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/src/utils/retry.ts\n  13:9  error  There is no `cause` attached to the symptom error being thrown  preserve-caught-error\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/src/utils/set-show-context-menu.ts\n  18:34  error  Do not access Object.prototype method 'hasOwnProperty' from target object  no-prototype-builtins\n  19:14  error  '_' is defined but never used                                              @typescript-eslint/no-unused-vars\n  19:17  error  Empty block statement                                                      no-empty\n  34:14  error  '_' is defined but never used                                              @typescript-eslint/no-unused-vars\n  34:17  error  Empty block statement                                                      no-empty\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/src/utils/update-pubspec-dependency.ts\n   1:13  error  '_' is defined but never used  @typescript-eslint/no-unused-vars\n  24:16  error  '_' is defined but never used  @typescript-eslint/no-unused-vars\n  24:19  error  Empty block statement          no-empty\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/src/utils/wrap-with.ts\n  8:7  error  'editor' is never reassigned. Use 'const' instead  prefer-const\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/webpack.config.js\n   3:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   3:14  error  'require' is not defined                 no-undef\n  12:24  error  '__dirname' is not defined               no-undef\n  39:1   error  'module' is not defined                  no-undef\n\n\u2716 42 problems (42 errors, 0 warnings)\n  5 errors and 0 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 0.6836598540000001,
+    "mean_s": 0.6916734256000001,
+    "stddev_s": 0.012293566045424547,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.054731747999994695,
-    "rss_mb": 106.6171875,
+    "probe_s": 0.047293488999997635,
+    "rss_mb": 106.60546875,
     "stderr": "",
-    "median_s": 0.051767102,
-    "mean_s": 0.05168056070000001,
-    "stddev_s": 0.001992808489767145,
+    "median_s": 0.0492807565,
+    "mean_s": 0.0492786574,
+    "stddev_s": 0.0012846280711217713,
     "runs": 10
    }
   },
@@ -161,59 +179,65 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.3642648379999969,
-    "rss_mb": 52.16796875,
+    "probe_s": 0.8886736659999883,
+    "rss_mb": 42.5546875,
     "stderr": "",
-    "median_s": 1.388321742,
-    "mean_s": 1.3816634948000002,
-    "stddev_s": 0.0251646866481235,
+    "stdout_tail": "  1:2342248  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2342389  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2342532  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2342675  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2342821  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2342967  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2343111  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2343381  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2343524  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2343669  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2343814  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2343960  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2344106  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2344252  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2374263  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2374481  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n\npackages/replay_bloc/lib/src/replay_bloc.dart\n    144:14  error  `wether` should be `weather`, `whether`  typos\n         \u2502  /// Checks wether the undo/redo stack is at the current change.\n         \u2502             ^^^^^^\n\n\u2717 1,724 errors and 0 warnings in 91 files \u00b7 995 fixable with --fix\nChecked 1,918 files in 870ms",
+    "stderr_tail": "",
+    "median_s": 0.8804935840000001,
+    "mean_s": 0.8797712933999999,
+    "stddev_s": 0.0038430568083040024,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.055652704000010544,
-     "rss_mb": 40.078125,
+     "probe_s": 0.05719256599999767,
+     "rss_mb": 25.625,
      "stderr": "",
-     "median_s": 0.051510205,
-     "mean_s": 0.051376408500000005,
-     "stddev_s": 0.0005725611791148515,
+     "stdout_tail": "  1:2342248  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2342389  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2342532  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2342675  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2342821  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2342967  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2343111  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2343381  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2343524  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2343669  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2343814  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2343960  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2344106  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2344252  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2374263  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n  1:2374481  error  `ded` should be `dead` (fixable)  typos\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"976.2202mm\n\npackages/replay_bloc/lib/src/replay_bloc.dart\n    144:14  error  `wether` should be `weather`, `whether`  typos\n         \u2502  /// Checks wether the undo/redo stack is at the current change.\n         \u2502             ^^^^^^\n\n\u2717 1,724 errors and 0 warnings in 91 files \u00b7 995 fixable with --fix\nChecked 1,918 files in 39ms",
+     "stderr_tail": "",
+     "median_s": 0.049358484,
+     "mean_s": 0.0492901141,
+     "stddev_s": 0.0006951649296823905,
      "runs": 10,
-     "prime_s": 1.4213952380000023
+     "prime_s": 0.9014155899999992
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 6.500519123000004,
-    "rss_mb": 26.5625,
+    "probe_s": 14.144924712999995,
+    "rss_mb": 28.01171875,
     "stderr": "",
-    "median_s": 6.545106988,
-    "mean_s": 6.549641889666667,
-    "stddev_s": 0.04455334194326069,
-    "runs": 3
+    "stdout_tail": "error: `ded` should be `dead`\n  \u256d\u25b8 ./packages/hydrated_bloc/benchmark/general.svg:1:2343524\n  \u2502\n1 \u2502 \u2026<path id=\"6f05cd75-fc36-49ca-baec-4aef65973209\" data-name=\"m5a3d9ded55\" class=\"5f229ca7-da0c-4f94-a943-af9e4904d850\" d=\"M925.4315,1378\u2026\n  \u2570\u2574                                                                  \u2501\u2501\u2501\nerror: `ded` should be `dead`\n  \u256d\u25b8 ./packages/hydrated_bloc/benchmark/general.svg:1:2343669\n  \u2502\n1 \u2502 \u2026<path id=\"999134d2-3541-4b24-a1bb-a9cc43ab5e13\" data-name=\"m5a3d9ded55\" class=\"5f229ca7-da0c-4f94-a943-af9e4904d850\" d=\"M986.0521,1372\u2026\n  \u2570\u2574                                                                  \u2501\u2501\u2501\nerror: `ded` should be `dead`\n  \u256d\u25b8 ./packages/hydrated_bloc/benchmark/general.svg:1:2343814\n  \u2502\n1 \u2502 \u2026<path id=\"c89c8bfc-fcfa-499b-9492-c318e18557e9\" data-name=\"m5a3d9ded55\" class=\"5f229ca7-da0c-4f94-a943-af9e4904d850\" d=\"M1046.6727,135\u2026\n  \u2570\u2574                                                                  \u2501\u2501\u2501\nerror: `ded` should be `dead`\n  \u256d\u25b8 ./packages/hydrated_bloc/benchmark/general.svg:1:2343960\n  \u2502\n1 \u2502 \u2026<path id=\"7980aad6-edf8-4089-a12a-a69685fcadbc\" data-name=\"m5a3d9ded55\" class=\"5f229ca7-da0c-4f94-a943-af9e4904d850\" d=\"M1107.2935,133\u2026\n  \u2570\u2574                                                                  \u2501\u2501\u2501\nerror: `ded` should be `dead`\n  \u256d\u25b8 ./packages/hydrated_bloc/benchmark/general.svg:1:2344106\n  \u2502\n1 \u2502 \u2026<path id=\"8cda4cb3-9846-44a5-959b-6bf9e88ae468\" data-name=\"m5a3d9ded55\" class=\"5f229ca7-da0c-4f94-a943-af9e4904d850\" d=\"M1167.9141,131\u2026\n  \u2570\u2574                                                                  \u2501\u2501\u2501\nerror: `ded` should be `dead`\n  \u256d\u25b8 ./packages/hydrated_bloc/benchmark/general.svg:1:2344252\n  \u2502\n1 \u2502 \u2026<path id=\"eeff3323-6f70-4487-a9e8-35278b17fca3\" data-name=\"m5a3d9ded55\" class=\"5f229ca7-da0c-4f94-a943-af9e4904d850\" d=\"M1228.5348,128\u2026\n  \u2570\u2574                                                                  \u2501\u2501\u2501\nerror: `ded` should be `dead`\n  \u256d\u25b8 ./packages/hydrated_bloc/benchmark/general.svg:1:2374263\n  \u2502\n1 \u2502 \u2026<path id=\"f56ce8ad-c700-4bc4-84fc-06503818ccde\" data-name=\"m5a3d9ded55\" class=\"5f229ca7-da0c-4f94-a943-af9e4904d850\" d=\"M1164.0817,138\u2026\n  \u2570\u2574                                                                  \u2501\u2501\u2501\nerror: `ded` should be `dead`\n  \u256d\u25b8 ./packages/hydrated_bloc/benchmark/general.svg:1:2374481\n  \u2502\n1 \u2502 \u2026<path id=\"34a63f48-7f98-4ce5-bdbb-7fc5c2875cb3\" data-name=\"m5a3d9ded55\" class=\"5f229ca7-da0c-4f94-a943-af9e4904d850\" d=\"M1164.0817,137\u2026\n  \u2570\u2574                                                                  \u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 14.144924712999995,
+    "mean_s": 14.144924712999995,
+    "stddev_s": null,
+    "runs": 1
    }
   },
   "grep": {
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.028304727999966417,
-    "rss_mb": 34.82421875,
+    "probe_s": 0.024888331999989077,
+    "rss_mb": 21.35546875,
     "stderr": "",
-    "median_s": 0.022260448500000002,
-    "mean_s": 0.0221862909,
-    "stddev_s": 0.0007174176273648962,
+    "median_s": 0.020790558,
+    "mean_s": 0.020718470000000003,
+    "stddev_s": 0.0005223719618847602,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02254285899999786,
+    "probe_s": 0.02488607300000467,
     "rss_mb": 15.3203125,
     "stderr": "",
-    "median_s": 0.016507215500000002,
-    "mean_s": 0.0166783607,
-    "stddev_s": 0.0012051229054149575,
+    "median_s": 0.021289509,
+    "mean_s": 0.021217844700000005,
+    "stddev_s": 0.000524238920495661,
     "runs": 10
    }
   },
@@ -221,23 +245,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.021569197000019358,
-    "rss_mb": 30.82421875,
+    "probe_s": 0.020090204000013046,
+    "rss_mb": 16.60546875,
     "stderr": "",
-    "median_s": 0.018443659,
-    "mean_s": 0.018465622100000006,
-    "stddev_s": 0.0005616882422770861,
+    "median_s": 0.0151679485,
+    "mean_s": 0.015314046100000001,
+    "stddev_s": 0.0005286927699435133,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.013016939999999977,
-    "rss_mb": 7.5703125,
+    "probe_s": 0.014566969000014751,
+    "rss_mb": 7.6953125,
     "stderr": "",
-    "median_s": 0.00976809,
-    "mean_s": 0.0098057621,
-    "stddev_s": 0.0004081333918189684,
+    "median_s": 0.010878121000000001,
+    "mean_s": 0.010921797700000001,
+    "stddev_s": 0.00039118084655964685,
     "runs": 10
    }
   },
@@ -245,26 +269,155 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.034418218999974215,
-    "rss_mb": 37.07421875,
+    "probe_s": 0.03297051399999873,
+    "rss_mb": 23.28515625,
     "stderr": "",
-    "median_s": 0.027055724500000003,
-    "mean_s": 0.027818317800000002,
-    "stddev_s": 0.001979893488392119,
+    "median_s": 0.027190532500000003,
+    "mean_s": 0.027000906,
+    "stddev_s": 0.0014753951141077807,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.053407053000000815,
-    "rss_mb": 13.58203125,
+    "probe_s": 0.061425780000007535,
+    "rss_mb": 13.3359375,
     "stderr": "",
-    "median_s": 0.047947725000000004,
-    "mean_s": 0.04821001839999999,
-    "stddev_s": 0.0013795476797994499,
+    "median_s": 0.057879647000000006,
+    "mean_s": 0.058228094900000006,
+    "stddev_s": 0.0008288602742516646,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.06603367200000321,
+    "rss_mb": 34.15625,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/felangel__bloc/docs: option `plugins` is not supported and was ignored\n",
+    "stdout_tail": "would reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocConvertToMultiRepositoryProviderIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocBuilderIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocConsumerIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocListenerIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocProviderIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocSelectorIntentionAction/description.html  +4 -2\nwould reformat extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithRepositoryProviderIntentionAction/description.html  +4 -2\nwould reformat extensions/vscode/snippets/freezed_bloc.json  +1 -1\nwould reformat extensions/vscode/src/code-actions/bloc-code-action-provider.ts  +2 -2\nwould reformat extensions/vscode/src/commands/new-bloc.command.ts  +10 -10\nwould reformat extensions/vscode/src/commands/new-cubit.command.ts  +13 -8\nwould reformat extensions/vscode/src/language-server/language-server.ts  +4 -4\nwould reformat extensions/vscode/src/templates/bloc-event.template.ts  +3 -3\nwould reformat extensions/vscode/src/templates/bloc-state.template.ts  +3 -3\nwould reformat extensions/vscode/src/templates/cubit-state.template.ts  +3 -3\nwould reformat extensions/vscode/src/utils/analyze-dependencies.ts  +12 -12\nwould reformat extensions/vscode/src/utils/convert-to.ts  +1 -1\nwould reformat extensions/vscode/src/utils/downloader.ts  +13 -13\nwould reformat extensions/vscode/src/utils/get-bloc-tools-executable.ts  +2 -2\nwould reformat extensions/vscode/src/utils/get-pubspec-path.ts  +1 -4\nwould reformat extensions/vscode/src/utils/get-pubspec.ts  +6 -2\nwould reformat extensions/vscode/src/utils/get-selected-text.ts  +6 -6\nwould reformat extensions/vscode/src/utils/install-bloc-tools.ts  +3 -3\nwould reformat extensions/vscode/src/utils/retry.ts  +2 -2\nwould reformat extensions/vscode/src/utils/update-pubspec-dependency.ts  +2 -2\nwould reformat extensions/vscode/webpack.config.js  +17 -17\nwould reformat extensions/zed/snippets/dart.json  +1 -5\nwould reformat packages/angular_bloc/dart_test.yaml  +1 -1\nwould reformat packages/angular_bloc/pubspec_overrides.yaml  +1 -1\nwould reformat packages/flutter_bloc/example/pubspec_overrides.yaml  +1 -1\nwould reformat packages/flutter_bloc/example/web/index.html  +20 -20\nwould reformat packages/flutter_bloc/example/web/manifest.json  +33 -33\nwould reformat packages/hydrated_bloc/benchmark/README.md  +7 -4\nwould reformat packages/hydrated_bloc/build.yaml  +1 -1\nwould reformat packages/hydrated_bloc/example/web/index.html  +20 -20\nwould reformat packages/hydrated_bloc/example/web/manifest.json  +33 -33\nwould reformat packages/replay_bloc/example/web/index.html  +20 -20\nwould reformat packages/replay_bloc/example/web/manifest.json  +33 -33\n\u2717 89 files need formatting\nScanned 529 files in 17ms",
+    "stderr_tail": "warning: $RASP_EVAL_CACHE/repos/felangel__bloc/docs: option `plugins` is not supported and was ignored",
+    "median_s": 0.0628565965,
+    "mean_s": 0.06293067740000001,
+    "stddev_s": 0.001395020882204453,
+    "runs": 10
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 8.766844093999993,
+    "rss_mb": 392.35546875,
+    "stderr": "ME.md\n[\u001b[33mwarn\u001b[39m] packages/hydrated_bloc/build.yaml\n[\u001b[33mwarn\u001b[39m] packages/hydrated_bloc/example/web/index.html\n[\u001b[33mwarn\u001b[39m] packages/hydrated_bloc/example/web/manifest.json\n[\u001b[33mwarn\u001b[39m] packages/replay_bloc/example/web/index.html\n[\u001b[33mwarn\u001b[39m] packages/replay_bloc/example/web/manifest.json\n[\u001b[33mwarn\u001b[39m] Code style issues found in 139 files. Run Prettier with --write to fix.\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocConvertToMultiBlocProviderIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocConvertToMultiRepositoryProviderIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocBuilderIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocConsumerIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocListenerIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocProviderIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithBlocSelectorIntentionAction/description.html\n[warn] extensions/intellij/intellij_generator_plugin/src/main/resources/intentionDescriptions/BlocWrapWithRepositoryProviderIntentionAction/description.html\n[warn] extensions/vscode/snippets/freezed_bloc.json\n[warn] extensions/vscode/src/code-actions/bloc-code-action-provider.ts\n[warn] extensions/vscode/src/commands/new-bloc.command.ts\n[warn] extensions/vscode/src/commands/new-cubit.command.ts\n[warn] extensions/vscode/src/language-server/language-server.ts\n[warn] extensions/vscode/src/templates/bloc-event.template.ts\n[warn] extensions/vscode/src/templates/bloc-state.template.ts\n[warn] extensions/vscode/src/templates/cubit-state.template.ts\n[warn] extensions/vscode/src/utils/analyze-dependencies.ts\n[warn] extensions/vscode/src/utils/convert-to.ts\n[warn] extensions/vscode/src/utils/downloader.ts\n[warn] extensions/vscode/src/utils/get-bloc-tools-executable.ts\n[warn] extensions/vscode/src/utils/get-pubspec-path.ts\n[warn] extensions/vscode/src/utils/get-pubspec.ts\n[warn] extensions/vscode/src/utils/get-selected-text.ts\n[warn] extensions/vscode/src/utils/install-bloc-tools.ts\n[warn] extensions/vscode/src/utils/retry.ts\n[warn] extensions/vscode/src/utils/update-pubspec-dependency.ts\n[warn] extensions/vscode/webpack.config.js\n[warn] extensions/zed/snippets/dart.json\n[warn] packages/angular_bloc/dart_test.yaml\n[warn] packages/angular_bloc/pubspec_overrides.yaml\n[warn] packages/flutter_bloc/example/pubspec_overrides.yaml\n[warn] packages/flutter_bloc/example/web/index.html\n[warn] packages/flutter_bloc/example/web/manifest.json\n[warn] packages/hydrated_bloc/benchmark/README.md\n[warn] packages/hydrated_bloc/build.yaml\n[warn] packages/hydrated_bloc/example/web/index.html\n[warn] packages/hydrated_bloc/example/web/manifest.json\n[warn] packages/replay_bloc/example/web/index.html\n[warn] packages/replay_bloc/example/web/manifest.json\n[warn] Code style issues found in 139 files. Run Prettier with --write to fix.",
+    "median_s": 8.8936908,
+    "mean_s": 8.915590488666668,
+    "stddev_s": 0.05286558046367225,
+    "runs": 3
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.05297395400000937,
+    "rss_mb": 33.8046875,
+    "stderr": "warning: $RASP_EVAL_CACHE/repos/felangel__bloc/docs: option `plugins` is not supported and was ignored\n",
+    "stdout_tail": "would reformat examples/flutter_timer/README.md  +2 -2\nwould reformat examples/flutter_timer/web/manifest.json  +33 -33\nwould reformat examples/flutter_todos/packages/local_storage_todos_api/analysis_options.yaml  +1 -1\nwould reformat examples/flutter_todos/packages/todos_api/README.md  +1 -1\nwould reformat examples/flutter_todos/packages/todos_repository/README.md  +1 -1\nwould reformat examples/flutter_todos/web/manifest.json  +33 -33\nwould reformat examples/flutter_weather/web/manifest.json  +33 -33\nwould reformat examples/flutter_wizard/web/manifest.json  +33 -33\nwould reformat examples/github_search/angular_github_search/web/styles.css  +70 -35\nwould reformat examples/github_search/flutter_github_search/web/manifest.json  +33 -33\nwould reformat extensions/vscode/snippets/freezed_bloc.json  +1 -1\nwould reformat extensions/vscode/src/code-actions/bloc-code-action-provider.ts  +2 -2\nwould reformat extensions/vscode/src/commands/new-bloc.command.ts  +10 -10\nwould reformat extensions/vscode/src/commands/new-cubit.command.ts  +13 -8\nwould reformat extensions/vscode/src/language-server/language-server.ts  +4 -4\nwould reformat extensions/vscode/src/templates/bloc-event.template.ts  +3 -3\nwould reformat extensions/vscode/src/templates/bloc-state.template.ts  +3 -3\nwould reformat extensions/vscode/src/templates/cubit-state.template.ts  +3 -3\nwould reformat extensions/vscode/src/utils/analyze-dependencies.ts  +12 -12\nwould reformat extensions/vscode/src/utils/convert-to.ts  +1 -1\nwould reformat extensions/vscode/src/utils/downloader.ts  +13 -13\nwould reformat extensions/vscode/src/utils/get-bloc-tools-executable.ts  +2 -2\nwould reformat extensions/vscode/src/utils/get-pubspec-path.ts  +1 -4\nwould reformat extensions/vscode/src/utils/get-pubspec.ts  +6 -2\nwould reformat extensions/vscode/src/utils/get-selected-text.ts  +6 -6\nwould reformat extensions/vscode/src/utils/install-bloc-tools.ts  +3 -3\nwould reformat extensions/vscode/src/utils/retry.ts  +2 -2\nwould reformat extensions/vscode/src/utils/update-pubspec-dependency.ts  +2 -2\nwould reformat extensions/vscode/webpack.config.js  +17 -17\nwould reformat extensions/zed/snippets/dart.json  +1 -5\nwould reformat packages/angular_bloc/dart_test.yaml  +1 -1\nwould reformat packages/angular_bloc/pubspec_overrides.yaml  +1 -1\nwould reformat packages/flutter_bloc/example/pubspec_overrides.yaml  +1 -1\nwould reformat packages/flutter_bloc/example/web/manifest.json  +33 -33\nwould reformat packages/hydrated_bloc/benchmark/README.md  +7 -4\nwould reformat packages/hydrated_bloc/build.yaml  +1 -1\nwould reformat packages/hydrated_bloc/example/web/manifest.json  +33 -33\nwould reformat packages/replay_bloc/example/web/manifest.json  +33 -33\n\u2717 59 files need formatting\nScanned 494 files in 15ms",
+    "stderr_tail": "warning: $RASP_EVAL_CACHE/repos/felangel__bloc/docs: option `plugins` is not supported and was ignored",
+    "median_s": 0.048799060500000005,
+    "mean_s": 0.049189484900000004,
+    "stddev_s": 0.0012828089278847286,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.11070415500000763,
+    "rss_mb": 51.59375,
+    "stderr": "modules\",\u00b7\".vscode-test\"]\n    14 14 \u2502   }\n    15 15 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 286.\nChecked 494 files in 47ms. No fixes applied.\nFound 304 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "  \u00d7 Formatter would have printed the following content:\n  \n     1  1 \u2502   {\n     2    \u2502 - \u00b7\u00b7\"compilerOptions\":\u00b7{\n     3    \u2502 - \u00b7\u00b7\u00b7\u00b7\"module\":\u00b7\"commonjs\",\n     4    \u2502 - \u00b7\u00b7\u00b7\u00b7\"target\":\u00b7\"es6\",\n     5    \u2502 - \u00b7\u00b7\u00b7\u00b7\"outDir\":\u00b7\"dist\",\n     6    \u2502 - \u00b7\u00b7\u00b7\u00b7\"lib\":\u00b7[\"es6\",\u00b7\"DOM\"],\n     7    \u2502 - \u00b7\u00b7\u00b7\u00b7\"sourceMap\":\u00b7true,\n     8    \u2502 - \u00b7\u00b7\u00b7\u00b7\"rootDir\":\u00b7\"src\",\n     9    \u2502 - \u00b7\u00b7\u00b7\u00b7\"strict\":\u00b7true,\n    10    \u2502 - \u00b7\u00b7\u00b7\u00b7\"noUnusedLocals\":\u00b7true,\n    11    \u2502 - \u00b7\u00b7\u00b7\u00b7\"noUnusedParameters\":\u00b7true\n    12    \u2502 - \u00b7\u00b7},\n    13    \u2502 - \u00b7\u00b7\"exclude\":\u00b7[\"node_modules\",\u00b7\".vscode-test\"]\n        2 \u2502 + \u2192 \"compilerOptions\":\u00b7{\n        3 \u2502 + \u2192 \u2192 \"module\":\u00b7\"commonjs\",\n        4 \u2502 + \u2192 \u2192 \"target\":\u00b7\"es6\",\n        5 \u2502 + \u2192 \u2192 \"outDir\":\u00b7\"dist\",\n        6 \u2502 + \u2192 \u2192 \"lib\":\u00b7[\"es6\",\u00b7\"DOM\"],\n        7 \u2502 + \u2192 \u2192 \"sourceMap\":\u00b7true,\n        8 \u2502 + \u2192 \u2192 \"rootDir\":\u00b7\"src\",\n        9 \u2502 + \u2192 \u2192 \"strict\":\u00b7true,\n       10 \u2502 + \u2192 \u2192 \"noUnusedLocals\":\u00b7true,\n       11 \u2502 + \u2192 \u2192 \"noUnusedParameters\":\u00b7true\n       12 \u2502 + \u2192 },\n       13 \u2502 + \u2192 \"exclude\":\u00b7[\"node_modules\",\u00b7\".vscode-test\"]\n    14 14 \u2502   }\n    15 15 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 286.\nChecked 494 files in 47ms. No fixes applied.\nFound 304 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.10182468250000001,
+    "mean_s": 0.10228045760000001,
+    "stddev_s": 0.001594468444059593,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.03387121099999035,
+    "rss_mb": 25.6015625,
+    "stderr": "",
+    "median_s": 0.028424267000000003,
+    "mean_s": 0.028759802600000002,
+    "stddev_s": 0.0010323749947312101,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.6262966010000071,
+    "rss_mb": 221.91015625,
+    "stderr": "",
+    "stdout_tail": "  10:12  error  '_' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/src/utils/get-pubspec.ts\n   5:60  error  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any\n  10:64  error  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any\n  15:85  error  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any\n  18:11  error  'content' is never reassigned. Use 'const' instead  prefer-const\n  20:14  error  '_' is defined but never used                       @typescript-eslint/no-unused-vars\n  20:17  error  Empty block statement                               no-empty\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/src/utils/install-bloc-tools.ts\n  22:12  error  '_' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/src/utils/retry.ts\n  13:9  error  There is no `cause` attached to the symptom error being thrown  preserve-caught-error\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/src/utils/set-show-context-menu.ts\n  18:34  error  Do not access Object.prototype method 'hasOwnProperty' from target object  no-prototype-builtins\n  19:14  error  '_' is defined but never used                                              @typescript-eslint/no-unused-vars\n  19:17  error  Empty block statement                                                      no-empty\n  34:14  error  '_' is defined but never used                                              @typescript-eslint/no-unused-vars\n  34:17  error  Empty block statement                                                      no-empty\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/src/utils/update-pubspec-dependency.ts\n   1:13  error  '_' is defined but never used  @typescript-eslint/no-unused-vars\n  24:16  error  '_' is defined but never used  @typescript-eslint/no-unused-vars\n  24:19  error  Empty block statement          no-empty\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/src/utils/wrap-with.ts\n  8:7  error  'editor' is never reassigned. Use 'const' instead  prefer-const\n\n$RASP_EVAL_CACHE/repos/felangel__bloc/extensions/vscode/webpack.config.js\n   3:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n   3:14  error  'require' is not defined                 no-undef\n  12:24  error  '__dirname' is not defined               no-undef\n  39:1   error  'module' is not defined                  no-undef\n\n\u2716 42 problems (42 errors, 0 warnings)\n  5 errors and 0 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 0.608728484,
+    "mean_s": 0.6099008832000001,
+    "stddev_s": 0.0031996794510295314,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.05481052099997896,
+    "rss_mb": 25.35546875,
+    "stderr": "",
+    "median_s": 0.054872637,
+    "mean_s": 0.054650454700000003,
+    "stddev_s": 0.001088228327551822,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.04745947000000683,
+    "rss_mb": 96.56640625,
+    "stderr": "",
+    "median_s": 0.046855587000000004,
+    "mean_s": 0.047385327399999996,
+    "stddev_s": 0.002019587809413826,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "prettier_packages": {
+  "installed": [
+   "prettier-plugin-astro@^0.14.1"
+  ],
+  "failed": {}
+ },
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 841,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 494,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 40,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 243,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

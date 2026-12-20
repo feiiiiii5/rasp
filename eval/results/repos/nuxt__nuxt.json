@@ -35,24 +35,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.04721344700000074,
-    "rss_mb": 34.72265625,
+    "probe_s": 0.13863566099999503,
+    "rss_mb": 21.1484375,
     "stderr": "",
-    "median_s": 0.044183692,
-    "mean_s": 0.043869067100000006,
-    "stddev_s": 0.0009681490530724017,
+    "stdout_tail": "     43:16  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  // console.log([\n         \u2502     ^^^^^^^^^^^^\n     85:18  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  // console.log([`${key} Current route: ` + route.path])\n         \u2502     ^^^^^^^^^^^^\n\ntest/nuxt/use-cookie.test.ts\n    221:30  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Assign the same value \u2014 should still trigger a cookie write\n         \u2502                           ^\n    303:30  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Assign the same value \u2014 should NOT trigger a cookie write\n         \u2502                           ^\n    457:27  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // 30 days in seconds \u2014 exceeds MAX_TIMEOUT_DELAY (~24.8 days in ms)\n         \u2502                        ^\n    473:49  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Advance past one MAX_TIMEOUT_DELAY chunk \u2014 should still be alive\n         \u2502                                              ^\n    488:27  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // 60 days in seconds \u2014 requires 3 chunks\n         \u2502                        ^\n    528:25  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Re-set the value \u2014 this should reset the expiration timer\n         \u2502                      ^\n    535:35  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Advance the remaining half \u2014 now it should expire\n         \u2502                                ^\n    567:15  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Re-set \u2014 getter returns a fresh Date 1000ms from now\n         \u2502            ^\n\ntest/nuxt/view-transitions.test.ts\n    386:41  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // true is a legacy boolean value \u2014 should use callback form (no types)\n         \u2502                                    ^\n\n\u2717 1 error and 161 warnings in 84 files \u00b7 105 fixable with --fix\nChecked 3,210 files in 122ms",
+    "stderr_tail": "",
+    "median_s": 0.116230951,
+    "mean_s": 0.11083136400000002,
+    "stddev_s": 0.009675622849410643,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.035340173999998115,
-     "rss_mb": 34.2265625,
+     "probe_s": 0.03366879600000061,
+     "rss_mb": 18.0234375,
      "stderr": "",
-     "median_s": 0.0288063845,
-     "mean_s": 0.0289465931,
-     "stddev_s": 0.0007517624771767933,
+     "stdout_tail": "     43:16  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  // console.log([\n         \u2502     ^^^^^^^^^^^^\n     85:18  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  // console.log([`${key} Current route: ` + route.path])\n         \u2502     ^^^^^^^^^^^^\n\ntest/nuxt/use-cookie.test.ts\n    221:30  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Assign the same value \u2014 should still trigger a cookie write\n         \u2502                           ^\n    303:30  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Assign the same value \u2014 should NOT trigger a cookie write\n         \u2502                           ^\n    457:27  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // 30 days in seconds \u2014 exceeds MAX_TIMEOUT_DELAY (~24.8 days in ms)\n         \u2502                        ^\n    473:49  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Advance past one MAX_TIMEOUT_DELAY chunk \u2014 should still be alive\n         \u2502                                              ^\n    488:27  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // 60 days in seconds \u2014 requires 3 chunks\n         \u2502                        ^\n    528:25  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Re-set the value \u2014 this should reset the expiration timer\n         \u2502                      ^\n    535:35  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Advance the remaining half \u2014 now it should expire\n         \u2502                                ^\n    567:15  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Re-set \u2014 getter returns a fresh Date 1000ms from now\n         \u2502            ^\n\ntest/nuxt/view-transitions.test.ts\n    386:41  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // true is a legacy boolean value \u2014 should use callback form (no types)\n         \u2502                                    ^\n\n\u2717 1 error and 161 warnings in 84 files \u00b7 105 fixable with --fix\nChecked 3,210 files in 25ms",
+     "stderr_tail": "",
+     "median_s": 0.0286757365,
+     "mean_s": 0.0287270087,
+     "stddev_s": 0.0003697877874325133,
      "runs": 10,
-     "prime_s": 0.06143271399999861
+     "prime_s": 0.12343894899998986
     }
    }
   },
@@ -60,43 +64,51 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.36152874200000085,
-    "rss_mb": 58.65234375,
+    "probe_s": 0.6366836629999852,
+    "rss_mb": 45.69921875,
     "stderr": "",
-    "median_s": 0.390111611,
-    "mean_s": 0.3971629099,
-    "stddev_s": 0.051817784964479474,
-    "runs": 10,
+    "stdout_tail": "would reformat test/renderer/prerender-error-page.test.ts  +30 -25\nwould reformat test/renderer/standalone.test.ts  +464 -317\nwould reformat test/renderer/stream-errors.test.ts  +116 -88\nwould reformat test/renderer/tracing-channel.test.ts  +50 -47\nwould reformat test/route-rules-corpus.ts  +146 -69\nwould reformat test/route-rules-spec.ts  +507 -162\nwould reformat test/route-rules.test.ts  +558 -282\nwould reformat test/runtime/app/router.options.ts  +10 -10\nwould reformat test/server-components.test.ts  +1083 -741\nwould reformat test/server-module-imports.test.ts  +88 -42\nwould reformat test/server-sourcemap.test.ts  +94 -52\nwould reformat test/setup-env.ts  +9 -12\nwould reformat test/setup-prepare.ts  +2 -2\nwould reformat test/setup-renderer-prepare.ts  +16 -10\nwould reformat test/setup-runtime.ts  +3 -3\nwould reformat test/spa-only.test.ts  +110 -64\nwould reformat test/ssr-external-resolve.test.ts  +69 -38\nwould reformat test/static-dist.test.ts  +70 -49\nwould reformat test/static-routes.test.ts  +75 -48\nwould reformat test/sub-request-metadata.test.ts  +58 -39\nwould reformat test/template-diagnostics.test.ts  +38 -22\nwould reformat test/typed-router.test.ts  +41 -26\nwould reformat test/unhead-duplicate.test.ts  +34 -22\nwould reformat test/utils.ts  +126 -92\nwould reformat test/vite-server-base-url.test.ts  +151 -86\nwould reformat test/vite-server-cloudflare-v2.test.ts  +177 -103\nwould reformat test/vite-server-cloudflare.test.ts  +224 -127\nwould reformat test/vite-server-dev-error.test.ts  +82 -52\nwould reformat test/vite-server-generate.test.ts  +358 -221\nwould reformat test/vite-server-netlify.test.ts  +85 -60\nwould reformat test/vite-server-spa.test.ts  +150 -108\nwould reformat test/vite-server-ssr.test.ts  +359 -223\nwould reformat test/vite-server-universal-deploy-netlify.test.ts  +65 -47\nwould reformat test/vite-server-universal-deploy.test.ts  +67 -50\nwould reformat test/worker-assets.test.ts  +52 -30\nwould reformat tsconfig.json  +6 -21\nwould reformat tsconfig.nitropack.json  +1 -3\nwould reformat vitest.config.ts  +390 -197\n\u2717 2,774 files need formatting\nScanned 3,132 files in 549ms",
+    "stderr_tail": "",
+    "median_s": 0.592853364,
+    "mean_s": 0.5898462794,
+    "stddev_s": 0.02159345610152653,
+    "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.38156033099999576,
-     "rss_mb": 59.68359375,
+     "probe_s": 0.6224151660000246,
+     "rss_mb": 47.9609375,
      "stderr": "",
-     "median_s": 0.3626434355,
-     "mean_s": 0.36490642,
-     "stddev_s": 0.007751356505200485,
-     "runs": 10,
-     "prime_s": 0.39110095099999853
+     "stdout_tail": "would reformat test/renderer/prerender-error-page.test.ts  +30 -25\nwould reformat test/renderer/standalone.test.ts  +464 -317\nwould reformat test/renderer/stream-errors.test.ts  +116 -88\nwould reformat test/renderer/tracing-channel.test.ts  +50 -47\nwould reformat test/route-rules-corpus.ts  +146 -69\nwould reformat test/route-rules-spec.ts  +507 -162\nwould reformat test/route-rules.test.ts  +558 -282\nwould reformat test/runtime/app/router.options.ts  +10 -10\nwould reformat test/server-components.test.ts  +1083 -741\nwould reformat test/server-module-imports.test.ts  +88 -42\nwould reformat test/server-sourcemap.test.ts  +94 -52\nwould reformat test/setup-env.ts  +9 -12\nwould reformat test/setup-prepare.ts  +2 -2\nwould reformat test/setup-renderer-prepare.ts  +16 -10\nwould reformat test/setup-runtime.ts  +3 -3\nwould reformat test/spa-only.test.ts  +110 -64\nwould reformat test/ssr-external-resolve.test.ts  +69 -38\nwould reformat test/static-dist.test.ts  +70 -49\nwould reformat test/static-routes.test.ts  +75 -48\nwould reformat test/sub-request-metadata.test.ts  +58 -39\nwould reformat test/template-diagnostics.test.ts  +38 -22\nwould reformat test/typed-router.test.ts  +41 -26\nwould reformat test/unhead-duplicate.test.ts  +34 -22\nwould reformat test/utils.ts  +126 -92\nwould reformat test/vite-server-base-url.test.ts  +151 -86\nwould reformat test/vite-server-cloudflare-v2.test.ts  +177 -103\nwould reformat test/vite-server-cloudflare.test.ts  +224 -127\nwould reformat test/vite-server-dev-error.test.ts  +82 -52\nwould reformat test/vite-server-generate.test.ts  +358 -221\nwould reformat test/vite-server-netlify.test.ts  +85 -60\nwould reformat test/vite-server-spa.test.ts  +150 -108\nwould reformat test/vite-server-ssr.test.ts  +359 -223\nwould reformat test/vite-server-universal-deploy-netlify.test.ts  +65 -47\nwould reformat test/vite-server-universal-deploy.test.ts  +67 -50\nwould reformat test/worker-assets.test.ts  +52 -30\nwould reformat tsconfig.json  +6 -21\nwould reformat tsconfig.nitropack.json  +1 -3\nwould reformat vitest.config.ts  +390 -197\n\u2717 2,774 files need formatting\nScanned 3,132 files in 566ms",
+     "stderr_tail": "",
+     "median_s": 0.6136125450000001,
+     "mean_s": 0.6045418916,
+     "stddev_s": 0.023206215148028127,
+     "runs": 5,
+     "prime_s": 0.6337979179999991
     }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 20.066152601999995,
-    "rss_mb": 904.75390625,
+    "probe_s": 29.629056735000006,
+    "rss_mb": 650.78515625,
     "stderr": "est/vite-server-netlify.test.ts\n[\u001b[33mwarn\u001b[39m] test/vite-server-spa.test.ts\n[\u001b[33mwarn\u001b[39m] test/vite-server-ssr.test.ts\n[\u001b[33mwarn\u001b[39m] test/vite-server-universal-deploy-netlify.test.ts\n[\u001b[33mwarn\u001b[39m] test/vite-server-universal-deploy.test.ts\n[\u001b[33mwarn\u001b[39m] test/worker-assets.test.ts\n[\u001b[33mwarn\u001b[39m] tsconfig.json\n[\u001b[33mwarn\u001b[39m] tsconfig.nitropack.json\n[\u001b[33mwarn\u001b[39m] vitest.config.ts\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 25 files.",
+    "stderr_tail": "[warn] test/renderer/no-scripts-hints.test.ts\n[warn] test/renderer/prefetch.test.ts\n[warn] test/renderer/prerender-error-page.test.ts\n[warn] test/renderer/standalone.test.ts\n[warn] test/renderer/stream-errors.test.ts\n[warn] test/renderer/tracing-channel.test.ts\n[warn] test/route-rules-corpus.ts\n[warn] test/route-rules-spec.ts\n[warn] test/route-rules.test.ts\n[warn] test/runtime/app/router.options.ts\n[warn] test/server-components.test.ts\n[warn] test/server-module-imports.test.ts\n[warn] test/server-sourcemap.test.ts\n[warn] test/setup-env.ts\n[warn] test/setup-prepare.ts\n[warn] test/setup-renderer-prepare.ts\n[warn] test/setup-runtime.ts\n[warn] test/spa-only.test.ts\n[warn] test/ssr-external-resolve.test.ts\n[warn] test/static-dist.test.ts\n[warn] test/static-routes.test.ts\n[warn] test/sub-request-metadata.test.ts\n[warn] test/template-diagnostics.test.ts\n[warn] test/typed-router.test.ts\n[warn] test/unhead-duplicate.test.ts\n[warn] test/utils.ts\n[warn] test/vite-server-base-url.test.ts\n[warn] test/vite-server-cloudflare-v2.test.ts\n[warn] test/vite-server-cloudflare.test.ts\n[warn] test/vite-server-dev-error.test.ts\n[warn] test/vite-server-generate.test.ts\n[warn] test/vite-server-netlify.test.ts\n[warn] test/vite-server-spa.test.ts\n[warn] test/vite-server-ssr.test.ts\n[warn] test/vite-server-universal-deploy-netlify.test.ts\n[warn] test/vite-server-universal-deploy.test.ts\n[warn] test/worker-assets.test.ts\n[warn] tsconfig.json\n[warn] tsconfig.nitropack.json\n[warn] vitest.config.ts",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.6095444360000002,
-    "rss_mb": 194.70703125,
-    "stderr": "    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7},\n  98 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2772.\nChecked 3122 files in 454ms. No fixes applied.\nFound 2792 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.538440887,
-    "mean_s": 0.5368920776000001,
-    "stddev_s": 0.005773834098343694,
+    "probe_s": 0.9829552779999631,
+    "rss_mb": 192.1015625,
+    "stderr": "    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7},\n  98 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2772.\nChecked 3122 files in 839ms. No fixes applied.\nFound 2792 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "     81     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7dependencies:\u00b7['select\u00b7nitropack'],\n     82     \u2502 - \u00b7\u00b7\u00b7\u00b7},\n     83     \u2502 - \u00b7\u00b7\u00b7\u00b7{\n     84     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7name:\u00b7'cleanup\u00b7fixtures\u00b7nitro2',\n     85     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7testMatch:\u00b7/global\\.teardown\\.ts/,\n     86     \u2502 - \u00b7\u00b7\u00b7\u00b7},\n     87     \u2502 - \u00b7\u00b7\u00b7\u00b7...e2eMatrix.map((entry)\u00b7=>\u00b7{\n     88     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7const\u00b7name\u00b7=\u00b7`e2e-${entry.nitro\u00b7?\u00b7`nitro${entry.nitro}-`\u00b7:\u00b7''}${entry.builder}-${entry.isDev\u00b7?\u00b7'dev'\u00b7:\u00b7'built'}`\n     89     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7return\u00b7{\n     90     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7name,\n     91     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7testIgnore:\u00b7testIgnoreForProject(entry),\n     92     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7fullyParallel:\u00b7!entry.isDev\u00b7&&\u00b7!isCI,\n     93     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7use:\u00b7{\n     94     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7...devices['Desktop\u00b7Chrome'],\n     95     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7isDev:\u00b7entry.isDev,\n     96     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7builder:\u00b7entry.builder,\n     97     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7defaults:\u00b7{\n     98     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7nuxt:\u00b7{\n     99     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7dev:\u00b7entry.isDev,\n    100     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7setupTimeout:\u00b7(isWindows\u00b7?\u00b7360\u00b7:\u00b7120)\u00b7*\u00b71000,\n    101     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7serverStartTimeout:\u00b7(isWindows\u00b7?\u00b7300\u00b7:\u00b7120)\u00b7*\u00b71000,\n    102     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7nuxtConfig:\u00b7{\n    103     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7builder:\u00b7entry.builder,\n    104     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7...entry.nitro\u00b7?\u00b7{\u00b7server:\u00b7{\u00b7builder:\u00b7'@nuxt/nitropack-server'\u00b7}\u00b7}\u00b7:\u00b7{},\n    105     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7devtools:\u00b7{\u00b7enabled:\u00b7false\u00b7},\n    106     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7experimental:\u00b7{\n    107     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7appManifest:\u00b7true,\n    108     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7},\n  98 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2772.\nChecked 3122 files in 839ms. No fixes applied.\nFound 2792 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.933832651,
+    "mean_s": 0.9346104312,
+    "stddev_s": 0.007089783796941462,
     "runs": 5
    }
   },
@@ -104,46 +116,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.8146756830000044,
-    "rss_mb": 55.625,
+    "probe_s": 1.1468047179999985,
+    "rss_mb": 56.27734375,
     "stderr": "",
-    "median_s": 0.34042503300000004,
-    "mean_s": 0.34748073780000005,
-    "stddev_s": 0.02942556901771593,
+    "stdout_tail": "::warning file=packages/nitro-server/src/options.ts,line=37,endLine=37,col=12,endColumn=43,title=unicorn(no-useless-fallback-in-spread)::packages/nitro-server/src/options.ts:37:12: Empty fallbacks in spreads are unnecessary\n::warning file=packages/nitro-server/src/vite.ts,line=505,endLine=505,col=31,endColumn=34,title=unicorn(no-useless-spread)::packages/nitro-server/src/vite.ts:505:31: Using a spread operator here creates a new array unnecessarily.\n::warning file=packages/nuxt/test/perf.test.ts,line=287,endLine=287,col=9,endColumn=14,title=unicorn(no-unnecessary-await)::packages/nuxt/test/perf.test.ts:287:9: Unexpected `await` on a non-Promise value\n::warning file=packages/nuxt/test/perf.test.ts,line=456,endLine=456,col=9,endColumn=14,title=unicorn(no-unnecessary-await)::packages/nuxt/test/perf.test.ts:456:9: Unexpected `await` on a non-Promise value\n::warning file=packages/nuxt/test/perf.test.ts,line=513,endLine=513,col=11,endColumn=16,title=unicorn(no-unnecessary-await)::packages/nuxt/test/perf.test.ts:513:11: Unexpected `await` on a non-Promise value\n::warning file=packages/nuxt/test/perf.test.ts,line=619,endLine=619,col=11,endColumn=16,title=unicorn(no-unnecessary-await)::packages/nuxt/test/perf.test.ts:619:11: Unexpected `await` on a non-Promise value\n::warning file=packages/nuxt/test/perf.test.ts,line=672,endLine=672,col=11,endColumn=16,title=unicorn(no-unnecessary-await)::packages/nuxt/test/perf.test.ts:672:11: Unexpected `await` on a non-Promise value\n::warning file=packages/nuxt/test/perf.test.ts,line=696,endLine=696,col=11,endColumn=16,title=unicorn(no-unnecessary-await)::packages/nuxt/test/perf.test.ts:696:11: Unexpected `await` on a non-Promise value\n::warning file=packages/nitro-server/src/runtime/plugins/route-rule-readings.ts,line=48,endLine=48,col=27,endColumn=30,title=unicorn(no-useless-spread)::packages/nitro-server/src/runtime/plugins/route-rule-readings.ts:48:27: Using a spread operator here creates a new array unnecessarily.\n::warning file=packages/nitro-server/src/augments.ts,line=1,endLine=1,col=1,endColumn=41,title=typescript(triple-slash-reference)::packages/nitro-server/src/augments.ts:1:1: Do not use a triple slash reference for ./internal.d.ts, use `import` style instead.\n::warning file=packages/nitro-server/src/augments.ts,line=186,endLine=186,col=1,endColumn=10,title=typescript(no-useless-empty-export)::packages/nitro-server/src/augments.ts:186:1: Empty exports do nothing in module files\n::warning file=packages/kit/src/layout.ts,line=18,endLine=18,col=81,endColumn=109,title=unicorn(no-useless-fallback-in-spread)::packages/kit/src/layout.ts:18:81: Empty fallbacks in spreads are unnecessary\n::warning file=packages/nuxt/src/app/internal/prefetch.ts,line=170,endLine=170,col=41,endColumn=44,title=unicorn(no-useless-spread)::packages/nuxt/src/app/internal/prefetch.ts:170:41: Using a spread operator here creates a new array unnecessarily.\n::warning file=packages/nitro-server/src/index.ts,line=429,endLine=429,col=7,endColumn=10,title=unicorn(no-useless-spread)::packages/nitro-server/src/index.ts:429:7: Using a spread operator here creates a new array unnecessarily.\n::warning file=packages/nitro-server/src/index.ts,line=431,endLine=431,col=13,endColumn=16,title=unicorn(no-useless-spread)::packages/nitro-server/src/index.ts:431:13: Using a spread operator here creates a new array unnecessarily.\n::warning file=packages/nuxt/src/app/nuxt.ts,line=267,endLine=267,col=7,endColumn=43,title=unicorn(no-useless-fallback-in-spread)::packages/nuxt/src/app/nuxt.ts:267:7: Empty fallbacks in spreads are unnecessary\n::warning file=packages/nuxt/src/app/composables/addons.ts,line=136,endLine=136,col=32,endColumn=36,title=unicorn(no-thenable)::packages/nuxt/src/app/composables/addons.ts:136:32: Do not add `then` to an object.\n::warning file=packages/nuxt/src/app/composables/addons.ts,line=157,endLine=157,col=5,endColumn=9,title=unicorn(no-thenable)::packages/nuxt/src/app/composables/addons.ts:157:5: Do not add `then` to an object.\n::warning file=packages/nitropack-server/src/options.ts,line=50,endLine=50,col=12,endColumn=43,title=unicorn(no-useless-fallback-in-spread)::packages/nitropack-server/src/options.ts:50:12: Empty fallbacks in spreads are unnecessary\n::warning file=packages/nuxt/src/app/composables/asyncData.ts,line=727,endLine=727,col=9,endColumn=13,title=unicorn(no-thenable)::packages/nuxt/src/app/composables/asyncData.ts:727:9: Do not add `then` to an object.\n::warning file=packages/nuxt/src/head/runtime/components.ts,line=44,endLine=44,col=37,endColumn=38,title=eslint(no-unused-vars)::packages/nuxt/src/head/runtime/components.ts:44:37: Parameter '_' is declared but never used.\n::warning file=packages/nuxt/src/app/types/build-only.d.ts,line=1,endLine=1,col=1,endColumn=48,title=typescript(triple-slash-reference)::packages/nuxt/src/app/types/build-only.d.ts:1:1: Do not use a triple slash reference for ../../pages/build.d.ts, use `import` style instead.\n::warning file=packages/nuxt/src/app/types/augments.ts,line=1,endLine=1,col=1,endColumn=43,title=typescript(triple-slash-reference)::packages/nuxt/src/app/types/augments.ts:1:1: Do not use a triple slash reference for ./build-only.d.ts, use `import` style instead.\n::warning file=packages/nuxt/src/app/types/augments.ts,line=2,endLine=2,col=1,endColumn=49,title=typescript(triple-slash-reference)::packages/nuxt/src/app/types/augments.ts:2:1: Do not use a triple slash reference for ./internal-modules.d.ts, use `import` style instead.\n::warning file=packages/nuxt/src/core/plugins/template-diagnostics.ts,line=282,endLine=282,col=25,endColumn=28,title=unicorn(no-useless-spread)::packages/nuxt/src/core/plugins/template-diagnostics.ts:282:25: Using a spread operator here creates a new array unnecessarily.\n::warning file=packages/vite/test/checker-bridge.test.ts,line=220,endLine=220,col=77,endColumn=80,title=unicorn(no-useless-spread)::packages/vite/test/checker-bridge.test.ts:220:77: Using a spread operator here creates a new object unnecessarily.\n::warning file=packages/vite/test/vue-jsx.test.ts,line=50,endLine=50,col=61,endColumn=62,title=eslint(no-unused-vars)::packages/vite/test/vue-jsx.test.ts:50:61: Parameter '_' is declared but never used.\n::warning file=packages/nuxt/src/core/templates.ts,line=374,endLine=374,col=40,endColumn=68,title=unicorn(no-useless-fallback-in-spread)::packages/nuxt/src/core/templates.ts:374:40: Empty fallbacks in spreads are unnecessary\n::warning file=packages/nuxt/src/core/template-diagnostics.ts,line=130,endLine=130,col=68,endColumn=73,title=unicorn(no-await-in-promise-methods)::packages/nuxt/src/core/template-diagnostics.ts:130:68: Avoid `await` inside `Promise.all()` arguments to prevent delaying the call.\n::warning file=packages/nuxt/src/utils.ts,line=71,endLine=71,col=38,endColumn=66,title=unicorn(no-useless-fallback-in-spread)::packages/nuxt/src/utils.ts:71:38: Empty fallbacks in spreads are unnecessary\n::warning file=test/fixtures/basic/app/pages/empty.ts,line=1,endLine=1,col=1,endColumn=1,title=unicorn(no-empty-file)::test/fixtures/basic/app/pages/empty.ts:1:1: Empty files are not allowed.\n::warning file=packages/nuxt/src/core/builder.ts,line=459,endLine=459,col=22,endColumn=25,title=unicorn(no-useless-spread)::packages/nuxt/src/core/builder.ts:459:22: Using a spread operator here creates a new array unnecessarily.\n::warning file=packages/nuxt/src/pages/utils.ts,line=613,endLine=613,col=15,endColumn=23,title=eslint(no-unused-vars)::packages/nuxt/src/pages/utils.ts:613:15: Variable 'children' is declared but never used. Unused variables should start with a '_'.\n::warning file=packages/nitropack-server/src/index.ts,line=475,endLine=475,col=9,endColumn=12,title=unicorn(no-useless-spread)::packages/nitropack-server/src/index.ts:475:9: Using a spread operator here creates a new array unnecessarily.\n::warning file=packages/nitropack-server/src/index.ts,line=477,endLine=477,col=15,endColumn=18,title=unicorn(no-useless-spread)::packages/nitropack-server/src/index.ts:477:15: Using a spread operator here creates a new array unnecessarily.\n::warning file=packages/nitropack-server/src/augments.ts,line=1,endLine=1,col=1,endColumn=41,title=typescript(triple-slash-reference)::packages/nitropack-server/src/augments.ts:1:1: Do not use a triple slash reference for ./internal.d.ts, use `import` style instead.\n::warning file=packages/nitropack-server/src/augments.ts,line=206,endLine=206,col=1,endColumn=10,title=typescript(no-useless-empty-export)::packages/nitropack-server/src/augments.ts:206:1: Empty exports do nothing in module files\n\nFound 87 warnings and 0 errors.\nFinished in 122ms on 2619 files with 96 rules using 4 threads.",
+    "stderr_tail": "",
+    "median_s": 0.504497806,
+    "mean_s": 0.5033454806,
+    "stddev_s": 0.004836892237759455,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.33655191799999784,
-     "rss_mb": 54.41796875,
+     "probe_s": 0.5001975369999627,
+     "rss_mb": 54.984375,
      "stderr": "",
-     "median_s": 0.337990263,
-     "mean_s": 0.3389312417,
-     "stddev_s": 0.008557034822822277,
-     "runs": 10,
-     "prime_s": 0.3438097359999972
+     "stdout_tail": "::warning file=test/basic.test.ts,line=1155,endLine=1155,col=41,endColumn=62,title=eslint(no-unsafe-optional-chaining)::test/basic.test.ts:1155:41: Unsafe usage of optional chaining\n::warning file=packages/nitro-server/src/runtime/plugins/route-rule-readings.ts,line=48,endLine=48,col=27,endColumn=30,title=unicorn(no-useless-spread)::packages/nitro-server/src/runtime/plugins/route-rule-readings.ts:48:27: Using a spread operator here creates a new array unnecessarily.\n::warning file=test/fixtures/basic/app/pages/empty.ts,line=1,endLine=1,col=1,endColumn=1,title=unicorn(no-empty-file)::test/fixtures/basic/app/pages/empty.ts:1:1: Empty files are not allowed.\n::warning file=test/server-components.test.ts,line=220,endLine=220,col=49,endColumn=91,title=unicorn(prefer-string-starts-ends-with)::test/server-components.test.ts:220:49: Prefer String#startsWith over a regex with a caret.\n::warning file=test/nuxt/view-transitions.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/view-transitions.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/router.options.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/router.options.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/loading-indicator.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/loading-indicator.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/payload-hints.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/payload-hints.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/payload-plugin.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/payload-plugin.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/renderer/stream-errors.test.ts,line=12,endLine=12,col=38,endColumn=39,title=eslint(no-unused-vars)::test/renderer/stream-errors.test.ts:12:38: Parameter '_' is declared but never used.\n::warning file=test/nuxt/use-cookie.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/use-cookie.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/keepalive.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/keepalive.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/nuxt-page.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/nuxt-page.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/announcer.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/announcer.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/route-rules.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/route-rules.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/nuxt-link.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/nuxt-link.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/error-page.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/error-page.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/components.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/components.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/prefetch.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/prefetch.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/addons.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/addons.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/addons.test.ts,line=284,endLine=284,col=9,endColumn=13,title=unicorn(no-thenable)::test/nuxt/addons.test.ts:284:9: Do not add `then` to an object.\n::warning file=test/nuxt/addons.test.ts,line=308,endLine=308,col=36,endColumn=40,title=unicorn(no-thenable)::test/nuxt/addons.test.ts:308:36: Do not add `then` to an object.\n::warning file=test/nuxt/addons.test.ts,line=325,endLine=325,col=11,endColumn=15,title=unicorn(no-thenable)::test/nuxt/addons.test.ts:325:11: Do not add `then` to an object.\n::warning file=test/nuxt/addons.test.ts,line=345,endLine=345,col=9,endColumn=13,title=unicorn(no-thenable)::test/nuxt/addons.test.ts:345:9: Do not add `then` to an object.\n::warning file=test/nuxt/addons.test.ts,line=383,endLine=383,col=9,endColumn=13,title=unicorn(no-thenable)::test/nuxt/addons.test.ts:383:9: Do not add `then` to an object.\n::warning file=test/nuxt/addons.test.ts,line=399,endLine=399,col=35,endColumn=39,title=unicorn(no-thenable)::test/nuxt/addons.test.ts:399:35: Do not add `then` to an object.\n::warning file=test/nuxt/addons.test.ts,line=415,endLine=415,col=36,endColumn=40,title=unicorn(no-thenable)::test/nuxt/addons.test.ts:415:36: Do not add `then` to an object.\n::warning file=test/nuxt/addons.test.ts,line=429,endLine=429,col=7,endColumn=11,title=unicorn(no-thenable)::test/nuxt/addons.test.ts:429:7: Do not add `then` to an object.\n::warning file=test/nuxt/addons.test.ts,line=459,endLine=459,col=7,endColumn=11,title=unicorn(no-thenable)::test/nuxt/addons.test.ts:459:7: Do not add `then` to an object.\n::warning file=test/nuxt/use-fetch.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/use-fetch.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/nuxt-layout.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/nuxt-layout.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/error-boundary.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/error-boundary.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/deferred-prefetch.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/deferred-prefetch.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/srcdoc.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/srcdoc.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/payload-skew.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/payload-skew.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/use-async-data.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/use-async-data.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n::warning file=test/nuxt/composables.test.ts,line=1,endLine=1,col=1,endColumn=59,title=typescript(triple-slash-reference)::test/nuxt/composables.test.ts:1:1: Do not use a triple slash reference for ../fixtures/basic/.nuxt/nuxt.d.ts, use `import` style instead.\n\nFound 87 warnings and 0 errors.\nFinished in 120ms on 2619 files with 96 rules using 4 threads.",
+     "stderr_tail": "",
+     "median_s": 0.512504576,
+     "mean_s": 0.5066332476,
+     "stddev_s": 0.015464140484366947,
+     "runs": 5,
+     "prime_s": 0.528669061999949
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 11.224308618999999,
-    "rss_mb": 814.50390625,
+    "probe_s": 15.598683226999981,
+    "rss_mb": 1114.828125,
     "stderr": "",
-    "median_s": 11.224308618999999,
-    "mean_s": 11.224308618999999,
+    "stdout_tail": "   28:84  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  138:61  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  200:41  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/nuxt__nuxt/test/runtime/app/router.options.ts\n  5:11  error  '_routes' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/nuxt__nuxt/test/server-components.test.ts\n   18:66  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n   18:97  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n   22:31  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  180:44  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  185:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  191:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  198:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  900:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  909:42  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  912:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/nuxt__nuxt/test/setup-env.ts\n  13:23  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  13:37  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/nuxt__nuxt/test/utils.ts\n  175:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  176:27  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  177:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  178:22  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  179:27  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  180:17  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  181:15  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  182:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/nuxt__nuxt/test/vite-server-generate.test.ts\n  57:35  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  66:35  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n\u2716 2154 problems (2052 errors, 102 warnings)\n  0 errors and 102 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 15.598683226999981,
+    "mean_s": 15.598683226999981,
     "stddev_s": null,
     "runs": 1
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.1307742300000001,
-    "rss_mb": 133.67578125,
+    "probe_s": 0.2012448649999783,
+    "rss_mb": 135.80859375,
     "stderr": "",
-    "median_s": 0.12237184000000001,
-    "mean_s": 0.1232783824,
-    "stddev_s": 0.0052270025800088505,
+    "median_s": 0.1961130715,
+    "mean_s": 0.1966978191,
+    "stddev_s": 0.009093342105516423,
     "runs": 10
    }
   },
@@ -151,35 +169,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.1881057439999978,
-    "rss_mb": 40.0390625,
+    "probe_s": 0.3174960569999712,
+    "rss_mb": 30.30078125,
     "stderr": "",
-    "median_s": 0.183693522,
-    "mean_s": 0.1840719203,
-    "stddev_s": 0.0013357453284294518,
+    "stdout_tail": "\ntest/nuxt/composables.test.ts\n    740:15  error  `caf` should be `calf` (fixable)  typos\n         \u2502  \"/caf\u00c9\": {\n         \u2502    ^^^\n    834:27  error  `caf` should be `calf` (fixable)  typos\n         \u2502  for (const path of ['/caf\u00c9', `/caf${encodeURIComponent('\u00c9')}`]) {\n         \u2502                        ^^^\n    834:36  error  `caf` should be `calf` (fixable)  typos\n         \u2502  for (const path of ['/caf\u00c9', `/caf${encodeURIComponent('\u00c9')}`]) {\n         \u2502                                 ^^^\n    837:36  error  `caf` should be `calf` (fixable)  typos\n         \u2502  for (const path of ['/caf\u00e9', `/caf${encodeURIComponent('\u00e9')}`]) {\n         \u2502                                 ^^^\n\ntest/nuxt/universal/router.test.ts\n     12:25  error  `caf` should be `calf` (fixable)  typos\n         \u2502  ['/caf\u00e9', { path: '/caf%C3%A9', href: '/caf\u00e9' }],\n         \u2502                      ^^^\n\ntest/nuxt/use-async-data.test.ts\n   1329:49  error  `renderered` should be `rendered` (fixable)  typos\n         \u2502  useNuxtData(uniqueKey).data.value = 'server-renderered'\n         \u2502                                              ^^^^^^^^^^\n   1332:37  error  `renderered` should be `rendered` (fixable)  typos\n         \u2502  expect(data.value).toBe('server-renderered')\n         \u2502                                  ^^^^^^^^^^\n\ntest/template-diagnostics.test.ts\n     15:47  error  `abuot` should be `about` (fixable)  typos\n         \u2502  expect(output).toMatch(/\\[NUXT_B4025\\].*\\/abuot.*app\\/pages\\/broken-link\\.vue/)\n         \u2502                                            ^^^^^\n\nvitest.config.ts\n      57:7  error  `caf` should be `calf` (fixable)  typos\n         \u2502  '/caf\u00c9': { redirect: '/accented-target' },\n         \u2502    ^^^\n\n\u2717 77 errors and 0 warnings in 40 files \u00b7 67 fixable with --fix\nChecked 3,210 files in 308ms",
+    "stderr_tail": "",
+    "median_s": 0.31119473750000004,
+    "mean_s": 0.311212441,
+    "stddev_s": 0.0012471044338326766,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.044381650999994804,
-     "rss_mb": 38.20703125,
+     "probe_s": 0.058386383999959435,
+     "rss_mb": 24.07421875,
      "stderr": "",
-     "median_s": 0.039056192,
-     "mean_s": 0.039100990300000006,
-     "stddev_s": 0.0013003343335991242,
+     "stdout_tail": "\ntest/nuxt/composables.test.ts\n    740:15  error  `caf` should be `calf` (fixable)  typos\n         \u2502  \"/caf\u00c9\": {\n         \u2502    ^^^\n    834:27  error  `caf` should be `calf` (fixable)  typos\n         \u2502  for (const path of ['/caf\u00c9', `/caf${encodeURIComponent('\u00c9')}`]) {\n         \u2502                        ^^^\n    834:36  error  `caf` should be `calf` (fixable)  typos\n         \u2502  for (const path of ['/caf\u00c9', `/caf${encodeURIComponent('\u00c9')}`]) {\n         \u2502                                 ^^^\n    837:36  error  `caf` should be `calf` (fixable)  typos\n         \u2502  for (const path of ['/caf\u00e9', `/caf${encodeURIComponent('\u00e9')}`]) {\n         \u2502                                 ^^^\n\ntest/nuxt/universal/router.test.ts\n     12:25  error  `caf` should be `calf` (fixable)  typos\n         \u2502  ['/caf\u00e9', { path: '/caf%C3%A9', href: '/caf\u00e9' }],\n         \u2502                      ^^^\n\ntest/nuxt/use-async-data.test.ts\n   1329:49  error  `renderered` should be `rendered` (fixable)  typos\n         \u2502  useNuxtData(uniqueKey).data.value = 'server-renderered'\n         \u2502                                              ^^^^^^^^^^\n   1332:37  error  `renderered` should be `rendered` (fixable)  typos\n         \u2502  expect(data.value).toBe('server-renderered')\n         \u2502                                  ^^^^^^^^^^\n\ntest/template-diagnostics.test.ts\n     15:47  error  `abuot` should be `about` (fixable)  typos\n         \u2502  expect(output).toMatch(/\\[NUXT_B4025\\].*\\/abuot.*app\\/pages\\/broken-link\\.vue/)\n         \u2502                                            ^^^^^\n\nvitest.config.ts\n      57:7  error  `caf` should be `calf` (fixable)  typos\n         \u2502  '/caf\u00c9': { redirect: '/accented-target' },\n         \u2502    ^^^\n\n\u2717 77 errors and 0 warnings in 40 files \u00b7 67 fixable with --fix\nChecked 3,210 files in 49ms",
+     "stderr_tail": "",
+     "median_s": 0.053598245,
+     "mean_s": 0.0534731588,
+     "stddev_s": 0.0011442368969097844,
      "runs": 10,
-     "prime_s": 0.21064214199999753
+     "prime_s": 0.3415233050000097
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.19068166200000292,
-    "rss_mb": 20.22265625,
+    "probe_s": 0.3498021510000058,
+    "rss_mb": 20.24609375,
     "stderr": "",
-    "median_s": 0.19084044700000002,
-    "mean_s": 0.1891234464,
-    "stddev_s": 0.0035906388585463123,
+    "stdout_tail": "error: `Datas` should be `Data`\n   \u256d\u25b8 ./packages/nuxt/src/core/plugins/extract-async-data-handlers.ts:26:14\n   \u2502\n26 \u2502   const asyncDatas: Record<string, { code: string, map?: SourceMapInput }> = {}\n   \u2570\u2574             \u2501\u2501\u2501\u2501\u2501\nerror: `Datas` should be `Data`\n   \u256d\u25b8 ./packages/nuxt/src/core/plugins/extract-async-data-handlers.ts:34:26\n   \u2502\n34 \u2502       if (source in asyncDatas) {\n   \u2570\u2574                         \u2501\u2501\u2501\u2501\u2501\nerror: `Datas` should be `Data`\n   \u256d\u25b8 ./packages/nuxt/src/core/plugins/extract-async-data-handlers.ts:43:24\n   \u2502\n43 \u2502         if (id in asyncDatas) {\n   \u2570\u2574                       \u2501\u2501\u2501\u2501\u2501\nerror: `Datas` should be `Data`\n   \u256d\u25b8 ./packages/nuxt/src/core/plugins/extract-async-data-handlers.ts:44:23\n   \u2502\n44 \u2502           return asyncDatas[id]\n   \u2570\u2574                      \u2501\u2501\u2501\u2501\u2501\nerror: `Datas` should be `Data`\n    \u256d\u25b8 ./packages/nuxt/src/core/plugins/extract-async-data-handlers.ts:178:18\n    \u2502\n178 \u2502             asyncDatas[key] = {\n    \u2570\u2574                 \u2501\u2501\u2501\u2501\u2501\nerror: `styl` should be `style`\n   \u256d\u25b8 ./packages/rsbuild/src/plugins/optional.ts:18:81\n   \u2502\n18 \u2502   { packageName: '@rsbuild/plugin-stylus', exportName: 'pluginStylus', langs: ['styl', 'stylus'] },\n   \u2570\u2574                                                                                \u2501\u2501\u2501\u2501\nerror: `caf` should be `calf`\n    \u256d\u25b8 ./packages/nitropack-server/test/server.test.ts:171:41\n    \u2502\n171 \u2502       ['/api/auth/caf%C3%A9/', { slug: 'caf%C3%A9' }],\n    \u2570\u2574                                        \u2501\u2501\u2501\nerror: `mis` should be `miss`, `mist`\n   \u256d\u25b8 ./packages/nuxt/src/app/internal/tracing.ts:40:52\n   \u2502\n40 \u2502   // without `nodejs_compat`, browsers reached via mis-bundling) return `null`\n   \u2570\u2574                                                   \u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.34399092100000006,
+    "mean_s": 0.34362218530000005,
+    "stddev_s": 0.001419204237067701,
     "runs": 10
    }
   },
@@ -187,23 +211,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02268574000000001,
-    "rss_mb": 25.69921875,
+    "probe_s": 0.026932341000019733,
+    "rss_mb": 11.98046875,
     "stderr": "",
-    "median_s": 0.018315182,
-    "mean_s": 0.018442661,
-    "stddev_s": 0.00047504520056423124,
+    "median_s": 0.022373476500000003,
+    "mean_s": 0.022381426000000003,
+    "stddev_s": 0.0005831655793730933,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01728995199999872,
+    "probe_s": 0.026021108999998432,
     "rss_mb": 6.1953125,
     "stderr": "",
-    "median_s": 0.014168963,
-    "mean_s": 0.0142408226,
-    "stddev_s": 0.000719264354094623,
+    "median_s": 0.021989170000000002,
+    "mean_s": 0.022056378700000004,
+    "stddev_s": 0.000706699848894383,
     "runs": 10
    }
   },
@@ -211,23 +235,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01734592699999382,
-    "rss_mb": 29.19921875,
+    "probe_s": 0.01961542300000474,
+    "rss_mb": 14.60546875,
     "stderr": "",
-    "median_s": 0.0134169055,
-    "mean_s": 0.013495845299999998,
-    "stddev_s": 0.0003948482736202607,
+    "median_s": 0.014709599,
+    "mean_s": 0.014795145700000002,
+    "stddev_s": 0.00032074600302491,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.013615065999999842,
-    "rss_mb": 6.4453125,
+    "probe_s": 0.01868420400001014,
+    "rss_mb": 6.6953125,
     "stderr": "",
-    "median_s": 0.008684536,
-    "mean_s": 0.008743923499999999,
-    "stddev_s": 0.00032839255798417373,
+    "median_s": 0.0137891905,
+    "mean_s": 0.013703774900000002,
+    "stddev_s": 0.0004416681508303242,
     "runs": 10
    }
   },
@@ -235,26 +259,146 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.03217402599999275,
-    "rss_mb": 33.19921875,
+    "probe_s": 0.04516457699998,
+    "rss_mb": 19.41015625,
     "stderr": "",
-    "median_s": 0.029187255000000002,
-    "mean_s": 0.029110977599999997,
-    "stddev_s": 0.0006304366099423481,
+    "median_s": 0.038358164,
+    "mean_s": 0.038307045,
+    "stddev_s": 0.000837516762968956,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.057399985999992964,
-    "rss_mb": 10.234375,
+    "probe_s": 0.10037797699999373,
+    "rss_mb": 10.32421875,
     "stderr": "",
-    "median_s": 0.055966799500000004,
-    "mean_s": 0.0559190804,
-    "stddev_s": 0.00036311251070714125,
+    "median_s": 0.09632515400000001,
+    "mean_s": 0.09645846420000001,
+    "stddev_s": 0.0005219698330754795,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.6775975059999837,
+    "rss_mb": 49.30078125,
+    "stderr": "",
+    "stdout_tail": "would reformat test/renderer/prerender-error-page.test.ts  +30 -25\nwould reformat test/renderer/standalone.test.ts  +464 -317\nwould reformat test/renderer/stream-errors.test.ts  +116 -88\nwould reformat test/renderer/tracing-channel.test.ts  +50 -47\nwould reformat test/route-rules-corpus.ts  +146 -69\nwould reformat test/route-rules-spec.ts  +507 -162\nwould reformat test/route-rules.test.ts  +558 -282\nwould reformat test/runtime/app/router.options.ts  +10 -10\nwould reformat test/server-components.test.ts  +1083 -741\nwould reformat test/server-module-imports.test.ts  +88 -42\nwould reformat test/server-sourcemap.test.ts  +94 -52\nwould reformat test/setup-env.ts  +9 -12\nwould reformat test/setup-prepare.ts  +2 -2\nwould reformat test/setup-renderer-prepare.ts  +16 -10\nwould reformat test/setup-runtime.ts  +3 -3\nwould reformat test/spa-only.test.ts  +110 -64\nwould reformat test/ssr-external-resolve.test.ts  +69 -38\nwould reformat test/static-dist.test.ts  +70 -49\nwould reformat test/static-routes.test.ts  +75 -48\nwould reformat test/sub-request-metadata.test.ts  +58 -39\nwould reformat test/template-diagnostics.test.ts  +38 -22\nwould reformat test/typed-router.test.ts  +41 -26\nwould reformat test/unhead-duplicate.test.ts  +34 -22\nwould reformat test/utils.ts  +126 -92\nwould reformat test/vite-server-base-url.test.ts  +151 -86\nwould reformat test/vite-server-cloudflare-v2.test.ts  +177 -103\nwould reformat test/vite-server-cloudflare.test.ts  +224 -127\nwould reformat test/vite-server-dev-error.test.ts  +82 -52\nwould reformat test/vite-server-generate.test.ts  +358 -221\nwould reformat test/vite-server-netlify.test.ts  +85 -60\nwould reformat test/vite-server-spa.test.ts  +150 -108\nwould reformat test/vite-server-ssr.test.ts  +359 -223\nwould reformat test/vite-server-universal-deploy-netlify.test.ts  +65 -47\nwould reformat test/vite-server-universal-deploy.test.ts  +67 -50\nwould reformat test/worker-assets.test.ts  +52 -30\nwould reformat tsconfig.json  +6 -21\nwould reformat tsconfig.nitropack.json  +1 -3\nwould reformat vitest.config.ts  +390 -197\n\u2717 2,774 files need formatting\nScanned 3,130 files in 546ms",
+    "stderr_tail": "",
+    "median_s": 0.6586772390000001,
+    "mean_s": 0.6489222428000001,
+    "stddev_s": 0.025323516763266732,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 34.41118760799998,
+    "rss_mb": 973.8125,
+    "stderr": "est/vite-server-netlify.test.ts\n[\u001b[33mwarn\u001b[39m] test/vite-server-spa.test.ts\n[\u001b[33mwarn\u001b[39m] test/vite-server-ssr.test.ts\n[\u001b[33mwarn\u001b[39m] test/vite-server-universal-deploy-netlify.test.ts\n[\u001b[33mwarn\u001b[39m] test/vite-server-universal-deploy.test.ts\n[\u001b[33mwarn\u001b[39m] test/worker-assets.test.ts\n[\u001b[33mwarn\u001b[39m] tsconfig.json\n[\u001b[33mwarn\u001b[39m] tsconfig.nitropack.json\n[\u001b[33mwarn\u001b[39m] vitest.config.ts\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 25 files.",
+    "stderr_tail": "[warn] test/renderer/no-scripts-hints.test.ts\n[warn] test/renderer/prefetch.test.ts\n[warn] test/renderer/prerender-error-page.test.ts\n[warn] test/renderer/standalone.test.ts\n[warn] test/renderer/stream-errors.test.ts\n[warn] test/renderer/tracing-channel.test.ts\n[warn] test/route-rules-corpus.ts\n[warn] test/route-rules-spec.ts\n[warn] test/route-rules.test.ts\n[warn] test/runtime/app/router.options.ts\n[warn] test/server-components.test.ts\n[warn] test/server-module-imports.test.ts\n[warn] test/server-sourcemap.test.ts\n[warn] test/setup-env.ts\n[warn] test/setup-prepare.ts\n[warn] test/setup-renderer-prepare.ts\n[warn] test/setup-runtime.ts\n[warn] test/spa-only.test.ts\n[warn] test/ssr-external-resolve.test.ts\n[warn] test/static-dist.test.ts\n[warn] test/static-routes.test.ts\n[warn] test/sub-request-metadata.test.ts\n[warn] test/template-diagnostics.test.ts\n[warn] test/typed-router.test.ts\n[warn] test/unhead-duplicate.test.ts\n[warn] test/utils.ts\n[warn] test/vite-server-base-url.test.ts\n[warn] test/vite-server-cloudflare-v2.test.ts\n[warn] test/vite-server-cloudflare.test.ts\n[warn] test/vite-server-dev-error.test.ts\n[warn] test/vite-server-generate.test.ts\n[warn] test/vite-server-netlify.test.ts\n[warn] test/vite-server-spa.test.ts\n[warn] test/vite-server-ssr.test.ts\n[warn] test/vite-server-universal-deploy-netlify.test.ts\n[warn] test/vite-server-universal-deploy.test.ts\n[warn] test/worker-assets.test.ts\n[warn] tsconfig.json\n[warn] tsconfig.nitropack.json\n[warn] vitest.config.ts",
+    "median_s": null
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.6085060559999533,
+    "rss_mb": 49.3203125,
+    "stderr": "",
+    "stdout_tail": "would reformat test/renderer/prerender-error-page.test.ts  +30 -25\nwould reformat test/renderer/standalone.test.ts  +464 -317\nwould reformat test/renderer/stream-errors.test.ts  +116 -88\nwould reformat test/renderer/tracing-channel.test.ts  +50 -47\nwould reformat test/route-rules-corpus.ts  +146 -69\nwould reformat test/route-rules-spec.ts  +507 -162\nwould reformat test/route-rules.test.ts  +558 -282\nwould reformat test/runtime/app/router.options.ts  +10 -10\nwould reformat test/server-components.test.ts  +1083 -741\nwould reformat test/server-module-imports.test.ts  +88 -42\nwould reformat test/server-sourcemap.test.ts  +94 -52\nwould reformat test/setup-env.ts  +9 -12\nwould reformat test/setup-prepare.ts  +2 -2\nwould reformat test/setup-renderer-prepare.ts  +16 -10\nwould reformat test/setup-runtime.ts  +3 -3\nwould reformat test/spa-only.test.ts  +110 -64\nwould reformat test/ssr-external-resolve.test.ts  +69 -38\nwould reformat test/static-dist.test.ts  +70 -49\nwould reformat test/static-routes.test.ts  +75 -48\nwould reformat test/sub-request-metadata.test.ts  +58 -39\nwould reformat test/template-diagnostics.test.ts  +38 -22\nwould reformat test/typed-router.test.ts  +41 -26\nwould reformat test/unhead-duplicate.test.ts  +34 -22\nwould reformat test/utils.ts  +126 -92\nwould reformat test/vite-server-base-url.test.ts  +151 -86\nwould reformat test/vite-server-cloudflare-v2.test.ts  +177 -103\nwould reformat test/vite-server-cloudflare.test.ts  +224 -127\nwould reformat test/vite-server-dev-error.test.ts  +82 -52\nwould reformat test/vite-server-generate.test.ts  +358 -221\nwould reformat test/vite-server-netlify.test.ts  +85 -60\nwould reformat test/vite-server-spa.test.ts  +150 -108\nwould reformat test/vite-server-ssr.test.ts  +359 -223\nwould reformat test/vite-server-universal-deploy-netlify.test.ts  +65 -47\nwould reformat test/vite-server-universal-deploy.test.ts  +67 -50\nwould reformat test/worker-assets.test.ts  +52 -30\nwould reformat tsconfig.json  +6 -21\nwould reformat tsconfig.nitropack.json  +1 -3\nwould reformat vitest.config.ts  +390 -197\n\u2717 2,767 files need formatting\nScanned 3,122 files in 478ms",
+    "stderr_tail": "",
+    "median_s": 0.658404954,
+    "mean_s": 0.6859300252,
+    "stddev_s": 0.07897554078655389,
+    "runs": 5
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.5085233689999882,
+    "rss_mb": 190.76953125,
+    "stderr": " }\n       16 \u2502 + \u2192 ]\n    17 17 \u2502   }\n    18 18 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2772.\nChecked 3122 files in 1294ms. No fixes applied.\nFound 2792 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "     5    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"path\":\u00b7\"./.nuxt/tsconfig.app.json\"\n     6    \u2502 - \u00b7\u00b7\u00b7\u00b7},\n     7    \u2502 - \u00b7\u00b7\u00b7\u00b7{\n     8    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"path\":\u00b7\"./.nuxt/tsconfig.server.json\"\n     9    \u2502 - \u00b7\u00b7\u00b7\u00b7},\n    10    \u2502 - \u00b7\u00b7\u00b7\u00b7{\n    11    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"path\":\u00b7\"./.nuxt/tsconfig.shared.json\"\n    12    \u2502 - \u00b7\u00b7\u00b7\u00b7},\n    13    \u2502 - \u00b7\u00b7\u00b7\u00b7{\n    14    \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"path\":\u00b7\"./.nuxt/tsconfig.node.json\"\n    15    \u2502 - \u00b7\u00b7\u00b7\u00b7}\n    16    \u2502 - \u00b7\u00b7]\n        2 \u2502 + \u2192 \"files\":\u00b7[],\n        3 \u2502 + \u2192 \"references\":\u00b7[\n        4 \u2502 + \u2192 \u2192 {\n        5 \u2502 + \u2192 \u2192 \u2192 \"path\":\u00b7\"./.nuxt/tsconfig.app.json\"\n        6 \u2502 + \u2192 \u2192 },\n        7 \u2502 + \u2192 \u2192 {\n        8 \u2502 + \u2192 \u2192 \u2192 \"path\":\u00b7\"./.nuxt/tsconfig.server.json\"\n        9 \u2502 + \u2192 \u2192 },\n       10 \u2502 + \u2192 \u2192 {\n       11 \u2502 + \u2192 \u2192 \u2192 \"path\":\u00b7\"./.nuxt/tsconfig.shared.json\"\n       12 \u2502 + \u2192 \u2192 },\n       13 \u2502 + \u2192 \u2192 {\n       14 \u2502 + \u2192 \u2192 \u2192 \"path\":\u00b7\"./.nuxt/tsconfig.node.json\"\n       15 \u2502 + \u2192 \u2192 }\n       16 \u2502 + \u2192 ]\n    17 17 \u2502   }\n    18 18 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2772.\nChecked 3122 files in 1294ms. No fixes applied.\nFound 2792 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 1.231048094,
+    "mean_s": 1.2315189464,
+    "stddev_s": 0.003167161971148902,
+    "runs": 5
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.36294280100003107,
+    "rss_mb": 39.7265625,
+    "stderr": "",
+    "median_s": 0.36382901200000006,
+    "mean_s": 0.36362537559999997,
+    "stddev_s": 0.005961294764038369,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 14.92168936600001,
+    "rss_mb": 705.70703125,
+    "stderr": "",
+    "stdout_tail": "   28:84  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  138:61  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  200:41  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/nuxt__nuxt/test/runtime/app/router.options.ts\n  5:11  error  '_routes' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/nuxt__nuxt/test/server-components.test.ts\n   18:66  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n   18:97  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n   22:31  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  180:44  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  185:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  191:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  198:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  900:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  909:42  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  912:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/nuxt__nuxt/test/setup-env.ts\n  13:23  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  13:37  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/nuxt__nuxt/test/utils.ts\n  175:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  176:27  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  177:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  178:22  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  179:27  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  180:17  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  181:15  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  182:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/nuxt__nuxt/test/vite-server-generate.test.ts\n  57:35  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  66:35  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n\u2716 2154 problems (2052 errors, 102 warnings)\n  0 errors and 102 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 14.92168936600001,
+    "mean_s": 14.92168936600001,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.48557545199997776,
+    "rss_mb": 41.7578125,
+    "stderr": "",
+    "median_s": 0.47706526550000006,
+    "mean_s": 0.4781720307,
+    "stddev_s": 0.003637491048853989,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.23105589100003954,
+    "rss_mb": 137.0625,
+    "stderr": "",
+    "median_s": 0.23111884650000003,
+    "mean_s": 0.23204229499999998,
+    "stddev_s": 0.006106464589881395,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 3131,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 3122,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 1833,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 2619,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

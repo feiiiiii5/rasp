@@ -39,24 +39,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.07690095799999952,
-    "rss_mb": 35.26171875,
+    "probe_s": 0.09123137800000336,
+    "rss_mb": 21.84765625,
     "stderr": "",
-    "median_s": 0.039208185500000006,
-    "mean_s": 0.0391088755,
-    "stddev_s": 0.0003845989105121936,
+    "stdout_tail": "\nplayground/worker/vite.svg\n    1:1498  warn   missing final newline (fixable)  final-newline\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" aria-hidden=\"true\n\nplayground/worker/worker-nested-worker.js\n      43:1  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('worker-nested-worker.js')\n         \u2502  ^^^^^^^^^^^^\n\nplayground/worker/worker/main-module.js\n      2:28  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // imported but never used \u2014 the dead-importer module itself is side-effect-free,\n         \u2502                             ^\n\nscripts/detect-release.ts\n      14:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n      18:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('release=false')\n         \u2502  ^^^^^^^^^^^^\n\nscripts/mergeChangelog.ts\n     216:1  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`Merged prerelease changelog sections for ${version} in ${pkg}`)\n         \u2502  ^^^^^^^^^^^^\n\nscripts/prepare-release.ts\n      48:1  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n\nvitest.config.e2e.ts\n      5:36  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // (`pnpm run test-serve-bundled`) \u2014 remove entries as bundled dev gains\n         \u2502                                     ^\n\n\u2717 3 errors and 339 warnings in 213 files \u00b7 120 fixable with --fix\nChecked 3,033 files in 63ms",
+    "stderr_tail": "",
+    "median_s": 0.066043675,
+    "mean_s": 0.066204509,
+    "stddev_s": 0.0005373031302233218,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.033111806999997384,
-     "rss_mb": 34.25390625,
+     "probe_s": 0.03749511899999902,
+     "rss_mb": 18.28515625,
      "stderr": "",
-     "median_s": 0.029170915000000002,
-     "mean_s": 0.0291349509,
-     "stddev_s": 0.0008295675955175477,
+     "stdout_tail": "\nplayground/worker/vite.svg\n    1:1498  warn   missing final newline (fixable)  final-newline\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" aria-hidden=\"true\n\nplayground/worker/worker-nested-worker.js\n      43:1  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('worker-nested-worker.js')\n         \u2502  ^^^^^^^^^^^^\n\nplayground/worker/worker/main-module.js\n      2:28  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // imported but never used \u2014 the dead-importer module itself is side-effect-free,\n         \u2502                             ^\n\nscripts/detect-release.ts\n      14:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n      18:3  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('release=false')\n         \u2502  ^^^^^^^^^^^^\n\nscripts/mergeChangelog.ts\n     216:1  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(`Merged prerelease changelog sections for ${version} in ${pkg}`)\n         \u2502  ^^^^^^^^^^^^\n\nscripts/prepare-release.ts\n      48:1  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n\nvitest.config.e2e.ts\n      5:36  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // (`pnpm run test-serve-bundled`) \u2014 remove entries as bundled dev gains\n         \u2502                                     ^\n\n\u2717 3 errors and 339 warnings in 213 files \u00b7 120 fixable with --fix\nChecked 3,033 files in 28ms",
+     "stderr_tail": "",
+     "median_s": 0.029107591000000002,
+     "mean_s": 0.0293520567,
+     "stddev_s": 0.0005693194948993537,
      "runs": 10,
-     "prime_s": 0.0518342390000015
+     "prime_s": 0.08886202399999377
     }
    }
   },
@@ -64,120 +68,136 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.4141431890000007,
-    "rss_mb": 69.703125,
+    "probe_s": 0.4431046320000007,
+    "rss_mb": 56.15234375,
     "stderr": "",
+    "stdout_tail": "would reformat playground/worker/self-reference-worker.js  +10 -10\nwould reformat playground/worker/simple-worker.js  +1 -1\nwould reformat playground/worker/sub-worker.js  +4 -4\nwould reformat playground/worker/url-shared-worker.js  +5 -5\nwould reformat playground/worker/url-worker.js  +4 -4\nwould reformat playground/worker/vite.config-es.js  +19 -19\nwould reformat playground/worker/vite.config-iife.js  +20 -20\nwould reformat playground/worker/vite.config-relative-base-iife.js  +15 -15\nwould reformat playground/worker/vite.config-relative-base.js  +19 -19\nwould reformat playground/worker/vite.config-sourcemap-hidden.js  +2 -2\nwould reformat playground/worker/vite.config-sourcemap-inline.js  +2 -2\nwould reformat playground/worker/vite.config-sourcemap.js  +2 -2\nwould reformat playground/worker/worker-nested-worker.js  +24 -24\nwould reformat playground/worker/worker-plugin-test-plugin.js  +5 -5\nwould reformat playground/worker/worker-require-json.js  +4 -4\nwould reformat playground/worker/worker-sourcemap-config.js  +17 -17\nwould reformat playground/worker/worker/main-classic.js  +18 -18\nwould reformat playground/worker/worker/main-deeply-nested.js  +11 -11\nwould reformat playground/worker/worker/main-format-es.js  +28 -28\nwould reformat playground/worker/worker/main-module.js  +151 -151\nwould reformat playground/worker/worker/main-url.js  +6 -6\nwould reformat playground/worker/worker/main.js  +4 -4\nwould reformat pnpm-workspace.yaml  +22 -22\nwould reformat scripts/detect-release.ts  +8 -8\nwould reformat scripts/extract-changelog.ts  +5 -5\nwould reformat scripts/mergeChangelog.ts  +84 -84\nwould reformat scripts/prepare-release.ts  +21 -21\nwould reformat scripts/publishCI.ts  +2 -2\nwould reformat scripts/releaseUtils.ts  +18 -14\nwould reformat vitest.config.e2e.ts  +22 -22\nwould reformat vitest.config.ts  +14 -14\nfailed packages/vite/src/node/ssr/__tests__/fixtures/errors/syntax-error.js  Expected a semicolon or an implicit semicolon after a statement, but found none at 1:8\nfailed packages/vite/src/node/ssr/__tests__/fixtures/errors/syntax-error.ts  Expected a semicolon or an implicit semicolon after a statement, but found none at 1:8\nfailed playground/css/weapp.wxss  Syntax error: expect token `{`, but found `<eof>` at 2:1\nfailed playground/html/invalid.html  Syntax error: unexpected character in tag at 14..15 at 1:15\nfailed playground/html/invalidClick.html  Syntax error: unexpected character in tag at 20..21 at 1:21\nfailed playground/html/invalidEscape.html  Syntax error: unexpected character in tag at 21..22 at 1:22\nfailed playground/tsconfig-json-load-error/has-error/tsconfig.json  Unexpected token at 4:1\n\u2717 1,903 files need formatting, 7 files could not be formatted\nScanned 2,717 files in 387ms",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 0.18265092899999757,
-     "rss_mb": 58.08984375,
+     "probe_s": 0.28574092200000223,
+     "rss_mb": 46.0546875,
      "stderr": "",
+     "stdout_tail": "would reformat playground/worker/self-reference-worker.js  +10 -10\nwould reformat playground/worker/simple-worker.js  +1 -1\nwould reformat playground/worker/sub-worker.js  +4 -4\nwould reformat playground/worker/url-shared-worker.js  +5 -5\nwould reformat playground/worker/url-worker.js  +4 -4\nwould reformat playground/worker/vite.config-es.js  +19 -19\nwould reformat playground/worker/vite.config-iife.js  +20 -20\nwould reformat playground/worker/vite.config-relative-base-iife.js  +15 -15\nwould reformat playground/worker/vite.config-relative-base.js  +19 -19\nwould reformat playground/worker/vite.config-sourcemap-hidden.js  +2 -2\nwould reformat playground/worker/vite.config-sourcemap-inline.js  +2 -2\nwould reformat playground/worker/vite.config-sourcemap.js  +2 -2\nwould reformat playground/worker/worker-nested-worker.js  +24 -24\nwould reformat playground/worker/worker-plugin-test-plugin.js  +5 -5\nwould reformat playground/worker/worker-require-json.js  +4 -4\nwould reformat playground/worker/worker-sourcemap-config.js  +17 -17\nwould reformat playground/worker/worker/main-classic.js  +18 -18\nwould reformat playground/worker/worker/main-deeply-nested.js  +11 -11\nwould reformat playground/worker/worker/main-format-es.js  +28 -28\nwould reformat playground/worker/worker/main-module.js  +151 -151\nwould reformat playground/worker/worker/main-url.js  +6 -6\nwould reformat playground/worker/worker/main.js  +4 -4\nwould reformat pnpm-workspace.yaml  +22 -22\nwould reformat scripts/detect-release.ts  +8 -8\nwould reformat scripts/extract-changelog.ts  +5 -5\nwould reformat scripts/mergeChangelog.ts  +84 -84\nwould reformat scripts/prepare-release.ts  +21 -21\nwould reformat scripts/publishCI.ts  +2 -2\nwould reformat scripts/releaseUtils.ts  +18 -14\nwould reformat vitest.config.e2e.ts  +22 -22\nwould reformat vitest.config.ts  +14 -14\nfailed packages/vite/src/node/ssr/__tests__/fixtures/errors/syntax-error.js  Expected a semicolon or an implicit semicolon after a statement, but found none at 1:8\nfailed packages/vite/src/node/ssr/__tests__/fixtures/errors/syntax-error.ts  Expected a semicolon or an implicit semicolon after a statement, but found none at 1:8\nfailed playground/css/weapp.wxss  Syntax error: expect token `{`, but found `<eof>` at 2:1\nfailed playground/html/invalid.html  Syntax error: unexpected character in tag at 14..15 at 1:15\nfailed playground/html/invalidClick.html  Syntax error: unexpected character in tag at 20..21 at 1:21\nfailed playground/html/invalidEscape.html  Syntax error: unexpected character in tag at 21..22 at 1:22\nfailed playground/tsconfig-json-load-error/has-error/tsconfig.json  Unexpected token at 4:1\n\u2717 1,903 files need formatting, 7 files could not be formatted\nScanned 2,717 files in 232ms",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 0.21105570099999937
+     "prime_s": 0.30178035500000533
     }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 13.162387408999997,
-    "rss_mb": 540.296875,
+    "probe_s": 16.562211712000007,
+    "rss_mb": 530.8671875,
     "stderr": ".js\n[\u001b[33mwarn\u001b[39m] pnpm-lock.yaml\n[\u001b[33mwarn\u001b[39m] pnpm-workspace.yaml\n[\u001b[33mwarn\u001b[39m] scripts/detect-release.ts\n[\u001b[33mwarn\u001b[39m] scripts/extract-changelog.ts\n[\u001b[33mwarn\u001b[39m] scripts/mergeChangelog.ts\n[\u001b[33mwarn\u001b[39m] scripts/prepare-release.ts\n[\u001b[33mwarn\u001b[39m] scripts/publishCI.ts\n[\u001b[33mwarn\u001b[39m] scripts/releaseUtils.ts\n[\u001b[33mwarn\u001b[39m] vitest.config.e2e.ts\n[\u001b[33mwarn\u001b[39m] vitest.config.ts\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 9 files.",
+    "stderr_tail": "[warn] playground/worker/modules/test-plugin.js\n[warn] playground/worker/modules/workerImport.ts\n[warn] playground/worker/my-inline-shared-worker.ts\n[warn] playground/worker/my-shared-worker.ts\n[warn] playground/worker/my-worker.ts\n[warn] playground/worker/possible-ts-output-worker.mjs\n[warn] playground/worker/public/classic.js\n[warn] playground/worker/self-reference-url-worker.js\n[warn] playground/worker/self-reference-worker.js\n[warn] playground/worker/simple-worker.js\n[warn] playground/worker/sub-worker.js\n[warn] playground/worker/url-shared-worker.js\n[warn] playground/worker/url-worker.js\n[warn] playground/worker/vite.config-es.js\n[warn] playground/worker/vite.config-iife.js\n[warn] playground/worker/vite.config-relative-base-iife.js\n[warn] playground/worker/vite.config-relative-base.js\n[warn] playground/worker/vite.config-sourcemap-hidden.js\n[warn] playground/worker/vite.config-sourcemap-inline.js\n[warn] playground/worker/vite.config-sourcemap.js\n[warn] playground/worker/worker-nested-worker.js\n[warn] playground/worker/worker-plugin-test-plugin.js\n[warn] playground/worker/worker-require-json.js\n[warn] playground/worker/worker-sourcemap-config.js\n[warn] playground/worker/worker/main-classic.js\n[warn] playground/worker/worker/main-deeply-nested.js\n[warn] playground/worker/worker/main-format-es.js\n[warn] playground/worker/worker/main-module.js\n[warn] playground/worker/worker/main-url.js\n[warn] playground/worker/worker/main.js\n[warn] pnpm-lock.yaml\n[warn] pnpm-workspace.yaml\n[warn] scripts/detect-release.ts\n[warn] scripts/extract-changelog.ts\n[warn] scripts/mergeChangelog.ts\n[warn] scripts/prepare-release.ts\n[warn] scripts/publishCI.ts\n[warn] scripts/releaseUtils.ts\n[warn] vitest.config.e2e.ts\n[warn] vitest.config.ts",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.35558394499999935,
-    "rss_mb": 117.34765625,
-    "stderr": "\u2192 publicDir:\u00b7false,\n       77 \u2502 + });\n    78 78 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2451.\nChecked 2538 files in 272ms. No fixes applied.\nFound 2455 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.30695238150000004,
-    "mean_s": 0.3074616018,
-    "stddev_s": 0.004656869704607891,
+    "probe_s": 0.4875737290000046,
+    "rss_mb": 117.109375,
+    "stderr": "\n        9 \u2502 + \u2192 },\n       10 \u2502 + });\n    11 11 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2451.\nChecked 2538 files in 385ms. No fixes applied.\nFound 2455 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "  \n    1   \u2502 - @import\u00b7'tailwindcss';\n      1 \u2502 + @import\u00b7\"tailwindcss\";\n    2 2 \u2502   \n  \n\nplayground/tailwind-sourcemap/vite.config.js format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n     1    \u2502 - import\u00b7{\u00b7defineConfig\u00b7}\u00b7from\u00b7'vite'\n        1 \u2502 + import\u00b7{\u00b7defineConfig\u00b7}\u00b7from\u00b7\"vite\";\n     2  2 \u2502   \n     3  3 \u2502   export default defineConfig({\n     4    \u2502 - \u00b7\u00b7dev:\u00b7{\n     5    \u2502 - \u00b7\u00b7\u00b7\u00b7sourcemap:\u00b7{\u00b7css:\u00b7true\u00b7},\n     6    \u2502 - \u00b7\u00b7},\n     7    \u2502 - \u00b7\u00b7build:\u00b7{\n     8    \u2502 - \u00b7\u00b7\u00b7\u00b7sourcemap:\u00b7true,\n     9    \u2502 - \u00b7\u00b7},\n    10    \u2502 - })\n        4 \u2502 + \u2192 dev:\u00b7{\n        5 \u2502 + \u2192 \u2192 sourcemap:\u00b7{\u00b7css:\u00b7true\u00b7},\n        6 \u2502 + \u2192 },\n        7 \u2502 + \u2192 build:\u00b7{\n        8 \u2502 + \u2192 \u2192 sourcemap:\u00b7true,\n        9 \u2502 + \u2192 },\n       10 \u2502 + });\n    11 11 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2451.\nChecked 2538 files in 385ms. No fixes applied.\nFound 2455 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.4791411165,
+    "mean_s": 0.49873527710000004,
+    "stddev_s": 0.04114496013497103,
     "runs": 10
    }
   },
   "lint": {
    "rasp": {
     "exit": 1,
-    "status": "ok",
-    "probe_s": 0.7803823899999998,
-    "rss_mb": 37.37109375,
+    "status": "error",
+    "probe_s": 0.671222880000002,
+    "rss_mb": 74.5,
     "stderr": "",
-    "median_s": 0.203464942,
-    "mean_s": 0.205045264,
-    "stddev_s": 0.008509909021735047,
-    "runs": 5,
+    "stdout_tail": "         \u2502  > Access to script at 'file:///foo/bar.js' from origin 'null' has been blocked by CORS policy: Cross\n         \u2502                         ^\n    182:97  error  File not found. Check if file exists and path is correct: /foo/bar.js  links/missing-file\n         \u2502  > Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at file\n         \u2502                                                                                                  ^\n    231:76  error  Cannot find fragment: docs/config/build-options.md#build-rolldownoptions  links/missing-fragment\n         \u2502  It might be possible to work around by selecting a different chunk name by [`build.rolldownOptions.o\n         \u2502                                                                             ^\n\ndocs/plugins/index.md\n      7:11  error  File not found. Check if file exists and path is correct: docs/guide/using-plugins  links/missing-file\n         \u2502  Check out [Using Plugins](../guide/using-plugins) for information on how to use plugins.\n         \u2502            ^\n    29:134  error  Error building URL for \"/guide/api-environment\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/guide/api-environment': error:  links/broken\n         \u2502  Vite supports [React Server Components (RSC)](https://react.dev/reference/rsc/server-components) thr\n      53:1  error  File not found. Check if file exists and path is correct: docs/guide/api-plugin  links/missing-file\n         \u2502  [Vite plugins](../guide/api-plugin) are an extension of Rollup's plugin interface. Check out the [Ro\n         \u2502  ^\n     53:98  error  File not found. Check if file exists and path is correct: docs/guide/api-plugin#rolldown-plugin-compatibility  links/missing-file\n         \u2502  [Vite plugins](../guide/api-plugin) are an extension of Rollup's plugin interface. Check out the [Ro\n         \u2502                                                                                                   ^\n\nscripts/docs-check.sh\n       1:1  error  Tips depend on target shell and yours is unknown. Add a shebang or a 'shell' directive.  shellcheck/SC2148\n         \u2502  echo \"prev commit: $CACHED_COMMIT_REF\"\n         \u2502  ^\n      7:18  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF docs package.json pnpm-lock.yaml netlify.toml packag\n         \u2502                   ^^^^^^^^^^^^^^^^^^\n      7:37  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF docs package.json pnpm-lock.yaml netlify.toml packag\n         \u2502                                      ^^^^^^^^^^^\n\n\u2717 411 errors and 2 warnings in 58 files \u00b7 2 fixable with --fix\nChecked 101 files in 554ms\nFailed to parse oxlint configuration file.\n\n  \u00d7 JavaScript/TypeScript config file ($RASP_EVAL_CACHE/repos/vitejs__vite/oxlint.config.ts) found but JS runtime not available.\n  help: Run oxlint via the npm package, or use JSON config files (.oxlintrc.json or .oxlintrc.jsonc).\n",
+    "stderr_tail": "",
+    "setup_error": "Failed to parse oxlint configuration file.",
+    "median_s": null,
     "repeat": {
      "exit": 1,
-     "status": "ok",
-     "probe_s": 0.2012948570000006,
-     "rss_mb": 37.57421875,
+     "status": "error",
+     "probe_s": 0.2971908410000026,
+     "rss_mb": 32.53515625,
      "stderr": "",
-     "median_s": 0.197257721,
-     "mean_s": 0.1988326702,
-     "stddev_s": 0.004920157660014198,
-     "runs": 10,
-     "prime_s": 0.20130739699999367
+     "stdout_tail": "         \u2502  > Access to script at 'file:///foo/bar.js' from origin 'null' has been blocked by CORS policy: Cross\n         \u2502                         ^\n    182:97  error  File not found. Check if file exists and path is correct: /foo/bar.js  links/missing-file\n         \u2502  > Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at file\n         \u2502                                                                                                  ^\n    231:76  error  Cannot find fragment: docs/config/build-options.md#build-rolldownoptions  links/missing-fragment\n         \u2502  It might be possible to work around by selecting a different chunk name by [`build.rolldownOptions.o\n         \u2502                                                                             ^\n\ndocs/plugins/index.md\n      7:11  error  File not found. Check if file exists and path is correct: docs/guide/using-plugins  links/missing-file\n         \u2502  Check out [Using Plugins](../guide/using-plugins) for information on how to use plugins.\n         \u2502            ^\n    29:134  error  Error building URL for \"/guide/api-environment\" (Attribute: Some(\"href\")): Cannot resolve root-relative link '/guide/api-environment': error:  links/broken\n         \u2502  Vite supports [React Server Components (RSC)](https://react.dev/reference/rsc/server-components) thr\n      53:1  error  File not found. Check if file exists and path is correct: docs/guide/api-plugin  links/missing-file\n         \u2502  [Vite plugins](../guide/api-plugin) are an extension of Rollup's plugin interface. Check out the [Ro\n         \u2502  ^\n     53:98  error  File not found. Check if file exists and path is correct: docs/guide/api-plugin#rolldown-plugin-compatibility  links/missing-file\n         \u2502  [Vite plugins](../guide/api-plugin) are an extension of Rollup's plugin interface. Check out the [Ro\n         \u2502                                                                                                   ^\n\nscripts/docs-check.sh\n       1:1  error  Tips depend on target shell and yours is unknown. Add a shebang or a 'shell' directive.  shellcheck/SC2148\n         \u2502  echo \"prev commit: $CACHED_COMMIT_REF\"\n         \u2502  ^\n      7:18  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF docs package.json pnpm-lock.yaml netlify.toml packag\n         \u2502                   ^^^^^^^^^^^^^^^^^^\n      7:37  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF docs package.json pnpm-lock.yaml netlify.toml packag\n         \u2502                                      ^^^^^^^^^^^\n\n\u2717 411 errors and 2 warnings in 58 files \u00b7 2 fixable with --fix\nChecked 101 files in 184ms\nFailed to parse oxlint configuration file.\n\n  \u00d7 JavaScript/TypeScript config file ($RASP_EVAL_CACHE/repos/vitejs__vite/oxlint.config.ts) found but JS runtime not available.\n  help: Run oxlint via the npm package, or use JSON config files (.oxlintrc.json or .oxlintrc.jsonc).\n",
+     "stderr_tail": "",
+     "setup_error": "Failed to parse oxlint configuration file.",
+     "median_s": null,
+     "prime_s": 0.30906814400000826
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 6.241720522000001,
-    "rss_mb": 750.01953125,
+    "probe_s": 7.3428580359999955,
+    "rss_mb": 712.8359375,
     "stderr": "",
-    "median_s": 6.041059494,
-    "mean_s": 6.042397082333333,
-    "stddev_s": 0.15200479742777576,
+    "stdout_tail": "   6:3   error  'document' is not defined  no-undef\n  25:33  error  'Worker' is not defined    no-undef\n  26:7   error  'URL' is not defined       no-undef\n  35:26  error  'Worker' is not defined    no-undef\n  36:7   error  'URL' is not defined       no-undef\n\n$RASP_EVAL_CACHE/repos/vitejs__vite/playground/worker/worker/main-module.js\n    5:27  error  '_dceTestWorker' is defined but never used              @typescript-eslint/no-unused-vars\n    9:39  error  '_DceTestSharedNestedWorker' is defined but never used  @typescript-eslint/no-unused-vars\n   21:3   error  'document' is not defined                               no-undef\n   24:1   error  'document' is not defined                               no-undef\n  125:15  error  'Worker' is not defined                                 no-undef\n  126:7   error  'URL' is not defined                                    no-undef\n  134:22  error  'Worker' is not defined                                 no-undef\n  135:7   error  'URL' is not defined                                    no-undef\n  143:25  error  'Worker' is not defined                                 no-undef\n  144:7   error  'URL' is not defined                                    no-undef\n  152:16  error  'SharedWorker' is not defined                           no-undef\n  153:7   error  'URL' is not defined                                    no-undef\n  179:3   error  'document' is not defined                               no-undef\n  182:36  error  'Worker' is not defined                                 no-undef\n  183:7   error  'URL' is not defined                                    no-undef\n  190:3   error  'document' is not defined                               no-undef\n  196:32  error  'Worker' is not defined                                 no-undef\n  197:9   error  'URL' is not defined                                    no-undef\n  212:3   error  'document' is not defined                               no-undef\n\n$RASP_EVAL_CACHE/repos/vitejs__vite/playground/worker/worker/main-url.js\n  4:3   error  'document' is not defined  no-undef\n  7:20  error  'Worker' is not defined    no-undef\n\n$RASP_EVAL_CACHE/repos/vitejs__vite/scripts/mergeChangelog.ts\n  187:3  error  Definition for rule 'n/no-unsupported-features/node-builtins' was not found  n/no-unsupported-features/node-builtins\n\n$RASP_EVAL_CACHE/repos/vitejs__vite/vitest.config.e2e.ts\n  16:7  error  Definition for rule 'n/no-unsupported-features/node-builtins' was not found  n/no-unsupported-features/node-builtins\n\n\u2716 1460 problems (1446 errors, 14 warnings)\n  0 errors and 14 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 7.080988522,
+    "mean_s": 7.043279456666667,
+    "stddev_s": 0.07807442145819074,
     "runs": 3
    },
    "oxlint": {
     "exit": 1,
-    "status": "ok",
-    "probe_s": 0.09598789100000715,
-    "rss_mb": 105.6640625,
+    "status": "error",
+    "probe_s": 0.11053735799998776,
+    "rss_mb": 99.74609375,
     "stderr": "",
-    "median_s": 0.0878774675,
-    "mean_s": 0.0880312253,
-    "stddev_s": 0.0034523467775957883,
-    "runs": 10
+    "stdout_tail": "Failed to parse oxlint configuration file.\n\n  \u00d7 Failed to load config: $RASP_EVAL_CACHE/repos/vitejs__vite/oxlint.config.ts\n  \u2502 \n  \u2502 Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'eslint-plugin-regexp' imported from $RASP_EVAL_CACHE/repos/vitejs__vite/oxlint.config.ts\n  \u2502     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)\n  \u2502     at packageResolve (node:internal/modules/esm/resolve:784:25)\n  \u2502     at moduleResolve (node:internal/modules/esm/resolve:873:18)\n  \u2502     at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n  \u2502     at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n  \u2502     at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n  \u2502     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n  \u2502     at #resolve (node:internal/modules/esm/loader:687:17)\n  \u2502     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)\n  \u2502     at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)\n",
+    "stderr_tail": "",
+    "setup_error": "Failed to parse oxlint configuration file.",
+    "median_s": null
    }
   },
   "spell": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.14770655799999588,
-    "rss_mb": 43.375,
+    "probe_s": 0.1929404740000109,
+    "rss_mb": 33.703125,
     "stderr": "",
-    "median_s": 0.14497463100000002,
-    "mean_s": 0.1447258266,
-    "stddev_s": 0.00119399601397261,
+    "stdout_tail": "         \u2502  ^^^^\n\nplayground/dynamic-import/nested/index.js\n      36:9  error  `ttest` should be `test`, `attest`  typos\n         \u2502  const ttest = test\n         \u2502        ^^^^^\n\nplayground/hmr/__tests__/no-partial-accept/hmr-no-partial-accept.spec.ts\n     37:52  error  `ABD` should be `AND`, `BAD`  typos\n         \u2502  editFile(file, (code) => code.replace(/([ABD])0/g, '$11') + '\\n')\n         \u2502                                           ^^^\n\nplayground/js-sourcemap/__tests__/js-sourcemap.spec.ts\n    232:56  error  `BA` should be `BY`, `BE`  typos\n         \u2502  \"mappings\": \";AACA,SACE,WACK;AAEP,QAAQ,IAAI,yBAAyB,GAAG\",\n         \u2502                                               ^^\n    368:62  error  `BA` should be `BY`, `BE`  typos\n         \u2502  \"mappings\": \";qpDAAAA,MAAA,OAAO,qDAEP,QAAQ,IAAI,uBAAuB,E\",\n         \u2502                                                   ^^\n\nplayground/worker/__tests__/iife/worker-iife.spec.ts\n    225:40  error  `BA` should be `BY`, `BE`  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n         \u2502                                 ^^\n    225:74  error  `BA` should be `BY`, `BE`  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n         \u2502                                                                   ^^\n   225:236  error  `EACF` should be `EACH` (fixable)  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n   225:246  error  `CACH` should be `CATCH`, `CACHE`  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n   225:272  error  `BA` should be `BY`, `BE`  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n   225:334  error  `EACF` should be `EACH` (fixable)  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n   225:344  error  `CACH` should be `CATCH`, `CACHE`  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n\n\u2717 127 errors and 0 warnings in 36 files \u00b7 77 fixable with --fix\nChecked 3,033 files in 183ms",
+    "stderr_tail": "",
+    "median_s": 0.190427529,
+    "mean_s": 0.19066733670000002,
+    "stddev_s": 0.001453744057245065,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.049084882000002494,
-     "rss_mb": 38.43359375,
+     "probe_s": 0.05576342800000589,
+     "rss_mb": 24.265625,
      "stderr": "",
-     "median_s": 0.0427376215,
-     "mean_s": 0.043004257700000006,
-     "stddev_s": 0.0010255039285211112,
+     "stdout_tail": "         \u2502  ^^^^\n\nplayground/dynamic-import/nested/index.js\n      36:9  error  `ttest` should be `test`, `attest`  typos\n         \u2502  const ttest = test\n         \u2502        ^^^^^\n\nplayground/hmr/__tests__/no-partial-accept/hmr-no-partial-accept.spec.ts\n     37:52  error  `ABD` should be `AND`, `BAD`  typos\n         \u2502  editFile(file, (code) => code.replace(/([ABD])0/g, '$11') + '\\n')\n         \u2502                                           ^^^\n\nplayground/js-sourcemap/__tests__/js-sourcemap.spec.ts\n    232:56  error  `BA` should be `BY`, `BE`  typos\n         \u2502  \"mappings\": \";AACA,SACE,WACK;AAEP,QAAQ,IAAI,yBAAyB,GAAG\",\n         \u2502                                               ^^\n    368:62  error  `BA` should be `BY`, `BE`  typos\n         \u2502  \"mappings\": \";qpDAAAA,MAAA,OAAO,qDAEP,QAAQ,IAAI,uBAAuB,E\",\n         \u2502                                                   ^^\n\nplayground/worker/__tests__/iife/worker-iife.spec.ts\n    225:40  error  `BA` should be `BY`, `BE`  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n         \u2502                                 ^^\n    225:74  error  `BA` should be `BY`, `BE`  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n         \u2502                                                                   ^^\n   225:236  error  `EACF` should be `EACH` (fixable)  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n   225:246  error  `CACH` should be `CATCH`, `CACHE`  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n   225:272  error  `BA` should be `BY`, `BE`  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n   225:334  error  `EACF` should be `EACH` (fixable)  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n   225:344  error  `CACH` should be `CATCH`, `CACHE`  typos\n         \u2502  \"mappings\": \";;AAAA,SAAS,OAAO,kBAAkB;AAClC,OAAO,YAAY;AACnB,SAAS,wBAAwB;AACjC,SAAS,MAAM,WAAW;AAC1B,OA\n\n\u2717 127 errors and 0 warnings in 36 files \u00b7 77 fixable with --fix\nChecked 3,033 files in 47ms",
+     "stderr_tail": "",
+     "median_s": 0.05136818800000001,
+     "mean_s": 0.051293629699999996,
+     "stddev_s": 0.0005108756697923564,
      "runs": 10,
-     "prime_s": 0.1710946169999943
+     "prime_s": 0.21347623399998383
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.15109433100001013,
-    "rss_mb": 21.453125,
+    "probe_s": 0.20406429700000217,
+    "rss_mb": 21.45703125,
     "stderr": "",
-    "median_s": 0.1362473905,
-    "mean_s": 0.13638450710000002,
-    "stddev_s": 0.0007832031704653593,
+    "stdout_tail": "error: `ede` should be `edge`\n    \u256d\u25b8 ./packages/plugin-legacy/CHANGELOG.md:819:106\n    \u2502\n819 \u2502 * **deps:** update all non-major dependencies ([#8474](https://github.com/vitejs/vite/issues/8474)) ([6d0ede7](https://github.com/vit\u2026\n    \u2570\u2574                                                                                                         \u2501\u2501\u2501\nerror: `caf` should be `calf`\n    \u256d\u25b8 ./packages/plugin-legacy/CHANGELOG.md:820:121\n    \u2502\n820 \u2502 * enable `@typescript-eslint/explicit-module-boundary-types` ([#8372](https://github.com/vitejs/vite/issues/8372)) ([104caf9](https:/\u2026\n    \u2570\u2574                                                                                                                        \u2501\u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./packages/plugin-legacy/CHANGELOG.md:994:108\n    \u2502\n994 \u2502 * **deps:** update all non-major dependencies ([#4387](https://github.com/vitejs/vite/issues/4387)) ([2f900ba](https://github.com/vit\u2026\n    \u2570\u2574                                                                                                           \u2501\u2501\nerror: `processesing` should be `processing`\n    \u256d\u25b8 ./packages/vite/src/node/server/pluginContainer.ts:174:12\n    \u2502\n174 \u2502   private _processesing = new Set<Promise<any>>()\n    \u2570\u2574           \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `processesing` should be `processing`\n    \u256d\u25b8 ./packages/vite/src/node/server/pluginContainer.ts:269:11\n    \u2502\n269 \u2502     this._processesing.add(promise)\n    \u2570\u2574          \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `processesing` should be `processing`\n    \u256d\u25b8 ./packages/vite/src/node/server/pluginContainer.ts:270:40\n    \u2502\n270 \u2502     return promise.finally(() => this._processesing.delete(promise))\n    \u2570\u2574                                       \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `processesing` should be `processing`\n    \u256d\u25b8 ./packages/vite/src/node/server/pluginContainer.ts:684:36\n    \u2502\n684 \u2502     await Promise.allSettled(this._processesing)\n    \u2570\u2574                                   \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `WAAS` should be `WAS`\n   \u256d\u25b8 ./packages/vite/src/node/ssr/__tests__/fixtures/bundled-with-sourcemaps/bundle.js.map:16:90\n   \u2502\n16 \u2502   \"mappings\": \"AAAO,SAASA,SAAO,GAAG;AAC1B,EAAE,OAAO,OAAO,CAAC;AACjB,CAAC;AACD;AACO,SAASC,WAAS,GAAG;AAC5B,EAAE,OAAO,WAAW,CAAC;AACrB;;;;\u2026\n   \u2570\u2574                                                                                         \u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.20072079450000002,
+    "mean_s": 0.2013447482,
+    "stddev_s": 0.0016518463318777466,
     "runs": 10
    }
   },
@@ -185,23 +205,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.022682279999997945,
-    "rss_mb": 26.19921875,
+    "probe_s": 0.02694539399999485,
+    "rss_mb": 12.60546875,
     "stderr": "",
-    "median_s": 0.018741816,
-    "mean_s": 0.0186548521,
-    "stddev_s": 0.0006458579864074782,
+    "median_s": 0.022437005000000003,
+    "mean_s": 0.022526157900000003,
+    "stddev_s": 0.0008416766325075276,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.017485311000001502,
+    "probe_s": 0.02538300200001231,
     "rss_mb": 6.9453125,
     "stderr": "",
-    "median_s": 0.013824723,
-    "mean_s": 0.013709639200000002,
-    "stddev_s": 0.0005571969517526099,
+    "median_s": 0.021616067500000002,
+    "mean_s": 0.0217551518,
+    "stddev_s": 0.0005130257107914445,
     "runs": 10
    }
   },
@@ -209,23 +229,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01909070800000734,
-    "rss_mb": 28.94921875,
+    "probe_s": 0.01896073500000739,
+    "rss_mb": 14.48046875,
     "stderr": "",
-    "median_s": 0.0143277125,
-    "mean_s": 0.0143775182,
-    "stddev_s": 0.00043956572727050125,
+    "median_s": 0.0152333555,
+    "mean_s": 0.0151959221,
+    "stddev_s": 0.0006273204120977925,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.012998559000010346,
-    "rss_mb": 6.5703125,
+    "probe_s": 0.018473927000002277,
+    "rss_mb": 6.4453125,
     "stderr": "",
-    "median_s": 0.009261744500000002,
-    "mean_s": 0.0094543009,
-    "stddev_s": 0.0004536618726096072,
+    "median_s": 0.014545177500000001,
+    "mean_s": 0.0146564123,
+    "stddev_s": 0.0006545262941330676,
     "runs": 10
    }
   },
@@ -233,26 +253,116 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.028438962999999262,
-    "rss_mb": 32.44921875,
+    "probe_s": 0.0358284319999882,
+    "rss_mb": 18.78515625,
     "stderr": "",
-    "median_s": 0.025757616000000004,
-    "mean_s": 0.025715908400000004,
-    "stddev_s": 0.0007485002443543283,
+    "median_s": 0.0313440325,
+    "mean_s": 0.0314953785,
+    "stddev_s": 0.0005657071965490525,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.03555567499999768,
-    "rss_mb": 8.796875,
+    "probe_s": 0.05698990700000195,
+    "rss_mb": 8.78515625,
     "stderr": "",
-    "median_s": 0.033028101000000004,
-    "mean_s": 0.03375708040000001,
-    "stddev_s": 0.0017784852558701124,
+    "median_s": 0.052809138000000005,
+    "mean_s": 0.05296557700000001,
+    "stddev_s": 0.00031764457773989353,
     "runs": 10
    }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.3207184689999849,
+    "rss_mb": 47.359375,
+    "stderr": "",
+    "stdout_tail": "would reformat playground/worker/self-reference-worker.js  +10 -10\nwould reformat playground/worker/simple-worker.js  +1 -1\nwould reformat playground/worker/sub-worker.js  +4 -4\nwould reformat playground/worker/url-shared-worker.js  +5 -5\nwould reformat playground/worker/url-worker.js  +4 -4\nwould reformat playground/worker/vite.config-es.js  +19 -19\nwould reformat playground/worker/vite.config-iife.js  +20 -20\nwould reformat playground/worker/vite.config-relative-base-iife.js  +15 -15\nwould reformat playground/worker/vite.config-relative-base.js  +19 -19\nwould reformat playground/worker/vite.config-sourcemap-hidden.js  +2 -2\nwould reformat playground/worker/vite.config-sourcemap-inline.js  +2 -2\nwould reformat playground/worker/vite.config-sourcemap.js  +2 -2\nwould reformat playground/worker/worker-nested-worker.js  +24 -24\nwould reformat playground/worker/worker-plugin-test-plugin.js  +5 -5\nwould reformat playground/worker/worker-require-json.js  +4 -4\nwould reformat playground/worker/worker-sourcemap-config.js  +17 -17\nwould reformat playground/worker/worker/main-classic.js  +18 -18\nwould reformat playground/worker/worker/main-deeply-nested.js  +11 -11\nwould reformat playground/worker/worker/main-format-es.js  +28 -28\nwould reformat playground/worker/worker/main-module.js  +151 -151\nwould reformat playground/worker/worker/main-url.js  +6 -6\nwould reformat playground/worker/worker/main.js  +4 -4\nwould reformat pnpm-workspace.yaml  +22 -22\nwould reformat scripts/detect-release.ts  +8 -8\nwould reformat scripts/extract-changelog.ts  +5 -5\nwould reformat scripts/mergeChangelog.ts  +84 -84\nwould reformat scripts/prepare-release.ts  +21 -21\nwould reformat scripts/publishCI.ts  +2 -2\nwould reformat scripts/releaseUtils.ts  +18 -14\nwould reformat vitest.config.e2e.ts  +22 -22\nwould reformat vitest.config.ts  +14 -14\nfailed packages/vite/src/node/ssr/__tests__/fixtures/errors/syntax-error.js  Expected a semicolon or an implicit semicolon after a statement, but found none at 1:8\nfailed packages/vite/src/node/ssr/__tests__/fixtures/errors/syntax-error.ts  Expected a semicolon or an implicit semicolon after a statement, but found none at 1:8\nfailed playground/css/weapp.wxss  Syntax error: expect token `{`, but found `<eof>` at 2:1\nfailed playground/html/invalid.html  Syntax error: unexpected character in tag at 14..15 at 1:15\nfailed playground/html/invalidClick.html  Syntax error: unexpected character in tag at 20..21 at 1:21\nfailed playground/html/invalidEscape.html  Syntax error: unexpected character in tag at 21..22 at 1:22\nfailed playground/tsconfig-json-load-error/has-error/tsconfig.json  Unexpected token at 4:1\n\u2717 1,899 files need formatting, 7 files could not be formatted\nScanned 2,713 files in 207ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 17.87873214000001,
+    "rss_mb": 473.828125,
+    "stderr": ".js\n[\u001b[33mwarn\u001b[39m] pnpm-lock.yaml\n[\u001b[33mwarn\u001b[39m] pnpm-workspace.yaml\n[\u001b[33mwarn\u001b[39m] scripts/detect-release.ts\n[\u001b[33mwarn\u001b[39m] scripts/extract-changelog.ts\n[\u001b[33mwarn\u001b[39m] scripts/mergeChangelog.ts\n[\u001b[33mwarn\u001b[39m] scripts/prepare-release.ts\n[\u001b[33mwarn\u001b[39m] scripts/publishCI.ts\n[\u001b[33mwarn\u001b[39m] scripts/releaseUtils.ts\n[\u001b[33mwarn\u001b[39m] vitest.config.e2e.ts\n[\u001b[33mwarn\u001b[39m] vitest.config.ts\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 9 files.",
+    "stderr_tail": "[warn] playground/worker/modules/test-plugin.js\n[warn] playground/worker/modules/workerImport.ts\n[warn] playground/worker/my-inline-shared-worker.ts\n[warn] playground/worker/my-shared-worker.ts\n[warn] playground/worker/my-worker.ts\n[warn] playground/worker/possible-ts-output-worker.mjs\n[warn] playground/worker/public/classic.js\n[warn] playground/worker/self-reference-url-worker.js\n[warn] playground/worker/self-reference-worker.js\n[warn] playground/worker/simple-worker.js\n[warn] playground/worker/sub-worker.js\n[warn] playground/worker/url-shared-worker.js\n[warn] playground/worker/url-worker.js\n[warn] playground/worker/vite.config-es.js\n[warn] playground/worker/vite.config-iife.js\n[warn] playground/worker/vite.config-relative-base-iife.js\n[warn] playground/worker/vite.config-relative-base.js\n[warn] playground/worker/vite.config-sourcemap-hidden.js\n[warn] playground/worker/vite.config-sourcemap-inline.js\n[warn] playground/worker/vite.config-sourcemap.js\n[warn] playground/worker/worker-nested-worker.js\n[warn] playground/worker/worker-plugin-test-plugin.js\n[warn] playground/worker/worker-require-json.js\n[warn] playground/worker/worker-sourcemap-config.js\n[warn] playground/worker/worker/main-classic.js\n[warn] playground/worker/worker/main-deeply-nested.js\n[warn] playground/worker/worker/main-format-es.js\n[warn] playground/worker/worker/main-module.js\n[warn] playground/worker/worker/main-url.js\n[warn] playground/worker/worker/main.js\n[warn] pnpm-lock.yaml\n[warn] pnpm-workspace.yaml\n[warn] scripts/detect-release.ts\n[warn] scripts/extract-changelog.ts\n[warn] scripts/mergeChangelog.ts\n[warn] scripts/prepare-release.ts\n[warn] scripts/publishCI.ts\n[warn] scripts/releaseUtils.ts\n[warn] vitest.config.e2e.ts\n[warn] vitest.config.ts",
+    "median_s": null
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.31191049199998133,
+    "rss_mb": 47.21484375,
+    "stderr": "",
+    "stdout_tail": "would reformat playground/worker/my-worker.ts  +14 -14\nwould reformat playground/worker/possible-ts-output-worker.mjs  +5 -5\nwould reformat playground/worker/public/classic.js  +1 -1\nwould reformat playground/worker/self-reference-url-worker.js  +11 -11\nwould reformat playground/worker/self-reference-worker.js  +10 -10\nwould reformat playground/worker/simple-worker.js  +1 -1\nwould reformat playground/worker/sub-worker.js  +4 -4\nwould reformat playground/worker/url-shared-worker.js  +5 -5\nwould reformat playground/worker/url-worker.js  +4 -4\nwould reformat playground/worker/vite.config-es.js  +19 -19\nwould reformat playground/worker/vite.config-iife.js  +20 -20\nwould reformat playground/worker/vite.config-relative-base-iife.js  +15 -15\nwould reformat playground/worker/vite.config-relative-base.js  +19 -19\nwould reformat playground/worker/vite.config-sourcemap-hidden.js  +2 -2\nwould reformat playground/worker/vite.config-sourcemap-inline.js  +2 -2\nwould reformat playground/worker/vite.config-sourcemap.js  +2 -2\nwould reformat playground/worker/worker-nested-worker.js  +24 -24\nwould reformat playground/worker/worker-plugin-test-plugin.js  +5 -5\nwould reformat playground/worker/worker-require-json.js  +4 -4\nwould reformat playground/worker/worker-sourcemap-config.js  +17 -17\nwould reformat playground/worker/worker/main-classic.js  +18 -18\nwould reformat playground/worker/worker/main-deeply-nested.js  +11 -11\nwould reformat playground/worker/worker/main-format-es.js  +28 -28\nwould reformat playground/worker/worker/main-module.js  +151 -151\nwould reformat playground/worker/worker/main-url.js  +6 -6\nwould reformat playground/worker/worker/main.js  +4 -4\nwould reformat pnpm-workspace.yaml  +22 -22\nwould reformat scripts/detect-release.ts  +8 -8\nwould reformat scripts/extract-changelog.ts  +5 -5\nwould reformat scripts/mergeChangelog.ts  +84 -84\nwould reformat scripts/prepare-release.ts  +21 -21\nwould reformat scripts/publishCI.ts  +2 -2\nwould reformat scripts/releaseUtils.ts  +18 -14\nwould reformat vitest.config.e2e.ts  +22 -22\nwould reformat vitest.config.ts  +14 -14\nfailed packages/vite/src/node/ssr/__tests__/fixtures/errors/syntax-error.js  Expected a semicolon or an implicit semicolon after a statement, but found none at 1:8\nfailed packages/vite/src/node/ssr/__tests__/fixtures/errors/syntax-error.ts  Expected a semicolon or an implicit semicolon after a statement, but found none at 1:8\nfailed playground/tsconfig-json-load-error/has-error/tsconfig.json  Unexpected token at 4:1\n\u2717 1,854 files need formatting, 3 files could not be formatted\nScanned 2,538 files in 204ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.7035297469999762,
+    "rss_mb": 114.46875,
+    "stderr": "\",\u00b7\"src/**/*.svelte\"]\n    33 33 \u2502   }\n    34 34 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2451.\nChecked 2538 files in 576ms. No fixes applied.\nFound 2455 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "        6 \u2502 + \u2192 \u2192 /**\n        7 \u2502 + \u2192 \u2192 \u00b7*\u00b7svelte-preprocess\u00b7cannot\u00b7figure\u00b7out\u00b7whether\u00b7you\u00b7have\n        8 \u2502 + \u2192 \u2192 \u00b7*\u00b7a\u00b7value\u00b7or\u00b7a\u00b7type,\u00b7so\u00b7tell\u00b7TypeScript\u00b7to\u00b7enforce\u00b7using\n        9 \u2502 + \u2192 \u2192 \u00b7*\u00b7`import\u00b7type`\u00b7instead\u00b7of\u00b7`import`\u00b7for\u00b7Types.\n       10 \u2502 + \u2192 \u2192 \u00b7*/\n       11 \u2502 + \u2192 \u2192 \"verbatimModuleSyntax\":\u00b7true,\n       12 \u2502 + \u2192 \u2192 \"isolatedModules\":\u00b7true,\n       13 \u2502 + \u2192 \u2192 \"resolveJsonModule\":\u00b7true,\n       14 \u2502 + \u2192 \u2192 /**\n       15 \u2502 + \u2192 \u2192 \u00b7*\u00b7To\u00b7have\u00b7warnings\u00b7/\u00b7errors\u00b7of\u00b7the\u00b7Svelte\u00b7compiler\u00b7at\u00b7the\n       16 \u2502 + \u2192 \u2192 \u00b7*\u00b7correct\u00b7position,\u00b7enable\u00b7source\u00b7maps\u00b7by\u00b7default.\n       17 \u2502 + \u2192 \u2192 \u00b7*/\n       18 \u2502 + \u2192 \u2192 \"sourceMap\":\u00b7true,\n       19 \u2502 + \u2192 \u2192 \"esModuleInterop\":\u00b7true,\n       20 \u2502 + \u2192 \u2192 \"types\":\u00b7[\"vite/client\"],\n       21 \u2502 + \u2192 \u2192 \"skipLibCheck\":\u00b7true,\n       22 \u2502 + \u2192 \u2192 /**\n       23 \u2502 + \u2192 \u2192 \u00b7*\u00b7Typecheck\u00b7JS\u00b7in\u00b7`.svelte`\u00b7and\u00b7`.js`\u00b7files\u00b7by\u00b7default.\n       24 \u2502 + \u2192 \u2192 \u00b7*\u00b7Disable\u00b7this\u00b7if\u00b7you'd\u00b7like\u00b7to\u00b7use\u00b7dynamic\u00b7types.\n       25 \u2502 + \u2192 \u2192 \u00b7*/\n       26 \u2502 + \u2192 \u2192 \"checkJs\":\u00b7true\n       27 \u2502 + \u2192 },\n       28 \u2502 + \u2192 /**\n       29 \u2502 + \u2192 \u00b7*\u00b7Use\u00b7global.d.ts\u00b7instead\u00b7of\u00b7compilerOptions.types\n       30 \u2502 + \u2192 \u00b7*\u00b7to\u00b7avoid\u00b7limiting\u00b7type\u00b7declarations.\n       31 \u2502 + \u2192 \u00b7*/\n       32 \u2502 + \u2192 \"include\":\u00b7[\"src/**/*.d.ts\",\u00b7\"src/**/*.js\",\u00b7\"src/**/*.svelte\"]\n    33 33 \u2502   }\n    34 34 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2451.\nChecked 2538 files in 576ms. No fixes applied.\nFound 2455 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.6772293140000001,
+    "mean_s": 0.6781199640000001,
+    "stddev_s": 0.002842802031073095,
+    "runs": 5
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 1,
+    "status": "error",
+    "probe_s": 0.24127152200000523,
+    "rss_mb": 20.10546875,
+    "stderr": "",
+    "stdout_tail": "Failed to parse oxlint configuration file.\n\n  \u00d7 JavaScript/TypeScript config file ($RASP_EVAL_CACHE/repos/vitejs__vite/oxlint.config.ts) found but JS runtime not available.\n  help: Run oxlint via the npm package, or use JSON config files (.oxlintrc.json or .oxlintrc.jsonc).\n",
+    "stderr_tail": "",
+    "setup_error": "Failed to parse oxlint configuration file.",
+    "median_s": null
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 6.952749701000016,
+    "rss_mb": 692.859375,
+    "stderr": "",
+    "stdout_tail": "   6:3   error  'document' is not defined  no-undef\n  25:33  error  'Worker' is not defined    no-undef\n  26:7   error  'URL' is not defined       no-undef\n  35:26  error  'Worker' is not defined    no-undef\n  36:7   error  'URL' is not defined       no-undef\n\n$RASP_EVAL_CACHE/repos/vitejs__vite/playground/worker/worker/main-module.js\n    5:27  error  '_dceTestWorker' is defined but never used              @typescript-eslint/no-unused-vars\n    9:39  error  '_DceTestSharedNestedWorker' is defined but never used  @typescript-eslint/no-unused-vars\n   21:3   error  'document' is not defined                               no-undef\n   24:1   error  'document' is not defined                               no-undef\n  125:15  error  'Worker' is not defined                                 no-undef\n  126:7   error  'URL' is not defined                                    no-undef\n  134:22  error  'Worker' is not defined                                 no-undef\n  135:7   error  'URL' is not defined                                    no-undef\n  143:25  error  'Worker' is not defined                                 no-undef\n  144:7   error  'URL' is not defined                                    no-undef\n  152:16  error  'SharedWorker' is not defined                           no-undef\n  153:7   error  'URL' is not defined                                    no-undef\n  179:3   error  'document' is not defined                               no-undef\n  182:36  error  'Worker' is not defined                                 no-undef\n  183:7   error  'URL' is not defined                                    no-undef\n  190:3   error  'document' is not defined                               no-undef\n  196:32  error  'Worker' is not defined                                 no-undef\n  197:9   error  'URL' is not defined                                    no-undef\n  212:3   error  'document' is not defined                               no-undef\n\n$RASP_EVAL_CACHE/repos/vitejs__vite/playground/worker/worker/main-url.js\n  4:3   error  'document' is not defined  no-undef\n  7:20  error  'Worker' is not defined    no-undef\n\n$RASP_EVAL_CACHE/repos/vitejs__vite/scripts/mergeChangelog.ts\n  187:3  error  Definition for rule 'n/no-unsupported-features/node-builtins' was not found  n/no-unsupported-features/node-builtins\n\n$RASP_EVAL_CACHE/repos/vitejs__vite/vitest.config.e2e.ts\n  16:7  error  Definition for rule 'n/no-unsupported-features/node-builtins' was not found  n/no-unsupported-features/node-builtins\n\n\u2716 1460 problems (1446 errors, 14 warnings)\n  0 errors and 14 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 6.99101804,
+    "mean_s": 7.00711449,
+    "stddev_s": 0.0413401311809041,
+    "runs": 3
+   }
+  },
+  "lint-oxlint": {}
+ },
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 2715,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 2538,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 1721,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
   }
  },
- "python_files": 0
+ "skipped": {
+  "lint-oxlint": "listing its files failed: Failed to parse oxlint configuration file."
+ }
 }

@@ -22,11 +22,11 @@
  "has_js": false,
  "has_py": true,
  "config_files": {
-  "prettier": [
-   ".prettierrc.yaml"
-  ],
   "flake8": [
    ".flake8"
+  ],
+  "prettier": [
+   ".prettierrc.yaml"
   ],
   "black": [
    "pyproject.toml [tool.black]"
@@ -37,24 +37,24 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.024415056999998797,
-    "rss_mb": 34.57421875,
+    "probe_s": 0.026473015999997074,
+    "rss_mb": 21.08203125,
     "stderr": "",
-    "median_s": 0.019280936000000002,
-    "mean_s": 0.0191637245,
-    "stddev_s": 0.0008385204287810562,
+    "median_s": 0.0205270235,
+    "mean_s": 0.020793101,
+    "stddev_s": 0.0006629334765821778,
     "runs": 10,
     "repeat": {
      "exit": 0,
      "status": "ok",
-     "probe_s": 0.0129353919999744,
-     "rss_mb": 32.51171875,
+     "probe_s": 0.013584448000003135,
+     "rss_mb": 17.91015625,
      "stderr": "",
-     "median_s": 0.010219994,
-     "mean_s": 0.0103852516,
-     "stddev_s": 0.00047816608966950227,
+     "median_s": 0.009089030500000001,
+     "mean_s": 0.009352376,
+     "stddev_s": 0.0005104495846486707,
      "runs": 10,
-     "prime_s": 0.02631036099995754
+     "prime_s": 0.034147184999994806
     }
    }
   },
@@ -62,37 +62,43 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.42353777699997863,
-    "rss_mb": 82.90234375,
+    "probe_s": 0.46868162699999516,
+    "rss_mb": 68.890625,
     "stderr": "warning: $RASP_EVAL_CACHE/repos/psf__black: option `parser` is not supported and was ignored\n",
+    "stdout_tail": "616 +     content = _notebook_with_metadata(\n617 +         {\n618 +             \"kernelspec\": {\n619 +                 \"display_name\": \"Python 3\",\n620 +                 \"language\": \"python\",\n621 +                 \"name\": \"python3\",\n622 +             }\n623 |         }\n    -     })\n624 +     )\n625 |\n    |\n\nunformatted: File would be reformatted\n   --> tests/util.py:132:31\n    |\n131 |             if mode.unstable\n    -             else \"non-preview\" if mode.preview else \"preview\"\n132 +             else \"non-preview\"\n133 +             if mode.preview\n134 +             else \"preview\"\n135 |         )\n--------------------------------------------------------------------------------\n146 |     for preview_mode in preview_modes:\n    -\n147 |         try:\n    |\n\nwould reformat .github/ISSUE_TEMPLATE/style_issue.md  +1 -2\nwould reformat docs/guides/using_black_with_jupyter_notebooks.md  +1 -1\nwould reformat docs/integrations/doctest_formatting.md  +1 -0\nwould reformat docs/the_black_code_style/current_style.md  +27 -22\nwould reformat docs/the_black_code_style/future_style.md  +68 -56\nwould reformat docs/usage_and_configuration/black_as_a_server.md  +2 -0\nwould reformat pyproject.toml  +53 -53\nwould reformat src/black/resources/black.schema.json  +1 -3\nwould reformat tests/data/incorrect_spelling.toml  +2 -2\nwould reformat tests/test.toml  +3 -3\n\u2717 348 files need formatting, 7 files could not be formatted\nScanned 548 files in 277ms",
+    "stderr_tail": "warning: $RASP_EVAL_CACHE/repos/psf__black: option `parser` is not supported and was ignored",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 0.3633414530000323,
-     "rss_mb": 82.8984375,
+     "probe_s": 0.41918121300000166,
+     "rss_mb": 69.51953125,
      "stderr": "warning: $RASP_EVAL_CACHE/repos/psf__black: option `parser` is not supported and was ignored\n",
+     "stdout_tail": "616 +     content = _notebook_with_metadata(\n617 +         {\n618 +             \"kernelspec\": {\n619 +                 \"display_name\": \"Python 3\",\n620 +                 \"language\": \"python\",\n621 +                 \"name\": \"python3\",\n622 +             }\n623 |         }\n    -     })\n624 +     )\n625 |\n    |\n\nunformatted: File would be reformatted\n   --> tests/util.py:132:31\n    |\n131 |             if mode.unstable\n    -             else \"non-preview\" if mode.preview else \"preview\"\n132 +             else \"non-preview\"\n133 +             if mode.preview\n134 +             else \"preview\"\n135 |         )\n--------------------------------------------------------------------------------\n146 |     for preview_mode in preview_modes:\n    -\n147 |         try:\n    |\n\nwould reformat .github/ISSUE_TEMPLATE/style_issue.md  +1 -2\nwould reformat docs/guides/using_black_with_jupyter_notebooks.md  +1 -1\nwould reformat docs/integrations/doctest_formatting.md  +1 -0\nwould reformat docs/the_black_code_style/current_style.md  +27 -22\nwould reformat docs/the_black_code_style/future_style.md  +68 -56\nwould reformat docs/usage_and_configuration/black_as_a_server.md  +2 -0\nwould reformat pyproject.toml  +53 -53\nwould reformat src/black/resources/black.schema.json  +1 -3\nwould reformat tests/data/incorrect_spelling.toml  +2 -2\nwould reformat tests/test.toml  +3 -3\n\u2717 348 files need formatting, 7 files could not be formatted\nScanned 548 files in 229ms",
+     "stderr_tail": "warning: $RASP_EVAL_CACHE/repos/psf__black: option `parser` is not supported and was ignored",
      "median_s": null,
-     "prime_s": 0.43322295699999813
+     "prime_s": 0.4737472220000001
     }
    },
    "ruff format": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.22633199899996725,
-    "rss_mb": 79.66796875,
+    "probe_s": 0.2080972880000047,
+    "rss_mb": 80.05859375,
     "stderr": "",
+    "stdout_tail": "   |\n\nunformatted: File would be reformatted\n   --> tests/test_ipynb.py:616:39\n    |\n615 | def test_python_notebook_from_kernelspec() -> None:\n    -     content = _notebook_with_metadata({\n    -         \"kernelspec\": {\n    -             \"display_name\": \"Python 3\",\n    -             \"language\": \"python\",\n    -             \"name\": \"python3\",\n616 +     content = _notebook_with_metadata(\n617 +         {\n618 +             \"kernelspec\": {\n619 +                 \"display_name\": \"Python 3\",\n620 +                 \"language\": \"python\",\n621 +                 \"name\": \"python3\",\n622 +             }\n623 |         }\n    -     })\n624 +     )\n625 |\n    |\n\nunformatted: File would be reformatted\n   --> tests/util.py:132:31\n    |\n131 |             if mode.unstable\n    -             else \"non-preview\" if mode.preview else \"preview\"\n132 +             else \"non-preview\"\n133 +             if mode.preview\n134 +             else \"preview\"\n135 |         )\n--------------------------------------------------------------------------------\n146 |     for preview_mode in preview_modes:\n    -\n147 |         try:\n    |\n\n344 files would be reformatted, 159 files already formatted",
+    "stderr_tail": "",
     "median_s": null
    },
    "black": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 1.2621247920000087,
-    "rss_mb": 36.125,
+    "probe_s": 1.0937086260000086,
+    "rss_mb": 35.8046875,
     "stderr": "",
-    "median_s": 1.246090926,
-    "mean_s": 1.2414949180000001,
-    "stddev_s": 0.01082688147325366,
+    "median_s": 1.092107884,
+    "mean_s": 1.0906658158,
+    "stddev_s": 0.009034846003497679,
     "runs": 5
    }
   },
@@ -100,46 +106,54 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.479420241000014,
-    "rss_mb": 114.30859375,
+    "probe_s": 1.5328120460000036,
+    "rss_mb": 100.7578125,
     "stderr": "",
-    "median_s": 0.754107108,
-    "mean_s": 0.7536336796,
-    "stddev_s": 0.0013399660092178992,
+    "stdout_tail": "   |\n58 |         mode: Mode,\n59 |         write_back: WriteBack,\n60 |         lock: Optional[object],\n   |               ^^^^^^^^^^^^^^^^\n61 |     ) -> bool:\n62 |         if src == failing:\n   |\nhelp: Convert to `X | None`\n   |\n59 |         write_back: WriteBack,\n   -         lock: Optional[object],\n60 +         lock: object | None,\n61 |     ) -> bool:\n   |\n\nBLE001 Do not catch blind exception: `Exception`\n  --> tests/util.py:65:16\n   |\n63 |             list(bdv.visit(exp_node))\n64 |             expected_out = \"\\n\".join(bdv.list_output)\n65 |         except Exception as ve:\n   |                ^^^^^^^^^\n66 |             err(str(ve))\n67 |         if conftest.PRINT_FULL_TREE:\n   |\n\nBLE001 Do not catch blind exception: `Exception`\n  --> tests/util.py:74:16\n   |\n72 |             list(bdv.visit(exp_node))\n73 |             actual_out = \"\\n\".join(bdv.list_output)\n74 |         except Exception as ve:\n   |                ^^^^^^^^^\n75 |             err(str(ve))\n76 |         if conftest.PRINT_TREE_DIFF:\n   |\n\nFound 38840 errors.\n[*] 27303 fixable with `--fix` (970 unsafe fixes available with `--fix --unsafe-fixes`).",
+    "stderr_tail": "",
+    "median_s": 0.6947646500000001,
+    "mean_s": 0.6999957196000001,
+    "stddev_s": 0.02103707287849065,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.7455280019999577,
-     "rss_mb": 114.2265625,
+     "probe_s": 0.6990356579999997,
+     "rss_mb": 99.76171875,
      "stderr": "",
-     "median_s": 0.749853082,
-     "mean_s": 0.7539557568000002,
-     "stddev_s": 0.011987674135271848,
+     "stdout_tail": "   |\n58 |         mode: Mode,\n59 |         write_back: WriteBack,\n60 |         lock: Optional[object],\n   |               ^^^^^^^^^^^^^^^^\n61 |     ) -> bool:\n62 |         if src == failing:\n   |\nhelp: Convert to `X | None`\n   |\n59 |         write_back: WriteBack,\n   -         lock: Optional[object],\n60 +         lock: object | None,\n61 |     ) -> bool:\n   |\n\nBLE001 Do not catch blind exception: `Exception`\n  --> tests/util.py:65:16\n   |\n63 |             list(bdv.visit(exp_node))\n64 |             expected_out = \"\\n\".join(bdv.list_output)\n65 |         except Exception as ve:\n   |                ^^^^^^^^^\n66 |             err(str(ve))\n67 |         if conftest.PRINT_FULL_TREE:\n   |\n\nBLE001 Do not catch blind exception: `Exception`\n  --> tests/util.py:74:16\n   |\n72 |             list(bdv.visit(exp_node))\n73 |             actual_out = \"\\n\".join(bdv.list_output)\n74 |         except Exception as ve:\n   |                ^^^^^^^^^\n75 |             err(str(ve))\n76 |         if conftest.PRINT_TREE_DIFF:\n   |\n\nFound 38840 errors.\n[*] 27303 fixable with `--fix` (970 unsafe fixes available with `--fix --unsafe-fixes`).",
+     "stderr_tail": "",
+     "median_s": 0.671309681,
+     "mean_s": 0.700402697,
+     "stddev_s": 0.06101626730372334,
      "runs": 5,
-     "prime_s": 0.7570872160000022
+     "prime_s": 0.7126554910000067
     }
    },
    "ruff check": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.49691985000004024,
-    "rss_mb": 90.91015625,
+    "probe_s": 0.43276356600000554,
+    "rss_mb": 90.71484375,
     "stderr": "",
-    "median_s": 0.49271312800000006,
-    "mean_s": 0.49566696400000004,
-    "stddev_s": 0.0070929520366740766,
+    "stdout_tail": "UP045 [*] Use `X | None` for type annotations\n  --> tests/test_schedule_formatting.py:60:15\n   |\n58 |         mode: Mode,\n59 |         write_back: WriteBack,\n60 |         lock: Optional[object],\n   |               ^^^^^^^^^^^^^^^^\n61 |     ) -> bool:\n62 |         if src == failing:\n   |\nhelp: Convert to `X | None`\n   |\n59 |         write_back: WriteBack,\n   -         lock: Optional[object],\n60 +         lock: object | None,\n61 |     ) -> bool:\n   |\n\nBLE001 Do not catch blind exception: `Exception`\n  --> tests/util.py:65:16\n   |\n63 |             list(bdv.visit(exp_node))\n64 |             expected_out = \"\\n\".join(bdv.list_output)\n65 |         except Exception as ve:\n   |                ^^^^^^^^^\n66 |             err(str(ve))\n67 |         if conftest.PRINT_FULL_TREE:\n   |\n\nBLE001 Do not catch blind exception: `Exception`\n  --> tests/util.py:74:16\n   |\n72 |             list(bdv.visit(exp_node))\n73 |             actual_out = \"\\n\".join(bdv.list_output)\n74 |         except Exception as ve:\n   |                ^^^^^^^^^\n75 |             err(str(ve))\n76 |         if conftest.PRINT_TREE_DIFF:\n   |\n",
+    "stderr_tail": "",
+    "median_s": 0.42370572900000003,
+    "mean_s": 0.4277060961,
+    "stddev_s": 0.014489188322042303,
     "runs": 10
    },
    "flake8": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.6360202600000093,
-    "rss_mb": 29.67578125,
+    "probe_s": 2.1883503419999926,
+    "rss_mb": 44.44140625,
     "stderr": "\n    ~~~~~~~~~~~~~~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/checker.py\", line 203, in run_parallel\n    self.results = list(pool.imap_unordered(_mp_run, self.filenames))\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/multiprocessing/pool.py\", line 873, in next\n    raise value\nIndexError: string index out of range\n",
-    "median_s": 0.62509884,
-    "mean_s": 0.6308153548000001,
-    "stddev_s": 0.011505541985455434,
+    "stdout_tail": "",
+    "stderr_tail": "    self.run_logical_checks()\n    ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/checker.py\", line 411, in run_logical_checks\n    for offset, text in results:\n                        ^^^^^^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/plugins/pycodestyle.py\", line 78, in pycodestyle_logical\n    yield from _python_3000_invalid_escape_sequence(logical_line, tokens, noqa)\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/pycodestyle.py\", line 1687, in python_3000_invalid_escape_sequence\n    if text[pos] not in _PYTHON_3000_VALID_ESC:\n       ~~~~^^^^^\nIndexError: string index out of range\n\"\"\"\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"$RASP_EVAL_CACHE/tools/py/bin/flake8\", line 8, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/main/cli.py\", line 23, in main\n    app.run(argv)\n    ~~~~~~~^^^^^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/main/application.py\", line 198, in run\n    self._run(argv)\n    ~~~~~~~~~^^^^^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/main/application.py\", line 187, in _run\n    self.run_checks()\n    ~~~~~~~~~~~~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/main/application.py\", line 103, in run_checks\n    self.file_checker_manager.run()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/checker.py\", line 234, in run\n    self.run_parallel()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/checker.py\", line 203, in run_parallel\n    self.results = list(pool.imap_unordered(_mp_run, self.filenames))\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/multiprocessing/pool.py\", line 873, in next\n    raise value\nIndexError: string index out of range",
+    "median_s": 2.107786764,
+    "mean_s": 2.085563263,
+    "stddev_s": 0.053487398186568044,
     "runs": 5
    }
   },
@@ -147,35 +161,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.10346225099999629,
-    "rss_mb": 41.69921875,
+    "probe_s": 0.09014167100002624,
+    "rss_mb": 31.78515625,
     "stderr": "",
-    "median_s": 0.100249425,
-    "mean_s": 0.09893841670000002,
-    "stddev_s": 0.0027809757447436827,
+    "stdout_tail": "         \u2502                                                       ^^\n      95:5  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  ot_markers |= {no(m) for m in ot_markers}\n         \u2502  ^^\n     95:35  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  ot_markers |= {no(m) for m in ot_markers}\n         \u2502                                ^^\n     97:43  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  log.info(\"optional tests to run: %s\", ot_run)\n         \u2502                                        ^^\n     98:21  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  unknown_tests = ot_run - ot_markers\n         \u2502                  ^^\n     98:30  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  unknown_tests = ot_run - ot_markers\n         \u2502                           ^^\n    103:54  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  store[ALL_POSSIBLE_OPTIONAL_MARKERS] = frozenset(ot_markers)\n         \u2502                                                   ^^\n    104:49  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  store[ENABLED_OPTIONAL_MARKERS] = frozenset(ot_run)\n         \u2502                                              ^^\n\ntests/test_black.py\n   2056:46  error  `ine` should be `one`, `in`, `dine`, `fine`, `line`, `mine`, `nine`, `pine`, `sine`, `tine`, `vine`, `wine`  typos\n         \u2502  r\"Invalid config keys detected: 'ine_length', 'target_ersion' (in\"\n         \u2502                                   ^^^\n\ntests/test_ipynb.py\n    633:10  error  `unparseable` should be `unparsable` (fixable)  typos\n         \u2502  def test_unparseable_notebook() -> None:\n         \u2502           ^^^^^^^^^^^\n\ntests/util.py\n    107:25  error  `Verson` should be `Version` (fixable)  typos\n         \u2502  separate from TargetVerson Mode configuration.\n         \u2502                      ^^^^^^\n\n\u2717 116 errors and 0 warnings in 28 files \u00b7 85 fixable with --fix\nChecked 584 files in 81ms",
+    "stderr_tail": "",
+    "median_s": 0.073807288,
+    "mean_s": 0.0759822899,
+    "stddev_s": 0.00545805336724283,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.029833968000048117,
-     "rss_mb": 36.5703125,
+     "probe_s": 0.03584218899999314,
+     "rss_mb": 22.40625,
      "stderr": "",
-     "median_s": 0.025319339500000003,
-     "mean_s": 0.025239054800000004,
-     "stddev_s": 0.0008334527852904451,
+     "stdout_tail": "         \u2502                                                       ^^\n      95:5  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  ot_markers |= {no(m) for m in ot_markers}\n         \u2502  ^^\n     95:35  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  ot_markers |= {no(m) for m in ot_markers}\n         \u2502                                ^^\n     97:43  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  log.info(\"optional tests to run: %s\", ot_run)\n         \u2502                                        ^^\n     98:21  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  unknown_tests = ot_run - ot_markers\n         \u2502                  ^^\n     98:30  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  unknown_tests = ot_run - ot_markers\n         \u2502                           ^^\n    103:54  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  store[ALL_POSSIBLE_OPTIONAL_MARKERS] = frozenset(ot_markers)\n         \u2502                                                   ^^\n    104:49  error  `ot` should be `to`, `of`, `or`, `not`, `it`  typos\n         \u2502  store[ENABLED_OPTIONAL_MARKERS] = frozenset(ot_run)\n         \u2502                                              ^^\n\ntests/test_black.py\n   2056:46  error  `ine` should be `one`, `in`, `dine`, `fine`, `line`, `mine`, `nine`, `pine`, `sine`, `tine`, `vine`, `wine`  typos\n         \u2502  r\"Invalid config keys detected: 'ine_length', 'target_ersion' (in\"\n         \u2502                                   ^^^\n\ntests/test_ipynb.py\n    633:10  error  `unparseable` should be `unparsable` (fixable)  typos\n         \u2502  def test_unparseable_notebook() -> None:\n         \u2502           ^^^^^^^^^^^\n\ntests/util.py\n    107:25  error  `Verson` should be `Version` (fixable)  typos\n         \u2502  separate from TargetVerson Mode configuration.\n         \u2502                      ^^^^^^\n\n\u2717 116 errors and 0 warnings in 28 files \u00b7 85 fixable with --fix\nChecked 584 files in 25ms",
+     "stderr_tail": "",
+     "median_s": 0.022511549500000002,
+     "mean_s": 0.022463872500000003,
+     "stddev_s": 0.00037997788008638613,
      "runs": 10,
-     "prime_s": 0.10924145399997087
+     "prime_s": 0.09049401199999352
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.08968927600005827,
-    "rss_mb": 23.0,
+    "probe_s": 0.07697878899998045,
+    "rss_mb": 23.00390625,
     "stderr": "",
-    "median_s": 0.0853404455,
-    "mean_s": 0.084108238,
-    "stddev_s": 0.0036537274646849197,
+    "stdout_tail": "error: `reallly` should be `really`\n    \u256d\u25b8 ./tests/data/cases/preview_long_strings.py:697:13\n    \u2502\n697 \u2502     \"With a reallly generic name and with a really really long string that is, at some\"\n    \u2570\u2574            \u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `reallly` should be `really`\n    \u256d\u25b8 ./tests/data/cases/preview_long_strings.py:704:13\n    \u2502\n704 \u2502     \"With a reallly generic name and with a really really long string that is, at some\"\n    \u2570\u2574            \u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `fakse` should be `fake`\n    \u256d\u25b8 ./tests/data/cases/preview_long_strings.py:772:30\n    \u2502\n772 \u2502 annotated_variable: Literal[\"fakse_literal\"] = (\n    \u2570\u2574                             \u2501\u2501\u2501\u2501\u2501\nerror: `unmergable` should be `unmergeable`\n    \u256d\u25b8 ./tests/data/cases/preview_long_strings.py:813:6\n    \u2502\n813 \u2502 long_unmergable_string_with_pragma = (\n    \u2570\u2574     \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `unmergable` should be `unmergeable`\n    \u256d\u25b8 ./tests/data/cases/preview_long_strings.py:818:6\n    \u2502\n818 \u2502 long_unmergable_string_with_pragma = (\n    \u2570\u2574     \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `unmergable` should be `unmergeable`\n    \u256d\u25b8 ./tests/data/cases/preview_long_strings.py:823:6\n    \u2502\n823 \u2502 long_unmergable_string_with_pragma = (\n    \u2570\u2574     \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `Claus` should be `Clause`\n  \u256d\u25b8 ./tests/data/cases/preview_redundant_comparison_parentheses.py:6:25\n  \u2502\n6 \u2502 ) == (\"CommonName=Santa Claus,E=santa@northpole.fi\")\n  \u2570\u2574                        \u2501\u2501\u2501\u2501\u2501\nerror: `Claus` should be `Clause`\n    \u256d\u25b8 ./tests/data/cases/preview_redundant_comparison_parentheses.py:120:26\n    \u2502\n120 \u2502     == \"CommonName=Santa Claus,E=santa@northpole.fi\"\n    \u2570\u2574                         \u2501\u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.07227241000000001,
+    "mean_s": 0.0727819777,
+    "stddev_s": 0.0013736707920903076,
     "runs": 10
    }
   },
@@ -183,23 +203,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.012586942999973871,
-    "rss_mb": 25.19921875,
+    "probe_s": 0.009517316999989589,
+    "rss_mb": 11.6640625,
     "stderr": "",
-    "median_s": 0.0080018845,
-    "mean_s": 0.0082860499,
-    "stddev_s": 0.0006928465082277843,
+    "median_s": 0.006430598500000001,
+    "mean_s": 0.006375196099999999,
+    "stddev_s": 0.0005685219479710232,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.00850787699994271,
-    "rss_mb": 5.8203125,
+    "probe_s": 0.009912493000001632,
+    "rss_mb": 5.9453125,
     "stderr": "",
-    "median_s": 0.006207979000000001,
-    "mean_s": 0.0060080988,
-    "stddev_s": 0.0004926774827319255,
+    "median_s": 0.006671682,
+    "mean_s": 0.006728711100000001,
+    "stddev_s": 0.0005495883538684912,
     "runs": 10
    }
   },
@@ -207,23 +227,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.011797981999961848,
-    "rss_mb": 27.57421875,
+    "probe_s": 0.009723658000012847,
+    "rss_mb": 13.35546875,
     "stderr": "",
-    "median_s": 0.007591352,
-    "mean_s": 0.007556364699999998,
-    "stddev_s": 0.0005509784285138273,
+    "median_s": 0.0055960705,
+    "mean_s": 0.005807216799999999,
+    "stddev_s": 0.0004773853489205086,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.007373046999987309,
-    "rss_mb": 5.0703125,
+    "probe_s": 0.009290485000008175,
+    "rss_mb": 5.1953125,
     "stderr": "",
-    "median_s": 0.004419537500000001,
-    "mean_s": 0.004535888700000001,
-    "stddev_s": 0.0004044505758675176,
+    "median_s": 0.004844804,
+    "mean_s": 0.005010888700000001,
+    "stddev_s": 0.0004478592752000094,
     "runs": 10
    }
   },
@@ -231,23 +251,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01872924300005252,
-    "rss_mb": 34.13671875,
+    "probe_s": 0.014670204000026388,
+    "rss_mb": 21.03515625,
     "stderr": "",
-    "median_s": 0.012258888,
-    "mean_s": 0.0122384124,
-    "stddev_s": 0.0006982748531571217,
+    "median_s": 0.01104211,
+    "mean_s": 0.0112419221,
+    "stddev_s": 0.0007771567885920874,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.032225839000034284,
-    "rss_mb": 11.65234375,
+    "probe_s": 0.029421640999999,
+    "rss_mb": 10.3515625,
     "stderr": "",
-    "median_s": 0.031549469,
-    "mean_s": 0.0306323699,
-    "stddev_s": 0.0016207618654161423,
+    "median_s": 0.026343626000000002,
+    "mean_s": 0.027088274300000003,
+    "stddev_s": 0.0016815670199672589,
     "runs": 10
    }
   },
@@ -255,25 +275,31 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.4194488589999992,
-    "rss_mb": 82.46484375,
+    "probe_s": 0.5186283500000002,
+    "rss_mb": 69.0859375,
     "stderr": "",
+    "stdout_tail": "   |\n\nunformatted: File would be reformatted\n   --> tests/test_ipynb.py:616:39\n    |\n615 | def test_python_notebook_from_kernelspec() -> None:\n    -     content = _notebook_with_metadata({\n    -         \"kernelspec\": {\n    -             \"display_name\": \"Python 3\",\n    -             \"language\": \"python\",\n    -             \"name\": \"python3\",\n616 +     content = _notebook_with_metadata(\n617 +         {\n618 +             \"kernelspec\": {\n619 +                 \"display_name\": \"Python 3\",\n620 +                 \"language\": \"python\",\n621 +                 \"name\": \"python3\",\n622 +             }\n623 |         }\n    -     })\n624 +     )\n625 |\n    |\n\nunformatted: File would be reformatted\n   --> tests/util.py:132:31\n    |\n131 |             if mode.unstable\n    -             else \"non-preview\" if mode.preview else \"preview\"\n132 +             else \"non-preview\"\n133 +             if mode.preview\n134 +             else \"preview\"\n135 |         )\n--------------------------------------------------------------------------------\n146 |     for preview_mode in preview_modes:\n    -\n147 |         try:\n    |\n\n335 files would be reformatted, 125 files already formatted",
+    "stderr_tail": "",
     "median_s": null
    },
    "ruff format": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.22838878100003512,
-    "rss_mb": 77.82421875,
+    "probe_s": 0.20907591499999967,
+    "rss_mb": 76.80859375,
     "stderr": "",
+    "stdout_tail": "   |\n\nunformatted: File would be reformatted\n   --> tests/test_ipynb.py:616:39\n    |\n615 | def test_python_notebook_from_kernelspec() -> None:\n    -     content = _notebook_with_metadata({\n    -         \"kernelspec\": {\n    -             \"display_name\": \"Python 3\",\n    -             \"language\": \"python\",\n    -             \"name\": \"python3\",\n616 +     content = _notebook_with_metadata(\n617 +         {\n618 +             \"kernelspec\": {\n619 +                 \"display_name\": \"Python 3\",\n620 +                 \"language\": \"python\",\n621 +                 \"name\": \"python3\",\n622 +             }\n623 |         }\n    -     })\n624 +     )\n625 |\n    |\n\nunformatted: File would be reformatted\n   --> tests/util.py:132:31\n    |\n131 |             if mode.unstable\n    -             else \"non-preview\" if mode.preview else \"preview\"\n132 +             else \"non-preview\"\n133 +             if mode.preview\n134 +             else \"preview\"\n135 |         )\n--------------------------------------------------------------------------------\n146 |     for preview_mode in preview_modes:\n    -\n147 |         try:\n    |\n\n335 files would be reformatted, 125 files already formatted",
+    "stderr_tail": "",
     "median_s": null
    },
    "black": {
     "exit": 123,
     "status": "error",
-    "probe_s": 14.09250634,
-    "rss_mb": 39.015625,
+    "probe_s": 15.389109459999986,
+    "rss_mb": 38.97265625,
     "stderr": "not valid Python syntax\n                     ^\nParseError: bad input\nerror: cannot parse for target version Python 3.10: tests/data/miscellaneous/pattern_matching_invalid.py:10:11\n        case a := b:\n              ^\nParseError: bad input\nerror: cannot parse for target version Python 3.10: tests/data/miscellaneous/python2_detection.py:3:6\n    print \"hello, world!\"\n         ^\nParseError: bad input\n",
+    "stdout_tail": "",
+    "stderr_tail": "error: INTERNAL ERROR: Black 26.12.0 on Python (CPython) 3.14.4 produced invalid code:\ncannot parse for target version Python 3.10: tests/data/cases/fmtskip_opening_bracket_operand.py:7:4\n        == 1 and b\n       ^\nParseError: bad input\nPlease report a bug on https://github.com/psf/black/issues.  This invalid output might be helpful: /tmp/blk_c2yfo3or.log\nerror: cannot parse for target version Python 3.10: tests/data/miscellaneous/async_as_identifier.py:1:4\n    def async():\n       ^\nParseError: bad input\nerror: cannot parse for target version Python 3.10: tests/data/miscellaneous/invalid_header.py:1:18\n    This is not valid Python syntax\n                     ^\nParseError: bad input\nerror: cannot parse for target version Python 3.10: tests/data/miscellaneous/pattern_matching_invalid.py:10:11\n        case a := b:\n              ^\nParseError: bad input\nerror: cannot parse for target version Python 3.10: tests/data/miscellaneous/python2_detection.py:3:6\n    print \"hello, world!\"\n         ^\nParseError: bad input",
     "median_s": null
    }
   },
@@ -281,37 +307,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.587617573999978,
-    "rss_mb": 112.4921875,
+    "probe_s": 0.5105607000000134,
+    "rss_mb": 98.5234375,
     "stderr": "",
-    "median_s": 0.580174402,
-    "mean_s": 0.5806441276000001,
-    "stddev_s": 0.0016111092246037268,
+    "stdout_tail": "   |\n58 |         mode: Mode,\n59 |         write_back: WriteBack,\n60 |         lock: Optional[object],\n   |               ^^^^^^^^^^^^^^^^\n61 |     ) -> bool:\n62 |         if src == failing:\n   |\nhelp: Convert to `X | None`\n   |\n59 |         write_back: WriteBack,\n   -         lock: Optional[object],\n60 +         lock: object | None,\n61 |     ) -> bool:\n   |\n\nBLE001 Do not catch blind exception: `Exception`\n  --> tests/util.py:65:16\n   |\n63 |             list(bdv.visit(exp_node))\n64 |             expected_out = \"\\n\".join(bdv.list_output)\n65 |         except Exception as ve:\n   |                ^^^^^^^^^\n66 |             err(str(ve))\n67 |         if conftest.PRINT_FULL_TREE:\n   |\n\nBLE001 Do not catch blind exception: `Exception`\n  --> tests/util.py:74:16\n   |\n72 |             list(bdv.visit(exp_node))\n73 |             actual_out = \"\\n\".join(bdv.list_output)\n74 |         except Exception as ve:\n   |                ^^^^^^^^^\n75 |             err(str(ve))\n76 |         if conftest.PRINT_TREE_DIFF:\n   |\n\nFound 38839 errors.\n[*] 27303 fixable with `--fix` (970 unsafe fixes available with `--fix --unsafe-fixes`).",
+    "stderr_tail": "",
+    "median_s": 0.488193248,
+    "mean_s": 0.499351738,
+    "stddev_s": 0.03156260024404762,
     "runs": 5
    },
    "ruff check": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.5007236189999276,
-    "rss_mb": 91.4140625,
+    "probe_s": 0.44571754500000793,
+    "rss_mb": 91.30078125,
     "stderr": "",
-    "median_s": 0.49811767300000004,
-    "mean_s": 0.498821509,
-    "stddev_s": 0.003363397698024942,
-    "runs": 5
+    "stdout_tail": "UP045 [*] Use `X | None` for type annotations\n  --> tests/test_schedule_formatting.py:60:15\n   |\n58 |         mode: Mode,\n59 |         write_back: WriteBack,\n60 |         lock: Optional[object],\n   |               ^^^^^^^^^^^^^^^^\n61 |     ) -> bool:\n62 |         if src == failing:\n   |\nhelp: Convert to `X | None`\n   |\n59 |         write_back: WriteBack,\n   -         lock: Optional[object],\n60 +         lock: object | None,\n61 |     ) -> bool:\n   |\n\nBLE001 Do not catch blind exception: `Exception`\n  --> tests/util.py:65:16\n   |\n63 |             list(bdv.visit(exp_node))\n64 |             expected_out = \"\\n\".join(bdv.list_output)\n65 |         except Exception as ve:\n   |                ^^^^^^^^^\n66 |             err(str(ve))\n67 |         if conftest.PRINT_FULL_TREE:\n   |\n\nBLE001 Do not catch blind exception: `Exception`\n  --> tests/util.py:74:16\n   |\n72 |             list(bdv.visit(exp_node))\n73 |             actual_out = \"\\n\".join(bdv.list_output)\n74 |         except Exception as ve:\n   |                ^^^^^^^^^\n75 |             err(str(ve))\n76 |         if conftest.PRINT_TREE_DIFF:\n   |\n",
+    "stderr_tail": "",
+    "median_s": 0.4246655495,
+    "mean_s": 0.42844177930000005,
+    "stddev_s": 0.01111762323678198,
+    "runs": 10
    },
    "flake8": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 2.2400935590000017,
-    "rss_mb": 44.4375,
+    "probe_s": 2.1305608769999935,
+    "rss_mb": 44.34765625,
     "stderr": "\n    ~~~~~~~~~~~~~~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/checker.py\", line 203, in run_parallel\n    self.results = list(pool.imap_unordered(_mp_run, self.filenames))\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/multiprocessing/pool.py\", line 873, in next\n    raise value\nIndexError: string index out of range\n",
-    "median_s": 2.221269792,
-    "mean_s": 2.2627017371999996,
-    "stddev_s": 0.08540063778922964,
+    "stdout_tail": "",
+    "stderr_tail": "    self.run_logical_checks()\n    ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/checker.py\", line 411, in run_logical_checks\n    for offset, text in results:\n                        ^^^^^^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/plugins/pycodestyle.py\", line 78, in pycodestyle_logical\n    yield from _python_3000_invalid_escape_sequence(logical_line, tokens, noqa)\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/pycodestyle.py\", line 1687, in python_3000_invalid_escape_sequence\n    if text[pos] not in _PYTHON_3000_VALID_ESC:\n       ~~~~^^^^^\nIndexError: string index out of range\n\"\"\"\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"$RASP_EVAL_CACHE/tools/py/bin/flake8\", line 8, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/main/cli.py\", line 23, in main\n    app.run(argv)\n    ~~~~~~~^^^^^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/main/application.py\", line 198, in run\n    self._run(argv)\n    ~~~~~~~~~^^^^^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/main/application.py\", line 187, in _run\n    self.run_checks()\n    ~~~~~~~~~~~~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/main/application.py\", line 103, in run_checks\n    self.file_checker_manager.run()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/checker.py\", line 234, in run\n    self.run_parallel()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"$RASP_EVAL_CACHE/tools/py/lib/python3.14/site-packages/flake8/checker.py\", line 203, in run_parallel\n    self.results = list(pool.imap_unordered(_mp_run, self.filenames))\n                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/multiprocessing/pool.py\", line 873, in next\n    raise value\nIndexError: string index out of range",
+    "median_s": 2.097344899,
+    "mean_s": 2.0971722757999998,
+    "stddev_s": 0.02403983144099423,
     "runs": 5
    }
   }
  },
- "python_files": 465
+ "file_lists": {
+  "fmt-python": {
+   "files": 465,
+   "source": "the `.py` and `.pyi` files `ruff check --show-files` lists"
+  },
+  "lint-python": {
+   "files": 465,
+   "source": "the `.py` and `.pyi` files `ruff check --show-files` lists"
+  }
+ }
 }

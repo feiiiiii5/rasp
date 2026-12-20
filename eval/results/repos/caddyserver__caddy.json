@@ -23,24 +23,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.03551185200000262,
-    "rss_mb": 33.32421875,
+    "probe_s": 0.04574522300000439,
+    "rss_mb": 19.66015625,
     "stderr": "",
-    "median_s": 0.0234622755,
-    "mean_s": 0.0235053734,
-    "stddev_s": 0.0004076001998413525,
+    "stdout_tail": "         \u2502  // the request URL at the upstream, and bumped in-flight counters \u2014 so\n         \u2502                                                                    ^\n     83:22  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  //     terminalError \u2014 no upstream can fix these conditions.\n         \u2502                       ^\n     84:48  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  //   - Upstream dial failure returns DialError \u2014 safe to retry across\n         \u2502                                                 ^\n    125:53  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // bypasses that hook, so expand here. Clone first \u2014 the transport's TLS\n         \u2502                                                     ^\n    134:58  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // H3 stream and the client's Dial sees the real status \u2014 instead of\n         \u2502                                                          ^\n\nmodules/caddyhttp/reverseproxy/webtransport_transport_test.go\n    438:37  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // caller should use it immediately \u2014 there's no guarantee another process\n         \u2502                                      ^\n\nmodules/caddyhttp/server.go\n   1166:29  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // directly to http3.Server \u2014 the code path is identical to pre-WebTransport\n         \u2502                              ^\n\nmodules/caddyhttp/server_test.go\n   1301:46  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Empty slice is treated as \"no allowlist\" \u2014 provisionUnderscoreHeaders\n         \u2502                                              ^\n\nmodules/caddyhttp/templates/tplcontext_test.go\n    424:20  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // unclosed tag \u2014 trailing text must be stripped, not emitted\n         \u2502                  ^\n    429:19  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // false start \u2014 second '<' increments depth, single '>' only closes one level\n         \u2502                 ^\n\n\u2717 3 errors and 343 warnings in 210 files \u00b7 343 fixable with --fix\nChecked 780 files in 34ms",
+    "stderr_tail": "",
+    "median_s": 0.029188137000000003,
+    "mean_s": 0.0293983243,
+    "stddev_s": 0.0007772137328844829,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.01936822200000421,
-     "rss_mb": 32.36328125,
+     "probe_s": 0.01831988500000392,
+     "rss_mb": 16.46484375,
      "stderr": "",
-     "median_s": 0.015053787,
-     "mean_s": 0.015078173800000002,
-     "stddev_s": 0.0005708610534442785,
+     "stdout_tail": "         \u2502  // the request URL at the upstream, and bumped in-flight counters \u2014 so\n         \u2502                                                                    ^\n     83:22  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  //     terminalError \u2014 no upstream can fix these conditions.\n         \u2502                       ^\n     84:48  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  //   - Upstream dial failure returns DialError \u2014 safe to retry across\n         \u2502                                                 ^\n    125:53  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // bypasses that hook, so expand here. Clone first \u2014 the transport's TLS\n         \u2502                                                     ^\n    134:58  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // H3 stream and the client's Dial sees the real status \u2014 instead of\n         \u2502                                                          ^\n\nmodules/caddyhttp/reverseproxy/webtransport_transport_test.go\n    438:37  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // caller should use it immediately \u2014 there's no guarantee another process\n         \u2502                                      ^\n\nmodules/caddyhttp/server.go\n   1166:29  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // directly to http3.Server \u2014 the code path is identical to pre-WebTransport\n         \u2502                              ^\n\nmodules/caddyhttp/server_test.go\n   1301:46  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Empty slice is treated as \"no allowlist\" \u2014 provisionUnderscoreHeaders\n         \u2502                                              ^\n\nmodules/caddyhttp/templates/tplcontext_test.go\n    424:20  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // unclosed tag \u2014 trailing text must be stripped, not emitted\n         \u2502                  ^\n    429:19  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // false start \u2014 second '<' increments depth, single '>' only closes one level\n         \u2502                 ^\n\n\u2717 3 errors and 343 warnings in 210 files \u00b7 343 fixable with --fix\nChecked 780 files in 8ms",
+     "stderr_tail": "",
+     "median_s": 0.012562293500000002,
+     "mean_s": 0.0127536689,
+     "stddev_s": 0.0006558666056506122,
      "runs": 10,
-     "prime_s": 0.03905972999999818
+     "prime_s": 0.04896740600000271
     }
    }
   },
@@ -48,81 +52,98 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 1.3887711290000055,
-    "rss_mb": 175.140625,
+    "probe_s": 1.8023192340000023,
+    "rss_mb": 162.09765625,
     "stderr": "",
+    "stdout_tail": "would reformat .github/CONTRIBUTING.md  +24 -35\nwould reformat .github/ISSUE_TEMPLATE/ISSUE.yml  +1 -1\nwould reformat .github/ISSUE_TEMPLATE/config.yml  +1 -1\nwould reformat .github/SECURITY.md  +3 -6\nwould reformat .github/dependabot.yml  +1 -1\nwould reformat .github/pull_request_template.md  +1 -3\nwould reformat .github/scripts/changelog-commits.sh  +2 -2\nwould reformat .github/scripts/previous-release.sh  +1 -1\nwould reformat .github/scripts/release-notes.sh  +1 -1\nwould reformat .github/scripts/release-proposal.js  +37 -18\nwould reformat .github/workflows/auto-release-pr.yml  +6 -8\nwould reformat .github/workflows/ci.yml  +89 -89\nwould reformat .github/workflows/cross-build.yml  +17 -17\nwould reformat .github/workflows/lint.yml  +11 -11\nwould reformat .github/workflows/release-proposal.yml  +3 -3\nwould reformat .github/workflows/release.yml  +216 -216\nwould reformat .github/workflows/release_published.yml  +20 -22\nwould reformat .github/workflows/scorecard.yml  +3 -4\nwould reformat .golangci.yml  +12 -1\nwould reformat .goreleaser.yml  +70 -71\nwould reformat .pre-commit-config.yaml  +19 -19\nwould reformat AGENTS.md  +19 -14\nwould reformat README.md  +8 -19\nwould reformat caddytest/integration/testdata/cookie.html  +1 -1\nwould reformat modules/caddyhttp/encode/testdata/caddy_asciinema_player.css  +119 -90\nwould reformat modules/caddyhttp/encode/testdata/caddy_asciinema_player.js  +3747 -1\nwould reformat modules/caddyhttp/encode/testdata/caddy_config_http_servers.json  +3791 -1\nwould reformat modules/caddyhttp/encode/testdata/caddy_home.html  +1876 -1193\nwould reformat modules/caddyhttp/fileserver/testdata/index.php  +1 -1\nwould reformat modules/caddyhttp/fileserver/testdata/remote.php  +1 -1\nwould reformat modules/caddyhttp/templates/tplcontext_test.go  +1 -0\nwould reformat modules/caddyhttp/vars_test.go  +1 -0\nfailed modules/caddyhttp/fileserver/browse.html  Syntax error: unexpected character in tag at 44532..44533 at 1091:61\n\u2717 32 files need formatting, 1 file could not be formatted\nScanned 465 files in 1.76s",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 0.383049144999994,
-     "rss_mb": 50.80078125,
+     "probe_s": 0.6298451950000015,
+     "rss_mb": 38.30078125,
      "stderr": "",
+     "stdout_tail": "would reformat .github/CONTRIBUTING.md  +24 -35\nwould reformat .github/ISSUE_TEMPLATE/ISSUE.yml  +1 -1\nwould reformat .github/ISSUE_TEMPLATE/config.yml  +1 -1\nwould reformat .github/SECURITY.md  +3 -6\nwould reformat .github/dependabot.yml  +1 -1\nwould reformat .github/pull_request_template.md  +1 -3\nwould reformat .github/scripts/changelog-commits.sh  +2 -2\nwould reformat .github/scripts/previous-release.sh  +1 -1\nwould reformat .github/scripts/release-notes.sh  +1 -1\nwould reformat .github/scripts/release-proposal.js  +37 -18\nwould reformat .github/workflows/auto-release-pr.yml  +6 -8\nwould reformat .github/workflows/ci.yml  +89 -89\nwould reformat .github/workflows/cross-build.yml  +17 -17\nwould reformat .github/workflows/lint.yml  +11 -11\nwould reformat .github/workflows/release-proposal.yml  +3 -3\nwould reformat .github/workflows/release.yml  +216 -216\nwould reformat .github/workflows/release_published.yml  +20 -22\nwould reformat .github/workflows/scorecard.yml  +3 -4\nwould reformat .golangci.yml  +12 -1\nwould reformat .goreleaser.yml  +70 -71\nwould reformat .pre-commit-config.yaml  +19 -19\nwould reformat AGENTS.md  +19 -14\nwould reformat README.md  +8 -19\nwould reformat caddytest/integration/testdata/cookie.html  +1 -1\nwould reformat modules/caddyhttp/encode/testdata/caddy_asciinema_player.css  +119 -90\nwould reformat modules/caddyhttp/encode/testdata/caddy_asciinema_player.js  +3747 -1\nwould reformat modules/caddyhttp/encode/testdata/caddy_config_http_servers.json  +3791 -1\nwould reformat modules/caddyhttp/encode/testdata/caddy_home.html  +1876 -1193\nwould reformat modules/caddyhttp/fileserver/testdata/index.php  +1 -1\nwould reformat modules/caddyhttp/fileserver/testdata/remote.php  +1 -1\nwould reformat modules/caddyhttp/templates/tplcontext_test.go  +1 -0\nwould reformat modules/caddyhttp/vars_test.go  +1 -0\nfailed modules/caddyhttp/fileserver/browse.html  Syntax error: unexpected character in tag at 44532..44533 at 1091:61\n\u2717 32 files need formatting, 1 file could not be formatted\nScanned 465 files in 605ms",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 0.3778145759999987
+     "prime_s": 0.6841296330000048
     }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 1.3643034979999982,
-    "rss_mb": 273.19140625,
+    "probe_s": 2.3381417609999957,
+    "rss_mb": 272.5859375,
     "stderr": "\u001b[31merror\u001b[39m] > 1091 | \t\t\t\t\t\t\t<time datetime=\"{{.HumanModTime \"2006-01-02T15:04:05Z\"}}\">{{.HumanModTime \"01/02/2006 03:04:05 PM -07:00\"}}</time>\n[\u001b[31merror\u001b[39m]        | \t\t\t\t\t\t\t^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n[\u001b[31merror\u001b[39m]   1092 | \t\t\t\t\t\t</td>\n[\u001b[31merror\u001b[39m]   1093 | \t\t\t\t\t\t<td class=\"hideable\"></td>\n[\u001b[31merror\u001b[39m]   1094 | \t\t\t\t\t</tr>\n[\u001b[33mwarn\u001b[39m] README.md\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in the above file.",
+    "stderr_tail": "[warn] .github/CONTRIBUTING.md\n[warn] .github/dependabot.yml\n[warn] .github/ISSUE_TEMPLATE/config.yml\n[warn] .github/ISSUE_TEMPLATE/ISSUE.yml\n[warn] .github/pull_request_template.md\n[warn] .github/scripts/release-proposal.js\n[warn] .github/SECURITY.md\n[warn] .github/workflows/auto-release-pr.yml\n[warn] .github/workflows/ci.yml\n[warn] .github/workflows/cross-build.yml\n[warn] .github/workflows/lint.yml\n[warn] .github/workflows/release_published.yml\n[warn] .github/workflows/release-proposal.yml\n[warn] .github/workflows/release.yml\n[warn] .github/workflows/scorecard.yml\n[warn] .golangci.yml\n[warn] .goreleaser.yml\n[warn] .pre-commit-config.yaml\n[warn] AGENTS.md\n[warn] caddytest/integration/testdata/cookie.html\n[warn] modules/caddyhttp/encode/testdata/caddy_asciinema_player.css\n[warn] modules/caddyhttp/encode/testdata/caddy_asciinema_player.js\n[warn] modules/caddyhttp/encode/testdata/caddy_config_http_servers.json\n[warn] modules/caddyhttp/encode/testdata/caddy_home.html\n[error] modules/caddyhttp/fileserver/browse.html: SyntaxError: Opening tag \"time\" not terminated. (1091:8)\n[error]   1089 | \t\t\t\t\t\t{{- end}}\n[error]   1090 | \t\t\t\t\t\t<td class=\"timestamp hideable\">\n[error] > 1091 | \t\t\t\t\t\t\t<time datetime=\"{{.HumanModTime \"2006-01-02T15:04:05Z\"}}\">{{.HumanModTime \"01/02/2006 03:04:05 PM -07:00\"}}</time>\n[error]        | \t\t\t\t\t\t\t^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n[error]   1092 | \t\t\t\t\t\t</td>\n[error]   1093 | \t\t\t\t\t\t<td class=\"hideable\"></td>\n[error]   1094 | \t\t\t\t\t</tr>\n[warn] README.md",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.30802971900000387,
-    "rss_mb": 65.6328125,
-    "stderr": "      149 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 ],\n  3643 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 3.\nChecked 25 files in 22ms. No fixes applied.\nFound 23 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.09113618550000001,
-    "mean_s": 0.1557802447,
-    "stddev_s": 0.08573766433247278,
+    "probe_s": 0.466422455,
+    "rss_mb": 63.6796875,
+    "stderr": "      149 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 ],\n  3643 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 3.\nChecked 25 files in 48ms. No fixes applied.\nFound 23 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "       122 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"module_namespace\":\u00b7\"http.matchers\"\n       123 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 },\n       124 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"doc\":\u00b7\"RawMatcherSets\u00b7is\u00b7a\u00b7group\u00b7of\u00b7matcher\u00b7sets\\nin\u00b7their\u00b7raw,\u00b7JSON\u00b7form.\\n\"\n       125 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 },\n       126 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"doc\":\u00b7\"The\u00b7matcher\u00b7sets\u00b7which\u00b7will\u00b7be\u00b7used\u00b7to\u00b7qualify\u00b7this\\nroute\u00b7for\u00b7a\u00b7request...\n       127 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 },\n       128 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 {\n       129 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"key\":\u00b7\"handle\",\n       130 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"value\":\u00b7{\n       131 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"type\":\u00b7\"array\",\n       132 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"elems\":\u00b7{\n       133 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"type\":\u00b7\"module\",\n       134 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"doc\":\u00b7\"The\u00b7list\u00b7of\u00b7handlers\u00b7for\u00b7this\u00b7route.\u00b7Upon\u00b7matching\u00b7a\u00b7request,\u00b7they\u00b7a...\n       135 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"module_namespace\":\u00b7\"http.handlers\",\n       136 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"module_inline_key\":\u00b7\"handler\"\n       137 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 }\n       138 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 },\n       139 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"doc\":\u00b7\"The\u00b7list\u00b7of\u00b7handlers\u00b7for\u00b7this\u00b7route.\u00b7Upon\u00b7matching\u00b7a\u00b7request,\u00b7they\u00b7are\u00b7c...\n       140 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 },\n       141 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 {\n       142 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"key\":\u00b7\"terminal\",\n       143 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"value\":\u00b7{\n       144 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"type\":\u00b7\"bool\",\n       145 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"doc\":\u00b7\"If\u00b7true,\u00b7no\u00b7more\u00b7routes\u00b7will\u00b7be\u00b7executed\u00b7after\u00b7this\u00b7one.\"\n       146 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 },\n       147 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \"doc\":\u00b7\"If\u00b7true,\u00b7no\u00b7more\u00b7routes\u00b7will\u00b7be\u00b7executed\u00b7after\u00b7this\u00b7one.\"\n       148 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 }\n       149 \u2502 + \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 \u2192 ],\n  3643 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 3.\nChecked 25 files in 48ms. No fixes applied.\nFound 23 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.41557710350000004,
+    "mean_s": 0.3365510232000001,
+    "stddev_s": 0.1371374303140817,
     "runs": 10
    }
   },
   "lint": {
    "rasp": {
-    "exit": 2,
-    "status": "error",
-    "probe_s": 73.147462475,
-    "rss_mb": 420.3671875,
-    "stderr": "n/go-isatty v0.0.24\ngo: downloading github.com/googleapis/gax-go/v2 v2.27.0\ngo: downloading cloud.google.com/go/auth v0.24.1-0.20261001053825-dbc26066f70a\ngo: downloading cloud.google.com/go/auth/oauth2adapt v0.3.0\ngo: downloading cloud.google.com/go/compute/metadata v0.10.0\ngo: downloading github.com/google/s2a-go v0.1.11\ngo: downloading github.com/googleapis/enterprise-certificate-proxy v0.3.24\n",
-    "median_s": null,
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.5084857589999956,
+    "rss_mb": 43.4375,
+    "stderr": "warning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/caddyserver__caddy: internal/logbuffer.go:20:2: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online\n",
+    "stdout_tail": "::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=148947,endColumn=148963,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:148947: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=149222,endColumn=149472,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:149222: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=149472,endColumn=149503,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:149472: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=149548,endColumn=150141,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:149548: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=149689,endColumn=149790,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:149689: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=149803,endColumn=149871,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:149803: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=150141,endColumn=150242,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:150141: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=150936,endColumn=151290,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:150936: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=151199,endColumn=151283,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:151199: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=151683,endColumn=151701,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:151683: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=151994,endColumn=152046,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:151994: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=152088,endColumn=152157,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:152088: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=152298,endColumn=152414,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:152298: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=152420,endColumn=152475,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:152420: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=152569,endColumn=152573,title=eslint(no-control-regex)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:152569: Unexpected control character\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=152834,endColumn=152852,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:152834: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=152896,endColumn=153045,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:152896: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=153502,endColumn=153547,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:153502: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=153611,endColumn=153721,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:153611: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=153735,endColumn=153781,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:153735: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=153795,endColumn=154131,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:153795: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=153855,endColumn=153905,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:153855: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=153969,endColumn=154016,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:153969: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=154052,endColumn=154129,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:154052: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=154164,endColumn=154211,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:154164: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=154446,endColumn=154493,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:154446: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=154641,endColumn=154693,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:154641: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=154967,endColumn=154996,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:154967: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=155097,endColumn=155126,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:155097: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=155262,endColumn=155361,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:155262: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=155573,endColumn=155577,title=eslint(no-control-regex)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:155573: Unexpected control character\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=155615,endColumn=155667,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:155615: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=155737,endColumn=155783,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:155737: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=155992,endColumn=156287,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:155992: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=156287,endColumn=156329,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:156287: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=156892,endColumn=156992,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:156892: Expected expression to be used\n\nFound 243 warnings and 0 errors.\nFinished in 15ms on 2 files with 96 rules using 4 threads.\n\u2717 lint incomplete: go vet could not run",
+    "stderr_tail": "warning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/caddyserver__caddy: internal/logbuffer.go:20:2: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online",
+    "median_s": 0.444359392,
+    "mean_s": 0.4399063098,
+    "stddev_s": 0.010796108132426707,
+    "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.6299084399999941,
-     "rss_mb": 86.5390625,
-     "stderr": "",
-     "median_s": 0.622509631,
-     "mean_s": 0.6343800938,
-     "stddev_s": 0.05246952313715503,
-     "runs": 5,
-     "prime_s": 2.263397768999994
+     "probe_s": 0.4458455939999979,
+     "rss_mb": 43.4375,
+     "stderr": "warning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/caddyserver__caddy: internal/logbuffer.go:20:2: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online\n",
+     "stdout_tail": "::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=148947,endColumn=148963,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:148947: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=149222,endColumn=149472,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:149222: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=149472,endColumn=149503,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:149472: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=149548,endColumn=150141,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:149548: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=149689,endColumn=149790,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:149689: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=149803,endColumn=149871,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:149803: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=150141,endColumn=150242,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:150141: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=150936,endColumn=151290,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:150936: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=151199,endColumn=151283,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:151199: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=151683,endColumn=151701,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:151683: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=151994,endColumn=152046,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:151994: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=152088,endColumn=152157,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:152088: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=152298,endColumn=152414,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:152298: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=152420,endColumn=152475,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:152420: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=152569,endColumn=152573,title=eslint(no-control-regex)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:152569: Unexpected control character\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=152834,endColumn=152852,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:152834: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=152896,endColumn=153045,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:152896: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=153502,endColumn=153547,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:153502: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=153611,endColumn=153721,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:153611: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=153735,endColumn=153781,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:153735: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=153795,endColumn=154131,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:153795: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=153855,endColumn=153905,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:153855: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=153969,endColumn=154016,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:153969: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=154052,endColumn=154129,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:154052: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=154164,endColumn=154211,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:154164: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=154446,endColumn=154493,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:154446: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=154641,endColumn=154693,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:154641: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=154967,endColumn=154996,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:154967: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=155097,endColumn=155126,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:155097: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=155262,endColumn=155361,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:155262: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=155573,endColumn=155577,title=eslint(no-control-regex)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:155573: Unexpected control character\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=155615,endColumn=155667,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:155615: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=155737,endColumn=155783,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:155737: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=155992,endColumn=156287,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:155992: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=156287,endColumn=156329,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:156287: Expected expression to be used\n::warning file=modules/caddyhttp/encode/testdata/caddy_asciinema_player.js,line=1,endLine=1,col=156892,endColumn=156992,title=eslint(no-unused-expressions)::modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:156892: Expected expression to be used\n\nFound 243 warnings and 0 errors.\nFinished in 15ms on 2 files with 96 rules using 4 threads.\n\u2717 lint incomplete: go vet could not run",
+     "stderr_tail": "warning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/caddyserver__caddy: internal/logbuffer.go:20:2: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online",
+     "median_s": 0.43568924800000003,
+     "mean_s": 0.43571551510000006,
+     "stddev_s": 0.005197478707196011,
+     "runs": 10,
+     "prime_s": 0.4429878739999964
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.8537246030000034,
-    "rss_mb": 295.6953125,
+    "probe_s": 1.3853135989999998,
+    "rss_mb": 294.58203125,
     "stderr": "",
-    "median_s": 0.680112448,
-    "mean_s": 0.6914638158,
-    "stddev_s": 0.05062930752854709,
+    "stdout_tail": "  1:151938  error  'TextDecoder' is not defined                                               no-undef\n  1:151992  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:152086  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:152296  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:152418  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:152566  error  Unexpected control character(s) in regular expression: \\x1b                no-control-regex\n  1:152832  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:152894  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:153500  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:153609  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:153733  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:153793  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:153799  error  'WebSocket' is not defined                                                 no-undef\n  1:153853  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:153876  error  'setTimeout' is not defined                                                no-undef\n  1:153967  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:154019  error  'clearTimeout' is not defined                                              no-undef\n  1:154050  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:154112  error  'setTimeout' is not defined                                                no-undef\n  1:154162  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:154340  error  'TextDecoder' is not defined                                               no-undef\n  1:154444  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:154639  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:154965  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:155095  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:155260  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:155469  error  'TextDecoder' is not defined                                               no-undef\n  1:155570  error  Unexpected control character(s) in regular expression: \\x1b                no-control-regex\n  1:155613  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:155735  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:155990  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:156285  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:156854  error  'document' is not defined                                                  no-undef\n  1:156890  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:156961  error  'document' is not defined                                                  no-undef\n  1:157208  error  'document' is not defined                                                  no-undef\n\n\u2716 311 problems (311 errors, 0 warnings)\n  1 error and 0 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 1.096204619,
+    "mean_s": 1.0919205416,
+    "stddev_s": 0.010155267759850142,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.044207748000005154,
-    "rss_mb": 102.2890625,
+    "probe_s": 0.05930468200000405,
+    "rss_mb": 102.6640625,
     "stderr": "",
-    "median_s": 0.041279457500000005,
-    "mean_s": 0.0415898184,
-    "stddev_s": 0.0009087446827423464,
+    "median_s": 0.058146001,
+    "mean_s": 0.05978848379999999,
+    "stddev_s": 0.0033656214301200768,
     "runs": 10
    }
   },
@@ -130,35 +151,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.10287170700000559,
-    "rss_mb": 38.81640625,
+    "probe_s": 0.17484498899999323,
+    "rss_mb": 29.03515625,
     "stderr": "",
-    "median_s": 0.09571085900000001,
-    "mean_s": 0.09544084230000001,
-    "stddev_s": 0.0018856667836877608,
+    "stdout_tail": "         \u2502               ^^^^^^\n\nmodules/caddytls/automation.go\n     333:6  error  `ond` should be `one`, `and`  typos\n         \u2502  var ond *certmagic.OnDemandConfig\n         \u2502      ^^^\n     350:3  error  `ond` should be `one`, `and`  typos\n         \u2502  ond = &certmagic.OnDemandConfig{\n         \u2502  ^^^\n    410:23  error  `ond` should be `one`, `and`  typos\n         \u2502  OnDemand:           ond,\n         \u2502                      ^^^\n\nmodules/caddytls/ech.go\n   1008:49  error  `Abd` should be `And`, `Bad`  typos\n         \u2502  // Original code: Copyright (c) 2023 Omar Tariq AbdEl-Raziq\n         \u2502                                                  ^^^\n\nmodules/caddytls/leafpemloader_test.go\n     17:59  error  `UE` should be `USE`, `DUE`  typos\n         \u2502  MAkGA1UECBMCUE4xCzAJBgNVBAcTAkNOMQswCQYDVQQKEwJPTjELMAkGA1UECxMC\n         \u2502                                                            ^^\n      19:1  error  `ND` should be `AND` (fixable)  typos\n         \u2502  NDIxMTk0N1owVzELMAkGA1UEBhMCQ04xCzAJBgNVBAgTAlBOMQswCQYDVQQHEwJD\n         \u2502  ^^\n     19:23  error  `UE` should be `USE`, `DUE`  typos\n         \u2502  NDIxMTk0N1owVzELMAkGA1UEBhMCQ04xCzAJBgNVBAgTAlBOMQswCQYDVQQHEwJD\n         \u2502                        ^^\n     20:11  error  `UE` should be `USE`, `DUE`  typos\n         \u2502  TjELMAkGA1UEChMCT04xCzAJBgNVBAsTAlVOMRQwEgYDVQQDEwtIZXJvbmcgWWFu\n         \u2502            ^^\n     24:63  error  `UE` should be `USE`, `DUE`  typos\n         \u2502  FFXI70krXeQDxZgbaCQoR4jUDncEoVukWTBXMQswCQYDVQQGEwJDTjELMAkGA1UE\n         \u2502                                                                ^^\n     25:51  error  `UE` should be `USE`, `DUE`  typos\n         \u2502  CBMCUE4xCzAJBgNVBAcTAkNOMQswCQYDVQQKEwJPTjELMAkGA1UECxMCVU4xFDAS\n         \u2502                                                    ^^\n\n\u2717 172 errors and 0 warnings in 29 files \u00b7 45 fixable with --fix\nChecked 780 files in 163ms",
+    "stderr_tail": "",
+    "median_s": 0.1631962985,
+    "mean_s": 0.16325683100000002,
+    "stddev_s": 0.0012868603899751946,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.03173710899999094,
-     "rss_mb": 36.57421875,
+     "probe_s": 0.037425737999996045,
+     "rss_mb": 22.27734375,
      "stderr": "",
-     "median_s": 0.027168655,
-     "mean_s": 0.027094173399999998,
-     "stddev_s": 0.0005944097466540879,
+     "stdout_tail": "         \u2502               ^^^^^^\n\nmodules/caddytls/automation.go\n     333:6  error  `ond` should be `one`, `and`  typos\n         \u2502  var ond *certmagic.OnDemandConfig\n         \u2502      ^^^\n     350:3  error  `ond` should be `one`, `and`  typos\n         \u2502  ond = &certmagic.OnDemandConfig{\n         \u2502  ^^^\n    410:23  error  `ond` should be `one`, `and`  typos\n         \u2502  OnDemand:           ond,\n         \u2502                      ^^^\n\nmodules/caddytls/ech.go\n   1008:49  error  `Abd` should be `And`, `Bad`  typos\n         \u2502  // Original code: Copyright (c) 2023 Omar Tariq AbdEl-Raziq\n         \u2502                                                  ^^^\n\nmodules/caddytls/leafpemloader_test.go\n     17:59  error  `UE` should be `USE`, `DUE`  typos\n         \u2502  MAkGA1UECBMCUE4xCzAJBgNVBAcTAkNOMQswCQYDVQQKEwJPTjELMAkGA1UECxMC\n         \u2502                                                            ^^\n      19:1  error  `ND` should be `AND` (fixable)  typos\n         \u2502  NDIxMTk0N1owVzELMAkGA1UEBhMCQ04xCzAJBgNVBAgTAlBOMQswCQYDVQQHEwJD\n         \u2502  ^^\n     19:23  error  `UE` should be `USE`, `DUE`  typos\n         \u2502  NDIxMTk0N1owVzELMAkGA1UEBhMCQ04xCzAJBgNVBAgTAlBOMQswCQYDVQQHEwJD\n         \u2502                        ^^\n     20:11  error  `UE` should be `USE`, `DUE`  typos\n         \u2502  TjELMAkGA1UEChMCT04xCzAJBgNVBAsTAlVOMRQwEgYDVQQDEwtIZXJvbmcgWWFu\n         \u2502            ^^\n     24:63  error  `UE` should be `USE`, `DUE`  typos\n         \u2502  FFXI70krXeQDxZgbaCQoR4jUDncEoVukWTBXMQswCQYDVQQGEwJDTjELMAkGA1UE\n         \u2502                                                                ^^\n     25:51  error  `UE` should be `USE`, `DUE`  typos\n         \u2502  CBMCUE4xCzAJBgNVBAcTAkNOMQswCQYDVQQKEwJPTjELMAkGA1UECxMCVU4xFDAS\n         \u2502                                                    ^^\n\n\u2717 172 errors and 0 warnings in 29 files \u00b7 45 fixable with --fix\nChecked 780 files in 28ms",
+     "stderr_tail": "",
+     "median_s": 0.032802624,
+     "mean_s": 0.032803449799999995,
+     "stddev_s": 0.0003384174362774805,
      "runs": 10,
-     "prime_s": 0.11060579000000814
+     "prime_s": 0.19353443100000334
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.11626621599999964,
-    "rss_mb": 20.375,
+    "probe_s": 0.2000412750000038,
+    "rss_mb": 20.49609375,
     "stderr": "",
-    "median_s": 0.10980687350000001,
-    "mean_s": 0.1098763551,
-    "stddev_s": 0.0022811905072603563,
+    "stdout_tail": "error: `ba` should be `by`, `be`\n   \u256d\u25b8 ./modules/caddyhttp/caddyauth/caddyfile.go:74:2\n   \u2502\n74 \u2502     ba.HashRaw = caddyconfig.JSONModuleObject(cmp, \"algorithm\", hashName, nil)\n   \u2570\u2574    \u2501\u2501\nerror: `ba` should be `by`, `be`\n   \u256d\u25b8 ./modules/caddyhttp/caddyauth/caddyfile.go:89:3\n   \u2502\n89 \u2502         ba.AccountList = append(ba.AccountList, Account{\n   \u2570\u2574        \u2501\u2501\nerror: `ba` should be `by`, `be`\n   \u256d\u25b8 ./modules/caddyhttp/caddyauth/caddyfile.go:89:27\n   \u2502\n89 \u2502         ba.AccountList = append(ba.AccountList, Account{\n   \u2570\u2574                                \u2501\u2501\nerror: `ba` should be `by`, `be`\n   \u256d\u25b8 ./modules/caddyhttp/caddyauth/caddyfile.go:97:35\n   \u2502\n97 \u2502             \"http_basic\": caddyconfig.JSON(ba, nil),\n   \u2570\u2574                                           \u2501\u2501\nerror: `seeked` should be `sought`\n  \u256d\u25b8 ./modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:117997\n  \u2502\n1 \u2502 \u2026 this.withState((async g=>{await g.seek(A)&&this.dispatchEvent(\"seeked\")}))}step(){return this.withState((A=>A.step()))}stop(){return \u2026\n  \u2570\u2574                                                                 \u2501\u2501\u2501\u2501\u2501\u2501\nerror: `seeked` should be `sought`\n  \u256d\u25b8 ./modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:134965\n  \u2502\n1 \u2502 \u2026I.addEventListener(\"reset\",(A=>{p(A),K()})),I.addEventListener(\"seeked\",(()=>{z()})),I.addEventListener(\"terminalUpdate\",(()=>{void 0=\u2026\n  \u2570\u2574                                                                 \u2501\u2501\u2501\u2501\u2501\u2501\nerror: `BA` should be `BY`, `BE`\n  \u256d\u25b8 ./modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:137606\n  \u2502\n1 \u2502 \u2026,IA=A=>{clearTimeout(M),A&&(M=setTimeout((()=>IA(!1)),2e3)),r(A)},BA=(()=>{const g=pg.cloneNode(!0),B=g.firstChild;\"function\"==typeof \u2026\n  \u2570\u2574                                                                   \u2501\u2501\nerror: `BA` should be `BY`, `BE`\n  \u256d\u25b8 ./modules/caddyhttp/encode/testdata/caddy_asciinema_player.js:1:139813\n  \u2502\n1 \u2502 \u2026,E,I._v$3),I}),{_v$:void 0,_v$2:void 0,_v$3:void 0}),g})();return BA};z([\"keydown\",\"mousemove\"]);class Ug{log(){}debug(){}info(){}warn\u2026\n  \u2570\u2574                                                                   \u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.22523765150000002,
+    "mean_s": 0.22483022040000003,
+    "stddev_s": 0.015012080987815781,
     "runs": 10
    }
   },
@@ -166,23 +193,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.015292440999999712,
-    "rss_mb": 26.32421875,
+    "probe_s": 0.01404125499999509,
+    "rss_mb": 12.73046875,
     "stderr": "",
-    "median_s": 0.0106162345,
-    "mean_s": 0.0106398376,
-    "stddev_s": 0.0004640510475169732,
+    "median_s": 0.0089424325,
+    "mean_s": 0.008859967,
+    "stddev_s": 0.0005192829490771114,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01051991399999963,
+    "probe_s": 0.01291745600001093,
     "rss_mb": 7.1953125,
     "stderr": "",
-    "median_s": 0.0068990135000000005,
-    "mean_s": 0.0066158925000000006,
-    "stddev_s": 0.0005381520460097684,
+    "median_s": 0.009123422,
+    "mean_s": 0.0090663351,
+    "stddev_s": 0.0003735843463674123,
     "runs": 10
    }
   },
@@ -190,23 +217,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.013478966000008086,
-    "rss_mb": 27.82421875,
+    "probe_s": 0.012237068999993994,
+    "rss_mb": 13.60546875,
     "stderr": "",
-    "median_s": 0.010045072,
-    "mean_s": 0.010162151099999999,
-    "stddev_s": 0.00032959221208182224,
+    "median_s": 0.007575276000000001,
+    "mean_s": 0.007821380200000002,
+    "stddev_s": 0.0007397324890533514,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.008492857000007348,
+    "probe_s": 0.010761869999996065,
     "rss_mb": 5.4453125,
     "stderr": "",
-    "median_s": 0.00501308,
-    "mean_s": 0.0052575454,
-    "stddev_s": 0.0005420763024825524,
+    "median_s": 0.0066159705,
+    "mean_s": 0.0066569923,
+    "stddev_s": 0.0003112767489325393,
     "runs": 10
    }
   },
@@ -214,26 +241,143 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.018340005999988307,
-    "rss_mb": 31.07421875,
+    "probe_s": 0.01689464600001145,
+    "rss_mb": 17.2265625,
     "stderr": "",
-    "median_s": 0.0134085195,
-    "mean_s": 0.013445585700000002,
-    "stddev_s": 0.00026416060872635377,
+    "median_s": 0.0125525485,
+    "mean_s": 0.012790300699999998,
+    "stddev_s": 0.000722093640529791,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01731626100000483,
-    "rss_mb": 7.99609375,
+    "probe_s": 0.0271494799999914,
+    "rss_mb": 7.77734375,
     "stderr": "",
-    "median_s": 0.013734030000000001,
-    "mean_s": 0.013692622400000002,
-    "stddev_s": 0.0001554891716152605,
+    "median_s": 0.023448362,
+    "mean_s": 0.023443958300000005,
+    "stddev_s": 0.00020399520982069394,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.03142692800000191,
+    "rss_mb": 36.515625,
+    "stderr": "",
+    "stdout_tail": "would reformat .github/CONTRIBUTING.md  +24 -35\nwould reformat .github/ISSUE_TEMPLATE/ISSUE.yml  +1 -1\nwould reformat .github/ISSUE_TEMPLATE/config.yml  +1 -1\nwould reformat .github/SECURITY.md  +3 -6\nwould reformat .github/dependabot.yml  +1 -1\nwould reformat .github/pull_request_template.md  +1 -3\nwould reformat .github/scripts/release-proposal.js  +37 -18\nwould reformat .github/workflows/auto-release-pr.yml  +6 -8\nwould reformat .github/workflows/ci.yml  +89 -89\nwould reformat .github/workflows/cross-build.yml  +17 -17\nwould reformat .github/workflows/lint.yml  +11 -11\nwould reformat .github/workflows/release-proposal.yml  +3 -3\nwould reformat .github/workflows/release.yml  +216 -216\nwould reformat .github/workflows/release_published.yml  +20 -22\nwould reformat .github/workflows/scorecard.yml  +3 -4\nwould reformat .golangci.yml  +12 -1\nwould reformat .goreleaser.yml  +70 -71\nwould reformat .pre-commit-config.yaml  +19 -19\nwould reformat AGENTS.md  +19 -14\nwould reformat README.md  +8 -19\nwould reformat caddytest/integration/testdata/cookie.html  +1 -1\nwould reformat modules/caddyhttp/encode/testdata/caddy_asciinema_player.css  +119 -90\nwould reformat modules/caddyhttp/encode/testdata/caddy_asciinema_player.js  +3747 -1\nwould reformat modules/caddyhttp/encode/testdata/caddy_config_http_servers.json  +3791 -1\nwould reformat modules/caddyhttp/encode/testdata/caddy_home.html  +1876 -1193\nfailed modules/caddyhttp/fileserver/browse.html  Syntax error: unexpected character in tag at 44532..44533 at 1091:61\n\u2717 25 files need formatting, 1 file could not be formatted\nScanned 29 files in 14ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 1.4936207869999976,
+    "rss_mb": 237.0390625,
+    "stderr": "ass=\"timestamp hideable\">\n[\u001b[31merror\u001b[39m] > 1091 | \t\t\t\t\t\t\t<time datetime=\"{{.HumanModTime \"2006-01-02T15:04:05Z\"}}\">{{.HumanModTime \"01/02/2006 03:04:05 PM -07:00\"}}</time>\n[\u001b[31merror\u001b[39m]        | \t\t\t\t\t\t\t^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n[\u001b[31merror\u001b[39m]   1092 | \t\t\t\t\t\t</td>\n[\u001b[31merror\u001b[39m]   1093 | \t\t\t\t\t\t<td class=\"hideable\"></td>\n[\u001b[31merror\u001b[39m]   1094 | \t\t\t\t\t</tr>\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in the above file.",
+    "stderr_tail": "[warn] .github/CONTRIBUTING.md\n[warn] .github/ISSUE_TEMPLATE/ISSUE.yml\n[warn] .github/ISSUE_TEMPLATE/config.yml\n[warn] .github/SECURITY.md\n[warn] .github/dependabot.yml\n[warn] .github/pull_request_template.md\n[warn] .github/scripts/release-proposal.js\n[warn] .github/workflows/auto-release-pr.yml\n[warn] .github/workflows/ci.yml\n[warn] .github/workflows/cross-build.yml\n[warn] .github/workflows/lint.yml\n[warn] .github/workflows/release-proposal.yml\n[warn] .github/workflows/release.yml\n[warn] .github/workflows/release_published.yml\n[warn] .github/workflows/scorecard.yml\n[warn] .golangci.yml\n[warn] .goreleaser.yml\n[warn] .pre-commit-config.yaml\n[warn] AGENTS.md\n[warn] README.md\n[warn] caddytest/integration/testdata/cookie.html\n[warn] modules/caddyhttp/encode/testdata/caddy_asciinema_player.css\n[warn] modules/caddyhttp/encode/testdata/caddy_asciinema_player.js\n[warn] modules/caddyhttp/encode/testdata/caddy_config_http_servers.json\n[warn] modules/caddyhttp/encode/testdata/caddy_home.html\n[error] modules/caddyhttp/fileserver/browse.html: SyntaxError: Opening tag \"time\" not terminated. (1091:8)\n[error]   1089 | \t\t\t\t\t\t{{- end}}\n[error]   1090 | \t\t\t\t\t\t<td class=\"timestamp hideable\">\n[error] > 1091 | \t\t\t\t\t\t\t<time datetime=\"{{.HumanModTime \"2006-01-02T15:04:05Z\"}}\">{{.HumanModTime \"01/02/2006 03:04:05 PM -07:00\"}}</time>\n[error]        | \t\t\t\t\t\t\t^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n[error]   1092 | \t\t\t\t\t\t</td>\n[error]   1093 | \t\t\t\t\t\t<td class=\"hideable\"></td>\n[error]   1094 | \t\t\t\t\t</tr>",
+    "median_s": null
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.029611527999989562,
+    "rss_mb": 34.65234375,
+    "stderr": "",
+    "stdout_tail": "would reformat .github/CONTRIBUTING.md  +24 -35\nwould reformat .github/ISSUE_TEMPLATE/ISSUE.yml  +1 -1\nwould reformat .github/ISSUE_TEMPLATE/config.yml  +1 -1\nwould reformat .github/SECURITY.md  +3 -6\nwould reformat .github/dependabot.yml  +1 -1\nwould reformat .github/pull_request_template.md  +1 -3\nwould reformat .github/scripts/release-proposal.js  +37 -18\nwould reformat .github/workflows/auto-release-pr.yml  +6 -8\nwould reformat .github/workflows/ci.yml  +89 -89\nwould reformat .github/workflows/cross-build.yml  +17 -17\nwould reformat .github/workflows/lint.yml  +11 -11\nwould reformat .github/workflows/release-proposal.yml  +3 -3\nwould reformat .github/workflows/release.yml  +216 -216\nwould reformat .github/workflows/release_published.yml  +20 -22\nwould reformat .github/workflows/scorecard.yml  +3 -4\nwould reformat .golangci.yml  +12 -1\nwould reformat .goreleaser.yml  +70 -71\nwould reformat .pre-commit-config.yaml  +19 -19\nwould reformat AGENTS.md  +19 -14\nwould reformat README.md  +8 -19\nwould reformat modules/caddyhttp/encode/testdata/caddy_asciinema_player.css  +119 -90\nwould reformat modules/caddyhttp/encode/testdata/caddy_asciinema_player.js  +3747 -1\nwould reformat modules/caddyhttp/encode/testdata/caddy_config_http_servers.json  +3791 -1\n\u2717 23 files need formatting\nScanned 25 files in 13ms",
+    "stderr_tail": "",
+    "median_s": 0.026828862000000002,
+    "mean_s": 0.0266584194,
+    "stddev_s": 0.0007310448703561531,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.1703011089999933,
+    "rss_mb": 50.6875,
+    "stderr": " \n    212     \u2502 - \n    213 202 \u2502   \n    214 203 \u2502   ## About\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 3.\nChecked 25 files in 33ms. No fixes applied.\nFound 23 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    165 162 \u2502   \n    \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7 \u2502 \n    170 167 \u2502   If you've only got a minute, [the website has several quick-start tutorials](https://caddyserver.com/docs/quick-starts) to choose from! However, after finishing a quick-start tutorial, please read more documentation to understand how the software works. \ud83d\ude42\n    171 168 \u2502   \n    172     \u2502 - \n    173     \u2502 - \n    174     \u2502 - \n    175 169 \u2502   ## Overview\n    176 170 \u2502   \n    \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7 \u2502 \n    188 182 \u2502   \n    189 183 \u2502   Nearly all of Caddy's configuration is contained in a single config document, rather than being scattered across CLI flags and env variables and a configuration file as with other web servers. This makes managing your server config more straightforward and reduces hidden variables/fa\n    190     \u2502 - \n    191 184 \u2502   \n    192 185 \u2502   ## Full documentation\n    \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7 \u2502 \n    198 191 \u2502   The docs are also open source. You can contribute to them here: https://github.com/caddyserver/website\n    199 192 \u2502   \n    200     \u2502 - \n    201     \u2502 - \n    202 193 \u2502   ## Getting help\n    203 194 \u2502   \n    \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7 \u2502 \n    209 200 \u2502   \n    210 201 \u2502   Please use our [issue tracker](https://github.com/caddyserver/caddy/issues) only for bug reports and feature requests, i.e. actionable development items (support questions will usually be referred to the forums).\n    211     \u2502 - \n    212     \u2502 - \n    213 202 \u2502   \n    214 203 \u2502   ## About\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 3.\nChecked 25 files in 33ms. No fixes applied.\nFound 23 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.1332377675,
+    "mean_s": 0.1339307082,
+    "stddev_s": 0.002960615895366849,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.026712864000003833,
+    "rss_mb": 27.10546875,
+    "stderr": "",
+    "median_s": 0.0230259405,
+    "mean_s": 0.023478244800000003,
+    "stddev_s": 0.0013370968968805183,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.0804901049999955,
+    "rss_mb": 285.12890625,
+    "stderr": "",
+    "stdout_tail": "  1:151938  error  'TextDecoder' is not defined                                               no-undef\n  1:151992  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:152086  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:152296  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:152418  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:152566  error  Unexpected control character(s) in regular expression: \\x1b                no-control-regex\n  1:152832  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:152894  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:153500  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:153609  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:153733  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:153793  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:153799  error  'WebSocket' is not defined                                                 no-undef\n  1:153853  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:153876  error  'setTimeout' is not defined                                                no-undef\n  1:153967  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:154019  error  'clearTimeout' is not defined                                              no-undef\n  1:154050  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:154112  error  'setTimeout' is not defined                                                no-undef\n  1:154162  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:154340  error  'TextDecoder' is not defined                                               no-undef\n  1:154444  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:154639  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:154965  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:155095  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:155260  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:155469  error  'TextDecoder' is not defined                                               no-undef\n  1:155570  error  Unexpected control character(s) in regular expression: \\x1b                no-control-regex\n  1:155613  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:155735  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:155990  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:156285  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:156854  error  'document' is not defined                                                  no-undef\n  1:156890  error  Expected an assignment or function call and instead saw an expression      @typescript-eslint/no-unused-expressions\n  1:156961  error  'document' is not defined                                                  no-undef\n  1:157208  error  'document' is not defined                                                  no-undef\n\n\u2716 311 problems (311 errors, 0 warnings)\n  1 error and 0 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 1.06169515,
+    "mean_s": 1.0659491992,
+    "stddev_s": 0.015190414026043875,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.02683423700000276,
+    "rss_mb": 27.23046875,
+    "stderr": "",
+    "median_s": 0.023304953500000003,
+    "mean_s": 0.023664968200000004,
+    "stddev_s": 0.0012747922339237001,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.057947307000006276,
+    "rss_mb": 98.62890625,
+    "stderr": "",
+    "median_s": 0.058045663500000004,
+    "mean_s": 0.058543261400000005,
+    "stddev_s": 0.0020019055340674352,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 29,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 25,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 2,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 2,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

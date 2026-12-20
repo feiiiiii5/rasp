@@ -226,24 +226,24 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.15561407200000588,
-    "rss_mb": 36.26953125,
+    "probe_s": 0.19220017299998915,
+    "rss_mb": 22.80859375,
     "stderr": "",
-    "median_s": 0.10840361400000001,
-    "mean_s": 0.1086490561,
-    "stddev_s": 0.0009393485278319757,
+    "median_s": 0.1412061435,
+    "mean_s": 0.1420240996,
+    "stddev_s": 0.00196629901175636,
     "runs": 10,
     "repeat": {
      "exit": 0,
      "status": "ok",
-     "probe_s": 0.06880689599999812,
-     "rss_mb": 35.4609375,
+     "probe_s": 0.06919997200000694,
+     "rss_mb": 21.19140625,
      "stderr": "",
-     "median_s": 0.0645017255,
-     "mean_s": 0.0645265816,
-     "stddev_s": 0.0006794383259839141,
+     "median_s": 0.0597395285,
+     "mean_s": 0.059875868799999996,
+     "stddev_s": 0.00043437981205847416,
      "runs": 10,
-     "prime_s": 0.13687703099999737
+     "prime_s": 0.17443523800000094
     }
    }
   },
@@ -251,129 +251,145 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.6631230149999965,
-    "rss_mb": 68.21484375,
+    "probe_s": 0.6412624729999976,
+    "rss_mb": 55.94140625,
     "stderr": "",
-    "median_s": 0.63301273,
-    "mean_s": 0.6363214792,
-    "stddev_s": 0.007461087899661317,
+    "stdout_tail": "would reformat packages/vue-query/src/__tests__/useQuery.test.ts  +593 -593\nwould reformat packages/vue-query/src/__tests__/useQueryClient.test.ts  +42 -42\nwould reformat packages/vue-query/src/__tests__/utils.test.ts  +100 -98\nwould reformat packages/vue-query/src/__tests__/vueQueryPlugin.test.ts  +275 -275\nwould reformat packages/vue-query/src/devtools/devtools.ts  +90 -90\nwould reformat packages/vue-query/src/devtools/utils.ts  +33 -33\nwould reformat packages/vue-query/src/index.ts  +30 -30\nwould reformat packages/vue-query/src/infiniteQueryOptions.ts  +9 -9\nwould reformat packages/vue-query/src/mutationCache.ts  +6 -6\nwould reformat packages/vue-query/src/mutationOptions.ts  +15 -15\nwould reformat packages/vue-query/src/queryCache.ts  +7 -7\nwould reformat packages/vue-query/src/queryClient.ts  +82 -79\nwould reformat packages/vue-query/src/queryOptions.ts  +30 -26\nwould reformat packages/vue-query/src/types.ts  +25 -25\nwould reformat packages/vue-query/src/useBaseQuery.ts  +78 -80\nwould reformat packages/vue-query/src/useInfiniteQuery.ts  +17 -17\nwould reformat packages/vue-query/src/useIsFetching.ts  +22 -22\nwould reformat packages/vue-query/src/useMutation.ts  +37 -37\nwould reformat packages/vue-query/src/useMutationState.ts  +36 -36\nwould reformat packages/vue-query/src/usePrefetchInfiniteQuery.ts  +19 -19\nwould reformat packages/vue-query/src/usePrefetchQuery.ts  +19 -19\nwould reformat packages/vue-query/src/useQueries.ts  +81 -71\nwould reformat packages/vue-query/src/useQuery.ts  +14 -15\nwould reformat packages/vue-query/src/useQueryClient.ts  +10 -10\nwould reformat packages/vue-query/src/utils.ts  +29 -29\nwould reformat packages/vue-query/src/vueQueryPlugin.ts  +48 -48\nwould reformat packages/vue-query/test-setup.ts  +5 -5\nwould reformat packages/vue-query/tsdown.config.ts  +5 -5\nwould reformat packages/vue-query/vite.config.ts  +16 -16\nwould reformat pnpm-workspace.yaml  +45 -45\nwould reformat scripts/angular-types/consumer.ts  +11 -11\nwould reformat scripts/create-github-release.mjs  +133 -130\nwould reformat scripts/generate-docs.ts  +472 -472\nwould reformat scripts/generate-labeler-config.ts  +37 -37\nwould reformat scripts/getTsdownConfig.js  +9 -9\nwould reformat scripts/getViteAliases.js  +8 -8\nwould reformat scripts/oxlint-plugin.ts  +8 -8\nwould reformat scripts/verify-links.ts  +54 -54\n\u2717 3,948 files need formatting\nScanned 5,225 files in 509ms",
+    "stderr_tail": "",
+    "median_s": 0.620286344,
+    "mean_s": 0.6204994758000001,
+    "stddev_s": 0.003550444033148194,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.6644778659999986,
-     "rss_mb": 69.625,
+     "probe_s": 0.6511968889999906,
+     "rss_mb": 56.9296875,
      "stderr": "",
-     "median_s": 0.8237466480000001,
-     "mean_s": 0.8175370256000001,
-     "stddev_s": 0.014705007061156863,
+     "stdout_tail": "would reformat packages/vue-query/src/__tests__/useQuery.test.ts  +593 -593\nwould reformat packages/vue-query/src/__tests__/useQueryClient.test.ts  +42 -42\nwould reformat packages/vue-query/src/__tests__/utils.test.ts  +100 -98\nwould reformat packages/vue-query/src/__tests__/vueQueryPlugin.test.ts  +275 -275\nwould reformat packages/vue-query/src/devtools/devtools.ts  +90 -90\nwould reformat packages/vue-query/src/devtools/utils.ts  +33 -33\nwould reformat packages/vue-query/src/index.ts  +30 -30\nwould reformat packages/vue-query/src/infiniteQueryOptions.ts  +9 -9\nwould reformat packages/vue-query/src/mutationCache.ts  +6 -6\nwould reformat packages/vue-query/src/mutationOptions.ts  +15 -15\nwould reformat packages/vue-query/src/queryCache.ts  +7 -7\nwould reformat packages/vue-query/src/queryClient.ts  +82 -79\nwould reformat packages/vue-query/src/queryOptions.ts  +30 -26\nwould reformat packages/vue-query/src/types.ts  +25 -25\nwould reformat packages/vue-query/src/useBaseQuery.ts  +78 -80\nwould reformat packages/vue-query/src/useInfiniteQuery.ts  +17 -17\nwould reformat packages/vue-query/src/useIsFetching.ts  +22 -22\nwould reformat packages/vue-query/src/useMutation.ts  +37 -37\nwould reformat packages/vue-query/src/useMutationState.ts  +36 -36\nwould reformat packages/vue-query/src/usePrefetchInfiniteQuery.ts  +19 -19\nwould reformat packages/vue-query/src/usePrefetchQuery.ts  +19 -19\nwould reformat packages/vue-query/src/useQueries.ts  +81 -71\nwould reformat packages/vue-query/src/useQuery.ts  +14 -15\nwould reformat packages/vue-query/src/useQueryClient.ts  +10 -10\nwould reformat packages/vue-query/src/utils.ts  +29 -29\nwould reformat packages/vue-query/src/vueQueryPlugin.ts  +48 -48\nwould reformat packages/vue-query/test-setup.ts  +5 -5\nwould reformat packages/vue-query/tsdown.config.ts  +5 -5\nwould reformat packages/vue-query/vite.config.ts  +16 -16\nwould reformat pnpm-workspace.yaml  +45 -45\nwould reformat scripts/angular-types/consumer.ts  +11 -11\nwould reformat scripts/create-github-release.mjs  +133 -130\nwould reformat scripts/generate-docs.ts  +472 -472\nwould reformat scripts/generate-labeler-config.ts  +37 -37\nwould reformat scripts/getTsdownConfig.js  +9 -9\nwould reformat scripts/getViteAliases.js  +8 -8\nwould reformat scripts/oxlint-plugin.ts  +8 -8\nwould reformat scripts/verify-links.ts  +54 -54\n\u2717 3,948 files need formatting\nScanned 5,225 files in 524ms",
+     "stderr_tail": "",
+     "median_s": 0.6414076040000001,
+     "mean_s": 0.6413157582,
+     "stddev_s": 0.005317123109210105,
      "runs": 5,
-     "prime_s": 0.6944955459999989
+     "prime_s": 0.6980083589999992
     }
    },
    "prettier": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 42.938152884000004,
-    "rss_mb": 706.453125,
+    "probe_s": 40.936544361,
+    "rss_mb": 643.66015625,
     "stderr": "mwarn\u001b[39m] scripts/create-github-release.mjs\n[\u001b[33mwarn\u001b[39m] scripts/generate-docs.ts\n[\u001b[33mwarn\u001b[39m] scripts/generate-labeler-config.ts\n[\u001b[33mwarn\u001b[39m] scripts/getTsdownConfig.js\n[\u001b[33mwarn\u001b[39m] scripts/getViteAliases.js\n[\u001b[33mwarn\u001b[39m] scripts/oxlint-plugin.ts\n[\u001b[33mwarn\u001b[39m] scripts/verify-links.ts\n[\u001b[33mwarn\u001b[39m] Code style issues found in 3799 files. Run Prettier with --write to fix.\n",
-    "median_s": 42.938152884000004,
-    "mean_s": 42.938152884000004,
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] packages/vue-query/src/__tests__/useQuery.test.ts\n[warn] packages/vue-query/src/__tests__/useQueryClient.test.ts\n[warn] packages/vue-query/src/__tests__/utils.test.ts\n[warn] packages/vue-query/src/__tests__/vueQueryPlugin.test.ts\n[warn] packages/vue-query/src/devtools/devtools.ts\n[warn] packages/vue-query/src/devtools/utils.ts\n[warn] packages/vue-query/src/index.ts\n[warn] packages/vue-query/src/infiniteQueryOptions.ts\n[warn] packages/vue-query/src/mutationCache.ts\n[warn] packages/vue-query/src/mutationOptions.ts\n[warn] packages/vue-query/src/queryCache.ts\n[warn] packages/vue-query/src/queryClient.ts\n[warn] packages/vue-query/src/queryOptions.ts\n[warn] packages/vue-query/src/types.ts\n[warn] packages/vue-query/src/useBaseQuery.ts\n[warn] packages/vue-query/src/useInfiniteQuery.ts\n[warn] packages/vue-query/src/useIsFetching.ts\n[warn] packages/vue-query/src/useMutation.ts\n[warn] packages/vue-query/src/useMutationState.ts\n[warn] packages/vue-query/src/usePrefetchInfiniteQuery.ts\n[warn] packages/vue-query/src/usePrefetchQuery.ts\n[warn] packages/vue-query/src/useQueries.ts\n[warn] packages/vue-query/src/useQuery.ts\n[warn] packages/vue-query/src/useQueryClient.ts\n[warn] packages/vue-query/src/utils.ts\n[warn] packages/vue-query/src/vueQueryPlugin.ts\n[warn] packages/vue-query/test-setup.ts\n[warn] packages/vue-query/tsdown.config.ts\n[warn] packages/vue-query/vite.config.ts\n[warn] pnpm-lock.yaml\n[warn] pnpm-workspace.yaml\n[warn] scripts/angular-types/consumer.ts\n[warn] scripts/create-github-release.mjs\n[warn] scripts/generate-docs.ts\n[warn] scripts/generate-labeler-config.ts\n[warn] scripts/getTsdownConfig.js\n[warn] scripts/getViteAliases.js\n[warn] scripts/oxlint-plugin.ts\n[warn] scripts/verify-links.ts\n[warn] Code style issues found in 3799 files. Run Prettier with --write to fix.",
+    "median_s": 40.936544361,
+    "mean_s": 40.936544361,
     "stddev_s": null,
     "runs": 1
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.3034769610000012,
-    "rss_mb": 236.67578125,
-    "stderr": "ude\":\u00b7[\"*.config.*\"]\n    35 35 \u2502   }\n    36 36 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 4783.\nChecked 5062 files in 1179ms. No fixes applied.\nFound 4791 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 1.209939169,
-    "mean_s": 1.2922969494,
-    "stddev_s": 0.11952297481401,
+    "probe_s": 1.2118162189999993,
+    "rss_mb": 237.47265625,
+    "stderr": "ude\":\u00b7[\"*.config.*\"]\n    35 35 \u2502   }\n    36 36 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 4783.\nChecked 5062 files in 1076ms. No fixes applied.\nFound 4791 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "        8 \u2502 + \u2192 \u2192 \"allowImportingTsExtensions\":\u00b7true,\n        9 \u2502 + \u2192 \u2192 \"checkJs\":\u00b7true,\n       10 \u2502 + \u2192 \u2192 \"composite\":\u00b7true,\n       11 \u2502 + \u2192 \u2192 \"customConditions\":\u00b7[\"@tanstack/custom-condition\"],\n       12 \u2502 + \u2192 \u2192 \"declaration\":\u00b7true,\n       13 \u2502 + \u2192 \u2192 \"declarationMap\":\u00b7true,\n       14 \u2502 + \u2192 \u2192 \"emitDeclarationOnly\":\u00b7true,\n       15 \u2502 + \u2192 \u2192 \"esModuleInterop\":\u00b7true,\n       16 \u2502 + \u2192 \u2192 \"forceConsistentCasingInFileNames\":\u00b7true,\n       17 \u2502 + \u2192 \u2192 \"incremental\":\u00b7true,\n       18 \u2502 + \u2192 \u2192 \"isolatedModules\":\u00b7true,\n       19 \u2502 + \u2192 \u2192 \"lib\":\u00b7[\"DOM\",\u00b7\"DOM.Iterable\",\u00b7\"ES2022\"],\n       20 \u2502 + \u2192 \u2192 \"module\":\u00b7\"ESNext\",\n       21 \u2502 + \u2192 \u2192 \"moduleResolution\":\u00b7\"Bundler\",\n       22 \u2502 + \u2192 \u2192 \"noEmit\":\u00b7false,\n       23 \u2502 + \u2192 \u2192 \"noImplicitOverride\":\u00b7true,\n       24 \u2502 + \u2192 \u2192 \"noImplicitReturns\":\u00b7true,\n       25 \u2502 + \u2192 \u2192 \"noUncheckedIndexedAccess\":\u00b7true,\n       26 \u2502 + \u2192 \u2192 \"noUnusedLocals\":\u00b7true,\n       27 \u2502 + \u2192 \u2192 \"noUnusedParameters\":\u00b7true,\n       28 \u2502 + \u2192 \u2192 \"resolveJsonModule\":\u00b7true,\n       29 \u2502 + \u2192 \u2192 \"skipLibCheck\":\u00b7true,\n       30 \u2502 + \u2192 \u2192 \"strict\":\u00b7true,\n       31 \u2502 + \u2192 \u2192 \"target\":\u00b7\"ES2020\",\n       32 \u2502 + \u2192 \u2192 \"types\":\u00b7[\"node\"]\n       33 \u2502 + \u2192 },\n       34 \u2502 + \u2192 \"include\":\u00b7[\"*.config.*\"]\n    35 35 \u2502   }\n    36 36 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 4783.\nChecked 5062 files in 1076ms. No fixes applied.\nFound 4791 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 1.188709577,
+    "mean_s": 1.1889694456,
+    "stddev_s": 0.0048056836111811125,
     "runs": 5
    }
   },
   "lint": {
    "rasp": {
     "exit": 1,
-    "status": "ok",
-    "probe_s": 0.9463715210000032,
-    "rss_mb": 35.82421875,
+    "status": "error",
+    "probe_s": 1.1064668580000045,
+    "rss_mb": 75.01953125,
     "stderr": "",
-    "median_s": 0.7137685,
-    "mean_s": 0.711994522,
-    "stddev_s": 0.006630259415916394,
-    "runs": 5,
+    "stdout_tail": "\ndocs/framework/vue/overview.md\n     14:64  error  File not found. Check if file exists and path is correct: docs/framework/vue/installation  links/missing-file\n         \u2502  - Learn Vue Query at your own pace with our amazingly thorough [Walkthrough Guide](./installation) a\n         \u2502                                                                 ^\n    14:104  error  File not found. Check if file exists and path is correct: docs/framework/vue/reference/functions/useQuery  links/missing-file\n         \u2502  - Learn Vue Query at your own pace with our amazingly thorough [Walkthrough Guide](./installation) a\n\ndocs/framework/vue/quick-start.md\n     10:78  error  File not found. Check if file exists and path is correct: docs/framework/vue/examples/basic  links/missing-file\n         \u2502  If you're looking for a fully functioning example, please have a look at our [basic codesandbox exam\n         \u2502                                                                               ^\n\npackages/preact-query/README.md\n     31:14  error  Cannot find fragment: packages/preact-query/README.md#badge  links/missing-fragment\n         \u2502  </a><a href=\"#badge\">\n         \u2502               ^\n\npackages/react-query/README.md\n     31:14  error  Cannot find fragment: packages/react-query/README.md#badge  links/missing-fragment\n         \u2502  </a><a href=\"#badge\">\n         \u2502               ^\n\npackages/solid-query/README.md\n     31:14  error  Cannot find fragment: packages/solid-query/README.md#badge  links/missing-fragment\n         \u2502  </a><a href=\"#badge\">\n         \u2502               ^\n\npackages/svelte-query/README.md\n     31:14  error  Cannot find fragment: packages/svelte-query/README.md#badge  links/missing-fragment\n         \u2502  </a><a href=\"#badge\">\n         \u2502               ^\n\n\u2717 57 errors and 0 warnings in 42 files\nChecked 1,905 files in 827ms\nFailed to parse oxlint configuration file.\n\n  \u00d7 JavaScript/TypeScript config file ($RASP_EVAL_CACHE/repos/TanStack__query/oxlint.config.ts) found but JS runtime not available.\n  help: Run oxlint via the npm package, or use JSON config files (.oxlintrc.json or .oxlintrc.jsonc).\n",
+    "stderr_tail": "",
+    "setup_error": "Failed to parse oxlint configuration file.",
+    "median_s": null,
     "repeat": {
      "exit": 1,
-     "status": "ok",
-     "probe_s": 0.7087327179999932,
-     "rss_mb": 36.11328125,
+     "status": "error",
+     "probe_s": 0.7010098939999807,
+     "rss_mb": 21.98046875,
      "stderr": "",
-     "median_s": 0.711481117,
-     "mean_s": 0.7097022664000001,
-     "stddev_s": 0.004845013150369718,
-     "runs": 5,
-     "prime_s": 0.7009827819999828
+     "stdout_tail": "\ndocs/framework/vue/overview.md\n     14:64  error  File not found. Check if file exists and path is correct: docs/framework/vue/installation  links/missing-file\n         \u2502  - Learn Vue Query at your own pace with our amazingly thorough [Walkthrough Guide](./installation) a\n         \u2502                                                                 ^\n    14:104  error  File not found. Check if file exists and path is correct: docs/framework/vue/reference/functions/useQuery  links/missing-file\n         \u2502  - Learn Vue Query at your own pace with our amazingly thorough [Walkthrough Guide](./installation) a\n\ndocs/framework/vue/quick-start.md\n     10:78  error  File not found. Check if file exists and path is correct: docs/framework/vue/examples/basic  links/missing-file\n         \u2502  If you're looking for a fully functioning example, please have a look at our [basic codesandbox exam\n         \u2502                                                                               ^\n\npackages/preact-query/README.md\n     31:14  error  Cannot find fragment: packages/preact-query/README.md#badge  links/missing-fragment\n         \u2502  </a><a href=\"#badge\">\n         \u2502               ^\n\npackages/react-query/README.md\n     31:14  error  Cannot find fragment: packages/react-query/README.md#badge  links/missing-fragment\n         \u2502  </a><a href=\"#badge\">\n         \u2502               ^\n\npackages/solid-query/README.md\n     31:14  error  Cannot find fragment: packages/solid-query/README.md#badge  links/missing-fragment\n         \u2502  </a><a href=\"#badge\">\n         \u2502               ^\n\npackages/svelte-query/README.md\n     31:14  error  Cannot find fragment: packages/svelte-query/README.md#badge  links/missing-fragment\n         \u2502  </a><a href=\"#badge\">\n         \u2502               ^\n\n\u2717 57 errors and 0 warnings in 42 files\nChecked 1,905 files in 425ms\nFailed to parse oxlint configuration file.\n\n  \u00d7 JavaScript/TypeScript config file ($RASP_EVAL_CACHE/repos/TanStack__query/oxlint.config.ts) found but JS runtime not available.\n  help: Run oxlint via the npm package, or use JSON config files (.oxlintrc.json or .oxlintrc.jsonc).\n",
+     "stderr_tail": "",
+     "setup_error": "Failed to parse oxlint configuration file.",
+     "median_s": null,
+     "prime_s": 0.6906055480000077
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 12.99128879700001,
-    "rss_mb": 721.96484375,
+    "probe_s": 13.21548957600001,
+    "rss_mb": 1583.078125,
     "stderr": "",
-    "median_s": 12.99128879700001,
-    "mean_s": 12.99128879700001,
+    "stdout_tail": "  213:26  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  229:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  354:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  389:64  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  429:42  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/TanStack__query/packages/vue-query/src/utils.ts\n   28:25  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n   29:26  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n   73:60  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  130:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  162:63  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  162:72  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/TanStack__query/packages/vue-query/src/vueQueryPlugin.ts\n  75:18  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/TanStack__query/packages/vue-query/test-setup.ts\n  6:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/TanStack__query/scripts/create-github-release.mjs\n    1:1   error  Do not use \"@ts-nocheck\" because it alters compilation errors  @typescript-eslint/ban-ts-comment\n    9:17  error  'process' is not defined                                       no-undef\n    9:41  error  'process' is not defined                                       no-undef\n   18:23  error  'fetch' is not defined                                         no-undef\n   42:23  error  'fetch' is not defined                                         no-undef\n  222:22  error  'process' is not defined                                       no-undef\n  223:18  error  'process' is not defined                                       no-undef\n  261:3   error  'console' is not defined                                       no-undef\n  265:5   error  'console' is not defined                                       no-undef\n\n$RASP_EVAL_CACHE/repos/TanStack__query/scripts/getViteAliases.js\n  7:16  error  '__dirname' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/TanStack__query/scripts/verify-links.ts\n   3:1  error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment\n  64:7  error  The value assigned to 'exists' is not used in subsequent statements                                                  no-useless-assignment\n\n\u2716 1790 problems (1790 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 13.21548957600001,
+    "mean_s": 13.21548957600001,
     "stddev_s": null,
     "runs": 1
    },
    "oxlint": {
     "exit": 1,
-    "status": "ok",
-    "probe_s": 0.1257929020000006,
-    "rss_mb": 109.69140625,
+    "status": "error",
+    "probe_s": 0.1191020419999802,
+    "rss_mb": 107.8125,
     "stderr": "",
-    "median_s": 0.11991083550000001,
-    "mean_s": 0.11950606850000003,
-    "stddev_s": 0.00311433678659594,
-    "runs": 10
+    "stdout_tail": "Failed to parse oxlint configuration file.\n\n  \u00d7 Failed to load config: $RASP_EVAL_CACHE/repos/TanStack__query/oxlint.config.ts\n  \u2502 \n  \u2502 Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@tanstack/oxlint-config' imported from $RASP_EVAL_CACHE/repos/TanStack__query/oxlint.config.ts\n  \u2502     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)\n  \u2502     at packageResolve (node:internal/modules/esm/resolve:784:25)\n  \u2502     at moduleResolve (node:internal/modules/esm/resolve:873:18)\n  \u2502     at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n  \u2502     at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n  \u2502     at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n  \u2502     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n  \u2502     at #resolve (node:internal/modules/esm/loader:687:17)\n  \u2502     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)\n  \u2502     at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)\n",
+    "stderr_tail": "",
+    "setup_error": "Failed to parse oxlint configuration file.",
+    "median_s": null
    }
   },
   "spell": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.44502613299999894,
-    "rss_mb": 55.21484375,
+    "probe_s": 0.4171744940000224,
+    "rss_mb": 45.1875,
     "stderr": "",
-    "median_s": 0.4387948795,
-    "mean_s": 0.440561254,
-    "stddev_s": 0.005484547633964525,
+    "stdout_tail": "   260:315  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`34f7cee`](https://github.com/TanStack/query/commit/34f7ceed09c10e4a3aa2df3\n\npackages/query-sync-storage-persister/CHANGELOG.md\n   287:315  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`34f7cee`](https://github.com/TanStack/query/commit/34f7ceed09c10e4a3aa2df3\n\npackages/react-query/CHANGELOG.md\n   295:315  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`34f7cee`](https://github.com/TanStack/query/commit/34f7ceed09c10e4a3aa2df3\n\npackages/solid-query/CHANGELOG.md\n   273:315  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`34f7cee`](https://github.com/TanStack/query/commit/34f7ceed09c10e4a3aa2df3\n\npackages/svelte-query-devtools/CHANGELOG.md\n    642:31  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`1056ba6`](https://github.com/TanStack/query/commit/1056ba63b30b9d9a66fa813\n         \u2502                                ^^\n\npackages/svelte-query-persist-client/CHANGELOG.md\n    790:31  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`1056ba6`](https://github.com/TanStack/query/commit/1056ba63b30b9d9a66fa813\n         \u2502                                ^^\n\npackages/svelte-query/CHANGELOG.md\n   293:315  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`34f7cee`](https://github.com/TanStack/query/commit/34f7ceed09c10e4a3aa2df3\n\npackages/vue-query/CHANGELOG.md\n   276:163  error  `imperitive` should be `imperative` (fixable)  typos\n         \u2502  - [#11208](https://github.com/TanStack/query/pull/11208) [`97ce30b`](https://github.com/TanStack/que\n   290:315  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`34f7cee`](https://github.com/TanStack/query/commit/34f7ceed09c10e4a3aa2df3\n    491:59  error  `properies` should be `properties` (fixable)  typos\n         \u2502  - fix(vue-query): fix type of queryOptions to allow plain properies or getters ([#10452](https://git\n         \u2502                                                            ^^^^^^^^^\n\n\u2717 67 errors and 0 warnings in 40 files \u00b7 38 fixable with --fix\nChecked 5,585 files in 408ms",
+    "stderr_tail": "",
+    "median_s": 0.41396231000000006,
+    "mean_s": 0.41570702240000007,
+    "stddev_s": 0.004468299088046991,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.08559822800000916,
-     "rss_mb": 40.05859375,
+     "probe_s": 0.08126733699998567,
+     "rss_mb": 25.8359375,
      "stderr": "",
-     "median_s": 0.0807914155,
-     "mean_s": 0.0806878513,
-     "stddev_s": 0.000869582668724749,
+     "stdout_tail": "   260:315  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`34f7cee`](https://github.com/TanStack/query/commit/34f7ceed09c10e4a3aa2df3\n\npackages/query-sync-storage-persister/CHANGELOG.md\n   287:315  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`34f7cee`](https://github.com/TanStack/query/commit/34f7ceed09c10e4a3aa2df3\n\npackages/react-query/CHANGELOG.md\n   295:315  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`34f7cee`](https://github.com/TanStack/query/commit/34f7ceed09c10e4a3aa2df3\n\npackages/solid-query/CHANGELOG.md\n   273:315  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`34f7cee`](https://github.com/TanStack/query/commit/34f7ceed09c10e4a3aa2df3\n\npackages/svelte-query-devtools/CHANGELOG.md\n    642:31  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`1056ba6`](https://github.com/TanStack/query/commit/1056ba63b30b9d9a66fa813\n         \u2502                                ^^\n\npackages/svelte-query-persist-client/CHANGELOG.md\n    790:31  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`1056ba6`](https://github.com/TanStack/query/commit/1056ba63b30b9d9a66fa813\n         \u2502                                ^^\n\npackages/svelte-query/CHANGELOG.md\n   293:315  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`34f7cee`](https://github.com/TanStack/query/commit/34f7ceed09c10e4a3aa2df3\n\npackages/vue-query/CHANGELOG.md\n   276:163  error  `imperitive` should be `imperative` (fixable)  typos\n         \u2502  - [#11208](https://github.com/TanStack/query/pull/11208) [`97ce30b`](https://github.com/TanStack/que\n   290:315  error  `ba` should be `by`, `be`  typos\n         \u2502  - Updated dependencies [[`34f7cee`](https://github.com/TanStack/query/commit/34f7ceed09c10e4a3aa2df3\n    491:59  error  `properies` should be `properties` (fixable)  typos\n         \u2502  - fix(vue-query): fix type of queryOptions to allow plain properies or getters ([#10452](https://git\n         \u2502                                                            ^^^^^^^^^\n\n\u2717 67 errors and 0 warnings in 40 files \u00b7 38 fixable with --fix\nChecked 5,585 files in 72ms",
+     "stderr_tail": "",
+     "median_s": 0.075947551,
+     "mean_s": 0.0760276251,
+     "stddev_s": 0.000604795301026617,
      "runs": 10,
-     "prime_s": 0.4788001990000055
+     "prime_s": 0.4397630729999946
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.458948466999999,
-    "rss_mb": 36.25,
+    "probe_s": 0.46531074099999614,
+    "rss_mb": 36.23046875,
     "stderr": "",
-    "median_s": 0.460718128,
-    "mean_s": 0.46050687040000005,
-    "stddev_s": 0.002172084426511559,
+    "stdout_tail": "error: `cancelations` should be `cancellations`\n    \u256d\u25b8 ./examples/preact/optimistic-updates/public/mockServiceWorker.js:141:64\n    \u2502\n141 \u2502     // Cloning such responses would prevent client-side stream cancelations\n    \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `cancelations` should be `cancellations`\n    \u256d\u25b8 ./examples/preact/pagination/public/mockServiceWorker.js:141:64\n    \u2502\n141 \u2502     // Cloning such responses would prevent client-side stream cancelations\n    \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `cancelations` should be `cancellations`\n    \u256d\u25b8 ./examples/preact/load-more-infinite-scroll-preact-iso/public/mockServiceWorker.js:141:64\n    \u2502\n141 \u2502     // Cloning such responses would prevent client-side stream cancelations\n    \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `cancelations` should be `cancellations`\n    \u256d\u25b8 ./examples/preact/auto-refetching/public/mockServiceWorker.js:141:64\n    \u2502\n141 \u2502     // Cloning such responses would prevent client-side stream cancelations\n    \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `cancelations` should be `cancellations`\n    \u256d\u25b8 ./examples/preact/offline-preact-iso/public/mockServiceWorker.js:141:64\n    \u2502\n141 \u2502     // Cloning such responses would prevent client-side stream cancelations\n    \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `cancelations` should be `cancellations`\n    \u256d\u25b8 ./examples/preact/infinite-query-with-max-pages/public/mockServiceWorker.js:141:64\n    \u2502\n141 \u2502     // Cloning such responses would prevent client-side stream cancelations\n    \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./packages/react-query/CHANGELOG.md:295:315\n    \u2502\n295 \u2502 \u2026nStack/query/commit/5bb089d153d33933983b7ea80f8d69b51d423698), [`ba4650c`](https://github.com/TanStack/query/commit/ba4650c05e61e33c\u2026\n    \u2570\u2574                                                                  \u2501\u2501\nerror: `ba` should be `by`, `be`\n    \u256d\u25b8 ./packages/svelte-query-persist-client/CHANGELOG.md:790:31\n    \u2502\n790 \u2502 - Updated dependencies [[`1056ba6`](https://github.com/TanStack/query/commit/1056ba63b30b9d9a66fa813c7d7fb1395e377c55)]:\n    \u2570\u2574                              \u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.4576612835,
+    "mean_s": 0.4573155804,
+    "stddev_s": 0.0021263286863079465,
     "runs": 10
    }
   },
@@ -381,23 +397,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.048795372000000725,
-    "rss_mb": 25.94921875,
+    "probe_s": 0.04267021999999088,
+    "rss_mb": 12.23046875,
     "stderr": "",
-    "median_s": 0.0453296425,
-    "mean_s": 0.0452516113,
-    "stddev_s": 0.0005036542476993184,
+    "median_s": 0.0385534325,
+    "mean_s": 0.038720360999999995,
+    "stddev_s": 0.0005707960219007983,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.04412008799999967,
+    "probe_s": 0.04168130499999734,
     "rss_mb": 6.5703125,
     "stderr": "",
-    "median_s": 0.039565601500000006,
-    "mean_s": 0.0394709251,
-    "stddev_s": 0.0005731023445190313,
+    "median_s": 0.038388536,
+    "mean_s": 0.03846504120000001,
+    "stddev_s": 0.0006053871019361265,
     "runs": 10
    }
   },
@@ -405,23 +421,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.03855740900002047,
-    "rss_mb": 29.94921875,
+    "probe_s": 0.030984794999994847,
+    "rss_mb": 15.60546875,
     "stderr": "",
-    "median_s": 0.033548632,
-    "mean_s": 0.0334716791,
-    "stddev_s": 0.0009283874431017415,
+    "median_s": 0.027710910000000002,
+    "mean_s": 0.0276556192,
+    "stddev_s": 0.0011452187130606974,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.030136877000018103,
+    "probe_s": 0.028288090999978976,
     "rss_mb": 7.4453125,
     "stderr": "",
-    "median_s": 0.025171042500000004,
-    "mean_s": 0.0254376049,
-    "stddev_s": 0.0010993273412764181,
+    "median_s": 0.025297347,
+    "mean_s": 0.025383740400000004,
+    "stddev_s": 0.0011277087699708456,
     "runs": 10
    }
   },
@@ -429,26 +445,125 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.07413257900000758,
-    "rss_mb": 34.82421875,
+    "probe_s": 0.06458615500000064,
+    "rss_mb": 21.1015625,
     "stderr": "",
-    "median_s": 0.06740142900000001,
-    "mean_s": 0.0677357777,
-    "stddev_s": 0.00113792628597248,
+    "median_s": 0.060730897500000006,
+    "mean_s": 0.0606737423,
+    "stddev_s": 0.000632785418312831,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.12458295900000849,
-    "rss_mb": 11.484375,
+    "probe_s": 0.12320646099999522,
+    "rss_mb": 11.4296875,
     "stderr": "",
-    "median_s": 0.1202945765,
-    "mean_s": 0.1204338004,
-    "stddev_s": 0.000864770881302377,
+    "median_s": 0.1190155885,
+    "mean_s": 0.11910913880000003,
+    "stddev_s": 0.0004233317465471028,
     "runs": 10
    }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.7398700439999857,
+    "rss_mb": 61.3671875,
+    "stderr": "",
+    "stdout_tail": "would reformat packages/vue-query/src/__tests__/useQuery.test.ts  +593 -593\nwould reformat packages/vue-query/src/__tests__/useQueryClient.test.ts  +42 -42\nwould reformat packages/vue-query/src/__tests__/utils.test.ts  +100 -98\nwould reformat packages/vue-query/src/__tests__/vueQueryPlugin.test.ts  +275 -275\nwould reformat packages/vue-query/src/devtools/devtools.ts  +90 -90\nwould reformat packages/vue-query/src/devtools/utils.ts  +33 -33\nwould reformat packages/vue-query/src/index.ts  +30 -30\nwould reformat packages/vue-query/src/infiniteQueryOptions.ts  +9 -9\nwould reformat packages/vue-query/src/mutationCache.ts  +6 -6\nwould reformat packages/vue-query/src/mutationOptions.ts  +15 -15\nwould reformat packages/vue-query/src/queryCache.ts  +7 -7\nwould reformat packages/vue-query/src/queryClient.ts  +82 -79\nwould reformat packages/vue-query/src/queryOptions.ts  +30 -26\nwould reformat packages/vue-query/src/types.ts  +25 -25\nwould reformat packages/vue-query/src/useBaseQuery.ts  +78 -80\nwould reformat packages/vue-query/src/useInfiniteQuery.ts  +17 -17\nwould reformat packages/vue-query/src/useIsFetching.ts  +22 -22\nwould reformat packages/vue-query/src/useMutation.ts  +37 -37\nwould reformat packages/vue-query/src/useMutationState.ts  +36 -36\nwould reformat packages/vue-query/src/usePrefetchInfiniteQuery.ts  +19 -19\nwould reformat packages/vue-query/src/usePrefetchQuery.ts  +19 -19\nwould reformat packages/vue-query/src/useQueries.ts  +81 -71\nwould reformat packages/vue-query/src/useQuery.ts  +14 -15\nwould reformat packages/vue-query/src/useQueryClient.ts  +10 -10\nwould reformat packages/vue-query/src/utils.ts  +29 -29\nwould reformat packages/vue-query/src/vueQueryPlugin.ts  +48 -48\nwould reformat packages/vue-query/test-setup.ts  +5 -5\nwould reformat packages/vue-query/tsdown.config.ts  +5 -5\nwould reformat packages/vue-query/vite.config.ts  +16 -16\nwould reformat pnpm-workspace.yaml  +45 -45\nwould reformat scripts/angular-types/consumer.ts  +11 -11\nwould reformat scripts/create-github-release.mjs  +133 -130\nwould reformat scripts/generate-docs.ts  +472 -472\nwould reformat scripts/generate-labeler-config.ts  +37 -37\nwould reformat scripts/getTsdownConfig.js  +9 -9\nwould reformat scripts/getViteAliases.js  +8 -8\nwould reformat scripts/oxlint-plugin.ts  +8 -8\nwould reformat scripts/verify-links.ts  +54 -54\n\u2717 3,813 files need formatting\nScanned 5,089 files in 506ms",
+    "stderr_tail": "",
+    "median_s": 0.765699031,
+    "mean_s": 0.7576698158000001,
+    "stddev_s": 0.04213647491043168,
+    "runs": 5
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 44.737388134000014,
+    "rss_mb": 695.24609375,
+    "stderr": "mwarn\u001b[39m] scripts/create-github-release.mjs\n[\u001b[33mwarn\u001b[39m] scripts/generate-docs.ts\n[\u001b[33mwarn\u001b[39m] scripts/generate-labeler-config.ts\n[\u001b[33mwarn\u001b[39m] scripts/getTsdownConfig.js\n[\u001b[33mwarn\u001b[39m] scripts/getViteAliases.js\n[\u001b[33mwarn\u001b[39m] scripts/oxlint-plugin.ts\n[\u001b[33mwarn\u001b[39m] scripts/verify-links.ts\n[\u001b[33mwarn\u001b[39m] Code style issues found in 3799 files. Run Prettier with --write to fix.\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] packages/vue-query/src/__tests__/useQuery.test.ts\n[warn] packages/vue-query/src/__tests__/useQueryClient.test.ts\n[warn] packages/vue-query/src/__tests__/utils.test.ts\n[warn] packages/vue-query/src/__tests__/vueQueryPlugin.test.ts\n[warn] packages/vue-query/src/devtools/devtools.ts\n[warn] packages/vue-query/src/devtools/utils.ts\n[warn] packages/vue-query/src/index.ts\n[warn] packages/vue-query/src/infiniteQueryOptions.ts\n[warn] packages/vue-query/src/mutationCache.ts\n[warn] packages/vue-query/src/mutationOptions.ts\n[warn] packages/vue-query/src/queryCache.ts\n[warn] packages/vue-query/src/queryClient.ts\n[warn] packages/vue-query/src/queryOptions.ts\n[warn] packages/vue-query/src/types.ts\n[warn] packages/vue-query/src/useBaseQuery.ts\n[warn] packages/vue-query/src/useInfiniteQuery.ts\n[warn] packages/vue-query/src/useIsFetching.ts\n[warn] packages/vue-query/src/useMutation.ts\n[warn] packages/vue-query/src/useMutationState.ts\n[warn] packages/vue-query/src/usePrefetchInfiniteQuery.ts\n[warn] packages/vue-query/src/usePrefetchQuery.ts\n[warn] packages/vue-query/src/useQueries.ts\n[warn] packages/vue-query/src/useQuery.ts\n[warn] packages/vue-query/src/useQueryClient.ts\n[warn] packages/vue-query/src/utils.ts\n[warn] packages/vue-query/src/vueQueryPlugin.ts\n[warn] packages/vue-query/test-setup.ts\n[warn] packages/vue-query/tsdown.config.ts\n[warn] packages/vue-query/vite.config.ts\n[warn] pnpm-lock.yaml\n[warn] pnpm-workspace.yaml\n[warn] scripts/angular-types/consumer.ts\n[warn] scripts/create-github-release.mjs\n[warn] scripts/generate-docs.ts\n[warn] scripts/generate-labeler-config.ts\n[warn] scripts/getTsdownConfig.js\n[warn] scripts/getViteAliases.js\n[warn] scripts/oxlint-plugin.ts\n[warn] scripts/verify-links.ts\n[warn] Code style issues found in 3799 files. Run Prettier with --write to fix.",
+    "median_s": 44.737388134000014,
+    "mean_s": 44.737388134000014,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.7071880640000074,
+    "rss_mb": 61.22265625,
+    "stderr": "",
+    "stdout_tail": "would reformat packages/vue-query/src/__tests__/useQuery.test.ts  +593 -593\nwould reformat packages/vue-query/src/__tests__/useQueryClient.test.ts  +42 -42\nwould reformat packages/vue-query/src/__tests__/utils.test.ts  +100 -98\nwould reformat packages/vue-query/src/__tests__/vueQueryPlugin.test.ts  +275 -275\nwould reformat packages/vue-query/src/devtools/devtools.ts  +90 -90\nwould reformat packages/vue-query/src/devtools/utils.ts  +33 -33\nwould reformat packages/vue-query/src/index.ts  +30 -30\nwould reformat packages/vue-query/src/infiniteQueryOptions.ts  +9 -9\nwould reformat packages/vue-query/src/mutationCache.ts  +6 -6\nwould reformat packages/vue-query/src/mutationOptions.ts  +15 -15\nwould reformat packages/vue-query/src/queryCache.ts  +7 -7\nwould reformat packages/vue-query/src/queryClient.ts  +82 -79\nwould reformat packages/vue-query/src/queryOptions.ts  +30 -26\nwould reformat packages/vue-query/src/types.ts  +25 -25\nwould reformat packages/vue-query/src/useBaseQuery.ts  +78 -80\nwould reformat packages/vue-query/src/useInfiniteQuery.ts  +17 -17\nwould reformat packages/vue-query/src/useIsFetching.ts  +22 -22\nwould reformat packages/vue-query/src/useMutation.ts  +37 -37\nwould reformat packages/vue-query/src/useMutationState.ts  +36 -36\nwould reformat packages/vue-query/src/usePrefetchInfiniteQuery.ts  +19 -19\nwould reformat packages/vue-query/src/usePrefetchQuery.ts  +19 -19\nwould reformat packages/vue-query/src/useQueries.ts  +81 -71\nwould reformat packages/vue-query/src/useQuery.ts  +14 -15\nwould reformat packages/vue-query/src/useQueryClient.ts  +10 -10\nwould reformat packages/vue-query/src/utils.ts  +29 -29\nwould reformat packages/vue-query/src/vueQueryPlugin.ts  +48 -48\nwould reformat packages/vue-query/test-setup.ts  +5 -5\nwould reformat packages/vue-query/tsdown.config.ts  +5 -5\nwould reformat packages/vue-query/vite.config.ts  +16 -16\nwould reformat pnpm-workspace.yaml  +45 -45\nwould reformat scripts/angular-types/consumer.ts  +11 -11\nwould reformat scripts/create-github-release.mjs  +133 -130\nwould reformat scripts/generate-docs.ts  +472 -472\nwould reformat scripts/generate-labeler-config.ts  +37 -37\nwould reformat scripts/getTsdownConfig.js  +9 -9\nwould reformat scripts/getViteAliases.js  +8 -8\nwould reformat scripts/oxlint-plugin.ts  +8 -8\nwould reformat scripts/verify-links.ts  +54 -54\n\u2717 3,931 files need formatting\nScanned 5,062 files in 477ms",
+    "stderr_tail": "",
+    "median_s": 0.7011502900000001,
+    "mean_s": 0.7040425000000001,
+    "stddev_s": 0.011080755515996028,
+    "runs": 5
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 1.9533551589999831,
+    "rss_mb": 236.5234375,
+    "stderr": "ue\n       32 \u2502 + \u2192 }\n    33 33 \u2502   }\n    34 34 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 4783.\nChecked 5062 files in 1726ms. No fixes applied.\nFound 4791 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "        6 \u2502 + \u2192 \u2192 \"strict\":\u00b7true,\n        7 \u2502 + \u2192 \u2192 \"noImplicitOverride\":\u00b7true,\n        8 \u2502 + \u2192 \u2192 \"noPropertyAccessFromIndexSignature\":\u00b7true,\n        9 \u2502 + \u2192 \u2192 \"noImplicitReturns\":\u00b7true,\n       10 \u2502 + \u2192 \u2192 \"noFallthroughCasesInSwitch\":\u00b7true,\n       11 \u2502 + \u2192 \u2192 \"skipLibCheck\":\u00b7true,\n       12 \u2502 + \u2192 \u2192 \"allowJs\":\u00b7true,\n       13 \u2502 + \u2192 \u2192 \"isolatedModules\":\u00b7true,\n       14 \u2502 + \u2192 \u2192 \"esModuleInterop\":\u00b7true,\n       15 \u2502 + \u2192 \u2192 \"sourceMap\":\u00b7true,\n       16 \u2502 + \u2192 \u2192 \"declaration\":\u00b7false,\n       17 \u2502 + \u2192 \u2192 \"experimentalDecorators\":\u00b7true,\n       18 \u2502 + \u2192 \u2192 \"moduleResolution\":\u00b7\"Bundler\",\n       19 \u2502 + \u2192 \u2192 \"importHelpers\":\u00b7true,\n       20 \u2502 + \u2192 \u2192 \"target\":\u00b7\"ES2022\",\n       21 \u2502 + \u2192 \u2192 \"module\":\u00b7\"ES2022\",\n       22 \u2502 + \u2192 \u2192 \"useDefineForClassFields\":\u00b7false,\n       23 \u2502 + \u2192 \u2192 \"lib\":\u00b7[\"ES2022\",\u00b7\"dom\"]\n       24 \u2502 + \u2192 },\n       25 \u2502 + \u2192 \"include\":\u00b7[\"src\",\u00b7\"*.config.ts\",\u00b7\"*.config.js\"],\n       26 \u2502 + \u2192 \"angularCompilerOptions\":\u00b7{\n       27 \u2502 + \u2192 \u2192 \"enableI18nLegacyMessageIdFormat\":\u00b7false,\n       28 \u2502 + \u2192 \u2192 \"strictInjectionParameters\":\u00b7true,\n       29 \u2502 + \u2192 \u2192 \"strictInputAccessModifiers\":\u00b7true,\n       30 \u2502 + \u2192 \u2192 \"strictStandalone\":\u00b7true,\n       31 \u2502 + \u2192 \u2192 \"strictTemplates\":\u00b7true\n       32 \u2502 + \u2192 }\n    33 33 \u2502   }\n    34 34 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 4783.\nChecked 5062 files in 1726ms. No fixes applied.\nFound 4791 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 1.929536872,
+    "mean_s": 1.9921904386000002,
+    "stddev_s": 0.1296740903927687,
+    "runs": 5
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 1,
+    "status": "error",
+    "probe_s": 0.3341726749999907,
+    "rss_mb": 21.71875,
+    "stderr": "",
+    "stdout_tail": "Failed to parse oxlint configuration file.\n\n  \u00d7 JavaScript/TypeScript config file ($RASP_EVAL_CACHE/repos/TanStack__query/oxlint.config.ts) found but JS runtime not available.\n  help: Run oxlint via the npm package, or use JSON config files (.oxlintrc.json or .oxlintrc.jsonc).\n",
+    "stderr_tail": "",
+    "setup_error": "Failed to parse oxlint configuration file.",
+    "median_s": null
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 12.346618181999986,
+    "rss_mb": 885.4609375,
+    "stderr": "",
+    "stdout_tail": "  213:26  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  229:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  354:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  389:64  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  429:42  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/TanStack__query/packages/vue-query/src/utils.ts\n   28:25  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n   29:26  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n   73:60  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  130:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  162:63  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  162:72  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/TanStack__query/packages/vue-query/src/vueQueryPlugin.ts\n  75:18  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/TanStack__query/packages/vue-query/test-setup.ts\n  6:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/TanStack__query/scripts/create-github-release.mjs\n    1:1   error  Do not use \"@ts-nocheck\" because it alters compilation errors  @typescript-eslint/ban-ts-comment\n    9:17  error  'process' is not defined                                       no-undef\n    9:41  error  'process' is not defined                                       no-undef\n   18:23  error  'fetch' is not defined                                         no-undef\n   42:23  error  'fetch' is not defined                                         no-undef\n  222:22  error  'process' is not defined                                       no-undef\n  223:18  error  'process' is not defined                                       no-undef\n  261:3   error  'console' is not defined                                       no-undef\n  265:5   error  'console' is not defined                                       no-undef\n\n$RASP_EVAL_CACHE/repos/TanStack__query/scripts/getViteAliases.js\n  7:16  error  '__dirname' is not defined  no-undef\n\n$RASP_EVAL_CACHE/repos/TanStack__query/scripts/verify-links.ts\n   3:1  error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment\n  64:7  error  The value assigned to 'exists' is not used in subsequent statements                                                  no-useless-assignment\n\n\u2716 1790 problems (1790 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 12.346618181999986,
+    "mean_s": 12.346618181999986,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "lint-oxlint": {}
+ },
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 5090,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 5062,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 2302,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
   }
  },
- "python_files": 0
+ "skipped": {
+  "lint-oxlint": "listing its files failed: Failed to parse oxlint configuration file."
+ }
 }

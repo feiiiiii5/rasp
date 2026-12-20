@@ -31,24 +31,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.05729347999999845,
-    "rss_mb": 33.94921875,
+    "probe_s": 0.07987764799997876,
+    "rss_mb": 20.28515625,
     "stderr": "",
-    "median_s": 0.048045816000000005,
-    "mean_s": 0.0478972344,
-    "stddev_s": 0.0010295016093595105,
+    "stdout_tail": "         \u2502  <dd><a href=\"../../retrofit2/http/Header.html\" title=\"annotation in retrofit2.http\"><code>Header</co\n\nwebsite/public/2.x/retrofit/retrofit2/http/PartMap.html\n   121:115  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  <dd><a href=\"../../retrofit2/http/Multipart.html\" title=\"annotation in retrofit2.http\"><code>Multipa\n\nwebsite/public/2.x/retrofit/retrofit2/http/Query.html\n   143:113  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  <dd><a href=\"../../retrofit2/http/QueryMap.html\" title=\"annotation in retrofit2.http\"><code>QueryMap\n\nwebsite/public/2.x/retrofit/retrofit2/http/QueryMap.html\n   124:107  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  <dd><a href=\"../../retrofit2/http/Query.html\" title=\"annotation in retrofit2.http\"><code>Query</code\n\nwebsite/public/2.x/retrofit/retrofit2/http/QueryName.html\n   132:107  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  <dd><a href=\"../../retrofit2/http/Query.html\" title=\"annotation in retrofit2.http\"><code>Query</code\n\nwebsite/public/2.x/retrofit/stylesheet.css\n    134:20  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  font-size:12px; \n         \u2502                 ^\n    334:30  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  border:1px solid #ededed; \n         \u2502                           ^\n    362:32  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  border-left:1px solid #EEE; \n         \u2502                             ^\n    363:33  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  border-right:1px solid #EEE; \n         \u2502                              ^\n    364:34  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  border-bottom:1px solid #EEE; \n         \u2502                               ^\n    449:23  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  position:relative; \n         \u2502                    ^\n\n\u2717 2 errors and 188 warnings in 61 files \u00b7 189 fixable with --fix\nChecked 1,110 files in 37ms",
+    "stderr_tail": "",
+    "median_s": 0.0387218905,
+    "mean_s": 0.0393258207,
+    "stddev_s": 0.001113606561056367,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.025263883000008036,
-     "rss_mb": 31.82421875,
+     "probe_s": 0.014566761999958544,
+     "rss_mb": 15.66015625,
      "stderr": "",
-     "median_s": 0.020190468000000003,
-     "mean_s": 0.0203761205,
-     "stddev_s": 0.0003909687591214215,
+     "stdout_tail": "         \u2502  <dd><a href=\"../../retrofit2/http/Header.html\" title=\"annotation in retrofit2.http\"><code>Header</co\n\nwebsite/public/2.x/retrofit/retrofit2/http/PartMap.html\n   121:115  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  <dd><a href=\"../../retrofit2/http/Multipart.html\" title=\"annotation in retrofit2.http\"><code>Multipa\n\nwebsite/public/2.x/retrofit/retrofit2/http/Query.html\n   143:113  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  <dd><a href=\"../../retrofit2/http/QueryMap.html\" title=\"annotation in retrofit2.http\"><code>QueryMap\n\nwebsite/public/2.x/retrofit/retrofit2/http/QueryMap.html\n   124:107  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  <dd><a href=\"../../retrofit2/http/Query.html\" title=\"annotation in retrofit2.http\"><code>Query</code\n\nwebsite/public/2.x/retrofit/retrofit2/http/QueryName.html\n   132:107  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  <dd><a href=\"../../retrofit2/http/Query.html\" title=\"annotation in retrofit2.http\"><code>Query</code\n\nwebsite/public/2.x/retrofit/stylesheet.css\n    134:20  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  font-size:12px; \n         \u2502                 ^\n    334:30  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  border:1px solid #ededed; \n         \u2502                           ^\n    362:32  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  border-left:1px solid #EEE; \n         \u2502                             ^\n    363:33  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  border-right:1px solid #EEE; \n         \u2502                              ^\n    364:34  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  border-bottom:1px solid #EEE; \n         \u2502                               ^\n    449:23  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  position:relative; \n         \u2502                    ^\n\n\u2717 2 errors and 188 warnings in 61 files \u00b7 189 fixable with --fix\nChecked 1,110 files in 8ms",
+     "stderr_tail": "",
+     "median_s": 0.010405500500000001,
+     "mean_s": 0.010131741000000001,
+     "stddev_s": 0.0005356665861487181,
      "runs": 10,
-     "prime_s": 0.06339370699998881
+     "prime_s": 0.049797712999975374
     }
    }
   },
@@ -56,37 +60,45 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 18.786164754999987,
-    "rss_mb": 257.609375,
+    "probe_s": 9.453761664000012,
+    "rss_mb": 307.640625,
     "stderr": "",
+    "stdout_tail": "would reformat website/public/2.x/retrofit/retrofit2/package-summary.html  +479 -257\nwould reformat website/public/2.x/retrofit/retrofit2/package-tree.html  +276 -167\nwould reformat website/public/2.x/retrofit/script.js  +22 -26\nwould reformat website/public/2.x/retrofit/serialized-form.html  +174 -145\nwould reformat website/public/2.x/retrofit/stylesheet.css  +513 -398\nwould reformat website/src/content.config.ts  +10 -8\nwould reformat website/src/content/docs/configuration.md  +28 -29\nwould reformat website/src/content/docs/contributing.md  +0 -1\nwould reformat website/src/content/docs/index.md  +3 -3\nwould reformat website/src/styles/theme.css  +1 -1\nfailed website/public/1.x/converter-jackson/index.html  Syntax error: unexpected end tag at 2778..2789 at 71:1\nfailed website/public/1.x/converter-protobuf/index.html  Syntax error: unexpected end tag at 2787..2798 at 71:1\nfailed website/public/1.x/converter-simplexml/index.html  Syntax error: unexpected end tag at 2780..2791 at 71:1\nfailed website/public/1.x/converter-wire/index.html  Syntax error: unexpected end tag at 2792..2803 at 71:1\nfailed website/public/1.x/retrofit-mock/index.html  Syntax error: unexpected end tag at 2452..2463 at 65:1\nfailed website/public/1.x/retrofit/index.html  Syntax error: unexpected end tag at 2439..2450 at 65:1\nfailed website/public/2.x/adapter-guava/index.html  Syntax error: unexpected end tag at 2717..2728 at 71:1\nfailed website/public/2.x/adapter-java8/index.html  Syntax error: unexpected end tag at 2717..2728 at 71:1\nfailed website/public/2.x/adapter-rxjava/index.html  Syntax error: unexpected end tag at 2720..2731 at 71:1\nfailed website/public/2.x/adapter-rxjava2/index.html  Syntax error: unexpected end tag at 2723..2734 at 71:1\nfailed website/public/2.x/adapter-rxjava3/index.html  Syntax error: unexpected end tag at 2723..2734 at 71:1\nfailed website/public/2.x/adapter-scala/index.html  Syntax error: unexpected end tag at 2717..2728 at 71:1\nfailed website/public/2.x/converter-gson/index.html  Syntax error: unexpected end tag at 2718..2729 at 71:1\nfailed website/public/2.x/converter-guava/index.html  Syntax error: unexpected end tag at 2719..2730 at 71:1\nfailed website/public/2.x/converter-jackson/index.html  Syntax error: unexpected end tag at 2727..2738 at 71:1\nfailed website/public/2.x/converter-java8/index.html  Syntax error: unexpected end tag at 2719..2730 at 71:1\nfailed website/public/2.x/converter-jaxb/index.html  Syntax error: unexpected end tag at 2718..2729 at 71:1\nfailed website/public/2.x/converter-jaxb3/index.html  Syntax error: unexpected end tag at 2721..2732 at 71:1\nfailed website/public/2.x/converter-kotlinx-serialization/kotlinx-serialization/retrofit2.converter.kotlinx.serialization/as-converter-factory.html  Syntax error: void elements do not have end tags at 6629..6635 at 110:43\nfailed website/public/2.x/converter-kotlinx-serialization/kotlinx-serialization/retrofit2.converter.kotlinx.serialization/index.html  Syntax error: void elements do not have end tags at 7518..7524 at 121:80\nfailed website/public/2.x/converter-kotlinx-serialization/navigation.html  Syntax error: void elements do not have end tags at 969..975 at 4:326\nfailed website/public/2.x/converter-moshi/index.html  Syntax error: unexpected end tag at 2721..2732 at 71:1\nfailed website/public/2.x/converter-protobuf/index.html  Syntax error: unexpected end tag at 2730..2741 at 71:1\nfailed website/public/2.x/converter-scalars/index.html  Syntax error: unexpected end tag at 2727..2738 at 71:1\nfailed website/public/2.x/converter-simplexml/index.html  Syntax error: unexpected end tag at 2733..2744 at 71:1\nfailed website/public/2.x/converter-wire/index.html  Syntax error: unexpected end tag at 2718..2729 at 71:1\nfailed website/public/2.x/retrofit-mock/index.html  Syntax error: unexpected end tag at 2707..2718 at 71:1\nfailed website/public/2.x/retrofit/index.html  Syntax error: unexpected end tag at 2381..2392 at 65:1\n\u2717 651 files need formatting, 28 files could not be formatted\nScanned 968 files in 9.42s",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 17.672723297999994,
-     "rss_mb": 263.44921875,
+     "probe_s": 4.42619065100007,
+     "rss_mb": 291.12890625,
      "stderr": "",
+     "stdout_tail": "would reformat website/public/2.x/retrofit/retrofit2/package-summary.html  +479 -257\nwould reformat website/public/2.x/retrofit/retrofit2/package-tree.html  +276 -167\nwould reformat website/public/2.x/retrofit/script.js  +22 -26\nwould reformat website/public/2.x/retrofit/serialized-form.html  +174 -145\nwould reformat website/public/2.x/retrofit/stylesheet.css  +513 -398\nwould reformat website/src/content.config.ts  +10 -8\nwould reformat website/src/content/docs/configuration.md  +28 -29\nwould reformat website/src/content/docs/contributing.md  +0 -1\nwould reformat website/src/content/docs/index.md  +3 -3\nwould reformat website/src/styles/theme.css  +1 -1\nfailed website/public/1.x/converter-jackson/index.html  Syntax error: unexpected end tag at 2778..2789 at 71:1\nfailed website/public/1.x/converter-protobuf/index.html  Syntax error: unexpected end tag at 2787..2798 at 71:1\nfailed website/public/1.x/converter-simplexml/index.html  Syntax error: unexpected end tag at 2780..2791 at 71:1\nfailed website/public/1.x/converter-wire/index.html  Syntax error: unexpected end tag at 2792..2803 at 71:1\nfailed website/public/1.x/retrofit-mock/index.html  Syntax error: unexpected end tag at 2452..2463 at 65:1\nfailed website/public/1.x/retrofit/index.html  Syntax error: unexpected end tag at 2439..2450 at 65:1\nfailed website/public/2.x/adapter-guava/index.html  Syntax error: unexpected end tag at 2717..2728 at 71:1\nfailed website/public/2.x/adapter-java8/index.html  Syntax error: unexpected end tag at 2717..2728 at 71:1\nfailed website/public/2.x/adapter-rxjava/index.html  Syntax error: unexpected end tag at 2720..2731 at 71:1\nfailed website/public/2.x/adapter-rxjava2/index.html  Syntax error: unexpected end tag at 2723..2734 at 71:1\nfailed website/public/2.x/adapter-rxjava3/index.html  Syntax error: unexpected end tag at 2723..2734 at 71:1\nfailed website/public/2.x/adapter-scala/index.html  Syntax error: unexpected end tag at 2717..2728 at 71:1\nfailed website/public/2.x/converter-gson/index.html  Syntax error: unexpected end tag at 2718..2729 at 71:1\nfailed website/public/2.x/converter-guava/index.html  Syntax error: unexpected end tag at 2719..2730 at 71:1\nfailed website/public/2.x/converter-jackson/index.html  Syntax error: unexpected end tag at 2727..2738 at 71:1\nfailed website/public/2.x/converter-java8/index.html  Syntax error: unexpected end tag at 2719..2730 at 71:1\nfailed website/public/2.x/converter-jaxb/index.html  Syntax error: unexpected end tag at 2718..2729 at 71:1\nfailed website/public/2.x/converter-jaxb3/index.html  Syntax error: unexpected end tag at 2721..2732 at 71:1\nfailed website/public/2.x/converter-kotlinx-serialization/kotlinx-serialization/retrofit2.converter.kotlinx.serialization/as-converter-factory.html  Syntax error: void elements do not have end tags at 6629..6635 at 110:43\nfailed website/public/2.x/converter-kotlinx-serialization/kotlinx-serialization/retrofit2.converter.kotlinx.serialization/index.html  Syntax error: void elements do not have end tags at 7518..7524 at 121:80\nfailed website/public/2.x/converter-kotlinx-serialization/navigation.html  Syntax error: void elements do not have end tags at 969..975 at 4:326\nfailed website/public/2.x/converter-moshi/index.html  Syntax error: unexpected end tag at 2721..2732 at 71:1\nfailed website/public/2.x/converter-protobuf/index.html  Syntax error: unexpected end tag at 2730..2741 at 71:1\nfailed website/public/2.x/converter-scalars/index.html  Syntax error: unexpected end tag at 2727..2738 at 71:1\nfailed website/public/2.x/converter-simplexml/index.html  Syntax error: unexpected end tag at 2733..2744 at 71:1\nfailed website/public/2.x/converter-wire/index.html  Syntax error: unexpected end tag at 2718..2729 at 71:1\nfailed website/public/2.x/retrofit-mock/index.html  Syntax error: unexpected end tag at 2707..2718 at 71:1\nfailed website/public/2.x/retrofit/index.html  Syntax error: unexpected end tag at 2381..2392 at 65:1\n\u2717 651 files need formatting, 28 files could not be formatted\nScanned 968 files in 4.40s",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 17.46190101900001
+     "prime_s": 4.602682686000094
     }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 8.888928467,
-    "rss_mb": 382.09765625,
+    "probe_s": 7.659413474999951,
+    "rss_mb": 389.48046875,
     "stderr": "[39m] website/public/2.x/retrofit/stylesheet.css\n[\u001b[33mwarn\u001b[39m] website/README.md\n[\u001b[33mwarn\u001b[39m] website/src/content.config.ts\n[\u001b[33mwarn\u001b[39m] website/src/content/docs/configuration.md\n[\u001b[33mwarn\u001b[39m] website/src/content/docs/contributing.md\n[\u001b[33mwarn\u001b[39m] website/src/content/docs/download.mdx\n[\u001b[33mwarn\u001b[39m] website/src/content/docs/index.md\n[\u001b[33mwarn\u001b[39m] website/src/styles/theme.css\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 28 files.",
+    "stderr_tail": "[warn] website/public/2.x/retrofit/retrofit2/http/HeaderMap.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Headers.html\n[warn] website/public/2.x/retrofit/retrofit2/http/HTTP.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Multipart.html\n[warn] website/public/2.x/retrofit/retrofit2/http/OPTIONS.html\n[warn] website/public/2.x/retrofit/retrofit2/http/package-frame.html\n[warn] website/public/2.x/retrofit/retrofit2/http/package-summary.html\n[warn] website/public/2.x/retrofit/retrofit2/http/package-tree.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Part.html\n[warn] website/public/2.x/retrofit/retrofit2/http/PartMap.html\n[warn] website/public/2.x/retrofit/retrofit2/http/PATCH.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Path.html\n[warn] website/public/2.x/retrofit/retrofit2/http/POST.html\n[warn] website/public/2.x/retrofit/retrofit2/http/PUT.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Query.html\n[warn] website/public/2.x/retrofit/retrofit2/http/QueryMap.html\n[warn] website/public/2.x/retrofit/retrofit2/http/QueryName.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Streaming.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Tag.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Url.html\n[warn] website/public/2.x/retrofit/retrofit2/HttpException.html\n[warn] website/public/2.x/retrofit/retrofit2/Invocation.html\n[warn] website/public/2.x/retrofit/retrofit2/OptionalConverterFactory.html\n[warn] website/public/2.x/retrofit/retrofit2/package-frame.html\n[warn] website/public/2.x/retrofit/retrofit2/package-summary.html\n[warn] website/public/2.x/retrofit/retrofit2/package-tree.html\n[warn] website/public/2.x/retrofit/retrofit2/Response.html\n[warn] website/public/2.x/retrofit/retrofit2/Retrofit.Builder.html\n[warn] website/public/2.x/retrofit/retrofit2/Retrofit.html\n[warn] website/public/2.x/retrofit/retrofit2/SkipCallbackExecutor.html\n[warn] website/public/2.x/retrofit/script.js\n[warn] website/public/2.x/retrofit/serialized-form.html\n[warn] website/public/2.x/retrofit/stylesheet.css\n[warn] website/README.md\n[warn] website/src/content.config.ts\n[warn] website/src/content/docs/configuration.md\n[warn] website/src/content/docs/contributing.md\n[warn] website/src/content/docs/download.mdx\n[warn] website/src/content/docs/index.md\n[warn] website/src/styles/theme.css",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.33530777799998646,
-    "rss_mb": 95.046875,
-    "stderr": "low: #c6decf;\n    18 18 \u2502   \t--sl-color-accent: #007b4e;\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 85.\nChecked 108 files in 249ms. No fixes applied.\nFound 105 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.28680393550000005,
-    "mean_s": 0.28355430940000004,
-    "stddev_s": 0.007300371374111732,
+    "probe_s": 0.2436918789999254,
+    "rss_mb": 94.7890625,
+    "stderr": "  4 \u2502 + \u2192 \"exclude\":\u00b7[\"dist\"]\n    5 5 \u2502   }\n    6 6 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 85.\nChecked 108 files in 187ms. No fixes applied.\nFound 105 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "       34 \u2502 + -\u00b7Multipart\u00b7request\u00b7body\u00b7and\u00b7file\u00b7upload\n    35 35 \u2502   \n  \n\nwebsite/src/styles/theme.css format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    14 14 \u2502   }\n    15 15 \u2502   /* Light mode colors. */\n    16    \u2502 - :root[data-theme='light']\u00b7{\n       16 \u2502 + :root[data-theme=\"light\"]\u00b7{\n    17 17 \u2502   \t--sl-color-accent-low: #c6decf;\n    18 18 \u2502   \t--sl-color-accent: #007b4e;\n  \n\nwebsite/tsconfig.json format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    1 1 \u2502   {\n    2   \u2502 - \u00b7\u00b7\"extends\":\u00b7\"astro/tsconfigs/strict\",\n    3   \u2502 - \u00b7\u00b7\"include\":\u00b7[\".astro/types.d.ts\",\u00b7\"**/*\"],\n    4   \u2502 - \u00b7\u00b7\"exclude\":\u00b7[\"dist\"]\n      2 \u2502 + \u2192 \"extends\":\u00b7\"astro/tsconfigs/strict\",\n      3 \u2502 + \u2192 \"include\":\u00b7[\".astro/types.d.ts\",\u00b7\"**/*\"],\n      4 \u2502 + \u2192 \"exclude\":\u00b7[\"dist\"]\n    5 5 \u2502   }\n    6 6 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 85.\nChecked 108 files in 187ms. No fixes applied.\nFound 105 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.2390883145,
+    "mean_s": 0.2393859789,
+    "stddev_s": 0.0016728652561941964,
     "runs": 10
    }
   },
@@ -94,46 +106,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 9.862871369000004,
-    "rss_mb": 601.671875,
+    "probe_s": 8.437490123000089,
+    "rss_mb": 648.3125,
     "stderr": "",
-    "median_s": 8.707303305,
-    "mean_s": 8.669433538,
-    "stddev_s": 0.12266119826651593,
+    "stdout_tail": "::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=322224,endColumn=322278,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:322224: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=322455,endColumn=322532,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:322455: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=322655,endColumn=322710,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:322655: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=322881,endColumn=323084,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:322881: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=323992,endColumn=323994,title=eslint(no-func-assign)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:323992: 'Nu' is a function.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=324224,endColumn=324226,title=eslint(no-func-assign)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:324224: 'Fu' is a function.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=324344,endColumn=324386,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:324344: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=324478,endColumn=324591,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:324478: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=325108,endColumn=325110,title=eslint(no-func-assign)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:325108: 'Hu' is a function.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=325158,endColumn=325160,title=eslint(no-func-assign)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:325158: 'Wu' is a function.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=325300,endColumn=325302,title=eslint(no-func-assign)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:325300: 'Gu' is a function.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=325919,endColumn=326021,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:325919: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=326050,endColumn=326062,title=unicorn(no-new-array)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:326050: Do not use `new Array(singleArgument)`.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=326361,endColumn=326430,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:326361: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=326652,endColumn=326736,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:326652: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=326775,endColumn=326883,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:326775: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=327231,endColumn=327386,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:327231: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=327547,endColumn=327584,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:327547: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=327631,endColumn=327732,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:327631: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=327780,endColumn=327833,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:327780: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=327884,endColumn=328135,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:327884: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=328560,endColumn=328628,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:328560: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=329280,endColumn=329282,title=eslint(no-func-assign)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:329280: 'Qu' is a function.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=329400,endColumn=329442,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:329400: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=329478,endColumn=329745,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:329478: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=330116,endColumn=330231,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:330116: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=330129,endColumn=330216,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:330129: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=330522,endColumn=330954,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:330522: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=330782,endColumn=330824,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:330782: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=331252,endColumn=331307,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:331252: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=331853,endColumn=331908,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:331853: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=332153,endColumn=332188,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:332153: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=332202,endColumn=332215,title=eslint(no-unsafe-finally)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:332202: Unsafe `finally` block.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=332345,endColumn=332447,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:332345: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=333379,endColumn=333430,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:333379: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=333584,endColumn=333639,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:333584: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=333798,endColumn=333917,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:333798: Expected expression to be used\n\nFound 1854 warnings and 0 errors.\nFinished in 78ms on 34 files with 96 rules using 4 threads.",
+    "stderr_tail": "",
+    "median_s": 7.285050066,
+    "mean_s": 7.342159248333334,
+    "stddev_s": 0.11821837501812586,
     "runs": 3,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 8.473685612999986,
-     "rss_mb": 608.3984375,
+     "probe_s": 7.466838024000026,
+     "rss_mb": 644.37890625,
      "stderr": "",
-     "median_s": 8.961218374,
-     "mean_s": 8.938075041666666,
-     "stddev_s": 0.058054961999470765,
+     "stdout_tail": "::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=322224,endColumn=322278,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:322224: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=322455,endColumn=322532,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:322455: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=322655,endColumn=322710,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:322655: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=322881,endColumn=323084,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:322881: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=323992,endColumn=323994,title=eslint(no-func-assign)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:323992: 'Nu' is a function.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=324224,endColumn=324226,title=eslint(no-func-assign)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:324224: 'Fu' is a function.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=324344,endColumn=324386,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:324344: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=324478,endColumn=324591,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:324478: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=325108,endColumn=325110,title=eslint(no-func-assign)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:325108: 'Hu' is a function.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=325158,endColumn=325160,title=eslint(no-func-assign)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:325158: 'Wu' is a function.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=325300,endColumn=325302,title=eslint(no-func-assign)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:325300: 'Gu' is a function.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=325919,endColumn=326021,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:325919: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=326050,endColumn=326062,title=unicorn(no-new-array)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:326050: Do not use `new Array(singleArgument)`.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=326361,endColumn=326430,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:326361: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=326652,endColumn=326736,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:326652: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=326775,endColumn=326883,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:326775: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=327231,endColumn=327386,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:327231: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=327547,endColumn=327584,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:327547: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=327631,endColumn=327732,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:327631: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=327780,endColumn=327833,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:327780: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=327884,endColumn=328135,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:327884: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=328560,endColumn=328628,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:328560: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=329280,endColumn=329282,title=eslint(no-func-assign)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:329280: 'Qu' is a function.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=329400,endColumn=329442,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:329400: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=329478,endColumn=329745,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:329478: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=330116,endColumn=330231,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:330116: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=330129,endColumn=330216,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:330129: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=330522,endColumn=330954,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:330522: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=330782,endColumn=330824,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:330782: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=331252,endColumn=331307,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:331252: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=331853,endColumn=331908,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:331853: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=332153,endColumn=332188,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:332153: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=332202,endColumn=332215,title=eslint(no-unsafe-finally)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:332202: Unsafe `finally` block.\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=332345,endColumn=332447,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:332345: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=333379,endColumn=333430,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:333379: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=333584,endColumn=333639,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:333584: Expected expression to be used\n::warning file=website/public/2.x/converter-kotlinx-serialization/scripts/main.js,line=52,endLine=52,col=333798,endColumn=333917,title=eslint(no-unused-expressions)::website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:333798: Expected expression to be used\n\nFound 1854 warnings and 0 errors.\nFinished in 79ms on 34 files with 96 rules using 4 threads.",
+     "stderr_tail": "",
+     "median_s": 7.420249396,
+     "mean_s": 7.438519419666666,
+     "stddev_s": 0.07769646087216493,
      "runs": 3,
-     "prime_s": 8.868281959
+     "prime_s": 7.47229468799992
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 3.280235205999986,
-    "rss_mb": 685.1328125,
+    "probe_s": 2.6576538840000694,
+    "rss_mb": 686.71484375,
     "stderr": "",
-    "median_s": 2.999053301,
-    "mean_s": 2.99016284,
-    "stddev_s": 0.01660864862556531,
+    "stdout_tail": "  23:34  error  'tabs' is not defined             no-undef\n  26:31  error  'tableTab' is not defined         no-undef\n  27:82  error  'tabs' is not defined             no-undef\n\n$RASP_EVAL_CACHE/repos/square__retrofit/website/public/2.x/retrofit-mock/script.js\n   1:10  error  'show' is defined but never used  @typescript-eslint/no-unused-vars\n   3:5   error  'count' is not defined            no-undef\n   4:21  error  'methods' is not defined          no-undef\n   5:19  error  'document' is not defined         no-undef\n   6:14  error  'methods' is not defined          no-undef\n   8:30  error  'count' is not defined            no-undef\n   8:45  error  'rowColor' is not defined         no-undef\n   8:56  error  'altColor' is not defined         no-undef\n  18:23  error  'tabs' is not defined             no-undef\n  19:21  error  'document' is not defined         no-undef\n  19:45  error  'tabs' is not defined             no-undef\n  22:31  error  'activeTableTab' is not defined   no-undef\n  23:34  error  'tabs' is not defined             no-undef\n  26:31  error  'tableTab' is not defined         no-undef\n  27:82  error  'tabs' is not defined             no-undef\n\n$RASP_EVAL_CACHE/repos/square__retrofit/website/public/2.x/retrofit/script.js\n   1:10  error  'show' is defined but never used  @typescript-eslint/no-unused-vars\n   3:5   error  'count' is not defined            no-undef\n   4:21  error  'methods' is not defined          no-undef\n   5:19  error  'document' is not defined         no-undef\n   6:14  error  'methods' is not defined          no-undef\n   8:30  error  'count' is not defined            no-undef\n   8:45  error  'rowColor' is not defined         no-undef\n   8:56  error  'altColor' is not defined         no-undef\n  18:23  error  'tabs' is not defined             no-undef\n  19:21  error  'document' is not defined         no-undef\n  19:45  error  'tabs' is not defined             no-undef\n  22:31  error  'activeTableTab' is not defined   no-undef\n  23:34  error  'tabs' is not defined             no-undef\n  26:31  error  'tableTab' is not defined         no-undef\n  27:82  error  'tabs' is not defined             no-undef\n\n\u2716 2746 problems (2746 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 2.480078321,
+    "mean_s": 2.4744196472000004,
+    "stddev_s": 0.016578412285950705,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.12417123300002686,
-    "rss_mb": 135.84765625,
+    "probe_s": 0.1041172220000135,
+    "rss_mb": 136.83984375,
     "stderr": "",
-    "median_s": 0.10661248050000001,
-    "mean_s": 0.1071661401,
-    "stddev_s": 0.005699387999561306,
+    "median_s": 0.10611394600000001,
+    "mean_s": 0.1055197971,
+    "stddev_s": 0.004113950298004651,
     "runs": 10
    }
   },
@@ -141,59 +159,65 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.20419752000003655,
-    "rss_mb": 39.26171875,
+    "probe_s": 0.17587864600000103,
+    "rss_mb": 29.28515625,
     "stderr": "",
-    "median_s": 0.19003667950000003,
-    "mean_s": 0.19087414110000003,
-    "stddev_s": 0.007640266306300228,
+    "stdout_tail": "         \u2502                                 ^^^^^^^^^\n    155:91  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  if (element.hasAttribute(\"data-togglable\")) return element.getAttribute(\"data-togglable\");\n         \u2502                                                                                ^^^^^^^^^\n    162:68  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  document.querySelectorAll('div[tabs-section] > button[data-togglable]')\n         \u2502                                                             ^^^^^^^^^\n    164:40  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  if(node.getAttribute(\"data-togglable\").split(\",\").includes(target)) {\n         \u2502                             ^^^^^^^^^\n    282:45  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  } else if (child.getAttribute('data-togglable') === index) {\n         \u2502                                      ^^^^^^^^^\n\nwebsite/public/2.x/converter-kotlinx-serialization/scripts/prism.js\n     3:166  error  `uage` should be `usage` (fixable)  typos\n         \u2502  var _self=\"undefined\"!=typeof window?window:\"undefined\"!=typeof WorkerGlobalScope&&self instanceof W\n\nwebsite/public/2.x/converter-kotlinx-serialization/ui-kit/ui-kit.min.css\n   1:14134  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  .button{align-items:center;background-color:transparent;border:none;border-radius:4px;border-radius:\n\nwebsite/public/2.x/converter-kotlinx-serialization/ui-kit/ui-kit.min.js\n    1:6216  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n    1:6500  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n    1:6535  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n    1:6867  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n    1:6928  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n    1:7431  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n    1:7582  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n\n\u2717 334 errors and 0 warnings in 16 files \u00b7 72 fixable with --fix\nChecked 1,110 files in 168ms",
+    "stderr_tail": "",
+    "median_s": 0.18627337500000002,
+    "mean_s": 0.18519253360000001,
+    "stddev_s": 0.007660145011623293,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.04181199900000365,
-     "rss_mb": 37.4453125,
+     "probe_s": 0.032715766000023905,
+     "rss_mb": 23.1640625,
      "stderr": "",
-     "median_s": 0.037495945,
-     "mean_s": 0.0375041904,
-     "stddev_s": 0.0004472984837496222,
+     "stdout_tail": "         \u2502                                 ^^^^^^^^^\n    155:91  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  if (element.hasAttribute(\"data-togglable\")) return element.getAttribute(\"data-togglable\");\n         \u2502                                                                                ^^^^^^^^^\n    162:68  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  document.querySelectorAll('div[tabs-section] > button[data-togglable]')\n         \u2502                                                             ^^^^^^^^^\n    164:40  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  if(node.getAttribute(\"data-togglable\").split(\",\").includes(target)) {\n         \u2502                             ^^^^^^^^^\n    282:45  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  } else if (child.getAttribute('data-togglable') === index) {\n         \u2502                                      ^^^^^^^^^\n\nwebsite/public/2.x/converter-kotlinx-serialization/scripts/prism.js\n     3:166  error  `uage` should be `usage` (fixable)  typos\n         \u2502  var _self=\"undefined\"!=typeof window?window:\"undefined\"!=typeof WorkerGlobalScope&&self instanceof W\n\nwebsite/public/2.x/converter-kotlinx-serialization/ui-kit/ui-kit.min.css\n   1:14134  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  .button{align-items:center;background-color:transparent;border:none;border-radius:4px;border-radius:\n\nwebsite/public/2.x/converter-kotlinx-serialization/ui-kit/ui-kit.min.js\n    1:6216  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n    1:6500  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n    1:6535  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n    1:6867  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n    1:6928  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n    1:7431  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n    1:7582  error  `togglable` should be `toggleable` (fixable)  typos\n         \u2502  (()=>{\"use strict\";function t(e,n){return!(!e||!e.classList.contains(n))||!!e.parentElement&&t(e.par\n\n\u2717 334 errors and 0 warnings in 16 files \u00b7 72 fixable with --fix\nChecked 1,110 files in 24ms",
+     "stderr_tail": "",
+     "median_s": 0.026995401000000002,
+     "mean_s": 0.027016594400000003,
+     "stddev_s": 0.00032616999379028706,
      "runs": 10,
-     "prime_s": 0.21339963899998793
+     "prime_s": 0.20178884899996774
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.5986636619999786,
-    "rss_mb": 20.74609375,
+    "probe_s": 0.3493474910000032,
+    "rss_mb": 20.75,
     "stderr": "",
-    "median_s": 0.596370971,
-    "mean_s": 0.5984195506000001,
-    "stddev_s": 0.005021008163648288,
-    "runs": 5
+    "stdout_tail": "error: `ba` should be `by`, `be`\n   \u256d\u25b8 ./website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:236821\n   \u2502\n52 \u2502 \u2026otype\",{writable:!1}),n&&Ea(e,n)}(t,e),function(e,n,t){return n&&ba(e.prototype,n),t&&ba(e,t),Object.defineProperty(e,\"prototype\",{wr\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `ba` should be `by`, `be`\n   \u256d\u25b8 ./website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:236842\n   \u2502\n52 \u2502 \u2026,n&&Ea(e,n)}(t,e),function(e,n,t){return n&&ba(e.prototype,n),t&&ba(e,t),Object.defineProperty(e,\"prototype\",{writable:!1}),e}(t,[{ke\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `Ba` should be `By`, `Be`\n   \u256d\u25b8 ./website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:242767\n   \u2502\n52 \u2502 \u2026led to copy to clipboard\",\"unverified\":\"Unverified\"}');var Oa=ka,Ba=new Set;var Ta,Pa=n.createContext({messages:Oa,translate:function\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `Ba` should be `By`, `Be`\n   \u256d\u25b8 ./website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:242873\n   \u2502\n52 \u2502 \u2026sages:Oa,translate:function(e){var n;return e in Oa||function(e){Ba.has(e)||(Ba.add(e),console.warn('Missing localisation for key \"'.\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `Ba` should be `By`, `Be`\n   \u256d\u25b8 ./website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:242885\n   \u2502\n52 \u2502 \u2026nslate:function(e){var n;return e in Oa||function(e){Ba.has(e)||(Ba.add(e),console.warn('Missing localisation for key \"'.concat(e,'\"'\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `Ue` should be `Use`, `Due`\n   \u256d\u25b8 ./website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:285402\n   \u2502\n52 \u2502 \u2026e.filter)||void 0===n?void 0:n.focus()})),qc(e,\"handleRemoveTag\",Ue((function(n){return function(t){return e.removeTag(n,t)}}))),qc(e\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `Ue` should be `Use`, `Due`\n   \u256d\u25b8 ./website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:285488\n   \u2502\n52 \u2502 \u2026n function(t){return e.removeTag(n,t)}}))),qc(e,\"handleTagClick\",Ue((function(n){return function(){Array.isArray(e.props.selected)&&e\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `Ue` should be `Use`, `Due`\n   \u256d\u25b8 ./website/public/2.x/converter-kotlinx-serialization/scripts/main.js:52:298406\n   \u2502\n52 \u2502 \u2026T_WITHOUT_CONTROLS=\"INPUT_WITHOUT_CONTROLS\"}(Jc||(Jc={}));var gu=Ue((function(e){return{paddingRight:5+20*e}})),hu=function(e){return\u2026\n   \u2570\u2574                                                                  \u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.34288706050000006,
+    "mean_s": 0.3492761985,
+    "stddev_s": 0.018315806615243447,
+    "runs": 10
    }
   },
   "grep": {
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.019877821000022777,
-    "rss_mb": 25.82421875,
+    "probe_s": 0.012099528000021564,
+    "rss_mb": 12.10546875,
     "stderr": "",
-    "median_s": 0.014947876,
-    "mean_s": 0.0152764118,
-    "stddev_s": 0.000670759465842977,
+    "median_s": 0.008167709,
+    "mean_s": 0.0078411275,
+    "stddev_s": 0.000599015867444307,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.014766152999982296,
-    "rss_mb": 6.5703125,
+    "probe_s": 0.01158813300003203,
+    "rss_mb": 6.6953125,
     "stderr": "",
-    "median_s": 0.0104154455,
-    "mean_s": 0.010234321600000002,
-    "stddev_s": 0.00044125324399064373,
+    "median_s": 0.006885805500000001,
+    "mean_s": 0.007149278600000001,
+    "stddev_s": 0.0005240598626824148,
     "runs": 10
    }
   },
@@ -201,23 +225,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.018056147999971017,
-    "rss_mb": 27.82421875,
+    "probe_s": 0.009566624000058255,
+    "rss_mb": 13.35546875,
     "stderr": "",
-    "median_s": 0.012779422,
-    "mean_s": 0.0129908842,
-    "stddev_s": 0.00044054334023082637,
+    "median_s": 0.0058174335,
+    "mean_s": 0.0060656471,
+    "stddev_s": 0.000570929713947046,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.010934450999968703,
-    "rss_mb": 5.6953125,
+    "probe_s": 0.008813963000079639,
+    "rss_mb": 5.8203125,
     "stderr": "",
-    "median_s": 0.0076295815000000005,
-    "mean_s": 0.007787633300000001,
-    "stddev_s": 0.0005439376454692926,
+    "median_s": 0.0055322645,
+    "mean_s": 0.0057670282000000005,
+    "stddev_s": 0.00045867863915401337,
     "runs": 10
    }
   },
@@ -225,26 +249,143 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.03152320399999553,
-    "rss_mb": 31.44921875,
+    "probe_s": 0.025171278000016173,
+    "rss_mb": 17.91015625,
     "stderr": "",
-    "median_s": 0.0272859165,
-    "mean_s": 0.0273854941,
-    "stddev_s": 0.0004935996289291447,
+    "median_s": 0.020653126,
+    "mean_s": 0.0208189802,
+    "stddev_s": 0.0005624962128360018,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.0480727049999814,
-    "rss_mb": 8.625,
+    "probe_s": 0.04186187599998448,
+    "rss_mb": 8.7109375,
     "stderr": "",
-    "median_s": 0.044243144,
-    "mean_s": 0.04426009239999999,
-    "stddev_s": 0.0004640362230866133,
+    "median_s": 0.0384347675,
+    "mean_s": 0.038454590200000006,
+    "stddev_s": 0.0002437944243436819,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.20367794600008438,
+    "rss_mb": 68.15625,
+    "stderr": "",
+    "stdout_tail": "would reformat website/public/2.x/retrofit/retrofit2/package-summary.html  +479 -257\nwould reformat website/public/2.x/retrofit/retrofit2/package-tree.html  +276 -167\nwould reformat website/public/2.x/retrofit/script.js  +22 -26\nwould reformat website/public/2.x/retrofit/serialized-form.html  +174 -145\nwould reformat website/public/2.x/retrofit/stylesheet.css  +513 -398\nwould reformat website/src/content.config.ts  +10 -8\nwould reformat website/src/content/docs/configuration.md  +28 -29\nwould reformat website/src/content/docs/contributing.md  +0 -1\nwould reformat website/src/content/docs/index.md  +3 -3\nwould reformat website/src/styles/theme.css  +1 -1\nfailed website/public/1.x/converter-jackson/index.html  Syntax error: unexpected end tag at 2778..2789 at 71:1\nfailed website/public/1.x/converter-protobuf/index.html  Syntax error: unexpected end tag at 2787..2798 at 71:1\nfailed website/public/1.x/converter-simplexml/index.html  Syntax error: unexpected end tag at 2780..2791 at 71:1\nfailed website/public/1.x/converter-wire/index.html  Syntax error: unexpected end tag at 2792..2803 at 71:1\nfailed website/public/1.x/retrofit-mock/index.html  Syntax error: unexpected end tag at 2452..2463 at 65:1\nfailed website/public/1.x/retrofit/index.html  Syntax error: unexpected end tag at 2439..2450 at 65:1\nfailed website/public/2.x/adapter-guava/index.html  Syntax error: unexpected end tag at 2717..2728 at 71:1\nfailed website/public/2.x/adapter-java8/index.html  Syntax error: unexpected end tag at 2717..2728 at 71:1\nfailed website/public/2.x/adapter-rxjava/index.html  Syntax error: unexpected end tag at 2720..2731 at 71:1\nfailed website/public/2.x/adapter-rxjava2/index.html  Syntax error: unexpected end tag at 2723..2734 at 71:1\nfailed website/public/2.x/adapter-rxjava3/index.html  Syntax error: unexpected end tag at 2723..2734 at 71:1\nfailed website/public/2.x/adapter-scala/index.html  Syntax error: unexpected end tag at 2717..2728 at 71:1\nfailed website/public/2.x/converter-gson/index.html  Syntax error: unexpected end tag at 2718..2729 at 71:1\nfailed website/public/2.x/converter-guava/index.html  Syntax error: unexpected end tag at 2719..2730 at 71:1\nfailed website/public/2.x/converter-jackson/index.html  Syntax error: unexpected end tag at 2727..2738 at 71:1\nfailed website/public/2.x/converter-java8/index.html  Syntax error: unexpected end tag at 2719..2730 at 71:1\nfailed website/public/2.x/converter-jaxb/index.html  Syntax error: unexpected end tag at 2718..2729 at 71:1\nfailed website/public/2.x/converter-jaxb3/index.html  Syntax error: unexpected end tag at 2721..2732 at 71:1\nfailed website/public/2.x/converter-kotlinx-serialization/kotlinx-serialization/retrofit2.converter.kotlinx.serialization/as-converter-factory.html  Syntax error: void elements do not have end tags at 6629..6635 at 110:43\nfailed website/public/2.x/converter-kotlinx-serialization/kotlinx-serialization/retrofit2.converter.kotlinx.serialization/index.html  Syntax error: void elements do not have end tags at 7518..7524 at 121:80\nfailed website/public/2.x/converter-kotlinx-serialization/navigation.html  Syntax error: void elements do not have end tags at 969..975 at 4:326\nfailed website/public/2.x/converter-moshi/index.html  Syntax error: unexpected end tag at 2721..2732 at 71:1\nfailed website/public/2.x/converter-protobuf/index.html  Syntax error: unexpected end tag at 2730..2741 at 71:1\nfailed website/public/2.x/converter-scalars/index.html  Syntax error: unexpected end tag at 2727..2738 at 71:1\nfailed website/public/2.x/converter-simplexml/index.html  Syntax error: unexpected end tag at 2733..2744 at 71:1\nfailed website/public/2.x/converter-wire/index.html  Syntax error: unexpected end tag at 2718..2729 at 71:1\nfailed website/public/2.x/retrofit-mock/index.html  Syntax error: unexpected end tag at 2707..2718 at 71:1\nfailed website/public/2.x/retrofit/index.html  Syntax error: unexpected end tag at 2381..2392 at 65:1\n\u2717 607 files need formatting, 28 files could not be formatted\nScanned 643 files in 176ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 7.800936998999987,
+    "rss_mb": 384.30859375,
+    "stderr": "it/serialized-form.html\n[\u001b[33mwarn\u001b[39m] website/public/2.x/retrofit/stylesheet.css\n[\u001b[33mwarn\u001b[39m] website/src/content.config.ts\n[\u001b[33mwarn\u001b[39m] website/src/content/docs/configuration.md\n[\u001b[33mwarn\u001b[39m] website/src/content/docs/contributing.md\n[\u001b[33mwarn\u001b[39m] website/src/content/docs/download.mdx\n[\u001b[33mwarn\u001b[39m] website/src/content/docs/index.md\n[\u001b[33mwarn\u001b[39m] website/src/styles/theme.css\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 28 files.",
+    "stderr_tail": "[warn] website/public/2.x/retrofit/retrofit2/http/Body.html\n[warn] website/public/2.x/retrofit/retrofit2/http/DELETE.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Field.html\n[warn] website/public/2.x/retrofit/retrofit2/http/FieldMap.html\n[warn] website/public/2.x/retrofit/retrofit2/http/FormUrlEncoded.html\n[warn] website/public/2.x/retrofit/retrofit2/http/GET.html\n[warn] website/public/2.x/retrofit/retrofit2/http/HEAD.html\n[warn] website/public/2.x/retrofit/retrofit2/http/HTTP.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Header.html\n[warn] website/public/2.x/retrofit/retrofit2/http/HeaderMap.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Headers.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Multipart.html\n[warn] website/public/2.x/retrofit/retrofit2/http/OPTIONS.html\n[warn] website/public/2.x/retrofit/retrofit2/http/PATCH.html\n[warn] website/public/2.x/retrofit/retrofit2/http/POST.html\n[warn] website/public/2.x/retrofit/retrofit2/http/PUT.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Part.html\n[warn] website/public/2.x/retrofit/retrofit2/http/PartMap.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Path.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Query.html\n[warn] website/public/2.x/retrofit/retrofit2/http/QueryMap.html\n[warn] website/public/2.x/retrofit/retrofit2/http/QueryName.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Streaming.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Tag.html\n[warn] website/public/2.x/retrofit/retrofit2/http/Url.html\n[warn] website/public/2.x/retrofit/retrofit2/http/package-frame.html\n[warn] website/public/2.x/retrofit/retrofit2/http/package-summary.html\n[warn] website/public/2.x/retrofit/retrofit2/http/package-tree.html\n[warn] website/public/2.x/retrofit/retrofit2/package-frame.html\n[warn] website/public/2.x/retrofit/retrofit2/package-summary.html\n[warn] website/public/2.x/retrofit/retrofit2/package-tree.html\n[warn] website/public/2.x/retrofit/script.js\n[warn] website/public/2.x/retrofit/serialized-form.html\n[warn] website/public/2.x/retrofit/stylesheet.css\n[warn] website/src/content.config.ts\n[warn] website/src/content/docs/configuration.md\n[warn] website/src/content/docs/contributing.md\n[warn] website/src/content/docs/download.mdx\n[warn] website/src/content/docs/index.md\n[warn] website/src/styles/theme.css",
+    "median_s": null
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.0926161579999416,
+    "rss_mb": 64.16015625,
+    "stderr": "",
+    "stdout_tail": "would reformat website/public/2.x/converter-java8/script.js  +22 -26\nwould reformat website/public/2.x/converter-java8/stylesheet.css  +513 -398\nwould reformat website/public/2.x/converter-jaxb/script.js  +22 -26\nwould reformat website/public/2.x/converter-jaxb/stylesheet.css  +513 -398\nwould reformat website/public/2.x/converter-jaxb3/script.js  +22 -26\nwould reformat website/public/2.x/converter-jaxb3/stylesheet.css  +513 -398\nwould reformat website/public/2.x/converter-kotlinx-serialization/scripts/clipboard.js  +45 -42\nwould reformat website/public/2.x/converter-kotlinx-serialization/scripts/main.js  +40233 -47\nwould reformat website/public/2.x/converter-kotlinx-serialization/scripts/navigation-loader.js  +86 -71\nwould reformat website/public/2.x/converter-kotlinx-serialization/scripts/pages.json  +22 -1\nwould reformat website/public/2.x/converter-kotlinx-serialization/scripts/platform-content-handler.js  +323 -280\nwould reformat website/public/2.x/converter-kotlinx-serialization/scripts/prism.js  +1141 -11\nwould reformat website/public/2.x/converter-kotlinx-serialization/scripts/sourceset_dependencies.js  +2 -1\nwould reformat website/public/2.x/converter-kotlinx-serialization/scripts/symbol-parameters-wrapper_deferred.js  +54 -45\nwould reformat website/public/2.x/converter-kotlinx-serialization/styles/font-jb-sans-auto.css  +40 -24\nwould reformat website/public/2.x/converter-kotlinx-serialization/styles/logo-styles.css  +3 -3\nwould reformat website/public/2.x/converter-kotlinx-serialization/styles/main.css  +498 -175\nwould reformat website/public/2.x/converter-kotlinx-serialization/styles/prism.css  +1 -1\nwould reformat website/public/2.x/converter-kotlinx-serialization/styles/style.css  +529 -493\nwould reformat website/public/2.x/converter-moshi/script.js  +22 -26\nwould reformat website/public/2.x/converter-moshi/stylesheet.css  +513 -398\nwould reformat website/public/2.x/converter-protobuf/script.js  +22 -26\nwould reformat website/public/2.x/converter-protobuf/stylesheet.css  +513 -398\nwould reformat website/public/2.x/converter-scalars/script.js  +22 -26\nwould reformat website/public/2.x/converter-scalars/stylesheet.css  +513 -398\nwould reformat website/public/2.x/converter-simplexml/script.js  +22 -26\nwould reformat website/public/2.x/converter-simplexml/stylesheet.css  +513 -398\nwould reformat website/public/2.x/converter-wire/script.js  +22 -26\nwould reformat website/public/2.x/converter-wire/stylesheet.css  +513 -398\nwould reformat website/public/2.x/retrofit-mock/script.js  +22 -26\nwould reformat website/public/2.x/retrofit-mock/stylesheet.css  +513 -398\nwould reformat website/public/2.x/retrofit/script.js  +22 -26\nwould reformat website/public/2.x/retrofit/stylesheet.css  +513 -398\nwould reformat website/src/content.config.ts  +10 -8\nwould reformat website/src/content/docs/configuration.md  +28 -29\nwould reformat website/src/content/docs/contributing.md  +0 -1\nwould reformat website/src/content/docs/index.md  +3 -3\nwould reformat website/src/styles/theme.css  +1 -1\n\u2717 98 files need formatting\nScanned 106 files in 76ms",
+    "stderr_tail": "",
+    "median_s": 0.092358143,
+    "mean_s": 0.09252519990000001,
+    "stddev_s": 0.0011155732521758023,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.245410502000027,
+    "rss_mb": 95.0078125,
+    "stderr": "  4 \u2502 + \u2192 \"exclude\":\u00b7[\"dist\"]\n    5 5 \u2502   }\n    6 6 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 85.\nChecked 108 files in 192ms. No fixes applied.\nFound 105 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "        6 \u2502 + \u2192 \u2192 \"dev\":\u00b7\"astro\u00b7dev\",\n        7 \u2502 + \u2192 \u2192 \"build\":\u00b7\"astro\u00b7build\",\n        8 \u2502 + \u2192 \u2192 \"preview\":\u00b7\"astro\u00b7preview\",\n        9 \u2502 + \u2192 \u2192 \"astro\":\u00b7\"astro\"\n       10 \u2502 + \u2192 },\n       11 \u2502 + \u2192 \"dependencies\":\u00b7{\n       12 \u2502 + \u2192 \u2192 \"@astrojs/starlight\":\u00b7\"^0.37.0\",\n       13 \u2502 + \u2192 \u2192 \"astro\":\u00b7\"^5.6.1\",\n       14 \u2502 + \u2192 \u2192 \"sharp\":\u00b7\"^0.34.0\",\n       15 \u2502 + \u2192 \u2192 \"starlight-links-validator\":\u00b7\"^0.19.0\",\n       16 \u2502 + \u2192 \u2192 \"starlight-versions\":\u00b7\"^0.7.0\"\n       17 \u2502 + \u2192 }\n    18 18 \u2502   }\n    19 19 \u2502   \n  \n\nwebsite/tsconfig.json format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    1 1 \u2502   {\n    2   \u2502 - \u00b7\u00b7\"extends\":\u00b7\"astro/tsconfigs/strict\",\n    3   \u2502 - \u00b7\u00b7\"include\":\u00b7[\".astro/types.d.ts\",\u00b7\"**/*\"],\n    4   \u2502 - \u00b7\u00b7\"exclude\":\u00b7[\"dist\"]\n      2 \u2502 + \u2192 \"extends\":\u00b7\"astro/tsconfigs/strict\",\n      3 \u2502 + \u2192 \"include\":\u00b7[\".astro/types.d.ts\",\u00b7\"**/*\"],\n      4 \u2502 + \u2192 \"exclude\":\u00b7[\"dist\"]\n    5 5 \u2502   }\n    6 6 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 85.\nChecked 108 files in 192ms. No fixes applied.\nFound 105 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.23975548150000003,
+    "mean_s": 0.2399834466,
+    "stddev_s": 0.0014993234681946934,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09197017300004973,
+    "rss_mb": 54.29296875,
+    "stderr": "",
+    "median_s": 0.09034802550000001,
+    "mean_s": 0.0909845689,
+    "stddev_s": 0.0026558399863959507,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 2.4989658199999667,
+    "rss_mb": 679.59765625,
+    "stderr": "",
+    "stdout_tail": "  23:34  error  'tabs' is not defined             no-undef\n  26:31  error  'tableTab' is not defined         no-undef\n  27:82  error  'tabs' is not defined             no-undef\n\n$RASP_EVAL_CACHE/repos/square__retrofit/website/public/2.x/retrofit-mock/script.js\n   1:10  error  'show' is defined but never used  @typescript-eslint/no-unused-vars\n   3:5   error  'count' is not defined            no-undef\n   4:21  error  'methods' is not defined          no-undef\n   5:19  error  'document' is not defined         no-undef\n   6:14  error  'methods' is not defined          no-undef\n   8:30  error  'count' is not defined            no-undef\n   8:45  error  'rowColor' is not defined         no-undef\n   8:56  error  'altColor' is not defined         no-undef\n  18:23  error  'tabs' is not defined             no-undef\n  19:21  error  'document' is not defined         no-undef\n  19:45  error  'tabs' is not defined             no-undef\n  22:31  error  'activeTableTab' is not defined   no-undef\n  23:34  error  'tabs' is not defined             no-undef\n  26:31  error  'tableTab' is not defined         no-undef\n  27:82  error  'tabs' is not defined             no-undef\n\n$RASP_EVAL_CACHE/repos/square__retrofit/website/public/2.x/retrofit/script.js\n   1:10  error  'show' is defined but never used  @typescript-eslint/no-unused-vars\n   3:5   error  'count' is not defined            no-undef\n   4:21  error  'methods' is not defined          no-undef\n   5:19  error  'document' is not defined         no-undef\n   6:14  error  'methods' is not defined          no-undef\n   8:30  error  'count' is not defined            no-undef\n   8:45  error  'rowColor' is not defined         no-undef\n   8:56  error  'altColor' is not defined         no-undef\n  18:23  error  'tabs' is not defined             no-undef\n  19:21  error  'document' is not defined         no-undef\n  19:45  error  'tabs' is not defined             no-undef\n  22:31  error  'activeTableTab' is not defined   no-undef\n  23:34  error  'tabs' is not defined             no-undef\n  26:31  error  'tableTab' is not defined         no-undef\n  27:82  error  'tabs' is not defined             no-undef\n\n\u2716 2746 problems (2746 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 2.463444373,
+    "mean_s": 2.4627267838,
+    "stddev_s": 0.01209049470759977,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10073434899993572,
+    "rss_mb": 55.10546875,
+    "stderr": "",
+    "median_s": 0.0906118685,
+    "mean_s": 0.09120010679999999,
+    "stddev_s": 0.0026227464432445123,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.10398095100003957,
+    "rss_mb": 135.6328125,
+    "stderr": "",
+    "median_s": 0.1072109865,
+    "mean_s": 0.10804099190000001,
+    "stddev_s": 0.004831735757414985,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 647,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 108,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 34,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 34,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

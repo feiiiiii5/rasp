@@ -32,24 +32,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.10049487600001328,
-    "rss_mb": 39.12890625,
+    "probe_s": 0.08050878899996405,
+    "rss_mb": 25.28515625,
     "stderr": "",
-    "median_s": 0.062698548,
-    "mean_s": 0.06467391289999999,
-    "stddev_s": 0.003579207246788671,
+    "stdout_tail": "         \u2502                              ^\n    425:65  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // \u2192 {}  (or { a: fn(undefined) } if fn returns a defined value \u2014 depends on optional)\n         \u2502                                                                  ^\n   432:116  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  | [#5661](https://github.com/colinhacks/zod/pull/5661) | Made `$ZodObject` / `$ZodTuple` strict abou\n   435:189  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  | [#4405](https://github.com/colinhacks/zod/pull/4405) | Split `_zod.optionality` into `optin` / `op\n    441:58  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  The static/runtime divergence pattern is not an accident \u2014 it captures a deliberate philosophy:\n         \u2502                                                           ^\n    447:29  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  This is technically unsound \u2014 the runtime accepts inputs the type rejects \u2014 but it matches what user\n         \u2502                              ^\n    447:75  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  This is technically unsound \u2014 the runtime accepts inputs the type rejects \u2014 but it matches what user\n         \u2502                                                                            ^\n    449:53  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  The schemas where the input stays strict at runtime \u2014 `coerce`, `unknown`, `any`, plain `string`/`nu\n         \u2502                                                      ^\n   449:112  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  The schemas where the input stays strict at runtime \u2014 `coerce`, `unknown`, `any`, plain `string`/`nu\n   455:206  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  A schema's `optin` is a three-rung ladder: `undefined` (required), `\"optional\"` (absence permitted),\n   455:224  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  A schema's `optin` is a three-rung ladder: `undefined` (required), `\"optional\"` (absence permitted),\n    457:66  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  When `optional` receives `undefined` it asks the strong question \u2014 `=== \"defaulted\"` \u2014 and runs the \n         \u2502                                                                   ^\n    457:86  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  When `optional` receives `undefined` it asks the strong question \u2014 `=== \"defaulted\"` \u2014 and runs the \n         \u2502                                                                                       ^\n    459:21  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  For everything else \u2014 `coerce`, `string`, `unknown`, `any`, `transform.pipe` shapes where transform \n         \u2502                      ^\n   459:120  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  For everything else \u2014 `coerce`, `string`, `unknown`, `any`, `transform.pipe` shapes where transform \n\n\u2717 2,788 errors and 1,219 warnings in 245 files \u00b7 3561 fixable with --fix\nChecked 742 files in 39ms",
+    "stderr_tail": "",
+    "median_s": 0.056407214500000004,
+    "mean_s": 0.05721715940000001,
+    "stddev_s": 0.0017673210489924011,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.036806944000005615,
-     "rss_mb": 43.35546875,
+     "probe_s": 0.041471822999994856,
+     "rss_mb": 32.09765625,
      "stderr": "",
-     "median_s": 0.03373720150000001,
-     "mean_s": 0.0337943772,
-     "stddev_s": 0.0008981212535500975,
+     "stdout_tail": "         \u2502                              ^\n    425:65  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // \u2192 {}  (or { a: fn(undefined) } if fn returns a defined value \u2014 depends on optional)\n         \u2502                                                                  ^\n   432:116  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  | [#5661](https://github.com/colinhacks/zod/pull/5661) | Made `$ZodObject` / `$ZodTuple` strict abou\n   435:189  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  | [#4405](https://github.com/colinhacks/zod/pull/4405) | Split `_zod.optionality` into `optin` / `op\n    441:58  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  The static/runtime divergence pattern is not an accident \u2014 it captures a deliberate philosophy:\n         \u2502                                                           ^\n    447:29  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  This is technically unsound \u2014 the runtime accepts inputs the type rejects \u2014 but it matches what user\n         \u2502                              ^\n    447:75  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  This is technically unsound \u2014 the runtime accepts inputs the type rejects \u2014 but it matches what user\n         \u2502                                                                            ^\n    449:53  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  The schemas where the input stays strict at runtime \u2014 `coerce`, `unknown`, `any`, plain `string`/`nu\n         \u2502                                                      ^\n   449:112  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  The schemas where the input stays strict at runtime \u2014 `coerce`, `unknown`, `any`, plain `string`/`nu\n   455:206  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  A schema's `optin` is a three-rung ladder: `undefined` (required), `\"optional\"` (absence permitted),\n   455:224  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  A schema's `optin` is a three-rung ladder: `undefined` (required), `\"optional\"` (absence permitted),\n    457:66  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  When `optional` receives `undefined` it asks the strong question \u2014 `=== \"defaulted\"` \u2014 and runs the \n         \u2502                                                                   ^\n    457:86  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  When `optional` receives `undefined` it asks the strong question \u2014 `=== \"defaulted\"` \u2014 and runs the \n         \u2502                                                                                       ^\n    459:21  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  For everything else \u2014 `coerce`, `string`, `unknown`, `any`, `transform.pipe` shapes where transform \n         \u2502                      ^\n   459:120  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  For everything else \u2014 `coerce`, `string`, `unknown`, `any`, `transform.pipe` shapes where transform \n\n\u2717 2,788 errors and 1,219 warnings in 245 files \u00b7 3561 fixable with --fix\nChecked 742 files in 11ms",
+     "stderr_tail": "",
+     "median_s": 0.028151855500000003,
+     "mean_s": 0.0324761,
+     "stddev_s": 0.010844212670163566,
      "runs": 10,
-     "prime_s": 0.08355611999999724
+     "prime_s": 0.08719743799997559
     }
    }
   },
@@ -57,40 +61,48 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.36172736599999666,
-    "rss_mb": 65.88671875,
+    "probe_s": 0.4172660859999837,
+    "rss_mb": 52.21875,
     "stderr": "",
+    "stdout_tail": "would reformat .github/scripts/npm-stage-publish.sh  +2 -2\nwould reformat packages/docs/app/(doc)/[[...slug]]/page.tsx  +2 -6\nwould reformat packages/docs/app/blog/[slug]/page.tsx  +8 -1\nwould reformat packages/docs/components/codec-image.tsx  +1 -1\nwould reformat packages/docs/components/ecosystem.tsx  +35 -18\nwould reformat packages/docs/components/heading.tsx  +14 -14\nwould reformat packages/docs/components/inline-code-title.tsx  +1 -5\nwould reformat packages/docs/components/platinum.tsx  +1 -3\nwould reformat packages/docs/components/sidebar-item.tsx  +2 -10\nwould reformat packages/docs/components/themed-image.tsx  +3 -1\nwould reformat packages/docs/pages/api/_og.tsx  +15 -15\nwould reformat packages/docs/should-build-site.sh  +3 -3\nwould reformat packages/zod/src/v3/helpers/partialUtil.ts  +21 -20\nwould reformat packages/zod/src/v3/tests/function.test.ts  +1 -5\nwould reformat packages/zod/src/v3/types.ts  +20 -34\nwould reformat packages/zod/src/v4/classic/schemas.ts  +2 -8\nwould reformat packages/zod/src/v4/classic/tests/codec.test.ts  +1 -3\nwould reformat packages/zod/src/v4/classic/tests/function.test.ts  +2 -10\nwould reformat packages/zod/src/v4/classic/tests/generics.test.ts  +1 -3\nwould reformat packages/zod/src/v4/core/regexes.ts  +1 -5\nwould reformat packages/zod/src/v4/core/util.ts  +27 -24\nwould reformat packages/zod/src/v4/mini/schemas.ts  +1 -4\nwould reformat packages/zod/src/v4/mini/tests/codec.test.ts  +1 -3\nfailed packages/docs/app/global.css  biome could not parse $RASP_EVAL_CACHE/repos/colinhacks__zod/packages/docs/app/global.css\nfailed packages/docs/app/theme.css  biome could not parse $RASP_EVAL_CACHE/repos/colinhacks__zod/packages/docs/app/theme.css\n\u2717 23 files need formatting, 2 files could not be formatted\nScanned 505 files in 394ms",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 0.06932994599999631,
-     "rss_mb": 54.60546875,
+     "probe_s": 0.06549565199998142,
+     "rss_mb": 39.94140625,
      "stderr": "",
+     "stdout_tail": "would reformat .github/scripts/npm-stage-publish.sh  +2 -2\nwould reformat packages/docs/app/(doc)/[[...slug]]/page.tsx  +2 -6\nwould reformat packages/docs/app/blog/[slug]/page.tsx  +8 -1\nwould reformat packages/docs/components/codec-image.tsx  +1 -1\nwould reformat packages/docs/components/ecosystem.tsx  +35 -18\nwould reformat packages/docs/components/heading.tsx  +14 -14\nwould reformat packages/docs/components/inline-code-title.tsx  +1 -5\nwould reformat packages/docs/components/platinum.tsx  +1 -3\nwould reformat packages/docs/components/sidebar-item.tsx  +2 -10\nwould reformat packages/docs/components/themed-image.tsx  +3 -1\nwould reformat packages/docs/pages/api/_og.tsx  +15 -15\nwould reformat packages/docs/should-build-site.sh  +3 -3\nwould reformat packages/zod/src/v3/helpers/partialUtil.ts  +21 -20\nwould reformat packages/zod/src/v3/tests/function.test.ts  +1 -5\nwould reformat packages/zod/src/v3/types.ts  +20 -34\nwould reformat packages/zod/src/v4/classic/schemas.ts  +2 -8\nwould reformat packages/zod/src/v4/classic/tests/codec.test.ts  +1 -3\nwould reformat packages/zod/src/v4/classic/tests/function.test.ts  +2 -10\nwould reformat packages/zod/src/v4/classic/tests/generics.test.ts  +1 -3\nwould reformat packages/zod/src/v4/core/regexes.ts  +1 -5\nwould reformat packages/zod/src/v4/core/util.ts  +27 -24\nwould reformat packages/zod/src/v4/mini/schemas.ts  +1 -4\nwould reformat packages/zod/src/v4/mini/tests/codec.test.ts  +1 -3\nfailed packages/docs/app/global.css  biome could not parse $RASP_EVAL_CACHE/repos/colinhacks__zod/packages/docs/app/global.css\nfailed packages/docs/app/theme.css  biome could not parse $RASP_EVAL_CACHE/repos/colinhacks__zod/packages/docs/app/theme.css\n\u2717 23 files need formatting, 2 files could not be formatted\nScanned 505 files in 43ms",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 0.22872944899999936
+     "prime_s": 0.22703697999997985
     }
    },
    "prettier": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 8.81296392099999,
-    "rss_mb": 605.98828125,
+    "probe_s": 9.672323155000015,
+    "rss_mb": 568.52734375,
     "stderr": "ts\n[\u001b[33mwarn\u001b[39m] scripts/triage-signal.ts\n[\u001b[33mwarn\u001b[39m] scripts/update-iso-4217.ts\n[\u001b[33mwarn\u001b[39m] scripts/write-stub-package-jsons.ts\n[\u001b[33mwarn\u001b[39m] tea.yaml\n[\u001b[33mwarn\u001b[39m] tsconfig.json\n[\u001b[33mwarn\u001b[39m] vitest.compile.config.ts\n[\u001b[33mwarn\u001b[39m] wiki/compile.md\n[\u001b[33mwarn\u001b[39m] wiki/optionality.md\n[\u001b[33mwarn\u001b[39m] Code style issues found in 442 files. Run Prettier with --write to fix.\n",
-    "median_s": 8.556026876,
-    "mean_s": 8.573031536666667,
-    "stddev_s": 0.09764643448943167,
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] packages/zod/src/v4/locales/vi.ts\n[warn] packages/zod/src/v4/locales/yo.ts\n[warn] packages/zod/src/v4/locales/zh-CN.ts\n[warn] packages/zod/src/v4/locales/zh-TW.ts\n[warn] packages/zod/src/v4/mini/coerce.ts\n[warn] packages/zod/src/v4/mini/deep-partial.ts\n[warn] packages/zod/src/v4/mini/in-out.ts\n[warn] packages/zod/src/v4/mini/iso.ts\n[warn] packages/zod/src/v4/mini/schemas.ts\n[warn] packages/zod/src/v4/mini/tests/apply.test.ts\n[warn] packages/zod/src/v4/mini/tests/assignability.test.ts\n[warn] packages/zod/src/v4/mini/tests/brand.test.ts\n[warn] packages/zod/src/v4/mini/tests/checks.test.ts\n[warn] packages/zod/src/v4/mini/tests/codec.test.ts\n[warn] packages/zod/src/v4/mini/tests/computed.test.ts\n[warn] packages/zod/src/v4/mini/tests/cyclic-data.test.ts\n[warn] packages/zod/src/v4/mini/tests/deep-partial.test.ts\n[warn] packages/zod/src/v4/mini/tests/index.test.ts\n[warn] packages/zod/src/v4/mini/tests/object.test.ts\n[warn] packages/zod/src/v4/mini/tests/recursive-types.test.ts\n[warn] packages/zod/src/v4/mini/tests/standard-schema.test.ts\n[warn] packages/zod/src/v4/mini/tests/string.test.ts\n[warn] packages/zod/tsconfig.build.json\n[warn] packages/zod/tsconfig.json\n[warn] packages/zod/vitest.config.ts\n[warn] pnpm-lock.yaml\n[warn] scripts/check-comments.ts\n[warn] scripts/check-lockstep.ts\n[warn] scripts/check-versions.ts\n[warn] scripts/chrome-devtools-mcp.mjs\n[warn] scripts/compile-fuzz.ts\n[warn] scripts/triage-signal.ts\n[warn] scripts/update-iso-4217.ts\n[warn] scripts/write-stub-package-jsons.ts\n[warn] tea.yaml\n[warn] tsconfig.json\n[warn] vitest.compile.config.ts\n[warn] wiki/compile.md\n[warn] wiki/optionality.md\n[warn] Code style issues found in 442 files. Run Prettier with --write to fix.",
+    "median_s": 8.641646902,
+    "mean_s": 8.760657065666669,
+    "stddev_s": 0.233294726687069,
     "runs": 3
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.03588118099997928,
-    "rss_mb": 48.171875,
+    "probe_s": 0.1260036510000191,
+    "rss_mb": 48.16015625,
     "stderr": ".mts\", \"**/*.cts\"],\n  > 64 \u2502     \"ignore\": [\n       \u2502     ^^^^^^^^\n    65 \u2502       \"*.js\",\n    66 \u2502       \"*.mjs\",\n  \n  i Known keys:\n  \n  - maxSize\n  - ignoreUnknown\n  - includes\n  - experimentalScannerIgnores\n  \n\nconfiguration \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Biome exited because the configuration resulted in errors. Please fix them.\n  \n\n",
-    "median_s": 0.029415045,
-    "mean_s": 0.029775974099999998,
-    "stddev_s": 0.0015593526821591677,
+    "stdout_tail": "",
+    "stderr_tail": "  \n    61 \u2502   },\n    62 \u2502   \"files\": {\n  > 63 \u2502     \"include\": [\"**/*.ts\", \"**/*.mts\", \"**/*.cts\"],\n       \u2502     ^^^^^^^^^\n    64 \u2502     \"ignore\": [\n    65 \u2502       \"*.js\",\n  \n  i Known keys:\n  \n  - maxSize\n  - ignoreUnknown\n  - includes\n  - experimentalScannerIgnores\n  \n\n$RASP_EVAL_CACHE/repos/colinhacks__zod/biome.jsonc:64:5 deserialize \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Found an unknown key `ignore`.\n  \n    62 \u2502   \"files\": {\n    63 \u2502     \"include\": [\"**/*.ts\", \"**/*.mts\", \"**/*.cts\"],\n  > 64 \u2502     \"ignore\": [\n       \u2502     ^^^^^^^^\n    65 \u2502       \"*.js\",\n    66 \u2502       \"*.mjs\",\n  \n  i Known keys:\n  \n  - maxSize\n  - ignoreUnknown\n  - includes\n  - experimentalScannerIgnores\n  \n\nconfiguration \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Biome exited because the configuration resulted in errors. Please fix them.\n  \n",
+    "median_s": 0.0368772455,
+    "mean_s": 0.0368993417,
+    "stddev_s": 0.0007584668557159007,
     "runs": 10
    }
   },
@@ -98,46 +110,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.521996071000018,
-    "rss_mb": 55.37890625,
+    "probe_s": 0.8763679360000083,
+    "rss_mb": 42.40234375,
     "stderr": "",
-    "median_s": 0.21158193400000003,
-    "mean_s": 0.2104566398,
-    "stddev_s": 0.005223460250746505,
+    "stdout_tail": "::warning file=packages/zod/src/v3/tests/string.test.ts,line=84,endLine=84,col=29,endColumn=31,title=eslint(no-useless-escape)::packages/zod/src/v3/tests/string.test.ts:84:29: Unnecessary escape character '\"'\n::warning file=packages/zod/src/v3/tests/string.test.ts,line=84,endLine=84,col=39,endColumn=41,title=eslint(no-useless-escape)::packages/zod/src/v3/tests/string.test.ts:84:39: Unnecessary escape character '\"'\n::warning file=packages/zod/src/v3/tests/string.test.ts,line=84,endLine=84,col=45,endColumn=47,title=eslint(no-useless-escape)::packages/zod/src/v3/tests/string.test.ts:84:45: Unnecessary escape character '\"'\n::warning file=packages/zod/src/v3/tests/string.test.ts,line=125,endLine=125,col=25,endColumn=27,title=eslint(no-useless-escape)::packages/zod/src/v3/tests/string.test.ts:125:25: Unnecessary escape character 'k'\n::warning file=packages/zod/src/v3/tests/string.test.ts,line=127,endLine=127,col=17,endColumn=19,title=eslint(no-useless-escape)::packages/zod/src/v3/tests/string.test.ts:127:17: Unnecessary escape character 'a'\n::warning file=packages/zod/src/v3/tests/string.test.ts,line=128,endLine=128,col=10,endColumn=12,title=eslint(no-useless-escape)::packages/zod/src/v3/tests/string.test.ts:128:10: Unnecessary escape character ' '\n::warning file=packages/zod/src/v3/tests/string.test.ts,line=128,endLine=128,col=17,endColumn=19,title=eslint(no-useless-escape)::packages/zod/src/v3/tests/string.test.ts:128:17: Unnecessary escape character '\"'\n::warning file=packages/zod/src/v3/tests/enum.test.ts,line=78,endLine=78,col=7,endColumn=9,title=eslint(no-unassigned-vars)::packages/zod/src/v3/tests/enum.test.ts:78:7: '_t' is always 'undefined' because it's never assigned.\n::warning file=packages/zod/src/v3/tests/enum.test.ts,line=79,endLine=79,col=3,endColumn=6,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/enum.test.ts:79:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/deepmasking.test.ts,line=7,endLine=7,col=3,endColumn=5,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/deepmasking.test.ts:7:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/discriminated-unions.test.ts,line=301,endLine=301,col=26,endColumn=34,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/discriminated-unions.test.ts:301:26: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/discriminated-unions.test.ts,line=302,endLine=302,col=32,endColumn=40,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/discriminated-unions.test.ts:302:32: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/discriminated-unions.test.ts,line=303,endLine=303,col=26,endColumn=34,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/discriminated-unions.test.ts:303:26: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/discriminated-unions.test.ts,line=304,endLine=304,col=26,endColumn=34,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/discriminated-unions.test.ts:304:26: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/discriminated-unions.test.ts,line=305,endLine=305,col=27,endColumn=35,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/discriminated-unions.test.ts:305:27: Expected expression to be used\n::warning file=packages/zod/src/v3/types.ts,line=5047,endLine=5047,col=18,endColumn=19,title=eslint(no-unused-vars)::packages/zod/src/v3/types.ts:5047:18: Parameter '_' is declared but never used.\n::warning file=packages/zod/src/v3/types.ts,line=617,endLine=617,col=51,endColumn=53,title=eslint(no-useless-escape)::packages/zod/src/v3/types.ts:617:51: Unnecessary escape character '.'\n::warning file=packages/zod/src/v3/types.ts,line=617,endLine=617,col=84,endColumn=86,title=eslint(no-useless-escape)::packages/zod/src/v3/types.ts:617:84: Unnecessary escape character '-'\n::warning file=packages/zod/src/v3/types.ts,line=2583,endLine=2583,col=5,endColumn=24,title=eslint(no-unused-expressions)::packages/zod/src/v3/types.ts:2583:5: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=103,endLine=103,col=3,endColumn=40,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:103:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=104,endLine=104,col=3,endColumn=36,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:104:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=105,endLine=105,col=3,endColumn=37,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:105:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=106,endLine=106,col=3,endColumn=37,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:106:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=107,endLine=107,col=3,endColumn=38,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:107:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=108,endLine=108,col=3,endColumn=41,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:108:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=109,endLine=109,col=3,endColumn=36,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:109:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=110,endLine=110,col=3,endColumn=44,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:110:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=111,endLine=111,col=3,endColumn=36,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:111:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=120,endLine=120,col=3,endColumn=40,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:120:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=121,endLine=121,col=3,endColumn=36,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:121:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=122,endLine=122,col=3,endColumn=37,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:122:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=123,endLine=123,col=3,endColumn=37,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:123:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=124,endLine=124,col=3,endColumn=38,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:124:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=125,endLine=125,col=3,endColumn=41,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:125:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=126,endLine=126,col=3,endColumn=36,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:126:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=127,endLine=127,col=3,endColumn=44,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:127:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=128,endLine=128,col=3,endColumn=36,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:128:3: Expected expression to be used\n\nFound 241 warnings and 0 errors.\nFinished in 31ms on 529 files with 96 rules using 4 threads.",
+    "stderr_tail": "",
+    "median_s": 0.229274096,
+    "mean_s": 0.22841878920000003,
+    "stddev_s": 0.007484474890094138,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.21391913700000487,
-     "rss_mb": 55.39453125,
+     "probe_s": 0.2471708840000133,
+     "rss_mb": 42.6484375,
      "stderr": "",
-     "median_s": 0.20895544100000002,
-     "mean_s": 0.2078361792,
-     "stddev_s": 0.004087645691874933,
+     "stdout_tail": "::warning file=packages/zod/src/v3/tests/discriminated-unions.test.ts,line=305,endLine=305,col=27,endColumn=35,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/discriminated-unions.test.ts:305:27: Expected expression to be used\n::warning file=packages/zod/src/v4/core/schemas.ts,line=349,endLine=349,col=16,endColumn=17,title=eslint(no-unused-vars)::packages/zod/src/v4/core/schemas.ts:349:16: Catch parameter '_' is caught but never used.\n::warning file=packages/zod/src/v4/core/schemas.ts,line=399,endLine=399,col=31,endColumn=32,title=eslint(no-unused-vars)::packages/zod/src/v4/core/schemas.ts:399:31: Parameter '_' is declared but never used.\n::warning file=packages/zod/src/v4/core/schemas.ts,line=403,endLine=403,col=16,endColumn=17,title=eslint(no-unused-vars)::packages/zod/src/v4/core/schemas.ts:403:16: Catch parameter '_' is caught but never used.\n::warning file=packages/zod/src/v4/core/schemas.ts,line=650,endLine=650,col=14,endColumn=15,title=eslint(no-unused-vars)::packages/zod/src/v4/core/schemas.ts:650:14: Catch parameter '_' is caught but never used.\n::warning file=packages/zod/src/v4/core/schemas.ts,line=1336,endLine=1336,col=16,endColumn=17,title=eslint(no-unused-vars)::packages/zod/src/v4/core/schemas.ts:1336:16: Catch parameter '_' is caught but never used.\n::warning file=packages/zod/src/v4/core/schemas.ts,line=1423,endLine=1423,col=18,endColumn=19,title=eslint(no-unused-vars)::packages/zod/src/v4/core/schemas.ts:1423:18: Catch parameter '_' is caught but never used.\n::warning file=packages/zod/src/v4/core/schemas.ts,line=1476,endLine=1476,col=16,endColumn=17,title=eslint(no-unused-vars)::packages/zod/src/v4/core/schemas.ts:1476:16: Catch parameter '_' is caught but never used.\n::warning file=packages/zod/src/v4/core/schemas.ts,line=1803,endLine=1803,col=16,endColumn=20,title=eslint(no-unused-vars)::packages/zod/src/v4/core/schemas.ts:1803:16: Catch parameter '_err' is caught but never used.\n::warning file=packages/zod/src/v4/core/schemas.ts,line=5198,endLine=5198,col=31,endColumn=32,title=eslint(no-unused-vars)::packages/zod/src/v4/core/schemas.ts:5198:31: Parameter '_' is declared but never used.\n::warning file=packages/zod/src/v4/core/schemas.ts,line=3103,endLine=3103,col=41,endColumn=64,title=unicorn(no-new-array)::packages/zod/src/v4/core/schemas.ts:3103:41: Do not use `new Array(singleArgument)`.\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=103,endLine=103,col=3,endColumn=40,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:103:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=104,endLine=104,col=3,endColumn=36,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:104:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=105,endLine=105,col=3,endColumn=37,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:105:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=106,endLine=106,col=3,endColumn=37,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:106:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=107,endLine=107,col=3,endColumn=38,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:107:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=108,endLine=108,col=3,endColumn=41,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:108:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=109,endLine=109,col=3,endColumn=36,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:109:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=110,endLine=110,col=3,endColumn=44,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:110:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=111,endLine=111,col=3,endColumn=36,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:111:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=120,endLine=120,col=3,endColumn=40,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:120:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=121,endLine=121,col=3,endColumn=36,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:121:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=122,endLine=122,col=3,endColumn=37,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:122:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=123,endLine=123,col=3,endColumn=37,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:123:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=124,endLine=124,col=3,endColumn=38,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:124:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=125,endLine=125,col=3,endColumn=41,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:125:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=126,endLine=126,col=3,endColumn=36,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:126:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=127,endLine=127,col=3,endColumn=44,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:127:3: Expected expression to be used\n::warning file=packages/zod/src/v3/tests/number.test.ts,line=128,endLine=128,col=3,endColumn=36,title=eslint(no-unused-expressions)::packages/zod/src/v3/tests/number.test.ts:128:3: Expected expression to be used\n::warning file=packages/zod/src/v3/types.ts,line=5047,endLine=5047,col=18,endColumn=19,title=eslint(no-unused-vars)::packages/zod/src/v3/types.ts:5047:18: Parameter '_' is declared but never used.\n::warning file=packages/zod/src/v3/types.ts,line=617,endLine=617,col=51,endColumn=53,title=eslint(no-useless-escape)::packages/zod/src/v3/types.ts:617:51: Unnecessary escape character '.'\n::warning file=packages/zod/src/v3/types.ts,line=617,endLine=617,col=84,endColumn=86,title=eslint(no-useless-escape)::packages/zod/src/v3/types.ts:617:84: Unnecessary escape character '-'\n::warning file=packages/zod/src/v3/types.ts,line=2583,endLine=2583,col=5,endColumn=24,title=eslint(no-unused-expressions)::packages/zod/src/v3/types.ts:2583:5: Expected expression to be used\n::warning file=packages/zod/src/v4/core/to-json-schema.ts,line=761,endLine=761,col=12,endColumn=16,title=eslint(no-unused-vars)::packages/zod/src/v4/core/to-json-schema.ts:761:12: Catch parameter '_err' is caught but never used.\n::warning file=packages/zod/src/v4/core/to-json-schema.ts,line=859,endLine=859,col=37,endColumn=62,title=unicorn(no-useless-fallback-in-spread)::packages/zod/src/v4/core/to-json-schema.ts:859:37: Empty fallbacks in spreads are unnecessary\n::warning file=packages/zod/src/v4/classic/tests/promise.test.ts,line=42,endLine=42,col=40,endColumn=44,title=unicorn(no-thenable)::packages/zod/src/v4/classic/tests/promise.test.ts:42:40: Do not add `then` to an object.\n::warning file=packages/zod/src/v4/classic/tests/array.test.ts,line=220,endLine=220,col=35,endColumn=47,title=unicorn(no-new-array)::packages/zod/src/v4/classic/tests/array.test.ts:220:35: Do not use `new Array(singleArgument)`.\n\nFound 241 warnings and 0 errors.\nFinished in 36ms on 529 files with 96 rules using 4 threads.",
+     "stderr_tail": "",
+     "median_s": 0.22285117000000002,
+     "mean_s": 0.22337851499999997,
+     "stddev_s": 0.00792710827764712,
      "runs": 10,
-     "prime_s": 0.2055821619999847
+     "prime_s": 0.2274315969999634
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 5.065242013999978,
-    "rss_mb": 814.86328125,
+    "probe_s": 5.500546901000007,
+    "rss_mb": 799.24609375,
     "stderr": "",
-    "median_s": 4.826238483,
-    "mean_s": 4.8420066513333335,
-    "stddev_s": 0.030296852316777895,
+    "stdout_tail": "  270:55  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  275:45  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  317:9   error  The value assigned to 'cu' is not used in subsequent statements       no-useless-assignment\n  328:13  error  The value assigned to 'accepts' is not used in subsequent statements  no-useless-assignment\n  335:18  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  353:19  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  354:14  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  370:67  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  371:15  error  Empty block statement                                                 no-empty\n  373:46  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  373:62  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  378:17  error  The value assigned to 'cp' is not used in subsequent statements       no-useless-assignment\n  388:64  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  392:21  error  Empty block statement                                                 no-empty\n  393:42  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  397:30  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/colinhacks__zod/scripts/enable-compile.ts\n  15:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  19:44  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  26:54  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  26:64  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  39:42  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  47:25  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  47:55  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/colinhacks__zod/scripts/fail-on-console.ts\n   3:51  error  Unexpected any. Specify a different type                                                                             @typescript-eslint/no-explicit-any\n   6:20  error  Unexpected any. Specify a different type                                                                             @typescript-eslint/no-explicit-any\n  13:5   error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment\n\n$RASP_EVAL_CACHE/repos/colinhacks__zod/scripts/triage-signal.ts\n  251:84  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  262:47  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  278:26  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  689:18  error  'body' is defined but never used          @typescript-eslint/no-unused-vars\n\n\u2716 2608 problems (2607 errors, 1 warning)\n  0 errors and 1 warning potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 5.023452031,
+    "mean_s": 5.015892109,
+    "stddev_s": 0.08033535209584872,
     "runs": 3
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.07300973099998487,
-    "rss_mb": 133.2265625,
+    "probe_s": 0.06985480800000232,
+    "rss_mb": 133.0390625,
     "stderr": "",
-    "median_s": 0.06974078950000001,
-    "mean_s": 0.07001596730000001,
-    "stddev_s": 0.0024392426401010905,
+    "median_s": 0.06615032400000001,
+    "mean_s": 0.06651406600000001,
+    "stddev_s": 0.001960119207057798,
     "runs": 10
    }
   },
@@ -145,35 +163,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.12647788600000354,
-    "rss_mb": 42.42578125,
+    "probe_s": 0.10105261000001065,
+    "rss_mb": 32.40625,
     "stderr": "",
-    "median_s": 0.12147569150000001,
-    "mean_s": 0.12132771480000001,
-    "stddev_s": 0.0013329310996209173,
+    "stdout_tail": "    345:44  error  `optin` should be `option` (fixable)  typos\n         \u2502  // \u2192 THROW  (outer pipe.optin = inner pipe.optin = unknown.optin = undefined \u2014 transform is\n         \u2502                                             ^^^^^\n    345:60  error  `optin` should be `option` (fixable)  typos\n         \u2502  // \u2192 THROW  (outer pipe.optin = inner pipe.optin = unknown.optin = undefined \u2014 transform is\n         \u2502                                                             ^^^^^\n    347:27  error  `optin` should be `option` (fixable)  typos\n         \u2502  //   `z.unknown()` drives optin and it's not \"optional\")\n         \u2502                            ^^^^^\n    364:28  error  `optin` should be `option` (fixable)  typos\n         \u2502  // \u2192 THROW  (coerce.string.optin = undefined; object rejects absent key)\n         \u2502                             ^^^^^\n    367:22  error  `optin` should be `option` (fixable)  typos\n         \u2502  // \u2192 THROW  (unknown.optin = undefined; soundness fix from 4.4)\n         \u2502                       ^^^^^\n    406:76  error  `optin` should be `option` (fixable)  typos\n         \u2502  `$ZodTuple` mirrors `$ZodObject`'s logic for trailing positions. The same `optin`/`optout` flags dri\n         \u2502                                                                             ^^^^^\n   432:127  error  `optin` should be `option` (fixable)  typos\n         \u2502  | [#5661](https://github.com/colinhacks/zod/pull/5661) | Made `$ZodObject` / `$ZodTuple` strict abou\n   434:135  error  `optin` should be `option` (fixable)  typos\n         \u2502  | [#5937](https://github.com/colinhacks/zod/issues/5937) / [#5939](https://github.com/colinhacks/zod\n    435:89  error  `optin` should be `option` (fixable)  typos\n         \u2502  | [#4405](https://github.com/colinhacks/zod/pull/4405) | Split `_zod.optionality` into `optin` / `op\n         \u2502                                                                                          ^^^^^\n   436:156  error  `optin` should be `option` (fixable)  typos\n         \u2502  | [#5941](https://github.com/colinhacks/zod/pull/5941) | Renamed `caught \u2192 fallback`; propagated thr\n   437:261  error  `optin` should be `option` (fixable)  typos\n         \u2502  | [#6321](https://github.com/colinhacks/zod/issues/6321) / [#6419](https://github.com/colinhacks/zod\n     451:6  error  `optin` should be `option` (fixable)  typos\n         \u2502  The `optin` ladder is what makes this safe to combine with `optional`: an escape hatch earns `\"optio\n         \u2502       ^^^^^\n    455:13  error  `optin` should be `option` (fixable)  typos\n         \u2502  A schema's `optin` is a three-rung ladder: `undefined` (required), `\"optional\"` (absence permitted),\n         \u2502              ^^^^^\n   459:123  error  `optin` should be `option` (fixable)  typos\n         \u2502  For everything else \u2014 `coerce`, `string`, `unknown`, `any`, `transform.pipe` shapes where transform \n\n\u2717 482 errors and 0 warnings in 72 files \u00b7 449 fixable with --fix\nChecked 742 files in 90ms",
+    "stderr_tail": "",
+    "median_s": 0.09232629,
+    "mean_s": 0.09234727150000001,
+    "stddev_s": 0.001154724117075518,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.03251267900000698,
-     "rss_mb": 36.97265625,
+     "probe_s": 0.029576632999976482,
+     "rss_mb": 22.84375,
      "stderr": "",
-     "median_s": 0.0286516695,
-     "mean_s": 0.028646502700000003,
-     "stddev_s": 0.0007341621522306985,
+     "stdout_tail": "    345:44  error  `optin` should be `option` (fixable)  typos\n         \u2502  // \u2192 THROW  (outer pipe.optin = inner pipe.optin = unknown.optin = undefined \u2014 transform is\n         \u2502                                             ^^^^^\n    345:60  error  `optin` should be `option` (fixable)  typos\n         \u2502  // \u2192 THROW  (outer pipe.optin = inner pipe.optin = unknown.optin = undefined \u2014 transform is\n         \u2502                                                             ^^^^^\n    347:27  error  `optin` should be `option` (fixable)  typos\n         \u2502  //   `z.unknown()` drives optin and it's not \"optional\")\n         \u2502                            ^^^^^\n    364:28  error  `optin` should be `option` (fixable)  typos\n         \u2502  // \u2192 THROW  (coerce.string.optin = undefined; object rejects absent key)\n         \u2502                             ^^^^^\n    367:22  error  `optin` should be `option` (fixable)  typos\n         \u2502  // \u2192 THROW  (unknown.optin = undefined; soundness fix from 4.4)\n         \u2502                       ^^^^^\n    406:76  error  `optin` should be `option` (fixable)  typos\n         \u2502  `$ZodTuple` mirrors `$ZodObject`'s logic for trailing positions. The same `optin`/`optout` flags dri\n         \u2502                                                                             ^^^^^\n   432:127  error  `optin` should be `option` (fixable)  typos\n         \u2502  | [#5661](https://github.com/colinhacks/zod/pull/5661) | Made `$ZodObject` / `$ZodTuple` strict abou\n   434:135  error  `optin` should be `option` (fixable)  typos\n         \u2502  | [#5937](https://github.com/colinhacks/zod/issues/5937) / [#5939](https://github.com/colinhacks/zod\n    435:89  error  `optin` should be `option` (fixable)  typos\n         \u2502  | [#4405](https://github.com/colinhacks/zod/pull/4405) | Split `_zod.optionality` into `optin` / `op\n         \u2502                                                                                          ^^^^^\n   436:156  error  `optin` should be `option` (fixable)  typos\n         \u2502  | [#5941](https://github.com/colinhacks/zod/pull/5941) | Renamed `caught \u2192 fallback`; propagated thr\n   437:261  error  `optin` should be `option` (fixable)  typos\n         \u2502  | [#6321](https://github.com/colinhacks/zod/issues/6321) / [#6419](https://github.com/colinhacks/zod\n     451:6  error  `optin` should be `option` (fixable)  typos\n         \u2502  The `optin` ladder is what makes this safe to combine with `optional`: an escape hatch earns `\"optio\n         \u2502       ^^^^^\n    455:13  error  `optin` should be `option` (fixable)  typos\n         \u2502  A schema's `optin` is a three-rung ladder: `undefined` (required), `\"optional\"` (absence permitted),\n         \u2502              ^^^^^\n   459:123  error  `optin` should be `option` (fixable)  typos\n         \u2502  For everything else \u2014 `coerce`, `string`, `unknown`, `any`, `transform.pipe` shapes where transform \n\n\u2717 482 errors and 0 warnings in 72 files \u00b7 449 fixable with --fix\nChecked 742 files in 19ms",
+     "stderr_tail": "",
+     "median_s": 0.023658946,
+     "mean_s": 0.023772495100000002,
+     "stddev_s": 0.00047169713031031753,
      "runs": 10,
-     "prime_s": 0.13077975800001695
+     "prime_s": 0.11136760099998355
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.1199683680000021,
+    "probe_s": 0.10458192100003316,
     "rss_mb": 21.0390625,
     "stderr": "",
-    "median_s": 0.115252049,
-    "mean_s": 0.11519743639999999,
-    "stddev_s": 0.000870707669929876,
+    "stdout_tail": "error: `nulll` should be `null`\n   \u256d\u25b8 ./packages/zod/src/v4/classic/tests/template-literal.test.ts:14:7\n   \u2502\n14 \u2502 const nulll = z.templateLiteral([null]);\n   \u2570\u2574      \u2501\u2501\u2501\u2501\u2501\nerror: `nulll` should be `null`\n    \u256d\u25b8 ./packages/zod/src/v4/classic/tests/template-literal.test.ts:113:31\n    \u2502\n113 \u2502   expectTypeOf<z.infer<typeof nulll>>().toEqualTypeOf<`null`>();\n    \u2570\u2574                              \u2501\u2501\u2501\u2501\u2501\nerror: `nulll` should be `null`\n    \u256d\u25b8 ./packages/zod/src/v4/classic/tests/template-literal.test.ts:303:3\n    \u2502\n303 \u2502   nulll.parse(\"null\");\n    \u2570\u2574  \u2501\u2501\u2501\u2501\u2501\nerror: `worl` should be `world`, `work`, `whorl`\n    \u256d\u25b8 ./packages/zod/src/v4/classic/tests/template-literal.test.ts:378:32\n    \u2502\n378 \u2502   stringMin5Max10.parse(\"hello worl\");\n    \u2570\u2574                               \u2501\u2501\u2501\u2501\nerror: `nulll` should be `null`\n    \u256d\u25b8 ./packages/zod/src/v4/classic/tests/template-literal.test.ts:408:16\n    \u2502\n408 \u2502   expect(() => nulll.parse(\"123\")).toThrow();\n    \u2570\u2574               \u2501\u2501\u2501\u2501\u2501\nerror: `nulll` should be `null`\n    \u256d\u25b8 ./packages/zod/src/v4/classic/tests/template-literal.test.ts:409:16\n    \u2502\n409 \u2502   expect(() => nulll.parse(\"null1\")).toThrow();\n    \u2570\u2574               \u2501\u2501\u2501\u2501\u2501\nerror: `nulll` should be `null`\n    \u256d\u25b8 ./packages/zod/src/v4/classic/tests/template-literal.test.ts:410:16\n    \u2502\n410 \u2502   expect(() => nulll.parse(\"1null\")).toThrow();\n    \u2570\u2574               \u2501\u2501\u2501\u2501\u2501\nerror: `nulll` should be `null`\n    \u256d\u25b8 ./packages/zod/src/v4/classic/tests/template-literal.test.ts:538:10\n    \u2502\n538 \u2502   expect(nulll._zod.pattern.source).toMatchInlineSnapshot(`\"^null$\"`);\n    \u2570\u2574         \u2501\u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.09982206400000002,
+    "mean_s": 0.09966343009999999,
+    "stddev_s": 0.0008142540518033066,
     "runs": 10
    }
   },
@@ -181,23 +205,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.01279900299999781,
-    "rss_mb": 26.57421875,
+    "probe_s": 0.009984884000004968,
+    "rss_mb": 12.73046875,
     "stderr": "",
-    "median_s": 0.0080542035,
-    "mean_s": 0.008612331700000002,
-    "stddev_s": 0.0008144634661249288,
+    "median_s": 0.007609875,
+    "mean_s": 0.0074241208000000005,
+    "stddev_s": 0.0004408368355353763,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.008559458999997105,
+    "probe_s": 0.010841994000031718,
     "rss_mb": 7.4453125,
     "stderr": "",
-    "median_s": 0.0058036985,
-    "mean_s": 0.005879306500000001,
-    "stddev_s": 0.00040516043840441244,
+    "median_s": 0.006713787000000001,
+    "mean_s": 0.0068953873,
+    "stddev_s": 0.0004743107511049997,
     "runs": 10
    }
   },
@@ -205,23 +229,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.011761470000010377,
-    "rss_mb": 28.07421875,
+    "probe_s": 0.010495752999986507,
+    "rss_mb": 13.73046875,
     "stderr": "",
-    "median_s": 0.0078851625,
-    "mean_s": 0.008016718,
-    "stddev_s": 0.0006980557944795278,
+    "median_s": 0.0057047235,
+    "mean_s": 0.005822692199999999,
+    "stddev_s": 0.00041862079736593226,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.00784026499999868,
+    "probe_s": 0.008574081000006117,
     "rss_mb": 5.4453125,
     "stderr": "",
-    "median_s": 0.0048051365,
-    "mean_s": 0.0049423004,
-    "stddev_s": 0.00040027366084945213,
+    "median_s": 0.0053023835000000005,
+    "mean_s": 0.0053893853000000005,
+    "stddev_s": 0.00035064743357587046,
     "runs": 10
    }
   },
@@ -229,26 +253,118 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.015041984999982105,
-    "rss_mb": 31.94921875,
+    "probe_s": 0.01439944599997034,
+    "rss_mb": 17.76953125,
     "stderr": "",
-    "median_s": 0.0119935855,
-    "mean_s": 0.012270720100000004,
-    "stddev_s": 0.0006573782084689739,
+    "median_s": 0.010809079,
+    "mean_s": 0.0109983861,
+    "stddev_s": 0.0004145980164819494,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.024247293000001946,
-    "rss_mb": 8.125,
+    "probe_s": 0.02587753700004214,
+    "rss_mb": 8.703125,
     "stderr": "",
-    "median_s": 0.02118147,
-    "mean_s": 0.0211749761,
-    "stddev_s": 0.00020010580317113876,
+    "median_s": 0.020992787,
+    "mean_s": 0.0212515414,
+    "stddev_s": 0.000850935528348417,
     "runs": 10
    }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.19922979399996166,
+    "rss_mb": 43.9140625,
+    "stderr": "",
+    "stdout_tail": "would reformat packages/docs/app/(doc)/[[...slug]]/page.tsx  +2 -6\nwould reformat packages/docs/app/blog/[slug]/page.tsx  +8 -1\nwould reformat packages/docs/components/codec-image.tsx  +1 -1\nwould reformat packages/docs/components/ecosystem.tsx  +35 -18\nwould reformat packages/docs/components/heading.tsx  +14 -14\nwould reformat packages/docs/components/inline-code-title.tsx  +1 -5\nwould reformat packages/docs/components/platinum.tsx  +1 -3\nwould reformat packages/docs/components/sidebar-item.tsx  +2 -10\nwould reformat packages/docs/components/themed-image.tsx  +3 -1\nwould reformat packages/docs/pages/api/_og.tsx  +15 -15\nwould reformat packages/zod/src/v3/helpers/partialUtil.ts  +21 -20\nwould reformat packages/zod/src/v3/tests/function.test.ts  +1 -5\nwould reformat packages/zod/src/v3/types.ts  +20 -34\nwould reformat packages/zod/src/v4/classic/schemas.ts  +2 -8\nwould reformat packages/zod/src/v4/classic/tests/codec.test.ts  +1 -3\nwould reformat packages/zod/src/v4/classic/tests/function.test.ts  +2 -10\nwould reformat packages/zod/src/v4/classic/tests/generics.test.ts  +1 -3\nwould reformat packages/zod/src/v4/core/regexes.ts  +1 -5\nwould reformat packages/zod/src/v4/core/util.ts  +27 -24\nwould reformat packages/zod/src/v4/mini/schemas.ts  +1 -4\nwould reformat packages/zod/src/v4/mini/tests/codec.test.ts  +1 -3\nfailed packages/docs/app/global.css  biome could not parse $RASP_EVAL_CACHE/repos/colinhacks__zod/packages/docs/app/global.css\nfailed packages/docs/app/theme.css  biome could not parse $RASP_EVAL_CACHE/repos/colinhacks__zod/packages/docs/app/theme.css\n\u2717 21 files need formatting, 2 files could not be formatted\nScanned 503 files in 167ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 8.974679871999967,
+    "rss_mb": 522.609375,
+    "stderr": "ts\n[\u001b[33mwarn\u001b[39m] scripts/triage-signal.ts\n[\u001b[33mwarn\u001b[39m] scripts/update-iso-4217.ts\n[\u001b[33mwarn\u001b[39m] scripts/write-stub-package-jsons.ts\n[\u001b[33mwarn\u001b[39m] tea.yaml\n[\u001b[33mwarn\u001b[39m] tsconfig.json\n[\u001b[33mwarn\u001b[39m] vitest.compile.config.ts\n[\u001b[33mwarn\u001b[39m] wiki/compile.md\n[\u001b[33mwarn\u001b[39m] wiki/optionality.md\n[\u001b[33mwarn\u001b[39m] Code style issues found in 442 files. Run Prettier with --write to fix.\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[warn] packages/zod/src/v4/locales/vi.ts\n[warn] packages/zod/src/v4/locales/yo.ts\n[warn] packages/zod/src/v4/locales/zh-CN.ts\n[warn] packages/zod/src/v4/locales/zh-TW.ts\n[warn] packages/zod/src/v4/mini/coerce.ts\n[warn] packages/zod/src/v4/mini/deep-partial.ts\n[warn] packages/zod/src/v4/mini/in-out.ts\n[warn] packages/zod/src/v4/mini/iso.ts\n[warn] packages/zod/src/v4/mini/schemas.ts\n[warn] packages/zod/src/v4/mini/tests/apply.test.ts\n[warn] packages/zod/src/v4/mini/tests/assignability.test.ts\n[warn] packages/zod/src/v4/mini/tests/brand.test.ts\n[warn] packages/zod/src/v4/mini/tests/checks.test.ts\n[warn] packages/zod/src/v4/mini/tests/codec.test.ts\n[warn] packages/zod/src/v4/mini/tests/computed.test.ts\n[warn] packages/zod/src/v4/mini/tests/cyclic-data.test.ts\n[warn] packages/zod/src/v4/mini/tests/deep-partial.test.ts\n[warn] packages/zod/src/v4/mini/tests/index.test.ts\n[warn] packages/zod/src/v4/mini/tests/object.test.ts\n[warn] packages/zod/src/v4/mini/tests/recursive-types.test.ts\n[warn] packages/zod/src/v4/mini/tests/standard-schema.test.ts\n[warn] packages/zod/src/v4/mini/tests/string.test.ts\n[warn] packages/zod/tsconfig.build.json\n[warn] packages/zod/tsconfig.json\n[warn] packages/zod/vitest.config.ts\n[warn] pnpm-lock.yaml\n[warn] scripts/check-comments.ts\n[warn] scripts/check-lockstep.ts\n[warn] scripts/check-versions.ts\n[warn] scripts/chrome-devtools-mcp.mjs\n[warn] scripts/compile-fuzz.ts\n[warn] scripts/triage-signal.ts\n[warn] scripts/update-iso-4217.ts\n[warn] scripts/write-stub-package-jsons.ts\n[warn] tea.yaml\n[warn] tsconfig.json\n[warn] vitest.compile.config.ts\n[warn] wiki/compile.md\n[warn] wiki/optionality.md\n[warn] Code style issues found in 442 files. Run Prettier with --write to fix.",
+    "median_s": 8.349284007,
+    "mean_s": 8.334896007333334,
+    "stddev_s": 0.06621824344093988,
+    "runs": 3
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.08986289400002079,
+    "rss_mb": 40.2109375,
+    "stderr": "",
+    "median_s": 0.087176225,
+    "mean_s": 0.08784967870000002,
+    "stddev_s": 0.0019063689478593143,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 4.653550824000035,
+    "rss_mb": 797.0703125,
+    "stderr": "",
+    "stdout_tail": "  270:55  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  275:45  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  317:9   error  The value assigned to 'cu' is not used in subsequent statements       no-useless-assignment\n  328:13  error  The value assigned to 'accepts' is not used in subsequent statements  no-useless-assignment\n  335:18  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  353:19  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  354:14  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  370:67  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  371:15  error  Empty block statement                                                 no-empty\n  373:46  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  373:62  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  378:17  error  The value assigned to 'cp' is not used in subsequent statements       no-useless-assignment\n  388:64  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  392:21  error  Empty block statement                                                 no-empty\n  393:42  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n  397:30  error  Unexpected any. Specify a different type                              @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/colinhacks__zod/scripts/enable-compile.ts\n  15:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  19:44  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  26:54  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  26:64  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  39:42  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  47:25  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  47:55  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/colinhacks__zod/scripts/fail-on-console.ts\n   3:51  error  Unexpected any. Specify a different type                                                                             @typescript-eslint/no-explicit-any\n   6:20  error  Unexpected any. Specify a different type                                                                             @typescript-eslint/no-explicit-any\n  13:5   error  Use \"@ts-expect-error\" instead of \"@ts-ignore\", as \"@ts-ignore\" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment\n\n$RASP_EVAL_CACHE/repos/colinhacks__zod/scripts/triage-signal.ts\n  251:84  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  262:47  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  278:26  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  689:18  error  'body' is defined but never used          @typescript-eslint/no-unused-vars\n\n\u2716 2608 problems (2607 errors, 1 warning)\n  0 errors and 1 warning potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 4.844616735,
+    "mean_s": 5.0568006098,
+    "stddev_s": 0.3388513513003828,
+    "runs": 5
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.09527155500001072,
+    "rss_mb": 39.953125,
+    "stderr": "",
+    "median_s": 0.088225382,
+    "mean_s": 0.0880571702,
+    "stddev_s": 0.002042956027601062,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.0700837530000058,
+    "rss_mb": 131.203125,
+    "stderr": "",
+    "median_s": 0.0713240855,
+    "mean_s": 0.07358789530000001,
+    "stddev_s": 0.0064460682135882574,
+    "runs": 10
+   }
+  },
+  "fmt-biome": {}
+ },
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 635,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "lint-eslint": {
+   "files": 527,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 529,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
   }
  },
- "python_files": 0
+ "skipped": {
+  "fmt-biome": "listing its files failed:   \u00d7 Biome exited because the configuration resulted in errors. Please fix them."
+ }
 }

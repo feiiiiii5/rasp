@@ -32,24 +32,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.0475795500000018,
-    "rss_mb": 35.6328125,
+    "probe_s": 0.08525760199999866,
+    "rss_mb": 22.24609375,
     "stderr": "",
-    "median_s": 0.038820186,
-    "mean_s": 0.03911070130000001,
-    "stddev_s": 0.001262953849882624,
+    "stdout_tail": "         \u2502                 ^\n\nsrc/components/TouchableRipple/TouchableRipple.tsx\n    144:23  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *     onPress={() => console.log('Pressed')}\n         \u2502                       ^^^^^^^^^^^^\n\nsrc/core/useSystemColorScheme.ts\n      9:78  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * When `enabled` is false the hook does not subscribe and returns `'light'` \u2014\n         \u2502                                                                              ^\n\nsrc/theme/provider.tsx\n     30:24  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  //   `semantic`        \u2014 iOS PlatformColor\n         \u2502                         ^\n     31:24  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  //   `dynamic`         \u2014 DynamicColorIOS\n         \u2502                         ^\n     32:24  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  //   `resource_paths`  \u2014 Android PlatformColor\n         \u2502                         ^\n\nsrc/theme/tokens/ref/palette.ts\n      1:22  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  /** md.ref.palette.* \u2014 tonal palette reference tokens. */\n         \u2502                       ^\n\nsrc/theme/tokens/ref/typeface.ts\n      5:23  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  /** md.ref.typeface.* \u2014 font families and weights. */\n         \u2502                        ^\n\nsrc/theme/tokens/sys/state.ts\n      2:19  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * md.sys.state.* \u2014 interaction-state system tokens.\n         \u2502                   ^\n\n\u2717 10 errors and 627 warnings in 339 files \u00b7 623 fixable with --fix\nChecked 1,534 files in 64ms",
+    "stderr_tail": "",
+    "median_s": 0.0652037455,
+    "mean_s": 0.0654199619,
+    "stddev_s": 0.0010152588388875096,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.02722409700000128,
-     "rss_mb": 32.38671875,
+     "probe_s": 0.022862756999998624,
+     "rss_mb": 17.08203125,
      "stderr": "",
-     "median_s": 0.0197667815,
-     "mean_s": 0.0198044237,
-     "stddev_s": 0.0003401539733336619,
+     "stdout_tail": "         \u2502                 ^\n\nsrc/components/TouchableRipple/TouchableRipple.tsx\n    144:23  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  *     onPress={() => console.log('Pressed')}\n         \u2502                       ^^^^^^^^^^^^\n\nsrc/core/useSystemColorScheme.ts\n      9:78  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * When `enabled` is false the hook does not subscribe and returns `'light'` \u2014\n         \u2502                                                                              ^\n\nsrc/theme/provider.tsx\n     30:24  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  //   `semantic`        \u2014 iOS PlatformColor\n         \u2502                         ^\n     31:24  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  //   `dynamic`         \u2014 DynamicColorIOS\n         \u2502                         ^\n     32:24  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  //   `resource_paths`  \u2014 Android PlatformColor\n         \u2502                         ^\n\nsrc/theme/tokens/ref/palette.ts\n      1:22  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  /** md.ref.palette.* \u2014 tonal palette reference tokens. */\n         \u2502                       ^\n\nsrc/theme/tokens/ref/typeface.ts\n      5:23  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  /** md.ref.typeface.* \u2014 font families and weights. */\n         \u2502                        ^\n\nsrc/theme/tokens/sys/state.ts\n      2:19  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  * md.sys.state.* \u2014 interaction-state system tokens.\n         \u2502                   ^\n\n\u2717 10 errors and 627 warnings in 339 files \u00b7 623 fixable with --fix\nChecked 1,534 files in 11ms",
+     "stderr_tail": "",
+     "median_s": 0.016608334000000002,
+     "mean_s": 0.0166145188,
+     "stddev_s": 0.0004179011097028153,
      "runs": 10,
-     "prime_s": 0.11461363000000091
+     "prime_s": 0.08678022499999827
     }
    }
   },
@@ -57,37 +61,45 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.3960143409999972,
-    "rss_mb": 180.359375,
+    "probe_s": 0.46448941200000604,
+    "rss_mb": 168.1796875,
     "stderr": "",
+    "stdout_tail": "would reformat docs/public/4.0/radio-button-item.html  +1140 -56\nwould reformat docs/public/4.0/radio-button.html  +1070 -64\nwould reformat docs/public/4.0/recommended-libraries.html  +1051 -62\nwould reformat docs/public/4.0/searchbar.html  +1127 -52\nwould reformat docs/public/4.0/showcase.html  +2312 -5\nwould reformat docs/public/4.0/snackbar.html  +1082 -55\nwould reformat docs/public/4.0/subheading.html  +954 -17\nwould reformat docs/public/4.0/surface.html  +1013 -52\nwould reformat docs/public/4.0/switch.html  +1039 -55\nwould reformat docs/public/4.0/text-input-affix.html  +1009 -45\nwould reformat docs/public/4.0/text-input-icon.html  +1042 -46\nwould reformat docs/public/4.0/text-input.html  +1331 -99\nwould reformat docs/public/4.0/text.html  +944 -6\nwould reformat docs/public/4.0/theming-with-react-navigation.html  +1170 -123\nwould reformat docs/public/4.0/theming.html  +1264 -160\nwould reformat docs/public/4.0/title.html  +946 -17\nwould reformat docs/public/4.0/toggle-button-group.html  +1017 -47\nwould reformat docs/public/4.0/toggle-button-row.html  +1012 -45\nwould reformat docs/public/4.0/toggle-button.html  +1082 -51\nwould reformat docs/public/4.0/touchable-ripple.html  +1113 -52\nwould reformat docs/public/4.0/using-on-the-web.html  +1214 -181\nwould reformat example/.expo-shared/assets.json  +1 -1\nwould reformat example/PRIVACY_POLICY.md  +1 -1\nwould reformat example/app.json  +2 -9\nwould reformat example/assets/styles/fonts.css  +21 -21\nwould reformat example/public/index.html  +29 -24\nwould reformat greenkeeper.json  +1 -5\nwould reformat src/babel/__fixtures__/rewrite-imports/output.js  +13 -9\nwould reformat src/components/Avatar/AvatarImage.tsx  +1 -2\nwould reformat src/components/Button/utils.tsx  +3 -11\nwould reformat src/components/FAB/Menu.tsx  +1 -5\nwould reformat src/components/TextInput/TextInput.tsx  +5 -10\nwould reformat src/components/TouchableRipple/TouchableRipple.tsx  +1 -2\nwould reformat src/components/Typography/types.tsx  +1 -2\nwould reformat src/theme/tokens/sys/elevation.ts  +1 -2\nfailed .yarn/releases/yarn-4.9.1.cjs  nested more than 1000 levels deep, too deep to format\nfailed docs/public/1.0/app.css  Syntax error: expect token `{`, but found `(` at 1:765\nfailed docs/public/1.0/text-input.html  Syntax error: unexpected end tag at 4650..4657 at 5:26\n\u2717 332 files need formatting, 3 files could not be formatted\nScanned 815 files in 432ms",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 0.4356144790000016,
-     "rss_mb": 167.2890625,
+     "probe_s": 0.4272144060000045,
+     "rss_mb": 166.26953125,
      "stderr": "",
+     "stdout_tail": "would reformat docs/public/4.0/radio-button-item.html  +1140 -56\nwould reformat docs/public/4.0/radio-button.html  +1070 -64\nwould reformat docs/public/4.0/recommended-libraries.html  +1051 -62\nwould reformat docs/public/4.0/searchbar.html  +1127 -52\nwould reformat docs/public/4.0/showcase.html  +2312 -5\nwould reformat docs/public/4.0/snackbar.html  +1082 -55\nwould reformat docs/public/4.0/subheading.html  +954 -17\nwould reformat docs/public/4.0/surface.html  +1013 -52\nwould reformat docs/public/4.0/switch.html  +1039 -55\nwould reformat docs/public/4.0/text-input-affix.html  +1009 -45\nwould reformat docs/public/4.0/text-input-icon.html  +1042 -46\nwould reformat docs/public/4.0/text-input.html  +1331 -99\nwould reformat docs/public/4.0/text.html  +944 -6\nwould reformat docs/public/4.0/theming-with-react-navigation.html  +1170 -123\nwould reformat docs/public/4.0/theming.html  +1264 -160\nwould reformat docs/public/4.0/title.html  +946 -17\nwould reformat docs/public/4.0/toggle-button-group.html  +1017 -47\nwould reformat docs/public/4.0/toggle-button-row.html  +1012 -45\nwould reformat docs/public/4.0/toggle-button.html  +1082 -51\nwould reformat docs/public/4.0/touchable-ripple.html  +1113 -52\nwould reformat docs/public/4.0/using-on-the-web.html  +1214 -181\nwould reformat example/.expo-shared/assets.json  +1 -1\nwould reformat example/PRIVACY_POLICY.md  +1 -1\nwould reformat example/app.json  +2 -9\nwould reformat example/assets/styles/fonts.css  +21 -21\nwould reformat example/public/index.html  +29 -24\nwould reformat greenkeeper.json  +1 -5\nwould reformat src/babel/__fixtures__/rewrite-imports/output.js  +13 -9\nwould reformat src/components/Avatar/AvatarImage.tsx  +1 -2\nwould reformat src/components/Button/utils.tsx  +3 -11\nwould reformat src/components/FAB/Menu.tsx  +1 -5\nwould reformat src/components/TextInput/TextInput.tsx  +5 -10\nwould reformat src/components/TouchableRipple/TouchableRipple.tsx  +1 -2\nwould reformat src/components/Typography/types.tsx  +1 -2\nwould reformat src/theme/tokens/sys/elevation.ts  +1 -2\nfailed .yarn/releases/yarn-4.9.1.cjs  nested more than 1000 levels deep, too deep to format\nfailed docs/public/1.0/app.css  Syntax error: expect token `{`, but found `(` at 1:765\nfailed docs/public/1.0/text-input.html  Syntax error: unexpected end tag at 4650..4657 at 5:26\n\u2717 332 files need formatting, 3 files could not be formatted\nScanned 815 files in 395ms",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 0.3804980529999966
+     "prime_s": 0.4690607490000076
     }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 23.521950044999997,
-    "rss_mb": 947.8125,
+    "probe_s": 31.303737593999998,
+    "rss_mb": 953.02734375,
     "stderr": "rite-imports/output.js\n[\u001b[33mwarn\u001b[39m] src/components/Avatar/AvatarImage.tsx\n[\u001b[33mwarn\u001b[39m] src/components/Button/utils.tsx\n[\u001b[33mwarn\u001b[39m] src/components/FAB/Menu.tsx\n[\u001b[33mwarn\u001b[39m] src/components/TextInput/TextInput.tsx\n[\u001b[33mwarn\u001b[39m] src/components/TouchableRipple/TouchableRipple.tsx\n[\u001b[33mwarn\u001b[39m] src/components/Typography/types.tsx\n[\u001b[33mwarn\u001b[39m] src/theme/tokens/sys/elevation.ts\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in the above file.",
+    "stderr_tail": "[warn] docs/public/4.0/progress-bar.html\n[warn] docs/public/4.0/radio-button-android.html\n[warn] docs/public/4.0/radio-button-group.html\n[warn] docs/public/4.0/radio-button-ios.html\n[warn] docs/public/4.0/radio-button-item.html\n[warn] docs/public/4.0/radio-button.html\n[warn] docs/public/4.0/recommended-libraries.html\n[warn] docs/public/4.0/searchbar.html\n[warn] docs/public/4.0/showcase.html\n[warn] docs/public/4.0/snackbar.html\n[warn] docs/public/4.0/subheading.html\n[warn] docs/public/4.0/surface.html\n[warn] docs/public/4.0/switch.html\n[warn] docs/public/4.0/text-input-affix.html\n[warn] docs/public/4.0/text-input-icon.html\n[warn] docs/public/4.0/text-input.html\n[warn] docs/public/4.0/text.html\n[warn] docs/public/4.0/theming-with-react-navigation.html\n[warn] docs/public/4.0/theming.html\n[warn] docs/public/4.0/title.html\n[warn] docs/public/4.0/toggle-button-group.html\n[warn] docs/public/4.0/toggle-button-row.html\n[warn] docs/public/4.0/toggle-button.html\n[warn] docs/public/4.0/touchable-ripple.html\n[warn] docs/public/4.0/using-on-the-web.html\n[warn] example/.expo-shared/assets.json\n[warn] example/app.json\n[warn] example/assets/styles/fonts.css\n[warn] example/PRIVACY_POLICY.md\n[warn] example/public/index.html\n[warn] greenkeeper.json\n[warn] README.md\n[warn] src/babel/__fixtures__/rewrite-imports/output.js\n[warn] src/components/Avatar/AvatarImage.tsx\n[warn] src/components/Button/utils.tsx\n[warn] src/components/FAB/Menu.tsx\n[warn] src/components/TextInput/TextInput.tsx\n[warn] src/components/TouchableRipple/TouchableRipple.tsx\n[warn] src/components/Typography/types.tsx\n[warn] src/theme/tokens/sys/elevation.ts",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.28906877500000405,
-    "rss_mb": 136.69921875,
-    "stderr": "_modules\"]\n    5 5 \u2502   }\n    6 6 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 482.\nChecked 521 files in 214ms. No fixes applied.\nFound 498 errors.\nFound 3 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.272970363,
-    "mean_s": 0.2730727203,
-    "stddev_s": 0.008244177255605388,
+    "probe_s": 0.39719340100000977,
+    "rss_mb": 137.10546875,
+    "stderr": "_modules\"]\n    5 5 \u2502   }\n    6 6 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 482.\nChecked 521 files in 305ms. No fixes applied.\nFound 498 errors.\nFound 3 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "       35 \u2502 + \u2192 \"references\":\u00b7[\n       36 \u2502 + \u2192 \u2192 {\n       37 \u2502 + \u2192 \u2192 \u2192 \"path\":\u00b7\"./tsconfig.source.json\"\n       38 \u2502 + \u2192 \u2192 },\n       39 \u2502 + \u2192 \u2192 {\n       40 \u2502 + \u2192 \u2192 \u2192 \"path\":\u00b7\"./docs\"\n       41 \u2502 + \u2192 \u2192 },\n       42 \u2502 + \u2192 \u2192 {\n       43 \u2502 + \u2192 \u2192 \u2192 \"path\":\u00b7\"./example\"\n       44 \u2502 + \u2192 \u2192 }\n       45 \u2502 + \u2192 ]\n    46 46 \u2502   }\n    47 47 \u2502   \n  \n\ntsconfig.source.json format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n    1 1 \u2502   {\n    2   \u2502 - \u00b7\u00b7\"extends\":\u00b7\"./tsconfig.json\",\n    3   \u2502 - \u00b7\u00b7\"include\":\u00b7[\"**/*.ts\",\u00b7\"**/*.tsx\"],\n    4   \u2502 - \u00b7\u00b7\"exclude\":\u00b7[\"docs\",\u00b7\"example\",\u00b7\"lib\",\u00b7\"node_modules\"]\n      2 \u2502 + \u2192 \"extends\":\u00b7\"./tsconfig.json\",\n      3 \u2502 + \u2192 \"include\":\u00b7[\"**/*.ts\",\u00b7\"**/*.tsx\"],\n      4 \u2502 + \u2192 \"exclude\":\u00b7[\"docs\",\u00b7\"example\",\u00b7\"lib\",\u00b7\"node_modules\"]\n    5 5 \u2502   }\n    6 6 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 482.\nChecked 521 files in 305ms. No fixes applied.\nFound 498 errors.\nFound 3 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.3723677355,
+    "mean_s": 0.3737728855,
+    "stddev_s": 0.010116320857482382,
     "runs": 10
    }
   },
@@ -95,46 +107,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.956205347000008,
-    "rss_mb": 249.625,
+    "probe_s": 0.784110663000007,
+    "rss_mb": 230.05859375,
     "stderr": "",
-    "median_s": 0.44241856100000004,
-    "mean_s": 0.47344747500000006,
-    "stddev_s": 0.05261743558764368,
+    "stdout_tail": "::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=36737,endColumn=36821,title=eslint(no-unused-expressions)::docs/public/2.0/app.bundle.js:44:36737: Expected expression to be used\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=39488,endColumn=39489,title=eslint(no-func-assign)::docs/public/2.0/app.bundle.js:44:39488: 'p' is a function.\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=39845,endColumn=39954,title=eslint(no-unused-expressions)::docs/public/2.0/app.bundle.js:44:39845: Expected expression to be used\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=40418,endColumn=40419,title=eslint(no-func-assign)::docs/public/2.0/app.bundle.js:44:40418: 'g' is a function.\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=40549,endColumn=40550,title=eslint(no-func-assign)::docs/public/2.0/app.bundle.js:44:40549: 'y' is a function.\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=40899,endColumn=41132,title=eslint(no-unused-expressions)::docs/public/2.0/app.bundle.js:44:40899: Expected expression to be used\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=41022,endColumn=41125,title=eslint(no-unused-expressions)::docs/public/2.0/app.bundle.js:44:41022: Expected expression to be used\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=41142,endColumn=41143,title=eslint(no-unassigned-vars)::docs/public/2.0/app.bundle.js:44:41142: 'i' is always 'undefined' because it's never assigned.\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=41359,endColumn=42385,title=eslint(no-constant-binary-expression)::docs/public/2.0/app.bundle.js:44:41359: Unexpected constant truthiness on the left-hand side of a \"&&\" expression\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=42867,endColumn=42868,title=eslint(no-func-assign)::docs/public/2.0/app.bundle.js:44:42867: 'x' is a function.\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=43224,endColumn=43333,title=eslint(no-unused-expressions)::docs/public/2.0/app.bundle.js:44:43224: Expected expression to be used\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=43797,endColumn=43798,title=eslint(no-func-assign)::docs/public/2.0/app.bundle.js:44:43797: 'P' is a function.\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=43928,endColumn=43929,title=eslint(no-func-assign)::docs/public/2.0/app.bundle.js:44:43928: 'j' is a function.\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=44068,endColumn=44301,title=eslint(no-unused-expressions)::docs/public/2.0/app.bundle.js:44:44068: Expected expression to be used\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=44191,endColumn=44294,title=eslint(no-unused-expressions)::docs/public/2.0/app.bundle.js:44:44191: Expected expression to be used\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=44311,endColumn=44312,title=eslint(no-unassigned-vars)::docs/public/2.0/app.bundle.js:44:44311: 'i' is always 'undefined' because it's never assigned.\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=44528,endColumn=44615,title=eslint(no-constant-binary-expression)::docs/public/2.0/app.bundle.js:44:44528: Unexpected constant truthiness on the left-hand side of a \"&&\" expression\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=44905,endColumn=44973,title=eslint(no-unused-expressions)::docs/public/2.0/app.bundle.js:44:44905: Expected expression to be used\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=45042,endColumn=45089,title=eslint(no-unused-expressions)::docs/public/2.0/app.bundle.js:44:45042: Expected expression to be used\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=45267,endColumn=45268,title=eslint(no-func-assign)::docs/public/2.0/app.bundle.js:44:45267: 'a' is a function.\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=45624,endColumn=45733,title=eslint(no-unused-expressions)::docs/public/2.0/app.bundle.js:44:45624: Expected expression to be used\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=46200,endColumn=46201,title=eslint(no-func-assign)::docs/public/2.0/app.bundle.js:44:46200: 'd' is a function.\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=46331,endColumn=46332,title=eslint(no-func-assign)::docs/public/2.0/app.bundle.js:44:46331: 'f' is a function.\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=46538,endColumn=46771,title=eslint(no-unused-expressions)::docs/public/2.0/app.bundle.js:44:46538: Expected expression to be used\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=46661,endColumn=46764,title=eslint(no-unused-expressions)::docs/public/2.0/app.bundle.js:44:46661: Expected expression to be used\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=46781,endColumn=46782,title=eslint(no-unassigned-vars)::docs/public/2.0/app.bundle.js:44:46781: 'a' is always 'undefined' because it's never assigned.\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=46991,endColumn=47003,title=unicorn(no-new-array)::docs/public/2.0/app.bundle.js:44:46991: Do not use `new Array(singleArgument)`.\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=47553,endColumn=47684,title=eslint(no-unused-expressions)::docs/public/2.0/app.bundle.js:44:47553: Expected expression to be used\n::warning file=docs/public/2.0/app.bundle.js,line=44,endLine=44,col=47701,endColumn=48203,title=eslint(no-constant-binary-expression)::docs/public/2.0/app.bundle.js:44:47701: Unexpected constant truthiness on the left-hand side of a \"&&\" expression\n::warning file=docs/public/2.0/app.data.js,line=63,endLine=63,col=303,endColumn=304,title=eslint(no-unused-vars)::docs/public/2.0/app.data.js:63:303: Catch parameter 'e' is caught but never used.\n::warning file=docs/public/2.0/app.data.js,line=75,endLine=75,col=5,endColumn=16,title=eslint(no-unused-vars)::docs/public/2.0/app.data.js:75:5: Variable 'layoutProps' is declared but never used. Unused variables should start with a '_'.\n::warning file=docs/public/2.0/app.data.js,line=99,endLine=99,col=11,endColumn=16,title=eslint(no-unused-vars)::docs/public/2.0/app.data.js:99:11: Variable 'props' is declared but never used. Unused variables should start with a '_'.\n::warning file=docs/public/2.0/app.data.js,line=41,endLine=41,col=114,endColumn=138,title=eslint(no-func-assign)::docs/public/2.0/app.data.js:41:114: '_getRequireWildcardCache' is a function.\n::warning file=docs/public/2.0/app.data.js,line=45,endLine=45,col=127,endColumn=134,title=eslint(no-func-assign)::docs/public/2.0/app.data.js:45:127: '_typeof' is a function.\n::warning file=docs/public/2.0/app.data.js,line=45,endLine=45,col=192,endColumn=199,title=eslint(no-func-assign)::docs/public/2.0/app.data.js:45:192: '_typeof' is a function.\n::warning file=docs/public/2.0/app.data.js,line=65,endLine=65,col=31,endColumn=46,title=eslint(no-func-assign)::docs/public/2.0/app.data.js:65:31: '_getPrototypeOf' is a function.\n::warning file=docs/public/2.0/app.data.js,line=69,endLine=69,col=34,endColumn=49,title=eslint(no-func-assign)::docs/public/2.0/app.data.js:69:34: '_setPrototypeOf' is a function.\n\nFound 8487 warnings and 0 errors.\nFinished in 342ms on 433 files with 96 rules using 4 threads.",
+    "stderr_tail": "",
+    "median_s": 0.551935296,
+    "mean_s": 0.560695457,
+    "stddev_s": 0.020866359905947488,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.4508979380000113,
-     "rss_mb": 247.58203125,
+     "probe_s": 0.5306314720000103,
+     "rss_mb": 220.66015625,
      "stderr": "",
-     "median_s": 0.4458957155,
-     "mean_s": 0.4544803925,
-     "stddev_s": 0.029421112758310462,
-     "runs": 10,
-     "prime_s": 0.45754645799999594
+     "stdout_tail": "::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=122882,endColumn=122926,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:122882: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=123200,endColumn=123297,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:123200: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=123298,endColumn=123419,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:123298: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=123679,endColumn=123681,title=eslint(no-useless-escape)::docs/public/1.0/app.bundle.js:40:123679: Unnecessary escape character ','\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=124076,endColumn=124174,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:124076: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=124236,endColumn=124889,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:124236: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=124300,endColumn=124332,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:124300: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=124663,endColumn=124701,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:124663: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=124808,endColumn=124810,title=eslint(no-useless-escape)::docs/public/1.0/app.bundle.js:40:124808: Unnecessary escape character '/'\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=125353,endColumn=126291,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:125353: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=126307,endColumn=126726,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:126307: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=126802,endColumn=126846,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:126802: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=126847,endColumn=127580,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:126847: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=127113,endColumn=127159,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:127113: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=127609,endColumn=128063,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:127609: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=127692,endColumn=127733,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:127692: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=127980,endColumn=128009,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:127980: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=128019,endColumn=128062,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:128019: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=128162,endColumn=128378,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:128162: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=128423,endColumn=128439,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:128423: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=128556,endColumn=128582,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:128556: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=128603,endColumn=128628,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:128603: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=129685,endColumn=129720,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:129685: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=130380,endColumn=130434,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:130380: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=130513,endColumn=130622,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:130513: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=131244,endColumn=131419,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:131244: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=132755,endColumn=132864,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:132755: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=133445,endColumn=133620,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:133445: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=136594,endColumn=136648,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:136594: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=136727,endColumn=136836,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:136727: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=137528,endColumn=137703,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:137528: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=139241,endColumn=139350,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:139241: Expected expression to be used\n::warning file=docs/public/1.0/app.bundle.js,line=40,endLine=40,col=139931,endColumn=140106,title=eslint(no-unused-expressions)::docs/public/1.0/app.bundle.js:40:139931: Expected expression to be used\n::warning file=jest/testSetup.js,line=13,endLine=13,col=9,endColumn=14,title=eslint(no-unused-vars)::jest/testSetup.js:13:9: Variable 'React' is declared but never used. Unused variables should start with a '_'.\n::warning file=jest/testSetup.js,line=58,endLine=58,col=17,endColumn=26,title=eslint(no-unused-vars)::jest/testSetup.js:58:17: Parameter 'animation' is declared but never used. Unused parameters should start with a '_'.\n::warning file=example/src/index.tsx,line=126,endLine=126,col=16,endColumn=17,title=eslint(no-unused-vars)::example/src/index.tsx:126:16: Catch parameter 'e' is caught but never used.\n::warning file=example/src/index.tsx,line=150,endLine=150,col=16,endColumn=17,title=eslint(no-unused-vars)::example/src/index.tsx:150:16: Catch parameter 'e' is caught but never used.\n\nFound 8487 warnings and 0 errors.\nFinished in 357ms on 433 files with 96 rules using 4 threads.",
+     "stderr_tail": "",
+     "median_s": 0.5383513510000001,
+     "mean_s": 0.5366638638000001,
+     "stddev_s": 0.01760831737818071,
+     "runs": 5,
+     "prime_s": 0.5256840010000019
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 22.200887246999997,
-    "rss_mb": 3345.27734375,
+    "probe_s": 27.151412350999976,
+    "rss_mb": 3348.7109375,
     "stderr": "",
-    "median_s": 22.200887246999997,
-    "mean_s": 22.200887246999997,
+    "stdout_tail": "\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/theme/tokens/sys/color.ts\n  166:3  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/utils/__tests__/useFocusRing.test.tsx\n  294:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  299:7  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n  307:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  311:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  331:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  335:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  340:7  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n  348:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  360:7  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n  368:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  373:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/utils/__tests__/useOverlayDismiss.test.tsx\n  25:1  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/utils/addEventListener.tsx\n   9:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  11:41  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  12:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  36:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  37:36  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/utils/hasTouchHandler.tsx\n  174:25  error  '_selected' is assigned a value but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/utils/useFocusRing.ts\n  101:1   warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n  203:13  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/utils/useSpaceKeyPress.ts\n  31:3  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n\n\u2716 10148 problems (10041 errors, 107 warnings)\n  11 errors and 107 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 27.151412350999976,
+    "mean_s": 27.151412350999976,
     "stddev_s": null,
     "runs": 1
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.3368865209999967,
-    "rss_mb": 336.3203125,
+    "probe_s": 0.4339137599999958,
+    "rss_mb": 341.43359375,
     "stderr": "",
-    "median_s": 0.30190212800000005,
-    "mean_s": 0.31050113069999996,
-    "stddev_s": 0.018620151352489133,
+    "median_s": 0.41563636400000004,
+    "mean_s": 0.4193683743,
+    "stddev_s": 0.027416561261356276,
     "runs": 10
    }
   },
@@ -142,59 +160,65 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.8315318240000096,
-    "rss_mb": 102.546875,
+    "probe_s": 2.708946832999999,
+    "rss_mb": 88.94140625,
     "stderr": "",
-    "median_s": 1.895340296,
-    "mean_s": 1.9824520782000001,
-    "stddev_s": 0.19660907562479332,
+    "stdout_tail": "         \u2502  * `collapsable: false` keeps it in the native tree.\n         \u2502     ^^^^^^^^^^^\n     21:38  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  ? { screenReaderFocusable: true, collapsable: false }\n         \u2502                                   ^^^^^^^^^^^\n\nsrc/components/Portal/PortalManager.tsx\n     67:27  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  false /* Need collapsable=false here to clip the elevations, otherwise they appear above Portal comp\n         \u2502                ^^^^^^^^^^^\n     78:29  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  false /* Need collapsable=false here to clip the elevations, otherwise they appear above sibling com\n         \u2502                ^^^^^^^^^^^\n\nsrc/components/ProgressBar.tsx\n     40:34  error  `Progres` should be `Progress` (fixable)  typos\n         \u2502  * Style of filled part of the ProgresBar.\n         \u2502                                ^^^^^^^\n\nsrc/components/__tests__/TouchableRipple.test.tsx\n    252:33  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  expect(plain).toHaveProp('collapsable', false);\n         \u2502                            ^^^^^^^^^^^\n    484:37  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  expect(plain).not.toHaveProp('collapsable');\n         \u2502                                ^^^^^^^^^^^\n\nsrc/utils/hasTouchHandler.tsx\n     101:3  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  collapsable?: boolean;\n         \u2502  ^^^^^^^^^^^\n    139:38  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  // children into the parent, so `collapsable: false` keeps them inside.\n         \u2502                                   ^^^^^^^^^^^\n    146:38  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  ...(screenReaderFocusable && { collapsable: false }),\n         \u2502                                 ^^^^^^^^^^^\n\n\u2717 1,816 errors and 0 warnings in 204 files \u00b7 1099 fixable with --fix\nChecked 1,534 files in 2.68s",
+    "stderr_tail": "",
+    "median_s": 2.511363746,
+    "mean_s": 2.5071562528,
+    "stddev_s": 0.054814892613081624,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.04614857799998617,
-     "rss_mb": 39.56640625,
+     "probe_s": 0.055575589000000036,
+     "rss_mb": 25.24609375,
      "stderr": "",
-     "median_s": 0.042531957,
-     "mean_s": 0.042853448,
-     "stddev_s": 0.0011232933230389014,
+     "stdout_tail": "         \u2502  * `collapsable: false` keeps it in the native tree.\n         \u2502     ^^^^^^^^^^^\n     21:38  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  ? { screenReaderFocusable: true, collapsable: false }\n         \u2502                                   ^^^^^^^^^^^\n\nsrc/components/Portal/PortalManager.tsx\n     67:27  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  false /* Need collapsable=false here to clip the elevations, otherwise they appear above Portal comp\n         \u2502                ^^^^^^^^^^^\n     78:29  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  false /* Need collapsable=false here to clip the elevations, otherwise they appear above sibling com\n         \u2502                ^^^^^^^^^^^\n\nsrc/components/ProgressBar.tsx\n     40:34  error  `Progres` should be `Progress` (fixable)  typos\n         \u2502  * Style of filled part of the ProgresBar.\n         \u2502                                ^^^^^^^\n\nsrc/components/__tests__/TouchableRipple.test.tsx\n    252:33  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  expect(plain).toHaveProp('collapsable', false);\n         \u2502                            ^^^^^^^^^^^\n    484:37  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  expect(plain).not.toHaveProp('collapsable');\n         \u2502                                ^^^^^^^^^^^\n\nsrc/utils/hasTouchHandler.tsx\n     101:3  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  collapsable?: boolean;\n         \u2502  ^^^^^^^^^^^\n    139:38  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  // children into the parent, so `collapsable: false` keeps them inside.\n         \u2502                                   ^^^^^^^^^^^\n    146:38  error  `collapsable` should be `collapsible` (fixable)  typos\n         \u2502  ...(screenReaderFocusable && { collapsable: false }),\n         \u2502                                 ^^^^^^^^^^^\n\n\u2717 1,816 errors and 0 warnings in 204 files \u00b7 1099 fixable with --fix\nChecked 1,534 files in 35ms",
+     "stderr_tail": "",
+     "median_s": 0.045823787000000005,
+     "mean_s": 0.04614052760000001,
+     "stddev_s": 0.0007209372111196182,
      "runs": 10,
-     "prime_s": 1.8944394280000125
+     "prime_s": 2.445644458000004
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 8.663924742000006,
-    "rss_mb": 75.796875,
+    "probe_s": 10.679555975,
+    "rss_mb": 74.77734375,
     "stderr": "",
-    "median_s": 8.289018186,
-    "mean_s": 8.266602102,
-    "stddev_s": 0.12924803933644588,
-    "runs": 3
+    "stdout_tail": "error: `referrenced` should be `referenced`\n  \u256d\u25b8 ./docs/public/4.0/app.bundle.js.map:1:3051969\n  \u2502\n1 \u2502 \u2026files.\\n\\t *   - names: An array of identifiers which can be referrenced by individual mappings.\\n\\t *   - sourceRoot: Optional. The U\u2026\n  \u2570\u2574                                                              \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `ontext` should be `context`\n  \u256d\u25b8 ./docs/public/3.0/app.bundle.js.map:1:2963521\n  \u2502\n1 \u2502 \u2026}if(skip){result=tempResult+escapeHtml(result);tempResult='';}},ontext:function ontext(text){if(skipText){return;}var lastFrame=stack[\u2026\n  \u2570\u2574                                                                 \u2501\u2501\u2501\u2501\u2501\u2501\nerror: `columnt` should be `column`\n  \u256d\u25b8 ./docs/public/4.0/app.bundle.js.map:1:3063448\n  \u2502\n1 \u2502 \u2026     // Mappings do not contain a field for the last generated columnt. We\\n\\t      // can come up with an optimistic estimate, howeve\u2026\n  \u2570\u2574                                                                \u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `ontext` should be `context`\n  \u256d\u25b8 ./docs/public/3.0/app.bundle.js.map:1:2963537\n  \u2502\n1 \u2502 \u2026=tempResult+escapeHtml(result);tempResult='';}},ontext:function ontext(text){if(skipText){return;}var lastFrame=stack[stack.length-1];\u2026\n  \u2570\u2574                                                                 \u2501\u2501\u2501\u2501\u2501\u2501\nerror: `cointains` should be `contains`\n  \u256d\u25b8 ./docs/public/3.0/app.bundle.js.map:1:2967166\n  \u2502\n1 \u2502 \u2026array[Declaration]} abstractSyntaxTree.nodes[0] - Each object cointains prop and value key, i.e { prop: 'color', value: 'red' }.\\n   *\u2026\n  \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `attribues` should be `attributes`\n  \u256d\u25b8 ./docs/public/3.0/app.bundle.js.map:1:2968188\n  \u2502\n1 \u2502 \u2026edRule),[]);}return filteredAST;}/**\\n   * Extracts the style attribues from an AbstractSyntaxTree and formats those\\n   * values in t\u2026\n  \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `referrenced` should be `referenced`\n  \u256d\u25b8 ./docs/public/3.0/app.bundle.js.map:1:2999922\n  \u2502\n1 \u2502 \u2026files.\\n\\t *   - names: An array of identifiers which can be referrenced by individual mappings.\\n\\t *   - sourceRoot: Optional. The U\u2026\n  \u2570\u2574                                                              \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `columnt` should be `column`\n  \u256d\u25b8 ./docs/public/3.0/app.bundle.js.map:1:3011401\n  \u2502\n1 \u2502 \u2026     // Mappings do not contain a field for the last generated columnt. We\\n\\t      // can come up with an optimistic estimate, howeve\u2026\n  \u2570\u2574                                                                \u2501\u2501\u2501\u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 10.679555975,
+    "mean_s": 10.679555975,
+    "stddev_s": null,
+    "runs": 1
    }
   },
   "grep": {
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02975435700000162,
-    "rss_mb": 61.07421875,
+    "probe_s": 0.030330890000016097,
+    "rss_mb": 47.73046875,
     "stderr": "",
-    "median_s": 0.025524299,
-    "mean_s": 0.025669298700000003,
-    "stddev_s": 0.0006262955820803339,
+    "median_s": 0.024672078,
+    "mean_s": 0.024195526100000003,
+    "stddev_s": 0.0014959906882490539,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02560329299998898,
+    "probe_s": 0.033536329000014575,
     "rss_mb": 51.0703125,
     "stderr": "",
-    "median_s": 0.020816305,
-    "mean_s": 0.0209478727,
-    "stddev_s": 0.0009404689574041766,
+    "median_s": 0.025413256500000002,
+    "mean_s": 0.025337155700000003,
+    "stddev_s": 0.0020129560203442126,
     "runs": 10
    }
   },
@@ -202,23 +226,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.014497734000002538,
-    "rss_mb": 28.32421875,
+    "probe_s": 0.012116026999990481,
+    "rss_mb": 14.10546875,
     "stderr": "",
-    "median_s": 0.0106897155,
-    "mean_s": 0.010765307600000001,
-    "stddev_s": 0.0003322941235355612,
+    "median_s": 0.008299975000000001,
+    "mean_s": 0.0082076239,
+    "stddev_s": 0.0004865230302883811,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.009205962000010004,
+    "probe_s": 0.011094635999995717,
     "rss_mb": 6.1953125,
     "stderr": "",
-    "median_s": 0.005569122500000001,
-    "mean_s": 0.0056903896,
-    "stddev_s": 0.0004642424165776132,
+    "median_s": 0.007134023,
+    "mean_s": 0.0072345510000000005,
+    "stddev_s": 0.0004386128229037034,
     "runs": 10
    }
   },
@@ -226,26 +250,140 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.031470855000009124,
-    "rss_mb": 35.82421875,
+    "probe_s": 0.032707457999975986,
+    "rss_mb": 22.4765625,
     "stderr": "",
-    "median_s": 0.0273402825,
-    "mean_s": 0.027323699099999998,
-    "stddev_s": 0.00042448973615557986,
+    "median_s": 0.0280076925,
+    "mean_s": 0.028127119900000004,
+    "stddev_s": 0.00039303225017193045,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.08558491500002674,
-    "rss_mb": 13.08984375,
+    "probe_s": 0.11930394799998112,
+    "rss_mb": 11.734375,
     "stderr": "",
-    "median_s": 0.0832317055,
-    "mean_s": 0.08328163730000002,
-    "stddev_s": 0.0022881370941163787,
+    "median_s": 0.11661112300000001,
+    "mean_s": 0.11663042450000001,
+    "stddev_s": 0.00129321017716742,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.5842096079999806,
+    "rss_mb": 153.33984375,
+    "stderr": "",
+    "stdout_tail": "would reformat docs/public/4.0/radio-button-item.html  +1140 -56\nwould reformat docs/public/4.0/radio-button.html  +1070 -64\nwould reformat docs/public/4.0/recommended-libraries.html  +1051 -62\nwould reformat docs/public/4.0/searchbar.html  +1127 -52\nwould reformat docs/public/4.0/showcase.html  +2312 -5\nwould reformat docs/public/4.0/snackbar.html  +1082 -55\nwould reformat docs/public/4.0/subheading.html  +954 -17\nwould reformat docs/public/4.0/surface.html  +1013 -52\nwould reformat docs/public/4.0/switch.html  +1039 -55\nwould reformat docs/public/4.0/text-input-affix.html  +1009 -45\nwould reformat docs/public/4.0/text-input-icon.html  +1042 -46\nwould reformat docs/public/4.0/text-input.html  +1331 -99\nwould reformat docs/public/4.0/text.html  +944 -6\nwould reformat docs/public/4.0/theming-with-react-navigation.html  +1170 -123\nwould reformat docs/public/4.0/theming.html  +1264 -160\nwould reformat docs/public/4.0/title.html  +946 -17\nwould reformat docs/public/4.0/toggle-button-group.html  +1017 -47\nwould reformat docs/public/4.0/toggle-button-row.html  +1012 -45\nwould reformat docs/public/4.0/toggle-button.html  +1082 -51\nwould reformat docs/public/4.0/touchable-ripple.html  +1113 -52\nwould reformat docs/public/4.0/using-on-the-web.html  +1214 -181\nwould reformat example/.expo-shared/assets.json  +1 -1\nwould reformat example/PRIVACY_POLICY.md  +1 -1\nwould reformat example/app.json  +2 -9\nwould reformat example/assets/styles/fonts.css  +21 -21\nwould reformat example/public/index.html  +29 -24\nwould reformat greenkeeper.json  +1 -5\nwould reformat src/babel/__fixtures__/rewrite-imports/output.js  +13 -9\nwould reformat src/components/Avatar/AvatarImage.tsx  +1 -2\nwould reformat src/components/Button/utils.tsx  +3 -11\nwould reformat src/components/FAB/Menu.tsx  +1 -5\nwould reformat src/components/TextInput/TextInput.tsx  +5 -10\nwould reformat src/components/TouchableRipple/TouchableRipple.tsx  +1 -2\nwould reformat src/components/Typography/types.tsx  +1 -2\nwould reformat src/theme/tokens/sys/elevation.ts  +1 -2\nfailed .yarn/releases/yarn-4.9.1.cjs  nested more than 1000 levels deep, too deep to format\nfailed docs/public/1.0/app.css  Syntax error: expect token `{`, but found `(` at 1:765\nfailed docs/public/1.0/text-input.html  Syntax error: unexpected end tag at 4650..4657 at 5:26\n\u2717 332 files need formatting, 3 files could not be formatted\nScanned 815 files in 536ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 26.788682752,
+    "rss_mb": 1029.97265625,
+    "stderr": "rite-imports/output.js\n[\u001b[33mwarn\u001b[39m] src/components/Avatar/AvatarImage.tsx\n[\u001b[33mwarn\u001b[39m] src/components/Button/utils.tsx\n[\u001b[33mwarn\u001b[39m] src/components/FAB/Menu.tsx\n[\u001b[33mwarn\u001b[39m] src/components/TextInput/TextInput.tsx\n[\u001b[33mwarn\u001b[39m] src/components/TouchableRipple/TouchableRipple.tsx\n[\u001b[33mwarn\u001b[39m] src/components/Typography/types.tsx\n[\u001b[33mwarn\u001b[39m] src/theme/tokens/sys/elevation.ts\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in the above file.",
+    "stderr_tail": "[warn] docs/public/4.0/portal.html\n[warn] docs/public/4.0/progress-bar.html\n[warn] docs/public/4.0/radio-button-android.html\n[warn] docs/public/4.0/radio-button-group.html\n[warn] docs/public/4.0/radio-button-ios.html\n[warn] docs/public/4.0/radio-button-item.html\n[warn] docs/public/4.0/radio-button.html\n[warn] docs/public/4.0/recommended-libraries.html\n[warn] docs/public/4.0/searchbar.html\n[warn] docs/public/4.0/showcase.html\n[warn] docs/public/4.0/snackbar.html\n[warn] docs/public/4.0/subheading.html\n[warn] docs/public/4.0/surface.html\n[warn] docs/public/4.0/switch.html\n[warn] docs/public/4.0/text-input-affix.html\n[warn] docs/public/4.0/text-input-icon.html\n[warn] docs/public/4.0/text-input.html\n[warn] docs/public/4.0/text.html\n[warn] docs/public/4.0/theming-with-react-navigation.html\n[warn] docs/public/4.0/theming.html\n[warn] docs/public/4.0/title.html\n[warn] docs/public/4.0/toggle-button-group.html\n[warn] docs/public/4.0/toggle-button-row.html\n[warn] docs/public/4.0/toggle-button.html\n[warn] docs/public/4.0/touchable-ripple.html\n[warn] docs/public/4.0/using-on-the-web.html\n[warn] example/.expo-shared/assets.json\n[warn] example/PRIVACY_POLICY.md\n[warn] example/app.json\n[warn] example/assets/styles/fonts.css\n[warn] example/public/index.html\n[warn] greenkeeper.json\n[warn] src/babel/__fixtures__/rewrite-imports/output.js\n[warn] src/components/Avatar/AvatarImage.tsx\n[warn] src/components/Button/utils.tsx\n[warn] src/components/FAB/Menu.tsx\n[warn] src/components/TextInput/TextInput.tsx\n[warn] src/components/TouchableRipple/TouchableRipple.tsx\n[warn] src/components/Typography/types.tsx\n[warn] src/theme/tokens/sys/elevation.ts",
+    "median_s": null
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.3116059380000138,
+    "rss_mb": 188.69921875,
+    "stderr": "",
+    "stdout_tail": "would reformat .github/ISSUE_TEMPLATE/bug_report.md  +14 -9\nwould reformat .github/ISSUE_TEMPLATE/feature_request.md  +0 -1\nwould reformat .github/ISSUE_TEMPLATE/question.md  +1 -1\nwould reformat .github/workflows/stale.yml  +0 -1\nwould reformat README.md  +1 -1\nwould reformat docs/5.x/docs/guides/getting-started.md  +1 -0\nwould reformat docs/public/1.0/app.bundle.js  +23410 -38\nwould reformat docs/public/1.0/app.data.js  +2672 -24\nwould reformat docs/public/1.0/app.src.js  +2 -10\nwould reformat docs/public/2.0/app.bundle.js  +48754 -42\nwould reformat docs/public/2.0/app.css  +846 -93\nwould reformat docs/public/2.0/app.data.js  +6014 -453\nwould reformat docs/public/2.0/app.src.js  +3 -7\nwould reformat docs/public/2.0/scripts/snack.js  +1 -1\nwould reformat docs/public/3.0/app.bundle.js  +52247 -42\nwould reformat docs/public/3.0/app.css  +957 -103\nwould reformat docs/public/3.0/app.data.js  +7689 -490\nwould reformat docs/public/3.0/app.src.js  +4 -8\nwould reformat docs/public/3.0/scripts/snack.js  +1 -1\nwould reformat docs/public/3.0/scripts/version.js  +1 -1\nwould reformat docs/public/4.0/app.bundle.js  +52836 -42\nwould reformat docs/public/4.0/app.css  +957 -103\nwould reformat docs/public/4.0/app.data.js  +8178 -490\nwould reformat docs/public/4.0/app.src.js  +4 -8\nwould reformat example/.expo-shared/assets.json  +1 -1\nwould reformat example/PRIVACY_POLICY.md  +1 -1\nwould reformat example/app.json  +2 -9\nwould reformat example/assets/styles/fonts.css  +21 -21\nwould reformat greenkeeper.json  +1 -5\nwould reformat src/babel/__fixtures__/rewrite-imports/output.js  +13 -9\nwould reformat src/components/Avatar/AvatarImage.tsx  +1 -2\nwould reformat src/components/Button/utils.tsx  +3 -11\nwould reformat src/components/FAB/Menu.tsx  +1 -5\nwould reformat src/components/TextInput/TextInput.tsx  +5 -10\nwould reformat src/components/TouchableRipple/TouchableRipple.tsx  +1 -2\nwould reformat src/components/Typography/types.tsx  +1 -2\nwould reformat src/theme/tokens/sys/elevation.ts  +1 -2\nfailed docs/public/1.0/app.css  Syntax error: expect token `{`, but found `(` at 1:765\n\u2717 37 files need formatting, 1 file could not be formatted\nScanned 518 files in 275ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.3628963019999958,
+    "rss_mb": 118.8828125,
+    "stderr": " + \u2192 ]\n    46 46 \u2502   }\n    47 47 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 482.\nChecked 521 files in 269ms. No fixes applied.\nFound 498 errors.\nFound 3 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "       20 \u2502 + \u2192 \u2192 \"noFallthroughCasesInSwitch\":\u00b7true,\n       21 \u2502 + \u2192 \u2192 \"noImplicitReturns\":\u00b7true,\n       22 \u2502 + \u2192 \u2192 \"noImplicitUseStrict\":\u00b7false,\n       23 \u2502 + \u2192 \u2192 \"noStrictGenericChecks\":\u00b7false,\n       24 \u2502 + \u2192 \u2192 \"noUnusedLocals\":\u00b7true,\n       25 \u2502 + \u2192 \u2192 \"noUnusedParameters\":\u00b7true,\n       26 \u2502 + \u2192 \u2192 \"resolveJsonModule\":\u00b7true,\n       27 \u2502 + \u2192 \u2192 \"resolvePackageJsonImports\":\u00b7false,\n       28 \u2502 + \u2192 \u2192 \"skipLibCheck\":\u00b7true,\n       29 \u2502 + \u2192 \u2192 \"strict\":\u00b7true,\n       30 \u2502 + \u2192 \u2192 \"target\":\u00b7\"esnext\",\n       31 \u2502 + \u2192 \u2192 \"types\":\u00b7[\"node\"],\n       32 \u2502 + \u2192 \u2192 \"verbatimModuleSyntax\":\u00b7true\n       33 \u2502 + \u2192 },\n       34 \u2502 + \u2192 \"files\":\u00b7[],\n       35 \u2502 + \u2192 \"references\":\u00b7[\n       36 \u2502 + \u2192 \u2192 {\n       37 \u2502 + \u2192 \u2192 \u2192 \"path\":\u00b7\"./tsconfig.source.json\"\n       38 \u2502 + \u2192 \u2192 },\n       39 \u2502 + \u2192 \u2192 {\n       40 \u2502 + \u2192 \u2192 \u2192 \"path\":\u00b7\"./docs\"\n       41 \u2502 + \u2192 \u2192 },\n       42 \u2502 + \u2192 \u2192 {\n       43 \u2502 + \u2192 \u2192 \u2192 \"path\":\u00b7\"./example\"\n       44 \u2502 + \u2192 \u2192 }\n       45 \u2502 + \u2192 ]\n    46 46 \u2502   }\n    47 47 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 482.\nChecked 521 files in 269ms. No fixes applied.\nFound 498 errors.\nFound 3 warnings.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.34570783850000003,
+    "mean_s": 0.3459644939,
+    "stddev_s": 0.0032716656770649046,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.5727519870000322,
+    "rss_mb": 169.8984375,
+    "stderr": "",
+    "median_s": 0.571981941,
+    "mean_s": 0.5916748256,
+    "stddev_s": 0.04550202252889449,
+    "runs": 5
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 27.475368904999982,
+    "rss_mb": 3351.546875,
+    "stderr": "",
+    "stdout_tail": "\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/theme/tokens/sys/color.ts\n  166:3  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/utils/__tests__/useFocusRing.test.tsx\n  294:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  299:7  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n  307:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  311:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  331:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  335:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  340:7  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n  348:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  360:7  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n  368:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n  373:5  warning  Unused eslint-disable directive (no problems were reported from 'no-restricted-syntax')\n\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/utils/__tests__/useOverlayDismiss.test.tsx\n  25:1  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/utils/addEventListener.tsx\n   9:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  11:41  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  12:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  36:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  37:36  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/utils/hasTouchHandler.tsx\n  174:25  error  '_selected' is assigned a value but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/utils/useFocusRing.ts\n  101:1   warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n  203:13  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n\n$RASP_EVAL_CACHE/repos/callstack__react-native-paper/src/utils/useSpaceKeyPress.ts\n  31:3  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-type-assertion')\n\n\u2716 10148 problems (10041 errors, 107 warnings)\n  11 errors and 107 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 27.475368904999982,
+    "mean_s": 27.475368904999982,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.6298172539999882,
+    "rss_mb": 208.39453125,
+    "stderr": "",
+    "median_s": 0.547870544,
+    "mean_s": 0.5482038298,
+    "stddev_s": 0.04904385598192436,
+    "runs": 5
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.391632756999968,
+    "rss_mb": 333.81640625,
+    "stderr": "",
+    "median_s": 0.502009436,
+    "mean_s": 0.4615299188,
+    "stddev_s": 0.0669561441110295,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 825,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 524,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 433,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 433,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

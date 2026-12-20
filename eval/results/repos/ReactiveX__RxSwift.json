@@ -29,24 +29,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.042142080999997944,
-    "rss_mb": 34.88671875,
+    "probe_s": 0.06629698999999789,
+    "rss_mb": 20.91015625,
     "stderr": "",
-    "median_s": 0.026323785000000002,
-    "mean_s": 0.026316815200000003,
-    "stddev_s": 0.0006351709140921223,
+    "stdout_tail": "      34:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      41:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     343:1  warn   trailing whitespace (fixable)  trailing-whitespace\n\ndocs/index.html\n      10:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      27:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      33:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      40:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     335:1  warn   trailing whitespace (fixable)  trailing-whitespace\n\ndocs/js/typeahead.jquery.js\n    1695:4  warn   missing final newline (fixable)  final-newline\n         \u2502  });\n         \u2502     ^\n\ndocs/search.json\n  1:195028  warn   missing final newline (fixable)  final-newline\n         \u2502  {\"Other%20Typealiases.html#/s:7RxSwift0A10Observablea\":{\"name\":\"RxObservable\",\"abstract\":\"<p>A type-\n\ndocs/undocumented.json\n     257:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nscripts/all-tests.sh\n      88:4  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  fi \n         \u2502    ^\n\nscripts/validate-playgrounds.sh\n    13:102  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  swift -v -D NOT_IN_PLAYGROUND -F ${BUILD_DIRECTORY}/Build/Products/${configuration} ${PAGES_PATH}   \n         \u2502                                                                                                   ^^^\n      15:5  warn   missing final newline (fixable)  final-newline\n         \u2502  done\n         \u2502      ^\n\n\u2717 2 errors and 447 warnings in 107 files \u00b7 449 fixable with --fix\nChecked 853 files in 16ms",
+    "stderr_tail": "",
+    "median_s": 0.019180658500000003,
+    "mean_s": 0.0192948486,
+    "stddev_s": 0.0005101838756041684,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.020501121000002342,
-     "rss_mb": 32.63671875,
+     "probe_s": 0.016748524999997016,
+     "rss_mb": 18.34765625,
      "stderr": "",
-     "median_s": 0.016100016,
-     "mean_s": 0.0161609841,
-     "stddev_s": 0.0004018109601589761,
+     "stdout_tail": "      34:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      41:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     343:1  warn   trailing whitespace (fixable)  trailing-whitespace\n\ndocs/index.html\n      10:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      27:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      33:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      40:1  warn   trailing whitespace (fixable)  trailing-whitespace\n     335:1  warn   trailing whitespace (fixable)  trailing-whitespace\n\ndocs/js/typeahead.jquery.js\n    1695:4  warn   missing final newline (fixable)  final-newline\n         \u2502  });\n         \u2502     ^\n\ndocs/search.json\n  1:195028  warn   missing final newline (fixable)  final-newline\n         \u2502  {\"Other%20Typealiases.html#/s:7RxSwift0A10Observablea\":{\"name\":\"RxObservable\",\"abstract\":\"<p>A type-\n\ndocs/undocumented.json\n     257:2  warn   missing final newline (fixable)  final-newline\n         \u2502  }\n         \u2502   ^\n\nscripts/all-tests.sh\n      88:4  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  fi \n         \u2502    ^\n\nscripts/validate-playgrounds.sh\n    13:102  warn   trailing whitespace (fixable)  trailing-whitespace\n         \u2502  swift -v -D NOT_IN_PLAYGROUND -F ${BUILD_DIRECTORY}/Build/Products/${configuration} ${PAGES_PATH}   \n         \u2502                                                                                                   ^^^\n      15:5  warn   missing final newline (fixable)  final-newline\n         \u2502  done\n         \u2502      ^\n\n\u2717 2 errors and 447 warnings in 107 files \u00b7 449 fixable with --fix\nChecked 853 files in 9ms",
+     "stderr_tail": "",
+     "median_s": 0.011112252000000001,
+     "mean_s": 0.011467488400000002,
+     "stddev_s": 0.0006525305070140738,
      "runs": 10,
-     "prime_s": 0.03584933599999829
+     "prime_s": 0.03611369899999772
     }
    }
   },
@@ -54,37 +58,45 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 10.282959048999999,
-    "rss_mb": 71.09765625,
+    "probe_s": 7.6856608200000025,
+    "rss_mb": 55.73828125,
     "stderr": "",
+    "stdout_tail": "would reformat docs/RxSwift.html  +743 -246\nwould reformat docs/RxSwift/Disposables.html  +633 -179\nwould reformat docs/RxSwift/Schedulers.html  +767 -224\nwould reformat docs/RxSwift/Subjects.html  +541 -149\nwould reformat docs/RxSwift/Traits/Infallible.html  +484 -124\nwould reformat docs/RxSwift/Traits/PrimitiveSequence.html  +510 -142\nwould reformat docs/Structs/AnyObserver.html  +532 -154\nwould reformat docs/Structs/Binder.html  +508 -151\nwould reformat docs/Structs/Disposables.html  +539 -157\nwould reformat docs/Structs/GroupedObservable.html  +586 -173\nwould reformat docs/Structs/HistoricalSchedulerTimeConverter.html  +592 -178\nwould reformat docs/Structs/Infallible.html  +972 -330\nwould reformat docs/Structs/PrimitiveSequence.html  +1264 -437\nwould reformat docs/Structs/Reactive.html  +497 -148\nwould reformat docs/Structs/Resources.html  +489 -129\nwould reformat docs/css/highlight.css  +118 -59\nwould reformat docs/css/jazzy.css  +321 -189\nwould reformat docs/index.html  +898 -271\nwould reformat docs/js/jazzy.js  +23 -21\nwould reformat docs/js/jazzy.search.js  +32 -29\nwould reformat docs/js/typeahead.jquery.js  +1854 -1662\nwould reformat docs/search.json  +3252 -1\nwould reformat docs/undocumented.json  +1 -1\nwould reformat scripts/all-tests.sh  +23 -37\nwould reformat scripts/common.sh  +15 -16\nwould reformat scripts/make-xcframeworks.sh  +70 -70\nwould reformat scripts/package-spm.swift  +239 -217\nwould reformat scripts/profile-build-times.sh  +6 -6\nwould reformat scripts/swiftlint.sh  +6 -6\nwould reformat scripts/test-linux.sh  +6 -6\nwould reformat scripts/update-jazzy-docs.sh  +11 -11\nwould reformat scripts/validate-headers.swift  +142 -129\nwould reformat scripts/validate-markdown.sh  +2 -2\nwould reformat scripts/validate-playgrounds.sh  +8 -10\nfailed docs/Enums/SingleEvent.html  Syntax error: unexpected end tag at 1107..1111 at 33:7\nfailed docs/Enums/TakeUntilBehavior.html  Syntax error: unexpected end tag at 1125..1129 at 33:7\nfailed docs/Protocols/ObservableType.html  Syntax error: unexpected end tag at 223791..223795 at 3612:207\nfailed docs/RxSwift/Traits.html  Syntax error: unexpected end tag at 1097..1101 at 33:7\n\u2717 706 files need formatting, 4 files could not be formatted\nScanned 726 files in 7.66s",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 5.420914850999999,
-     "rss_mb": 54.84375,
+     "probe_s": 5.057322468000002,
+     "rss_mb": 48.76953125,
      "stderr": "",
+     "stdout_tail": "would reformat docs/RxSwift.html  +743 -246\nwould reformat docs/RxSwift/Disposables.html  +633 -179\nwould reformat docs/RxSwift/Schedulers.html  +767 -224\nwould reformat docs/RxSwift/Subjects.html  +541 -149\nwould reformat docs/RxSwift/Traits/Infallible.html  +484 -124\nwould reformat docs/RxSwift/Traits/PrimitiveSequence.html  +510 -142\nwould reformat docs/Structs/AnyObserver.html  +532 -154\nwould reformat docs/Structs/Binder.html  +508 -151\nwould reformat docs/Structs/Disposables.html  +539 -157\nwould reformat docs/Structs/GroupedObservable.html  +586 -173\nwould reformat docs/Structs/HistoricalSchedulerTimeConverter.html  +592 -178\nwould reformat docs/Structs/Infallible.html  +972 -330\nwould reformat docs/Structs/PrimitiveSequence.html  +1264 -437\nwould reformat docs/Structs/Reactive.html  +497 -148\nwould reformat docs/Structs/Resources.html  +489 -129\nwould reformat docs/css/highlight.css  +118 -59\nwould reformat docs/css/jazzy.css  +321 -189\nwould reformat docs/index.html  +898 -271\nwould reformat docs/js/jazzy.js  +23 -21\nwould reformat docs/js/jazzy.search.js  +32 -29\nwould reformat docs/js/typeahead.jquery.js  +1854 -1662\nwould reformat docs/search.json  +3252 -1\nwould reformat docs/undocumented.json  +1 -1\nwould reformat scripts/all-tests.sh  +23 -37\nwould reformat scripts/common.sh  +15 -16\nwould reformat scripts/make-xcframeworks.sh  +70 -70\nwould reformat scripts/package-spm.swift  +239 -217\nwould reformat scripts/profile-build-times.sh  +6 -6\nwould reformat scripts/swiftlint.sh  +6 -6\nwould reformat scripts/test-linux.sh  +6 -6\nwould reformat scripts/update-jazzy-docs.sh  +11 -11\nwould reformat scripts/validate-headers.swift  +142 -129\nwould reformat scripts/validate-markdown.sh  +2 -2\nwould reformat scripts/validate-playgrounds.sh  +8 -10\nfailed docs/Enums/SingleEvent.html  Syntax error: unexpected end tag at 1107..1111 at 33:7\nfailed docs/Enums/TakeUntilBehavior.html  Syntax error: unexpected end tag at 1125..1129 at 33:7\nfailed docs/Protocols/ObservableType.html  Syntax error: unexpected end tag at 223791..223795 at 3612:207\nfailed docs/RxSwift/Traits.html  Syntax error: unexpected end tag at 1097..1101 at 33:7\n\u2717 706 files need formatting, 4 files could not be formatted\nScanned 726 files in 5.03s",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 5.341461666000001
+     "prime_s": 5.259522435000001
     }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 4.347695429999995,
-    "rss_mb": 395.140625,
+    "probe_s": 3.201310342999996,
+    "rss_mb": 310.84765625,
     "stderr": "entation/Warnings.md\n[\u001b[33mwarn\u001b[39m] Documentation/Why.md\n[\u001b[33mwarn\u001b[39m] Preprocessor/README.md\n[\u001b[33mwarn\u001b[39m] README.md\n[\u001b[33mwarn\u001b[39m] RxBlocking/README.md\n[\u001b[33mwarn\u001b[39m] RxExample/RxDataSources/README.md\n[\u001b[33mwarn\u001b[39m] RxExample/RxExample/Images.xcassets/AppIcon.appiconset/Contents.json\n[\u001b[33mwarn\u001b[39m] RxExample/RxExample/Images.xcassets/ReactiveExtensionsLogo.imageset/Contents.json\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 4 files.",
+    "stderr_tail": "[error]   31 |           <input type=\"text\" placeholder=\"Search documentation\" data-typeahead>\n[error]   32 |         </form>\n[error] > 33 |       </p>\n[error]      |       ^^^^\n[error]   34 |     \n[error]   35 |         <p class=\"header-col header-col--secondary\">\n[error]   36 |           <a class=\"header-link\" href=\"https://github.com/ReactiveX/RxSwift\">\n[warn] docs/RxSwift/Traits/Infallible.html\n[warn] docs/RxSwift/Traits/PrimitiveSequence.html\n[warn] docs/search.json\n[warn] docs/Structs/AnyObserver.html\n[warn] docs/Structs/Binder.html\n[warn] docs/Structs/Disposables.html\n[warn] docs/Structs/GroupedObservable.html\n[warn] docs/Structs/HistoricalSchedulerTimeConverter.html\n[warn] docs/Structs/Infallible.html\n[warn] docs/Structs/PrimitiveSequence.html\n[warn] docs/Structs/Reactive.html\n[warn] docs/Structs/Resources.html\n[warn] docs/undocumented.json\n[warn] Documentation/ComparisonWithOtherLibraries.md\n[warn] Documentation/DesignRationale.md\n[warn] Documentation/ExampleApp.md\n[warn] Documentation/Examples.md\n[warn] Documentation/GettingStarted.md\n[warn] Documentation/HotAndColdObservables.md\n[warn] Documentation/MathBehindRx.md\n[warn] Documentation/Playgrounds.md\n[warn] Documentation/Subjects.md\n[warn] Documentation/Tips.md\n[warn] Documentation/Traits.md\n[warn] Documentation/UnitTests.md\n[warn] Documentation/Warnings.md\n[warn] Documentation/Why.md\n[warn] Preprocessor/README.md\n[warn] README.md\n[warn] RxBlocking/README.md\n[warn] RxExample/RxDataSources/README.md\n[warn] RxExample/RxExample/Images.xcassets/AppIcon.appiconset/Contents.json\n[warn] RxExample/RxExample/Images.xcassets/ReactiveExtensionsLogo.imageset/Contents.json",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.14830847800000413,
-    "rss_mb": 57.86328125,
-    "stderr": "\":\u00b7\"xcode\"\n       21 \u2502 + \u2192 }\n       22 \u2502 + }\n       23 \u2502 + \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 15.\nChecked 39 files in 46ms. No fixes applied.\nFound 35 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.10514046100000002,
-    "mean_s": 0.10725752700000002,
-    "stddev_s": 0.007371076387002904,
+    "probe_s": 0.12162194599999765,
+    "rss_mb": 57.30078125,
+    "stderr": " 30 28 \u2502   ```\n    31    \u2502 - \n    32    \u2502 - \n    33 29 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 15.\nChecked 39 files in 32ms. No fixes applied.\nFound 35 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "        220 \u2502 + -\u00b7[Expert\u00b7to\u00b7Expert:\u00b7Brian\u00b7Beckman\u00b7and\u00b7Erik\u00b7Meijer\u00b7-\u00b7Inside\u00b7the\u00b7.NET\u00b7Reactive\u00b7Framework\u00b7(Rx)\u00b7(video)](https://youtu.be/looJcaeboBY)\n        221 \u2502 + -\u00b7[Reactive\u00b7Programming\u00b7Overview\u00b7(Jafar\u00b7Husain\u00b7from\u00b7Netflix)](https://youtu.be/-8Y1-lE6NSA)\n        222 \u2502 + -\u00b7[Subject/Observer\u00b7is\u00b7Dual\u00b7to\u00b7Iterator\u00b7(paper)](http://csl.stanford.edu/~christos/pldi2010.fit/meijer.duality.pdf)\n        223 \u2502 + -\u00b7[Rx\u00b7standard\u00b7sequence\u00b7operators\u00b7visualized\u00b7(visualization\u00b7tool)](http://rxmarbles.com/)\n        224 \u2502 + -\u00b7[Haskell](https://www.haskell.org/)\n    225 225 \u2502   \n  \n\nRxBlocking/README.md format \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Formatter would have printed the following content:\n  \n     1    \u2502 - RxBlocking\u00b7\n     2    \u2502 - ============================================================\n        1 \u2502 + #\u00b7RxBlocking\n     3  2 \u2502   \n     4  3 \u2502   Set of blocking operators for easy unit testing.\n     5  4 \u2502   \n     6    \u2502 - ***Don't\u00b7use\u00b7these\u00b7operators\u00b7in\u00b7production\u00b7apps.\u00b7These\u00b7operators\u00b7are\u00b7only\u00b7meant\u00b7for\u00b7testing\u00b7purposes.***\n     7    \u2502 - \n        5 \u2502 + _**Don't\u00b7use\u00b7these\u00b7operators\u00b7in\u00b7production\u00b7apps.\u00b7These\u00b7operators\u00b7are\u00b7only\u00b7meant\u00b7for\u00b7testing\u00b7purposes.**_\n     8  6 \u2502   \n     9  7 \u2502   ```swift\n    \u00b7\u00b7\u00b7\u00b7\u00b7 \u2502 \n    29 27 \u2502   }\n    30 28 \u2502   ```\n    31    \u2502 - \n    32    \u2502 - \n    33 29 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 15.\nChecked 39 files in 32ms. No fixes applied.\nFound 35 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.09625744900000001,
+    "mean_s": 0.0972246259,
+    "stddev_s": 0.003123403557811054,
     "runs": 10
    }
   },
@@ -92,46 +104,52 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 4.885386405999995,
-    "rss_mb": 91.45703125,
+    "probe_s": 4.344386816000004,
+    "rss_mb": 91.421875,
     "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\n",
-    "median_s": 1.2320438980000001,
-    "mean_s": 1.2337000394,
-    "stddev_s": 0.015279875354955442,
+    "stdout_tail": "::warning file=docs/js/typeahead.jquery.js,line=29,endLine=29,col=68,endColumn=70,title=eslint(no-useless-escape)::docs/js/typeahead.jquery.js:29:68: Unnecessary escape character '|'\n::warning file=docs/js/typeahead.jquery.js,line=79,endLine=79,col=32,endColumn=33,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:79:32: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=288,endLine=288,col=36,endColumn=37,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:288:36: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=312,endLine=312,col=25,endColumn=26,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:312:25: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=333,endLine=333,col=25,endColumn=26,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:333:25: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=348,endLine=348,col=17,endColumn=53,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:348:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=435,endLine=435,col=27,endColumn=28,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:435:27: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=437,endLine=437,col=21,endColumn=74,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:437:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=551,endLine=551,col=17,endColumn=55,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:551:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=651,endLine=651,col=17,endColumn=46,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:651:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=794,endLine=797,col=17,endColumn=21,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:794:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=802,endLine=805,col=17,endColumn=21,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:802:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=820,endLine=824,col=17,endColumn=20,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:820:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=855,endLine=855,col=21,endColumn=83,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:855:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=858,endLine=858,col=17,endColumn=41,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:858:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=878,endLine=878,col=25,endColumn=87,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:878:25: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=968,endLine=968,col=17,endColumn=77,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:968:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1024,endLine=1024,col=33,endColumn=34,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1024:33: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1127,endLine=1127,col=17,endColumn=59,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1127:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1138,endLine=1138,col=21,endColumn=51,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1138:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1146,endLine=1146,col=21,endColumn=51,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1146:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1185,endLine=1185,col=13,endColumn=54,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1185:13: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1248,endLine=1248,col=17,endColumn=81,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1248:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1257,endLine=1257,col=33,endColumn=34,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1257:33: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1271,endLine=1271,col=33,endColumn=34,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1271:33: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1272,endLine=1272,col=21,endColumn=69,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1272:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1274,endLine=1274,col=37,endColumn=38,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1274:37: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1275,endLine=1275,col=25,endColumn=79,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1275:25: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1299,endLine=1299,col=17,endColumn=89,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1299:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1311,endLine=1311,col=17,endColumn=48,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1311:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1327,endLine=1327,col=21,endColumn=65,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1327:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1485,endLine=1485,col=21,endColumn=78,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1485:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1486,endLine=1486,col=21,endColumn=81,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1486:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1487,endLine=1487,col=21,endColumn=44,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1487:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1636,endLine=1636,col=17,endColumn=84,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1636:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1659,endLine=1659,col=17,endColumn=67,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1659:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1680,endLine=1680,col=17,endColumn=85,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1680:17: Expected expression to be used\n\nFound 52 warnings and 0 errors.\nFinished in 11ms on 3 files with 96 rules using 4 threads.",
+    "stderr_tail": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`",
+    "median_s": 0.977886306,
+    "mean_s": 0.9981375112,
+    "stddev_s": 0.0334593583762395,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 1.227544628000004,
+     "probe_s": 0.961755184999987,
      "rss_mb": 91.328125,
      "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\n",
-     "median_s": 1.240333648,
-     "mean_s": 1.2405771728000001,
-     "stddev_s": 0.009369746969453913,
+     "stdout_tail": "::warning file=docs/js/typeahead.jquery.js,line=29,endLine=29,col=68,endColumn=70,title=eslint(no-useless-escape)::docs/js/typeahead.jquery.js:29:68: Unnecessary escape character '|'\n::warning file=docs/js/typeahead.jquery.js,line=79,endLine=79,col=32,endColumn=33,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:79:32: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=288,endLine=288,col=36,endColumn=37,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:288:36: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=312,endLine=312,col=25,endColumn=26,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:312:25: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=333,endLine=333,col=25,endColumn=26,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:333:25: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=348,endLine=348,col=17,endColumn=53,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:348:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=435,endLine=435,col=27,endColumn=28,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:435:27: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=437,endLine=437,col=21,endColumn=74,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:437:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=551,endLine=551,col=17,endColumn=55,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:551:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=651,endLine=651,col=17,endColumn=46,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:651:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=794,endLine=797,col=17,endColumn=21,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:794:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=802,endLine=805,col=17,endColumn=21,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:802:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=820,endLine=824,col=17,endColumn=20,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:820:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=855,endLine=855,col=21,endColumn=83,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:855:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=858,endLine=858,col=17,endColumn=41,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:858:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=878,endLine=878,col=25,endColumn=87,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:878:25: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=968,endLine=968,col=17,endColumn=77,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:968:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1024,endLine=1024,col=33,endColumn=34,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1024:33: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1127,endLine=1127,col=17,endColumn=59,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1127:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1138,endLine=1138,col=21,endColumn=51,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1138:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1146,endLine=1146,col=21,endColumn=51,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1146:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1185,endLine=1185,col=13,endColumn=54,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1185:13: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1248,endLine=1248,col=17,endColumn=81,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1248:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1257,endLine=1257,col=33,endColumn=34,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1257:33: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1271,endLine=1271,col=33,endColumn=34,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1271:33: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1272,endLine=1272,col=21,endColumn=69,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1272:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1274,endLine=1274,col=37,endColumn=38,title=eslint(no-cond-assign)::docs/js/typeahead.jquery.js:1274:37: Expected a conditional expression and instead saw an assignment\n::warning file=docs/js/typeahead.jquery.js,line=1275,endLine=1275,col=25,endColumn=79,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1275:25: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1299,endLine=1299,col=17,endColumn=89,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1299:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1311,endLine=1311,col=17,endColumn=48,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1311:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1327,endLine=1327,col=21,endColumn=65,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1327:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1485,endLine=1485,col=21,endColumn=78,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1485:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1486,endLine=1486,col=21,endColumn=81,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1486:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1487,endLine=1487,col=21,endColumn=44,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1487:21: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1636,endLine=1636,col=17,endColumn=84,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1636:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1659,endLine=1659,col=17,endColumn=67,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1659:17: Expected expression to be used\n::warning file=docs/js/typeahead.jquery.js,line=1680,endLine=1680,col=17,endColumn=85,title=eslint(no-unused-expressions)::docs/js/typeahead.jquery.js:1680:17: Expected expression to be used\n\nFound 52 warnings and 0 errors.\nFinished in 12ms on 3 files with 96 rules using 4 threads.",
+     "stderr_tail": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`",
+     "median_s": 0.9498971900000001,
+     "mean_s": 0.9583569518000001,
+     "stddev_s": 0.02178829292916725,
      "runs": 5,
-     "prime_s": 1.2305956340000108
+     "prime_s": 0.9662069870000067
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.8598265650000059,
-    "rss_mb": 235.109375,
+    "probe_s": 0.7593902030000095,
+    "rss_mb": 234.55078125,
     "stderr": "",
-    "median_s": 0.6438216320000001,
-    "mean_s": 0.6429699484000001,
-    "stddev_s": 0.005530970543961943,
+    "stdout_tail": "   668:29  error  'document' is not defined                                              no-undef\n   794:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   802:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   812:21  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n   813:28  error  'document' is not defined                                              no-undef\n   820:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   850:21  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n   855:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   858:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   878:25  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   926:17  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n   968:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   983:21  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n  1024:21  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1127:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1138:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1146:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1185:13  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1209:30  error  'document' is not defined                                              no-undef\n  1248:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1257:21  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1271:21  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1272:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1274:25  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1275:25  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1299:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1311:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1327:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1485:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1486:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1487:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1507:21  error  'status' is assigned a value but never used                            @typescript-eslint/no-unused-vars\n  1636:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1659:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1660:22  error  'e' is defined but never used                                          @typescript-eslint/no-unused-vars\n  1660:25  error  Empty block statement                                                  no-empty\n  1680:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n\u2716 116 problems (116 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 0.523164308,
+    "mean_s": 0.530435512,
+    "stddev_s": 0.02461604509109996,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.04805646799999863,
-    "rss_mb": 100.4609375,
+    "probe_s": 0.11904718700000672,
+    "rss_mb": 100.55078125,
     "stderr": "",
-    "median_s": 0.0480215245,
-    "mean_s": 0.04794763910000001,
-    "stddev_s": 0.001584755250095907,
+    "median_s": 0.046251151000000004,
+    "mean_s": 0.04663517960000001,
+    "stddev_s": 0.0024121488068159025,
     "runs": 10
    }
   },
@@ -139,35 +157,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.17218594700000267,
-    "rss_mb": 39.94921875,
+    "probe_s": 0.22487619000000336,
+    "rss_mb": 30.47265625,
     "stderr": "",
-    "median_s": 0.169470626,
-    "mean_s": 0.16837512979999997,
-    "stddev_s": 0.0043422898359942634,
+    "stdout_tail": "         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:7105  error  `ative` should be `active`, `native`  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:7128  error  `ful` should be `full` (fixable)  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:7189  error  `ment` should be `meant` (fixable)  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n\ndocs/js/typeahead.jquery.js\n    424:25  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  return function hightlight(o) {\n         \u2502                  ^^^^^^^^^^\n    432:30  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  traverse(o.node, hightlightTextNode);\n         \u2502                   ^^^^^^^^^^\n    433:22  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  function hightlightTextNode(textNode) {\n         \u2502           ^^^^^^^^^^\n    445:35  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  function traverse(el, hightlightTextNode) {\n         \u2502                        ^^^^^^^^^^\n    450:30  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  i += hightlightTextNode(childNode) ? 1 : 0;\n         \u2502       ^^^^^^^^^^\n    452:45  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  traverse(childNode, hightlightTextNode);\n         \u2502                      ^^^^^^^^^^\n\nscripts/all-tests.sh\n     17:10  error  `unsuppported` should be `unsupported` (fixable)  typos\n         \u2502  function unsuppported_os() {\n         \u2502           ^^^^^^^^^^^^\n\nscripts/common.sh\n    119:43  error  `UDID` should be `UUID` (fixable)  typos\n         \u2502  open -a \"Simulator\" --args -CurrentDeviceUDID \"${SIMULATOR_ID}\" || true\n         \u2502                                           ^^^^\n\n\u2717 464 errors and 0 warnings in 48 files \u00b7 215 fixable with --fix\nChecked 853 files in 134ms",
+    "stderr_tail": "",
+    "median_s": 0.1189841315,
+    "mean_s": 0.12244185440000002,
+    "stddev_s": 0.01071394774162475,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.037110112999997114,
-     "rss_mb": 36.94921875,
+     "probe_s": 0.02941369500000235,
+     "rss_mb": 22.7265625,
      "stderr": "",
-     "median_s": 0.033113376,
-     "mean_s": 0.0439839161,
-     "stddev_s": 0.034191443457992604,
+     "stdout_tail": "         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:7105  error  `ative` should be `active`, `native`  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:7128  error  `ful` should be `full` (fixable)  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n    6:7189  error  `ment` should be `meant` (fixable)  typos\n         \u2502  !function(){var e=function(t){var r=new e.Builder;return r.pipeline.add(e.trimmer,e.stopWordFilter,e\n\ndocs/js/typeahead.jquery.js\n    424:25  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  return function hightlight(o) {\n         \u2502                  ^^^^^^^^^^\n    432:30  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  traverse(o.node, hightlightTextNode);\n         \u2502                   ^^^^^^^^^^\n    433:22  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  function hightlightTextNode(textNode) {\n         \u2502           ^^^^^^^^^^\n    445:35  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  function traverse(el, hightlightTextNode) {\n         \u2502                        ^^^^^^^^^^\n    450:30  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  i += hightlightTextNode(childNode) ? 1 : 0;\n         \u2502       ^^^^^^^^^^\n    452:45  error  `hightlight` should be `highlight` (fixable)  typos\n         \u2502  traverse(childNode, hightlightTextNode);\n         \u2502                      ^^^^^^^^^^\n\nscripts/all-tests.sh\n     17:10  error  `unsuppported` should be `unsupported` (fixable)  typos\n         \u2502  function unsuppported_os() {\n         \u2502           ^^^^^^^^^^^^\n\nscripts/common.sh\n    119:43  error  `UDID` should be `UUID` (fixable)  typos\n         \u2502  open -a \"Simulator\" --args -CurrentDeviceUDID \"${SIMULATOR_ID}\" || true\n         \u2502                                           ^^^^\n\n\u2717 464 errors and 0 warnings in 48 files \u00b7 215 fixable with --fix\nChecked 853 files in 19ms",
+     "stderr_tail": "",
+     "median_s": 0.024066014000000004,
+     "mean_s": 0.0242186307,
+     "stddev_s": 0.0005740197872698675,
      "runs": 10,
-     "prime_s": 0.18008665700000392
+     "prime_s": 0.1533299799999952
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.25001822800000184,
-    "rss_mb": 21.11328125,
+    "probe_s": 0.11929828600000292,
+    "rss_mb": 21.03125,
     "stderr": "",
-    "median_s": 0.1547139455,
-    "mean_s": 0.1558280313,
-    "stddev_s": 0.0028515016969703727,
+    "stdout_tail": "error: `Ot` should be `To`, `Of`, `Or`, `Not`, `It`\n     \u256d\u25b8 ./docs/Protocols/ObservableType.html:6785:122\n     \u2502\n6785 \u2502                     <a name=\"/s:7RxSwift14ObservableTypePAAE4take5while8behaviorAA0C0Cy7ElementQzGSbAJKc_AA12TakeBehaviorOtF\"></a>\n     \u2570\u2574                                                                                                                         \u2501\u2501\nerror: `Ot` should be `To`, `Of`, `Or`, `Not`, `It`\n     \u256d\u25b8 ./docs/Protocols/ObservableType.html:6787:137\n     \u2502\n6787 \u2502 \u2026     <a class=\"token\" href=\"#/s:7RxSwift14ObservableTypePAAE4take5while8behaviorAA0C0Cy7ElementQzGSbAJKc_AA12TakeBehaviorOtF\">take(\u2026\n     \u2570\u2574                                                                                                                          \u2501\u2501\nerror: `Iy` should be `It`\n     \u256d\u25b8 ./docs/Protocols/ObservableType.html:7393:101\n     \u2502\n7393 \u2502 \u2026     <a name=\"/s:7RxSwift14ObservableTypePAAE6window8timeSpan5count9schedulerAA0C0CyAIy7ElementQzGG8Dispatch0K12TimeIntervalO_SiAA0\u2026\n     \u2570\u2574                                                                                      \u2501\u2501\nerror: `Iy` should be `It`\n     \u256d\u25b8 ./docs/Protocols/ObservableType.html:7395:116\n     \u2502\n7395 \u2502 \u2026     <a class=\"token\" href=\"#/s:7RxSwift14ObservableTypePAAE6window8timeSpan5count9schedulerAA0C0CyAIy7ElementQzGG8Dispatch0K12Time\u2026\n     \u2570\u2574                                                                                                     \u2501\u2501\nerror: `GAM` should be `GAME`\n     \u256d\u25b8 ./docs/Protocols/PrimitiveSequenceType.html:5437:127\n     \u2502\n5437 \u2502 \u2026     <a name=\"/s:7RxSwift21PrimitiveSequenceTypePA2A11SingleTraitO0G0RtzrlE4just_9schedulerAA0cD0VyAE7ElementQzGAM_AA018ImmediateSc\u2026\n     \u2570\u2574                                                                                                                \u2501\u2501\u2501\nerror: `GAM` should be `GAME`\n     \u256d\u25b8 ./docs/Protocols/PrimitiveSequenceType.html:5439:142\n     \u2502\n5439 \u2502 \u2026ePA2A11SingleTraitO0G0RtzrlE4just_9schedulerAA0cD0VyAE7ElementQzGAM_AA018ImmediateSchedulerE0_ptFZ\">just(_:<wbr>scheduler:<wbr>)</a>\n     \u2570\u2574                                                                 \u2501\u2501\u2501\nerror: `GAM` should be `GAME`\n     \u256d\u25b8 ./docs/Protocols/PrimitiveSequenceType.html:5955:125\n     \u2502\n5955 \u2502 \u2026     <a name=\"/s:7RxSwift21PrimitiveSequenceTypePA2A11SingleTraitO0G0RtzrlE12flatMapMaybeyAA0cD0VyAA0jG0Oqd__GAM7ElementQzKclF\"></a>\n     \u2570\u2574                                                                                                              \u2501\u2501\u2501\nerror: `GAM` should be `GAME`\n     \u256d\u25b8 ./docs/Protocols/PrimitiveSequenceType.html:5957:140\n     \u2502\n5957 \u2502 \u2026ypePA2A11SingleTraitO0G0RtzrlE12flatMapMaybeyAA0cD0VyAA0jG0Oqd__GAM7ElementQzKclF\">flatMapMaybe(_:<wbr>)</a>\n     \u2570\u2574                                                                 \u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.11556900950000001,
+    "mean_s": 0.1161538819,
+    "stddev_s": 0.0026969253160588234,
     "runs": 10
    }
   },
@@ -175,23 +199,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.016188900999992484,
-    "rss_mb": 25.38671875,
+    "probe_s": 0.011531490999999505,
+    "rss_mb": 11.7109375,
     "stderr": "",
-    "median_s": 0.012359238000000002,
-    "mean_s": 0.0122563228,
-    "stddev_s": 0.0006338849960822372,
+    "median_s": 0.0076389635,
+    "mean_s": 0.007754004300000001,
+    "stddev_s": 0.001372734023305239,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.011603504000007092,
+    "probe_s": 0.00999163099999123,
     "rss_mb": 6.0703125,
     "stderr": "",
-    "median_s": 0.0074258975000000005,
-    "mean_s": 0.007421777800000001,
-    "stddev_s": 0.0006256713904126067,
+    "median_s": 0.007159791,
+    "mean_s": 0.007175311199999999,
+    "stddev_s": 0.0005564450655087768,
     "runs": 10
    }
   },
@@ -199,23 +223,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.014151802000000657,
-    "rss_mb": 27.94921875,
+    "probe_s": 0.009074166999994304,
+    "rss_mb": 13.73046875,
     "stderr": "",
-    "median_s": 0.0100971015,
-    "mean_s": 0.010287393500000002,
-    "stddev_s": 0.00048104365926349276,
+    "median_s": 0.0051985,
+    "mean_s": 0.005183733000000001,
+    "stddev_s": 8.175242929859774e-05,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.009598447000001897,
-    "rss_mb": 5.9453125,
+    "probe_s": 0.009201650000008499,
+    "rss_mb": 5.8203125,
     "stderr": "",
-    "median_s": 0.005152757000000001,
-    "mean_s": 0.005329599700000001,
-    "stddev_s": 0.00043924802255067465,
+    "median_s": 0.004882775000000001,
+    "mean_s": 0.004997893200000001,
+    "stddev_s": 0.0004997989371539098,
     "runs": 10
    }
   },
@@ -223,26 +247,143 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.024300579999987804,
-    "rss_mb": 32.07421875,
+    "probe_s": 0.016838630999998827,
+    "rss_mb": 18.41015625,
     "stderr": "",
-    "median_s": 0.0206422395,
-    "mean_s": 0.020829818,
-    "stddev_s": 0.0005375002304840847,
+    "median_s": 0.013021858,
+    "mean_s": 0.0130344455,
+    "stddev_s": 0.0001410602486679994,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.03552214799999831,
-    "rss_mb": 9.17578125,
+    "probe_s": 0.02981385799999714,
+    "rss_mb": 9.08984375,
     "stderr": "",
-    "median_s": 0.03257608100000001,
-    "mean_s": 0.032579646600000005,
-    "stddev_s": 0.000267047736528384,
+    "median_s": 0.025237891000000002,
+    "mean_s": 0.025197712,
+    "stddev_s": 0.00019965750308855324,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.055533033999992654,
+    "rss_mb": 43.66015625,
+    "stderr": "",
+    "stdout_tail": "would reformat docs/Protocols/Disposable.html  +471 -134\nwould reformat docs/Protocols/EventConvertible.html  +469 -130\nwould reformat docs/Protocols/ImmediateSchedulerType.html  +493 -141\nwould reformat docs/Protocols/InfallibleType.html  +3082 -1331\nwould reformat docs/Protocols/ObservableConvertibleType.html  +611 -181\nwould reformat docs/Protocols/ObserverType.html  +567 -182\nwould reformat docs/Protocols/PrimitiveSequenceType.html  +5381 -1986\nwould reformat docs/Protocols/ReactiveCompatible.html  +512 -154\nwould reformat docs/Protocols/SchedulerType.html  +516 -154\nwould reformat docs/Protocols/SubjectType.html  +473 -131\nwould reformat docs/Protocols/VirtualTimeConverterType.html  +622 -185\nwould reformat docs/RxSwift.html  +743 -246\nwould reformat docs/RxSwift/Disposables.html  +633 -179\nwould reformat docs/RxSwift/Schedulers.html  +767 -224\nwould reformat docs/RxSwift/Subjects.html  +541 -149\nwould reformat docs/RxSwift/Traits/Infallible.html  +484 -124\nwould reformat docs/RxSwift/Traits/PrimitiveSequence.html  +510 -142\nwould reformat docs/Structs/AnyObserver.html  +532 -154\nwould reformat docs/Structs/Binder.html  +508 -151\nwould reformat docs/Structs/Disposables.html  +539 -157\nwould reformat docs/Structs/GroupedObservable.html  +586 -173\nwould reformat docs/Structs/HistoricalSchedulerTimeConverter.html  +592 -178\nwould reformat docs/Structs/Infallible.html  +972 -330\nwould reformat docs/Structs/PrimitiveSequence.html  +1264 -437\nwould reformat docs/Structs/Reactive.html  +497 -148\nwould reformat docs/Structs/Resources.html  +489 -129\nwould reformat docs/css/highlight.css  +118 -59\nwould reformat docs/css/jazzy.css  +321 -189\nwould reformat docs/index.html  +898 -271\nwould reformat docs/js/jazzy.js  +23 -21\nwould reformat docs/js/jazzy.search.js  +32 -29\nwould reformat docs/js/typeahead.jquery.js  +1854 -1662\nwould reformat docs/search.json  +3252 -1\nwould reformat docs/undocumented.json  +1 -1\nfailed docs/Enums/SingleEvent.html  Syntax error: unexpected end tag at 1107..1111 at 33:7\nfailed docs/Enums/TakeUntilBehavior.html  Syntax error: unexpected end tag at 1125..1129 at 33:7\nfailed docs/Protocols/ObservableType.html  Syntax error: unexpected end tag at 223791..223795 at 3612:207\nfailed docs/RxSwift/Traits.html  Syntax error: unexpected end tag at 1097..1101 at 33:7\n\u2717 103 files need formatting, 4 files could not be formatted\nScanned 111 files in 38ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 2.7174373020000075,
+    "rss_mb": 331.5859375,
+    "stderr": "ructs/Resources.html\n[\u001b[33mwarn\u001b[39m] docs/css/highlight.css\n[\u001b[33mwarn\u001b[39m] docs/css/jazzy.css\n[\u001b[33mwarn\u001b[39m] docs/index.html\n[\u001b[33mwarn\u001b[39m] docs/js/jazzy.js\n[\u001b[33mwarn\u001b[39m] docs/js/jazzy.search.js\n[\u001b[33mwarn\u001b[39m] docs/js/jquery.min.js\n[\u001b[33mwarn\u001b[39m] docs/js/lunr.min.js\n[\u001b[33mwarn\u001b[39m] docs/js/typeahead.jquery.js\n[\u001b[33mwarn\u001b[39m] docs/search.json\n[\u001b[33mwarn\u001b[39m] docs/undocumented.json\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in 4 files.",
+    "stderr_tail": "[error]   3615 |                   </div>\n[warn] docs/Protocols/ObserverType.html\n[warn] docs/Protocols/PrimitiveSequenceType.html\n[warn] docs/Protocols/ReactiveCompatible.html\n[warn] docs/Protocols/SchedulerType.html\n[warn] docs/Protocols/SubjectType.html\n[warn] docs/Protocols/VirtualTimeConverterType.html\n[warn] docs/RxSwift.html\n[warn] docs/RxSwift/Disposables.html\n[warn] docs/RxSwift/Schedulers.html\n[warn] docs/RxSwift/Subjects.html\n[error] docs/RxSwift/Traits.html: SyntaxError: Unexpected closing tag \"p\". It may happen when the tag has already been closed by another tag. For more info see https://www.w3.org/TR/html5/syntax.html#closing-elements-that-have-implied-end-tags (33:7)\n[error]   31 |           <input type=\"text\" placeholder=\"Search documentation\" data-typeahead>\n[error]   32 |         </form>\n[error] > 33 |       </p>\n[error]      |       ^^^^\n[error]   34 |     \n[error]   35 |         <p class=\"header-col header-col--secondary\">\n[error]   36 |           <a class=\"header-link\" href=\"https://github.com/ReactiveX/RxSwift\">\n[warn] docs/RxSwift/Traits/Infallible.html\n[warn] docs/RxSwift/Traits/PrimitiveSequence.html\n[warn] docs/Structs/AnyObserver.html\n[warn] docs/Structs/Binder.html\n[warn] docs/Structs/Disposables.html\n[warn] docs/Structs/GroupedObservable.html\n[warn] docs/Structs/HistoricalSchedulerTimeConverter.html\n[warn] docs/Structs/Infallible.html\n[warn] docs/Structs/PrimitiveSequence.html\n[warn] docs/Structs/Reactive.html\n[warn] docs/Structs/Resources.html\n[warn] docs/css/highlight.css\n[warn] docs/css/jazzy.css\n[warn] docs/index.html\n[warn] docs/js/jazzy.js\n[warn] docs/js/jazzy.search.js\n[warn] docs/js/jquery.min.js\n[warn] docs/js/lunr.min.js\n[warn] docs/js/typeahead.jquery.js\n[warn] docs/search.json\n[warn] docs/undocumented.json",
+    "median_s": null
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.021096832999987214,
+    "rss_mb": 31.27734375,
+    "stderr": "",
+    "stdout_tail": "would reformat .github/ISSUE_TEMPLATE.md  +30 -28\nwould reformat .github/workflows/tests.yml  +0 -1\nwould reformat .jazzy.yml  +319 -319\nwould reformat .swiftlint.yml  +1 -1\nwould reformat CODE_OF_CONDUCT.md  +11 -11\nwould reformat CONTRIBUTING.md  +27 -29\nwould reformat Documentation/ComparisonWithOtherLibraries.md  +2 -2\nwould reformat Documentation/DesignRationale.md  +5 -5\nwould reformat Documentation/ExampleApp.md  +2 -3\nwould reformat Documentation/Examples.md  +5 -5\nwould reformat Documentation/GettingStarted.md  +33 -30\nwould reformat Documentation/HotAndColdObservables.md  +1 -1\nwould reformat Documentation/MathBehindRx.md  +3 -3\nwould reformat Documentation/Playgrounds.md  +4 -4\nwould reformat Documentation/Subjects.md  +1 -1\nwould reformat Documentation/Tips.md  +16 -16\nwould reformat Documentation/Traits.md  +63 -52\nwould reformat Documentation/UnitTests.md  +5 -5\nwould reformat Documentation/Warnings.md  +1 -1\nwould reformat Documentation/Why.md  +8 -8\nwould reformat Preprocessor/README.md  +8 -9\nwould reformat README.md  +33 -33\nwould reformat RxBlocking/README.md  +2 -5\nwould reformat RxExample/RxDataSources/README.md  +12 -12\nwould reformat RxExample/RxExample/Images.xcassets/AppIcon.appiconset/Contents.json  +175 -175\nwould reformat RxExample/RxExample/Images.xcassets/ReactiveExtensionsLogo.imageset/Contents.json  +13 -13\nwould reformat docs/css/highlight.css  +118 -59\nwould reformat docs/css/jazzy.css  +321 -189\nwould reformat docs/js/jazzy.js  +23 -21\nwould reformat docs/js/jazzy.search.js  +32 -29\nwould reformat docs/js/typeahead.jquery.js  +1854 -1662\nwould reformat docs/search.json  +3252 -1\nwould reformat docs/undocumented.json  +1 -1\n\u2717 33 files need formatting\nScanned 37 files in 6ms",
+    "stderr_tail": "",
+    "median_s": 0.0170269075,
+    "mean_s": 0.0170761556,
+    "stddev_s": 0.00048348335292362125,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.11704172500000709,
+    "rss_mb": 56.55078125,
+    "stderr": "\u2502 - \u00b7\u00b7\u00b7\u00b7},\n    150     \u2502 - \u00b7\u00b7\u00b7\u00b7{\n  364 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 15.\nChecked 39 files in 28ms. No fixes applied.\nFound 35 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    123     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"file\":\u00b7\"/Users/freak4pc/Work/OSS/RxSwift/RxSwift/Schedulers/OperationQueueScheduler.swift\",\n    124     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"line\":\u00b717,\n    125     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"symbol\":\u00b7\"OperationQueueScheduler.queuePriority\",\n    126     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"symbol_kind\":\u00b7\"source.lang.swift.decl.var.instance\",\n    127     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"warning\":\u00b7\"undocumented\"\n    128     \u2502 - \u00b7\u00b7\u00b7\u00b7},\n    129     \u2502 - \u00b7\u00b7\u00b7\u00b7{\n    130     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"file\":\u00b7\"/Users/freak4pc/Work/OSS/RxSwift/RxSwift/Schedulers/SerialDispatchQueueScheduler.swift\",\n    131     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"line\":\u00b730,\n    132     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"symbol\":\u00b7\"SerialDispatchQueueScheduler.TimeInterval\",\n    133     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"symbol_kind\":\u00b7\"source.lang.swift.decl.typealias\",\n    134     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"warning\":\u00b7\"undocumented\"\n    135     \u2502 - \u00b7\u00b7\u00b7\u00b7},\n    136     \u2502 - \u00b7\u00b7\u00b7\u00b7{\n    137     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"file\":\u00b7\"/Users/freak4pc/Work/OSS/RxSwift/RxSwift/Schedulers/SerialDispatchQueueScheduler.swift\",\n    138     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"line\":\u00b731,\n    139     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"symbol\":\u00b7\"SerialDispatchQueueScheduler.Time\",\n    140     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"symbol_kind\":\u00b7\"source.lang.swift.decl.typealias\",\n    141     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"warning\":\u00b7\"undocumented\"\n    142     \u2502 - \u00b7\u00b7\u00b7\u00b7},\n    143     \u2502 - \u00b7\u00b7\u00b7\u00b7{\n    144     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"file\":\u00b7\"/Users/freak4pc/Work/OSS/RxSwift/RxSwift/Schedulers/VirtualTimeScheduler.swift\",\n    145     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"line\":\u00b715,\n    146     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"symbol\":\u00b7\"VirtualTimeScheduler.VirtualTime\",\n    147     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"symbol_kind\":\u00b7\"source.lang.swift.decl.typealias\",\n    148     \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\"warning\":\u00b7\"undocumented\"\n    149     \u2502 - \u00b7\u00b7\u00b7\u00b7},\n    150     \u2502 - \u00b7\u00b7\u00b7\u00b7{\n  364 more lines truncated\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 15.\nChecked 39 files in 28ms. No fixes applied.\nFound 35 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.095368869,
+    "mean_s": 0.0952788816,
+    "stddev_s": 0.0030811847321354315,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.020769970000003468,
+    "rss_mb": 24.79296875,
+    "stderr": "",
+    "median_s": 0.0159420795,
+    "mean_s": 0.0159548433,
+    "stddev_s": 0.0011343305206056853,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.47753773600000216,
+    "rss_mb": 235.109375,
+    "stderr": "",
+    "stdout_tail": "   668:29  error  'document' is not defined                                              no-undef\n   794:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   802:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   812:21  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n   813:28  error  'document' is not defined                                              no-undef\n   820:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   850:21  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n   855:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   858:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   878:25  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   926:17  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n   968:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n   983:21  error  Unexpected aliasing of 'this' to local variable                        @typescript-eslint/no-this-alias\n  1024:21  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1127:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1138:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1146:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1185:13  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1209:30  error  'document' is not defined                                              no-undef\n  1248:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1257:21  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1271:21  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1272:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1274:25  error  Expected a conditional expression and instead saw an assignment        no-cond-assign\n  1275:25  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1299:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1311:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1327:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1485:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1486:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1487:21  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1507:21  error  'status' is assigned a value but never used                            @typescript-eslint/no-unused-vars\n  1636:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1659:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n  1660:22  error  'e' is defined but never used                                          @typescript-eslint/no-unused-vars\n  1660:25  error  Empty block statement                                                  no-empty\n  1680:17  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n\u2716 116 problems (116 errors, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 0.48224740050000003,
+    "mean_s": 0.4876943324,
+    "stddev_s": 0.017894056919727747,
+    "runs": 10
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.017861568000000716,
+    "rss_mb": 24.73046875,
+    "stderr": "",
+    "median_s": 0.0154740655,
+    "mean_s": 0.015572834999999998,
+    "stddev_s": 0.0010665602112760024,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.03811600900000656,
+    "rss_mb": 94.48046875,
+    "stderr": "",
+    "median_s": 0.0382050875,
+    "mean_s": 0.03860219150000001,
+    "stddev_s": 0.0020753160756020453,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 113,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 39,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 3,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 3,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }

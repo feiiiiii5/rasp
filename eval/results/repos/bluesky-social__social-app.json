@@ -45,24 +45,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.16775839299999973,
-    "rss_mb": 39.03515625,
+    "probe_s": 0.16432264399999497,
+    "rss_mb": 25.4921875,
     "stderr": "",
-    "median_s": 0.1520891205,
-    "mean_s": 0.15225766450000003,
-    "stddev_s": 0.0016029443946929019,
+    "stdout_tail": "         \u2502  ^^^^^^^^^^^^\n    198:15  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('[2] changed', date)\n         \u2502  ^^^^^^^^^^^^\n    212:15  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('[3] changed', date)\n         \u2502  ^^^^^^^^^^^^\n    229:15  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('[4] changed', date)\n         \u2502  ^^^^^^^^^^^^\n    232:32  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  onConfirm={date => console.log('[4] confirmed', date)}\n         \u2502                     ^^^^^^^^^^^^\n\nsrc/view/screens/Storybook/ListContained.tsx\n     27:13  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n     53:15  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('Start Reached')\n         \u2502  ^^^^^^^^^^^^\n     56:15  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('End Reached (threshold of 2)')\n         \u2502  ^^^^^^^^^^^^\n\nsrc/view/screens/Storybook/Toasts.tsx\n     33:24  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  onPress={() => console.log('Action clicked!')}>\n         \u2502                 ^^^^^^^^^^^^\n     50:24  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  onPress={() => console.log('Action clicked!')}>\n         \u2502                 ^^^^^^^^^^^^\n\nsrc/view/shell/createNativeStackNavigatorWithAuth.tsx\n    139:55  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Evicted screens render a lightweight placeholder \u2014 the route stays in\n         \u2502                                                      ^\n\n\u2717 504 errors and 585 warnings in 182 files \u00b7 988 fixable with --fix\nChecked 4,151 files in 143ms",
+    "stderr_tail": "",
+    "median_s": 0.15161928200000002,
+    "mean_s": 0.15723798290000002,
+    "stddev_s": 0.013023130206884732,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.03997185500000455,
-     "rss_mb": 34.2265625,
+     "probe_s": 0.0377564169999971,
+     "rss_mb": 20.2734375,
      "stderr": "",
-     "median_s": 0.037118269,
-     "mean_s": 0.03739188490000001,
-     "stddev_s": 0.0010589180599936744,
+     "stdout_tail": "         \u2502  ^^^^^^^^^^^^\n    198:15  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('[2] changed', date)\n         \u2502  ^^^^^^^^^^^^\n    212:15  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('[3] changed', date)\n         \u2502  ^^^^^^^^^^^^\n    229:15  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('[4] changed', date)\n         \u2502  ^^^^^^^^^^^^\n    232:32  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  onConfirm={date => console.log('[4] confirmed', date)}\n         \u2502                     ^^^^^^^^^^^^\n\nsrc/view/screens/Storybook/ListContained.tsx\n     27:13  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log(\n         \u2502  ^^^^^^^^^^^^\n     53:15  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('Start Reached')\n         \u2502  ^^^^^^^^^^^^\n     56:15  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  console.log('End Reached (threshold of 2)')\n         \u2502  ^^^^^^^^^^^^\n\nsrc/view/screens/Storybook/Toasts.tsx\n     33:24  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  onPress={() => console.log('Action clicked!')}>\n         \u2502                 ^^^^^^^^^^^^\n     50:24  warn   debug leftover `console.log(`  debug-leftovers\n         \u2502  onPress={() => console.log('Action clicked!')}>\n         \u2502                 ^^^^^^^^^^^^\n\nsrc/view/shell/createNativeStackNavigatorWithAuth.tsx\n    139:55  warn   em-dash found; use a comma, colon or separate sentence (fixable)  no-em-dash\n         \u2502  // Evicted screens render a lightweight placeholder \u2014 the route stays in\n         \u2502                                                      ^\n\n\u2717 504 errors and 585 warnings in 182 files \u00b7 988 fixable with --fix\nChecked 4,151 files in 25ms",
+     "stderr_tail": "",
+     "median_s": 0.030309027500000002,
+     "mean_s": 0.030473040100000005,
+     "stddev_s": 0.0008195968428926835,
      "runs": 10,
-     "prime_s": 0.16664351800000077
+     "prime_s": 0.17325715399999808
     }
    }
   },
@@ -70,117 +74,141 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.30018381600000055,
-    "rss_mb": 51.76953125,
+    "probe_s": 0.24553096500000038,
+    "rss_mb": 39.41796875,
     "stderr": "",
+    "stdout_tail": "would reformat bskyweb/static/iframe/youtube.js  +13 -13\nfailed __mocks__/react-native-svg.js  Flow is not supported at 1:1\n\u2717 1 file needs formatting, 1 file could not be formatted\nScanned 2,521 files in 205ms",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 0.10108243200001255,
-     "rss_mb": 41.50390625,
+     "probe_s": 0.09701249699999437,
+     "rss_mb": 28.65625,
      "stderr": "",
+     "stdout_tail": "would reformat bskyweb/static/iframe/youtube.js  +13 -13\nfailed __mocks__/react-native-svg.js  Flow is not supported at 1:1\n\u2717 1 file needs formatting, 1 file could not be formatted\nScanned 2,521 files in 57ms",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 0.3175608669999974
+     "prime_s": 0.2699934420000005
     }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 0.1969093609999959,
+    "probe_s": 0.1519043389999979,
     "rss_mb": 92.37109375,
     "stderr": "[\u001b[31merror\u001b[39m] Invalid configuration for file \"$RASP_EVAL_CACHE/repos/bluesky-social__social-app/__e2e__/setupServer.js\":\n[\u001b[31merror\u001b[39m] Cannot find package 'prettier' imported from $RASP_EVAL_CACHE/repos/bluesky-social__social-app/prettier.config.ts\n",
+    "stdout_tail": "Checking formatting...",
+    "stderr_tail": "[error] Invalid configuration for file \"$RASP_EVAL_CACHE/repos/bluesky-social__social-app/__e2e__/setupServer.js\":\n[error] Cannot find package 'prettier' imported from $RASP_EVAL_CACHE/repos/bluesky-social__social-app/prettier.config.ts",
+    "setup_error": "[error] Invalid configuration for file \"$RASP_EVAL_CACHE/repos/bluesky-social__social-app/__e2e__/setupServer.js\":",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.8568477540000004,
-    "rss_mb": 205.40234375,
-    "stderr": "\u00b7\"web-build\",\u00b7\"dist\"]\n    41 41 \u2502   }\n    42 42 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2949.\nChecked 3061 files in 744ms. No fixes applied.\nFound 2969 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.8369409940000001,
-    "mean_s": 0.8406060984000001,
-    "stddev_s": 0.007905781911859379,
+    "probe_s": 0.7455355390000022,
+    "rss_mb": 206.8203125,
+    "stderr": "\u00b7\"web-build\",\u00b7\"dist\"]\n    41 41 \u2502   }\n    42 42 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2949.\nChecked 3061 files in 610ms. No fixes applied.\nFound 2969 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "       14 \u2502 + \u2192 \u2192 \u2192 \u00b7*\u00b7an\u00b7`exports`\u00b7map\u00b7without\u00b7`./build/*`,\u00b7which\u00b7blocks\u00b7the\u00b7deep\u00b7type\n       15 \u2502 + \u2192 \u2192 \u2192 \u00b7*\u00b7imports\u00b7in\u00b7src/platform/misc.web-check.d.ts\u00b7under\n       16 \u2502 + \u2192 \u2192 \u2192 \u00b7*\u00b7`moduleResolution:\u00b7\"bundler\"`.\u00b7Type-check-only\u00b7escape\u00b7hatch.\n       17 \u2502 + \u2192 \u2192 \u2192 \u00b7*/\n       18 \u2502 + \u2192 \u2192 \u2192 \"expo-file-system/build/*\":\u00b7[\"./node_modules/expo-file-system/build/*\"],\n       19 \u2502 + \u2192 \u2192 \u2192 \"expo-image-manipulator/build/*\":\u00b7[\n       20 \u2502 + \u2192 \u2192 \u2192 \u2192 \"./node_modules/expo-image-manipulator/build/*\"\n       21 \u2502 + \u2192 \u2192 \u2192 ],\n       22 \u2502 + \u2192 \u2192 \u2192 /*\n       23 \u2502 + \u2192 \u2192 \u2192 \u00b7*\u00b7The\u00b7react-native\u00b7exports\u00b7condition\u00b7(set\u00b7by\u00b7the\u00b7base\u00b7config)\u00b7resolves\n       24 \u2502 + \u2192 \u2192 \u2192 \u00b7*\u00b7to\u00b7the\u00b7package's\u00b7raw\u00b7TypeScript\u00b7source,\u00b7which\u00b7doesn't\u00b7typecheck\n       25 \u2502 + \u2192 \u2192 \u2192 \u00b7*\u00b7against\u00b7React\u00b7Native\u00b70.88.\u00b7Use\u00b7the\u00b7compiled\u00b7declarations\u00b7instead,\n       26 \u2502 + \u2192 \u2192 \u2192 \u00b7*\u00b7where\u00b7skipLibCheck\u00b7applies.\n       27 \u2502 + \u2192 \u2192 \u2192 \u00b7*/\n       28 \u2502 + \u2192 \u2192 \u2192 \"react-native-view-shot\":\u00b7[\n       29 \u2502 + \u2192 \u2192 \u2192 \u2192 \"./node_modules/react-native-view-shot/lib/index.d.ts\"\n       30 \u2502 + \u2192 \u2192 \u2192 ]\n       31 \u2502 + \u2192 \u2192 },\n       32 \u2502 + \u2192 \u2192 \"plugins\":\u00b7[\n       33 \u2502 + \u2192 \u2192 \u2192 {\n       34 \u2502 + \u2192 \u2192 \u2192 \u2192 \"name\":\u00b7\"ts-plugin-sort-import-suggestions\",\n       35 \u2502 + \u2192 \u2192 \u2192 \u2192 \"moveUpPatterns\":\u00b7[\"#/\",\u00b7\"@lingui/react/macro\"],\n       36 \u2502 + \u2192 \u2192 \u2192 \u2192 \"moveDownPatterns\":\u00b7[\"react-native-reanimated/lib\"]\n       37 \u2502 + \u2192 \u2192 \u2192 }\n       38 \u2502 + \u2192 \u2192 ]\n       39 \u2502 + \u2192 },\n       40 \u2502 + \u2192 \"exclude\":\u00b7[\"bskyweb\",\u00b7\"bskyembed\",\u00b7\"web-build\",\u00b7\"dist\"]\n    41 41 \u2502   }\n    42 42 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2949.\nChecked 3061 files in 610ms. No fixes applied.\nFound 2969 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.6703298010000001,
+    "mean_s": 0.665472895,
+    "stddev_s": 0.00998100544882113,
     "runs": 5
    }
   },
   "lint": {
    "rasp": {
-    "exit": 2,
-    "status": "error",
-    "probe_s": 93.09983533900001,
-    "rss_mb": 590.99609375,
-    "stderr": "com/spaolacci/murmur3 v1.1.0\ngo: downloading github.com/go-logr/stdr v1.2.2\ngo: downloading github.com/klauspost/cpuid/v2 v2.2.7\n# github.com/mattn/go-sqlite3\nsqlite3-binding.c: In function \u2018sqlite3ShadowTableName\u2019:\nsqlite3-binding.c:123133:9: warning: assignment discards \u2018const\u2019 qualifier from pointer target type [-Wdiscarded-qualifiers]\n123133 |   zTail = strrchr(zName, '_');\n       |         ^\n",
-    "median_s": null,
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 12.321495296999998,
+    "rss_mb": 328.44140625,
+    "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\nwarning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/bluesky-social__social-app/bskyweb: cmd/bskyweb/remotefs.go:16:2: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online\n",
+    "stdout_tail": "scripts/release/common.sh\n      6:32  error  Argument mixes string and array. Use * or separate argument.  shellcheck/SC2145\n         \u2502  api() { gh api \"repos/$GH_REPO/$@\"; }\n         \u2502                                 ^^\n      10:1  error  FILE appears unused. Verify use (or export if used externally).  shellcheck/SC2034\n         \u2502  FILE=\"RELEASE-$VERSION.md\"\n         \u2502  ^^^^\n\nscripts/release/create.sh\n       3:8  warn   Not following: tooling/scripts/release/common.sh was not specified as input (see shellcheck -x).  shellcheck/SC1091\n         \u2502  source tooling/scripts/release/common.sh\n         \u2502         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nscripts/release/run.sh\n       3:8  warn   Not following: tooling/scripts/release/common.sh was not specified as input (see shellcheck -x).  shellcheck/SC1091\n         \u2502  source tooling/scripts/release/common.sh\n         \u2502         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n      23:1  error  REQUIRE_TAG appears unused. Verify use (or export if used externally).  shellcheck/SC2034\n         \u2502  REQUIRE_TAG=true\n         \u2502  ^^^^^^^^^^^\n      31:1  error  REQUIRE_DRAFT appears unused. Verify use (or export if used externally).  shellcheck/SC2034\n         \u2502  REQUIRE_DRAFT=true\n         \u2502  ^^^^^^^^^^^^^\n\nscripts/setGitHubOutput.sh\n      8:28  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  echo BSKY_IOS_BUILD_NUMBER=$BSKY_IOS_BUILD_NUMBER >> \"$GITHUB_OUTPUT\"\n         \u2502                             ^^^^^^^^^^^^^^^^^^^^^^\n      9:32  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  echo BSKY_ANDROID_VERSION_CODE=$BSKY_ANDROID_VERSION_CODE >> \"$GITHUB_OUTPUT\"\n         \u2502                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\u2717 157 errors and 89 warnings in 44 files \u00b7 43 fixable with --fix\n\u2717 incomplete: go vet could not run\nChecked 230 files in 12.21s\nFailed to build configuration.\n\n  \u00d7 Rule 'react-compiler' not found in plugin 'react'\n\n\u2717 lint incomplete: go vet could not run",
+    "stderr_tail": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\nwarning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/bluesky-social__social-app/bskyweb: cmd/bskyweb/remotefs.go:16:2: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online",
+    "median_s": 12.321495296999998,
+    "mean_s": 12.321495296999998,
+    "stddev_s": null,
+    "runs": 1,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 4.791390493000023,
-     "rss_mb": 294.86328125,
-     "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\n",
-     "median_s": 4.636610876,
-     "mean_s": 4.7245278604,
-     "stddev_s": 0.22152197659292067,
+     "probe_s": 3.4469157629999927,
+     "rss_mb": 288.85546875,
+     "stderr": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\nwarning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/bluesky-social__social-app/bskyweb: cmd/bskyweb/remotefs.go:16:2: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online\n",
+     "stdout_tail": "scripts/release/common.sh\n      6:32  error  Argument mixes string and array. Use * or separate argument.  shellcheck/SC2145\n         \u2502  api() { gh api \"repos/$GH_REPO/$@\"; }\n         \u2502                                 ^^\n      10:1  error  FILE appears unused. Verify use (or export if used externally).  shellcheck/SC2034\n         \u2502  FILE=\"RELEASE-$VERSION.md\"\n         \u2502  ^^^^\n\nscripts/release/create.sh\n       3:8  warn   Not following: tooling/scripts/release/common.sh was not specified as input (see shellcheck -x).  shellcheck/SC1091\n         \u2502  source tooling/scripts/release/common.sh\n         \u2502         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nscripts/release/run.sh\n       3:8  warn   Not following: tooling/scripts/release/common.sh was not specified as input (see shellcheck -x).  shellcheck/SC1091\n         \u2502  source tooling/scripts/release/common.sh\n         \u2502         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n      23:1  error  REQUIRE_TAG appears unused. Verify use (or export if used externally).  shellcheck/SC2034\n         \u2502  REQUIRE_TAG=true\n         \u2502  ^^^^^^^^^^^\n      31:1  error  REQUIRE_DRAFT appears unused. Verify use (or export if used externally).  shellcheck/SC2034\n         \u2502  REQUIRE_DRAFT=true\n         \u2502  ^^^^^^^^^^^^^\n\nscripts/setGitHubOutput.sh\n      8:28  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  echo BSKY_IOS_BUILD_NUMBER=$BSKY_IOS_BUILD_NUMBER >> \"$GITHUB_OUTPUT\"\n         \u2502                             ^^^^^^^^^^^^^^^^^^^^^^\n      9:32  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  echo BSKY_ANDROID_VERSION_CODE=$BSKY_ANDROID_VERSION_CODE >> \"$GITHUB_OUTPUT\"\n         \u2502                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\u2717 157 errors and 89 warnings in 44 files \u00b7 43 fixable with --fix\n\u2717 incomplete: go vet could not run\nChecked 230 files in 3.35s\nFailed to build configuration.\n\n  \u00d7 Rule 'react-compiler' not found in plugin 'react'\n\n\u2717 lint incomplete: go vet could not run",
+     "stderr_tail": "warning: RuboCop is not installed, so Ruby files were not linted; run `gem install rubocop`\nwarning: go vet could not run, so its files were not linted: go vet failed in $RASP_EVAL_CACHE/repos/bluesky-social__social-app/bskyweb: cmd/bskyweb/remotefs.go:16:2: module lookup disabled by GOPROXY=off; rasp lint runs Go offline, so run `go mod download` first or pass --online",
+     "median_s": 3.450003879,
+     "mean_s": 3.4319892818,
+     "stddev_s": 0.11154766010969369,
      "runs": 5,
-     "prime_s": 5.34613212299999
+     "prime_s": 3.617918236999998
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 16.63445902699999,
-    "rss_mb": 713.09765625,
+    "probe_s": 12.540919368000019,
+    "rss_mb": 828.6015625,
     "stderr": "",
-    "median_s": 16.63445902699999,
-    "mean_s": 16.63445902699999,
+    "stdout_tail": "  317:18  error  The value assigned to 'nextIndex' is not used in subsequent statements  no-useless-assignment\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/screens/Storybook/NewPostsPill.tsx\n  19:30  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n  24:7   error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n  29:30  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/screens/Support.tsx\n  19:31  error  '_props' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/screens/TermsOfService.tsx\n  19:38  error  '_props' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/shell/Drawer.tsx\n  210:22  error  Unexpected empty object pattern                                                                                                                                                                                                                                                            \n  210:48  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/shell/NavSignupCard.tsx\n  16:22  error  Unexpected empty object pattern                                                                                                                                                                                                                                                             \n  16:26  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/shell/createNativeStackNavigatorWithAuth.tsx\n  89:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/shell/desktop/LeftNav.tsx\n  625:18  error  'e' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/shell/desktop/RightNav.tsx\n  44:16  error  'err' is defined but never used  @typescript-eslint/no-unused-vars\n  44:21  error  Empty block statement            no-empty\n\n\u2716 1947 problems (1933 errors, 14 warnings)\n  98 errors and 14 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 12.540919368000019,
+    "mean_s": 12.540919368000019,
     "stddev_s": null,
     "runs": 1
    },
    "oxlint": {
     "exit": 1,
-    "status": "ok",
-    "probe_s": 0.05790546700001187,
-    "rss_mb": 92.3984375,
+    "status": "error",
+    "probe_s": 0.0465530230000013,
+    "rss_mb": 88.28515625,
     "stderr": "",
-    "median_s": 0.057491657,
-    "mean_s": 0.057328665599999995,
-    "stddev_s": 0.002100619099929732,
-    "runs": 10
+    "stdout_tail": "Failed to parse oxlint configuration file.\n\n  \u00d7 Failed to load JS plugin: eslint-plugin-bsky-internal\n  \u2502   Cannot find module 'eslint-plugin-bsky-internal'\n",
+    "stderr_tail": "",
+    "setup_error": "Failed to parse oxlint configuration file.",
+    "median_s": null
    }
   },
   "spell": {
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 3.8033248810000373,
-    "rss_mb": 57.27734375,
+    "probe_s": 2.8212999980000006,
+    "rss_mb": 47.19921875,
     "stderr": "",
-    "median_s": 3.85769296,
-    "mean_s": 3.8623824352,
-    "stddev_s": 0.016536299427719857,
+    "stdout_tail": "\nsrc/view/com/pager/PagerWithHeader.tsx\n    158:17  error  `scoll` should be `scroll` (fixable)  typos\n         \u2502  const scollRef = refs[i]\n         \u2502        ^^^^^\n    159:36  error  `scoll` should be `scroll` (fixable)  typos\n         \u2502  if (i !== currentPage && scollRef != null) {\n         \u2502                           ^^^^^\n    160:22  error  `scoll` should be `scroll` (fixable)  typos\n         \u2502  scrollTo(scollRef, 0, forcedScrollY, false)\n         \u2502           ^^^^^\n\nsrc/view/com/util/forms/Button.tsx\n    169:15  error  `Childern` should be `Children` (fixable)  typos\n         \u2502  const renderChildern = useCallback(() => {\n         \u2502              ^^^^^^^^\n    205:14  error  `Childern` should be `Children` (fixable)  typos\n         \u2502  {renderChildern}\n         \u2502         ^^^^^^^^\n\nsrc/view/screens/DebugMod/index.tsx\n     66:25  error  `Visiblity` should be `Visibility` (fixable)  typos\n         \u2502  const [visibility, setVisiblity] = useState<string[]>(['warn'])\n         \u2502                        ^^^^^^^^^\n    360:42  error  `Visiblity` should be `Visibility` (fixable)  typos\n         \u2502  onChange={setVisiblity}>\n         \u2502               ^^^^^^^^^\n\nsrc/view/screens/Storybook/Settings.tsx\n     47:11  error  `Accessibilty` should be `Accessibility` (fixable)  typos\n         \u2502  Accessibilty and appearance\n         \u2502  ^^^^^^^^^^^^\n\nsvgo.config.mjs\n     46:29  error  `ouput` should be `output` (fixable)  typos\n         \u2502  // minimise diff in ouput from svgomg\n         \u2502                      ^^^^^\n\n\u2717 8,410 errors and 0 warnings in 119 files \u00b7 5390 fixable with --fix\nChecked 4,151 files in 2.76s",
+    "stderr_tail": "",
+    "median_s": 2.803145067,
+    "mean_s": 2.8454736670000003,
+    "stddev_s": 0.12177321594154634,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.10800629100003789,
-     "rss_mb": 47.50390625,
+     "probe_s": 0.10525485799999501,
+     "rss_mb": 33.31640625,
      "stderr": "",
-     "median_s": 0.104073067,
-     "mean_s": 0.10435519580000001,
-     "stddev_s": 0.001213173869004016,
+     "stdout_tail": "\nsrc/view/com/pager/PagerWithHeader.tsx\n    158:17  error  `scoll` should be `scroll` (fixable)  typos\n         \u2502  const scollRef = refs[i]\n         \u2502        ^^^^^\n    159:36  error  `scoll` should be `scroll` (fixable)  typos\n         \u2502  if (i !== currentPage && scollRef != null) {\n         \u2502                           ^^^^^\n    160:22  error  `scoll` should be `scroll` (fixable)  typos\n         \u2502  scrollTo(scollRef, 0, forcedScrollY, false)\n         \u2502           ^^^^^\n\nsrc/view/com/util/forms/Button.tsx\n    169:15  error  `Childern` should be `Children` (fixable)  typos\n         \u2502  const renderChildern = useCallback(() => {\n         \u2502              ^^^^^^^^\n    205:14  error  `Childern` should be `Children` (fixable)  typos\n         \u2502  {renderChildern}\n         \u2502         ^^^^^^^^\n\nsrc/view/screens/DebugMod/index.tsx\n     66:25  error  `Visiblity` should be `Visibility` (fixable)  typos\n         \u2502  const [visibility, setVisiblity] = useState<string[]>(['warn'])\n         \u2502                        ^^^^^^^^^\n    360:42  error  `Visiblity` should be `Visibility` (fixable)  typos\n         \u2502  onChange={setVisiblity}>\n         \u2502               ^^^^^^^^^\n\nsrc/view/screens/Storybook/Settings.tsx\n     47:11  error  `Accessibilty` should be `Accessibility` (fixable)  typos\n         \u2502  Accessibilty and appearance\n         \u2502  ^^^^^^^^^^^^\n\nsvgo.config.mjs\n     46:29  error  `ouput` should be `output` (fixable)  typos\n         \u2502  // minimise diff in ouput from svgomg\n         \u2502                      ^^^^^\n\n\u2717 8,410 errors and 0 warnings in 119 files \u00b7 5390 fixable with --fix\nChecked 4,151 files in 45ms",
+     "stderr_tail": "",
+     "median_s": 0.08409297400000001,
+     "mean_s": 0.08427852960000001,
+     "stddev_s": 0.0009388237104979575,
      "runs": 10,
-     "prime_s": 3.8806692500000395
+     "prime_s": 2.870734499000008
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 6.287248335000015,
-    "rss_mb": 32.30859375,
+    "probe_s": 5.8110592740000016,
+    "rss_mb": 32.58984375,
     "stderr": "",
-    "median_s": 6.265571732,
-    "mean_s": 6.273340798666666,
-    "stddev_s": 0.03186241492632891,
+    "stdout_tail": "error: `BA` should be `BY`, `BE`\n   \u256d\u25b8 ./bskyogcard/patches/satori@0.40.0.patch:60:25117\n   \u2502\n60 \u2502 \u2026A.lastBaseline=EA=>(z(EA),K.get(EA).lastBaseline);let[X,$]=yield,BA=\"\",sA=\"\",wA=B._inheritedClipPathId,mA=B._inheritedMaskId,GA=eB(I)\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `BA` should be `BY`, `BE`\n   \u256d\u25b8 ./bskyogcard/patches/satori@0.40.0.patch:60:28304\n   \u2502\n60 \u2502 \u2026height:yI,matrix:TA,image:MA,clipPathId:wA,debug:i,shape:!!u},I);BA+=KA,sA+=LA}if(uA)break}xI(I).length&&(Gg=Object.entries(Ig).map((\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `BA` should be `BY`, `BE`\n   \u256d\u25b8 ./bskyogcard/patches/satori@0.40.0.patch:60:28580\n   \u2502\n60 \u2502 \u2026glyphBoxes:dA},I)}).join(\"\"));let WA=I._textOpacity??1,Lg=WA<1&&!BA&&!XA&&!F&&!Gg&&!YI(I).stroke?WA:void 0;if(Sg){let EA=YI(I),tA=!_C\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `BA` should be `BY`, `BE`\n   \u256d\u25b8 ./bskyogcard/patches/satori@0.40.0.patch:60:28980\n   \u2502\n60 \u2502 \u2026+G(\"g\",{filter:`url(#satori_s-${e})`},dA+Gg):dA+Gg)+EI}else Gg&&(BA+=XA?G(\"g\",{filter:`url(#satori_s-${e})`},Gg):Gg);return WA<1&&Lg=\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `BA` should be `BY`, `BE`\n   \u256d\u25b8 ./bskyogcard/patches/satori@0.40.0.patch:60:29058\n   \u2502\n60 \u2502 \u2026{filter:`url(#satori_s-${e})`},Gg):Gg);return WA<1&&Lg===void 0&&BA&&(BA=G(\"g\",{opacity:WA},BA)),I.visibility===\"hidden\"?\"\":(sA&&(I._\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `BA` should be `BY`, `BE`\n   \u256d\u25b8 ./bskyogcard/patches/satori@0.40.0.patch:60:29063\n   \u2502\n60 \u2502 \u2026er:`url(#satori_s-${e})`},Gg):Gg);return WA<1&&Lg===void 0&&BA&&(BA=G(\"g\",{opacity:WA},BA)),I.visibility===\"hidden\"?\"\":(sA&&(I._inher\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `BA` should be `BY`, `BE`\n   \u256d\u25b8 ./bskyogcard/patches/satori@0.40.0.patch:60:29085\n   \u2502\n60 \u2502 \u2026)`},Gg):Gg);return WA<1&&Lg===void 0&&BA&&(BA=G(\"g\",{opacity:WA},BA)),I.visibility===\"hidden\"?\"\":(sA&&(I._inheritedBackgroundClipText\u2026\n   \u2570\u2574                                                                  \u2501\u2501\nerror: `BA` should be `BY`, `BE`\n   \u256d\u25b8 ./bskyogcard/patches/satori@0.40.0.patch:60:29169\n   \u2502\n60 \u2502 \u2026=\"hidden\"?\"\":(sA&&(I._inheritedBackgroundClipTextPath.value+=sA),BA)}function tw(A){let g=/(\\t)+/.exec(A);return g?{index:g.index,tab\u2026\n   \u2570\u2574                                                                  \u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 5.863738086,
+    "mean_s": 5.864943450666668,
+    "stddev_s": 0.03846259103559776,
     "runs": 3
    }
   },
@@ -188,23 +216,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.03363691999999219,
-    "rss_mb": 28.32421875,
+    "probe_s": 0.025818420000007336,
+    "rss_mb": 14.73046875,
     "stderr": "",
-    "median_s": 0.029292868500000003,
-    "mean_s": 0.0292299411,
-    "stddev_s": 0.0006951659219480469,
+    "median_s": 0.022763573500000002,
+    "mean_s": 0.022837095700000004,
+    "stddev_s": 0.0006038041887499717,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.027932404000011957,
+    "probe_s": 0.026218200000016623,
     "rss_mb": 9.1953125,
     "stderr": "",
-    "median_s": 0.024023712000000003,
-    "mean_s": 0.024157862300000003,
-    "stddev_s": 0.000977857662631604,
+    "median_s": 0.022548268000000003,
+    "mean_s": 0.022581744500000004,
+    "stddev_s": 0.0004031286750213884,
     "runs": 10
    }
   },
@@ -212,23 +240,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.022560337000015807,
-    "rss_mb": 29.94921875,
+    "probe_s": 0.014973766000025535,
+    "rss_mb": 15.35546875,
     "stderr": "",
-    "median_s": 0.0172444765,
-    "mean_s": 0.017530090600000003,
-    "stddev_s": 0.000816536249187886,
+    "median_s": 0.01097028,
+    "mean_s": 0.0110367871,
+    "stddev_s": 0.0004552778264233463,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.016089705000013055,
+    "probe_s": 0.013596681000024091,
     "rss_mb": 7.1953125,
     "stderr": "",
-    "median_s": 0.011819825,
-    "mean_s": 0.011828321700000002,
-    "stddev_s": 0.00032960178749348406,
+    "median_s": 0.0103615105,
+    "mean_s": 0.0104342691,
+    "stddev_s": 0.0004969202481452799,
     "runs": 10
    }
   },
@@ -236,26 +264,94 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.09553094000000328,
-    "rss_mb": 36.82421875,
+    "probe_s": 0.07496541200001161,
+    "rss_mb": 23.16015625,
     "stderr": "",
-    "median_s": 0.092815019,
-    "mean_s": 0.0930818393,
-    "stddev_s": 0.0013342790920881466,
+    "median_s": 0.071490992,
+    "mean_s": 0.0715587144,
+    "stddev_s": 0.00042654573208044836,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.1403949980000334,
-    "rss_mb": 12.56640625,
+    "probe_s": 0.11385005899998646,
+    "rss_mb": 12.62890625,
     "stderr": "",
-    "median_s": 0.1370874385,
-    "mean_s": 0.13745454240000002,
-    "stddev_s": 0.0009443910625057333,
+    "median_s": 0.111578224,
+    "mean_s": 0.11136339880000001,
+    "stddev_s": 0.000799494041248978,
     "runs": 10
    }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.29748947900000644,
+    "rss_mb": 41.75390625,
+    "stderr": "",
+    "stdout_tail": "would reformat bskyweb/static/iframe/youtube.js  +13 -13\nfailed __mocks__/react-native-svg.js  Flow is not supported at 1:1\n\u2717 1 file needs formatting, 1 file could not be formatted\nScanned 2,522 files in 197ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.8122054800000171,
+    "rss_mb": 204.15234375,
+    "stderr": "et-expo@58.0.24\n    77 77 \u2502     - expo-asset@58.0.20\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2949.\nChecked 3061 files in 685ms. No fixes applied.\nFound 2969 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "    62 62 \u2502     - react-native-nano-icons@1.0.1\n    63    \u2502 - \u00b7\u00b7-\u00b7'@expo/cli@58.1.19'\n    64    \u2502 - \u00b7\u00b7-\u00b7'@expo/config-plugins@58.0.12'\n    65    \u2502 - \u00b7\u00b7-\u00b7'@expo/config@58.0.11'\n    66    \u2502 - \u00b7\u00b7-\u00b7'@expo/env@2.5.4'\n    67    \u2502 - \u00b7\u00b7-\u00b7'@expo/fingerprint@0.21.9'\n    68    \u2502 - \u00b7\u00b7-\u00b7'@expo/inline-modules@0.2.9'\n    69    \u2502 - \u00b7\u00b7-\u00b7'@expo/local-build-cache-provider@58.0.11'\n    70    \u2502 - \u00b7\u00b7-\u00b7'@expo/log-box@58.0.15'\n    71    \u2502 - \u00b7\u00b7-\u00b7'@expo/metro-config@58.0.21'\n    72    \u2502 - \u00b7\u00b7-\u00b7'@expo/metro-runtime@58.0.17'\n    73    \u2502 - \u00b7\u00b7-\u00b7'@expo/prebuild-config@58.0.19'\n    74    \u2502 - \u00b7\u00b7-\u00b7'@expo/router-server@58.0.21'\n    75    \u2502 - \u00b7\u00b7-\u00b7'@expo/ui@58.0.27'\n       63 \u2502 + \u00b7\u00b7-\u00b7\"@expo/cli@58.1.19\"\n       64 \u2502 + \u00b7\u00b7-\u00b7\"@expo/config-plugins@58.0.12\"\n       65 \u2502 + \u00b7\u00b7-\u00b7\"@expo/config@58.0.11\"\n       66 \u2502 + \u00b7\u00b7-\u00b7\"@expo/env@2.5.4\"\n       67 \u2502 + \u00b7\u00b7-\u00b7\"@expo/fingerprint@0.21.9\"\n       68 \u2502 + \u00b7\u00b7-\u00b7\"@expo/inline-modules@0.2.9\"\n       69 \u2502 + \u00b7\u00b7-\u00b7\"@expo/local-build-cache-provider@58.0.11\"\n       70 \u2502 + \u00b7\u00b7-\u00b7\"@expo/log-box@58.0.15\"\n       71 \u2502 + \u00b7\u00b7-\u00b7\"@expo/metro-config@58.0.21\"\n       72 \u2502 + \u00b7\u00b7-\u00b7\"@expo/metro-runtime@58.0.17\"\n       73 \u2502 + \u00b7\u00b7-\u00b7\"@expo/prebuild-config@58.0.19\"\n       74 \u2502 + \u00b7\u00b7-\u00b7\"@expo/router-server@58.0.21\"\n       75 \u2502 + \u00b7\u00b7-\u00b7\"@expo/ui@58.0.27\"\n    76 76 \u2502     - babel-preset-expo@58.0.24\n    77 77 \u2502     - expo-asset@58.0.20\n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 2949.\nChecked 3061 files in 685ms. No fixes applied.\nFound 2969 errors.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.792350518,
+    "mean_s": 0.7922265748,
+    "stddev_s": 0.0022069116721287613,
+    "runs": 5
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.3050301119999972,
+    "rss_mb": 24.5,
+    "stderr": "",
+    "stdout_tail": "Failed to build configuration.\n\n  \u00d7 Rule 'react-compiler' not found in plugin 'react'\n",
+    "stderr_tail": "",
+    "median_s": 0.3021534855,
+    "mean_s": 0.3023747701,
+    "stddev_s": 0.0010097870298246565,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 11.932031203999998,
+    "rss_mb": 736.984375,
+    "stderr": "",
+    "stdout_tail": "  317:18  error  The value assigned to 'nextIndex' is not used in subsequent statements  no-useless-assignment\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/screens/Storybook/NewPostsPill.tsx\n  19:30  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n  24:7   error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n  29:30  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/screens/Support.tsx\n  19:31  error  '_props' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/screens/TermsOfService.tsx\n  19:38  error  '_props' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/shell/Drawer.tsx\n  210:22  error  Unexpected empty object pattern                                                                                                                                                                                                                                                            \n  210:48  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/shell/NavSignupCard.tsx\n  16:22  error  Unexpected empty object pattern                                                                                                                                                                                                                                                             \n  16:26  error  The `{}` (\"empty object\") type allows any non-nullish value, including literals like `0` and `\"\"`.\n- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.\n- If you want a type meaning \"any object\", you probably want `object` instead.\n- If you want a type meaning \"any value\", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/shell/createNativeStackNavigatorWithAuth.tsx\n  89:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/shell/desktop/LeftNav.tsx\n  625:18  error  'e' is defined but never used  @typescript-eslint/no-unused-vars\n\n$RASP_EVAL_CACHE/repos/bluesky-social__social-app/src/view/shell/desktop/RightNav.tsx\n  44:16  error  'err' is defined but never used  @typescript-eslint/no-unused-vars\n  44:21  error  Empty block statement            no-empty\n\n\u2716 1947 problems (1933 errors, 14 warnings)\n  98 errors and 14 warnings potentially fixable with the `--fix` option.\n",
+    "stderr_tail": "",
+    "median_s": 11.932031203999998,
+    "mean_s": 11.932031203999998,
+    "stddev_s": null,
+    "runs": 1
+   }
+  },
+  "fmt-prettier": {},
+  "lint-oxlint": {}
+ },
+ "file_lists": {
+  "fmt-biome": {
+   "files": 3061,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 2517,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
   }
  },
- "python_files": 0
+ "skipped": {
+  "fmt-prettier": "listing its files failed: throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);",
+  "lint-oxlint": "listing its files failed: Failed to parse oxlint configuration file."
+ }
 }

@@ -40,24 +40,28 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.12061665400000265,
-    "rss_mb": 38.30078125,
+    "probe_s": 0.12265725299999986,
+    "rss_mb": 24.26953125,
     "stderr": "",
-    "median_s": 0.09433281600000001,
-    "mean_s": 0.093953644,
-    "stddev_s": 0.001429465428475352,
+    "stdout_tail": "frontend/scripts/linux_distribution/packaging/io.appflowy.AppFlowy.metainfo.xml\n       4:1  warn   trailing whitespace (fixable)  trailing-whitespace\n       7:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      10:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      31:1  warn   trailing whitespace (fixable)  trailing-whitespace\n\nfrontend/scripts/makefile/docker.toml\n     10:24  warn   missing final newline (fixable)  final-newline\n         \u2502  #docker rm clever_mayer\n         \u2502                         ^\n\nfrontend/scripts/makefile/env.toml\n     174:4  warn   missing final newline (fixable)  final-newline\n         \u2502  \"\"\"\n         \u2502     ^\n\nfrontend/scripts/makefile/mobile.toml\n      29:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      44:1  warn   trailing whitespace (fixable)  trailing-whitespace\n\nfrontend/scripts/tool/update_collab_rev.sh\n      34:5  warn   extra blank lines at end of file (fixable)  final-newline\n         \u2502  done\n         \u2502      ^\n\nfrontend/scripts/white_label/resources/my_company_logo.svg\n    1:1086  warn   missing final newline (fixable)  final-newline\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\"><g fill=\"none\" fill-rule=\"nonzero\"><p\n\nfrontend/scripts/windows_installer/inno_setup_config.iss\n    29:115  warn   missing final newline (fixable)  final-newline\n         \u2502  Root: HKCR; Subkey: \"AppFlowy\\shell\\open\\command\"; ValueType: \"string\"; ValueData: \"\"\"{app}\\AppFlowy\n\ninstall.sh\n    403:19  warn   missing final newline (fixable)  final-newline\n         \u2502  execute # line: 38\n         \u2502                    ^\n\n\u2717 310 errors and 314 warnings in 257 files \u00b7 590 fixable with --fix\nChecked 4,592 files in 103ms",
+    "stderr_tail": "",
+    "median_s": 0.10534581450000001,
+    "mean_s": 0.1052492169,
+    "stddev_s": 0.0017211137157560027,
     "runs": 10,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.09448150899999064,
-     "rss_mb": 35.05859375,
+     "probe_s": 0.05559746800000198,
+     "rss_mb": 20.5,
      "stderr": "",
-     "median_s": 0.052721504,
-     "mean_s": 0.05747939280000001,
-     "stddev_s": 0.014090917426944618,
+     "stdout_tail": "frontend/scripts/linux_distribution/packaging/io.appflowy.AppFlowy.metainfo.xml\n       4:1  warn   trailing whitespace (fixable)  trailing-whitespace\n       7:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      10:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      31:1  warn   trailing whitespace (fixable)  trailing-whitespace\n\nfrontend/scripts/makefile/docker.toml\n     10:24  warn   missing final newline (fixable)  final-newline\n         \u2502  #docker rm clever_mayer\n         \u2502                         ^\n\nfrontend/scripts/makefile/env.toml\n     174:4  warn   missing final newline (fixable)  final-newline\n         \u2502  \"\"\"\n         \u2502     ^\n\nfrontend/scripts/makefile/mobile.toml\n      29:1  warn   trailing whitespace (fixable)  trailing-whitespace\n      44:1  warn   trailing whitespace (fixable)  trailing-whitespace\n\nfrontend/scripts/tool/update_collab_rev.sh\n      34:5  warn   extra blank lines at end of file (fixable)  final-newline\n         \u2502  done\n         \u2502      ^\n\nfrontend/scripts/white_label/resources/my_company_logo.svg\n    1:1086  warn   missing final newline (fixable)  final-newline\n         \u2502  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\"><g fill=\"none\" fill-rule=\"nonzero\"><p\n\nfrontend/scripts/windows_installer/inno_setup_config.iss\n    29:115  warn   missing final newline (fixable)  final-newline\n         \u2502  Root: HKCR; Subkey: \"AppFlowy\\shell\\open\\command\"; ValueType: \"string\"; ValueData: \"\"\"{app}\\AppFlowy\n\ninstall.sh\n    403:19  warn   missing final newline (fixable)  final-newline\n         \u2502  execute # line: 38\n         \u2502                    ^\n\n\u2717 310 errors and 314 warnings in 257 files \u00b7 590 fixable with --fix\nChecked 4,592 files in 43ms",
+     "stderr_tail": "",
+     "median_s": 0.0492933825,
+     "mean_s": 0.049293319700000005,
+     "stddev_s": 0.0008224793005356224,
      "runs": 10,
-     "prime_s": 0.11808714600000769
+     "prime_s": 0.1298319180000007
     }
    }
   },
@@ -65,78 +69,98 @@
    "rasp": {
     "exit": 2,
     "status": "error",
-    "probe_s": 92.655426272,
-    "rss_mb": 521.71875,
+    "probe_s": 155.793234143,
+    "rss_mb": 505.55078125,
     "stderr": "",
+    "stdout_tail": "info: removing previous version of component rustfmt\ninfo: removing previous version of component clippy\ninfo: downloading 6 components\nwarn: the missing active toolchain `1.85-x86_64-unknown-linux-gnu` has been auto-installed\nwarn: this might cause rustup commands to take longer time to finish than expected\ninfo: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`\nerror: the 'rustfmt' binary, normally provided by the 'rustfmt' component, is not applicable to the '1.85-x86_64-unknown-linux-gnu' toolchain\nfailed frontend/rust-lib/lib-infra/src/box_any.rs  error: the 'rustfmt' binary, normally provided by the 'rustfmt' component, is not applicable to the '1.85-x86_64-unknown-linux-gnu' toolchain\nfailed frontend/rust-lib/lib-infra/src/compression.rs  error: the 'rustfmt' binary, normally provided by the 'rustfmt' component, is not applicable to the '1.85-x86_64-unknown-linux-gnu' toolchain\nfailed frontend/rust-lib/lib-infra/src/encryption/mod.rs  info: syncing channel updates for 1.85-x86_64-unknown-linux-gnu\ninfo: latest update on 2025-03-18 for version 1.85.1 (4eb161250 2025-03-15)\ninfo: downloading 2 components\n/home/runner/.rustup/toolchains/1.85-x86_64-unknown-linux-gnu/bin/rustfmt: error while loading shared libraries: librustc_driver-fdfc7fb14758cf9e.so: cannot open shared object file: No such file or directory\nfailed frontend/rust-lib/lib-infra/src/file_util.rs  /home/runner/.rustup/toolchains/1.85-x86_64-unknown-linux-gnu/bin/rustfmt: error while loading shared libraries: librustc_driver-fdfc7fb14758cf9e.so: cannot open shared object file: No such file or directory\nfailed frontend/rust-lib/lib-infra/src/isolate_stream.rs  /home/runner/.rustup/toolchains/1.85-x86_64-unknown-linux-gnu/bin/rustfmt: error while loading shared libraries: librustc_driver-fdfc7fb14758cf9e.so: cannot open shared object file: No such file or directory\nfailed frontend/rust-lib/lib-infra/src/lib.rs  /home/runner/.rustup/toolchains/1.85-x86_64-unknown-linux-gnu/bin/rustfmt: error while loading shared libraries: librustc_driver-fdfc7fb14758cf9e.so: cannot open shared object file: No such file or directory\nfailed frontend/rust-lib/lib-infra/src/native/future.rs  /home/runner/.rustup/toolchains/1.85-x86_64-unknown-linux-gnu/bin/rustfmt: error while loading shared libraries: librustc_driver-fdfc7fb14758cf9e.so: cannot open shared object file: No such file or directory\nfailed frontend/rust-lib/lib-infra/src/native/mod.rs  warn: removing stray hash file in order to continue: /home/runner/.rustup/update-hashes/1.85-x86_64-unknown-linux-gnu\ninfo: syncing channel updates for 1.85-x86_64-unknown-linux-gnu\ninfo: latest update on 2025-03-18 for version 1.85.1 (4eb161250 2025-03-15)\ninfo: downloading 2 components\nwarn: the missing active toolchain `1.85-x86_64-unknown-linux-gnu` has been auto-installed\nwarn: this might cause rustup commands to take longer time to finish than expected\ninfo: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`\nerror: the 'rustfmt' binary, normally provided by the 'rustfmt' component, is not applicable to the '1.85-x86_64-unknown-linux-gnu' toolchain\nfailed frontend/rust-lib/lib-infra/src/priority_task/mod.rs  error: the 'rustfmt' binary, normally provided by the 'rustfmt' component, is not applicable to the '1.85-x86_64-unknown-linux-gnu' toolchain\nfailed frontend/rust-lib/lib-infra/src/priority_task/queue.rs  error: the 'rustfmt' binary, normally provided by the 'rustfmt' component, is not applicable to the '1.85-x86_64-unknown-linux-gnu' toolchain\nfailed frontend/rust-lib/lib-infra/src/priority_task/scheduler.rs  warn: removing stray hash file in order to continue: /home/runner/.rustup/update-hashes/1.85-x86_64-unknown-linux-gnu\ninfo: syncing channel updates for 1.85-x86_64-unknown-linux-gnu\ninfo: latest update on 2025-03-18 for version 1.85.1 (4eb161250 2025-03-15)\ninfo: downloading 3 components\nerror: 'rustfmt' is not installed for the toolchain '1.85-x86_64-unknown-linux-gnu'.\nhelp: run `rustup component add --toolchain 1.85-x86_64-unknown-linux-gnu rustfmt` to install it\nfailed frontend/rust-lib/lib-infra/src/priority_task/store.rs  info: syncing channel updates for 1.85-x86_64-unknown-linux-gnu\ninfo: latest update on 2025-03-18 for version 1.85.1 (4eb161250 2025-03-15)\ninfo: downloading 2 components\ninfo: rolling back changes\nerror: failed to install component: 'clippy-preview-x86_64-unknown-linux-gnu', detected conflict: 'bin/cargo-clippy'\n\u2717 296 files need formatting, 587 files could not be formatted\nScanned 1,202 files in 155.70s",
+    "stderr_tail": "",
     "median_s": null,
     "repeat": {
      "exit": 2,
      "status": "error",
-     "probe_s": 16.096586062,
-     "rss_mb": 154.390625,
+     "probe_s": 12.221355646999996,
+     "rss_mb": 187.6015625,
      "stderr": "",
+     "stdout_tail": "would reformat frontend/rust-lib/rustfmt.toml  +1 -1\nwould reformat frontend/scripts/code_generation/flowy_icons/generate_flowy_icons.sh  +33 -33\nwould reformat frontend/scripts/code_generation/freezed/generate_freezed.sh  +74 -74\nwould reformat frontend/scripts/code_generation/generate.sh  +21 -21\nwould reformat frontend/scripts/code_generation/language_files/generate_language_files.sh  +35 -35\nwould reformat frontend/scripts/flatpack-buildfiles/io.appflowy.AppFlowy.yml  +1 -2\nwould reformat frontend/scripts/flatpack-buildfiles/launcher.sh  +2 -2\nwould reformat frontend/scripts/flutter_release_build/build_universal_package_for_macos.sh  +4 -4\nwould reformat frontend/scripts/install_dev_env/install_ios.sh  +19 -19\nwould reformat frontend/scripts/install_dev_env/install_linux.sh  +29 -29\nwould reformat frontend/scripts/install_dev_env/install_macos.sh  +19 -19\nwould reformat frontend/scripts/install_dev_env/install_windows.sh  +35 -35\nwould reformat frontend/scripts/linux_distribution/appimage/build_appimage.sh  +4 -5\nwould reformat frontend/scripts/linux_distribution/packaging/launcher.sh  +2 -2\nwould reformat frontend/scripts/makefile/desktop.toml  +5 -5\nwould reformat frontend/scripts/makefile/docker.toml  +1 -1\nwould reformat frontend/scripts/makefile/env.toml  +7 -4\nwould reformat frontend/scripts/makefile/flutter.toml  +40 -54\nwould reformat frontend/scripts/makefile/mobile.toml  +1 -4\nwould reformat frontend/scripts/makefile/protobuf.toml  +4 -4\nwould reformat frontend/scripts/makefile/tauri.toml  +12 -7\nwould reformat frontend/scripts/makefile/tests.toml  +36 -34\nwould reformat frontend/scripts/makefile/tool.toml  +20 -14\nwould reformat frontend/scripts/makefile/web.toml  +9 -8\nwould reformat frontend/scripts/tool/update_client_api_rev.sh  +14 -14\nwould reformat frontend/scripts/tool/update_collab_rev.sh  +16 -17\nwould reformat frontend/scripts/tool/update_collab_source.sh  +20 -20\nwould reformat frontend/scripts/tool/update_local_ai_rev.sh  +20 -20\nwould reformat frontend/scripts/white_label/code_white_label.sh  +43 -43\nwould reformat frontend/scripts/white_label/font_white_label.sh  +123 -123\nwould reformat frontend/scripts/white_label/i18n_white_label.sh  +73 -73\nwould reformat frontend/scripts/white_label/icon_white_label.sh  +68 -68\nwould reformat frontend/scripts/white_label/white_label.sh  +92 -92\nwould reformat frontend/scripts/white_label/windows_white_label.sh  +96 -96\nwould reformat install.sh  +239 -239\nwould reformat project.inlang.json  +1 -3\nwould reformat project.inlang/settings.json  +1 -3\nfailed frontend/rust-lib/flowy-document/tests/assets/html/google_docs.html  Syntax error: unexpected end tag at 10664..10668 at 1:10665\n\u2717 296 files need formatting, 1 file could not be formatted\nScanned 1,202 files in 12.13s",
+     "stderr_tail": "",
      "median_s": null,
-     "prime_s": 16.780951762
+     "prime_s": 12.394949997999987
     }
    },
    "prettier": {
     "exit": 2,
     "status": "error",
-    "probe_s": 7.438679171000018,
-    "rss_mb": 319.37109375,
+    "probe_s": 7.042080741000007,
+    "rss_mb": 325.7265625,
     "stderr": "on/simple.json\n[\u001b[33mwarn\u001b[39m] frontend/rust-lib/flowy-document/tests/assets/json/todo_list.json\n[\u001b[33mwarn\u001b[39m] frontend/rust-lib/flowy-document/tests/assets/json/toggle_list.json\n[\u001b[33mwarn\u001b[39m] frontend/scripts/flatpack-buildfiles/io.appflowy.AppFlowy.yml\n[\u001b[33mwarn\u001b[39m] project.inlang.json\n[\u001b[33mwarn\u001b[39m] project.inlang/settings.json\n[\u001b[33mwarn\u001b[39m] README.md\n[\u001b[33mwarn\u001b[39m] ROADMAP.md\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in the above file.",
+    "stderr_tail": "[warn] frontend/rust-lib/flowy-document/tests/assets/html/bulleted_list.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/callout.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/code.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/divider.html\n[error] frontend/rust-lib/flowy-document/tests/assets/html/google_docs.html: SyntaxError: Unexpected closing tag \"p\". It may happen when the tag has already been closed by another tag. For more info see https://www.w3.org/TR/html5/syntax.html#closing-elements-that-have-implied-end-tags (1:10665)\n[error] > 1 | <meta charset='utf-8'><meta charset=\"utf-8\"><b style=\"font-weight:normal;\" id=\"docs-internal-guid-f2bdbd38-7fff-c014-2955-cf27ac87f53f\"><h1 dir=\"ltr\" style=\"line-height:1.38;margin-top:24pt;margin-bottom:6pt;\"><span style=\"font-size:23pt;font-family:Arial,sans-serif;color:#000000;backg\n[error]     |                                                                                                                                                                                                                                                                                               \n[warn] frontend/rust-lib/flowy-document/tests/assets/html/heading.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/image.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/math_equation.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/notion.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/numbered_list.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/paragraph.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/quote.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/simple.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/todo_list.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/toggle_list.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/bulleted_list.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/callout.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/code.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/divider.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/google_docs.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/heading.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/image.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/initial_document.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/math_equation.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/notion.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/numbered_list.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/paragraph.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/plain_text.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/quote.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/range_2.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/simple.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/todo_list.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/toggle_list.json\n[warn] frontend/scripts/flatpack-buildfiles/io.appflowy.AppFlowy.yml\n[warn] project.inlang.json\n[warn] project.inlang/settings.json\n[warn] README.md\n[warn] ROADMAP.md",
     "median_s": null
    },
    "biome": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.22440346599998406,
-    "rss_mb": 73.40234375,
-    "stderr": " \u2502 + \u2192 }\n    50 48 \u2502   }\n    51 49 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 115.\nChecked 197 files in 88ms. No fixes applied.\nFound 133 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
-    "median_s": 0.17896992,
-    "mean_s": 0.1790344655,
-    "stddev_s": 0.0019336472510665403,
+    "probe_s": 0.222031324999989,
+    "rss_mb": 72.296875,
+    "stderr": "\u2502 + \u2192 }\n    50 48 \u2502   }\n    51 49 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 115.\nChecked 197 files in 105ms. No fixes applied.\nFound 133 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "       22 \u2502 + \u2192 \u2192 \"ja-JP\",\n       23 \u2502 + \u2192 \u2192 \"ko-KR\",\n       24 \u2502 + \u2192 \u2192 \"pl-PL\",\n       25 \u2502 + \u2192 \u2192 \"pt-BR\",\n       26 \u2502 + \u2192 \u2192 \"pt-PT\",\n       27 \u2502 + \u2192 \u2192 \"ru-RU\",\n       28 \u2502 + \u2192 \u2192 \"sv-SE\",\n       29 \u2502 + \u2192 \u2192 \"th-TH\",\n       30 \u2502 + \u2192 \u2192 \"tr-TR\",\n       31 \u2502 + \u2192 \u2192 \"uk-UA\",\n       32 \u2502 + \u2192 \u2192 \"vi\",\n       33 \u2502 + \u2192 \u2192 \"vi-VN\",\n       34 \u2502 + \u2192 \u2192 \"zh-CN\",\n       35 \u2502 + \u2192 \u2192 \"zh-TW\"\n       36 \u2502 + \u2192 ],\n       37 \u2502 + \u2192 \"modules\":\u00b7[\n       38 \u2502 + \u2192 \u2192 \"https://cdn.jsdelivr.net/npm/@inlang/plugin-i18next@4/dist/index.js\",\n       39 \u2502 + \u2192 \u2192 \"https://cdn.jsdelivr.net/npm/@inlang/message-lint-rule-empty-pattern@1/dist/index.js\",\n       40 \u2502 + \u2192 \u2192 \"https://cdn.jsdelivr.net/npm/@inlang/message-lint-rule-identical-pattern@1/dist/index.js\",\n       41 \u2502 + \u2192 \u2192 \"https://cdn.jsdelivr.net/npm/@inlang/message-lint-rule-without-source@1/dist/index.js\",\n       42 \u2502 + \u2192 \u2192 \"https://cdn.jsdelivr.net/npm/@inlang/message-lint-rule-missing-translation@1/dist/index.js\"\n       43 \u2502 + \u2192 ],\n       44 \u2502 + \u2192 \"plugin.inlang.i18next\":\u00b7{\n       45 \u2502 + \u2192 \u2192 \"pathPattern\":\u00b7\"./frontend/resources/translations/{languageTag}.json\",\n       46 \u2502 + \u2192 \u2192 \"variableReferencePattern\":\u00b7[\"@:\"]\n       47 \u2502 + \u2192 }\n    50 48 \u2502   }\n    51 49 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 115.\nChecked 197 files in 105ms. No fixes applied.\nFound 133 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.18725602750000003,
+    "mean_s": 0.1911031997,
+    "stddev_s": 0.013605722635976482,
     "runs": 10
    }
   },
   "lint": {
    "rasp": {
-    "exit": 2,
-    "status": "error",
-    "probe_s": 574.960334055,
-    "rss_mb": 946.0859375,
-    "stderr": "17\" \"-DZSTD=1\" \"-DNDEBUG=1\" \"-DOS_LINUX\" \"-DROCKSDB_PLATFORM_POSIX\" \"-DROCKSDB_LIB_IO_POSIX\" \"-DROCKSDB_SUPPORT_THREAD_LOCAL\" \"-o\" \"$RASP_EVAL_CACHE/repos/AppFlowy-IO__AppFlowy/frontend/rust-lib/target/debug/build/librocksdb-sys-ae97eda2d6be111f/out/251aeb12ab2525d6-trace_record.o\" \"-c\" \"rocksdb/trace_replay/trace_record.cc\" with args c++ did not execute successfully (status code exit status: 1).\n",
-    "median_s": null,
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 24.810432392999985,
+    "rss_mb": 335.46484375,
+    "stderr": "warning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\nwarning: clippy could not run, so its files were not linted: cargo clippy failed in $RASP_EVAL_CACHE/repos/AppFlowy-IO__AppFlowy/frontend/rust-lib: error: the 'cargo' binary, normally provided by the 'cargo' component, is not applicable to the '1.85-x86_64-unknown-linux-gnu' toolchain\n",
+    "stdout_tail": "         \u2502      ^^^^^^^^^^^^\n    136:13  error  Quotes/backslashes in this variable will not be respected.  shellcheck/SC2090\n         \u2502  sed $SED_INPLACE \"s/HWND handle = FindWindowA(NULL, \\\"AppFlowy\\\");/HWND handle = FindWindowA(NULL, \\\n         \u2502      ^^^^^^^^^^^^\n    137:13  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  sed $SED_INPLACE \"s/if (window.SendAppLinkToInstance(L\\\"AppFlowy\\\")) {/if (window.SendAppLinkToInsta\n         \u2502      ^^^^^^^^^^^^\n    137:13  error  Quotes/backslashes in this variable will not be respected.  shellcheck/SC2090\n         \u2502  sed $SED_INPLACE \"s/if (window.SendAppLinkToInstance(L\\\"AppFlowy\\\")) {/if (window.SendAppLinkToInsta\n         \u2502      ^^^^^^^^^^^^\n    138:13  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  sed $SED_INPLACE \"s/if (!window.Create(L\\\"AppFlowy\\\", origin, size)) {/if (!window.Create(L\\\"$APP_NA\n         \u2502      ^^^^^^^^^^^^\n    138:13  error  Quotes/backslashes in this variable will not be respected.  shellcheck/SC2090\n         \u2502  sed $SED_INPLACE \"s/if (!window.Create(L\\\"AppFlowy\\\", origin, size)) {/if (!window.Create(L\\\"$APP_NA\n         \u2502      ^^^^^^^^^^^^\n\ninstall.sh\n     123:1  warn   This function is never invoked. Check usage (or ignored if invoked indirectly).  shellcheck/SC2329\n         \u2502  log_prefix() {\n         \u2502  ^\n     194:8  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  echo ${arch}\n         \u2502       ^^^^^^^\n     367:1  error  BINARY appears unused. Verify use (or export if used externally).  shellcheck/SC2034\n         \u2502  BINARY=AppFlowy\n         \u2502  ^^^^^^\n     371:1  error  LIBC appears unused. Verify use (or export if used externally).  shellcheck/SC2034\n         \u2502  LIBC=$(ldd --version | head -n 1)\n         \u2502  ^^^^\n    399:63  error  Word is of the form \"A\"B\"C\" (B indicated). Did you mean \"ABC\" or \"A\\\"B\\\"C\"?  shellcheck/SC2140\n         \u2502  TARBALL=\"${SHORTHAND_PROJECT_NAME}_${ARCH}-${OS}_${DISTRO}.\"tar.gz\"\"\n         \u2502                                                              ^^^^^^\n\n\u2717 407 errors and 185 warnings in 126 files \u00b7 82 fixable with --fix\n\u2717 incomplete: clippy could not run\nChecked 995 files in 24.51s\nFound 0 warnings and 0 errors.\nFinished in 25ms on 1 file with 96 rules using 4 threads.\n\u2717 lint incomplete: clippy could not run",
+    "stderr_tail": "warning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\nwarning: clippy could not run, so its files were not linted: cargo clippy failed in $RASP_EVAL_CACHE/repos/AppFlowy-IO__AppFlowy/frontend/rust-lib: error: the 'cargo' binary, normally provided by the 'cargo' component, is not applicable to the '1.85-x86_64-unknown-linux-gnu' toolchain",
+    "median_s": 24.810432392999985,
+    "mean_s": 24.810432392999985,
+    "stddev_s": null,
+    "runs": 1,
     "repeat": {
-     "exit": 2,
-     "status": "error",
-     "probe_s": 334.133824947,
-     "rss_mb": 945.79296875,
-     "stderr": "17\" \"-DZSTD=1\" \"-DNDEBUG=1\" \"-DOS_LINUX\" \"-DROCKSDB_PLATFORM_POSIX\" \"-DROCKSDB_LIB_IO_POSIX\" \"-DROCKSDB_SUPPORT_THREAD_LOCAL\" \"-o\" \"$RASP_EVAL_CACHE/repos/AppFlowy-IO__AppFlowy/frontend/rust-lib/target/debug/build/librocksdb-sys-ae97eda2d6be111f/out/251aeb12ab2525d6-trace_record.o\" \"-c\" \"rocksdb/trace_replay/trace_record.cc\" with args c++ did not execute successfully (status code exit status: 1).\n",
-     "median_s": null,
-     "prime_s": 536.9066738639999
+     "exit": 1,
+     "status": "ok",
+     "probe_s": 21.00304704299998,
+     "rss_mb": 199.8125,
+     "stderr": "warning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\nwarning: clippy could not run, so its files were not linted: cargo clippy failed in $RASP_EVAL_CACHE/repos/AppFlowy-IO__AppFlowy/frontend/rust-lib: error: the 'cargo' binary, normally provided by the 'cargo' component, is not applicable to the '1.85-x86_64-unknown-linux-gnu' toolchain\n",
+     "stdout_tail": "         \u2502      ^^^^^^^^^^^^\n    136:13  error  Quotes/backslashes in this variable will not be respected.  shellcheck/SC2090\n         \u2502  sed $SED_INPLACE \"s/HWND handle = FindWindowA(NULL, \\\"AppFlowy\\\");/HWND handle = FindWindowA(NULL, \\\n         \u2502      ^^^^^^^^^^^^\n    137:13  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  sed $SED_INPLACE \"s/if (window.SendAppLinkToInstance(L\\\"AppFlowy\\\")) {/if (window.SendAppLinkToInsta\n         \u2502      ^^^^^^^^^^^^\n    137:13  error  Quotes/backslashes in this variable will not be respected.  shellcheck/SC2090\n         \u2502  sed $SED_INPLACE \"s/if (window.SendAppLinkToInstance(L\\\"AppFlowy\\\")) {/if (window.SendAppLinkToInsta\n         \u2502      ^^^^^^^^^^^^\n    138:13  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  sed $SED_INPLACE \"s/if (!window.Create(L\\\"AppFlowy\\\", origin, size)) {/if (!window.Create(L\\\"$APP_NA\n         \u2502      ^^^^^^^^^^^^\n    138:13  error  Quotes/backslashes in this variable will not be respected.  shellcheck/SC2090\n         \u2502  sed $SED_INPLACE \"s/if (!window.Create(L\\\"AppFlowy\\\", origin, size)) {/if (!window.Create(L\\\"$APP_NA\n         \u2502      ^^^^^^^^^^^^\n\ninstall.sh\n     123:1  warn   This function is never invoked. Check usage (or ignored if invoked indirectly).  shellcheck/SC2329\n         \u2502  log_prefix() {\n         \u2502  ^\n     194:8  warn   Double quote to prevent globbing and word splitting. (fixable)  shellcheck/SC2086\n         \u2502  echo ${arch}\n         \u2502       ^^^^^^^\n     367:1  error  BINARY appears unused. Verify use (or export if used externally).  shellcheck/SC2034\n         \u2502  BINARY=AppFlowy\n         \u2502  ^^^^^^\n     371:1  error  LIBC appears unused. Verify use (or export if used externally).  shellcheck/SC2034\n         \u2502  LIBC=$(ldd --version | head -n 1)\n         \u2502  ^^^^\n    399:63  error  Word is of the form \"A\"B\"C\" (B indicated). Did you mean \"ABC\" or \"A\\\"B\\\"C\"?  shellcheck/SC2140\n         \u2502  TARBALL=\"${SHORTHAND_PROJECT_NAME}_${ARCH}-${OS}_${DISTRO}.\"tar.gz\"\"\n         \u2502                                                              ^^^^^^\n\n\u2717 407 errors and 185 warnings in 126 files \u00b7 82 fixable with --fix\n\u2717 incomplete: clippy could not run\nChecked 995 files in 20.70s\nFound 0 warnings and 0 errors.\nFinished in 28ms on 1 file with 96 rules using 4 threads.\n\u2717 lint incomplete: clippy could not run",
+     "stderr_tail": "warning: the Dart SDK is not installed, so Dart files were not linted; install it or set RASP_DART\nwarning: clippy could not run, so its files were not linted: cargo clippy failed in $RASP_EVAL_CACHE/repos/AppFlowy-IO__AppFlowy/frontend/rust-lib: error: the 'cargo' binary, normally provided by the 'cargo' component, is not applicable to the '1.85-x86_64-unknown-linux-gnu' toolchain",
+     "median_s": 21.00304704299998,
+     "mean_s": 21.00304704299998,
+     "stddev_s": null,
+     "runs": 1,
+     "prime_s": 20.84357007699998
     }
    },
    "eslint": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 1.0012308999998822,
-    "rss_mb": 194.6640625,
+    "probe_s": 0.9935023620000152,
+    "rss_mb": 195.20703125,
     "stderr": "",
-    "median_s": 0.70817962,
-    "mean_s": 0.7075333726000002,
-    "stddev_s": 0.00464353968376029,
+    "stdout_tail": "\n$RASP_EVAL_CACHE/repos/AppFlowy-IO__AppFlowy/commitlint.config.js\n  2:1  error  'module' is not defined  no-undef\n\n\u2716 1 problem (1 error, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 0.7040389180000001,
+    "mean_s": 0.706572757,
+    "stddev_s": 0.004148253722097937,
     "runs": 5
    },
    "oxlint": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.06423680600005355,
-    "rss_mb": 93.8515625,
+    "probe_s": 0.062076307999973324,
+    "rss_mb": 92.26953125,
     "stderr": "",
-    "median_s": 0.0628358865,
-    "mean_s": 0.0630276293,
-    "stddev_s": 0.002115360825608934,
+    "median_s": 0.06452646100000001,
+    "mean_s": 0.06497271680000001,
+    "stddev_s": 0.00231663395901706,
     "runs": 10
    }
   },
@@ -144,35 +168,41 @@
    "rasp": {
     "exit": 1,
     "status": "ok",
-    "probe_s": 0.5293667050000295,
-    "rss_mb": 49.97265625,
+    "probe_s": 0.5003252029999885,
+    "rss_mb": 40.4921875,
     "stderr": "",
-    "median_s": 0.52393453,
-    "mean_s": 0.5223547756,
-    "stddev_s": 0.004099477007365716,
+    "stdout_tail": "         \u2502  fn unfavorite_view_and_decendants(view: Arc<View>, folder: &mut Folder) {\n         \u2502                         ^^^^^^^^^^\n\nfrontend/rust-lib/flowy-search/src/services/manager.rs\n       3:5  error  `allo` should be `allow` (fixable)  typos\n         \u2502  use allo_isolate::Isolate;\n         \u2502      ^^^^\n\nfrontend/rust-lib/flowy-storage/src/manager.rs\n      11:5  error  `allo` should be `allow` (fixable)  typos\n         \u2502  use allo_isolate::Isolate;\n         \u2502      ^^^^\n\nfrontend/rust-lib/flowy-user/src/entities/parser/user_password.rs\n      45:8  error  `Hel` should be `Help`, `Hell`, `Heal`  typos\n         \u2502  // Hel1!\n         \u2502     ^^^\n\nfrontend/rust-lib/flowy-user/src/event_map.rs\n     99:19  error  `fo` should be `of`, `for`, `do`, `go`, `to`  typos\n         \u2502  /// Logging out fo an account\n         \u2502                  ^^\n\nfrontend/rust-lib/lib-infra/src/isolate_stream.rs\n       1:5  error  `allo` should be `allow` (fixable)  typos\n         \u2502  use allo_isolate::{IntoDart, Isolate};\n         \u2502      ^^^^\n\nfrontend/scripts/flutter_release_build/build_flowy.dart\n     31:16  error  `vesrion` should be `version` (fixable)  typos\n         \u2502  // parse the vesrion\n         \u2502               ^^^^^^^\n\nfrontend/scripts/makefile/tests.toml\n     84:36  error  `installled` should be `installed` (fixable)  typos\n         \u2502  description = \"Check if `grcov` is installled\"\n         \u2502                                     ^^^^^^^^^^\n\n\u2717 1,971 errors and 0 warnings in 158 files \u00b7 1393 fixable with --fix\nChecked 4,592 files in 476ms",
+    "stderr_tail": "",
+    "median_s": 0.487087113,
+    "mean_s": 0.48797675520000006,
+    "stddev_s": 0.0033729602338455978,
     "runs": 5,
     "repeat": {
      "exit": 1,
      "status": "ok",
-     "probe_s": 0.1008768639999289,
-     "rss_mb": 42.40234375,
+     "probe_s": 0.09778726400003279,
+     "rss_mb": 28.6328125,
      "stderr": "",
-     "median_s": 0.09830327650000001,
-     "mean_s": 0.10038548460000003,
-     "stddev_s": 0.004274839177251525,
+     "stdout_tail": "         \u2502  fn unfavorite_view_and_decendants(view: Arc<View>, folder: &mut Folder) {\n         \u2502                         ^^^^^^^^^^\n\nfrontend/rust-lib/flowy-search/src/services/manager.rs\n       3:5  error  `allo` should be `allow` (fixable)  typos\n         \u2502  use allo_isolate::Isolate;\n         \u2502      ^^^^\n\nfrontend/rust-lib/flowy-storage/src/manager.rs\n      11:5  error  `allo` should be `allow` (fixable)  typos\n         \u2502  use allo_isolate::Isolate;\n         \u2502      ^^^^\n\nfrontend/rust-lib/flowy-user/src/entities/parser/user_password.rs\n      45:8  error  `Hel` should be `Help`, `Hell`, `Heal`  typos\n         \u2502  // Hel1!\n         \u2502     ^^^\n\nfrontend/rust-lib/flowy-user/src/event_map.rs\n     99:19  error  `fo` should be `of`, `for`, `do`, `go`, `to`  typos\n         \u2502  /// Logging out fo an account\n         \u2502                  ^^\n\nfrontend/rust-lib/lib-infra/src/isolate_stream.rs\n       1:5  error  `allo` should be `allow` (fixable)  typos\n         \u2502  use allo_isolate::{IntoDart, Isolate};\n         \u2502      ^^^^\n\nfrontend/scripts/flutter_release_build/build_flowy.dart\n     31:16  error  `vesrion` should be `version` (fixable)  typos\n         \u2502  // parse the vesrion\n         \u2502               ^^^^^^^\n\nfrontend/scripts/makefile/tests.toml\n     84:36  error  `installled` should be `installed` (fixable)  typos\n         \u2502  description = \"Check if `grcov` is installled\"\n         \u2502                                     ^^^^^^^^^^\n\n\u2717 1,971 errors and 0 warnings in 158 files \u00b7 1393 fixable with --fix\nChecked 4,592 files in 72ms",
+     "stderr_tail": "",
+     "median_s": 0.084983697,
+     "mean_s": 0.08512178480000002,
+     "stddev_s": 0.0012929042665863046,
      "runs": 10,
-     "prime_s": 0.6130010049998873
+     "prime_s": 0.5229834419999975
     }
    },
    "typos": {
     "exit": 2,
     "status": "ok",
-    "probe_s": 0.9949748050000835,
-    "rss_mb": 23.22265625,
+    "probe_s": 0.8217841719999797,
+    "rss_mb": 23.203125,
     "stderr": "",
-    "median_s": 0.7964957060000001,
-    "mean_s": 0.7918159736000001,
-    "stddev_s": 0.016755996965408942,
+    "stdout_tail": "error: `cresent` should be `crescent`\n  \u256d\u25b8 ./frontend/appflowy_flutter/assets/icons/icons.json:1:950619\n  \u2502\n1 \u2502 \u2026hite\\\"/>\\n</clipPath>\\n</defs>\\n</svg>\\n\" }, { \"name\": \"waning-cresent-moon\", \"keywords\": [ \"night\", \"new\", \"moon\", \"crescent\", \"weath\u2026\n  \u2570\u2574                                                                \u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `converstion` should be `conversion`, `conversation`\n  \u256d\u25b8 ./frontend/appflowy_flutter/assets/icons/icons.json:1:972409\n  \u2502\n1 \u2502 \u2026/>\\n</clipPath>\\n</defs>\\n</svg>\\n\" }, { \"name\": \"discussion-converstion-reply\", \"keywords\": [], \"content\": \"<svg width=\\\"14\\\" height=\u2026\n  \u2570\u2574                                                              \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `accomodation` should be `accommodation`\n  \u256d\u25b8 ./frontend/appflowy_flutter/assets/icons/icons.json:1:1143426\n  \u2502\n1 \u2502 \u2026elchair-1\", \"keywords\": [ \"person\", \"access\", \"wheelchair\", \"accomodation\", \"human\", \"disability\", \"disabled\", \"user\" ], \"content\": \"<\u2026\n  \u2570\u2574                                                              \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `annoncement` should be `announcement`\n  \u256d\u25b8 ./frontend/appflowy_flutter/assets/icons/icons.json:1:1146043\n  \u2502\n1 \u2502 \u2026l=\\\"black\\\"/>\\n</svg>\\n\" } ], \"money_shopping\": [ { \"name\": \"annoncement-megaphone\", \"keywords\": [], \"content\": \"<svg width=\\\"14\\\" hei\u2026\n  \u2570\u2574                                                              \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `catergories` should be `categories`\n  \u256d\u25b8 ./frontend/appflowy_flutter/assets/icons/icons.json:1:1163241\n  \u2502\n1 \u2502 \u2026ds\": [ \"sports\", \"ball\", \"sport\", \"basketball\", \"shopping\", \"catergories\" ], \"content\": \"<svg width=\\\"14\\\" height=\\\"14\\\" viewBox=\\\"0 0\u2026\n  \u2570\u2574                                                              \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `blokchain` should be `blockchain`\n  \u256d\u25b8 ./frontend/appflowy_flutter/assets/icons/icons.json:1:1175046\n  \u2502\n1 \u2502 \u2026me\": \"bitcoin\", \"keywords\": [ \"crypto\", \"circle\", \"payment\", \"blokchain\", \"finance\", \"bitcoin\", \"money\", \"currency\" ], \"content\": \"<sv\u2026\n  \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `blokchain` should be `blockchain`\n  \u256d\u25b8 ./frontend/appflowy_flutter/assets/icons/icons.json:1:1223414\n  \u2502\n1 \u2502 \u2026e\": \"ethereum\", \"keywords\": [ \"crypto\", \"circle\", \"payment\", \"blokchain\", \"finance\", \"ethereum\", \"eth\", \"currency\" ], \"content\": \"<svg\u2026\n  \u2570\u2574                                                               \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nerror: `prodcut` should be `product`\n  \u256d\u25b8 ./frontend/appflowy_flutter/assets/icons/icons.json:1:1285153\n  \u2502\n1 \u2502 \u2026 \"name\": \"shelf\", \"keywords\": [ \"shelf\", \"drawer\", \"cabinet\", \"prodcut\", \"decoration\", \"furniture\" ], \"content\": \"<svg width=\\\"14\\\" he\u2026\n  \u2570\u2574                                                                \u2501\u2501\u2501\u2501\u2501\u2501\u2501",
+    "stderr_tail": "",
+    "median_s": 0.8118605430000001,
+    "mean_s": 0.8136557658000001,
+    "stddev_s": 0.018207943162612775,
     "runs": 5
    }
   },
@@ -180,23 +210,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.04596450899998672,
-    "rss_mb": 31.07421875,
+    "probe_s": 0.04230633200000966,
+    "rss_mb": 17.48046875,
     "stderr": "",
-    "median_s": 0.041192431,
-    "mean_s": 0.041243672999999995,
-    "stddev_s": 0.0006494910144416509,
+    "median_s": 0.03673005,
+    "mean_s": 0.0366818227,
+    "stddev_s": 0.0009415185504679899,
     "runs": 10
    },
    "rg": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.03912803600019288,
-    "rss_mb": 11.5703125,
+    "probe_s": 0.040095446999998785,
+    "rss_mb": 11.6953125,
     "stderr": "",
-    "median_s": 0.035096048000000005,
-    "mean_s": 0.035167888800000005,
-    "stddev_s": 0.0007926896576422997,
+    "median_s": 0.036981959,
+    "mean_s": 0.0373508199,
+    "stddev_s": 0.0023162924630471416,
     "runs": 10
    }
   },
@@ -204,23 +234,23 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.03472144800002752,
-    "rss_mb": 31.57421875,
+    "probe_s": 0.029767912000011165,
+    "rss_mb": 17.23046875,
     "stderr": "",
-    "median_s": 0.030909294000000004,
-    "mean_s": 0.030781536000000005,
-    "stddev_s": 0.0008974110968310773,
+    "median_s": 0.0256731115,
+    "mean_s": 0.025993010700000003,
+    "stddev_s": 0.0009077066957519371,
     "runs": 10
    },
    "fd": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.02553769599990119,
-    "rss_mb": 8.4453125,
+    "probe_s": 0.02663355300001058,
+    "rss_mb": 8.3203125,
     "stderr": "",
-    "median_s": 0.020715253000000003,
-    "mean_s": 0.020669931500000002,
-    "stddev_s": 0.0004453907457506028,
+    "median_s": 0.0209813815,
+    "mean_s": 0.021028671200000005,
+    "stddev_s": 0.0005457537770667487,
     "runs": 10
    }
   },
@@ -228,26 +258,143 @@
    "rasp": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.06632071900003211,
-    "rss_mb": 35.69921875,
+    "probe_s": 0.062063415000011446,
+    "rss_mb": 22.16015625,
     "stderr": "",
-    "median_s": 0.06224252000000001,
-    "mean_s": 0.06326069100000001,
-    "stddev_s": 0.0024827342608923905,
+    "median_s": 0.0580569495,
+    "mean_s": 0.058833256000000014,
+    "stddev_s": 0.0031540375366687283,
     "runs": 10
    },
    "tokei": {
     "exit": 0,
     "status": "ok",
-    "probe_s": 0.09342034599990257,
-    "rss_mb": 12.45703125,
+    "probe_s": 0.09819471200000862,
+    "rss_mb": 13.85546875,
     "stderr": "",
-    "median_s": 0.0909749365,
-    "mean_s": 0.0912822956,
-    "stddev_s": 0.0011016340334995503,
+    "median_s": 0.094685323,
+    "mean_s": 0.09377479089999999,
+    "stddev_s": 0.002671134160068857,
+    "runs": 10
+   }
+  },
+  "fmt-prettier": {
+   "rasp": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 0.0806218740000304,
+    "rss_mb": 46.53125,
+    "stderr": "",
+    "stdout_tail": "would reformat frontend/rust-lib/event-integration-test/tests/user/migration_test/history_user_db/README.md  +1 -2\nwould reformat frontend/rust-lib/flowy-ai/tests/asset/japan_trip.md  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/bulleted_list.html  +10 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/callout.html  +7 -6\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/code.html  +3 -2\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/divider.html  +2 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/heading.html  +4 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/image.html  +5 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/math_equation.html  +2 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/notion.html  +49 -17\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/numbered_list.html  +10 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/paragraph.html  +17 -6\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/quote.html  +5 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/simple.html  +24 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/todo_list.html  +10 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/html/toggle_list.html  +8 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/bulleted_list.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/callout.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/code.json  +13 -11\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/divider.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/google_docs.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/heading.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/image.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/initial_document.json  +16 -12\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/math_equation.json  +8 -6\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/notion.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/numbered_list.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/paragraph.json  +51 -45\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/plain_text.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/quote.json  +12 -10\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/range_2.json  +8 -6\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/simple.json  +8 -6\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/todo_list.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/toggle_list.json  +1 -1\nwould reformat frontend/scripts/flatpack-buildfiles/io.appflowy.AppFlowy.yml  +1 -2\nwould reformat project.inlang.json  +1 -3\nwould reformat project.inlang/settings.json  +1 -3\nfailed frontend/rust-lib/flowy-document/tests/assets/html/google_docs.html  Syntax error: unexpected end tag at 10664..10668 at 1:10665\n\u2717 134 files need formatting, 1 file could not be formatted\nScanned 216 files in 37ms",
+    "stderr_tail": "",
+    "median_s": null
+   },
+   "prettier": {
+    "exit": 2,
+    "status": "error",
+    "probe_s": 2.9302693580000323,
+    "rss_mb": 296.0390625,
+    "stderr": "\u001b[39m] frontend/rust-lib/flowy-document/tests/assets/json/simple.json\n[\u001b[33mwarn\u001b[39m] frontend/rust-lib/flowy-document/tests/assets/json/todo_list.json\n[\u001b[33mwarn\u001b[39m] frontend/rust-lib/flowy-document/tests/assets/json/toggle_list.json\n[\u001b[33mwarn\u001b[39m] frontend/scripts/flatpack-buildfiles/io.appflowy.AppFlowy.yml\n[\u001b[33mwarn\u001b[39m] project.inlang.json\n[\u001b[33mwarn\u001b[39m] project.inlang/settings.json\n",
+    "stdout_tail": "Checking formatting...\nError occurred when checking code style in the above file.",
+    "stderr_tail": "[warn] frontend/rust-lib/event-integration-test/tests/user/migration_test/history_user_db/README.md\n[warn] frontend/rust-lib/flowy-ai/tests/asset/japan_trip.md\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/bulleted_list.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/callout.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/code.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/divider.html\n[error] frontend/rust-lib/flowy-document/tests/assets/html/google_docs.html: SyntaxError: Unexpected closing tag \"p\". It may happen when the tag has already been closed by another tag. For more info see https://www.w3.org/TR/html5/syntax.html#closing-elements-that-have-implied-end-tags (1:10665)\n[error] > 1 | <meta charset='utf-8'><meta charset=\"utf-8\"><b style=\"font-weight:normal;\" id=\"docs-internal-guid-f2bdbd38-7fff-c014-2955-cf27ac87f53f\"><h1 dir=\"ltr\" style=\"line-height:1.38;margin-top:24pt;margin-bottom:6pt;\"><span style=\"font-size:23pt;font-family:Arial,sans-serif;color:#000000;backg\n[error]     |                                                                                                                                                                                                                                                                                               \n[warn] frontend/rust-lib/flowy-document/tests/assets/html/heading.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/image.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/math_equation.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/notion.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/numbered_list.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/paragraph.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/quote.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/simple.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/todo_list.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/html/toggle_list.html\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/bulleted_list.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/callout.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/code.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/divider.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/google_docs.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/heading.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/image.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/initial_document.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/math_equation.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/notion.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/numbered_list.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/paragraph.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/plain_text.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/quote.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/range_2.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/simple.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/todo_list.json\n[warn] frontend/rust-lib/flowy-document/tests/assets/json/toggle_list.json\n[warn] frontend/scripts/flatpack-buildfiles/io.appflowy.AppFlowy.yml\n[warn] project.inlang.json\n[warn] project.inlang/settings.json",
+    "median_s": null
+   }
+  },
+  "fmt-biome": {
+   "rasp": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.09487758699998494,
+    "rss_mb": 45.5,
+    "stderr": "",
+    "stdout_tail": "would reformat frontend/resources/translations/pl-PL.json  +1 -1\nwould reformat frontend/resources/translations/pt-BR.json  +1 -1\nwould reformat frontend/resources/translations/pt-PT.json  +1 -1\nwould reformat frontend/resources/translations/ru-RU.json  +1 -1\nwould reformat frontend/resources/translations/sv-SE.json  +1 -1\nwould reformat frontend/resources/translations/th-TH.json  +1 -1\nwould reformat frontend/resources/translations/tr-TR.json  +1 -1\nwould reformat frontend/resources/translations/uk-UA.json  +1 -1\nwould reformat frontend/resources/translations/ur.json  +731 -731\nwould reformat frontend/resources/translations/vi-VN.json  +1 -1\nwould reformat frontend/resources/translations/vi.json  +1 -1\nwould reformat frontend/resources/translations/zh-CN.json  +1 -1\nwould reformat frontend/resources/translations/zh-TW.json  +1 -1\nwould reformat frontend/rust-lib/.vscode/launch.json  +16 -16\nwould reformat frontend/rust-lib/event-integration-test/tests/asset/japan_trip.md  +1 -1\nwould reformat frontend/rust-lib/event-integration-test/tests/user/migration_test/history_user_db/README.md  +1 -2\nwould reformat frontend/rust-lib/flowy-ai/tests/asset/japan_trip.md  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/bulleted_list.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/callout.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/code.json  +13 -11\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/divider.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/google_docs.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/heading.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/image.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/initial_document.json  +16 -12\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/math_equation.json  +8 -6\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/notion.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/numbered_list.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/paragraph.json  +51 -45\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/plain_text.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/quote.json  +12 -10\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/range_2.json  +8 -6\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/simple.json  +8 -6\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/todo_list.json  +1 -1\nwould reformat frontend/rust-lib/flowy-document/tests/assets/json/toggle_list.json  +1 -1\nwould reformat frontend/scripts/flatpack-buildfiles/io.appflowy.AppFlowy.yml  +1 -2\nwould reformat project.inlang.json  +1 -3\nwould reformat project.inlang/settings.json  +1 -3\n\u2717 117 files need formatting\nScanned 198 files in 48ms",
+    "stderr_tail": "",
+    "median_s": 0.097495301,
+    "mean_s": 0.09844461830000002,
+    "stddev_s": 0.006624970163224,
+    "runs": 10
+   },
+   "biome": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.20999918399996886,
+    "rss_mb": 77.27734375,
+    "stderr": "\u2502 + \u2192 }\n    50 48 \u2502   }\n    51 49 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 115.\nChecked 197 files in 101ms. No fixes applied.\nFound 133 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n\n",
+    "stdout_tail": "",
+    "stderr_tail": "       22 \u2502 + \u2192 \u2192 \"ja-JP\",\n       23 \u2502 + \u2192 \u2192 \"ko-KR\",\n       24 \u2502 + \u2192 \u2192 \"pl-PL\",\n       25 \u2502 + \u2192 \u2192 \"pt-BR\",\n       26 \u2502 + \u2192 \u2192 \"pt-PT\",\n       27 \u2502 + \u2192 \u2192 \"ru-RU\",\n       28 \u2502 + \u2192 \u2192 \"sv-SE\",\n       29 \u2502 + \u2192 \u2192 \"th-TH\",\n       30 \u2502 + \u2192 \u2192 \"tr-TR\",\n       31 \u2502 + \u2192 \u2192 \"uk-UA\",\n       32 \u2502 + \u2192 \u2192 \"vi\",\n       33 \u2502 + \u2192 \u2192 \"vi-VN\",\n       34 \u2502 + \u2192 \u2192 \"zh-CN\",\n       35 \u2502 + \u2192 \u2192 \"zh-TW\"\n       36 \u2502 + \u2192 ],\n       37 \u2502 + \u2192 \"modules\":\u00b7[\n       38 \u2502 + \u2192 \u2192 \"https://cdn.jsdelivr.net/npm/@inlang/plugin-i18next@4/dist/index.js\",\n       39 \u2502 + \u2192 \u2192 \"https://cdn.jsdelivr.net/npm/@inlang/message-lint-rule-empty-pattern@1/dist/index.js\",\n       40 \u2502 + \u2192 \u2192 \"https://cdn.jsdelivr.net/npm/@inlang/message-lint-rule-identical-pattern@1/dist/index.js\",\n       41 \u2502 + \u2192 \u2192 \"https://cdn.jsdelivr.net/npm/@inlang/message-lint-rule-without-source@1/dist/index.js\",\n       42 \u2502 + \u2192 \u2192 \"https://cdn.jsdelivr.net/npm/@inlang/message-lint-rule-missing-translation@1/dist/index.js\"\n       43 \u2502 + \u2192 ],\n       44 \u2502 + \u2192 \"plugin.inlang.i18next\":\u00b7{\n       45 \u2502 + \u2192 \u2192 \"pathPattern\":\u00b7\"./frontend/resources/translations/{languageTag}.json\",\n       46 \u2502 + \u2192 \u2192 \"variableReferencePattern\":\u00b7[\"@:\"]\n       47 \u2502 + \u2192 }\n    50 48 \u2502   }\n    51 49 \u2502   \n  \n\nThe number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.\nDiagnostics not shown: 115.\nChecked 197 files in 101ms. No fixes applied.\nFound 133 errors.\nFound 1 warning.\nformat \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while running checks.\n  \n",
+    "median_s": 0.194252634,
+    "mean_s": 0.19822265509999998,
+    "stddev_s": 0.015944213854243307,
+    "runs": 10
+   }
+  },
+  "lint-eslint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.03815263399997093,
+    "rss_mb": 24.03515625,
+    "stderr": "",
+    "median_s": 0.034903336,
+    "mean_s": 0.0351464092,
+    "stddev_s": 0.0008473368514149098,
+    "runs": 10
+   },
+   "eslint": {
+    "exit": 1,
+    "status": "ok",
+    "probe_s": 0.4991876899999852,
+    "rss_mb": 159.98046875,
+    "stderr": "",
+    "stdout_tail": "\n$RASP_EVAL_CACHE/repos/AppFlowy-IO__AppFlowy/commitlint.config.js\n  2:1  error  'module' is not defined  no-undef\n\n\u2716 1 problem (1 error, 0 warnings)\n",
+    "stderr_tail": "",
+    "median_s": 0.49231448750000006,
+    "mean_s": 0.4946455284000001,
+    "stddev_s": 0.007430293453580853,
+    "runs": 10
+   }
+  },
+  "lint-oxlint": {
+   "rasp": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.04068624600000703,
+    "rss_mb": 24.0859375,
+    "stderr": "",
+    "median_s": 0.0344947865,
+    "mean_s": 0.034753696,
+    "stddev_s": 0.0010731337102941913,
+    "runs": 10
+   },
+   "oxlint": {
+    "exit": 0,
+    "status": "ok",
+    "probe_s": 0.04719359900002473,
+    "rss_mb": 84.046875,
+    "stderr": "",
+    "median_s": 0.0501073765,
+    "mean_s": 0.050722511600000006,
+    "stddev_s": 0.001738026975605461,
     "runs": 10
    }
   }
  },
- "python_files": 0
+ "file_lists": {
+  "fmt-prettier": {
+   "files": 216,
+   "source": "the files `prettier --check .` checks: every file outside node_modules, .gitignore and .prettierignore that prettier infers a parser for, listed with prettier's own `getFileInfo`"
+  },
+  "fmt-biome": {
+   "files": 198,
+   "source": "the files `biome format .` processes, from its `--verbose` list"
+  },
+  "lint-eslint": {
+   "files": 1,
+   "source": "the files ESLint lints with the benchmark config, listed with ESLint's own `calculateConfigForFile`"
+  },
+  "lint-oxlint": {
+   "files": 1,
+   "source": "the files `oxlint .` lints, from `oxlint --debug=files`"
+  }
+ }
 }
