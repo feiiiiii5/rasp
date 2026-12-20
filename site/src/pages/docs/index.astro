@@ -146,6 +146,17 @@ jobs:
     </dd>
   </dl>
   <p>
+    pnpm 12 waits a day before it installs a new release of any package (its{" "}
+    <a href="https://pnpm.io/settings/dependency-resolution#minimumreleaseage">
+      <code>minimumReleaseAge</code>
+    </a>{" "}
+    setting), so on the day a rasp release comes out <code>pnpm add -g</code>{" "}
+    and <code>pnpm dlx</code> install the release before it. To get the new one
+    on its first day, add <code>--minimum-release-age=0</code>:{" "}
+    <code>pnpm add -g --minimum-release-age=0 @pulkitxm/rasp</code> or{" "}
+    <code>pnpm dlx --minimum-release-age=0 @pulkitxm/rasp</code>.
+  </p>
+  <p>
     To uninstall, delete <code>~/.rasp</code> (or your{" "}
     <code>RASP_INSTALL_DIR</code>) and the line that mentions it in your startup
     file, which ends in <code>.rasp/bin</code>.

@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.release.outputs.version }}
+      pnpm-version: ${{ steps.pnpm.outputs.version }}
     steps:
       - id: release
         env:
@@ -29,6 +30,27 @@ jobs:
         run: |
           tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+      - name: Version pnpm installs by default
+        id: pnpm
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          MINUTES: 1440
+        run: |
+          npm view @pulkitxm/rasp time --json > "$RUNNER_TEMP/time.json"
+          version="$(node -e '
+          const time = require(process.argv[1]);
+          const cutoff = Date.now() - Number(process.env.MINUTES) * 60000;
+          const order = (a, b) => {
+            const [x, y] = [a, b].map((v) => v.split(".").map(Number));
+            return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+          };
+          const mature = Object.keys(time).filter((v) => /^\d+\.\d+\.\d+$/.test(v) && Date.parse(time[v]) <= cutoff);
+          console.log(mature.sort(order).pop() ?? "");
+          ' "$RUNNER_TEMP/time.json")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$version" != "$VERSION" ]; then
+            echo "rasp $VERSION is younger than pnpm's default \`minimumReleaseAge\` of $MINUTES minutes, so \`pnpm add -g\` and \`pnpm dlx\` install rasp $version until then; the first-day route checks $VERSION with \`--minimum-release-age=0\`." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   linux:
     name: ${{ matrix.route }}
@@ -121,6 +143,7 @@ jobs:
               export PATH="$HOME/.bun/bin:$PATH"
           - route: pnpm
             image: node:24-slim
+            expect: pnpm
             script: |
               npm i -g --silent pnpm
               export PNPM_HOME=/root/.pnpm PATH="/root/.pnpm/bin:/root/.pnpm:$PATH"
@@ -165,9 +188,15 @@ jobs:
             script: RASP_CMD="bunx @pulkitxm/rasp"
           - route: pnpm dlx
             image: node:24-slim
+            expect: pnpm
             script: |
               npm i -g --silent pnpm
               RASP_CMD="pnpm --reporter=silent dlx @pulkitxm/rasp"
+          - route: pnpm dlx on a release's first day
+            image: node:24-slim
+            script: |
+              npm i -g --silent pnpm
+              RASP_CMD="pnpm --reporter=silent dlx --minimum-release-age=0 @pulkitxm/rasp"
           - route: yarn dlx
             image: node:24-slim
             script: |
@@ -294,7 +323,7 @@ jobs:
     steps:
       - name: Install and run rasp
         env:
-          VERSION: ${{ needs.version.outputs.version }}
+          VERSION: ${{ matrix.expect == 'pnpm' && needs.version.outputs.pnpm-version || needs.version.outputs.version }}
           IMAGE: ${{ matrix.image }}
           PROBE: ${{ matrix.probe }}
           SCRIPT: ${{ matrix.script }}
