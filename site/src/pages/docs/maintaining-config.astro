@@ -224,11 +224,11 @@ exclude = ["fixtures/**", "*.generated.ts"]`}</code></pre>
   </p>
   <pre data-lang="console"><code>{schemaOutput}</code></pre>
   <p>
-    The schema does not know your rule ids, so a misspelled id passes{" "}
-    <code>rasp schema validate</code> and only fails when a command loads the
-    config. Any CI job that runs <code>rasp run</code> or{" "}
-    <code>rasp check</code> catches both. To also validate your other JSON, YAML
-    and TOML files, add the built-in <code>schema</code> step to the pipeline:
+    It checks rule ids too, so <code>max-line</code> under <code>[rules]</code>{" "}
+    fails here with the same suggestion. An editor only sees the published
+    schema, which leaves rule ids open because a <code>[[custom]]</code> rule
+    can add its own. To also validate your other JSON, YAML and TOML files, add
+    the built-in <code>schema</code> step to the pipeline:
   </p>
   <pre data-title="rasp.toml"><code>{`[pipelines.ci]
 tasks = ["check", "fmt", "lint", "spell", "schema"]`}</code></pre>

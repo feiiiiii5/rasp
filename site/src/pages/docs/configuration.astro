@@ -733,7 +733,10 @@ TOKEN = "fixture-not-a-real-key"`}</code></pre>
     <code>
       /agents: Additional properties are not allowed ('autofx' was unexpected)
     </code>
-    .
+    . It also checks rule ids under <code>[rules]</code> and{" "}
+    <code>[[overrides]]</code> the way rasp does, so a misspelled id fails here
+    too. The schema itself leaves those keys open, because a{" "}
+    <code>[[custom]]</code> rule can add its own id.
   </p>
   <p>
     For completion and checks while you type, point a TOML language server such

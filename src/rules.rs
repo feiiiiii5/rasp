@@ -175,19 +175,29 @@ pub(crate) fn unknown(id: &str, place: &str, candidates: &[&str]) -> String {
     format!("unknown rule `{id}`{place}{hint}; run `rasp rules` to list them")
 }
 
+pub(crate) fn unknown_message(id: &str, place: &str, custom: &[&str]) -> Option<String> {
+    if is_known(id, custom) {
+        return None;
+    }
+    let candidates: Vec<&str> = CATALOG
+        .iter()
+        .map(|meta| meta.id)
+        .chain(ENGINE_FAMILIES.iter().copied())
+        .chain(custom.iter().copied())
+        .collect();
+    Some(unknown(id, place, &candidates))
+}
+
 pub(crate) fn check_ids<'a>(
     ids: impl IntoIterator<Item = &'a String>,
     place: &str,
     custom: &[&str],
 ) -> anyhow::Result<()> {
-    if let Some(id) = ids.into_iter().find(|id| !is_known(id, custom)) {
-        let candidates: Vec<&str> = CATALOG
-            .iter()
-            .map(|meta| meta.id)
-            .chain(ENGINE_FAMILIES.iter().copied())
-            .chain(custom.iter().copied())
-            .collect();
-        anyhow::bail!("{}", unknown(id, place, &candidates));
+    if let Some(message) = ids
+        .into_iter()
+        .find_map(|id| unknown_message(id, place, custom))
+    {
+        anyhow::bail!("{message}");
     }
     Ok(())
 }

@@ -279,11 +279,11 @@ export const ruleDocs: Record<string, RuleDoc> = {
   },
   "lockfile-conflict": {
     flags: [
-      "Directories that hold lockfiles from more than one JavaScript package manager: `package-lock.json` or `npm-shrinkwrap.json` (npm), `pnpm-lock.yaml`, `yarn.lock` and `bun.lock` or `bun.lockb`. Two lockfiles mean two tools disagree on what gets installed. The finding is reported on the `package.json` path of that directory.",
+      "Directories that hold lockfiles from more than one JavaScript package manager: `package-lock.json` or `npm-shrinkwrap.json` (npm), `pnpm-lock.yaml`, `yarn.lock` and `bun.lock` or `bun.lockb`. Two lockfiles mean two tools disagree on what gets installed. The finding is reported on the `package.json` of that directory, or on its first lockfile when the directory has no `package.json`.",
     ],
     example: {
       path: "web/",
-      code: "web/package-lock.json\nweb/yarn.lock",
+      code: "web/package.json\nweb/package-lock.json\nweb/yarn.lock",
       output:
         "web/package.json:1:1: error [lockfile-conflict] lockfiles from 2 package managers: npm, yarn",
     },

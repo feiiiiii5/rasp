@@ -870,5 +870,54 @@ fn check_file(
             ));
         }
     }
+    if assigned.iter().any(|schema| schema.source == Source::Rasp) {
+        for (at, message) in documents.first().map_or_default(unknown_rule_ids) {
+            let line = locate::line(&text, &at, syntax, 0);
+            found.push(diagnostic(
+                relative,
+                line,
+                "schema",
+                Severity::Error,
+                format!("{at}: {message} (rasp schema)"),
+            ));
+        }
+    }
     (true, found)
+}
+
+fn unknown_rule_ids(document: &Value) -> Vec<(String, String)> {
+    let custom: Vec<&str> = document
+        .get("custom")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|rule| rule.get("id").and_then(Value::as_str))
+        .collect();
+    let overrides = document
+        .get("overrides")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .enumerate()
+        .map(|(index, item)| {
+            (
+                format!("/overrides/{index}/rules"),
+                " in [[overrides]] rules",
+                item.get("rules"),
+            )
+        });
+    let custom = custom.as_slice();
+    std::iter::once(("/rules".to_owned(), " in [rules]", document.get("rules")))
+        .chain(overrides)
+        .flat_map(|(pointer, place, rules)| {
+            rules
+                .and_then(Value::as_object)
+                .into_iter()
+                .flatten()
+                .filter_map(move |(id, _)| {
+                    crate::rules::unknown_message(id, place, custom)
+                        .map(|message| (format!("{pointer}/{id}"), message))
+                })
+        })
+        .collect()
 }

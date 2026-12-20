@@ -830,22 +830,37 @@ fn lockfile_conflicts(root: &Path, files: &[PathBuf], plan: &Plan) -> Vec<Diagno
         ("bun.lock", "bun"),
         ("bun.lockb", "bun"),
     ];
-    let mut by_dir: BTreeMap<String, BTreeSet<&str>> = BTreeMap::new();
+    let mut by_dir: BTreeMap<String, BTreeMap<&str, &str>> = BTreeMap::new();
     for path in files {
         let rel = relative(root, path);
         let (dir, name) = rel.rsplit_once('/').unwrap_or(("", rel.as_str()));
-        if let Some((_, manager)) = LOCKS.iter().find(|(lock, _)| *lock == name) {
-            _ = by_dir.entry(dir.to_owned()).or_default().insert(manager);
+        if let Some((lock, manager)) = LOCKS.iter().find(|(lock, _)| *lock == name) {
+            _ = by_dir
+                .entry(dir.to_owned())
+                .or_default()
+                .insert(lock, manager);
         }
     }
     by_dir
         .into_iter()
-        .filter(|(_, managers)| managers.len() > 1)
-        .filter_map(|(dir, managers)| {
-            let path = if dir.is_empty() {
-                "package.json".to_owned()
+        .filter_map(|(dir, locks)| {
+            let managers: BTreeSet<&str> = locks.values().copied().collect();
+            if managers.len() < 2 {
+                return None;
+            }
+            let prefix = if dir.is_empty() {
+                String::new()
             } else {
-                format!("{dir}/package.json")
+                format!("{dir}/")
+            };
+            let manifest = format!("{prefix}package.json");
+            let path = if root.join(&manifest).is_file() {
+                manifest
+            } else {
+                LOCKS
+                    .iter()
+                    .find(|(lock, _)| locks.contains_key(lock))
+                    .map_or(manifest, |(lock, _)| format!("{prefix}{lock}"))
             };
             let level = plan.level("lockfile-conflict", &path);
             (level != Severity::Off).then(|| Diagnostic {
