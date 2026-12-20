@@ -193,6 +193,10 @@ enum Command {
         about = "Find unused files, exports, dependencies and dead code in JS/TS (like knip), Python (like vulture and deptry) and Rust (like cargo-machete)"
     )]
     Deadcode(Box<crate::deadcode::DeadcodeArgs>),
+    #[command(
+        about = "Score the project's health from the official rule packs: native checks, oxlint, ruff and SwiftLint, by category"
+    )]
+    Doctor(Box<crate::doctor::DoctorArgs>),
     #[command(about = "Inspect or clear the task cache and the per-file result cache")]
     Cache {
         #[command(subcommand)]
@@ -309,6 +313,7 @@ pub(crate) fn run() -> Result<ExitCode> {
         Some(Command::Plan(args)) => pipeline::plan(&args),
         Some(Command::Tasks) => pipeline::list(),
         Some(Command::Deadcode(args)) => crate::deadcode::run(&args),
+        Some(Command::Doctor(args)) => crate::doctor::run(&args),
         Some(Command::Cache {
             command: CacheCommand::Clean { all },
         }) => cache_clean(all),

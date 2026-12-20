@@ -8,3 +8,6 @@ locale = "en"
 abd = "abd"
 fpr = "fpr"
 writeable = "writeable"
+
+[default.extend-identifiers]
+CPY001 = "CPY001"

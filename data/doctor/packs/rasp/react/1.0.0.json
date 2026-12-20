@@ -1,0 +1,122 @@
+{
+  "$schema": "https://rasp.pulkit.page/schemas/doctor-pack-v1.json",
+  "schemaVersion": 1,
+  "name": "rasp/react",
+  "version": "1.0.0",
+  "minRasp": "0.1.5",
+  "description": "React and JSX accessibility rules, including the React Compiler checks for state and effects.",
+  "extends": ["rasp/strict@^1"],
+  "when": {
+    "dependency": "react"
+  },
+  "oxlint": {
+    "plugins": ["react", "jsx-a11y"],
+    "rules": {
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "error",
+      "react/set-state-in-effect": "error",
+      "react/immutability": "error",
+      "react/refs": "error",
+      "react/purity": "error",
+      "react/static-components": "error",
+      "react/no-unstable-nested-components": "error",
+      "react/jsx-key": "error",
+      "react/no-array-index-key": "error",
+      "react/self-closing-comp": "error",
+      "react/jsx-no-useless-fragment": "error",
+      "react/button-has-type": "error",
+      "jsx-a11y/control-has-associated-label": "error",
+      "jsx-a11y/label-has-associated-control": "error",
+      "jsx-a11y/click-events-have-key-events": "error",
+      "jsx-a11y/no-static-element-interactions": "error",
+      "jsx-a11y/alt-text": "error",
+      "jsx-a11y/anchor-is-valid": "error",
+      "react/exhaustive-effect-dependencies": "warn",
+      "react/no-object-type-as-default-prop": "warn",
+      "react/jsx-no-constructed-context-values": "warn",
+      "jsx-a11y/no-autofocus": "warn",
+      "jsx-a11y/prefer-tag-over-role": "warn",
+      "react/react-in-jsx-scope": "off",
+      "react/jsx-max-depth": "off",
+      "react/jsx-no-literals": "off",
+      "react/forbid-component-props": "off",
+      "react/jsx-filename-extension": "off",
+      "react/no-multi-comp": "off",
+      "react/jsx-props-no-spreading": "off"
+    }
+  },
+  "meta": {
+    "jsx-a11y/alt-text": {
+      "category": "accessibility"
+    },
+    "jsx-a11y/anchor-is-valid": {
+      "category": "accessibility"
+    },
+    "jsx-a11y/click-events-have-key-events": {
+      "category": "accessibility"
+    },
+    "jsx-a11y/control-has-associated-label": {
+      "category": "accessibility"
+    },
+    "jsx-a11y/label-has-associated-control": {
+      "category": "accessibility"
+    },
+    "jsx-a11y/no-autofocus": {
+      "category": "accessibility"
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "category": "accessibility"
+    },
+    "jsx-a11y/prefer-tag-over-role": {
+      "category": "accessibility"
+    },
+    "react-hooks/exhaustive-deps": {
+      "category": "state-effects"
+    },
+    "react-hooks/rules-of-hooks": {
+      "category": "state-effects"
+    },
+    "react/button-has-type": {
+      "category": "accessibility"
+    },
+    "react/exhaustive-effect-dependencies": {
+      "category": "state-effects"
+    },
+    "react/immutability": {
+      "category": "state-effects"
+    },
+    "react/jsx-key": {
+      "category": "correctness"
+    },
+    "react/jsx-no-constructed-context-values": {
+      "category": "performance"
+    },
+    "react/jsx-no-useless-fragment": {
+      "category": "maintainability"
+    },
+    "react/no-array-index-key": {
+      "category": "performance"
+    },
+    "react/no-object-type-as-default-prop": {
+      "category": "performance"
+    },
+    "react/no-unstable-nested-components": {
+      "category": "performance"
+    },
+    "react/purity": {
+      "category": "state-effects"
+    },
+    "react/refs": {
+      "category": "state-effects"
+    },
+    "react/self-closing-comp": {
+      "category": "maintainability"
+    },
+    "react/set-state-in-effect": {
+      "category": "state-effects"
+    },
+    "react/static-components": {
+      "category": "state-effects"
+    }
+  }
+}

@@ -151,6 +151,14 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
 }
 
 pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
+    lint_with(root, files, None)
+}
+
+pub(crate) fn lint_with(
+    root: &Path,
+    files: &[PathBuf],
+    config: Option<&Path>,
+) -> Result<Vec<Found>> {
     let mut found = Vec::new();
     for chunk in files.chunks(256) {
         let mut args = vec![
@@ -159,6 +167,10 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
             "json".to_owned(),
             "--quiet".to_owned(),
         ];
+        if let Some(config) = config {
+            args.push("--config".to_owned());
+            args.push(config.display().to_string());
+        }
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
         let output = run_tool(&SWIFTLINT, &args, None, Some(root))?;
         if output.stdout.is_empty() && output.status.code().is_none_or(|code| code > 2) {

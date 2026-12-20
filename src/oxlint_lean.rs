@@ -61,3 +61,7 @@ pub(crate) fn rule(name: &str) -> Option<(String, Option<&'static str>)> {
 pub(crate) fn validate(_: &serde_json::Value) -> Result<()> {
     Ok(())
 }
+
+pub(crate) fn capture(_: &Path, _: &[OsString]) -> Result<Vec<u8>> {
+    anyhow::bail!("this rasp build has no JS support, so oxlint cannot run")
+}

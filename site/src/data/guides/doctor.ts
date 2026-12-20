@@ -1,0 +1,254 @@
+import type { CommandGuide } from "../commands";
+import doctorNext from "../../../../tests/fixtures/docs/doctor-next/output.txt?raw";
+
+const config = `[doctor]
+packs = ["rasp/strict@^1", "rasp/react@^1", "./packs/team.json"]
+fail-on = "error"
+min-score = 80
+
+[doctor.rules]
+"eslint/no-console" = "off"
+"react/no-array-index-key" = "warn"
+"ruff/T201" = "error"`;
+
+const teamPack = `{
+  "$schema": "https://rasp.pulkit.page/schemas/doctor-pack-v1.json",
+  "schemaVersion": 1,
+  "name": "acme/team",
+  "version": "1.0.0",
+  "minRasp": "0.1.0",
+  "extends": ["rasp/strict@^1"],
+  "oxlint": { "rules": { "eslint/no-console": "error" } },
+  "custom": [
+    {
+      "id": "acme/no-legacy-api",
+      "pattern": "legacyFetch\\\\(",
+      "message": "Use the v2 API client",
+      "level": "warn"
+    }
+  ],
+  "meta": { "acme/no-legacy-api": { "category": "architecture" } }
+}`;
+
+const sarif = `- run: rasp doctor --format sarif > doctor.sarif
+- uses: github/codeql-action/upload-sarif@v3
+  with:
+    sarif_file: doctor.sarif`;
+
+const guide: CommandGuide = {
+  group: "Check and fix",
+  lead: "`rasp doctor` gives a project a health score from 0 to 100 and lists what to fix, grouped into security, correctness, state and effects, accessibility, performance, architecture, maintainability and dead code. It runs rasp's native rules, oxlint, ruff and SwiftLint with strict settings from [rule packs](/docs/doctor/rules/). Packs are data files, so the rules can change without a new rasp release.",
+  sections: [
+    {
+      title: "How it works",
+      blocks: [
+        { h3: "Packs" },
+        "A pack lists rules for each engine, their levels and options, and a category for each rule. rasp ships the four official packs built in, and each one applies only when the project matches its condition:",
+        {
+          table: {
+            head: ["Pack", "Applies when", "Adds"],
+            rows: [
+              [
+                "`rasp/strict`",
+                "always",
+                "Native rules for secrets, conflict markers, invisible Unicode, whitespace and broken JSON or TOML; oxlint with the eslint, typescript, unicorn, oxc, import, promise and vitest plugins; ruff with every rule except a measured list of noisy ones.",
+              ],
+              [
+                "`rasp/react`",
+                "a `package.json` lists `react`",
+                "React, React Hooks and jsx-a11y rules, including the React Compiler checks for state and effects.",
+              ],
+              [
+                "`rasp/next`",
+                "a `package.json` lists `next`, or there is a `next.config.*`",
+                "Next.js rules. Route files such as `app/**/page.tsx` and `layout.tsx` may export a default.",
+              ],
+              [
+                "`rasp/swift`",
+                "`Package.swift`, an `.xcodeproj` or any `.swift` file",
+                "SwiftLint with force casts and force tries as errors and the opt-in rules that catch crashes and leaks.",
+              ],
+            ],
+          },
+        },
+        "Every rule, its level in each pack and its category is listed under [Doctor rules](/docs/doctor/rules/).",
+        { h3: "Engines" },
+        "Each engine runs only when the project has files for it: oxlint for JavaScript and TypeScript, ruff for Python and the managed SwiftLint for Swift. The native rules always run. The footer of the report names the engines that ran and why the others were skipped.",
+        "When a tool has no build for your platform, such as SwiftLint on Windows on Arm, doctor skips it and marks the score as partial: a line under the score in the pretty and markdown output, and `partial: true` with the engine's status `unavailable` in JSON. The exit code still comes from the findings that were checked.",
+        "Doctor uses the packs, not the project's own `.oxlintrc.json`, `ruff.toml` or `.swiftlint.yml`, so two projects with the same packs are scored the same way. `.gitignore`, [`.raspignore`](/docs/raspignore/) and `files.exclude` still apply, and build output, `vendor`, `coverage` and `generated` folders and minified files are always left out.",
+      ],
+    },
+    {
+      title: "The score",
+      blocks: [
+        "The score is computed offline from the findings and the size of the project, so the same code and packs always give the same score:",
+        {
+          list: [
+            "Each rule with findings adds a penalty of severity weight times category weight times `1 + ln(n)`, where `n` is how many findings it has. Errors weigh 3 and warnings 1. The category weights are security 3, correctness 2, state and effects 2, accessibility 1.5, performance 1.5, architecture 1, maintainability 1 and dead code 0.5.",
+            "The logarithm means a rule with 10 findings costs 3.3 times one finding, not 10 times, so fixing a whole kind of problem moves the score more than chasing one noisy rule.",
+            "The size factor is the square root of the thousands of lines of code (blank lines and comments do not count), and at least 1.",
+            "The score is `round(100 * exp(-penalty / (40 * size)))`.",
+            "Any security error caps the score at 59, and any correctness error at 89.",
+          ],
+        },
+        {
+          table: {
+            head: ["Score", "Label"],
+            rows: [
+              ["90 to 100", "Great"],
+              ["75 to 89", "Good"],
+              ["50 to 74", "Needs work"],
+              ["0 to 49", "Critical"],
+            ],
+          },
+        },
+        "Each category also gets a score from the same formula with only its own findings. Those are for reading, and the caps do not apply to them. The JSON report carries `scoreVersion`, which changes whenever the formula or the weights do.",
+        { h3: "Example" },
+        "A small Next.js shop with a `debugger` statement, an array index as a React key and a plain `<img>`:",
+        { code: doctorNext },
+        '`rasp/react` and `rasp/next` applied because `package.json` lists both. The exit code is `1` because `rasp.toml` sets `fail-on = "error"`.',
+      ],
+    },
+    {
+      title: "Configuration",
+      blocks: [
+        "Settings go in a `[doctor]` table in `rasp.toml`:",
+        { code: config, lang: "toml", title: "rasp.toml" },
+        {
+          defs: [
+            [
+              "`packs`",
+              "The packs to use, in order. An official pack is `scope/name@range`, like `rasp/strict@^1`, and a path ending in `.json`, `.yaml` or `.yml` is a pack in the repository. Without `packs`, all four official packs are listed and each applies when its condition matches.",
+            ],
+            [
+              "`fail-on`",
+              "`error`, `warn` or `none`: the lowest level that fails the run. The default is `error` when the `CI` variable is set and `none` otherwise.",
+            ],
+            ["`min-score`", "Also fail when the score is below this number."],
+            [
+              "`[doctor.rules]`",
+              "Rule levels that win over every pack: `off`, `warn` or `error`. Rule ids are `plugin/rule` for oxlint, `ruff/CODE`, `swiftlint/rule`, or the name of a [native rule](/docs/rules/). Rules you turn off are listed at the end of the report.",
+            ],
+          ],
+        },
+        { h3: "Your own packs" },
+        "A pack in the repository can extend an official one, change levels and add custom regex rules. It must match the [pack schema](/schemas/doctor-pack-v1.json):",
+        { code: teamPack, lang: "json", title: "packs/team.json" },
+        "Packs are applied in order: what a pack extends first, then the pack, then the next one, and `[doctor.rules]` last. A later setting for the same rule wins.",
+        {
+          callout:
+            "Packs are data only. The schema has no field for commands, scripts or downloads, and rasp refuses any pack that does not match it.",
+        },
+      ],
+    },
+    {
+      title: "Output and exit codes",
+      blocks: [
+        {
+          defs: [
+            [
+              "`pretty`",
+              "The default in a terminal: the score, a bar per category, then findings by category and file, at most five per rule unless you pass `--verbose`.",
+            ],
+            [
+              "`json`",
+              "The whole report: score, categories, packs, engines and every finding with its category, the pack that turned the rule on and a fingerprint.",
+            ],
+            [
+              "`sarif`",
+              "SARIF 2.1.0 for GitHub code scanning and other tools, with the category as a tag and the fingerprint in `partialFingerprints`.",
+            ],
+            [
+              "`markdown`",
+              "A summary for a pull request comment. Its first line is the marker `<!-- rasp-doctor -->`, so a sticky comment action can find and update it.",
+            ],
+            [
+              "`github`",
+              "The default inside GitHub Actions: an annotation per finding, then the score.",
+            ],
+          ],
+        },
+        "A fingerprint is a hash of the rule, the path, the text of the line and how many identical findings came before it in the file. It leaves out the line number, so a finding keeps its fingerprint when code above it moves.",
+        {
+          defs: [
+            ["`0`", "The gate passed."],
+            [
+              "`1`",
+              "The gate failed: a finding at or above `--fail-on`, or a score below `--min-score`.",
+            ],
+            [
+              "`2`",
+              "A usage error, a pack that cannot be read, does not match the schema or extends itself, or an installed engine that failed to run.",
+            ],
+          ],
+        },
+      ],
+    },
+    {
+      title: "In CI",
+      blocks: [
+        "With `CI` set, doctor fails on errors by default. Inside GitHub Actions it prints annotations, so findings show up on the pull request. Add `--min-score` to hold the line on the score too:",
+        { code: "rasp doctor --min-score 80", lang: "sh" },
+        "To send findings to GitHub code scanning, upload the SARIF report:",
+        { code: sarif, lang: "yaml" },
+      ],
+    },
+    {
+      title: "Options",
+      blocks: [
+        {
+          options: [
+            {
+              flag: "[PATH]...",
+              text: "Files or folders to check, relative to the current directory. The packs still apply to the whole project.",
+              default: "the project root",
+            },
+            {
+              flag: "--pack <SPEC>",
+              text: "A pack to use instead of `[doctor] packs`. Repeat it for more than one.",
+            },
+            {
+              flag: "--format <FORMAT>",
+              text: "`pretty`, `json`, `sarif`, `markdown` or `github`.",
+              default: "`github` inside GitHub Actions, `pretty` otherwise",
+            },
+            {
+              flag: "--json-out <PATH>",
+              text: "Also write the JSON report to this file.",
+            },
+            {
+              flag: "--fail-on <LEVEL>",
+              text: "`error`, `warn` or `none`. Overrides `fail-on` in `rasp.toml`.",
+              default: "`error` in CI, `none` otherwise",
+            },
+            {
+              flag: "--min-score <N>",
+              text: "Also fail when the score is below `N`, from 0 to 100.",
+            },
+            {
+              flag: "--category <NAME>",
+              text: "Show only findings in this category. Repeat it for more than one. The score still counts every finding.",
+            },
+            {
+              flag: "--verbose",
+              text: "Show every finding instead of the first five for each rule.",
+            },
+            {
+              flag: "--config <PATH>",
+              text: "Use this `rasp.toml` instead of searching for one.",
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  related: [
+    { href: "/docs/doctor/rules/", label: "Doctor rules" },
+    { href: "/docs/commands/check/", label: "rasp check" },
+    { href: "/docs/commands/lint/", label: "rasp lint" },
+    { href: "/docs/configuration/", label: "Configuration" },
+    { href: "/docs/ci/", label: "CI" },
+  ],
+};
+
+export default guide;

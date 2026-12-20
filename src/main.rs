@@ -23,6 +23,7 @@ mod comments;
 mod config;
 mod deadcode;
 mod diagnostic;
+mod doctor;
 mod engine;
 mod env;
 mod files;

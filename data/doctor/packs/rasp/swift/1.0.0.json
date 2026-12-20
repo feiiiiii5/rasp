@@ -1,0 +1,130 @@
+{
+  "$schema": "https://rasp.pulkit.page/schemas/doctor-pack-v1.json",
+  "schemaVersion": 1,
+  "name": "rasp/swift",
+  "version": "1.0.0",
+  "minRasp": "0.1.5",
+  "description": "SwiftLint with strict thresholds and the opt-in rules that catch crashes and leaks.",
+  "extends": ["rasp/strict@^1"],
+  "when": {
+    "any": [
+      {
+        "file": "Package.swift"
+      },
+      {
+        "file": "*.xcodeproj"
+      },
+      {
+        "file": "**/*.swift"
+      }
+    ]
+  },
+  "swiftlint": {
+    "opt_in_rules": [
+      "force_unwrapping",
+      "implicitly_unwrapped_optional",
+      "unowned_variable_capture",
+      "private_swiftui_state",
+      "fatal_error_message",
+      "empty_count",
+      "first_where",
+      "contains_over_first_not_nil",
+      "discouraged_assert"
+    ],
+    "disabled_rules": [
+      "trailing_comma",
+      "opening_brace",
+      "line_length",
+      "identifier_name",
+      "multiple_closures_with_trailing_closure",
+      "closure_parameter_position",
+      "large_tuple",
+      "type_name",
+      "nesting",
+      "trailing_whitespace",
+      "todo"
+    ],
+    "rules": {
+      "force_cast": {
+        "severity": "error"
+      },
+      "force_try": {
+        "severity": "error"
+      },
+      "force_unwrapping": {
+        "severity": "warning"
+      },
+      "file_length": {
+        "warning": 800,
+        "error": 1200,
+        "ignore_comment_only_lines": true
+      },
+      "type_body_length": {
+        "warning": 500,
+        "error": 900
+      },
+      "function_body_length": {
+        "warning": 80,
+        "error": 160
+      },
+      "cyclomatic_complexity": {
+        "warning": 15,
+        "error": 30
+      },
+      "function_parameter_count": {
+        "warning": 6,
+        "error": 8
+      }
+    }
+  },
+  "meta": {
+    "swiftlint/contains_over_first_not_nil": {
+      "category": "performance"
+    },
+    "swiftlint/cyclomatic_complexity": {
+      "category": "maintainability"
+    },
+    "swiftlint/discouraged_assert": {
+      "category": "correctness"
+    },
+    "swiftlint/empty_count": {
+      "category": "performance"
+    },
+    "swiftlint/fatal_error_message": {
+      "category": "correctness"
+    },
+    "swiftlint/file_length": {
+      "category": "maintainability"
+    },
+    "swiftlint/first_where": {
+      "category": "performance"
+    },
+    "swiftlint/force_cast": {
+      "category": "correctness"
+    },
+    "swiftlint/force_try": {
+      "category": "correctness"
+    },
+    "swiftlint/force_unwrapping": {
+      "category": "correctness"
+    },
+    "swiftlint/function_body_length": {
+      "category": "maintainability"
+    },
+    "swiftlint/function_parameter_count": {
+      "category": "maintainability"
+    },
+    "swiftlint/implicitly_unwrapped_optional": {
+      "category": "correctness"
+    },
+    "swiftlint/private_swiftui_state": {
+      "category": "state-effects"
+    },
+    "swiftlint/type_body_length": {
+      "category": "maintainability"
+    },
+    "swiftlint/unowned_variable_capture": {
+      "category": "state-effects"
+    }
+  }
+}

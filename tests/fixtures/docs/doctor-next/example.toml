@@ -1,0 +1,4 @@
+[[step]]
+rasp = ["doctor"]
+exit = 1
+echo = true

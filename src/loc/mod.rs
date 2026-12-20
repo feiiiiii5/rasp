@@ -21,12 +21,12 @@ use ignore::{DirEntry, ParallelVisitor, ParallelVisitorBuilder, WalkBuilder, Wal
 use crate::config;
 use crate::style::Style;
 
-use language::Lang;
+pub(crate) use language::Lang;
 use print::{FALLBACK_ROW_LEN, NumFormat, Printer};
 pub(crate) use settings::LocConfig;
 use settings::SortBy;
 use stats::{Language, Languages, Output, Report, grand_total};
-use syntax::Options;
+pub(crate) use syntax::{Options, parse};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 enum Format {
@@ -222,7 +222,7 @@ impl Visitor<'_> {
             Ok(bytes) => {
                 let text = syntax::decode(bytes);
                 let report = Report {
-                    stats: syntax::parse(lang, &text, self.plan.options),
+                    stats: parse(lang, &text, self.plan.options),
                     name: crate::slash::path_buf(path),
                 };
                 if let Some(mode) = self.plan.streaming {

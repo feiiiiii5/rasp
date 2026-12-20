@@ -48,6 +48,7 @@ export const commandTitles: Record<string, string> = {
   plan: "preview a task graph before running it",
   tasks: "list tasks and pipelines",
   deadcode: "unused files, exports and dependencies",
+  doctor: "a health score with strict rule packs",
   cache: "inspect and clear the caches",
 };
 

@@ -1,0 +1,397 @@
+pub(crate) mod config;
+mod engines;
+mod fingerprint;
+mod merge;
+mod pack;
+mod report;
+mod score;
+
+use std::collections::BTreeSet;
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+use std::time::{Duration, Instant};
+
+use anyhow::{Context as _, Result};
+use serde_json::Value;
+
+use self::config::FailOn;
+use self::merge::Effective;
+use self::pack::Category;
+use self::report::{Finding, Gate, PackRef, Report, Summary};
+use crate::diagnostic::Severity;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+pub(crate) enum DoctorFormat {
+    Pretty,
+    Json,
+    Sarif,
+    Markdown,
+    Github,
+}
+
+#[derive(Debug, clap::Args)]
+pub(crate) struct DoctorArgs {
+    #[arg(
+        value_name = "PATH",
+        help = "Files or folders to check; the whole project by default"
+    )]
+    paths: Vec<PathBuf>,
+    #[arg(
+        long = "pack",
+        value_name = "SPEC",
+        help = "Rule pack to use, repeatable: an official pack like rasp/strict@^1 or a path to a .json or .yaml pack; replaces [doctor] packs"
+    )]
+    packs: Vec<String>,
+    #[arg(
+        long,
+        value_enum,
+        help = "Output format; pretty by default, github inside GitHub Actions"
+    )]
+    format: Option<DoctorFormat>,
+    #[arg(
+        long,
+        value_name = "PATH",
+        help = "Also write the JSON report to this file"
+    )]
+    json_out: Option<PathBuf>,
+    #[arg(
+        long,
+        value_enum,
+        help = "Fail on findings of this level or worse; error in CI, none locally by default"
+    )]
+    fail_on: Option<FailOn>,
+    #[arg(long, value_name = "N", value_parser = clap::value_parser!(u8).range(0..=100), help = "Also fail when the score is below N")]
+    min_score: Option<u8>,
+    #[arg(
+        long,
+        value_enum,
+        value_name = "NAME",
+        help = "Show only findings in this category, repeatable; the score still counts everything"
+    )]
+    category: Vec<Category>,
+    #[arg(long, help = "Show every finding instead of the first five per rule")]
+    verbose: bool,
+    #[arg(
+        long,
+        value_name = "PATH",
+        help = "Use this rasp.toml instead of searching for one"
+    )]
+    config: Option<PathBuf>,
+}
+
+const CODE_EXTENSIONS: &[&str] = &[
+    "js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts", "vue", "svelte", "astro", "py", "pyi",
+    "swift",
+];
+
+fn kloc(files: &[PathBuf]) -> f64 {
+    let options = crate::loc::Options {
+        doc_strings_as_comments: false,
+    };
+    let code: usize = files
+        .iter()
+        .filter(|path| {
+            path.extension()
+                .and_then(|ext| ext.to_str())
+                .is_some_and(|ext| CODE_EXTENSIONS.contains(&ext))
+        })
+        .filter_map(|path| {
+            let lang = crate::loc::Lang::from_path(path)?;
+            let bytes = std::fs::read(path).ok()?;
+            Some(crate::loc::parse(lang, &bytes, options).code)
+        })
+        .sum();
+    #[expect(clippy::cast_precision_loss, reason = "line counts are far below 2^52")]
+    let code = code as f64;
+    code / 1000.0
+}
+
+fn default_fail_on() -> FailOn {
+    if crate::style::in_ci() {
+        FailOn::Error
+    } else {
+        FailOn::None
+    }
+}
+
+fn gate(findings: &[Finding], fail_on: FailOn, min_score: Option<u8>, score: u8) -> Gate {
+    let mut reasons = Vec::new();
+    let errors = findings
+        .iter()
+        .filter(|f| f.severity == Severity::Error)
+        .count();
+    let warnings = findings
+        .iter()
+        .filter(|f| f.severity == Severity::Warn)
+        .count();
+    match fail_on {
+        FailOn::Error if errors > 0 => reasons.push(crate::style::plural(errors, "error")),
+        FailOn::Warn if errors + warnings > 0 => {
+            reasons.push(format!(
+                "{} at warn or worse",
+                crate::style::plural(errors + warnings, "finding")
+            ));
+        }
+        _ => {}
+    }
+    if let Some(min) = min_score
+        && score < min
+    {
+        reasons.push(format!("score {score} is below {min}"));
+    }
+    Gate {
+        passed: reasons.is_empty(),
+        reasons,
+    }
+}
+
+fn findings(
+    root: &Path,
+    collected: Vec<crate::diagnostic::Diagnostic>,
+    effective: &Effective,
+) -> Vec<Finding> {
+    let mut diagnostics: Vec<_> = collected
+        .into_iter()
+        .filter(|d| d.severity != Severity::Off)
+        .collect();
+    diagnostics.sort_by(|a, b| {
+        (&a.path, a.line, a.column, &a.rule).cmp(&(&b.path, b.line, b.column, &b.rule))
+    });
+    diagnostics.dedup_by(|a, b| {
+        a.path == b.path && a.line == b.line && a.column == b.column && a.rule == b.rule
+    });
+    let prints = fingerprint::fingerprints(root, &diagnostics);
+    diagnostics
+        .into_iter()
+        .zip(prints)
+        .map(|(d, fingerprint)| {
+            let meta = effective.meta.get(&d.rule);
+            Finding {
+                category: effective.category(&d.rule),
+                suggestion: meta.and_then(|m| m.hint.clone()),
+                docs: meta.and_then(|m| m.docs.clone()),
+                pack: effective.pack_for(&d.rule, d.source.as_deref()),
+                status: "existing",
+                fingerprint,
+                rule: d.rule,
+                severity: d.severity,
+                path: d.path,
+                line: d.line,
+                column: d.column,
+                end_line: d.end_line,
+                end_column: d.end_column,
+                message: d.message,
+                fixable: d.fixable,
+                source: d.source,
+            }
+        })
+        .collect()
+}
+
+fn write(
+    format: DoctorFormat,
+    report: &Report,
+    root: &Path,
+    verbose: bool,
+    duration: Duration,
+) -> Result<()> {
+    let mut out = std::io::BufWriter::new(std::io::stdout().lock());
+    match format {
+        DoctorFormat::Pretty => {
+            report::pretty(&mut out, report, verbose)?;
+            crate::footer::say(format!(
+                "Scored {}",
+                crate::style::plural(report.summary.files, "file")
+            ));
+        }
+        DoctorFormat::Json => report::json(&mut out, report)?,
+        DoctorFormat::Sarif => report::sarif(&mut out, report)?,
+        DoctorFormat::Markdown => report::markdown(&mut out, report)?,
+        DoctorFormat::Github => {
+            let outcome = crate::engine::Outcome {
+                diagnostics: report.findings.iter().map(Finding::diagnostic).collect(),
+                files_checked: report.summary.files,
+                duration,
+                ..crate::engine::Outcome::default()
+            };
+            crate::output::render(
+                &mut out,
+                crate::output::Format::Github,
+                &outcome,
+                &root.to_string_lossy(),
+            )?;
+            writeln!(out, "rasp doctor: {}/100 {}", report.score, report.label)?;
+            if let Some(note) = report.partial_note() {
+                writeln!(out, "::warning title=rasp doctor::{note}")?;
+            }
+        }
+    }
+    out.flush()?;
+    Ok(())
+}
+
+fn project_name(root: &Path) -> String {
+    crate::engine::read_text(root.join("package.json"))
+        .ok()
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .and_then(|manifest| {
+            manifest
+                .get("name")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+        })
+        .or_else(|| {
+            root.file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+        })
+        .unwrap_or_else(|| ".".to_owned())
+}
+
+fn resolve_paths(cwd: &Path, root: &Path, paths: &[PathBuf]) -> Result<Vec<PathBuf>> {
+    if paths.is_empty() {
+        return Ok(vec![root.to_path_buf()]);
+    }
+    paths
+        .iter()
+        .map(|p| {
+            cwd.join(p)
+                .canonicalize()
+                .with_context(|| format!("no such path {}", p.display()))
+        })
+        .collect()
+}
+
+fn specs(args: &DoctorArgs, doctor: &config::DoctorConfig) -> Vec<String> {
+    if !args.packs.is_empty() {
+        return args.packs.clone();
+    }
+    doctor.packs.clone().unwrap_or_else(|| {
+        pack::OFFICIAL
+            .iter()
+            .map(|spec| (*spec).to_owned())
+            .collect()
+    })
+}
+
+pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
+    let started = Instant::now();
+    let cwd = std::env::current_dir()?.canonicalize()?;
+    let loaded = crate::config::load(&cwd, args.config.as_deref())?;
+    let root = loaded.root.canonicalize().unwrap_or(loaded.root);
+    let project_config = loaded.config;
+    let paths = resolve_paths(&cwd, &root, &args.paths)?;
+    let doctor = &project_config.doctor;
+    let packs = pack::Resolver::new(&root)?.resolve(&specs(args, doctor))?;
+    let project = pack::Project::detect(&root);
+    let user = doctor
+        .rules
+        .iter()
+        .map(|(rule, level)| {
+            (
+                rule.clone(),
+                serde_json::to_value(level).unwrap_or(Value::Null),
+            )
+        })
+        .collect();
+    let effective = merge::merge(&packs, |loaded| pack::applies(loaded, &project), &user);
+    let files = engines::Files::collect(&root, &paths)?;
+    let collected = engines::run(&root, &paths, &files, &effective, &project_config);
+    let all = findings(&root, collected.diagnostics, &effective);
+    let size = kloc(&files.all);
+    let counted: Vec<score::Counted<'_>> = all
+        .iter()
+        .map(|f| score::Counted {
+            rule: &f.rule,
+            category: f.category,
+            severity: f.severity,
+        })
+        .collect();
+    let scored = score::score(&counted, &effective.score, size);
+    let fail_on = args
+        .fail_on
+        .or(doctor.fail_on)
+        .unwrap_or_else(default_fail_on);
+    let gate = gate(
+        &all,
+        fail_on,
+        args.min_score.or(doctor.min_score),
+        scored.score,
+    );
+    let shown: BTreeSet<Category> = args.category.iter().copied().collect();
+    let visible: Vec<Finding> = all
+        .iter()
+        .filter(|f| shown.is_empty() || shown.contains(&f.category))
+        .cloned()
+        .collect();
+    let partial = collected
+        .engines
+        .iter()
+        .any(|engine| engine.status == engines::Status::Unavailable);
+    let report = Report {
+        schema_version: 1,
+        score_version: effective.score.version,
+        preset_version: effective
+            .applied
+            .iter()
+            .map(|p| format!("{}@{}", p.name, p.version))
+            .collect::<Vec<_>>()
+            .join(" "),
+        root: root.to_string_lossy().into_owned(),
+        name: project_name(&root),
+        scope: "full",
+        base: None,
+        packs: effective.applied.iter().map(PackRef::from).collect(),
+        engines: collected.engines,
+        score: scored.score,
+        label: scored.label,
+        partial,
+        projects: vec![report::scored_project(".", scored, size)],
+        summary: Summary {
+            errors: all.iter().filter(|f| f.severity == Severity::Error).count(),
+            warnings: all.iter().filter(|f| f.severity == Severity::Warn).count(),
+            files: files.all.len(),
+            rules_off: effective.turned_off.clone(),
+            unsupported: effective.unsupported.clone(),
+            gate,
+        },
+        findings: visible,
+        fixed: Vec::new(),
+    };
+    if let Some(path) = &args.json_out {
+        let mut buffer = Vec::new();
+        report::json(&mut buffer, &report)?;
+        std::fs::write(cwd.join(path), buffer)
+            .with_context(|| format!("cannot write {}", path.display()))?;
+    }
+    let format = args.format.unwrap_or_else(|| {
+        if std::env::var_os("GITHUB_ACTIONS").is_some() {
+            DoctorFormat::Github
+        } else {
+            DoctorFormat::Pretty
+        }
+    });
+    write(format, &report, &root, args.verbose, started.elapsed())?;
+    exit(&report)
+}
+
+fn exit(report: &Report) -> Result<ExitCode> {
+    let failed = |engine: &&engines::EngineRun| engine.status == engines::Status::Failed;
+    if report.engines.iter().any(|engine| failed(&engine)) {
+        let mut err = std::io::stderr().lock();
+        for engine in report.engines.iter().filter(failed) {
+            writeln!(
+                err,
+                "rasp doctor: {} failed: {}",
+                engine.name,
+                engine.reason.as_deref().unwrap_or("unknown error")
+            )?;
+        }
+        return Ok(ExitCode::from(2));
+    }
+    Ok(if report.summary.gate.passed {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    })
+}

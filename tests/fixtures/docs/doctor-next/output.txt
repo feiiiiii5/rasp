@@ -1,0 +1,26 @@
+$ rasp doctor
+rasp doctor  shop  74/100 Needs work
+
+  Security           100  ■■■■■■■■■■  clean
+  Correctness         86  ■■■■■■■■··  1 error
+  State and effects  100  ■■■■■■■■■■  clean
+  Accessibility      100  ■■■■■■■■■■  clean
+  Performance         86  ■■■■■■■■··  1 error, 1 warning
+  Architecture       100  ■■■■■■■■■■  clean
+  Maintainability    100  ■■■■■■■■■■  clean
+  Dead code          100  ■■■■■■■■■■  clean
+
+Correctness
+  lib/cart.ts
+       2:3   error  `debugger` statement is not allowed: Remove the debugger statement  eslint/no-debugger
+
+Performance
+  app/page.tsx
+       4:8   warn   Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images.  nextjs/no-img-element
+       7:15  error  Usage of Array index in keys is not allowed: Use a unique data-dependent key to avoid unnecessary rerenders  react/no-array-index-key
+
+packs rasp/strict 1.0.0 (built-in), rasp/react 1.0.0 (built-in), rasp/next 1.0.0 (built-in)
+engines rasp, oxlint, ruff skipped (no Python files)
+2 errors, 1 warning in 4 files
+gate failed: 2 errors
+Scored 4 files in 123ms
