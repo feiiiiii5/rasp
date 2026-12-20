@@ -122,6 +122,16 @@ pub(crate) fn overrides(config: &Config, root: &Path) -> Result<Vec<String>> {
         let globs = toml::Value::Array(excluded.into_iter().map(toml::Value::String).collect());
         values.push(toml::Table::from_iter([("extend-exclude".to_owned(), globs)]).to_string());
     }
+    if std::env::var_os("RUFF_CACHE_DIR").is_none()
+        && !config.lint.python.contains_key("cache-dir")
+        && let Some(dir) =
+            crate::cache::ruff_cache(root).and_then(|dir| dir.to_str().map(str::to_owned))
+    {
+        values.push(
+            toml::Table::from_iter([("cache-dir".to_owned(), toml::Value::String(dir))])
+                .to_string(),
+        );
+    }
     Ok(values)
 }
 

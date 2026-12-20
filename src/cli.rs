@@ -370,6 +370,9 @@ fn cache_clean(all: bool) -> Result<ExitCode> {
     if let Some(dir) = cleaned.cargo {
         writeln!(out, "removed cargo builds in {}", dir.display())?;
     }
+    if let Some(dir) = cleaned.ruff {
+        writeln!(out, "removed ruff's cache in {}", dir.display())?;
+    }
     if cleaned.stale > 0 {
         writeln!(out, "removed results of {}", gone_projects(cleaned.stale))?;
     }
@@ -408,6 +411,7 @@ fn cache_stats(all: bool, json: bool) -> Result<ExitCode> {
                 "bytes": stats.bytes,
                 "tools": tools,
                 "cargo_builds": { "count": stats.cargo_builds, "bytes": stats.cargo_bytes },
+                "ruff_bytes": stats.ruff_bytes,
                 "stale_repos": stats.stale,
             }),
         )?;
@@ -440,6 +444,13 @@ fn cache_stats(all: bool, json: bool) -> Result<ExitCode> {
                 "builds"
             },
             human_bytes(stats.cargo_bytes)
+        )?;
+    }
+    if stats.ruff_bytes > 0 {
+        writeln!(
+            out,
+            "ruff      {}, removed by rasp cache clean",
+            human_bytes(stats.ruff_bytes)
         )?;
     }
     if stats.stale > 0 {
