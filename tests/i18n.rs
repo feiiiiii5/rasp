@@ -255,6 +255,33 @@ fn pretty_output_has_completion_and_config_tunes_rules() {
 }
 
 #[test]
+fn check_writes_junit_and_gitlab_reports() {
+    let dir = project();
+    let d = dir.path();
+    next_intl(d);
+    let junit = code(d, &["i18n", "check", "--format", "junit"], 1);
+    assert!(junit.starts_with("<?xml"), "{junit}");
+    assert!(junit.contains("<failure"), "{junit}");
+    assert!(junit.contains("file=\"messages/ru.json\""), "{junit}");
+    let gitlab: Value =
+        serde_json::from_str(&code(d, &["i18n", "check", "--format", "gitlab"], 1)).unwrap();
+    let issues = gitlab.as_array().unwrap();
+    assert!(!issues.is_empty(), "{gitlab}");
+    for issue in issues {
+        assert!(issue["check_name"].is_string(), "{issue}");
+        assert!(issue["fingerprint"].is_string(), "{issue}");
+        assert!(issue["location"]["path"].is_string(), "{issue}");
+        assert!(issue["location"]["lines"]["begin"].is_u64(), "{issue}");
+    }
+    assert!(
+        issues
+            .iter()
+            .any(|issue| issue["location"]["path"] == "messages/ru.json"),
+        "{gitlab}"
+    );
+}
+
+#[test]
 fn unknown_rules_and_locales_fail_and_counts_match() {
     let dir = project();
     let d = dir.path();
