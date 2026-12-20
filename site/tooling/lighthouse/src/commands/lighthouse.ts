@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
+import { doctor } from "../../../../src/data/doctor.ts";
 import { siteRoot } from "../lib/shared.ts";
 import type { PreviewServer } from "vite";
 import { preview } from "vite";
@@ -16,6 +17,7 @@ import {
   discoverSites,
   localRoutes,
   sitemapRoutes,
+  templateRoutes,
   validateRequestedRoutes,
 } from "../lib/sites.ts";
 import {
@@ -96,10 +98,12 @@ async function auditedSites(started: PreviewServer[]): Promise<AuditedSite[]> {
 const servers: PreviewServer[] = [];
 const sites = await auditedSites(servers);
 const jobs: PendingJob[] = sites.flatMap((site) =>
-  [...new Set(site.routes)]
-    .filter(
-      (route) => options.routes.length === 0 || options.routes.includes(route),
-    )
+  (options.routes.length === 0
+    ? templateRoutes([...new Set(site.routes)], doctor.rules)
+    : [...new Set(site.routes)].filter((route) =>
+        options.routes.includes(route),
+      )
+  )
     .toSorted((a, b) => a.localeCompare(b))
     .flatMap((route) =>
       formFactors.map((formFactor) => ({

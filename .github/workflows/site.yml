@@ -334,7 +334,7 @@ jobs:
         with:
           name: site
           path: site/dist
-      - name: Audit every page with Lighthouse on mobile and desktop
+      - name: Audit each page template with Lighthouse on mobile and desktop
         working-directory: site
         run: npm run lighthouse -- --min-score 100 --min-performance 99
       - if: always()

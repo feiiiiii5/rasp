@@ -19,6 +19,46 @@ export function validateRequestedRoutes(
   }
 }
 
+export interface CatalogueRule {
+  slug: string;
+  engine: string;
+  settings: readonly { pack: string }[];
+}
+
+export const doctorRulePrefix = "/docs/doctor/rules/";
+
+export function ruleSample(rules: readonly CatalogueRule[]): string[] {
+  const picked = new Set<string>();
+  const first = (match: (rule: CatalogueRule) => boolean) => {
+    const rule = rules.find(match);
+    if (rule) picked.add(rule.slug);
+  };
+  first(() => true);
+  const packs = new Set(
+    rules.flatMap((rule) => rule.settings.map((setting) => setting.pack)),
+  );
+  for (const pack of packs) {
+    first((rule) => rule.settings.some((setting) => setting.pack === pack));
+  }
+  for (const engine of new Set(rules.map((rule) => rule.engine))) {
+    first((rule) => rule.engine === engine);
+  }
+  return [...picked].map((slug) => `${doctorRulePrefix}${slug}/`);
+}
+
+export function templateRoutes(
+  routes: readonly string[],
+  rules: readonly CatalogueRule[],
+): string[] {
+  const sample = new Set(ruleSample(rules));
+  return routes.filter(
+    (route) =>
+      !route.startsWith(doctorRulePrefix) ||
+      route === doctorRulePrefix ||
+      sample.has(route),
+  );
+}
+
 export function discoverSites(filters: readonly string[]): Site[] {
   const domain = readFileSync(join("public", "CNAME"), "utf8").trim();
   const site = { name: "site", directory: ".", domain };
