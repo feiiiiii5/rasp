@@ -243,6 +243,12 @@ fn command(mode: Mode) -> clap::Command {
             }),
         Mode::Check => base.mut_subcommand("check", |check| {
             with_selection(check, "lint")
+                .mut_arg("output_file", |arg| {
+                    arg.env(None::<&'static str>).help(
+                        "Write one report with every linter's findings to this file, in the \
+                         --output-format or --format you chose, and print only the summary",
+                    )
+                })
                 .about(
                     "Lint files: Python with ruff, JavaScript and TypeScript with oxlint, \
                      other languages with their official tools",

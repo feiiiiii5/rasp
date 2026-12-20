@@ -84,7 +84,7 @@ const guide: CommandGuide = {
           options: [
             {
               flag: "--baseline <BASELINE>",
-              text: "The baseline file to compare against.",
+              text: "The baseline file to compare against. A path named here or in `baseline` under `[audit.web]` must exist, or rasp exits `2`; `--update-baseline` creates it. With no path named and no file at the default location, the run has no baseline to compare against.",
               default: "`.rasp/audit/baseline.json`",
             },
             {

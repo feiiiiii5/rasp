@@ -181,6 +181,10 @@ const guide: CommandGuide = {
               text: "oxlint's output format, such as `github`, `json` or `unix`, also used for the official tools' findings. Runs oxlint alone among the compiled linters. With `json`, `sarif`, `junit` or `gitlab`, findings from oxlint and the official tools come out as one rasp report.",
             },
             {
+              flag: "-o, --output-file <FILE>",
+              text: "Write one report with every linter's findings to this file, in the format `--output-format` or `-f` names, and print only the summary on stdout. ruff, oxlint and the official tools all run, and the file holds the same single document that format prints. Without a format flag, the file gets rasp's pretty format without colors.",
+            },
+            {
               flag: "--exit-zero",
               text: "Exit `0` even when ruff or an official tool finds problems. Runs ruff alone among the compiled linters.",
             },

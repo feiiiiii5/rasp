@@ -775,6 +775,9 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
             .collect();
         return python::explain(rule, &rest);
     }
+    if let Some((path, rest)) = output_file(&raw)? {
+        return lint_to_file(&path, rest);
+    }
     let original = raw.clone();
     let setup = setup(raw)?;
     let ruff_rest = json_for(&setup.extras.rest, "--output-format");
@@ -1004,6 +1007,94 @@ fn merged_lint(raw: &[OsString], setup: &Setup, python: bool, scripts: bool) -> 
         &outcome,
         &setup.root.to_string_lossy(),
     )?;
+    Ok(ExitCode::from(code))
+}
+
+fn output_file(raw: &[OsString]) -> Result<Option<(PathBuf, Vec<OsString>)>> {
+    let mut rest = Vec::with_capacity(raw.len());
+    let mut path = None;
+    let mut args = raw.iter();
+    while let Some(arg) = args.next() {
+        let text = arg.to_str().unwrap_or_default();
+        if text == "-o" || text == "--output-file" {
+            let Some(value) = args.next() else {
+                bail!("{text} needs a file, like `rasp lint -o report.json`");
+            };
+            path = Some(PathBuf::from(value));
+        } else if let Some(value) = text.strip_prefix("--output-file=") {
+            path = Some(PathBuf::from(value));
+        } else {
+            rest.push(arg.clone());
+        }
+    }
+    Ok(path.map(|path| (path, rest)))
+}
+
+fn without_format(rest: &[OsString]) -> Vec<OsString> {
+    let mut kept = Vec::with_capacity(rest.len());
+    let mut skip_value = false;
+    for arg in rest {
+        let text = arg.to_str().unwrap_or_default();
+        if skip_value {
+            skip_value = false;
+        } else if FORMAT_FLAGS.contains(&text) {
+            skip_value = true;
+        } else if !text.starts_with("--output-format=") && !text.starts_with("--format=") {
+            kept.push(arg.clone());
+        }
+    }
+    kept
+}
+
+fn lint_to_file(path: &Path, rest: Vec<OsString>) -> Result<ExitCode> {
+    let format = if format_value(&rest).is_some() {
+        lint_format(&rest)
+    } else {
+        Format::Pretty
+    };
+    let child_args = without_format(&rest);
+    let setup = setup(rest)?;
+    let started = std::time::Instant::now();
+    let output = std::process::Command::new(std::env::current_exe()?)
+        .arg("lint")
+        .args(&child_args)
+        .env(LINT_JSON, "1")
+        .current_dir(&setup.cwd)
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::inherit())
+        .output()?;
+    let code = output
+        .status
+        .code()
+        .and_then(|code| u8::try_from(code).ok())
+        .unwrap_or(2);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let parsed = pipeline::parse_lint(&stdout, &setup.root, &setup.cwd)
+        .or_else(|| stdout.trim().is_empty().then(Default::default));
+    let Some((mut diagnostics, failed)) = parsed else {
+        std::io::stdout().lock().write_all(&output.stdout)?;
+        return Ok(ExitCode::from(code));
+    };
+    diagnostics.sort_by(|a, b| {
+        (&a.path, a.line, a.column, &a.rule).cmp(&(&b.path, b.line, b.column, &b.rule))
+    });
+    let (python, scripts) = languages(&lint_targets(&setup));
+    let outcome = engine::Outcome {
+        diagnostics,
+        files_checked: lintable_files(&setup, python, scripts)?,
+        duration: started.elapsed(),
+        failed,
+        ..engine::Outcome::default()
+    };
+    let target = setup.cwd.join(path);
+    let mut file = std::fs::File::create(&target)
+        .with_context(|| format!("cannot write {}", path.display()))?;
+    if matches!(format, Format::Pretty) {
+        output::pretty(&mut file, &outcome, Style { color: false })?;
+    } else {
+        output::render(&mut file, format, &outcome, &setup.root.to_string_lossy())?;
+    }
+    output::summary(&mut std::io::stdout().lock(), &outcome, Style::stdout())?;
     Ok(ExitCode::from(code))
 }
 

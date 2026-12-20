@@ -95,14 +95,14 @@ fn line(run: &Run, expected: &str) -> bool {
 }
 
 #[test]
-fn lint_output_file_writes_ruffs_report_to_the_file() {
+fn lint_output_file_writes_the_report_to_the_file() {
     let dir = project(&[("a.py", "import os\n")]);
     let run = rasp(dir.path(), &["lint", "-o", "out.txt"]);
     assert_eq!(run.code, Some(1), "{}", run.both());
     assert!(!run.stdout.contains("F401"), "{}", run.both());
     let report = read(dir.path(), "out.txt");
-    assert!(report.contains("F401"), "{report}");
-    assert!(report.contains("a.py:1:8"), "{report}");
+    assert!(report.contains("a.py\n"), "{report}");
+    assert!(report.contains("ruff/F401"), "{report}");
 }
 
 #[test]

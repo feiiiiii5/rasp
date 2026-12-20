@@ -49,7 +49,7 @@ fn severity_word(style: Style, severity: Severity) -> String {
     }
 }
 
-fn pretty(out: &mut dyn Write, outcome: &Outcome, style: Style) -> Result<()> {
+pub(crate) fn pretty(out: &mut dyn Write, outcome: &Outcome, style: Style) -> Result<()> {
     let mut by_file: BTreeMap<&str, Vec<&Diagnostic>> = BTreeMap::new();
     for diagnostic in &outcome.diagnostics {
         by_file

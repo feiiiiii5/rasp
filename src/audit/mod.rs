@@ -320,6 +320,11 @@ fn web(args: &WebArgs) -> Result<ExitCode> {
         .clone()
         .or_else(|| web.baseline.as_ref().map(|b| root.join(b)))
         .unwrap_or_else(|| root.join(".rasp").join("audit").join("baseline.json"));
+    let named_baseline = args
+        .baseline
+        .as_ref()
+        .map(|path| path.display().to_string())
+        .or_else(|| web.baseline.clone());
     let mut report = Report {
         passed: true,
         lighthouse: None,
@@ -331,6 +336,12 @@ fn web(args: &WebArgs) -> Result<ExitCode> {
         baseline: None,
     };
     if !args.static_only {
+        if let Some(named) = &named_baseline
+            && !args.update_baseline
+            && !baseline_path.exists()
+        {
+            bail!("baseline {named} does not exist; run with --update-baseline to create it");
+        }
         let runtime = Runtime::prepare(&chrome_source(args, &web), &root)?;
         report.results = lighthouse_pass(&targets, args, &web, &runtime)?;
         report.lighthouse = Some(runtime.lighthouse_label);

@@ -158,6 +158,44 @@ fn contradicting_flags_and_other_schemes_are_refused() {
     );
 }
 
+#[test]
+fn a_named_baseline_that_does_not_exist_is_an_error() {
+    let dir = project();
+    site(dir.path());
+    write(dir.path(), "rasp.toml", "[audit.web]\ndir = \"dist\"\n");
+    let flag = rasp(
+        dir.path(),
+        &["audit", "web", "--no-static", "--baseline", "missing.json"],
+        &[],
+    );
+    assert_eq!(flag.status.code(), Some(2), "{}", text(&flag.stdout));
+    assert_eq!(
+        text(&flag.stderr).trim_end(),
+        "rasp: baseline missing.json does not exist; run with --update-baseline to create it"
+    );
+    write(
+        dir.path(),
+        "rasp.toml",
+        "[audit.web]\ndir = \"dist\"\nbaseline = \"gate/base.json\"\n",
+    );
+    let config = rasp(dir.path(), &["audit", "web", "--no-static"], &[]);
+    assert_eq!(config.status.code(), Some(2), "{}", text(&config.stdout));
+    assert!(
+        text(&config.stderr).contains(
+            "rasp: baseline gate/base.json does not exist; run with --update-baseline to create it"
+        ),
+        "{}",
+        text(&config.stderr)
+    );
+    let static_only = rasp(dir.path(), &["audit", "web", "--static-only"], &[]);
+    assert_eq!(
+        static_only.status.code(),
+        Some(0),
+        "{}",
+        text(&static_only.stderr)
+    );
+}
+
 #[cfg(unix)]
 mod lighthouse {
     use std::os::unix::fs::PermissionsExt as _;
@@ -341,6 +379,13 @@ JSON
         );
         let ungated = audit(&setup, &[], &slower);
         assert_eq!(ungated.status.code(), Some(0), "{}", text(&ungated.stdout));
+        let created = audit(
+            &setup,
+            &["--update-baseline", "--baseline", "fresh/base.json"],
+            &[],
+        );
+        assert_eq!(created.status.code(), Some(0), "{}", text(&created.stderr));
+        assert!(setup.dir.path().join("fresh/base.json").is_file());
     }
 
     #[test]
