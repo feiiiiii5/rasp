@@ -157,6 +157,7 @@
       "enum": [
         "off",
         "warn",
+        "warning",
         "error"
       ]
     },

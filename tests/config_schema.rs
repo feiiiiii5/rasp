@@ -357,7 +357,7 @@ fn misspelled_keys_and_wrong_types_are_reported_with_their_path() {
             "schema pkg/rasp.toml:2 /agents: Additional properties are not allowed ('autofx' was unexpected)",
         ),
         (
-            "[rules]\nno-em-dash = \"warning\"\n",
+            "[rules]\nno-em-dash = \"fatal\"\n",
             "schema pkg/rasp.toml:2 /rules/no-em-dash:",
         ),
         (
@@ -452,7 +452,7 @@ fn misspelled_keys_and_wrong_types_are_reported_with_their_path() {
 fn accepted_spellings_validate_like_the_config_parser() {
     let dir = project(&[(
         "rasp.toml",
-        "[loc]\nsort = \"Lines\"\ntypes = [\"Rust\", \"Python\"]\n[audit.web.budgets.resources]\ntotal = { size = \"1.5mb\", count = 3 }\nscript = { size = 300 }\n[hooks.commit-msg]\nconventional = { types = [\"feat\"] }\n[[hooks.pre-commit.commands]]\nrun = \"make\"\nglob = \"*.rs\"\nskip = [\"merge\"]\n[tasks.build]\nrun = \"make\"\ninputs = \"src/**\"\nworkspaces = [\"web\"]\n[fmt]\nprint_width = 100\ntrailing_comma = \"es5\"\n[fmt.python]\nprint_width = 88\n[fmt.shell]\nindent = 4\nswitch_case_indent = true\nlanguage_dialect = \"bash\"\n[fmt.go]\nsimplify = true\n[fmt.java]\nstyle = \"aosp\"\nruntime = \"jvm\"\nsort_imports = false\n[[fmt.overrides]]\nfiles = [\"legacy/**\"]\noptions = { tab_width = 4 }\n[lint.python]\nselect = [\"E\"]\nline-length = 100\n[lint.cpp]\nchecks = \"-*,bugprone-*\"\n[lint.java]\nengine = \"pmd\"\n[lint.terraform]\nconfig = \".tflint.hcl\"\n[lint.links]\nmax_cache_age = \"2d\"\nmax_retries = 3\n",
+        "[rules]\nno-em-dash = \"warning\"\nmax-lines = { level = \"warning\", max = 500 }\n[loc]\nsort = \"Lines\"\ntypes = [\"Rust\", \"Python\"]\n[audit.web.budgets.resources]\ntotal = { size = \"1.5mb\", count = 3 }\nscript = { size = 300 }\n[hooks.commit-msg]\nconventional = { types = [\"feat\"] }\n[[hooks.pre-commit.commands]]\nrun = \"make\"\nglob = \"*.rs\"\nskip = [\"merge\"]\n[tasks.build]\nrun = \"make\"\ninputs = \"src/**\"\nworkspaces = [\"web\"]\n[fmt]\nprint_width = 100\ntrailing_comma = \"es5\"\n[fmt.python]\nprint_width = 88\n[fmt.shell]\nindent = 4\nswitch_case_indent = true\nlanguage_dialect = \"bash\"\n[fmt.go]\nsimplify = true\n[fmt.java]\nstyle = \"aosp\"\nruntime = \"jvm\"\nsort_imports = false\n[[fmt.overrides]]\nfiles = [\"legacy/**\"]\noptions = { tab_width = 4 }\n[lint.python]\nselect = [\"E\"]\nline-length = 100\n[lint.cpp]\nchecks = \"-*,bugprone-*\"\n[lint.java]\nengine = \"pmd\"\n[lint.terraform]\nconfig = \".tflint.hcl\"\n[lint.links]\nmax_cache_age = \"2d\"\nmax_retries = 3\n",
     )]);
     let accepted = rasp(dir.path(), &["tasks"]);
     assert_eq!(

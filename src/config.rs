@@ -545,6 +545,40 @@ files = ["*.ts"]
     }
 
     #[test]
+    fn a_level_reads_warning_as_well_as_warn() {
+        let text = r#"
+[rules]
+no-em-dash = "warning"
+max-lines = { level = "warning", max = 500 }
+[[overrides]]
+files = ["tests/**"]
+rules = { debug-leftovers = "warning" }
+[[custom]]
+id = "no-any"
+pattern = "as any"
+message = "avoid any"
+level = "warning"
+"#;
+        let config = Config::parse(text, Path::new("rasp.toml")).unwrap();
+        assert_eq!(
+            config.setting("no-em-dash").and_then(RuleSetting::level),
+            Some(Severity::Warn)
+        );
+        assert_eq!(
+            config.setting("max-lines").and_then(RuleSetting::level),
+            Some(Severity::Warn)
+        );
+        assert_eq!(
+            config.overrides[0]
+                .rules
+                .get("debug-leftovers")
+                .and_then(RuleSetting::level),
+            Some(Severity::Warn)
+        );
+        assert_eq!(config.custom[0].level, Severity::Warn);
+    }
+
+    #[test]
     fn a_bare_config_file_name_roots_the_project_in_the_current_directory() {
         let loaded = super::load(Path::new("/"), Some(Path::new("rasp.toml"))).unwrap();
         assert_eq!(loaded.root, Path::new("."));
