@@ -7,6 +7,8 @@ on:
     paths:
       - "site/**"
       - ".github/workflows/site.yml"
+      - "data/doctor/**"
+      - "schema/doctor-pack-v1.json"
       - "packaging/keys/**"
       - "packaging/nfpm.yaml"
       - "packaging/rasp.repo"
@@ -161,6 +163,24 @@ jobs:
         run: |
           npm ci --fetch-retries 4 --fetch-timeout 180000
           RASP_BIN="$GITHUB_WORKSPACE/target/debug/rasp" npm run build
+      - name: Check that every published doctor pack is unchanged
+        working-directory: site
+        run: node scripts/doctor.mjs check-published dist/doctor/v1 https://rasp.pulkit.page/doctor/v1/index.json
+      - name: Sign the doctor pack index, with the real key only on main
+        working-directory: site
+        env:
+          DOCTOR_SIGNING_KEY: ${{ github.ref == 'refs/heads/main' && secrets.DOCTOR_SIGNING_KEY || '' }}
+        run: |
+          key="$RUNNER_TEMP/doctor.pem"
+          trap 'rm -f "$key"' EXIT
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            test -n "$DOCTOR_SIGNING_KEY"
+            (umask 077 && printf '%s\n' "$DOCTOR_SIGNING_KEY" > "$key")
+            node scripts/doctor.mjs sign dist/doctor/v1 --key-file "$key"
+          else
+            openssl genpkey -algorithm ed25519 -out "$key"
+            node scripts/doctor.mjs sign dist/doctor/v1 --key-file "$key" --allow-test-key
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: site

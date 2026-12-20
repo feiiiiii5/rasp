@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "reference": "node scripts/reference.mjs",
-    "dev": "node scripts/reference.mjs && astro dev",
-    "build": "node scripts/reference.mjs && astro build",
+    "dev": "node scripts/reference.mjs && node scripts/doctor.mjs publish && astro dev",
+    "build": "node scripts/reference.mjs && node scripts/doctor.mjs publish && astro build",
     "preview": "astro preview",
     "audit": "bun tooling/audit.mjs",
     "lighthouse": "bun tooling/lighthouse/src/commands/lighthouse.ts",

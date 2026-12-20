@@ -1,6 +1,10 @@
 [files]
 exclude = ["tests/fixtures/**", "data/vulture-whitelists/**", "data/knip-*.json", "data/LICENSE-*", "crates/rasp-oxc-*/**", "crates/rasp-oxlint/**", "crates/rasp-markup-fmt/**"]
 
+[[schema.mappings]]
+files = ["data/doctor/packs/**/*.json"]
+schema = "schema/doctor-pack-v1.json"
+
 [audit.web]
 dir = "site/dist"
 pages = ["/", "/docs/", "/docs/audit/"]

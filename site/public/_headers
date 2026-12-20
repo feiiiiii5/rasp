@@ -1,0 +1,5 @@
+/doctor/v1/packs/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/doctor/v1/index.json
+  Cache-Control: public, max-age=300

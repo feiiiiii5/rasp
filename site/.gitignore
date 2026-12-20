@@ -5,3 +5,5 @@ src/generated/
 public/install.sh
 public/install.ps1
 reports/
+public/doctor/
+public/schemas/

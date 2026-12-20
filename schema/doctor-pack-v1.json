@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rasp.pulkit.page/schemas/doctor-pack-v1.json",
+  "title": "rasp doctor rule pack",
+  "description": "A rule pack for rasp doctor. Packs are data only: they select, configure, label and weight rules that rasp already has, and no field can make rasp run a command, load code or download a tool.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "name", "version", "minRasp"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": {
+      "description": "The version of this file format.",
+      "const": 1
+    },
+    "name": {
+      "description": "The pack name, scope/name, for example rasp/strict.",
+      "type": "string",
+      "pattern": "^[a-z0-9-]+/[a-z0-9-]+$"
+    },
+    "version": {
+      "description": "The pack version. A published version never changes; publish a new one instead.",
+      "$ref": "#/$defs/version"
+    },
+    "minRasp": {
+      "description": "The oldest rasp that understands every rule in the pack.",
+      "$ref": "#/$defs/version"
+    },
+    "description": { "type": "string", "maxLength": 500 },
+    "extends": {
+      "description": "Packs this one builds on, as name@range, for example rasp/react@^1.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+/[a-z0-9-]+(@\\S+)?$"
+      }
+    },
+    "when": {
+      "description": "The project must match this condition for the pack to apply.",
+      "$ref": "#/$defs/condition"
+    },
+    "oxlint": {
+      "description": "oxlint plugins, categories and rules, in the .oxlintrc.json format.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "plugins": { "type": "array", "items": { "type": "string" } },
+        "categories": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/level" }
+        },
+        "rules": { "$ref": "#/$defs/rules" },
+        "settings": { "type": "object" },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["files"],
+            "properties": {
+              "files": { "$ref": "#/$defs/globs" },
+              "rules": { "$ref": "#/$defs/rules" }
+            }
+          }
+        }
+      }
+    },
+    "ruff": {
+      "description": "ruff rule codes to select or ignore, the level doctor gives each, and ruff settings.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "select": { "type": "array", "items": { "type": "string" } },
+        "ignore": { "type": "array", "items": { "type": "string" } },
+        "levels": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/level" }
+        },
+        "settings": { "type": "object" }
+      }
+    },
+    "swiftlint": {
+      "description": "SwiftLint rules and their configuration, as in .swiftlint.yml.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "opt_in_rules": { "type": "array", "items": { "type": "string" } },
+        "disabled_rules": { "type": "array", "items": { "type": "string" } },
+        "rules": {
+          "type": "object",
+          "additionalProperties": { "type": "object" }
+        },
+        "custom_rules": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["regex", "message"],
+            "properties": {
+              "name": { "type": "string", "maxLength": 200 },
+              "regex": { "type": "string", "maxLength": 2000 },
+              "message": { "type": "string", "maxLength": 500 },
+              "severity": { "enum": ["warning", "error"] },
+              "included": { "type": "string", "maxLength": 300 },
+              "excluded": { "type": "string", "maxLength": 300 }
+            }
+          }
+        }
+      }
+    },
+    "native": {
+      "description": "Levels and options for rasp's own rules.",
+      "$ref": "#/$defs/rules"
+    },
+    "deadcode": {
+      "description": "The level of each kind of dead code, such as files, exports or types.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/level" }
+    },
+    "custom": {
+      "description": "Regular expression rules, like [[custom]] in rasp.toml.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "pattern", "message"],
+        "properties": {
+          "id": { "$ref": "#/$defs/ruleId" },
+          "pattern": { "type": "string", "maxLength": 2000 },
+          "message": { "type": "string", "maxLength": 500 },
+          "files": { "$ref": "#/$defs/globs" },
+          "level": { "$ref": "#/$defs/level" },
+          "replace": { "type": "string", "maxLength": 2000 }
+        }
+      }
+    },
+    "patterns": {
+      "description": "Structural rules matched on the syntax tree.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "language", "rule", "message"],
+        "properties": {
+          "id": { "$ref": "#/$defs/ruleId" },
+          "language": { "enum": ["js", "jsx", "ts", "tsx"] },
+          "rule": { "type": "object" },
+          "message": { "type": "string", "maxLength": 500 },
+          "hint": { "type": "string", "maxLength": 500 },
+          "fix": { "type": "string", "maxLength": 2000 },
+          "files": { "$ref": "#/$defs/globs" },
+          "level": { "$ref": "#/$defs/level" },
+          "category": { "$ref": "#/$defs/category" },
+          "minRasp": { "$ref": "#/$defs/version" },
+          "lists": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "string", "maxLength": 300 }
+            }
+          }
+        }
+      }
+    },
+    "meta": {
+      "description": "The category, hint and documentation of each rule, by rule id.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "category": { "$ref": "#/$defs/category" },
+          "hint": { "type": "string", "maxLength": 500 },
+          "docs": { "type": "string", "pattern": "^https://" },
+          "minRasp": { "$ref": "#/$defs/version" }
+        }
+      }
+    },
+    "score": {
+      "description": "Score parameters. Change version whenever any of them changes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version"],
+      "properties": {
+        "version": { "type": "integer", "minimum": 1 },
+        "weights": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/category" },
+          "additionalProperties": { "type": "number", "minimum": 0 }
+        },
+        "severity": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "error": { "type": "number", "minimum": 0 },
+            "warn": { "type": "number", "minimum": 0 }
+          }
+        },
+        "k": { "type": "number", "exclusiveMinimum": 0 },
+        "caps": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/category" },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "level": { "enum": ["error", "warn", "off"] },
+    "category": {
+      "enum": [
+        "security",
+        "correctness",
+        "state-effects",
+        "accessibility",
+        "performance",
+        "architecture",
+        "maintainability",
+        "dead-code"
+      ]
+    },
+    "ruleId": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
+      "maxLength": 200
+    },
+    "globs": {
+      "type": "array",
+      "items": { "type": "string", "maxLength": 300 }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/ruleSetting" }
+    },
+    "ruleSetting": {
+      "oneOf": [
+        { "$ref": "#/$defs/level" },
+        {
+          "type": "array",
+          "prefixItems": [{ "$ref": "#/$defs/level" }],
+          "items": true,
+          "minItems": 1,
+          "maxItems": 2
+        },
+        {
+          "type": "object",
+          "required": ["level"],
+          "properties": { "level": { "$ref": "#/$defs/level" } }
+        }
+      ]
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "any": { "type": "array", "items": { "$ref": "#/$defs/condition" } },
+        "all": { "type": "array", "items": { "$ref": "#/$defs/condition" } },
+        "not": { "$ref": "#/$defs/condition" },
+        "dependency": { "type": "string" },
+        "file": { "type": "string", "maxLength": 300 }
+      }
+    }
+  }
+}
