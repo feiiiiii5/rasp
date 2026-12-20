@@ -79,3 +79,21 @@ pub(crate) fn top_level_parts(root: Root<'_>) -> Vec<Root<'_>> {
         .map(|children| Root { children })
         .collect()
 }
+
+pub(crate) fn has_adjacent_text(part: &Root<'_>) -> bool {
+    part.children.windows(2).any(|pair| {
+        matches!(
+            pair,
+            [
+                Node {
+                    kind: NodeKind::Text(..),
+                    ..
+                },
+                Node {
+                    kind: NodeKind::Text(..),
+                    ..
+                }
+            ]
+        )
+    })
+}

@@ -542,6 +542,7 @@ impl<'s> DocGen<'s> for Element<'s> {
             }
             [attr]
                 if ctx.options.single_attr_same_line
+                    && ctx.language != Language::Svelte
                     && !is_whitespace_sensitive
                     && !is_multi_line_attr(attr) =>
             {
@@ -827,8 +828,13 @@ impl<'s> DocGen<'s> for Element<'s> {
                         parse_as_interpolated(text_node.raw, text_node.start, ctx.language, false);
                     const PLACEHOLDER: &str = "_saya0909_";
                     let masked = statics.join(PLACEHOLDER);
+                    let masked = if ctx.style_indent() {
+                        helpers::dedent_once(&masked, ctx.indent_width)
+                    } else {
+                        masked
+                    };
                     let formatted = ctx.format_style(&masked, lang, text_node.start, &state);
-                    let doc = Doc::hard_line().concat(reflow_with_indent(
+                    let doc = Doc::hard_line().concat(reflow_lines(
                         formatted
                             .split(PLACEHOLDER)
                             .map(Cow::from)
@@ -847,6 +853,7 @@ impl<'s> DocGen<'s> for Element<'s> {
                             .collect::<String>()
                             .trim(),
                         lang != "sass",
+                        false,
                     ));
                     docs.push(
                         if ctx.style_indent() {
@@ -2235,23 +2242,39 @@ fn reflow_with_indent<'i, 'o: 'i>(
     s: &'i str,
     detect_indent: bool,
 ) -> impl Iterator<Item = Doc<'o>> + 'i {
+    reflow_lines(s, detect_indent, true)
+}
+
+fn reflow_lines<'i, 'o: 'i>(
+    text: &'i str,
+    detect_indent: bool,
+    raw_comments: bool,
+) -> impl Iterator<Item = Doc<'o>> + 'i {
     let indent = if detect_indent {
-        helpers::detect_indent(s)
+        helpers::detect_indent(text)
     } else {
         0
     };
     let mut pair_stack = vec![];
-    s.split('\n').enumerate().flat_map(move |(i, s)| {
-        let s = s.strip_suffix('\r').unwrap_or(s);
+    let mut raw_comment = false;
+    let mut line_start = 0;
+    text.split('\n').enumerate().flat_map(move |(i, line)| {
+        let start = line_start;
+        line_start += line.len() + 1;
+        let s = line.strip_suffix('\r').unwrap_or(line);
         let trimmed = if s.starts_with([' ', '\t']) {
             s.get(indent..).unwrap_or(s)
         } else {
             s
         };
-        let should_keep_raw = matches!(pair_stack.last(), Some('`'));
+        let should_keep_raw = match pair_stack.last() {
+            Some('`') => true,
+            Some('*') => raw_comment,
+            _ => false,
+        };
 
-        let mut chars = s.chars().peekable();
-        while let Some(c) = chars.next() {
+        let mut chars = s.char_indices().peekable();
+        while let Some((at, c)) = chars.next() {
             match c {
                 '`' | '\'' | '"' => {
                     let last = pair_stack.last();
@@ -2262,7 +2285,7 @@ fn reflow_with_indent<'i, 'o: 'i>(
                     }
                 }
                 '$' if matches!(pair_stack.last(), Some('`'))
-                    && chars.next_if(|next| *next == '{').is_some() =>
+                    && chars.next_if(|(_, next)| *next == '{').is_some() =>
                 {
                     pair_stack.push('$');
                 }
@@ -2273,13 +2296,17 @@ fn reflow_with_indent<'i, 'o: 'i>(
                     pair_stack.pop();
                 }
                 '/' if !matches!(pair_stack.last(), Some('\'' | '"' | '`')) => {
-                    if chars.next_if(|next| *next == '*').is_some() {
+                    if chars.next_if(|(_, next)| *next == '*').is_some() {
                         pair_stack.push('*');
-                    } else if chars.next_if(|next| *next == '/').is_some() {
+                        raw_comment = raw_comments
+                            && !text
+                                .get(start + at..)
+                                .is_some_and(helpers::is_indentable_block_comment);
+                    } else if chars.next_if(|(_, next)| *next == '/').is_some() {
                         break;
                     }
                 }
-                '*' if chars.next_if(|next| *next == '/').is_some() => {
+                '*' if chars.next_if(|(_, next)| *next == '/').is_some() => {
                     pair_stack.pop();
                 }
                 '\\' if matches!(pair_stack.last(), Some('\'' | '"' | '`')) => {

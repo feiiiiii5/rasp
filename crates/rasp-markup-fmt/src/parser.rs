@@ -122,6 +122,37 @@ impl<'s> Parser<'s> {
         self.chars = chars;
         last
     }
+    fn try_consume_block(&mut self, tag: &str) -> Option<(usize, char)> {
+        let mut chars = self.chars.clone();
+        chars.next_if(|(_, c)| *c == '{')?;
+        while chars.next_if(|(_, c)| c.is_ascii_whitespace()).is_some() {}
+        let mut last = None;
+        for expected in tag.chars() {
+            match chars.next() {
+                Some((idx, c)) if c == expected => last = Some((idx, c)),
+                _ => return None,
+            }
+        }
+        self.chars = chars;
+        last
+    }
+
+    fn brace_sigil(&self) -> (Option<char>, Option<char>) {
+        if self.language == Language::Svelte {
+            let mut after = self
+                .chars
+                .clone()
+                .skip(1)
+                .map(|(_, c)| c)
+                .skip_while(char::is_ascii_whitespace);
+            let first = after.next();
+            if matches!(first, Some('#' | '@')) {
+                return (first, after.next());
+            }
+        }
+        (self.second(), self.third())
+    }
+
     /// Tries to consume the string ignoring case.
     /// If it fails halfway, the iterator is not advanced.
     fn try_consume_str_ignore_case(&mut self, s: &str) -> Option<(usize, char)> {
@@ -1578,7 +1609,7 @@ impl<'s> Parser<'s> {
                 }
                 _ => self.parse_text_node().map(NodeKind::Text),
             },
-            Some((_, '{')) => match self.second() {
+            Some((_, '{')) => match self.brace_sigil().0 {
                 Some('{') => match self.language {
                     Language::Html | Language::Xml => self.parse_text_node().map(NodeKind::Text),
                     Language::Vue | Language::Jinja => {
@@ -1625,20 +1656,22 @@ impl<'s> Parser<'s> {
                     Language::Vento => self.parse_vento_tag_or_block(None),
                     Language::Mustache => self.parse_mustache_block_or_interpolation(),
                 },
-                Some('#') if matches!(self.language, Language::Svelte) => match self.third() {
-                    Some('i') => self.parse_svelte_if_block().map(NodeKind::SvelteIfBlock),
-                    Some('e') => self
-                        .parse_svelte_each_block()
-                        .map(NodeKind::SvelteEachBlock),
-                    Some('a') => self
-                        .parse_svelte_await_block()
-                        .map(NodeKind::SvelteAwaitBlock),
-                    Some('k') => self.parse_svelte_key_block().map(NodeKind::SvelteKeyBlock),
-                    Some('s') => self
-                        .parse_svelte_snippet_block()
-                        .map(NodeKind::SvelteSnippetBlock),
-                    _ => self.parse_text_node().map(NodeKind::Text),
-                },
+                Some('#') if matches!(self.language, Language::Svelte) => {
+                    match self.brace_sigil().1 {
+                        Some('i') => self.parse_svelte_if_block().map(NodeKind::SvelteIfBlock),
+                        Some('e') => self
+                            .parse_svelte_each_block()
+                            .map(NodeKind::SvelteEachBlock),
+                        Some('a') => self
+                            .parse_svelte_await_block()
+                            .map(NodeKind::SvelteAwaitBlock),
+                        Some('k') => self.parse_svelte_key_block().map(NodeKind::SvelteKeyBlock),
+                        Some('s') => self
+                            .parse_svelte_snippet_block()
+                            .map(NodeKind::SvelteSnippetBlock),
+                        _ => self.parse_text_node().map(NodeKind::Text),
+                    }
+                }
                 Some('#') if matches!(self.language, Language::Jinja) => {
                     self.parse_jinja_comment().map(NodeKind::JinjaComment)
                 }
@@ -1755,7 +1788,7 @@ impl<'s> Parser<'s> {
     }
 
     fn parse_svelte_at_tag(&mut self) -> PResult<SvelteAtTag<'s>> {
-        if self.try_consume_str("{@").is_none() {
+        if self.try_consume_block("@").is_none() {
             return Err(self.emit_error(SyntaxErrorKind::ExpectSvelteAtTag));
         };
         let name = self.parse_identifier()?;
@@ -1804,7 +1837,7 @@ impl<'s> Parser<'s> {
 
     fn parse_svelte_await_block(&mut self) -> PResult<Box<SvelteAwaitBlock<'s>>> {
         if self
-            .try_consume_str("{#await")
+            .try_consume_block("#await")
             .and_then(|_| self.chars.next_if(|(_, c)| c.is_ascii_whitespace()))
             .is_none()
         {
@@ -1884,6 +1917,7 @@ impl<'s> Parser<'s> {
                 parser
                     .chars
                     .next_if(|(_, c)| *c == '{')
+                    .map(|_| parser.eat_ws())
                     .and_then(|_| parser.try_consume_str(":then"))
                     .ok_or_else(|| parser.emit_error(SyntaxErrorKind::ExpectSvelteThenBlock))
             })
@@ -1912,6 +1946,7 @@ impl<'s> Parser<'s> {
                 parser
                     .chars
                     .next_if(|(_, c)| *c == '{')
+                    .map(|_| parser.eat_ws())
                     .and_then(|_| parser.try_consume_str(":catch"))
                     .ok_or_else(|| parser.emit_error(SyntaxErrorKind::ExpectSvelteCatchBlock))
             })
@@ -1998,7 +2033,7 @@ impl<'s> Parser<'s> {
 
     fn parse_svelte_each_block(&mut self) -> PResult<SvelteEachBlock<'s>> {
         if self
-            .try_consume_str("{#each")
+            .try_consume_block("#each")
             .and_then(|_| self.chars.next_if(|(_, c)| c.is_ascii_whitespace()))
             .is_none()
         {
@@ -2106,7 +2141,7 @@ impl<'s> Parser<'s> {
         let else_children = if self
             .try_parse(|parser| {
                 parser
-                    .try_consume_str("{:else")
+                    .try_consume_block(":else")
                     .and_then(|_| {
                         parser.eat_ws();
                         parser.chars.next_if(|(_, c)| *c == '}')
@@ -2144,7 +2179,7 @@ impl<'s> Parser<'s> {
 
     fn parse_svelte_if_block(&mut self) -> PResult<SvelteIfBlock<'s>> {
         if self
-            .try_consume_str("{#if")
+            .try_consume_block("#if")
             .and_then(|_| self.chars.next_if(|(_, c)| c.is_ascii_whitespace()))
             .is_none()
         {
@@ -2217,7 +2252,7 @@ impl<'s> Parser<'s> {
 
     fn parse_svelte_key_block(&mut self) -> PResult<SvelteKeyBlock<'s>> {
         if self
-            .try_consume_str("{#key")
+            .try_consume_block("#key")
             .and_then(|_| self.chars.next_if(|(_, c)| c.is_ascii_whitespace()))
             .is_none()
         {
@@ -2291,7 +2326,7 @@ impl<'s> Parser<'s> {
 
     fn parse_svelte_snippet_block(&mut self) -> PResult<SvelteSnippetBlock<'s>> {
         if self
-            .try_consume_str("{#snippet")
+            .try_consume_block("#snippet")
             .and_then(|_| self.chars.next_if(|(_, c)| c.is_ascii_whitespace()))
             .is_none()
         {

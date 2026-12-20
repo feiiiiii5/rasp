@@ -226,6 +226,27 @@ pub(crate) fn detect_indent(s: &str) -> usize {
         .unwrap_or_default()
 }
 
+pub(crate) fn dedent_once(s: &str, indent_width: usize) -> String {
+    let spaces = " ".repeat(indent_width);
+    s.split('\n')
+        .map(|line| {
+            line.strip_prefix('\t')
+                .or_else(|| line.strip_prefix(spaces.as_str()))
+                .unwrap_or(line)
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+pub(crate) fn is_indentable_block_comment(comment: &str) -> bool {
+    let end = comment.find("*/").unwrap_or(comment.len());
+    let value = comment.get(2..end).unwrap_or_default();
+    value.contains('\n')
+        && format!("*{value}*")
+            .split('\n')
+            .all(|line| line.trim_start().starts_with('*'))
+}
+
 pub(crate) fn pascal2kebab(s: &'_ str) -> Cow<'_, str> {
     let uppers = s.chars().filter(char::is_ascii_uppercase).count();
     if uppers > 1

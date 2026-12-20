@@ -40,6 +40,7 @@ pub(super) fn format_svelte(
                 _ => WhitespaceSensitivity::Css,
             },
             html_void_self_closing: Some(true),
+            ignore_comment_directive: "prettier-ignore".to_owned(),
             ..LanguageOptions::default()
         },
     };

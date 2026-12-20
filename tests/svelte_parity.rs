@@ -93,9 +93,28 @@ fn compare(config: Option<(&str, &str)>) {
         files.push((name.to_owned(), text.to_owned()));
     }
     let (_dir, root) = project(&files);
+    rasp_fmt(&root);
+    let (_expected_dir, expected_root) = project(&files);
+    let mut formatted = Vec::new();
+    for (rel, original) in files.iter().filter(|(rel, _)| components.contains(rel)) {
+        let expected = official_format(&prettier, &expected_root, rel, original);
+        let got = std::fs::read_to_string(root.join(rel)).unwrap();
+        assert_eq!(got, expected, "{rel} differs from prettier-plugin-svelte");
+        let again = official_format(&prettier, &expected_root, rel, &got);
+        assert_eq!(again, got, "{rel} is stable under prettier");
+        formatted.push((rel, got));
+    }
+    rasp_fmt(&root);
+    for (rel, got) in formatted {
+        let twice = std::fs::read_to_string(root.join(rel)).unwrap();
+        assert_eq!(twice, got, "{rel} changes on a second rasp fmt");
+    }
+}
+
+fn rasp_fmt(root: &Path) {
     let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
         .args(["fmt", "."])
-        .current_dir(&root)
+        .current_dir(root)
         .env_remove("GITHUB_ACTIONS")
         .output()
         .unwrap();
@@ -105,14 +124,6 @@ fn compare(config: Option<(&str, &str)>) {
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
-    let (_expected_dir, expected_root) = project(&files);
-    for (rel, original) in files.iter().filter(|(rel, _)| components.contains(rel)) {
-        let expected = official_format(&prettier, &expected_root, rel, original);
-        let got = std::fs::read_to_string(root.join(rel)).unwrap();
-        assert_eq!(got, expected, "{rel} differs from prettier-plugin-svelte");
-        let again = official_format(&prettier, &expected_root, rel, &got);
-        assert_eq!(again, got, "{rel} is stable under prettier");
-    }
 }
 
 #[test]

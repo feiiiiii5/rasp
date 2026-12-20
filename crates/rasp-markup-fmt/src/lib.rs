@@ -58,6 +58,19 @@ pub fn format_text<F>(
 where
     F: for<'a> FnMut(&'a str, Hints) -> Result<Cow<'a, str>, Error>,
 {
+    format_source(code, language, options, external_formatter, true)
+}
+
+fn format_source<F>(
+    code: &str,
+    language: Language,
+    options: &FormatOptions,
+    external_formatter: F,
+    reorder: bool,
+) -> Result<String, FormatError>
+where
+    F: for<'a> FnMut(&'a str, Hints) -> Result<Cow<'a, str>, Error>,
+{
     let mut parser = Parser::new(code, language);
     let ast = parser.parse_root().map_err(FormatError::Syntax)?;
 
@@ -79,6 +92,28 @@ where
         return Ok(code.into());
     }
 
+    let tree = if language == Language::Svelte {
+        Ok(svelte::top_level_parts(ast))
+    } else {
+        Err(ast)
+    };
+    if reorder
+        && let Ok(parts) = &tree
+        && parts.iter().any(svelte::has_adjacent_text)
+    {
+        let canonical = parts
+            .iter()
+            .map(|part| {
+                part.children
+                    .iter()
+                    .map(|node| node.raw)
+                    .collect::<String>()
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        return format_source(&canonical, language, options, external_formatter, false);
+    }
+
     let mut ctx = Ctx {
         source: code,
         language,
@@ -95,17 +130,18 @@ where
         in_svg: false,
         indent_level: 0,
     };
-    let doc = if language == Language::Svelte {
-        let mut docs = Vec::new();
-        for part in svelte::top_level_parts(ast) {
-            if !docs.is_empty() {
-                docs.push(tiny_pretty::Doc::hard_line());
+    let doc = match tree {
+        Ok(parts) => {
+            let mut docs = Vec::new();
+            for part in parts {
+                if !docs.is_empty() {
+                    docs.push(tiny_pretty::Doc::hard_line());
+                }
+                docs.push(part.doc(&mut ctx, &state));
             }
-            docs.push(part.doc(&mut ctx, &state));
+            tiny_pretty::Doc::list(docs)
         }
-        tiny_pretty::Doc::list(docs)
-    } else {
-        ast.doc(&mut ctx, &state)
+        Err(ast) => ast.doc(&mut ctx, &state),
     };
     if !ctx.external_formatter_errors.is_empty() {
         return Err(FormatError::External(ctx.external_formatter_errors));
