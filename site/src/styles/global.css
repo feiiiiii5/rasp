@@ -650,10 +650,111 @@ p {
 .prose td {
   color: var(--muted);
 }
-.prose td code,
 .prose td.short,
 .prose code.token {
   white-space: nowrap;
+}
+.data-table {
+  background:
+    linear-gradient(to left, var(--bg) 40%, transparent) right / 32px 100%
+      no-repeat local,
+    radial-gradient(
+        farthest-side at 100% 50%,
+        color-mix(in srgb, var(--text) 28%, transparent),
+        transparent
+      )
+      right / 14px 100% no-repeat scroll;
+}
+.data-table :is(th, td):last-child {
+  padding-right: 0;
+}
+.data-table :is(th:first-child, td.row-head) {
+  position: sticky;
+  left: 0;
+  background: var(--bg);
+  box-shadow: inset -1px 0 0 var(--line);
+}
+@media (max-width: 767px) {
+  .prose .prose-table {
+    overflow-x: visible;
+  }
+  .prose .prose-table :is(table, tbody, tr, td) {
+    display: block;
+  }
+  .prose .prose-table tr:has(th) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .prose .prose-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .prose .prose-table td {
+    padding: 0;
+    border: 0;
+  }
+  .prose .prose-table td + td {
+    margin-top: 8px;
+  }
+  .prose .prose-table td.row-head {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .prose .prose-table td.short {
+    white-space: normal;
+  }
+  .prose .prose-table td[data-label]:not(.row-head)::before {
+    line-height: 1.4;
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12px;
+    color: var(--faint);
+  }
+}
+.prose .stack-table {
+  overflow-x: visible;
+}
+.prose .stack-table :is(table, tbody, tr, td) {
+  display: block;
+}
+.prose .stack-table tr:has(th) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.prose .stack-table tr {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.prose .stack-table td {
+  padding: 0;
+  border: 0;
+}
+.prose .stack-table td + td {
+  margin-top: 8px;
+}
+.prose .stack-table td.row-head {
+  color: var(--text);
+  font-weight: 500;
+}
+.prose .stack-table td.short {
+  white-space: normal;
+}
+.prose .stack-table td[data-label]:not(.row-head)::before {
+  line-height: 1.4;
+  content: attr(data-label);
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  color: var(--faint);
 }
 @media (min-width: 1280px) {
   .prose code.long-token {

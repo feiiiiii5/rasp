@@ -16,6 +16,7 @@ const fixtures = {
 <table><tr><th>Name</th><td>rasp audit web</td></tr></table>
 <p><code>--short-flag</code></p>
 <p><a href="/clean/#intro">this page</a> and <a href="/box/">another page</a></p>
+<div class="table-wrap data-table" style="overflow-x:auto;background:linear-gradient(to left,#fff,transparent) right / 24px 100% no-repeat"><table style="width:900px"><tr><th style="position:sticky;left:0;background:#fff">Repo</th><th>Before</th><th>After</th></tr><tr><td>swr</td><td>63 ms</td><td>48 ms</td></tr></table></div>
 <details><summary>More</summary><div style="border:1px solid #888;width:200px;height:100px"></div></details>`,
   },
   box: {
@@ -53,6 +54,14 @@ const fixtures = {
   short: {
     kinds: ["short cell wraps"],
     body: '<table style="width:60px"><tr><td>rasp audit web</td></tr></table>',
+  },
+  widetable: {
+    kinds: ["table cut off"],
+    body: '<div class="table-wrap prose-table" style="overflow-x:auto"><table><tr><th>Option</th><th>Handling</th></tr><tr><td><code style="white-space:nowrap">an-option-name-far-too-long-to-fit-a-phone-screen</code></td><td>mapped</td></tr></table></div>',
+  },
+  datatable: {
+    kinds: ["table scrolls without cue"],
+    body: '<div class="table-wrap data-table" style="overflow-x:auto"><table style="width:900px"><tr><th>Repo</th><th>Before</th><th>After</th></tr><tr><td>swr</td><td>63 ms</td><td>48 ms</td></tr></table></div>',
   },
   code: {
     kinds: ["code split"],
@@ -105,6 +114,14 @@ describe("audit", () => {
       expect(found.every((fault) => kinds.includes(fault.kind))).toBe(true);
     });
   }
+
+  test("flags a table only at the width where it overflows", () => {
+    const widths = result.faults
+      .filter((fault) => fault.kind.startsWith("table"))
+      .map((fault) => fault.width);
+    expect(widths.length).toBeGreaterThan(0);
+    expect(widths.every((width) => width === 390)).toBe(true);
+  });
 
   test("checks layout at every width and theme", () => {
     const seen = result.faults

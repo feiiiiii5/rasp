@@ -116,7 +116,7 @@ const best = (
       left slower.
     </p>
 
-    <div class="table">
+    <div class="table data-table">
       <table>
         <thead>
           <tr>
@@ -134,7 +134,7 @@ const best = (
         <tbody>
           {summary.comparisons.map((row) => (
             <tr>
-              <td>
+              <td class="row-head">
                 <code>rasp {label(row.task)}</code>
               </td>
               <td>{row.tool}</td>
@@ -182,7 +182,7 @@ const best = (
         <span class="value">{megabytes(summary.toolchain.rasp_bytes)}</span>
       </div>
     </div>
-    <div class="table">
+    <div class="table data-table">
       <table>
         <thead>
           <tr>
@@ -197,7 +197,7 @@ const best = (
         <tbody>
           {toolchain.map(([tool, row]) => (
             <tr>
-              <td>{tool}</td>
+              <td class="row-head">{tool}</td>
               <td>{row.ecosystem}</td>
               <td>{megabytes(row.installed_bytes)}</td>
               <td>{row.dependencies}</td>
@@ -252,7 +252,7 @@ const best = (
     </div>
 
     <h2>Per repository</h2>
-    <div class="table">
+    <div class="table data-table">
       <table>
         <thead>
           <tr>
@@ -271,7 +271,7 @@ const best = (
         <tbody>
           {repos.map((repo) => (
             <tr>
-              <td>
+              <td class="row-head">
                 <a href={`${repo.url}/tree/${repo.commit}`}>{repo.name}</a>
               </td>
               <td>{repo.category}</td>

@@ -35,6 +35,86 @@ function escape(text) {
     .replaceAll('"', "&quot;");
 }
 
+const measurement =
+  /^[~<>]?\s*[\d.,]+(\s*±\s*[\d.,]+)?\s*(ms|s|µs|KB|MB|GB|x|%)?$/;
+
+function labelTable(table) {
+  const rows = table.querySelectorAll("tr");
+  const labels = (rows[0]?.querySelectorAll("th") ?? []).map((cell) =>
+    cell.text.trim(),
+  );
+  const spans = [];
+  const values = [];
+  for (const row of rows) {
+    const cells = row.querySelectorAll("td");
+    if (cells.length === 0) {
+      continue;
+    }
+    let column = 0;
+    for (const cell of cells) {
+      while (spans[column] > 0) {
+        spans[column] -= 1;
+        column += 1;
+      }
+      if (column > 0) {
+        values.push(cell.text.trim());
+      } else {
+        cell.classList.add("row-head");
+      }
+      if (labels[column]) {
+        cell.setAttribute("data-label", labels[column]);
+      }
+      const span = Number(cell.getAttribute("rowspan") ?? 1);
+      if (span > 1) {
+        spans[column] = span - 1;
+      }
+      column += 1;
+    }
+    for (let rest = column; rest < spans.length; rest += 1) {
+      if (spans[rest] > 0) {
+        spans[rest] -= 1;
+      }
+    }
+  }
+  const measured = values.filter((value) => measurement.test(value)).length;
+  if (values.length > 0 && measured * 2 >= values.length) {
+    return "data-table";
+  }
+  return narrowest(rows) > desktopColumn
+    ? "prose-table stack-table"
+    : "prose-table";
+}
+
+const desktopColumn = 608;
+
+function unbreakable(cell) {
+  let widest = 0;
+  for (const code of cell.querySelectorAll("code")) {
+    const pieces =
+      code.classList.contains("token") || code.classList.contains("long-token")
+        ? [code.text]
+        : code.text.split(/\s+/);
+    for (const piece of pieces) {
+      widest = Math.max(widest, piece.length * 7.6 + 12);
+    }
+  }
+  const prose = cell.text.replace(/\S*[^\s\w]\S*/g, " ");
+  for (const word of prose.split(/\s+/)) {
+    widest = Math.max(widest, word.length * 7.2);
+  }
+  return widest + 16;
+}
+
+function narrowest(rows) {
+  const columns = [];
+  for (const row of rows) {
+    row.querySelectorAll("td, th").forEach((cell, column) => {
+      columns[column] = Math.max(columns[column] ?? 0, unbreakable(cell));
+    });
+  }
+  return columns.reduce((sum, width) => sum + width, 0);
+}
+
 export function enhance(html) {
   const root = parse(html, {
     comment: false,
@@ -81,10 +161,14 @@ export function enhance(html) {
     }
   }
   for (const table of article.querySelectorAll("table")) {
+    const kind = labelTable(table);
     if (table.parentNode?.classList?.contains("table-wrap")) {
+      table.parentNode.classList.add(kind);
       continue;
     }
-    table.replaceWith(`<div class="table-wrap">${table.toString()}</div>`);
+    table.replaceWith(
+      `<div class="table-wrap ${kind}">${table.toString()}</div>`,
+    );
   }
   const textOf = (pre) =>
     (pre.querySelector("code") ?? pre).text.replace(/\n+$/, "");

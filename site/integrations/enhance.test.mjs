@@ -80,6 +80,80 @@ describe("enhance", () => {
     expect(root.querySelector(".table-wrap > table")).not.toBeNull();
   });
 
+  test("labels prose table cells with their column headers", () => {
+    const root = parse(
+      enhance(
+        page(
+          "<table><thead><tr><th>Option</th><th>Handling</th></tr></thead><tbody><tr><td><code>semi</code></td><td>mapped to semi</td></tr></tbody></table>",
+        ),
+      ),
+    );
+    expect(
+      root.querySelector(".table-wrap").classList.contains("prose-table"),
+    ).toBe(true);
+    const cells = root.querySelectorAll("td");
+    expect(cells[0].classList.contains("row-head")).toBe(true);
+    expect(cells.map((cell) => cell.getAttribute("data-label"))).toEqual([
+      "Option",
+      "Handling",
+    ]);
+  });
+
+  test("keeps the labels in step with cells that span rows", () => {
+    const root = parse(
+      enhance(
+        page(
+          '<table><tr><th>Repo</th><th>Command</th><th>Note</th></tr><tr><td rowspan="2">swr</td><td>check</td><td>fast</td></tr><tr><td>spell</td><td>slow</td></tr></table>',
+        ),
+      ),
+    );
+    const second = root.querySelectorAll("tr")[2].querySelectorAll("td");
+    expect(second.map((cell) => cell.getAttribute("data-label"))).toEqual([
+      "Command",
+      "Note",
+    ]);
+    expect(second[0].classList.contains("row-head")).toBe(false);
+  });
+
+  test("treats a table of measurements as data", () => {
+    const root = parse(
+      enhance(
+        page(
+          "<table><tr><th>Repo</th><th>Before</th><th>After</th></tr><tr><td>swr</td><td>63 ± 32 ms</td><td>1.79 s</td></tr></table>",
+        ),
+      ),
+    );
+    expect(
+      root.querySelector(".table-wrap").classList.contains("data-table"),
+    ).toBe(true);
+    expect(root.querySelector("td.row-head").text).toBe("swr");
+  });
+
+  test("stacks a prose table at every width when it cannot fit the desktop column", () => {
+    const token = (name) =>
+      `<code>${name}.hookSpecificOutput.additionalContext</code>`;
+    const root = parse(
+      enhance(
+        page(
+          `<table><tr><th>Agent</th><th>post-tool</th><th>stop</th></tr><tr><td>codex</td><td>${token("a")}</td><td>${token("b")}</td></tr></table>`,
+        ),
+      ),
+    );
+    expect(
+      root.querySelector(".table-wrap").classList.contains("stack-table"),
+    ).toBe(true);
+    const narrow = parse(
+      enhance(
+        page(
+          "<table><tr><th>Key</th><th>Meaning</th></tr><tr><td>semi</td><td>Print semicolons</td></tr></table>",
+        ),
+      ),
+    );
+    expect(
+      narrow.querySelector(".table-wrap").classList.contains("stack-table"),
+    ).toBe(false);
+  });
+
   test("refuses a page with a link inside a link", () => {
     expect(() =>
       enhance(page('<p><a href="/a">outer <a href="/b">inner</a></a></p>')),

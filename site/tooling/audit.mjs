@@ -294,6 +294,22 @@ function inspect({ codeLimit }) {
       add("short cell wraps", cell, text);
   }
 
+  for (const table of document.querySelectorAll("table")) {
+    const wrap = table.closest(".table-wrap") ?? table.parentElement;
+    if (!shown(table) || table.scrollWidth - wrap.clientWidth <= 1) continue;
+    const hidden = `${table.scrollWidth - wrap.clientWidth}px hidden`;
+    if (!wrap.classList.contains("data-table")) {
+      add("table cut off", table, hidden);
+      continue;
+    }
+    const firstCell = table.querySelector("th, td");
+    const cue =
+      getComputedStyle(wrap).backgroundImage.includes("gradient") &&
+      firstCell &&
+      getComputedStyle(firstCell).position === "sticky";
+    if (!cue) add("table scrolls without cue", table, hidden);
+  }
+
   for (const code of document.querySelectorAll("code")) {
     if (code.closest("pre") || !shown(code)) continue;
     const text = code.textContent.trim();
