@@ -206,3 +206,73 @@ fn a_missing_path_fails_before_any_linter_reports() {
         assert!(!text.contains("Checked"), "{args:?}: {text}");
     }
 }
+
+#[cfg(unix)]
+fn recording_hadolint(root: &Path) -> std::path::PathBuf {
+    use std::os::unix::fs::PermissionsExt as _;
+    let path = root.join("hadolint-spy");
+    std::fs::write(
+        &path,
+        "#!/bin/sh\necho ran >> \"$(dirname \"$0\")/hadolint-ran\"\necho '[]'\n",
+    )
+    .unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    path
+}
+
+#[cfg(unix)]
+#[test]
+fn flags_without_a_value_do_not_hide_the_files_after_them() {
+    for flags in [
+        &["--force-exclude"][..],
+        &["--respect-gitignore"],
+        &["--no-respect-gitignore"],
+        &["--fix-only"],
+        &["--diff"],
+        &["-q"],
+        &["-n"],
+        &["--force-exclude", "--select", "F401"],
+    ] {
+        let dir = project();
+        std::fs::write(dir.path().join("Dockerfile"), "FROM alpine\n").unwrap();
+        let spy = recording_hadolint(dir.path());
+        let mut args = flags.to_vec();
+        args.push("main.py");
+        let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+            .arg("lint")
+            .args(&args)
+            .current_dir(dir.path())
+            .env_remove("GITHUB_ACTIONS")
+            .env("NO_COLOR", "1")
+            .env("RASP_HADOLINT", &spy)
+            .output()
+            .unwrap();
+        let text = format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(
+            !dir.path().join("hadolint-ran").exists(),
+            "{flags:?} linted the whole repository: {text}"
+        );
+        assert!(!text.contains("web/index.js"), "{flags:?}: {text}");
+        assert!(!text.contains("sub/app.py"), "{flags:?}: {text}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_flag_value_is_not_taken_for_a_file() {
+    let dir = project();
+    std::fs::write(dir.path().join("Dockerfile"), "FROM alpine\n").unwrap();
+    let spy = recording_hadolint(dir.path());
+    let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(["lint", "--select", "Dockerfile", "main.py"])
+        .current_dir(dir.path())
+        .env_remove("GITHUB_ACTIONS")
+        .env("RASP_HADOLINT", &spy)
+        .output()
+        .unwrap();
+    assert!(!dir.path().join("hadolint-ran").exists(), "{output:?}");
+}

@@ -56,6 +56,10 @@ pub(crate) const fn formattable(_: &Path, _: &[OsString], _: &[String]) -> Resul
     })
 }
 
+pub(crate) const fn flag_takes_value(_: &str) -> Option<bool> {
+    None
+}
+
 pub(crate) fn is_python(_: &Path) -> bool {
     false
 }

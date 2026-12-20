@@ -853,21 +853,9 @@ fn lint_targets(setup: &Setup) -> Vec<PathBuf> {
         }
         if text.starts_with('-') {
             skip_value = !text.contains('=')
-                && text.starts_with("--")
-                && !matches!(
-                    text,
-                    "--fix"
-                        | "--no-fix"
-                        | "--quiet"
-                        | "--unsafe-fixes"
-                        | "--show-fixes"
-                        | "--statistics"
-                        | "--exit-zero"
-                        | "--no-cache"
-                        | "--isolated"
-                        | "--preview"
-                        | "--no-preview"
-                );
+                && python::flag_takes_value(text)
+                    .or_else(|| oxlint::flag_takes_value(text))
+                    .unwrap_or(false);
             continue;
         }
         let path = setup.cwd.join(text);

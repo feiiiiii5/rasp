@@ -29,6 +29,22 @@ pub(crate) fn parse(args: &[OsString]) -> Result<Invocation, Rejected> {
         .map_err(Rejected)
 }
 
+pub(crate) fn flag_takes_value(flag: &str) -> Option<bool> {
+    let parses = |args: &[&str]| {
+        lint_command()
+            .run_inner(bpaf::Args::from(args))
+            .map(|command| command.paths)
+    };
+    if parses(&[flag]).is_ok() {
+        return Some(false);
+    }
+    let probe = "rasp-flag-probe";
+    parses(&[flag, probe]).map_or_else(
+        |_| parses(&[flag, "1"]).is_ok().then_some(true),
+        |paths| Some(!paths.iter().any(|path| path == Path::new(probe))),
+    )
+}
+
 impl Invocation {
     pub(crate) fn paths(&self) -> &[PathBuf] {
         &self.command.paths

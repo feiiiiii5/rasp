@@ -36,6 +36,10 @@ impl Invocation {
     }
 }
 
+pub(crate) const fn flag_takes_value(_: &str) -> Option<bool> {
+    None
+}
+
 pub(crate) fn is_lintable(_: &Path) -> bool {
     false
 }
