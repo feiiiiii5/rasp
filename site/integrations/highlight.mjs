@@ -1,14 +1,41 @@
 import { readFileSync } from "node:fs";
 import { createHighlighter } from "shiki";
 
-const subcommands = new Set(
-  JSON.parse(
-    readFileSync(
-      new URL("../src/generated/reference.json", import.meta.url),
-      "utf8",
+const reference = JSON.parse(
+  readFileSync(
+    new URL("../src/generated/reference.json", import.meta.url),
+    "utf8",
+  ),
+).commands;
+
+const subcommands = new Set(reference.map((command) => command.name));
+
+const nested = new Map(
+  reference.map((command) => [
+    command.name,
+    new Set(
+      (command.subcommands ?? []).map((sub) =>
+        (typeof sub === "string" ? sub : sub.name).split(" ").at(-1),
+      ),
     ),
-  ).commands.map((command) => command.name),
+  ]),
 );
+
+function raspCommand(words) {
+  const [, command, next] = words;
+  if (command === undefined || command.startsWith("-")) return true;
+  if (subcommands.has(command)) {
+    const children = nested.get(command);
+    return (
+      !children?.size ||
+      next === undefined ||
+      next.startsWith("-") ||
+      /^(?:\d?>>?|\||&&|;)/.test(next) ||
+      children.has(next)
+    );
+  }
+  return words.slice(1).every((word) => /^[\w./*@~-]+$/.test(word));
+}
 
 const themes = { light: "github-light-default", dark: "github-dark-default" };
 const colorReplacements = { "github-light-default": { "#6e7781": "#57606a" } };
@@ -112,8 +139,10 @@ const aliases = {
   vue: "html",
 };
 
+const environment = /^(?:[A-Z_][A-Z0-9_]*=\S*\s+)+/;
+
 const commandWords =
-  /^(rasp|git|npm|npx|pnpm|yarn|bun|cargo|curl|brew|cd|echo|printf|export|cat|mkdir|cp|mv|rm|ls|touch|jq|node|python3?|pip|uv|go|docker|gh|irm|iex|sh|bash|time|hyperfine|env|for|while|if|test|set|source|claude|codex|wc|sort|xargs|find|grep|chmod|RASP_\w+=|[A-Z_]+=\S*\s)/;
+  /^(?:[A-Z_][A-Z0-9_]*=\S*\s+)*(?:rasp|git|npm|npx|pnpm|yarn|bun|cargo|curl|brew|cd|echo|printf|export|cat|mkdir|cp|mv|rm|ls|touch|jq|node|python3?|pip|uv|go|docker|gh|irm|iex|sh|bash|time|hyperfine|env|for|while|if|test|set|source|claude|codex|wc|sort|xargs|find|grep|chmod)(?= \S|$)/;
 
 let highlighter;
 
@@ -180,10 +209,14 @@ function looksLikeYaml(lines) {
 }
 
 export function isCommandLine(line) {
-  return (
-    commandWords.test(line.trim()) &&
-    !/^\S+\.(ts|js|py|rs|go|md|json|toml|yaml|yml):?$/.test(line.trim())
-  );
+  const trimmed = line.trim();
+  if (
+    !commandWords.test(trimmed) ||
+    /^\S+\.(ts|js|py|rs|go|md|json|toml|yaml|yml):?$/.test(trimmed)
+  )
+    return false;
+  const words = trimmed.replace(environment, "").split(" ");
+  return words[0] !== "rasp" || raspCommand(words);
 }
 
 export function detect(text) {
@@ -369,12 +402,10 @@ function strictCommand(line) {
   const words = line.trim().split(/\s+/);
   if (/:\s/.test(line) || /:$/.test(line)) return false;
   if (words[0] === "rasp")
-    return (
-      words.length === 1 ||
-      subcommands.has(words[1]) ||
-      words[1].startsWith("-")
-    );
-  return /^(ls|cat|git|npm|npx|cargo|jq|echo) /.test(line.trim());
+    return subcommands.has(words[1] ?? "")
+      ? raspCommand(words)
+      : words.length === 1 || words[1].startsWith("-");
+  return /^(ls|cat|git|npm|npx|cargo|jq|echo) \S/.test(line.trim());
 }
 
 function promptify(text) {
