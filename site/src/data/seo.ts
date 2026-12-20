@@ -2,6 +2,8 @@ export const pageTitles: Record<string, string> = {
   "/docs/": "Getting started with rasp",
   "/docs/overview/": "What is rasp? One binary that keeps a repository clean",
   "/docs/configuration/": "rasp.toml configuration reference",
+  "/docs/maintaining-config/":
+    "Keep rasp.toml small and correct as your project grows",
   "/docs/raspignore/": ".raspignore: keep files out of every rasp command",
   "/docs/languages/": "Supported languages, formatters and linters",
   "/docs/hooks/": "Git hooks from rasp.toml, replacing husky and lefthook",

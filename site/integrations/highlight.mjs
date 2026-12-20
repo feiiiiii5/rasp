@@ -11,6 +11,7 @@ const subcommands = new Set(
 );
 
 const themes = { light: "github-light-default", dark: "github-dark-default" };
+const colorReplacements = { "github-light-default": { "#6e7781": "#57606a" } };
 
 const grammars = [
   "bash",
@@ -225,6 +226,7 @@ function tokenLines(code, lang) {
     lang,
     themes,
     defaultColor: false,
+    colorReplacements,
   });
   return tokens.map((line) =>
     line.map((token) => span(token.content, token.htmlStyle)).join(""),

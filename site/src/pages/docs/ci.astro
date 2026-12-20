@@ -120,6 +120,80 @@ const generic = `curl -fsSL https://rasp.pulkit.page/install.sh | sh
 export PATH="$HOME/.rasp/bin:$PATH"
 rasp run ci --report junit=rasp.xml`;
 
+const before = `name: lint
+
+on:
+  pull_request:
+
+jobs:
+  prettier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+      - run: npm ci
+      - run: npx prettier --check .
+  eslint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+      - run: npm ci
+      - run: npx eslint .
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pipx run ruff check .
+      - run: pipx run ruff format --check .
+  typos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: crate-ci/typos@master
+  hooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pipx run pre-commit run --all-files
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test`;
+
+const after = `name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rasp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: pulkitxm/rasp@${tag}
+        with:
+          version: ${tag}
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test`;
+
 const summary = `### rasp pipeline \`ci\` failed
 
 3 tasks in 214ms, 3 failed
@@ -493,6 +567,124 @@ const annotations = `::group::check failed
     with <code>pipeline: pr</code>:
   </p>
   <pre><code>{changedTask}</code></pre>
+
+  <h2 id="consolidate">Consolidate your CI jobs</h2>
+  <p>
+    A typical repository runs a job per tool: a format check, a linter per
+    language, a spell checker and the pre-commit hooks again in CI. Each job
+    checks out the code, installs its own toolchain and reads the whole tree.
+    rasp does all of that in one step, from one binary and one config:
+  </p>
+  <pre data-title=".github/workflows/lint.yml"><code>{before}</code></pre>
+  <p>becomes one rasp job, next to the jobs rasp does not replace:</p>
+  <pre data-title=".github/workflows/ci.yml"><code>{after}</code></pre>
+  <p>
+    The default <code>ci</code> pipeline runs <code>check</code>,{" "}
+    <code>fmt</code> and <code>lint</code>. Add <code>spell</code> to it to
+    replace the typos job:
+  </p>
+  <pre data-title="rasp.toml"><code>{`[pipelines.ci]
+tasks = ["check", "fmt", "lint", "spell"]`}</code></pre>
+  <table>
+    <thead>
+      <tr>
+        <th>Job</th>
+        <th>Replaced by</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>prettier --check</code>
+        </td>
+        <td>
+          The <code>fmt</code> step, <code>rasp fmt --check</code>, reading your
+          Prettier config
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>eslint</code>
+        </td>
+        <td>
+          The <code>lint</code> step, which runs oxlint. Keep ESLint for plugins
+          oxlint does not implement.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>ruff check</code>, <code>ruff format</code>
+        </td>
+        <td>
+          The <code>lint</code> and <code>fmt</code> steps, which run ruff with
+          your ruff config
+        </td>
+      </tr>
+      <tr>
+        <td>typos</td>
+        <td>
+          The <code>spell</code> step, reading your typos config
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>pre-commit run --all-files</code>
+        </td>
+        <td>
+          The same pipeline, once the hooks run <code>rasp</code> commands. See{" "}
+          <a href="/docs/maintaining-config/#remove-replaced">
+            removing replaced configs
+          </a>
+          .
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    rasp does not replace type checking, tests or builds. Keep <code>tsc</code>,
+    mypy, your test runner and your build in their own jobs, or define them as{" "}
+    <code>run</code> tasks with <code>inputs</code> so <code>rasp run</code>{" "}
+    skips them when nothing they read has changed. See{" "}
+    <a href="/docs/pipelines/">Pipelines</a>.
+  </p>
+  <h3>What to cache</h3>
+  <p>
+    The rasp action restores and saves <code>.rasp/cache</code>, the task cache,
+    on its own. Its key holds the runner OS, the pipeline, the rasp version and
+    the commit. It falls back to an earlier cache for the same OS, pipeline and
+    version, then for the same OS and pipeline. Formatters and linters that rasp
+    downloads, such as ShellCheck or hadolint, are fetched once per runner. To
+    skip that download too, restore <code>RASP_TOOLS_DIR</code> from your CI
+    cache.
+  </p>
+  <h3>Pull requests, hooks and annotations</h3>
+  <ul>
+    <li>
+      Check only what a pull request touches with{" "}
+      <code>--changed origin/main</code>, or <code>--affected</code> in a
+      monorepo, as described in{" "}
+      <a href="#check-only-what-a-pull-request-changes">
+        check only what a pull request changes
+      </a>
+      .
+    </li>
+    <li>
+      <code>--staged</code> belongs in the pre-commit hook, not in CI: it checks
+      what you are about to commit.
+    </li>
+    <li>
+      Inside GitHub Actions, findings become annotations on the pull request
+      with no flag, as shown in{" "}
+      <a href="#what-the-job-shows">what the job shows</a>. Upload SARIF to code
+      scanning with the recipe below.
+    </li>
+  </ul>
+  <p>
+    For how long each step takes on real repositories, see the measured timings
+    on the <a href="/docs/performance/#measurements">Performance</a> page. On
+    fastapi (3,303 files), for example, a first <code>rasp check</code> took 157
+    ms and <code>rasp spell</code> 367 ms.
+  </p>
 
   <h2>Recipes</h2>
   <p>
