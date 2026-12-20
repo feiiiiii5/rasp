@@ -189,7 +189,7 @@ fn find_manifest(start: &Path, root: &Path, package: &str) -> Option<Json> {
             .join("node_modules")
             .join(package)
             .join("package.json");
-        if let Ok(text) = std::fs::read_to_string(&path) {
+        if let Ok(text) = crate::engine::read_text(&path) {
             return serde_json::from_str(&text).ok();
         }
         if current == root {
@@ -403,7 +403,7 @@ impl Graph<'_> {
                 .unwrap_or("")
                 .trim_start_matches('/');
             if sub.is_empty() {
-                let manifest = std::fs::read_to_string(dir.join("package.json"))
+                let manifest = crate::engine::read_text(dir.join("package.json"))
                     .ok()
                     .and_then(|t| serde_json::from_str::<Json>(&t).ok())
                     .unwrap_or(Json::Null);
@@ -685,7 +685,7 @@ fn discover_workspaces(root: &Path, config: &KnipConfig) -> Vec<Ws> {
         .into_iter()
         .map(|(rel, dir)| {
             let manifest_text =
-                std::fs::read_to_string(dir.join("package.json")).unwrap_or_default();
+                crate::engine::read_text(dir.join("package.json")).unwrap_or_default();
             let manifest: Json = serde_json::from_str(&manifest_text).unwrap_or(Json::Null);
             let deps = names(manifest.get("dependencies"));
             let dev = names(manifest.get("devDependencies"));
@@ -932,7 +932,7 @@ fn workflow_scripts(root: &Path) -> Vec<String> {
         if !path.extension().is_some_and(|e| e == "yml" || e == "yaml") {
             continue;
         }
-        let Ok(text) = std::fs::read_to_string(&path) else {
+        let Ok(text) = crate::engine::read_text(&path) else {
             continue;
         };
         let Ok(value) = serde_yaml_ng::from_str::<serde_yaml_ng::Value>(&text) else {
@@ -978,7 +978,7 @@ fn hook_scripts(root: &Path) -> Vec<String> {
         ".lefthook.yml",
         "lefthook-local.yml",
     ] {
-        if let Ok(text) = std::fs::read_to_string(root.join(name))
+        if let Ok(text) = crate::engine::read_text(root.join(name))
             && let Ok(value) = serde_yaml_ng::from_str::<serde_yaml_ng::Value>(&text)
         {
             yaml_runs(&value, &mut out);
@@ -1010,7 +1010,7 @@ fn tsconfig_refs(dir: &Path) -> Vec<String> {
         {
             continue;
         }
-        let Ok(text) = std::fs::read_to_string(entry.path()) else {
+        let Ok(text) = crate::engine::read_text(entry.path()) else {
             continue;
         };
         let Ok(value) = json5::from_str::<Json>(&text) else {

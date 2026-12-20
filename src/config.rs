@@ -287,7 +287,7 @@ struct Layers {
 
 fn layers(start: &Path, explicit: Option<&Path>) -> Result<Layers> {
     if let Some(path) = explicit {
-        let text = std::fs::read_to_string(path)
+        let text = crate::engine::read_text(path)
             .with_context(|| format!("cannot read {}", path.display()))?;
         let root = match path.parent() {
             Some(dir) if dir.as_os_str().is_empty() => PathBuf::from("."),
@@ -309,7 +309,7 @@ fn layers(start: &Path, explicit: Option<&Path>) -> Result<Layers> {
             .map(|name| current.join(name))
             .find(|candidate| candidate.is_file())
         {
-            let text = std::fs::read_to_string(&candidate)
+            let text = crate::engine::read_text(&candidate)
                 .with_context(|| format!("cannot read {}", candidate.display()))?;
             let parsed = table(&text, &candidate);
             let stop = parsed

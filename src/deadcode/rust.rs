@@ -22,7 +22,7 @@ fn manifest_root(start: &Path) -> Option<PathBuf> {
     while let Some(current) = dir {
         let manifest = current.join("Cargo.toml");
         if manifest.is_file() {
-            let text = std::fs::read_to_string(&manifest).unwrap_or_default();
+            let text = crate::engine::read_text(&manifest).unwrap_or_default();
             if text.contains("[workspace]") {
                 return Some(current.to_path_buf());
             }
@@ -37,7 +37,7 @@ fn manifest_root(start: &Path) -> Option<PathBuf> {
 
 fn members(root: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
-    let Ok(text) = std::fs::read_to_string(root.join("Cargo.toml")) else {
+    let Ok(text) = crate::engine::read_text(root.join("Cargo.toml")) else {
         return out;
     };
     let Ok(doc) = text.parse::<toml::Table>() else {
@@ -215,13 +215,13 @@ pub(crate) fn analyze(start: &Path, cwd: &Path) -> Result<Vec<Finding>> {
     let Some(root) = manifest_root(start) else {
         return Ok(Vec::new());
     };
-    let root_text = std::fs::read_to_string(root.join("Cargo.toml")).unwrap_or_default();
+    let root_text = crate::engine::read_text(root.join("Cargo.toml")).unwrap_or_default();
     let workspace_ignored = ignored(&root_text);
     let packages = members(&root);
     let mut findings = Vec::new();
     for dir in &packages {
         let manifest = dir.join("Cargo.toml");
-        let text = std::fs::read_to_string(&manifest)
+        let text = crate::engine::read_text(&manifest)
             .with_context(|| format!("cannot read {}", manifest.display()))?;
         let deps = dependencies(&text);
         if deps.is_empty() {
@@ -297,7 +297,7 @@ pub(crate) fn fix(findings: &[Finding], cwd: &Path) -> Result<usize> {
     let mut removed = 0;
     for (file, list) in by_file {
         let path = cwd.join(file);
-        let text = std::fs::read_to_string(&path)?;
+        let text = crate::engine::read_text(&path)?;
         let mut doc: toml_edit::DocumentMut = text.parse()?;
         for finding in list {
             let section = finding

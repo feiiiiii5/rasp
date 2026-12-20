@@ -942,7 +942,7 @@ struct VultureConfig {
 }
 
 fn vulture_config(root: &Path) -> VultureConfig {
-    let Ok(text) = std::fs::read_to_string(root.join("pyproject.toml")) else {
+    let Ok(text) = crate::engine::read_text(root.join("pyproject.toml")) else {
         return VultureConfig::default();
     };
     let Ok(doc) = text.parse::<toml::Table>() else {

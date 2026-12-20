@@ -746,7 +746,7 @@ fn check_file(
             }
         }
     }
-    let text = match std::fs::read_to_string(path) {
+    let text = match crate::engine::read_text(path) {
         Ok(text) => text,
         Err(error) => {
             if !assigned.is_empty() || explicit {

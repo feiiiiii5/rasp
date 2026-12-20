@@ -218,7 +218,7 @@ impl Modules {
         if self.stack.len() >= MAX_MODULES {
             bail!("config imports are nested too deeply to read statically");
         }
-        let text = std::fs::read_to_string(path)
+        let text = crate::engine::read_text(path)
             .with_context(|| format!("cannot read {}", path.display()))?;
         let ext = path
             .extension()

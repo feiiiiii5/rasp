@@ -604,7 +604,7 @@ pub(super) fn prettier_value(path: &Path) -> Result<Option<Value>> {
         .and_then(|n| n.to_str())
         .unwrap_or_default();
     let value = if name == "package.json" || name == "package.yaml" {
-        let text = std::fs::read_to_string(path)?;
+        let text = crate::engine::read_text(path)?;
         let package: Value = if name == "package.json" {
             serde_json::from_str(&text).with_context(|| format!("invalid {}", path.display()))?
         } else {
@@ -633,8 +633,8 @@ fn read_value(path: &Path) -> Result<Value> {
     if matches!(ext, "js" | "cjs" | "mjs" | "ts" | "cts" | "mts") {
         return script_value(path).with_context(|| format!("invalid config {}", path.display()));
     }
-    let text =
-        std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
+    let text = crate::engine::read_text(path)
+        .with_context(|| format!("cannot read {}", path.display()))?;
     let parsed = match ext {
         "json" => serde_json::from_str(&text).map_err(anyhow::Error::from),
         "json5" | "jsonc" => json5::from_str(&text).map_err(anyhow::Error::from),
@@ -698,7 +698,7 @@ fn shared_config(dir: &Path, name: &str) -> Result<PathBuf> {
         }
         if package.is_dir() {
             let manifest = package.join("package.json");
-            if let Ok(text) = std::fs::read_to_string(&manifest)
+            if let Ok(text) = crate::engine::read_text(&manifest)
                 && let Ok(json) = serde_json::from_str::<Value>(&text)
             {
                 let entry = json
@@ -783,8 +783,8 @@ fn read_biome(path: &Path, seen: &mut Vec<PathBuf>) -> Result<Value> {
         bail!("biome config {} extends itself", path.display());
     }
     seen.push(path.to_path_buf());
-    let text =
-        std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
+    let text = crate::engine::read_text(path)
+        .with_context(|| format!("cannot read {}", path.display()))?;
     let mut value: Value =
         json5::from_str(&text).with_context(|| format!("invalid {}", path.display()))?;
     let dir = path.parent().unwrap_or(path);

@@ -460,6 +460,14 @@ pub(crate) fn select_files(request: &Request<'_>) -> Result<Vec<PathBuf>> {
     Ok(files)
 }
 
+pub(crate) fn read_text(path: impl AsRef<Path>) -> std::io::Result<String> {
+    let mut text = std::fs::read_to_string(path)?;
+    if text.starts_with('\u{feff}') {
+        text.replace_range(..'\u{feff}'.len_utf8(), "");
+    }
+    Ok(text)
+}
+
 pub(crate) fn read_source(path: &Path, rel: &str) -> Option<String> {
     if skip_by_name(rel) {
         return None;

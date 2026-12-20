@@ -105,7 +105,7 @@ impl Plan {
                 }
             }
             for (path, removals) in by_file {
-                let source = std::fs::read_to_string(path)
+                let source = crate::engine::read_text(path)
                     .with_context(|| format!("cannot read {}", path.display()))?;
                 let mut value: serde_json::Value = serde_json::from_str(&source)?;
                 for (section, name) in removals {

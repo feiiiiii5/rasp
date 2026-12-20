@@ -107,14 +107,14 @@ fn monorepo_markers(root: &Path) -> Vec<String> {
         .filter(|name| root.join(name).is_file())
         .map(|name| (*name).to_owned())
         .collect();
-    if std::fs::read_to_string(root.join("package.json"))
+    if engine::read_text(root.join("package.json"))
         .ok()
         .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
         .is_some_and(|value| value.get("workspaces").is_some())
     {
         found.push("package.json workspaces".to_owned());
     }
-    if std::fs::read_to_string(root.join("Cargo.toml"))
+    if engine::read_text(root.join("Cargo.toml"))
         .ok()
         .and_then(|text| text.parse::<toml::Table>().ok())
         .is_some_and(|table| table.contains_key("workspace"))

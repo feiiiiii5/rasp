@@ -83,7 +83,7 @@ fn declared(root: &Path, cwd: &Path) -> (Declared, DeptryConfig) {
         ..DeptryConfig::default()
     };
     let path = root.join("pyproject.toml");
-    let text = std::fs::read_to_string(&path).unwrap_or_default();
+    let text = crate::engine::read_text(&path).unwrap_or_default();
     let doc = text.parse::<toml::Table>().unwrap_or_default();
     out.file = path
         .strip_prefix(cwd)
@@ -173,7 +173,7 @@ fn declared(root: &Path, cwd: &Path) -> (Declared, DeptryConfig) {
             ("requirements_dev.txt", true),
         ] {
             let path = root.join(name);
-            let Ok(reqs) = std::fs::read_to_string(&path) else {
+            let Ok(reqs) = crate::engine::read_text(&path) else {
                 continue;
             };
             if out.file.ends_with("pyproject.toml") && text.is_empty() {

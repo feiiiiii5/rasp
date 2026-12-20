@@ -414,7 +414,7 @@ fn make_executable(_path: &Path) -> Result<()> {
 }
 
 fn read_text(path: &Path) -> Result<String> {
-    match std::fs::read_to_string(path) {
+    match crate::engine::read_text(path) {
         Ok(text) => Ok(text),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
         Err(error) => Err(error).with_context(|| format!("cannot read {}", path.display())),

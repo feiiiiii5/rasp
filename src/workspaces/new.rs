@@ -158,7 +158,7 @@ fn scaffold_ts(root: &Path, dir: &str, name: &str, created: &mut Vec<String>) ->
 }
 
 fn scaffold_rust(root: &Path, dir: &str, name: &str, created: &mut Vec<String>) -> Result<()> {
-    let workspace_package = std::fs::read_to_string(root.join("Cargo.toml"))
+    let workspace_package = crate::engine::read_text(root.join("Cargo.toml"))
         .ok()
         .and_then(|text| text.parse::<toml::Table>().ok())
         .and_then(|t| {
@@ -194,7 +194,7 @@ fn scaffold_rust(root: &Path, dir: &str, name: &str, created: &mut Vec<String>) 
 }
 
 fn scaffold_py(root: &Path, dir: &str, name: &str, created: &mut Vec<String>) -> Result<()> {
-    let requires = std::fs::read_to_string(root.join("pyproject.toml"))
+    let requires = crate::engine::read_text(root.join("pyproject.toml"))
         .ok()
         .and_then(|text| text.parse::<toml::Table>().ok())
         .and_then(|t| {
@@ -236,7 +236,7 @@ fn registration(root: &Path, kind: Kind, dir: &str) -> Result<Registration> {
         Kind::Go | Kind::Nx => bail!("cannot register packages in {}", kind.label()),
     };
     let path = root.join(file);
-    let current = std::fs::read_to_string(&path)?;
+    let current = crate::engine::read_text(&path)?;
     let text = match kind {
         Kind::Pnpm => pnpm_entry(&current, dir)?,
         Kind::Cargo => toml_entry(&path, &current, &["workspace", "members"], dir)?,

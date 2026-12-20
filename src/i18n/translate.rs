@@ -231,7 +231,7 @@ pub(crate) fn glossary(config: &I18nConfig, root: &Path) -> Result<BTreeMap<Stri
     let mut terms = config.translate.glossary.clone();
     if let Some(file) = &config.translate.glossary_file {
         let path = root.join(file);
-        let text = std::fs::read_to_string(&path)
+        let text = crate::engine::read_text(&path)
             .with_context(|| format!("cannot read glossary {}", path.display()))?;
         if Path::new(file)
             .extension()

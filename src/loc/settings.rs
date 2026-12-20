@@ -74,8 +74,8 @@ struct TokeiConfig {
 
 fn read_tokei(dir: Option<PathBuf>) -> TokeiConfig {
     dir.and_then(|base| {
-        std::fs::read_to_string(base.join("tokei.toml"))
-            .or_else(|_| std::fs::read_to_string(base.join(".tokeirc")))
+        crate::engine::read_text(base.join("tokei.toml"))
+            .or_else(|_| crate::engine::read_text(base.join(".tokeirc")))
             .ok()
     })
     .and_then(|text| toml::from_str(&text).ok())

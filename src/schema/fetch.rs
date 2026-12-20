@@ -167,11 +167,11 @@ impl Fetcher {
                 .ok()
                 .and_then(|u| u.to_file_path().ok())
                 .unwrap_or_else(|| PathBuf::from(path));
-            return std::fs::read_to_string(&path)
+            return crate::engine::read_text(&path)
                 .with_context(|| format!("cannot read {}", path.display()));
         }
         if !is_remote(location) {
-            return std::fs::read_to_string(location)
+            return crate::engine::read_text(location)
                 .with_context(|| format!("cannot read {location}"));
         }
         let cached = self.cached_path(location);

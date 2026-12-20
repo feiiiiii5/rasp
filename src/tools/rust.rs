@@ -46,7 +46,7 @@ fn edition(path: &Path) -> Option<String> {
         .map(|dir| dir.join("Cargo.toml"))
         .filter(|manifest| manifest.is_file())
     {
-        let text = std::fs::read_to_string(&manifest).ok()?;
+        let text = crate::engine::read_text(&manifest).ok()?;
         let value: toml::Table = toml::from_str(&text).ok()?;
         let table = if inherited {
             value.get("workspace").and_then(|w| w.get("package"))

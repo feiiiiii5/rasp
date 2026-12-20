@@ -37,8 +37,8 @@ pub(crate) fn flatten(
 }
 
 pub(crate) fn read_json(path: &Path) -> Result<(Value, String)> {
-    let text =
-        std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
+    let text = crate::engine::read_text(path)
+        .with_context(|| format!("cannot read {}", path.display()))?;
     let value: Value = serde_json::from_str(&text)
         .with_context(|| format!("{} is not valid JSON", path.display()))?;
     if !value.is_object() {
