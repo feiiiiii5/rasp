@@ -18,6 +18,102 @@ const ROOT_FILE: &str = "root";
 const SHARDS: usize = 256;
 const PERSIST_ATTEMPTS: usize = 5;
 const PERSIST_PAUSE: Duration = Duration::from_millis(5);
+const DEFAULT_MAX_BYTES: u64 = 1 << 30;
+const CAP_EVERY: Duration = Duration::from_hours(1);
+const CAP_FILE: &str = ".capped";
+const USED_FILE: &str = "used";
+const USE_STAMP_EVERY: Duration = Duration::from_secs(60);
+pub(crate) const MAX_SIZE_ENV: &str = "RASP_CACHE_MAX_SIZE";
+
+pub(crate) fn max_bytes() -> Result<Option<u64>> {
+    let Some(value) = std::env::var_os(MAX_SIZE_ENV).filter(|value| !value.is_empty()) else {
+        return Ok(Some(DEFAULT_MAX_BYTES));
+    };
+    let text = value.to_string_lossy();
+    if matches!(text.trim(), "0" | "off" | "none" | "unlimited") {
+        return Ok(None);
+    }
+    crate::audit::config::parse_size(&text)
+        .map(|bytes| Some(bytes.0))
+        .with_context(|| format!("{MAX_SIZE_ENV} is invalid"))
+}
+
+fn modified(path: &Path) -> Option<SystemTime> {
+    std::fs::metadata(path)
+        .and_then(|meta| meta.modified())
+        .ok()
+}
+
+fn older_than(path: &Path, age: Duration) -> bool {
+    modified(path)
+        .and_then(|time| time.elapsed().ok())
+        .is_none_or(|elapsed| elapsed >= age)
+}
+
+fn last_used(repo: &Path) -> SystemTime {
+    modified(&repo.join(USED_FILE))
+        .or_else(|| modified(&repo.join(ROOT_FILE)))
+        .unwrap_or(UNIX_EPOCH)
+}
+
+fn stamp_use(repo: &Path) {
+    let used = repo.join(USED_FILE);
+    if repo.is_dir() && older_than(&used, USE_STAMP_EVERY) {
+        drop(std::fs::write(used, b""));
+    }
+}
+
+pub(crate) fn enforce_cap(base: &Path, keep: &Path) {
+    let checked = base.join(CAP_FILE);
+    if !older_than(&checked, CAP_EVERY) {
+        return;
+    }
+    if std::fs::write(&checked, b"").is_err() {
+        return;
+    }
+    let Some(max) = max_bytes().unwrap_or(Some(DEFAULT_MAX_BYTES)) else {
+        return;
+    };
+    _ = trim(base, keep, max);
+}
+
+fn shard_bytes(repo: &Path) -> u64 {
+    repo_dirs(repo)
+        .iter()
+        .filter_map(|tool| std::fs::read_dir(tool).ok())
+        .flatten()
+        .filter_map(Result::ok)
+        .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "bin"))
+        .filter_map(|entry| entry.metadata().ok())
+        .map(|meta| meta.len())
+        .sum()
+}
+
+#[expect(
+    clippy::integer_division,
+    reason = "nine tenths of the cap, rounded down"
+)]
+fn trim(base: &Path, keep: &Path, max: u64) -> u64 {
+    let mut repos: Vec<(SystemTime, u64, PathBuf)> = repo_dirs(base)
+        .into_iter()
+        .map(|repo| (last_used(&repo), shard_bytes(&repo), repo))
+        .collect();
+    let mut total: u64 = repos.iter().map(|(_, size, _)| size).sum();
+    if total <= max {
+        return total;
+    }
+    let goal = max / 10 * 9;
+    repos.sort();
+    for (_, size, repo) in repos {
+        if total <= goal {
+            break;
+        }
+        if repo != keep && std::fs::remove_dir_all(&repo).is_ok() {
+            total = total.saturating_sub(size);
+        }
+    }
+    total
+}
 
 pub(crate) fn disabled() -> bool {
     std::env::var_os("RASP_NO_CACHE").is_some_and(|value| !value.is_empty() && value != "0")
@@ -503,6 +599,12 @@ impl ResultCache {
             write_atomic(dir, &shard_file(dir, index), &bytes)?;
             shard.dirty = false;
         }
+        if let Some(repo) = dir.parent() {
+            stamp_use(repo);
+            if prepared && let Some(base) = repo.parent() {
+                enforce_cap(base, repo);
+            }
+        }
         Ok(())
     }
 
@@ -697,6 +799,7 @@ pub(crate) struct Stats {
     pub(crate) cargo_builds: usize,
     pub(crate) cargo_bytes: u64,
     pub(crate) ruff_bytes: u64,
+    pub(crate) every_repo_bytes: u64,
 }
 
 fn repo_dirs(base: &Path) -> Vec<PathBuf> {
@@ -766,6 +869,7 @@ pub(crate) fn stats(root: &Path, all: bool) -> Stats {
         return stats;
     };
     let every = repo_dirs(&base);
+    stats.every_repo_bytes = every.iter().map(|repo| shard_bytes(repo)).sum();
     let repos = if all {
         every
     } else {
@@ -878,6 +982,9 @@ pub(crate) fn clean(root: &Path, all: bool) -> Result<Cleaned> {
         std::fs::remove_dir_all(&target)
             .with_context(|| format!("cannot remove {}", target.display()))?;
         cleaned.removed = Some(target);
+    }
+    if repo_dirs(&base).is_empty() {
+        drop(std::fs::remove_file(base.join(CAP_FILE)));
     }
     drop(std::fs::remove_dir(&base));
     if let Some(configured) = configured_dir(root) {

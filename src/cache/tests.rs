@@ -373,3 +373,77 @@ fn the_old_single_file_store_is_removed_on_save() {
     assert!(!repo.join("check.bin").exists(), "old store removed");
     assert!(repo.join("check").is_dir(), "shards written");
 }
+
+fn project_cache(base: &Path, name: &str, bytes: usize, used_secs_ago: u64) -> std::path::PathBuf {
+    let repo = base.join(name);
+    std::fs::create_dir_all(repo.join("check")).unwrap();
+    std::fs::write(repo.join("check").join("00.bin"), vec![0; bytes]).unwrap();
+    let used = repo.join(super::USED_FILE);
+    std::fs::write(&used, b"").unwrap();
+    std::fs::File::options()
+        .write(true)
+        .open(&used)
+        .unwrap()
+        .set_modified(SystemTime::now() - Duration::from_secs(used_secs_ago))
+        .unwrap();
+    repo
+}
+
+#[test]
+fn the_cap_removes_projects_used_least_recently_first() {
+    let dir = tempfile::tempdir().unwrap();
+    let base = dir.path();
+    let old = project_cache(base, "old", 100, 300);
+    let middle = project_cache(base, "middle", 100, 200);
+    let new = project_cache(base, "new", 100, 100);
+    assert_eq!(
+        super::trim(base, &new, 400),
+        300,
+        "under the cap nothing goes"
+    );
+    assert!(old.exists() && middle.exists() && new.exists());
+    assert_eq!(
+        super::trim(base, &new, 250),
+        200,
+        "down to nine tenths of the cap"
+    );
+    assert!(!old.exists(), "least recently used goes first");
+    assert!(middle.exists() && new.exists());
+}
+
+#[test]
+fn the_cap_never_removes_the_project_being_saved() {
+    let dir = tempfile::tempdir().unwrap();
+    let base = dir.path();
+    let current = project_cache(base, "current", 100, 300);
+    let other = project_cache(base, "other", 100, 100);
+    assert_eq!(super::trim(base, &current, 150), 100);
+    assert!(current.exists(), "kept though it is the oldest");
+    assert!(!other.exists());
+}
+
+#[test]
+fn a_save_that_writes_checks_the_cap_at_most_once_an_hour() {
+    let dir = tempfile::tempdir().unwrap();
+    let base = dir.path().join("results");
+    let file = dir.path().join("a.txt");
+    std::fs::write(&file, "one").unwrap();
+    age(&file);
+    let cache = ResultCache::at(base.join("repo").join("check"), 1);
+    let mut calls = 0;
+    drop(compute(&cache, &file, &mut calls));
+    cache.save().unwrap();
+    let checked = base.join(super::CAP_FILE);
+    assert!(checked.exists(), "the first save checks");
+    assert!(
+        base.join("repo").join(super::USED_FILE).exists(),
+        "use is stamped"
+    );
+    let stamp = std::fs::metadata(&checked).unwrap().modified().unwrap();
+    super::enforce_cap(&base, &base.join("repo"));
+    assert_eq!(
+        std::fs::metadata(&checked).unwrap().modified().unwrap(),
+        stamp,
+        "not again within the hour"
+    );
+}

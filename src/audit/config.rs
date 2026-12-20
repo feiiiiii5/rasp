@@ -61,7 +61,7 @@ impl JsonSchema for Bytes {
                 { "type": "integer", "minimum": 0 },
                 {
                     "type": "string",
-                    "pattern": r"^\s*([0-9]+\.?[0-9]*|\.[0-9]+)\s*([bB]|[kKmM]([iI]?[bB])?)?\s*$"
+                    "pattern": r"^\s*([0-9]+\.?[0-9]*|\.[0-9]+)\s*([bB]|[kKmMgG]([iI]?[bB])?)?\s*$"
                 }
             ]
         })
@@ -81,7 +81,8 @@ pub(crate) fn parse_size(text: &str) -> Result<Bytes> {
         "" | "b" => 1.0,
         "kb" | "kib" | "k" => 1024.0,
         "mb" | "mib" | "m" => 1024.0 * 1024.0,
-        other => bail!("unknown size unit `{other}` in `{text}`; use B, KB or MB"),
+        "gb" | "gib" | "g" => 1024.0 * 1024.0 * 1024.0,
+        other => bail!("unknown size unit `{other}` in `{text}`; use B, KB, MB or GB"),
     };
     #[expect(
         clippy::cast_possible_truncation,
@@ -386,6 +387,7 @@ mod tests {
         assert_eq!(parse_size("300").unwrap(), Bytes(300), "plain");
         assert_eq!(parse_size("150 KB").unwrap(), Bytes(150 * 1024), "kb");
         assert_eq!(parse_size("1.5MB").unwrap(), Bytes(1_572_864), "mb");
+        assert_eq!(parse_size("1gb").unwrap(), Bytes(1 << 30), "gb");
         assert!(parse_size("3 parsecs").is_err(), "unit");
     }
 

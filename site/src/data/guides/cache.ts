@@ -33,7 +33,7 @@ const guide: CommandGuide = {
               [
                 "Pruned",
                 "Never; clean it yourself",
-                "Results unused for 30 days are dropped when the tool next saves",
+                "Results unused for 30 days are dropped when the tool next saves, and once an hour the projects used least recently are removed while all of them together take more than 1 GiB",
               ],
               ["Turned off by", "`rasp run --no-cache`", "`RASP_NO_CACHE=1`"],
             ],
@@ -117,6 +117,10 @@ const guide: CommandGuide = {
             [
               "`RASP_NO_CACHE`",
               "Any value other than empty or `0` turns the per-file result cache off for that command.",
+            ],
+            [
+              "`RASP_CACHE_MAX_SIZE`",
+              "The most space the result cache of all projects together may take, such as `500 MB` or `2 GB`; the default is `1 GB`. At most once an hour, a save that wrote results checks the total and removes whole projects, least recently used first, until they fit in nine tenths of it. The project being linted is never removed. `0`, `off`, `none` or `unlimited` turn the limit off. `rasp cache stats` prints the limit and how much all projects use.",
             ],
           ],
         },

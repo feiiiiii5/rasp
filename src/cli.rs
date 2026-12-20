@@ -390,6 +390,7 @@ fn cache_clean(all: bool) -> Result<ExitCode> {
 
 fn cache_stats(all: bool, json: bool) -> Result<ExitCode> {
     let root = project_root()?;
+    let limit = crate::cache::max_bytes()?;
     let stats = crate::cache::stats(&root, all);
     let mut out = std::io::stdout().lock();
     let dir = crate::cache::base_dir(&root).map(|base| {
@@ -420,6 +421,7 @@ fn cache_stats(all: bool, json: bool) -> Result<ExitCode> {
                 "tools": tools,
                 "cargo_builds": { "count": stats.cargo_builds, "bytes": stats.cargo_bytes },
                 "ruff_bytes": stats.ruff_bytes,
+                "limit": { "bytes": limit, "used": stats.every_repo_bytes },
                 "stale_repos": stats.stale,
             }),
         )?;
@@ -441,6 +443,20 @@ fn cache_stats(all: bool, json: bool) -> Result<ExitCode> {
         stats.entries,
         human_bytes(stats.bytes)
     )?;
+    match limit {
+        Some(bytes) => writeln!(
+            out,
+            "limit     {}, all projects use {}; set {} to change it",
+            human_bytes(bytes),
+            human_bytes(stats.every_repo_bytes),
+            crate::cache::MAX_SIZE_ENV
+        )?,
+        None => writeln!(
+            out,
+            "limit     none, all projects use {}",
+            human_bytes(stats.every_repo_bytes)
+        )?,
+    }
     if stats.cargo_builds > 0 {
         writeln!(
             out,
