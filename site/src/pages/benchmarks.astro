@@ -61,7 +61,9 @@ const reasons: Record<string, (row: Comparison) => string> = {
   "ruff-check": (row) =>
     `rasp runs ruff ${environment.versions.ruff} itself, so on the same files it adds a fixed cost of about ${ms(row.medianExtraSeconds)} at the median.`,
   oxlint: (row) =>
-    `rasp runs oxlint's rules itself, but over the whole repository it also lints every other language it supports, which oxlint does not: a median ${ms(row.medianExtraSeconds)} more.`,
+    row.scope
+      ? `rasp runs oxlint's rules itself; ${row.scope} it takes a median ${ms(Math.abs(row.medianExtraSeconds))} ${row.medianExtraSeconds >= 0 ? "more" : "less"}.`
+      : `rasp runs oxlint's rules itself, but over the whole repository it also lints every other language it supports, which oxlint does not: a median ${ms(row.medianExtraSeconds)} more.`,
   ripgrep: (row) =>
     `rasp grep searches with ripgrep's own crates; the gap of a median ${ms(row.medianExtraSeconds)} is startup: rasp starts in ${ms(startup.rasp)}, ripgrep in ${ms(startup.rg)}. ${versionNote?.grep ?? ""}`,
   fd: (row) =>

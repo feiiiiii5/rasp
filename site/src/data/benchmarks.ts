@@ -58,7 +58,19 @@ const meta: Record<
   { id: string; tool: string; command: string; scope?: string }
 > = {
   "fmt:prettier": { id: "prettier", tool: "prettier", command: "rasp fmt" },
+  "fmt-prettier:prettier": {
+    id: "prettier",
+    tool: "prettier",
+    command: "rasp fmt",
+    scope: "on the files prettier checks",
+  },
   "lint:eslint": { id: "eslint", tool: "ESLint", command: "rasp lint" },
+  "lint-eslint:eslint": {
+    id: "eslint",
+    tool: "ESLint",
+    command: "rasp lint",
+    scope: "on the files ESLint lints",
+  },
   "fmt-python:black": {
     id: "black",
     tool: "Black",
@@ -72,6 +84,12 @@ const meta: Record<
     scope: pythonScope,
   },
   "fmt:biome": { id: "biome", tool: "Biome", command: "rasp fmt" },
+  "fmt-biome:biome": {
+    id: "biome",
+    tool: "Biome",
+    command: "rasp fmt",
+    scope: "on the files Biome formats",
+  },
   "fmt-python:ruff format": {
     id: "ruff-format",
     tool: "ruff format",
@@ -85,6 +103,12 @@ const meta: Record<
     scope: pythonScope,
   },
   "lint:oxlint": { id: "oxlint", tool: "oxlint", command: "rasp lint" },
+  "lint-oxlint:oxlint": {
+    id: "oxlint",
+    tool: "oxlint",
+    command: "rasp lint",
+    scope: "on the files oxlint lints",
+  },
   "grep:rg": { id: "ripgrep", tool: "ripgrep", command: "rasp grep" },
   "files:fd": { id: "fd", tool: "fd", command: "rasp files" },
   "spell:typos": { id: "typos", tool: "typos", command: "rasp spell" },
@@ -92,6 +116,10 @@ const meta: Record<
 };
 
 const scoped: Record<string, string> = {
+  "fmt:prettier": "fmt-prettier",
+  "fmt:biome": "fmt-biome",
+  "lint:eslint": "lint-eslint",
+  "lint:oxlint": "lint-oxlint",
   "fmt:ruff format": "fmt-python",
   "fmt:black": "fmt-python",
   "lint:ruff check": "lint-python",
@@ -255,14 +283,20 @@ export const table = repos
       const other = repo.commands[task]?.[tool]?.median_s;
       return rasp && other ? other / rasp : null;
     };
+    const pick = (task: string, tool: string) => {
+      const scope = scoped[`${task}:${tool}`];
+      return scope && scope in repo.commands
+        ? ratio(scope, tool)
+        : ratio(task, tool);
+    };
     return {
       name: repo.name,
       url: repo.url,
       category: repo.category,
       codeLines: repo.code_lines,
       check: repo.commands.check?.rasp?.median_s ?? null,
-      prettier: ratio("fmt", "prettier"),
-      eslint: ratio("lint", "eslint"),
+      prettier: pick("fmt", "prettier"),
+      eslint: pick("lint", "eslint"),
       black: ratio("fmt-python", "black"),
       flake8: ratio("lint-python", "flake8"),
       ci:
