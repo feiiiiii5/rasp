@@ -629,7 +629,7 @@ fn relay(mode: Mode, user_args: &[OsString]) -> Result<u8> {
         Mode::Check => "lint",
         Mode::Format => "fmt",
     };
-    let output = std::process::Command::new(std::env::current_exe()?)
+    let output = crate::child::rasp()?
         .arg(command)
         .args(user_args)
         .env(CHILD, "1")
@@ -721,7 +721,7 @@ pub(crate) fn explain(rule: &str, rest: &[OsString]) -> Result<ExitCode> {
         .any(|pair| matches!(pair, [flag, value] if flag == "--output-format" && value == "json"))
         || rest.iter().any(|arg| arg == "--output-format=json");
     if json && std::env::var_os(CHILD).is_none() {
-        let output = std::process::Command::new(std::env::current_exe()?)
+        let output = crate::child::rasp()?
             .args(["lint", "--explain", rule])
             .args(rest)
             .env(CHILD, "1")

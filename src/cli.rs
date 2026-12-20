@@ -961,7 +961,7 @@ fn as_json(raw: &[OsString]) -> Vec<OsString> {
 
 fn merged_lint(raw: &[OsString], setup: &Setup, python: bool, scripts: bool) -> Result<ExitCode> {
     let started = std::time::Instant::now();
-    let output = std::process::Command::new(std::env::current_exe()?)
+    let output = crate::child::rasp()?
         .arg("lint")
         .args(as_json(raw))
         .env(LINT_CHILD, "1")
@@ -1045,7 +1045,7 @@ fn lint_to_file(path: &Path, rest: Vec<OsString>) -> Result<ExitCode> {
     let child_args = without_format(&rest);
     let setup = setup(rest)?;
     let started = std::time::Instant::now();
-    let output = std::process::Command::new(std::env::current_exe()?)
+    let output = crate::child::rasp()?
         .arg("lint")
         .args(&child_args)
         .env(LINT_JSON, "1")

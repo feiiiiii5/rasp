@@ -2,7 +2,7 @@ use std::borrow::Cow;
 use std::ffi::OsString;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode, Stdio};
+use std::process::{ExitCode, Stdio};
 use std::sync::LazyLock;
 
 use regex::{Captures, Regex};
@@ -97,7 +97,7 @@ pub(crate) fn relay(command: &str, args: &[OsString]) -> anyhow::Result<Option<E
     {
         return Ok(None);
     }
-    let mut child = Command::new(std::env::current_exe()?);
+    let mut child = crate::child::rasp()?;
     _ = child
         .arg(command)
         .args(args)

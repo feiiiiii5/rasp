@@ -85,7 +85,7 @@ pub(crate) fn run_captured(
         args.insert(0, "concise".into());
         args.insert(0, "--output-format".into());
     }
-    let mut command = std::process::Command::new(std::env::current_exe()?);
+    let mut command = crate::child::rasp()?;
     _ = command
         .arg("fmt")
         .args(&args)

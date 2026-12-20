@@ -155,7 +155,7 @@ spell = ["dep:typos", "dep:typos-cli", "dep:content_inspector", "dep:encoding_rs
 sql = ["dep:sqruff-lib", "dep:log"]
 
 [target.'cfg(unix)'.dependencies]
-nix = { version = "0.31", default-features = false, features = ["user", "hostname", "signal"] }
+nix = { version = "0.31", default-features = false, features = ["user", "hostname", "signal", "process"] }
 
 [target.'cfg(windows)'.dependencies]
 winapi-util = "0.1"

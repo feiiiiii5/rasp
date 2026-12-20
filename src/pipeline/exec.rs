@@ -86,8 +86,7 @@ fn base_env(command: &mut Command, node: &Node, ctx: &Context<'_>) {
 }
 
 fn rasp(node: &Node, ctx: &Context<'_>) -> Result<Command> {
-    let exe = std::env::current_exe().context("cannot locate the rasp binary")?;
-    let mut command = Command::new(exe);
+    let mut command = crate::child::rasp().context("cannot locate the rasp binary")?;
     base_env(&mut command, node, ctx);
     _ = command
         .env("NO_COLOR", "1")
