@@ -13,6 +13,28 @@ mod logger;
 mod search;
 
 static RASP_VERSION: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
+static TALLY: std::sync::OnceLock<Tally> = std::sync::OnceLock::new();
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tally {
+    Matches { matches: u64, files: u64 },
+    Files(u64),
+}
+
+pub fn tally() -> Option<Tally> {
+    TALLY.get().copied()
+}
+
+fn record(tally: Tally) {
+    let _ = TALLY.set(tally);
+}
+
+fn record_stats(stats: &grep::printer::Stats) {
+    record(Tally::Matches {
+        matches: stats.matches(),
+        files: stats.searches_with_match(),
+    });
+}
 
 pub(crate) fn rasp_version() -> &'static str {
     RASP_VERSION
@@ -21,9 +43,9 @@ pub(crate) fn rasp_version() -> &'static str {
         .unwrap_or(env!("CARGO_PKG_VERSION"))
 }
 
-pub fn main(args: Vec<std::ffi::OsString>, rasp_version: &'static str) -> ExitCode {
+pub fn main(args: Vec<std::ffi::OsString>, rasp_version: &'static str, tally: bool) -> ExitCode {
     let _ = RASP_VERSION.set(rasp_version);
-    match run(flags::parse(args)) {
+    match run(flags::parse(args), tally) {
         Ok(code) => code,
         Err(err) => {
             for cause in err.chain() {
@@ -39,14 +61,24 @@ pub fn main(args: Vec<std::ffi::OsString>, rasp_version: &'static str) -> ExitCo
     }
 }
 
-fn run(result: crate::flags::ParseResult<HiArgs>) -> anyhow::Result<ExitCode> {
+fn run(result: crate::flags::ParseResult<HiArgs>, tally: bool) -> anyhow::Result<ExitCode> {
     use crate::flags::{Mode, ParseResult};
 
-    let args = match result {
+    let mut args = match result {
         ParseResult::Err(err) => return Err(err),
         ParseResult::Special(mode) => return special(mode),
         ParseResult::Ok(args) => args,
     };
+    if tally
+        && !args.quiet()
+        && match args.mode() {
+            Mode::Files => true,
+            Mode::Search(mode) => !matches!(mode, SearchMode::Json),
+            Mode::Types | Mode::Generate(_) => false,
+        }
+    {
+        args.enable_tally();
+    }
     let matched = match args.mode() {
         Mode::Search(_) if !args.matches_possible() => false,
         Mode::Search(mode) if args.threads() == 1 => search(&args, mode)?,
@@ -76,7 +108,7 @@ fn search(args: &HiArgs, mode: SearchMode) -> anyhow::Result<bool> {
 
     let mut matched = false;
     let mut searched = false;
-    let mut stats = args.stats();
+    let mut stats = (args.stats().is_some() || args.tally()).then(grep::printer::Stats::new);
     let mut searcher = args.search_worker(
         args.matcher()?,
         args.searcher()?,
@@ -109,8 +141,13 @@ fn search(args: &HiArgs, mode: SearchMode) -> anyhow::Result<bool> {
         eprint_nothing_searched();
     }
     if let Some(ref stats) = stats {
-        let wtr = searcher.printer().get_mut();
-        let _ = print_stats(mode, stats, started_at, wtr);
+        if args.tally() {
+            record_stats(stats);
+        }
+        if args.stats().is_some() {
+            let wtr = searcher.printer().get_mut();
+            let _ = print_stats(mode, stats, started_at, wtr);
+        }
     }
     Ok(matched)
 }
@@ -121,7 +158,8 @@ fn search_parallel(args: &HiArgs, mode: SearchMode) -> anyhow::Result<bool> {
     let started_at = std::time::Instant::now();
     let haystack_builder = args.haystack_builder();
     let bufwtr = args.buffer_writer();
-    let stats = args.stats().map(std::sync::Mutex::new);
+    let stats = (args.stats().is_some() || args.tally())
+        .then(|| std::sync::Mutex::new(grep::printer::Stats::new()));
     let matched = AtomicBool::new(false);
     let searched = AtomicBool::new(false);
 
@@ -186,9 +224,14 @@ fn search_parallel(args: &HiArgs, mode: SearchMode) -> anyhow::Result<bool> {
     }
     if let Some(ref locked_stats) = stats {
         let stats = locked_stats.lock().unwrap();
-        let mut wtr = searcher.printer().get_mut();
-        let _ = print_stats(mode, &stats, started_at, &mut wtr);
-        let _ = bufwtr.print(wtr);
+        if args.tally() {
+            record_stats(&stats);
+        }
+        if args.stats().is_some() {
+            let mut wtr = searcher.printer().get_mut();
+            let _ = print_stats(mode, &stats, started_at, &mut wtr);
+            let _ = bufwtr.print(wtr);
+        }
     }
     Ok(matched.load(Ordering::SeqCst))
 }
@@ -202,6 +245,7 @@ fn files(args: &HiArgs) -> anyhow::Result<bool> {
     let haystacks = args.sort(unsorted);
 
     let mut matched = false;
+    let mut listed = 0;
     let mut path_printer = args.path_printer_builder().build(args.stdout());
     for haystack in haystacks {
         matched = true;
@@ -215,6 +259,10 @@ fn files(args: &HiArgs) -> anyhow::Result<bool> {
 
             return Err(err.into());
         }
+        listed += 1;
+    }
+    if args.tally() {
+        record(Tally::Files(listed));
     }
     Ok(matched)
 }
@@ -233,11 +281,13 @@ fn files_parallel(args: &HiArgs) -> anyhow::Result<bool> {
     let matched = AtomicBool::new(false);
     let (tx, rx) = mpsc::channel::<crate::haystack::Haystack>();
 
-    let print_thread = thread::spawn(move || -> std::io::Result<()> {
+    let print_thread = thread::spawn(move || -> std::io::Result<u64> {
+        let mut listed = 0;
         for haystack in rx.iter() {
             path_printer.write(haystack.path())?;
+            listed += 1;
         }
-        Ok(())
+        Ok(listed)
     });
     args.walk_builder()?.build_parallel().run(|| {
         let haystack_builder = &haystack_builder;
@@ -261,10 +311,14 @@ fn files_parallel(args: &HiArgs) -> anyhow::Result<bool> {
         })
     });
     drop(tx);
-    if let Err(err) = print_thread.join().unwrap()
-        && err.kind() != std::io::ErrorKind::BrokenPipe
-    {
-        return Err(err.into());
+    match print_thread.join().unwrap() {
+        Ok(listed) => {
+            if args.tally() {
+                record(Tally::Files(listed));
+            }
+        }
+        Err(err) if err.kind() != std::io::ErrorKind::BrokenPipe => return Err(err.into()),
+        Err(_) => {}
     }
     Ok(matched.load(Ordering::SeqCst))
 }

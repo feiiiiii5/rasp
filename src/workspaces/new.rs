@@ -603,6 +603,10 @@ pub(crate) fn package(
     }
     let mut out = std::io::stdout().lock();
     writeln!(out, "created {full_name} in {dir}")?;
+    crate::footer::say(format!(
+        "Created {}",
+        crate::style::plural(created.len(), "file")
+    ));
     for file in created {
         writeln!(out, "  {file}")?;
     }

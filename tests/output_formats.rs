@@ -245,8 +245,10 @@ fn agrees_across_formats(dir: &Path, args: &[&str], expected: &[&str], code: i32
         .position(|line| *line == summary)
         .unwrap_or_else(|| panic!("{args:?}: no {summary:?} in\n{}", pretty.stdout));
     assert!(
-        rest[..at].iter().all(String::is_empty),
-        "{args:?}\n{}",
+        rest[..at].iter().all(|line| line.is_empty()
+            || line.contains("  source ")
+            || line.ends_with(" translated")),
+        "{args:?}: only blank lines or the locale table sit between the findings and the summary\n{}",
         pretty.stdout
     );
     assert!(
@@ -263,14 +265,49 @@ fn agrees_across_formats(dir: &Path, args: &[&str], expected: &[&str], code: i32
     let quiet = with(&["--quiet"]);
     assert_eq!(
         quiet.lines(),
-        rest[at..=at + 1].to_vec(),
+        rest[at..=at].to_vec(),
         "{args:?} --quiet\n{}",
         quiet.stdout
     );
     assert_eq!(
         with(&["-q", "--format", "compact"]).lines(),
         quiet.lines(),
-        "{args:?}: --quiet prints the same summary whatever the format"
+        "{args:?}: --quiet shortens compact the same way"
+    );
+
+    let json = |extra: &[&str]| -> serde_json::Value {
+        let run = with(extra);
+        serde_json::from_str(&run.stdout)
+            .unwrap_or_else(|error| panic!("{args:?} {extra:?}: {error}\n{}", run.stdout))
+    };
+    let full = json(&["--format", "json"]);
+    let quiet_json = json(&["--format", "json", "--quiet"]);
+    assert_eq!(
+        quiet_json["diagnostics"], full["diagnostics"],
+        "{args:?}: --quiet leaves json alone"
+    );
+    assert_eq!(quiet_json["summary"], full["summary"], "{args:?}");
+
+    let annotations = |run: &Run| -> Vec<String> {
+        run.lines()
+            .into_iter()
+            .filter(|line| line.starts_with("::"))
+            .collect()
+    };
+    let github = with(&["--format", "github"]);
+    let quiet_github = with(&["--format", "github", "--quiet"]);
+    assert_eq!(
+        annotations(&quiet_github),
+        annotations(&github),
+        "{args:?}: --quiet keeps the annotations\n{}",
+        quiet_github.stdout
+    );
+    assert_eq!(annotations(&github).len(), findings.len(), "{args:?}");
+    assert_eq!(
+        quiet_github.lines().last(),
+        Some(&summary),
+        "{args:?}\n{}",
+        quiet_github.stdout
     );
 }
 
@@ -323,7 +360,7 @@ fn i18n_check_prints_findings_in_position_order_in_every_format() {
     let pretty = rasp(dir.path(), &["i18n", "check"]);
     assert!(
         pretty.stdout.contains("fr           50.0%  1/2 translated"),
-        "pretty ends with the locale table\n{}",
+        "pretty shows the locale table before the summary\n{}",
         pretty.stdout
     );
     let quiet = rasp(dir.path(), &["i18n", "check", "--quiet"]);
@@ -331,7 +368,7 @@ fn i18n_check_prints_findings_in_position_order_in_every_format() {
 }
 
 #[test]
-fn check_and_spell_quiet_print_only_the_summary_lines() {
+fn check_and_spell_quiet_print_only_the_problem_count() {
     let dir = shop();
     for args in [vec!["check", "notes.txt"], vec!["spell", "words.md"]] {
         let full = rasp(dir.path(), &args);
@@ -340,17 +377,22 @@ fn check_and_spell_quiet_print_only_the_summary_lines() {
         let quiet = rasp(dir.path(), &quiet_args);
         assert_eq!(quiet.code, full.code, "{args:?}\n{}", quiet.stdout);
         let lines = quiet.lines();
-        assert_eq!(lines.len(), 2, "{args:?}\n{}", quiet.stdout);
+        assert_eq!(lines.len(), 1, "{args:?}\n{}", quiet.stdout);
         assert!(
             lines[0].starts_with("✗ ") || lines[0].starts_with("! "),
             "{args:?}\n{}",
             quiet.stdout
         );
-        assert!(CHECKED.is_match(&lines[1]), "{args:?}\n{}", quiet.stdout);
         let full_lines = full.lines();
         assert!(
-            full_lines.ends_with(&lines),
-            "{args:?}: the quiet lines end the full output\n{}",
+            CHECKED.is_match(full_lines.last().unwrap()),
+            "{args:?}\n{}",
+            full.stdout
+        );
+        assert_eq!(
+            full_lines[full_lines.len() - 2],
+            lines[0],
+            "{args:?}: the full output ends with the same count, then the timing line\n{}",
             full.stdout
         );
         assert!(

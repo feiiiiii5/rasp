@@ -372,8 +372,15 @@ fn web(args: &WebArgs) -> Result<ExitCode> {
             .iter()
             .any(|d| d.severity == Severity::Error);
     let mut out = std::io::stdout().lock();
+    let audited = format!(
+        "Audited {}",
+        crate::style::plural(report.results.len(), "page")
+    );
     match args.format.unwrap_or_else(default_format) {
-        ReportFormat::Pretty => report::pretty(&mut out, &report, Style::stdout())?,
+        ReportFormat::Pretty => {
+            report::pretty(&mut out, &report, Style::stdout())?;
+            crate::footer::say(audited);
+        }
         ReportFormat::Json => report::json(&mut out, &report)?,
         ReportFormat::Markdown => write!(out, "{}", report::markdown(&report))?,
         ReportFormat::Html => write!(out, "{}", report::html(&report))?,

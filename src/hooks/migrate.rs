@@ -1051,8 +1051,13 @@ pub(crate) fn run(dry_run: bool, remove_sources: bool) -> Result<ExitCode> {
                 migration.imported.join(", ")
             )?;
         }
+        crate::footer::say("Found nothing to migrate");
         return Ok(ExitCode::SUCCESS);
     }
+    let converted = format!(
+        "Migrated {}",
+        crate::style::plural(migration.hooks.len(), "hook")
+    );
     let rendered = render(&migration.hooks)?;
     let target = config::FILE_NAMES
         .iter()
@@ -1099,6 +1104,7 @@ pub(crate) fn run(dry_run: bool, remove_sources: bool) -> Result<ExitCode> {
     }
     if dry_run {
         std::io::stderr().lock().write_all(notes.as_bytes())?;
+        crate::footer::say_beside_data(converted);
         return Ok(ExitCode::SUCCESS);
     }
     out.write_all(notes.as_bytes())?;
@@ -1113,6 +1119,7 @@ pub(crate) fn run(dry_run: bool, remove_sources: bool) -> Result<ExitCode> {
     if remove_sources {
         writeln!(out, "next: run `rasp hooks install --force`")?;
     }
+    crate::footer::say(converted);
     Ok(ExitCode::SUCCESS)
 }
 

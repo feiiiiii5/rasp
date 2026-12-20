@@ -7,3 +7,4 @@ level 2
   build#web       run       npm run build  <- build#@shop/ui
 level 3
   test#web        uncached  npm test  <- build#web
+Planned 4 tasks in 46ms

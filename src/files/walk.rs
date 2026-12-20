@@ -3,7 +3,7 @@ use std::ffi::OsStr;
 use std::io::{self, Write};
 use std::mem;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -20,6 +20,8 @@ use crate::files::exec;
 use crate::files::exit_codes::{ExitCode, merge_exitcodes};
 use crate::files::output;
 use crate::files::patterns::Patterns;
+
+pub(crate) static FOUND: AtomicUsize = AtomicUsize::new(0);
 
 #[derive(PartialEq)]
 enum ReceiverMode {
@@ -201,6 +203,7 @@ impl<'a, W: Write> ReceiverBuffer<'a, W> {
             ReceiverMode::Streaming => self.print(&dir_entry)?,
         }
         self.num_results += 1;
+        FOUND.store(self.num_results, Ordering::Relaxed);
         if let Some(max_results) = self.config.max_results
             && self.num_results >= max_results
         {

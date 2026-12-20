@@ -112,7 +112,11 @@ pub(crate) struct ValidateArgs {
     deny_warnings: bool,
     #[arg(long, help = "Path to a rasp.toml")]
     config: Option<PathBuf>,
-    #[arg(long, short, help = "Print only the summary lines")]
+    #[arg(
+        long,
+        short,
+        help = "Print only the problem count; machine formats print in full"
+    )]
     quiet: bool,
     #[arg(
         long,

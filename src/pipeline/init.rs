@@ -48,6 +48,7 @@ pub(crate) fn run(
             std::fs::write(&path, workflow(pipeline, reusable))
                 .with_context(|| format!("cannot write {}", path.display()))?;
             let mut out = std::io::stdout().lock();
+            crate::footer::say("Wrote .github/workflows/rasp.yml");
             writeln!(
                 out,
                 ".github/workflows/rasp.yml: runs `rasp run {pipeline}` on pull requests and pushes to main{}",

@@ -420,8 +420,15 @@ pub(crate) fn run(args: &WorkspacesArgs) -> Result<ExitCode> {
             crate::style::plural(a.changed, "changed file"),
             args.affected.as_deref().unwrap_or("HEAD")
         )?,
-        None => writeln!(out, "{count}")?,
+        None => {}
     }
+    crate::footer::say(match &affected {
+        Some(_) => format!(
+            "Checked {}",
+            crate::style::plural(workspace.packages.len(), "package")
+        ),
+        None => format!("Found {count}"),
+    });
     Ok(ExitCode::SUCCESS)
 }
 

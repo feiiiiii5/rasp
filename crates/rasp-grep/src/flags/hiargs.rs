@@ -87,6 +87,7 @@ pub(crate) struct HiArgs {
     sort: Option<SortMode>,
     stats: Option<grep::printer::Stats>,
     stop_on_nonmatch: bool,
+    tally: bool,
     threads: usize,
     trim: bool,
     types: ignore::types::Types,
@@ -284,6 +285,7 @@ impl HiArgs {
             sort: low.sort,
             stats,
             stop_on_nonmatch: low.stop_on_nonmatch,
+            tally: false,
             threads,
             trim: low.trim,
             types,
@@ -522,7 +524,7 @@ impl HiArgs {
             .separator_field_context(self.field_context_separator.clone().into_bytes())
             .separator_field_match(self.field_match_separator.clone().into_bytes())
             .separator_path(self.path_separator)
-            .stats(self.stats.is_some())
+            .stats(self.stats.is_some() || self.tally)
             .trim_ascii(self.trim);
 
         if self.threads == 1 {
@@ -546,7 +548,7 @@ impl HiArgs {
             .path_terminator(self.path_terminator)
             .separator_field(b":".to_vec())
             .separator_path(self.path_separator)
-            .stats(self.stats.is_some())
+            .stats(self.stats.is_some() || self.tally)
             .build(wtr)
     }
 
@@ -669,6 +671,14 @@ impl HiArgs {
 
     pub(crate) fn stats(&self) -> Option<grep::printer::Stats> {
         self.stats.clone()
+    }
+
+    pub(crate) fn tally(&self) -> bool {
+        self.tally
+    }
+
+    pub(crate) fn enable_tally(&mut self) {
+        self.tally = true;
     }
 
     pub(crate) fn stdout(&self) -> grep::cli::StandardStream {

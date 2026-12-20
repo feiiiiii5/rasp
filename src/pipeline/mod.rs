@@ -304,6 +304,7 @@ pub(crate) fn plan(args: &PlanArgs) -> Result<ExitCode> {
     let would_run = (0..graph.nodes.len())
         .filter(|i| status(*i) != "cached")
         .count();
+    crate::footer::say(format!("Planned {}", plural(graph.nodes.len(), "task")));
     writeln!(
         out,
         "{} {}{}: {}, {} would run, {} cached, up to {} at once",
@@ -836,5 +837,10 @@ pub(crate) fn list() -> Result<ExitCode> {
     if pipelines.is_empty() && tasks.is_empty() {
         bail!("nothing to list");
     }
+    crate::footer::say(format!(
+        "Listed {} and {}",
+        plural(tasks.len(), "task"),
+        plural(pipelines.len(), "pipeline")
+    ));
     Ok(ExitCode::SUCCESS)
 }

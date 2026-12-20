@@ -734,8 +734,13 @@ pub(crate) fn init(root: &Path) -> Result<ExitCode> {
             out,
             "no ecosystem here needs an external tool; run `rasp init --agents` to wire coding agents or `rasp init --ci github` to add a CI workflow"
         )?;
+        crate::footer::say("Looked for ecosystems");
         return Ok(ExitCode::SUCCESS);
     }
+    crate::footer::say(format!(
+        "Set up {}",
+        crate::style::plural(found.len(), "ecosystem")
+    ));
     for (name, uses) in TOOLCHAINS.iter().filter(|(name, _)| found.contains(name)) {
         writeln!(out, "{name}: uses {uses}")?;
     }

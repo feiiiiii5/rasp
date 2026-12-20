@@ -217,8 +217,9 @@ const guide: CommandGuide = {
       blocks: [
         "In a terminal, matches are grouped under each file name with line numbers and colors. When the output is piped or redirected, each match is printed on one line as `path:text`, which is easy to feed to other tools:",
         {
-          code: "$ rasp grep TODO\nsrc/cart.ts:  // TODO: handle discounts\nsrc/cart.py:    # TODO: rounding",
+          code: "$ rasp grep TODO\nsrc/cart.ts:  // TODO: handle discounts\nsrc/cart.py:    # TODO: rounding\nFound 2 matches in 2 files in 7ms",
         },
+        "The last line goes to stderr and only when stderr is a terminal, so piped and redirected output holds the matches alone. `--quiet` and `--json` drop it.",
         "The exit codes are ripgrep's:",
         {
           table: {

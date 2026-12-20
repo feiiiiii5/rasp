@@ -27,6 +27,7 @@ mod engine;
 mod env;
 mod files;
 mod fmt;
+mod footer;
 mod github;
 mod hooks;
 mod i18n;
@@ -69,12 +70,16 @@ static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 fn main() -> ExitCode {
     child::end_with_parent();
+    footer::start();
     let mut args = std::env::args_os();
     if args.nth(1).is_some_and(|command| command == "grep") {
-        return rasp_grep::main(args.collect(), env!("CARGO_PKG_VERSION"));
+        return cli::grep(args.collect());
     }
     match cli::run() {
-        Ok(code) => code,
+        Ok(code) => {
+            footer::finish();
+            code
+        }
         Err(error) => {
             let mut err = std::io::stderr().lock();
             drop(writeln!(err, "rasp: {error:#}"));

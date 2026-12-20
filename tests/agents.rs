@@ -168,7 +168,15 @@ fn init_agents_merges_and_is_idempotent() {
     let first = rasp(dir.path(), &["init", "--agents"], "");
     assert_eq!(first.status.code(), Some(0), "{}", text(&first.stderr));
     let printed = text(&first.stdout);
-    assert_eq!(printed.lines().count(), 5, "{printed}");
+    assert_eq!(printed.lines().count(), 6, "{printed}");
+    assert!(
+        printed
+            .lines()
+            .last()
+            .unwrap()
+            .starts_with("Wrote 5 agent settings in "),
+        "{printed}"
+    );
     assert!(
         dir.path().join(".claude/skills/rasp/SKILL.md").is_file(),
         "skill"

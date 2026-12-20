@@ -17,7 +17,6 @@ pub(crate) use self::spec::VarSpec;
 use crate::diagnostic::{Diagnostic, Severity};
 use crate::engine::Outcome;
 use crate::output::{self, Format};
-use crate::style::Style;
 
 #[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -63,7 +62,11 @@ pub(crate) struct CheckArgs {
     deny_warnings: bool,
     #[arg(long, help = "Path to a rasp.toml")]
     config: Option<PathBuf>,
-    #[arg(long, short, help = "Print only the summary lines")]
+    #[arg(
+        long,
+        short,
+        help = "Print only the problem count; machine formats print in full"
+    )]
     quiet: bool,
 }
 
@@ -509,7 +512,7 @@ pub(crate) fn finish(
     });
     let mut out = std::io::stdout().lock();
     if quiet {
-        output::summary(&mut out, outcome, Style::stdout())?;
+        output::render_quiet(&mut out, format, outcome, &root.to_string_lossy())?;
     } else {
         output::render(&mut out, format, outcome, &root.to_string_lossy())?;
     }

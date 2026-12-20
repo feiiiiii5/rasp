@@ -79,6 +79,10 @@ pub(crate) fn run(root: &Path, requested: &[Target]) -> Result<ExitCode> {
         }
     }
     let mut out = std::io::stdout().lock();
+    crate::footer::say(format!(
+        "Wrote {}",
+        crate::style::plural(changes.len(), "agent setting")
+    ));
     if changes.is_empty() {
         writeln!(
             out,

@@ -485,10 +485,9 @@ fn a_rust_workspace_adopts_rasp_from_the_getting_started_steps() {
         "[[hooks.pre-commit.commands]]\nname = \"check\"\nrun = \"rasp check --staged --deny-warnings\"\n\n[[hooks.pre-commit.commands]]\nname = \"format\"\nrun = \"rasp fmt {staged_files}\"\n",
     );
     let installed = workspace.rasp(&["hooks", "install"], 0);
-    assert_eq!(
-        installed.trim(),
-        "installed pre-commit -> .git/hooks/pre-commit"
-    );
+    let (installed, took) = installed.trim().split_once('\n').unwrap();
+    assert!(took.starts_with("Installed 1 hook in "), "{took}");
+    assert_eq!(installed, "installed pre-commit -> .git/hooks/pre-commit");
     drop(workspace.commit("adopt rasp", 0));
 
     let before = workspace.head();

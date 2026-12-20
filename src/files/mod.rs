@@ -45,6 +45,7 @@ ow=0:or=0;38;5;16;48;5;203:no=0:ex=1;38;5;203:cd=0;38;5;203;48;5;236:mi=0;38;5;1
 ";
 
 pub(crate) fn run(opts: FilesArgs) -> std::process::ExitCode {
+    let quiet = opts.quiet;
     let code = match search(opts) {
         Ok(code) => code,
         Err(err) => {
@@ -53,6 +54,10 @@ pub(crate) fn run(opts: FilesArgs) -> std::process::ExitCode {
             ExitCode::GeneralError
         }
     };
+    if !quiet && !matches!(code, ExitCode::GeneralError) {
+        let found = walk::FOUND.load(std::sync::atomic::Ordering::Relaxed);
+        crate::footer::say_beside_data(format!("Found {}", crate::style::plural(found, "file")));
+    }
     code.into()
 }
 

@@ -281,10 +281,13 @@ fn cache_clean_removes_results() {
     assert!(project.cached("check") > 0, "stored");
     let cleaned = project.rasp(&["cache", "clean"]);
     assert!(cleaned.status.success(), "cleaned");
+    let printed = String::from_utf8_lossy(&cleaned.stdout);
+    let (removed, took) = printed.split_once('\n').unwrap();
     assert_eq!(
-        String::from_utf8_lossy(&cleaned.stdout),
-        format!("removed {}\n", project.cache.path().display())
+        removed,
+        format!("removed {}", project.cache.path().display())
     );
+    assert!(took.starts_with("Cleaned the cache in "), "{printed}");
     assert!(!project.cache.path().exists(), "nothing left behind");
     assert_eq!(project.cached("check"), 0, "gone");
 }

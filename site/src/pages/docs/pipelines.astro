@@ -12,7 +12,8 @@ tasks
   lint             rasp lint
   loc              rasp loc
   schema           rasp schema validate
-  spell            rasp spell`;
+  spell            rasp spell
+Listed 9 tasks and 1 pipeline in 2ms`;
 
 const firstConfig = `[tasks.build]
 description = "Bundle the app"
@@ -68,7 +69,8 @@ level 1
   fmt    run       rasp fmt --check
   typos  run       rasp spell src
 level 2
-  test   run       npm test  <- build`;
+  test   run       npm test  <- build
+Planned 5 tasks in 9ms`;
 
 const monorepo = `[tasks.build]
 run = "npm run build"
@@ -95,7 +97,8 @@ level 2
   build#web       run       npm run build  <- build#@shop/ui
   test#docs       uncached  npm test  <- build#docs
 level 3
-  test#web        uncached  npm test  <- build#web`;
+  test#web        uncached  npm test  <- build#web
+Planned 6 tasks in 14ms`;
 
 const affected = `$ rasp plan --affected=HEAD~1
 pipeline ci: 4 tasks, 4 would run, 0 cached, up to 14 at once
@@ -106,7 +109,8 @@ level 1
 level 2
   build#web       run       npm run build  <- build#@shop/ui
 level 3
-  test#web        uncached  npm test  <- build#web`;
+  test#web        uncached  npm test  <- build#web
+Planned 4 tasks in 16ms`;
 
 const envTask = `[tasks.gen]
 run = "node scripts/codegen.mjs"

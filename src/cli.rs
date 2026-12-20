@@ -1,6 +1,6 @@
 use std::collections::{BTreeSet, HashSet};
 use std::ffi::OsString;
-use std::io::{Read, Write};
+use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -24,7 +24,7 @@ use crate::python;
 use crate::ruff_capture;
 use crate::rules::{self, CATALOG};
 use crate::spell;
-use crate::style::Style;
+use crate::style::{Style, plural, thousands};
 use crate::tools;
 use crate::workspaces;
 
@@ -237,7 +237,11 @@ pub(crate) struct CheckArgs {
     config: Option<PathBuf>,
     #[arg(long, help = "Exit non-zero when warnings are found")]
     deny_warnings: bool,
-    #[arg(long, short, help = "Print only the summary lines")]
+    #[arg(
+        long,
+        short,
+        help = "Print only the problem count; machine formats print in full"
+    )]
     quiet: bool,
 }
 
@@ -284,9 +288,10 @@ pub(crate) fn run() -> Result<ExitCode> {
         Some(Command::Schema { command: None }) => {
             let mut out = std::io::stdout().lock();
             out.write_all(config::schema_text().as_bytes())?;
+            crate::footer::say_beside_data("Printed the rasp.toml schema");
             Ok(ExitCode::SUCCESS)
         }
-        Some(Command::Grep { args }) => Ok(rasp_grep::main(args, env!("CARGO_PKG_VERSION"))),
+        Some(Command::Grep { args }) => Ok(grep(args)),
         Some(Command::Files(args)) => Ok(files::run(*args)),
         Some(Command::Loc(args)) => loc::run(&args),
         Some(Command::Hooks { command }) => hooks::command(command),
@@ -305,6 +310,27 @@ pub(crate) fn run() -> Result<ExitCode> {
         Some(Command::I18n { command }) => i18n::command(command),
         Some(Command::Audit { command }) => crate::audit::command(command),
     }
+}
+
+pub(crate) fn grep(args: Vec<OsString>) -> ExitCode {
+    let tally = std::io::stderr().is_terminal();
+    let code = rasp_grep::main(args, env!("CARGO_PKG_VERSION"), tally);
+    if let Some(found) = rasp_grep::tally() {
+        crate::footer::say_beside_data(match found {
+            rasp_grep::Tally::Matches { matches, files } => format!(
+                "Found {} {} in {}",
+                thousands(usize::try_from(matches).unwrap_or(usize::MAX)),
+                if matches == 1 { "match" } else { "matches" },
+                plural(usize::try_from(files).unwrap_or(usize::MAX), "file")
+            ),
+            rasp_grep::Tally::Files(files) => format!(
+                "Found {}",
+                plural(usize::try_from(files).unwrap_or(usize::MAX), "file")
+            ),
+        });
+        crate::footer::finish();
+    }
+    code
 }
 
 fn project_root() -> Result<PathBuf> {
@@ -347,6 +373,7 @@ fn cache_clean(all: bool) -> Result<ExitCode> {
     if cleaned.stale > 0 {
         writeln!(out, "removed results of {}", gone_projects(cleaned.stale))?;
     }
+    crate::footer::say("Cleaned the cache");
     Ok(ExitCode::SUCCESS)
 }
 
@@ -422,6 +449,7 @@ fn cache_stats(all: bool, json: bool) -> Result<ExitCode> {
             gone_projects(stats.stale)
         )?;
     }
+    crate::footer::say("Measured the cache");
     Ok(ExitCode::SUCCESS)
 }
 
@@ -602,7 +630,7 @@ fn diagnose(args: &CheckArgs, label: &str, run: Engine) -> Result<ExitCode> {
     drop(err);
     let mut out = std::io::stdout().lock();
     if args.quiet {
-        output::summary(&mut out, &outcome, Style::stdout())?;
+        output::render_quiet(&mut out, format, &outcome, &scope.root.to_string_lossy())?;
     } else {
         output::render(&mut out, format, &outcome, &scope.root.to_string_lossy())?;
     }
@@ -1241,7 +1269,18 @@ fn finish_lint(
         .extras
         .rest
         .iter()
-        .any(|arg| arg == "-q" || arg == "--quiet");
+        .any(|arg| arg == "-q" || arg == "--quiet" || arg == "--silent");
+    let linted = (!quiet
+        && std::io::stderr().is_terminal()
+        && matches!(
+            lint_format(&setup.extras.rest),
+            Format::Pretty | Format::Compact
+        ))
+    .then(|| {
+        let (python, scripts) = languages(&lint_targets(&setup));
+        lintable_files(&setup, python, scripts)
+    })
+    .transpose()?;
     let mut codes = vec![external];
     if let Some(mut script) = script {
         let run = only.as_ref().is_none_or(|selected| {
@@ -1273,6 +1312,9 @@ fn finish_lint(
     if let Some(text) = incomplete.filter(|_| codes.len() > 1 && !quiet) {
         let mut out = std::io::stdout().lock();
         writeln!(out, "{} lint incomplete: {text}", Style::stdout().red("✗"))?;
+    }
+    if let Some(linted) = linted.filter(|_| codes.len() > 1) {
+        crate::footer::say_beside_data(format!("Linted {}", plural(linted, "file")));
     }
     Ok(combine(&codes))
 }
@@ -2038,6 +2080,7 @@ fn list_rules(json: bool) -> Result<ExitCode> {
             style.dim(m.summary)
         )?;
     }
+    crate::footer::say(format!("Listed {}", plural(CATALOG.len(), "rule")));
     Ok(ExitCode::SUCCESS)
 }
 
@@ -2060,5 +2103,6 @@ fn explain(rule: &str) -> Result<ExitCode> {
         "\nConfigure in rasp.toml:\n\n[rules]\n{} = \"error\"\n\nSuppress one line with a `rasp-ignore {}` comment.",
         meta.id, meta.id
     )?;
+    crate::footer::say(format!("Explained {}", meta.id));
     Ok(ExitCode::SUCCESS)
 }

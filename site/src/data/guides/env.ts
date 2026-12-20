@@ -59,7 +59,7 @@ const guide: CommandGuide = {
             },
             {
               flag: "-q, --quiet",
-              text: "Print only the summary lines, whatever the format.",
+              text: "Print only the problem count, without findings or the timing line. `json`, `sarif`, `junit` and `gitlab` print in full, and `github` keeps its annotations.",
             },
             {
               flag: "--config <CONFIG>",

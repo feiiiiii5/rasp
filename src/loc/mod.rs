@@ -521,6 +521,10 @@ pub(crate) fn run(args: &LocArgs) -> Result<ExitCode> {
     for language in languages.values_mut() {
         language.total();
     }
+    let counted: usize = languages
+        .values()
+        .map(|language| language.reports.len())
+        .sum();
     if plan.streaming.is_some() {
         return Ok(ExitCode::SUCCESS);
     }
@@ -557,5 +561,6 @@ pub(crate) fn run(args: &LocArgs) -> Result<ExitCode> {
         printer.results(&ordered, args.compact, false)?;
     }
     printer.total(&languages)?;
+    crate::footer::say_beside_data(format!("Counted {}", crate::style::plural(counted, "file")));
     Ok(ExitCode::SUCCESS)
 }

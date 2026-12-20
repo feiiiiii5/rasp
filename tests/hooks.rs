@@ -1092,10 +1092,12 @@ fn migrate_names_a_found_source_that_has_nothing_to_import() {
     init(dir.path());
     write(dir.path(), ".husky/pre-commit", "npx lint-staged\n");
     let (out, err) = migrate(dir.path(), &[]);
+    let (said, took) = out.split_once('\n').unwrap();
     assert_eq!(
-        out,
-        "nothing to migrate: .husky has no command rasp can import\n"
+        said,
+        "nothing to migrate: .husky has no command rasp can import"
     );
+    assert!(took.starts_with("Found nothing to migrate in "), "{out}");
     assert!(
         err.contains("note: lint-staged is called but no lint-staged config was found"),
         "{err}"

@@ -49,13 +49,14 @@ Scanned 6 files in 5ms
   pass check 115ms
   pass format 26ms
   restaged 1 fixed file
-  163ms`;
+Ran 2 commands in 163ms`;
 
 const plan = `pipeline ci (The default CI pipeline: rasp check, rasp fmt --check and rasp lint): 3 tasks, 3 would run, 0 cached, up to 14 at once
 level 1
   check  run       rasp check
   fmt    run       rasp fmt --check
-  lint   run       rasp lint`;
+  lint   run       rasp lint
+Planned 3 tasks in 8ms`;
 
 const runOutput = `rasp run ci pipeline: 3 tasks, up to 14 at once
 ✓ check 112ms
@@ -294,7 +295,8 @@ todo-comments = "warn"`}</code></pre>
   </p>
   <pre><code>{hooksToml}</code></pre>
   <pre><code>rasp hooks install</code></pre>
-  <pre><code>installed pre-commit -&gt; .git/hooks/pre-commit</code></pre>
+  <pre><code>installed pre-commit -&gt; .git/hooks/pre-commit
+Installed 1 hook in 9ms</code></pre>
   <p>
     Now <code>git commit</code> runs the hook. The check sees only the staged
     content, and files that <code>rasp fmt</code> changes are staged again, so

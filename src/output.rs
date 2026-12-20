@@ -41,6 +41,24 @@ pub(crate) fn render(
     }
 }
 
+pub(crate) fn render_quiet(
+    out: &mut dyn Write,
+    format: Format,
+    outcome: &Outcome,
+    root: &str,
+) -> Result<()> {
+    match format {
+        Format::Pretty | Format::Compact => counts(out, outcome, Style::stdout()),
+        Format::Github => {
+            github(out, outcome, root)?;
+            counts(out, outcome, Style { color: false })
+        }
+        Format::Json | Format::Sarif | Format::Junit | Format::Gitlab => {
+            render(out, format, outcome, root)
+        }
+    }
+}
+
 fn severity_word(style: Style, severity: Severity) -> String {
     match severity {
         Severity::Error => style.red("error"),
@@ -50,6 +68,11 @@ fn severity_word(style: Style, severity: Severity) -> String {
 }
 
 pub(crate) fn pretty(out: &mut dyn Write, outcome: &Outcome, style: Style) -> Result<()> {
+    findings(out, outcome, style)?;
+    summary(out, outcome, style)
+}
+
+pub(crate) fn findings(out: &mut dyn Write, outcome: &Outcome, style: Style) -> Result<()> {
     let mut by_file: BTreeMap<&str, Vec<&Diagnostic>> = BTreeMap::new();
     for diagnostic in &outcome.diagnostics {
         by_file
@@ -99,10 +122,24 @@ pub(crate) fn pretty(out: &mut dyn Write, outcome: &Outcome, style: Style) -> Re
         }
         writeln!(out)?;
     }
-    summary(out, outcome, style)
+    Ok(())
 }
 
 pub(crate) fn summary(out: &mut dyn Write, outcome: &Outcome, style: Style) -> Result<()> {
+    counts(out, outcome, style)?;
+    writeln!(
+        out,
+        "{}",
+        timing(
+            style,
+            &format!("Checked {}", plural(outcome.files_checked, "file")),
+            outcome.duration
+        )
+    )?;
+    Ok(())
+}
+
+pub(crate) fn counts(out: &mut dyn Write, outcome: &Outcome, style: Style) -> Result<()> {
     let errors = outcome.count(Severity::Error);
     let warnings = outcome.count(Severity::Warn);
     let fixable = outcome.diagnostics.iter().filter(|d| d.fixable).count();
@@ -144,15 +181,6 @@ pub(crate) fn summary(out: &mut dyn Write, outcome: &Outcome, style: Style) -> R
             crate::engine::describe(&outcome.failed)
         )?;
     }
-    writeln!(
-        out,
-        "{}",
-        timing(
-            style,
-            &format!("Checked {}", plural(outcome.files_checked, "file")),
-            outcome.duration
-        )
-    )?;
     Ok(())
 }
 

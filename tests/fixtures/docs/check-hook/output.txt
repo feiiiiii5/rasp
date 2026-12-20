@@ -6,6 +6,6 @@ src/new.ts
          │  ^^^^^^^^^^^^
 
 ! 0 errors and 1 warning in 1 file
-Checked 2 files in 42ms
-  fail rasp exit 1, 138ms
-  141ms
+Checked 2 files in 18ms
+  fail rasp exit 1, 54ms
+Ran 1 command in 54ms

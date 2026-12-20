@@ -6,3 +6,4 @@ level 1
   typos  run       rasp spell src
 level 2
   test   run       npm test  <- build
+Planned 5 tasks in 14ms

@@ -18,7 +18,8 @@ src/legacy.ts
 Unused dependencies (1)
 left-pad  package.json:7:6
 Unused exports (1)
-parsePrice  function  src/price.ts:5:17`;
+parsePrice  function  src/price.ts:5:17
+Found 3 unused items in 41ms`;
 
 const entryExports = `$ rasp deadcode --include-entry-exports
 Unused files (1)
@@ -27,7 +28,8 @@ Unused dependencies (1)
 left-pad  package.json:7:6
 Unused exports (2)
 Item                  src/index.ts:4:14
-parsePrice  function  src/price.ts:5:17`;
+parsePrice  function  src/price.ts:5:17
+Found 4 unused items in 43ms`;
 
 const knip = `{
   "ignore": ["src/legacy.ts"]
@@ -38,7 +40,8 @@ rasp deadcode: removed 1 exports, 1 dependencies and 0 files
 Unused dependencies (1)
 left-pad  package.json:7:6
 Unused exports (1)
-parsePrice  function  src/price.ts:5:17`;
+parsePrice  function  src/price.ts:5:17
+Found 2 unused items in 47ms`;
 
 const diff = `   "dependencies": {
 -    "left-pad": "1.3.0",

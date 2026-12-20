@@ -125,6 +125,10 @@ pub(crate) fn install(force: bool) -> Result<ExitCode> {
             restore_backup(&path, &mut out, &top)?;
         }
     }
+    crate::footer::say(format!(
+        "Installed {}",
+        crate::style::plural(hooks.len() - blocked.len(), "hook")
+    ));
     if blocked.is_empty() {
         Ok(ExitCode::SUCCESS)
     } else {
@@ -163,6 +167,7 @@ pub(crate) fn uninstall() -> Result<ExitCode> {
     if removed == 0 {
         writeln!(out, "no rasp hooks installed in {}", shown(&top, &dir))?;
     }
+    crate::footer::say(format!("Removed {}", crate::style::plural(removed, "hook")));
     Ok(ExitCode::SUCCESS)
 }
 
@@ -197,6 +202,10 @@ pub(crate) fn list(json_output: bool) -> Result<ExitCode> {
         )?;
         return Ok(ExitCode::SUCCESS);
     }
+    crate::footer::say(format!(
+        "Listed {}",
+        crate::style::plural(hooks.len(), "hook")
+    ));
     if hooks.is_empty() {
         writeln!(out, "no hooks configured in rasp.toml")?;
         return Ok(ExitCode::SUCCESS);

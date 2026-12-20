@@ -379,6 +379,12 @@ pub(crate) fn run(args: &DeadcodeArgs) -> Result<ExitCode> {
     };
     let mut out = std::io::stdout().lock();
     report::render(&mut out, &report, reporter, args.sort_by_size)?;
+    if matches!(
+        reporter,
+        Reporter::Symbols | Reporter::Compact | Reporter::Markdown
+    ) {
+        crate::footer::say_beside_data(format!("Found {}", plural(report.total(), "unused item")));
+    }
     if args.stats {
         writeln!(err, "done in {}", crate::style::duration(started.elapsed()))?;
     }

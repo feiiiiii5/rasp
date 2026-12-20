@@ -186,7 +186,11 @@ pub(crate) struct CheckArgs {
     pub(crate) config: Option<PathBuf>,
     #[arg(long, help = "Exit non-zero when warnings are found")]
     pub(crate) deny_warnings: bool,
-    #[arg(long, short, help = "Print only the summary lines")]
+    #[arg(
+        long,
+        short,
+        help = "Print only the problem count; machine formats print in full"
+    )]
     pub(crate) quiet: bool,
     #[arg(long, help = "Skip scanning code for used and unused keys")]
     pub(crate) no_usage: bool,
@@ -274,9 +278,19 @@ fn run_check(args: &CheckArgs) -> Result<ExitCode> {
             "{} no locale files found; set [i18n] paths in rasp.toml if they use a custom layout",
             style.yellow("!")
         )?;
+        crate::footer::say("Found no locale files");
         return Ok(ExitCode::SUCCESS);
     }
     if args.quiet {
+        output::render_quiet(
+            &mut out,
+            format,
+            &report.outcome,
+            &ctx.root.to_string_lossy(),
+        )?;
+    } else if format == Format::Pretty {
+        output::findings(&mut out, &report.outcome, style)?;
+        print_stats(&mut out, &report, style)?;
         output::summary(&mut out, &report.outcome, style)?;
     } else {
         output::render(
@@ -285,9 +299,6 @@ fn run_check(args: &CheckArgs) -> Result<ExitCode> {
             &report.outcome,
             &ctx.root.to_string_lossy(),
         )?;
-        if format == Format::Pretty {
-            print_stats(&mut out, &report, style)?;
-        }
     }
     let failed = report.outcome.count(Severity::Error) > 0
         || (args.deny_warnings && report.outcome.count(Severity::Warn) > 0);
@@ -302,7 +313,6 @@ fn print_stats(out: &mut dyn Write, report: &check::Report, style: Style) -> Res
     if report.stats.is_empty() {
         return Ok(());
     }
-    writeln!(out)?;
     for bundle in &report.bundles {
         let framework = bundle
             .bundle
@@ -337,6 +347,7 @@ fn print_stats(out: &mut dyn Write, report: &check::Report, style: Style) -> Res
             }
         }
     }
+    writeln!(out)?;
     Ok(())
 }
 
@@ -466,6 +477,12 @@ fn run_extract(args: &ExtractArgs) -> Result<ExitCode> {
     let plan = extract::plan(&files, &existing, &options)?;
     let mut out = std::io::stdout().lock();
     let style = Style::stdout();
+    if !args.json {
+        crate::footer::say(format!(
+            "Found {}",
+            crate::style::plural(plan.findings.len(), "hardcoded string")
+        ));
+    }
     if args.json {
         serde_json::to_writer_pretty(
             &mut out,
@@ -678,6 +695,7 @@ fn run_split(args: &SplitArgs) -> Result<ExitCode> {
     if args.dry_run {
         writeln!(out, "{} dry run, nothing written", style.yellow("!"))?;
     }
+    crate::footer::say("Split the catalogs");
     Ok(ExitCode::SUCCESS)
 }
 
@@ -701,7 +719,9 @@ fn run_merge(args: &MergeArgs) -> Result<ExitCode> {
     let mut out = std::io::stdout().lock();
     if args.dry_run {
         out.write_all(text.as_bytes())?;
+        crate::footer::say_beside_data("Merged the catalog");
     } else {
+        crate::footer::say("Merged the catalog");
         std::fs::write(&out_path, text)?;
         writeln!(
             out,
@@ -725,6 +745,11 @@ fn interactive() -> bool {
     reason = "the interactive flow reads best as one sequence"
 )]
 fn run_translate(args: &TranslateArgs) -> Result<ExitCode> {
+    if args.print_prompt {
+        crate::footer::say_beside_data("Wrote the translation prompt");
+    } else if !args.json {
+        crate::footer::say("Checked the translations");
+    }
     let mut ctx = context(args.config.as_deref())?;
     pick_locales(&mut ctx, &args.locales)?;
     let i18n = ctx.config.i18n.clone();

@@ -19,11 +19,11 @@ const sections: Section[] = [
         code: '[hooks.pre-commit]\n\n[[hooks.pre-commit.commands]]\nname = "format"\nrun = "rasp fmt {staged_files}"\n\n[[hooks.pre-commit.commands]]\nname = "check"\nrun = "rasp check {staged_files}"\n\n[hooks.commit-msg]\nconventional = true',
       },
       {
-        code: "$ rasp hooks install\ninstalled commit-msg -> .git/hooks/commit-msg\ninstalled pre-commit -> .git/hooks/pre-commit",
+        code: "$ rasp hooks install\ninstalled commit-msg -> .git/hooks/commit-msg\ninstalled pre-commit -> .git/hooks/pre-commit\nInstalled 2 hooks in 9ms",
       },
       "Now stage an unformatted file and commit with a message that is not in conventional form. The pre-commit hook formats the file and restages it, then the commit-msg hook rejects the message:",
       {
-        code: '$ git add -A\n$ git commit -m "added stuff"\nrasp hooks pre-commit\n> format\nformatted src/math.ts  +3 -1\n✓ formatted 1 file\nScanned 2 files in 17ms\n> check\n✓ no problems\nChecked 3 files in 20ms\n  pass format 104ms\n  pass check 62ms\n  restaged 1 fixed file\n  196ms\nerror commit message line 1: subject must look like `type(scope): description`, for example `feat(cli): add hooks`\ncommit aborted; fix the message, or set RASP_SKIP_HOOKS=commit-msg to bypass',
+        code: '$ git add -A\n$ git commit -m "added stuff"\nrasp hooks pre-commit\n> format\nformatted src/math.ts  +3 -1\n✓ formatted 1 file\nScanned 2 files in 17ms\n> check\n✓ no problems\nChecked 3 files in 20ms\n  pass format 104ms\n  pass check 62ms\n  restaged 1 fixed file\nRan 2 commands in 196ms\nerror commit message line 1: subject must look like `type(scope): description`, for example `feat(cli): add hooks`\ncommit aborted; fix the message, or set RASP_SKIP_HOOKS=commit-msg to bypass',
       },
       'Commit again with `git commit -m "feat: add cart and math"` and it goes through, with the formatted version of `src/math.ts` in the commit.',
       "Commit `rasp.toml` so everyone shares the same hooks. Each person runs `rasp hooks install` once after cloning. To make sure nothing slips through on machines without hooks, run the same commands in [CI](/docs/ci/).",

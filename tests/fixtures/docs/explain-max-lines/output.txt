@@ -13,3 +13,4 @@ Configure in rasp.toml:
 max-lines = "error"
 
 Suppress one line with a `rasp-ignore max-lines` comment.
+Explained max-lines in 840µs

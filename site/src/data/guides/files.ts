@@ -239,8 +239,9 @@ const guide: CommandGuide = {
       blocks: [
         "Each result is printed on its own line, relative to the current directory. Directories end with a slash:",
         {
-          code: "$ rasp files\nsrc/\nsrc/cart.py\nsrc/cart.ts\nsrc/checkout.ts\ntests/\ntests/cart.test.ts",
+          code: "$ rasp files\nsrc/\nsrc/cart.py\nsrc/cart.ts\nsrc/checkout.ts\ntests/\ntests/cart.test.ts\nFound 6 files in 5ms",
         },
+        "The last line goes to stderr and only when stderr is a terminal, so `rasp files | xargs ...` and redirects get the paths alone. `--quiet` drops it.",
         {
           table: {
             head: ["Code", "Meaning"],

@@ -6,7 +6,8 @@ const tag = `v${reference.version}`;
 
 const initOutput = `$ rasp init --ci github
 .github/workflows/rasp.yml: runs \`rasp run ci\` on pull requests and pushes to main
-.gitignore: added .rasp/cache/`;
+.gitignore: added .rasp/cache/
+Wrote .github/workflows/rasp.yml in 3ms`;
 
 const workflow = `name: rasp
 
@@ -652,7 +653,9 @@ tasks = ["check", "fmt", "lint", "spell"]`}</code></pre>
           <code>pre-commit run --all-files</code>
         </td>
         <td>
-          The same pipeline, once the hooks run <code>rasp</code> commands. See{" "}
+          The same pipeline, once the hooks run <code>rasp</code> commands.
+          <br />
+          See{" "}
           <a href="/docs/maintaining-config/#remove-replaced">
             removing replaced configs
           </a>

@@ -2,6 +2,8 @@ $ rasp cache clean
 removed /home/you/shop/.rasp/cache
 removed /home/you/.cache/rasp/results/a11c237b94b741d1
 removed results of 1 project that no longer exists
+Cleaned the cache in 2ms
 $ rasp cache clean
 no cache at /home/you/shop/.rasp/cache
 no file results cached
+Cleaned the cache in 1ms

@@ -946,7 +946,19 @@ fn report(outcomes: &[Outcome], restaged: usize, elapsed: Duration, style: Style
             style::plural(restaged, "fixed file")
         )?;
     }
-    writeln!(err, "  {}", style.dim(&style::duration(elapsed)))?;
+    let ran = outcomes
+        .iter()
+        .filter(|outcome| !matches!(outcome.status, Status::Skipped(_) | Status::NotRun))
+        .count();
+    writeln!(
+        err,
+        "{}",
+        style::timing(
+            style,
+            &format!("Ran {}", style::plural(ran, "command")),
+            elapsed
+        )
+    )?;
     Ok(())
 }
 

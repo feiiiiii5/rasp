@@ -19,13 +19,13 @@ const sections: Section[] = [
         ],
       },
       {
-        code: "$ rasp workspaces\npnpm workspace at /work/acme (turbo)\n  @acme/web    apps/web        pnpm  -> @acme/ui\n  @acme/ui     packages/ui     pnpm  -> @acme/utils\n  @acme/utils  packages/utils  pnpm\n3 packages",
+        code: "$ rasp workspaces\npnpm workspace at /work/acme (turbo)\n  @acme/web    apps/web        pnpm  -> @acme/ui\n  @acme/ui     packages/ui     pnpm  -> @acme/utils\n  @acme/utils  packages/utils  pnpm\nFound 3 packages in 6ms",
       },
       {
-        code: "$ rasp workspaces --affected\npnpm workspace at /work/acme (turbo)\n  @acme/web  apps/web     pnpm  -> @acme/ui\n  @acme/ui   packages/ui  pnpm  -> @acme/utils  changed\n2 packages affected by 1 changed file since HEAD",
+        code: "$ rasp workspaces --affected\npnpm workspace at /work/acme (turbo)\n  @acme/web  apps/web     pnpm  -> @acme/ui\n  @acme/ui   packages/ui  pnpm  -> @acme/utils  changed\n2 packages affected by 1 changed file since HEAD\nChecked 3 packages in 18ms",
       },
       {
-        code: "$ rasp new package icons\ncreated @acme/icons in packages/icons\n  packages/icons/package.json\n  packages/icons/tsconfig.json\n  packages/icons/src/index.ts\npackages/icons is already covered by the workspace globs",
+        code: "$ rasp new package icons\ncreated @acme/icons in packages/icons\n  packages/icons/package.json\n  packages/icons/tsconfig.json\n  packages/icons/src/index.ts\npackages/icons is already covered by the workspace globs\nCreated 3 files in 4ms",
       },
     ],
   },
@@ -149,7 +149,7 @@ const sections: Section[] = [
       },
       "Run from the repository root, rasp reads only the root file and a `console.log` in utils is an error. Run from `packages/utils`, the package file is merged on top and the same line passes:",
       {
-        code: "$ rasp check -q\n✗ 1 error and 0 warnings in 1 file\nChecked 11 files in 31ms\n\n$ cd packages/utils && rasp check -q\n✓ no problems\nChecked 3 files in 25ms",
+        code: "$ rasp check -q\n✗ 1 error and 0 warnings in 1 file\n\n$ cd packages/utils && rasp check -q\n✓ no problems",
       },
       {
         callout:
@@ -189,7 +189,7 @@ const sections: Section[] = [
         },
       },
       {
-        code: "$ rasp new package docs --dir tools/docs\ncreated @acme/docs in tools/docs\n  tools/docs/package.json\n  tools/docs/tsconfig.json\n  tools/docs/src/index.ts\nadded tools/docs to pnpm-workspace.yaml",
+        code: "$ rasp new package docs --dir tools/docs\ncreated @acme/docs in tools/docs\n  tools/docs/package.json\n  tools/docs/tsconfig.json\n  tools/docs/src/index.ts\nadded tools/docs to pnpm-workspace.yaml\nCreated 3 files in 5ms",
       },
       "The template is inferred when the workspace has only one of JS, Cargo and uv. See [rasp new](/docs/commands/new/) for what each template writes.",
     ],
@@ -202,7 +202,7 @@ const sections: Section[] = [
         code: '[tasks.build]\nrun = "npm run build"\ndeps = ["^build"]\nworkspaces = true',
       },
       {
-        code: "$ rasp plan build\ntask build: 3 tasks, 3 would run, 0 cached, up to 14 at once\nlevel 1\n  build#@acme/utils  uncached  npm run build\nlevel 2\n  build#@acme/ui     uncached  npm run build  <- build#@acme/utils\nlevel 3\n  build#@acme/web    uncached  npm run build  <- build#@acme/ui",
+        code: "$ rasp plan build\ntask build: 3 tasks, 3 would run, 0 cached, up to 14 at once\nlevel 1\n  build#@acme/utils  uncached  npm run build\nlevel 2\n  build#@acme/ui     uncached  npm run build  <- build#@acme/utils\nlevel 3\n  build#@acme/web    uncached  npm run build  <- build#@acme/ui\nPlanned 3 tasks in 11ms",
       },
       "See [Pipelines](/docs/pipelines/) for caching, `--affected` runs and reports.",
     ],
