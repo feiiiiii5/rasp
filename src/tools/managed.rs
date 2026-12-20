@@ -1,6 +1,8 @@
-use std::io::Read as _;
+use std::io::{ErrorKind, Read as _};
 use std::path::{Path, PathBuf};
+use std::process::{Child, Command};
 use std::sync::{Mutex, PoisonError};
+use std::time::Duration;
 
 use anyhow::{Context as _, Result, bail};
 use etcetera::BaseStrategy as _;
@@ -244,5 +246,116 @@ fn extract(bytes: &[u8], asset: &Asset) -> Result<Vec<u8>> {
             Ok(out)
         }
         Archive::ZipTree(_) => bail!("{} unpacks as a tree", asset.url),
+    }
+}
+
+const BUSY_RETRIES: u32 = 6;
+
+pub(crate) fn spawn(command: &mut Command) -> std::io::Result<Child> {
+    retry_while_busy(Duration::from_millis(10), || command.spawn())
+}
+
+fn retry_while_busy<T>(
+    first_wait: Duration,
+    mut attempt: impl FnMut() -> std::io::Result<T>,
+) -> std::io::Result<T> {
+    let mut wait = first_wait;
+    for _ in 0..BUSY_RETRIES {
+        match attempt() {
+            Err(error) if error.kind() == ErrorKind::ExecutableFileBusy => {
+                std::thread::sleep(wait);
+                wait = wait.saturating_mul(2);
+            }
+            result => return result,
+        }
+    }
+    attempt()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::Cell;
+    use std::io::{Error, ErrorKind};
+    use std::time::Duration;
+
+    use super::{BUSY_RETRIES, retry_while_busy};
+
+    fn counted<T>(
+        attempts: &Cell<u32>,
+        outcome: impl Fn(u32) -> std::io::Result<T>,
+    ) -> std::io::Result<T> {
+        retry_while_busy(Duration::ZERO, || {
+            attempts.set(attempts.get() + 1);
+            outcome(attempts.get())
+        })
+    }
+
+    #[test]
+    fn a_busy_executable_is_spawned_again_until_it_runs() {
+        let attempts = Cell::new(0);
+        let result = counted(&attempts, |attempt| {
+            if attempt < 3 {
+                Err(Error::from(ErrorKind::ExecutableFileBusy))
+            } else {
+                Ok(attempt)
+            }
+        });
+        assert_eq!(result.ok(), Some(3), "the third attempt runs the tool");
+    }
+
+    #[test]
+    fn an_executable_that_stays_busy_fails_after_the_last_retry() {
+        let attempts = Cell::new(0);
+        let result = counted(&attempts, |_| {
+            Err::<(), _>(Error::from(ErrorKind::ExecutableFileBusy))
+        });
+        assert_eq!(
+            result.err().map(|error| error.kind()),
+            Some(ErrorKind::ExecutableFileBusy),
+            "the busy error is reported"
+        );
+        assert_eq!(attempts.get(), BUSY_RETRIES + 1, "every retry was used");
+    }
+
+    #[test]
+    fn other_spawn_errors_are_not_retried() {
+        let attempts = Cell::new(0);
+        let result = counted(&attempts, |_| {
+            Err::<(), _>(Error::from(ErrorKind::NotFound))
+        });
+        assert_eq!(
+            result.err().map(|error| error.kind()),
+            Some(ErrorKind::NotFound),
+            "the error is reported as it is"
+        );
+        assert_eq!(attempts.get(), 1, "a missing tool is tried once");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_tool_still_open_for_writing_runs_once_the_writer_closes_it() {
+        use std::os::unix::fs::PermissionsExt as _;
+        use std::process::Command;
+
+        let dir = tempfile::tempdir().unwrap();
+        let tool = dir.path().join("tool");
+        std::fs::write(&tool, "#!/bin/sh\nexit 0\n").unwrap();
+        std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let writer = std::fs::OpenOptions::new().write(true).open(&tool).unwrap();
+        assert_eq!(
+            Command::new(&tool).status().err().map(|error| error.kind()),
+            Some(ErrorKind::ExecutableFileBusy),
+            "a plain spawn fails while the file is open for writing"
+        );
+        let closer = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(40));
+            drop(writer);
+        });
+        let mut child = super::spawn(&mut Command::new(&tool)).unwrap();
+        assert!(
+            child.wait().unwrap().success(),
+            "the retried spawn ran the tool"
+        );
+        closer.join().unwrap();
     }
 }

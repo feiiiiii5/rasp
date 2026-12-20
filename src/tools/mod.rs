@@ -136,9 +136,8 @@ pub(crate) fn run_tool(
     if let Some(dir) = cwd.filter(|dir| !dir.as_os_str().is_empty()) {
         _ = command.current_dir(dir);
     }
-    let mut child = command
-        .spawn()
-        .with_context(|| format!("cannot run {}", binary.display()))?;
+    let mut child =
+        managed::spawn(&mut command).with_context(|| format!("cannot run {}", binary.display()))?;
     let writer = stdin.zip(child.stdin.take()).map(|(text, mut pipe)| {
         let text = text.to_owned();
         std::thread::spawn(move || pipe.write_all(text.as_bytes()))
