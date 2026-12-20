@@ -135,10 +135,6 @@ impl Journey {
         self.root.join(path).exists()
     }
 
-    fn path(&self, path: &str) -> PathBuf {
-        self.root.join(path)
-    }
-
     fn formats_cleanly(&self) {
         let first = self.rasp(&["fmt"], 0);
         assert!(first.contains("✓ formatted"), "{first}");
@@ -282,9 +278,15 @@ fn a_typescript_app_moves_from_prettier_eslint_husky_and_lint_staged() {
         installed.contains("installed pre-commit -> .git/hooks/pre-commit"),
         "{installed}"
     );
-    app.write(
-        ".oxlintrc.json",
-        "{\n  \"rules\": { \"no-debugger\": \"error\" }\n}\n",
+    let imported = app.rasp(&["config", "migrate"], 0);
+    assert!(
+        imported.contains(".eslintrc.json -> .oxlintrc.json\n  imported rules no-debugger"),
+        "{imported}"
+    );
+    assert!(
+        app.read(".oxlintrc.json")
+            .contains("\"no-debugger\": \"error\""),
+        "{imported}"
     );
     drop(app.commit("adopt rasp hooks", 0));
 
@@ -334,7 +336,9 @@ fn a_typescript_app_moves_from_prettier_eslint_husky_and_lint_staged() {
     app.validates_rasp_toml();
 
     let kept = app.outputs();
-    std::fs::remove_file(app.path(".eslintrc.json")).unwrap();
+    let removed = app.rasp(&["config", "migrate", "--remove-sources"], 0);
+    assert!(removed.contains("removed .eslintrc.json"), "{removed}");
+    assert!(!app.exists(".eslintrc.json"), "{removed}");
     assert_eq!(
         app.outputs(),
         kept,
@@ -394,9 +398,19 @@ fn a_python_package_moves_from_black_flake8_isort_and_pre_commit() {
         unported.contains("1 file would be reformatted"),
         "{unported}"
     );
-    let mut pyproject = package.read("pyproject.toml");
-    pyproject.push_str("\n[tool.ruff]\nline-length = 100\n");
-    package.write("pyproject.toml", &pyproject);
+    let imported = package.rasp(&["config", "migrate"], 0);
+    assert!(
+        imported.contains(
+            "[tool.black] in pyproject.toml -> pyproject.toml\n  imported line-length = 100"
+        ),
+        "{imported}"
+    );
+    assert!(
+        package
+            .read("pyproject.toml")
+            .contains("[tool.ruff]\nline-length = 100\n"),
+        "{imported}"
+    );
     drop(package.rasp(&["fmt", "--check", "src/shop/orders.py"], 0));
     drop(package.commit("adopt rasp hooks", 0));
 
@@ -437,11 +451,11 @@ fn a_python_package_moves_from_black_flake8_isort_and_pre_commit() {
     package.validates_rasp_toml();
 
     let kept = package.outputs();
-    std::fs::remove_file(package.path(".flake8")).unwrap();
-    package.write(
-        "pyproject.toml",
-        "[project]\nname = \"shop\"\nversion = \"0.1.0\"\nrequires-python = \">=3.11\"\n\n[tool.ruff]\nline-length = 100\n",
-    );
+    let removed = package.rasp(&["config", "migrate", "--remove-sources"], 0);
+    assert!(removed.contains("removed .flake8"), "{removed}");
+    let pyproject = package.read("pyproject.toml");
+    assert!(!pyproject.contains("[tool.black]"), "{pyproject}");
+    assert!(!pyproject.contains("[tool.isort]"), "{pyproject}");
     assert_eq!(
         package.outputs(),
         kept,

@@ -767,3 +767,29 @@ pub(crate) fn explain(rule: &str, rest: &[OsString]) -> Result<ExitCode> {
         .unwrap_or_else(|error| error.exit());
     Ok(ExitCode::from(code(ruff::run(parsed)?)))
 }
+
+#[derive(Debug)]
+pub(crate) struct RuffCode {
+    pub(crate) code: String,
+    pub(crate) stable: usize,
+    pub(crate) all: usize,
+}
+
+pub(crate) fn ruff_code(code: &str) -> Option<RuffCode> {
+    use ruff_linter::rule_selector::{PreviewOptions, RuleSelector};
+    let selector: RuleSelector = code.parse().ok()?;
+    let all = selector
+        .all_rules()
+        .filter(|rule| !rule.is_removed())
+        .count();
+    if all == 0 {
+        return None;
+    }
+    let stable = selector.rules(&PreviewOptions::default()).count();
+    let (prefix, suffix) = selector.prefix_and_code();
+    Some(RuffCode {
+        code: format!("{prefix}{suffix}"),
+        stable,
+        all,
+    })
+}

@@ -937,7 +937,7 @@ pub(crate) fn collect(top: &Path) -> Result<Migration> {
         && let Some(eslint) = ESLINT_CONFIGS.iter().find(|name| top.join(name).is_file())
     {
         migration.notes.push(format!(
-            "rasp lint reads .oxlintrc.json, not {eslint}; port the rules you rely on before you remove ESLint"
+            "rasp lint reads .oxlintrc.json, not {eslint}; run `rasp config migrate` to import its rules"
         ));
     }
     let formats = migration
@@ -945,24 +945,29 @@ pub(crate) fn collect(top: &Path) -> Result<Migration> {
         .values()
         .flat_map(|hook| &hook.commands)
         .any(|command| command.run.starts_with("rasp fmt"));
-    if formats && configures_black(top) {
+    if formats && configures_black(top) && !configures_ruff(top) {
         migration.notes.push(
-            "rasp fmt formats Python with ruff, which reads [tool.ruff], not [tool.black]; copy line-length and the other settings you rely on to [tool.ruff]".to_owned(),
+            "rasp fmt formats Python with ruff, which reads [tool.ruff], not [tool.black]; run `rasp config migrate` to import its settings".to_owned(),
         );
     }
     Ok(migration)
 }
 
-fn configures_black(top: &Path) -> bool {
+fn configures_tool(top: &Path, name: &str) -> bool {
     std::fs::read_to_string(top.join("pyproject.toml"))
         .ok()
         .and_then(|text| text.parse::<toml::Table>().ok())
-        .is_some_and(|table| {
-            table
-                .get("tool")
-                .and_then(|tool| tool.get("black"))
-                .is_some()
-        })
+        .is_some_and(|table| table.get("tool").and_then(|tool| tool.get(name)).is_some())
+}
+
+fn configures_black(top: &Path) -> bool {
+    configures_tool(top, "black")
+}
+
+fn configures_ruff(top: &Path) -> bool {
+    top.join("ruff.toml").is_file()
+        || top.join(".ruff.toml").is_file()
+        || configures_tool(top, "ruff")
 }
 
 #[derive(serde::Serialize)]

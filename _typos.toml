@@ -7,3 +7,4 @@ locale = "en"
 [default.extend-words]
 abd = "abd"
 fpr = "fpr"
+writeable = "writeable"

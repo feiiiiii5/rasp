@@ -92,3 +92,18 @@ pub(crate) fn run(_: Invocation) -> Result<u8> {
 pub(crate) fn explain(_: &str, _: &[OsString]) -> Result<ExitCode> {
     bail!("this build has no Python support")
 }
+
+#[derive(Debug)]
+pub(crate) struct RuffCode {
+    pub(crate) code: String,
+    pub(crate) stable: usize,
+    pub(crate) all: usize,
+}
+
+pub(crate) fn ruff_code(code: &str) -> Option<RuffCode> {
+    Some(RuffCode {
+        code: code.to_owned(),
+        stable: 1,
+        all: 1,
+    })
+}

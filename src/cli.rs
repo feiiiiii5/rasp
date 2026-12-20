@@ -152,6 +152,13 @@ enum Command {
         command: hooks::HooksCommand,
     },
     #[command(
+        about = "Import ESLint, Black, isort and Flake8 settings into the configs rasp reads"
+    )]
+    Config {
+        #[command(subcommand)]
+        command: crate::migrate::ConfigCommand,
+    },
+    #[command(
         about = "List monorepo packages and their dependency graph for pnpm, npm, yarn, bun, Cargo, go.work, uv, Turborepo and Nx"
     )]
     Workspaces(workspaces::WorkspacesArgs),
@@ -295,6 +302,7 @@ pub(crate) fn run() -> Result<ExitCode> {
         Some(Command::Files(args)) => Ok(files::run(*args)),
         Some(Command::Loc(args)) => loc::run(&args),
         Some(Command::Hooks { command }) => hooks::command(command),
+        Some(Command::Config { command }) => crate::migrate::command(&command),
         Some(Command::Workspaces(args)) => workspaces::run(&args),
         Some(Command::New { command }) => workspaces::new_command(command),
         Some(Command::Run(args)) => pipeline::run(&args),

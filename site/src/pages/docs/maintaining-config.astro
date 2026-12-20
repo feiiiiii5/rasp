@@ -294,10 +294,11 @@ tasks = ["check", "fmt", "lint", "spell", "schema"]`}</code></pre>
         <td>An ESLint job</td>
         <td>
           <code>rasp lint</code> runs oxlint's rules and reads{" "}
-          <code>.oxlintrc.json</code>, not your ESLint config, so move the rule
-          levels you rely on there first. If you rely on an ESLint plugin oxlint
-          does not implement, keep ESLint for those rules, as a task in the
-          pipeline.
+          <code>.oxlintrc.json</code>, not your ESLint config. Run{" "}
+          <code>rasp config migrate</code> to import the rules, plugins and
+          settings, and read what it says it did not import. If you rely on an
+          ESLint plugin oxlint does not implement, keep ESLint for those rules,
+          as a task in the pipeline.
         </td>
       </tr>
       <tr>
@@ -313,9 +314,10 @@ tasks = ["check", "fmt", "lint", "spell", "schema"]`}</code></pre>
           <code>rasp fmt</code> and <code>rasp lint</code> run ruff, which reads{" "}
           <code>[tool.ruff]</code> and <code>ruff.toml</code>, not{" "}
           <code>[tool.black]</code>, <code>[tool.isort]</code> or{" "}
-          <code>.flake8</code>. Copy <code>line-length</code> and the other
-          settings you rely on to <code>[tool.ruff]</code>, then remove the old
-          sections and <code>.flake8</code>.
+          <code>.flake8</code>. Run <code>rasp config migrate</code> to import
+          their settings into ruff's config, then{" "}
+          <code>rasp config migrate --remove-sources</code> to remove each old
+          section and file once everything in it was imported.
         </td>
       </tr>
       <tr>

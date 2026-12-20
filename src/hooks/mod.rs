@@ -5,6 +5,8 @@ mod install;
 mod migrate;
 pub(crate) mod run;
 
+pub(crate) use git::toplevel;
+
 use std::process::ExitCode;
 
 use anyhow::Result;

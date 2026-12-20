@@ -99,7 +99,7 @@ rasp fmt
 rasp lint
 ```
 
-Run it before every commit and in CI. Add a `[hooks.pre-commit]` table to `rasp.toml`, or import your husky, lefthook or pre-commit setup with `rasp hooks migrate`, then:
+Run it before every commit and in CI. Add a `[hooks.pre-commit]` table to `rasp.toml`, or import your husky, lefthook or pre-commit setup with `rasp hooks migrate` (and your ESLint, Black, isort and Flake8 settings with `rasp config migrate`), then:
 
 ```bash
 rasp hooks install

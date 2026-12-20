@@ -140,6 +140,48 @@ fn string_fields(page: &str, field: &str) -> Vec<String> {
         .collect()
 }
 
+fn object_title<'a>(head: &'a str, tail: &'a str) -> Option<String> {
+    let object = head
+        .rfind('{')
+        .and_then(|start| head.get(start..))
+        .unwrap_or(head);
+    let tail = tail.split_once('}').map_or(tail, |(inside, _)| inside);
+    [object, tail].iter().find_map(|part| {
+        let (_, rest) = part.split_once("title:")?;
+        js_string(rest.trim_start())
+    })
+}
+
+fn code_fields(page: &str) -> Vec<String> {
+    page.match_indices("code:")
+        .filter_map(|(index, field)| {
+            let rest = page.get(index + field.len()..)?.trim_start();
+            let text = js_string(rest)?;
+            let title = object_title(page.get(..index)?, literal_tail(rest).unwrap_or_default());
+            Some(match title {
+                Some(title) => format!("# {title}\n{text}"),
+                None => text,
+            })
+        })
+        .collect()
+}
+
+fn literal_tail(source: &str) -> Option<&str> {
+    let mut chars = source.char_indices();
+    let (_, quote) = chars.next()?;
+    let mut escaped = false;
+    for (index, c) in chars {
+        if escaped {
+            escaped = false;
+        } else if c == '\\' {
+            escaped = true;
+        } else if c == quote {
+            return source.get(index + c.len_utf8()..);
+        }
+    }
+    None
+}
+
 fn pre_title(attributes: &str) -> Option<&str> {
     let (_, rest) = attributes.split_once("data-title=\"")?;
     rest.split_once('"').map(|(title, _)| title)
@@ -170,7 +212,7 @@ fn pre_blocks(page: &str) -> Vec<String> {
 fn code_blocks(relative: &str, page: &str) -> Vec<String> {
     let mut blocks = string_fields(page, "optionExample:");
     if relative != "site/src/data/rules.ts" {
-        blocks.extend(string_fields(page, "code:"));
+        blocks.extend(code_fields(page));
     }
     if Path::new(relative)
         .extension()
