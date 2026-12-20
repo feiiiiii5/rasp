@@ -1,9 +1,10 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Result, bail};
 use serde::Deserialize;
 
+use super::lint_cache::{Dependency, Linted};
 use super::managed::{Archive, Asset, Tool};
 use super::{Found, run_tool};
 #[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
@@ -37,6 +38,12 @@ pub(crate) struct LinksLint {
     timeout: Option<Setting>,
 }
 use crate::diagnostic::Severity;
+
+impl LinksLint {
+    pub(crate) const fn online(&self) -> bool {
+        self.online
+    }
+}
 
 pub(crate) static LYCHEE: Tool = Tool {
     name: "lychee",
@@ -87,7 +94,13 @@ pub(crate) fn is_markdown(name: &str) -> bool {
 }
 
 #[derive(Deserialize)]
+#[expect(
+    clippy::struct_field_names,
+    reason = "the names are lychee's JSON keys"
+)]
 struct Report {
+    #[serde(default)]
+    success_map: BTreeMap<String, Vec<Entry>>,
     error_map: BTreeMap<String, Vec<Entry>>,
     #[serde(default)]
     timeout_map: BTreeMap<String, Vec<Entry>>,
@@ -190,9 +203,14 @@ pub(crate) fn lint(
     files: &[PathBuf],
     options: &LinksLint,
     online: bool,
-) -> Result<Vec<Found>> {
-    let base = lychee_args(options, online);
+    track: bool,
+) -> Result<Linted> {
+    let mut base = lychee_args(options, online);
+    if track {
+        base.push("--verbose".to_owned());
+    }
     let mut found = Vec::new();
+    let mut targets: BTreeMap<String, BTreeSet<(PathBuf, bool)>> = BTreeMap::new();
     for chunk in files.chunks(256) {
         let mut args = base.clone();
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
@@ -200,6 +218,16 @@ pub(crate) fn lint(
         let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
             bail!("lychee failed: {}", super::reason(&output));
         };
+        for (input, entries) in report.success_map.iter().chain(&report.error_map) {
+            let checked = targets
+                .entry(crate::engine::relative(root, &root.join(input)))
+                .or_default();
+            checked.extend(entries.iter().filter_map(|entry| {
+                let url = url::Url::parse(&entry.url).ok()?;
+                let path = url.to_file_path().ok()?;
+                Some((path, url.fragment().is_some()))
+            }));
+        }
         for (input, entries) in report.error_map.into_iter().chain(report.timeout_map) {
             let path = crate::engine::relative(root, &root.join(&input));
             for entry in entries {
@@ -225,5 +253,22 @@ pub(crate) fn lint(
             }
         }
     }
-    Ok(found)
+    let mut seen: HashMap<(PathBuf, bool), Dependency> = HashMap::new();
+    let deps = targets
+        .into_iter()
+        .map(|(input, checked)| {
+            let observed = checked
+                .into_iter()
+                .map(|target| {
+                    seen.entry(target)
+                        .or_insert_with_key(|(path, content)| {
+                            Dependency::observe(path.clone(), *content)
+                        })
+                        .clone()
+                })
+                .collect();
+            (input, observed)
+        })
+        .collect();
+    Ok(Linted { found, deps })
 }

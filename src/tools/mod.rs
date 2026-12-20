@@ -6,6 +6,7 @@ mod golang;
 mod java;
 pub(crate) mod kotlin;
 mod links;
+mod lint_cache;
 pub(crate) mod managed;
 mod php;
 mod proto;
@@ -101,7 +102,7 @@ impl Linter {
 
 pub(crate) type EngineFailure = (Linter, anyhow::Error);
 
-#[derive(Debug)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Found {
     pub(crate) rule: String,
     pub(crate) severity: Severity,
@@ -294,14 +295,35 @@ fn collect(
             by_linter.entry(linter).or_default().push(file.clone());
         }
     }
-    let engines: Vec<Linter> = by_linter.keys().copied().collect();
-    let results = run_bounded(by_linter.into_iter().collect(), jobs, |(linter, files)| {
-        run_linter(linter, root, config, &files, options)
-    });
     let mut found = Vec::new();
+    let mut prepared = BTreeMap::new();
+    let mut work = Vec::new();
+    for (linter, files) in by_linter {
+        let online = linter == Linter::Lychee && (options.online || config.lint.links.online());
+        let mut ready = if options.fix || online {
+            lint_cache::Prepared::uncached(files)
+        } else {
+            lint_cache::prepare(root, linter, files, &lint_settings(linter, config))
+        };
+        found.append(&mut ready.hits);
+        let misses = std::mem::take(&mut ready.misses);
+        if !misses.is_empty() {
+            work.push((linter, misses, ready.caching()));
+        }
+        drop(prepared.insert(linter, ready));
+    }
+    let engines: Vec<Linter> = work.iter().map(|(linter, _, _)| *linter).collect();
+    let results = run_bounded(work, jobs, |(linter, files, track)| {
+        run_linter(linter, root, config, &files, options, track)
+    });
     for (linter, result) in engines.into_iter().zip(results) {
         match result {
-            Ok(Ok(items)) => found.extend(items),
+            Ok(Ok(linted)) => {
+                if let Some(ready) = prepared.remove(&linter) {
+                    ready.finish(&linted);
+                }
+                found.extend(linted.found);
+            }
             Ok(Err(error)) => failures.push((linter, error)),
             Err(panic) => failures.push((
                 linter,
@@ -391,14 +413,25 @@ where
     done.into_iter().map(|(_, result)| result).collect()
 }
 
+fn lint_settings(linter: Linter, config: &Config) -> String {
+    match linter {
+        Linter::Lychee => format!("{:?}", config.lint.links),
+        _ => String::new(),
+    }
+}
+
 fn run_linter(
     linter: Linter,
     root: &Path,
     config: &Config,
     files: &[PathBuf],
     options: LintOptions,
-) -> Result<Vec<Found>> {
-    match linter {
+    track: bool,
+) -> Result<lint_cache::Linted> {
+    if linter == Linter::Lychee {
+        return links::lint(root, files, &config.lint.links, options.online, track);
+    }
+    let found = match linter {
         Linter::Shellcheck => shell::lint(root, files),
         Linter::Hadolint => docker::lint(root, files),
         Linter::Actionlint => actions::lint(root, files),
@@ -410,13 +443,14 @@ fn run_linter(
         Linter::Buf => proto::lint(root, files),
         Linter::Mago => php::lint(root, files),
         Linter::Rubocop => ruby::lint(root, files),
-        Linter::Lychee => links::lint(root, files, &config.lint.links, options.online),
+        Linter::Lychee => Ok(Vec::new()),
         Linter::ClangTidy => cfamily::lint(root, files, &config.lint.cpp),
         Linter::Java => java::lint(root, files, &config.lint.java),
         Linter::Tflint => terraform::lint(root, files, &config.lint.terraform),
         #[cfg(feature = "sql")]
         Linter::Sqruff => sql::lint(root, files),
-    }
+    }?;
+    Ok(found.into())
 }
 
 type Fixer = fn(&Path, &[PathBuf]) -> Result<usize>;
