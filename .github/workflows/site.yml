@@ -162,10 +162,13 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: 1.4.5
+      - name: Install the pinned WebKit and Firefox for the layout audit
+        working-directory: site
+        run: npx playwright-core install --with-deps webkit firefox
       - name: Test the site tooling
         working-directory: site
         run: npm test
-      - name: Audit the layout of every page at 1440 and 390 wide, dark and light
+      - name: Audit the layout of every page in Chromium at 1440 and 390 wide, dark and light, and in WebKit and Firefox at 390 light and 1440 dark
         working-directory: site
         run: npm run audit -- --screenshots reports/layout
       - if: always()

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { audit, nestedInteractive, views } from "./audit.mjs";
+import { audit, engines, nestedInteractive } from "./audit.mjs";
 
 const page = (body) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>fixture</title><style>body{font:16px/1.5 sans-serif;margin:16px}</style></head><body><main>${body}</main></body></html>`;
@@ -134,6 +134,12 @@ ${widgets}${widgetScript(false)}`,
   },
 };
 
+const tested = engines.filter(
+  ({ name }) =>
+    !process.env.AUDIT_ENGINES ||
+    process.env.AUDIT_ENGINES.split(",").includes(name),
+);
+
 let dist;
 let result;
 
@@ -147,8 +153,8 @@ beforeAll(async () => {
     mkdirSync(join(dist, name));
     writeFileSync(join(dist, name, "index.html"), page(body));
   }
-  result = await audit({ dist });
-}, 120_000);
+  result = await audit({ dist, only: tested.map(({ name }) => name) });
+}, 600_000);
 
 afterAll(() => {
   if (dist) rmSync(dist, { recursive: true, force: true });
@@ -188,21 +194,47 @@ describe("audit", () => {
     expect(widths.every((width) => width === 390)).toBe(true);
   });
 
-  test("checks layout at every width and theme", () => {
+  test("checks layout in every engine at every width and theme", () => {
     const seen = result.faults
       .filter((fault) => fault.kind === "empty box")
-      .map((fault) => `${fault.width} ${fault.theme}`);
+      .map((fault) => `${fault.engine} ${fault.width} ${fault.theme}`);
     expect(seen.toSorted()).toEqual(
-      views.map(({ width, theme }) => `${width} ${theme}`).toSorted(),
+      tested
+        .flatMap(({ name, views }) =>
+          views.map(({ width, theme }) => `${name} ${width} ${theme}`),
+        )
+        .toSorted(),
     );
   });
 
+  for (const { name } of tested)
+    test(`runs every keyboard check in ${name}`, () => {
+      const kinds = new Set(
+        result.faults
+          .filter((fault) => fault.engine === name)
+          .map((fault) => fault.kind),
+      );
+      for (const kind of [
+        "focus not visible",
+        "focus on hidden element",
+        "focus obscured",
+        "keyboard theme toggle",
+        "keyboard menu",
+        "keyboard search",
+        "keyboard install",
+      ])
+        expect(kinds).toContain(kind);
+    });
+
   test("prints one line per fault with page, width, theme, selector and text", () => {
     const line = result.faults.find(
-      (fault) => fault.kind === "short cell wraps" && fault.width === 390,
+      (fault) =>
+        fault.kind === "short cell wraps" &&
+        fault.engine === "chromium" &&
+        fault.width === 390,
     )?.line;
     expect(line).toMatch(
-      /^\/short\/ 390 (dark|light) short cell wraps: main > table > tbody > tr > td "rasp audit web"$/,
+      /^\/short\/ chromium 390 (dark|light) short cell wraps: main > table > tbody > tr > td "rasp audit web"$/,
     );
   });
 });
