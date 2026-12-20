@@ -262,3 +262,71 @@ fn fmt_check_formats_kotlin_in_one_batch_without_writing() {
         );
     }
 }
+
+fn rasp_cached(root: &Path, java: &Path, cache: Option<&Path>, args: &[&str]) -> String {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_rasp"));
+    _ = command
+        .args(args)
+        .current_dir(root)
+        .env("RASP_JAVA", java)
+        .env("NO_COLOR", "1")
+        .env_remove("RASP_KTLINT")
+        .env_remove("GITHUB_ACTIONS");
+    _ = match cache {
+        Some(dir) => command
+            .env("RASP_CACHE_DIR", dir)
+            .env_remove("RASP_NO_CACHE"),
+        None => command.env("RASP_NO_CACHE", "1"),
+    };
+    let output = command.output().unwrap();
+    let time = regex::Regex::new(r"\b\d+(?:\.\d+)?(?:ns|µs|us|ms|s)\b").unwrap();
+    format!(
+        "exit {:?}\n{}",
+        output.status.code(),
+        time.replace_all(
+            &format!(
+                "{}{}",
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            ),
+            "<time>"
+        )
+    )
+}
+
+#[test]
+fn cached_kotlin_fmt_matches_an_uncached_run() {
+    let Some((java, _jar)) = official() else {
+        return;
+    };
+    let (_dir, root) = project(&[(
+        "src/main/kotlin/Clean.kt",
+        "package demo\n\nfun clean(): Int = 1\n",
+    )]);
+    let cache = tempfile::tempdir().unwrap();
+    let check = ["fmt", "--check", "."];
+    let uncached = rasp_cached(&root, &java, None, &check);
+    assert!(uncached.contains("App.kt"), "ktlint ran: {uncached}");
+    assert_eq!(
+        rasp_cached(&root, &java, Some(cache.path()), &check),
+        uncached,
+        "cold"
+    );
+    assert_eq!(
+        rasp_cached(&root, &java, Some(cache.path()), &check),
+        uncached,
+        "warm"
+    );
+    std::fs::write(
+        root.join(".editorconfig"),
+        "[*.{kt,kts}]\nindent_size = 2\n",
+    )
+    .unwrap();
+    let configured = rasp_cached(&root, &java, None, &check);
+    assert_ne!(configured, uncached, "editorconfig changes the result");
+    assert_eq!(
+        rasp_cached(&root, &java, Some(cache.path()), &check),
+        configured,
+        "after an editorconfig change"
+    );
+}

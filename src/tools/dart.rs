@@ -7,6 +7,7 @@ use std::sync::OnceLock;
 use anyhow::{Context as _, Result, bail};
 
 use super::Found;
+use super::tool_key::Key;
 use crate::diagnostic::Severity;
 
 pub(crate) fn is_dart(name: &str) -> bool {
@@ -33,6 +34,21 @@ fn dart() -> Option<&'static PathBuf> {
             })
         })
         .as_ref()
+}
+
+pub(crate) fn format_identity(key: &mut Key) -> Option<()> {
+    let dart = dart()?;
+    key.binary(dart)?;
+    let bin = std::fs::canonicalize(dart).ok()?.parent()?.to_path_buf();
+    let versions = [
+        bin.join("..").join("version"),
+        bin.join("cache").join("dart-sdk").join("version"),
+    ];
+    if !versions.iter().any(|version| version.is_file()) {
+        return None;
+    }
+    key.files(versions);
+    Some(())
 }
 
 pub(crate) fn available() -> bool {

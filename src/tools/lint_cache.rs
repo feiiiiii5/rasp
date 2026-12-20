@@ -1,13 +1,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
-use std::time::UNIX_EPOCH;
 
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use twox_hash::XxHash3_128;
 
 use super::managed::Tool;
+use super::tool_key::Key;
 use super::{Found, Linter, actions, docker, kotlin, links, shell};
 use crate::cache::{Lookup, Pending, ResultCache};
 
@@ -237,24 +237,6 @@ pub(crate) fn prepare(
     }
 }
 
-fn identity(tool: &Tool) -> Option<String> {
-    let path = std::env::var_os(tool.env)
-        .map(PathBuf::from)
-        .or_else(|| tool.installed_path().ok())?;
-    stamp(&path)
-}
-
-fn stamp(path: &Path) -> Option<String> {
-    let meta = std::fs::metadata(path).ok()?;
-    let modified = meta
-        .modified()
-        .ok()?
-        .duration_since(UNIX_EPOCH)
-        .ok()?
-        .as_nanos();
-    Some(format!("{}:{}:{modified}", path.display(), meta.len()))
-}
-
 fn namespace(
     root: &Path,
     linter: Linter,
@@ -262,71 +244,28 @@ fn namespace(
     files: &[PathBuf],
     settings: &str,
 ) -> Option<u128> {
-    let mut parts = vec![settings.to_owned()];
+    let mut key = Key::new(settings.to_owned());
     for tool in &policy.tools {
-        parts.push(identity(tool)?);
+        key.tool(tool)?;
     }
     if policy.java {
-        parts.push(stamp(kotlin::java()?)?);
+        key.binary(kotlin::java()?)?;
     }
-    let mut candidates = BTreeSet::new();
-    for file in files {
-        let absolute = std::path::absolute(file).ok()?;
-        for dir in absolute.ancestors().skip(1) {
-            candidates.extend(policy.configs.iter().map(|name| dir.join(name)));
-        }
-    }
-    if let Some(home) = std::env::home_dir() {
-        candidates.extend(policy.home_configs.iter().map(|name| home.join(name)));
-    }
-    if let Some(config) = std::env::var_os("XDG_CONFIG_HOME") {
-        candidates.extend(
-            policy
-                .home_configs
-                .iter()
-                .filter_map(|name| name.strip_prefix(".config/"))
-                .map(|name| PathBuf::from(&config).join(name)),
-        );
-    }
+    key.ancestors(files, policy.configs)?;
+    key.home(policy.home_configs);
     if policy.whole_run {
-        candidates.extend(files.iter().cloned());
+        key.files(files.iter().cloned());
     }
     if linter == Linter::Actionlint {
-        candidates.extend(local_references(root, files));
-        candidates.extend(
+        key.files(local_references(root, files));
+        key.files(
             ["actionlint.yaml", "actionlint.yml"]
                 .iter()
                 .map(|name| root.join(".github").join(name)),
         );
     }
-    for candidate in candidates {
-        if let Ok(bytes) = std::fs::read(&candidate) {
-            if reads_outside_inputs(&candidate, &bytes) {
-                return None;
-            }
-            parts.push(format!(
-                "{}={:x}",
-                candidate.display(),
-                XxHash3_128::oneshot(&bytes)
-            ));
-        }
-    }
-    let mut env: Vec<String> = std::env::vars()
-        .filter(|(key, _)| {
-            policy
-                .env_prefixes
-                .iter()
-                .any(|prefix| key.starts_with(prefix))
-        })
-        .map(|(key, value)| format!("{key}={value}"))
-        .collect();
-    env.sort();
-    parts.extend(env);
-    let parts: Vec<&str> = parts.iter().map(String::as_str).collect();
-    Some(crate::cache::namespace(
-        &format!("lint-{}", linter.tool()),
-        &parts,
-    ))
+    key.env(policy.env_prefixes);
+    key.finish(&format!("lint-{}", linter.tool()), reads_outside_inputs)
 }
 
 fn reads_outside_inputs(path: &Path, bytes: &[u8]) -> bool {

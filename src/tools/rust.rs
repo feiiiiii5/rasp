@@ -7,6 +7,7 @@ use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
 
 use super::Found;
+use super::tool_key::Key;
 use crate::diagnostic::Severity;
 
 pub(crate) fn is_rust(name: &str) -> bool {
@@ -75,6 +76,32 @@ fn piped(mut command: Command, stdin: &str) -> Result<Output> {
     let output = child.wait_with_output()?;
     drop(writer.join());
     Ok(output)
+}
+
+pub(crate) fn format_identity(key: &mut Key) -> Option<()> {
+    key.binary(&program("RASP_RUSTFMT", "rustfmt")?)?;
+    let rustup = std::env::var_os("RUSTUP_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::home_dir().map(|home| home.join(".rustup")))?;
+    key.file(rustup.join("settings.toml"));
+    if let Ok(toolchains) = std::fs::read_dir(rustup.join("toolchains")) {
+        let mut binaries: Vec<PathBuf> = toolchains
+            .filter_map(Result::ok)
+            .map(|entry| {
+                entry.path().join("bin").join(if cfg!(windows) {
+                    "rustfmt.exe"
+                } else {
+                    "rustfmt"
+                })
+            })
+            .filter(|binary| binary.is_file())
+            .collect();
+        binaries.sort();
+        for binary in binaries {
+            key.binary(&binary)?;
+        }
+    }
+    Some(())
 }
 
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {

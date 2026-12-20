@@ -7,6 +7,7 @@ use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
 
 use super::managed::{Archive, Asset, Tool};
+use super::tool_key::Key;
 use super::{Found, run_tool};
 use crate::diagnostic::Severity;
 
@@ -67,6 +68,20 @@ fn swift_format() -> Option<&'static PathBuf> {
                 .or_else(|| crate::child::on_path("swift"))
         })
         .as_ref()
+}
+
+pub(crate) fn format_identity(key: &mut Key, root: &Path) -> Option<()> {
+    let binary = swift_format()?;
+    key.binary(binary)?;
+    let standalone = binary
+        .file_stem()
+        .is_some_and(|stem| stem.to_string_lossy().starts_with("swift-format"));
+    let args: &[&str] = if standalone {
+        &["--version"]
+    } else {
+        &["format", "--version"]
+    };
+    key.probe(binary, args, root)
 }
 
 pub(crate) fn can_format() -> bool {

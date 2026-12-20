@@ -6,6 +6,7 @@ use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
 
 use super::managed::{Archive, Asset, Tool};
+use super::tool_key::Key;
 use super::{Found, run_tool};
 #[derive(Debug, Clone, Copy, serde::Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "lowercase")]
@@ -303,11 +304,26 @@ fn format_flags(options: &JavaFormat) -> Vec<String> {
         .collect()
 }
 
-pub(crate) fn format(path: &Path, text: &str, options: &JavaFormat) -> Result<String> {
-    let jvm = options.runtime.map_or_else(
+fn format_on_jvm_runtime(options: &JavaFormat) -> bool {
+    options.runtime.map_or_else(
         || !GOOGLE_JAVA_FORMAT.native(),
         |runtime| matches!(runtime, Runtime::Jvm),
-    );
+    )
+}
+
+pub(crate) fn format_identity(key: &mut Key, options: &JavaFormat) -> Option<()> {
+    if format_on_jvm_runtime(options) {
+        key.tool(&GOOGLE_JAVA_FORMAT_JAR)?;
+        key.binary(super::kotlin::java()?)?;
+        key.env(&["JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS"]);
+        Some(())
+    } else {
+        key.tool(&GOOGLE_JAVA_FORMAT)
+    }
+}
+
+pub(crate) fn format(path: &Path, text: &str, options: &JavaFormat) -> Result<String> {
+    let jvm = format_on_jvm_runtime(options);
     let mut args = format_flags(options);
     args.push("-".to_owned());
     let output = if jvm {

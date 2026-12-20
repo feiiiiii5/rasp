@@ -7,6 +7,7 @@ use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
 
 use super::Found;
+use super::tool_key::Key;
 use crate::diagnostic::Severity;
 
 pub(crate) fn is_ruby(name: &str) -> bool {
@@ -35,6 +36,12 @@ fn rubocop() -> Option<&'static PathBuf> {
             })
         })
         .as_ref()
+}
+
+pub(crate) fn format_identity(key: &mut Key, root: &Path) -> Option<()> {
+    let rubocop = rubocop()?;
+    key.binary(rubocop)?;
+    key.probe(rubocop, &["--version"], root)
 }
 
 pub(crate) fn available() -> bool {

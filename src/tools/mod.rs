@@ -1,22 +1,23 @@
 mod actions;
-mod cfamily;
-mod dart;
+pub(crate) mod cfamily;
+pub(crate) mod dart;
 mod docker;
-mod golang;
-mod java;
+pub(crate) mod golang;
+pub(crate) mod java;
 pub(crate) mod kotlin;
 mod links;
 mod lint_cache;
 pub(crate) mod managed;
-mod php;
-mod proto;
-mod ruby;
-mod rust;
+pub(crate) mod php;
+pub(crate) mod proto;
+pub(crate) mod ruby;
+pub(crate) mod rust;
 pub(crate) mod shell;
 #[cfg(feature = "sql")]
 mod sql;
-mod swift;
-mod terraform;
+pub(crate) mod swift;
+pub(crate) mod terraform;
+pub(crate) mod tool_key;
 
 pub(crate) use self::cfamily::CppLint;
 pub(crate) use self::golang::GoFormat;

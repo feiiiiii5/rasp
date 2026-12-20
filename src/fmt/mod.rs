@@ -2,6 +2,7 @@
 mod biome;
 pub(crate) mod depth;
 pub(crate) mod discover;
+mod external_cache;
 #[cfg(feature = "markup")]
 mod markup;
 mod node_config;
@@ -511,7 +512,8 @@ pub(crate) fn run(
         })
         .collect();
     let total = files.len();
-    let (files, kotlin_outcomes) = format_kotlin(files, mode);
+    let caches = external_caches(request.root, &files, resolver, mode);
+    let (files, kotlin_outcomes) = format_kotlin(files, mode, &caches);
     let done = AtomicUsize::new(total - files.len());
     let results = (mode.range.is_none())
         .then(|| {
@@ -530,21 +532,17 @@ pub(crate) fn run(
                 if count.is_multiple_of(64) {
                     progress(count);
                 }
-                if let (Some(results), false) = (&results, matches!(kind, Kind::External(_))) {
+                if let Kind::External(formatter) = kind {
+                    return external(&caches, *formatter, path, rel, resolver.external(), mode)
+                        .map(|outcome| (outcome, None));
+                }
+                if let Some(results) = &results {
                     return cached(results, resolver, mode, path, rel, *kind);
                 }
                 let Some(text) = engine::read_source(path, rel) else {
                     return (!engine::skip_by_name(rel))
                         .then(|| (FileOutcome::NotText(rel.clone()), None));
                 };
-                if let Kind::External(formatter) = kind {
-                    let outcome =
-                        match crate::tools::format(*formatter, path, &text, resolver.external()) {
-                            Ok(formatted) => finish(path, rel, &text, &formatted, mode),
-                            Err(error) => FileOutcome::Failed(Failed::external(rel, &error)),
-                        };
-                    return Some((outcome, None));
-                }
                 let settings = match resolver.resolve(path, kind.group()) {
                     Ok(settings) => settings,
                     Err(error) => {
@@ -723,9 +721,59 @@ fn format_with_blocks(
 
 type Outcomes = Vec<(FileOutcome, Option<(String, String)>)>;
 
+fn external_caches(
+    root: &Path,
+    files: &[(PathBuf, String, Kind)],
+    resolver: &Resolver,
+    mode: &Mode,
+) -> external_cache::Caches {
+    if mode.range.is_some() {
+        return external_cache::Caches::none();
+    }
+    let external = files
+        .iter()
+        .filter_map(|(path, _, kind)| match kind {
+            Kind::External(tool) => Some((*tool, path.clone())),
+            _ => None,
+        })
+        .collect();
+    external_cache::Caches::open(root, external, resolver.external())
+}
+
+fn external(
+    caches: &external_cache::Caches,
+    tool: crate::tools::Formatter,
+    path: &Path,
+    rel: &str,
+    config: &crate::config::FmtConfig,
+    mode: &Mode,
+) -> Option<FileOutcome> {
+    let pending = match caches.lookup(tool, path, rel) {
+        external_cache::Cached::Clean => return Some(FileOutcome::Clean),
+        external_cache::Cached::Formatted(output) => {
+            if let Some(text) = engine::read_source(path, rel) {
+                return Some(finish(path, rel, &text, &output, mode));
+            }
+            None
+        }
+        external_cache::Cached::Miss(pending) => pending,
+    };
+    let Some(text) = engine::read_source(path, rel) else {
+        return (!engine::skip_by_name(rel)).then(|| FileOutcome::NotText(rel.to_owned()));
+    };
+    Some(match crate::tools::format(tool, path, &text, config) {
+        Ok(output) => {
+            caches.store(tool, pending, &text, &output);
+            finish(path, rel, &text, &output, mode)
+        }
+        Err(error) => FileOutcome::Failed(Failed::external(rel, &error)),
+    })
+}
+
 fn format_kotlin(
     files: Vec<(PathBuf, String, Kind)>,
     mode: &Mode,
+    caches: &external_cache::Caches,
 ) -> (Vec<(PathBuf, String, Kind)>, Outcomes) {
     let (kotlin, rest): (Vec<_>, Vec<_>) = files
         .into_iter()
@@ -733,8 +781,22 @@ fn format_kotlin(
     let mut outcomes = Vec::new();
     let mut readable = Vec::with_capacity(kotlin.len());
     for (path, rel, _) in &kotlin {
+        let pending = match caches.lookup(crate::tools::Formatter::Ktlint, path, rel) {
+            external_cache::Cached::Clean => {
+                outcomes.push((FileOutcome::Clean, None));
+                continue;
+            }
+            external_cache::Cached::Formatted(formatted) => {
+                if let Some(text) = engine::read_source(path, rel) {
+                    outcomes.push((finish(path, rel, &text, &formatted, mode), None));
+                    continue;
+                }
+                None
+            }
+            external_cache::Cached::Miss(pending) => pending,
+        };
         match engine::read_source(path, rel) {
-            Some(text) => readable.push((path, rel, text)),
+            Some(text) => readable.push((path, rel, text, pending)),
             None if !engine::skip_by_name(rel) => {
                 outcomes.push((FileOutcome::NotText(rel.clone()), None));
             }
@@ -746,13 +808,16 @@ fn format_kotlin(
     }
     let sources: Vec<(&Path, &str)> = readable
         .iter()
-        .map(|(path, _, text)| (path.as_path(), text.as_str()))
+        .map(|(path, _, text, _)| (path.as_path(), text.as_str()))
         .collect();
     let formatted = crate::tools::kotlin::format_all(&sources);
-    for (index, (path, rel, text)) in readable.iter().enumerate() {
+    for (index, (path, rel, text, pending)) in readable.into_iter().enumerate() {
         let outcome = match &formatted {
             Ok(results) => match results.get(index) {
-                Some(Ok(formatted)) => finish(path, rel, text, formatted, mode),
+                Some(Ok(formatted)) => {
+                    caches.store(crate::tools::Formatter::Ktlint, pending, &text, formatted);
+                    finish(path, rel, &text, formatted, mode)
+                }
                 Some(Err(error)) => FileOutcome::Failed(Failed::external(rel, error)),
                 None => FileOutcome::Failed(Failed::external(
                     rel,
