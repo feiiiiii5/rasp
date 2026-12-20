@@ -102,6 +102,13 @@ jobs:
           cargo install tokei --version "$TOKEI_VERSION" --locked --root "$RUNNER_TEMP/tokei"
           cp "$RUNNER_TEMP/tokei/bin/tokei" "$tools/bin/"
           ls "$tools/bin"
+      - run: tar -C "$HOME/.cache/rasp-eval" -czf "$RUNNER_TEMP/tools.tar.gz" tools
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tools
+          path: ${{ runner.temp }}/tools.tar.gz
+          compression-level: 0
+          retention-days: 7
 
   bench:
     name: ${{ matrix.repo }}
@@ -120,11 +127,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          path: ~/.cache/rasp-eval/tools
-          key: bench-tools-${{ runner.os }}-${{ hashFiles('eval/run.py', '.github/workflows/bench.yml') }}
-          fail-on-cache-miss: true
+          name: tools
+          path: ${{ runner.temp }}/tools
+      - run: |
+          mkdir -p "$HOME/.cache/rasp-eval"
+          tar -C "$HOME/.cache/rasp-eval" -xzf "$RUNNER_TEMP/tools/tools.tar.gz"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: rasp
