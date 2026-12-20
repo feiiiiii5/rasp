@@ -10,6 +10,7 @@ export const docsNav: NavGroup[] = [
     items: [
       { href: "/docs/overview/", label: "What is rasp" },
       { href: "/docs/", label: "Getting started" },
+      { href: "/docs/switching/", label: "Switch to rasp" },
       { href: "/docs/configuration/", label: "Configuration" },
       { href: "/docs/maintaining-config/", label: "Keeping config healthy" },
       { href: "/docs/raspignore/", label: ".raspignore" },

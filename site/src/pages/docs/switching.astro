@@ -1,0 +1,276 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import { blocks, slug, type Section } from "../../data/markup";
+
+const sections: Section[] = [
+  {
+    title: "Before you start",
+    blocks: [
+      "Moving a repository to rasp takes five steps, in this order: see what rasp needs, compare it with your old tools on one commit, move CI, move the git hooks, and only then delete the old tools. Each step leaves the repository working, so you can stop after any of them.",
+      "Every command and output on this page comes from running rasp on three sample repositories, the same ones rasp's own end-to-end tests ([tests/journeys.rs](https://github.com/pulkitxm/rasp/blob/main/tests/journeys.rs)) move to rasp on every change:",
+      {
+        list: [
+          "A TypeScript app with prettier (`.prettierrc` sets `singleQuote`), ESLint (`.eslintrc.json` turns on `no-debugger`), husky and lint-staged.",
+          "A Python package with Black and isort settings in `pyproject.toml`, a `.flake8` file, and pre-commit running Black, isort and Flake8.",
+          "A polyglot monorepo with TypeScript, Python, shell scripts, a Dockerfile, a GitHub workflow and lefthook.",
+        ],
+      },
+      "Work on a branch, so backing out is a matter of not merging it. See [Back out](#back-out).",
+    ],
+  },
+  {
+    title: "1. Run rasp init",
+    blocks: [
+      "`rasp init` does not import any config and does not write `rasp.toml`. It looks at the languages in the repository and makes sure the external tools rasp drives for them are present, downloading pinned versions into `~/.cache/rasp/tools`. On the monorepo, with shell scripts, a Dockerfile and a GitHub workflow:",
+      {
+        code: "$ rasp init\nshell: shfmt 3.15.0 at ~/.cache/rasp/tools/shfmt-3.15.0/shfmt\nshell: shellcheck 0.12.0 at ~/.cache/rasp/tools/shellcheck-0.12.0/shellcheck\ndockerfile: hadolint 2.16.1 at ~/.cache/rasp/tools/hadolint-2.16.1/hadolint\ngithub-actions: actionlint 1.7.12 at ~/.cache/rasp/tools/actionlint-1.7.12/actionlint\ngithub-actions: shellcheck 0.12.0 at ~/.cache/rasp/tools/shellcheck-0.12.0/shellcheck",
+      },
+      "On the TypeScript app and the Python package every language is handled by engines built into rasp, so there is nothing to fetch:",
+      {
+        code: "$ rasp init\nno ecosystem here needs an external tool; run `rasp init --agents` to wire coding agents or `rasp init --ci github` to add a CI workflow",
+      },
+      "rasp reads some of your existing config directly, so there is nothing to import for it:",
+      {
+        list: [
+          "`rasp fmt` reads `.prettierrc` and the other prettier config files for the web files it formats: JavaScript, TypeScript, CSS, JSON, Markdown, YAML and the rest.",
+          "`rasp fmt` and `rasp lint` read `[tool.ruff]` in `pyproject.toml` and `ruff.toml` for Python.",
+          "`rasp lint` reads `.oxlintrc.json` for JavaScript and TypeScript. It does not read `.eslintrc.*` or `eslint.config.*`.",
+        ],
+      },
+      "Git hooks are the one thing that is imported, with `rasp hooks migrate` in step 4.",
+    ],
+  },
+  {
+    title: "2. Compare on the same commit",
+    blocks: [
+      "Before you change CI, run the old tools and rasp on the same commit and compare what they report:",
+      {
+        table: {
+          head: ["Old command", "rasp command"],
+          rows: [
+            ["`npx prettier --check .`", "`rasp fmt --check`"],
+            ["`npx eslint src`", "`rasp lint`"],
+            ["`black --check .`", "`rasp fmt --check`"],
+            ["`isort --check .`", "`rasp lint --select I`"],
+            ["`flake8`", "`rasp lint`"],
+          ],
+        },
+      },
+      "On the TypeScript app, `rasp fmt --check` lists the files it would change:",
+      {
+        code: "$ rasp fmt --check\nwould reformat package.json  +4 -1\nwould reformat src/price.ts  +1 -1\n✗ 2 files need formatting\nScanned 4 files in 14ms",
+      },
+      "Run `rasp fmt` and look at the diff. The `.prettierrc` setting carries over, so the string gets single quotes:",
+      {
+        code: "$ rasp fmt\nformatted src/price.ts  +1 -1\n✓ formatted 1 file\nScanned 6 files in 19ms\n\n$ git diff src/price.ts\ndiff --git a/src/price.ts b/src/price.ts\nindex f7c454f..5c1807f 100644\n--- a/src/price.ts\n+++ b/src/price.ts\n@@ -1 +1 @@\n-export const label = (cents: number) => \"$\" + (cents / 100).toFixed(2)\n+export const label = (cents: number) => '$' + (cents / 100).toFixed(2);",
+      },
+      "On the Python package the Black setting does not carry over. `rasp fmt` formats Python with ruff, which reads `[tool.ruff]`, not `[tool.black]`, so a 100-character line that Black accepted is reformatted:",
+      {
+        code: '$ rasp fmt --check\nunformatted: File would be reformatted\n --> src/shop/orders.py:1:14\n  |\n  - def describe(order_id, customer_name, items, shipping_address, billing_address, note=""):\n1 + def describe(\n2 +     order_id, customer_name, items, shipping_address, billing_address, note=""\n3 + ):\n4 |     return f"{order_id}{customer_name}{items}{shipping_address}{billing_address}{note}"\n  |\n\n✗ 1 file needs formatting\nScanned 5 files in 71ms',
+      },
+      "Copy the setting to `[tool.ruff]` and the difference is gone:",
+      {
+        code: "[tool.ruff]\nline-length = 100",
+        lang: "toml",
+        title: "pyproject.toml",
+      },
+      {
+        code: "$ rasp fmt --check\n✓ 0 files need formatting\nScanned 5 files in 85ms\n\n$ rasp lint\nAll checks passed!",
+      },
+      "Repeat until rasp agrees with the old tools on everything you care about. Settings that do not carry over are listed in [What carries over](#what-carries-over).",
+    ],
+  },
+  {
+    title: "3. Move CI",
+    blocks: [
+      "A typical workflow before the move installs Node and the tools, then runs each one:",
+      {
+        code: "name: lint\n\non:\n  pull_request:\n\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - run: npm ci\n      - run: npx prettier --check .\n      - run: npx eslint src",
+        lang: "yaml",
+        title: ".github/workflows/lint.yml (before)",
+      },
+      "`rasp init --ci github` writes a workflow that runs the `ci` pipeline with the rasp GitHub Action, and keeps rasp's cache out of git:",
+      {
+        code: "$ rasp init --ci github\n.github/workflows/rasp.yml: runs `rasp run ci` on pull requests and pushes to main\n.gitignore: added .rasp/cache/\n\n$ cat .github/workflows/rasp.yml\nname: rasp\n\non:\n  pull_request:\n  push:\n    branches: [main]\n\npermissions:\n  contents: read\n\njobs:\n  rasp:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n        with:\n          fetch-depth: 0\n      - uses: pulkitxm/rasp@v0.1.3\n        with:\n          version: v0.1.3\n          pipeline: ci",
+      },
+      "The `ci` pipeline runs `rasp check`, `rasp fmt --check` and `rasp lint`. See what it will run, and run it locally the way CI will:",
+      {
+        code: "$ rasp plan ci\npipeline ci (The default CI pipeline: rasp check, rasp fmt --check and rasp lint): 3 tasks, 3 would run, 0 cached, up to 14 at once\nlevel 1\n  check  run       rasp check\n  fmt    run       rasp fmt --check\n  lint   run       rasp lint\n\n$ rasp run ci\nrasp run ci pipeline: 3 tasks, up to 14 at once\n✓ check 37ms\n✓ lint 71ms\n✓ fmt 99ms\n  ✓ 0 files need formatting\n  Scanned 8 files in 19ms\n✓ pipeline ci: 3 passed (0 cached), 0 failed, 0 skipped in 102ms",
+      },
+      "Delete the old workflow once the new one passes on a pull request. If the old one ran typos, add `spell` to the pipeline first; see [Pipelines](/docs/pipelines/).",
+    ],
+  },
+  {
+    title: "4. Move the git hooks",
+    blocks: [
+      "`rasp hooks migrate` reads `.husky/`, lint-staged, `lefthook.yml`, `.pre-commit-config.yaml` and simple-git-hooks, and turns them into `[hooks.*]` tables in `rasp.toml`. Preview it first; `--dry-run` writes nothing:",
+      {
+        code: '$ rasp hooks migrate --dry-run\n[[hooks.pre-commit.commands]]\nrun = "rasp lint --fix {staged_files}"\nglob = ["*.{ts,tsx}"]\n\n[[hooks.pre-commit.commands]]\nrun = "rasp fmt {staged_files}"\nglob = ["*.{ts,tsx}"]\nnote: rasp lint reads .oxlintrc.json, not .eslintrc.json; port the rules you rely on before you remove ESLint',
+      },
+      "Known tools become rasp commands: ESLint becomes `rasp lint --fix`, prettier `rasp fmt`. Commands it does not recognize, such as `npm test` or `stylelint --fix`, are kept as they are. Then write it, and let it remove the old hook setup:",
+      {
+        code: '$ rasp hooks migrate --remove-sources\nimported lint-staged, .husky into rasp.toml\n  pre-commit: 2 commands\nnote: rasp lint reads .oxlintrc.json, not .eslintrc.json; port the rules you rely on before you remove ESLint\nremoved .husky\nremoved `lint-staged` from package.json\nremoved the husky `prepare` script from package.json\nnext: run `rasp hooks install --force`\n\n$ git status --short\n D .husky/pre-commit\n M package.json\n?? rasp.toml\n\n$ cat rasp.toml\n[[hooks.pre-commit.commands]]\nrun = "rasp lint --fix {staged_files}"\nglob = ["*.{ts,tsx}"]\n\n[[hooks.pre-commit.commands]]\nrun = "rasp fmt {staged_files}"\nglob = ["*.{ts,tsx}"]',
+      },
+      "It removed `.husky`, the `lint-staged` block and the husky `prepare` script, and left everything else in `package.json` alone:",
+      {
+        code: '$ git diff package.json\ndiff --git a/package.json b/package.json\nindex 0111464..53a6e4b 100644\n--- a/package.json\n+++ b/package.json\n@@ -2,12 +2,8 @@\n   "name": "shop",\n   "private": true,\n   "scripts": {\n-    "prepare": "husky",\n     "lint": "eslint src"\n   },\n-  "lint-staged": {\n-    "*.{ts,tsx}": ["eslint --fix", "prettier --write"]\n-  },\n   "devDependencies": {\n     "eslint": "9.0.0",\n     "husky": "9.0.0",',
+      },
+      "pre-commit and lefthook move the same way. Black, isort and Flake8 hooks become `rasp fmt`, `rasp lint --fix --select I` and `rasp lint`:",
+      {
+        code: '$ rasp hooks migrate --dry-run\n[[hooks.pre-commit.commands]]\nname = "black"\nrun = "rasp fmt {files}"\n\n[[hooks.pre-commit.commands]]\nname = "isort"\nrun = "rasp lint --fix --select I {files}"\n\n[[hooks.pre-commit.commands]]\nname = "flake8"\nrun = "rasp lint {files}"\nnote: rasp fmt formats Python with ruff, which reads [tool.ruff], not [tool.black]; copy line-length and the other settings you rely on to [tool.ruff]',
+      },
+      "lefthook's `parallel`, `glob` and `stage_fixed` carry over:",
+      {
+        code: '$ rasp hooks migrate --remove-sources\nimported lefthook.yml into rasp.toml\n  pre-commit: 3 commands, parallel\nremoved lefthook.yml\nnext: run `rasp hooks install --force`\n\n$ cat rasp.toml\n[hooks.pre-commit]\nparallel = true\nfail_fast = false\n\n[[hooks.pre-commit.commands]]\nname = "web"\nrun = "rasp fmt {staged_files}"\nglob = ["*.{js,ts}"]\nstage_fixed = true\n\n[[hooks.pre-commit.commands]]\nname = "api"\nrun = "rasp lint --fix {staged_files}"\nglob = ["*.py"]\n\n[[hooks.pre-commit.commands]]\nname = "shell"\nrun = "rasp lint {staged_files}"\nglob = ["*.sh"]',
+      },
+      "Install the hooks. `--force` replaces hook scripts another tool left behind:",
+      {
+        code: "$ rasp hooks install --force\ninstalled pre-commit -> .git/hooks/pre-commit",
+      },
+      "Then commit as usual. A commit with a `debugger` statement is blocked once the rule is in `.oxlintrc.json`:",
+      {
+        code: '{\n  "rules": { "no-debugger": "error" }\n}',
+        lang: "json",
+        title: ".oxlintrc.json",
+      },
+      {
+        code: '$ git commit -m "add cart"\nrasp hooks pre-commit\n> rasp lint --fix {staged_files}\n\n  x eslint(no-debugger): `debugger` statement is not allowed\n   ,-[src/cart.ts:2:3]\n 1 | export function total(items: number[]): number {\n 2 |   debugger;\n   :   ^^^^^^^^^\n 3 |   return items.reduce((a, b) => a + b, 0)\n   `----\n  help: Remove the debugger statement\n\nFound 0 warnings and 1 error.\nFinished in 27ms on 1 file with 96 rules using 14 threads.\n  fail rasp lint --fix {staged_files} exit 1, 78ms\n  stop rasp fmt {staged_files} (not run after a failure)\n  78ms',
+      },
+      "Fix it and commit again. The hook formats the staged file and stages the result:",
+      {
+        code: '$ git commit -m "add cart"\nrasp hooks pre-commit\n> rasp lint --fix {staged_files}\nFound 0 warnings and 0 errors.\nFinished in 20ms on 1 file with 96 rules using 14 threads.\n> rasp fmt {staged_files}\nformatted src/cart.ts  +1 -1\n✓ formatted 1 file\nScanned 1 file in 1ms\n  pass rasp lint --fix {staged_files} 66ms\n  pass rasp fmt {staged_files} 70ms\n  restaged 1 fixed file\n  147ms\n[main c6950dd] add cart\n 1 file changed, 3 insertions(+)\n create mode 100644 src/cart.ts',
+      },
+    ],
+  },
+  {
+    title: "5. Delete the old tools",
+    blocks: [
+      "Only delete the old tools once CI and the hooks run on rasp. `rasp hooks migrate --remove-sources` deletes the old hook setup for you: `.husky/` (and a husky `core.hooksPath`), the `lint-staged` block and husky `prepare` script in `package.json`, `lefthook.yml`, and `.pre-commit-config.yaml` unless some hooks still run through pre-commit.",
+      "Nothing else is deleted for you. Remove these yourself:",
+      {
+        list: [
+          "The dev dependencies, for example `npm uninstall eslint prettier husky lint-staged`, or the Black, isort, Flake8 and pre-commit entries in your Python dev dependencies.",
+          "`.eslintrc.*` or `eslint.config.*`, after you copied the rule levels you rely on to `.oxlintrc.json`.",
+          "`[tool.black]`, `[tool.isort]` and `.flake8`, after you copied the settings to `[tool.ruff]`.",
+          "The old CI workflows.",
+        ],
+      },
+      "Keep `.prettierrc`: `rasp fmt` reads it, and so do editors that format with prettier. rasp's end-to-end tests check that deleting `.eslintrc.json`, `.flake8`, `[tool.black]` and `[tool.isort]` at this point leaves the output of `rasp check`, `rasp fmt --check` and `rasp lint` unchanged.",
+    ],
+  },
+  {
+    title: "What carries over",
+    blocks: [
+      {
+        table: {
+          head: [
+            "Old tool",
+            "Replaced by",
+            "Carries over",
+            "Does not carry over, and what to do",
+          ],
+          rows: [
+            [
+              "prettier",
+              "`rasp fmt`",
+              "Options in `.prettierrc` and the other prettier config files, such as `singleQuote`",
+              "Plugins: rasp warns that `plugins` is not supported and was ignored. Drop the plugin, or keep prettier for what it does as a task in a [pipeline](/docs/pipelines/)",
+            ],
+            [
+              "ESLint",
+              "`rasp lint`",
+              "Nothing automatically. Copy rule levels to `.oxlintrc.json`",
+              "Plugins and rules oxlint does not implement. Keep ESLint for those as a pipeline task",
+            ],
+            [
+              "husky and lint-staged",
+              "`rasp hooks`",
+              "Globs and commands, imported by `rasp hooks migrate`",
+              "Nothing; unknown commands are kept as they are",
+            ],
+            [
+              "pre-commit",
+              "`rasp hooks`",
+              "Black, isort and Flake8 hooks become rasp commands",
+              "Hooks from other repositories, such as mypy, keep running through `pre-commit run`, and `.pre-commit-config.yaml` is kept for them. Replace them with plain commands to drop pre-commit",
+            ],
+            [
+              "lefthook",
+              "`rasp hooks`",
+              "Commands, `glob`, `parallel` and `stage_fixed`",
+              "Unknown commands are kept as they are",
+            ],
+            [
+              "Black",
+              "`rasp fmt` (ruff's formatter)",
+              "Nothing automatically. Copy `line-length` and the rest to `[tool.ruff]`",
+              "Settings ruff's formatter has no equivalent for",
+            ],
+            [
+              "isort",
+              "`rasp lint --fix --select I`",
+              "Nothing automatically. Copy settings to `[tool.ruff.lint.isort]`",
+              "Settings ruff's import sorting has no equivalent for",
+            ],
+            [
+              "Flake8",
+              "`rasp lint` (ruff)",
+              "Nothing automatically. Copy `max-line-length` and selected codes to `[tool.ruff]`",
+              "Plugins. ruff implements many of them as rule groups you turn on with `select`; keep Flake8 as a pipeline task for the rest",
+            ],
+          ],
+        },
+      },
+    ],
+  },
+  {
+    title: "Back out",
+    blocks: [
+      "If you worked on a branch, close it. If the move is already merged:",
+      {
+        steps: [
+          "Remove rasp's hook scripts. This also restores hook scripts that `rasp hooks install --force` backed up.",
+          "Revert the commit that ran `rasp hooks migrate --remove-sources`, which brings back `.husky/`, `lint-staged`, `.pre-commit-config.yaml` or `lefthook.yml`, and run your old hook manager's install command.",
+          "Restore the old CI workflow and delete `.github/workflows/rasp.yml` and `rasp.toml`.",
+        ],
+      },
+      {
+        code: "$ rasp hooks uninstall\nremoved pre-commit",
+      },
+      "Nothing else changes: rasp keeps its cache under `.rasp/cache/`, which `rasp init --ci github` added to `.gitignore`, and you can delete it.",
+    ],
+  },
+];
+---
+
+<Docs
+  title="Switch an existing repo to rasp"
+  description="Move a repository from prettier, ESLint, Black, isort, Flake8, husky, lint-staged, pre-commit or lefthook to rasp, one step at a time, and back out if you need to."
+>
+  <h1>Switch an existing repo to rasp</h1>
+  <p class="lead">
+    Move a repository from prettier, ESLint, Black, isort, Flake8, husky,
+    lint-staged, pre-commit or lefthook to rasp in five steps, checking at each
+    one that nothing changed that you did not mean to change.
+  </p>
+  {sections.map((section) => (
+    <>
+      <h2 id={slug(section.title)}>{section.title}</h2>
+      <Fragment set:html={blocks(section.blocks)} />
+    </>
+  ))}
+  <h2 id="related">Related</h2>
+  <ul>
+    <li>
+      <a href="/docs/hooks/">Git hooks</a>: everything <code>rasp hooks</code>{" "}
+      does.
+    </li>
+    <li>
+      <a href="/docs/ci/">CI</a>: the action, the reusable workflow and caching.
+    </li>
+    <li>
+      <a href="/docs/maintaining-config/">Keeping config healthy</a>: checks for
+      each config you retire.
+    </li>
+  </ul>
+</Docs>
