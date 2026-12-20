@@ -155,7 +155,7 @@ const guide: CommandGuide = {
         "`rasp init --agents` registers the server for every agent it sets up. The entry it writes to `.mcp.json` for Claude Code, and to `.cursor/mcp.json` and `.gemini/settings.json`, is:",
         {
           title: ".mcp.json",
-          code: '{\n  "mcpServers": {\n    "rasp": {\n      "command": "rasp",\n      "args": [\n        "mcp"\n      ]\n    }\n  }\n}',
+          code: '{\n  "mcpServers": {\n    "rasp": {\n      "command": "rasp",\n      "args": ["mcp"]\n    }\n  }\n}',
         },
         "Codex gets a table in `.codex/config.toml`:",
         {

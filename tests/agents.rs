@@ -637,3 +637,38 @@ fn mcp_server_serves_resources_and_prompts_over_stdio() {
         .unwrap();
     assert!(prompt.contains("bad.json:"), "{prompt}");
 }
+
+#[test]
+fn init_agents_writes_files_rasp_fmt_leaves_alone() {
+    let repo = git_repo();
+    std::fs::write(repo.path().join(".prettierrc"), "{ \"useTabs\": true }\n").unwrap();
+    let out = rasp(
+        repo.path(),
+        &["init", "--agents", "claude", "cursor", "gemini"],
+        "",
+    );
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let mcp = std::fs::read_to_string(repo.path().join(".mcp.json")).unwrap();
+    assert!(mcp.contains("\t\"mcpServers\""), "{mcp}");
+    assert!(mcp.contains("\"args\": [\"mcp\"]"), "{mcp}");
+    let check = rasp(
+        repo.path(),
+        &[
+            "fmt",
+            "--check",
+            ".mcp.json",
+            ".claude/settings.json",
+            ".cursor/mcp.json",
+            ".cursor/hooks.json",
+            ".gemini/settings.json",
+        ],
+        "",
+    );
+    assert_eq!(
+        check.status.code(),
+        Some(0),
+        "{}{}",
+        text(&check.stdout),
+        text(&check.stderr)
+    );
+}

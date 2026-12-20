@@ -137,7 +137,7 @@ fn save(
     value: &Map<String, Value>,
 ) -> Result<()> {
     if changes.len() > before {
-        write_object(&root.join(file), value)?;
+        write_object(root, file, value)?;
     }
     Ok(())
 }
@@ -445,10 +445,22 @@ fn write_file(path: &Path, text: &str) -> Result<()> {
     std::fs::write(path, text).with_context(|| format!("cannot write {}", path.display()))
 }
 
-fn write_object(path: &Path, value: &Map<String, Value>) -> Result<()> {
+fn write_object(root: &Path, file: &str, value: &Map<String, Value>) -> Result<()> {
     let mut text = serde_json::to_string_pretty(value)?;
     text.push('\n');
-    write_file(path, &text)
+    let path = root.join(file);
+    let formatted = crate::config::load(root, None)
+        .ok()
+        .and_then(|loaded| {
+            crate::fmt::Resolver::new(root, &loaded.config.fmt, crate::fmt::Discovery::Auto, &[])
+                .ok()
+        })
+        .and_then(|resolver| {
+            crate::fmt::format_file(&resolver, &path, file, &text, None)
+                .ok()
+                .flatten()
+        });
+    write_file(&path, formatted.as_deref().unwrap_or(&text))
 }
 
 fn object_entry<'map>(

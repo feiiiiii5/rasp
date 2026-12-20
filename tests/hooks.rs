@@ -1016,9 +1016,10 @@ repos:
         "no filenames"
     );
     assert!(
-        !dir.path().join(".pre-commit-config.yaml").exists(),
-        "removed"
+        out.contains("still run through pre-commit: `check-yaml`"),
+        "{out}"
     );
+    assert!(dir.path().join(".pre-commit-config.yaml").exists(), "{out}");
 }
 
 #[test]

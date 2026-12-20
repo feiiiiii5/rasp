@@ -50,6 +50,19 @@ enum Mapped {
     Unknown,
 }
 
+const ESLINT_CONFIGS: &[&str] = &[
+    "eslint.config.js",
+    "eslint.config.mjs",
+    "eslint.config.cjs",
+    "eslint.config.ts",
+    ".eslintrc.js",
+    ".eslintrc.cjs",
+    ".eslintrc.json",
+    ".eslintrc.yaml",
+    ".eslintrc.yml",
+    ".eslintrc",
+];
+
 const RUNNERS: &[&[&str]] = &[
     &["npm", "exec", "--"],
     &["npm", "exec"],
@@ -186,7 +199,18 @@ fn map_tool(line: &str, files: &str) -> Mapped {
             args,
             files,
         )),
-        "flake8" | "pylint" => Mapped::Command(with_files("rasp lint", args, files)),
+        "isort" => Mapped::Command(with_files(
+            if has(args, &["--check-only", "--check", "-c", "--diff"]) {
+                "rasp lint --select I"
+            } else {
+                "rasp lint --fix --select I"
+            },
+            args,
+            files,
+        )),
+        "flake8" | "pylint" | "shellcheck" | "hadolint" | "actionlint" => {
+            Mapped::Command(with_files("rasp lint", args, files))
+        }
         "typos" | "codespell" | "cspell" => Mapped::Command(with_files("rasp spell", args, files)),
         _ => Mapped::Unknown,
     }
@@ -686,7 +710,12 @@ fn rasp_check(rule: &str, fix: bool) -> String {
 }
 
 fn known_pre_commit(id: &str, args: &[String]) -> Option<Mapped> {
-    let joined = args.join(" ");
+    let joined = args
+        .iter()
+        .filter(|arg| arg.starts_with('-'))
+        .map(String::as_str)
+        .collect::<Vec<_>>()
+        .join(" ");
     let line = |tool: &str| format!("{tool} {joined}");
     Some(match id {
         "ruff" | "ruff-check" => map_tool(&line("ruff check"), "{files}"),
@@ -697,6 +726,7 @@ fn known_pre_commit(id: &str, args: &[String]) -> Option<Mapped> {
         "biome-format" => map_tool("biome format --write", "{files}"),
         "biome-lint" => map_tool("biome lint --write", "{files}"),
         "black" => map_tool(&line("black"), "{files}"),
+        "isort" => map_tool(&line("isort"), "{files}"),
         "flake8" => map_tool("flake8", "{files}"),
         "typos" | "codespell" => Mapped::Command("rasp spell {files}".to_owned()),
         "trailing-whitespace" => Mapped::Command(rasp_check("trailing-whitespace", true)),
@@ -751,6 +781,7 @@ fn pre_commit(top: &Path, migration: &mut Migration) -> Result<()> {
         .and_then(Yaml::as_sequence)
         .cloned()
         .unwrap_or_default();
+    let mut delegated: Vec<String> = Vec::new();
     for repo in &repos {
         let url = yaml_str(repo, "repo").unwrap_or_default();
         let hooks = repo
@@ -808,7 +839,7 @@ fn pre_commit(top: &Path, migration: &mut Migration) -> Result<()> {
                         }
                         run
                     }
-                    _ => format!("pre-commit run {id} --hook-stage {stage} --files {{files}}"),
+                    _ => delegate(&mut delegated, &id, stage),
                 };
                 let filters = local || matches!(mapped, Some(Mapped::Command(_)));
                 let command = HookCommand {
@@ -838,13 +869,35 @@ fn pre_commit(top: &Path, migration: &mut Migration) -> Result<()> {
     migration
         .imported
         .push(".pre-commit-config.yaml".to_owned());
-    migration.sources.push(Source::Path(path));
+    retire(migration, path, &delegated);
     if pre_commit_scripts_installed(top) {
         migration.notes.push(
             "pre-commit wrote scripts into the git hooks directory; run `rasp hooks install --force` to replace them".to_owned(),
         );
     }
     Ok(())
+}
+
+fn delegate(delegated: &mut Vec<String>, id: &str, stage: &str) -> String {
+    if !delegated.iter().any(|known| known == id) {
+        delegated.push(id.to_owned());
+    }
+    format!("pre-commit run {id} --hook-stage {stage} --files {{files}}")
+}
+
+fn retire(migration: &mut Migration, path: PathBuf, delegated: &[String]) {
+    if delegated.is_empty() {
+        migration.sources.push(Source::Path(path));
+        return;
+    }
+    migration.notes.push(format!(
+        "kept .pre-commit-config.yaml for the hooks that still run through pre-commit: {}",
+        delegated
+            .iter()
+            .map(|id| format!("`{id}`"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    ));
 }
 
 fn pre_commit_scripts_installed(top: &Path) -> bool {
@@ -874,7 +927,42 @@ pub(crate) fn collect(top: &Path) -> Result<Migration> {
             hook.stage_fixed = None;
         }
     }
+    let lints = migration
+        .hooks
+        .values()
+        .flat_map(|hook| &hook.commands)
+        .any(|command| command.run.starts_with("rasp lint"));
+    if lints
+        && !top.join(".oxlintrc.json").is_file()
+        && let Some(eslint) = ESLINT_CONFIGS.iter().find(|name| top.join(name).is_file())
+    {
+        migration.notes.push(format!(
+            "rasp lint reads .oxlintrc.json, not {eslint}; port the rules you rely on before you remove ESLint"
+        ));
+    }
+    let formats = migration
+        .hooks
+        .values()
+        .flat_map(|hook| &hook.commands)
+        .any(|command| command.run.starts_with("rasp fmt"));
+    if formats && configures_black(top) {
+        migration.notes.push(
+            "rasp fmt formats Python with ruff, which reads [tool.ruff], not [tool.black]; copy line-length and the other settings you rely on to [tool.ruff]".to_owned(),
+        );
+    }
     Ok(migration)
+}
+
+fn configures_black(top: &Path) -> bool {
+    std::fs::read_to_string(top.join("pyproject.toml"))
+        .ok()
+        .and_then(|text| text.parse::<toml::Table>().ok())
+        .is_some_and(|table| {
+            table
+                .get("tool")
+                .and_then(|tool| tool.get("black"))
+                .is_some()
+        })
 }
 
 #[derive(serde::Serialize)]
@@ -1030,7 +1118,29 @@ pub(crate) fn run(dry_run: bool, remove_sources: bool) -> Result<ExitCode> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Mapped, map_tool};
+    use super::{Mapped, known_pre_commit, map_tool};
+
+    #[test]
+    fn pre_commit_args_keep_flags_and_drop_their_values() {
+        let args = |list: &[&str]| list.iter().map(|arg| (*arg).to_owned()).collect::<Vec<_>>();
+        assert_eq!(
+            known_pre_commit("black", &args(&["--line-length", "100"])),
+            Some(Mapped::Command("rasp fmt {files}".to_owned())),
+            "black"
+        );
+        assert_eq!(
+            known_pre_commit("isort", &args(&["--profile", "black"])),
+            Some(Mapped::Command(
+                "rasp lint --fix --select I {files}".to_owned()
+            )),
+            "isort"
+        );
+        assert_eq!(
+            known_pre_commit("ruff", &args(&["--fix", "--config", "ruff.toml"])),
+            Some(Mapped::Command("rasp lint --fix {files}".to_owned())),
+            "ruff"
+        );
+    }
 
     #[test]
     fn maps_known_tools() {
@@ -1059,6 +1169,21 @@ mod tests {
             cmd("npx --no -- commitlint --edit $1"),
             Mapped::Conventional,
             "commitlint"
+        );
+        assert_eq!(
+            cmd("isort src"),
+            Mapped::Command("rasp lint --fix --select I src".to_owned()),
+            "isort"
+        );
+        assert_eq!(
+            cmd("isort --check-only"),
+            Mapped::Command("rasp lint --select I {staged_files}".to_owned()),
+            "isort check"
+        );
+        assert_eq!(
+            cmd("shellcheck {staged_files}"),
+            Mapped::Command("rasp lint {staged_files}".to_owned()),
+            "shellcheck"
         );
         assert_eq!(cmd("cargo test"), Mapped::Unknown, "other");
         assert_eq!(

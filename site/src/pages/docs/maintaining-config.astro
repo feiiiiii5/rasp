@@ -292,9 +292,11 @@ tasks = ["check", "fmt", "lint", "spell", "schema"]`}</code></pre>
       <tr>
         <td>An ESLint job</td>
         <td>
-          <code>rasp lint</code> runs oxlint's rules. If you rely on an ESLint
-          plugin oxlint does not implement, keep ESLint for those rules, as a
-          task in the pipeline.
+          <code>rasp lint</code> runs oxlint's rules and reads{" "}
+          <code>.oxlintrc.json</code>, not your ESLint config, so move the rule
+          levels you rely on there first. If you rely on an ESLint plugin oxlint
+          does not implement, keep ESLint for those rules, as a task in the
+          pipeline.
         </td>
       </tr>
       <tr>
@@ -302,6 +304,17 @@ tasks = ["check", "fmt", "lint", "spell", "schema"]`}</code></pre>
         <td>
           <code>rasp lint</code> and <code>rasp fmt</code> run ruff with your
           ruff config. Keep the config; remove only the jobs.
+        </td>
+      </tr>
+      <tr>
+        <td>black, isort and Flake8</td>
+        <td>
+          <code>rasp fmt</code> and <code>rasp lint</code> run ruff, which reads{" "}
+          <code>[tool.ruff]</code> and <code>ruff.toml</code>, not{" "}
+          <code>[tool.black]</code>, <code>[tool.isort]</code> or{" "}
+          <code>.flake8</code>. Copy <code>line-length</code> and the other
+          settings you rely on to <code>[tool.ruff]</code>, then remove the old
+          sections and <code>.flake8</code>.
         </td>
       </tr>
       <tr>
