@@ -465,6 +465,25 @@ export function render(code, requested, title) {
   const source =
     kind === "term" ? `data-copy="${escape(copy)}"` : "data-copy-pre";
   const button = `<button type="button" class="copy" data-pagefind-ignore ${source} aria-label="Copy ${title ? escape(title) : "code"} to clipboard">Copy</button>`;
-  const pre = `<pre tabindex="0" class="${kind}"${title ? "" : ` data-lang="${escape(label)}"`}><code>${lines.join("")}</code></pre>`;
-  return `<figure class="code-block${title ? " titled" : ""}" data-kind="${kind}">${head}${pre}${button}</figure>`;
+  const pre = `<pre tabindex="0" class="${kind}"><code>${lines.join("")}</code></pre>`;
+  const corner = title
+    ? ""
+    : `<span class="code-label" aria-hidden="true" data-pagefind-ignore>${escape(label)}</span>`;
+  const firstLine = text.split("\n")[0].length + (lang === "bash" ? 2 : 0);
+  const classes = ["code-block"];
+  if (title) classes.push("titled");
+  else if (reachesCorner(firstLine)) classes.push("reach");
+  return `<figure class="${classes.join(" ")}" data-kind="${kind}">${head}${pre}${corner}${button}</figure>`;
+}
+
+const narrowestDesktopBlock = 608;
+const blockPadding = 18;
+const monoAdvance = 7.85;
+const cornerWidth = 64;
+
+function reachesCorner(characters) {
+  return (
+    blockPadding + characters * monoAdvance >
+    narrowestDesktopBlock - cornerWidth
+  );
 }

@@ -47,7 +47,7 @@ function option(item: Option): string {
   const flags = item.flag
     .split(/(, | \/ )/)
     .map((part, index) =>
-      index % 2 ? escape(part) : `<code class="token">${escape(part)}</code>`,
+      index % 2 ? escape(part) : `<code>${escape(part)}</code>`,
     )
     .join("");
   return `<dt>${flags}</dt><dd>${inline(item.text)}${fallback}</dd>`;

@@ -17,6 +17,8 @@ const fixtures = {
 <p><code>--short-flag</code></p>
 <p><a href="/clean/#intro">this page</a> and <a href="/box/">another page</a></p>
 <div class="table-wrap data-table" style="overflow-x:auto;background:linear-gradient(to left,#fff,transparent) right / 24px 100% no-repeat"><table style="width:900px"><tr><th style="position:sticky;left:0;background:#fff">Repo</th><th>Before</th><th>After</th></tr><tr><td>swr</td><td>63 ms</td><td>48 ms</td></tr></table></div>
+<div style="position:relative;line-height:1.1;font-size:28px;width:200px"><p style="margin:0">A heading that wraps <code>onto</code> two lines</p><span style="position:absolute;left:0;top:0;opacity:0">Copy</span></div>
+<div style="position:relative;overflow:hidden;height:24px"><p style="margin:0">Clipped line</p><p style="margin:0;position:absolute;top:30px">Hidden below the clip</p></div>
 <details><summary>More</summary><div style="border:1px solid #888;width:200px;height:100px"></div></details>`,
   },
   box: {
@@ -54,6 +56,10 @@ const fixtures = {
   short: {
     kinds: ["short cell wraps"],
     body: '<table style="width:60px"><tr><td>rasp audit web</td></tr></table>',
+  },
+  overlap: {
+    kinds: ["text overlaps text"],
+    body: '<figure style="position:relative;margin:0"><pre style="margin:0;padding:8px">svc/main.go:4:13: error</pre><span style="position:absolute;top:6px;left:40px;font:11px sans-serif">Output</span></figure>',
   },
   widetable: {
     kinds: ["table cut off"],

@@ -19,6 +19,7 @@ export const views = [1440, 390].flatMap((width) =>
 
 const longTokenWidth = 600;
 const longTokenLength = 30;
+const overlapMargin = 2;
 
 function htmlFiles(root) {
   return readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
@@ -92,7 +93,7 @@ export function nestedInteractive(html) {
   return found;
 }
 
-function inspect({ codeLimit }) {
+function inspect({ codeLimit, overlapMargin }) {
   const faults = [];
   const add = (kind, element, text) =>
     faults.push({
@@ -317,6 +318,69 @@ function inspect({ codeLimit }) {
     if (lineCount(code) > 1) add("code split", code, text);
   }
 
+  const clips = new Map();
+  function clipOf(element) {
+    if (!element || element === document.documentElement) return undefined;
+    if (clips.has(element)) return clips.get(element);
+    const style = getComputedStyle(element);
+    let clip = clipOf(element.parentElement);
+    if (
+      clip !== null &&
+      (style.clipPath !== "none" || (style.clip && style.clip !== "auto"))
+    )
+      clip = null;
+    else if (
+      clip !== null &&
+      (style.overflowX !== "visible" || style.overflowY !== "visible")
+    )
+      clip = intersect(clip, element.getBoundingClientRect());
+    clips.set(element, clip);
+    return clip;
+  }
+  function intersect(a, b) {
+    if (!a)
+      return { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+    const left = Math.max(a.left, b.left);
+    const top = Math.max(a.top, b.top);
+    const right = Math.min(a.right, b.right);
+    const bottom = Math.min(a.bottom, b.bottom);
+    return right > left && bottom > top ? { left, top, right, bottom } : null;
+  }
+  const textBoxes = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.data.trim() || !shown(node.parentElement)) continue;
+    const clip = clipOf(node.parentElement);
+    if (clip === null) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) {
+      const box = intersect(clip, rect);
+      if (box) textBoxes.push({ ...box, node });
+    }
+  }
+  textBoxes.sort((a, b) => a.top - b.top);
+  const overlapping = new Set();
+  for (const [index, box] of textBoxes.entries()) {
+    for (const other of textBoxes.slice(index + 1)) {
+      if (other.top >= box.bottom - overlapMargin) break;
+      if (other.node === box.node) continue;
+      const across =
+        Math.min(box.right, other.right) - Math.max(box.left, other.left);
+      const down =
+        Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top);
+      if (across <= overlapMargin || down <= overlapMargin) continue;
+      const element = other.node.parentElement;
+      if (overlapping.has(element)) continue;
+      overlapping.add(element);
+      add(
+        "text overlaps text",
+        element,
+        `${clean(other.node.data)} over ${clean(box.node.data)}`,
+      );
+    }
+  }
+
   const links = [...document.querySelectorAll("a[href]")].map((anchor) => ({
     href: anchor.href,
     raw: anchor.getAttribute("href"),
@@ -419,6 +483,7 @@ export async function audit({ dist, screenshots, executablePath }) {
           const result = await page.evaluate(inspect, {
             codeLimit:
               view.width >= longTokenWidth ? Infinity : longTokenLength,
+            overlapMargin,
           });
           for (const fault of result.faults) record(route, view, fault);
           for (const error of errors)

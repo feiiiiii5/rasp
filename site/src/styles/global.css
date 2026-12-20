@@ -797,13 +797,13 @@ p {
   min-height: 1.7em;
   white-space: pre;
 }
-.code-block pre[data-lang]::before {
-  content: attr(data-lang);
+.code-label {
   position: absolute;
   top: 9px;
   right: 12px;
   font-family: var(--sans);
   font-size: 11px;
+  line-height: 16px;
   color: var(--faint);
   transition: opacity 0.15s;
   pointer-events: none;
@@ -823,15 +823,33 @@ p {
 .code-block .copy:focus-visible {
   opacity: 1;
 }
-.code-block:hover pre[data-lang]::before,
-.code-block:focus-within pre[data-lang]::before {
+.code-block:hover .code-label,
+.code-block:focus-within .code-label {
   opacity: 0;
+}
+.code-block.reach pre,
+.prose .code-block.reach pre {
+  padding-top: 34px;
+}
+.code-block.reach .copy {
+  top: 5px;
+  padding: 2px 8px;
+}
+@media (max-width: 767px), (hover: none) {
+  .code-block:not(.titled) pre,
+  .prose .code-block:not(.titled) pre {
+    padding-top: 34px;
+  }
+  .code-block:not(.titled) .copy {
+    top: 5px;
+    padding: 2px 8px;
+  }
 }
 @media (hover: none) {
   .code-block .copy {
     opacity: 1;
   }
-  .code-block pre[data-lang]::before {
+  .code-label {
     display: none;
   }
 }
