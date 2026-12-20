@@ -150,6 +150,17 @@ fn write_list_item<'a>(
             write!(f, [token(&"   "[..alignment]), space_align(alignment, &body)]);
         }
     }
+    let last_paragraph_offset = if item.children.len() == 1 { checkbox.len() } else { alignment };
+    let lazy = f.context().lazy_closing_fence();
+    if let Some((end, closing)) = lazy.get()
+        && list_prefix_len <= 3
+        && last_paragraph_offset == 0
+        && matches!(item.children.last(), Some(Block::Paragraph(p)) if p.span.end == end)
+    {
+        lazy.set(None);
+        write!(f, hard_line_break());
+        super::write_verbatim(closing, f);
+    }
 }
 
 /// Loose: spread, or a blank line before the next item.

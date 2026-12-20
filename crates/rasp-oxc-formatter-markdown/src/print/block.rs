@@ -147,6 +147,8 @@ pub fn double_gap(
     let html_after_paragraph =
         matches!((previous, node), (Block::Paragraph(_), Block::HtmlBlock(h)) if h.kind != 7);
     let liquid = matches!(previous, Block::Liquid(_)) || matches!(node, Block::Liquid(_));
+    let directive_after_directive =
+        matches!((previous, node), (Block::ContainerDirective(_), Block::ContainerDirective(_)));
     // The rest of a paragraph a definition was split from,
     // whose first line would open a block at a block start (`<Badge />`):
     // kept on the definition's next line, a continuation as in the source
@@ -159,7 +161,11 @@ pub fn double_gap(
         || in_tight_list_item
         || prev_is_ignore
         || (adjacent
-            && (html_after_html || html_after_paragraph || liquid || remainder_after_definition())))
+            && (html_after_html
+                || html_after_paragraph
+                || liquid
+                || directive_after_directive
+                || remainder_after_definition())))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -261,13 +267,20 @@ pub fn write_block<'a>(
                 let before = d.children.last().map_or(d.opening.end, |last| last.span().end);
                 blank_between(before, closing.start)
             });
+            let lazy = d
+                .closing
+                .filter(|_| !before_closing)
+                .and_then(|closing| Some((last_list_paragraph_end(&d.children)?, closing)));
+            let enclosing = f.context().lazy_closing_fence().replace(lazy);
             write_verbatim(d.opening, f);
             if !d.children.is_empty() {
                 super::write_gap(after_opening, f);
                 let inner = Parent::Container { top_level: parent.is_top_level() };
                 write_blocks(&d.children, inner, f);
             }
-            if let Some(closing) = d.closing {
+            let unprinted = f.context().lazy_closing_fence().replace(enclosing);
+            let printed_in_list = lazy.is_some() && unprinted.is_none();
+            if let Some(closing) = d.closing.filter(|_| !printed_in_list) {
                 super::write_gap(before_closing, f);
                 write_verbatim(closing, f);
             }
@@ -278,6 +291,15 @@ pub fn write_block<'a>(
         Block::MdxEsm(_) | Block::MdxExpression(_) | Block::MdxJsx(_) => {
             write_verbatim(block.span(), f);
         }
+    }
+}
+
+fn last_list_paragraph_end(blocks: &[Block<'_>]) -> Option<u32> {
+    let Block::List(list) = blocks.last()? else { return None };
+    let item = list.children.last()?;
+    match item.children.last()? {
+        Block::Paragraph(paragraph) => Some(paragraph.span.end),
+        _ => None,
     }
 }
 

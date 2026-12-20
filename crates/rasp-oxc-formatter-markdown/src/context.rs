@@ -40,6 +40,7 @@ pub struct MarkdownFormatContext<'a> {
     literal_markers: Cell<bool>,
     /// Embedded in a JS template literal: code fences use `~`.
     in_js_template: bool,
+    lazy_closing_fence: Cell<Option<(u32, Span)>>,
 }
 
 /// Whether text is printed as written, newlines included.
@@ -82,6 +83,7 @@ impl<'a> MarkdownFormatContext<'a> {
             opaque_spans: RefCell::new(Vec::new()),
             literal_markers: Cell::new(false),
             in_js_template,
+            lazy_closing_fence: Cell::new(None),
         }
     }
 
@@ -142,6 +144,10 @@ impl<'a> MarkdownFormatContext<'a> {
 
     pub fn in_js_template(&self) -> bool {
         self.in_js_template
+    }
+
+    pub fn lazy_closing_fence(&self) -> &Cell<Option<(u32, Span)>> {
+        &self.lazy_closing_fence
     }
 }
 
