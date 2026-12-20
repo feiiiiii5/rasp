@@ -428,6 +428,16 @@ jobs:
       - run: cargo run --locked -- --deny-warnings
       - run: cargo run --locked -- fmt --check
 
+  versions:
+    name: Versions match
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check-version.sh
+
   typos:
     name: Spelling
     runs-on: ubuntu-latest

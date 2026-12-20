@@ -16,22 +16,16 @@ env:
 
 jobs:
   version:
-    name: Tag matches Cargo.toml
+    name: Tag matches every version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Compare the tag with the package version
+      - name: Compare the tag with Cargo.toml, Cargo.lock, npm and the plugin
         env:
           TAG: ${{ github.ref_name }}
-        run: |
-          version=$(sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
-          if [ "${TAG#v}" != "$version" ]; then
-            echo "::error title=release::tag $TAG does not match version $version in Cargo.toml; bump Cargo.toml, then tag v$version"
-            exit 1
-          fi
-          echo "tag $TAG matches Cargo.toml $version"
+        run: scripts/check-version.sh "$TAG"
 
   build:
     needs: version
