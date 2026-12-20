@@ -191,3 +191,74 @@ fn fmt_and_fix_match_ktlint_format() {
         }
     }
 }
+
+#[test]
+fn fmt_check_formats_kotlin_in_one_batch_without_writing() {
+    let Some((java, jar)) = official() else {
+        return;
+    };
+    let nested = [
+        ("nested/.editorconfig", "[*.kt]\nindent_size = 2\n"),
+        (
+            "nested/Two.kt",
+            "package demo\n\nfun two( ):Int{\n        return 2\n}\n",
+        ),
+    ];
+    let broken = ("src/main/kotlin/Broken.kt", "fun main( {\n");
+    let (_expected_dir, expected) = project(&nested);
+    let targets: Vec<&str> = FILES
+        .iter()
+        .chain(&nested)
+        .map(|(rel, _)| *rel)
+        .filter(|rel| {
+            Path::new(rel).extension().is_some_and(|ext| {
+                ext.eq_ignore_ascii_case("kt") || ext.eq_ignore_ascii_case("kts")
+            })
+        })
+        .collect();
+    drop(
+        Command::new(&java)
+            .arg("-jar")
+            .arg(&jar)
+            .args(["--format", "--log-level=error"])
+            .args(&targets)
+            .current_dir(&expected)
+            .output()
+            .unwrap(),
+    );
+    let all: Vec<(&str, &str)> = nested.iter().copied().chain([broken]).collect();
+    let (_dir, root) = project(&all);
+    let check = rasp(&root, &java, &["fmt", "--check", "."]);
+    let printed = format!(
+        "{}{}",
+        String::from_utf8_lossy(&check.stdout),
+        String::from_utf8_lossy(&check.stderr)
+    );
+    assert!(!check.status.success(), "check fails: {printed}");
+    assert!(
+        printed.contains("Broken.kt") && printed.contains("Not a valid Kotlin file"),
+        "invalid file reported: {printed}"
+    );
+    for rel in &targets {
+        assert!(printed.contains(rel), "{rel} listed: {printed}");
+        let original = FILES
+            .iter()
+            .chain(&nested)
+            .find(|(name, _)| name == rel)
+            .map(|(_, text)| *text)
+            .unwrap();
+        assert_eq!(
+            std::fs::read_to_string(root.join(rel)).unwrap(),
+            original,
+            "{rel} untouched by --check"
+        );
+    }
+    drop(rasp(&root, &java, &["fmt", "."]));
+    for rel in &targets {
+        assert_eq!(
+            std::fs::read_to_string(root.join(rel)).unwrap(),
+            std::fs::read_to_string(expected.join(rel)).unwrap(),
+            "{rel} matches ktlint --format"
+        );
+    }
+}

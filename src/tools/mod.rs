@@ -4,7 +4,7 @@ mod dart;
 mod docker;
 mod golang;
 mod java;
-mod kotlin;
+pub(crate) mod kotlin;
 mod links;
 pub(crate) mod managed;
 mod php;

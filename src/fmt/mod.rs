@@ -14,7 +14,7 @@ mod python;
 mod static_config;
 
 use std::collections::BTreeSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
@@ -510,7 +510,9 @@ pub(crate) fn run(
                 .map(|kind| (path, rel, kind))
         })
         .collect();
-    let done = AtomicUsize::new(0);
+    let total = files.len();
+    let (files, kotlin_outcomes) = format_kotlin(files, mode);
+    let done = AtomicUsize::new(total - files.len());
     let results = (mode.range.is_none())
         .then(|| {
             crate::cache::ResultCache::open(
@@ -581,13 +583,13 @@ pub(crate) fn run(
             })
             .collect()
     })?;
-    progress(files.len());
+    progress(total);
     let mut report = Report {
         notes: resolver.notes(),
         ..Report::default()
     };
     let mut broken = BTreeSet::new();
-    for (outcome, trace) in outcomes {
+    for (outcome, trace) in outcomes.into_iter().chain(kotlin_outcomes) {
         report.sources.extend(trace);
         match outcome {
             FileOutcome::Skipped => continue,
@@ -717,6 +719,51 @@ fn format_with_blocks(
         .python_blocks
         .format(path, &formatted)
         .unwrap_or(formatted))
+}
+
+type Outcomes = Vec<(FileOutcome, Option<(String, String)>)>;
+
+fn format_kotlin(
+    files: Vec<(PathBuf, String, Kind)>,
+    mode: &Mode,
+) -> (Vec<(PathBuf, String, Kind)>, Outcomes) {
+    let (kotlin, rest): (Vec<_>, Vec<_>) = files
+        .into_iter()
+        .partition(|(_, _, kind)| matches!(kind, Kind::External(crate::tools::Formatter::Ktlint)));
+    let mut outcomes = Vec::new();
+    let mut readable = Vec::with_capacity(kotlin.len());
+    for (path, rel, _) in &kotlin {
+        match engine::read_source(path, rel) {
+            Some(text) => readable.push((path, rel, text)),
+            None if !engine::skip_by_name(rel) => {
+                outcomes.push((FileOutcome::NotText(rel.clone()), None));
+            }
+            None => {}
+        }
+    }
+    if readable.is_empty() {
+        return (rest, outcomes);
+    }
+    let sources: Vec<(&Path, &str)> = readable
+        .iter()
+        .map(|(path, _, text)| (path.as_path(), text.as_str()))
+        .collect();
+    let formatted = crate::tools::kotlin::format_all(&sources);
+    for (index, (path, rel, text)) in readable.iter().enumerate() {
+        let outcome = match &formatted {
+            Ok(results) => match results.get(index) {
+                Some(Ok(formatted)) => finish(path, rel, text, formatted, mode),
+                Some(Err(error)) => FileOutcome::Failed(Failed::external(rel, error)),
+                None => FileOutcome::Failed(Failed::external(
+                    rel,
+                    &anyhow::anyhow!("ktlint returned no result"),
+                )),
+            },
+            Err(error) => FileOutcome::Failed(Failed::external(rel, error)),
+        };
+        outcomes.push((outcome, None));
+    }
+    (rest, outcomes)
 }
 
 fn finish(path: &Path, rel: &str, text: &str, formatted: &str, mode: &Mode) -> FileOutcome {
