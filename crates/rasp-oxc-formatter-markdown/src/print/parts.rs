@@ -177,6 +177,12 @@ impl<'a> Parts<'a> {
         }
     }
 
+    pub fn push_raw_lines(&mut self, value: &'a str) {
+        if !value.is_empty() {
+            self.push_atom(Atom::Str(value));
+        }
+    }
+
     /// The content on one line (table cells): every separator is a space.
     pub fn into_str(self, allocator: &'a Allocator) -> &'a str {
         if let [Item::Atom(Atom::Str(s))] = self.items.as_slice() {

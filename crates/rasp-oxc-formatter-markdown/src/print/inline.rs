@@ -496,7 +496,11 @@ pub fn collect_inlines<'a>(
                         let printed = print_code_span(c, f);
                         code_span_joined = !printed.contains('\n');
                         code_span_tail = printed.rsplit('\n').next();
-                        parts.push_lines(printed);
+                        if f.options().prose_wrap == ProseWrap::Preserve {
+                            parts.push_raw_lines(printed);
+                        } else {
+                            parts.push_lines(printed);
+                        }
                     }
                     Inline::Image(img) => link::collect_image(img, parts, f),
                     Inline::HtmlInline(h) => {
