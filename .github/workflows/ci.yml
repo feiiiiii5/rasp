@@ -463,6 +463,35 @@ jobs:
           persist-credentials: false
       - run: scripts/check-version.sh
 
+  crates:
+    name: Crates package for crates.io
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Package only while this version is not on crates.io
+        id: unpublished
+        run: |
+          version=$(sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          status=$(curl -s --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 60 -o /dev/null -w '%{http_code}' -A rasp-ci "https://crates.io/api/v1/crates/rasp-cli/$version")
+          if [ "$status" = 200 ]; then
+            echo "::notice::rasp-cli $version is already on crates.io, so there is nothing to publish from this commit"
+            echo "package=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "package=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.unpublished.outputs.package == 'true'
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - if: steps.unpublished.outputs.package == 'true'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Package and verify every crate the way cargo publish does
+        if: steps.unpublished.outputs.package == 'true'
+        run: cargo package --workspace --locked
+
   install-sh:
     name: install.sh (${{ matrix.name }})
     runs-on: ${{ matrix.os }}

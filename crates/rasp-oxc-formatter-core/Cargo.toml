@@ -1,6 +1,6 @@
 [package]
 name = "rasp-oxc-formatter-core"
-version = "0.82.0"
+version.workspace = true
 edition = "2024"
 description = "The oxc core formatter behind rasp fmt, vendored from oxc for rasp"
 repository = "https://github.com/pulkitxm/rasp"

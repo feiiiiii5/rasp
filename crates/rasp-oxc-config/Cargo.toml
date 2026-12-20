@@ -1,6 +1,6 @@
 [package]
 name = "rasp-oxc-config"
-version = "1.98.0"
+version.workspace = true
 edition = "2024"
 description = "Shared configuration discovery of oxlint, vendored from oxc for rasp"
 repository = "https://github.com/pulkitxm/rasp"

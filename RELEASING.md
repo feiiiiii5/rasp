@@ -8,11 +8,11 @@ The release checklist, in the order it is done. `X.Y.Z` is the new version; ever
 scripts/bump-version.sh X.Y.Z
 ```
 
-This sets the version in `Cargo.toml`, the `rasp-cli` entry in `Cargo.lock`, `npm/rasp/package.json` (the package and its five `@pulkitxm/rasp-*` platform packages) and `plugin/.claude-plugin/plugin.json`, then runs `scripts/check-version.sh X.Y.Z`. CI runs the same check on every pull request ("Versions match"), and the Release workflow refuses a tag that does not match all of these files.
+This sets the version in `Cargo.toml` (`[package]` and `[workspace.package]`, which every crate under `crates/` inherits, plus the `=X.Y.Z` pin on every dependency between them), the entries for `rasp-cli` and those crates in `Cargo.lock`, `npm/rasp/package.json` (the package and its five `@pulkitxm/rasp-*` platform packages) and `plugin/.claude-plugin/plugin.json`, then runs `scripts/check-version.sh X.Y.Z`. CI runs the same check on every pull request ("Versions match"), and the Release workflow refuses a tag that does not match all of these files. Every crate is published with the release's version, so crates.io never holds an older build of a crate under the version a new `rasp-cli` asks for. While the version in `Cargo.toml` is not on crates.io yet, CI also runs `cargo package --workspace` ("Crates package for crates.io"), which builds each crate from its packaged sources against crates.io plus the crates packaged with it, the way `cargo publish` verifies them.
 
 ## 2. Open and merge the release PR
 
-Stage the four files, commit them as `Release X.Y.Z` and open a PR with the same title. Merge it once it is green (squash).
+Stage the changed files, commit them as `Release X.Y.Z` and open a PR with the same title. Merge it once it is green (squash).
 
 ## 3. Wait for CI on the merge commit
 
@@ -36,7 +36,7 @@ The tag starts the Release workflow (`.github/workflows/release.yml`).
 | build                     | Release binaries for macOS (arm64, x86_64), Linux musl (arm64, x86_64) and Windows (x86_64)                                                                                                                             |
 | Publish GitHub release    | The GitHub release with the five archives and `SHA256SUMS`                                                                                                                                                              |
 | Packages and manifests    | Signed `.deb`, `.rpm`, `.apk` and `.pkg.tar.zst` (with `.sig`) for both architectures, plus `rasp.rb`, `rasp.json`, `rasp-bin.PKGBUILD`, `rasp-chocolatey.zip` and `rasp-winget-manifests.zip`, attached to the release |
-| crates.io                 | `rasp-cli` on crates.io                                                                                                                                                                                                 |
+| crates.io                 | Every crate under `crates/`, in dependency order, then `rasp-cli`; a version already on crates.io is skipped                                                                                                            |
 | npm                       | `@pulkitxm/rasp` and the five platform packages                                                                                                                                                                         |
 | PyPI                      | `rasp-cli` wheels for the five platforms                                                                                                                                                                                |
 | Container image           | `ghcr.io/pulkitxm/rasp:X.Y.Z` and `:latest`, and the same on Docker Hub when `DOCKERHUB_TOKEN` is set                                                                                                                   |

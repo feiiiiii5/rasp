@@ -23,7 +23,7 @@ pub async fn run_lsp(
     #[cfg(feature = "napi")] js_config_loader: Option<JsConfigLoaderCb>,
 ) {
     let version = {
-        let mut version = env!("CARGO_PKG_VERSION").to_string();
+        let mut version = crate::command::VERSION.to_string();
         if let Some(vp_version) = oxc_config::vp_version() {
             let _ = write!(version, " (VP: {})", vp_version.to_string_lossy());
         }

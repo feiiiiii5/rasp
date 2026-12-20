@@ -6,26 +6,25 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 api="${RASP_CRATES_API:-https://crates.io/api/v1/crates}"
 attempts="${RASP_PUBLISH_ATTEMPTS:-8}"
 log="$(mktemp)"
-trap 'rm -f "$log"' EXIT
+trap 'rm -f "$log" "$log.order"' EXIT
 
-crates=(
-  rasp-grep rasp-markup-fmt rasp-oxc-macros rasp-oxc-config rasp-oxc-linter
-  rasp-oxc-language-server rasp-oxlint rasp-oxc-formatter-core rasp-oxc-formatter-css
-  rasp-oxc-formatter-graphql rasp-oxc-formatter-htmlish rasp-oxc-formatter-json
-  rasp-oxc-formatter-markdown rasp-oxc-formatter-toml rasp-oxc-formatter-yaml
-  rasp-oxc-formatter rasp-cli
-)
-
-manifest() {
-  if [ "$1" = rasp-cli ]; then
-    printf '%s' "$root/Cargo.toml"
-  else
-    printf '%s' "$root/crates/$1/Cargo.toml"
-  fi
-}
-
-version_of() {
-  sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"/\1/p' "$(manifest "$1")" | head -n 1
+order() {
+  cargo metadata --format-version 1 --no-deps --locked --manifest-path "$root/Cargo.toml" | python3 -I -c '
+import json, sys
+packages = {p["name"]: p for p in json.load(sys.stdin)["packages"]}
+done = []
+def visit(name):
+    if name in done:
+        return
+    for dep in packages[name]["dependencies"]:
+        if dep.get("path") and dep["kind"] != "dev" and dep["name"] in packages:
+            visit(dep["name"])
+    done.append(name)
+for name in sorted(packages):
+    visit(name)
+for name in done:
+    print(name, packages[name]["version"])
+'
 }
 
 published() {
@@ -74,6 +73,7 @@ publish() {
   return 1
 }
 
-for crate in "${crates[@]}"; do
-  publish "$crate" "$(version_of "$crate")"
-done
+order >"$log.order"
+while read -r crate version; do
+  publish "$crate" "$version"
+done <"$log.order"

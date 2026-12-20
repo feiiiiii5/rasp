@@ -13,7 +13,7 @@ pub use self::{
     },
 };
 
-const VERSION: &str = env!("CARGO_PKG_VERSION");
+pub const VERSION: &str = "1.98.0";
 
 /// Miscellaneous
 #[derive(Debug, Clone, Bpaf)]

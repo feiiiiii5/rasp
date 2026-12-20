@@ -89,7 +89,7 @@ pub(crate) fn run(invocation: Invocation) -> Result<u8> {
     Ok(u8::from(result.report() != ExitCode::SUCCESS))
 }
 
-pub(crate) const VERSION: &str = "1.98.0";
+pub(crate) const VERSION: &str = oxlint::cli::VERSION;
 
 pub(crate) fn plugin(name: &str) -> Option<&'static str> {
     let normalized = oxc_linter::normalize_plugin_name(name);
@@ -122,17 +122,6 @@ pub(crate) fn validate(config: &serde_json::Value) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    #[test]
-    fn the_flat_config_tool_matches_the_bundled_oxlint() {
-        let pinned = format!("version = \"={}\"", super::VERSION);
-        assert!(
-            include_str!("../Cargo.toml")
-                .lines()
-                .any(|line| line.starts_with("oxlint = ") && line.contains(&pinned)),
-            "update oxlint::VERSION to the bundled oxlint version"
-        );
-    }
-
     #[test]
     fn maps_eslint_names_to_oxlint() {
         assert_eq!(super::plugin("@typescript-eslint"), Some("typescript"));

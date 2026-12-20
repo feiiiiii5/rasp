@@ -350,8 +350,8 @@ impl SarifBuilder {
                 tool: SarifTool {
                     driver: SarifToolComponent {
                         name: "oxlint",
-                        version: env!("CARGO_PKG_VERSION"),
-                        semantic_version: env!("CARGO_PKG_VERSION"),
+                        version: crate::command::VERSION,
+                        semantic_version: crate::command::VERSION,
                         information_uri: OXLINT_INFORMATION_URI,
                         rules: self.rules,
                         notifications,
