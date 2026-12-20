@@ -186,8 +186,8 @@ openapi.json`}</code></pre>
           <a href="/docs/commands/fmt/">rasp fmt</a>
         </td>
         <td>
-          Yes for every language except Python. Python files go to ruff, which
-          walks the project itself; exclude them in ruff's own settings.
+          Yes, for every language. ruff finds the Python files itself, and rasp
+          passes it the paths <code>.raspignore</code> skips.
         </td>
       </tr>
       <tr>
@@ -208,8 +208,9 @@ openapi.json`}</code></pre>
           <a href="/docs/commands/lint/">rasp lint</a>
         </td>
         <td>
-          No. The linting engines choose their own files, so configure excludes
-          in their settings.
+          For Python, yes: ruff skips them as it does in rasp fmt. The other
+          linting engines choose their own files, so configure excludes in their
+          settings.
         </td>
       </tr>
     </tbody>

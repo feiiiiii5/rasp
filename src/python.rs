@@ -67,7 +67,7 @@ pub(crate) fn is_python(path: &Path) -> bool {
         .is_some_and(|ext| matches!(ext, "py" | "pyi" | "ipynb"))
 }
 
-pub(crate) fn overrides(config: &Config) -> Vec<String> {
+pub(crate) fn overrides(config: &Config, root: &Path) -> Result<Vec<String>> {
     let mut notes = Vec::new();
     let mut python = crate::fmt::Options::from_rasp(&config.fmt.options, &mut notes);
     python.layer(&crate::fmt::Options::from_rasp(
@@ -117,7 +117,12 @@ pub(crate) fn overrides(config: &Config) -> Vec<String> {
     if !config.lint.python.is_empty() {
         values.push(ruff_sections(&config.lint.python).to_string());
     }
-    values
+    let excluded = crate::ruff_excludes::globs(root, config)?;
+    if !excluded.is_empty() {
+        let globs = toml::Value::Array(excluded.into_iter().map(toml::Value::String).collect());
+        values.push(toml::Table::from_iter([("extend-exclude".to_owned(), globs)]).to_string());
+    }
+    Ok(values)
 }
 
 const RUFF_TOP_LEVEL: &[&str] = &[

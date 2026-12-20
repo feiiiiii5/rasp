@@ -468,17 +468,25 @@ fn schema_agrees(table: &toml::Value, origin: &Path) -> Result<()> {
 pub(crate) fn globset(patterns: &[String]) -> Result<GlobSet> {
     let mut builder = GlobSetBuilder::new();
     for pattern in patterns {
-        let normalized = if pattern.contains('/') || pattern.starts_with("**") {
-            pattern.trim_start_matches("./").to_owned()
-        } else {
-            format!("**/{pattern}")
-        };
-        _ = builder.add(Glob::new(&normalized).with_context(|| format!("bad glob `{pattern}`"))?);
-        if !normalized.ends_with("/**") && !normalized.contains('*') {
-            _ = builder.add(Glob::new(&format!("{normalized}/**"))?);
+        for glob in exclude_globs(pattern) {
+            _ = builder.add(Glob::new(&glob).with_context(|| format!("bad glob `{pattern}`"))?);
         }
     }
     Ok(builder.build()?)
+}
+
+pub(crate) fn exclude_globs(pattern: &str) -> Vec<String> {
+    let normalized = if pattern.contains('/') || pattern.starts_with("**") {
+        pattern.trim_start_matches("./").to_owned()
+    } else {
+        format!("**/{pattern}")
+    };
+    if normalized.ends_with("/**") || normalized.contains('*') {
+        vec![normalized]
+    } else {
+        let below = format!("{normalized}/**");
+        vec![normalized, below]
+    }
 }
 
 #[cfg(test)]

@@ -662,6 +662,7 @@ struct Prepared {
     only: Option<HashSet<PathBuf>>,
     invocation: Option<python::Invocation>,
     ruff_args: Vec<OsString>,
+    overrides: Vec<String>,
 }
 
 #[derive(Debug)]
@@ -678,7 +679,7 @@ fn setup(raw: Vec<OsString>) -> Result<Setup> {
     let cwd = std::env::current_dir()?.canonicalize()?;
     let loaded = config::load(&cwd, None)?;
     let root = loaded.root.canonicalize().unwrap_or(loaded.root);
-    let overrides = python::overrides(&loaded.config);
+    let overrides = python::overrides(&loaded.config, &root)?;
     Ok(Setup {
         extras,
         cwd,
@@ -753,6 +754,7 @@ fn prepare_parsed(mode: python::Mode, setup: Setup, first: python::Invocation) -
         only,
         invocation,
         ruff_args,
+        overrides,
     })
 }
 
@@ -1208,17 +1210,12 @@ fn python_targets(
     invocation: python::Invocation,
     flags: &WebFlags,
     rest: &[OsString],
-    config: &config::Config,
+    overrides: &[String],
 ) -> Option<python::Invocation> {
     if flags.stdin_filepath.is_some() || invocation.stdin {
         return invocation.stdin.then_some(invocation);
     }
-    python_only(
-        invocation,
-        rest,
-        python::Mode::Format,
-        &python::overrides(config),
-    )
+    python_only(invocation, rest, python::Mode::Format, overrides)
 }
 
 fn python_script(path: &Path) -> bool {
@@ -1289,8 +1286,7 @@ fn without_too_deep(
     prepared: &Prepared,
     level: LogLevel,
 ) -> Result<(Option<python::Invocation>, u8, PythonFiles)> {
-    let overrides = python::overrides(&prepared.config);
-    let found = python::formattable(&prepared.root, &invocation.user_args, &overrides)?;
+    let found = python::formattable(&prepared.root, &invocation.user_args, &prepared.overrides)?;
     let counted = PythonFiles {
         formattable: found.files.len(),
         too_deep: found.too_deep.len(),
@@ -1326,8 +1322,8 @@ fn without_too_deep(
         .cloned()
         .chain(found.files.iter().map(|file| file.as_os_str().to_owned()))
         .collect();
-    let invocation =
-        python::parse(python::Mode::Format, &args, &overrides).unwrap_or_else(|error| error.exit());
+    let invocation = python::parse(python::Mode::Format, &args, &prepared.overrides)
+        .unwrap_or_else(|error| error.exit());
     Ok((Some(invocation), 2, counted))
 }
 
@@ -1405,18 +1401,17 @@ fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
     let blocks = if stdin {
         python::Blocks::default()
     } else {
-        python::markdown_blocks(&prepared.ruff_args, &python::overrides(&prepared.config))
-            .unwrap_or_default()
+        python::markdown_blocks(&prepared.ruff_args, &prepared.overrides).unwrap_or_default()
     };
     let range = flags.span()?;
     let mut codes = Vec::new();
     let mut native = true;
     let mut ruff = None;
     if let Some(invocation) = prepared.invocation.take()
-        && let Some(invocation) = python_targets(invocation, &flags, &rest, &prepared.config)
+        && let Some(invocation) = python_targets(invocation, &flags, &rest, &prepared.overrides)
     {
         native = !invocation.stdin && invocation.range.is_none();
-        let invocation = python::without_markdown(invocation, &python::overrides(&prepared.config))
+        let invocation = python::without_markdown(invocation, &prepared.overrides)
             .unwrap_or_else(|error| error.exit());
         if invocation.stdin {
             codes.push(python::run(invocation)?);

@@ -22,6 +22,3 @@ script = { size = "100 KB" }
 [fmt.shell]
 indent = 2
 switch_case_indent = true
-
-[lint.python]
-extend-exclude = ["tests/fixtures"]

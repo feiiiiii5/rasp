@@ -329,7 +329,11 @@ todo-comments = "error"`}</code></pre>
     <dt>
       <code>exclude</code>
     </dt>
-    <dd>A list of globs, relative to the project root, for files to skip.</dd>
+    <dd>
+      A list of globs, relative to the project root, for files to skip. ruff
+      skips them too when <code>rasp fmt</code> and <code>rasp lint</code> run
+      it on Python.
+    </dd>
   </dl>
   <table>
     <thead>

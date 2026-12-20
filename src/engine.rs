@@ -359,6 +359,14 @@ pub(crate) fn is_excluded_dir(dir: &Path) -> bool {
 }
 
 pub(crate) fn walk(starts: &[PathBuf], include_hidden: bool) -> Vec<WalkEntry> {
+    walk_with(starts, include_hidden, true)
+}
+
+pub(crate) fn walk_with(
+    starts: &[PathBuf],
+    include_hidden: bool,
+    raspignore: bool,
+) -> Vec<WalkEntry> {
     let found = Mutex::new(Vec::new());
     for start in starts {
         if start.is_file() {
@@ -370,9 +378,12 @@ pub(crate) fn walk(starts: &[PathBuf], include_hidden: bool) -> Vec<WalkEntry> {
             }
             continue;
         }
-        let walker = ignore::WalkBuilder::new(start)
+        let mut builder = ignore::WalkBuilder::new(start);
+        if raspignore {
+            _ = builder.add_custom_ignore_filename(".raspignore");
+        }
+        let walker = builder
             .hidden(!include_hidden)
-            .add_custom_ignore_filename(".raspignore")
             .git_global(false)
             .require_git(false)
             .filter_entry(|entry| {

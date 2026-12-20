@@ -60,8 +60,8 @@ pub(crate) fn is_python(_: &Path) -> bool {
     false
 }
 
-pub(crate) fn overrides(_: &Config) -> Vec<String> {
-    Vec::new()
+pub(crate) fn overrides(_: &Config, _: &Path) -> Result<Vec<String>> {
+    Ok(Vec::new())
 }
 
 pub(crate) fn parse(
