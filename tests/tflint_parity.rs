@@ -146,3 +146,40 @@ fn lint_reads_the_plugin_config() {
     );
     assert_eq!(rasp_findings(&root), want);
 }
+
+#[test]
+fn a_module_that_does_not_parse_is_a_finding_and_the_rest_is_still_linted() {
+    let Some(tflint) = official() else {
+        return;
+    };
+    let (_dir, root) = project(None);
+    std::fs::create_dir_all(root.join("fixtures")).unwrap();
+    std::fs::write(root.join("fixtures/bad.tf"), "this is { not hcl\n").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(["lint", "--output-format", "json", "."])
+        .current_dir(&root)
+        .env_remove("RASP_TFLINT")
+        .env_remove("GITHUB_ACTIONS")
+        .output()
+        .unwrap();
+    let shown = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(output.status.code(), Some(1), "{shown}");
+    let found = rasp_findings(&root);
+    assert!(
+        found.contains(&(
+            "fixtures/bad.tf".to_owned(),
+            1,
+            11,
+            "tflint/error".to_owned()
+        )),
+        "{found:?}"
+    );
+    std::fs::remove_file(root.join("fixtures/bad.tf")).unwrap();
+    let want = tflint_findings(&tflint, &root);
+    assert!(!want.is_empty());
+    assert!(want.is_subset(&found), "{want:?} {found:?}");
+}

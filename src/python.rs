@@ -257,7 +257,7 @@ fn command(mode: Mode) -> clap::Command {
                     clap::Arg::new("rasp_online")
                         .long("online")
                         .action(clap::ArgAction::SetTrue)
-                        .help("Also check that web links in Markdown resolve"),
+                        .help("Also check that web links in Markdown resolve, and let go vet and clippy download modules, crates and Go toolchains"),
                 )
         }),
     };

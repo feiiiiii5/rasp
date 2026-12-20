@@ -139,8 +139,39 @@ struct Rule {
 
 #[derive(Deserialize)]
 struct Problem {
+    #[serde(default)]
+    summary: Option<String>,
     message: String,
     range: Option<Range>,
+}
+
+impl Problem {
+    fn text(&self) -> String {
+        match &self.summary {
+            Some(summary) if !summary.is_empty() => format!("{summary}: {}", self.message),
+            _ => self.message.clone(),
+        }
+    }
+}
+
+fn failed_dir(message: &str) -> Option<&str> {
+    message
+        .strip_prefix("Failed to run in ")?
+        .split_once(';')
+        .map(|(dir, _)| dir)
+}
+
+fn module_errors(root: &Path, options: &TerraformLint, dir: &str) -> Result<Vec<Problem>> {
+    let mut args: Vec<String> = tflint_args(root, options)?
+        .into_iter()
+        .filter(|arg| arg != "--recursive")
+        .collect();
+    args.push(format!("--chdir={dir}"));
+    let output = run_tool(&TFLINT, &args, None, Some(root))?;
+    let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
+        bail!("tflint failed in {dir}: {}", super::reason(&output));
+    };
+    Ok(report.errors)
 }
 
 #[derive(Deserialize)]
@@ -254,7 +285,20 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf], options: &TerraformLint) -> R
             fixes: Vec::new(),
         });
     }
+    let mut problems = Vec::new();
     for problem in report.errors {
+        match (&problem.range, failed_dir(&problem.message)) {
+            (None, Some(dir)) => {
+                let errors = module_errors(root, options, dir)?;
+                if errors.is_empty() {
+                    bail!("tflint failed: {}", problem.message);
+                }
+                problems.extend(errors);
+            }
+            _ => problems.push(problem),
+        }
+    }
+    for problem in problems {
         let Some(range) = problem.range.as_ref() else {
             bail!("tflint failed: {}", problem.message);
         };
@@ -270,7 +314,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf], options: &TerraformLint) -> R
             column,
             end_line,
             end_column,
-            message: problem.message,
+            message: problem.text(),
             fixes: Vec::new(),
         });
     }

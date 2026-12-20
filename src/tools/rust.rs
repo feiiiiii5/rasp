@@ -231,7 +231,13 @@ fn stale_lockfile(root: &Path, lock: &Path) -> Found {
     }
 }
 
-fn clippy(cargo: &Path, root: &Path, workspace: &Path, fix: bool) -> Result<Vec<Found>> {
+fn clippy(
+    cargo: &Path,
+    root: &Path,
+    workspace: &Path,
+    fix: bool,
+    online: bool,
+) -> Result<Vec<Found>> {
     let lock = workspace.join("Cargo.lock");
     let had_lock = lock.is_file();
     let locked = had_lock && !ignored(root, &lock);
@@ -247,6 +253,9 @@ fn clippy(cargo: &Path, root: &Path, workspace: &Path, fix: bool) -> Result<Vec<
         .current_dir(workspace);
     if locked {
         _ = command.arg("--locked");
+    }
+    if !online {
+        _ = command.arg("--offline");
     }
     if let Some(target) = private_target(cargo, root, workspace) {
         _ = command.arg("--target-dir").arg(target);
@@ -322,13 +331,13 @@ pub(crate) fn available() -> bool {
     program("RASP_CARGO", "cargo").is_some()
 }
 
-pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
+pub(crate) fn fix(root: &Path, files: &[PathBuf], online: bool) -> Result<usize> {
     let Some(cargo) = program("RASP_CARGO", "cargo") else {
         return Ok(0);
     };
     let before: Vec<_> = files.iter().map(|f| std::fs::read(f).ok()).collect();
     for workspace in workspaces(files) {
-        drop(clippy(&cargo, root, &workspace, true)?);
+        drop(clippy(&cargo, root, &workspace, true, online)?);
     }
     Ok(files
         .iter()
@@ -337,7 +346,7 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
         .count())
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
+pub(crate) fn lint(root: &Path, files: &[PathBuf], online: bool) -> Result<Vec<Found>> {
     let Some(cargo) = program("RASP_CARGO", "cargo") else {
         return Ok(Vec::new());
     };
@@ -348,7 +357,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
     let mut found = Vec::new();
     for workspace in workspaces(files) {
         found.extend(
-            clippy(&cargo, root, &workspace, false)?
+            clippy(&cargo, root, &workspace, false, online)?
                 .into_iter()
                 .filter(|item| item.rule == "cargo/lockfile" || wanted.contains(&item.path)),
         );

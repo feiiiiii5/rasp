@@ -59,7 +59,7 @@ fn a_failing_engine_does_not_hide_the_others() {
         stderr.contains("hadolint failed: config is invalid"),
         "{stderr}"
     );
-    assert_eq!(output.status.code(), Some(2), "{stdout}{stderr}");
+    assert_eq!(output.status.code(), Some(1), "{stdout}{stderr}");
 }
 
 #[cfg(unix)]
@@ -208,7 +208,7 @@ fn engine_results_do_not_depend_on_lint_jobs() {
     };
     let serial = lint("1");
     let (code, stdout, stderr) = &serial;
-    assert_eq!(*code, Some(2), "{stdout}{stderr}");
+    assert_eq!(*code, Some(1), "{stdout}{stderr}");
     assert!(stdout.contains("F401"), "ruff ran: {stdout}{stderr}");
     assert!(
         stdout.contains("no-debugger"),
@@ -216,7 +216,7 @@ fn engine_results_do_not_depend_on_lint_jobs() {
     );
     for name in ["hadolint", "shellcheck", "actionlint"] {
         assert!(
-            stderr.contains(&format!("rasp: {name} ")),
+            stderr.contains(&format!("warning: {name} could not run")),
             "{name}: {stderr}"
         );
     }
@@ -287,10 +287,10 @@ fn a_tool_killed_by_a_signal_says_so() {
         .unwrap();
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
-        stderr.contains("rasp: shellcheck failed: killed by signal 9"),
+        stderr.contains("shellcheck failed: killed by signal 9"),
         "{stderr}"
     );
-    assert_eq!(output.status.code(), Some(2), "{stderr}");
+    assert_eq!(output.status.code(), Some(0), "{stderr}");
 }
 
 #[cfg(unix)]

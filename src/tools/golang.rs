@@ -119,27 +119,66 @@ fn position(root: &Path, module: &Path, posn: &str) -> Option<(String, usize, us
     Some((crate::engine::relative(root, &file), line, column))
 }
 
-fn vet(go: &Path, root: &Path, module: &Path) -> Result<Vec<Found>> {
-    let output = Command::new(go)
+fn go_command(go: &Path, module: &Path, online: bool) -> Command {
+    let mut command = Command::new(go);
+    _ = command.current_dir(module);
+    if !online {
+        _ = command.env("GOPROXY", "off").env("GOTOOLCHAIN", "local");
+    }
+    command
+}
+
+fn vet_json(stdout: &str, stderr: &str) -> (String, Vec<String>) {
+    let mut json = String::new();
+    let mut other = Vec::new();
+    let mut inside = false;
+    for line in stdout.lines().chain(stderr.lines()) {
+        if !inside && line.starts_with('{') {
+            inside = true;
+        }
+        if inside {
+            json.push_str(line);
+            json.push('\n');
+            if line.starts_with('}') {
+                inside = false;
+            }
+        } else if !line.starts_with('#')
+            && !line.starts_with("go: downloading ")
+            && !line.trim().is_empty()
+        {
+            other.push(line.to_owned());
+        }
+    }
+    (json, other)
+}
+
+fn vet(go: &Path, root: &Path, module: &Path, online: bool) -> Result<Vec<Found>> {
+    let output = go_command(go, module, online)
         .args(["vet", "-json", "./..."])
-        .current_dir(module)
         .output()
         .with_context(|| format!("cannot run {}", go.display()))?;
     let stderr = String::from_utf8_lossy(&output.stderr);
     let stdout = String::from_utf8_lossy(&output.stdout);
-    let mut found = Vec::new();
-    let mut json = String::new();
-    for line in stdout.lines().chain(stderr.lines()) {
-        if line.starts_with('#') {
-            continue;
-        }
-        json.push_str(line);
-        json.push('\n');
+    let (json, other) = vet_json(&stdout, &stderr);
+    if !output.status.success() && json.is_empty() {
+        let message = other
+            .first()
+            .map_or_else(|| super::reason(&output), Clone::clone);
+        bail!(
+            "go vet failed in {}: {message}{}",
+            module.display(),
+            offline_hint(online, &stderr)
+        );
     }
+    let mut found = Vec::new();
     let stream = serde_json::Deserializer::from_str(&json).into_iter::<serde_json::Value>();
     for value in stream {
         let Ok(value) = value else {
-            bail!("go vet failed in {}: {}", module.display(), stderr.trim());
+            bail!(
+                "go vet printed output rasp cannot read in {}: {}",
+                module.display(),
+                other.first().map_or("no message", String::as_str)
+            );
         };
         let Some(packages) = value.as_object() else {
             continue;
@@ -171,20 +210,20 @@ fn vet(go: &Path, root: &Path, module: &Path) -> Result<Vec<Found>> {
     Ok(found)
 }
 
-fn tidy(go: &Path, root: &Path, module: &Path) -> Result<Option<Found>> {
-    let output = Command::new(go)
+fn tidy(go: &Path, root: &Path, module: &Path, online: bool) -> Result<Option<Found>> {
+    let output = go_command(go, module, online)
         .args(["mod", "tidy", "-diff"])
-        .current_dir(module)
         .output()
         .with_context(|| format!("cannot run {}", go.display()))?;
     if output.status.success() {
         return Ok(None);
     }
     if output.stdout.is_empty() {
+        let message = super::reason(&output);
         bail!(
-            "go mod tidy failed in {}: {}",
+            "go mod tidy failed in {}: {message}{}",
             module.display(),
-            super::reason(&output)
+            offline_hint(online, &message)
         );
     }
     Ok(Some(Found {
@@ -200,14 +239,22 @@ fn tidy(go: &Path, root: &Path, module: &Path) -> Result<Option<Found>> {
     }))
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
+fn offline_hint(online: bool, message: &str) -> &'static str {
+    if !online && (message.contains("GOPROXY=off") || message.contains("GOTOOLCHAIN=local")) {
+        "; rasp lint runs Go offline, so run `go mod download` first or pass --online"
+    } else {
+        ""
+    }
+}
+
+pub(crate) fn lint(root: &Path, files: &[PathBuf], online: bool) -> Result<Vec<Found>> {
     let Some(go) = go_binary() else {
         return Ok(Vec::new());
     };
     let mut found = Vec::new();
     for module in module_roots(files) {
-        found.extend(vet(&go, root, &module)?);
-        found.extend(tidy(&go, root, &module)?);
+        found.extend(vet(&go, root, &module, online)?);
+        found.extend(tidy(&go, root, &module, online)?);
     }
     Ok(found)
 }

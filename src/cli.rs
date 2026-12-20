@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::ffi::OsString;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -1062,6 +1062,17 @@ fn lint_external(setup: &Setup) -> Result<(u8, Option<String>)> {
         online: setup.extras.online,
     };
     let (outcome, failures, warnings) = tools::lint(&setup.root, &setup.config, &files, options)?;
+    let requested: BTreeSet<tools::Linter> = lint_targets(setup)
+        .iter()
+        .filter(|target| target.is_file())
+        .filter_map(|target| tools::linter(target))
+        .collect();
+    let (fatal, skipped): (Vec<_>, Vec<_>) = failures.into_iter().partition(|(linter, error)| {
+        requested.contains(linter)
+            || error
+                .downcast_ref::<tools::managed::NotInstalled>()
+                .is_some()
+    });
     let format = lint_format(&setup.extras.rest);
     let mut out = std::io::stdout().lock();
     output::render(&mut out, format, &outcome, &setup.root.to_string_lossy())?;
@@ -1072,17 +1083,47 @@ fn lint_external(setup: &Setup) -> Result<(u8, Option<String>)> {
     for warning in &warnings {
         writeln!(err, "warning: {warning}")?;
     }
-    for failure in &failures {
+    for (linter, failure) in &skipped {
+        writeln!(
+            err,
+            "warning: {} could not run, so its files were not linted: {}",
+            linter.tool(),
+            first_line(&format!("{failure:#}"))
+        )?;
+    }
+    for (_, failure) in &fatal {
         writeln!(err, "rasp: {failure:#}")?;
     }
-    if !failures.is_empty() {
+    if !fatal.is_empty() {
         return Ok((2, incomplete));
     }
     let exit_zero = setup.extras.rest.iter().any(|arg| arg == "--exit-zero");
     Ok((
         u8::from(!exit_zero && outcome.count(Severity::Error) > 0),
-        None,
+        incomplete,
     ))
+}
+
+fn first_line(text: &str) -> String {
+    let mut plain = String::with_capacity(text.len());
+    let mut chars = text.chars();
+    while let Some(c) = chars.next() {
+        if c == '\u{1b}' {
+            for code in chars.by_ref() {
+                if code.is_ascii_alphabetic() {
+                    break;
+                }
+            }
+        } else {
+            plain.push(c);
+        }
+    }
+    plain
+        .lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty())
+        .unwrap_or_default()
+        .to_owned()
 }
 
 fn finish_lint(

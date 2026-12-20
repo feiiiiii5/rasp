@@ -176,7 +176,7 @@ fn a_tool_that_crashes_could_not_run() {
         &["lint", "--output-format", "json"],
         &[("RASP_HADOLINT", broken.to_str().unwrap())],
     );
-    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(output.status.code(), Some(0));
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["failed"][0]["tool"], "hadolint", "{report}");
     assert_eq!(report["failed"][0]["problem"], "failed", "{report}");

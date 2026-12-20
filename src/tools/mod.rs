@@ -76,7 +76,7 @@ pub(crate) enum Linter {
 }
 
 impl Linter {
-    const fn tool(self) -> &'static str {
+    pub(crate) const fn tool(self) -> &'static str {
         match self {
             Self::Shellcheck => "shellcheck",
             Self::Hadolint => "hadolint",
@@ -98,6 +98,8 @@ impl Linter {
         }
     }
 }
+
+pub(crate) type EngineFailure = (Linter, anyhow::Error);
 
 #[derive(Debug)]
 pub(crate) struct Found {
@@ -400,11 +402,11 @@ fn run_linter(
         Linter::Shellcheck => shell::lint(root, files),
         Linter::Hadolint => docker::lint(root, files),
         Linter::Actionlint => actions::lint(root, files),
-        Linter::Govet => golang::lint(root, files),
+        Linter::Govet => golang::lint(root, files, options.online),
         Linter::Swiftlint => swift::lint(root, files),
         Linter::Ktlint => kotlin::lint(root, files),
         Linter::Dart => dart::lint(root, files),
-        Linter::Clippy => rust::lint(root, files),
+        Linter::Clippy => rust::lint(root, files, options.online),
         Linter::Buf => proto::lint(root, files),
         Linter::Mago => php::lint(root, files),
         Linter::Rubocop => ruby::lint(root, files),
@@ -498,7 +500,7 @@ pub(crate) fn lint(
     config: &Config,
     files: &[PathBuf],
     options: LintOptions,
-) -> Result<(Outcome, Vec<anyhow::Error>, Vec<String>)> {
+) -> Result<(Outcome, Vec<EngineFailure>, Vec<String>)> {
     let fix = options.fix;
     let started = Instant::now();
     let plan = Plan::new(config, &[])?;
@@ -513,11 +515,18 @@ pub(crate) fn lint(
         outcome.files_fixed += sql::fix(root, &queries)?;
     }
     if fix {
-        let fixers: [(Linter, Fixer); 6] = [
+        let crates: Vec<PathBuf> = files
+            .iter()
+            .filter(|file| linter(file) == Some(Linter::Clippy))
+            .cloned()
+            .collect();
+        if !crates.is_empty() {
+            outcome.files_fixed += rust::fix(root, &crates, options.online)?;
+        }
+        let fixers: [(Linter, Fixer); 5] = [
             (Linter::Swiftlint, swift::fix),
             (Linter::Ktlint, kotlin::fix),
             (Linter::Dart, dart::fix),
-            (Linter::Clippy, rust::fix),
             (Linter::Mago, php::fix),
             (Linter::Rubocop, ruby::fix),
         ];
@@ -604,11 +613,7 @@ pub(crate) fn lint(
         .collect();
     let mut warnings = missing_runtimes(files);
     warnings.extend(jobs_warning);
-    Ok((
-        outcome,
-        failures.into_iter().map(|(_, error)| error).collect(),
-        warnings,
-    ))
+    Ok((outcome, failures, warnings))
 }
 
 #[derive(Debug, Clone, Copy)]
