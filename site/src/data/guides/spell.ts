@@ -76,7 +76,10 @@ const guide: CommandGuide = {
               flag: "--deny-warnings",
               text: 'Exit `1` on warnings too, for when you set `typos` to `"warn"`.',
             },
-            { flag: "-q, --quiet", text: "Print only the summary line." },
+            {
+              flag: "-q, --quiet",
+              text: "Print only the summary lines, whatever the format.",
+            },
             {
               flag: "--rule <ID>",
               text: "Accepted for symmetry with `rasp check`. The only rule here is `typos`; an id rasp does not know exits `2` with `unknown rule`, as in `rasp check`.",

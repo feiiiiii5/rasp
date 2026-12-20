@@ -63,7 +63,7 @@ pub(crate) struct CheckArgs {
     deny_warnings: bool,
     #[arg(long, help = "Path to a rasp.toml")]
     config: Option<PathBuf>,
-    #[arg(long, short, help = "Print only the summary line")]
+    #[arg(long, short, help = "Print only the summary lines")]
     quiet: bool,
 }
 

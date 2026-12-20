@@ -153,7 +153,10 @@ const guide: CommandGuide = {
               flag: "--deny-warnings",
               text: "Exit `1` when there are warnings, not only errors.",
             },
-            { flag: "-q, --quiet", text: "Print only the summary line." },
+            {
+              flag: "-q, --quiet",
+              text: "Print only the summary lines, whatever the format.",
+            },
             {
               flag: "--no-usage",
               text: "Skip the code scan, so `undefined-key` and `unused-key` are not reported.",

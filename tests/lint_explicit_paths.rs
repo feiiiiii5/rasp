@@ -276,3 +276,41 @@ fn a_flag_value_is_not_taken_for_a_file() {
         .unwrap();
     assert!(!dir.path().join("hadolint-ran").exists(), "{output:?}");
 }
+
+#[cfg(unix)]
+#[test]
+fn deny_warnings_before_one_shell_file_lints_only_that_file() {
+    for flags in [&[][..], &["--deny-warnings"]] {
+        let dir = project();
+        std::fs::write(dir.path().join("Dockerfile"), "FROM alpine\n").unwrap();
+        std::fs::write(dir.path().join("clean.sh"), "#!/bin/sh\nset -eu\ncd $1\n").unwrap();
+        let spy = recording_hadolint(dir.path());
+        let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+            .arg("lint")
+            .args(flags)
+            .arg("clean.sh")
+            .current_dir(dir.path())
+            .env_remove("GITHUB_ACTIONS")
+            .env("NO_COLOR", "1")
+            .env("RASP_HADOLINT", &spy)
+            .output()
+            .unwrap();
+        let text = format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(text.contains("shellcheck/SC2086"), "{flags:?}: {text}");
+        assert!(text.contains("Checked 1 file"), "{flags:?}: {text}");
+        assert!(
+            !text.contains("No files found to lint"),
+            "{flags:?}: {text}"
+        );
+        assert!(!text.contains("web/index.js"), "{flags:?}: {text}");
+        assert!(!text.contains("sub/app.py"), "{flags:?}: {text}");
+        assert!(
+            !dir.path().join("hadolint-ran").exists(),
+            "{flags:?} linted the whole repository: {text}"
+        );
+    }
+}

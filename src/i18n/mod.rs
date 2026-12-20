@@ -186,7 +186,7 @@ pub(crate) struct CheckArgs {
     pub(crate) config: Option<PathBuf>,
     #[arg(long, help = "Exit non-zero when warnings are found")]
     pub(crate) deny_warnings: bool,
-    #[arg(long, short, help = "Print only the summary line")]
+    #[arg(long, short, help = "Print only the summary lines")]
     pub(crate) quiet: bool,
     #[arg(long, help = "Skip scanning code for used and unused keys")]
     pub(crate) no_usage: bool,

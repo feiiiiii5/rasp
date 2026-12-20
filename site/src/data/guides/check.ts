@@ -89,7 +89,7 @@ const guide: CommandGuide = {
             },
             {
               flag: "-q, --quiet",
-              text: "Print only the summary line, whatever the format.",
+              text: "Print only the summary lines, whatever the format.",
             },
             {
               flag: "--deny-warnings",

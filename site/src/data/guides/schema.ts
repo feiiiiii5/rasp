@@ -72,7 +72,10 @@ const guide: CommandGuide = {
               flag: "--deny-warnings",
               text: "Exit `1` on warnings, such as a named file with no schema.",
             },
-            { flag: "-q, --quiet", text: "Print only the summary line." },
+            {
+              flag: "-q, --quiet",
+              text: "Print only the summary lines, whatever the format.",
+            },
             {
               flag: "--config <CONFIG>",
               text: "Use this `rasp.toml`. Its directory becomes the project root.",

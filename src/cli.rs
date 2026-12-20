@@ -237,7 +237,7 @@ pub(crate) struct CheckArgs {
     config: Option<PathBuf>,
     #[arg(long, help = "Exit non-zero when warnings are found")]
     deny_warnings: bool,
-    #[arg(long, short, help = "Print only the summary line")]
+    #[arg(long, short, help = "Print only the summary lines")]
     quiet: bool,
 }
 
