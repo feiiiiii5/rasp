@@ -78,6 +78,16 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, SequenceExpression<'a>> {
             AstNodes::ArrowFunctionExpression(_) | AstNodes::UnaryExpression(_)
         ) {
             write!(f, group(&soft_block_indent(&format_inner)));
+        } else if matches!(
+            self.parent(),
+            AstNodes::ReturnStatement(_)
+                | AstNodes::ThrowStatement(_)
+                | AstNodes::YieldExpression(_)
+        ) && !f.comments().has_any_comment_in_range(
+            self.parent().span().start,
+            sequence_leading_comments_start(self),
+        ) {
+            write!(f, format_inner);
         } else {
             write!(f, group(&format_inner));
         }
