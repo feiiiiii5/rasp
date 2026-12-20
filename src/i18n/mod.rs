@@ -691,7 +691,11 @@ fn run_merge(args: &MergeArgs) -> Result<ExitCode> {
     let (merged, indent) = split::merge(&dir, &separator, !args.keep_prefix)?;
     let text = write::json_string(&merged, &indent)?;
     let out_path = args.out.clone().map_or_else(
-        || dir.with_extension("json"),
+        || {
+            let mut file = dir.as_os_str().to_owned();
+            file.push(".json");
+            PathBuf::from(file)
+        },
         |p| std::env::current_dir().map_or_else(|_| p.clone(), |c| c.join(&p)),
     );
     let mut out = std::io::stdout().lock();

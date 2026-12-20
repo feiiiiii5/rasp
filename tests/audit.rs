@@ -321,6 +321,29 @@ JSON
     }
 
     #[test]
+    fn a_baseline_at_a_custom_path_gates_later_runs() {
+        let setup = setup("[audit.web]\ndir = \"dist\"\nruns = 1\nform-factors = [\"mobile\"]\n");
+        let saved = audit(
+            &setup,
+            &["--update-baseline", "--baseline", "gate/base.json"],
+            &[],
+        );
+        assert_eq!(saved.status.code(), Some(0), "{}", text(&saved.stderr));
+        assert!(setup.dir.path().join("gate/base.json").is_file());
+        assert!(!setup.dir.path().join(".rasp/audit/baseline.json").exists());
+        let slower = [("FAKE_SCORE", Path::new("0.80"))];
+        let gated = audit(&setup, &["--baseline", "gate/base.json"], &slower);
+        assert_eq!(gated.status.code(), Some(1), "{}", text(&gated.stderr));
+        assert!(
+            text(&gated.stdout).contains("performance score dropped from 95 to 80"),
+            "{}",
+            text(&gated.stdout)
+        );
+        let ungated = audit(&setup, &[], &slower);
+        assert_eq!(ungated.status.code(), Some(0), "{}", text(&ungated.stdout));
+    }
+
+    #[test]
     fn pipeline_audit_step_runs_and_fails_the_pipeline() {
         let setup = setup(
             "[audit.web]\ndir = \"dist\"\nruns = 1\nform-factors = [\"desktop\"]\nchrome = \"fake-chrome\"\n[audit.web.budgets]\nseo = 0.95\n[pipelines.site]\ntasks = [\"audit\"]\n",
