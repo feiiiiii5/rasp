@@ -34,7 +34,7 @@ JS_PACKAGES = {
 PY_PACKAGES = {
     "ruff": ["ruff==0.17.7"],
     "black": ["black==26.12.0"],
-    "flake8": ["flake8"],
+    "flake8": ["flake8==7.5.0"],
 }
 BINARY_RELEASES = {
     "rg": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz",
