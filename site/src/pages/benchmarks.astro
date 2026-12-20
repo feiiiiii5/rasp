@@ -1,0 +1,889 @@
+---
+import Base from "../layouts/Base.astro";
+import {
+  categories,
+  claims,
+  cpuModels,
+  environment,
+  even,
+  megabytes,
+  replaces,
+  replacesThreshold,
+  runs,
+  scale,
+  seconds,
+  summary,
+  table,
+  tick,
+  times,
+  versions,
+  type Comparison,
+} from "../data/benchmarks";
+
+const repo = "https://github.com/pulkitxm/rasp";
+const run = environment.run;
+const ms = (value: number) => `${Math.round(value * 1000)} ms`;
+const startup = environment.startup_s;
+
+const notesByVersion: Record<string, Record<string, string>> = {
+  "rasp 0.1.3": {
+    claims:
+      "Each comparison below says why rasp was slower on the repos where it was, checked against that repo's raw results. The next run, on the next release, compares the same files for every tool.",
+    grep: "In 0.1.3 the rasp binary paid this startup cost on every run; #175 removed it after this run, so the next run will show it.",
+    prettier:
+      "Why rasp was slower on 16 repos. On 5 (immich, react, nodejs.org, shadcn-ui, typeorm) prettier stopped at once because the repo's config names a prettier plugin that was not installed, so it checked no files, yet its time was counted. On 6, Kotlin took most of rasp's time: 0.1.3 started one ktlint JVM per Kotlin file, about 0.8 s each. coil's 506 Kotlin files took 400 s, and 20 s with #196; at that rate Kotlin alone is two thirds or more of rasp's time on bloc, flutter/samples, mattermost-mobile, retrofit and reanimated. On the other 5 (AppFlowy, helix, bat, RxSwift, caddy), 84% or more of the files are in languages prettier does not format, mostly Dart, Rust, Scheme, Swift and Go, and rasp formats those it supports; caddy is about even (0.98x).",
+    eslint:
+      "Why rasp was slower on 10 repos. ESLint lints only JavaScript and TypeScript, while rasp lint lints every language in the repo. On 7 of the 10 (pydantic, bloc, flutter/samples, coil, retrofit, RxSwift, fastapi), JavaScript and TypeScript are under 5% of the files. On react-native and reanimated they are 35% and 53%, next to 1,061 and 65 Kotlin files and native code. The last, facebook/react, is the closest: 21.4 s against 18.0 s.",
+    black:
+      "The one slower repo, vercel/next.js, has 2 Python files, and both tools took 0.34 s.",
+    flake8:
+      "Why rasp was slower on 4 repos. Each has a single Python file, yet rasp took 0.9 to 34 s on it: in 0.1.3 a lint flag without a value swallowed the file names after it, so rasp lint linted the whole repository. #165 fixed this after the run; on kotlinx.coroutines the same file now takes 0.012 s instead of 34 s (run 50615209157).",
+  },
+};
+const versionNote = notesByVersion[environment.rasp];
+
+const slowerNotes = Object.fromEntries(
+  ["prettier", "eslint", "black", "flake8"]
+    .filter((id) => versionNote?.[id])
+    .map((id) => [id, () => versionNote[id]]),
+);
+
+const reasons: Record<string, (row: Comparison) => string> = {
+  ...slowerNotes,
+  biome: (row) => {
+    const stopped = row.points.filter(
+      (point) => point.speedup < 1 && point.raspStatus === "partial",
+    ).length;
+    return `Biome was faster on ${row.slower} of ${row.points.length} repos, and on ${stopped} of those rasp stopped at a file it could not parse.`;
+  },
+  "ruff-format": (row) =>
+    `rasp runs ruff ${environment.versions.ruff} itself, so on the same files it adds a fixed cost of about ${ms(row.medianExtraSeconds)} at the median.`,
+  "ruff-check": (row) =>
+    `rasp runs ruff ${environment.versions.ruff} itself, so on the same files it adds a fixed cost of about ${ms(row.medianExtraSeconds)} at the median.`,
+  oxlint: (row) =>
+    `rasp runs oxlint's rules itself, but over the whole repository it also lints every other language it supports, which oxlint does not: a median ${ms(row.medianExtraSeconds)} more.`,
+  ripgrep: (row) =>
+    `rasp grep searches with ripgrep's own crates; the gap of a median ${ms(row.medianExtraSeconds)} is startup: rasp starts in ${ms(startup.rasp)}, ripgrep in ${ms(startup.rg)}. ${versionNote?.grep ?? ""}`,
+  fd: (row) =>
+    `rasp files walks with the same ignore crate as fd; the gap of a median ${ms(row.medianExtraSeconds)} is startup: rasp starts in ${ms(startup.rasp)}, fd in ${ms(startup.fd)}. ${versionNote?.grep ?? ""}`,
+  typos: (row) =>
+    `rasp spell runs the typos engine itself, so it checks the same way and ends up about even (${times(row.median)} at the median).`,
+  tokei: (row) =>
+    `rasp loc counts lines with its own counter and is ${times(row.median)} faster at the median, a small margin: tokei was faster on ${row.slower} of ${row.points.length} repos.`,
+};
+
+const describe = (row: Comparison) => {
+  const lowest = row.points[0];
+  const highest = row.points.at(-1)!;
+  const left = [
+    row.failedTool && `${row.failedTool} where ${row.tool} failed`,
+    row.failedRasp && `${row.failedRasp} where rasp failed`,
+  ].filter(Boolean);
+  return `${row.command} against ${row.tool}${row.scope ? `, ${row.scope}` : ""}: median ${times(row.median)} over ${row.points.length} repos. rasp was faster on ${row.faster} and slower on ${row.slower}; the range runs from ${times(lowest.speedup)} (${lowest.repo}) to ${times(highest.speedup)} (${highest.repo}).${left.length ? ` Left out: ${left.join(", ")}.` : ""}`;
+};
+
+const rows = (row: Comparison) =>
+  row.points.map((point, index) => ({
+    ...point,
+    x: scale.position(point.speedup),
+    y: 10 + (index % 6) * 9,
+  }));
+
+const repeatRows = Object.entries(summary.repeat)
+  .map(([task, row]) => ({ task, ...row }))
+  .toSorted((a, b) => b.median_ratio - a.median_ratio);
+const repeatMax = Math.max(...repeatRows.map((row) => row.median_cold_s));
+const best = repeatRows[0];
+
+const ciRows = Object.entries(summary.ci).map(([name, row]) => ({
+  name,
+  ...row,
+}));
+const ciMax = Math.max(...ciRows.map((row) => row.median_cold_s));
+const ci = summary.ci;
+
+const toolchain = summary.toolchain;
+const sizeRows = [
+  { name: "rasp", bytes: toolchain.rasp_bytes },
+  {
+    name: `${toolchain.replaced_tools.length} replaced tools`,
+    bytes: toolchain.replaced_bytes,
+  },
+];
+const sizeMax = Math.max(...sizeRows.map((row) => row.bytes));
+
+const percent = (value: number, max: number) =>
+  `${Math.max(1, (value / max) * 100).toFixed(1)}%`;
+
+const cell = (value: number | null) => (value == null ? "n/a" : times(value));
+const dispatch = `gh repo fork pulkitxm/rasp --clone=false
+gh workflow enable bench.yml --repo YOUR_NAME/rasp
+gh workflow run bench.yml --repo YOUR_NAME/rasp -f ref=main -f repos=vercel/swr,fastapi/fastapi`;
+const local = `git clone https://github.com/pulkitxm/rasp && cd rasp
+cargo build --release --locked
+tools=~/.cache/rasp-eval/tools && mkdir -p "$tools/js" && echo '{"private":true}' > "$tools/js/package.json"
+npm install --prefix "$tools/js" $(python3 -c "import sys; sys.path.insert(0, 'eval'); import run; print(' '.join(p for ps in run.JS_PACKAGES.values() for p in ps))")
+python3 -m venv "$tools/py" && "$tools/py/bin/pip" install $(python3 -c "import sys; sys.path.insert(0, 'eval'); import run; print(' '.join(p for ps in run.PY_PACKAGES.values() for p in ps))")
+python3 eval/run.py bench --only vercel/swr --out local/repos
+python3 eval/run.py report --results local/repos --local swr.md`;
+---
+
+<Base
+  title="rasp benchmarks"
+  description={`What rasp claims about speed and size, measured on ${summary.repo_count} public repositories on GitHub runners, and how to check it.`}
+>
+  <article class="wrap bench">
+    <h1>Benchmarks</h1>
+    <p class="sub">
+      {environment.rasp} against the tools it replaces on {summary.repo_count}{" "}
+      popular public repositories, each pinned to a commit and measured on its
+      own GitHub-hosted runner in <a href={run.url}>run {run.id}</a> on{" "}
+      {run.date}. Every number on this page comes from that run's data.
+    </p>
+
+    <section aria-labelledby="claims">
+      <h2 id="claims">The claims</h2>
+      <ol class="claims">
+        {claims.map((claim) => (
+          <li id={claim.id}>
+            {claim.text} <a href={claim.evidence}>See the evidence</a>
+          </li>
+        ))}
+      </ol>
+      {versionNote?.claims && <p class="claims-note">{versionNote.claims}</p>}
+    </section>
+
+    <section aria-labelledby="method">
+      <h2 id="method">How it is measured</h2>
+      <ul class="facts">
+        <li>
+          <strong>Hardware.</strong> {environment.cpu}: {environment.cores} vCPU
+          and {environment.memory_gb} GB RAM each. One repository per runner, so
+          no benchmark shares a machine with another.
+        </li>
+        <li>
+          <strong>Cold runs.</strong> No tool reuses a result cache: rasp runs
+          with <code>RASP_NO_CACHE=1</code>, ruff with <code>--no-cache</code>,
+          Black with an emptied cache directory, and the other tools keep none.
+          The operating system's file cache is warm for every tool alike.
+        </li>
+        <li>
+          <strong>Runs.</strong> {environment.hyperfine}: an untimed warmup,
+          then 3 to 10 timed runs; commands that take 10 s or more are timed
+          once. Each time is the median of its runs.
+        </li>
+        <li>
+          <strong>Python.</strong> ruff format, Black, ruff check and Flake8 are
+          compared on the same files: the <code>.py</code> and <code>.pyi</code>{" "}
+          files <code>ruff check --show-files</code> lists, passed to every
+          tool.
+        </li>
+        <li>
+          <strong>Median speedup.</strong> For each repository, the other tool's
+          time divided by rasp's; then the median across repositories. Above 1x
+          rasp was faster, below 1x it was slower.
+        </li>
+      </ul>
+      <div class="split">
+        <div
+          class="table data-table"
+          tabindex="0"
+          role="region"
+          aria-label="Tool versions table"
+        >
+          <table>
+            <caption>Tool versions</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tool</th>
+                <th scope="col">Version</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-head">rasp</td>
+                <td>{environment.rasp.replace("rasp ", "")}</td>
+              </tr>
+              {versions.map((row) => (
+                <tr>
+                  <td class="row-head">{row.name}</td>
+                  <td>{row.version}</td>
+                </tr>
+              ))}
+              <tr>
+                <td class="row-head">hyperfine</td>
+                <td>{environment.hyperfine.replace("hyperfine ", "")}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div
+          class="table data-table"
+          tabindex="0"
+          role="region"
+          aria-label="Runner CPUs table"
+        >
+          <table>
+            <caption>Runner CPUs</caption>
+            <thead>
+              <tr>
+                <th scope="col">CPU</th>
+                <th scope="col">Repos</th>
+              </tr>
+            </thead>
+            <tbody>
+              {cpuModels.map((row) => (
+                <tr>
+                  <td class="row-head">{row.model}</td>
+                  <td>{row.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="links">
+        <a href={`${repo}/blob/main/.github/workflows/bench.yml`}>bench.yml</a>
+        <a href={`${repo}/blob/main/eval/repos.toml`}>eval/repos.toml</a>
+        <a href={`${repo}/tree/main/eval/results`}>eval/results</a>
+        <a href={run.url}>run {run.id}</a>
+        <a href={`${repo}/blob/main/site/src/data/eval.json`}>raw JSON</a>
+      </p>
+    </section>
+
+    <section aria-labelledby="results">
+      <h2 id="results">Results per comparison</h2>
+      <p class="legend">
+        Each dot is one repository, placed by speedup on a log scale. Filled
+        dots are repositories where rasp was faster, hollow dots where it was
+        slower. The solid line marks the median, the dashed line marks 1x, the
+        same speed. Hover a dot for its repository and times.
+      </p>
+      {[
+        {
+          id: "replaces",
+          title: "Where rasp replaces a slower tool",
+          intro: `rasp is at least ${replacesThreshold}x faster at the median.`,
+          group: replaces,
+        },
+        {
+          id: "even",
+          title: "Where rasp is about even or slower",
+          intro:
+            "These tools are already fast, single-purpose and written in Rust; rasp embeds several of them.",
+          group: even,
+        },
+      ].map((section) => (
+        <section aria-labelledby={section.id}>
+          <h3 id={section.id}>{section.title}</h3>
+          <p>{section.intro}</p>
+          {section.group.map((row) => (
+            <figure class="strip" id={row.id}>
+              <figcaption>
+                <h4>
+                  <span>
+                    <code>{row.command}</code> vs {row.tool}
+                  </span>
+                  <span class="median">{times(row.median)}</span>
+                </h4>
+                <p id={`${row.id}-text`}>{describe(row)}</p>
+                {reasons[row.id] && (
+                  <p class="reason">{reasons[row.id](row)}</p>
+                )}
+              </figcaption>
+              <svg
+                class="plot"
+                role="img"
+                aria-labelledby={`${row.id}-text`}
+                height="64"
+                width="100%"
+              >
+                <line
+                  class="one"
+                  x1={`${scale.position(1)}%`}
+                  x2={`${scale.position(1)}%`}
+                  y1="0"
+                  y2="64"
+                />
+                <line
+                  class="mid"
+                  x1={`${scale.position(row.median)}%`}
+                  x2={`${scale.position(row.median)}%`}
+                  y1="0"
+                  y2="64"
+                />
+                {rows(row).map((point) => (
+                  <circle
+                    class={point.speedup >= 1 ? "faster" : "slower"}
+                    cx={`${point.x}%`}
+                    cy={point.y}
+                    r="4"
+                  >
+                    <title>
+                      {point.repo}: {times(point.speedup)} ({row.tool}{" "}
+                      {seconds(point.toolSeconds)}, rasp{" "}
+                      {seconds(point.raspSeconds)})
+                    </title>
+                  </circle>
+                ))}
+              </svg>
+              <div class="axis" aria-hidden="true">
+                {scale.ticks.map((value) => (
+                  <span
+                    class={
+                      Math.round(Math.log10(value)) % 2 ? "minor" : undefined
+                    }
+                    style={`left:${scale.position(value)}%`}
+                  >
+                    {tick(value)}
+                  </span>
+                ))}
+              </div>
+            </figure>
+          ))}
+        </section>
+      ))}
+    </section>
+
+    <section aria-labelledby="repeat">
+      <h2 id="repeat">Repeat runs</h2>
+      <p>
+        With its result cache kept from a priming run, as in a pre-commit hook
+        or a CI run that restores the cache, <code>rasp {best.task}</code> is{" "}
+        {times(best.median_ratio)} faster at the median (
+        {seconds(best.median_cold_s)} cold, {seconds(best.median_repeat_s)}{" "}
+        repeat); the others gain less. These times never enter a speedup above.
+      </p>
+      <div
+        class="bars"
+        role="img"
+        aria-label="Median cold and repeat run times per rasp command"
+      >
+        {repeatRows.map((row) => (
+          <div class="bar-group">
+            <span class="name">
+              <code>rasp {row.task}</code>
+            </span>
+            <span class="bar-row">
+              <span class="track">
+                <span
+                  class="fill cold"
+                  style={`width:${percent(row.median_cold_s, repeatMax)}`}
+                />
+              </span>
+              <span class="value">cold {seconds(row.median_cold_s)}</span>
+            </span>
+            <span class="bar-row">
+              <span class="track">
+                <span
+                  class="fill warm"
+                  style={`width:${percent(row.median_repeat_s, repeatMax)}`}
+                />
+              </span>
+              <span class="value">repeat {seconds(row.median_repeat_s)}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="ci">
+      <h2 id="ci">CI simulation</h2>
+      <p>
+        Installing the tools and running format check, lint and spell check
+        takes a median {seconds(ci.classic.median_cold_s)} per repository with
+        the classic tools (prettier, ESLint, Black, Flake8, typos),{" "}
+        {seconds(ci.modern.median_cold_s)} with the modern ones (Biome, oxlint,
+        ruff, typos) and {seconds(ci.rasp.median_cold_s)} with rasp, cold, over
+        the {ci.rasp.repos} repositories where every setup completed.
+      </p>
+      <div
+        class="bars"
+        role="img"
+        aria-label="Median CI time per setup, cold and with a warm package cache"
+      >
+        {ciRows.map((row) => (
+          <div class="bar-group">
+            <span class="name">{row.name}</span>
+            <span class="bar-row">
+              <span class="track">
+                <span
+                  class="fill cold"
+                  style={`width:${percent(row.median_cold_s, ciMax)}`}
+                />
+              </span>
+              <span class="value">cold {seconds(row.median_cold_s)}</span>
+            </span>
+            <span class="bar-row">
+              <span class="track">
+                <span
+                  class="fill warm"
+                  style={`width:${percent(row.median_cached_s, ciMax)}`}
+                />
+              </span>
+              <span class="value">cached {seconds(row.median_cached_s)}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="toolchain">
+      <h2 id="toolchain">Toolchain size</h2>
+      <p>
+        rasp is one {megabytes(toolchain.rasp_bytes)} binary with no
+        dependencies; the {toolchain.replaced_tools.length} tools it replaces (
+        {toolchain.replaced_tools.join(", ")}) install{" "}
+        {megabytes(toolchain.replaced_bytes)} and{" "}
+        {toolchain.replaced_dependencies} dependencies.
+      </p>
+      <div
+        class="bars"
+        role="img"
+        aria-label="Installed size of rasp and of the tools it replaces"
+      >
+        {sizeRows.map((row) => (
+          <div class="bar-group">
+            <span class="name">{row.name}</span>
+            <span class="bar-row">
+              <span class="track">
+                <span
+                  class="fill cold"
+                  style={`width:${percent(row.bytes, sizeMax)}`}
+                />
+              </span>
+              <span class="value">{megabytes(row.bytes)}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="repos">
+      <h2 id="repos">Per-repository results</h2>
+      <details class="repos">
+        <summary>Show all {table.length} repositories</summary>
+        <p>
+          Speedups are the other tool's time over rasp's on that repository; CI
+          is the cold classic setup against rasp. Sort by any column, or filter
+          by language.
+        </p>
+        <label class="filter">
+          Language
+          <select data-filter>
+            <option value="">All</option>
+            {categories.map((category) => (
+              <option value={category}>{category}</option>
+            ))}
+          </select>
+        </label>
+        <div
+          class="table data-table"
+          tabindex="0"
+          role="region"
+          aria-label="Per-repository results table"
+        >
+          <table data-sortable>
+            <thead>
+              <tr>
+                {[
+                  ["Repository", "text"],
+                  ["Language", "text"],
+                  ["Code lines", "number"],
+                  ["rasp check", "number"],
+                  ["vs prettier", "number"],
+                  ["vs ESLint", "number"],
+                  ["vs Black", "number"],
+                  ["vs Flake8", "number"],
+                  ["CI classic to rasp", "number"],
+                ].map(([label, kind], index) => (
+                  <th
+                    scope="col"
+                    aria-sort={index === 0 ? "ascending" : undefined}
+                  >
+                    <button type="button" data-column={index} data-kind={kind}>
+                      {label}
+                    </button>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {table.map((row) => (
+                <tr data-category={row.category}>
+                  <td class="row-head" data-value={row.name}>
+                    <a href={row.url}>{row.name}</a>
+                  </td>
+                  <td data-value={row.category}>{row.category}</td>
+                  <td data-value={row.codeLines}>
+                    {row.codeLines.toLocaleString("en-US")}
+                  </td>
+                  <td data-value={row.check ?? ""}>
+                    {row.check == null ? "n/a" : seconds(row.check)}
+                  </td>
+                  <td data-value={row.prettier ?? ""}>{cell(row.prettier)}</td>
+                  <td data-value={row.eslint ?? ""}>{cell(row.eslint)}</td>
+                  <td data-value={row.black ?? ""}>{cell(row.black)}</td>
+                  <td data-value={row.flake8 ?? ""}>{cell(row.flake8)}</td>
+                  <td data-value={row.ci ? row.ci[0] / row.ci[1] : ""}>
+                    {row.ci
+                      ? `${seconds(row.ci[0])} to ${seconds(row.ci[1])}`
+                      : "n/a"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section aria-labelledby="reproduce">
+      <h2 id="reproduce">Reproduce it</h2>
+      <p>
+        Run the whole benchmark, or a few repositories, on your own fork. Each
+        repository gets its own runner; results land in the run's{" "}
+        <code>bench-summary</code> artifact.
+      </p>
+      <pre tabindex="0"><code>{dispatch}</code></pre>
+      <p>
+        Or benchmark one repository on your machine with{" "}
+        <code>eval/run.py</code>, after putting rg, fd, typos, tokei and
+        hyperfine on your PATH at the versions above:
+      </p>
+      <pre tabindex="0"><code>{local}</code></pre>
+    </section>
+
+    <section aria-labelledby="limits">
+      <h2 id="limits">What it does not show</h2>
+      <ul class="facts">
+        <li>
+          These are medians on a {environment.cores}-vCPU GitHub runner. Your
+          machine, disk and file cache will give different times.
+        </li>
+        <li>
+          Only speed, memory and size are compared here, not whether the outputs
+          agree. Output parity is tested separately: see the{" "}
+          <a href={`${repo}/tree/main/tests`}>parity tests</a> and the formatter
+          parity on the <a href="/docs/commands/fmt/">fmt page</a>.
+        </li>
+        <li>
+          The {summary.repo_count} repositories are popular public projects
+          picked to cover {categories.length} language groups, not a random
+          sample.
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="history">
+      <h2 id="history">Run history</h2>
+      <div
+        class="table data-table"
+        tabindex="0"
+        role="region"
+        aria-label="Benchmark runs table"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Version</th>
+              <th scope="col">Date</th>
+              <th scope="col">Run</th>
+            </tr>
+          </thead>
+          <tbody>
+            {runs.toReversed().map((entry) => (
+              <tr>
+                <td class="row-head">{entry.rasp}</td>
+                <td>{entry.date}</td>
+                <td>
+                  <a href={entry.url}>{entry.id}</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </article>
+</Base>
+
+<script>
+  for (const table of document.querySelectorAll<HTMLTableElement>(
+    "table[data-sortable]",
+  )) {
+    const body = table.tBodies[0];
+    const headers = [
+      ...table.querySelectorAll<HTMLTableCellElement>("thead th"),
+    ];
+    for (const button of table.querySelectorAll<HTMLButtonElement>(
+      "thead button",
+    )) {
+      button.addEventListener("click", () => {
+        const column = Number(button.dataset.column);
+        const header = headers[column];
+        const ascending = header.getAttribute("aria-sort") !== "ascending";
+        const numeric = button.dataset.kind === "number";
+        const value = (row: HTMLTableRowElement) =>
+          row.cells[column].dataset.value ?? "";
+        const rows = [...body.rows].sort((a, b) => {
+          const [left, right] = [value(a), value(b)];
+          if (numeric) {
+            if (left === "" || right === "") return left === "" ? 1 : -1;
+            return (Number(left) - Number(right)) * (ascending ? 1 : -1);
+          }
+          return left.localeCompare(right) * (ascending ? 1 : -1);
+        });
+        body.append(...rows);
+        for (const other of headers) other.removeAttribute("aria-sort");
+        header.setAttribute(
+          "aria-sort",
+          ascending ? "ascending" : "descending",
+        );
+      });
+    }
+  }
+  for (const select of document.querySelectorAll<HTMLSelectElement>(
+    "select[data-filter]",
+  )) {
+    select.addEventListener("change", () => {
+      const table = select.closest("details")?.querySelector("tbody");
+      for (const row of table?.rows ?? [])
+        row.hidden =
+          select.value !== "" && row.dataset.category !== select.value;
+    });
+  }
+</script>
+
+<style>
+  .bench {
+    padding-block: 48px;
+    max-width: 960px;
+  }
+  .sub {
+    color: var(--muted);
+    max-width: 760px;
+  }
+  h2 {
+    margin-top: 56px;
+  }
+  h3 {
+    margin-top: 32px;
+  }
+  .claims {
+    display: grid;
+    gap: 12px;
+    padding-left: 20px;
+    font-size: 17px;
+  }
+  .claims-note {
+    margin-top: 16px;
+    color: var(--muted);
+  }
+  .claims a,
+  .links a {
+    white-space: nowrap;
+  }
+  .facts {
+    display: grid;
+    gap: 10px;
+    padding-left: 20px;
+    color: var(--muted);
+  }
+  :not(pre) > code {
+    white-space: nowrap;
+  }
+  .facts strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .split {
+    display: grid;
+    gap: 24px;
+    margin-block: 24px;
+  }
+  @media (min-width: 768px) {
+    .split {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: start;
+    }
+  }
+  .table {
+    overflow-x: auto;
+    margin-block: 16px;
+  }
+  table {
+    border-collapse: collapse;
+    font-size: 13px;
+    width: 100%;
+  }
+  caption {
+    text-align: left;
+    color: var(--text);
+    font-weight: 500;
+    padding-bottom: 8px;
+  }
+  th,
+  td {
+    border-bottom: 1px solid var(--line);
+    padding: 6px 10px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  th button {
+    all: unset;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  th button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  th[aria-sort="ascending"] button::after {
+    content: " \2191" / " ascending";
+  }
+  th[aria-sort="descending"] button::after {
+    content: " \2193" / " descending";
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+  .legend,
+  .reason {
+    color: var(--muted);
+  }
+  .strip {
+    margin: 28px 0;
+  }
+  .strip h4 {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 6px;
+    font-size: 15px;
+  }
+  .strip figcaption p {
+    margin: 4px 0;
+    font-size: 14px;
+  }
+  .median {
+    font-family: var(--mono);
+  }
+  .plot {
+    display: block;
+    margin-top: 10px;
+    overflow: visible;
+    border-bottom: 1px solid var(--line);
+  }
+  .plot .one {
+    stroke: var(--faint);
+    stroke-dasharray: 3 3;
+  }
+  .plot .mid {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .plot circle {
+    stroke-width: 1.5;
+  }
+  .plot .faster {
+    fill: var(--green);
+    stroke: var(--green);
+    fill-opacity: 0.75;
+  }
+  .plot .slower {
+    fill: none;
+    stroke: var(--red);
+  }
+  .axis {
+    position: relative;
+    height: 20px;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+  .axis span {
+    position: absolute;
+    top: 4px;
+    transform: translateX(-50%);
+  }
+  .axis span:first-child {
+    transform: none;
+  }
+  .axis span:last-child {
+    transform: translateX(-100%);
+  }
+  @media (max-width: 639px) {
+    .axis .minor {
+      display: none;
+    }
+  }
+  .bars {
+    display: grid;
+    gap: 14px;
+    margin-block: 20px;
+  }
+  .bar-group {
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 120px;
+    gap: 12px;
+    align-items: center;
+  }
+  .track {
+    height: 12px;
+    background: var(--bg-3);
+    border-radius: 2px;
+  }
+  .fill {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+  }
+  .fill.cold {
+    background: var(--blue);
+  }
+  .fill.warm {
+    background: var(--faint);
+  }
+  .value {
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+  .repos summary {
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .filter {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    margin-block: 8px;
+    font-size: 14px;
+  }
+  .filter select {
+    font: inherit;
+    color: var(--text);
+    background: var(--bg-2);
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    padding: 4px 8px;
+  }
+  pre {
+    overflow-x: auto;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+</style>

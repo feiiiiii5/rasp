@@ -246,9 +246,9 @@ rasp check src/payments`}</code></pre>
 
   <h3 id="measurements">What to expect</h3>
   <p>
-    These numbers come from the <a href="/report/">real-world evaluation</a>,
-    measured with {environment.rasp} on {environment.cpu}. <em>Cold</em> runs
-    with <code>RASP_NO_CACHE=1</code>, so nothing is reused from an earlier run.{" "}
+    These numbers come from the <a href="/benchmarks/">benchmarks</a>, measured
+    with {environment.rasp} on {environment.cpu}. <em>Cold</em> runs with{" "}
+    <code>RASP_NO_CACHE=1</code>, so nothing is reused from an earlier run.{" "}
     <em>Repeat run</em> first fills a fresh cache directory with one untimed
     run, then times the same command with the cache on, which is what a
     pre-commit hook or a CI job that restores the cache pays. Each time is the

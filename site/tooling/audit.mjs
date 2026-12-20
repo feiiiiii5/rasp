@@ -46,8 +46,12 @@ function htmlFiles(root) {
     const path = join(root, entry.name);
     if (entry.isDirectory())
       return entry.name === "_astro" ? [] : htmlFiles(path);
-    return entry.name.endsWith(".html") ? [path] : [];
+    return entry.name.endsWith(".html") && !isRedirect(path) ? [path] : [];
   });
+}
+
+function isRedirect(file) {
+  return /<meta\s+http-equiv="refresh"/i.test(readFileSync(file, "utf8"));
 }
 
 function routeOf(dist, file) {

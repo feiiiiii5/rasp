@@ -1160,6 +1160,26 @@ def render_markdown(summary, repos, title, intro, env):
     return "\n".join(lines) + "\n"
 
 
+def pinned_versions():
+    versions = {}
+    for tool, packages in {**JS_PACKAGES, **PY_PACKAGES}.items():
+        if tool == "knip":
+            continue
+        for package in packages:
+            name, _, version = (
+                package.partition("==") if "==" in package else package.rpartition("@")
+            )
+            versions[name] = version
+    for tool, url in BINARY_RELEASES.items():
+        if tool == "rasp":
+            continue
+        version = re.search(r"/download/v?([^/]+)/", url).group(1)
+        versions[tool] = (
+            os.environ.get("TOKEI_VERSION", version) if tool == "tokei" else version
+        )
+    return versions
+
+
 def environment():
     cpu = next(
         (
@@ -1189,6 +1209,7 @@ def cmd_report(args):
     ]
     summary = summarize(repos, toolchain)
     env = json.loads((source.parent / "environment.json").read_text())
+    env["versions"] = pinned_versions()
     machine = (
         f"{env['cpu']} with {env['memory_gb']} GB RAM each"
         if env.get("cpu_models")

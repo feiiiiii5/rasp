@@ -200,7 +200,7 @@ jobs:
           RESULTS: ${{ runner.temp }}/results
         run: |
           python3 - <<'EOF'
-          import collections, json, os, pathlib, shutil, statistics
+          import collections, datetime, json, os, pathlib, shutil, statistics
           results = pathlib.Path(os.environ["RESULTS"])
           merged = pathlib.Path("bench-results")
           (merged / "repos").mkdir(parents=True)
@@ -227,6 +227,11 @@ jobs:
               "rasp": envs[0]["rasp"],
               "hyperfine": envs[0]["hyperfine"],
               "startup_s": {t: statistics.median(e["startup_s"][t] for e in envs) for t in envs[0]["startup_s"]},
+              "run": {
+                  "id": int(os.environ["GITHUB_RUN_ID"]),
+                  "url": f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+                  "date": datetime.datetime.now(datetime.UTC).date().isoformat(),
+              },
           }
           (merged / "environment.json").write_text(json.dumps(environment, indent=1) + "\n")
           (merged / "runners.json").write_text(json.dumps(runners, indent=1) + "\n")

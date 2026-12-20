@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import { headline } from "../data/benchmarks";
 import Install from "../components/Install.astro";
 import Terminal from "../components/Terminal.astro";
 import {
@@ -231,6 +232,9 @@ const commandGroups = [
   <section class="wrap section" aria-labelledby="features-title">
     <p class="kicker">Fast</p>
     <h2 id="features-title">Built to stay out of the way</h2>
+    <p class="proof">
+      {headline.join(" ")} <a href="/benchmarks/">See the benchmarks</a>
+    </p>
     <div class="grid">
       {features.map((feature) => (
         <div class="cell">
@@ -514,6 +518,11 @@ rasp mcp      {reference.mcpTools.map((tool) => tool.name).join(", ")}</code></p
     border-radius: 6px;
     padding: 2px 8px;
     background: var(--bg-2);
+  }
+  .proof {
+    max-width: 760px;
+    margin: 0 0 24px;
+    color: var(--muted);
   }
   .grid {
     display: grid;

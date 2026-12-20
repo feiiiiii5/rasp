@@ -20,6 +20,26 @@
    "fd": 0.0008251505,
    "tokei": 0.00102923575,
    "typos": 0.00356075875
+  },
+  "run": {
+   "id": 50597706608,
+   "url": "https://github.com/pulkitxm/rasp/actions/runs/50597706608",
+   "date": "2026-12-20"
+  },
+  "versions": {
+   "prettier": "3.10.3",
+   "@biomejs/biome": "2.6.11",
+   "eslint": "10.17.0",
+   "@eslint/js": "10.0.1",
+   "typescript-eslint": "8.76.0",
+   "oxlint": "1.98.0",
+   "ruff": "0.17.7",
+   "black": "26.12.0",
+   "flake8": "7.5.0",
+   "rg": "16.0.0",
+   "fd": "10.5.2",
+   "typos": "1.52.2",
+   "tokei": "15.0.0"
   }
  },
  "repo_count": 100,
