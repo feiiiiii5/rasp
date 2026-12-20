@@ -23,6 +23,9 @@ impl Builder<'_> {
     /// `a<b>x</b>c` prints as one text:
     /// the text before absorbs the element and the text after.
     pub(super) fn merge_simple_elements(&mut self, parent: NodeId) {
+        if self.tree.rules.jsx_template && !self.tree[parent].whitespace_sensitive() {
+            return;
+        }
         let mut next = self.tree[parent].first_child;
         while let Some(text) = next {
             // Prettier rebuilds the text from the parts (`<b >` prints `<b>`);

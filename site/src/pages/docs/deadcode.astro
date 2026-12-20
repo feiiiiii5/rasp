@@ -60,63 +60,179 @@ inputs = ["src/**", "package.json", "Cargo.toml", "pyproject.toml"]
 [pipelines.ci]
 tasks = ["check", "fmt", "lint", "deadcode"]`;
 ---
-<Docs title="Dead code" description="Find and remove unused files, exports and dependencies in JavaScript, TypeScript, Python and Rust with rasp deadcode.">
+
+<Docs
+  title="Dead code"
+  description="Find and remove unused files, exports and dependencies in JavaScript, TypeScript, Python and Rust with rasp deadcode."
+>
   <h1>Dead code</h1>
-  <p class="lead">Code nobody uses still costs you: it gets read, reviewed, upgraded and shipped. <code>rasp deadcode</code> finds unused files, exports and dependencies in JavaScript and TypeScript, unused code and dependencies in Python, and unused crates in Rust. This guide takes a small project from a first report to a clean one that CI keeps clean.</p>
-  <p>It works like knip for JavaScript and TypeScript, vulture and deptry for Python and cargo-machete for Rust, and reads their config files, so a project that already uses those tools keeps its settings. Every option and reporter is on the <a href="/docs/commands/deadcode/">rasp deadcode</a> page.</p>
+  <p class="lead">
+    Code nobody uses still costs you: it gets read, reviewed, upgraded and
+    shipped. <code>rasp deadcode</code> finds unused files, exports and
+    dependencies in JavaScript and TypeScript, unused code and dependencies in
+    Python, and unused crates in Rust. This guide takes a small project from a
+    first report to a clean one that CI keeps clean.
+  </p>
+  <p>
+    It works like knip for JavaScript and TypeScript, vulture and deptry for
+    Python and cargo-machete for Rust, and reads their config files, so a
+    project that already uses those tools keeps its settings. Every option and
+    reporter is on the <a href="/docs/commands/deadcode/">rasp deadcode</a>{" "}
+    page.
+  </p>
 
   <h2 id="first-report">1. Get a first report</h2>
-  <p>The example is a TypeScript package with an entry file, a price module, a file nothing imports and a dependency nothing uses:</p>
+  <p>
+    The example is a TypeScript package with an entry file, a price module, a
+    file nothing imports and a dependency nothing uses:
+  </p>
   <pre data-title="package.json"><code>{packageJson}</code></pre>
-  <p><code>src/index.ts</code> imports <code>zod</code> and <code>formatPrice</code> from <code>src/price.ts</code>. <code>src/price.ts</code> also exports <code>parsePrice</code>, which nothing imports, and <code>src/legacy.ts</code> is imported by nothing. Run the command from the project root:</p>
+  <p>
+    <code>src/index.ts</code> imports <code>zod</code> and{" "}
+    <code>formatPrice</code> from <code>src/price.ts</code>.{" "}
+    <code>src/price.ts</code> also exports <code>parsePrice</code>, which
+    nothing imports, and <code>src/legacy.ts</code> is imported by nothing. Run
+    the command from the project root:
+  </p>
   <pre><code>{firstRun}</code></pre>
-  <p>The exit code is <code>1</code> because issues were found. rasp analyzes every language it finds; pass <code>--lang js</code>, <code>--lang python</code> or <code>--lang rust</code> to pick one.</p>
+  <p>
+    The exit code is <code>1</code> because issues were found. rasp analyzes
+    every language it finds; pass <code>--lang js</code>,{" "}
+    <code>--lang python</code> or <code>--lang rust</code> to pick one.
+  </p>
 
   <h2 id="entries">2. Understand entry files</h2>
-  <p>For JavaScript and TypeScript, rasp starts at the entry files and follows every import. Anything it never reaches is unused. Entry files come from <code>package.json</code> (<code>main</code>, <code>bin</code>, <code>exports</code> and the files your scripts run), common names such as <code>index</code> and <code>main</code>, and the conventions of the frameworks and tools your dependencies list.</p>
-  <p>Exports of entry files are your public API, so they are not reported by default. <code>Item</code> in <code>src/index.ts</code> is exported but used by no file in the project, and it only shows up when you ask:</p>
+  <p>
+    For JavaScript and TypeScript, rasp starts at the entry files and follows
+    every import. Anything it never reaches is unused. Entry files come from{" "}
+    <code>package.json</code> (<code>main</code>, <code>bin</code>,{" "}
+    <code>exports</code> and the files your scripts run), common names such as{" "}
+    <code>index</code> and <code>main</code>, and the conventions of the
+    frameworks and tools your dependencies list.
+  </p>
+  <p>
+    Exports of entry files are your public API, so they are not reported by
+    default. <code>Item</code> in <code>src/index.ts</code> is exported but used
+    by no file in the project, and it only shows up when you ask:
+  </p>
   <pre><code>{entryExports}</code></pre>
-  <p>If a file is reported as unused but is really loaded some other way, for example by a framework at run time, add it as an entry in a knip config instead of ignoring it.</p>
+  <p>
+    If a file is reported as unused but is really loaded some other way, for
+    example by a framework at run time, add it as an entry in a knip config
+    instead of ignoring it.
+  </p>
 
   <h2 id="ignore">3. Keep what you mean to keep</h2>
-  <p>Say <code>src/legacy.ts</code> stays for now. Tell rasp in <code>knip.json</code>, the same file knip reads:</p>
+  <p>
+    Say <code>src/legacy.ts</code> stays for now. Tell rasp in{" "}
+    <code>knip.json</code>, the same file knip reads:
+  </p>
   <pre data-title="knip.json"><code>{knip}</code></pre>
-  <p>rasp also reads <code>knip.jsonc</code>, <code>.knip.json</code>, <code>knip.ts</code> and the <code>knip</code> key in <code>package.json</code>, with <code>entry</code>, <code>project</code>, <code>ignore</code>, <code>ignoreDependencies</code> and the other knip settings. For Python, settings go in <code>[tool.vulture]</code> and <code>[tool.deptry]</code> in <code>pyproject.toml</code>; for Rust, in <code>[package.metadata.cargo-machete]</code> in <code>Cargo.toml</code>. There is no <code>rasp.toml</code> table for dead code.</p>
+  <p>
+    rasp also reads <code>knip.jsonc</code>, <code>.knip.json</code>,{" "}
+    <code>knip.ts</code> and the <code>knip</code> key in{" "}
+    <code>package.json</code>, with <code>entry</code>, <code>project</code>,{" "}
+    <code>ignore</code>, <code>ignoreDependencies</code> and the other knip
+    settings. For Python, settings go in <code>[tool.vulture]</code> and{" "}
+    <code>[tool.deptry]</code> in <code>pyproject.toml</code>; for Rust, in{" "}
+    <code>[package.metadata.cargo-machete]</code> in <code>Cargo.toml</code>.
+    There is no <code>rasp.toml</code> table for dead code.
+  </p>
 
   <h2 id="fix">4. Remove the rest</h2>
   <pre><code>{fix}</code></pre>
-  <p>The report still lists what was found before the fix, and the exit code is <code>0</code>. The changes are small and safe to review:</p>
+  <p>
+    The report still lists what was found before the fix, and the exit code is{" "}
+    <code>0</code>. The changes are small and safe to review:
+  </p>
   <pre data-lang="diff"><code>{diff}</code></pre>
-  <p><code>--fix</code> removes unused dependencies from the manifest and the <code>export</code> keyword from unused exports. It does not delete the function itself, because it may still be used inside its own file. Delete what is now dead by hand. Files are only deleted when you add <code>--allow-remove-files</code>, and <code>--fix-type</code> limits fixes to <code>exports</code>, <code>types</code>, <code>dependencies</code>, <code>devDependencies</code> or <code>files</code>.</p>
-  <p>Run <code>rasp deadcode</code> again. It prints nothing and exits <code>0</code>.</p>
+  <p>
+    <code>--fix</code> removes unused dependencies from the manifest and the{" "}
+    <code>export</code> keyword from unused exports. It does not delete the
+    function itself, because it may still be used inside its own file. Delete
+    what is now dead by hand. Files are only deleted when you add{" "}
+    <code>--allow-remove-files</code>, and <code>--fix-type</code> limits fixes
+    to <code>exports</code>, <code>types</code>, <code>dependencies</code>,{" "}
+    <code>devDependencies</code> or <code>files</code>.
+  </p>
+  <p>
+    Run <code>rasp deadcode</code> again. It prints nothing and exits{" "}
+    <code>0</code>.
+  </p>
 
   <h2 id="python-and-rust">Python and Rust</h2>
   <p>The same steps apply to the other languages:</p>
   <ul>
-    <li>Python reports unused imports, functions, classes, methods, attributes and variables with a confidence from 60% to 100%, and unreachable code. Start with <code>--min-confidence 80</code> to see only the surest results, and save names you keep on purpose with <code>--make-whitelist</code>. The deptry checks report imports missing from your dependencies (<code>DEP001</code>), dependencies nothing imports (<code>DEP002</code>), transitive imports (<code>DEP003</code>) and dev dependencies used in code (<code>DEP004</code>). <code>--no-deps</code> skips them.</li>
-    <li>Rust reports dependencies in each <code>Cargo.toml</code> that no source file of that crate uses. <code>--fix</code> removes them.</li>
+    <li>
+      Python reports unused imports, functions, classes, methods, attributes and
+      variables with a confidence from 60% to 100%, and unreachable code. Start
+      with <code>--min-confidence 80</code> to see only the surest results, and
+      save names you keep on purpose with <code>--make-whitelist</code>. The
+      deptry checks report imports missing from your dependencies (
+      <code>DEP001</code>), dependencies nothing imports (<code>DEP002</code>),
+      transitive imports (<code>DEP003</code>) and dev dependencies used in code
+      (<code>DEP004</code>). <code>--no-deps</code> skips them.
+    </li>
+    <li>
+      Rust reports dependencies in each <code>Cargo.toml</code> that no source
+      file of that crate uses. <code>--fix</code> removes them.
+    </li>
   </ul>
-  <p>The <a href="/docs/commands/deadcode/">command page</a> shows real output for both.</p>
+  <p>
+    The <a href="/docs/commands/deadcode/">command page</a> shows real output
+    for both.
+  </p>
 
   <h2 id="ci">5. Keep it clean in CI</h2>
-  <p><code>rasp deadcode</code> is not a built-in pipeline step, so add it as a task. The <code>github-actions</code> reporter turns each issue into an annotation on the pull request:</p>
+  <p>
+    <code>rasp deadcode</code> is not a built-in pipeline step, so add it as a
+    task. The <code>github-actions</code> reporter turns each issue into an
+    annotation on the pull request:
+  </p>
   <pre><code>{task}</code></pre>
-  <p>On a large codebase you rarely get to zero in one go. Use <code>--max-issues</code> as a ratchet: set it to today's count so CI fails only when the number grows, and lower it as you clean up.</p>
+  <p>
+    On a large codebase you rarely get to zero in one go. Use{" "}
+    <code>--max-issues</code> as a ratchet: set it to today's count so CI fails
+    only when the number grows, and lower it as you clean up.
+  </p>
   <pre><code>rasp deadcode --max-issues 40</code></pre>
-  <p>In a monorepo, <code>-W</code> limits the report to one workspace, and <code>--production</code> checks only what ships, leaving tests and <code>devDependencies</code> out.</p>
+  <p>
+    In a monorepo, <code>-W</code> limits the report to one workspace, and{" "}
+    <code>--production</code> checks only what ships, leaving tests and{" "}
+    <code>devDependencies</code> out.
+  </p>
 
   <h2 id="limits">Limits</h2>
   <ul>
-    <li>Code reached only through strings, such as dynamic <code>import()</code> of a computed path or a plugin loaded by name, looks unused. Add those files as entries.</li>
-    <li>Results about binaries used in <code>package.json</code> scripts need <code>node_modules</code> installed.</li>
-    <li>Python results are a static guess. Functions called by a framework through a decorator are reported unless you pass <code>--ignore-decorators</code> or whitelist them.</li>
+    <li>
+      Code reached only through strings, such as dynamic <code>import()</code>{" "}
+      of a computed path or a plugin loaded by name, looks unused. Add those
+      files as entries.
+    </li>
+    <li>
+      Results about binaries used in <code>package.json</code> scripts need{" "}
+      <code>node_modules</code> installed.
+    </li>
+    <li>
+      Python results are a static guess. Functions called by a framework through
+      a decorator are reported unless you pass <code>--ignore-decorators</code>{" "}
+      or whitelist them.
+    </li>
   </ul>
 
   <h2 id="related">Related</h2>
   <ul>
-    <li><a href="/docs/commands/deadcode/">rasp deadcode</a></li>
-    <li><a href="/docs/pipelines/">Pipelines</a></li>
-    <li><a href="/docs/ci/">CI</a></li>
-    <li><a href="/docs/monorepos/">Monorepos</a></li>
+    <li>
+      <a href="/docs/commands/deadcode/">rasp deadcode</a>
+    </li>
+    <li>
+      <a href="/docs/pipelines/">Pipelines</a>
+    </li>
+    <li>
+      <a href="/docs/ci/">CI</a>
+    </li>
+    <li>
+      <a href="/docs/monorepos/">Monorepos</a>
+    </li>
   </ul>
 </Docs>

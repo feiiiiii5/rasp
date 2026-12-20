@@ -1,0 +1,10 @@
+---
+const items = ["a", "b"];
+---
+<section>
+  <h2>Spaced <code>x</code> text</h2>
+  <p>Words around <em>an element</em> with spaces, and a list:</p>
+  <ul>
+    {items.map((item) => <li>{item} (<code>{item}</code>)</li>)}
+  </ul>
+</section>

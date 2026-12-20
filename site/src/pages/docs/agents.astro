@@ -7,44 +7,52 @@ const agents = [
   {
     name: "Claude Code",
     id: "claude",
-    files: "`.claude/settings.json`, `.mcp.json`, `.claude/skills/rasp/SKILL.md`",
+    files:
+      "`.claude/settings.json`, `.mcp.json`, `.claude/skills/rasp/SKILL.md`",
     events: "`PostToolUse` on `Edit|Write|MultiEdit`, `Stop`, `SessionStart`",
-    reply: "post-tool exits `2` with the findings on stderr. stop prints `decision: block`. session-start prints the summary as plain text.",
+    reply:
+      "post-tool exits `2` with the findings on stderr. stop prints `decision: block`. session-start prints the summary as plain text.",
   },
   {
     name: "Codex",
     id: "codex",
     files: "`.codex/hooks.json`, `[mcp_servers.rasp]` in `.codex/config.toml`",
     events: "`PostToolUse` on `apply_patch|Edit|Write`, `Stop`, `SessionStart`",
-    reply: "post-tool prints `decision: block` with `additionalContext`. stop prints `decision: block`. session-start prints `additionalContext`.",
+    reply:
+      "post-tool prints `decision: block` with `additionalContext`. stop prints `decision: block`. session-start prints `additionalContext`.",
   },
   {
     name: "Cursor",
     id: "cursor",
     files: "`.cursor/hooks.json`, `.cursor/mcp.json`",
     events: "`afterFileEdit`, `stop` (with `loop_limit: 3`), `sessionStart`",
-    reply: "post-tool and session-start print `additional_context`. stop prints `followup_message`.",
+    reply:
+      "post-tool and session-start print `additional_context`. stop prints `followup_message`.",
   },
   {
     name: "Gemini CLI",
     id: "gemini",
     files: "`.gemini/settings.json` (hooks and `mcpServers`)",
     events: "`AfterTool` on `write_file|replace`, `AfterAgent`, `SessionStart`",
-    reply: "post-tool and session-start print `additionalContext`. stop prints `decision: deny` so the agent keeps working.",
+    reply:
+      "post-tool and session-start print `additionalContext`. stop prints `decision: deny` so the agent keeps working.",
   },
   {
     name: "Windsurf",
     id: "windsurf",
     files: "`.windsurf/hooks.json`",
     events: "`post_write_code` with `show_output: true`",
-    reply: "Plain text findings. Windsurf post hooks cannot block, and its MCP settings are user level, so add `rasp mcp` there yourself.",
+    reply:
+      "Plain text findings. Windsurf post hooks cannot block, and its MCP settings are user level, so add `rasp mcp` there yourself.",
   },
   {
     name: "Cline",
     id: "cline",
-    files: "`.clinerules/hooks/PostToolUse`, `TaskComplete`, `TaskStart` (executable shell scripts)",
+    files:
+      "`.clinerules/hooks/PostToolUse`, `TaskComplete`, `TaskStart` (executable shell scripts)",
     events: "`PostToolUse`, `TaskComplete`, `TaskStart`",
-    reply: "Every reply is `contextModification` JSON, and `{\"cancel\":false}` when there is nothing to report. Cline's MCP settings are user level.",
+    reply:
+      'Every reply is `contextModification` JSON, and `{"cancel":false}` when there is nothing to report. Cline\'s MCP settings are user level.',
   },
   {
     name: "Zed",
@@ -57,8 +65,10 @@ const agents = [
     name: "GitHub Copilot",
     id: "copilot",
     files: "`.github/hooks/rasp.json`, `servers.rasp` in `.vscode/mcp.json`",
-    events: "`postToolUse`, `agentStop`, `sessionStart`, each with a 60 second timeout",
-    reply: "post-tool and session-start print `additionalContext`. stop prints `decision: block`.",
+    events:
+      "`postToolUse`, `agentStop`, `sessionStart`, each with a 60 second timeout",
+    reply:
+      "post-tool and session-start print `additionalContext`. stop prints `decision: block`.",
   },
 ];
 
@@ -72,44 +82,124 @@ const markers = [
   ["GitHub Copilot", "`.github/copilot-instructions.md`"],
 ];
 ---
-<Docs title="Coding agents" description="Feed rasp findings to Claude Code, Codex, Cursor, Gemini CLI, Windsurf, Cline, Zed and GitHub Copilot through native hooks, an MCP server and a skill.">
+
+<Docs
+  title="Coding agents"
+  description="Feed rasp findings to Claude Code, Codex, Cursor, Gemini CLI, Windsurf, Cline, Zed and GitHub Copilot through native hooks, an MCP server and a skill."
+>
   <h1>Coding agents</h1>
-  <p class="lead">Coding agents leave small problems behind as they work: debug prints, broken JSON, trailing whitespace, a stray em-dash. rasp runs inside the agent's loop, checks each file right after the agent writes it, and hands the errors back so the agent fixes them in the same turn. One command sets it up for every agent in the project.</p>
+  <p class="lead">
+    Coding agents leave small problems behind as they work: debug prints, broken
+    JSON, trailing whitespace, a stray em-dash. rasp runs inside the agent's
+    loop, checks each file right after the agent writes it, and hands the errors
+    back so the agent fixes them in the same turn. One command sets it up for
+    every agent in the project.
+  </p>
 
   <h2>Set it up</h2>
   <ol class="steps">
-    <li>Install rasp and make sure <code>rasp</code> is on your <code>PATH</code>. The agent runs it as a plain command. See <a href="/docs/">Getting started</a>.</li>
-    <li>Run <code>rasp init --agents</code> at the root of your repository. It sets up Claude Code plus every other agent whose config directory is already in the project.</li>
-    <li>Commit the files it writes, so everyone who opens the project with an agent gets the same hooks.</li>
-    <li>Restart the agent, or start a new session, so it reads the new hook and MCP config.</li>
+    <li>
+      Install rasp and make sure <code>rasp</code> is on your <code>PATH</code>.
+      The agent runs it as a plain command. See{" "}
+      <a href="/docs/">Getting started</a>.
+    </li>
+    <li>
+      Run <code>rasp init --agents</code> at the root of your repository. It
+      sets up Claude Code plus every other agent whose config directory is
+      already in the project.
+    </li>
+    <li>
+      Commit the files it writes, so everyone who opens the project with an
+      agent gets the same hooks.
+    </li>
+    <li>
+      Restart the agent, or start a new session, so it reads the new hook and
+      MCP config.
+    </li>
   </ol>
-  <p>In a fresh repository <code>rasp init --agents</code> prints one line for each change:</p>
+  <p>
+    In a fresh repository <code>rasp init --agents</code> prints one line for
+    each change:
+  </p>
   <pre><code>{reference.init.output}</code></pre>
-  <p>Run it again and it prints <code>rasp agent integration already configured, nothing changed</code>. It reads every existing config file, adds only its own entries, and keeps your other keys.</p>
-  <p>To choose agents yourself, name them, or pass <code>all</code>:</p>
+  <p>
+    Run it again and it prints{" "}
+    <code>rasp agent integration already configured, nothing changed</code>. It
+    reads every existing config file, adds only its own entries, and keeps your
+    other keys.
+  </p>
+  <p>
+    To choose agents yourself, name them, or pass <code>all</code>:
+  </p>
   <pre><code>{`rasp init --agents codex,cursor
 rasp init --agents=all`}</code></pre>
-  <p>Without a list, Claude Code is always included, and another agent is included when its marker exists:</p>
+  <p>
+    Without a list, Claude Code is always included, and another agent is
+    included when its marker exists:
+  </p>
   <table>
-    <thead><tr><th>Agent</th><th>Marker</th></tr></thead>
+    <thead>
+      <tr>
+        <th>Agent</th>
+        <th>Marker</th>
+      </tr>
+    </thead>
     <tbody>
-      {markers.map(([name, marker]) => <tr><td>{name}</td><td set:html={inline(marker)} /></tr>)}
+      {markers.map(([name, marker]) => (
+        <tr>
+          <td>{name}</td>
+          <td set:html={inline(marker)} />
+        </tr>
+      ))}
     </tbody>
   </table>
 
   <h2>What happens while the agent works</h2>
-  <p>Each hook runs <a href="/docs/commands/hook/"><code>rasp hook &lt;agent&gt; &lt;event&gt;</code></a> with the agent's JSON payload on stdin. There are three events.</p>
+  <p>
+    Each hook runs{" "}
+    <a href="/docs/commands/hook/">
+      <code>rasp hook &lt;agent&gt; &lt;event&gt;</code>
+    </a>{" "}
+    with the agent's JSON payload on stdin. There are three events.
+  </p>
   <dl>
-    <dt>After an edit (<code>post-tool</code>)</dt>
-    <dd>rasp reads the edited paths from the payload, checks each file with the project's rules, applies safe fixes in place, and sends back the errors that remain. Warnings are not sent, so the agent is only interrupted for real problems.</dd>
-    <dt>Before the agent finishes (<code>stop</code>)</dt>
-    <dd>rasp checks every file changed since <code>HEAD</code> plus untracked files. If any has an error, it asks the agent to fix them before stopping. It asks once: when the agent's payload says a stop hook is already active, rasp lets it finish, so the agent never loops.</dd>
-    <dt>When a session starts (<code>session-start</code>)</dt>
-    <dd>rasp prints a short summary of the project: languages, package managers, monorepo markers, the active rasp settings and the top-level directories.</dd>
+    <dt>
+      After an edit (<code>post-tool</code>)
+    </dt>
+    <dd>
+      rasp reads the edited paths from the payload, checks each file with the
+      project's rules, applies safe fixes in place, and sends back the errors
+      that remain. Warnings are not sent, so the agent is only interrupted for
+      real problems.
+    </dd>
+    <dt>
+      Before the agent finishes (<code>stop</code>)
+    </dt>
+    <dd>
+      rasp checks every file changed since <code>HEAD</code> plus untracked
+      files. If any has an error, it asks the agent to fix them before stopping.
+      It asks once: when the agent's payload says a stop hook is already active,
+      rasp lets it finish, so the agent never loops.
+    </dd>
+    <dt>
+      When a session starts (<code>session-start</code>)
+    </dt>
+    <dd>
+      rasp prints a short summary of the project: languages, package managers,
+      monorepo markers, the active rasp settings and the top-level directories.
+    </dd>
   </dl>
-  <p>Here the agent broke a JSON file. With Claude Code, the post-tool hook exits <code>2</code> and Claude reads this from stderr:</p>
+  <p>
+    Here the agent broke a JSON file. With Claude Code, the post-tool hook exits{" "}
+    <code>2</code> and Claude reads this from stderr:
+  </p>
   <pre><code>config.json:1:18 json-syntax invalid JSON: key must be a string at line 1 column 18</code></pre>
-  <p>Findings are listed one per line as <code>path:line:column rule message</code>, at most ten at a time and under 2,000 bytes, with <code>+N more</code> when the list is cut. The session summary looks like this:</p>
+  <p>
+    Findings are listed one per line as{" "}
+    <code>path:line:column rule message</code>, at most ten at a time and under
+    2,000 bytes, with <code>+N more</code> when the list is cut. The session
+    summary looks like this:
+  </p>
   <pre><code>{`rasp project context
 files: 2
 languages: typescript 1, json 1
@@ -120,13 +210,27 @@ top-level dirs: src
 rasp checks edited files after each write and changed files before stopping; run \`rasp explain <rule>\` for any finding.`}</code></pre>
 
   <h2>Every agent</h2>
-  <p>Each agent reads hook output its own way, so rasp writes each agent's native config and wraps the same findings in the format that agent expects. The <a href="/docs/commands/hook/">rasp hook</a> page shows every reply format in full.</p>
+  <p>
+    Each agent reads hook output its own way, so rasp writes each agent's native
+    config and wraps the same findings in the format that agent expects. The{" "}
+    <a href="/docs/commands/hook/">rasp hook</a> page shows every reply format
+    in full.
+  </p>
   <table>
-    <thead><tr><th>Agent</th><th>Files written</th><th>Events</th><th>How findings reach it</th></tr></thead>
+    <thead>
+      <tr>
+        <th>Agent</th>
+        <th>Files written</th>
+        <th>Events</th>
+        <th>How findings reach it</th>
+      </tr>
+    </thead>
     <tbody>
       {agents.map((agent) => (
         <tr>
-          <td>{agent.name} (<code>{agent.id}</code>)</td>
+          <td>
+            {agent.name} (<code>{agent.id}</code>)
+          </td>
           <td set:html={inline(agent.files)} />
           <td set:html={inline(agent.events)} />
           <td set:html={inline(agent.reply)} />
@@ -135,13 +239,30 @@ rasp checks edited files after each write and changed files before stopping; run
     </tbody>
   </table>
   <h3>Claude Code</h3>
-  <p><code>.claude/settings.json</code> after <code>rasp init --agents claude</code>:</p>
+  <p>
+    <code>.claude/settings.json</code> after{" "}
+    <code>rasp init --agents claude</code>:
+  </p>
   <pre data-title=".claude/settings.json"><code>{reference.init.settings}</code></pre>
-  <p><code>.mcp.json</code>:</p>
+  <p>
+    <code>.mcp.json</code>:
+  </p>
   <pre data-title=".mcp.json"><code>{reference.init.mcp}</code></pre>
-  <p>rasp also writes the rasp skill to <code>.claude/skills/rasp/SKILL.md</code>, unless that file already exists. The skill tells Claude to run <code>rasp check</code> on the files it changed, apply fixes with <code>--fix</code>, look rules up with <code>rasp explain</code>, and not finish while <code>rasp check --changed</code> reports errors.</p>
+  <p>
+    rasp also writes the rasp skill to <code>.claude/skills/rasp/SKILL.md</code>
+    , unless that file already exists. The skill tells Claude to run{" "}
+    <code>rasp check</code> on the files it changed, apply fixes with{" "}
+    <code>--fix</code>, look rules up with <code>rasp explain</code>, and not
+    finish while <code>rasp check --changed</code> reports errors.
+  </p>
   <h3>Codex</h3>
-  <p><code>.codex/hooks.json</code> holds the same three events as Claude Code, with the matcher <code>apply_patch|Edit|Write</code>. rasp reads the edited paths out of the patch text for <code>apply_patch</code> calls. The MCP server is added to <code>.codex/config.toml</code> without touching the rest of the file:</p>
+  <p>
+    <code>.codex/hooks.json</code> holds the same three events as Claude Code,
+    with the matcher <code>apply_patch|Edit|Write</code>. rasp reads the edited
+    paths out of the patch text for <code>apply_patch</code> calls. The MCP
+    server is added to <code>.codex/config.toml</code> without touching the rest
+    of the file:
+  </p>
   <pre data-title=".codex/config.toml"><code>{`[mcp_servers.rasp]
 command = "rasp"
 args = ["mcp"]`}</code></pre>
@@ -168,42 +289,91 @@ args = ["mcp"]`}</code></pre>
   }
 }`}</code></pre>
   <h3>Cline</h3>
-  <p>Cline runs executable scripts from <code>.clinerules/hooks</code>. Each script is two lines, for example <code>PostToolUse</code>:</p>
+  <p>
+    Cline runs executable scripts from <code>.clinerules/hooks</code>. Each
+    script is two lines, for example <code>PostToolUse</code>:
+  </p>
   <pre data-title=".clinerules/hooks/PostToolUse"><code>{`#!/bin/sh
 exec rasp hook cline post-tool`}</code></pre>
   <h3>GitHub Copilot</h3>
-  <p>Each event in <code>.github/hooks/rasp.json</code> runs the same command under <code>bash</code> and <code>powershell</code>:</p>
+  <p>
+    Each event in <code>.github/hooks/rasp.json</code> runs the same command
+    under <code>bash</code> and <code>powershell</code>:
+  </p>
   <pre data-title=".github/hooks/rasp.json"><code>{`{
   "type": "command",
   "bash": "rasp hook copilot post-tool",
   "powershell": "rasp hook copilot post-tool",
   "timeoutSec": 60
 }`}</code></pre>
-  <p>The MCP server goes in <code>.vscode/mcp.json</code> as <code>servers.rasp</code> with <code>"type": "stdio"</code>.</p>
+  <p>
+    The MCP server goes in <code>.vscode/mcp.json</code> as{" "}
+    <code>servers.rasp</code> with <code>"type": "stdio"</code>.
+  </p>
 
   <h2>The MCP server</h2>
-  <p><a href="/docs/commands/mcp/"><code>rasp mcp</code></a> serves rasp over the Model Context Protocol on stdio. Hooks push findings to the agent after each edit. MCP lets the agent pull: check a whole directory, preview fixes, explain a rule or work on translations when it decides to. Zed, which has no hooks, uses MCP only. These tools are listed by the server itself:</p>
+  <p>
+    <a href="/docs/commands/mcp/">
+      <code>rasp mcp</code>
+    </a>{" "}
+    serves rasp over the Model Context Protocol on stdio. Hooks push findings to
+    the agent after each edit. MCP lets the agent pull: check a whole directory,
+    preview fixes, explain a rule or work on translations when it decides to.
+    Zed, which has no hooks, uses MCP only. These tools are listed by the server
+    itself:
+  </p>
   <table>
-    <thead><tr><th>Tool</th><th>What it does</th><th>Arguments</th></tr></thead>
+    <thead>
+      <tr>
+        <th>Tool</th>
+        <th>What it does</th>
+        <th>Arguments</th>
+      </tr>
+    </thead>
     <tbody>
       {reference.mcpTools.map((tool) => (
         <tr>
-          <td><code>{tool.name}</code></td>
+          <td>
+            <code>{tool.name}</code>
+          </td>
           <td set:html={inline(tool.description)} />
-          <td>{Object.keys(tool.inputSchema?.properties ?? {}).join(", ") || "none"}</td>
+          <td>
+            {Object.keys(tool.inputSchema?.properties ?? {}).join(", ") ||
+              "none"}
+          </td>
         </tr>
       ))}
     </tbody>
   </table>
-  <p>The server also offers five resources, <code>rasp://rules</code>, <code>{"rasp://rules/{id}"}</code>, <code>rasp://config</code>, <code>rasp://context</code> and <code>rasp://skill</code>, and three prompts: <code>fix-findings</code>, <code>explain-rule</code> and <code>setup-rasp</code>. The <a href="/docs/commands/mcp/">rasp mcp</a> page describes each one.</p>
+  <p>
+    The server also offers five resources, <code>rasp://rules</code>,{" "}
+    <code>{"rasp://rules/{id}"}</code>, <code>rasp://config</code>,{" "}
+    <code>rasp://context</code> and <code>rasp://skill</code>, and three
+    prompts: <code>fix-findings</code>, <code>explain-rule</code> and{" "}
+    <code>setup-rasp</code>. The <a href="/docs/commands/mcp/">rasp mcp</a> page
+    describes each one.
+  </p>
 
   <h2>Configuration</h2>
-  <p>Hooks use the same <code>rasp.toml</code> as <code>rasp check</code>: the preset, rule levels, overrides and excludes all apply. To make the agent fix something, set that rule to <code>error</code>. One key is specific to agents:</p>
+  <p>
+    Hooks use the same <code>rasp.toml</code> as <code>rasp check</code>: the
+    preset, rule levels, overrides and excludes all apply. To make the agent fix
+    something, set that rule to <code>error</code>. One key is specific to
+    agents:
+  </p>
   <pre><code>{`[agents]
 autofix = false`}</code></pre>
   <dl>
-    <dt><code>autofix</code></dt>
-    <dd>Whether the post-tool hook applies safe fixes to the files the agent edited. Default <code>true</code>. With <code>false</code>, files stay as the agent wrote them. The stop hook never fixes, and the MCP <code>fix</code> tool always does what it is asked, whatever this key says.</dd>
+    <dt>
+      <code>autofix</code>
+    </dt>
+    <dd>
+      Whether the post-tool hook applies safe fixes to the files the agent
+      edited. Default <code>true</code>. With <code>false</code>, files stay as
+      the agent wrote them. The stop hook never fixes, and the MCP{" "}
+      <code>fix</code> tool always does what it is asked, whatever this key
+      says.
+    </dd>
   </dl>
   <pre><code>{`preset = "recommended"
 
@@ -213,20 +383,46 @@ no-em-dash = "error"
 
 [agents]
 autofix = true`}</code></pre>
-  <p>With this file, a <code>console.log</code> or an em-dash the agent writes is an error, so the agent is told to remove it right away. Whitespace and final newline problems are still fixed silently. See <a href="/docs/configuration/">Configuration</a> for every key.</p>
+  <p>
+    With this file, a <code>console.log</code> or an em-dash the agent writes is
+    an error, so the agent is told to remove it right away. Whitespace and final
+    newline problems are still fixed silently. See{" "}
+    <a href="/docs/configuration/">Configuration</a> for every key.
+  </p>
 
   <h2>The Claude Code plugin</h2>
-  <p>The rasp repository is also a Claude Code plugin marketplace named <code>rasp</code>. Its <code>rasp</code> plugin bundles the three Claude Code hooks, the MCP server and the rasp skill, so you get them in every project without writing files to the repository:</p>
+  <p>
+    The rasp repository is also a Claude Code plugin marketplace named{" "}
+    <code>rasp</code>. Its <code>rasp</code> plugin bundles the three Claude
+    Code hooks, the MCP server and the rasp skill, so you get them in every
+    project without writing files to the repository:
+  </p>
   <pre><code>{`claude plugin marketplace add pulkitxm/rasp
 claude plugin install rasp@rasp`}</code></pre>
-  <p>Inside a Claude Code session the same steps are <code>/plugin marketplace add pulkitxm/rasp</code> and <code>/plugin install rasp@rasp</code>. The plugin still runs the <code>rasp</code> binary, so install rasp first. Use <code>rasp init --agents claude</code> instead when you want the setup checked into the project for everyone.</p>
+  <p>
+    Inside a Claude Code session the same steps are{" "}
+    <code>/plugin marketplace add pulkitxm/rasp</code> and{" "}
+    <code>/plugin install rasp@rasp</code>. The plugin still runs the{" "}
+    <code>rasp</code> binary, so install rasp first. Use{" "}
+    <code>rasp init --agents claude</code> instead when you want the setup
+    checked into the project for everyone.
+  </p>
 
   <h2>Recipes</h2>
-  <p>Wire Claude Code and every agent the project already has a config directory for.</p>
+  <p>
+    Wire Claude Code and every agent the project already has a config directory
+    for.
+  </p>
   <pre><code>rasp init --agents</code></pre>
-  <p>Add Gemini CLI to a project that already has Claude Code set up. Only the new entries are written.</p>
+  <p>
+    Add Gemini CLI to a project that already has Claude Code set up. Only the
+    new entries are written.
+  </p>
   <pre><code>rasp init --agents gemini</code></pre>
-  <p>See exactly what Claude Code receives after editing a file, without running the agent.</p>
+  <p>
+    See exactly what Claude Code receives after editing a file, without running
+    the agent.
+  </p>
   <pre><code>{`echo '{"cwd":".","tool_input":{"file_path":"src/app.ts"}}' | rasp hook claude post-tool`}</code></pre>
   <p>Preview the message Cursor gets before it stops.</p>
   <pre><code>{`echo '{"cwd":"."}' | rasp hook cursor stop`}</code></pre>
@@ -235,20 +431,53 @@ claude plugin install rasp@rasp`}</code></pre>
 
   <h2>Limits and troubleshooting</h2>
   <ul>
-    <li>If the agent never reacts to findings, run the hook by hand with a sample payload as in the recipes. No output and exit <code>0</code> means rasp found no errors in that file.</li>
-    <li>The agent has to find <code>rasp</code> on its <code>PATH</code>. If you installed rasp into <code>~/.rasp/bin</code>, make sure the shell the agent starts sees it.</li>
-    <li>Only errors reach the agent. If it ignores a problem you care about, raise that rule to <code>error</code>.</li>
-    <li>Existing JSON config files may contain comments or trailing commas, and rasp reads them, but it writes them back as plain JSON, so comments are lost. A file it cannot parse stops <code>rasp init</code> with an error that names the file.</li>
-    <li>Windsurf and Cline keep MCP servers in user level settings, so add <code>rasp</code> with the argument <code>mcp</code> there by hand. The Cline hooks are <code>/bin/sh</code> scripts.</li>
-    <li>The stop hook needs a git repository to know what changed. Outside one it does nothing.</li>
+    <li>
+      If the agent never reacts to findings, run the hook by hand with a sample
+      payload as in the recipes. No output and exit <code>0</code> means rasp
+      found no errors in that file.
+    </li>
+    <li>
+      The agent has to find <code>rasp</code> on its <code>PATH</code>. If you
+      installed rasp into <code>~/.rasp/bin</code>, make sure the shell the
+      agent starts sees it.
+    </li>
+    <li>
+      Only errors reach the agent. If it ignores a problem you care about, raise
+      that rule to <code>error</code>.
+    </li>
+    <li>
+      Existing JSON config files may contain comments or trailing commas, and
+      rasp reads them, but it writes them back as plain JSON, so comments are
+      lost. A file it cannot parse stops <code>rasp init</code> with an error
+      that names the file.
+    </li>
+    <li>
+      Windsurf and Cline keep MCP servers in user level settings, so add{" "}
+      <code>rasp</code> with the argument <code>mcp</code> there by hand. The
+      Cline hooks are <code>/bin/sh</code> scripts.
+    </li>
+    <li>
+      The stop hook needs a git repository to know what changed. Outside one it
+      does nothing.
+    </li>
   </ul>
 
   <h2>Related</h2>
   <ul>
-    <li><a href="/docs/commands/init/">rasp init</a></li>
-    <li><a href="/docs/commands/hook/">rasp hook</a></li>
-    <li><a href="/docs/commands/mcp/">rasp mcp</a></li>
-    <li><a href="/docs/configuration/">Configuration</a></li>
-    <li><a href="/docs/hooks/">Git hooks</a></li>
+    <li>
+      <a href="/docs/commands/init/">rasp init</a>
+    </li>
+    <li>
+      <a href="/docs/commands/hook/">rasp hook</a>
+    </li>
+    <li>
+      <a href="/docs/commands/mcp/">rasp mcp</a>
+    </li>
+    <li>
+      <a href="/docs/configuration/">Configuration</a>
+    </li>
+    <li>
+      <a href="/docs/hooks/">Git hooks</a>
+    </li>
   </ul>
 </Docs>

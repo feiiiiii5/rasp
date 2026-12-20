@@ -1,9 +1,6 @@
 eval/results/
 site/src/data/eval.json
 schema/rasp.schema.json
-site/src/pages/docs/agents.astro
-site/src/pages/docs/deadcode.astro
-site/src/pages/docs/env.astro
 Cargo.toml
 _typos.toml
 rasp.toml

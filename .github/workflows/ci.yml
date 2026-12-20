@@ -111,22 +111,24 @@ jobs:
           "$bin/python$exe" -m pip install --quiet --retries 4 --timeout 20 "vulture==$VULTURE_VERSION"
           echo "RASP_PARITY_KNIP=$knip" >> "$GITHUB_ENV"
           echo "RASP_PARITY_VULTURE=$bin/vulture$exe" >> "$GITHUB_ENV"
-      - name: Install prettier and prettier-plugin-svelte for the formatter parity tests
+      - name: Install prettier, prettier-plugin-svelte and prettier-plugin-astro for the formatter parity tests
         shell: bash
         env:
           PRETTIER_VERSION: 3.10.3
           PRETTIER_SVELTE_VERSION: 4.2.0
+          PRETTIER_ASTRO_VERSION: 1.1.2
           SVELTE_VERSION: 5.61.1
         run: |
           dir="$RUNNER_TEMP/prettier"
           mkdir -p "$dir"
-          npm install --prefix "$dir" --no-audit --no-fund --fetch-retries 4 --fetch-timeout 180000 "prettier@$PRETTIER_VERSION" "prettier-plugin-svelte@$PRETTIER_SVELTE_VERSION" "svelte@$SVELTE_VERSION" > /dev/null
+          npm install --prefix "$dir" --no-audit --no-fund --fetch-retries 4 --fetch-timeout 180000 "prettier@$PRETTIER_VERSION" "prettier-plugin-svelte@$PRETTIER_SVELTE_VERSION" "svelte@$SVELTE_VERSION" "prettier-plugin-astro@$PRETTIER_ASTRO_VERSION" > /dev/null
           case "$RUNNER_OS" in
             Windows) prettier="$dir/node_modules/.bin/prettier.cmd" ;;
             *) prettier="$dir/node_modules/.bin/prettier" ;;
           esac
           echo "RASP_PARITY_PRETTIER=$prettier" >> "$GITHUB_ENV"
           echo "RASP_PARITY_PRETTIER_SVELTE=$dir/node_modules/prettier-plugin-svelte/plugin.js" >> "$GITHUB_ENV"
+          echo "RASP_PARITY_PRETTIER_ASTRO=$dir/node_modules/prettier-plugin-astro/dist/index.js" >> "$GITHUB_ENV"
       - name: Install oxlint for the oxlint parity tests
         shell: bash
         env:
