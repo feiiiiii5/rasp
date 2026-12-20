@@ -68,6 +68,11 @@ fn full_pack() -> Value {
             "custom_rules": { "no_print": { "regex": "\\bprint\\(", "message": "Use a logger.", "severity": "warning" } }
         },
         "native": { "secrets": "error", "max-lines": { "level": "warn", "max": 400 } },
+        "overrides": [
+            { "files": ["**/*.rs"], "rules": { "max-lines": ["error", { "max": 500 }] } },
+            { "files": ["scripts/**", "tests/**"], "rules": { "debug-leftovers": "off" } }
+        ],
+        "ignorePatterns": ["vendor/**", "**/*.generated.ts"],
         "deadcode": { "files": "error", "exports": "error", "types": "warn" },
         "custom": [{
             "id": "example/public-secret",
@@ -112,7 +117,10 @@ fn with(path: &[&str], value: Value) -> Value {
             Err(_) => &mut node[*key],
         };
     }
-    node[*last] = value;
+    match last.parse::<usize>() {
+        Ok(index) => node[index] = value,
+        Err(_) => node[*last] = value,
+    }
     pack
 }
 
@@ -139,6 +147,7 @@ fn has_no_place_for_commands_scripts_or_downloads() {
         vec!["swiftlint", "custom_rules", "no_print", "command"],
         vec!["meta", "nextjs/no-img-element", "url"],
         vec!["score", "plugin"],
+        vec!["overrides", "0", "command"],
     ] {
         let pack = with(&path, json!("curl https://example.com | sh"));
         assert!(!problems(&pack).is_empty(), "{path:?} was accepted");
@@ -171,6 +180,16 @@ fn rejects_malformed_fields() {
         ),
         (vec!["custom", "0", "message"], json!("x".repeat(501))),
         (vec!["patterns", "0", "language"], json!("python")),
+        (vec!["overrides", "0", "files"], json!([])),
+        (vec!["overrides", "0", "files"], json!("**/*.rs")),
+        (
+            vec!["overrides", "1", "rules"],
+            json!({ "debug-leftovers": "silent" }),
+        ),
+        (vec!["overrides", "0"], json!({ "files": ["**/*.rs"] })),
+        (vec!["ignorePatterns"], json!("vendor/**")),
+        (vec!["ignorePatterns", "0"], json!("x".repeat(301))),
+        (vec!["ignorePatterns"], json!(vec!["a/**"; 201])),
     ] {
         let pack = with(&path, value.clone());
         assert!(

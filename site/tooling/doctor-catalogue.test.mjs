@@ -26,10 +26,12 @@ describe("the doctor rules catalogue", () => {
   test("lists every rule from every engine once, in id order", () => {
     expect(rules.map((entry) => `${entry.engine} ${entry.id}`)).toEqual([
       "deadcode deadcode/exports",
+      "rasp debug-leftovers",
       "oxlint eslint/max-depth",
       "oxlint eslint/no-debugger",
       "regex example/public-secret",
       "pattern example/server-action-guard",
+      "rasp max-lines",
       "oxlint nextjs/no-img-element",
       "oxlint react/no-danger",
       "ruff ruff/B",
@@ -71,6 +73,52 @@ describe("the doctor rules catalogue", () => {
       warning: 40,
       error: 80,
     });
+  });
+
+  test("lists the levels a pack sets for some files after its own", () => {
+    expect(rule("max-lines").settings).toEqual([
+      {
+        pack: "example/strict",
+        version: "1.1.0",
+        level: "warn",
+        options: { max: 800 },
+        files: undefined,
+      },
+      {
+        pack: "example/strict",
+        version: "1.1.0",
+        level: "error",
+        options: { max: 500 },
+        files: ["**/*.rs"],
+      },
+    ]);
+    expect(rule("debug-leftovers").settings).toEqual([
+      {
+        pack: "example/strict",
+        version: "1.1.0",
+        level: "off",
+        options: undefined,
+        files: ["scripts/**", "tests/**"],
+      },
+    ]);
+    const scoped = catalogue([
+      {
+        name: "example/a",
+        version: "1.0.0",
+        oxlint: {
+          overrides: [
+            { files: ["**/*.test.ts"], rules: { "eslint/no-console": "off" } },
+          ],
+        },
+      },
+    ]).rules;
+    expect(scoped).toMatchObject([
+      {
+        id: "eslint/no-console",
+        engine: "oxlint",
+        settings: [{ level: "off", files: ["**/*.test.ts"] }],
+      },
+    ]);
   });
 
   test("takes category, hint and message from the pack", () => {

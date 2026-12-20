@@ -19,7 +19,10 @@ const { rule } = Astro.props;
 const groups = byCategory(doctor.rules);
 const levels = (entry: (typeof doctor.rules)[number]) =>
   entry.settings
-    .map((setting) => `${setting.level} in ${setting.pack}`)
+    .map(
+      (setting) =>
+        `${setting.level} in ${setting.pack}${setting.files ? ` for ${setting.files.join(", ")}` : ""}`,
+    )
     .join(", ");
 const nativeRule =
   rule?.engine === "rasp" &&
@@ -60,6 +63,7 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
             <th>Pack</th>
             <th>Version</th>
             <th>Level</th>
+            <th>Files</th>
             <th>Options</th>
           </tr>
         </thead>
@@ -69,6 +73,13 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
               <td>{setting.pack}</td>
               <td>{setting.version}</td>
               <td>{setting.level}</td>
+              <td>
+                {setting.files ? (
+                  <code>{setting.files.join(", ")}</code>
+                ) : (
+                  "all"
+                )}
+              </td>
               <td>
                 {setting.options ? (
                   <pre tabindex="0"><code>{json(setting.options)}</code></pre>

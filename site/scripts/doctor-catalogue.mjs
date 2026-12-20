@@ -34,13 +34,23 @@ function setting(value) {
 
 const swiftSeverity = { warning: "warn", error: "error" };
 
+function* overridden(overrides, engine) {
+  for (const override of overrides ?? []) {
+    for (const [id, value] of Object.entries(override.rules ?? {})) {
+      yield { id, engine, scope: override.files, ...setting(value) };
+    }
+  }
+}
+
 function* entries(pack) {
   for (const [id, value] of Object.entries(pack.oxlint?.rules ?? {})) {
     yield { id, engine: "oxlint", ...setting(value) };
   }
+  yield* overridden(pack.oxlint?.overrides, "oxlint");
   for (const [id, value] of Object.entries(pack.native ?? {})) {
     yield { id, engine: "rasp", ...setting(value) };
   }
+  yield* overridden(pack.overrides, "rasp");
   for (const [kind, level] of Object.entries(pack.deadcode ?? {})) {
     yield { id: `deadcode/${kind}`, engine: "deadcode", level };
   }
@@ -113,6 +123,7 @@ export function catalogue(packs) {
         version: pack.version,
         level: entry.level ?? "on",
         options: entry.options,
+        files: entry.scope,
       });
       rules.set(entry.id, rule);
     }

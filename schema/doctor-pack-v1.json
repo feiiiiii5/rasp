@@ -111,6 +111,25 @@
       "description": "Levels and options for rasp's own rules.",
       "$ref": "#/$defs/rules"
     },
+    "overrides": {
+      "description": "Levels and options for rasp's own rules in the files that match a glob, like [[overrides]] in rasp.toml. Entries apply after native, in order, so a later entry wins for a file it matches.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["files", "rules"],
+        "properties": {
+          "files": { "$ref": "#/$defs/globs", "minItems": 1, "maxItems": 100 },
+          "rules": { "$ref": "#/$defs/rules" }
+        }
+      }
+    },
+    "ignorePatterns": {
+      "description": "Globs of files that every engine skips, like lines in .raspignore.",
+      "$ref": "#/$defs/globs",
+      "maxItems": 200
+    },
     "deadcode": {
       "description": "The level of each kind of dead code, such as files, exports or types.",
       "type": "object",

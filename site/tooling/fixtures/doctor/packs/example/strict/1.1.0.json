@@ -22,8 +22,24 @@
     }
   },
   "native": {
-    "secrets": "error"
+    "secrets": "error",
+    "max-lines": ["warn", { "max": 800 }]
   },
+  "overrides": [
+    {
+      "files": ["**/*.rs"],
+      "rules": {
+        "max-lines": ["error", { "max": 500 }]
+      }
+    },
+    {
+      "files": ["scripts/**", "tests/**"],
+      "rules": {
+        "debug-leftovers": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["vendor/**"],
   "deadcode": {
     "exports": "warn"
   },
