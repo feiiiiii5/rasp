@@ -269,6 +269,16 @@ jobs:
             image: homebrew/brew:latest
             script: |
               brew install -q pulkitxm/tap/rasp
+          - route: conda
+            image: condaforge/miniforge3:latest
+            probe: curl -fsS https://api.anaconda.org/package/conda-forge/rasp
+            script: conda install -y -q -c conda-forge rasp >/dev/null
+          - route: pixi
+            image: ghcr.io/prefix-dev/pixi:latest
+            probe: curl -fsS https://api.anaconda.org/package/conda-forge/rasp
+            script: |
+              pixi global install rasp >/dev/null
+              export PATH="$HOME/.pixi/bin:$PATH"
           - route: cargo binstall
             image: rust:1
             probe: curl -fsS -A 'rasp published installs' https://crates.io/api/v1/crates/rasp-cli >/dev/null

@@ -35,7 +35,7 @@ rasp walks your repository in parallel and checks, formats, lints and spell chec
 | Docker           | `docker run --rm -v "$PWD:/work" pulkitxm/rasp` (or `ghcr.io/pulkitxm/rasp`)                                                                   |
 | Arch Linux       | `curl -fsSLO https://github.com/pulkitxm/rasp/releases/latest/download/rasp-x86_64.pkg.tar.zst && sudo pacman -U rasp-x86_64.pkg.tar.zst`      |
 
-Coming soon: `winget install Pulkitxm.Rasp`, `choco install rasp`, `sudo snap install rasp` and `yay -S rasp-bin`.
+Coming soon: `winget install Pulkitxm.Rasp`, `choco install rasp`, `sudo snap install rasp`, `yay -S rasp-bin`, `conda install -c conda-forge rasp` and `pixi global install rasp`.
 
 <details>
 <summary>Debian, Ubuntu, Fedora, RHEL, openSUSE and Alpine repositories</summary>

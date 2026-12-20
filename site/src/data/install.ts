@@ -151,6 +151,18 @@ export const installGroups: InstallGroup[] = [
         label: "pipx run",
         command: "pipx run --spec rasp-cli rasp",
       },
+      {
+        id: "conda",
+        label: "conda",
+        command: "conda install -c conda-forge rasp",
+        coming: true,
+      },
+      {
+        id: "pixi",
+        label: "pixi",
+        command: "pixi global install rasp",
+        coming: true,
+      },
     ],
   },
   {
