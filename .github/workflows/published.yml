@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/published.yml"
+      - "packaging/proto.toml"
 
 permissions:
   contents: read
@@ -153,6 +154,121 @@ jobs:
               curl -fsSL https://mise.run | sh >/dev/null
               "$HOME/.local/bin/mise" use -q -g -y "github:pulkitxm/rasp@$VERSION"
               RASP_CMD="$HOME/.local/bin/mise exec github:pulkitxm/rasp@$VERSION -- rasp"
+          - route: npm with a prefix
+            image: node:24-slim
+            script: |
+              npm i -g --silent --prefix "$HOME/.local" @pulkitxm/rasp
+              export PATH="$HOME/.local/bin:$PATH"
+          - route: bunx
+            image: oven/bun:latest
+            script: RASP_CMD="bunx @pulkitxm/rasp"
+          - route: pnpm dlx
+            image: node:24-slim
+            script: |
+              npm i -g --silent pnpm
+              RASP_CMD="pnpm --reporter=silent dlx @pulkitxm/rasp"
+          - route: yarn dlx
+            image: node:24-slim
+            script: |
+              export COREPACK_ENABLE_DOWNLOAD_PROMPT=0 YARN_NPM_MINIMAL_AGE_GATE=0
+              corepack yarn@stable --version >/dev/null
+              RASP_CMD="corepack yarn@stable dlx -q @pulkitxm/rasp"
+          - route: deno run
+            image: denoland/deno:latest
+            script: RASP_CMD="deno run -q -A --min-dep-age 0 npm:@pulkitxm/rasp"
+          - route: pipx run
+            image: python:3-slim
+            script: |
+              pip install -q --root-user-action ignore pipx
+              RASP_CMD="pipx run -q --spec rasp-cli rasp"
+          - route: uv tool run
+            image: ghcr.io/astral-sh/uv:debian-slim
+            script: RASP_CMD="uv tool run -q --from rasp-cli rasp"
+          - route: eget
+            image: debian:stable-slim
+            script: |
+              apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null
+              cd /tmp && curl -fsSL https://zyedidia.github.io/eget.sh | sh >/dev/null
+              ./eget -q pulkitxm/rasp --to /usr/local/bin
+          - route: ubi
+            image: debian:stable-slim
+            script: |
+              apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null
+              curl -fsSL https://raw.githubusercontent.com/houseabsolute/ubi/master/bootstrap/bootstrap-ubi.sh | TARGET=/usr/local/bin sh >/dev/null
+              ubi --project pulkitxm/rasp --in /usr/local/bin
+          - route: aqua with a local registry
+            image: debian:stable-slim
+            script: |
+              apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null
+              curl -fsSL https://raw.githubusercontent.com/aquaproj/aqua-installer/v4.2.1/aqua-installer | bash >/dev/null
+              export PATH="$HOME/.local/share/aquaproj-aqua/bin:$PATH"
+              mkdir -p /work && cd /work
+              cat >registry.yaml <<'YAML'
+              packages:
+                - type: github_release
+                  repo_owner: pulkitxm
+                  repo_name: rasp
+                  description: Policy checks, formatters, linters and type checkers in one fast binary
+                  asset: rasp-{{.Arch}}-{{.OS}}.{{.Format}}
+                  format: tar.xz
+                  windows_arm_emulation: true
+                  replacements:
+                    amd64: x86_64
+                    arm64: aarch64
+                    darwin: apple-darwin
+                    linux: unknown-linux-musl
+                    windows: pc-windows-msvc
+                  overrides:
+                    - goos: windows
+                      format: zip
+                  checksum:
+                    type: github_release
+                    asset: SHA256SUMS
+                    algorithm: sha256
+              YAML
+              cat >aqua-policy.yaml <<'YAML'
+              registries:
+                - name: local
+                  type: local
+                  path: registry.yaml
+              packages:
+                - registry: local
+              YAML
+              cat >aqua.yaml <<YAML
+              registries:
+                - name: local
+                  type: local
+                  path: registry.yaml
+              packages:
+                - name: pulkitxm/rasp@v$VERSION
+                  registry: local
+              YAML
+              export AQUA_POLICY_CONFIG=/work/aqua-policy.yaml
+              aqua i -l
+          - route: aqua from the standard registry
+            image: debian:stable-slim
+            probe: curl -fsS https://raw.githubusercontent.com/aquaproj/aqua-registry/main/pkgs/pulkitxm/rasp/registry.yaml
+            script: |
+              apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null
+              curl -fsSL https://raw.githubusercontent.com/aquaproj/aqua-installer/v4.2.1/aqua-installer | bash >/dev/null
+              export PATH="$HOME/.local/share/aquaproj-aqua/bin:$PATH"
+              mkdir -p /work && cd /work
+              aqua init >/dev/null
+              aqua g -i pulkitxm/rasp
+              aqua i -l
+          - route: proto
+            image: debian:stable-slim
+            script: |
+              apt-get update -qq && apt-get install -y -qq curl ca-certificates git xz-utils unzip >/dev/null
+              curl -fsSL https://moonrepo.dev/install/proto.sh | bash -s -- --yes --no-profile >/dev/null
+              export PATH="$HOME/.proto/shims:$HOME/.proto/bin:$PATH"
+              cd "$HOME"
+              proto plugin add rasp "$PROTO_PLUGIN" --to user
+              proto install rasp --pin global
+          - route: Homebrew on Linux
+            image: homebrew/brew:latest
+            script: |
+              brew install -q pulkitxm/tap/rasp
           - route: cargo binstall
             image: rust:1
             probe: curl -fsS -A 'rasp published installs' https://crates.io/api/v1/crates/rasp-cli >/dev/null
@@ -172,6 +288,7 @@ jobs:
           SCRIPT: ${{ matrix.script }}
           ROUTE: ${{ matrix.route }}
           GITHUB_TOKEN: ${{ github.token }}
+          PROTO_PLUGIN: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/packaging/proto.toml
         run: |
           if [ -n "$PROBE" ] && ! sh -c "$PROBE" >/dev/null 2>&1; then
             echo "::notice::$ROUTE is not published yet; skipping"
@@ -180,7 +297,7 @@ jobs:
           check="cmd=\"\${RASP_CMD:-rasp}\"
           \$cmd --version
           test \"\$(\$cmd --version)\" = \"rasp \$VERSION\""
-          docker run --rm -e VERSION -e GITHUB_TOKEN "$IMAGE" sh -euc "$SCRIPT
+          docker run --rm -e VERSION -e GITHUB_TOKEN -e PROTO_PLUGIN "$IMAGE" sh -euc "$SCRIPT
           $check"
 
   container:
@@ -196,6 +313,16 @@ jobs:
             docker run --rm "$image:latest" --version
             test "$(docker run --rm "$image:latest" --version)" = "rasp $VERSION"
           done
+      - name: docker run on the current directory
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/project" && cd "$RUNNER_TEMP/project"
+          printf '{\n  "name": "demo"\n}\n' >package.json
+          docker run --rm -v "$PWD:/work" pulkitxm/rasp --version
+          test "$(docker run --rm -v "$PWD:/work" pulkitxm/rasp --version)" = "rasp $VERSION"
+          docker run --rm -v "$PWD:/work" pulkitxm/rasp fmt --check package.json
+          docker run --rm -v "$PWD:/w" -w /w ghcr.io/pulkitxm/rasp fmt --check package.json
 
   snap:
     name: Snap
@@ -227,6 +354,18 @@ jobs:
           nix profile install github:pulkitxm/rasp
           rasp --version
           test "$(rasp --version)" = "rasp $VERSION"
+      - name: nix run
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          nix run github:pulkitxm/rasp -- --version
+          test "$(nix run github:pulkitxm/rasp -- --version)" = "rasp $VERSION"
+      - name: nix shell
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          nix shell github:pulkitxm/rasp -c rasp --version
+          test "$(nix shell github:pulkitxm/rasp -c rasp --version)" = "rasp $VERSION"
 
   macos:
     name: macOS

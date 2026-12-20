@@ -17,19 +17,23 @@ rasp walks your repository in parallel and checks, formats, lints and spell chec
 
 ## Install
 
-| Platform     | Command                                                                                                                                   |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS, Linux | `brew install pulkitxm/tap/rasp`                                                                                                          |
-| macOS, Linux | `curl -fsSL https://rasp.pulkit.page/install.sh \| sh`                                                                                    |
-| Windows      | `scoop bucket add pulkitxm https://github.com/pulkitxm/scoop-bucket; scoop install rasp`                                                  |
-| Windows      | `powershell -c "irm https://rasp.pulkit.page/install.ps1 \| iex"`                                                                         |
-| Node         | `npm i -g @pulkitxm/rasp` (or `bun`, `pnpm`, `yarn`, `deno`)                                                                              |
-| Python       | `uvx --from rasp-cli rasp`, `uv tool install rasp-cli` or `pipx install rasp-cli`                                                         |
-| Rust         | `cargo binstall rasp-cli` or `cargo install rasp-cli --locked`                                                                            |
-| Nix          | `nix profile install github:pulkitxm/rasp`                                                                                                |
-| mise         | `mise use -g github:pulkitxm/rasp`                                                                                                        |
-| Docker       | `docker run --rm -v "$PWD:/work" pulkitxm/rasp`                                                                                           |
-| Arch Linux   | `curl -fsSLO https://github.com/pulkitxm/rasp/releases/latest/download/rasp-x86_64.pkg.tar.zst && sudo pacman -U rasp-x86_64.pkg.tar.zst` |
+| Platform         | Command                                                                                                                                        |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS, Linux     | `brew install pulkitxm/tap/rasp`                                                                                                               |
+| macOS, Linux     | `curl -fsSL https://rasp.pulkit.page/install.sh \| sh`                                                                                         |
+| Windows          | `scoop bucket add pulkitxm https://github.com/pulkitxm/scoop-bucket; scoop install rasp`                                                       |
+| Windows          | `powershell -c "irm https://rasp.pulkit.page/install.ps1 \| iex"`                                                                              |
+| Node             | `npm i -g @pulkitxm/rasp` (or `bun`, `pnpm`, `yarn`, `deno`; `--prefix ~/.local` without sudo)                                                 |
+| Node, one-shot   | `npx @pulkitxm/rasp`, `bunx @pulkitxm/rasp`, `pnpm dlx @pulkitxm/rasp`, `yarn dlx @pulkitxm/rasp` or `deno run -A npm:@pulkitxm/rasp`          |
+| Python           | `uv tool install rasp-cli` or `pipx install rasp-cli`                                                                                          |
+| Python, one-shot | `uvx --from rasp-cli rasp`, `uv tool run --from rasp-cli rasp` or `pipx run --spec rasp-cli rasp`                                              |
+| Rust             | `cargo binstall rasp-cli` or `cargo install rasp-cli --locked`                                                                                 |
+| Nix              | `nix profile install github:pulkitxm/rasp`, `nix run github:pulkitxm/rasp` or `nix shell github:pulkitxm/rasp`                                 |
+| mise             | `mise use -g github:pulkitxm/rasp`                                                                                                             |
+| proto            | `proto plugin add rasp https://raw.githubusercontent.com/pulkitxm/rasp/main/packaging/proto.toml --to user && proto install rasp --pin global` |
+| eget, ubi        | `eget pulkitxm/rasp` or `ubi --project pulkitxm/rasp --in ~/.local/bin`                                                                        |
+| Docker           | `docker run --rm -v "$PWD:/work" pulkitxm/rasp` (or `ghcr.io/pulkitxm/rasp`)                                                                   |
+| Arch Linux       | `curl -fsSLO https://github.com/pulkitxm/rasp/releases/latest/download/rasp-x86_64.pkg.tar.zst && sudo pacman -U rasp-x86_64.pkg.tar.zst`      |
 
 Coming soon: `winget install Pulkitxm.Rasp`, `choco install rasp`, `sudo snap install rasp` and `yay -S rasp-bin`.
 

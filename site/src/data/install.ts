@@ -19,6 +19,11 @@ export const installGroups: InstallGroup[] = [
     label: "JavaScript",
     options: [
       { id: "npm", label: "npm", command: "npm i -g @pulkitxm/rasp" },
+      {
+        id: "npm-prefix",
+        label: "npm --prefix",
+        command: "npm i -g --prefix ~/.local @pulkitxm/rasp",
+      },
       { id: "bun", label: "bun", command: "bun add -g @pulkitxm/rasp" },
       { id: "pnpm", label: "pnpm", command: "pnpm add -g @pulkitxm/rasp" },
       { id: "yarn", label: "yarn", command: "yarn global add @pulkitxm/rasp" },
@@ -28,6 +33,14 @@ export const installGroups: InstallGroup[] = [
         command: "deno install -g -A -n rasp npm:@pulkitxm/rasp",
       },
       { id: "npx", label: "npx", command: "npx @pulkitxm/rasp" },
+      { id: "bunx", label: "bunx", command: "bunx @pulkitxm/rasp" },
+      { id: "pnpm-dlx", label: "pnpm dlx", command: "pnpm dlx @pulkitxm/rasp" },
+      { id: "yarn-dlx", label: "yarn dlx", command: "yarn dlx @pulkitxm/rasp" },
+      {
+        id: "deno-run",
+        label: "deno run",
+        command: "deno run -A npm:@pulkitxm/rasp",
+      },
     ],
   },
   {
@@ -128,6 +141,16 @@ export const installGroups: InstallGroup[] = [
       { id: "uvx", label: "uvx", command: "uvx --from rasp-cli rasp" },
       { id: "uv", label: "uv tool", command: "uv tool install rasp-cli" },
       { id: "pipx", label: "pipx", command: "pipx install rasp-cli" },
+      {
+        id: "uv-run",
+        label: "uv tool run",
+        command: "uv tool run --from rasp-cli rasp",
+      },
+      {
+        id: "pipx-run",
+        label: "pipx run",
+        command: "pipx run --spec rasp-cli rasp",
+      },
     ],
   },
   {
@@ -172,9 +195,31 @@ export const installGroups: InstallGroup[] = [
         command: "nix profile install github:pulkitxm/rasp",
       },
       {
+        id: "nix-run",
+        label: "nix run",
+        command: "nix run github:pulkitxm/rasp",
+      },
+      {
+        id: "nix-shell",
+        label: "nix shell",
+        command: "nix shell github:pulkitxm/rasp",
+      },
+      {
         id: "mise",
         label: "mise",
         command: "mise use -g github:pulkitxm/rasp",
+      },
+      {
+        id: "proto",
+        label: "proto",
+        command:
+          "proto plugin add rasp https://raw.githubusercontent.com/pulkitxm/rasp/main/packaging/proto.toml --to user\nproto install rasp --pin global",
+      },
+      { id: "eget", label: "eget", command: "eget pulkitxm/rasp" },
+      {
+        id: "ubi",
+        label: "ubi",
+        command: "ubi --project pulkitxm/rasp --in ~/.local/bin",
       },
     ],
   },

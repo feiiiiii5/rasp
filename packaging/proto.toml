@@ -1,0 +1,26 @@
+name = "rasp"
+type = "cli"
+
+[platform.linux]
+download-file = "rasp-{arch}-unknown-linux-musl.tar.xz"
+checksum-file = "SHA256SUMS"
+
+[platform.macos]
+download-file = "rasp-{arch}-apple-darwin.tar.xz"
+checksum-file = "SHA256SUMS"
+
+[platform.windows]
+archs = ["x86_64"]
+download-file = "rasp-{arch}-pc-windows-msvc.zip"
+checksum-file = "SHA256SUMS"
+
+[install]
+download-url = "https://github.com/pulkitxm/rasp/releases/download/v{version}/{download_file}"
+checksum-url = "https://github.com/pulkitxm/rasp/releases/download/v{version}/{checksum_file}"
+
+[install.exes.rasp]
+exe-path = "rasp"
+primary = true
+
+[resolve]
+git-url = "https://github.com/pulkitxm/rasp"
