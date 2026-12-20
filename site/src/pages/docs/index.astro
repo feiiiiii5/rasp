@@ -112,7 +112,16 @@ jobs:
     from the latest{" "}
     <a href="https://github.com/pulkitxm/rasp/releases">GitHub release</a>,
     check it against the release <code>SHA256SUMS</code> file and install it to{" "}
-    <code>~/.rasp/bin</code>. Two environment variables change that:
+    <code>~/.rasp/bin</code>. If that folder is not on your <code>PATH</code>,
+    the PowerShell script adds it to your user <code>PATH</code>, and the shell
+    script adds one line to your shell's startup file: <code>~/.zshrc</code> for
+    zsh, <code>~/.bashrc</code> for bash (on macOS also{" "}
+    <code>~/.bash_profile</code>, or the <code>~/.profile</code> bash already
+    reads), <code>~/.config/fish/conf.d/rasp.fish</code> for fish and{" "}
+    <code>~/.profile</code> for any other shell. New terminals then find{" "}
+    <code>rasp</code>; the script prints the one command that adds it to the
+    terminal you ran it in. Running the script again does not add the line
+    twice. Three environment variables change what it does:
   </p>
   <dl>
     <dt>
@@ -128,7 +137,19 @@ jobs:
       Pin a release instead of the latest, for example{" "}
       <code>v{reference.version}</code>.
     </dd>
+    <dt>
+      <code>RASP_NO_MODIFY_PATH=1</code>
+    </dt>
+    <dd>
+      Leave every startup file alone: pipe the script to{" "}
+      <code>RASP_NO_MODIFY_PATH=1 sh</code>.
+    </dd>
   </dl>
+  <p>
+    To uninstall, delete <code>~/.rasp</code> (or your{" "}
+    <code>RASP_INSTALL_DIR</code>) and the line that mentions it in your startup
+    file, which ends in <code>.rasp/bin</code>.
+  </p>
   <p>
     On macOS, a release archive downloaded with a browser is quarantined, and
     macOS kills the <code>rasp</code> it contains as soon as it starts, because

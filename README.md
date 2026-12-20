@@ -75,6 +75,8 @@ apk add rasp
 
 Every [GitHub release](https://github.com/pulkitxm/rasp/releases) also has `.deb`, `.rpm`, `.apk` and Arch packages. The install scripts check the download against the release `SHA256SUMS` and install to `~/.rasp/bin`; set `RASP_INSTALL_DIR` to choose another directory or `RASP_VERSION` to pin a release.
 
+When that directory is not on `PATH`, `install.ps1` adds it to your user `PATH` and `install.sh` adds one line to your shell's startup file, so new terminals find `rasp`: `~/.zshrc` for zsh, `~/.bashrc` for bash (on macOS also `~/.bash_profile`, or the `~/.profile` bash already reads), `~/.config/fish/conf.d/rasp.fish` for fish and `~/.profile` otherwise. It never adds the line twice, and prints the command that adds `rasp` to the current terminal. Set `RASP_NO_MODIFY_PATH=1` to leave startup files alone. To uninstall, delete `~/.rasp` (or your `RASP_INSTALL_DIR`) and that line.
+
 On macOS, a release archive downloaded with a browser is quarantined, and macOS kills the `rasp` it contains as soon as it starts, because the binary is not notarized. Run `xattr -d com.apple.quarantine rasp` once after extracting it, or use the install script, whose download is not quarantined.
 
 ## Use

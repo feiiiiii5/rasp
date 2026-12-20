@@ -260,7 +260,7 @@ if [ -z "$host" ]; then
 elif [ "$(fetch https://rasp.pulkit.page/install.sh "$work/install.sh")" != 200 ]; then
   row install.sh FAIL "https://rasp.pulkit.page/install.sh is not served"
 else
-  if RASP_INSTALL_DIR="$work/sh" RASP_VERSION="$tag" sh "$work/install.sh" >"$work/install.log" 2>&1; then
+  if RASP_INSTALL_DIR="$work/sh" RASP_NO_MODIFY_PATH=1 RASP_VERSION="$tag" sh "$work/install.sh" >"$work/install.log" 2>&1; then
     got=$("$work/sh/rasp" --version 2>/dev/null)
     if [ "$got" = "rasp $version" ]; then row install.sh ok "RASP_VERSION=$tag installs '$got' into a temp dir"; else row install.sh FAIL "installed '$got'"; fi
   else

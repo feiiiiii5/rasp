@@ -444,6 +444,51 @@ jobs:
           persist-credentials: false
       - run: scripts/check-version.sh
 
+  install-sh:
+    name: install.sh (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debian
+            os: ubuntu-latest
+            image: debian:stable-slim
+            setup: >-
+              apt-get update -qq && apt-get install -y -qq bash ca-certificates curl fish xz-utils zsh >/dev/null &&
+              useradd -m -s /bin/bash tester
+            new-shell: bash -ic 'rasp --version'
+          - name: Alpine
+            os: ubuntu-latest
+            image: alpine:latest
+            setup: apk add -q bash curl fish zsh && adduser -D tester
+            new-shell: rasp --version
+          - name: macOS
+            os: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test in a container as a regular user
+        if: matrix.image
+        env:
+          IMAGE: ${{ matrix.image }}
+          SETUP: ${{ matrix.setup }}
+        run: docker run --rm -v "$PWD:/src:ro" "$IMAGE" sh -euc "$SETUP && su tester -c 'cd /src && scripts/test-install-sh.sh'"
+      - name: Install as a new user, then run rasp from a new login shell
+        if: matrix.image
+        env:
+          IMAGE: ${{ matrix.image }}
+          SETUP: ${{ matrix.setup }}
+          NEW_SHELL: ${{ matrix.new-shell }}
+        run: docker run --rm -v "$PWD:/src:ro" -e NEW_SHELL "$IMAGE" sh -euc "$SETUP && su - tester -c 'sh /src/install.sh' && echo '$ rasp --version' && su - tester -c \"\$NEW_SHELL\" 2>/dev/null"
+      - name: Test on macOS
+        if: ${{ !matrix.image }}
+        run: |
+          brew install --quiet fish
+          scripts/test-install-sh.sh
+
   typos:
     name: Spelling
     runs-on: ubuntu-latest
