@@ -64,7 +64,7 @@ const guide: CommandGuide = {
                 "C, C++",
                 "clang-tidy 23.1.7",
                 "managed",
-                "`clang-tidy/bugprone-sizeof-expression`",
+                "`clang-tidy/bugprone-branch-clone`",
               ],
               [
                 "Java",

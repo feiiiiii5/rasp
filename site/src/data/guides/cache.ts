@@ -9,7 +9,7 @@ const guide: CommandGuide = {
       blocks: [
         {
           table: {
-            head: ["", "Task cache", "Result cache"],
+            head: ["Detail", "Task cache", "Result cache"],
             rows: [
               [
                 "Filled by",

@@ -66,12 +66,13 @@ export function enhance(html) {
   }
   for (const code of article.querySelectorAll("code")) {
     const text = code.textContent;
-    if (
-      code.parentNode?.tagName !== "PRE" &&
-      text.length <= 30 &&
-      !/\s/.test(text)
-    ) {
-      code.classList.add("token");
+    if (code.parentNode?.tagName !== "PRE" && !/\s/.test(text)) {
+      code.classList.add(text.length <= 30 ? "token" : "long-token");
+    }
+  }
+  for (const cell of article.querySelectorAll("td")) {
+    if (cell.text.trim().length <= 18 && !cell.querySelector("br")) {
+      cell.classList.add("short");
     }
   }
   for (const table of article.querySelectorAll("table")) {

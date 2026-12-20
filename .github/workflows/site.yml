@@ -160,9 +160,18 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: 1.4.5
-      - name: Test the Lighthouse tooling
+      - name: Test the site tooling
         working-directory: site
         run: npm test
+      - name: Audit the layout of every page at 1440 and 390 wide, dark and light
+        working-directory: site
+        run: npm run audit -- --screenshots reports/layout
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: layout-screenshots
+          path: site/reports/layout
+          if-no-files-found: ignore
       - name: Audit every page with Lighthouse on mobile and desktop
         working-directory: site
         run: npm run lighthouse -- --min-score 95

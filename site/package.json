@@ -7,6 +7,7 @@
     "dev": "node scripts/reference.mjs && astro dev",
     "build": "node scripts/reference.mjs && astro build",
     "preview": "astro preview",
+    "audit": "bun tooling/audit.mjs",
     "lighthouse": "bun tooling/lighthouse/src/commands/lighthouse.ts",
     "lighthouse:prod": "bun tooling/lighthouse/src/commands/lighthouse.ts --prod",
     "test": "bun test ./tooling ./integrations"
@@ -21,6 +22,7 @@
     "chrome-launcher": "1.2.1",
     "lighthouse": "13.5.0",
     "node-html-parser": "9.0.22",
+    "playwright-core": "1.66.1",
     "vite": "8.4.4"
   }
 }

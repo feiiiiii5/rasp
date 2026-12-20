@@ -651,8 +651,14 @@ p {
   color: var(--muted);
 }
 .prose td code,
+.prose td.short,
 .prose code.token {
   white-space: nowrap;
+}
+@media (min-width: 1280px) {
+  .prose code.long-token {
+    white-space: nowrap;
+  }
 }
 .prose td a {
   text-decoration: none;

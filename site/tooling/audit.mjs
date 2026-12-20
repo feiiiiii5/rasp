@@ -1,0 +1,494 @@
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+} from "node:fs";
+import { join, relative, resolve, sep } from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { Launcher } from "chrome-launcher";
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+
+export const views = [1440, 390].flatMap((width) =>
+  ["dark", "light"].map((theme) => ({ width, theme })),
+);
+
+const longTokenWidth = 600;
+const longTokenLength = 30;
+
+function htmlFiles(root) {
+  return readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(root, entry.name);
+    if (entry.isDirectory())
+      return entry.name === "_astro" ? [] : htmlFiles(path);
+    return entry.name.endsWith(".html") ? [path] : [];
+  });
+}
+
+function routeOf(dist, file) {
+  const path = `/${relative(dist, file).split(sep).join("/")}`;
+  return path.endsWith("/index.html")
+    ? path.slice(0, -"index.html".length)
+    : path;
+}
+
+function fileOf(dist, pathname) {
+  let path;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    return undefined;
+  }
+  const target = join(dist, path);
+  if (!target.startsWith(dist)) return undefined;
+  const candidates = path.endsWith("/")
+    ? [join(target, "index.html")]
+    : [target, join(target, "index.html")];
+  return candidates.find(
+    (candidate) => existsSync(candidate) && statSync(candidate).isFile(),
+  );
+}
+
+function strippedSource(html) {
+  return html
+    .replaceAll(/<!--[\s\S]*?-->/g, "")
+    .replaceAll(/<(script|style|template)\b[\s\S]*?<\/\1\s*>/gi, "");
+}
+
+export function nestedInteractive(html) {
+  const found = [];
+  const open = [];
+  for (const match of strippedSource(html).matchAll(
+    /<(\/?)(a|button)\b([^>]*)>/gi,
+  )) {
+    const [tag, closing, name, attributes] = match;
+    const lower = name.toLowerCase();
+    if (closing) {
+      const index = open.findLastIndex((entry) => entry.name === lower);
+      if (index !== -1) open.splice(index);
+      continue;
+    }
+    if (open.length > 0) {
+      const outer = open.at(-1);
+      found.push({
+        selector: `${outer.name}${outer.label} ${lower}`,
+        text: tag.slice(0, 80),
+      });
+    }
+    const href = attributes.match(/\bhref="([^"]*)"/)?.[1];
+    const className = attributes
+      .match(/\bclass="([^"]*)"/)?.[1]
+      ?.trim()
+      .split(/\s+/)[0];
+    open.push({
+      name: lower,
+      label: href ? `[href="${href}"]` : className ? `.${className}` : "",
+    });
+  }
+  return found;
+}
+
+function inspect({ codeLimit }) {
+  const faults = [];
+  const add = (kind, element, text) =>
+    faults.push({
+      kind,
+      selector: selectorOf(element),
+      text: clean(text ?? element.innerText ?? ""),
+    });
+  function clean(text) {
+    const flat = text.replaceAll(/\s+/g, " ").trim();
+    return flat.length > 80 ? `${flat.slice(0, 77)}...` : flat;
+  }
+  function selectorOf(element) {
+    const parts = [];
+    for (
+      let node = element;
+      node && node !== document.body && parts.length < 6;
+      node = node.parentElement
+    ) {
+      if (node.id) {
+        parts.unshift(`#${CSS.escape(node.id)}`);
+        break;
+      }
+      let part = node.tagName.toLowerCase();
+      const classes = [...node.classList]
+        .filter((name) => !name.startsWith("astro-"))
+        .slice(0, 2);
+      if (classes.length > 0)
+        part += `.${classes.map((name) => CSS.escape(name)).join(".")}`;
+      const siblings = node.parentElement
+        ? [...node.parentElement.children].filter(
+            (sibling) => sibling.tagName === node.tagName,
+          )
+        : [];
+      if (siblings.length > 1)
+        part += `:nth-of-type(${siblings.indexOf(node) + 1})`;
+      parts.unshift(part);
+    }
+    return parts.join(" > ");
+  }
+  function shown(element) {
+    return element.checkVisibility({
+      opacityProperty: true,
+      visibilityProperty: true,
+      contentVisibilityAuto: true,
+    });
+  }
+  function transparent(color) {
+    return (
+      color === "transparent" ||
+      /^rgba\(.*,\s*0\)$/.test(color) ||
+      /\/\s*0\)$/.test(color)
+    );
+  }
+  function hasArea(rect) {
+    return rect.width > 0 && rect.height > 0;
+  }
+  function hasContent(element) {
+    for (const media of element.querySelectorAll(
+      "img, svg, video, canvas, iframe, input, textarea, select",
+    )) {
+      if (shown(media) && hasArea(media.getBoundingClientRect())) return true;
+    }
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (
+        !node.data.trim() ||
+        !parent ||
+        !shown(parent) ||
+        transparent(getComputedStyle(parent).color)
+      )
+        continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      if ([...range.getClientRects()].some(hasArea)) return true;
+    }
+    for (const node of [element, ...element.querySelectorAll("*")]) {
+      if (!shown(node)) continue;
+      for (const pseudo of ["::before", "::after"]) {
+        const { content } = getComputedStyle(node, pseudo);
+        if (content && !["none", "normal", '""'].includes(content)) return true;
+      }
+    }
+    return false;
+  }
+  function lineCount(node) {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const centers = [...range.getClientRects()]
+      .filter((rect) => rect.width > 1)
+      .map((rect) => rect.top + rect.height / 2)
+      .sort((a, b) => a - b);
+    return centers.filter(
+      (center, index) => index === 0 || center - centers[index - 1] > 6,
+    ).length;
+  }
+
+  const unboxed = new Set([
+    "HTML",
+    "BODY",
+    "MAIN",
+    "HEADER",
+    "FOOTER",
+    "INPUT",
+    "TEXTAREA",
+    "SELECT",
+    "HR",
+    "IMG",
+    "VIDEO",
+    "CANVAS",
+    "IFRAME",
+    "TABLE",
+    "THEAD",
+    "TBODY",
+    "TFOOT",
+    "TR",
+    "TD",
+    "TH",
+  ]);
+  const empty = [];
+  for (const element of document.querySelectorAll("body *")) {
+    if (
+      unboxed.has(element.tagName) ||
+      element.closest("svg, details:not([open]) > :not(summary)") ||
+      !shown(element)
+    )
+      continue;
+    if (empty.some((outer) => outer.contains(element))) continue;
+    const rect = element.getBoundingClientRect();
+    if (rect.width < 24 || rect.height < 24 || rect.width * rect.height < 1500)
+      continue;
+    const style = getComputedStyle(element);
+    const bordered = ["Top", "Right", "Bottom", "Left"].some(
+      (side) =>
+        parseFloat(style[`border${side}Width`]) > 0 &&
+        style[`border${side}Style`] !== "none" &&
+        !transparent(style[`border${side}Color`]),
+    );
+    if (!bordered && transparent(style.backgroundColor)) continue;
+    if (!hasContent(element)) {
+      empty.push(element);
+      add(
+        "empty box",
+        element,
+        `${Math.round(rect.width)}x${Math.round(rect.height)}`,
+      );
+    }
+  }
+
+  const overflow = document.documentElement.scrollWidth - window.innerWidth;
+  if (overflow > 1) {
+    const clipped = (element) => {
+      for (
+        let node = element.parentElement;
+        node && node !== document.body;
+        node = node.parentElement
+      ) {
+        if (getComputedStyle(node).overflowX !== "visible") return true;
+      }
+      return false;
+    };
+    const wide = [...document.querySelectorAll("body *")].filter(
+      (element) =>
+        element.getBoundingClientRect().right > window.innerWidth + 1 &&
+        getComputedStyle(element).position !== "fixed" &&
+        !clipped(element),
+    );
+    const outermost = wide.filter(
+      (element) => !wide.includes(element.parentElement),
+    );
+    for (const element of outermost.slice(0, 3))
+      add(
+        "sideways scroll",
+        element,
+        `${overflow}px: ${element.innerText ?? ""}`,
+      );
+    if (outermost.length === 0)
+      add("sideways scroll", document.body, `${overflow}px`);
+  }
+
+  for (const element of document.querySelectorAll(
+    "a a, a button, button a, button button",
+  ))
+    add("nested link", element);
+
+  for (const image of document.images) {
+    if (image.naturalWidth === 0 && shown(image))
+      add("broken image", image, image.getAttribute("src") ?? "");
+  }
+
+  for (const cell of document.querySelectorAll("td, th")) {
+    if (!shown(cell)) continue;
+    if (!hasContent(cell)) {
+      add("blank cell", cell, "");
+      continue;
+    }
+    const text = cell.innerText.trim();
+    if (text.length <= 18 && !text.includes("\n") && lineCount(cell) > 1)
+      add("short cell wraps", cell, text);
+  }
+
+  for (const code of document.querySelectorAll("code")) {
+    if (code.closest("pre") || !shown(code)) continue;
+    const text = code.textContent.trim();
+    if (!text || /\s/.test(text) || text.length > codeLimit) continue;
+    if (lineCount(code) > 1) add("code split", code, text);
+  }
+
+  const links = [...document.querySelectorAll("a[href]")].map((anchor) => ({
+    href: anchor.href,
+    raw: anchor.getAttribute("href"),
+    selector: selectorOf(anchor),
+    text: clean(anchor.innerText ?? ""),
+  }));
+  const ids = [...document.querySelectorAll("[id], a[name]")].map(
+    (element) => element.id || element.getAttribute("name"),
+  );
+  return { faults, links, ids };
+}
+
+async function settle(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      [...document.images].map((image) => {
+        image.loading = "eager";
+        return image.decode().catch(() => undefined);
+      }),
+    );
+  });
+}
+
+function shotName(route, { width, theme }) {
+  const name =
+    route.replaceAll(/^\/|\/$/g, "").replaceAll(/[^\w.-]+/g, "_") || "home";
+  return `${name}-${width}-${theme}.jpg`;
+}
+
+export async function audit({ dist, screenshots, executablePath }) {
+  const root = resolve(dist);
+  const files = htmlFiles(root).sort();
+  const routes = files.map((file) => routeOf(root, file));
+  const faults = [];
+  const record = (route, view, fault) =>
+    faults.push({
+      route,
+      width: view ? view.width : "all",
+      theme: view ? view.theme : "all",
+      ...fault,
+    });
+
+  for (const [index, file] of files.entries()) {
+    for (const nested of nestedInteractive(readFileSync(file, "utf8")))
+      record(routes[index], undefined, { kind: "nested link", ...nested });
+  }
+
+  if (screenshots) mkdirSync(screenshots, { recursive: true });
+  const server = await preview({
+    configFile: false,
+    appType: "mpa",
+    logLevel: "silent",
+    root,
+    build: { outDir: "." },
+    preview: { host: "127.0.0.1", port: 0 },
+  });
+  const origin = new URL(server.resolvedUrls?.local[0] ?? "").origin;
+  const browser = await chromium.launch({
+    executablePath: executablePath ?? Launcher.getInstallations()[0],
+  });
+  const pagesById = new Map();
+  const linksByRoute = new Map();
+  try {
+    await Promise.all(
+      views.map(async (view) => {
+        const context = await browser.newContext({
+          viewport: { width: view.width, height: view.width < 600 ? 844 : 900 },
+          deviceScaleFactor: 1,
+          colorScheme: view.theme,
+        });
+        await context.addInitScript((theme) => {
+          if (theme === "light") localStorage.setItem("rasp-theme", "light");
+          else localStorage.removeItem("rasp-theme");
+        }, view.theme);
+        for (const route of routes) {
+          const page = await context.newPage();
+          const errors = new Set();
+          page.on("pageerror", (error) => errors.add(error.message));
+          page.on("console", (message) => {
+            if (
+              message.type() === "error" &&
+              !message.text().startsWith("Failed to load resource")
+            )
+              errors.add(message.text());
+          });
+          page.on("response", (response) => {
+            if (response.status() >= 400)
+              errors.add(
+                `${response.status()} ${response.url().replace(origin, "")}`,
+              );
+          });
+          page.on("requestfailed", (request) =>
+            errors.add(
+              `${request.failure()?.errorText ?? "failed"} ${request.url().replace(origin, "")}`,
+            ),
+          );
+          await page.goto(`${origin}${route}`, { waitUntil: "load" });
+          await settle(page);
+          const result = await page.evaluate(inspect, {
+            codeLimit:
+              view.width >= longTokenWidth ? Infinity : longTokenLength,
+          });
+          for (const fault of result.faults) record(route, view, fault);
+          for (const error of errors)
+            record(route, view, {
+              kind: "console error",
+              selector: "page",
+              text: error.slice(0, 160),
+            });
+          if (view === views[0]) {
+            pagesById.set(
+              fileOf(root, new URL(`${origin}${route}`).pathname),
+              new Set(result.ids),
+            );
+            linksByRoute.set(route, result.links);
+          }
+          if (screenshots)
+            await page.screenshot({
+              path: join(screenshots, shotName(route, view)),
+              fullPage: true,
+              type: "jpeg",
+              quality: 70,
+            });
+          await page.close();
+        }
+        await context.close();
+      }),
+    );
+  } finally {
+    await browser.close();
+    await server.close();
+  }
+
+  for (const [route, links] of linksByRoute) {
+    for (const link of links) {
+      const url = new URL(link.href);
+      if (url.origin !== origin) continue;
+      const file = fileOf(root, url.pathname);
+      if (!file) {
+        record(route, undefined, {
+          kind: "broken link",
+          selector: link.selector,
+          text: `${link.raw} ${link.text}`.trim(),
+        });
+        continue;
+      }
+      const id = decodeURIComponent(url.hash.slice(1));
+      const ids = pagesById.get(file);
+      if (id && id !== "top" && ids && !ids.has(id))
+        record(route, undefined, {
+          kind: "broken anchor",
+          selector: link.selector,
+          text: `${link.raw} ${link.text}`.trim(),
+        });
+    }
+  }
+
+  const unique = new Map();
+  for (const fault of faults) {
+    const line = `${fault.route} ${fault.width} ${fault.theme} ${fault.kind}: ${fault.selector}${fault.text ? ` "${fault.text}"` : ""}`;
+    unique.set(line, { ...fault, line });
+  }
+  return {
+    routes,
+    faults: [...unique.values()].sort((a, b) => a.line.localeCompare(b.line)),
+  };
+}
+
+if (import.meta.main) {
+  const site = fileURLToPath(new URL("..", import.meta.url));
+  const { values } = parseArgs({
+    options: {
+      dist: { type: "string", default: join(site, "dist") },
+      screenshots: { type: "string" },
+    },
+  });
+  const { routes, faults } = await audit({
+    dist: values.dist,
+    screenshots: values.screenshots,
+  });
+  const lines = faults.map((fault) => fault.line);
+  const kinds = Object.entries(
+    Object.groupBy(faults, (fault) => fault.kind),
+  ).map(([kind, list]) => `${list.length} ${kind}`);
+  lines.push(
+    `audit: ${routes.length} pages at ${views.length} views, ${faults.length} faults${kinds.length ? ` (${kinds.join(", ")})` : ""}`,
+  );
+  process.stdout.write(`${lines.join("\n")}\n`);
+  process.exitCode = faults.length > 0 ? 1 : 0;
+}

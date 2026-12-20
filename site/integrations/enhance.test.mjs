@@ -47,6 +47,31 @@ describe("enhance", () => {
     expect(html).toContain("<pre><code>rasp</code></pre>");
   });
 
+  test("marks single-token code longer than 30 characters separately", () => {
+    const html = enhance(
+      page("<p><code>[package.metadata.cargo-machete]</code></p>"),
+    );
+    expect(html).toContain(
+      '<code class="long-token">[package.metadata.cargo-machete]</code>',
+    );
+  });
+
+  test("marks table cells of 18 characters or less as short", () => {
+    const root = parse(
+      enhance(
+        page(
+          "<table><tr><td>rasp audit web</td><td>a sentence that is long enough to wrap</td><td>a<br>b</td></tr></table>",
+        ),
+      ),
+    );
+    const cells = root.querySelectorAll("td");
+    expect(cells.map((cell) => cell.classList.contains("short"))).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
   test("wraps each table in a scroll container", () => {
     const root = parse(enhance(page("<table><tr><td>a</td></tr></table>")));
     expect(root.querySelector(".table-wrap > table")).not.toBeNull();
