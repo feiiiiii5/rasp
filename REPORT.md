@@ -36,7 +36,7 @@ Regenerate with `python3 eval/run.py toolchain && python3 eval/run.py bench && p
 
 ## Speed by command
 
-Startup alone (`--version`, median): rasp 1 ms, rg 1 ms, fd 1 ms, tokei 1 ms, typos 4 ms. Process start is not the gap, but `rasp grep` and `rasp files` still carry a fixed cost of tens of milliseconds per run even on tiny repos (in an empty directory `rasp files` ranged from 14 ms to 91 ms across runs), which dominates against rg and fd, which finish in a few milliseconds.
+Startup alone (`--version`, median): rasp 1 ms, rg 1 ms, fd 1 ms, tokei 1 ms, typos 4 ms.
 
 Speedup is the replaced tool's median wall time divided by rasp's on the same repo, both cold; below 1x means rasp was slower. RSS ratio is the tool's peak RSS divided by rasp's. Repeat run is rasp's median time on the same repos with its result cache kept from a priming run; it is not part of the speedup.
 
