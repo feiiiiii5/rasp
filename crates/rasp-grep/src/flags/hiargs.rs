@@ -272,7 +272,7 @@ impl HiArgs {
             one_file_system: low.one_file_system,
             only_matching: low.only_matching,
             globs,
-            path_separator: low.path_separator,
+            path_separator: low.path_separator.or(cfg!(windows).then_some(b'/')),
             path_terminator,
             pre: low.pre,
             pre_globs,

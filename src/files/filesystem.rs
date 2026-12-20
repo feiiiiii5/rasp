@@ -128,13 +128,7 @@ pub(crate) fn strip_current_dir(path: &Path) -> &Path {
 }
 
 pub(crate) fn default_path_separator() -> Option<String> {
-    if cfg!(windows) {
-        let msystem = env::var("MSYSTEM").ok()?;
-        if !msystem.is_empty() {
-            return Some("/".to_owned());
-        }
-    }
-    None
+    cfg!(windows).then(|| "/".to_owned())
 }
 
 #[expect(

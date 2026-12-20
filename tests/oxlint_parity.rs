@@ -3,6 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+#[path = "support/tool_paths.rs"]
+mod tool_paths;
+
 fn oxlint() -> PathBuf {
     if let Some(path) = std::env::var_os("RASP_PARITY_OXLINT") {
         return PathBuf::from(path);
@@ -239,12 +242,16 @@ fn project() -> tempfile::TempDir {
 fn normalize(text: &[u8], root: &Path) -> String {
     let text = String::from_utf8_lossy(text);
     let root_text = root.to_string_lossy().into_owned();
-    let mut out = text.replace(&root_text, "<root>");
+    let mut out = text
+        .replace(&root_text, "<root>")
+        .replace(&root_text.replace('\\', "/"), "<root>");
     let canonical = root
         .canonicalize()
         .map_or_default(|p| p.to_string_lossy().into_owned());
     if !canonical.is_empty() {
-        out = out.replace(&canonical, "<root>");
+        out = out
+            .replace(&canonical, "<root>")
+            .replace(&canonical.replace('\\', "/"), "<root>");
     }
     out.lines()
         .map(|line| {
@@ -351,7 +358,7 @@ fn compare_in(args: &[&str], build: fn() -> tempfile::TempDir) {
     let label = args.join(" ");
     assert_eq!(
         normalize(&actual.stdout, actual_dir.path()),
-        normalize(&expected.stdout, expected_dir.path()),
+        normalize(&tool_paths::forward(&expected.stdout), expected_dir.path()),
         "stdout differs for `{label}`"
     );
     assert_eq!(

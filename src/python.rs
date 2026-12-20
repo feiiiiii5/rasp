@@ -596,6 +596,15 @@ pub(crate) fn run(invocation: Invocation) -> Result<u8> {
     if invocation.notebook_stdout && std::env::var_os(CHILD).is_none() {
         return relay(invocation.mode, &invocation.user_args);
     }
+    if cfg!(windows)
+        && invocation.mode == Mode::Format
+        && !invocation.stdin
+        && std::env::var_os(CHILD).is_none()
+    {
+        let captured = crate::ruff_capture::run_captured(&invocation, false)?;
+        captured.print(false)?;
+        return Ok(captured.code);
+    }
     let before = notebooks(&invocation)?;
     let status = code(match invocation.mode {
         Mode::Format => crate::fmt::on_large_stacks(|| ruff::run(invocation.args))??,

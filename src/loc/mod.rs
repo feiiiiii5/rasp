@@ -223,7 +223,7 @@ impl Visitor<'_> {
                 let text = syntax::decode(bytes);
                 let report = Report {
                     stats: syntax::parse(lang, &text, self.plan.options),
-                    name: path.to_path_buf(),
+                    name: crate::slash::path_buf(path),
                 };
                 if let Some(mode) = self.plan.streaming {
                     stream(mode, lang, &report);

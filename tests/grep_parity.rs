@@ -280,7 +280,12 @@ fn check(cases: &[Case]) {
         if case.sorted {
             args = ["--sort", "path"].into_iter().chain(args).collect();
         }
-        let expected = execute(command(&rg, &[], rg_dir.path(), &args), case.stdin);
+        let separator: &[&str] = if cfg!(windows) && !args.contains(&"--path-separator") {
+            &["--path-separator", "/"]
+        } else {
+            &[]
+        };
+        let expected = execute(command(&rg, separator, rg_dir.path(), &args), case.stdin);
         let actual = execute(
             command(&rasp, &["grep"], rasp_dir.path(), &args),
             case.stdin,

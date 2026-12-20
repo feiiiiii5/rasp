@@ -48,6 +48,7 @@ mod ruff_capture;
 mod ruff_excludes;
 mod rules;
 mod schema;
+mod slash;
 mod spell;
 mod style;
 mod tools;

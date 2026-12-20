@@ -417,8 +417,18 @@ fn files_matches_fd_for_every_flag() {
             continue;
         }
         let cwd = dir.path().join(case.dir);
+        let separator: &[&str] = if cfg!(windows)
+            && !case
+                .args
+                .iter()
+                .any(|arg| arg.starts_with("--path-separator"))
+        {
+            &["--path-separator", "/"]
+        } else {
+            &[]
+        };
         let expected = normalize(
-            &run(&fd, &[], &cwd, &case.args, config.path()),
+            &run(&fd, separator, &cwd, &case.args, config.path()),
             case.compare,
         );
         let actual = normalize(

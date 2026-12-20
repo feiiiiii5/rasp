@@ -2,7 +2,7 @@ import type { CommandGuide } from "../commands";
 
 const guide: CommandGuide = {
   group: "Search and count",
-  lead: "`rasp files` finds files and directories by name. It is a port of fd 10.5.2 built into rasp, with every fd flag and the same results, so you can search by regex, glob, extension, type, size or age and run a command on each match.",
+  lead: "`rasp files` finds files and directories by name. It is a port of fd 10.5.2 built into rasp, with every fd flag and the same results, so you can search by regex, glob, extension, type, size or age and run a command on each match. On Windows, paths print with `/`, as in every rasp command; `--path-separator` still overrides it.",
   sections: [
     {
       title: "How it works",

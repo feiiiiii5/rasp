@@ -2,7 +2,7 @@ import type { CommandGuide } from "../commands";
 
 const guide: CommandGuide = {
   group: "Search and count",
-  lead: "`rasp loc` counts files, lines, code, comments and blank lines per language. It is a port of tokei 15 built into rasp, so it takes the same flags, reads the same config files and prints the same numbers.",
+  lead: "`rasp loc` counts files, lines, code, comments and blank lines per language. It is a port of tokei 15 built into rasp, so it takes the same flags, reads the same config files and prints the same numbers. On Windows, file names print with `/`, as in every rasp command.",
   sections: [
     {
       title: "How it works",

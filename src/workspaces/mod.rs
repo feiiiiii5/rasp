@@ -32,6 +32,7 @@ type Merged = (String, BTreeSet<Kind>, BTreeSet<String>, Vec<String>);
 
 #[derive(Debug, Serialize)]
 pub(crate) struct Workspace {
+    #[serde(serialize_with = "crate::slash::serialize")]
     pub(crate) root: PathBuf,
     pub(crate) managers: Vec<Kind>,
     pub(crate) tools: Vec<&'static str>,
@@ -363,7 +364,7 @@ pub(crate) fn run(args: &WorkspacesArgs) -> Result<ExitCode> {
     let mut header = format!(
         "{} workspace at {}",
         managers.join(" + "),
-        workspace.root.display()
+        crate::slash::path(&workspace.root)
     );
     if !workspace.tools.is_empty() {
         _ = write!(header, " ({})", workspace.tools.join(", "));

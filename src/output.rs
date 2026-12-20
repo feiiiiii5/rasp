@@ -190,7 +190,7 @@ fn compact(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
 fn json_report(out: &mut dyn Write, outcome: &Outcome, root: &str) -> Result<()> {
     let value = json!({
         "version": env!("CARGO_PKG_VERSION"),
-        "root": root,
+        "root": crate::slash::path(std::path::Path::new(root)),
         "filesChecked": outcome.files_checked,
         "durationMs": outcome.duration.as_secs_f64() * 1000.0,
         "summary": {

@@ -246,7 +246,9 @@ pub(crate) fn run() -> Result<ExitCode> {
     match cli.command {
         None => diagnose(&cli.check, "checking files", engine::run),
         Some(Command::Check(args)) => diagnose(&args, "checking files", engine::run),
-        Some(Command::Lint { args }) => lint_files(args),
+        Some(Command::Lint { args }) => {
+            crate::slash::relay("lint", &args)?.map_or_else(|| lint_files(args), Ok)
+        }
         Some(Command::Spell(args)) => diagnose(&args, "spell checking", spell::run),
         Some(Command::Fmt { args }) => format_files(args),
         Some(Command::Rules { json }) => list_rules(json),
@@ -1801,7 +1803,7 @@ fn unformatted(root: &Path, path: &str, code: &str, message: &str) -> serde_json
         "cell": null,
         "code": code,
         "end_location": start,
-        "filename": dunce::simplified(root).join(path).to_string_lossy(),
+        "filename": crate::slash::path(&dunce::simplified(root).join(path)),
         "fix": null,
         "location": start,
         "message": message,

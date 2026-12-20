@@ -3,7 +3,7 @@ import { version } from "../site";
 
 const guide: CommandGuide = {
   group: "Search and count",
-  lead: "`rasp grep` searches file contents with a regular expression. It is ripgrep 16 compiled into rasp, with ripgrep's own engine and flag parser, so every `rg` flag works and the output is the same. The only addition is that `.raspignore` files are honored, so a search skips what the rest of rasp skips.",
+  lead: "`rasp grep` searches file contents with a regular expression. It is ripgrep 16 compiled into rasp, with ripgrep's own engine and flag parser, so every `rg` flag works and the output is the same. The only differences are that `.raspignore` files are honored, so a search skips what the rest of rasp skips, and that paths print with `/` on Windows too, as in every rasp command; `--path-separator` still overrides it.",
   sections: [
     {
       title: "How it works",

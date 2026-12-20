@@ -99,7 +99,7 @@ pub(crate) fn run_captured(
         _ = command.env("CLICOLOR_FORCE", "1");
     }
     let output = command.output()?;
-    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    let stdout = crate::slash::tool_text(&String::from_utf8_lossy(&output.stdout)).into_owned();
     let tally = stdout.lines().rev().find_map(summary);
     Ok(Captured {
         code: output

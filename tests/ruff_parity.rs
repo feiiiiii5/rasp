@@ -4,6 +4,9 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
+#[path = "support/tool_paths.rs"]
+mod tool_paths;
+
 fn ruff() -> PathBuf {
     if let Some(path) = std::env::var_os("RASP_PARITY_RUFF") {
         return PathBuf::from(path);
@@ -229,7 +232,10 @@ fn normalize(text: &[u8], root: &Path) -> String {
     let text = String::from_utf8_lossy(text).into_owned();
     let root = root.to_string_lossy().into_owned();
     let escaped = root.replace('\\', "\\\\");
-    text.replace(&escaped, "<root>").replace(&root, "<root>")
+    let forward = root.replace('\\', "/");
+    text.replace(&escaped, "<root>")
+        .replace(&root, "<root>")
+        .replace(&forward, "<root>")
 }
 
 fn canonical(text: String, unordered: bool) -> String {
@@ -247,7 +253,10 @@ fn compare(root: &Path, ruff_args: &[&str], rasp_args: &[&str], stdin: Option<&s
     let unordered = stdin.is_none() && ruff_args.contains(&"--diff");
     assert_eq!(
         canonical(normalize(&actual.stdout, root), unordered),
-        canonical(normalize(&expected.stdout, root), unordered),
+        canonical(
+            normalize(&tool_paths::forward(&expected.stdout), root),
+            unordered
+        ),
         "stdout for {rasp_args:?}\nstderr: {}",
         String::from_utf8_lossy(&actual.stderr)
     );
@@ -315,7 +324,7 @@ fn mutate(ruff_args: &[&str], rasp_args: &[&str]) {
     let rasp_out = run(&rasp_bin(), actual.path(), rasp_args, None);
     assert_eq!(
         normalize(&rasp_out.stdout, actual.path()),
-        normalize(&ruff_out.stdout, expected.path()),
+        normalize(&tool_paths::forward(&ruff_out.stdout), expected.path()),
         "stdout for {rasp_args:?}"
     );
     assert_eq!(rasp_out.status.code(), ruff_out.status.code(), "exit code");
@@ -525,7 +534,11 @@ fn stdin_and_explain_match() {
         &["lint", "--explain", "F401"],
         None,
     );
-    assert_eq!(actual.stdout, expected.stdout, "explain");
+    assert_eq!(
+        actual.stdout,
+        tool_paths::forward(&expected.stdout),
+        "explain"
+    );
     let expected = run(
         &ruff(),
         dir.path(),
@@ -538,7 +551,11 @@ fn stdin_and_explain_match() {
         &["lint", "--explain", "PLR0913", "--output-format", "json"],
         None,
     );
-    assert_eq!(actual.stdout, expected.stdout, "explain json");
+    assert_eq!(
+        actual.stdout,
+        tool_paths::forward(&expected.stdout),
+        "explain json"
+    );
 }
 
 #[test]

@@ -54,6 +54,14 @@ fn text(output: &Output) -> String {
     String::from_utf8_lossy(&output.stdout).into_owned()
 }
 
+fn slashed(text: &str, separator: &str) -> String {
+    if cfg!(windows) {
+        text.replace(separator, "/")
+    } else {
+        text.to_owned()
+    }
+}
+
 fn copy_tree(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).unwrap();
     for entry in std::fs::read_dir(from).unwrap() {
@@ -104,7 +112,7 @@ fn canonical(json: &str) -> BTreeMap<String, Value> {
 fn assert_same_json(tokei: &Path, args: &[&str], dir: &Path) {
     let mut json_args = vec!["-o", "json"];
     json_args.extend_from_slice(args);
-    let expected = canonical(&text(&run(tokei, &json_args, dir)));
+    let expected = canonical(&slashed(&text(&run(tokei, &json_args, dir)), r"\\"));
     let actual = canonical(&text(&rasp(&json_args, dir)));
     let mismatched: Vec<&String> = expected
         .keys()
@@ -118,7 +126,7 @@ fn assert_same_json(tokei: &Path, args: &[&str], dir: &Path) {
 }
 
 fn assert_same_text(tokei: &Path, args: &[&str], dir: &Path) {
-    let expected = text(&run(tokei, args, dir));
+    let expected = slashed(&text(&run(tokei, args, dir)), "\\");
     let actual = text(&rasp(args, dir));
     assert_eq!(actual, expected, "args {args:?}: table differs from tokei");
 }
@@ -244,11 +252,16 @@ fn sorted_lines(output: &Output) -> Vec<String> {
 fn streaming_matches_tokei() {
     let Some(tokei) = tokei() else { return };
     let dir = fixture_copy();
-    for mode in ["simple", "json"] {
+    for (mode, separator) in [("simple", "\\"), ("json", r"\\")] {
         let args = ["--streaming", mode, "edge"];
+        let mut expected: Vec<String> = sorted_lines(&run(&tokei, &args, dir.path()))
+            .iter()
+            .map(|line| slashed(line, separator))
+            .collect();
+        expected.sort();
         assert_eq!(
             sorted_lines(&rasp(&args, dir.path())),
-            sorted_lines(&run(&tokei, &args, dir.path())),
+            expected,
             "streaming {mode}"
         );
     }
