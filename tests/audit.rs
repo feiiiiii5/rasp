@@ -254,6 +254,32 @@ JSON
     }
 
     #[test]
+    fn page_and_form_factor_flags_override_the_configured_pages() {
+        let setup = setup("[audit.web]\ndir = \"dist\"\npages = [\"/\", \"/docs/\"]\nruns = 1\n");
+        let output = audit(
+            &setup,
+            &[
+                "--format",
+                "json",
+                "--page",
+                "/docs/",
+                "--form-factor",
+                "desktop",
+            ],
+            &[],
+        );
+        assert_eq!(output.status.code(), Some(0), "{}", text(&output.stderr));
+        let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+        let results = report["results"].as_array().unwrap();
+        assert_eq!(results.len(), 1, "{report}");
+        assert_eq!(results[0]["target"], "/docs/", "{report}");
+        assert_eq!(results[0]["form_factor"], "desktop", "{report}");
+        let log = std::fs::read_to_string(&setup.log).unwrap();
+        assert_eq!(log.lines().count(), 1, "{log}");
+        assert!(log.trim_end().ends_with("/docs/ desktop yes"), "{log}");
+    }
+
+    #[test]
     fn served_pages_run_per_form_factor_with_medians_and_reports() {
         let setup = setup(
             "[audit.web]\ndir = \"dist\"\npages = [\"/\", \"/docs/\"]\nruns = 3\n[audit.web.budgets]\nperformance = 0.9\nlcp = 2500\n[audit.web.budgets.resources]\nthird-party = { count = 1 }\n",

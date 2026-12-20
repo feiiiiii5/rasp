@@ -1215,3 +1215,106 @@ fn merge_restores_the_original_key_order() {
     ));
     assert_eq!(read(d, "merged.json"), original);
 }
+
+fn warning_only(dir: &Path) {
+    write(
+        dir,
+        "package.json",
+        r#"{"dependencies":{"next-intl":"4.0.0"}}"#,
+    );
+    write(dir, "messages/en.json", "{\"Home\":{\"title\":\"Hi\"}}\n");
+    write(
+        dir,
+        "messages/fr.json",
+        "{\"Home\":{\"title\":\"Salut\",\"stale\":\"Old\"}}\n",
+    );
+    write(
+        dir,
+        "src/p.tsx",
+        "import { useTranslations } from 'next-intl';\nexport function P() { const t = useTranslations('Home'); return t('title'); }\n",
+    );
+}
+
+#[test]
+fn check_deny_warnings_turns_a_warning_into_exit_one() {
+    let dir = project();
+    warning_only(dir.path());
+    let out = code(dir.path(), &["i18n", "check", "--format", "compact"], 0);
+    assert!(
+        out.contains("messages/fr.json:1:27: warning [i18n/extra-key] `Home.stale` is not in the source locale en"),
+        "{out}"
+    );
+    assert!(out.contains("0 errors, 1 warning"), "{out}");
+    let out = code(
+        dir.path(),
+        &["i18n", "check", "--format", "compact", "--deny-warnings"],
+        1,
+    );
+    assert!(out.contains("0 errors, 1 warning"), "{out}");
+}
+
+#[test]
+fn split_depth_names_namespaces_by_two_segments_and_merges_back() {
+    let dir = project();
+    let original = "{\"shop\":{\"cart\":{\"empty\":\"Empty\",\"total\":\"Total\"},\"home\":{\"title\":\"Home\"}},\"nav\":{\"home\":\"Home\"}}\n";
+    write(dir.path(), "messages/de.json", original);
+    let json = |path: &str| -> Value { serde_json::from_str(&read(dir.path(), path)).unwrap() };
+    let out = code(
+        dir.path(),
+        &[
+            "i18n",
+            "split",
+            "messages/de.json",
+            "--depth",
+            "2",
+            "--remove",
+        ],
+        0,
+    );
+    assert!(out.contains("messages/de/shop/cart.json  2 keys"), "{out}");
+    assert!(!dir.path().join("messages/de.json").exists(), "{out}");
+    assert_eq!(
+        json("messages/de/shop/cart.json"),
+        serde_json::json!({"empty": "Empty", "total": "Total"})
+    );
+    assert_eq!(
+        json("messages/de/shop/home.json"),
+        serde_json::json!({"title": "Home"})
+    );
+    assert_eq!(
+        json("messages/de/_root.json"),
+        serde_json::json!({"nav": {"home": "Home"}})
+    );
+    let out = code(dir.path(), &["i18n", "merge", "messages/de"], 0);
+    assert!(out.contains("merged into messages/de.json"), "{out}");
+    assert_eq!(
+        json("messages/de.json"),
+        serde_json::from_str::<Value>(original).unwrap()
+    );
+}
+
+#[test]
+fn translate_key_limits_the_prompt_to_matching_keys() {
+    let dir = project();
+    write(
+        dir.path(),
+        "package.json",
+        r#"{"dependencies":{"next-intl":"4.0.0"}}"#,
+    );
+    write(
+        dir.path(),
+        "messages/en.json",
+        "{\"Home\":{\"title\":\"Welcome\",\"body\":\"Hello\"},\"Nav\":{\"home\":\"Home\"}}\n",
+    );
+    write(dir.path(), "messages/fr.json", "{}\n");
+    let all = code(dir.path(), &["i18n", "translate", "--print-prompt"], 0);
+    assert!(all.contains("\"Nav.home\""), "{all}");
+    let some = code(
+        dir.path(),
+        &["i18n", "translate", "--print-prompt", "--key", "Home.*"],
+        0,
+    );
+    assert!(some.contains("\"Home.title\""), "{some}");
+    assert!(some.contains("\"Home.body\""), "{some}");
+    assert!(!some.contains("Nav.home"), "{some}");
+}
