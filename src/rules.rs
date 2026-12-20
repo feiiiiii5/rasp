@@ -225,19 +225,18 @@ pub(crate) struct Options {
     pub(crate) debug_allow_paths: Vec<String>,
 }
 
-fn int_option(config: &Config, rule: &str, key: &str) -> Option<i64> {
-    config
-        .setting(rule)
-        .and_then(RuleSetting::options)
-        .and_then(|options| options.get(key))
-        .and_then(toml::Value::as_integer)
-}
-
 impl Options {
     pub(crate) fn from_config(config: &Config) -> Self {
-        let comment_allow = config
-            .setting("no-comments")
-            .and_then(RuleSetting::options)
+        Self::from_tables(|rule| config.setting(rule).and_then(RuleSetting::options))
+    }
+
+    pub(crate) fn from_tables<'a>(tables: impl Fn(&str) -> Option<&'a toml::Table>) -> Self {
+        let int_option = |rule: &str, key: &str| {
+            tables(rule)
+                .and_then(|options| options.get(key))
+                .and_then(toml::Value::as_integer)
+        };
+        let comment_allow = tables("no-comments")
             .and_then(|options| options.get("allow"))
             .and_then(toml::Value::as_array)
             .map_or_default(|values| {
@@ -247,9 +246,7 @@ impl Options {
                     .filter_map(|p| Regex::new(p).ok())
                     .collect()
             });
-        let debug_allow_paths = config
-            .setting("debug-leftovers")
-            .and_then(RuleSetting::options)
+        let debug_allow_paths = tables("debug-leftovers")
             .and_then(|options| options.get("allow_paths"))
             .and_then(toml::Value::as_array)
             .map_or_default(|values| {
@@ -260,10 +257,10 @@ impl Options {
                     .collect()
             });
         Self {
-            max_lines: int_option(config, "max-lines", "max")
+            max_lines: int_option("max-lines", "max")
                 .and_then(|v| usize::try_from(v).ok())
                 .unwrap_or(800),
-            max_bytes: int_option(config, "max-file-size", "max_bytes")
+            max_bytes: int_option("max-file-size", "max_bytes")
                 .and_then(|v| u64::try_from(v).ok())
                 .unwrap_or(1 << 20),
             comment_allow,

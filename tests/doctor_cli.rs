@@ -106,7 +106,7 @@ fn a_plain_javascript_project_gets_only_the_strict_pack() {
     assert_eq!(debugger["severity"], "error");
     assert_eq!(debugger["path"], "src/cart.js");
     assert_eq!(debugger["line"], 2);
-    assert_eq!(debugger["pack"], "rasp/strict@1.0.0");
+    assert_eq!(debugger["pack"], "rasp/strict@1.1.0");
     assert_eq!(debugger["status"], "existing");
     let fingerprint = debugger["fingerprint"].as_str().unwrap();
     assert_eq!(fingerprint.len(), 16);
@@ -254,7 +254,7 @@ fn python_runs_through_ruff_with_report_only_codes_at_warn() {
     assert_eq!(engine(&report, "ruff")["ran"], true);
     let unused = finding(&report, "ruff/F401");
     assert_eq!(unused["severity"], "error");
-    assert_eq!(unused["pack"], "rasp/strict@1.0.0");
+    assert_eq!(unused["pack"], "rasp/strict@1.1.0");
     assert_eq!(finding(&report, "ruff/BLE001")["severity"], "warn");
 }
 
@@ -493,4 +493,137 @@ fn a_swiftlint_that_is_installed_but_fails_exits_2() {
     assert_eq!(engine(&report, "swiftlint")["status"], "failed");
     assert_eq!(report["partial"], false);
     assert!(String::from_utf8_lossy(&out.stderr).contains("swiftlint failed"));
+}
+
+fn lines(count: usize, line: &str) -> String {
+    format!("{line}\n").repeat(count)
+}
+
+fn native_rules(report: &Value, rule: &str) -> Vec<String> {
+    rules(report)
+        .into_iter()
+        .filter(|found| found.ends_with(&format!(":{rule}")))
+        .collect()
+}
+
+#[test]
+fn max_lines_follows_the_strict_overrides_per_file_type() {
+    let ts = lines(900, "export const a = 1;");
+    let rust = lines(600, "pub const A: u8 = 1;");
+    let small_rust = lines(400, "pub const A: u8 = 1;");
+    let markdown = lines(900, "Some notes.");
+    let (_dir, root) = project(&[
+        ("src/big.ts", &ts),
+        ("src/lib.rs", &rust),
+        ("src/small.rs", &small_rust),
+        ("README.md", &markdown),
+    ]);
+    let report = report(&root, &[]);
+    assert_eq!(
+        native_rules(&report, "max-lines"),
+        ["src/big.ts:max-lines", "src/lib.rs:max-lines"]
+    );
+    let big = report["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|f| f["rule"] == "max-lines" && f["path"] == "src/big.ts")
+        .unwrap();
+    assert_eq!(big["severity"], "warn");
+    let rust = report["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|f| f["rule"] == "max-lines" && f["path"] == "src/lib.rs")
+        .unwrap();
+    assert_eq!(rust["severity"], "error");
+    assert_eq!(rust["category"], "maintainability");
+}
+
+#[test]
+fn debug_leftovers_are_allowed_in_scripts_and_tests() {
+    let rust = "pub fn run() -> u8 {\n    dbg!(1)\n}\n";
+    let (_dir, root) = project(&[
+        ("src/lib.rs", rust),
+        ("scripts/seed.rs", rust),
+        ("tests/it.rs", rust),
+    ]);
+    let report = report(&root, &[]);
+    assert_eq!(
+        native_rules(&report, "debug-leftovers"),
+        ["src/lib.rs:debug-leftovers"]
+    );
+}
+
+#[test]
+fn a_leftover_that_oxlint_or_ruff_flags_is_reported_once() {
+    let (_dir, root) = project(&[
+        ("src/app.js", "export function f() {\n  debugger;\n}\n"),
+        ("src/app.py", "def run():\n    breakpoint()\n"),
+    ]);
+    let report = report(&root, &[]);
+    let found = rules(&report);
+    assert!(
+        found.contains(&"src/app.js:eslint/no-debugger".to_owned()),
+        "{found:?}"
+    );
+    assert!(
+        found.contains(&"src/app.py:ruff/T100".to_owned()),
+        "{found:?}"
+    );
+    assert_eq!(
+        native_rules(&report, "debug-leftovers"),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn rasp_toml_wins_over_a_pack_override() {
+    let rust = lines(600, "pub const A: u8 = 1;");
+    let (_dir, root) = project(&[("src/lib.rs", &rust)]);
+    std::fs::write(
+        root.join("rasp.toml"),
+        "[doctor.rules]\nmax-lines = \"off\"\n",
+    )
+    .unwrap();
+    let report = report(&root, &[]);
+    assert_eq!(native_rules(&report, "max-lines"), Vec::<String>::new());
+}
+
+#[test]
+fn ignore_patterns_from_every_pack_keep_files_out_of_every_engine() {
+    let pack = r#"{
+  "schemaVersion": 1,
+  "name": "acme/team",
+  "version": "1.0.0",
+  "minRasp": "0.1.0",
+  "extends": ["rasp/strict@^1"],
+  "ignorePatterns": ["legacy/**"]
+}
+"#;
+    let debugger = "export function f() {\n  debugger;\n}\n";
+    let (_dir, root) = project(&[
+        ("packs/team.json", pack),
+        ("src/live.js", debugger),
+        ("legacy/old.js", debugger),
+        ("src/api.gen.ts", debugger),
+        ("legacy/seed.py", "import os\n"),
+    ]);
+    let report = report(&root, &["--pack", "./packs/team.json"]);
+    let found = rules(&report);
+    assert!(
+        found.contains(&"src/live.js:eslint/no-debugger".to_owned()),
+        "{found:?}"
+    );
+    assert!(
+        !found
+            .iter()
+            .any(|f| f.starts_with("legacy/") || f.starts_with("src/api.gen.ts")),
+        "{found:?}"
+    );
+    assert_eq!(
+        engine(&report, "ruff")["ran"],
+        false,
+        "the only Python file is ignored"
+    );
 }

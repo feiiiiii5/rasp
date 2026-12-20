@@ -1,0 +1,610 @@
+{
+  "$schema": "https://rasp.pulkit.page/schemas/doctor-pack-v1.json",
+  "schemaVersion": 1,
+  "name": "rasp/strict",
+  "version": "1.1.0",
+  "minRasp": "0.1.5",
+  "description": "The strict base for every project: rasp's native checks with file size budgets and oxlint's correctness, TypeScript, unicorn, import, promise and vitest rules, plus ruff for Python.",
+  "oxlint": {
+    "plugins": [
+      "eslint",
+      "typescript",
+      "unicorn",
+      "oxc",
+      "import",
+      "promise",
+      "vitest"
+    ],
+    "categories": {
+      "correctness": "error",
+      "suspicious": "off",
+      "pedantic": "off",
+      "perf": "off",
+      "style": "off",
+      "restriction": "off",
+      "nursery": "off"
+    },
+    "rules": {
+      "eslint/no-unused-vars": "error",
+      "eslint/no-unused-expressions": "error",
+      "typescript/no-explicit-any": "error",
+      "typescript/no-non-null-assertion": "error",
+      "typescript/ban-ts-comment": "error",
+      "typescript/consistent-type-imports": "error",
+      "typescript/array-type": "error",
+      "typescript/no-inferrable-types": "error",
+      "unicorn/prefer-node-protocol": "error",
+      "unicorn/prefer-number-properties": "error",
+      "eslint/prefer-const": "error",
+      "eslint/no-var": "error",
+      "eslint/eqeqeq": ["error", "smart"],
+      "eslint/yoda": "error",
+      "eslint/no-debugger": "error",
+      "unicorn/no-array-for-each": "error",
+      "eslint/no-nested-ternary": "error",
+      "eslint/no-negated-condition": "error",
+      "unicorn/no-lonely-if": "error",
+      "eslint/no-param-reassign": "error",
+      "eslint/default-param-last": "error",
+      "eslint/no-else-return": "error",
+      "eslint/no-throw-literal": "error",
+      "unicorn/throw-new-error": "error",
+      "eslint/preserve-caught-error": "error",
+      "eslint/no-empty": "error",
+      "promise/catch-or-return": "error",
+      "promise/param-names": "error",
+      "oxc/no-accumulating-spread": "error",
+      "import/no-cycle": "error",
+      "eslint/no-duplicate-imports": "error",
+      "import/no-default-export": "error",
+      "eslint/prefer-template": "error",
+      "unicorn/no-useless-spread": "error",
+      "unicorn/no-new-array": "error",
+      "eslint/no-console": [
+        "error",
+        {
+          "allow": ["warn", "error"]
+        }
+      ],
+      "vitest/no-focused-tests": "error",
+      "vitest/no-disabled-tests": "error",
+      "eslint/require-await": "warn",
+      "unicorn/no-array-sort": "warn",
+      "unicorn/no-array-reverse": "warn",
+      "eslint/no-shadow": "warn",
+      "eslint/complexity": [
+        "warn",
+        {
+          "max": 20
+        }
+      ],
+      "eslint/max-depth": [
+        "warn",
+        {
+          "max": 4
+        }
+      ],
+      "promise/prefer-await-to-then": "warn",
+      "promise/always-return": "warn",
+      "typescript/consistent-type-definitions": ["warn", "interface"],
+      "eslint/no-implicit-coercion": "warn",
+      "unicorn/prefer-string-replace-all": "warn",
+      "unicorn/prefer-at": "warn",
+      "oxc/no-map-spread": "warn",
+      "eslint/no-magic-numbers": "off",
+      "eslint/one-var": "off",
+      "eslint/sort-keys": "off",
+      "eslint/id-length": "off",
+      "eslint/curly": "off",
+      "eslint/no-ternary": "off",
+      "eslint/func-style": "off",
+      "import/no-named-export": "off",
+      "typescript/explicit-function-return-type": "off",
+      "unicorn/no-null": "off",
+      "import/group-exports": "off",
+      "oxc/no-optional-chaining": "off",
+      "oxc/no-async-await": "off",
+      "eslint/sort-imports": "off",
+      "oxc/no-rest-spread-properties": "off",
+      "import/exports-last": "off",
+      "eslint/max-statements": "off",
+      "import/no-relative-parent-imports": "off",
+      "eslint/max-lines-per-function": "off",
+      "eslint/no-undefined": "off",
+      "typescript/explicit-module-boundary-types": "off",
+      "import/consistent-type-specifier-style": "off",
+      "eslint/require-unicode-regexp": "off",
+      "eslint/no-plusplus": "off",
+      "unicorn/numeric-separators-style": "off",
+      "eslint/no-await-in-loop": "off",
+      "unicorn/max-nested-calls": "off",
+      "import/prefer-default-export": "off",
+      "typescript/explicit-member-accessibility": "off",
+      "eslint/prefer-destructuring": "off",
+      "eslint/max-params": "off",
+      "import/no-nodejs-modules": "off",
+      "eslint/no-continue": "off",
+      "eslint/no-use-before-define": "off",
+      "unicorn/no-await-expression-member": "off",
+      "unicorn/consistent-function-scoping": "off",
+      "eslint/capitalized-comments": "off",
+      "eslint/new-cap": "off",
+      "eslint/no-underscore-dangle": "off",
+      "unicorn/no-useless-undefined": "off",
+      "unicorn/prefer-global-this": "off",
+      "unicorn/filename-case": "off",
+      "eslint/no-bitwise": "off",
+      "eslint/no-empty-function": "off",
+      "unicorn/explicit-length-check": "off",
+      "unicorn/no-array-callback-reference": "off",
+      "promise/avoid-new": "off",
+      "eslint/no-void": "off",
+      "eslint/no-inline-comments": "off"
+    },
+    "overrides": [
+      {
+        "files": [
+          "**/*.test.*",
+          "**/*.spec.*",
+          "**/tests/**",
+          "**/test/**",
+          "**/__tests__/**",
+          "**/e2e/**",
+          "**/scripts/**",
+          "**/bin/**",
+          "**/cli/**"
+        ],
+        "rules": {
+          "typescript/no-explicit-any": "warn",
+          "typescript/no-non-null-assertion": "off",
+          "eslint/no-console": "off",
+          "import/no-default-export": "off"
+        }
+      },
+      {
+        "files": [
+          "**/*.config.ts",
+          "**/*.config.js",
+          "**/*.config.mjs",
+          "**/*.config.cjs",
+          "**/*.config.mts",
+          "**/*.stories.tsx",
+          "**/*.stories.ts",
+          "**/remotion/**/Root.tsx",
+          "**/remotion/**/index.ts"
+        ],
+        "rules": {
+          "import/no-default-export": "off"
+        }
+      }
+    ]
+  },
+  "ruff": {
+    "select": ["ALL"],
+    "ignore": [
+      "D",
+      "CPY001",
+      "COM812",
+      "ISC001",
+      "E501",
+      "Q000",
+      "W191",
+      "ANN001",
+      "ANN002",
+      "ANN003",
+      "ANN201",
+      "ANN202",
+      "ANN204",
+      "ANN205",
+      "ANN206",
+      "T201",
+      "S603",
+      "S607",
+      "INP001",
+      "PT009",
+      "PT027",
+      "TRY003",
+      "EM101",
+      "EM102",
+      "PLR2004",
+      "PLR0913",
+      "PLR0917",
+      "FBT001",
+      "FBT002",
+      "FBT003",
+      "TC001",
+      "TC002",
+      "TC003",
+      "TC006",
+      "PLC0415",
+      "EXE001",
+      "N999",
+      "RET504",
+      "SIM108",
+      "PT018",
+      "ARG005",
+      "FA",
+      "N815",
+      "TRY301"
+    ],
+    "levels": {
+      "ANN401": "warn",
+      "ARG001": "warn",
+      "ARG002": "warn",
+      "B008": "warn",
+      "BLE001": "warn",
+      "C901": "warn",
+      "G004": "warn",
+      "PERF401": "warn",
+      "PLR0911": "warn",
+      "PLR0912": "warn",
+      "PLR0915": "warn",
+      "PLW0603": "warn",
+      "PLW1510": "warn",
+      "PTH123": "warn",
+      "RUF012": "warn",
+      "S311": "warn",
+      "SLF001": "warn",
+      "TRY300": "warn",
+      "TRY400": "warn"
+    },
+    "settings": {
+      "line-length": 100,
+      "lint": {
+        "per-file-ignores": {
+          "**/tests/**": [
+            "S101",
+            "PLR2004",
+            "SLF001",
+            "ARG001",
+            "ARG002",
+            "ANN",
+            "PT011",
+            "S105",
+            "S106",
+            "S108",
+            "FBT"
+          ],
+          "**/test_*.py": [
+            "S101",
+            "PLR2004",
+            "SLF001",
+            "ARG001",
+            "ARG002",
+            "ANN",
+            "PT011",
+            "S105",
+            "S106",
+            "S108",
+            "FBT"
+          ],
+          "**/conftest.py": [
+            "S101",
+            "PLR2004",
+            "SLF001",
+            "ARG001",
+            "ARG002",
+            "ANN",
+            "PT011",
+            "S105",
+            "S106",
+            "S108",
+            "FBT"
+          ]
+        }
+      }
+    }
+  },
+  "native": {
+    "secrets": "error",
+    "invisible-unicode": "error",
+    "conflict-markers": "error",
+    "trailing-whitespace": "error",
+    "final-newline": "error",
+    "no-crlf": "error",
+    "todo-comments": "error",
+    "json-syntax": "error",
+    "toml-syntax": "error",
+    "lockfile-conflict": "error",
+    "max-file-size": "warn",
+    "no-smart-quotes": "warn",
+    "debug-leftovers": "error",
+    "max-lines": {
+      "level": "warn",
+      "max": 800
+    }
+  },
+  "overrides": [
+    {
+      "files": ["**/*.rs"],
+      "rules": {
+        "max-lines": {
+          "level": "error",
+          "max": 500
+        }
+      }
+    },
+    {
+      "files": [
+        "**/*.md",
+        "**/*.mdx",
+        "**/*.json",
+        "**/*.jsonl",
+        "**/*.txt",
+        "**/*.csv"
+      ],
+      "rules": {
+        "max-lines": "off"
+      }
+    },
+    {
+      "files": [
+        "**/scripts/**",
+        "**/bin/**",
+        "**/cli/**",
+        "**/*.test.*",
+        "**/*.spec.*",
+        "**/test/**",
+        "**/tests/**",
+        "**/__tests__/**",
+        "**/test_*.py",
+        "**/*_test.py"
+      ],
+      "rules": {
+        "debug-leftovers": "off"
+      }
+    },
+    {
+      "files": [
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.mjs",
+        "**/*.cjs",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mts",
+        "**/*.cts",
+        "**/*.vue",
+        "**/*.svelte",
+        "**/*.astro",
+        "**/*.py",
+        "**/*.pyi"
+      ],
+      "rules": {
+        "debug-leftovers": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/build/**",
+    "**/.next/**",
+    "**/out/**",
+    "**/coverage/**",
+    "**/vendor/**",
+    "**/*.min.js",
+    "**/*.generated.*",
+    "**/*.gen.ts",
+    "**/_generated/**",
+    "**/generated/**"
+  ],
+  "meta": {
+    "conflict-markers": {
+      "category": "correctness"
+    },
+    "debug-leftovers": {
+      "category": "maintainability"
+    },
+    "eslint/complexity": {
+      "category": "maintainability"
+    },
+    "eslint/default-param-last": {
+      "category": "maintainability"
+    },
+    "eslint/eqeqeq": {
+      "category": "correctness"
+    },
+    "eslint/max-depth": {
+      "category": "maintainability"
+    },
+    "eslint/no-console": {
+      "category": "maintainability"
+    },
+    "eslint/no-debugger": {
+      "category": "correctness"
+    },
+    "eslint/no-duplicate-imports": {
+      "category": "maintainability"
+    },
+    "eslint/no-else-return": {
+      "category": "maintainability"
+    },
+    "eslint/no-empty": {
+      "category": "correctness"
+    },
+    "eslint/no-implicit-coercion": {
+      "category": "correctness"
+    },
+    "eslint/no-negated-condition": {
+      "category": "maintainability"
+    },
+    "eslint/no-nested-ternary": {
+      "category": "maintainability"
+    },
+    "eslint/no-param-reassign": {
+      "category": "correctness"
+    },
+    "eslint/no-shadow": {
+      "category": "correctness"
+    },
+    "eslint/no-throw-literal": {
+      "category": "correctness"
+    },
+    "eslint/no-unused-expressions": {
+      "category": "correctness"
+    },
+    "eslint/no-unused-vars": {
+      "category": "dead-code"
+    },
+    "eslint/no-var": {
+      "category": "maintainability"
+    },
+    "eslint/prefer-const": {
+      "category": "maintainability"
+    },
+    "eslint/prefer-template": {
+      "category": "maintainability"
+    },
+    "eslint/preserve-caught-error": {
+      "category": "correctness"
+    },
+    "eslint/require-await": {
+      "category": "correctness"
+    },
+    "eslint/yoda": {
+      "category": "maintainability"
+    },
+    "final-newline": {
+      "category": "maintainability"
+    },
+    "import/no-cycle": {
+      "category": "architecture"
+    },
+    "import/no-default-export": {
+      "category": "architecture"
+    },
+    "invisible-unicode": {
+      "category": "security"
+    },
+    "json-syntax": {
+      "category": "correctness"
+    },
+    "lockfile-conflict": {
+      "category": "correctness"
+    },
+    "max-file-size": {
+      "category": "maintainability"
+    },
+    "max-lines": {
+      "category": "maintainability"
+    },
+    "no-crlf": {
+      "category": "maintainability"
+    },
+    "no-smart-quotes": {
+      "category": "maintainability"
+    },
+    "oxc/no-accumulating-spread": {
+      "category": "performance"
+    },
+    "oxc/no-map-spread": {
+      "category": "performance"
+    },
+    "promise/always-return": {
+      "category": "correctness"
+    },
+    "promise/catch-or-return": {
+      "category": "correctness"
+    },
+    "promise/param-names": {
+      "category": "correctness"
+    },
+    "promise/prefer-await-to-then": {
+      "category": "maintainability"
+    },
+    "secrets": {
+      "category": "security"
+    },
+    "todo-comments": {
+      "category": "maintainability"
+    },
+    "toml-syntax": {
+      "category": "correctness"
+    },
+    "trailing-whitespace": {
+      "category": "maintainability"
+    },
+    "typescript/array-type": {
+      "category": "maintainability"
+    },
+    "typescript/ban-ts-comment": {
+      "category": "maintainability"
+    },
+    "typescript/consistent-type-definitions": {
+      "category": "maintainability"
+    },
+    "typescript/consistent-type-imports": {
+      "category": "maintainability"
+    },
+    "typescript/no-explicit-any": {
+      "category": "correctness"
+    },
+    "typescript/no-inferrable-types": {
+      "category": "maintainability"
+    },
+    "typescript/no-non-null-assertion": {
+      "category": "correctness"
+    },
+    "unicorn/no-array-for-each": {
+      "category": "maintainability"
+    },
+    "unicorn/no-array-reverse": {
+      "category": "correctness"
+    },
+    "unicorn/no-array-sort": {
+      "category": "correctness"
+    },
+    "unicorn/no-lonely-if": {
+      "category": "maintainability"
+    },
+    "unicorn/no-new-array": {
+      "category": "correctness"
+    },
+    "unicorn/no-useless-spread": {
+      "category": "performance"
+    },
+    "unicorn/prefer-at": {
+      "category": "performance"
+    },
+    "unicorn/prefer-node-protocol": {
+      "category": "maintainability"
+    },
+    "unicorn/prefer-number-properties": {
+      "category": "correctness"
+    },
+    "unicorn/prefer-string-replace-all": {
+      "category": "maintainability"
+    },
+    "unicorn/throw-new-error": {
+      "category": "correctness"
+    },
+    "vitest/no-disabled-tests": {
+      "category": "maintainability"
+    },
+    "vitest/no-focused-tests": {
+      "category": "correctness"
+    }
+  },
+  "score": {
+    "version": 1,
+    "weights": {
+      "security": 3,
+      "correctness": 2,
+      "state-effects": 2,
+      "accessibility": 1.5,
+      "performance": 1.5,
+      "architecture": 1,
+      "maintainability": 1,
+      "dead-code": 0.5
+    },
+    "severity": {
+      "error": 3,
+      "warn": 1
+    },
+    "k": 40,
+    "caps": {
+      "security": 59,
+      "correctness": 89
+    }
+  }
+}

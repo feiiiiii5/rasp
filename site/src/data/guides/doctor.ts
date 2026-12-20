@@ -16,9 +16,13 @@ const teamPack = `{
   "schemaVersion": 1,
   "name": "acme/team",
   "version": "1.0.0",
-  "minRasp": "0.1.0",
+  "minRasp": "0.1.5",
   "extends": ["rasp/strict@^1"],
   "oxlint": { "rules": { "eslint/no-console": "error" } },
+  "overrides": [
+    { "files": ["legacy/**"], "rules": { "max-lines": "off" } }
+  ],
+  "ignorePatterns": ["**/fixtures/**"],
   "custom": [
     {
       "id": "acme/no-legacy-api",
@@ -75,7 +79,7 @@ const guide: CommandGuide = {
         { h3: "Engines" },
         "Each engine runs only when the project has files for it: oxlint for JavaScript and TypeScript, ruff for Python and the managed SwiftLint for Swift. The native rules always run. The footer of the report names the engines that ran and why the others were skipped.",
         "When a tool has no build for your platform, such as SwiftLint on Windows on Arm, doctor skips it and marks the score as partial: a line under the score in the pretty and markdown output, and `partial: true` with the engine's status `unavailable` in JSON. The exit code still comes from the findings that were checked.",
-        "Doctor uses the packs, not the project's own `.oxlintrc.json`, `ruff.toml` or `.swiftlint.yml`, so two projects with the same packs are scored the same way. `.gitignore`, [`.raspignore`](/docs/raspignore/) and `files.exclude` still apply, and build output, `vendor`, `coverage` and `generated` folders and minified files are always left out.",
+        "Doctor uses the packs, not the project's own `.oxlintrc.json`, `ruff.toml` or `.swiftlint.yml`, so two projects with the same packs are scored the same way. `.gitignore`, [`.raspignore`](/docs/raspignore/) and `files.exclude` still apply, and so do the packs' `ignorePatterns`: `rasp/strict` leaves out build output, `vendor`, `coverage` and `generated` folders, generated files and minified files.",
       ],
     },
     {
@@ -135,6 +139,7 @@ const guide: CommandGuide = {
         "A pack in the repository can extend an official one, change levels and add custom regex rules. It must match the [pack schema](/schemas/doctor-pack-v1.json):",
         { code: teamPack, lang: "json", title: "packs/team.json" },
         "Packs are applied in order: what a pack extends first, then the pack, then the next one, and `[doctor.rules]` last. A later setting for the same rule wins.",
+        "`overrides` sets levels and options of native rules for the files that match its globs, like `[[overrides]]` in `rasp.toml`. `rasp/strict` uses it for its file budgets: `max-lines` warns at 800 lines, is an error at 500 in Rust files and is off for Markdown, JSON and text, and `debug-leftovers` is off in scripts and tests and in JavaScript, TypeScript and Python files, where oxlint and ruff already flag debug leftovers. `ignorePatterns` lists files no engine checks; the lists of every pack are combined.",
         {
           callout:
             "Packs are data only. The schema has no field for commands, scripts or downloads, and rasp refuses any pack that does not match it.",

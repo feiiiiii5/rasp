@@ -1,7 +1,7 @@
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
@@ -179,10 +179,23 @@ struct CustomCompiled {
     replace: Option<String>,
 }
 
+fn option_tables(rules: &BTreeMap<String, RuleSetting>) -> BTreeMap<String, toml::Table> {
+    rules
+        .iter()
+        .filter_map(|(rule, setting)| {
+            setting
+                .options()
+                .filter(|options| !options.is_empty())
+                .map(|options| (rule.clone(), options.clone()))
+        })
+        .collect()
+}
+
 #[derive(Debug)]
 struct OverrideCompiled {
     files: GlobSet,
     rules: BTreeMap<String, Severity>,
+    options: BTreeMap<String, toml::Table>,
 }
 
 #[derive(Debug)]
@@ -192,7 +205,9 @@ pub(crate) struct Plan {
     rule_filter: Vec<String>,
     overrides: Vec<OverrideCompiled>,
     custom: Vec<CustomCompiled>,
-    options: Options,
+    options: Arc<Options>,
+    base_options: BTreeMap<String, toml::Table>,
+    file_options: Mutex<HashMap<Vec<usize>, Arc<Options>>>,
 }
 
 impl Plan {
@@ -224,6 +239,7 @@ impl Plan {
                         .iter()
                         .filter_map(|(k, v)| v.level().map(|l| (k.clone(), l)))
                         .collect(),
+                    options: option_tables(&o.rules),
                 })
             })
             .collect::<Result<Vec<_>>>()?;
@@ -261,8 +277,42 @@ impl Plan {
             rule_filter: rule_filter.to_vec(),
             overrides,
             custom,
-            options: Options::from_config(config),
+            options: Arc::new(Options::from_config(config)),
+            base_options: option_tables(&config.rules),
+            file_options: Mutex::new(HashMap::new()),
         })
+    }
+
+    pub(crate) fn options_for(&self, path: &str) -> Arc<Options> {
+        let matched: Vec<usize> = self
+            .overrides
+            .iter()
+            .enumerate()
+            .filter(|(_, o)| !o.options.is_empty() && o.files.is_match(path))
+            .map(|(index, _)| index)
+            .collect();
+        if matched.is_empty() {
+            return Arc::clone(&self.options);
+        }
+        let mut cache = self
+            .file_options
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        Arc::clone(cache.entry(matched).or_insert_with_key(|matched| {
+            let mut tables = self.base_options.clone();
+            for o in matched
+                .iter()
+                .filter_map(|index| self.overrides.get(*index))
+            {
+                for (rule, options) in &o.options {
+                    tables
+                        .entry(rule.clone())
+                        .or_default()
+                        .extend(options.iter().map(|(k, v)| (k.clone(), v.clone())));
+                }
+            }
+            Arc::new(Options::from_tables(|rule| tables.get(rule)))
+        }))
     }
 
     fn level(&self, rule: &str, path: &str) -> Severity {
@@ -309,10 +359,6 @@ impl Plan {
             }
         }
         level
-    }
-
-    pub(crate) const fn options(&self) -> &Options {
-        &self.options
     }
 }
 
@@ -553,7 +599,7 @@ fn cached_check(
     if skip_by_name(rel) {
         return None;
     }
-    if std::fs::metadata(path).is_ok_and(|meta| meta.len() > plan.options().max_bytes) {
+    if std::fs::metadata(path).is_ok_and(|meta| meta.len() > plan.options_for(rel).max_bytes) {
         return check_file(path, rel, plan, fix, None);
     }
     let diagnostics = results.get_or_compute(path, rel, |bytes| {
@@ -584,7 +630,8 @@ fn check_file(
     let metadata = std::fs::metadata(path).ok()?;
     let mut diagnostics = Vec::new();
     let size_level = plan.level("max-file-size", rel);
-    if metadata.len() > plan.options().max_bytes {
+    let max_bytes = plan.options_for(rel).max_bytes;
+    if metadata.len() > max_bytes {
         if size_level != Severity::Off {
             diagnostics.push(Diagnostic {
                 rule: "max-file-size".to_owned(),
@@ -594,11 +641,7 @@ fn check_file(
                 column: 1,
                 end_line: 1,
                 end_column: 1,
-                message: format!(
-                    "{} bytes, budget is {}",
-                    metadata.len(),
-                    plan.options().max_bytes
-                ),
+                message: format!("{} bytes, budget is {}", metadata.len(), max_bytes),
                 source: None,
                 fixable: false,
             });
@@ -685,7 +728,7 @@ fn analyze(rel: &str, text: &str, lang: Lang, plan: &Plan) -> Vec<(String, Sever
         check(&mut findings);
         out.extend(findings.into_iter().map(|f| (id.to_owned(), level, f)));
     };
-    let options = plan.options();
+    let options = &*plan.options_for(rel);
     run("no-em-dash", &|o| rules::no_em_dash(&ctx, o));
     run("no-comments", &|o| rules::no_comments(&ctx, options, o));
     run("secrets", &|o| rules::secrets(&ctx, o));

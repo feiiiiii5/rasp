@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{Map, Value, json};
 
-use super::pack::{Category, Custom, Loaded, Meta, Ruff, Score};
+use super::pack::{Category, Custom, Loaded, Meta, NativeOverride, Ruff, Score};
 use crate::diagnostic::Severity;
 
 #[derive(Debug, Clone)]
@@ -62,6 +62,8 @@ pub(crate) struct Effective {
     pub(crate) not_applied: Vec<Applied>,
     pub(crate) oxlint: Option<Map<String, Value>>,
     pub(crate) native: BTreeMap<String, Value>,
+    pub(crate) native_overrides: Vec<NativeOverride>,
+    pub(crate) ignore_patterns: Vec<String>,
     pub(crate) custom: Vec<Custom>,
     pub(crate) ruff: Option<Ruff>,
     pub(crate) swiftlint: Option<Map<String, Value>>,
@@ -248,6 +250,14 @@ pub(crate) fn merge(
                 &mut effective.origin,
             );
         }
+        for pattern in &pack.ignore_patterns {
+            if !effective.ignore_patterns.contains(pattern) {
+                effective.ignore_patterns.push(pattern.clone());
+            }
+        }
+        effective
+            .native_overrides
+            .extend(pack.overrides.iter().cloned());
         for (rule, setting) in &pack.native {
             drop(effective.origin.insert(rule.clone(), name.clone()));
             drop(effective.native.insert(rule.clone(), setting.clone()));
@@ -280,6 +290,7 @@ pub(crate) fn merge(
 }
 
 fn overlay(effective: &mut Effective, user: &BTreeMap<String, Value>) {
+    let mut last = BTreeMap::new();
     for (rule, setting) in user {
         if !is_on(setting) {
             effective.turned_off.push(rule.clone());
@@ -333,7 +344,14 @@ fn overlay(effective: &mut Effective, user: &BTreeMap<String, Value>) {
             drop(oxlint.insert("rules".to_owned(), Value::Object(rules)));
         } else {
             drop(effective.native.insert(rule.clone(), setting.clone()));
+            drop(last.insert(rule.clone(), setting.clone()));
         }
+    }
+    if !last.is_empty() {
+        effective.native_overrides.push(NativeOverride {
+            files: vec!["**".to_owned()],
+            rules: last,
+        });
     }
 }
 
@@ -430,6 +448,19 @@ mod tests {
         assert_eq!(merged.native["secrets"], json!("warn"));
         assert_eq!(merged.turned_off, ["eslint/no-debugger"]);
         assert_eq!(merged.origin["secrets"], "rasp.toml");
+    }
+
+    #[test]
+    fn native_rules_in_rasp_toml_become_the_last_override() {
+        let merged = effective(&["rasp/strict@^1"], &[("max-lines", json!("off"))]);
+        let last = merged.native_overrides.last().unwrap();
+        assert_eq!(last.files, ["**"]);
+        assert_eq!(last.rules["max-lines"], json!("off"));
+        assert!(
+            merged.native_overrides.len() > 1,
+            "the pack's own overrides come first"
+        );
+        assert!(merged.ignore_patterns.contains(&"**/*.min.js".to_owned()));
     }
 
     #[test]

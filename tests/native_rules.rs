@@ -308,3 +308,26 @@ fn schema_validate_deny_warnings_fails_on_a_file_without_a_schema() {
     );
     assert_eq!(denied.code, Some(1), "{}", denied.both());
 }
+
+#[test]
+fn override_options_apply_to_the_files_they_match() {
+    let rust = "pub const A: u8 = 1;\n".repeat(600);
+    let script = "export const a = 1;\n".repeat(600);
+    let dir = project(&[
+        (
+            "rasp.toml",
+            "[rules]\nmax-lines = { level = \"warn\", max = 800 }\n\n[[overrides]]\nfiles = [\"**/*.rs\"]\nrules = { max-lines = { level = \"error\", max = 500 } }\n",
+        ),
+        ("src/lib.rs", &rust),
+        ("src/app.ts", &script),
+    ]);
+    let run = rasp(dir.path(), &["check", "--format", "compact"]);
+    assert_eq!(run.code, Some(1), "{}", run.both());
+    assert!(
+        run.stdout
+            .contains("src/lib.rs:1:1: error [max-lines] 600 lines, budget is 500"),
+        "{}",
+        run.both()
+    );
+    assert!(!run.stdout.contains("src/app.ts"), "{}", run.both());
+}

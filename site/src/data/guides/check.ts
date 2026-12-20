@@ -131,7 +131,7 @@ const guide: CommandGuide = {
             ],
             [
               "`[[overrides]]`",
-              "Rule levels for files matching `files` globs. Later entries win.",
+              'Rule levels and options for files matching `files` globs, such as `max-lines = { level = "error", max = 500 }`. Later entries win.',
             ],
             [
               "`[[custom]]`",

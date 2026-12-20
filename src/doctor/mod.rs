@@ -295,8 +295,9 @@ pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
         })
         .collect();
     let effective = merge::merge(&packs, |loaded| pack::applies(loaded, &project), &user);
-    let files = engines::Files::collect(&root, &paths)?;
-    let collected = engines::run(&root, &paths, &files, &effective, &project_config);
+    let files =
+        engines::Files::collect(&root, &paths, engines::ignored(&effective, &project_config))?;
+    let collected = engines::run(&root, &paths, &files, &effective);
     let all = findings(&root, collected.diagnostics, &effective);
     let size = kloc(&files.all);
     let counted: Vec<score::Counted<'_>> = all

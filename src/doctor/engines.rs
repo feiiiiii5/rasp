@@ -9,16 +9,15 @@ use super::merge::Effective;
 use crate::config::Config;
 use crate::diagnostic::{Diagnostic, Severity};
 
-pub(crate) const IGNORED: &[&str] = &[
-    "**/dist/**",
-    "**/build/**",
-    "**/.next/**",
-    "**/out/**",
-    "**/coverage/**",
-    "**/vendor/**",
-    "**/generated/**",
-    "**/*.min.js",
-];
+pub(crate) fn ignored(effective: &Effective, project: &Config) -> Vec<String> {
+    let mut ignored = effective.ignore_patterns.clone();
+    for pattern in &project.files.exclude {
+        if !ignored.contains(pattern) {
+            ignored.push(pattern.clone());
+        }
+    }
+    ignored
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -86,13 +85,16 @@ pub(crate) struct Files {
     python: Vec<PathBuf>,
     swift: Vec<PathBuf>,
     scripts: usize,
+    ignored: Vec<String>,
 }
 
 impl Files {
-    pub(crate) fn collect(root: &Path, paths: &[PathBuf]) -> Result<Self> {
-        let ignored =
-            crate::config::globset(&IGNORED.iter().map(|g| (*g).to_owned()).collect::<Vec<_>>())?;
-        let mut files = Self::default();
+    pub(crate) fn collect(root: &Path, paths: &[PathBuf], patterns: Vec<String>) -> Result<Self> {
+        let ignored = crate::config::globset(&patterns)?;
+        let mut files = Self {
+            ignored: patterns,
+            ..Self::default()
+        };
         let mut all: Vec<PathBuf> = crate::engine::walk(paths, false)
             .into_iter()
             .filter(|entry| !entry.is_dir)
@@ -141,20 +143,21 @@ pub(crate) fn run(
     paths: &[PathBuf],
     files: &Files,
     effective: &Effective,
-    project: &Config,
 ) -> Collected {
     let mut collected = Collected::default();
     collected.record(
         "rasp",
         Some(env!("CARGO_PKG_VERSION").to_owned()),
-        native(root, paths, effective, project),
+        native(root, paths, effective, files),
     );
     match &effective.oxlint {
         Some(_) if files.scripts == 0 => collected.engines.push(EngineRun::skipped(
             "oxlint",
             "no JavaScript or TypeScript files",
         )),
-        Some(config) => collected.record("oxlint", None, oxlint(root, paths, config)),
+        Some(config) => {
+            collected.record("oxlint", None, oxlint(root, paths, &files.ignored, config));
+        }
         None => {}
     }
     match &effective.ruff {
@@ -189,7 +192,7 @@ fn native(
     root: &Path,
     paths: &[PathBuf],
     effective: &Effective,
-    project: &Config,
+    files: &Files,
 ) -> Result<Vec<Diagnostic>> {
     let mut rules = toml::Table::new();
     for (rule, setting) in &effective.native {
@@ -221,21 +224,29 @@ fn native(
         }
         custom.push(toml::Value::Table(table));
     }
-    let mut exclude: Vec<toml::Value> = project
-        .files
-        .exclude
-        .iter()
-        .cloned()
-        .map(Into::into)
-        .collect();
-    exclude.extend(IGNORED.iter().map(|glob| (*glob).into()));
-    let mut files = toml::Table::new();
-    drop(files.insert("exclude".to_owned(), toml::Value::Array(exclude)));
+    let exclude = files.ignored.iter().cloned().map(Into::into).collect();
+    let mut walk = toml::Table::new();
+    drop(walk.insert("exclude".to_owned(), toml::Value::Array(exclude)));
+    let mut overrides = Vec::new();
+    for entry in &effective.native_overrides {
+        let mut rules = toml::Table::new();
+        for (rule, setting) in &entry.rules {
+            drop(rules.insert(rule.clone(), to_toml(setting)?));
+        }
+        let mut table = toml::Table::new();
+        drop(table.insert(
+            "files".to_owned(),
+            toml::Value::Array(entry.files.iter().cloned().map(Into::into).collect()),
+        ));
+        drop(table.insert("rules".to_owned(), toml::Value::Table(rules)));
+        overrides.push(toml::Value::Table(table));
+    }
     let mut table = toml::Table::new();
     drop(table.insert("preset".to_owned(), "none".into()));
     drop(table.insert("rules".to_owned(), toml::Value::Table(rules)));
     drop(table.insert("custom".to_owned(), toml::Value::Array(custom)));
-    drop(table.insert("files".to_owned(), toml::Value::Table(files)));
+    drop(table.insert("files".to_owned(), toml::Value::Table(walk)));
+    drop(table.insert("overrides".to_owned(), toml::Value::Array(overrides)));
     let config: Config = toml::Value::Table(table)
         .try_into()
         .context("the packs' native rules are not valid rasp rules")?;
@@ -276,7 +287,12 @@ pub(crate) fn rule_id(raw: &str) -> String {
     format!("{plugin}/{name}")
 }
 
-fn oxlint(root: &Path, paths: &[PathBuf], config: &Map<String, Value>) -> Result<Vec<Diagnostic>> {
+fn oxlint(
+    root: &Path,
+    paths: &[PathBuf],
+    ignored: &[String],
+    config: &Map<String, Value>,
+) -> Result<Vec<Diagnostic>> {
     let dir = tempfile::tempdir()?;
     let file = dir.path().join("oxlintrc.json");
     std::fs::write(&file, serde_json::to_vec(config)?)?;
@@ -287,9 +303,9 @@ fn oxlint(root: &Path, paths: &[PathBuf], config: &Map<String, Value>) -> Result
         "--format".into(),
         "json".into(),
     ];
-    for glob in IGNORED {
+    for pattern in ignored {
         args.push("--ignore-pattern".into());
-        args.push((*glob).into());
+        args.push(pattern.into());
     }
     for path in paths {
         let relative = crate::engine::relative(root, path);

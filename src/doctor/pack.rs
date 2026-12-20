@@ -13,8 +13,8 @@ const SCHEMA: &str = include_str!("../../schema/doctor-pack-v1.json");
 
 const SNAPSHOT: &[(&str, &str)] = &[
     (
-        "rasp/strict/1.0.0.json",
-        include_str!("../../data/doctor/packs/rasp/strict/1.0.0.json"),
+        "rasp/strict/1.1.0.json",
+        include_str!("../../data/doctor/packs/rasp/strict/1.1.0.json"),
     ),
     (
         "rasp/react/1.0.0.json",
@@ -52,6 +52,10 @@ pub(crate) struct Pack {
     #[serde(default)]
     pub(crate) native: BTreeMap<String, Value>,
     #[serde(default)]
+    pub(crate) overrides: Vec<NativeOverride>,
+    #[serde(default)]
+    pub(crate) ignore_patterns: Vec<String>,
+    #[serde(default)]
     pub(crate) deadcode: BTreeMap<String, Severity>,
     #[serde(default)]
     pub(crate) custom: Vec<Custom>,
@@ -60,6 +64,12 @@ pub(crate) struct Pack {
     #[serde(default)]
     pub(crate) meta: BTreeMap<String, Meta>,
     pub(crate) score: Option<Score>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub(crate) struct NativeOverride {
+    pub(crate) files: Vec<String>,
+    pub(crate) rules: BTreeMap<String, Value>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
