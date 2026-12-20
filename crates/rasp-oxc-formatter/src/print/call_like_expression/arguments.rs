@@ -372,7 +372,9 @@ fn should_group_first_argument(
     // - After the first argument (next non-whitespace is not a comma)
     // - End-of-line comments between the first and second argument
     if f.comments().has_comment_before(first_span.start)
-        || !f.source_text().next_non_whitespace_byte_is(first_span.end, b',')
+        || f.source_text()
+            .next_byte_skipping(first_span.end, |byte| byte.is_ascii_whitespace() || byte == b')')
+            != Some(b',')
         || f.comments()
             .comments_in_range(first_span.end, second.span().start)
             .iter()
