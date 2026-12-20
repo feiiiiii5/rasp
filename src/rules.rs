@@ -308,7 +308,7 @@ fn directive(body: &str) -> bool {
 }
 
 pub(crate) fn no_comments(ctx: &FileCtx<'_>, options: &Options, out: &mut Vec<Finding>) {
-    for comment in comments::find(ctx.text, ctx.lang.comment_style(), ctx.lang == Lang::Rust) {
+    for comment in comments::find(ctx.text, ctx.lang) {
         if directive(&comment.body)
             || options
                 .comment_allow
@@ -519,10 +519,15 @@ pub(crate) fn debug_leftovers(ctx: &FileCtx<'_>, options: &Options, out: &mut Ve
         _ => None,
     };
     let Some(re) = re else { return };
+    let lexed = comments::lex(ctx.text, ctx.lang);
     let mut offset = 0;
     for line in ctx.text.split_inclusive('\n') {
-        if let Some(found) = re.find(line) {
+        for found in re.find_iter(line) {
             let start = offset + found.start();
+            let at = start + found.as_str().len() - found.as_str().trim_start().len();
+            if lexed.in_string(at) {
+                continue;
+            }
             out.push(Finding::new(
                 start,
                 start + found.as_str().trim_end().len(),
@@ -609,7 +614,7 @@ static TODO: LazyLock<Option<Regex>> =
 
 pub(crate) fn todo_comments(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     let Some(re) = TODO.as_ref() else { return };
-    for comment in comments::find(ctx.text, ctx.lang.comment_style(), ctx.lang == Lang::Rust) {
+    for comment in comments::find(ctx.text, ctx.lang) {
         if let Some(found) = re.find(&comment.body) {
             out.push(Finding::new(
                 comment.start,
@@ -765,5 +770,41 @@ mod tests {
             1,
             "dbg"
         );
+    }
+
+    fn debug_columns(path: &str, text: &str) -> Vec<usize> {
+        let options = Options::from_config(&Config::default());
+        run(path, text, |c, o| debug_leftovers(c, &options, o))
+            .into_iter()
+            .map(|finding| finding.start)
+            .collect()
+    }
+
+    #[test]
+    fn debug_text_inside_strings_is_not_a_leftover() {
+        let own_line = "const s = `\nconsole.log(1)\n`;\nconst q = '\\\nconsole.log(2)';\n";
+        assert!(debug_columns("a.js", own_line).is_empty(), "own line");
+        let inline = "const t = \"console.log(1)\";\nconst u = `x console.log(2)`;\n";
+        assert!(debug_columns("a.ts", inline).is_empty(), "inline");
+        let debugger = "const v = `\ndebugger;\n`;\n";
+        assert!(debug_columns("a.js", debugger).is_empty(), "debugger");
+    }
+
+    #[test]
+    fn debug_calls_next_to_strings_are_found() {
+        let beside = "foo(\"console.log(\", console.log(3));\n";
+        assert_eq!(debug_columns("a.js", beside), vec![20], "beside");
+        let interpolated = "const w = `a ${console.log(4)} console.log(5)`;\n";
+        assert_eq!(
+            debug_columns("a.ts", interpolated),
+            vec![15],
+            "interpolated"
+        );
+        let vue = "<script setup>\nconst x = 'console.log(1)'; console.log(x)\n</script>\n";
+        assert_eq!(debug_columns("a.vue", vue), vec![43], "vue");
+        let regex = "s.replace(/(\"v\"\\s*)\"[^\"]*\"/, `$1\"x\"`);\nconsole.log(s);\n";
+        assert_eq!(debug_columns("a.mjs", regex), vec![39], "after a regex");
+        let rust = format!("let s = \"{0}(x)\"; {0}(s);\n", "dbg!");
+        assert_eq!(debug_columns("a.rs", &rust), vec![19], "rust");
     }
 }

@@ -1,4 +1,4 @@
-use crate::lang::CommentStyle;
+use crate::lang::{CommentStyle, Lang};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Comment {
@@ -21,6 +21,42 @@ struct Syntax {
     hash_needs_space: bool,
     triple_quotes: bool,
     escapes_outside_strings: bool,
+    javascript: bool,
+}
+
+#[derive(Debug, Default)]
+pub(crate) struct Lexed {
+    pub(crate) comments: Vec<Comment>,
+    pub(crate) strings: Vec<(usize, usize)>,
+}
+
+impl Lexed {
+    pub(crate) fn in_string(&self, at: usize) -> bool {
+        let after = self.strings.partition_point(|&(start, _)| start <= at);
+        after
+            .checked_sub(1)
+            .and_then(|index| self.strings.get(index))
+            .is_some_and(|&(_, end)| at < end)
+    }
+
+    fn shifted(self, by: usize) -> Self {
+        Self {
+            comments: self
+                .comments
+                .into_iter()
+                .map(|comment| Comment {
+                    start: comment.start + by,
+                    end: comment.end + by,
+                    body: comment.body,
+                })
+                .collect(),
+            strings: self
+                .strings
+                .into_iter()
+                .map(|(start, end)| (start + by, end + by))
+                .collect(),
+        }
+    }
 }
 
 const CLIKE: Syntax = Syntax {
@@ -32,15 +68,27 @@ const CLIKE: Syntax = Syntax {
     hash_needs_space: false,
     triple_quotes: false,
     escapes_outside_strings: true,
+    javascript: false,
 };
 
-pub(crate) fn find(text: &str, style: CommentStyle, rust: bool) -> Vec<Comment> {
-    match style {
+const SCRIPT: Syntax = Syntax {
+    javascript: true,
+    ..CLIKE
+};
+
+pub(crate) fn find(text: &str, lang: Lang) -> Vec<Comment> {
+    lex(text, lang).comments
+}
+
+pub(crate) fn lex(text: &str, lang: Lang) -> Lexed {
+    let rust = lang == Lang::Rust;
+    match lang.comment_style() {
         CommentStyle::CLike => scan(
             text,
             Syntax {
                 nested: rust,
                 quotes: if rust { b"\"" } else { CLIKE.quotes },
+                javascript: lang.is_js_family(),
                 ..CLIKE
             },
             rust,
@@ -56,6 +104,7 @@ pub(crate) fn find(text: &str, style: CommentStyle, rust: bool) -> Vec<Comment> 
                 hash_needs_space: true,
                 triple_quotes: false,
                 escapes_outside_strings: false,
+                javascript: false,
             },
             false,
         ),
@@ -70,6 +119,7 @@ pub(crate) fn find(text: &str, style: CommentStyle, rust: bool) -> Vec<Comment> 
                 hash_needs_space: false,
                 triple_quotes: true,
                 escapes_outside_strings: false,
+                javascript: false,
             },
             false,
         ),
@@ -84,28 +134,31 @@ pub(crate) fn find(text: &str, style: CommentStyle, rust: bool) -> Vec<Comment> 
                 hash_needs_space: false,
                 triple_quotes: false,
                 escapes_outside_strings: false,
+                javascript: false,
             },
             false,
         ),
-        CommentStyle::Markup => markup(text),
+        CommentStyle::Markup => Lexed {
+            comments: markup(text),
+            strings: Vec::new(),
+        },
         CommentStyle::MarkupWithScript => {
-            let mut found = markup(text);
-            for (start, end) in script_blocks(text) {
+            let mut found = Lexed {
+                comments: markup(text),
+                strings: Vec::new(),
+            };
+            let mut blocks = script_blocks(text);
+            blocks.sort_unstable();
+            for (start, end) in blocks {
                 if let Some(inner) = text.get(start..end) {
-                    found.extend(
-                        scan(inner, CLIKE, false)
-                            .into_iter()
-                            .map(|comment| Comment {
-                                start: comment.start + start,
-                                end: comment.end + start,
-                                body: comment.body,
-                            }),
-                    );
+                    let lexed = scan(inner, SCRIPT, false).shifted(start);
+                    found.comments.extend(lexed.comments);
+                    found.strings.extend(lexed.strings);
                 }
             }
             found
         }
-        CommentStyle::None => Vec::new(),
+        CommentStyle::None => Lexed::default(),
     }
 }
 
@@ -152,65 +205,150 @@ fn script_blocks(text: &str) -> Vec<(usize, usize)> {
     blocks
 }
 
-fn scan(text: &str, syntax: Syntax, rust: bool) -> Vec<Comment> {
-    let bytes = text.as_bytes();
-    let mut found = Vec::new();
-    let mut i = 0;
-    while let Some(&byte) = bytes.get(i) {
-        if syntax.escapes_outside_strings && byte == b'\\' {
-            i += 2;
-            continue;
-        }
-        if rust && let Some(next) = rust_literal(bytes, i) {
-            i = next;
-            continue;
-        }
-        if syntax.triple_quotes
-            && let Some(next) = triple_string(bytes, i)
-        {
-            i = next;
-            continue;
-        }
-        if syntax.quotes.contains(&byte) {
-            if !(rust || syntax.quotes == CLIKE.quotes)
-                || byte != b'\''
-                || !is_identifier_before(bytes, i)
-            {
-                i = skip_quoted(bytes, i, byte);
+fn scan(text: &str, syntax: Syntax, rust: bool) -> Lexed {
+    let mut lexer = Lexer {
+        text,
+        bytes: text.as_bytes(),
+        syntax,
+        rust,
+        found: Lexed::default(),
+        end: 0,
+        last: None,
+    };
+    lexer.code(0, false);
+    lexer.found
+}
+
+struct Lexer<'a> {
+    text: &'a str,
+    bytes: &'a [u8],
+    syntax: Syntax,
+    rust: bool,
+    found: Lexed,
+    end: usize,
+    last: Option<usize>,
+}
+
+impl Lexer<'_> {
+    fn code(&mut self, from: usize, until_brace: bool) {
+        let (bytes, syntax, rust) = (self.bytes, self.syntax, self.rust);
+        let mut depth = 0_usize;
+        let mut i = from;
+        while let Some(&byte) = bytes.get(i) {
+            if syntax.escapes_outside_strings && byte == b'\\' {
+                self.last = Some(i);
+                i += 2;
                 continue;
             }
-            i += 1;
-            continue;
-        }
-        if !syntax.block_open.is_empty()
-            && bytes
-                .get(i..)
-                .is_some_and(|rest| rest.starts_with(syntax.block_open.as_bytes()))
-        {
-            let end = block_end(bytes, i, syntax);
-            found.push(make(text, i, end));
-            i = end;
-            continue;
-        }
-        if let Some(marker) = syntax.line.iter().find(|marker| {
-            bytes
-                .get(i..)
-                .is_some_and(|rest| rest.starts_with(marker.as_bytes()))
-        }) {
-            let preceded_ok = !syntax.hash_needs_space
-                || i == 0
-                || bytes.get(i - 1).is_some_and(u8::is_ascii_whitespace);
-            if preceded_ok && !(marker == &"#" && rust) {
-                let end = memchr::memchr(b'\n', bytes.get(i..).unwrap_or(&[]))
-                    .map_or(bytes.len(), |nl| i + nl);
-                found.push(make(text, i, end));
+            if let Some(next) = self.literal(i) {
+                i = self.string(i, next);
+                continue;
+            }
+            if syntax.javascript && byte == b'`' {
+                i = self.template(i);
+                self.last = i.checked_sub(1);
+                continue;
+            }
+            if syntax.javascript && byte == b'/' && starts_regex(bytes, i, self.last) {
+                i = self.string(i, skip_regex(bytes, i));
+                continue;
+            }
+            if syntax.quotes.contains(&byte) {
+                if !(rust || syntax.quotes == CLIKE.quotes)
+                    || byte != b'\''
+                    || !is_identifier_before(bytes, i)
+                {
+                    let multiline = byte == b'`' || (byte == b'"' && !syntax.javascript);
+                    i = self.string(i, skip_quoted(bytes, i, byte, multiline));
+                    continue;
+                }
+                self.last = Some(i);
+                i += 1;
+                continue;
+            }
+            if until_brace {
+                match byte {
+                    b'{' => depth += 1,
+                    b'}' if depth == 0 => {
+                        self.end = i + 1;
+                        return;
+                    }
+                    b'}' => depth -= 1,
+                    _ => {}
+                }
+            }
+            if let Some(end) = self.comment(i) {
+                self.found.comments.push(make(self.text, i, end));
                 i = end;
                 continue;
             }
+            if !byte.is_ascii_whitespace() {
+                self.last = Some(i);
+            }
+            i += 1;
         }
-        i += 1;
+        self.end = bytes.len();
     }
-    found
+
+    fn string(&mut self, start: usize, end: usize) -> usize {
+        self.found.strings.push((start, end));
+        self.last = end.checked_sub(1);
+        end
+    }
+
+    fn literal(&self, i: usize) -> Option<usize> {
+        if self.rust {
+            return rust_literal(self.bytes, i);
+        }
+        if self.syntax.triple_quotes {
+            return triple_string(self.bytes, i);
+        }
+        None
+    }
+
+    fn template(&mut self, open: usize) -> usize {
+        let bytes = self.bytes;
+        let mut segment = open;
+        let mut i = open + 1;
+        while let Some(&byte) = bytes.get(i) {
+            match byte {
+                b'\\' => i += 2,
+                b'`' => {
+                    self.found.strings.push((segment, i + 1));
+                    return i + 1;
+                }
+                b'$' if bytes.get(i + 1) == Some(&b'{') => {
+                    self.found.strings.push((segment, i + 2));
+                    self.last = Some(i + 1);
+                    self.code(i + 2, true);
+                    i = self.end;
+                    segment = i.saturating_sub(1);
+                }
+                _ => i += 1,
+            }
+        }
+        self.found.strings.push((segment, bytes.len()));
+        bytes.len()
+    }
+
+    fn comment(&self, i: usize) -> Option<usize> {
+        let (bytes, syntax) = (self.bytes, self.syntax);
+        let rest = bytes.get(i..)?;
+        if !syntax.block_open.is_empty() && rest.starts_with(syntax.block_open.as_bytes()) {
+            return Some(block_end(bytes, i, syntax));
+        }
+        let marker = syntax
+            .line
+            .iter()
+            .find(|marker| rest.starts_with(marker.as_bytes()))?;
+        let preceded_ok = !syntax.hash_needs_space
+            || i == 0
+            || bytes.get(i - 1).is_some_and(u8::is_ascii_whitespace);
+        if !preceded_ok || (marker == &"#" && self.rust) {
+            return None;
+        }
+        Some(memchr::memchr(b'\n', rest).map_or(bytes.len(), |nl| i + nl))
+    }
 }
 
 fn make(text: &str, start: usize, end: usize) -> Comment {
@@ -228,7 +366,7 @@ fn is_identifier_before(bytes: &[u8], i: usize) -> bool {
             .is_some_and(|b| b.is_ascii_alphanumeric() || *b == b'_')
 }
 
-fn skip_quoted(bytes: &[u8], start: usize, quote: u8) -> usize {
+fn skip_quoted(bytes: &[u8], start: usize, quote: u8, multiline: bool) -> usize {
     let mut i = start + 1;
     while let Some(&byte) = bytes.get(i) {
         if byte == b'\\' {
@@ -238,10 +376,77 @@ fn skip_quoted(bytes: &[u8], start: usize, quote: u8) -> usize {
         if byte == quote {
             return i + 1;
         }
-        if byte == b'\n' && quote != b'`' && quote != b'"' {
+        if byte == b'\n' && !multiline {
             return i;
         }
         i += 1;
+    }
+    bytes.len()
+}
+
+const REGEX_KEYWORDS: &[&[u8]] = &[
+    b"return",
+    b"typeof",
+    b"case",
+    b"do",
+    b"else",
+    b"in",
+    b"of",
+    b"new",
+    b"delete",
+    b"void",
+    b"throw",
+    b"instanceof",
+    b"yield",
+    b"await",
+];
+
+fn starts_regex(bytes: &[u8], i: usize, last: Option<usize>) -> bool {
+    if matches!(bytes.get(i + 1), Some(b'/' | b'*')) {
+        return false;
+    }
+    let Some(last) = last else {
+        return true;
+    };
+    let before = bytes.get(..i).unwrap_or(&[]);
+    let Some(&previous) = before.get(last) else {
+        return true;
+    };
+    if b"(,=:[!&|?{};+-*%>~^".contains(&previous) {
+        return true;
+    }
+    if !(previous.is_ascii_alphanumeric() || previous == b'_' || previous == b'$') {
+        return false;
+    }
+    let word_start = before
+        .get(..=last)
+        .unwrap_or(&[])
+        .iter()
+        .rposition(|b| !(b.is_ascii_alphanumeric() || *b == b'_' || *b == b'$'))
+        .map_or(0, |at| at + 1);
+    before
+        .get(word_start..=last)
+        .is_some_and(|word| REGEX_KEYWORDS.contains(&word))
+}
+
+fn skip_regex(bytes: &[u8], start: usize) -> usize {
+    let mut class = false;
+    let mut i = start + 1;
+    while let Some(&byte) = bytes.get(i) {
+        match byte {
+            b'\\' => i += 2,
+            b'\n' => return i,
+            b'[' => {
+                class = true;
+                i += 1;
+            }
+            b']' => {
+                class = false;
+                i += 1;
+            }
+            b'/' if !class => return i + 1,
+            _ => i += 1,
+        }
     }
     bytes.len()
 }
@@ -328,24 +533,25 @@ fn block_end(bytes: &[u8], start: usize, syntax: Syntax) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use super::find;
-    use crate::lang::CommentStyle;
+    use super::{find, lex};
+    use crate::lang::Lang;
 
-    fn bodies(text: &str, style: CommentStyle, rust: bool) -> Vec<String> {
-        find(text, style, rust)
+    fn bodies(text: &str, lang: Lang) -> Vec<String> {
+        find(text, lang).into_iter().map(|c| c.body).collect()
+    }
+
+    fn strings(text: &str, lang: Lang) -> Vec<&str> {
+        lex(text, lang)
+            .strings
             .into_iter()
-            .map(|c| c.body)
+            .filter_map(|(start, end)| text.get(start..end))
             .collect()
     }
 
     #[test]
     fn ignores_comment_markers_inside_strings() {
         let src = "const url = \"https://x.dev\"; // real\nconst r = /a\\/\\//;";
-        assert_eq!(
-            bodies(src, CommentStyle::CLike, false),
-            vec!["// real"],
-            "js"
-        );
+        assert_eq!(bodies(src, Lang::JavaScript), vec!["// real"], "js");
     }
 
     #[test]
@@ -353,7 +559,7 @@ mod tests {
         let src =
             "fn f<'a>(x: &'a str) -> char { let _ = r#\"// no\"#; '/' } /* yes /* nested */ */";
         assert_eq!(
-            bodies(src, CommentStyle::CLike, true),
+            bodies(src, Lang::Rust),
             vec!["/* yes /* nested */ */"],
             "rust"
         );
@@ -362,30 +568,49 @@ mod tests {
     #[test]
     fn python_docstrings_are_not_comments() {
         let src = "def f():\n    \"\"\"# not a comment\"\"\"\n    return '#'  # yes\n";
-        assert_eq!(
-            bodies(src, CommentStyle::HashPython, false),
-            vec!["# yes"],
-            "python"
-        );
+        assert_eq!(bodies(src, Lang::Python), vec!["# yes"], "python");
     }
 
     #[test]
     fn shell_hash_needs_whitespace() {
         let src = "echo ${#arr[@]} $# # yes\n";
-        assert_eq!(
-            bodies(src, CommentStyle::Hash, false),
-            vec!["# yes"],
-            "shell"
-        );
+        assert_eq!(bodies(src, Lang::Shell), vec!["# yes"], "shell");
     }
 
     #[test]
     fn markup_and_vue_script() {
         let src = "<template><!-- a --></template>\n<script>\n// b\n</script>";
+        assert_eq!(bodies(src, Lang::Vue), vec!["<!-- a -->", "// b"], "vue");
+    }
+
+    #[test]
+    fn template_literals_split_around_expressions() {
+        let src = "const t = `a ${f({ b: \"c\" }) /* d */} e`;";
         assert_eq!(
-            bodies(src, CommentStyle::MarkupWithScript, false),
-            vec!["<!-- a -->", "// b"],
-            "vue"
+            strings(src, Lang::TypeScript),
+            vec!["`a ${", "\"c\"", "} e`"],
+            "segments"
         );
+        assert_eq!(bodies(src, Lang::TypeScript), vec!["/* d */"], "comment");
+    }
+
+    #[test]
+    fn regex_literals_hold_quotes_and_slashes() {
+        let src = "const q = (v) => `'${v.replace(/'/g, `\\'`)}'`;\nconst k = `${a ?? \"\"}${/^[\\w$-]*/.exec(b)}`;\n// after\nconst r = a / b; // div\nreturn /x\\/[/]y/.test(s) // re\nconst p = [/a/, // word\n  /b%/, // kept\n];\n";
+        assert_eq!(
+            bodies(src, Lang::JavaScript),
+            vec!["// after", "// div", "// re", "// word", "// kept"],
+            "comments"
+        );
+        assert!(
+            strings(src, Lang::JavaScript).contains(&"/x\\/[/]y/"),
+            "regex"
+        );
+    }
+
+    #[test]
+    fn go_raw_strings_have_no_expressions() {
+        let src = "var s = `${x}` // c\n";
+        assert_eq!(strings(src, Lang::Go), vec!["`${x}`"], "go");
     }
 }
