@@ -189,8 +189,12 @@ const guide: CommandGuide = {
               text: "Exit `0` even when ruff or an official tool finds problems. Runs ruff alone among the compiled linters.",
             },
             {
-              flag: "--deny-warnings, --max-warnings <N>",
-              text: "Make oxlint exit `1` on any warning, or on more than `N`. Runs oxlint alone among the compiled linters.",
+              flag: "--deny-warnings",
+              text: "Exit `1` on any warning from any linter: oxlint, ruff and every official tool such as shellcheck, hadolint and actionlint.",
+            },
+            {
+              flag: "--max-warnings <N>",
+              text: "Make oxlint exit `1` on more than `N` warnings. Runs oxlint alone among the compiled linters.",
             },
             {
               flag: "--statistics",

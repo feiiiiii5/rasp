@@ -487,7 +487,10 @@ fn mixed_python_and_scripts_run_both() {
     let output = run(&rasp_bin(), &["lint"], &["--deny-warnings"], dir.path());
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("no-debugger"), "oxlint ran: {stdout}");
-    assert!(!stdout.contains("F401"), "ruff skipped: {stdout}");
+    assert!(
+        stdout.contains("F401"),
+        "ruff still runs beside --deny-warnings: {stdout}"
+    );
 }
 
 #[test]

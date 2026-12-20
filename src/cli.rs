@@ -706,7 +706,12 @@ fn prepare_parsed(mode: python::Mode, setup: Setup, first: python::Invocation) -
         config,
         overrides,
     } = setup;
-    let ruff_args = extras.rest.clone();
+    let ruff_args: Vec<OsString> = extras
+        .rest
+        .iter()
+        .filter(|arg| *arg != DENY_WARNINGS)
+        .cloned()
+        .collect();
     let paths = if first.stdin {
         Vec::new()
     } else {
@@ -737,8 +742,7 @@ fn prepare_parsed(mode: python::Mode, setup: Setup, first: python::Invocation) -
             if picked.is_empty() {
                 None
             } else {
-                let mut args: Vec<OsString> = extras
-                    .rest
+                let mut args: Vec<OsString> = ruff_args
                     .iter()
                     .filter(|arg| !first.files.iter().any(|f| f.as_os_str() == arg.as_os_str()))
                     .cloned()
@@ -764,6 +768,8 @@ fn combine(codes: &[u8]) -> ExitCode {
     ExitCode::from(codes.iter().copied().max().unwrap_or(0))
 }
 
+const DENY_WARNINGS: &str = "--deny-warnings";
+
 fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
     if let Some(at) = raw.iter().position(|arg| arg == "--explain") {
         let Some(rule) = raw.get(at + 1).and_then(|r| r.to_str()) else {
@@ -782,7 +788,10 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
     }
     let original = raw.clone();
     let setup = setup(raw)?;
-    let ruff_rest = json_for(&setup.extras.rest, "--output-format");
+    let ruff_rest: Vec<OsString> = json_for(&setup.extras.rest, "--output-format")
+        .into_iter()
+        .filter(|arg| arg != DENY_WARNINGS)
+        .collect();
     let script_rest = json_for(&setup.extras.rest, "--format");
     let ruff = python::parse(python::Mode::Check, &ruff_rest, &setup.overrides);
     let script = oxlint::parse(&script_rest);
@@ -1178,11 +1187,10 @@ fn lint_external(setup: &Setup) -> Result<(u8, Option<String>)> {
     if !fatal.is_empty() {
         return Ok((2, incomplete));
     }
-    let exit_zero = setup.extras.rest.iter().any(|arg| arg == "--exit-zero");
-    Ok((
-        u8::from(!exit_zero && outcome.count(Severity::Error) > 0),
-        incomplete,
-    ))
+    let flag = |name: &str| setup.extras.rest.iter().any(|arg| arg == name);
+    let failing = outcome.count(Severity::Error) > 0
+        || (flag(DENY_WARNINGS) && outcome.count(Severity::Warn) > 0);
+    Ok((u8::from(!flag("--exit-zero") && failing), incomplete))
 }
 
 fn first_line(text: &str) -> String {
