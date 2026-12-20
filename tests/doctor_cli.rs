@@ -1,3 +1,4 @@
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -27,9 +28,33 @@ fn command(root: &Path, args: &[&str]) -> Command {
         .args(args)
         .current_dir(root)
         .env("NO_COLOR", "1")
+        .env("RASP_HOME", root.join("no-such-home"))
+        .env_remove("RASP_OFFLINE")
         .env_remove("CI")
         .env_remove("GITHUB_ACTIONS");
     command
+}
+
+fn lock_built_in(root: &Path) {
+    let pinned: Value =
+        serde_json::from_str(include_str!("fixtures/doctor/published.json")).unwrap();
+    let mut lock = String::from("version = 1\n");
+    for (name, version) in [
+        ("rasp/strict", "1.1.0"),
+        ("rasp/react", "1.0.0"),
+        ("rasp/next", "1.0.0"),
+        ("rasp/swift", "1.0.0"),
+    ] {
+        let sha = pinned[format!("{name}@{version}")]["sha256"]
+            .as_str()
+            .unwrap();
+        _ = write!(
+            lock,
+            "\n[[pack]]\nspec = \"{name}@^1\"\nname = \"{name}\"\nversion = \"{version}\"\nurl = \"https://rasp.pulkit.page/doctor/v1/packs/{name}/{version}.json\"\nsha256 = \"{sha}\"\nsigner = \"rasp-2026\"\n"
+        );
+    }
+    std::fs::create_dir_all(root.join(".rasp")).unwrap();
+    std::fs::write(root.join(".rasp/doctor.lock"), lock).unwrap();
 }
 
 fn run(root: &Path, args: &[&str]) -> Output {
@@ -380,6 +405,7 @@ fn the_gate_fails_on_errors_in_ci_and_on_a_low_score() {
         ("src/cart.js", CART_JS),
     ]);
     assert_eq!(run(&root, &[]).status.code(), Some(0));
+    lock_built_in(&root);
     let ci = command(&root, &["--format", "json"])
         .env("CI", "1")
         .output()

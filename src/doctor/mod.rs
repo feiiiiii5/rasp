@@ -1,10 +1,14 @@
 pub(crate) mod config;
 mod engines;
 mod fingerprint;
+mod index;
+mod lock;
 mod merge;
 mod pack;
 mod report;
 mod score;
+mod store;
+mod update;
 
 use std::collections::BTreeSet;
 use std::io::Write as _;
@@ -30,8 +34,29 @@ pub(crate) enum DoctorFormat {
     Github,
 }
 
+#[derive(Debug, clap::Subcommand)]
+pub(crate) enum DoctorCommand {
+    #[command(
+        about = "Resolve the packs against the signed index, download them and write .rasp/doctor.lock"
+    )]
+    Update(update::UpdateArgs),
+    #[command(about = "Inspect the rule packs this project uses")]
+    Packs {
+        #[command(subcommand)]
+        command: PacksCommand,
+    },
+}
+
+#[derive(Debug, clap::Subcommand)]
+pub(crate) enum PacksCommand {
+    #[command(about = "List each pack, its version and where it comes from")]
+    List(update::ListArgs),
+}
+
 #[derive(Debug, clap::Args)]
 pub(crate) struct DoctorArgs {
+    #[command(subcommand)]
+    command: Option<DoctorCommand>,
     #[arg(
         value_name = "PATH",
         help = "Files or folders to check; the whole project by default"
@@ -78,6 +103,11 @@ pub(crate) struct DoctorArgs {
         help = "Use this rasp.toml instead of searching for one"
     )]
     config: Option<PathBuf>,
+    #[arg(
+        long,
+        help = "Require .rasp/doctor.lock and use exactly the packs it lists; on by default in CI"
+    )]
+    locked: bool,
 }
 
 const CODE_EXTENSIONS: &[&str] = &[
@@ -262,9 +292,9 @@ fn resolve_paths(cwd: &Path, root: &Path, paths: &[PathBuf]) -> Result<Vec<PathB
         .collect()
 }
 
-fn specs(args: &DoctorArgs, doctor: &config::DoctorConfig) -> Vec<String> {
-    if !args.packs.is_empty() {
-        return args.packs.clone();
+fn specs(packs: &[String], doctor: &config::DoctorConfig) -> Vec<String> {
+    if !packs.is_empty() {
+        return packs.to_vec();
     }
     doctor.packs.clone().unwrap_or_else(|| {
         pack::OFFICIAL
@@ -274,17 +304,23 @@ fn specs(args: &DoctorArgs, doctor: &config::DoctorConfig) -> Vec<String> {
     })
 }
 
-pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
-    let started = Instant::now();
-    let cwd = std::env::current_dir()?.canonicalize()?;
-    let loaded = crate::config::load(&cwd, args.config.as_deref())?;
-    let root = loaded.root.canonicalize().unwrap_or(loaded.root);
-    let project_config = loaded.config;
-    let paths = resolve_paths(&cwd, &root, &args.paths)?;
-    let doctor = &project_config.doctor;
-    let packs = pack::Resolver::new(&root)?.resolve(&specs(args, doctor))?;
-    let project = pack::Project::detect(&root);
-    let user = doctor
+struct Evaluated {
+    effective: Effective,
+    collected_engines: Vec<engines::EngineRun>,
+    all: Vec<Finding>,
+    files: usize,
+    size: f64,
+    scored: score::Scored,
+}
+
+fn effective(
+    root: &Path,
+    packs: &[pack::Loaded],
+    project_config: &crate::config::Config,
+) -> Effective {
+    let project = pack::Project::detect(root);
+    let user = project_config
+        .doctor
         .rules
         .iter()
         .map(|(rule, level)| {
@@ -294,11 +330,19 @@ pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
             )
         })
         .collect();
-    let effective = merge::merge(&packs, |loaded| pack::applies(loaded, &project), &user);
-    let files =
-        engines::Files::collect(&root, &paths, engines::ignored(&effective, &project_config))?;
-    let collected = engines::run(&root, &paths, &files, &effective);
-    let all = findings(&root, collected.diagnostics, &effective);
+    merge::merge(packs, |loaded| pack::applies(loaded, &project), &user)
+}
+
+fn evaluate(
+    root: &Path,
+    paths: &[PathBuf],
+    packs: &[pack::Loaded],
+    project_config: &crate::config::Config,
+) -> Result<Evaluated> {
+    let effective = effective(root, packs, project_config);
+    let files = engines::Files::collect(root, paths, engines::ignored(&effective, project_config))?;
+    let collected = engines::run(root, paths, &files, &effective);
+    let all = findings(root, collected.diagnostics, &effective);
     let size = kloc(&files.all);
     let counted: Vec<score::Counted<'_>> = all
         .iter()
@@ -309,6 +353,40 @@ pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
         })
         .collect();
     let scored = score::score(&counted, &effective.score, size);
+    Ok(Evaluated {
+        effective,
+        collected_engines: collected.engines,
+        all,
+        files: files.all.len(),
+        size,
+        scored,
+    })
+}
+
+pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
+    match &args.command {
+        Some(DoctorCommand::Update(update)) => return update::update(update),
+        Some(DoctorCommand::Packs {
+            command: PacksCommand::List(list),
+        }) => return update::list(list),
+        None => {}
+    }
+    let started = Instant::now();
+    let cwd = std::env::current_dir()?.canonicalize()?;
+    let loaded = crate::config::load(&cwd, args.config.as_deref())?;
+    let root = loaded.root.canonicalize().unwrap_or(loaded.root);
+    let project_config = loaded.config;
+    let paths = resolve_paths(&cwd, &root, &args.paths)?;
+    let doctor = &project_config.doctor;
+    let packs = update::run_packs(&root, &specs(&args.packs, doctor), args.locked)?;
+    let Evaluated {
+        effective,
+        collected_engines,
+        all,
+        files,
+        size,
+        scored,
+    } = evaluate(&root, &paths, &packs, &project_config)?;
     let fail_on = args
         .fail_on
         .or(doctor.fail_on)
@@ -325,8 +403,7 @@ pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
         .filter(|f| shown.is_empty() || shown.contains(&f.category))
         .cloned()
         .collect();
-    let partial = collected
-        .engines
+    let partial = collected_engines
         .iter()
         .any(|engine| engine.status == engines::Status::Unavailable);
     let report = Report {
@@ -343,7 +420,7 @@ pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
         scope: "full",
         base: None,
         packs: effective.applied.iter().map(PackRef::from).collect(),
-        engines: collected.engines,
+        engines: collected_engines,
         score: scored.score,
         label: scored.label,
         partial,
@@ -351,7 +428,7 @@ pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
         summary: Summary {
             errors: all.iter().filter(|f| f.severity == Severity::Error).count(),
             warnings: all.iter().filter(|f| f.severity == Severity::Warn).count(),
-            files: files.all.len(),
+            files,
             rules_off: effective.turned_off.clone(),
             unsupported: effective.unsupported.clone(),
             gate,

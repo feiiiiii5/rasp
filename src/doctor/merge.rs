@@ -385,6 +385,65 @@ impl Effective {
             })
             .unwrap_or(Severity::Error)
     }
+
+    pub(crate) fn levels(&self) -> BTreeMap<String, Severity> {
+        let mut levels = BTreeMap::new();
+        let oxlint = self
+            .oxlint
+            .as_ref()
+            .and_then(|oxlint| oxlint.get("rules"))
+            .and_then(Value::as_object);
+        for (rule, setting) in self.native.iter().chain(oxlint.into_iter().flatten()) {
+            if let Some(level) = level_of(setting) {
+                _ = levels.insert(rule.clone(), level);
+            }
+        }
+        for custom in &self.custom {
+            _ = levels.insert(custom.id.clone(), custom.level.unwrap_or(Severity::Warn));
+        }
+        if let Some(ruff) = &self.ruff {
+            for code in ruff
+                .select
+                .iter()
+                .filter(|code| !ruff.ignore.contains(code))
+            {
+                _ = levels.insert(format!("ruff/{code}"), self.ruff_level(code));
+            }
+        }
+        if let Some(swift) = &self.swiftlint {
+            let list = |key: &str| {
+                swift
+                    .get(key)
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .map(str::to_owned)
+                    .collect::<Vec<_>>()
+            };
+            for rule in list("opt_in_rules") {
+                _ = levels.insert(format!("swiftlint/{rule}"), Severity::Warn);
+            }
+            for (rule, setting) in swift
+                .get("rules")
+                .and_then(Value::as_object)
+                .into_iter()
+                .flatten()
+            {
+                let level = if setting.get("severity").and_then(Value::as_str) == Some("error") {
+                    Severity::Error
+                } else {
+                    Severity::Warn
+                };
+                _ = levels.insert(format!("swiftlint/{rule}"), level);
+            }
+            for rule in list("disabled_rules") {
+                _ = levels.insert(format!("swiftlint/{rule}"), Severity::Off);
+            }
+        }
+        levels.retain(|_, level| *level != Severity::Off);
+        levels
+    }
 }
 
 fn ruff_category(code: &str) -> Category {

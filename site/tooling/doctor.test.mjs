@@ -111,6 +111,27 @@ describe("publishing packs", () => {
     expect(readPacks(tight)[0].body).not.toContain("\n  ");
   });
 
+  test("publishes the bytes rasp hashes, pinned in a fixture both sides check", () => {
+    const pinned = JSON.parse(
+      readFileSync(
+        new URL("../../tests/fixtures/doctor/published.json", import.meta.url),
+        "utf8",
+      ),
+    );
+    const built = Object.fromEntries(
+      readPacks(
+        new URL("../../data/doctor/packs", import.meta.url).pathname,
+      ).map((pack) => [
+        `${pack.name}@${pack.version}`,
+        {
+          sha256: createHash("sha256").update(pack.body).digest("hex"),
+          size: Buffer.byteLength(pack.body),
+        },
+      ]),
+    );
+    expect(built).toEqual(pinned);
+  });
+
   test("rejects a pack whose name or version does not match its path", () => {
     expect(() =>
       readPacks(

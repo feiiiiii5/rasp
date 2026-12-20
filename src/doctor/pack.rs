@@ -7,6 +7,9 @@ use semver::{Version, VersionReq};
 use serde::Deserialize;
 use serde_json::Value;
 
+use super::index::{Index, entry_url};
+use super::lock::{self, LOCAL_SIGNER, Lock, Locked};
+use super::store::{Store, sha256_hex};
 use crate::diagnostic::Severity;
 
 const SCHEMA: &str = include_str!("../../schema/doctor-pack-v1.json");
@@ -197,6 +200,9 @@ pub(crate) enum Condition {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Source {
     BuiltIn,
+    Cache,
+    Locked,
+    Index,
     Local(String),
 }
 
@@ -204,6 +210,9 @@ impl Source {
     pub(crate) fn describe(&self) -> String {
         match self {
             Self::BuiltIn => "built-in".to_owned(),
+            Self::Cache => "cache".to_owned(),
+            Self::Locked => "locked".to_owned(),
+            Self::Index => "index".to_owned(),
             Self::Local(spec) => spec.clone(),
         }
     }
@@ -246,10 +255,29 @@ pub(crate) fn parse(text: &str, origin: &str) -> Result<Pack> {
     serde_json::from_value(value).with_context(|| format!("{origin} is not a valid doctor pack"))
 }
 
-fn snapshot() -> Result<Vec<Pack>> {
+#[derive(Debug, Clone)]
+pub(crate) struct Built {
+    pub(crate) pack: Pack,
+    pub(crate) body: String,
+    pub(crate) sha256: String,
+}
+
+pub(crate) fn compact(text: &str) -> Result<String> {
+    let value: Value = serde_json::from_str(text)?;
+    Ok(format!("{}\n", serde_json::to_string(&value)?))
+}
+
+pub(crate) fn snapshot() -> Result<Vec<Built>> {
     SNAPSHOT
         .iter()
-        .map(|(origin, text)| parse(text, origin))
+        .map(|(origin, text)| {
+            let body = compact(text)?;
+            Ok(Built {
+                pack: parse(text, origin)?,
+                sha256: sha256_hex(body.as_bytes()),
+                body,
+            })
+        })
         .collect()
 }
 
@@ -289,31 +317,98 @@ fn spec(text: &str, root: &Path) -> Result<Spec> {
     })
 }
 
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Mode<'a> {
+    Run {
+        lock: Option<&'a Lock>,
+        locked: bool,
+    },
+    Update {
+        index: &'a Index,
+    },
+}
+
+#[derive(Debug)]
+pub(crate) struct Resolution {
+    pub(crate) packs: Vec<Loaded>,
+    pub(crate) locks: Vec<Locked>,
+}
+
 #[derive(Debug)]
 pub(crate) struct Resolver<'a> {
     root: &'a Path,
-    snapshot: Vec<Pack>,
+    snapshot: Vec<Built>,
+    mode: Mode<'a>,
+    store: Option<&'a Store>,
+    cached_index: std::cell::OnceCell<Option<Index>>,
     resolved: Vec<Loaded>,
+    locks: Vec<Locked>,
     seen: BTreeSet<String>,
     stack: Vec<String>,
 }
 
+fn current() -> Result<Version> {
+    Ok(Version::parse(env!("CARGO_PKG_VERSION"))?)
+}
+
+fn needs_rasp(pack: &Pack) -> Result<()> {
+    if pack.min_rasp > current()? {
+        bail!(
+            "pack {} {} needs rasp {} or newer",
+            pack.name,
+            pack.version,
+            pack.min_rasp
+        );
+    }
+    Ok(())
+}
+
+fn not_in_lock(text: &str) -> anyhow::Error {
+    anyhow::anyhow!(
+        "pack {text} is not in {}; run rasp doctor update and commit the lock",
+        lock::PATH
+    )
+}
+
 impl<'a> Resolver<'a> {
+    #[cfg(test)]
     pub(crate) fn new(root: &'a Path) -> Result<Self> {
+        Self::with(
+            root,
+            Mode::Run {
+                lock: None,
+                locked: false,
+            },
+            None,
+        )
+    }
+
+    pub(crate) fn with(root: &'a Path, mode: Mode<'a>, store: Option<&'a Store>) -> Result<Self> {
         Ok(Self {
             root,
             snapshot: snapshot()?,
+            mode,
+            store,
+            cached_index: std::cell::OnceCell::new(),
             resolved: Vec::new(),
+            locks: Vec::new(),
             seen: BTreeSet::new(),
             stack: Vec::new(),
         })
     }
 
-    pub(crate) fn resolve(mut self, specs: &[String]) -> Result<Vec<Loaded>> {
+    pub(crate) fn resolve(self, specs: &[String]) -> Result<Vec<Loaded>> {
+        Ok(self.resolution(specs)?.packs)
+    }
+
+    pub(crate) fn resolution(mut self, specs: &[String]) -> Result<Resolution> {
         for text in specs {
             self.add(text, 0)?;
         }
-        Ok(self.resolved)
+        Ok(Resolution {
+            packs: self.resolved,
+            locks: self.locks,
+        })
     }
 
     fn check_cycle(&self, name: &str) -> Result<()> {
@@ -335,40 +430,12 @@ impl<'a> Resolver<'a> {
                 if self.seen.contains(&name) {
                     return Ok(());
                 }
-                let pack = self
-                    .snapshot
-                    .iter()
-                    .filter(|pack| pack.name == name && range.matches(&pack.version))
-                    .max_by(|a, b| a.version.cmp(&b.version))
-                    .cloned()
-                    .with_context(|| format!("pack {text}: no built-in pack matches"))?;
-                Loaded {
-                    pack,
-                    source: Source::BuiltIn,
-                }
+                self.official(text, &name, &range)?
             }
-            Spec::Local(path) => {
-                let body = crate::engine::read_text(&path)
-                    .with_context(|| format!("cannot read pack {}", path.display()))?;
-                let pack = parse(&body, text)?;
-                self.check_cycle(&pack.name)?;
-                if self.seen.contains(&pack.name) {
-                    return Ok(());
-                }
-                let current = Version::parse(env!("CARGO_PKG_VERSION"))?;
-                if pack.min_rasp > current {
-                    bail!(
-                        "pack {} {} needs rasp {} or newer",
-                        pack.name,
-                        pack.version,
-                        pack.min_rasp
-                    );
-                }
-                Loaded {
-                    pack,
-                    source: Source::Local(text.to_owned()),
-                }
-            }
+            Spec::Local(path) => match self.local(text, &path)? {
+                Some(loaded) => loaded,
+                None => return Ok(()),
+            },
         };
         _ = self.seen.insert(loaded.pack.name.clone());
         self.stack.push(loaded.pack.name.clone());
@@ -378,6 +445,229 @@ impl<'a> Resolver<'a> {
         drop(self.stack.pop());
         self.resolved.push(loaded);
         Ok(())
+    }
+
+    fn local(&mut self, text: &str, path: &Path) -> Result<Option<Loaded>> {
+        let body = crate::engine::read_text(path)
+            .with_context(|| format!("cannot read pack {}", path.display()))?;
+        let pack = parse(&body, text)?;
+        self.check_cycle(&pack.name)?;
+        if self.seen.contains(&pack.name) {
+            return Ok(None);
+        }
+        let sha256 = sha256_hex(body.as_bytes());
+        if let Mode::Run { lock, locked: true } = self.mode {
+            match lock.and_then(|lock| lock.find(text)) {
+                None => return Err(not_in_lock(text)),
+                Some(entry) if entry.sha256 != sha256 => bail!(
+                    "pack {text} changed since {} was written; run rasp doctor update and commit the lock",
+                    lock::PATH
+                ),
+                Some(_) => {}
+            }
+        }
+        needs_rasp(&pack)?;
+        self.locks.push(Locked {
+            spec: text.to_owned(),
+            name: pack.name.clone(),
+            version: pack.version.to_string(),
+            url: text.to_owned(),
+            sha256,
+            signer: LOCAL_SIGNER.to_owned(),
+        });
+        Ok(Some(Loaded {
+            pack,
+            source: Source::Local(text.to_owned()),
+        }))
+    }
+
+    fn official(&mut self, text: &str, name: &str, range: &VersionReq) -> Result<Loaded> {
+        match self.mode {
+            Mode::Update { index } => self.indexed_pack(text, name, range, index),
+            Mode::Run { lock, locked } => {
+                if let Some(entry) = lock.and_then(|lock| lock.find(text)) {
+                    return self.locked_pack(text, name, entry);
+                }
+                if locked {
+                    return Err(not_in_lock(text));
+                }
+                self.unlocked(text, name, range)
+            }
+        }
+    }
+
+    fn body(&self, url: &str, sha256: &str, size: Option<u64>) -> Result<String> {
+        if let Some(bytes) = self.store.and_then(|store| store.cached_body(sha256)) {
+            return String::from_utf8(bytes).context("the cached pack is not UTF-8");
+        }
+        if let Some(built) = self.snapshot.iter().find(|built| built.sha256 == sha256) {
+            return Ok(built.body.clone());
+        }
+        let store = self
+            .store
+            .context("there is no pack cache to download into")?;
+        String::from_utf8(store.body(url, sha256, size)?).context("the pack is not UTF-8")
+    }
+
+    fn locked_pack(&mut self, text: &str, name: &str, entry: &Locked) -> Result<Loaded> {
+        if entry.name != name {
+            bail!(
+                "{} lists {} for {text}; run rasp doctor update",
+                lock::PATH,
+                entry.name
+            );
+        }
+        let body = self
+            .body(&entry.url, &entry.sha256, None)
+            .with_context(|| {
+                format!(
+                    "cannot load {} {} from {}; run rasp doctor update while online",
+                    entry.name,
+                    entry.version,
+                    lock::PATH
+                )
+            })?;
+        let pack = parse(&body, &format!("{}@{}", entry.name, entry.version))?;
+        if pack.name != entry.name || pack.version.to_string() != entry.version {
+            bail!(
+                "{} lists {} {}, but its bytes hold {} {}",
+                lock::PATH,
+                entry.name,
+                entry.version,
+                pack.name,
+                pack.version
+            );
+        }
+        if !self
+            .snapshot
+            .iter()
+            .any(|built| built.sha256 == entry.sha256)
+        {
+            needs_rasp(&pack)?;
+        }
+        self.locks.push(entry.clone());
+        Ok(Loaded {
+            pack,
+            source: Source::Locked,
+        })
+    }
+
+    fn indexed_pack(
+        &mut self,
+        text: &str,
+        name: &str,
+        range: &VersionReq,
+        index: &Index,
+    ) -> Result<Loaded> {
+        let current = current()?;
+        let entry = index.pick(name, range, &current).with_context(|| {
+            let published = index
+                .packs
+                .get(name)
+                .is_some_and(|all| all.iter().any(|entry| range.matches(&entry.version)));
+            if published {
+                format!("pack {text}: every matching version needs a newer rasp than {current}")
+            } else {
+                format!("pack {text}: no published pack matches")
+            }
+        })?;
+        let base = self
+            .store
+            .map_or(super::index::INDEX_URL, |store| store.url.as_str());
+        let url = entry_url(base, &entry.path);
+        let body = self
+            .body(&url, &entry.sha256, Some(entry.size))
+            .with_context(|| format!("cannot download {name} {}", entry.version))?;
+        let pack = parse(&body, &url)?;
+        if pack.name != name || pack.version != entry.version {
+            bail!(
+                "{url} holds {} {}, not {name} {}",
+                pack.name,
+                pack.version,
+                entry.version
+            );
+        }
+        self.locks.push(Locked {
+            spec: text.to_owned(),
+            name: name.to_owned(),
+            version: entry.version.to_string(),
+            url,
+            sha256: entry.sha256.clone(),
+            signer: index.key_id.clone(),
+        });
+        Ok(Loaded {
+            pack,
+            source: Source::Index,
+        })
+    }
+
+    fn cached_index(&self) -> Option<&Index> {
+        let store = self.store?;
+        self.cached_index
+            .get_or_init(|| {
+                let index = store.cached_index()?;
+                if index.expired(jiff::Timestamp::now()) {
+                    super::store::warn(&format!(
+                        "the cached pack index expired at {}; using the packs built into rasp until rasp doctor update runs",
+                        index.expires
+                    ));
+                    return None;
+                }
+                Some(index)
+            })
+            .as_ref()
+    }
+
+    fn cached(&self, name: &str, range: &VersionReq) -> Option<(Pack, Locked)> {
+        let store = self.store?;
+        let index = self.cached_index()?;
+        let entry = index.pick(name, range, &current().ok()?)?;
+        let body = String::from_utf8(store.cached_body(&entry.sha256)?).ok()?;
+        let pack = parse(&body, name).ok()?;
+        (pack.name == name && pack.version == entry.version).then(|| {
+            let locked = Locked {
+                spec: String::new(),
+                name: name.to_owned(),
+                version: entry.version.to_string(),
+                url: entry_url(&store.url, &entry.path),
+                sha256: entry.sha256.clone(),
+                signer: index.key_id.clone(),
+            };
+            (pack, locked)
+        })
+    }
+
+    fn unlocked(&mut self, text: &str, name: &str, range: &VersionReq) -> Result<Loaded> {
+        let built = self
+            .snapshot
+            .iter()
+            .filter(|built| built.pack.name == name && range.matches(&built.pack.version))
+            .max_by(|a, b| a.pack.version.cmp(&b.pack.version))
+            .cloned();
+        let cached = self
+            .cached(name, range)
+            .filter(|(pack, _)| built.as_ref().is_none_or(|b| pack.version > b.pack.version));
+        let (pack, mut locked, source) = match (cached, built) {
+            (Some((pack, locked)), _) => (pack, locked, Source::Cache),
+            (None, Some(built)) => {
+                let locked = Locked {
+                    spec: String::new(),
+                    name: name.to_owned(),
+                    version: built.pack.version.to_string(),
+                    url: entry_url(
+                        super::index::INDEX_URL,
+                        &format!("packs/{name}/{}.json", built.pack.version),
+                    ),
+                    sha256: built.sha256,
+                    signer: "built-in".to_owned(),
+                };
+                (built.pack, locked, Source::BuiltIn)
+            }
+            (None, None) => bail!("pack {text}: no built-in pack matches"),
+        };
+        text.clone_into(&mut locked.spec);
+        self.locks.push(locked);
+        Ok(Loaded { pack, source })
     }
 }
 
@@ -476,9 +766,33 @@ mod tests {
         let built_in: BTreeMap<String, Version> = snapshot()
             .unwrap()
             .into_iter()
-            .map(|pack| (pack.name, pack.version))
+            .map(|built| (built.pack.name, built.pack.version))
             .collect();
         assert_eq!(built_in, newest);
+    }
+
+    #[test]
+    fn compact_bodies_hash_like_the_published_ones() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let pinned: BTreeMap<String, Value> = serde_json::from_str(
+            &std::fs::read_to_string(root.join("tests/fixtures/doctor/published.json")).unwrap(),
+        )
+        .unwrap();
+        let mut built = BTreeMap::new();
+        for entry in walkdir(&root.join("data/doctor/packs")) {
+            let text = std::fs::read_to_string(&entry).unwrap();
+            let pack = parse(&text, "pack").unwrap();
+            let body = compact(&text).unwrap();
+            drop(built.insert(
+                format!("{}@{}", pack.name, pack.version),
+                serde_json::json!({"sha256": sha256_hex(body.as_bytes()), "size": body.len()}),
+            ));
+        }
+        assert_eq!(built, pinned);
+        for built in snapshot().unwrap() {
+            let key = format!("{}@{}", built.pack.name, built.pack.version);
+            assert_eq!(pinned[&key]["sha256"], built.sha256.as_str(), "{key}");
+        }
     }
 
     fn walkdir(dir: &Path) -> Vec<PathBuf> {
@@ -521,13 +835,15 @@ mod tests {
             )
             .unwrap()
         };
-        let resolver = Resolver {
-            root: Path::new("."),
-            snapshot: vec![pack("acme/a", "acme/b@^1"), pack("acme/b", "acme/a@^1")],
-            resolved: Vec::new(),
-            seen: BTreeSet::new(),
-            stack: Vec::new(),
-        };
+        let mut resolver = Resolver::new(Path::new(".")).unwrap();
+        resolver.snapshot = [pack("acme/a", "acme/b@^1"), pack("acme/b", "acme/a@^1")]
+            .into_iter()
+            .map(|pack| Built {
+                pack,
+                body: String::new(),
+                sha256: String::new(),
+            })
+            .collect();
         let error = resolver.resolve(&["acme/a@^1".to_owned()]).unwrap_err();
         assert_eq!(
             error.to_string(),

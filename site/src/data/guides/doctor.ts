@@ -34,6 +34,16 @@ const teamPack = `{
   "meta": { "acme/no-legacy-api": { "category": "architecture" } }
 }`;
 
+const lock = `version = 1
+
+[[pack]]
+spec = "rasp/strict@^1"
+name = "rasp/strict"
+version = "1.1.0"
+url = "https://rasp.pulkit.page/doctor/v1/packs/rasp/strict/1.1.0.json"
+sha256 = "6ef3ff4fe056cafd42a5b02a108ffe05134996f5e9a06df882f53b1099a4d2d7"
+signer = "rasp-2026"`;
+
 const sarif = `- run: rasp doctor --format sarif > doctor.sarif
 - uses: github/codeql-action/upload-sarif@v3
   with:
@@ -147,6 +157,33 @@ const guide: CommandGuide = {
       ],
     },
     {
+      title: "Locking the packs",
+      blocks: [
+        "Official packs are published at `rasp.pulkit.page/doctor/v1/` with an index signed by the `rasp-2026` key that is built into rasp. `rasp doctor update` reads the index, picks the newest version of each pack that your range allows and this rasp can read, downloads it and writes `.rasp/doctor.lock`. Commit the lock, so every machine and every CI run uses the same bytes:",
+        { code: lock, lang: "toml", title: ".rasp/doctor.lock" },
+        "Before it writes, `update` lists the packs that change, the rules they add, drop or move to another level, and the score before and after. `rasp doctor update --check` prints the same list without the score, exits `1` when the lock would change and writes nothing. `rasp doctor packs list` shows each pack, its version and where it comes from. Packs from the repository are locked by their hash too.",
+        { h3: "Where packs come from" },
+        {
+          defs: [
+            [
+              "With a lock",
+              "Exactly the locked versions. The bytes come from the cache in `~/.rasp/packs` or from the packs built into rasp, and are downloaded again only when neither has them. Their sha256 must match the lock. A locked run never reads the index.",
+            ],
+            [
+              "Without a lock",
+              "The newest version in the cached index if it is newer than the built-in pack, otherwise the built-in pack. A plain `rasp doctor` never goes to the network on its own.",
+            ],
+            [
+              "In CI and with `--locked`",
+              "The lock is required and must list every pack in `[doctor] packs`; otherwise the run exits `2` and asks you to run `rasp doctor update`.",
+            ],
+          ],
+        },
+        { h3: "Offline and expired" },
+        "Set `RASP_OFFLINE=1` to forbid downloads. Locked packs that are cached or built in still run, and a pack that is missing stops the run with exit `2` and a message naming it. The index expires 30 days after it is signed: past that date rasp warns, keeps the locked packs and refuses to move the lock to new versions until a fresh index is published. rasp also refuses an index that is older than one it has already seen, or whose signature does not verify. Set `RASP_HOME` to keep the cache somewhere other than `~/.rasp`.",
+      ],
+    },
+    {
       title: "Output and exit codes",
       blocks: [
         {
@@ -183,7 +220,7 @@ const guide: CommandGuide = {
             ],
             [
               "`2`",
-              "A usage error, a pack that cannot be read, does not match the schema or extends itself, or an installed engine that failed to run.",
+              "A usage error, a pack that cannot be read, does not match the schema or extends itself, a lock that is missing or does not match, a pack index that cannot be fetched or verified, or an installed engine that failed to run.",
             ],
           ],
         },
@@ -192,7 +229,7 @@ const guide: CommandGuide = {
     {
       title: "In CI",
       blocks: [
-        "With `CI` set, doctor fails on errors by default. Inside GitHub Actions it prints annotations, so findings show up on the pull request. Add `--min-score` to hold the line on the score too:",
+        "With `CI` set, doctor uses only the packs in `.rasp/doctor.lock` and fails on errors by default. Inside GitHub Actions it prints annotations, so findings show up on the pull request. Add `--min-score` to hold the line on the score too:",
         { code: "rasp doctor --min-score 80", lang: "sh" },
         "To send findings to GitHub code scanning, upload the SARIF report:",
         { code: sarif, lang: "yaml" },
@@ -241,6 +278,11 @@ const guide: CommandGuide = {
             {
               flag: "--config <PATH>",
               text: "Use this `rasp.toml` instead of searching for one.",
+            },
+            {
+              flag: "--locked",
+              text: "Require `.rasp/doctor.lock` and use exactly the packs it lists.",
+              default: "on in CI",
             },
           ],
         },

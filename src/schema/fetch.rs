@@ -124,7 +124,7 @@ fn fetch(agent: &ureq::Agent, url: &str, limit: u64) -> Result<Vec<u8>, ureq::Er
         .read_to_vec()
 }
 
-fn transient(error: &ureq::Error) -> bool {
+pub(crate) fn transient(error: &ureq::Error) -> bool {
     match error {
         ureq::Error::StatusCode(code) => *code == 429 || (500..600).contains(code),
         ureq::Error::Timeout(_)

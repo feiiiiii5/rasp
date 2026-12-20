@@ -1,0 +1,22 @@
+{
+  "rasp/next@1.0.0": {
+    "sha256": "873bd1642f0834d4a77f65c4fa93dcec60b73a7aab918d15d24c62548617835e",
+    "size": 1211
+  },
+  "rasp/react@1.0.0": {
+    "sha256": "3993d4b22cae0e68381b878208ea15824a8b8b2bbf55610d7dc7bf51a32206d3",
+    "size": 2898
+  },
+  "rasp/strict@1.0.0": {
+    "sha256": "f9ba95be4f964f391235b7eb0f0e9345c1055a37a076ff9fad1fdb5bf9f866ba",
+    "size": 9465
+  },
+  "rasp/strict@1.1.0": {
+    "sha256": "6ef3ff4fe056cafd42a5b02a108ffe05134996f5e9a06df882f53b1099a4d2d7",
+    "size": 10407
+  },
+  "rasp/swift@1.0.0": {
+    "sha256": "f210b0a555188dfd27c428568fcb9e291b70dd9fcc60ab3c33ff9998b95dc377",
+    "size": 2164
+  }
+}

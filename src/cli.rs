@@ -194,7 +194,8 @@ enum Command {
     )]
     Deadcode(Box<crate::deadcode::DeadcodeArgs>),
     #[command(
-        about = "Score the project's health from the official rule packs: native checks, oxlint, ruff and SwiftLint, by category"
+        about = "Score the project's health from the official rule packs: native checks, oxlint, ruff and SwiftLint, by category",
+        args_conflicts_with_subcommands = true
     )]
     Doctor(Box<crate::doctor::DoctorArgs>),
     #[command(about = "Inspect or clear the task cache and the per-file result cache")]

@@ -1,0 +1,35 @@
+name: Doctor live index
+
+on:
+  schedule:
+    - cron: "41 6 * * 2"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/doctor-live.yml"
+      - "tests/doctor_live.rs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: doctor-live-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  live:
+    name: Lock the live packs
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          save-if: false
+      - run: cargo test --locked --test doctor_live -- --ignored

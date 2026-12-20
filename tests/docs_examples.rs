@@ -126,8 +126,11 @@ fn command(step: &Step, dir: &Path, home: &Path, temp: &Path) -> Command {
         .env("XDG_CACHE_HOME", home.join(".cache"))
         .env("GIT_CEILING_DIRECTORIES", temp)
         .env("PATH", std::env::join_paths(path).unwrap())
+        .env_remove("CI")
         .env_remove("GITHUB_ACTIONS")
         .env_remove("GITHUB_STEP_SUMMARY")
+        .env_remove("RASP_HOME")
+        .env_remove("RASP_OFFLINE")
         .env_remove("RASP_CACHE_DIR")
         .env_remove("RASP_NO_CACHE")
         .stdin(Stdio::null());

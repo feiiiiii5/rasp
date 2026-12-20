@@ -15,7 +15,7 @@ static TIMING: LazyLock<Regex> =
 static ANSI: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07").unwrap());
 
-const EXCLUDED: &[&str] = &["help", "mcp", "hook"];
+const EXCLUDED: &[&str] = &["help", "mcp", "hook", "update"];
 
 const ARGUMENTS: &[(&str, &[&str])] = &[
     ("explain", &["trailing-whitespace"]),
@@ -156,7 +156,7 @@ fn last_line(output: &str) -> &str {
         .unwrap_or_default()
 }
 
-fn subcommands(path: &[&str]) -> Vec<String> {
+fn subcommands(path: &[&str]) -> (Vec<String>, bool) {
     let mut args = path.to_vec();
     args.push("--help");
     let help = Command::new(env!("CARGO_BIN_EXE_rasp"))
@@ -165,10 +165,12 @@ fn subcommands(path: &[&str]) -> Vec<String> {
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&help.stdout).into_owned();
-    if !text.lines().any(|line| line.starts_with("Usage: rasp")) {
-        return Vec::new();
-    }
-    text.lines()
+    let Some(usage) = text.lines().find(|line| line.starts_with("Usage: rasp")) else {
+        return (Vec::new(), false);
+    };
+    let runnable = !usage.contains("<COMMAND>");
+    let children = text
+        .lines()
         .skip_while(|line| !line.starts_with("Commands:"))
         .skip(1)
         .take_while(|line| line.starts_with("  "))
@@ -176,18 +178,21 @@ fn subcommands(path: &[&str]) -> Vec<String> {
         .filter_map(|line| line.split_whitespace().next())
         .filter(|name| !EXCLUDED.contains(name))
         .map(str::to_owned)
-        .collect()
+        .collect();
+    (children, runnable)
 }
 
 fn leaves(path: &[String], found: &mut Vec<Vec<String>>) {
     let borrowed: Vec<&str> = path.iter().map(String::as_str).collect();
-    let children = if path.len() < 3 {
+    let (children, runnable) = if path.len() < 3 {
         subcommands(&borrowed)
     } else {
-        Vec::new()
+        (Vec::new(), true)
     };
-    if children.is_empty() {
+    if children.is_empty() || (runnable && !path.is_empty()) {
         found.push(path.to_vec());
+    }
+    if children.is_empty() {
         return;
     }
     for child in children {

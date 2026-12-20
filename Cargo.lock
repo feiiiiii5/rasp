@@ -4481,6 +4481,7 @@ dependencies = [
  "rayon",
  "regex",
  "regex-syntax",
+ "ring",
  "ruff",
  "ruff_formatter",
  "ruff_linter",
