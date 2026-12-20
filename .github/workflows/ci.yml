@@ -390,6 +390,10 @@ jobs:
           rubocop=$(command -v rubocop)
           if [ "$RUNNER_OS" = Windows ]; then rubocop="$(cygpath -w "$(dirname "$rubocop")")\\rubocop.bat"; fi
           echo "RASP_PARITY_RUBOCOP=$rubocop" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+          package-manager-cache: false
       - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint
       - name: The action installs a verified release
         id: release

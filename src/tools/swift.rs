@@ -57,25 +57,14 @@ pub(crate) fn is_swift(name: &str) -> bool {
     name.rsplit_once('.').is_some_and(|(_, ext)| ext == "swift")
 }
 
-fn on_path(name: &str) -> Option<PathBuf> {
-    let name = if cfg!(windows) {
-        format!("{name}.exe")
-    } else {
-        name.to_owned()
-    };
-    std::env::split_paths(&std::env::var_os("PATH")?)
-        .map(|dir| dir.join(&name))
-        .find(|path| path.is_file())
-}
-
 fn swift_format() -> Option<&'static PathBuf> {
     static FOUND: OnceLock<Option<PathBuf>> = OnceLock::new();
     FOUND
         .get_or_init(|| {
             std::env::var_os("RASP_SWIFT_FORMAT")
                 .map(PathBuf::from)
-                .or_else(|| on_path("swift-format"))
-                .or_else(|| on_path("swift"))
+                .or_else(|| crate::child::on_path("swift-format"))
+                .or_else(|| crate::child::on_path("swift"))
         })
         .as_ref()
 }

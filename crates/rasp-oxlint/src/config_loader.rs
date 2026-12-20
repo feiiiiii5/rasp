@@ -23,15 +23,8 @@ use crate::{command::EnablePlugins, utils::normalize_path};
 const GIT_DIR: &str = ".git";
 const NODE_MODULES_DIR: &str = "node_modules";
 
-#[cfg(feature = "napi")]
 use crate::js_config;
-#[cfg(feature = "napi")]
 use crate::js_config::JsConfigResult;
-
-#[cfg(not(feature = "napi"))]
-pub struct JsConfigResult {
-    pub config: Option<Oxlintrc>,
-}
 
 pub fn config_discovery() -> ConfigDiscovery {
     if cfg!(feature = "napi") && vp_version().is_some() {
@@ -254,7 +247,6 @@ pub struct ConfigLoader<'a> {
     external_plugin_store: &'a mut ExternalPluginStore,
     filters: &'a [LintFilter],
     workspace_uri: Option<&'a str>,
-    #[cfg(feature = "napi")]
     #[expect(clippy::struct_field_names)]
     js_config_loader: Option<&'a js_config::JsConfigLoaderCb>,
 }
@@ -278,12 +270,10 @@ impl<'a> ConfigLoader<'a> {
             external_plugin_store,
             filters,
             workspace_uri,
-            #[cfg(feature = "napi")]
             js_config_loader: None,
         }
     }
 
-    #[cfg(feature = "napi")]
     #[must_use]
     pub fn with_js_config_loader(
         mut self,
@@ -316,7 +306,6 @@ impl<'a> ConfigLoader<'a> {
             .map_err(|error| ConfigLoadError::Parse { path: path.to_path_buf(), error })
     }
 
-    #[cfg_attr(not(feature = "napi"), expect(clippy::unused_self, clippy::needless_return))]
     pub fn load_js_configs(
         &self,
         paths: &[PathBuf],
@@ -325,25 +314,17 @@ impl<'a> ConfigLoader<'a> {
             return Ok(Vec::new());
         }
 
-        #[cfg(not(feature = "napi"))]
-        {
+        let Some(js_config_loader) = self.js_config_loader else {
             return Err(vec![ConfigLoadError::JsConfigFileFoundButJsRuntimeNotAvailable]);
-        }
+        };
 
-        #[cfg(feature = "napi")]
-        {
-            let Some(js_config_loader) = self.js_config_loader else {
-                return Err(vec![ConfigLoadError::JsConfigFileFoundButJsRuntimeNotAvailable]);
-            };
+        let paths_as_strings: Vec<String> =
+            paths.iter().map(|p| p.to_string_lossy().to_string()).collect();
 
-            let paths_as_strings: Vec<String> =
-                paths.iter().map(|p| p.to_string_lossy().to_string()).collect();
-
-            match js_config_loader(paths_as_strings) {
-                Ok(results) => Ok(results),
-                Err(diagnostics) => {
-                    Err(diagnostics.into_iter().map(ConfigLoadError::Diagnostic).collect())
-                }
+        match js_config_loader(paths_as_strings) {
+            Ok(results) => Ok(results),
+            Err(diagnostics) => {
+                Err(diagnostics.into_iter().map(ConfigLoadError::Diagnostic).collect())
             }
         }
     }
@@ -774,11 +755,9 @@ mod test {
     use oxc_linter::ExternalPluginStore;
 
     use super::{ConfigLoadError, ConfigLoader};
-    #[cfg(feature = "napi")]
     use crate::js_config::{JsConfigLoaderCb, JsConfigResult};
     use oxc_config::DiscoveredConfigFile;
 
-    #[cfg(feature = "napi")]
     fn make_js_loader<F>(f: F) -> JsConfigLoaderCb
     where
         F: Fn(Vec<String>) -> Result<Vec<JsConfigResult>, Vec<oxc_diagnostics::OxcDiagnostic>>
@@ -789,7 +768,6 @@ mod test {
         Box::new(f)
     }
 
-    #[cfg(feature = "napi")]
     fn make_js_config(
         path: PathBuf,
         type_aware: Option<bool>,
@@ -806,7 +784,6 @@ mod test {
         JsConfigResult { path, config: Some(config) }
     }
 
-    #[cfg(feature = "napi")]
     fn make_js_config_with_rules(path: PathBuf, rules: &serde_json::Value) -> JsConfigResult {
         let mut config: oxc_linter::Oxlintrc = serde_json::from_value(serde_json::json!({
             "rules": rules
@@ -979,7 +956,6 @@ mod test {
         assert_eq!(configs.len(), 1);
     }
 
-    #[cfg(feature = "napi")]
     #[test]
     fn test_root_oxlint_config_ts_allows_type_aware() {
         let root_dir = tempfile::tempdir().unwrap();
@@ -1004,7 +980,6 @@ mod test {
         assert_eq!(config.options.type_aware, Some(true));
     }
 
-    #[cfg(feature = "napi")]
     #[test]
     fn test_root_oxlint_config_ts_allows_type_check() {
         let root_dir = tempfile::tempdir().unwrap();
@@ -1029,7 +1004,6 @@ mod test {
         assert_eq!(config.options.type_check, Some(true));
     }
 
-    #[cfg(feature = "napi")]
     #[test]
     fn test_root_oxlint_config_ts_rejects_missing_builtin_rule() {
         let root_dir = tempfile::tempdir().unwrap();
@@ -1058,7 +1032,6 @@ mod test {
         assert_eq!(err.to_string(), "Rule 'no-console-typo' not found in plugin 'eslint'");
     }
 
-    #[cfg(feature = "napi")]
     #[test]
     fn test_nested_oxlint_config_ts_rejects_type_aware() {
         let root_dir = tempfile::tempdir().unwrap();
@@ -1085,7 +1058,6 @@ mod test {
         assert!(matches!(errors[0], ConfigLoadError::Diagnostic(_)));
     }
 
-    #[cfg(feature = "napi")]
     #[test]
     fn test_nested_oxlint_config_ts_rejects_type_check() {
         let root_dir = tempfile::tempdir().unwrap();
@@ -1112,7 +1084,6 @@ mod test {
         assert!(matches!(errors[0], ConfigLoadError::Diagnostic(_)));
     }
 
-    #[cfg(feature = "napi")]
     #[test]
     fn test_nested_oxlint_config_ts_rejects_deny_warnings() {
         let root_dir = tempfile::tempdir().unwrap();
@@ -1144,7 +1115,6 @@ mod test {
         assert!(matches!(errors[0], ConfigLoadError::Diagnostic(_)));
     }
 
-    #[cfg(feature = "napi")]
     #[test]
     fn test_nested_oxlint_config_ts_allows_type_aware_from_extends() {
         let root_dir = tempfile::tempdir().unwrap();
@@ -1181,7 +1151,6 @@ mod test {
         assert_eq!(configs.len(), 1);
     }
 
-    #[cfg(feature = "napi")]
     #[test]
     fn test_nested_oxlint_config_ts_allows_type_check_from_extends() {
         let root_dir = tempfile::tempdir().unwrap();
@@ -1218,7 +1187,6 @@ mod test {
         assert_eq!(configs.len(), 1);
     }
 
-    #[cfg(feature = "napi")]
     #[test]
     fn test_nested_vite_config_loads() {
         let root_dir = tempfile::tempdir().unwrap();

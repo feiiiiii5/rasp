@@ -19,7 +19,6 @@ use oxc_linter::{
     OxlintSuppressionFileAction, RuleTimingStore, SuppressionManager,
 };
 
-#[cfg(feature = "napi")]
 use crate::js_config::JsConfigLoaderCb;
 use crate::{
     cli::{CliRunResult, DebugOption, LintCommand, MiscOptions, WarningOptions},
@@ -37,7 +36,6 @@ pub struct CliRunner {
     external_linter: Option<ExternalLinter>,
     /// Callback for loading JavaScript/TypeScript config files.
     /// This is only available when running via Node.js with NAPI.
-    #[cfg(feature = "napi")]
     js_config_loader: Option<JsConfigLoaderCb>,
 }
 
@@ -48,7 +46,6 @@ impl Debug for CliRunner {
             "external_linter",
             if self.external_linter.is_some() { &"Some(ExternalLinter)" } else { &"None" },
         );
-        #[cfg(feature = "napi")]
         s.field(
             "js_config_loader",
             if self.js_config_loader.is_some() { &"Some(JsConfigLoaderCb)" } else { &"None" },
@@ -64,7 +61,6 @@ impl CliRunner {
             options,
             cwd: env::current_dir().expect("Failed to get current working directory"),
             external_linter,
-            #[cfg(feature = "napi")]
             js_config_loader: None,
         }
     }
@@ -249,10 +245,7 @@ impl CliRunner {
 
         let mut config_loader =
             ConfigLoader::new(external_linter, &mut external_plugin_store, &filters, None);
-        #[cfg(feature = "napi")]
-        {
-            config_loader = config_loader.with_js_config_loader(self.js_config_loader.as_ref());
-        }
+        config_loader = config_loader.with_js_config_loader(self.js_config_loader.as_ref());
         let config_result = config_loader.load_root_and_nested(
             &self.cwd,
             basic_options.config.as_ref(),
@@ -623,7 +616,6 @@ impl CliRunner {
         self
     }
 
-    #[cfg(feature = "napi")]
     #[must_use]
     pub fn with_config_loader(mut self, config_loader: Option<JsConfigLoaderCb>) -> Self {
         self.js_config_loader = config_loader;

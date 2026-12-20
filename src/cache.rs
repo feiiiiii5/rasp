@@ -123,6 +123,23 @@ fn build_id() -> u128 {
     *ID
 }
 
+pub(crate) fn fingerprint(path: &Path) -> Option<u64> {
+    let stamp = Stamp::of(path, &std::fs::metadata(path).ok()?);
+    if !stamp.known() {
+        return None;
+    }
+    let mut bytes = Vec::with_capacity(56);
+    bytes.extend_from_slice(&stamp.size.to_le_bytes());
+    bytes.extend_from_slice(&stamp.modified.to_le_bytes());
+    bytes.extend_from_slice(&stamp.changed.to_le_bytes());
+    bytes.extend_from_slice(&stamp.file.to_le_bytes());
+    Some(XxHash3_64::oneshot(&bytes))
+}
+
+pub(crate) fn content(bytes: &[u8]) -> u128 {
+    XxHash3_128::oneshot(bytes)
+}
+
 pub(crate) fn namespace(tool: &str, parts: &[&str]) -> u128 {
     let mut hasher = XxHash3_128::new();
     hasher.write(&build_id().to_le_bytes());

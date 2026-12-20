@@ -1,12 +1,12 @@
 use std::collections::HashMap;
-use std::io::{ErrorKind, Read};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, ExitStatus, Stdio};
+use std::process::Command;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
-use std::thread::{self, JoinHandle};
-use std::time::{Duration, Instant, SystemTime};
+use std::time::{Duration, SystemTime};
 
 use serde_json::Value;
+
+use crate::child::Outcome;
 
 const TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -79,22 +79,11 @@ pub(super) fn run(config: &Path, spec: Option<&str>, limit: Duration) -> Result<
     if let Some(dir) = config.parent() {
         _ = command.current_dir(dir);
     }
-    _ = command
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    let mut child = match command.spawn() {
-        Ok(child) => child,
-        Err(error) if error.kind() == ErrorKind::NotFound => return Err(NodeError::Missing),
-        Err(error) => return Err(NodeError::Failed(error.to_string())),
-    };
-    let stdout = drain(child.stdout.take());
-    let stderr = drain(child.stderr.take());
-    let status = wait(&mut child, limit)?;
-    let output = Output {
-        status,
-        stdout: stdout.join().unwrap_or_default(),
-        stderr: stderr.join().unwrap_or_default(),
+    let output = match crate::child::run(&mut command, limit) {
+        Outcome::Finished(output) => output,
+        Outcome::Missing => return Err(NodeError::Missing),
+        Outcome::TimedOut => return Err(NodeError::TimedOut(limit)),
+        Outcome::Failed(error) => return Err(NodeError::Failed(error)),
     };
     let stdout = String::from_utf8_lossy(&output.stdout);
     if !output.status.success() {
@@ -111,36 +100,4 @@ pub(super) fn run(config: &Path, spec: Option<&str>, limit: Duration) -> Result<
         .map(|(_, json)| json)
         .ok_or_else(|| NodeError::Failed("node printed no config".to_owned()))?;
     serde_json::from_str(json).map_err(|error| NodeError::Failed(error.to_string()))
-}
-
-struct Output {
-    status: ExitStatus,
-    stdout: Vec<u8>,
-    stderr: Vec<u8>,
-}
-
-fn drain<R: Read + Send + 'static>(pipe: Option<R>) -> JoinHandle<Vec<u8>> {
-    thread::spawn(move || {
-        let mut bytes = Vec::new();
-        if let Some(mut pipe) = pipe {
-            drop(pipe.read_to_end(&mut bytes));
-        }
-        bytes
-    })
-}
-
-fn wait(child: &mut Child, limit: Duration) -> Result<ExitStatus, NodeError> {
-    let started = Instant::now();
-    loop {
-        match child.try_wait() {
-            Ok(Some(status)) => return Ok(status),
-            Ok(None) if started.elapsed() >= limit => {
-                drop(child.kill());
-                drop(child.wait());
-                return Err(NodeError::TimedOut(limit));
-            }
-            Ok(None) => thread::sleep(Duration::from_millis(10)),
-            Err(error) => return Err(NodeError::Failed(error.to_string())),
-        }
-    }
 }

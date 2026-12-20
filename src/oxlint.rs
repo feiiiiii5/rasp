@@ -6,6 +6,8 @@ use std::process::{ExitCode, Termination};
 use anyhow::Result;
 use oxlint::cli::{CliRunner, LintCommand, init_tracing, lint_command};
 
+mod config;
+
 #[derive(Debug)]
 pub(crate) struct Invocation {
     command: LintCommand,
@@ -79,7 +81,9 @@ pub(crate) fn run(invocation: Invocation) -> Result<u8> {
     command.handle_threads();
     let mut stdout = BufWriter::new(std::io::stdout());
     let mut stderr = BufWriter::new(std::io::stderr());
-    let result = CliRunner::new(command, None).run(&mut stdout, &mut stderr);
+    let result = CliRunner::new(command, None)
+        .with_config_loader(Some(config::loader()))
+        .run(&mut stdout, &mut stderr);
     stdout.flush()?;
     stderr.flush()?;
     Ok(u8::from(result.report() != ExitCode::SUCCESS))
