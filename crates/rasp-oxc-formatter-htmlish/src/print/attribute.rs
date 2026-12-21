@@ -150,16 +150,6 @@ fn is_line_comment(attribute: &Attribute<'_>) -> bool {
     matches!(attribute.kind, AttributeKind::StartTagComment(StartTagComment::Line))
 }
 
-/// An attribute of `element`, named `name`, whose value [`write_attribute`] formats in its language or by a rule of its own
-/// (not `class`, whose names it only collapses: [`class_names`]); the same list as its branches, kept in step.
-pub(super) fn formats_value(t: &Tree<'_>, element: NodeId, name: &str) -> bool {
-    let is = |known| t.attribute_is(name, known);
-    is("style")
-        || is_event_handler(name)
-        || (is("srcset") && matches!(t.tag(element), "img" | "source"))
-        || (is("allow") && t.tag(element) == "iframe")
-}
-
 /// A class list's names one space apart, split at ASCII whitespace only (DIVERGENCES.md#class-ascii-whitespace);
 /// `None` for one that collapses to nothing, which prints as written.
 pub(super) fn class_names<'a>(allocator: &'a Allocator, value: &'a str) -> Option<&'a str> {

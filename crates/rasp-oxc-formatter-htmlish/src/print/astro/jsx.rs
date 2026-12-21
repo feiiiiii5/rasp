@@ -253,7 +253,7 @@ fn in_text(t: &Tree<'_>, id: NodeId) -> bool {
 }
 
 /// An attribute of element `element` JSX reads as Astro does: a name JSX reads (`a`, `a-b`, `a:b`), and a string JSX can quote,
-/// a `{}` value, or a spread; but a value HTML's printer formats, a prop's aside, as in every mode (`attribute::formats_value`).
+/// a `{}` value, or a spread.
 fn attribute_reads_as_jsx(t: &Tree<'_>, element: NodeId, attribute: &Attribute<'_>) -> bool {
     let source = t.source();
     match &attribute.kind {
@@ -271,14 +271,10 @@ fn attribute_reads_as_jsx(t: &Tree<'_>, element: NodeId, attribute: &Attribute<'
         }),
         AttributeKind::AstroSpread(expression) => !top_level_comma(t, *expression),
         AttributeKind::Plain => {
-            let name = attribute.name.slice(source);
-            let component = t.astro_element(element) == AstroElement::Component;
-            let formatted = !component && attribute::formats_value(t, element, name);
-            jsx_name(name)
+            jsx_name(attribute.name.slice(source))
                 && attribute.value.is_none_or(|value| {
                     let value = value.span.slice(source);
-                    let both_quotes = value.contains('"') && value.contains('\'');
-                    !formatted && !both_quotes
+                    !(value.contains('"') && value.contains('\''))
                 })
         }
         _ => false,
