@@ -566,7 +566,7 @@ pub(crate) fn run(
         .collect();
     let total = files.len();
     let caches = external_caches(request.root, &files, resolver, mode);
-    let (files, batched_outcomes) = format_batched(files, mode, &caches, resolver.external());
+    let (files, batched) = split_batched(files);
     let done = AtomicUsize::new(total - files.len());
     let results = (mode.range.is_none())
         .then(|| {
@@ -577,25 +577,43 @@ pub(crate) fn run(
             )
         })
         .filter(crate::cache::ResultCache::enabled);
-    let outcomes: Vec<(FileOutcome, Option<(String, String)>)> = on_large_stacks(|| {
-        files
-            .par_iter()
-            .filter_map(|(path, rel, kind)| {
-                let count = done.fetch_add(1, Ordering::Relaxed) + 1;
-                if count.is_multiple_of(64) {
-                    progress(count);
-                }
-                if let Kind::External(formatter) = kind {
-                    return external(&caches, *formatter, path, rel, resolver.external(), mode)
-                        .map(|outcome| (outcome, None));
-                }
-                if let Some(results) = &results {
-                    return cached(results, resolver, mode, path, rel, *kind);
-                }
-                uncached(resolver, mode, path, rel, *kind)
+    let (outcomes, batched_outcomes) = std::thread::scope(|scope| {
+        let handles: Vec<_> = batched
+            .iter()
+            .map(|(tool, batch)| {
+                scope.spawn(|| format_batch(*tool, batch, mode, &caches, resolver.external()))
             })
-            .collect()
-    })?;
+            .collect();
+        let outcomes: Result<Outcomes> = on_large_stacks(|| {
+            files
+                .par_iter()
+                .filter_map(|(path, rel, kind)| {
+                    let count = done.fetch_add(1, Ordering::Relaxed) + 1;
+                    if count.is_multiple_of(64) {
+                        progress(count);
+                    }
+                    if let Kind::External(formatter) = kind {
+                        return external(&caches, *formatter, path, rel, resolver.external(), mode)
+                            .map(|outcome| (outcome, None));
+                    }
+                    if let Some(results) = &results {
+                        return cached(results, resolver, mode, path, rel, *kind);
+                    }
+                    uncached(resolver, mode, path, rel, *kind)
+                })
+                .collect()
+        });
+        let batched: Outcomes = handles
+            .into_iter()
+            .flat_map(|handle| {
+                handle
+                    .join()
+                    .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+            })
+            .collect();
+        (outcomes, batched)
+    });
+    let outcomes = outcomes?;
     progress(total);
     let mut report = Report {
         notes: resolver.notes(),
@@ -849,22 +867,21 @@ fn external(
     })
 }
 
-fn format_batched(
-    files: Vec<(PathBuf, String, Kind)>,
-    mode: &Mode,
-    caches: &external_cache::Caches,
-    config: &crate::config::FmtConfig,
-) -> (Vec<(PathBuf, String, Kind)>, Outcomes) {
+type Files = Vec<(PathBuf, String, Kind)>;
+
+fn split_batched(files: Files) -> (Files, Vec<(crate::tools::Formatter, Files)>) {
     let mut rest = files;
-    let mut outcomes = Vec::new();
+    let mut groups = Vec::new();
     for tool in crate::tools::BATCHED {
-        let batch;
+        let batch: Files;
         (batch, rest) = rest
             .into_iter()
             .partition(|(_, _, kind)| *kind == Kind::External(tool));
-        outcomes.extend(format_batch(tool, &batch, mode, caches, config));
+        if !batch.is_empty() {
+            groups.push((tool, batch));
+        }
     }
-    (rest, outcomes)
+    (rest, groups)
 }
 
 fn format_batch(
