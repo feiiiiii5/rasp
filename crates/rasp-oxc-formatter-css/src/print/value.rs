@@ -597,6 +597,7 @@ pub(super) struct ValueContext<'a> {
     /// Prettier's `shouldPrecededBySoftline` matches `css-decl` ONLY,
     /// so the value fill starts on the colon line and never breaks right after the colon.
     pub no_leading_softline: bool,
+    pub sole_interpolation: bool,
 }
 
 impl ValueContext<'_> {
@@ -1298,7 +1299,7 @@ pub(super) fn write_comma_group<'a>(
         if is_single_sass_interpolation(values) {
             let value = &values[0];
             let content = format_with(move |f: &mut CssFormatter<'_, 'a>| {
-                write_component_value(value, ctx, f);
+                write_component_value(value, ValueContext { sole_interpolation: true, ..ctx }, f);
             });
             let mut filler = f.fill();
             filler.entry(&soft_line_break_or_space(), &content);
@@ -1822,10 +1823,16 @@ pub(super) fn write_component_value<'a>(
             //   )};
             // ```
             // `args` +2 and `)}` +1, both relative to the property.
+            let indented = ctx.sole_interpolation && !interpolates_an_operator_chain(interp);
+            let ctx = ValueContext { sole_interpolation: false, ..ctx };
             let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
                 write_sass_interpolated_ident(interp, ctx, f);
             });
-            write!(f, indent(&body));
+            if indented {
+                write!(f, indent(&body));
+            } else {
+                write!(f, body);
+            }
         }
         ComponentValue::InterpolableStr(InterpolableStr::Literal(str)) => {
             write_str(str, f);
@@ -2690,6 +2697,19 @@ pub(super) fn write_function<'a>(
 /// so Prettier reprints the expression.
 /// (no inner padding, one space around operators;
 /// idents/variables keep their case, dimensions/strings get the normal value normalization)
+fn interpolates_an_operator_chain(interp: &SassInterpolatedIdent<'_>) -> bool {
+    interp.elements.iter().any(|element| {
+        matches!(
+            element,
+            SassInterpolatedIdentElement::Expression(interpolation)
+                if matches!(
+                    interpolation.expr,
+                    ComponentValue::Calc(_) | ComponentValue::SassBinaryExpression(_)
+                )
+        )
+    })
+}
+
 pub(super) fn write_sass_interpolated_ident<'a>(
     interp: &SassInterpolatedIdent<'a>,
     ctx: ValueContext<'a>,
