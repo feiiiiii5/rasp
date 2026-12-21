@@ -359,7 +359,7 @@ impl Builder<'_> {
                 self_closing = closes_at_start_tag(node);
                 pre_like = is_pre_like(el) || self.preserves_svg_text(id, el);
                 script_like = matches!(el.key, "script" | "style");
-                raw = el.content == Content::Raw && !script_like;
+                raw = (el.content == Content::Raw || self.astro_raw_text(id, el)) && !script_like;
             }
             _ => {}
         }
@@ -375,6 +375,25 @@ impl Builder<'_> {
         facts.raw = raw;
         facts.text_like = text_like;
         facts.display = display;
+    }
+
+    fn astro_raw_text(&self, id: NodeId, el: &Element<'_>) -> bool {
+        const RAW_TEXT: [&str; 10] = [
+            "pre",
+            "listing",
+            "iframe",
+            "noembed",
+            "noframes",
+            "math",
+            "plaintext",
+            "textarea",
+            "title",
+            "xmp",
+        ];
+        let root = &self.tree.root;
+        self.tree.rules.jsx_template
+            && RAW_TEXT.contains(&el.name.slice(self.tree.source))
+            && root.children(id).any(|(_, child)| !is_whitespace_text(child))
     }
 
     /// Where known names print lowercase (`DialectRules::lowercase_known_names`):
