@@ -107,7 +107,7 @@ pub(crate) static CLANG_TIDY: Tool = Tool {
     ],
 };
 
-const DEFAULT_CHECKS: &str = "clang-diagnostic-*,bugprone-*";
+const DEFAULT_CHECKS: &str = "clang-diagnostic-*,bugprone-*,-bugprone-easily-swappable-parameters";
 const TIDY_BYTES: u64 = 600 * 1024 * 1024;
 
 #[expect(

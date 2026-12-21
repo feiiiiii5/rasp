@@ -259,7 +259,7 @@ const guide: CommandGuide = {
             ],
             [
               "`[lint.cpp]`",
-              "`compile_commands` names the folder that holds `compile_commands.json`. `checks` sets clang-tidy's checks. Without a `.clang-tidy` file, rasp enables `clang-diagnostic-*,bugprone-*`; add `clang-analyzer-*` to `checks` for the static analyzer, which takes several times longer on large files.",
+              "`compile_commands` names the folder that holds `compile_commands.json`. `checks` sets clang-tidy's checks. Without a `.clang-tidy` file, rasp enables `clang-diagnostic-*,bugprone-*` except `bugprone-easily-swappable-parameters`, which can spend minutes on one macro-heavy file; add `clang-analyzer-*` to `checks` for the static analyzer, which takes several times longer on large files.",
             ],
             [
               "`[lint.java]`",

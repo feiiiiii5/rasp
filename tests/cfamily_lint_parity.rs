@@ -4,7 +4,7 @@ use std::process::Command;
 
 type Key = (String, u64, u64, String);
 
-const DEFAULT_CHECKS: &str = "clang-diagnostic-*,bugprone-*";
+const DEFAULT_CHECKS: &str = "clang-diagnostic-*,bugprone-*,-bugprone-easily-swappable-parameters";
 const ANALYZER_CHECKS: &str = "clang-diagnostic-*,clang-analyzer-*,bugprone-*";
 
 fn official() -> Option<PathBuf> {
