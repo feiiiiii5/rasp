@@ -1,0 +1,361 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/report.css";
+import { environment, seconds, summary, times } from "../data/benchmarks";
+import {
+  ciRuns,
+  configFiles,
+  findings,
+  fixes,
+  headings,
+  highlights,
+  publicCi,
+  ranges,
+  wholeRepository,
+  type Range,
+} from "../data/research";
+
+const repo = "https://github.com/pulkitxm/rasp";
+const run = environment.run;
+const pr = (number: number) => `${repo}/pull/${number}`;
+
+const all = ranges.flatMap((row) => [row.p25, row.p75, row.median]);
+const low = Math.floor(Math.log10(Math.min(...all)));
+const high = Math.ceil(Math.log10(Math.max(...all)));
+const position = (value: number) =>
+  ((Math.log10(value) - low) / (high - low)) * 100;
+const ticks = Array.from(
+  { length: high - low + 1 },
+  (_, index) => 10 ** (low + index),
+);
+const tick = (value: number) =>
+  value >= 1 ? `${value}x` : `${Number(value.toPrecision(1))}x`;
+const rangeText = (row: Range) =>
+  `${row.command} against ${row.tool}: median ${times(row.median)}, middle half from ${times(row.p25)} to ${times(row.p75)}, ${row.n} repositories.`;
+
+const ciBars = Object.entries(publicCi)
+  .filter(([name]) => name !== "rasp repeat run")
+  .map(([name, row]) => ({ name, ...row }));
+const ciBarMax = Math.max(...ciBars.map((row) => row.median_cold_s));
+const percent = (value: number, max: number) =>
+  `${Math.max(1, (value / max) * 100).toFixed(1)}%`;
+const wholeSeconds = (value: number) => `${Math.round(value)} s`;
+const ratio = (value: number) => `${value.toFixed(2)}x`;
+---
+
+<Base
+  title="rasp research"
+  description={`What measuring rasp on ${summary.repo_count} pinned public repositories and in real GitHub Actions jobs found about speed, CI time and config, and what testing it fixed.`}
+>
+  <article class="wrap bench">
+    <h1>Research</h1>
+    <p class="sub">
+      What measuring rasp found: on the {summary.repo_count} pinned public
+      repositories of the <a href="/benchmarks/">benchmarks</a>, in real GitHub
+      Actions jobs on {ciRuns.repos.length} of them, and in the fixes that
+      testing on real repositories led to. Every number on this page is read
+      from the public data files at build time or quoted from a public pull
+      request.
+    </p>
+
+    <section aria-labelledby="findings">
+      <h2 id="findings">The findings</h2>
+      <ol class="claims">
+        {findings.map((finding) => (
+          <li>
+            {finding.text} <a href={finding.href}>See the evidence</a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="time">
+      <h2 id="time">{headings.time}</h2>
+      <p>
+        On the same files each tool checks, measured on GitHub runners, the gap
+        to tools that run on Node or CPython is one to two orders of magnitude.
+        Against tools already written in Rust it closes, and against ruff rasp
+        is behind: rasp embeds ruff, so the work per file is the same, and the
+        gap is rasp's fixed cost around it.
+      </p>
+      <p class="legend">
+        Each row shows the median speedup as a line and the middle half of the
+        repositories as a band, on a log scale. The dashed line is 1x: right of
+        it rasp is faster.
+      </p>
+      <figure
+        class="ranges"
+        aria-label="Speedup on the same files, public repositories"
+      >
+        <figcaption>
+          Same files, {summary.repo_count} public repositories
+        </figcaption>
+        {ranges.map((row) => (
+          <div class="range-row">
+            <span class="name">
+              <code>{row.command}</code> vs {row.tool}
+            </span>
+            <svg
+              class="plot range-plot"
+              role="img"
+              aria-label={rangeText(row)}
+              height="18"
+              width="100%"
+            >
+              <line
+                class="one"
+                x1={`${position(1)}%`}
+                x2={`${position(1)}%`}
+                y1="0"
+                y2="18"
+              />
+              <rect
+                class="band"
+                x={`${position(row.p25)}%`}
+                width={`${Math.max(0.5, position(row.p75) - position(row.p25))}%`}
+                y="4"
+                height="10"
+              />
+              <line
+                class="mid"
+                x1={`${position(row.median)}%`}
+                x2={`${position(row.median)}%`}
+                y1="0"
+                y2="18"
+              />
+            </svg>
+            <span class="value">{times(row.median)}</span>
+          </div>
+        ))}
+        <div class="range-row range-axis" aria-hidden="true">
+          <div class="axis">
+            {ticks.map((value) => (
+              <span
+                class={Math.round(Math.log10(value)) % 2 ? "minor" : undefined}
+                style={`left:${position(value)}%`}
+              >
+                {tick(value)}
+              </span>
+            ))}
+          </div>
+        </div>
+      </figure>
+      <p>
+        On a whole repository, covering every language in it, a cold{" "}
+        <code>rasp fmt</code> takes a median{" "}
+        {seconds(wholeRepository.fmt.median_s)} and <code>rasp lint</code>{" "}
+        {seconds(wholeRepository.lint.median_s)} over the{" "}
+        {wholeRepository.fmt.repos} repositories. The{" "}
+        <a href="/benchmarks/#results">benchmarks</a> show every repository as a
+        dot.
+      </p>
+    </section>
+
+    <section aria-labelledby="ci">
+      <h2 id="ci">{headings.ci}</h2>
+      <p>
+        {ciRuns.repos.length} public repositories ran their usual lint and
+        format job and the rasp action as real GitHub Actions jobs on fresh
+        runners, {ciRuns.attempts} attempts each, {ciRuns.jobs} jobs in all. The
+        usual job installs Node or Python, then pinned prettier, ESLint,
+        typescript-eslint and ruff; the rasp job downloads one binary. The{" "}
+        <a href="/benchmarks/#ci-time">benchmarks page</a> explains the method.
+      </p>
+      <div
+        class="table data-table"
+        tabindex="0"
+        role="region"
+        aria-label="CI time table"
+      >
+        <table>
+          <caption>Job wall time, median of {ciRuns.attempts} attempts</caption>
+          <thead>
+            <tr>
+              <th scope="col">Repository</th>
+              <th scope="col">Usual job, first push</th>
+              <th scope="col">rasp, first push</th>
+              <th scope="col">Usual job, next push</th>
+              <th scope="col">rasp, next push</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ciRuns.repos.map((row) => (
+              <tr>
+                <td class="row-head">
+                  <a href={row.url}>{row.name}</a>
+                </td>
+                <td>{wholeSeconds(row.baseline_first_s)}</td>
+                <td>{wholeSeconds(row.rasp_first_s)}</td>
+                <td>{wholeSeconds(row.baseline_second_s)}</td>
+                <td>{wholeSeconds(row.rasp_second_s)}</td>
+              </tr>
+            ))}
+            <tr>
+              <td class="row-head">Total</td>
+              <td>{wholeSeconds(ciRuns.totals.baseline_first_s)}</td>
+              <td>{wholeSeconds(ciRuns.totals.rasp_first_s)}</td>
+              <td>{wholeSeconds(ciRuns.totals.baseline_second_s)}</td>
+              <td>{wholeSeconds(ciRuns.totals.rasp_second_s)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Per repository the usual job took a median{" "}
+        {ratio(ciRuns.median_ratio.first)} as long as rasp on a first push and{" "}
+        {ratio(ciRuns.median_ratio.second)} on the next. Installing the tools is
+        a large part of it: the usual job needs a language runtime and its
+        packages before it checks anything.
+      </p>
+      <h3 id="ci-simulated">
+        Simulated CI on {summary.repo_count} public repositories
+      </h3>
+      <p>
+        Each benchmark repository also got a simulated job: install the tools
+        for its languages, then run format check, lint and spell check. Classic
+        is prettier, ESLint, Black, Flake8 and typos; modern is Biome, oxlint,
+        ruff and typos. Medians over the {publicCi.rasp.repos} repositories
+        where every setup completed:
+      </p>
+      <div
+        class="bars"
+        role="img"
+        aria-label="Median simulated CI time per setup, cold and with a warm package cache"
+      >
+        {ciBars.map((row) => (
+          <div class="bar-group">
+            <span class="name">{row.name}</span>
+            <span class="bar-row">
+              <span class="track">
+                <span
+                  class="fill cold"
+                  style={`width:${percent(row.median_cold_s, ciBarMax)}`}
+                />
+              </span>
+              <span class="value">cold {seconds(row.median_cold_s)}</span>
+            </span>
+            <span class="bar-row">
+              <span class="track">
+                <span
+                  class="fill warm"
+                  style={`width:${percent(row.median_cached_s, ciBarMax)}`}
+                />
+              </span>
+              <span class="value">cached {seconds(row.median_cached_s)}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="config">
+      <h2 id="config">{headings.config}</h2>
+      <p>
+        {configFiles.repos_with_any} of the {summary.repo_count} benchmark
+        repositories carry tool config files, {configFiles.total} in all: a
+        median of {configFiles.median} per repository and up to{" "}
+        {configFiles.max}. Each tool is another version to pin, another editor
+        plugin, another CI step and another place for two settings to disagree,
+        and a config that CI does not run drifts because nobody notices when it
+        breaks. The guide{" "}
+        <a href="/docs/maintaining-config/">Keeping rasp.toml healthy</a> turns
+        that into a procedure, and every example in it is tested on each build
+        of the site. In short:
+      </p>
+      <ul class="facts">
+        <li>
+          Start with no config, then migrate only what rasp does not read.
+        </li>
+        <li>
+          Put only decisions in <code>rasp.toml</code>, and tighten one rule at
+          a time.
+        </li>
+        <li>
+          Remove the configs and CI jobs rasp replaces in the same change.
+        </li>
+        <li>
+          Let CI run the same command at the same version, and fail on warnings.
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="testing">
+      <h2 id="testing">{headings.testing}</h2>
+      <p>
+        Running rasp across real repositories found crashes, silent output
+        changes, configs it could not read and slow paths. Recent fixes, each
+        with its evidence on the pull request:
+      </p>
+      <div
+        class="table data-table wrap-cells"
+        tabindex="0"
+        role="region"
+        aria-label="Fixes found by testing table"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Change</th>
+              <th scope="col">Before</th>
+              <th scope="col">After</th>
+            </tr>
+          </thead>
+          <tbody>
+            {fixes.map((fix) => (
+              <tr>
+                <td class="row-head">
+                  {fix.prs.map((number, index) => (
+                    <>
+                      {index > 0 && ", "}
+                      <a href={pr(number)}>#{number}</a>
+                    </>
+                  ))}
+                  {fix.open && <span class="state">in review</span>}
+                </td>
+                <td>{fix.before}</td>
+                <td>{fix.after}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3 id="earlier">Earlier highlights</h3>
+      <ul class="facts">
+        {highlights.map((item) => (
+          <li>
+            <strong>{item.label}.</strong> {item.text}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="method">
+      <h2 id="method">Method and caveats</h2>
+      <ul class="facts">
+        <li>
+          <strong>Benchmark.</strong> {summary.repo_count} public repositories
+          pinned to commits on {environment.cpu}, with {environment.hyperfine}{" "}
+          and {environment.rasp}, in <a href={run.url}>run {run.id}</a>.
+          Comparisons give rasp exactly the files the other tool checks.
+        </li>
+        <li>
+          <strong>CI jobs.</strong> {ciRuns.jobs} real jobs in{" "}
+          <a href={ciRuns.run.url}>run {ciRuns.run.id}</a> on {ciRuns.run.date}.
+          The usual job runs ESLint with one shared config, so its times are a
+          lower bound.
+        </li>
+        <li>
+          <strong>Fixes.</strong> The numbers in the fixes table are quoted from
+          each pull request's own description and evidence.
+        </li>
+      </ul>
+      <p class="links">
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href={`${repo}/blob/main/site/src/data/eval.json`}>eval.json</a>
+        <a href={`${repo}/blob/main/site/src/data/ci-cost.json`}>
+          ci-cost.json
+        </a>
+      </p>
+    </section>
+  </article>
+</Base>
