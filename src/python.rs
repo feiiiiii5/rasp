@@ -639,19 +639,25 @@ fn selection_args(sub: &clap::ArgMatches, files: &[PathBuf]) -> Vec<OsString> {
     args
 }
 
+impl Invocation {
+    pub(crate) fn with_args(&self, user_args: &[OsString]) -> Result<Self, clap::Error> {
+        parse(self.mode, user_args, &self.overrides)
+    }
+}
+
 pub(crate) fn run(invocation: Invocation) -> Result<u8> {
     if invocation.notebook_stdout && std::env::var_os(CHILD).is_none() {
         return relay(invocation.mode, &invocation.user_args);
     }
-    if cfg!(windows)
-        && invocation.mode == Mode::Format
-        && !invocation.stdin
-        && std::env::var_os(CHILD).is_none()
-    {
+    if cfg!(windows) && invocation.mode == Mode::Format && !invocation.stdin {
         let captured = crate::ruff_capture::run_captured(&invocation, false)?;
         captured.print(false)?;
         return Ok(captured.code);
     }
+    run_here(invocation)
+}
+
+pub(crate) fn run_here(invocation: Invocation) -> Result<u8> {
     let before = notebooks(&invocation)?;
     let status = code(match invocation.mode {
         Mode::Format => crate::fmt::on_large_stacks(|| ruff::run(invocation.args))??,

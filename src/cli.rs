@@ -1878,15 +1878,6 @@ fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
         rest.insert(0, "--check".into());
     }
     let mut prepared = prepare(python::Mode::Format, rest.clone())?;
-    if ruff_capture::ruff_only() {
-        if !ruff_capture::wait_for_go()? {
-            return Ok(ExitCode::SUCCESS);
-        }
-        return Ok(ExitCode::from(match prepared.invocation.take() {
-            Some(invocation) => python::run(invocation)?,
-            None => 0,
-        }));
-    }
     let stdin = flags.stdin_filepath.is_some()
         || prepared
             .invocation
@@ -1917,36 +1908,19 @@ fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
         } else {
             let summarized = native && !flags.diff;
             let terse = flags.list_different || flags.level() < LogLevel::Log;
-            let early_args = invocation.user_args.clone();
-            let waiting = if summarized {
-                Some(ruff_capture::spawn_waiting(&invocation, terse)?)
-            } else {
-                None
-            };
             let (invocation, code, files) = without_too_deep(invocation, &prepared, flags.level())?;
             codes.push(code);
-            let captured = match (invocation, waiting) {
-                (Some(invocation), Some(waiting)) if invocation.user_args == early_args => {
-                    let captured = waiting.go()?;
-                    codes.push(captured.code);
-                    Some(captured)
-                }
-                (Some(invocation), Some(waiting)) => {
-                    waiting.skip();
+            let captured = match invocation {
+                Some(invocation) if summarized => {
                     let captured = ruff_capture::run_captured(&invocation, terse)?;
                     codes.push(captured.code);
                     Some(captured)
                 }
-                (Some(invocation), None) => {
+                Some(invocation) => {
                     codes.push(python::run(invocation)?);
                     None
                 }
-                (None, waiting) => {
-                    if let Some(waiting) = waiting {
-                        waiting.skip();
-                    }
-                    None
-                }
+                None => None,
             };
             if summarized {
                 ruff = Some(Ruff {

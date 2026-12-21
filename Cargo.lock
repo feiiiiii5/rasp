@@ -4416,6 +4416,7 @@ dependencies = [
  "encoding_rs",
  "etcetera",
  "faccess",
+ "filedescriptor",
  "flate2",
  "globset",
  "grep-searcher",

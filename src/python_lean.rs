@@ -91,6 +91,22 @@ pub(crate) fn run(_: Invocation) -> Result<u8> {
     Ok(0)
 }
 
+pub(crate) fn run_here(_: Invocation) -> Result<u8> {
+    Ok(0)
+}
+
+impl Invocation {
+    pub(crate) fn with_args(&self, user_args: &[OsString]) -> Result<Self, clap::Error> {
+        Ok(Self {
+            user_args: user_args.to_vec(),
+            files: self.files.clone(),
+            stdin: self.stdin,
+            range: self.range.clone(),
+            standalone: self.standalone,
+        })
+    }
+}
+
 pub(crate) fn explain(_: &str, _: &[OsString]) -> Result<ExitCode> {
     bail!("this build has no Python support")
 }

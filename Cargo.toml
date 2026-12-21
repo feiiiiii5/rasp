@@ -72,6 +72,7 @@ ctrlc = "3.5"
 normpath = "1.5"
 crossbeam-channel = "0.5"
 faccess = "0.2"
+filedescriptor = "0.8"
 jiff = "0.2"
 lscolors = { version = "0.21", default-features = false, features = ["nu-ansi-term"] }
 etcetera = "0.11"
