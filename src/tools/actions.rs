@@ -4,7 +4,7 @@ use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
 
 use super::managed::{Archive, Asset, Tool};
-use super::{Found, run_tool, shell};
+use super::{Found, run_bounded, run_tool, shell};
 use crate::diagnostic::Severity;
 
 pub(crate) static ACTIONLINT: Tool = Tool {
@@ -70,39 +70,48 @@ struct Finding {
 
 pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
     let shellcheck = shell::SHELLCHECK.binary()?;
+    let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+    let runs = run_bounded(files.iter().collect(), cores, |file| {
+        lint_one(root, file, &shellcheck)
+    });
     let mut found = Vec::new();
-    for chunk in files.chunks(256) {
-        let mut args = vec![
-            "-format={{json .}}".to_owned(),
-            "-no-color".to_owned(),
-            format!("-shellcheck={}", shellcheck.display()),
-        ];
-        args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-        let output = run_tool(
-            &ACTIONLINT,
-            &args,
-            None,
-            Some(root),
-            crate::child::Limits::per_file(chunk.len()),
-        )?;
-        if output.status.code().is_none_or(|code| code > 1) {
-            bail!("actionlint failed: {}", super::reason(&output));
-        }
-        let findings: Vec<Finding> =
-            serde_json::from_slice(&output.stdout).context("actionlint printed invalid JSON")?;
-        for finding in findings {
-            found.push(Found {
-                rule: format!("actionlint/{}", finding.kind),
-                severity: Severity::Error,
-                path: finding.filepath,
-                line: finding.line,
-                column: finding.column,
-                end_line: finding.line,
-                end_column: finding.end_column,
-                message: finding.message,
-                fixes: Vec::new(),
-            });
-        }
+    for run in runs {
+        found.extend(run.map_err(|_| anyhow::anyhow!("actionlint panicked"))??);
     }
     Ok(found)
+}
+
+fn lint_one(root: &Path, file: &Path, shellcheck: &Path) -> Result<Vec<Found>> {
+    let args = vec![
+        "-format={{json .}}".to_owned(),
+        "-no-color".to_owned(),
+        format!("-shellcheck={}", shellcheck.display()),
+        crate::engine::relative(root, file),
+    ];
+    let output = run_tool(
+        &ACTIONLINT,
+        &args,
+        None,
+        Some(root),
+        crate::child::Limits::per_file(1),
+    )?;
+    if output.status.code().is_none_or(|code| code > 1) {
+        bail!("actionlint failed: {}", super::reason(&output));
+    }
+    let findings: Vec<Finding> =
+        serde_json::from_slice(&output.stdout).context("actionlint printed invalid JSON")?;
+    Ok(findings
+        .into_iter()
+        .map(|finding| Found {
+            rule: format!("actionlint/{}", finding.kind),
+            severity: Severity::Error,
+            path: finding.filepath,
+            line: finding.line,
+            column: finding.column,
+            end_line: finding.line,
+            end_column: finding.end_column,
+            message: finding.message,
+            fixes: Vec::new(),
+        })
+        .collect())
 }

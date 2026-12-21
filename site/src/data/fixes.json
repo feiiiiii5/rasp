@@ -1,6 +1,12 @@
 {
   "fixes": [
     {
+      "prs": [295],
+      "open": true,
+      "before": "rasp lint ran actionlint once over all workflows, and actionlint reports a broken local action at only one of the workflows that use it, a different one from run to run",
+      "after": "each workflow is linted on its own, so the report names every workflow that uses the action and is the same on every run"
+    },
+    {
       "prs": [303],
       "open": true,
       "before": "in a Markdown list item or blockquote, a blank line inside an HTML block that is not a whole comment came out empty, where Prettier indents it, and kubernetes' CHANGELOG-1.23.md changed again on a second rasp fmt",

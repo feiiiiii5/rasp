@@ -151,3 +151,42 @@ fn lint_respects_actionlint_config_and_rasp_rules() {
         .collect();
     assert_eq!(rasp_findings(&root), filtered);
 }
+
+#[test]
+fn a_shared_local_action_is_reported_in_every_workflow_that_uses_it() {
+    if official("RASP_PARITY_ACTIONLINT", "actionlint").is_none() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    let action = root.join(".github/actions/build/action.yml");
+    std::fs::create_dir_all(action.parent().unwrap()).unwrap();
+    std::fs::write(
+        action,
+        "name: Build\nruns:\n  using: composite\n  steps:\n    - run: echo hi\n      shell: bash\n",
+    )
+    .unwrap();
+    let workflows = root.join(".github/workflows");
+    std::fs::create_dir_all(&workflows).unwrap();
+    let names: BTreeSet<String> = (1..=16)
+        .map(|n| format!(".github/workflows/w{n}.yml"))
+        .collect();
+    for name in &names {
+        std::fs::write(
+            root.join(name),
+            "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: ./.github/actions/build\n",
+        )
+        .unwrap();
+    }
+    let reported: BTreeSet<String> = rasp_findings(&root)
+        .into_iter()
+        .filter(|key| key.3 == "actionlint/action")
+        .map(|key| key.0)
+        .collect();
+    assert_eq!(reported, names);
+}
