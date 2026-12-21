@@ -250,3 +250,51 @@ fn online_links_match_lychee() {
         "offline skips the web"
     );
 }
+
+#[test]
+fn file_names_with_glob_characters_are_checked_like_lychee_walks_them() {
+    let Some(lychee) = official() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    std::fs::create_dir_all(root.join("docs")).unwrap();
+    for (rel, text) in [
+        (
+            "docs/operator[].md",
+            "# operator[]\n\nSee [the index](index.md) and [gone](gone.md).\n",
+        ),
+        ("docs/index.md", "# index\n\nSee [missing](nowhere.md).\n"),
+        ("docs/{draft}.md", "# draft\n\nSee [lost](lost.md).\n"),
+    ] {
+        std::fs::write(root.join(rel), text).unwrap();
+    }
+    let output = Command::new(&lychee)
+        .args([
+            "--offline",
+            "--include-fragments",
+            "--no-progress",
+            "--format",
+            "json",
+            "docs",
+        ])
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    let want: BTreeSet<String> = report["error_map"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(|input| input.replace('\\', "/"))
+        .collect();
+    assert_eq!(want.len(), 3, "{report}");
+    let (got, _) = rasp_findings(&root);
+    let got: BTreeSet<String> = got.into_iter().map(|(path, ..)| path).collect();
+    assert_eq!(got, want);
+}

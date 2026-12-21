@@ -213,7 +213,11 @@ pub(crate) fn lint(
     let mut targets: BTreeMap<String, BTreeSet<(PathBuf, bool)>> = BTreeMap::new();
     for chunk in files.chunks(256) {
         let mut args = base.clone();
-        args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
+        args.extend(
+            chunk
+                .iter()
+                .map(|p| globset::escape(&crate::engine::relative(root, p))),
+        );
         let output = run_tool(
             &LYCHEE,
             &args,
