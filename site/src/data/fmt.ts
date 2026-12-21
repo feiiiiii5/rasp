@@ -89,7 +89,12 @@ export const prettierOptions: { option: string; support: string }[] = [
     support: "not supported, reported and ignored",
   },
   { option: "insertPragma", support: "not supported, reported and ignored" },
-  { option: "plugins, parser", support: "not supported, reported and ignored" },
+  {
+    option: "parser",
+    support:
+      "picks the language, in overrides too (json-stringify for lerna.json, scss for a .css file); mdx is formatted as Markdown; a file set to lwc or glimmer is left as written, with a note",
+  },
+  { option: "plugins", support: "not supported, reported and ignored" },
 ];
 
 export const biomeOptions: { option: string; support: string }[] = [

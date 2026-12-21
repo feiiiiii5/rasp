@@ -397,7 +397,7 @@ const guide: CommandGuide = {
       blocks: [
         {
           list: [
-            "`experimentalTernaries`, `insertPragma`, `plugins` and `parser` from a Prettier config are not supported. rasp prints a warning and ignores them.",
+            "`experimentalTernaries`, `insertPragma` and `plugins` from a Prettier config are not supported. rasp prints a warning and ignores them. A `parser` that rasp has no formatter for (`lwc`, `glimmer`) leaves the file as written, with a note.",
             'Prettier configs written in JavaScript are read without running them when they are built from object and array literals, local constants, `require()` and `import` of other config files or of a shared config package in `node_modules`, spreads, destructuring (`const { plugins, ...config } = require("../.prettierrc.js")`), `export default` of a constant, `export { default } from`, member access, `??` and `||`, `String.raw`, and TypeScript `satisfies` and `as`. Plugins given as objects are noted and ignored, like plugin names.',
             "A config that computes its options, such as one that calls a function, is evaluated with `node` the way Prettier loads it, once per config file per run. Without `node` on `PATH`, rasp reports that config once, with a hint, and exits 2.",
             "rasp points ruff's own cache at the `ruff` folder of its cache directory, so nothing is written to `.ruff_cache` in the project. `rasp cache stats` shows its size and `rasp cache clean` removes it.",

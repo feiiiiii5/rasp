@@ -79,6 +79,68 @@ pub(crate) enum OperatorPosition {
     End,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub(crate) enum Parser {
+    #[serde(
+        alias = "babel-flow",
+        alias = "flow",
+        alias = "acorn",
+        alias = "espree",
+        alias = "meriyah",
+        alias = "hermes",
+        alias = "oxc"
+    )]
+    Babel,
+    #[serde(alias = "babel-ts", alias = "oxc-ts")]
+    Typescript,
+    Json,
+    Json5,
+    Jsonc,
+    JsonStringify,
+    Css,
+    Scss,
+    Less,
+    Markdown,
+    Mdx,
+    Yaml,
+    Graphql,
+    Html,
+    Vue,
+    Angular,
+    Lwc,
+    Glimmer,
+    Astro,
+    Svelte,
+}
+
+impl Parser {
+    pub(crate) const fn name(self) -> &'static str {
+        match self {
+            Self::Babel => "babel",
+            Self::Typescript => "typescript",
+            Self::Json => "json",
+            Self::Json5 => "json5",
+            Self::Jsonc => "jsonc",
+            Self::JsonStringify => "json-stringify",
+            Self::Css => "css",
+            Self::Scss => "scss",
+            Self::Less => "less",
+            Self::Markdown => "markdown",
+            Self::Mdx => "mdx",
+            Self::Yaml => "yaml",
+            Self::Graphql => "graphql",
+            Self::Html => "html",
+            Self::Vue => "vue",
+            Self::Angular => "angular",
+            Self::Lwc => "lwc",
+            Self::Glimmer => "glimmer",
+            Self::Astro => "astro",
+            Self::Svelte => "svelte",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Expand {
@@ -123,6 +185,7 @@ pub(crate) struct Options {
     pub(crate) experimental_operator_position: Option<OperatorPosition>,
     pub(crate) require_pragma: Option<bool>,
     pub(crate) insert_pragma: Option<bool>,
+    pub(crate) parser: Option<Parser>,
 }
 
 #[derive(Debug, Clone, Copy, Default, Deserialize, JsonSchema)]
@@ -181,6 +244,7 @@ pub(crate) const PRETTIER_KEYS: &[&str] = &[
     "experimentalOperatorPosition",
     "requirePragma",
     "insertPragma",
+    "parser",
 ];
 
 impl Options {
@@ -251,7 +315,8 @@ impl Options {
             experimental_ternaries,
             experimental_operator_position,
             require_pragma,
-            insert_pragma
+            insert_pragma,
+            parser
         );
     }
 

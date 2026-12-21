@@ -25,7 +25,7 @@ use rayon::prelude::*;
 
 use self::discover::ConfigError;
 pub(crate) use self::discover::{Discovery, Group, Resolver, is_formatter_config};
-pub(crate) use self::options::{EndOfLine, FmtOptions, Options};
+pub(crate) use self::options::{EndOfLine, FmtOptions, Options, Parser};
 use crate::engine::{self, Request};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -85,6 +85,15 @@ impl Kind {
         None
     }
 
+    fn with_parser(self, parser: Option<Parser>) -> Result<Self, Parser> {
+        match (self, parser) {
+            (kind, None) => Ok(kind),
+            #[cfg(feature = "js")]
+            (Self::Oxc(_), Some(parser)) => parsed_language(self, parser).map(Self::Oxc),
+            (kind, Some(_)) => Ok(kind),
+        }
+    }
+
     const fn native(self) -> bool {
         match self {
             #[cfg(feature = "python")]
@@ -113,6 +122,45 @@ impl Kind {
             },
         }
     }
+}
+
+#[cfg(feature = "js")]
+const fn parsed_language(kind: Kind, parser: Parser) -> Result<oxc::Language, Parser> {
+    use oxc_formatter::SourceType;
+    use oxc_formatter_css::CssVariant;
+    use oxc_formatter_htmlish::HtmlishVariant;
+    use oxc_formatter_json::JsonVariant;
+
+    use self::oxc::Language;
+
+    let current = match kind {
+        Kind::Oxc(language) => Some(language),
+        _ => None,
+    };
+    Ok(match (parser, current) {
+        (Parser::Babel | Parser::Typescript, Some(language @ Language::Js(_)))
+        | (
+            Parser::Html,
+            Some(language @ Language::Html(HtmlishVariant::Html | HtmlishVariant::Xhtml)),
+        ) => language,
+        (Parser::Babel, _) => Language::Js(SourceType::jsx()),
+        (Parser::Typescript, _) => Language::Js(SourceType::ts()),
+        (Parser::Json, _) => Language::Json(JsonVariant::Json),
+        (Parser::Json5, _) => Language::Json(JsonVariant::Json5),
+        (Parser::Jsonc, _) => Language::Json(JsonVariant::Jsonc),
+        (Parser::JsonStringify, _) => Language::Json(JsonVariant::JsonStringify),
+        (Parser::Css, _) => Language::Css(CssVariant::Css),
+        (Parser::Scss, _) => Language::Css(CssVariant::Scss),
+        (Parser::Less, _) => Language::Css(CssVariant::Less),
+        (Parser::Markdown | Parser::Mdx, _) => Language::Markdown,
+        (Parser::Yaml, _) => Language::Yaml,
+        (Parser::Graphql, _) => Language::Graphql,
+        (Parser::Html, _) => Language::Html(HtmlishVariant::Html),
+        (Parser::Vue, _) => Language::Html(HtmlishVariant::Vue),
+        (Parser::Angular, _) => Language::Html(HtmlishVariant::Angular),
+        (Parser::Astro, _) => Language::Html(HtmlishVariant::Astro),
+        (Parser::Lwc | Parser::Glimmer | Parser::Svelte, _) => return Err(parser),
+    })
 }
 
 #[cfg(feature = "js")]
@@ -447,6 +495,7 @@ enum FileOutcome {
     Failed(Failed),
     Config(ConfigError),
     NotText(String),
+    Unparsed(String, Parser),
 }
 
 pub(crate) fn line_changes(before: &str, after: &str) -> (usize, usize) {
@@ -488,6 +537,9 @@ pub(crate) fn format_file(
     if settings.skip {
         return Ok(None);
     }
+    let Ok(kind) = kind.with_parser(settings.options.parser) else {
+        return Ok(None);
+    };
     let formatted = on_large_stack(|| format_text(path, kind, text, &settings.options))??;
     Ok(Some(match range {
         Some(span) => splice_range(text, &formatted, span),
@@ -540,45 +592,7 @@ pub(crate) fn run(
                 if let Some(results) = &results {
                     return cached(results, resolver, mode, path, rel, *kind);
                 }
-                let Some(text) = engine::read_source(path, rel) else {
-                    return (!engine::skip_by_name(rel))
-                        .then(|| (FileOutcome::NotText(rel.clone()), None));
-                };
-                let settings = match resolver.resolve(path, kind.group()) {
-                    Ok(settings) => settings,
-                    Err(error) => {
-                        let outcome = match error.downcast::<ConfigError>() {
-                            Ok(config) => FileOutcome::Config(config),
-                            Err(error) => FileOutcome::Failed(Failed {
-                                path: rel.clone(),
-                                message: format!("{error:#}"),
-                                missing: None,
-                            }),
-                        };
-                        return Some((outcome, None));
-                    }
-                };
-                let trace = mode.trace.then(|| {
-                    let source = settings
-                        .source
-                        .as_ref()
-                        .map_or_else(|| "defaults".to_owned(), |p| p.display().to_string());
-                    let source = format!("{source} ({:?})", settings.origin);
-                    (rel.clone(), source)
-                });
-                if settings.skip {
-                    return Some((FileOutcome::Skipped, trace));
-                }
-                let outcome = match format_with_blocks(path, *kind, &text, &settings.options, mode)
-                {
-                    Ok(formatted) => finish(path, rel, &text, &formatted, mode),
-                    Err(error) => FileOutcome::Failed(Failed {
-                        path: rel.clone(),
-                        message: format!("{error:#}"),
-                        missing: None,
-                    }),
-                };
-                Some((outcome, trace))
+                uncached(resolver, mode, path, rel, *kind)
             })
             .collect()
     })?;
@@ -596,6 +610,13 @@ pub(crate) fn run(
             FileOutcome::NotText(path) => {
                 report.notes.push(format!(
                     "{path} could not be read as UTF-8 text, so it was left unformatted"
+                ));
+                continue;
+            }
+            FileOutcome::Unparsed(path, parser) => {
+                report.notes.push(format!(
+                    "{path} is set to prettier's `{}` parser, which rasp does not support, so it was left unformatted",
+                    parser.name()
                 ));
                 continue;
             }
@@ -619,6 +640,58 @@ pub(crate) fn run(
     report.sources.sort();
     report.duration = started.elapsed();
     Ok(report)
+}
+
+fn uncached(
+    resolver: &Resolver,
+    mode: &Mode,
+    path: &Path,
+    rel: &str,
+    kind: Kind,
+) -> Option<(FileOutcome, Option<(String, String)>)> {
+    let Some(text) = engine::read_source(path, rel) else {
+        return (!engine::skip_by_name(rel)).then(|| (FileOutcome::NotText(rel.to_owned()), None));
+    };
+    let settings = match resolver.resolve(path, kind.group()) {
+        Ok(settings) => settings,
+        Err(error) => {
+            let outcome = match error.downcast::<ConfigError>() {
+                Ok(config) => FileOutcome::Config(config),
+                Err(error) => FileOutcome::Failed(Failed {
+                    path: rel.to_owned(),
+                    message: format!("{error:#}"),
+                    missing: None,
+                }),
+            };
+            return Some((outcome, None));
+        }
+    };
+    let trace = mode.trace.then(|| {
+        let source = settings
+            .source
+            .as_ref()
+            .map_or_else(|| "defaults".to_owned(), |p| p.display().to_string());
+        let source = format!("{source} ({:?})", settings.origin);
+        (rel.to_owned(), source)
+    });
+    if settings.skip {
+        return Some((FileOutcome::Skipped, trace));
+    }
+    let kind = match kind.with_parser(settings.options.parser) {
+        Ok(kind) => kind,
+        Err(parser) => {
+            return Some((FileOutcome::Unparsed(rel.to_owned(), parser), trace));
+        }
+    };
+    let outcome = match format_with_blocks(path, kind, &text, &settings.options, mode) {
+        Ok(formatted) => finish(path, rel, &text, &formatted, mode),
+        Err(error) => FileOutcome::Failed(Failed {
+            path: rel.to_owned(),
+            message: format!("{error:#}"),
+            missing: None,
+        }),
+    };
+    Some((outcome, trace))
 }
 
 fn cached(
@@ -663,6 +736,10 @@ fn cached(
     if settings.skip {
         return Some((FileOutcome::Skipped, trace));
     }
+    let kind = match kind.with_parser(settings.options.parser) {
+        Ok(kind) => kind,
+        Err(parser) => return Some((FileOutcome::Unparsed(rel.to_owned(), parser), trace)),
+    };
     let key = format!(
         "{rel}\n{:032x}",
         twox_hash::XxHash3_128::oneshot(

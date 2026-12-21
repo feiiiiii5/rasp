@@ -10,10 +10,11 @@ fn each_unsupported_prettier_option_is_reported_once() {
     std::fs::create_dir_all(root.join(".git")).unwrap_or_else(|error| panic!("{error}"));
     std::fs::write(
         root.join(".prettierrc"),
-        "{\"plugins\": [\"prettier-plugin-x\"], \"parser\": \"babel\", \"overrides\": [{\"files\": \"*.json\", \"options\": {\"plugins\": [\"y\"]}}]}\n",
+        "{\"plugins\": [\"prettier-plugin-x\"], \"parser\": \"php\", \"overrides\": [{\"files\": \"*.json\", \"options\": {\"plugins\": [\"y\"]}}, {\"files\": \"c.js\", \"options\": {\"parser\": \"glimmer\"}}]}\n",
     )
     .unwrap_or_else(|error| panic!("{error}"));
     std::fs::write(root.join("a.js"), "a = 1;\n").unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(root.join("c.js"), "c   =  1\n").unwrap_or_else(|error| panic!("{error}"));
     let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
         .args(["fmt", "--check", "."])
         .current_dir(&root)
@@ -25,12 +26,14 @@ fn each_unsupported_prettier_option_is_reported_once() {
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
-    for key in ["plugins", "parser"] {
-        let warnings = text
-            .lines()
-            .filter(|line| line.contains(&format!("`{key}` is not supported")))
-            .count();
-        assert_eq!(warnings, 1, "{key}:\n{text}");
+    for warning in [
+        "option `plugins` is not supported",
+        "option `parser` has an invalid value \"php\"",
+        "c.js is set to prettier's `glimmer` parser, which rasp does not support",
+    ] {
+        let warnings = text.lines().filter(|line| line.contains(warning)).count();
+        assert_eq!(warnings, 1, "{warning}:\n{text}");
     }
+    assert!(!text.contains("`parser` is not supported"), "{text}");
     assert_eq!(output.status.code(), Some(0), "{text}");
 }
