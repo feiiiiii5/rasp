@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
+  ciTime,
   claims,
   comparisons,
   environment,
@@ -43,6 +44,24 @@ describe("benchmarks data", () => {
       expect(row.slower).toBe(expected.rasp_slower.length);
       expect(row.failedTool).toBe(expected.failed_tool);
       expect(row.failedRasp).toBe(expected.failed_rasp);
+    }
+  });
+
+  test("CI time totals and ratios follow from the per-repository rows", () => {
+    for (const key of [
+      "baseline_first_s",
+      "rasp_first_s",
+      "baseline_second_s",
+      "rasp_second_s",
+    ]) {
+      const total = ciTime.repos.reduce((sum, row) => sum + row[key], 0);
+      expect(total).toBeCloseTo(ciTime.totals[key], 6);
+    }
+    for (const run of ["first", "second"]) {
+      const ratios = ciTime.repos.map(
+        (row) => row[`baseline_${run}_s`] / row[`rasp_${run}_s`],
+      );
+      expect(median(ratios)).toBeCloseTo(ciTime.median_ratio[run], 2);
     }
   });
 

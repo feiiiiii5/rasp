@@ -159,7 +159,9 @@ jobs:
           path: ${{ runner.temp }}/results
       - env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 eval/ci_cost.py report --results "$RUNNER_TEMP/results" --out ci-cost
+        run: |
+          python3 eval/ci_cost.py report --results "$RUNNER_TEMP/results" --out ci-cost
+          cp site/src/data/ci-cost.json ci-cost/site-ci-cost.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ci-cost-summary

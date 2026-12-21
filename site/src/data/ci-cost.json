@@ -1,0 +1,116 @@
+{
+ "run": {
+  "id": 50751892718,
+  "url": "https://github.com/pulkitxm/rasp/actions/runs/50751892718",
+  "date": "2026-12-21",
+  "commit": "a557b59"
+ },
+ "jobs": 84,
+ "attempts": 3,
+ "repos": [
+  {
+   "name": "colinhacks/zod",
+   "url": "https://github.com/colinhacks/zod",
+   "languages": [
+    "js"
+   ],
+   "baseline_first_s": 34.0,
+   "rasp_first_s": 12.0,
+   "baseline_second_s": 40.0,
+   "rasp_second_s": 10.0,
+   "baseline_install_s": 8.96,
+   "rasp_install_s": 1.9
+  },
+  {
+   "name": "excalidraw/excalidraw",
+   "url": "https://github.com/excalidraw/excalidraw",
+   "languages": [
+    "js"
+   ],
+   "baseline_first_s": 48.0,
+   "rasp_first_s": 14.0,
+   "baseline_second_s": 42.0,
+   "rasp_second_s": 17.0,
+   "baseline_install_s": 9.27,
+   "rasp_install_s": 1.86
+  },
+  {
+   "name": "fastapi/fastapi",
+   "url": "https://github.com/fastapi/fastapi",
+   "languages": [
+    "js",
+    "py"
+   ],
+   "baseline_first_s": 46.0,
+   "rasp_first_s": 18.0,
+   "baseline_second_s": 48.0,
+   "rasp_second_s": 17.0,
+   "baseline_install_s": 11.83,
+   "rasp_install_s": 2.57
+  },
+  {
+   "name": "fastapi/sqlmodel",
+   "url": "https://github.com/fastapi/sqlmodel",
+   "languages": [
+    "js",
+    "py"
+   ],
+   "baseline_first_s": 32.0,
+   "rasp_first_s": 10.0,
+   "baseline_second_s": 24.0,
+   "rasp_second_s": 12.0,
+   "baseline_install_s": 13.39,
+   "rasp_install_s": 1.64
+  },
+  {
+   "name": "shadcn-ui/ui",
+   "url": "https://github.com/shadcn-ui/ui",
+   "languages": [
+    "js"
+   ],
+   "baseline_first_s": 71.0,
+   "rasp_first_s": 15.0,
+   "baseline_second_s": 83.0,
+   "rasp_second_s": 16.0,
+   "baseline_install_s": 8.96,
+   "rasp_install_s": 1.92
+  },
+  {
+   "name": "streamlit/streamlit",
+   "url": "https://github.com/streamlit/streamlit",
+   "languages": [
+    "js",
+    "py"
+   ],
+   "baseline_first_s": 65.0,
+   "rasp_first_s": 22.0,
+   "baseline_second_s": 57.0,
+   "rasp_second_s": 18.0,
+   "baseline_install_s": 12.83,
+   "rasp_install_s": 2.16
+  },
+  {
+   "name": "trpc/trpc",
+   "url": "https://github.com/trpc/trpc",
+   "languages": [
+    "js"
+   ],
+   "baseline_first_s": 45.0,
+   "rasp_first_s": 17.0,
+   "baseline_second_s": 38.0,
+   "rasp_second_s": 11.0,
+   "baseline_install_s": 9.79,
+   "rasp_install_s": 3.12
+  }
+ ],
+ "totals": {
+  "baseline_first_s": 341.0,
+  "baseline_second_s": 332.0,
+  "rasp_first_s": 108.0,
+  "rasp_second_s": 101.0
+ },
+ "median_ratio": {
+  "first": 2.95,
+  "second": 3.17
+ }
+}

@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import {
   categories,
+  ciTime,
   claims,
   cpuModels,
   environment,
@@ -102,6 +103,22 @@ const ciRows = Object.entries(summary.ci).map(([name, row]) => ({
 }));
 const ciMax = Math.max(...ciRows.map((row) => row.median_cold_s));
 const ci = summary.ci;
+const wholeSeconds = (value: number) => `${Math.round(value)} s`;
+const ratio = (value: number) => `${value.toFixed(2)}x`;
+const languageNames: Record<string, string> = { js: "JS", py: "Python" };
+const ciTimeRun = ciTime.run;
+const ciTimeTotals = ciTime.totals;
+const languageList = (languages: string[]) =>
+  languages.map((name) => languageNames[name]).join(", ");
+const allLanguages = languageList([
+  ...new Set(ciTime.repos.flatMap((row) => row.languages)),
+]);
+const installRange = (key: "baseline_install_s" | "rasp_install_s") => {
+  const values = ciTime.repos.map((row) => row[key]);
+  return [Math.min(...values), Math.max(...values)].map(Math.round);
+};
+const baselineInstall = installRange("baseline_install_s");
+const raspInstall = installRange("rasp_install_s");
 
 const toolchain = summary.toolchain;
 const sizeRows = [
@@ -429,6 +446,116 @@ python3 eval/run.py report --results local/repos --local swr.md`;
           </div>
         ))}
       </div>
+    </section>
+
+    <section aria-labelledby="ci-time">
+      <h2 id="ci-time">CI time</h2>
+      <p>
+        The simulation above runs inside the benchmark harness. Here the usual
+        lint and format job and the rasp action each run as real GitHub Actions
+        jobs on {ciTime.repos.length} pinned public repositories, each job on a
+        fresh <code>ubuntu-latest</code> runner. Over all {ciTime.repos.length}{" "}
+        repositories the usual jobs took{" "}
+        {wholeSeconds(ciTimeTotals.baseline_first_s)} and rasp{" "}
+        {wholeSeconds(ciTimeTotals.rasp_first_s)} on a first push, and{" "}
+        {wholeSeconds(ciTimeTotals.baseline_second_s)} against{" "}
+        {wholeSeconds(ciTimeTotals.rasp_second_s)} on the next push. Per
+        repository, the usual job took a median{" "}
+        {ratio(ciTime.median_ratio.first)} as long as rasp on a first push and{" "}
+        {ratio(ciTime.median_ratio.second)} on the next.
+      </p>
+      <div
+        class="table data-table"
+        tabindex="0"
+        role="region"
+        aria-label="CI time table"
+      >
+        <table>
+          <caption>Job wall time, median of {ciTime.attempts} attempts</caption>
+          <thead>
+            <tr>
+              <th scope="col">Repository</th>
+              <th scope="col">Languages</th>
+              <th scope="col">Usual job, first push</th>
+              <th scope="col">rasp, first push</th>
+              <th scope="col">Usual job, next push</th>
+              <th scope="col">rasp, next push</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ciTime.repos.map((row) => (
+              <tr>
+                <td class="row-head">
+                  <a href={row.url}>{row.name}</a>
+                </td>
+                <td>{languageList(row.languages)}</td>
+                <td>{wholeSeconds(row.baseline_first_s)}</td>
+                <td>{wholeSeconds(row.rasp_first_s)}</td>
+                <td>{wholeSeconds(row.baseline_second_s)}</td>
+                <td>{wholeSeconds(row.rasp_second_s)}</td>
+              </tr>
+            ))}
+            <tr>
+              <td class="row-head">Total</td>
+              <td>{allLanguages}</td>
+              <td>{wholeSeconds(ciTimeTotals.baseline_first_s)}</td>
+              <td>{wholeSeconds(ciTimeTotals.rasp_first_s)}</td>
+              <td>{wholeSeconds(ciTimeTotals.baseline_second_s)}</td>
+              <td>{wholeSeconds(ciTimeTotals.rasp_second_s)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="ci-time-method">How it is measured</h3>
+      <ul class="facts">
+        <li>
+          The usual job sets up Node or Python, installs pinned prettier,
+          ESLint, typescript-eslint and ruff, and runs their checks. The rasp
+          job runs the rasp action on the repository's default <code>ci</code>{" "}
+          pipeline.
+        </li>
+        <li>
+          The time is the job's wall time from the GitHub API, from the moment
+          the job starts to the moment it ends, so it includes checking out the
+          repository and installing the tools: the usual tools take{" "}
+          {baselineInstall[0]} to {baselineInstall[1]} s to install, rasp{" "}
+          {raspInstall[0]} to {raspInstall[1]} s.
+        </li>
+        <li>
+          The next push restores the caches the first push saved and adds one
+          file, as a new commit to a pull request would.
+        </li>
+        <li>
+          {ciTime.jobs} jobs in <a href={ciTimeRun.url}>run {ciTimeRun.id}</a>{" "}
+          on {ciTimeRun.date}, with rasp built from commit{" "}
+          <code>{ciTimeRun.commit}</code>.
+        </li>
+      </ul>
+      <h3 id="ci-time-limits">What these numbers leave out</h3>
+      <ul class="facts">
+        <li>
+          The usual job runs ESLint with one shared config, not each
+          repository's own. A repository's real config usually loads more
+          plugins and rules and takes longer, so the usual job's times are a
+          lower bound.
+        </li>
+        <li>
+          Building rasp is not counted: the rasp jobs use a release build made
+          earlier in the run.
+        </li>
+        <li>
+          rasp gains little on the next push because the action does not yet
+          cache rasp's per-file results between runs.
+        </li>
+      </ul>
+      <p class="links">
+        <a href={`${repo}/blob/main/.github/workflows/ci-cost.yml`}>
+          ci-cost.yml
+        </a>
+        <a href={`${repo}/blob/main/eval/ci_cost.py`}>eval/ci_cost.py</a>
+        <a href={ciTimeRun.url}>run {ciTimeRun.id}</a>
+        <a href={`${repo}/blob/main/site/src/data/ci-cost.json`}>raw JSON</a>
+      </p>
     </section>
 
     <section aria-labelledby="toolchain">

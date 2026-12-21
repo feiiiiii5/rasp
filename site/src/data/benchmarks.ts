@@ -1,4 +1,5 @@
 import history from "./benchmark-history.json";
+import ciCost from "./ci-cost.json";
 import data from "./eval.json";
 
 type Timing = {
@@ -50,6 +51,7 @@ const repos = data.repos as Repo[];
 export const environment = data.environment;
 export const summary = data.summary;
 export const runs = history;
+export const ciTime = ciCost;
 
 const pythonScope = "on the same Python files";
 

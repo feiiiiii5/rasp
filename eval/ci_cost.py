@@ -8,6 +8,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+SITE_DATA = ROOT / "site" / "src" / "data" / "ci-cost.json"
 PHASES = ("harness", "checkout", "install", "check")
 TOOLS = ("baseline", "rasp")
 RUNS = ("first", "second")
@@ -219,6 +221,46 @@ def summarize(results, walls):
     return summary
 
 
+def site_data(summary, date, commit):
+    def seconds(per, key, metric="wall_s"):
+        return per.get(key, {}).get(metric)
+
+    repos = [
+        {
+            "name": name,
+            "url": f"https://github.com/{name}",
+            "languages": [lang for lang, used in per["languages"].items() if used],
+            "baseline_first_s": seconds(per, "baseline first"),
+            "rasp_first_s": seconds(per, "rasp first"),
+            "baseline_second_s": seconds(per, "baseline second"),
+            "rasp_second_s": seconds(per, "rasp second"),
+            "baseline_install_s": seconds(per, "baseline first", "install_s"),
+            "rasp_install_s": seconds(per, "rasp first", "install_s"),
+        }
+        for name, per in summary["repos"].items()
+    ]
+    totals = summary["totals"]
+    return {
+        "run": {**summary["run"], "date": date, "commit": commit},
+        "jobs": summary["jobs"],
+        "attempts": max(
+            per[key]["attempts"]
+            for per in summary["repos"].values()
+            for key in per
+            if key != "languages"
+        ),
+        "repos": repos,
+        "totals": {
+            f"{key.replace(' ', '_')}_s": totals[key]["wall_s"] for key in totals
+        },
+        "median_ratio": summary["median_wall_ratio_baseline_over_rasp"],
+    }
+
+
+def write_site_data(summary, date, commit):
+    SITE_DATA.write_text(json.dumps(site_data(summary, date, commit), indent=1) + "\n")
+
+
 def fmt(value):
     return "n/a" if value is None else f"{value:.1f} s"
 
@@ -271,6 +313,11 @@ def cmd_report(args):
     (out / "ci-cost.json").write_text(
         json.dumps({"summary": summary, "results": results}, indent=1) + "\n"
     )
+    write_site_data(
+        summary,
+        datetime.datetime.now(datetime.UTC).date().isoformat(),
+        os.environ["GITHUB_SHA"],
+    )
     text = markdown(summary, url)
     (out / "ci-cost.md").write_text(text)
     print(text)
@@ -278,6 +325,12 @@ def cmd_report(args):
     if step_summary:
         with open(step_summary, "a") as handle:
             handle.write(text)
+
+
+def cmd_site(args):
+    summary = json.loads(Path(args.summary).read_text())["summary"]
+    write_site_data(summary, args.date, args.commit)
+    print(SITE_DATA.read_text())
 
 
 def main():
@@ -291,6 +344,11 @@ def main():
     report.add_argument("--results", required=True)
     report.add_argument("--out", required=True)
     report.set_defaults(func=cmd_report)
+    site = sub.add_parser("site")
+    site.add_argument("--summary", required=True)
+    site.add_argument("--date", required=True)
+    site.add_argument("--commit", required=True)
+    site.set_defaults(func=cmd_site)
     args = parser.parse_args()
     args.func(args)
 
