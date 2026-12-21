@@ -25,8 +25,10 @@ fn prettier() -> Option<(PathBuf, PathBuf)> {
     ))
 }
 
-fn fixtures() -> Vec<(String, String)> {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/astro");
+fn fixtures(dir: &str) -> Vec<(String, String)> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures")
+        .join(dir);
     let mut found: Vec<(String, String)> = std::fs::read_dir(dir)
         .unwrap()
         .map(|entry| {
@@ -36,7 +38,7 @@ fn fixtures() -> Vec<(String, String)> {
         })
         .collect();
     found.sort();
-    assert!(found.len() >= 3, "fixtures");
+    assert!(!found.is_empty(), "fixtures");
     found
 }
 
@@ -96,25 +98,57 @@ fn rasp_fmt(root: &Path) {
     );
 }
 
-#[test]
-fn pages_match_prettier_plugin_astro() {
-    let Some(prettier) = prettier() else {
-        return;
-    };
-    let files = fixtures();
-    let (_dir, root) = project(&files);
+fn assert_matches(
+    prettier: &(PathBuf, PathBuf),
+    files: &[(String, String)],
+    rasp_config: (&str, &str),
+    prettier_config: &str,
+) {
+    let mut with_rasp_config = files.to_vec();
+    with_rasp_config.push((rasp_config.0.to_owned(), rasp_config.1.to_owned()));
+    let (_dir, root) = project(&with_rasp_config);
     rasp_fmt(&root);
-    let (_expected_dir, expected_root) = project(&files);
+    let mut with_prettier_config = files.to_vec();
+    with_prettier_config.push((".prettierrc".to_owned(), prettier_config.to_owned()));
+    let (_expected_dir, expected_root) = project(&with_prettier_config);
     let mut formatted = Vec::new();
-    for (rel, original) in &files {
-        let expected = official_format(&prettier, &expected_root, rel, original);
+    for (rel, original) in files {
+        let expected = official_format(prettier, &expected_root, rel, original);
         let got = std::fs::read_to_string(root.join(rel)).unwrap();
-        assert_eq!(got, expected, "{rel} differs from prettier-plugin-astro");
+        assert_eq!(
+            got, expected,
+            "{rel} differs from prettier-plugin-astro with {prettier_config}"
+        );
         formatted.push((rel, got));
     }
     rasp_fmt(&root);
     for (rel, got) in formatted {
         let twice = std::fs::read_to_string(root.join(rel)).unwrap();
-        assert_eq!(twice, got, "{rel} changes on a second rasp fmt");
+        assert_eq!(
+            twice, got,
+            "{rel} changes on a second rasp fmt with {prettier_config}"
+        );
+    }
+}
+
+#[test]
+fn pages_match_prettier_plugin_astro() {
+    let Some(prettier) = prettier() else {
+        return;
+    };
+    assert_matches(&prettier, &fixtures("astro"), (".prettierrc", "{}"), "{}");
+}
+
+#[test]
+fn every_compress_html_mode_matches_from_prettierrc_and_rasp_toml() {
+    let Some(prettier) = prettier() else {
+        return;
+    };
+    let files = fixtures("astro-every-mode");
+    for mode in ["jsx", "html", "none"] {
+        let prettierrc = format!("{{\"astroCompressHTML\":\"{mode}\"}}");
+        let rasp_toml = format!("[fmt]\nastro_compress_html = \"{mode}\"\n");
+        assert_matches(&prettier, &files, (".prettierrc", &prettierrc), &prettierrc);
+        assert_matches(&prettier, &files, ("rasp.toml", &rasp_toml), &prettierrc);
     }
 }

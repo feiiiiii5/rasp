@@ -1,0 +1,21 @@
+---
+import Layout from "../layouts/Layout.astro";
+const links = [{ href: "/a", label: "A" }, { href: "/b", label: "B" }];
+const title = "Home";
+---
+
+<Layout title={title}>
+  <nav class="  top   nav ">
+    <ul>
+      <li><a href="/a">A</a></li>
+      <li><a href="/b">B</a> and <a href="/c">C</a></li>
+    </ul>
+  </nav>
+  <main>
+    <h1>{title}</h1>
+    <p>Short (<code>x</code>) text.</p>
+    <span>  spaced  </span>
+    <p>Some text that is long enough to need wrapping when it runs past the print width of eighty columns.</p>
+    <img src="/hero.png" alt="hero">
+  </main>
+</Layout>

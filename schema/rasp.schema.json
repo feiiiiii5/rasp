@@ -418,6 +418,16 @@
             }
           ]
         },
+        "astro_compress_html": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AstroCompressHtml"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "vue_indent_script_and_style": {
           "type": [
             "boolean",
@@ -604,6 +614,16 @@
             }
           ]
         },
+        "astro_compress_html": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AstroCompressHtml"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "vue_indent_script_and_style": {
           "type": [
             "boolean",
@@ -715,6 +735,14 @@
         "css",
         "strict",
         "ignore"
+      ]
+    },
+    "AstroCompressHtml": {
+      "type": "string",
+      "enum": [
+        "jsx",
+        "html",
+        "none"
       ]
     },
     "EmbeddedFormatting": {

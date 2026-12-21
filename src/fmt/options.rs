@@ -59,6 +59,14 @@ pub(crate) enum WhitespaceSensitivity {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
+pub(crate) enum AstroCompressHtml {
+    Jsx,
+    Html,
+    None,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
 pub(crate) enum EmbeddedFormatting {
     Auto,
     Off,
@@ -105,6 +113,8 @@ pub(crate) struct Options {
     pub(crate) arrow_parens: Option<ArrowParens>,
     pub(crate) prose_wrap: Option<ProseWrap>,
     pub(crate) html_whitespace_sensitivity: Option<WhitespaceSensitivity>,
+    #[serde(rename = "astroCompressHTML")]
+    pub(crate) astro_compress_html: Option<AstroCompressHtml>,
     pub(crate) vue_indent_script_and_style: Option<bool>,
     pub(crate) svelte_indent_script_and_style: Option<bool>,
     pub(crate) embedded_language_formatting: Option<EmbeddedFormatting>,
@@ -133,6 +143,7 @@ pub(crate) struct FmtOptions {
     arrow_parens: Option<ArrowParens>,
     prose_wrap: Option<ProseWrap>,
     html_whitespace_sensitivity: Option<WhitespaceSensitivity>,
+    astro_compress_html: Option<AstroCompressHtml>,
     vue_indent_script_and_style: Option<bool>,
     svelte_indent_script_and_style: Option<bool>,
     embedded_language_formatting: Option<EmbeddedFormatting>,
@@ -161,6 +172,7 @@ pub(crate) const PRETTIER_KEYS: &[&str] = &[
     "arrowParens",
     "proseWrap",
     "htmlWhitespaceSensitivity",
+    "astroCompressHTML",
     "vueIndentScriptAndStyle",
     "svelteIndentScriptAndStyle",
     "embeddedLanguageFormatting",
@@ -231,6 +243,7 @@ impl Options {
             arrow_parens,
             prose_wrap,
             html_whitespace_sensitivity,
+            astro_compress_html,
             vue_indent_script_and_style,
             svelte_indent_script_and_style,
             embedded_language_formatting,
@@ -259,6 +272,7 @@ impl Options {
             arrow_parens: rasp.arrow_parens,
             prose_wrap: rasp.prose_wrap,
             html_whitespace_sensitivity: rasp.html_whitespace_sensitivity,
+            astro_compress_html: rasp.astro_compress_html,
             vue_indent_script_and_style: rasp.vue_indent_script_and_style,
             svelte_indent_script_and_style: rasp.svelte_indent_script_and_style,
             embedded_language_formatting: rasp.embedded_language_formatting,
@@ -324,15 +338,17 @@ mod oxc_mapping {
     };
     use oxc_formatter_css::CssFormatOptions;
     use oxc_formatter_graphql::GraphqlFormatOptions;
-    use oxc_formatter_htmlish::{HtmlishFormatOptions, WhitespaceSensitivity as Sensitivity};
+    use oxc_formatter_htmlish::{
+        AstroCompressHtml as Compress, HtmlishFormatOptions, WhitespaceSensitivity as Sensitivity,
+    };
     use oxc_formatter_json::{JsonFormatOptions, JsonVariant};
     use oxc_formatter_markdown::MarkdownFormatOptions;
     use oxc_formatter_toml::TomlFormatOptions;
     use oxc_formatter_yaml::YamlFormatOptions;
 
     use super::{
-        ArrowParens, EndOfLine, ObjectWrap, OperatorPosition, Options, ProseWrap, QuoteProps,
-        TrailingComma, WhitespaceSensitivity,
+        ArrowParens, AstroCompressHtml, EndOfLine, ObjectWrap, OperatorPosition, Options,
+        ProseWrap, QuoteProps, TrailingComma, WhitespaceSensitivity,
     };
 
     impl Options {
@@ -538,6 +554,11 @@ mod oxc_mapping {
                 WhitespaceSensitivity::Css => Sensitivity::Css,
                 WhitespaceSensitivity::Strict => Sensitivity::Strict,
                 WhitespaceSensitivity::Ignore => Sensitivity::Ignore,
+            };
+            options.astro_compress_html = match self.astro_compress_html {
+                Some(AstroCompressHtml::Html) => Compress::Html,
+                Some(AstroCompressHtml::None) => Compress::None,
+                Some(AstroCompressHtml::Jsx) | None => Compress::Jsx,
             };
             options.bracket_same_line = self.bracket_same_line.unwrap_or(false);
             options.single_attribute_per_line = self.single_attribute_per_line.unwrap_or(false);

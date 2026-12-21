@@ -58,6 +58,11 @@ export const prettierOptions: { option: string; support: string }[] = [
   { option: "arrowParens", support: "JS, TS" },
   { option: "proseWrap", support: "Markdown, YAML" },
   { option: "htmlWhitespaceSensitivity", support: "HTML, Vue, Astro, Svelte" },
+  {
+    option: "astroCompressHTML",
+    support:
+      "Astro, as prettier-plugin-astro: jsx (default), html or none, matching the compressHTML of astro.config",
+  },
   { option: "vueIndentScriptAndStyle", support: "Vue script and style blocks" },
   {
     option: "svelteIndentScriptAndStyle",
