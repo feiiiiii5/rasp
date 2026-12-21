@@ -84,6 +84,7 @@ runs:
         exe=rasp
         if [ "$RUNNER_OS" = Windows ]; then exe=rasp.exe; fi
         if [ -n "$RASP_BINARY" ]; then
+          rm -f "$bin/$exe"
           cp "$RASP_BINARY" "$bin/$exe"
           chmod +x "$bin/$exe"
         else
@@ -135,6 +136,7 @@ runs:
             tar -xJf "$work/$asset" -C "$work/out"
           fi
           found=$(find "$work/out" -type f -name "$exe" | head -n 1)
+          rm -f "$bin/$exe"
           cp "$found" "$bin/$exe"
           chmod +x "$bin/$exe"
         fi
