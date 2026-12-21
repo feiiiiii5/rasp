@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en-US" trgLang="de">
+  <file id="ngi18n" original="ng.template">
+    <unit id="inboxTitle">
+      <segment state="translated">
+        <source>Inbox</source>
+        <target>Posteingang</target>
+      </segment>
+    </unit>
+    <unit id="inboxEmpty">
+      <segment>
+        <source>No messages</source>
+      </segment>
+    </unit>
+    <unit id="inboxGreeting">
+      <segment state="translated">
+        <source>Hello, <ph id="0" equiv="INTERPOLATION" disp="{{ name }}"/>!</source>
+        <target>Hallo, <ph id="0" equiv="INTERPOLATION" disp="{{ name }}"/>!</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

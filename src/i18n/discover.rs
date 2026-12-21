@@ -71,6 +71,7 @@ pub(crate) struct Bundle {
     pub(crate) kind: Kind,
     pub(crate) framework: Option<&'static str>,
     pub(crate) files: Vec<LocaleFile>,
+    pub(crate) source_file: Option<String>,
 }
 
 impl Bundle {
@@ -371,7 +372,7 @@ pub(crate) fn discover(root: &Path, config: &crate::config::Config) -> Result<Pr
     let i18n = &config.i18n;
     let files = code_files(root, config)?;
     let templates = configured(&i18n.paths)?;
-    let mut groups: BTreeMap<(String, Kind), (bool, Vec<LocaleFile>)> = BTreeMap::new();
+    let mut groups: Groups = BTreeMap::new();
     for (path, rel) in &files {
         let Some(kind) = Kind::from_path(path) else {
             continue;
@@ -418,6 +419,11 @@ pub(crate) fn discover(root: &Path, config: &crate::config::Config) -> Result<Pr
             namespace: candidate.namespace,
         });
     }
+    let sources = if templates.is_empty() {
+        pair_xliff_sources(&mut groups)
+    } else {
+        BTreeMap::new()
+    };
     let frameworks = frameworks(root);
     let source_hint = source_hint(root, &files);
     let bundles = groups
@@ -439,6 +445,7 @@ pub(crate) fn discover(root: &Path, config: &crate::config::Config) -> Result<Pr
         .map(|((template, kind), (_, files))| {
             let framework = framework_for(kind, &template, &frameworks);
             Bundle {
+                source_file: sources.get(&template).cloned(),
                 template,
                 kind,
                 framework,
@@ -451,6 +458,37 @@ pub(crate) fn discover(root: &Path, config: &crate::config::Config) -> Result<Pr
         files,
         source_hint,
     })
+}
+
+type Groups = BTreeMap<(String, Kind), (bool, Vec<LocaleFile>)>;
+
+fn pair_xliff_sources(groups: &mut Groups) -> BTreeMap<String, String> {
+    let lone: Vec<String> = groups
+        .iter()
+        .filter(|((template, kind), (_, files))| {
+            *kind == Kind::Xliff && files.len() == 1 && files.iter().all(|f| f.rel == *template)
+        })
+        .map(|((template, _), _)| template.clone())
+        .collect();
+    let mut sources = BTreeMap::new();
+    for rel in lone {
+        let (stem, ext) = split_ext(&rel);
+        let Some(paired) = ['.', '_', '-']
+            .iter()
+            .map(|sep| format!("{stem}{sep}{LOCALE_TOKEN}.{ext}"))
+            .find(|template| groups.contains_key(&(template.clone(), Kind::Xliff)))
+        else {
+            continue;
+        };
+        let Some((_, mut source)) = groups.remove(&(rel.clone(), Kind::Xliff)) else {
+            continue;
+        };
+        if let Some((_, files)) = groups.get_mut(&(paired.clone(), Kind::Xliff)) {
+            files.append(&mut source);
+            drop(sources.insert(paired, rel));
+        }
+    }
+    sources
 }
 
 fn framework_for(kind: Kind, template: &str, frameworks: &[&'static str]) -> Option<&'static str> {

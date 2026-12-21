@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en-US" target-language="fr" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="inboxTitle" datatype="html">
+        <source>Inbox</source>
+        <target state="translated">Boîte de réception</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

@@ -346,7 +346,13 @@ const S = {
         <td>
           <code>.xlf</code>, <code>.xliff</code>
         </td>
-        <td>1.2 and 2.0, source and target in one file, review states.</td>
+        <td>
+          1.2 and 2.0, source and target in one file, review states. A{" "}
+          <code>messages.xlf</code> next to <code>messages.fr.xlf</code> is the
+          source of that catalog, as Angular lays them out, so a unit missing
+          from a locale file is reported, and <code>translate</code> adds it
+          with the source unit's notes.
+        </td>
       </tr>
       <tr>
         <td>Android</td>

@@ -39,6 +39,8 @@ pub(crate) struct Item {
     #[serde(skip)]
     pub(crate) plural_locale: String,
     pub(crate) file: String,
+    #[serde(skip)]
+    pub(crate) units_from: Option<PathBuf>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -132,6 +134,11 @@ pub(crate) fn collect(
                     (_, None) => root.join(bundle.bundle.expected_path(&target, namespace)),
                 };
                 let file = super::discover::normalize(path.strip_prefix(root).unwrap_or(&path));
+                let units_from = source
+                    .files
+                    .first()
+                    .map(|(_, p)| p.clone())
+                    .filter(|_| bundle.bundle.source_file.is_some());
                 let nplurals = translated.and_then(|t| t.nplurals);
                 let groups: BTreeSet<&str> = source
                     .entries
@@ -176,6 +183,7 @@ pub(crate) fn collect(
                         nplurals,
                         plural_locale: plural_locale.clone(),
                         file: file.clone(),
+                        units_from: units_from.clone(),
                     });
                 };
                 for (key, located) in &source.entries {
@@ -413,6 +421,8 @@ fn to_message(item: &Item, value: &Value) -> Option<Message> {
     }
 }
 
+type Destination = (PathBuf, Kind, String, Option<PathBuf>);
+
 pub(crate) fn apply(
     items: &[Item],
     response: &BTreeMap<String, BTreeMap<String, Value>>,
@@ -421,7 +431,7 @@ pub(crate) fn apply(
     root: &Path,
 ) -> Result<Applied> {
     let mut applied = Applied::default();
-    let mut writes: BTreeMap<(PathBuf, Kind, String), Vec<(String, Message)>> = BTreeMap::new();
+    let mut writes: BTreeMap<Destination, Vec<(String, Message)>> = BTreeMap::new();
     for item in items {
         let Some(value) = response.get(&item.locale).and_then(|m| m.get(&item.id)) else {
             applied.skipped.push(Rejection {
@@ -459,17 +469,29 @@ pub(crate) fn apply(
             continue;
         }
         writes
-            .entry((item.path.clone(), item.kind, item.write_locale.clone()))
+            .entry((
+                item.path.clone(),
+                item.kind,
+                item.write_locale.clone(),
+                item.units_from.clone(),
+            ))
             .or_default()
             .push((item.key.clone(), candidate));
     }
-    for ((path, kind, locale), additions) in writes {
+    for ((path, kind, locale, units_from), additions) in writes {
         applied.written += additions.len();
         applied.files.push(super::discover::normalize(
             path.strip_prefix(root).unwrap_or(&path),
         ));
         if !dry_run {
-            write::apply(&path, kind, &locale, separator, &additions)?;
+            write::apply(
+                &path,
+                kind,
+                &locale,
+                separator,
+                &additions,
+                units_from.as_deref(),
+            )?;
         }
     }
     Ok(applied)

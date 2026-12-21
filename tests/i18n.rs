@@ -1399,7 +1399,7 @@ const APPLY_CASES: [ApplyCase; 5] = [
         r#"{"fr":{"messages:b":"Enregistrer & fermer"}}"#,
         "locale/messages.fr.xlf",
         &[
-            "<source>Save &amp; close</source>\n        <target state=\"translated\">Enregistrer &amp; fermer</target></trans-unit>",
+            "<source>Save &amp; close</source><target state=\"translated\">Enregistrer &amp; fermer</target></trans-unit>",
         ],
     ),
 ];
@@ -1477,4 +1477,140 @@ fn an_empty_android_catalog_is_checked_and_filled() {
         read(d, "app/src/main/res/values-fr/strings.xml")
     );
     drop(code(d, &["i18n", "check", "--no-usage"], 0));
+}
+
+fn angular(version: &str) -> tempfile::TempDir {
+    let dir = project();
+    let from = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/i18n/angular")
+        .join(version)
+        .join("src/locale");
+    for entry in std::fs::read_dir(&from).unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name().into_string().unwrap();
+        write(
+            dir.path(),
+            &format!("src/locale/{name}"),
+            &std::fs::read_to_string(entry.path()).unwrap(),
+        );
+    }
+    dir
+}
+
+#[test]
+fn angular_source_xliff_reports_units_missing_from_each_locale() {
+    for (version, de_line, greeting) in [
+        (
+            "xliff1",
+            9,
+            r#"Hello, <x id="INTERPOLATION" equiv-text="{{ name }}"/>!"#,
+        ),
+        (
+            "xliff2",
+            10,
+            r#"Hello, <ph id="0" equiv="INTERPOLATION" disp="{{ name }}"/>!"#,
+        ),
+    ] {
+        let dir = angular(version);
+        let d = dir.path();
+        let found = diagnostics(d, &["--no-usage"], 1);
+        let fr = "src/locale/messages.fr.xlf";
+        let de = "src/locale/messages.de.xlf";
+        let missing: Vec<_> = found
+            .iter()
+            .map(|(rule, path, line, message)| {
+                (rule.as_str(), path.as_str(), *line, message.as_str())
+            })
+            .collect();
+        assert_eq!(
+            missing,
+            [
+                (
+                    "missing-key",
+                    de,
+                    de_line,
+                    "de is missing `inboxEmpty` (en-US: \"No messages\")"
+                ),
+                (
+                    "missing-key",
+                    fr,
+                    1,
+                    "fr is missing `inboxEmpty` (en-US: \"No messages\")"
+                ),
+                (
+                    "missing-key",
+                    fr,
+                    1,
+                    &format!("fr is missing `inboxGreeting` (en-US: \"{greeting}\")")
+                ),
+            ],
+            "{version}: {found:#?}"
+        );
+        let summary = code(d, &["i18n", "check", "--no-usage"], 1);
+        assert!(
+            summary.contains("src/locale/messages.{locale}.xlf  source en-US"),
+            "{version}: {summary}"
+        );
+        assert!(
+            !summary.contains("src/locale/messages.xlf  source"),
+            "{version}: {summary}"
+        );
+    }
+}
+
+#[test]
+fn angular_translate_adds_missing_units_from_the_source_xliff() {
+    for (version, placeholder) in [
+        (
+            "xliff1",
+            r#"<x id=\"INTERPOLATION\" equiv-text=\"{{ name }}\"/>"#,
+        ),
+        (
+            "xliff2",
+            r#"<ph id=\"0\" equiv=\"INTERPOLATION\" disp=\"{{ name }}\"/>"#,
+        ),
+    ] {
+        let dir = angular(version);
+        let d = dir.path();
+        let prompt = code(d, &["i18n", "translate", "--print-prompt"], 0);
+        for key in ["messages:inboxEmpty", "messages:inboxGreeting"] {
+            assert!(prompt.contains(key), "{version}: {prompt}");
+        }
+        write(
+            d,
+            "reply.json",
+            &format!(
+                r#"{{"fr":{{"messages:inboxEmpty":"Aucun message","messages:inboxGreeting":"Bonjour, {placeholder} !"}},"de":{{"messages:inboxEmpty":"Keine Nachrichten"}}}}"#
+            ),
+        );
+        let out = code(d, &["i18n", "translate", "--apply", "reply.json"], 0);
+        assert!(
+            out.contains("wrote 3 translations in 2 files"),
+            "{version}: {out}"
+        );
+        drop(code(d, &["i18n", "check", "--no-usage"], 0));
+        let fr = read(d, "src/locale/messages.fr.xlf");
+        let raw = placeholder.replace("\\\"", "\"");
+        assert!(
+            fr.contains(&format!("Bonjour, {raw} !</target>")),
+            "{version}: {fr}"
+        );
+        assert!(fr.contains("inbox.component.html"), "{version}: {fr}");
+        assert_eq!(
+            fr.matches("id=\"inboxEmpty\"").count(),
+            1,
+            "{version}: {fr}"
+        );
+        let de = read(d, "src/locale/messages.de.xlf");
+        assert!(de.contains("Keine Nachrichten</target>"), "{version}: {de}");
+        assert!(!de.contains("inbox.component.html"), "{version}: {de}");
+        if version == "xliff2" {
+            assert!(!fr.contains("<target state="), "{version}: {fr}");
+            assert_eq!(
+                fr.matches("<segment state=\"translated\">").count(),
+                3,
+                "{version}: {fr}"
+            );
+        }
+    }
 }

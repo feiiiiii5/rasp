@@ -523,7 +523,7 @@ fn run_extract(args: &ExtractArgs) -> Result<ExitCode> {
                 "no source locale file found; pass --catalog or set [i18n.extract] catalog"
             );
         };
-        write::apply(&path, kind, &locale, separator, &plan.additions)?;
+        write::apply(&path, kind, &locale, separator, &plan.additions, None)?;
         let files = extract::rewrite(&plan)?;
         if !args.json {
             writeln!(

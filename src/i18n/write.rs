@@ -82,6 +82,7 @@ pub(crate) fn apply(
     locale: &str,
     separator: &str,
     additions: &[(String, Message)],
+    units_from: Option<&Path>,
 ) -> Result<()> {
     if additions.is_empty() {
         return Ok(());
@@ -98,7 +99,10 @@ pub(crate) fn apply(
         Kind::Android => android(&existing, additions),
         Kind::Strings => strings(&existing, additions)?,
         Kind::Xcstrings => xcstrings(&existing, locale, additions)?,
-        Kind::Xliff => xliff(&existing, additions)?,
+        Kind::Xliff => {
+            let source = units_from.map(formats::read_text).transpose()?;
+            xliff(&existing, additions, source.as_deref())?
+        }
     };
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)
@@ -463,37 +467,137 @@ static TARGET: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
     super::message::pattern(r"(?s)<target\b[^>]*?(?:/>|>.*?</target>)")
 });
 
-fn xliff(existing: &str, additions: &[(String, Message)]) -> Result<String> {
+static INLINE: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+    super::message::pattern(r"</?(?:g|x|bx|ex|bpt|ept|ph|it|sub|mrk|pc|sc|ec|sm|em|cp)\b[^<>]*>")
+});
+
+fn xliff_text(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    let mut from = 0;
+    for tag in INLINE.find_iter(value) {
+        out.push_str(&quick_xml::escape::partial_escape(
+            value.get(from..tag.start()).unwrap_or_default(),
+        ));
+        out.push_str(tag.as_str());
+        from = tag.end();
+    }
+    out.push_str(&quick_xml::escape::partial_escape(
+        value.get(from..).unwrap_or_default(),
+    ));
+    out
+}
+
+static SEGMENT: std::sync::LazyLock<regex::Regex> =
+    std::sync::LazyLock::new(|| super::message::pattern(r"<segment\b([^>]*?)>"));
+
+static STATE: std::sync::LazyLock<regex::Regex> =
+    std::sync::LazyLock::new(|| super::message::pattern(r#"\s+state="[^"]*""#));
+
+fn xliff_unit(text: &str, key: &str) -> Result<Option<std::ops::Range<usize>>> {
+    let unit = regex::Regex::new(&format!(
+        r#"(?s)<(trans-unit|unit)\b[^>]*\bid="{}"[^>]*>.*?</(?:trans-unit|unit)>"#,
+        regex::escape(key)
+    ))?;
+    Ok(unit.find(text).map(|found| found.range()))
+}
+
+fn line_start(text: &str, at: usize) -> usize {
+    text.get(..at)
+        .and_then(|before| before.rfind('\n'))
+        .map_or(0, |newline| newline + 1)
+}
+
+fn indentation(text: &str, at: usize) -> &str {
+    let start = line_start(text, at);
+    let line = text.get(start..at).unwrap_or("");
+    if line.trim().is_empty() { line } else { "" }
+}
+
+fn add_xliff_unit(text: &mut String, key: &str, source: &str) -> Result<std::ops::Range<usize>> {
+    let Some(range) = xliff_unit(source, key)? else {
+        bail!("no unit `{key}` in the XLIFF file or its source file");
+    };
+    let block = source.get(range.clone()).unwrap_or_default();
+    let indent = indentation(source, range.start);
+    let last = ["</trans-unit>", "</unit>"]
+        .iter()
+        .filter_map(|close| text.rfind(close).map(|at| at + close.len()))
+        .max();
+    let closing = ["</body>", "</file>"]
+        .iter()
+        .find_map(|close| text.rfind(close));
+    let (at, insert) = match (last, closing) {
+        (Some(at), _) => (at, format!("\n{indent}{block}")),
+        (None, Some(at)) => {
+            let start = line_start(text, at);
+            let at = if text.get(start..at).is_some_and(|l| l.trim().is_empty()) {
+                start
+            } else {
+                at
+            };
+            (at, format!("{indent}{block}\n"))
+        }
+        (None, None) => bail!("the XLIFF file has no <body> or <file> to add `{key}` to"),
+    };
+    text.insert_str(at, &insert);
+    let start = at + insert.len() - block.len() - usize::from(insert.ends_with('\n'));
+    Ok(start..start + block.len())
+}
+
+fn xliff(existing: &str, additions: &[(String, Message)], source: Option<&str>) -> Result<String> {
     let mut text = existing.to_owned();
     for (key, message) in additions {
-        let value = quick_xml::escape::partial_escape(&message_text(message)?).into_owned();
-        let unit = regex::Regex::new(&format!(
-            r#"(?s)<(trans-unit|unit)\b[^>]*\bid="{}"[^>]*>.*?</(?:trans-unit|unit)>"#,
-            regex::escape(key)
-        ))?;
-        let Some(found) = unit.find(&text) else {
-            bail!("no unit `{key}` in the XLIFF file; XLIFF translations need the source unit");
+        let value = xliff_text(&message_text(message)?);
+        let range = match (xliff_unit(&text, key)?, source) {
+            (Some(range), _) => range,
+            (None, Some(source)) => add_xliff_unit(&mut text, key, source)?,
+            (None, None) => {
+                bail!("no unit `{key}` in the XLIFF file; XLIFF translations need the source unit")
+            }
         };
-        let block = found.as_str().to_owned();
+        let block = text.get(range.clone()).unwrap_or_default().to_owned();
+        let version_two = block.starts_with("<unit");
+        let target = if version_two {
+            format!("<target>{value}</target>")
+        } else {
+            format!("<target state=\"translated\">{value}</target>")
+        };
         let target_re = &*TARGET;
         let updated = if target_re.is_match(&block) {
             target_re
-                .replace(
-                    &block,
-                    regex::NoExpand(&format!("<target state=\"translated\">{value}</target>")),
-                )
+                .replace(&block, regex::NoExpand(&target))
                 .into_owned()
         } else if let Some(at) = block.find("</source>") {
-            let mut b = block.clone();
-            b.insert_str(
-                at + "</source>".len(),
-                &format!("\n        <target state=\"translated\">{value}</target>"),
+            let after = at + "</source>".len();
+            let indent = indentation(
+                &block,
+                block
+                    .get(..at)
+                    .and_then(|b| b.rfind("<source"))
+                    .unwrap_or(0),
             );
+            let mut b = block.clone();
+            let separator = if block.contains('\n') && !indent.is_empty() {
+                format!("\n{indent}")
+            } else {
+                String::new()
+            };
+            b.insert_str(after, &format!("{separator}{target}"));
             b
         } else {
             bail!("unit `{key}` has no <source>");
         };
-        text.replace_range(found.range(), &updated);
+        let updated = if version_two {
+            SEGMENT
+                .replace(&updated, |found: &regex::Captures<'_>| {
+                    let attributes = STATE.replace(found.get(1).map_or("", |m| m.as_str()), "");
+                    format!("<segment{attributes} state=\"translated\">")
+                })
+                .into_owned()
+        } else {
+            updated
+        };
+        text.replace_range(range, &updated);
     }
     Ok(text)
 }
@@ -616,10 +720,40 @@ mod tests {
         );
         let reread = parse(Kind::Xcstrings, &partial, None, ".");
         assert_eq!(reread.locales["de"].entries.len(), 1, "{partial}");
-        let xl = xliff("<xliff><file source-language=\"en\" target-language=\"fr\"><body><trans-unit id=\"a\"><source>A &amp; B</source></trans-unit></body></file></xliff>", &[("a".into(), text("A & B fr"))]).unwrap();
+        let xl = xliff("<xliff><file source-language=\"en\" target-language=\"fr\"><body><trans-unit id=\"a\"><source>A &amp; B</source></trans-unit></body></file></xliff>", &[("a".into(), text("A & B fr"))], None).unwrap();
         assert!(
             xl.contains("<target state=\"translated\">A &amp; B fr</target>"),
             "{xl}"
         );
+    }
+
+    #[test]
+    fn xliff_adds_a_missing_unit_from_its_source_file() {
+        let source = "<xliff version=\"1.2\"><file source-language=\"en\"><body>\n      <trans-unit id=\"a\">\n        <source>A</source>\n        <note>n</note>\n      </trans-unit>\n      <trans-unit id=\"b\">\n        <source>Hi <x id=\"NAME\"/> &amp; bye</source>\n      </trans-unit>\n    </body></file></xliff>\n";
+        let target = "<xliff version=\"1.2\"><file source-language=\"en\" target-language=\"fr\"><body>\n      <trans-unit id=\"a\">\n        <source>A</source>\n        <target state=\"translated\">A fr</target>\n      </trans-unit>\n    </body></file></xliff>\n";
+        let written = xliff(
+            target,
+            &[("b".into(), text("Salut <x id=\"NAME\"/> & au revoir"))],
+            Some(source),
+        )
+        .unwrap();
+        assert!(
+            written.contains("      </trans-unit>\n      <trans-unit id=\"b\">\n        <source>Hi <x id=\"NAME\"/> &amp; bye</source>\n        <target state=\"translated\">Salut <x id=\"NAME\"/> &amp; au revoir</target>\n      </trans-unit>\n    </body>"),
+            "{written}"
+        );
+        let doc = parse(Kind::Xliff, &written, None, ".");
+        assert_eq!(doc.locales["fr"].entries.len(), 2, "{written}");
+        let missing = xliff(target, &[("c".into(), text("C"))], Some(source)).unwrap_err();
+        assert!(missing.to_string().contains("no unit `c`"), "{missing}");
+
+        let source = "<xliff version=\"2.0\" srcLang=\"en\"><file id=\"f\">\n    <unit id=\"a\">\n      <segment>\n        <source>A</source>\n      </segment>\n    </unit>\n  </file></xliff>\n";
+        let empty = "<xliff version=\"2.0\" srcLang=\"en\" trgLang=\"de\"><file id=\"f\">\n  </file></xliff>\n";
+        let written = xliff(empty, &[("a".into(), text("A de"))], Some(source)).unwrap();
+        assert!(
+            written.contains("    <unit id=\"a\">\n      <segment state=\"translated\">\n        <source>A</source>\n        <target>A de</target>\n      </segment>\n    </unit>\n  </file>"),
+            "{written}"
+        );
+        let doc = parse(Kind::Xliff, &written, None, ".");
+        assert_eq!(doc.locales["de"].entries.len(), 1, "{written}");
     }
 }
