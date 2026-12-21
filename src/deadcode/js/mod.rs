@@ -499,7 +499,9 @@ impl Graph<'_> {
             let parsed: Vec<Parsed> = frontier
                 .par_iter()
                 .map(|path| {
-                    let source = std::fs::read_to_string(path).unwrap_or_default();
+                    let source = crate::engine::read_bytes(path)
+                        .and_then(|bytes| String::from_utf8(bytes).ok())
+                        .unwrap_or_default();
                     let module = if is_script(path) {
                         parse::parse(path, &source, self.string_files.contains(path))
                     } else {
@@ -817,10 +819,14 @@ fn project_files(root: &Path, skip_dirs: &[PathBuf]) -> Vec<PathBuf> {
     walker.run(|| {
         let tx = tx.clone();
         Box::new(move |entry| {
-            if let Ok(entry) = entry
-                && entry.file_type().is_some_and(|t| !t.is_dir())
-                && is_script(entry.path())
-            {
+            let entry = match entry {
+                Ok(entry) => entry,
+                Err(error) => {
+                    crate::skipped::walk_error(&error);
+                    return ignore::WalkState::Continue;
+                }
+            };
+            if entry.file_type().is_some_and(|t| !t.is_dir()) && is_script(entry.path()) {
                 drop(tx.send(entry.into_path()));
             }
             ignore::WalkState::Continue

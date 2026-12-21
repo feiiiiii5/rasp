@@ -330,8 +330,12 @@ fn walk(root: &Path, excluded: &globset::GlobSet) -> Vec<(PathBuf, String)> {
     builder.build_parallel().run(|| {
         let found = &found;
         Box::new(move |entry| {
-            let Ok(entry) = entry else {
-                return ignore::WalkState::Continue;
+            let entry = match entry {
+                Ok(entry) => entry,
+                Err(error) => {
+                    crate::skipped::walk_error(&error);
+                    return ignore::WalkState::Continue;
+                }
             };
             if entry.file_type().is_some_and(|t| !t.is_dir())
                 && entry.file_name() != super::split::ORDER_FILE

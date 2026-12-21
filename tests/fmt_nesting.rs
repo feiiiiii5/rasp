@@ -199,16 +199,32 @@ fn formatted_files_above_500_levels_pass_the_next_check_at_any_tab_width() {
 
 #[test]
 fn files_nested_too_deep_are_errors_and_the_rest_still_formats() {
-    let files = nested(5000);
+    let (large, files): (Vec<_>, Vec<_>) = nested(5000)
+        .into_iter()
+        .partition(|(_, text)| text.len() > 10 * 1024 * 1024);
     let mut all = files.clone();
+    all.extend(large.iter().cloned());
     all.push(("messy.json", "{\"a\":1,\n\"b\":[1,2]}\n".to_owned()));
     let (_dir, root) = project(&all);
     let output = rasp(&root, &["fmt", "."]);
     let text = printed(&output);
     assert_eq!(output.status.code(), Some(2), "{text}");
     assert!(!text.contains("overflowed"), "{text}");
-    assert!(text.contains("14 files could not be formatted"), "{text}");
+    assert!(
+        text.contains(&format!("{} files could not be formatted", files.len())),
+        "{text}"
+    );
     assert_reported_and_untouched(&root, &files, &text);
+    for (rel, original) in &large {
+        assert!(
+            text.lines().any(
+                |line| line.starts_with(&format!("warning: skipped {rel}: "))
+                    && line.ends_with("over the 10 MiB limit")
+            ),
+            "{rel} not skipped in {text}"
+        );
+        assert_eq!(&std::fs::read_to_string(root.join(rel)).unwrap(), original);
+    }
     assert_eq!(
         std::fs::read_to_string(root.join("messy.json")).unwrap(),
         "{ \"a\": 1, \"b\": [1, 2] }\n"

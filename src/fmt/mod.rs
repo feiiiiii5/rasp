@@ -567,6 +567,9 @@ pub(crate) fn run(
     let files: Vec<_> = engine::select_files(request)?
         .into_iter()
         .filter(|path| !resolver.ignored(path))
+        .filter(|path| {
+            !std::fs::metadata(path).is_ok_and(|meta| crate::skipped::too_large(path, meta.len()))
+        })
         .filter_map(|path| {
             let rel = engine::relative(request.root, &path);
             Kind::detect(&rel)
@@ -636,9 +639,11 @@ pub(crate) fn run(
         match outcome {
             FileOutcome::Skipped => continue,
             FileOutcome::NotText(path) => {
-                report.notes.push(format!(
-                    "{path} could not be read as UTF-8 text, so it was left unformatted"
-                ));
+                if std::fs::File::open(request.root.join(&path)).is_ok() {
+                    report.notes.push(format!(
+                        "{path} could not be read as UTF-8 text, so it was left unformatted"
+                    ));
+                }
                 continue;
             }
             FileOutcome::Stopped(path, reason) => {

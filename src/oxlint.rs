@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::process::{ExitCode, Termination};
 
 use anyhow::Result;
-use oxlint::cli::{CliRunner, LintCommand, init_tracing, lint_command};
+use oxlint::cli::{CliRunner, LintCommand, init_tracing, lint_command, skip_files_with};
 
 mod config;
 
@@ -97,7 +97,7 @@ pub(crate) fn run(invocation: Invocation) -> Result<u8> {
     command.handle_threads();
     let mut stdout = BufWriter::new(std::io::stdout());
     let mut stderr = BufWriter::new(std::io::stderr());
-    let result = CliRunner::new(command, None)
+    let result = runner(command)
         .with_config_loader(Some(config::loader()))
         .run(&mut stdout, &mut stderr);
     stdout.flush()?;
@@ -110,11 +110,16 @@ pub(crate) fn run_into(invocation: Invocation, out: &mut Vec<u8>) -> Result<u8> 
     init_tracing();
     command.handle_threads();
     let mut stderr = BufWriter::new(std::io::stderr());
-    let result = CliRunner::new(command, None)
+    let result = runner(command)
         .with_config_loader(Some(config::loader()))
         .run(out, &mut stderr);
     stderr.flush()?;
     Ok(u8::from(result.report() != ExitCode::SUCCESS))
+}
+
+fn runner(command: LintCommand) -> CliRunner {
+    skip_files_with(crate::skipped::too_large);
+    CliRunner::new(command, None)
 }
 
 pub(crate) const VERSION: &str = oxlint::cli::VERSION;
@@ -153,7 +158,7 @@ pub(crate) fn capture(root: &Path, args: &[OsString]) -> Result<Vec<u8>> {
         .map_err(|rejected| anyhow::anyhow!("oxlint rejected its arguments: {:?}", rejected.0))?;
     let mut stdout = Vec::new();
     let mut stderr = Vec::new();
-    _ = CliRunner::new(command.command, None)
+    _ = runner(command.command)
         .with_cwd(root.to_path_buf())
         .run(&mut stdout, &mut stderr);
     if stdout.is_empty() && !stderr.is_empty() {

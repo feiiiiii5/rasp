@@ -242,8 +242,9 @@ impl Visitor<'_> {
 
 impl ParallelVisitor for Visitor<'_> {
     fn visit(&mut self, entry: std::result::Result<DirEntry, ignore::Error>) -> WalkState {
-        if let Ok(entry) = entry {
-            self.visit_entry(&entry);
+        match entry {
+            Ok(entry) => self.visit_entry(&entry),
+            Err(error) => crate::skipped::walk_error(&error),
         }
         WalkState::Continue
     }

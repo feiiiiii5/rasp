@@ -101,6 +101,16 @@ impl Files {
             .map(|entry| entry.path)
             .filter(|path| !ignored.is_match(crate::engine::relative(root, path)))
             .collect();
+        all.retain(|path| {
+            let large = std::fs::metadata(path)
+                .is_ok_and(|meta| crate::skipped::too_large(path, meta.len()));
+            if large {
+                files
+                    .ignored
+                    .push(globset::escape(&crate::engine::relative(root, path)));
+            }
+            !large
+        });
         all.sort();
         for path in &all {
             match path.extension().and_then(|ext| ext.to_str()) {

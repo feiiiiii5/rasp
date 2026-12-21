@@ -544,7 +544,9 @@ impl ResultCache {
     {
         match self.lookup(path, rel, |_: &T| true) {
             Lookup::Hit(value) => Some(value),
-            Lookup::Miss(None) => compute(std::fs::read(path).ok()).map(|computed| computed.value),
+            Lookup::Miss(None) => {
+                compute(crate::engine::read_bytes(path)).map(|computed| computed.value)
+            }
             Lookup::Miss(Some(mut pending)) => {
                 let computed = compute(Some(std::mem::take(&mut pending.bytes)))?;
                 if computed.cacheable {

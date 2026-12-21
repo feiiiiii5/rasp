@@ -786,7 +786,11 @@ pub(crate) fn paths(
         walked
             .into_iter()
             .flatten()
-            .filter_map(Result::ok)
+            .filter_map(|entry| {
+                entry
+                    .map_err(|error| crate::skipped::walk_error(&error))
+                    .ok()
+            })
             .map(ignore::DirEntry::into_path),
     )
 }

@@ -160,6 +160,15 @@ openapi.json`}</code></pre>
     <code>.github/workflows/ci.yml</code> are checked.
   </p>
   <p>
+    <code>rasp fmt</code>, <code>rasp lint</code> and <code>rasp doctor</code>
+    leave out files over 10 MiB, such as a generated bundle. A file or folder
+    rasp cannot read, for example one without read permission, is skipped too.
+    In both cases rasp carries on with the rest of the project and prints one
+    line per path:
+  </p>
+  <pre data-lang="text"><code>warning: skipped assets/bundle.js: 212 MiB is over the 10 MiB limit
+warning: skipped secrets: Permission denied (os error 13)</code></pre>
+  <p>
     A file you name on the command line, as in{" "}
     <code>rasp check fixtures/a.ts</code>, is checked even when{" "}
     <code>.gitignore</code> or <code>.raspignore</code> would skip it.{" "}

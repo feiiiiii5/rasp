@@ -477,8 +477,14 @@ pub(crate) fn walk_with(
             .build_parallel();
         walker.run(|| {
             Box::new(|entry| {
-                if let Ok(entry) = entry
-                    && entry.depth() > 0
+                let entry = match entry {
+                    Ok(entry) => entry,
+                    Err(error) => {
+                        crate::skipped::walk_error(&error);
+                        return ignore::WalkState::Continue;
+                    }
+                };
+                if entry.depth() > 0
                     && let Some(file_type) = entry.file_type()
                     && (file_type.is_dir() || is_regular_file(file_type))
                     && let Ok(mut guard) = found.lock()
@@ -557,7 +563,13 @@ pub(crate) fn read_source(path: &Path, rel: &str) -> Option<String> {
     if skip_by_name(rel) {
         return None;
     }
-    decode(std::fs::read(path).ok()?)
+    decode(read_bytes(path)?)
+}
+
+pub(crate) fn read_bytes(path: &Path) -> Option<Vec<u8>> {
+    std::fs::read(path)
+        .map_err(|error| crate::skipped::read_error(path, &error))
+        .ok()
 }
 
 pub(crate) fn decode(bytes: Vec<u8>) -> Option<String> {
@@ -692,7 +704,7 @@ fn check_file(
     }
     let bytes = match bytes {
         Some(bytes) => bytes,
-        None => std::fs::read(path).ok()?,
+        None => read_bytes(path)?,
     };
     let text = decode(bytes)?;
     let lang = Lang::detect(rel);

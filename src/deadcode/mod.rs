@@ -238,7 +238,7 @@ pub(crate) fn run(args: &DeadcodeArgs) -> Result<ExitCode> {
         .unwrap_or_else(|| cwd.clone());
     let targets = targets(args, &base, &paths);
     let mut report = Report::default();
-    let mut err = std::io::stderr().lock();
+    let mut err = std::io::stderr();
     if targets.is_empty() {
         drop(writeln!(
             err,

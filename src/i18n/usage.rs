@@ -576,7 +576,10 @@ pub(crate) fn scan(
         .flat_map_iter(|(path, rel)| {
             let scan = |bytes: Option<Vec<u8>>| {
                 let text = bytes.map_or_else(
-                    || std::fs::read_to_string(path).ok(),
+                    || {
+                        crate::engine::read_bytes(path)
+                            .and_then(|bytes| String::from_utf8(bytes).ok())
+                    },
                     |bytes| String::from_utf8(bytes).ok(),
                 );
                 text.map_or_else(Vec::new, |text| scan_file(rel, &text, &matcher, separator))

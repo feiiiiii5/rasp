@@ -48,7 +48,14 @@ pub(crate) fn nested(base: &Path, langs: &[Lang]) -> Nested {
         .build();
     let mut found: BTreeMap<Lang, Vec<PathBuf>> = BTreeMap::new();
     let mut python_files = Vec::new();
-    for entry in walker.flatten() {
+    for entry in walker {
+        let entry = match entry {
+            Ok(entry) => entry,
+            Err(error) => {
+                crate::skipped::walk_error(&error);
+                continue;
+            }
+        };
         if entry.depth() == 0 || entry.file_type().is_none_or(|kind| kind.is_dir()) {
             continue;
         }

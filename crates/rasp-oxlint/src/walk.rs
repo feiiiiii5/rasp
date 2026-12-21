@@ -2,6 +2,7 @@ use std::{
     ffi::OsStr,
     path::{Path, PathBuf},
     sync::Arc,
+    sync::OnceLock,
     sync::mpsc,
 };
 
@@ -10,6 +11,14 @@ use oxc_config::{all_paths_have_vcs_boundary, configure_walk_builder};
 use oxc_linter::LINTABLE_EXTENSIONS;
 
 use crate::cli::IgnoreOptions;
+
+pub type SkipFile = fn(&Path, u64) -> bool;
+
+static SKIP_FILE: OnceLock<SkipFile> = OnceLock::new();
+
+pub fn skip_files_with(skip: SkipFile) {
+    _ = SKIP_FILE.set(skip);
+}
 
 #[derive(Debug, Clone)]
 pub struct Extensions(pub Vec<&'static str>);
@@ -148,7 +157,12 @@ impl Walk {
         }
         let Some(extension) = dir_entry.path().extension() else { return false };
         let extension = extension.to_string_lossy();
-        extensions.0.contains(&extension.as_ref())
+        if !extensions.0.contains(&extension.as_ref()) {
+            return false;
+        }
+        SKIP_FILE.get().is_none_or(|skip| {
+            dir_entry.metadata().map_or(true, |meta| !skip(dir_entry.path(), meta.len()))
+        })
     }
 }
 
