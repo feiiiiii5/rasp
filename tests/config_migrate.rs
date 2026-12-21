@@ -248,6 +248,37 @@ fn a_flat_config_without_node_prints_the_command_to_run() {
     assert!(!repo.exists(".oxlintrc.json"));
 }
 
+#[cfg(unix)]
+#[test]
+fn a_flat_config_whose_imports_are_missing_says_to_install_them() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let repo = Repo::new(&[(
+        "eslint.config.js",
+        "import js from \"@eslint/js\";\nexport default [js.configs.recommended];\n",
+    )]);
+    let bin = repo.root.parent().unwrap().join("bin");
+    std::fs::create_dir_all(&bin).unwrap();
+    let npx = bin.join("npx");
+    std::fs::write(
+        &npx,
+        "#!/bin/sh\necho \"Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@eslint/js'\" >&2\nexit 1\n",
+    )
+    .unwrap();
+    std::fs::set_permissions(&npx, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let path = format!(
+        "{}:{}",
+        bin.display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+    let (code, out) = repo.rasp_with(&["config", "migrate"], Some(Path::new(&path)));
+    assert_eq!(code, 2, "{out}");
+    assert!(
+        out.contains("It loads eslint.config.js with Node, so every package eslint.config.js imports must be installed: run your package manager's install, then rasp config migrate again"),
+        "{out}"
+    );
+    assert!(!repo.exists(".oxlintrc.json"));
+}
+
 #[test]
 fn a_repo_without_old_configs_has_nothing_to_migrate() {
     let repo = Repo::new(&[("README.md", "# shop\n")]);

@@ -1,0 +1,9 @@
+$ rasp doctor packs list
+rasp/strict  1.1.0  locked, signed by rasp-2026
+Listed 1 pack in 45ms
+$ rasp doctor packs verify
+ok    rasp/strict 1.1.0  built into rasp
+Verified 1 pack in 41ms
+$ rasp --deny-warnings
+✓ no problems
+Checked 4 files in 27ms

@@ -1,0 +1,2 @@
+[doctor]
+packs = ["rasp/strict@^1"]

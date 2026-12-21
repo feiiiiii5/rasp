@@ -361,6 +361,23 @@ fn rasp_with_a_path_checks_only_that_path() {
 }
 
 #[test]
+fn an_unknown_key_in_a_table_is_named_with_its_table_on_one_line() {
+    let dir = project(&[
+        ("t.txt", "ok\n"),
+        ("rasp.toml", "[agents]\nautofx = true\n"),
+    ]);
+    let run = rasp(dir.path(), &["check"]);
+    assert_eq!(run.code, Some(2), "{}", run.both());
+    assert!(
+        run.stderr
+            .contains("unknown field `autofx`, expected `autofix` in [agents]\n"),
+        "{}",
+        run.both()
+    );
+    assert_eq!(run.stderr.lines().count(), 1, "{}", run.both());
+}
+
+#[test]
 fn rasp_with_no_subcommand_rejects_an_unknown_config_key() {
     let dir = project(&[("t.txt", "ok\n"), ("rasp.toml", "bogus = 1\n")]);
     let run = rasp(dir.path(), &[]);

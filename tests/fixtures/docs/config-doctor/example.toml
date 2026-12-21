@@ -1,0 +1,20 @@
+[[step]]
+git = ["init", "-q", "-b", "main"]
+
+[[step]]
+git = ["add", "."]
+
+[[step]]
+git = ["commit", "-q", "--no-verify", "-m", "start"]
+
+[[step]]
+rasp = ["doctor", "packs", "list"]
+echo = true
+
+[[step]]
+rasp = ["doctor", "packs", "verify"]
+echo = true
+
+[[step]]
+rasp = ["--deny-warnings"]
+echo = true

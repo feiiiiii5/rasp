@@ -1,0 +1,23 @@
+[[step]]
+git = ["init", "-q", "-b", "main"]
+
+[[step]]
+rasp = ["check"]
+exit = 2
+show = "stderr"
+echo = true
+
+[[step]]
+rasp = ["schema", "validate", "rasp.toml"]
+exit = 1
+echo = true
+
+[[step]]
+write = "rasp.toml"
+text = "[rules]\nmax-line = \"warn\"\n"
+
+[[step]]
+rasp = ["check"]
+exit = 2
+show = "stderr"
+echo = true

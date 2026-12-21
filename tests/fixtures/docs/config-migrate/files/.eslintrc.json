@@ -1,0 +1,10 @@
+{
+  "root": true,
+  "extends": ["eslint:recommended", "prettier"],
+  "env": { "browser": true, "es2022": true },
+  "rules": {
+    "no-console": "warn",
+    "eqeqeq": "error"
+  },
+  "ignorePatterns": ["dist/"]
+}

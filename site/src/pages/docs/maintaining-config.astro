@@ -1,110 +1,100 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import { reference } from "../../data/site";
+import startOutput from "../../../../tests/fixtures/docs/config-start/output.txt?raw";
+import migrateOutput from "../../../../tests/fixtures/docs/config-migrate/output.txt?raw";
+import mistakesOutput from "../../../../tests/fixtures/docs/config-mistakes/output.txt?raw";
+import monorepoOutput from "../../../../tests/fixtures/docs/config-monorepo/output.txt?raw";
+import packageOutput from "../../../../tests/fixtures/docs/config-package/output.txt?raw";
+import doctorOutput from "../../../../tests/fixtures/docs/config-doctor/output.txt?raw";
 
-const invalidKey = `$ rasp check
-rasp: invalid config /work/shop/rasp.toml: unknown field \`autofx\`, expected \`autofix\`
-in \`agents\``;
+const tag = `v${reference.version}`;
 
-const invalidRule = `$ rasp check
-rasp: unknown rule \`max-line\` in [rules] (did you mean \`max-lines\`?); run \`rasp rules\` to list them`;
+const prettierrc = `{
+  "singleQuote": true,
+  "semi": false
+}`;
 
-const schemaOutput = `$ rasp schema validate rasp.toml
-rasp.toml
-       4:1  error  /agents: Additional properties are not allowed ('autofx' was unexpected) (rasp schema)  schema
+const startPyproject = `[project]
+name = "shop-api"
+version = "0.1.0"
 
-✗ 1 error and 0 warnings in 1 file
-Checked 1 file in 4ms`;
+[tool.ruff]
+line-length = 100
+
+[tool.vulture]
+min_confidence = 80`;
+
+const eslintrc = `{
+  "root": true,
+  "extends": ["eslint:recommended", "prettier"],
+  "env": { "browser": true, "es2022": true },
+  "rules": {
+    "no-console": "warn",
+    "eqeqeq": "error"
+  },
+  "ignorePatterns": ["dist/"]
+}`;
+
+const migratePyproject = `[project]
+name = "shop-api"
+version = "0.1.0"
+
+[tool.black]
+line-length = 100
+
+[tool.isort]
+profile = "black"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]`;
 
 const raspignore = `fixtures/
 third_party/
 docs/samples/`;
+
+const ciJob = `name: rasp
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rasp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pulkitxm/rasp@${tag}
+        with:
+          version: ${tag}
+          run: false
+      - run: rasp --deny-warnings
+      - run: rasp doctor packs verify`;
 ---
 
 <Docs
   title="Keeping rasp.toml healthy"
-  description="Keep rasp.toml small and correct as a project grows: presets, per-path overrides, where tool settings live, ignores, schema checks and removing the configs rasp replaces."
+  description="Keep rasp.toml small and correct as a project grows: what rasp reads without one, migrating old configs, what belongs in the file, schema checks, pinned doctor packs, CI and monorepos."
 >
   <h1>Keeping rasp.toml healthy</h1>
   <p class="lead">
     A good <code>rasp.toml</code> is short. It names a preset, lists the few
     rules your project treats differently, and leaves everything else to
-    defaults and to the configs your tools already read. This guide shows how to
-    keep it that way as the project grows, and how to retire the configs and CI
-    jobs rasp replaces.
+    defaults and to the configs your tools already read. This guide follows one
+    small shop repository from no config at all to a checked, pinned setup, and
+    then splits it into packages. Every file and every output on this page comes
+    from running rasp on that repository, and a test runs them again on every
+    change, so the page cannot drift from what rasp does.
   </p>
 
-  <h2 id="start-small">Start with no config</h2>
+  <h2 id="start-small">1. Start with no config</h2>
   <p>
     rasp needs no <code>rasp.toml</code>. Without one, the git root is the
-    project root and the <code>recommended</code> preset applies. Run{" "}
-    <code>rasp</code> in the repository first and fix what it reports before you
-    write any configuration.
-  </p>
-  <p>
-    When you do need a file, start with the preset and the schema line, so your
-    editor completes and checks every key you add later:
-  </p>
-  <pre data-title="rasp.toml"><code>{`#:schema https://raw.githubusercontent.com/pulkitxm/rasp/main/schema/rasp.schema.json
-preset = "recommended"`}</code></pre>
-  <p>
-    Add a key only when the default does not fit. A config that repeats defaults
-    is harder to review and hides the settings that matter.
-  </p>
-
-  <h2 id="tighten">Tighten one rule at a time</h2>
-  <p>
-    <code>rasp rules</code> lists every rule with its level under{" "}
-    <code>recommended</code> and under <code>strict</code>. Under{" "}
-    <code>recommended</code>, <code>no-comments</code>, <code>no-crlf</code>,{" "}
-    <code>max-lines</code>, <code>todo-comments</code> and{" "}
-    <code>no-smart-quotes</code> are off. Turn them on one at a time, and let{" "}
-    <code>rasp --fix</code> clean up the rules marked <code>fix</code> before
-    you commit the change:
-  </p>
-  <pre data-title="rasp.toml"><code>{`preset = "recommended"
-
-[rules]
-no-crlf = "error"
-todo-comments = "warn"
-max-lines = { level = "warn", max = 600 }`}</code></pre>
-
-  <h2 id="strict">When to switch to strict</h2>
-  <p>
-    <code>strict</code> turns every rule on, most of them as errors. Choose it
-    for a new project, or once the recommended config has grown to turn most
-    rules on anyway. Then the config lists the few rules you turn off instead of
-    the many you turn on:
-  </p>
-  <pre data-title="rasp.toml"><code>{`preset = "strict"
-
-[rules]
-no-comments = "off"
-
-[[overrides]]
-files = ["scripts/**", "tests/**"]
-rules = { debug-leftovers = "off", max-lines = "off" }
-
-[[overrides]]
-files = ["docs/**"]
-rules = { todo-comments = "off" }`}</code></pre>
-
-  <h2 id="overrides">Exceptions belong to paths</h2>
-  <p>
-    When a rule is wrong for some files, do not turn it off for the whole
-    project. Add an <code>[[overrides]]</code> entry for those paths, as above,
-    so the rule keeps protecting everything else. For a single line, a{" "}
-    <code>rasp-ignore</code> comment is narrower still. See{" "}
-    <a href="/docs/rules/#suppressing-a-finding">suppressing findings</a>.
-  </p>
-  <p>
-    A global <code>"off"</code> in <code>[rules]</code> is worth a second look
-    in review. It usually means an override was meant.
-  </p>
-
-  <h2 id="tool-configs">Where tool settings live</h2>
-  <p>
-    rasp reads the configs your tools already use, so you rarely need to copy
-    settings into <code>rasp.toml</code>:
+    project root and the <code>recommended</code> preset applies. It also reads
+    the configs your tools already use, so most repositories need few keys or
+    none:
   </p>
   <table>
     <thead>
@@ -137,7 +127,8 @@ rules = { todo-comments = "off" }`}</code></pre>
         </td>
         <td>
           <a href="/docs/commands/lint/">rasp lint</a> for JavaScript and
-          TypeScript
+          TypeScript. ESLint configs are not read: import them once, as in the
+          next section.
         </td>
       </tr>
       <tr>
@@ -161,102 +152,61 @@ rules = { todo-comments = "off" }`}</code></pre>
     </tbody>
   </table>
   <p>
-    Keep these files when people or editors still use them: a Prettier or ruff
-    extension in the editor reads its own config, not <code>rasp.toml</code>, so
-    keeping one source avoids two formatters that disagree. Move a setting into{" "}
-    <code>[fmt]</code> when nothing else reads it. <code>[fmt]</code> wins over
-    every other formatter config, so a key there is the final word:
+    The shop has a JavaScript front end and a Python service, with these configs
+    next to a <code>.typos.toml</code> and a <code>knip.json</code>, and no{" "}
+    <code>rasp.toml</code>:
   </p>
-  <pre data-title="rasp.toml"><code>{`[fmt]
-print_width = 100
-single_quote = true`}</code></pre>
+  <pre data-title=".prettierrc"><code>{prettierrc}</code></pre>
+  <pre data-title="pyproject.toml"><code>{startPyproject}</code></pre>
+  <pre><code>{startOutput}</code></pre>
   <p>
-    Pick one place for each setting. A <code>print_width</code> in both{" "}
-    <code>.prettierrc</code> and <code>[fmt]</code> is a review question waiting
-    to happen.
+    Nothing to fix and nothing to configure. <code>rasp fmt</code> keeps the
+    single quotes and missing semicolons because <code>.prettierrc</code> asks
+    for them, and leaves a 91-character Python line alone because ruff's{" "}
+    <code>line-length</code> is 100. Without those files it would rewrite both.
+  </p>
+  <p>
+    When you do need a <code>rasp.toml</code>, start with the preset and the
+    schema line, so your editor completes and checks every key you add later:
+  </p>
+  <pre data-title="rasp.toml"><code>{`#:schema https://raw.githubusercontent.com/pulkitxm/rasp/main/schema/rasp.schema.json
+preset = "recommended"`}</code></pre>
+
+  <h2 id="migrate">2. Migrate the configs rasp does not read</h2>
+  <p>
+    A repository that still lints with ESLint and formats Python with Black and
+    isort has settings rasp would ignore. <code>rasp config migrate</code>{" "}
+    imports them into the configs rasp does read: ESLint into{" "}
+    <code>.oxlintrc.json</code>, Black and isort into ruff's config. Here the
+    shop has an <code>.eslintrc.json</code> and Black and isort in{" "}
+    <code>pyproject.toml</code>:
+  </p>
+  <pre data-title=".eslintrc.json"><code>{eslintrc}</code></pre>
+  <pre data-title="pyproject.toml"><code>{migratePyproject}</code></pre>
+  <pre><code>{migrateOutput}</code></pre>
+  <p>
+    Every line says what moved and what was left out, and why.{" "}
+    <code>--remove-sources</code> deleted <code>.eslintrc.json</code> and the{" "}
+    <code>[tool.black]</code> and <code>[tool.isort]</code> tables because
+    everything in them was imported or no longer needed; without it, the old
+    files stay until you rerun with it. Run it without the flag first to read
+    the report, or with <code>--dry-run</code> to see the diff.
+  </p>
+  <p>
+    Migrating writes no <code>rasp.toml</code>: the settings belong to the tools
+    that read them. <code>.prettierrc</code> and <code>.typos.toml</code> stay
+    as they are, because rasp reads them directly.
+  </p>
+  <p>
+    An <code>eslint.config.js</code> or other flat config is JavaScript, so{" "}
+    <code>rasp config migrate</code> hands it to{" "}
+    <code>npx @oxlint/migrate</code>, which loads the file with Node. Install
+    the project's dependencies first, since the config imports packages such as{" "}
+    <code>@eslint/js</code>. rasp does not delete a JavaScript config; remove it
+    once you have checked <code>.oxlintrc.json</code>.
   </p>
 
-  <h2 id="ignores">.raspignore or [files] exclude</h2>
-  <p>
-    Both keep files out of <code>rasp check</code>, <code>rasp fmt</code>,{" "}
-    <code>rasp spell</code> and ruff in <code>rasp lint</code>. They differ in
-    reach and syntax:
-  </p>
-  <ul>
-    <li>
-      <a href="/docs/raspignore/">
-        <code>.raspignore</code>
-      </a>{" "}
-      uses <code>.gitignore</code> syntax, can sit in any folder, and also hides
-      files from <code>rasp grep</code>, <code>rasp files</code> and{" "}
-      <code>rasp loc</code>. Use it for paths no rasp command should read, such
-      as vendored code and fixtures.
-    </li>
-    <li>
-      <code>[files] exclude</code> in <code>rasp.toml</code> takes globs and
-      leaves search alone. Use it for files you still want to find with{" "}
-      <code>rasp grep</code> but not check, such as generated sources.
-    </li>
-  </ul>
-  <pre data-title=".raspignore"><code>{raspignore}</code></pre>
-  <pre data-title="rasp.toml"><code>{`[files]
-exclude = ["fixtures/**", "*.generated.ts"]`}</code></pre>
-  <p>
-    Those commands already skip build and dependency folders such as{" "}
-    <code>node_modules</code>, <code>dist</code>, <code>target</code> and{" "}
-    <code>vendor</code>, so you do not need to list them. See{" "}
-    <a href="/docs/raspignore/">.raspignore</a> for the full list.
-  </p>
-
-  <h2 id="catch-mistakes">Catch config mistakes early</h2>
-  <p>
-    Every rasp command that reads <code>rasp.toml</code> stops with exit code{" "}
-    <code>2</code> on a key or value it does not know, and says what it
-    expected:
-  </p>
-  <pre data-lang="console"><code>{invalidKey}</code></pre>
-  <p>A misspelled rule id stops it too, with a suggestion:</p>
-  <pre data-lang="console"><code>{invalidRule}</code></pre>
-  <p>
-    <code>rasp schema validate</code> checks <code>rasp.toml</code> against the
-    same schema and points at the line, which is easier to read in a pull
-    request:
-  </p>
-  <pre data-lang="console"><code>{schemaOutput}</code></pre>
-  <p>
-    It checks rule ids too, so <code>max-line</code> under <code>[rules]</code>{" "}
-    fails here with the same suggestion. An editor only sees the published
-    schema, which leaves rule ids open because a <code>[[custom]]</code> rule
-    can add its own. To also validate your other JSON, YAML and TOML files, add
-    the built-in <code>schema</code> step to the pipeline:
-  </p>
-  <pre data-title="rasp.toml"><code>{`[pipelines.ci]
-tasks = ["check", "fmt", "lint", "spell", "schema"]`}</code></pre>
-
-  <h2 id="review">Review config changes</h2>
-  <p>
-    Treat <code>rasp.toml</code> like code. List it in <code>CODEOWNERS</code>{" "}
-    if your team uses one, and look for these in review:
-  </p>
-  <ul>
-    <li>
-      A rule set to <code>"off"</code> for the whole project instead of an
-      override for a path.
-    </li>
-    <li>
-      A broad exclude, such as <code>"**/*.ts"</code>, that hides more than it
-      means to.
-    </li>
-    <li>
-      A preset change. Run <code>rasp</code> on the branch to see what it adds.
-    </li>
-    <li>
-      A pipeline change. <code>rasp plan</code> prints the tasks a run would
-      execute.
-    </li>
-  </ul>
-
-  <h2 id="remove-replaced">Remove the configs rasp replaces</h2>
+  <h3 id="remove-replaced">Remove the configs and jobs rasp replaces</h3>
   <p>
     Retire each old tool only after rasp gives the same answer on the same
     commit. <a href="/docs/switching/">Switch an existing repo to rasp</a> walks
@@ -293,12 +243,9 @@ tasks = ["check", "fmt", "lint", "spell", "schema"]`}</code></pre>
       <tr>
         <td>An ESLint job</td>
         <td>
-          <code>rasp lint</code> runs oxlint's rules and reads{" "}
-          <code>.oxlintrc.json</code>, not your ESLint config. Run{" "}
-          <code>rasp config migrate</code> to import the rules, plugins and
-          settings, and read what it says it did not import. If you rely on an
-          ESLint plugin oxlint does not implement, keep ESLint for those rules,
-          as a task in the pipeline.
+          Run <code>rasp config migrate</code> and read what it says it did not
+          import. If you rely on an ESLint plugin oxlint does not implement,
+          keep ESLint for those rules, as a task in the pipeline.
         </td>
       </tr>
       <tr>
@@ -306,18 +253,6 @@ tasks = ["check", "fmt", "lint", "spell", "schema"]`}</code></pre>
         <td>
           <code>rasp lint</code> and <code>rasp fmt</code> run ruff with your
           ruff config. Keep the config; remove only the jobs.
-        </td>
-      </tr>
-      <tr>
-        <td>black, isort and Flake8</td>
-        <td>
-          <code>rasp fmt</code> and <code>rasp lint</code> run ruff, which reads{" "}
-          <code>[tool.ruff]</code> and <code>ruff.toml</code>, not{" "}
-          <code>[tool.black]</code>, <code>[tool.isort]</code> or{" "}
-          <code>.flake8</code>. Run <code>rasp config migrate</code> to import
-          their settings into ruff's config, then{" "}
-          <code>rasp config migrate --remove-sources</code> to remove each old
-          section and file once everything in it was imported.
         </td>
       </tr>
       <tr>
@@ -341,9 +276,245 @@ run = "rasp fmt {staged_files}"
 [[hooks.pre-commit.commands]]
 name = "check"
 run = "rasp check --staged --deny-warnings"`}</code></pre>
+
+  <h2 id="what-belongs">3. What belongs in rasp.toml</h2>
   <p>
-    To fold the CI jobs into one step, see{" "}
-    <a href="/docs/ci/#consolidate">Consolidate your CI jobs</a>.
+    Add a key only when the default does not fit. A config that repeats defaults
+    is harder to review and hides the settings that matter.
+  </p>
+
+  <h3 id="tighten">Tighten one rule at a time</h3>
+  <p>
+    <code>rasp rules</code> lists every rule with its level under{" "}
+    <code>recommended</code> and under <code>strict</code>. Under{" "}
+    <code>recommended</code>, <code>no-comments</code>, <code>no-crlf</code>,{" "}
+    <code>max-lines</code>, <code>todo-comments</code> and{" "}
+    <code>no-smart-quotes</code> are off. Turn them on one at a time, and let{" "}
+    <code>rasp --fix</code> clean up the rules marked <code>fix</code> before
+    you commit the change:
+  </p>
+  <pre data-title="rasp.toml"><code>{`preset = "recommended"
+
+[rules]
+no-crlf = "error"
+todo-comments = "warn"
+max-lines = { level = "warn", max = 600 }`}</code></pre>
+
+  <h3 id="strict">When to switch to strict</h3>
+  <p>
+    <code>strict</code> turns every rule on, most of them as errors. Choose it
+    for a new project, or once the recommended config has grown to turn most
+    rules on anyway. Then the config lists the few rules you turn off instead of
+    the many you turn on:
+  </p>
+  <pre data-title="rasp.toml"><code>{`preset = "strict"
+
+[rules]
+no-comments = "off"
+
+[[overrides]]
+files = ["scripts/**", "tests/**"]
+rules = { debug-leftovers = "off", max-lines = "off" }
+
+[[overrides]]
+files = ["docs/**"]
+rules = { todo-comments = "off" }`}</code></pre>
+
+  <h3 id="overrides">Exceptions belong to paths</h3>
+  <p>
+    When a rule is wrong for some files, do not turn it off for the whole
+    project. Add an <code>[[overrides]]</code> entry for those paths, as above,
+    so the rule keeps protecting everything else. For a single line, a{" "}
+    <code>rasp-ignore</code> comment is narrower still. See{" "}
+    <a href="/docs/rules/#suppressing-a-finding">suppressing findings</a>.
+  </p>
+
+  <h3 id="tool-configs">One place for each setting</h3>
+  <p>
+    Keep a tool's own config when people or editors still use it: a Prettier or
+    ruff extension in the editor reads its own config, not{" "}
+    <code>rasp.toml</code>. Move a setting into <code>[fmt]</code> only when
+    nothing else reads it. <code>[fmt]</code> wins over every other formatter
+    config, so a key there is the final word:
+  </p>
+  <pre data-title="rasp.toml"><code>{`[fmt]
+print_width = 100
+single_quote = true`}</code></pre>
+  <p>
+    Then remove the same keys from <code>.prettierrc</code>. A{" "}
+    <code>print_width</code> in both files means the editor and rasp can format
+    the same file two ways, and the next person to change one of them will not
+    know about the other.
+  </p>
+
+  <h3 id="ignores">One list of ignores</h3>
+  <p>
+    <a href="/docs/raspignore/">
+      <code>.raspignore</code>
+    </a>{" "}
+    and <code>[files] exclude</code> both keep files out of{" "}
+    <code>rasp check</code>, <code>rasp fmt</code>, <code>rasp spell</code> and
+    ruff in <code>rasp lint</code>. Pick one for each kind of path:
+  </p>
+  <ul>
+    <li>
+      <code>.raspignore</code> uses <code>.gitignore</code> syntax, can sit in
+      any folder, and also hides files from <code>rasp grep</code>,{" "}
+      <code>rasp files</code> and <code>rasp loc</code>. Use it for paths no
+      rasp command should read, such as vendored code and fixtures.
+    </li>
+    <li>
+      <code>[files] exclude</code> takes globs and leaves search alone. Use it
+      for files you still want to find with <code>rasp grep</code> but not
+      check, such as generated sources.
+    </li>
+  </ul>
+  <pre data-title=".raspignore"><code>{raspignore}</code></pre>
+  <pre data-title="rasp.toml"><code>{`[files]
+exclude = ["*.generated.ts"]`}</code></pre>
+  <p>
+    Build and dependency folders such as <code>node_modules</code>,{" "}
+    <code>dist</code>, <code>target</code> and <code>vendor</code> are skipped
+    already, so do not list them. See{" "}
+    <a href="/docs/raspignore/">.raspignore</a> for the full list.
+  </p>
+
+  <h2 id="catch-mistakes">4. Keep it correct</h2>
+  <h3 id="config-errors">Unknown keys and rules fail the run</h3>
+  <p>
+    Every rasp command that reads <code>rasp.toml</code> stops with exit code{" "}
+    <code>2</code> on a key it does not know and says what it expected, so a
+    typo never turns into a setting that silently does nothing.{" "}
+    <code>rasp schema validate</code> checks the file against the same schema
+    and points at the line, which reads better in a pull request. A misspelled
+    rule id fails too, with a suggestion:
+  </p>
+  <pre><code>{mistakesOutput}</code></pre>
+  <p>
+    The schema line from section 1 gives editors the same checks while you type,
+    except for rule ids: the published schema leaves them open because a{" "}
+    <code>[[custom]]</code> rule can add its own, so only rasp itself catches
+    those. To validate your other JSON, YAML and TOML files in CI too, add the
+    built-in <code>schema</code> step to the pipeline:
+  </p>
+  <pre data-title="rasp.toml"><code>{`[pipelines.ci]
+tasks = ["check", "fmt", "lint", "spell", "schema"]`}</code></pre>
+
+  <h3 id="doctor-lock">Pin the doctor packs</h3>
+  <p>
+    If you use <a href="/docs/doctor/">rasp doctor</a>, its rule packs are
+    config too, and they can change between versions. Run{" "}
+    <code>rasp doctor update</code> once and commit{" "}
+    <code>.rasp/doctor.lock</code>: every machine and CI run then uses the same
+    pack bytes, and a run with <code>--locked</code>, or any run in CI, refuses
+    packs the lock does not list.
+  </p>
+  <pre data-title="rasp.toml"><code>{`[doctor]
+packs = ["rasp/strict@^1"]`}</code></pre>
+  <pre><code>{doctorOutput}</code></pre>
+  <p>
+    Moving to newer packs is a reviewed change, like a dependency bump.{" "}
+    <code>rasp doctor update</code> prints the packs that change, every rule
+    they add, drop or move to another level, and the score before and after,
+    before it writes the lock; <code>rasp doctor update --check</code> prints
+    the same list and writes nothing. Paste that list into the pull request. The{" "}
+    <a href="/docs/commands/doctor/#locking-the-packs">rasp doctor</a> page
+    shows a real one.
+  </p>
+
+  <h3 id="ci">Fail CI on warnings</h3>
+  <p>
+    Warnings are where config debt collects. A CI job that runs{" "}
+    <code>rasp --deny-warnings</code> fails on them, so a rule you set to{" "}
+    <code>warn</code> while cleaning up does not stay a warning forever, and{" "}
+    <code>rasp doctor packs verify</code> fails if a cached pack no longer
+    matches the lock:
+  </p>
+  <pre data-title=".github/workflows/rasp.yml"><code>{ciJob}</code></pre>
+  <p>
+    The <a href="/docs/ci/">CI guide</a> has the full action reference and the
+    pipeline form of the same job.
+  </p>
+
+  <h3 id="review">Review config changes</h3>
+  <p>
+    Treat <code>rasp.toml</code> like code. List it in <code>CODEOWNERS</code>{" "}
+    if your team uses one, and look for these in review:
+  </p>
+  <ul>
+    <li>
+      A rule set to <code>"off"</code> for the whole project instead of an
+      override for a path.
+    </li>
+    <li>
+      A broad exclude, such as <code>"**/*.ts"</code>, that hides more than it
+      means to.
+    </li>
+    <li>
+      The same setting added to <code>rasp.toml</code> and to a tool's own
+      config.
+    </li>
+    <li>
+      A preset change. Run <code>rasp</code> on the branch to see what it adds.
+    </li>
+    <li>
+      A pipeline change. <code>rasp plan</code> prints the tasks a run would
+      execute.
+    </li>
+    <li>
+      A <code>.rasp/doctor.lock</code> change without the{" "}
+      <code>rasp doctor update</code> output that explains it.
+    </li>
+  </ul>
+
+  <h2 id="monorepos">5. Monorepos</h2>
+  <p>
+    When the shop splits into <code>packages/web</code> and{" "}
+    <code>packages/api</code>, keep one <code>rasp.toml</code> at the root and
+    give each package its exceptions as an override for its path. The web
+    package is still moving off an old cart, so its TODOs are warnings while the
+    API's are errors:
+  </p>
+  <pre data-title="rasp.toml"><code>{`[rules]
+todo-comments = "error"
+
+[[overrides]]
+files = ["packages/web/**"]
+rules = { todo-comments = "warn" }`}</code></pre>
+  <pre><code>{monorepoOutput}</code></pre>
+  <p>
+    The answer is the same from the root and from inside a package: rasp finds
+    the root <code>rasp.toml</code> from either place, checks the whole project
+    and applies the override by path. CI, which runs from the root, sees what
+    every developer sees.
+  </p>
+  <h3 id="package-configs">What a package rasp.toml inherits</h3>
+  <p>
+    A package can also have its own <code>rasp.toml</code>. When you run rasp
+    inside that package, rasp reads every <code>rasp.toml</code> from there up
+    to the git root and merges them: rule levels key by key,{" "}
+    <code>[files] exclude</code>, <code>[[overrides]]</code> and the other
+    tables, with the nearest file winning. The package becomes the project root,
+    so paths are relative to it. With <code>root = true</code> in the package
+    file, rasp stops there and inherits nothing. The{" "}
+    <a href="/docs/monorepos/#per-package-config">monorepo guide</a> has the
+    details.
+  </p>
+  <p>
+    What does not carry over is the other direction. A run from the root never
+    reads a package's <code>rasp.toml</code>, so the same file can get two
+    answers. Here the root sets TODOs to errors and{" "}
+    <code>packages/web/rasp.toml</code> sets them to warnings:
+  </p>
+  <pre data-title="packages/web/rasp.toml"><code>{`[rules]
+todo-comments = "warn"`}</code></pre>
+  <pre><code>{packageOutput}</code></pre>
+  <p>
+    For the same reason, a root override written as <code>packages/web/**</code>{" "}
+    does not match inside the package, where the path is{" "}
+    <code>src/cart.ts</code>. Keep per-package rules in root overrides as above,
+    and give a package its own file only when it is checked on its own anyway,
+    with <code>root = true</code> so nothing is half inherited.
   </p>
 
   <h2>Related</h2>
@@ -352,10 +523,13 @@ run = "rasp check --staged --deny-warnings"`}</code></pre>
       <a href="/docs/configuration/">Configuration reference</a>
     </li>
     <li>
-      <a href="/docs/rules/">All rules</a>
+      <a href="/docs/switching/">Switch an existing repo to rasp</a>
     </li>
     <li>
-      <a href="/docs/pipelines/">Pipelines</a>
+      <a href="/docs/monorepos/">Monorepos</a>
+    </li>
+    <li>
+      <a href="/docs/rules/">All rules</a>
     </li>
     <li>
       <a href="/docs/ci/">CI</a>

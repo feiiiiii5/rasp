@@ -1,0 +1,10 @@
+$ rasp check
+rasp: invalid config /home/you/rasp.toml: unknown field `autofx`, expected `autofix` in [agents]
+$ rasp schema validate rasp.toml
+rasp.toml
+       2:1  error  /agents: Additional properties are not allowed ('autofx' was unexpected) (rasp schema)  schema
+
+✗ 1 error and 0 warnings in 1 file
+Checked 1 file in 26ms
+$ rasp check
+rasp: unknown rule `max-line` in [rules] (did you mean `max-lines`?); run `rasp rules` to list them

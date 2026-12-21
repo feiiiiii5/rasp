@@ -1,0 +1,6 @@
+[rules]
+todo-comments = "error"
+
+[[overrides]]
+files = ["packages/web/**"]
+rules = { todo-comments = "warn" }

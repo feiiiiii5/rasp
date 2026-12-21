@@ -1,6 +1,7 @@
 ---
 import Docs from "../../layouts/Docs.astro";
 import { reference } from "../../data/site";
+import unknownKey from "../../../../tests/fixtures/docs/config-unknown-key/output.txt?raw";
 
 const level = (value: string) => (value === "warn" ? "warning" : value);
 ---
@@ -155,7 +156,7 @@ todo-comments = "error"`}</code></pre>
     command that reads it, which is all but <code>rasp files</code> and{" "}
     <code>rasp rules</code>, with exit code 2 and names the accepted keys:
   </p>
-  <pre><code>{`rasp: invalid config /work/shop/rasp.toml: unknown field \`nope\`, expected one of \`$schema\`, \`root\`, \`preset\`, \`files\`, \`rules\`, \`overrides\`, \`custom\`, \`agents\`, \`fmt\`, \`loc\`, \`lint\`, \`hooks\`, \`tasks\`, \`pipelines\`, \`env\`, \`schema\`, \`i18n\`, \`audit\``}</code></pre>
+  <pre><code>{unknownKey}</code></pre>
   <p>
     A <code>[[custom]]</code> rule with an invalid regular expression is
     rejected the same way.

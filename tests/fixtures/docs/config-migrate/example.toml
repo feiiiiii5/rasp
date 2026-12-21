@@ -1,0 +1,16 @@
+[[step]]
+git = ["init", "-q", "-b", "main"]
+
+[[step]]
+git = ["add", "."]
+
+[[step]]
+git = ["commit", "-q", "--no-verify", "-m", "start"]
+
+[[step]]
+rasp = ["config", "migrate", "--remove-sources"]
+echo = true
+
+[[step]]
+rasp = ["check"]
+echo = true

@@ -1,0 +1,17 @@
+$ rasp config migrate --remove-sources
+.eslintrc.json -> .oxlintrc.json
+  imported env browser, es2022, rules no-console, eqeqeq, ignorePatterns dist/
+  left out root: oxlint does not need it
+  left out extends eslint:recommended: oxlint runs its correctness rules by default, which cover most of it
+  left out extends prettier: it turns off style rules, and rasp fmt formats instead
+[tool.black] in pyproject.toml -> pyproject.toml
+  imported line-length = 100
+[tool.isort] in pyproject.toml -> pyproject.toml
+  left out profile = "black": ruff sorts imports the way the black profile does
+removed .eslintrc.json
+removed [tool.black] from pyproject.toml
+removed [tool.isort] from pyproject.toml
+Migrated 3 configs in 43ms
+$ rasp check
+✓ no problems
+Checked 7 files in 31ms

@@ -1,0 +1,9 @@
+[project]
+name = "shop-api"
+version = "0.1.0"
+
+[tool.ruff]
+line-length = 100
+
+[tool.vulture]
+min_confidence = 80

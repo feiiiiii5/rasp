@@ -1,0 +1,9 @@
+version = 1
+
+[[pack]]
+spec = "rasp/strict@^1"
+name = "rasp/strict"
+version = "1.1.0"
+url = "https://rasp.pulkit.page/doctor/v1/packs/rasp/strict/1.1.0.json"
+sha256 = "6ef3ff4fe056cafd42a5b02a108ffe05134996f5e9a06df882f53b1099a4d2d7"
+signer = "rasp-2026"

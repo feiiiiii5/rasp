@@ -1,0 +1,4 @@
+[[step]]
+rasp = ["check"]
+exit = 2
+show = "stderr"

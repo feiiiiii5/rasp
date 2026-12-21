@@ -9,6 +9,7 @@ use serde::Deserialize;
 
 const EXAMPLES: &str = "tests/fixtures/docs";
 const GUIDES: &str = "site/src/data/guides";
+const PAGES: &str = "site/src/pages";
 const DEBUG_BUILD_ONLY: &str = "warning: Detected debug build without --no-cache.";
 
 #[derive(Deserialize)]
@@ -38,6 +39,8 @@ struct Step {
     show: Show,
     #[serde(default)]
     echo: bool,
+    #[serde(default, rename = "show-cd")]
+    show_cd: bool,
     #[serde(default)]
     keep: Vec<String>,
     head: Option<usize>,
@@ -74,6 +77,17 @@ fn examples() -> Vec<String> {
         .collect();
     names.sort();
     names
+}
+
+fn pages(dir: &Path, found: &mut Vec<PathBuf>) {
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            pages(&path, found);
+        } else if path.extension().is_some_and(|ext| ext == "astro") {
+            found.push(path);
+        }
+    }
 }
 
 fn copy_tree(from: &Path, to: &Path) {
@@ -169,6 +183,11 @@ fn display(text: &str, home: &Path) -> String {
     for base in bases {
         text = text.replace(&base, "/home/you");
     }
+    let text = Regex::new(r#"/home/you\\[^\s`'"]*"#)
+        .unwrap()
+        .replace_all(&text, |found: &regex::Captures<'_>| {
+            found[0].replace('\\', "/")
+        });
     let mut shown = String::new();
     for line in text
         .lines()
@@ -192,6 +211,9 @@ fn shape(step: &Step, text: &str) -> String {
     }
     let mut shown = String::new();
     if step.echo {
+        if step.show_cd {
+            _ = writeln!(shown, "$ cd {}", step.dir);
+        }
         _ = writeln!(shown, "$ rasp {}", step.rasp.join(" "));
     }
     for line in lines {
@@ -294,8 +316,13 @@ fn docs_console_examples_match_the_binary() {
 fn every_example_is_imported_by_a_guide_and_every_import_exists() {
     let import = Regex::new(r"tests/fixtures/docs/([a-z0-9-]+)/output\.txt\?raw").unwrap();
     let mut imported = BTreeSet::new();
+    let mut sources = Vec::new();
     for entry in std::fs::read_dir(root().join(GUIDES)).unwrap() {
-        let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+        sources.push(entry.unwrap().path());
+    }
+    pages(&root().join(PAGES), &mut sources);
+    for source in sources {
+        let text = std::fs::read_to_string(source).unwrap();
         for found in import.captures_iter(&text) {
             _ = imported.insert(found[1].to_owned());
         }
@@ -303,6 +330,6 @@ fn every_example_is_imported_by_a_guide_and_every_import_exists() {
     let folders: BTreeSet<String> = examples().into_iter().collect();
     assert_eq!(
         imported, folders,
-        "every folder in {EXAMPLES} must be imported by a guide in {GUIDES}, and every import must name a folder"
+        "every folder in {EXAMPLES} must be imported by a guide in {GUIDES} or a page in {PAGES}, and every import must name a folder"
     );
 }

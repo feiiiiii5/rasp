@@ -214,6 +214,7 @@ impl Config {
         let checked = toml::Value::Table(table.clone());
         let config: Self = toml::Value::Table(table)
             .try_into()
+            .map_err(|error: toml::de::Error| anyhow::anyhow!(one_line(&error)))
             .with_context(|| format!("invalid config {}", origin.display()))?;
         config.check_names_and_limits()?;
         #[cfg(debug_assertions)]
@@ -375,6 +376,17 @@ pub(crate) fn schema_settings(
         .and_then(|schema| schema.try_into().ok())
         .unwrap_or_default();
     Ok((settings, root))
+}
+
+fn one_line(error: &toml::de::Error) -> String {
+    let text = error.to_string();
+    let text = text.trim_end();
+    match text.rsplit_once("\nin `") {
+        Some((message, keys)) if !message.contains('\n') => {
+            format!("{message} in [{}]", keys.trim_end_matches('`'))
+        }
+        _ => text.to_owned(),
+    }
 }
 
 fn table(text: &str, origin: &Path) -> Result<toml::Table> {
