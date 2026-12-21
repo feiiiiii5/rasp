@@ -414,3 +414,18 @@ jobs:
     with:
       tag: ${{ github.ref_name }}
     secrets: inherit
+
+  install-check:
+    name: Start the install check
+    needs: [release, packages, crates, npm, pypi, image]
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh workflow run install-check.yml --repo "$GITHUB_REPOSITORY" --ref main -f version="$TAG"
+          echo "Install check started for $TAG: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/install-check.yml" >> "$GITHUB_STEP_SUMMARY"

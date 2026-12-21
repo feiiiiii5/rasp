@@ -77,13 +77,15 @@ curl -s https://rasp.pulkit.page/apt/dists/stable/main/binary-amd64/Packages | g
 scripts/verify-install.sh X.Y.Z
 ```
 
-It checks the release assets against `SHA256SUMS`, the packages' binaries, the manifests, `install.sh` and `install.ps1`, the Homebrew tap, the Scoop bucket, WinGet, Chocolatey, the AUR, the Snap Store, GHCR, Docker Hub, npm, PyPI, crates.io, the action and the Nix flake. Then run the Published installs workflow, which installs and runs rasp through every route in a clean container or runner:
+It checks the release assets against `SHA256SUMS`, the packages' binaries, the manifests, `install.sh` and `install.ps1`, the Homebrew tap, the Scoop bucket, WinGet, Chocolatey, the AUR, the Snap Store, GHCR, Docker Hub, npm, PyPI, crates.io, the action and the Nix flake.
+
+The Release workflow's last job starts the Install check workflow (`.github/workflows/install-check.yml`) for the new tag once the GitHub release, packages, crates.io, npm, PyPI and the images are published. On a fresh runner per channel and OS it installs that version through the install scripts, npm and npx, pipx and uv, `cargo install` and `cargo binstall`, the Homebrew tap, Docker Hub, GHCR, the release archives (checked against `SHA256SUMS`) and the action, then checks `rasp --version` and the exit codes of `rasp check`, `rasp fmt --check` and `rasp lint` on a three-file repository. WinGet, Scoop, Chocolatey, the AUR, the Snap Store, the PPA and conda-forge skip as "not published yet" until they serve the version. Its Summary job writes one table of channel, OS, version, install time, size and status. It also runs weekly on the latest release; on a pull request that changes it, only its Workflow check runs (actionlint and the driver's self-test, installing nothing). To check a release again, such as after the tap is updated:
 
 ```sh
-gh workflow run published.yml -R pulkitxm/rasp
+gh workflow run install-check.yml -R pulkitxm/rasp -f version=vX.Y.Z
 ```
 
-Routes whose channel is not published yet skip with a notice.
+The Published installs workflow (`published.yml`) checks the remaining routes daily: the apt, rpm, apk and pacman repositories, `install.sh` on Debian and Alpine, bun, pnpm, yarn, deno, uvx, mise, eget, ubi, aqua, proto, pixi and Nix.
 
 ## 10. Channels that need the owner
 

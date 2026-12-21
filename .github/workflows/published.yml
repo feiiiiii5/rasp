@@ -118,24 +118,6 @@ jobs:
             script: |
               curl -fsSLo /tmp/rasp-x86_64.pkg.tar.zst "https://github.com/pulkitxm/rasp/releases/download/v$VERSION/rasp-x86_64.pkg.tar.zst"
               pacman -U --noconfirm /tmp/rasp-x86_64.pkg.tar.zst >/dev/null
-          - route: AUR on Arch Linux
-            image: archlinux:latest
-            probe: curl -gfsS 'https://aur.archlinux.org/rpc/v5/info?arg[]=rasp-bin' | grep -q '"resultcount":1'
-            script: |
-              pacman -Syu --noconfirm --needed base-devel git >/dev/null
-              useradd -m builder
-              echo 'builder ALL=(ALL) NOPASSWD: ALL' >/etc/sudoers.d/builder
-              su builder -c 'git clone -q https://aur.archlinux.org/rasp-bin.git /tmp/rasp-bin && cd /tmp/rasp-bin && makepkg -si --noconfirm' >/dev/null
-          - route: Launchpad PPA on Ubuntu
-            image: ubuntu:24.04
-            probe: test "$(curl -fsS 'https://api.launchpad.net/1.0/~pulkitxm/+archive/ubuntu/rasp?ws.op=getPublishedSources&status=Published' | jq .total_size)" -gt 0
-            script: |
-              apt-get update -qq && apt-get install -y -qq software-properties-common >/dev/null
-              add-apt-repository -y ppa:pulkitxm/rasp >/dev/null
-              apt-get install -y -qq rasp >/dev/null
-          - route: npm
-            image: node:24-slim
-            script: npm i -g --silent @pulkitxm/rasp
           - route: bun
             image: oven/bun:latest
             script: |
@@ -154,23 +136,9 @@ jobs:
           - route: deno
             image: denoland/deno:latest
             script: deno install -q -g -A -n rasp --root /usr/local --min-dep-age 0 npm:@pulkitxm/rasp
-          - route: npx
-            image: node:24-slim
-            script: RASP_CMD="npx -y @pulkitxm/rasp"
           - route: uvx
             image: ghcr.io/astral-sh/uv:debian-slim
             script: RASP_CMD="uvx -q --from rasp-cli rasp"
-          - route: uv tool
-            image: ghcr.io/astral-sh/uv:debian-slim
-            script: |
-              uv tool install -q rasp-cli
-              export PATH="$HOME/.local/bin:$PATH"
-          - route: pipx
-            image: python:3-slim
-            script: |
-              pip install -q --root-user-action ignore pipx
-              pipx install -q rasp-cli
-              export PATH="$HOME/.local/bin:$PATH"
           - route: mise
             image: debian:stable-slim
             script: |
@@ -178,11 +146,6 @@ jobs:
               curl -fsSL https://mise.run | sh >/dev/null
               "$HOME/.local/bin/mise" use -q -g -y "github:pulkitxm/rasp@$VERSION"
               RASP_CMD="$HOME/.local/bin/mise exec github:pulkitxm/rasp@$VERSION -- rasp"
-          - route: npm with a prefix
-            image: node:24-slim
-            script: |
-              npm i -g --silent --prefix "$HOME/.local" @pulkitxm/rasp
-              export PATH="$HOME/.local/bin:$PATH"
           - route: bunx
             image: oven/bun:latest
             script: RASP_CMD="bunx @pulkitxm/rasp"
@@ -295,31 +258,12 @@ jobs:
               cd "$HOME"
               proto plugin add rasp "$PROTO_PLUGIN" --to user
               proto install rasp --pin global
-          - route: Homebrew on Linux
-            image: homebrew/brew:latest
-            script: |
-              brew install -q pulkitxm/tap/rasp
-          - route: conda
-            image: condaforge/miniforge3:latest
-            probe: curl -fsS https://api.anaconda.org/package/conda-forge/rasp
-            script: conda install -y -q -c conda-forge rasp >/dev/null
           - route: pixi
             image: ghcr.io/prefix-dev/pixi:latest
             probe: curl -fsS https://api.anaconda.org/package/conda-forge/rasp
             script: |
               pixi global install rasp >/dev/null
               export PATH="$HOME/.pixi/bin:$PATH"
-          - route: cargo binstall
-            image: rust:1
-            probe: curl -fsS -A 'rasp published installs' https://crates.io/api/v1/crates/rasp-cli >/dev/null
-            script: |
-              curl -fsSL https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash >/dev/null
-              cargo binstall -q --no-confirm --disable-strategies compile rasp-cli
-          - route: cargo install
-            image: rust:1
-            minutes: 25
-            probe: curl -fsS -A 'rasp published installs' https://crates.io/api/v1/crates/rasp-cli >/dev/null
-            script: cargo install -q rasp-cli --locked
     steps:
       - name: Install and run rasp
         env:
@@ -351,49 +295,6 @@ jobs:
             exit "$code"
           fi
 
-  container:
-    name: Container images
-    needs: version
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Docker Hub and GitHub Container Registry
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          for image in docker.io/pulkitxm/rasp ghcr.io/pulkitxm/rasp; do
-            docker run --rm "$image:latest" --version
-            test "$(docker run --rm "$image:latest" --version)" = "rasp $VERSION"
-          done
-      - name: docker run on the current directory
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/project" && cd "$RUNNER_TEMP/project"
-          printf '{\n  "name": "demo"\n}\n' >package.json
-          docker run --rm -v "$PWD:/work" pulkitxm/rasp --version
-          test "$(docker run --rm -v "$PWD:/work" pulkitxm/rasp --version)" = "rasp $VERSION"
-          docker run --rm -v "$PWD:/work" pulkitxm/rasp fmt --check package.json
-          docker run --rm -v "$PWD:/w" -w /w ghcr.io/pulkitxm/rasp fmt --check package.json
-
-  snap:
-    name: Snap
-    needs: version
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: snap install
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          if ! snap info rasp >/dev/null 2>&1; then
-            echo "::notice::rasp is not in the Snap Store yet; skipping"
-            exit 0
-          fi
-          sudo snap install rasp
-          /snap/bin/rasp --version
-          test "$(/snap/bin/rasp --version)" = "rasp $VERSION"
-
   nix:
     name: Nix
     needs: version
@@ -420,98 +321,3 @@ jobs:
         run: |
           nix shell github:pulkitxm/rasp -c rasp --version
           test "$(nix shell github:pulkitxm/rasp -c rasp --version)" = "rasp $VERSION"
-
-  macos:
-    name: macOS
-    needs: version
-    runs-on: macos-latest
-    timeout-minutes: 20
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
-    steps:
-      - name: Homebrew
-        run: |
-          brew install pulkitxm/tap/rasp
-          rasp --version
-          test "$(rasp --version)" = "rasp $VERSION"
-      - name: install.sh
-        run: |
-          curl -fsSL https://rasp.pulkit.page/install.sh | RASP_INSTALL_DIR="$RUNNER_TEMP/rasp-sh" sh
-          "$RUNNER_TEMP/rasp-sh/rasp" --version
-          test "$("$RUNNER_TEMP/rasp-sh/rasp" --version)" = "rasp $VERSION"
-      - name: npm
-        run: |
-          npm i -g --silent --prefix "$RUNNER_TEMP/npm" @pulkitxm/rasp
-          "$RUNNER_TEMP/npm/bin/rasp" --version
-          test "$("$RUNNER_TEMP/npm/bin/rasp" --version)" = "rasp $VERSION"
-
-  windows:
-    name: Windows
-    needs: version
-    runs-on: windows-latest
-    timeout-minutes: 20
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
-    steps:
-      - name: install.ps1
-        shell: powershell
-        run: |
-          $env:RASP_INSTALL_DIR = "$env:RUNNER_TEMP\rasp-ps"
-          irm https://rasp.pulkit.page/install.ps1 | iex
-          $version = & "$env:RASP_INSTALL_DIR\rasp.exe" --version
-          $version
-          if ($version -ne "rasp $env:VERSION") { exit 1 }
-      - name: Scoop
-        shell: pwsh
-        run: |
-          Invoke-RestMethod -Uri https://get.scoop.sh -OutFile install-scoop.ps1
-          ./install-scoop.ps1 -RunAsAdmin
-          $env:Path = "$HOME\scoop\shims;$env:Path"
-          scoop bucket add pulkitxm https://github.com/pulkitxm/scoop-bucket
-          scoop install rasp
-          $version = rasp --version
-          $version
-          if ($version -ne "rasp $env:VERSION") { exit 1 }
-      - name: npm
-        shell: pwsh
-        run: |
-          npm i -g --silent --prefix "$env:RUNNER_TEMP\npm" @pulkitxm/rasp
-          $version = & "$env:RUNNER_TEMP\npm\rasp.cmd" --version
-          $version
-          if ($version -ne "rasp $env:VERSION") { exit 1 }
-
-  chocolatey:
-    name: Chocolatey
-    runs-on: windows-latest
-    timeout-minutes: 15
-    steps:
-      - name: choco install
-        shell: pwsh
-        run: |
-          $listed = choco search rasp --exact --limit-output
-          if (-not $listed) {
-            echo "::notice::rasp is not approved on Chocolatey yet; skipping"
-            exit 0
-          }
-          choco install rasp --yes --no-progress
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          & "$env:ChocolateyInstall\bin\rasp.exe" --version
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-
-  winget:
-    name: WinGet
-    runs-on: windows-latest
-    timeout-minutes: 15
-    steps:
-      - name: winget install
-        shell: pwsh
-        run: |
-          winget show --id Pulkitxm.Rasp --exact --accept-source-agreements --disable-interactivity | Out-Null
-          if ($LASTEXITCODE -ne 0) {
-            echo "::notice::Pulkitxm.Rasp is not in the WinGet catalogue yet; skipping"
-            exit 0
-          }
-          winget install --id Pulkitxm.Rasp --exact --accept-source-agreements --accept-package-agreements --disable-interactivity
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          & "$env:LOCALAPPDATA\Microsoft\WinGet\Links\rasp.exe" --version
-          if ($LASTEXITCODE -ne 0) { exit 1 }

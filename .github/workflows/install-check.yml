@@ -1,0 +1,179 @@
+name: Install check
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release to check, such as v0.1.4; empty checks the latest release
+        required: false
+        default: ""
+  schedule:
+    - cron: "30 6 * * 1"
+  pull_request:
+    paths:
+      - ".github/workflows/install-check.yml"
+      - ".github/workflows/release.yml"
+      - "scripts/install-check.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-check-${{ github.ref }}-${{ inputs.version }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  workflow:
+    name: Workflow check
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL --retry 4 --retry-all-errors --retry-delay 5 -o "$archive" "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "$ACTIONLINT_SHA256  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" .github/workflows/install-check.yml .github/workflows/release.yml
+      - name: Driver self-test, installing nothing
+        run: |
+          python3 scripts/install-check.py self-test
+          python3 scripts/install-check.py matrix | python3 -c 'import json, sys; print(len(json.load(sys.stdin)["include"]), "install jobs would run")'
+
+  plan:
+    name: Version and channels
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT: ${{ inputs.version }}
+        run: |
+          tag="${INPUT:-$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)}"
+          tag="v${tag#v}"
+          if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$tag is not a release version such as v0.1.4"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(python3 scripts/install-check.py matrix)" >> "$GITHUB_OUTPUT"
+          echo "Checking every install channel for rasp $tag" >> "$GITHUB_STEP_SUMMARY"
+
+  check:
+    name: ${{ matrix.name }} on ${{ matrix.os }}
+    needs: plan
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+      CHANNEL: ${{ matrix.channel }}
+      SYSTEM: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - if: matrix.channel == 'uv-tool'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: "false"
+      - if: matrix.channel == 'action'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ needs.plan.outputs.tag }}
+          path: .install-check-action
+          persist-credentials: false
+      - if: matrix.channel == 'action'
+        run: echo "RASP_INSTALL_STARTED=$(python -c 'import time; print(time.time())')" >> "$GITHUB_ENV"
+      - if: matrix.channel == 'action'
+        id: action
+        uses: ./.install-check-action
+        with:
+          version: ${{ needs.plan.outputs.tag }}
+          run: "false"
+          cache: "false"
+      - name: Install and check
+        env:
+          RASP_CHECK_TOKEN: ${{ github.token }}
+          RASP_ACTION_PATH: ${{ steps.action.outputs.path }}
+        run: python scripts/install-check.py run --channel "$CHANNEL" --os "$SYSTEM" --version "$TAG" --out install-check
+      - if: always()
+        run: python scripts/install-check.py ensure --channel "$CHANNEL" --os "$SYSTEM" --version "$TAG" --out install-check
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: install-check-${{ matrix.channel }}-${{ matrix.os }}
+          path: install-check
+          retention-days: 30
+
+  aur:
+    name: AUR on linux
+    needs: plan
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - run: pacman -Syu --noconfirm --needed base-devel git sudo python >/dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install and check
+        env:
+          RASP_CHECK_TOKEN: ${{ github.token }}
+        run: python scripts/install-check.py run --channel aur --os linux --version "$TAG" --out install-check
+      - if: always()
+        run: python scripts/install-check.py ensure --channel aur --os linux --version "$TAG" --out install-check
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: install-check-aur-linux
+          path: install-check
+          retention-days: 30
+
+  report:
+    name: Summary
+    needs: [plan, check, aur]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: install-check-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/results
+      - env:
+          TAG: ${{ needs.plan.outputs.tag }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/install-check.py report --results "$RUNNER_TEMP/results" --version "$TAG" --out install-check-summary
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: install-check-summary
+          path: install-check-summary
+          retention-days: 90
