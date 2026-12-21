@@ -314,3 +314,25 @@ fn deny_warnings_before_one_shell_file_lints_only_that_file() {
         );
     }
 }
+
+#[test]
+fn a_file_mapped_with_extension_is_linted_and_formatted_when_named() {
+    let dir = project();
+    std::fs::write(dir.path().join("cell.ipy"), "import os\nx=1\n").unwrap();
+    let (alone, code) = run(dir.path(), "lint", &["cell.ipy"]);
+    assert_eq!(code, Some(0), "{alone}");
+    let (linted, code) = run(
+        dir.path(),
+        "lint",
+        &["--extension", "ipy:python", "cell.ipy"],
+    );
+    assert!(linted.contains("ruff/F401"), "{linted}");
+    assert_eq!(code, Some(1), "{linted}");
+    let (formatted, code) = run(
+        dir.path(),
+        "fmt",
+        &["--check", "--extension", "ipy:python", "cell.ipy"],
+    );
+    assert!(formatted.contains("cell.ipy"), "{formatted}");
+    assert_eq!(code, Some(1), "{formatted}");
+}

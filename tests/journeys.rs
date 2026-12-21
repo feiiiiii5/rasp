@@ -5,6 +5,9 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+#[path = "journeys/coverage.rs"]
+mod coverage;
+
 const RASP: &str = env!("CARGO_BIN_EXE_rasp");
 
 static VARYING: LazyLock<Regex> = LazyLock::new(|| {
@@ -62,6 +65,18 @@ impl Journey {
     }
 
     fn command_with(&self, program: &str, args: &[&str], env: &[(&str, &str)]) -> Run {
+        let output = self.build(program, args, env).output().unwrap();
+        Run {
+            code: output.status.code(),
+            out: format!(
+                "{}{}",
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            ),
+        }
+    }
+
+    fn build(&self, program: &str, args: &[&str], env: &[(&str, &str)]) -> Command {
         let bin = Path::new(RASP).parent().unwrap();
         let path = std::env::join_paths(std::iter::once(bin.to_path_buf()).chain(
             std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()),
@@ -78,6 +93,14 @@ impl Journey {
             .env("GIT_CONFIG_NOSYSTEM", "1")
             .env_remove("CI")
             .env_remove("GITHUB_ACTIONS")
+            .env_remove("GITHUB_TOKEN")
+            .env_remove("RASP_GITHUB_TOKEN")
+            .env_remove("GITHUB_REPOSITORY")
+            .env_remove("GITHUB_SHA")
+            .env_remove("GITHUB_EVENT_PATH")
+            .env_remove("GITHUB_API_URL")
+            .env_remove("GITHUB_WORKSPACE")
+            .env_remove("RASP_CHECK_NAME")
             .env_remove("GITHUB_STEP_SUMMARY")
             .env_remove("RASP_SKIP_HOOKS")
             .env_remove("RASP_CACHE_MAX_SIZE")
@@ -92,15 +115,7 @@ impl Journey {
                 .env_remove("RASP_CACHE_DIR"),
         };
         _ = command.envs(env.iter().copied());
-        let output = command.output().unwrap();
-        Run {
-            code: output.status.code(),
-            out: format!(
-                "{}{}",
-                String::from_utf8_lossy(&output.stdout),
-                String::from_utf8_lossy(&output.stderr)
-            ),
-        }
+        command
     }
 
     fn lock_doctor_packs(&self) {

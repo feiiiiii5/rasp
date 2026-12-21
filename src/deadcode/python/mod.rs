@@ -919,10 +919,21 @@ fn collect(paths: &[PathBuf], exclude: &[Regex]) -> Vec<PathBuf> {
         }
     }
     let mut seen = BTreeSet::new();
-    out.retain(|p| {
-        seen.insert(p.clone()) && !exclude.iter().any(|r| r.is_match(&p.to_string_lossy()))
-    });
+    out.retain(|p| seen.insert(p.clone()) && !excluded(exclude, p));
     out
+}
+
+fn separators(text: &str) -> String {
+    if cfg!(windows) {
+        text.replace('\\', "/")
+    } else {
+        text.to_owned()
+    }
+}
+
+fn excluded(exclude: &[Regex], path: &Path) -> bool {
+    let text = separators(&path.to_string_lossy());
+    exclude.iter().any(|pattern| pattern.is_match(&text))
 }
 
 fn display(path: &Path, cwd: &Path) -> String {
@@ -998,7 +1009,7 @@ pub(crate) fn analyze(root: &Path, cwd: &Path, options: &PythonOptions) -> Vec<F
                 format!("*{p}*")
             }
         })
-        .filter_map(|p| fnmatch(&p, false))
+        .filter_map(|p| fnmatch(&separators(&p), false))
         .collect();
     let min_confidence = if options.min_confidence > 0 {
         options.min_confidence
@@ -1045,10 +1056,7 @@ pub(crate) fn analyze(root: &Path, cwd: &Path, options: &PythonOptions) -> Vec<F
             continue;
         }
         let virtual_path = PathBuf::from(format!("whitelists/{module}_whitelist.py"));
-        if exclude
-            .iter()
-            .any(|r| r.is_match(&virtual_path.to_string_lossy()))
-        {
+        if excluded(&exclude, &virtual_path) {
             continue;
         }
         let index = names.len();

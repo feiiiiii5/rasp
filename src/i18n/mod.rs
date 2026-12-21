@@ -354,14 +354,9 @@ fn print_stats(out: &mut dyn Write, report: &check::Report, style: Style) -> Res
 pub(crate) fn source_catalog(
     root: &Path,
     config: &crate::config::Config,
-    explicit: Option<&Path>,
+    explicit: Option<PathBuf>,
 ) -> Result<Option<(PathBuf, formats::Kind, String)>> {
     if let Some(path) = explicit {
-        let path = if path.is_absolute() {
-            path.to_path_buf()
-        } else {
-            std::env::current_dir()?.join(path)
-        };
         let kind = formats::Kind::from_path(&path)
             .ok_or_else(|| anyhow::anyhow!("{} is not a supported locale file", path.display()))?;
         let locale = config
@@ -427,13 +422,16 @@ fn run_extract(args: &ExtractArgs) -> Result<ExitCode> {
                 && roots.iter().any(|r| path.starts_with(r))
         })
         .collect();
-    let catalog = source_catalog(
-        &ctx.root,
-        &ctx.config,
-        args.catalog
-            .as_deref()
-            .or_else(|| i18n.extract.catalog.as_deref().map(Path::new)),
-    )?;
+    let explicit = args.catalog.as_deref().map_or_else(
+        || {
+            i18n.extract
+                .catalog
+                .as_deref()
+                .map(|path| ctx.root.join(path))
+        },
+        |path| Some(cwd.join(path)),
+    );
+    let catalog = source_catalog(&ctx.root, &ctx.config, explicit)?;
     let separator = i18n.separator();
     let existing: std::collections::BTreeMap<String, String> = match &catalog {
         Some((path, kind, locale)) if path.exists() => {

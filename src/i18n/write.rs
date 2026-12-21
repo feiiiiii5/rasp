@@ -378,7 +378,11 @@ pub(crate) fn xcode_json(value: &Value, depth: usize, out: &mut String) {
     let pad = "  ".repeat(depth + 1);
     let close = "  ".repeat(depth);
     match value {
-        Value::Object(map) if map.is_empty() => out.push_str("{\n\n".trim_end()),
+        Value::Object(map) if map.is_empty() => {
+            out.push_str("{\n\n");
+            out.push_str(&close);
+            out.push('}');
+        }
         Value::Object(map) => {
             out.push_str("{\n");
             let count = map.len();
@@ -600,6 +604,18 @@ mod tests {
         let doc = parse(Kind::Xcstrings, &xc, None, ".");
         assert_eq!(doc.locales["de"].entries.len(), 2, "{xc}");
         assert!(xc.contains("\"sourceLanguage\" : \"en\""), "{xc}");
+        let partial = xcstrings(
+            "{\"sourceLanguage\":\"en\",\"strings\":{\"Hi\":{},\"Later\":{}},\"version\":\"1.0\"}",
+            "de",
+            &[("Hi".into(), text("Hallo"))],
+        )
+        .unwrap();
+        assert!(
+            partial.contains("    \"Later\" : {\n\n    }\n"),
+            "{partial}"
+        );
+        let reread = parse(Kind::Xcstrings, &partial, None, ".");
+        assert_eq!(reread.locales["de"].entries.len(), 1, "{partial}");
         let xl = xliff("<xliff><file source-language=\"en\" target-language=\"fr\"><body><trans-unit id=\"a\"><source>A &amp; B</source></trans-unit></body></file></xliff>", &[("a".into(), text("A & B fr"))]).unwrap();
         assert!(
             xl.contains("<target state=\"translated\">A &amp; B fr</target>"),

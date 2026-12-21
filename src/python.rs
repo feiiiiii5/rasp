@@ -66,10 +66,32 @@ pub(crate) struct Invocation {
     pub(crate) standalone: bool,
 }
 
+static MAPPED_EXTENSIONS: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+
 pub(crate) fn is_python(path: &Path) -> bool {
     path.extension()
         .and_then(|ext| ext.to_str())
-        .is_some_and(|ext| matches!(ext, "py" | "pyi" | "ipynb"))
+        .is_some_and(|ext| {
+            matches!(ext, "py" | "pyi" | "ipynb")
+                || MAPPED_EXTENSIONS
+                    .get()
+                    .is_some_and(|mapped| mapped.iter().any(|known| known == ext))
+        })
+}
+
+fn mapped_extensions(sub: &clap::ArgMatches) -> Vec<String> {
+    sub.get_raw("extension")
+        .into_iter()
+        .flatten()
+        .flat_map(|value| {
+            value
+                .to_string_lossy()
+                .split(',')
+                .filter_map(|pair| pair.split_once(':'))
+                .map(|(ext, _)| ext.trim().trim_start_matches('.').to_owned())
+                .collect::<Vec<_>>()
+        })
+        .collect()
 }
 
 pub(crate) fn overrides(config: &Config, root: &Path, targets: &[PathBuf]) -> Result<Vec<String>> {
@@ -531,6 +553,9 @@ pub(crate) fn parse(
             Some(ValueSource::CommandLine | ValueSource::EnvVariable)
         )
     };
+    if explicit("extension") {
+        drop(MAPPED_EXTENSIONS.set(mapped_extensions(sub)));
+    }
     let flag = |id: &str| explicit(id) && sub.get_flag(id);
     let fix = mode == Mode::Check && (flag("fix") || flag("fix_only"));
     let check = mode == Mode::Format && flag("check");
