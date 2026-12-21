@@ -260,7 +260,127 @@ fn in_ruff_format<'a>(rasp_args: &[&'a str]) -> Vec<&'a str> {
     }
 }
 
+const SCHEMA_FORMATS: [&str; 8] = [
+    "json", "sarif", "junit", "gitlab", "github", "concise", "unix", "pylint",
+];
+
+const OWN_OUTPUT: [&str; 5] = [
+    "--show-files",
+    "--show-settings",
+    "--statistics",
+    "--watch",
+    "--add-noqa",
+];
+
+fn as_json(args: &[&str]) -> Option<Vec<String>> {
+    if args.iter().any(|arg| OWN_OUTPUT.contains(arg)) {
+        return None;
+    }
+    let mut out = Vec::new();
+    let mut schema = false;
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if *arg == "--output-format" {
+            let value = iter.next()?;
+            schema |= SCHEMA_FORMATS.contains(value);
+            out.extend(["--output-format".to_owned(), "json".to_owned()]);
+        } else if let Some(value) = arg.strip_prefix("--output-format=") {
+            schema |= SCHEMA_FORMATS.contains(&value);
+            out.push("--output-format=json".to_owned());
+        } else {
+            out.push((*arg).to_owned());
+        }
+    }
+    schema.then_some(out)
+}
+
+type Finding = (String, String, u64, u64);
+
+fn relative(path: &str, root: &Path) -> String {
+    let path = Path::new(path);
+    let canonical = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    path.strip_prefix(root)
+        .or_else(|_| path.strip_prefix(&canonical))
+        .unwrap_or(path)
+        .to_string_lossy()
+        .replace('\\', "/")
+}
+
+fn ruff_findings(stdout: &[u8], root: &Path) -> Vec<Finding> {
+    let value: serde_json::Value = serde_json::from_slice(stdout).unwrap();
+    let mut found: Vec<Finding> = value
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| {
+            (
+                format!("ruff/{}", d["code"].as_str().unwrap_or("syntax")),
+                relative(d["filename"].as_str().unwrap_or_default(), root),
+                d["location"]["row"].as_u64().unwrap_or(1),
+                d["location"]["column"].as_u64().unwrap_or(1),
+            )
+        })
+        .collect();
+    found.sort();
+    found
+}
+
+fn rasp_findings(stdout: &[u8]) -> Vec<Finding> {
+    let value: serde_json::Value = serde_json::from_slice(stdout).unwrap_or_else(|error| {
+        panic!(
+            "rasp printed no JSON report ({error}):\n{}",
+            String::from_utf8_lossy(stdout)
+        )
+    });
+    let mut found: Vec<Finding> = value["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| {
+            (
+                d["rule"].as_str().unwrap().to_owned(),
+                d["path"].as_str().unwrap().to_owned(),
+                d["line"].as_u64().unwrap(),
+                d["column"].as_u64().unwrap(),
+            )
+        })
+        .collect();
+    found.sort();
+    found
+}
+
+fn compare_findings(root: &Path, ruff_json: &[String], rasp_args: &[&str], rasp_json: &[String]) {
+    let ruff_json: Vec<&str> = ruff_json.iter().map(String::as_str).collect();
+    let rasp_json: Vec<&str> = rasp_json.iter().map(String::as_str).collect();
+    let expected = run(&ruff(), root, &ruff_json, None);
+    let report = run(&rasp_bin(), root, &rasp_json, None);
+    let actual = run(&rasp_bin(), root, rasp_args, None);
+    assert_eq!(
+        rasp_findings(&report.stdout),
+        ruff_findings(&expected.stdout, root),
+        "findings for {rasp_args:?}\nstderr: {}",
+        String::from_utf8_lossy(&report.stderr)
+    );
+    assert_eq!(
+        actual.status.code(),
+        expected.status.code(),
+        "exit code for {rasp_args:?}"
+    );
+    assert_eq!(
+        report.status.code(),
+        expected.status.code(),
+        "exit code of the json report for {rasp_args:?}"
+    );
+}
+
 fn compare(root: &Path, ruff_args: &[&str], rasp_args: &[&str], stdin: Option<&str>) {
+    if stdin.is_none()
+        && ruff_args.first() == Some(&"check")
+        && let (Some(ruff_json), Some(rasp_json)) = (as_json(ruff_args), as_json(rasp_args))
+    {
+        compare_findings(root, &ruff_json, rasp_args, &rasp_json);
+        return;
+    }
     let expected = run(&ruff(), root, ruff_args, stdin);
     let actual = run(&rasp_bin(), root, &in_ruff_format(rasp_args), stdin);
     let unordered = stdin.is_none() && ruff_args.contains(&"--diff");

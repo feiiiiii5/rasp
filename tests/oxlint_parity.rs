@@ -345,7 +345,131 @@ fn compare(args: &[&str]) {
     compare_in(args, project);
 }
 
+const SCHEMA_FORMATS: [&str; 8] = [
+    "json", "sarif", "junit", "gitlab", "github", "concise", "unix", "pylint",
+];
+
+const OWN_OUTPUT: [&str; 7] = [
+    "--rules",
+    "--print-config",
+    "--init",
+    "--help",
+    "-h",
+    "--version",
+    "--lsp",
+];
+
+fn as_json(args: &[&str]) -> Option<Vec<String>> {
+    if args.iter().any(|arg| OWN_OUTPUT.contains(arg)) {
+        return None;
+    }
+    let mut out = Vec::new();
+    let mut schema = false;
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if matches!(*arg, "-f" | "--format") {
+            let value = iter.next()?;
+            schema |= SCHEMA_FORMATS.contains(value);
+            out.extend([(*arg).to_owned(), "json".to_owned()]);
+        } else if let Some(value) = arg.strip_prefix("--format=") {
+            schema |= SCHEMA_FORMATS.contains(&value);
+            out.push("--format=json".to_owned());
+        } else {
+            out.push((*arg).to_owned());
+        }
+    }
+    schema.then_some(out)
+}
+
+type Finding = (String, String, u64, u64);
+
+fn oxlint_findings(stdout: &[u8]) -> Vec<Finding> {
+    let value: serde_json::Value = serde_json::from_slice(stdout).unwrap();
+    let mut found: Vec<Finding> = value["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| {
+            let code = d["code"].as_str().unwrap_or("oxlint");
+            let rule = match code.split_once('(') {
+                Some((plugin, rest)) => format!(
+                    "oxlint/{}/{}",
+                    plugin.trim_start_matches("eslint-plugin-"),
+                    rest.trim_end_matches(')')
+                ),
+                None => format!("oxlint/{code}"),
+            };
+            let span = &d["labels"][0]["span"];
+            (
+                rule,
+                d["filename"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .replace('\\', "/"),
+                span["line"].as_u64().unwrap_or(1),
+                span["column"].as_u64().unwrap_or(1),
+            )
+        })
+        .collect();
+    found.sort();
+    found
+}
+
+fn rasp_findings(stdout: &[u8]) -> Vec<Finding> {
+    let value: serde_json::Value = serde_json::from_slice(stdout).unwrap_or_else(|error| {
+        panic!(
+            "rasp printed no JSON report ({error}):\n{}",
+            String::from_utf8_lossy(stdout)
+        )
+    });
+    let mut found: Vec<Finding> = value["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| {
+            (
+                d["rule"].as_str().unwrap().to_owned(),
+                d["path"].as_str().unwrap().to_owned(),
+                d["line"].as_u64().unwrap(),
+                d["column"].as_u64().unwrap(),
+            )
+        })
+        .collect();
+    found.sort();
+    found
+}
+
+fn compare_findings_in(args: &[&str], json: &[String], build: fn() -> tempfile::TempDir) {
+    let json: Vec<&str> = json.iter().map(String::as_str).collect();
+    let expected_dir = build();
+    let actual_dir = build();
+    let prefix = ["lint", "--threads", "1"];
+    let expected = run(&oxlint(), &["--threads", "1"], &json, expected_dir.path());
+    let report = run(&rasp_bin(), &prefix, &json, actual_dir.path());
+    let actual = run(&rasp_bin(), &prefix, args, actual_dir.path());
+    let label = args.join(" ");
+    assert_eq!(
+        rasp_findings(&report.stdout),
+        oxlint_findings(&expected.stdout),
+        "findings differ for `{label}`"
+    );
+    assert_eq!(
+        actual.status.code(),
+        expected.status.code(),
+        "exit code differs for `{label}`"
+    );
+    assert_eq!(
+        report.status.code(),
+        expected.status.code(),
+        "exit code of the json report differs for `{label}`"
+    );
+}
+
 fn compare_in(args: &[&str], build: fn() -> tempfile::TempDir) {
+    if let Some(json) = as_json(args) {
+        compare_findings_in(args, &json, build);
+        return;
+    }
     let expected_dir = build();
     let actual_dir = build();
     let expected = run(&oxlint(), &["--threads", "1"], args, expected_dir.path());
@@ -517,15 +641,15 @@ fn fixtures_reach_every_plugin() {
             "-D",
             "all",
             "-f",
-            "unix",
+            "json",
         ],
         dir.path(),
     );
     let stdout = String::from_utf8_lossy(&output.stdout);
-    let mut seen: Vec<&str> = stdout
-        .lines()
-        .filter_map(|line| line.rsplit_once("[Error/").map(|(_, rest)| rest))
-        .filter_map(|rest| rest.split_once('(').map(|(plugin, _)| plugin))
+    let found = rasp_findings(&output.stdout);
+    let mut seen: Vec<&str> = found
+        .iter()
+        .filter_map(|(rule, ..)| rule.split('/').nth(1))
         .collect();
     seen.sort_unstable();
     seen.dedup();

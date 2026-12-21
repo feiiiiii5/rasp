@@ -162,14 +162,20 @@ fn sarif_from_several_linters_is_one_document() {
 }
 
 #[test]
-fn python_alone_keeps_ruff_json() {
+fn python_alone_prints_rasps_json_and_ruffs_own_json_lines() {
     let dir = project(&[("app.py", "import os\n")]);
     let output = lint(dir.path(), &["--output-format", "json", "."]);
     assert_eq!(output.status.code(), Some(1));
-    let items = one_document(&output);
-    let items = items.as_array().unwrap();
-    assert_eq!(items.len(), 1);
-    assert_eq!(items[0]["code"], "F401");
+    let report = one_document(&output);
+    assert!(report.get("version").is_some(), "{report}");
+    assert_eq!(
+        rules(&report),
+        [("ruff/F401".to_owned(), "app.py".to_owned())]
+    );
+    let output = lint(dir.path(), &["--output-format", "json-lines", "."]);
+    assert_eq!(output.status.code(), Some(1));
+    let line: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(line["code"], "F401");
 }
 
 #[test]
