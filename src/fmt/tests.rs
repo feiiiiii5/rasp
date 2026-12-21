@@ -472,6 +472,46 @@ fn require_pragma_skips_unmarked_files() {
 
 #[test]
 #[cfg(feature = "js")]
+fn rc_files_prettier_reads_as_yaml_are_formatted_like_prettier() {
+    let options = Options::default();
+    let format = |name: &str, text: &str| {
+        let kind = Kind::detect(name).unwrap_or_else(|| panic!("{name} is not formatted"));
+        format_text(Path::new(name), kind, text, &options).unwrap_or_else(|e| panic!("{e:#}"))
+    };
+    assert_eq!(
+        format(".prettierrc", "{\"semi\":true,\n\"singleQuote\":true}"),
+        "{ \"semi\": true, \"singleQuote\": true }\n"
+    );
+    assert_eq!(
+        format(
+            ".lintstagedrc",
+            "{\"*.js\":\"eslint\",\n\"*.md\":\"prettier --write\"}"
+        ),
+        "{ \"*.js\": \"eslint\", \"*.md\": \"prettier --write\" }\n"
+    );
+    assert_eq!(
+        format(
+            ".stylelintrc",
+            "{\n\t\"extends\": \"stylelint-config-standard\",\n\t\"rules\": {\"indentation\": 2}\n}"
+        ),
+        "{\n  \"extends\": \"stylelint-config-standard\",\n  \"rules\": { \"indentation\": 2 }\n}\n"
+    );
+    assert_eq!(
+        format(".prettierrc", "semi:   true\nsingleQuote:  true"),
+        "semi: true\nsingleQuote: true\n"
+    );
+    assert_eq!(
+        format(".releaserc", "{\n  \"a\": 1,\n  \"b\": 2\n}\n"),
+        "{ \"a\": 1, \"b\": 2 }\n"
+    );
+    assert_eq!(
+        format(".clangd", "If:   {PathMatch: x}"),
+        "If: { PathMatch: x }\n"
+    );
+}
+
+#[test]
+#[cfg(feature = "js")]
 fn require_pragma_does_not_apply_to_plain_json() {
     let options = Options {
         require_pragma: Some(true),

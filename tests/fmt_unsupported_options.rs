@@ -10,7 +10,16 @@ fn each_unsupported_prettier_option_is_reported_once() {
     std::fs::create_dir_all(root.join(".git")).unwrap_or_else(|error| panic!("{error}"));
     std::fs::write(
         root.join(".prettierrc"),
-        "{\"plugins\": [\"prettier-plugin-x\"], \"parser\": \"php\", \"overrides\": [{\"files\": \"*.json\", \"options\": {\"plugins\": [\"y\"]}}, {\"files\": \"c.js\", \"options\": {\"parser\": \"glimmer\"}}]}\n",
+        concat!(
+            "{\n",
+            "  \"plugins\": [\"prettier-plugin-x\"],\n",
+            "  \"parser\": \"php\",\n",
+            "  \"overrides\": [\n",
+            "    { \"files\": \"*.json\", \"options\": { \"plugins\": [\"y\"] } },\n",
+            "    { \"files\": \"c.js\", \"options\": { \"parser\": \"glimmer\" } }\n",
+            "  ]\n",
+            "}\n",
+        ),
     )
     .unwrap_or_else(|error| panic!("{error}"));
     std::fs::write(root.join("a.js"), "a = 1;\n").unwrap_or_else(|error| panic!("{error}"));

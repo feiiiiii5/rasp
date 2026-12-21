@@ -3,7 +3,7 @@ $ rasp check
 Checked 7 files in 30ms
 $ rasp fmt --check
 ✓ 0 files need formatting
-Scanned 6 files in 72ms
+Scanned 7 files in 72ms
 $ rasp lint
 ✓ no problems
 Linted 2 files in 130ms

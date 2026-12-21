@@ -147,7 +147,10 @@ fn deadcode_production_drops_test_entries_and_reports_code_only_tests_use() {
 
 fn formatting_project() -> tempfile::TempDir {
     project(&[
-        (".prettierrc", "{\"singleQuote\":true,\"semi\":false}\n"),
+        (
+            ".prettierrc",
+            "{ \"singleQuote\": true, \"semi\": false }\n",
+        ),
         (".prettierignore", "src/a.ts\n"),
         (".fmtignore", "src/b.ts\n"),
         ("src/a.ts", "const a = \"x\";\n"),

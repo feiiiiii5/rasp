@@ -215,7 +215,16 @@ fn web_language(name: &str, ext: &str) -> Option<oxc::Language> {
         "yml" | "yaml" | "mir" | "reek" | "rviz" | "sublime-syntax" | "syntax" => Language::Yaml,
         _ if matches!(
             name,
-            ".clang-format" | ".clang-tidy" | ".gemrc" | "CITATION.cff" | "glide.lock"
+            ".clang-format"
+                | ".clang-tidy"
+                | ".clangd"
+                | ".gemrc"
+                | ".releaserc"
+                | "CITATION.cff"
+                | "glide.lock"
+                | ".prettierrc"
+                | ".stylelintrc"
+                | ".lintstagedrc"
         ) =>
         {
             Language::Yaml
@@ -346,6 +355,11 @@ pub(crate) fn format_text(
             if options.biome == Some(true) && biome::handles(group, &extension(&name)) {
                 return biome::format(&name, group, options, text);
             }
+            if matches!(language, oxc::Language::Yaml)
+                && let Some(json) = json_in_yaml_config(path, options, text)
+            {
+                return Ok(json);
+            }
             oxc::format(options, language, text)
         }
         Kind::External(_) => bail!("{} needs the project formatter settings", path.display()),
@@ -355,6 +369,20 @@ pub(crate) fn format_text(
             markup::format_svelte(text, options, &|ext, code| embedded(options, ext, code))
         }
     }
+}
+
+#[cfg(feature = "js")]
+fn json_in_yaml_config(path: &Path, options: &Options, text: &str) -> Option<String> {
+    let name = path.file_name()?.to_str()?;
+    if !matches!(name, ".prettierrc" | ".stylelintrc" | ".lintstagedrc") {
+        return None;
+    }
+    oxc::format(
+        options,
+        oxc::Language::Json(oxc_formatter_json::JsonVariant::Json),
+        text,
+    )
+    .ok()
 }
 
 #[cfg(feature = "markup")]
