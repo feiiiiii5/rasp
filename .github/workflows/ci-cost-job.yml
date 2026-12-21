@@ -146,18 +146,15 @@ jobs:
           name: rasp
           path: ${{ runner.temp }}/rasp
       - if: inputs.tool == 'rasp'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: target/.rasp/cache
-          key: ci-cost-rasp-${{ github.run_id }}-${{ inputs.slug }}-${{ inputs.attempt }}
-      - if: inputs.tool == 'rasp'
-        run: echo "install $(date +%s.%N)" >> "$RUNNER_TEMP/marks"
+        run: |
+          touch -m -d 2026-01-01T00:00:00Z "$RUNNER_TEMP/rasp/rasp"
+          echo "install $(date +%s.%N)" >> "$RUNNER_TEMP/marks"
       - if: inputs.tool == 'rasp'
         continue-on-error: true
         uses: ./_rasp
         with:
           binary: ${{ runner.temp }}/rasp/rasp
-          cache: "false"
+          cache-key: ci-cost-${{ github.run_id }}-${{ inputs.slug }}-${{ inputs.attempt }}
           working-directory: target
           args: --report json=${{ runner.temp }}/out/rasp.json
       - if: inputs.tool == 'rasp'

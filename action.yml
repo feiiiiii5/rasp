@@ -23,9 +23,13 @@ inputs:
     required: false
     default: .
   cache:
-    description: Restore and save .rasp/cache between runs
+    description: Restore and save the task cache (.rasp/cache), rasp's per-file results and ruff's cache between runs
     required: false
     default: "true"
+  cache-key:
+    description: Extra part for the cache key, to keep separate caches for jobs that share a pipeline, such as matrix legs over directories
+    required: false
+    default: ""
   run:
     description: Run the pipeline; set to false to only install rasp
     required: false
@@ -85,7 +89,7 @@ runs:
         if [ "$RUNNER_OS" = Windows ]; then exe=rasp.exe; fi
         if [ -n "$RASP_BINARY" ]; then
           rm -f "$bin/$exe"
-          cp "$RASP_BINARY" "$bin/$exe"
+          cp -p "$RASP_BINARY" "$bin/$exe"
           chmod +x "$bin/$exe"
         else
           case "$RUNNER_OS-$RUNNER_ARCH" in
@@ -137,7 +141,7 @@ runs:
           fi
           found=$(find "$work/out" -type f -name "$exe" | head -n 1)
           rm -f "$bin/$exe"
-          cp "$found" "$bin/$exe"
+          cp -p "$found" "$bin/$exe"
           chmod +x "$bin/$exe"
         fi
         echo "$bin" >> "$GITHUB_PATH"
@@ -151,17 +155,48 @@ runs:
       if: inputs.cache == 'true' && inputs.run == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
-      run: echo "dir=$(pwd)/.rasp/cache" >> "$GITHUB_OUTPUT"
+      env:
+        RASP_CACHE_KEY: ${{ inputs.cache-key }}
+        RASP_PIPELINE: ${{ inputs.pipeline }}
+        RASP_INSTALLED: ${{ steps.install.outputs.version }}
+      run: |
+        set -euo pipefail
+        if [ -n "${RASP_CACHE_DIR:-}" ]; then
+          case "$RASP_CACHE_DIR" in
+            /* | [A-Za-z]:*) root="$RASP_CACHE_DIR" ;;
+            *) root="$(pwd)/$RASP_CACHE_DIR" ;;
+          esac
+        elif [ "$RUNNER_OS" = Windows ]; then
+          root="${LOCALAPPDATA:-$USERPROFILE/AppData/Local}/rasp"
+        else
+          case "${XDG_CACHE_HOME:-}" in
+            /*) root="$XDG_CACHE_HOME/rasp" ;;
+            *) root="$HOME/.cache/rasp" ;;
+          esac
+        fi
+        scope="rasp-$RUNNER_OS-$RASP_PIPELINE"
+        if [ -n "$RASP_CACHE_KEY" ]; then scope="$scope-$RASP_CACHE_KEY"; fi
+        {
+          echo "tasks=$(pwd)/.rasp/cache"
+          echo "results=$root/results"
+          echo "ruff=$root/ruff"
+          echo "scope=$scope"
+          echo "versioned=$scope-$RASP_INSTALLED"
+        } >> "$GITHUB_OUTPUT"
 
     - name: Restore the rasp cache
+      id: cache-restore
       if: inputs.cache == 'true' && inputs.run == 'true'
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ steps.cache-dir.outputs.dir }}
-        key: rasp-${{ runner.os }}-${{ inputs.pipeline }}-${{ steps.install.outputs.version }}-${{ github.sha }}
+        path: |
+          ${{ steps.cache-dir.outputs.tasks }}
+          ${{ steps.cache-dir.outputs.results }}
+          ${{ steps.cache-dir.outputs.ruff }}
+        key: ${{ steps.cache-dir.outputs.versioned }}-${{ github.sha }}
         restore-keys: |
-          rasp-${{ runner.os }}-${{ inputs.pipeline }}-${{ steps.install.outputs.version }}-
-          rasp-${{ runner.os }}-${{ inputs.pipeline }}-
+          ${{ steps.cache-dir.outputs.versioned }}-
+          ${{ steps.cache-dir.outputs.scope }}-
 
     - name: rasp run ${{ inputs.pipeline }}
       if: inputs.run == 'true'
@@ -174,6 +209,25 @@ runs:
         set -euo pipefail
         read -r -a extra <<< "$RASP_ARGS"
         rasp run "$RASP_PIPELINE" ${extra[@]+"${extra[@]}"}
+
+    - name: Prepare the rasp cache for saving
+      if: ${{ !cancelled() && inputs.cache == 'true' && inputs.run == 'true' && steps.cache-restore.outputs.cache-hit != 'true' }}
+      shell: bash
+      env:
+        RASP_TASKS: ${{ steps.cache-dir.outputs.tasks }}
+        RASP_RESULTS: ${{ steps.cache-dir.outputs.results }}
+        RASP_RUFF: ${{ steps.cache-dir.outputs.ruff }}
+      run: mkdir -p "$RASP_TASKS" "$RASP_RESULTS" "$RASP_RUFF"
+
+    - name: Save the rasp cache
+      if: ${{ !cancelled() && inputs.cache == 'true' && inputs.run == 'true' && steps.cache-restore.outputs.cache-hit != 'true' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ steps.cache-dir.outputs.tasks }}
+          ${{ steps.cache-dir.outputs.results }}
+          ${{ steps.cache-dir.outputs.ruff }}
+        key: ${{ steps.cache-dir.outputs.versioned }}-${{ github.sha }}
 
     - name: Create a GitHub App token for rasp doctor
       id: app-token

@@ -28,7 +28,7 @@ on:
         type: number
         default: 0
       cache:
-        description: Restore and save .rasp/cache between runs
+        description: Restore and save the task cache, rasp's per-file results and ruff's cache between runs
         type: boolean
         default: true
 
