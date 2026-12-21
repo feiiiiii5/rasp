@@ -1,0 +1,21 @@
+---
+import Card from "./Card.astro";
+const html = "<b>hi</b>";
+---
+
+<body>
+  <slot></slot>
+  <slot name="aside"></slot>
+  <slot>
+  </slot>
+  <Card></Card>
+  <Card title="a" tone="b"></Card>
+  <Card>
+  </Card>
+  <div set:html={html}></div>
+  <p set:text={html}>
+  </p>
+  <div></div>
+  <my-el></my-el>
+  <script></script>
+</body>
