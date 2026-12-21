@@ -18,7 +18,7 @@ use crate::{context::MarkdownFormatContext, options::ProseWrap};
 
 use super::{
     MarkdownFormatter, blockquote, code, format_with, inline, join_pieces, line_shape, link, list,
-    table, with_depth, write_indented_lines, write_lines, write_verbatim,
+    table, with_depth, write_indented_lines, write_verbatim,
 };
 
 /// What contains the blocks being written; the gap policy depends on it.
@@ -400,8 +400,7 @@ fn write_thematic_break(index: usize, parent: Parent, f: &mut MarkdownFormatter<
 /// HTML blocks are verbatim, line by line.
 ///
 /// Comments re-indent at the current indention;
-/// anything else goes through literal lines anchored at the current indention, which keep a line's trailing whitespace
-/// (a blank line takes no indention, DIVERGENCES.md#blank-line-in-html-block-in-container).
+/// anything else goes through literal lines anchored at the current indention, which keep a line's trailing whitespace.
 fn write_html_block<'a>(
     html: &'a HtmlBlock<'a>,
     is_last_in_root: bool,
@@ -419,7 +418,20 @@ fn write_html_block<'a>(
     // Prettier prints it, and the block gains a line on every pass. It is not printed.
     write!(
         f,
-        mark_as_root(&format_with(|f| write_lines(value.split('\n'), literal_line_break(), f)))
+        mark_as_root(&format_with(|f| {
+            let lines: Vec<&str> = value.split('\n').collect();
+            let last = lines.len() - 1;
+            for (i, line) in lines.into_iter().enumerate() {
+                if i > 0 {
+                    write!(f, literal_line_break());
+                }
+                if !line.is_empty() {
+                    write!(f, text(line));
+                } else if i < last {
+                    write!(f, token(""));
+                }
+            }
+        }))
     );
 }
 
