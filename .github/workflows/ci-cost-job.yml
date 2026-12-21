@@ -1,0 +1,183 @@
+name: CI cost job
+
+on:
+  workflow_call:
+    inputs:
+      tool:
+        type: string
+        required: true
+      run:
+        type: string
+        required: true
+      repo:
+        type: string
+        required: true
+      commit:
+        type: string
+        required: true
+      slug:
+        type: string
+        required: true
+      attempt:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24.22.3
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  measure:
+    name: ${{ inputs.tool }} ${{ inputs.run }} ${{ inputs.repo }} ${{ inputs.attempt }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - run: echo "start $(date +%s.%N)" >> "$RUNNER_TEMP/marks"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: _rasp
+          persist-credentials: false
+          sparse-checkout: eval
+      - run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          echo "harness $(date +%s.%N)" >> "$RUNNER_TEMP/marks"
+      - name: Check out ${{ inputs.repo }}
+        id: target
+        env:
+          REPO: ${{ inputs.repo }}
+          COMMIT: ${{ inputs.commit }}
+          RUN: ${{ inputs.run }}
+        run: |
+          git init -q target
+          git -C target fetch -q --depth 1 "https://github.com/$REPO" "$COMMIT"
+          git -C target checkout -q FETCH_HEAD
+          git -C target ls-files > "$RUNNER_TEMP/files"
+          js=false
+          py=false
+          if grep -qE '\.(js|jsx|mjs|cjs|ts|tsx|mts|cts)$' "$RUNNER_TEMP/files"; then js=true; fi
+          if grep -qE '\.pyi?$' "$RUNNER_TEMP/files"; then py=true; fi
+          echo "js=$js" >> "$GITHUB_OUTPUT"
+          echo "py=$py" >> "$GITHUB_OUTPUT"
+          if [ "$RUN" = second ]; then
+            if [ "$py" = true ]; then printf 'VALUE = 1\n' > target/ci_cost_change.py; fi
+            if [ "$js" = true ]; then printf 'export const ciCostChange = 1;\n' > target/ci-cost-change.ts; fi
+          fi
+          echo "checkout $(date +%s.%N)" >> "$RUNNER_TEMP/marks"
+
+      - if: inputs.tool == 'baseline' && steps.target.outputs.js == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - if: inputs.tool == 'baseline' && steps.target.outputs.js == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: ci-cost-npm-${{ github.run_id }}-${{ inputs.slug }}-${{ inputs.attempt }}
+      - if: inputs.tool == 'baseline' && steps.target.outputs.js == 'true'
+        name: Install prettier and eslint
+        run: |
+          python3 - <<'EOF' > "$RUNNER_TEMP/js-packages"
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "_rasp/eval")
+          import run
+          path = Path("target").resolve()
+          plugins = run.prettier_packages(path, run.config_files(path).get("prettier", []))
+          print(" ".join(run.JS_PACKAGES["prettier"] + run.JS_PACKAGES["eslint"] + plugins))
+          run.TOOLS = Path("_tools").resolve()
+          (run.TOOLS / "js").mkdir(parents=True, exist_ok=True)
+          print(run.eslint_config(), file=sys.stderr)
+          EOF
+          echo '{"private":true}' > package.json
+          read -ra packages < "$RUNNER_TEMP/js-packages"
+          npm install --no-audit --no-fund --ignore-scripts "${packages[@]}"
+      - if: inputs.tool == 'baseline' && steps.target.outputs.py == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - if: inputs.tool == 'baseline' && steps.target.outputs.py == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pip
+          key: ci-cost-pip-${{ github.run_id }}-${{ inputs.slug }}-${{ inputs.attempt }}
+      - if: inputs.tool == 'baseline' && steps.target.outputs.py == 'true'
+        name: Install ruff
+        run: |
+          read -ra packages <<< "$(python3 -c "import sys; sys.path.insert(0, '_rasp/eval'); import run; print(' '.join(run.PY_PACKAGES['ruff']))")"
+          python -m pip install --disable-pip-version-check "${packages[@]}"
+      - if: inputs.tool == 'baseline'
+        run: echo "install $(date +%s.%N)" >> "$RUNNER_TEMP/marks"
+      - if: inputs.tool == 'baseline'
+        name: Format check and lint
+        working-directory: target
+        env:
+          JS: ${{ steps.target.outputs.js }}
+          PY: ${{ steps.target.outputs.py }}
+        run: |
+          out="$RUNNER_TEMP/out"
+          bin="$GITHUB_WORKSPACE/node_modules/.bin"
+          check() {
+            local name=$1
+            shift
+            local start
+            start=$(date +%s.%N)
+            set +e
+            "$@" > "$out/$name.out" 2> "$out/$name.err"
+            local code=$?
+            set -e
+            echo "$name $start $(date +%s.%N) $code" >> "$RUNNER_TEMP/checks"
+          }
+          if [ "$JS" = true ]; then
+            check prettier "$bin/prettier" --list-different .
+            check eslint "$bin/eslint" --config "$GITHUB_WORKSPACE/_tools/js/eslint.config.mjs" --no-warn-ignored -f json -o "$out/eslint.json" .
+          fi
+          if [ "$PY" = true ]; then
+            check ruff-format ruff format --check .
+            check ruff-check ruff check --output-format json .
+          fi
+          echo "check $(date +%s.%N)" >> "$RUNNER_TEMP/marks"
+
+      - if: inputs.tool == 'rasp'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rasp
+          path: ${{ runner.temp }}/rasp
+      - if: inputs.tool == 'rasp'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: target/.rasp/cache
+          key: ci-cost-rasp-${{ github.run_id }}-${{ inputs.slug }}-${{ inputs.attempt }}
+      - if: inputs.tool == 'rasp'
+        run: echo "install $(date +%s.%N)" >> "$RUNNER_TEMP/marks"
+      - if: inputs.tool == 'rasp'
+        continue-on-error: true
+        uses: ./_rasp
+        with:
+          binary: ${{ runner.temp }}/rasp/rasp
+          cache: "false"
+          working-directory: target
+          args: --report json=${{ runner.temp }}/out/rasp.json
+      - if: inputs.tool == 'rasp'
+        run: echo "check $(date +%s.%N)" >> "$RUNNER_TEMP/marks"
+
+      - if: always()
+        env:
+          TOOL: ${{ inputs.tool }}
+          RUN: ${{ inputs.run }}
+          REPO: ${{ inputs.repo }}
+          ATTEMPT: ${{ inputs.attempt }}
+          JS: ${{ steps.target.outputs.js }}
+          PY: ${{ steps.target.outputs.py }}
+        run: |
+          python3 _rasp/eval/ci_cost.py record --tool "$TOOL" --run "$RUN" --repo "$REPO" --attempt "$ATTEMPT" \
+            --js "$JS" --py "$PY" --out "$RUNNER_TEMP/result"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cicost-${{ inputs.tool }}-${{ inputs.run }}-${{ inputs.slug }}-${{ inputs.attempt }}
+          path: ${{ runner.temp }}/result
+          if-no-files-found: ignore
+          retention-days: 30

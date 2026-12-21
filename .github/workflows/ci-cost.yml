@@ -1,0 +1,167 @@
+name: CI cost
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: rasp commit, branch or tag to build
+        default: main
+      repos:
+        description: Comma-separated repo names from eval/repos.toml, empty for the default set
+        default: ""
+      attempts:
+        description: Times to repeat each pair of jobs
+        default: "3"
+  pull_request:
+    paths:
+      - .github/workflows/ci-cost.yml
+      - .github/workflows/ci-cost-job.yml
+      - eval/ci_cost.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cost-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEFAULT_REPOS: excalidraw/excalidraw,colinhacks/zod,shadcn-ui/ui,trpc/trpc,fastapi/fastapi,fastapi/sqlmodel,streamlit/streamlit
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: matrix
+        env:
+          REPOS: ${{ inputs.repos || env.DEFAULT_REPOS }}
+          ATTEMPTS: ${{ inputs.attempts || '3' }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, tomllib
+          known = {r["name"]: r for r in tomllib.load(open("eval/repos.toml", "rb"))["repo"]}
+          wanted = [r.strip() for r in os.environ["REPOS"].split(",") if r.strip()]
+          unknown = sorted(set(wanted) - set(known))
+          if unknown:
+              raise SystemExit(f"not in eval/repos.toml: {', '.join(unknown)}")
+          include = [
+              {"repo": name, "commit": known[name]["commit"], "slug": name.replace("/", "__"), "attempt": str(n)}
+              for name in wanted
+              for n in range(1, int(os.environ["ATTEMPTS"]) + 1)
+          ]
+          print("matrix=" + json.dumps({"include": include}))
+          EOF
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          targets: x86_64-unknown-linux-musl
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: cargo build --release --locked --target x86_64-unknown-linux-musl
+      - run: |
+          mkdir dist
+          cp target/x86_64-unknown-linux-musl/release/rasp dist/rasp
+          dist/rasp --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rasp
+          path: dist
+          retention-days: 7
+
+  baseline-first:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: ./.github/workflows/ci-cost-job.yml
+    with:
+      tool: baseline
+      run: first
+      repo: ${{ matrix.repo }}
+      commit: ${{ matrix.commit }}
+      slug: ${{ matrix.slug }}
+      attempt: ${{ matrix.attempt }}
+
+  baseline-second:
+    needs: [plan, baseline-first]
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: ./.github/workflows/ci-cost-job.yml
+    with:
+      tool: baseline
+      run: second
+      repo: ${{ matrix.repo }}
+      commit: ${{ matrix.commit }}
+      slug: ${{ matrix.slug }}
+      attempt: ${{ matrix.attempt }}
+
+  rasp-first:
+    needs: [plan, build]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: ./.github/workflows/ci-cost-job.yml
+    with:
+      tool: rasp
+      run: first
+      repo: ${{ matrix.repo }}
+      commit: ${{ matrix.commit }}
+      slug: ${{ matrix.slug }}
+      attempt: ${{ matrix.attempt }}
+
+  rasp-second:
+    needs: [plan, build, rasp-first]
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: ./.github/workflows/ci-cost-job.yml
+    with:
+      tool: rasp
+      run: second
+      repo: ${{ matrix.repo }}
+      commit: ${{ matrix.commit }}
+      slug: ${{ matrix.slug }}
+      attempt: ${{ matrix.attempt }}
+
+  report:
+    needs: [baseline-first, baseline-second, rasp-first, rasp-second]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: cicost-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/results
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 eval/ci_cost.py report --results "$RUNNER_TEMP/results" --out ci-cost
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-cost-summary
+          path: ci-cost
+          retention-days: 90
