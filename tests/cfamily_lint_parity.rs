@@ -4,7 +4,8 @@ use std::process::Command;
 
 type Key = (String, u64, u64, String);
 
-const CHECKS: &str = "--checks=clang-diagnostic-*,clang-analyzer-*,bugprone-*";
+const DEFAULT_CHECKS: &str = "clang-diagnostic-*,bugprone-*";
+const ANALYZER_CHECKS: &str = "clang-diagnostic-*,clang-analyzer-*,bugprone-*";
 
 fn official() -> Option<PathBuf> {
     if let Some(path) = std::env::var_os("RASP_PARITY_CLANG_TIDY") {
@@ -20,11 +21,11 @@ fn official() -> Option<PathBuf> {
 const FILES: &[(&str, &str)] = &[
     (
         "src/null.c",
-        "#include <stddef.h>\n\nint first(int *p) {\n  if (p == NULL) {\n    return *p;\n  }\n  return 0;\n}\n",
+        "#include <stddef.h>\n\nint first(int *p) {\n  if (p == NULL) {\n    return *p;\n  }\n  return 0;\n}\n\nint pick(int a) {\n  if (a) {\n    return 1;\n  } else {\n    return 1;\n  }\n}\n\nint missing(int a) {\n  if (a) {\n    return 1;\n  }\n}\n",
     ),
     (
         "src/flag.c",
-        "#ifdef FEATURE\nint garbage(void) {\n  int x;\n  return x;\n}\n#endif\nint keep(void) { return 1; }\n",
+        "#ifdef FEATURE\nint garbage(void) {\n  int x;\n  return x;\n}\n\nint partial(int a) {\n  if (a) {\n    return 1;\n  }\n}\n#endif\nint keep(void) { return 1; }\n",
     ),
     (
         "src/copy.cpp",
@@ -74,9 +75,9 @@ fn project(database: bool) -> (tempfile::TempDir, PathBuf) {
     (dir, root)
 }
 
-fn tidy_findings(tidy: &Path, root: &Path, database: bool) -> BTreeSet<Key> {
+fn tidy_findings(tidy: &Path, root: &Path, database: bool, checks: &str) -> BTreeSet<Key> {
     let mut command = Command::new(tidy);
-    _ = command.args(["--quiet", CHECKS]);
+    _ = command.args(["--quiet", &format!("--checks={checks}")]);
     if database {
         _ = command.arg("-p").arg(root.join("build"));
     }
@@ -157,7 +158,7 @@ fn lint_matches_clang_tidy_with_a_compile_database() {
         return;
     };
     let (_dir, root) = project(true);
-    let want = tidy_findings(&tidy, &root, true);
+    let want = tidy_findings(&tidy, &root, true, DEFAULT_CHECKS);
     assert!(
         want.iter().any(|(path, ..)| path == "src/flag.c"),
         "the database defines FEATURE: {want:?}"
@@ -167,12 +168,32 @@ fn lint_matches_clang_tidy_with_a_compile_database() {
 }
 
 #[test]
+fn lint_matches_clang_tidy_when_the_analyzer_is_opted_in() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let (_dir, root) = project(true);
+    std::fs::write(
+        root.join("rasp.toml"),
+        format!("[lint.cpp]\nchecks = \"{ANALYZER_CHECKS}\"\n"),
+    )
+    .unwrap();
+    let want = tidy_findings(&tidy, &root, true, ANALYZER_CHECKS);
+    assert!(
+        want.iter()
+            .any(|(.., rule)| rule.starts_with("clang-tidy/clang-analyzer-")),
+        "the analyzer reports the uninitialized return: {want:?}"
+    );
+    assert_eq!(rasp_findings(&root), want);
+}
+
+#[test]
 fn lint_matches_clang_tidy_without_a_compile_database() {
     let Some(tidy) = official() else {
         return;
     };
     let (_dir, root) = project(false);
-    let want = tidy_findings(&tidy, &root, false);
+    let want = tidy_findings(&tidy, &root, false, DEFAULT_CHECKS);
     assert!(
         !want.iter().any(|(path, ..)| path == "src/flag.c"),
         "FEATURE is undefined: {want:?}"
@@ -238,7 +259,7 @@ fn every_chunk_of_a_large_project_is_reported() {
         .unwrap();
     }
     let output = Command::new(&tidy)
-        .args(["--quiet", CHECKS])
+        .args(["--quiet", &format!("--checks={DEFAULT_CHECKS}")])
         .args(&files)
         .arg("--")
         .current_dir(&root)
