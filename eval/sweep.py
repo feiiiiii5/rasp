@@ -19,6 +19,8 @@ run = importlib.import_module("run")
 
 TIMEOUT_S = int(os.environ.get("RASP_SWEEP_TIMEOUT", "600"))
 BUDGET_S = int(os.environ.get("RASP_SWEEP_BUDGET", "2700"))
+MEMORY_LIMIT_MB = int(os.environ.get("RASP_SWEEP_MEMORY", "12288"))
+SAMPLE_EVERY_S = 0.25
 DEADLINE = [float("inf")]
 
 
@@ -367,6 +369,96 @@ def reap(pids):
             time.sleep(0.1)
 
 
+def process_table():
+    listing = subprocess.run(
+        ["ps", "-A", "-o", "pid=,ppid=,rss=,args="],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout
+    table = []
+    for line in listing.splitlines():
+        fields = line.split(None, 3)
+        if len(fields) >= 3 and fields[0].isdigit():
+            table.append(
+                (
+                    int(fields[0]),
+                    int(fields[1]),
+                    int(fields[2]),
+                    fields[3] if len(fields) == 4 else "",
+                )
+            )
+    return table
+
+
+def descendants(root, table):
+    children = {}
+    for pid, parent, rss, command in table:
+        children.setdefault(parent, []).append((pid, rss, command))
+    found = []
+    pending = [root]
+    while pending:
+        for entry in children.get(pending.pop(), []):
+            found.append(entry)
+            pending.append(entry[0])
+    return found
+
+
+class Watch(threading.Thread):
+    def __init__(self, root, limit, cwd):
+        super().__init__(daemon=True)
+        self.root = root
+        self.deadline = time.monotonic() + limit
+        self.cwd = str(cwd)
+        self.done = threading.Event()
+        self.expired = False
+        self.memory_killed = None
+        self.heaviest = None
+
+    def run(self):
+        while True:
+            remaining = max(self.deadline - time.monotonic(), 0)
+            if self.done.wait(min(SAMPLE_EVERY_S, remaining)):
+                return
+            if time.monotonic() >= self.deadline:
+                self.expired = True
+                self.kill()
+                return
+            tree = descendants(self.root, process_table())
+            if tree:
+                self.note(tree)
+            total_mb = sum(rss for _, rss, _ in tree) / 1024
+            if total_mb > MEMORY_LIMIT_MB:
+                self.memory_killed = round(total_mb)
+                self.kill()
+                return
+
+    def note(self, tree):
+        _, rss, command = max(tree, key=lambda entry: entry[1])
+        mb = round(rss / 1024, 1)
+        if self.heaviest is None or mb > self.heaviest["mb"]:
+            self.heaviest = {
+                "mb": mb,
+                "command": command.replace(self.cwd + "/", "")[:400],
+            }
+
+    def kill(self):
+        tree = descendants(self.root, process_table())
+        try:
+            os.killpg(self.root, signal.SIGKILL)
+        except OSError:
+            pass
+        for pid, _, _ in tree:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError:
+                pass
+
+    def finish(self):
+        self.done.set()
+        self.join()
+
+
 def execute(args, cwd, env, track_orphans):
     limit = time_left()
     if limit <= 0:
@@ -387,19 +479,10 @@ def execute(args, cwd, env, track_orphans):
             stdin=subprocess.DEVNULL,
             start_new_session=True,
         )
-        fired = threading.Event()
-
-        def expire():
-            fired.set()
-            try:
-                os.killpg(child.pid, signal.SIGKILL)
-            except OSError:
-                pass
-
-        timer = threading.Timer(limit, expire)
-        timer.start()
+        watch = Watch(child.pid, limit, cwd)
+        watch.start()
         _, status, usage = os.wait4(child.pid, 0)
-        timer.cancel()
+        watch.finish()
         seconds = time.perf_counter() - start
         child.returncode = os.waitstatus_to_exitcode(status)
         orphans = None
@@ -424,8 +507,10 @@ def execute(args, cwd, env, track_orphans):
         "seconds": round(seconds, 3),
         "peak_rss_mb": peak,
         "rss_source": source,
-        "timed_out": fired.is_set() and limit >= TIMEOUT_S,
-        "stopped_by_budget": fired.is_set() and limit < TIMEOUT_S,
+        "timed_out": watch.expired and limit >= TIMEOUT_S,
+        "stopped_by_budget": watch.expired and limit < TIMEOUT_S,
+        "memory_killed": watch.memory_killed,
+        "heaviest": watch.heaviest,
         "orphans": orphans,
         "stdout": stdout,
         "stderr": stderr,
@@ -473,11 +558,13 @@ def outcome(name, result, root=None):
         return {"stopped_by_budget": True, "seconds": result["seconds"]}
     classes = []
     failed_files = unformattable(name, result, root)
-    if result["timed_out"]:
+    if result.get("memory_killed"):
+        classes.append("memory limit")
+    elif result["timed_out"]:
         classes.append("timeout")
     elif result["exit"] == 101 or "panicked at" in result["stderr"]:
         classes.append("panic")
-    elif result["exit"] < 0:
+    elif result["exit"] < 0 and not result.get("memory_killed"):
         classes.append(f"signal {-result['exit']}")
     elif result["exit"] not in EXPECTED_EXITS[name] and not failed_files:
         classes.append(
@@ -487,10 +574,19 @@ def outcome(name, result, root=None):
         classes.append("orphan")
     if (result["peak_rss_mb"] or 0) > HIGH_MEMORY_MB:
         classes.append("high memory")
+    failures = tool_failures(result)
+    if failures:
+        classes.append("tool failure")
     record = {
         key: result.get(key)
         for key in ("exit", "seconds", "peak_rss_mb", "rss_source", "orphans")
     }
+    if failures:
+        record["tool_failures"] = failures
+    if classes and result.get("heaviest"):
+        record["heaviest"] = result["heaviest"]
+    if result.get("memory_killed"):
+        record["memory_killed_mb"] = result["memory_killed"]
     if result["timed_out"]:
         record["timed_out"] = True
     if failed_files:
@@ -499,6 +595,21 @@ def outcome(name, result, root=None):
         record["classes"] = classes
         record["stderr_tail"] = run.ANSI.sub("", result["stderr"])[-TAIL:]
     return record
+
+
+def tool_failures(result):
+    report = parse_json(result["stdout"]) if '"failed"' in result["stdout"] else None
+    if not isinstance(report, dict):
+        return []
+    return [
+        {
+            "tool": entry.get("tool"),
+            "problem": entry.get("problem"),
+            "message": run.ANSI.sub("", str(entry.get("message", "")))[:TAIL],
+        }
+        for entry in report.get("failed") or []
+        if isinstance(entry, dict)
+    ][:20]
 
 
 def parse_json(text):
@@ -602,6 +713,7 @@ def usable(result):
         result is not None
         and not result["timed_out"]
         and not result["stopped_by_budget"]
+        and not result.get("memory_killed")
     )
 
 

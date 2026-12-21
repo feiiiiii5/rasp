@@ -230,6 +230,83 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual(sweep.outcome("files", None), {"skipped": "repo budget"})
 
 
+class WatchdogTest(unittest.TestCase):
+    def setUp(self):
+        self.saved = sweep.MEMORY_LIMIT_MB, sweep.TIMEOUT_S, sweep.DEADLINE[0]
+        sweep.TIMEOUT_S = 60
+        sweep.DEADLINE[0] = float("inf")
+
+    def tearDown(self):
+        sweep.MEMORY_LIMIT_MB, sweep.TIMEOUT_S, sweep.DEADLINE[0] = self.saved
+
+    def grow(self, megabytes):
+        script = (
+            f"import time; block = bytearray({megabytes} * 1024 * 1024); "
+            "block[::4096] = b'x' * len(block[::4096]); time.sleep(5)"
+        )
+        with tempfile.TemporaryDirectory() as root:
+            return sweep.execute(
+                ["sh", "-c", f'python3 -c "{script}"; true'],
+                root,
+                dict(os.environ),
+                track_orphans=False,
+            )
+
+    def test_a_tree_over_the_memory_limit_is_killed_and_its_heaviest_process_named(
+        self,
+    ):
+        sweep.MEMORY_LIMIT_MB = 100
+        start = time.monotonic()
+        result = self.grow(300)
+        self.assertLess(time.monotonic() - start, 4)
+        self.assertGreater(result["memory_killed"], 100)
+        self.assertIn("bytearray(300", result["heaviest"]["command"])
+        record = sweep.outcome("lint", result)
+        self.assertEqual(record["classes"], ["memory limit"])
+        self.assertEqual(record["heaviest"], result["heaviest"])
+        self.assertFalse(sweep.usable(result))
+
+    def test_a_tree_under_the_limit_runs_to_the_end(self):
+        sweep.MEMORY_LIMIT_MB = 4096
+        result = self.grow(50)
+        self.assertIsNone(result["memory_killed"])
+        self.assertEqual(result["exit"], 0)
+        self.assertGreater(result["heaviest"]["mb"], 40)
+        self.assertNotIn("heaviest", sweep.outcome("lint", result))
+
+
+class ToolFailureTest(unittest.TestCase):
+    def test_engines_that_could_not_run_are_recorded_with_their_messages(self):
+        stdout = (
+            '{"summary": {"complete": false}, "failed": [{"tool": "clang-tidy", '
+            '"problem": "failed", "message": "clang-tidy exited with signal 9"}], '
+            '"diagnostics": []}'
+        )
+        result = {
+            "exit": 1,
+            "seconds": 1.0,
+            "peak_rss_mb": 10.0,
+            "rss_source": "time",
+            "orphans": None,
+            "timed_out": False,
+            "stopped_by_budget": False,
+            "stdout": stdout,
+            "stderr": "",
+        }
+        record = sweep.outcome("lint", result)
+        self.assertEqual(record["classes"], ["tool failure"])
+        self.assertEqual(
+            record["tool_failures"],
+            [
+                {
+                    "tool": "clang-tidy",
+                    "problem": "failed",
+                    "message": "clang-tidy exited with signal 9",
+                }
+            ],
+        )
+
+
 class PeakMemoryTest(unittest.TestCase):
     def test_gnu_time_reports_are_read_after_a_failing_exit(self):
         with tempfile.TemporaryDirectory() as root:
