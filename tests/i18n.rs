@@ -1318,3 +1318,163 @@ fn translate_key_limits_the_prompt_to_matching_keys() {
     assert!(some.contains("\"Home.body\""), "{some}");
     assert!(!some.contains("Nav.home"), "{some}");
 }
+
+type ApplyCase = (
+    &'static str,
+    &'static [(&'static str, &'static str)],
+    &'static str,
+    &'static str,
+    &'static [&'static str],
+);
+
+const APPLY_CASES: [ApplyCase; 5] = [
+    (
+        "po",
+        &[
+            (
+                "po/en.po",
+                "msgid \"\"\nmsgstr \"\"\n\"Language: en\\n\"\n\nmsgid \"Open\"\nmsgstr \"Open\"\n\nmsgid \"Say \\\"hi\\\"\"\nmsgstr \"Say \\\"hi\\\"\"\n",
+            ),
+            (
+                "po/fr.po",
+                "msgid \"\"\nmsgstr \"\"\n\"Language: fr\\n\"\n\"Plural-Forms: nplurals=2; plural=(n > 1);\\n\"\n\nmsgid \"Open\"\nmsgstr \"Ouvrir\"\n",
+            ),
+        ],
+        r#"{"fr":{"Say \"hi\"":"Dis \"salut\""}}"#,
+        "po/fr.po",
+        &["msgid \"Say \\\"hi\\\"\"\nmsgstr \"Dis \\\"salut\\\"\"\n"],
+    ),
+    (
+        "android",
+        &[
+            (
+                "app/src/main/res/values/strings.xml",
+                "<resources>\n    <string name=\"open\">Open</string>\n    <string name=\"quote\">It's here</string>\n</resources>\n",
+            ),
+            (
+                "app/src/main/res/values-fr/strings.xml",
+                "<resources>\n    <string name=\"open\">Ouvrir</string>\n</resources>\n",
+            ),
+        ],
+        r#"{"fr":{"strings:quote":"C'est ici & là"}}"#,
+        "app/src/main/res/values-fr/strings.xml",
+        &["<string name=\"quote\">C\\'est ici &amp; là</string>\n</resources>"],
+    ),
+    (
+        "strings",
+        &[
+            (
+                "App/en.lproj/Localizable.strings",
+                "\"open\" = \"Open\";\n\"quote\" = \"Say \\\"hi\\\"\";\n",
+            ),
+            (
+                "App/fr.lproj/Localizable.strings",
+                "\"open\" = \"Ouvrir\";\n",
+            ),
+        ],
+        r#"{"fr":{"Localizable:quote":"Dis \"salut\""}}"#,
+        "App/fr.lproj/Localizable.strings",
+        &["\"open\" = \"Ouvrir\";\n\"quote\" = \"Dis \\\"salut\\\"\";\n"],
+    ),
+    (
+        "yaml",
+        &[
+            ("Gemfile", "gem \"rails\"\n"),
+            (
+                "config/locales/en.yml",
+                "en:\n  open: \"Open\"\n  users:\n    title: \"Users\"\n",
+            ),
+            ("config/locales/fr.yml", "fr:\n  open: \"Ouvrir\"\n"),
+        ],
+        r#"{"fr":{"users.title":"Utilisateurs"}}"#,
+        "config/locales/fr.yml",
+        &["users:\n    title: Utilisateurs\n"],
+    ),
+    (
+        "xliff",
+        &[(
+            "locale/messages.fr.xlf",
+            "<xliff version=\"1.2\"><file source-language=\"en\" target-language=\"fr\"><body><trans-unit id=\"a\"><source>Open</source><target>Ouvrir</target></trans-unit><trans-unit id=\"b\"><source>Save &amp; close</source></trans-unit></body></file></xliff>",
+        )],
+        r#"{"fr":{"messages:b":"Enregistrer & fermer"}}"#,
+        "locale/messages.fr.xlf",
+        &[
+            "<source>Save &amp; close</source>\n        <target state=\"translated\">Enregistrer &amp; fermer</target></trans-unit>",
+        ],
+    ),
+];
+
+#[test]
+fn translate_apply_writes_every_catalog_format() {
+    for (name, files, reply, target, expected) in APPLY_CASES {
+        let dir = project();
+        let d = dir.path();
+        for (path, content) in files {
+            write(d, path, content);
+        }
+        drop(code(d, &["i18n", "check", "--no-usage"], 1));
+        write(d, "reply.json", reply);
+        let out = code(d, &["i18n", "translate", "--apply", "reply.json"], 0);
+        assert!(
+            out.contains("wrote 1 translation in 1 file"),
+            "{name}: {out}"
+        );
+        let written = read(d, target);
+        for part in expected {
+            assert!(written.contains(part), "{name}: {part}\n{written}");
+        }
+        drop(code(d, &["i18n", "check", "--no-usage"], 0));
+    }
+}
+
+#[test]
+fn an_empty_android_catalog_is_checked_and_filled() {
+    let dir = project();
+    let d = dir.path();
+    write(
+        d,
+        "app/src/main/res/values/strings.xml",
+        "<resources>\n    <string name=\"open\">Open</string>\n</resources>\n",
+    );
+    write(
+        d,
+        "app/src/main/res/values-fr/strings.xml",
+        "<resources>\n</resources>\n",
+    );
+    write(
+        d,
+        "app/src/main/res/values-fr/colors.xml",
+        "<resources><color name=\"x\">#fff</color></resources>",
+    );
+    let found = diagnostics(d, &["--no-usage"], 1);
+    assert!(
+        has(
+            &found,
+            "missing-key",
+            "app/src/main/res/values-fr/strings.xml",
+            "`open`"
+        ),
+        "{found:#?}"
+    );
+    assert!(
+        !found.iter().any(|(_, p, _, _)| p.contains("colors")),
+        "{found:#?}"
+    );
+    write(d, "reply.json", r#"{"fr":{"open":"Ouvrir"}}"#);
+    let out = code(d, &["i18n", "translate", "--apply", "reply.json"], 0);
+    assert!(
+        out.contains("skipped  fr strings:open  no translation in the reply"),
+        "{out}"
+    );
+    assert!(out.contains("wrote 0 translations in 0 files"), "{out}");
+    write(d, "reply.json", r#"{"fr":{"strings:open":"Ouvrir"}}"#);
+    let out = code(d, &["i18n", "translate", "--apply", "reply.json"], 0);
+    assert!(out.contains("wrote 1 translation in 1 file"), "{out}");
+    assert!(
+        read(d, "app/src/main/res/values-fr/strings.xml")
+            .contains("<string name=\"open\">Ouvrir</string>"),
+        "{}",
+        read(d, "app/src/main/res/values-fr/strings.xml")
+    );
+    drop(code(d, &["i18n", "check", "--no-usage"], 0));
+}

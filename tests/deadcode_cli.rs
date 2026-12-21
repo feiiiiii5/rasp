@@ -165,3 +165,121 @@ fn nothing_to_analyze_names_what_was_looked_for() {
         "{stderr}"
     );
 }
+
+const MIXED: &[(&str, &str)] = &[
+    (
+        "package.json",
+        "{\"name\":\"demo\",\"private\":true,\"main\":\"src/index.ts\"}\n",
+    ),
+    (
+        "src/index.ts",
+        "import { used } from './lib';\nimport { b } from './odd,name';\nconsole.log(used, b);\n",
+    ),
+    (
+        "src/lib.ts",
+        "export const used = 1;\nexport const unused = 2;\n",
+    ),
+    (
+        "src/odd,name.ts",
+        "export const b = 1;\nexport const spare = 2;\n",
+    ),
+    (
+        "pyproject.toml",
+        "[project]\nname = \"demo\"\nversion = \"0.1.0\"\n",
+    ),
+    (
+        "app.py",
+        "import os\n\ndef used():\n    return 1\n\ndef unused_func():\n    return 2\n\nprint(used())\n",
+    ),
+];
+
+#[test]
+fn markdown_reporter_writes_one_table_per_section() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), MIXED);
+    let (stdout, stderr, code) = deadcode(dir.path(), &["--reporter", "markdown"]);
+    assert_eq!(code, Some(1), "{stdout}{stderr}");
+    assert!(stdout.starts_with("# Dead code report\n"), "{stdout}");
+    assert!(stdout.contains("## Unused exports (2)"), "{stdout}");
+    assert!(
+        stdout.contains("| unused | src/lib.ts:2:14 | error |"),
+        "{stdout}"
+    );
+    assert!(stdout.contains("## python (2)"), "{stdout}");
+    assert!(
+        stdout.contains("| unused_func | function | app.py:6 | 60% |"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("| os | import | app.py:1 | 90% |"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn codeclimate_reporter_writes_unique_fingerprinted_issues() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), MIXED);
+    let (stdout, stderr, code) = deadcode(dir.path(), &["--reporter", "codeclimate"]);
+    assert_eq!(code, Some(1), "{stdout}{stderr}");
+    let issues: serde_json::Value = serde_json::from_str(&stdout).unwrap();
+    let issues = issues.as_array().unwrap();
+    assert_eq!(issues.len(), 4, "{stdout}");
+    let mut fingerprints: Vec<&str> = issues
+        .iter()
+        .map(|issue| issue["fingerprint"].as_str().unwrap())
+        .collect();
+    fingerprints.sort_unstable();
+    fingerprints.dedup();
+    assert_eq!(fingerprints.len(), 4, "{stdout}");
+    let function = issues
+        .iter()
+        .find(|issue| issue["check_name"] == "V103")
+        .unwrap_or_else(|| panic!("{stdout}"));
+    assert_eq!(function["description"], "unused function 'unused_func'");
+    assert_eq!(function["location"]["path"], "app.py");
+    assert_eq!(function["location"]["lines"]["begin"], 6);
+    assert_eq!(function["location"]["lines"]["end"], 7);
+    assert_eq!(function["severity"], "major");
+    let (again, _, _) = deadcode(dir.path(), &["--reporter", "codeclimate"]);
+    assert_eq!(stdout, again, "fingerprints are stable across runs");
+}
+
+#[test]
+fn github_actions_reporter_escapes_annotation_properties() {
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), MIXED);
+    let (stdout, stderr, code) = deadcode(dir.path(), &["--reporter", "github-actions"]);
+    assert_eq!(code, Some(1), "{stdout}{stderr}");
+    let lines: Vec<&str> = stdout.lines().collect();
+    for expected in [
+        "::error file=src/lib.ts,line=2,col=14,title=Unused exports::unused",
+        "::error file=src/odd%2Cname.ts,line=2,col=14,title=Unused exports::spare",
+        "::error file=app.py,line=1,endLine=1,title=V104::unused import 'os'",
+        "::error file=app.py,line=6,endLine=7,title=V103::unused function 'unused_func'",
+    ] {
+        assert!(lines.contains(&expected), "{expected}\n{stdout}");
+    }
+}
+
+#[test]
+fn whitelist_reporter_and_make_whitelist_print_vulture_whitelists() {
+    let dir = tempfile::tempdir().unwrap();
+    write(
+        dir.path(),
+        &MIXED
+            .iter()
+            .copied()
+            .filter(|(path, _)| matches!(*path, "app.py" | "pyproject.toml"))
+            .collect::<Vec<_>>(),
+    );
+    let expected = "os  # unused import (app.py:1)\nunused_func  # unused function (app.py:6)\n";
+    for args in [&["--reporter", "whitelist"][..], &["--make-whitelist"][..]] {
+        let (stdout, stderr, code) = deadcode(dir.path(), args);
+        assert_eq!(code, Some(1), "{args:?}: {stdout}{stderr}");
+        assert_eq!(stdout, expected, "{args:?}");
+    }
+    std::fs::write(dir.path().join("whitelist.py"), expected).unwrap();
+    let (stdout, stderr, code) = deadcode(dir.path(), &[]);
+    assert_eq!(code, Some(0), "{stdout}{stderr}");
+}

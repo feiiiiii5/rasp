@@ -134,3 +134,87 @@ fn a_config_that_destructures_its_parent_needs_no_node() {
         "semi: false from the parent config applies: {text}"
     );
 }
+
+#[test]
+fn an_esm_config_with_imports_operators_and_templates_needs_no_node() {
+    let (_dir, root) = project(&[
+        (
+            "base.mjs",
+            "export const quote = true;\nexport default { semi: true, tabWidth: 4, useTabs: null };\n",
+        ),
+        (
+            "prettier.config.mjs",
+            "import base, { quote } from \"./base.mjs\";\nconst pattern = `*.test.js`;\nexport default {\n  ...base,\n  semi: !base.semi,\n  tabWidth: base.missing ?? base.tabWidth,\n  useTabs: base.useTabs || false,\n  singleQuote: quote && true,\n  printWidth: -(-60),\n  overrides: [{ files: [pattern, String.raw`legacy\\*.js`], options: { semi: true } }],\n};\n",
+        ),
+        ("src/a.js", "function f() {\n  return \"x\";\n}\n"),
+        ("src/a.test.js", "function f() {\n  return \"x\";\n}\n"),
+    ]);
+    let empty = tempfile::tempdir().unwrap();
+    let output = rasp(&root, &["fmt", "src"], Some(empty.path()));
+    let text = printed(&output);
+    assert_eq!(output.status.code(), Some(0), "{text}");
+    assert!(
+        !text.contains("failed") && !text.contains("warning"),
+        "{text}"
+    );
+    let read = |rel: &str| std::fs::read_to_string(root.join(rel)).unwrap();
+    assert_eq!(read("src/a.js"), "function f() {\n    return 'x'\n}\n");
+    assert_eq!(
+        read("src/a.test.js"),
+        "function f() {\n    return 'x';\n}\n"
+    );
+}
+
+#[test]
+fn config_flag_accepts_any_prettier_config_path() {
+    let (_dir, root) = project(&[
+        (
+            "cfg/shared.json",
+            "{ \"semi\": false, \"singleQuote\": true }\n",
+        ),
+        ("cfg/team.yaml", "semi: false\n"),
+        ("cfg/broken.json", "{ semi: \n"),
+        ("b.js", "let x = \"a\";\n"),
+    ]);
+    let empty = tempfile::tempdir().unwrap();
+    let check = |config: &str| {
+        rasp(
+            &root,
+            &["fmt", "--check", "--config", config, "b.js"],
+            Some(empty.path()),
+        )
+    };
+    let shared = check("cfg/shared.json");
+    assert_eq!(shared.status.code(), Some(1), "{}", printed(&shared));
+    assert!(
+        printed(&shared).contains("would reformat b.js"),
+        "{}",
+        printed(&shared)
+    );
+    let team = check("cfg/team.yaml");
+    assert_eq!(team.status.code(), Some(1), "{}", printed(&team));
+    let broken = check("cfg/broken.json");
+    assert_eq!(broken.status.code(), Some(2), "{}", printed(&broken));
+    assert!(
+        printed(&broken).contains("invalid config") && printed(&broken).contains("broken.json"),
+        "{}",
+        printed(&broken)
+    );
+    let missing = check("cfg/missing.json");
+    assert_eq!(missing.status.code(), Some(2), "{}", printed(&missing));
+    assert!(
+        printed(&missing).contains("cannot read"),
+        "{}",
+        printed(&missing)
+    );
+    let fixed = rasp(
+        &root,
+        &["fmt", "--config", "cfg/shared.json", "b.js"],
+        Some(empty.path()),
+    );
+    assert_eq!(fixed.status.code(), Some(0), "{}", printed(&fixed));
+    assert_eq!(
+        std::fs::read_to_string(root.join("b.js")).unwrap(),
+        "let x = 'a'\n"
+    );
+}

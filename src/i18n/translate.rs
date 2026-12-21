@@ -583,7 +583,9 @@ pub(crate) fn run_agent(agent: &Agent, prompt: &str, root: &Path) -> Result<Stri
     if agent.stdin
         && let Some(mut input) = child.stdin.take()
     {
-        input.write_all(prompt.as_bytes())?;
+        input
+            .write_all(prompt.as_bytes())
+            .with_context(|| format!("cannot send the prompt to {}", agent.name))?;
     }
     let output = child.wait_with_output()?;
     if !output.status.success() {

@@ -331,3 +331,36 @@ fn override_options_apply_to_the_files_they_match() {
     );
     assert!(!run.stdout.contains("src/app.ts"), "{}", run.both());
 }
+
+#[test]
+fn comment_rules_read_markup_and_script_blocks_but_skip_literals() {
+    let dir = project(&[
+        ("rasp.toml", "[rules]\ntodo-comments = \"error\"\n"),
+        (
+            "a.vue",
+            "<template>\n  <!-- TODO markup -->\n  <p>hi</p>\n</template>\n<script setup lang=\"ts\">\nconst re = /\\/\\/ TODO not a comment/;\n// TODO script\nconst s = \"// TODO in string\";\n</script>\n",
+        ),
+        (
+            "b.js",
+            "const re = /[/]\\/ TODO x/g; // FIXME real\nconst t = `// TODO tpl`;\n",
+        ),
+    ]);
+    let run = compact(dir.path(), &["a.vue", "b.js"]);
+    assert_eq!(run.code, Some(1), "{}", run.both());
+    let mut findings: Vec<&str> = run
+        .stdout
+        .lines()
+        .filter(|line| line.contains("[todo-comments]"))
+        .collect();
+    findings.sort_unstable();
+    assert_eq!(
+        findings,
+        [
+            "a.vue:2:3: error [todo-comments] TODO marker",
+            "a.vue:7:1: error [todo-comments] TODO marker",
+            "b.js:1:29: error [todo-comments] FIXME marker",
+        ],
+        "{}",
+        run.both()
+    );
+}

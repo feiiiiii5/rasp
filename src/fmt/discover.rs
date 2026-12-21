@@ -69,6 +69,22 @@ pub(crate) fn is_formatter_config(path: &Path) -> bool {
                 || BIOME_FILES.contains(&name)
                 || name.starts_with(".prettierrc")
                 || name.starts_with("prettier.config.")
+                || name.rsplit_once('.').is_some_and(|(_, ext)| {
+                    matches!(
+                        ext,
+                        "json"
+                            | "json5"
+                            | "jsonc"
+                            | "yaml"
+                            | "yml"
+                            | "js"
+                            | "cjs"
+                            | "mjs"
+                            | "ts"
+                            | "cts"
+                            | "mts"
+                    )
+                })
         })
 }
 

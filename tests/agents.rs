@@ -680,3 +680,92 @@ fn init_agents_writes_files_rasp_fmt_leaves_alone() {
         text(&check.stderr)
     );
 }
+
+#[test]
+fn mcp_server_lists_capabilities_explains_rules_and_reports_bad_requests() {
+    let dir = git_repo();
+    let input = [
+        json!({ "jsonrpc": "2.0", "id": 1, "method": "resources/list" }).to_string(),
+        json!({ "jsonrpc": "2.0", "id": 2, "method": "resources/templates/list" }).to_string(),
+        json!({ "jsonrpc": "2.0", "id": 3, "method": "prompts/list" }).to_string(),
+        json!({ "jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": { "name": "explain", "arguments": { "rule": "no-em-dash" } } }).to_string(),
+        json!({ "jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": { "name": "explain", "arguments": { "rule": "nope" } } }).to_string(),
+        json!({ "jsonrpc": "2.0", "id": 6, "method": "bogus/method" }).to_string(),
+        "not json".to_owned(),
+        json!({ "jsonrpc": "2.0", "id": 8, "method": "resources/read", "params": {} }).to_string(),
+        json!({ "jsonrpc": "2.0", "id": 9, "method": "prompts/get", "params": { "name": "nope" } }).to_string(),
+        json!({ "jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": { "name": "nope", "arguments": {} } }).to_string(),
+    ]
+    .join("\n");
+    let output = rasp(dir.path(), &["mcp"], &input);
+    assert_eq!(output.status.code(), Some(0), "{}", text(&output.stderr));
+    let replies: Vec<Value> = output
+        .stdout
+        .as_slice()
+        .lines()
+        .map(|line| serde_json::from_str(&line.unwrap()).unwrap())
+        .collect();
+    assert_eq!(replies.len(), 10, "{replies:#?}");
+    let uris: Vec<&str> = replies[0]["result"]["resources"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["uri"].as_str().unwrap())
+        .collect();
+    assert!(
+        uris.contains(&"rasp://rules") && uris.contains(&"rasp://config"),
+        "{uris:?}"
+    );
+    assert_eq!(
+        replies[1]["result"]["resourceTemplates"][0]["uriTemplate"],
+        "rasp://rules/{id}"
+    );
+    let prompts: Vec<&str> = replies[2]["result"]["prompts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(prompts, ["fix-findings", "explain-rule", "setup-rasp"]);
+    let explained = &replies[3]["result"];
+    assert_eq!(
+        explained["structuredContent"]["id"], "no-em-dash",
+        "{explained}"
+    );
+    assert_eq!(
+        explained["structuredContent"]["fixable"], true,
+        "{explained}"
+    );
+    assert_eq!(replies[4]["result"]["isError"], true);
+    assert!(
+        replies[4]["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("unknown rule `nope`"),
+        "{}",
+        replies[4]
+    );
+    let errors: Vec<(Value, i64)> = replies[5..]
+        .iter()
+        .map(|r| (r["id"].clone(), r["error"]["code"].as_i64().unwrap()))
+        .collect();
+    assert_eq!(
+        errors,
+        [
+            (json!(6), -32601),
+            (Value::Null, -32700),
+            (json!(8), -32602),
+            (json!(9), -32602),
+            (json!(10), -32602),
+        ],
+        "{replies:#?}"
+    );
+    assert!(
+        replies[8]["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("available: fix-findings, explain-rule, setup-rasp"),
+        "{}",
+        replies[8]
+    );
+}

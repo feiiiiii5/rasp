@@ -362,7 +362,9 @@ pub(crate) fn code_files(
 }
 
 fn has_android_strings(path: &Path) -> bool {
-    std::fs::read_to_string(path).is_ok_and(|t| t.contains("<string") || t.contains("<plurals"))
+    path.file_name().is_some_and(|name| name == "strings.xml")
+        || std::fs::read_to_string(path)
+            .is_ok_and(|t| t.contains("<string") || t.contains("<plurals"))
 }
 
 pub(crate) fn discover(root: &Path, config: &crate::config::Config) -> Result<Project> {

@@ -83,10 +83,23 @@ fn main() -> ExitCode {
             footer::finish();
             code
         }
+        Err(error) if closed_stdout(&error) => ExitCode::SUCCESS,
         Err(error) => {
             let mut err = std::io::stderr().lock();
             drop(writeln!(err, "rasp: {error:#}"));
             ExitCode::from(2)
         }
     }
+}
+
+fn closed_stdout(error: &anyhow::Error) -> bool {
+    let bare = |inner: &dyn std::fmt::Display| error.to_string() == inner.to_string();
+    if let Some(io) = error.downcast_ref::<std::io::Error>() {
+        return io.kind() == std::io::ErrorKind::BrokenPipe && bare(io);
+    }
+    error
+        .downcast_ref::<serde_json::Error>()
+        .is_some_and(|json| {
+            json.io_error_kind() == Some(std::io::ErrorKind::BrokenPipe) && bare(json)
+        })
 }
