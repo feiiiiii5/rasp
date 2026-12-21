@@ -102,10 +102,13 @@ pub(crate) fn available() -> bool {
     java().is_some()
 }
 
+pub(crate) const JVM_LOGS_TO_STDERR: [&str; 2] = ["-Xlog:disable", "-Xlog:all=warning:stderr"];
+
 fn ktlint(args: &[String], stdin: Option<&str>, dir: &Path) -> Result<Output> {
     let java = java().context("ktlint needs Java; install a JDK or set JAVA_HOME or RASP_JAVA")?;
     let jar = KTLINT.binary()?;
     let mut child = Command::new(java)
+        .args(JVM_LOGS_TO_STDERR)
         .arg("-jar")
         .arg(&jar)
         .args(args)
@@ -282,33 +285,28 @@ pub(crate) fn format_all(files: &[(&Path, &str)]) -> Result<Vec<Result<String>>>
 }
 
 fn format_chunk(cwd: &Path, chunk: &[String]) -> Result<Vec<Report>> {
+    let mut args = vec!["--format".to_owned()];
+    args.extend(chunk.iter().cloned());
+    lint_reports(args, cwd)
+}
+
+fn lint_reports(rest: Vec<String>, cwd: &Path) -> Result<Vec<Report>> {
+    let dir = tempfile::tempdir()?;
+    let report = dir.path().join("ktlint.json");
     let mut args = vec![
-        "--format".to_owned(),
-        "--reporter=json".to_owned(),
+        format!("--reporter=json,output={}", report.display()),
         "--log-level=error".to_owned(),
     ];
-    args.extend(chunk.iter().cloned());
+    args.extend(rest);
     let output = ktlint(&args, None, cwd)?;
-    if output.stdout.is_empty() {
+    let text = std::fs::read_to_string(&report).unwrap_or_default();
+    if text.trim().is_empty() {
         if output.status.success() {
             return Ok(Vec::new());
         }
         bail!("ktlint failed: {}", failure(&output));
     }
-    parse_reports(&output.stdout)
-}
-
-fn parse_reports(stdout: &[u8]) -> Result<Vec<Report>> {
-    let text = String::from_utf8_lossy(stdout);
-    let json = if text.starts_with('[') {
-        text.as_ref()
-    } else {
-        text.match_indices("\n[")
-            .next()
-            .and_then(|(at, _)| text.get(at + 1..))
-            .unwrap_or(&text)
-    };
-    serde_json::from_str(json).context("ktlint printed invalid JSON")
+    serde_json::from_str(&text).context("ktlint wrote an invalid JSON report")
 }
 
 #[derive(Debug, Deserialize)]
@@ -328,20 +326,12 @@ struct Error {
 fn run(root: &Path, files: &[PathBuf], fix: bool) -> Result<Vec<Report>> {
     let mut reports = Vec::new();
     for chunk in files.chunks(256) {
-        let mut args = vec!["--reporter=json".to_owned(), "--log-level=error".to_owned()];
+        let mut args = Vec::new();
         if fix {
             args.push("--format".to_owned());
         }
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-        let output = ktlint(&args, None, root)?;
-        if output.stdout.is_empty() {
-            if output.status.success() {
-                continue;
-            }
-            bail!("ktlint failed: {}", failure(&output));
-        }
-        let mut chunk = parse_reports(&output.stdout)?;
-        reports.append(&mut chunk);
+        reports.append(&mut lint_reports(args, root)?);
     }
     Ok(reports)
 }
@@ -396,18 +386,6 @@ mod tests {
         assert_eq!(split.len(), 2);
         assert_eq!(split.concat(), paths);
         assert_eq!(batches(&[]), Vec::<Vec<String>>::new());
-    }
-
-    #[test]
-    fn reports_after_log_lines_are_read() {
-        let stdout = b"12:00:00.000 [main] ERROR KtlintCommandLine -- Format was not able to autocorrect all errors\n[\n {\"file\": \"A.kt\", \"errors\": [{\"line\": 1, \"column\": 2, \"message\": \"m\", \"rule\": \"r\"}]}\n]\n";
-        let reports = parse_reports(stdout).unwrap();
-        assert_eq!(reports.len(), 1);
-        assert_eq!(
-            reports.first().map(|report| report.file.as_str()),
-            Some("A.kt")
-        );
-        assert_eq!(parse_reports(b"[\n]\n").unwrap().len(), 0);
     }
 
     #[test]

@@ -56,6 +56,16 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: ./.github/actions/parity-tools
+      - name: Keep rasp's managed tools between runs
+        id: managed-tools
+        shell: bash
+        run: |
+          echo "RASP_TOOLS_DIR=$RUNNER_TEMP/rasp-tools" >> "$GITHUB_ENV"
+          echo "pins=$(grep -rhoE 'sha256: "[0-9a-f]{64}"' src | sort | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/rasp-tools
+          key: rasp-tools-${{ runner.os }}-${{ runner.arch }}-${{ steps.managed-tools.outputs.pins }}
       - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint
       - name: The action installs a verified release
         id: release

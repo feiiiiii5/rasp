@@ -239,6 +239,7 @@ fn run_java(args: &[String], stdin: Option<&str>, dir: &Path) -> Result<Output> 
     let java = super::kotlin::java()
         .context("Java linting and the google-java-format jar need Java; install a JDK or set JAVA_HOME or RASP_JAVA")?;
     let mut child = Command::new(java)
+        .args(super::kotlin::JVM_LOGS_TO_STDERR)
         .args(args)
         .current_dir(dir)
         .stdin(if stdin.is_some() {

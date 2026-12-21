@@ -51,6 +51,7 @@ fn project(extra: &[(&str, &str)]) -> (tempfile::TempDir, PathBuf) {
 
 fn ktlint(java: &Path, jar: &Path, root: &Path, args: &[&str]) -> std::process::Output {
     Command::new(java)
+        .args(["-Xlog:disable", "-Xlog:all=warning:stderr"])
         .arg("-jar")
         .arg(jar)
         .args(args)
@@ -61,8 +62,12 @@ fn ktlint(java: &Path, jar: &Path, root: &Path, args: &[&str]) -> std::process::
 }
 
 fn ktlint_findings(java: &Path, jar: &Path, root: &Path) -> BTreeSet<Key> {
-    let output = ktlint(java, jar, root, &["--reporter=json", "--log-level=error"]);
-    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    let reports = tempfile::tempdir().unwrap();
+    let report = reports.path().join("ktlint.json");
+    let reporter = format!("--reporter=json,output={}", report.display());
+    drop(ktlint(java, jar, root, &[&reporter, "--log-level=error"]));
+    let value: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&report).unwrap()).unwrap();
     let mut keys = BTreeSet::new();
     for report in value.as_array().unwrap() {
         let file = PathBuf::from(report["file"].as_str().unwrap());
@@ -87,18 +92,31 @@ fn ktlint_findings(java: &Path, jar: &Path, root: &Path) -> BTreeSet<Key> {
 }
 
 fn rasp(root: &Path, java: &Path, args: &[&str]) -> std::process::Output {
+    rasp_with(root, java, args, &[])
+}
+
+fn rasp_with(
+    root: &Path,
+    java: &Path,
+    args: &[&str],
+    envs: &[(&str, &str)],
+) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_rasp"))
         .args(args)
         .current_dir(root)
         .env("RASP_JAVA", java)
         .env_remove("RASP_KTLINT")
         .env_remove("GITHUB_ACTIONS")
+        .envs(envs.iter().copied())
         .output()
         .unwrap()
 }
 
 fn rasp_findings(root: &Path, java: &Path) -> BTreeSet<Key> {
-    let output = rasp(root, java, &["lint", "--output-format", "json", "."]);
+    findings(&rasp(root, java, &["lint", "--output-format", "json", "."]))
+}
+
+fn findings(output: &std::process::Output) -> BTreeSet<Key> {
     assert!(
         output.status.code().is_some_and(|code| code < 2),
         "rasp lint failed: {}",
@@ -189,6 +207,42 @@ fn fmt_and_fix_match_ktlint_format() {
                 "{rel} differs from ktlint --format after rasp {args:?}"
             );
         }
+    }
+}
+
+#[test]
+fn jvm_log_lines_on_stdout_leave_lint_and_fmt_intact() {
+    let Some((java, jar)) = official() else {
+        return;
+    };
+    let noisy = [
+        ("JAVA_TOOL_OPTIONS", "-Xlog:gc=info"),
+        ("RASP_NO_CACHE", "1"),
+    ];
+    let (_dir, root) = project(&[]);
+    let want = ktlint_findings(&java, &jar, &root);
+    let lint = rasp_with(
+        &root,
+        &java,
+        &["lint", "--output-format", "json", "."],
+        &noisy,
+    );
+    assert_eq!(findings(&lint), want);
+    let (_expected_dir, expected) = project(&[]);
+    drop(ktlint(
+        &java,
+        &jar,
+        &expected,
+        &["--format", "--log-level=error"],
+    ));
+    let (_formatted_dir, formatted) = project(&[]);
+    drop(rasp_with(&formatted, &java, &["fmt", "."], &noisy));
+    for (rel, _) in FILES {
+        assert_eq!(
+            std::fs::read_to_string(formatted.join(rel)).unwrap(),
+            std::fs::read_to_string(expected.join(rel)).unwrap(),
+            "{rel} differs from ktlint --format when the JVM logs to stdout"
+        );
     }
 }
 
