@@ -1,0 +1,18 @@
+env = { ACME_PACKS_TOKEN = "demo-token" }
+serve = { dir = "host", as = "https://packs.acme.dev" }
+
+[[step]]
+git = ["init", "-q", "-b", "main"]
+dir = "shop"
+
+[[step]]
+rasp = ["doctor"]
+dir = "shop"
+echo = true
+show = "merged"
+
+[[step]]
+rasp = ["doctor", "packs", "list"]
+dir = "shop"
+echo = true
+show = "merged"

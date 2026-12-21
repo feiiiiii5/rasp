@@ -1,5 +1,6 @@
 ---
 import Docs from "../../../layouts/Docs.astro";
+import urlFirstRun from "../../../../../tests/fixtures/docs/doctor-url-pack/output.txt?raw";
 
 const awsKey = "AKIA" + "ABCDEFGHIJKLMNOP";
 
@@ -82,13 +83,13 @@ const urlConfig =
 const urlUpdate =
   "$ rasp doctor update\nPacks:\n  + acme/team 1.0.0\nRules:\n  + acme/no-legacy-api warn\nScore 100 -> 98\nWrote .rasp/doctor.lock\nLocked 2 packs in 308ms";
 const urlLock =
-  '[[pack]]\nspec = "https://packs.acme.dev/team.json"\nname = "acme/team"\nversion = "1.0.0"\nurl = "https://packs.acme.dev/team.json"\nsha256 = "889ad7184eebf6108e5d70c99975caee4f81b7229275448a4e214cdc92c8a01e"\nsigner = "ed25519:c2cda31cf1751d1c"';
+  '[[pack]]\nspec = "https://packs.acme.dev/team.json"\nname = "acme/team"\nversion = "1.0.0"\nurl = "https://packs.acme.dev/team.json"\nsha256 = "889ad7184eebf6108e5d70c99975caee4f81b7229275448a4e214cdc92c8a01e"\nsigner = "ed25519:827d3271fcb76b6c"';
 const urlRefused =
   "$ rasp doctor --locked\nrasp: cannot load pack https://packs.acme.dev/team.json: its host now serves bytes whose sha256 differs from the lock, so rasp refuses them; run rasp doctor update to review the change";
 const packsList =
-  "$ rasp doctor packs list\nrasp/strict  1.1.0  locked, signed by rasp-2026\nacme/team    1.0.0  https://packs.acme.dev/team.json, signed by ed25519:c2cda31cf1751d1c, pinned by hash\nListed 2 packs in 35ms";
+  "$ rasp doctor packs list\nrasp/strict  1.1.0  locked, signed by rasp-2026\nacme/team    1.0.0  https://packs.acme.dev/team.json, signed by ed25519:827d3271fcb76b6c, pinned by hash\nListed 2 packs in 35ms";
 const packsShow =
-  "$ rasp doctor packs show acme/team\nacme/team 1.0.0\nsource   https://packs.acme.dev/team.json, signed by ed25519:c2cda31cf1751d1c, pinned by hash\nsha256   889ad7184eebf6108e5d70c99975caee4f81b7229275448a4e214cdc92c8a01e\nneeds    rasp 0.1.0 or newer\nextends  rasp/strict@^1\napplies  always\n\nRules (1)\n  acme/no-legacy-api  warn   Architecture: Use the v2 API client\nShowed acme/team 1.0.0 in 35ms";
+  "$ rasp doctor packs show acme/team\nacme/team 1.0.0\nsource   https://packs.acme.dev/team.json, signed by ed25519:827d3271fcb76b6c, pinned by hash\nsha256   889ad7184eebf6108e5d70c99975caee4f81b7229275448a4e214cdc92c8a01e\nneeds    rasp 0.1.0 or newer\nextends  rasp/strict@^1\napplies  always\n\nRules (1)\n  acme/no-legacy-api  warn   Architecture: Use the v2 API client\nShowed acme/team 1.0.0 in 35ms";
 const packsVerify =
   "$ rasp doctor packs verify\nFAIL  acme/team 1.0.0  the cached copy ~/.rasp/packs/sha256/889ad7184eebf6108e5d70c99975caee4f81b7229275448a4e214cdc92c8a01e.json does not match the lock\nok    rasp/strict 1.1.0  pack cache\n1 of 2 packs in .rasp/doctor.lock failed; a normal run downloads a damaged pack again, and rasp doctor update re-pins a changed one\nVerified 2 packs in 37ms";
 const noMatch =
@@ -669,6 +670,14 @@ const noMatch =
     https is accepted, except to localhost.
   </p>
   <pre data-title="rasp.toml"><code>{urlConfig}</code></pre>
+  <p>
+    The next run downloads the pack, checks its signature against the key and
+    applies it, and reminds you that nothing pins it yet:
+  </p>
+  <pre><code>{urlFirstRun}</code></pre>
+  <p>
+    <code>rasp doctor update</code> pins it:
+  </p>
   <pre><code>{urlUpdate}</code></pre>
   <p>
     The lock already pinned <code>rasp/strict</code>, so only the team pack is

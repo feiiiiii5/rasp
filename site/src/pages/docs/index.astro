@@ -181,6 +181,22 @@ jobs:
   </p>
   <pre><code>{`$ rasp --version
 rasp ${reference.version}`}</code></pre>
+  <p>
+    Every release is installed the way you would install it. After each release,
+    the{" "}
+    <a href="https://github.com/pulkitxm/rasp/actions/workflows/install-check.yml">
+      install check
+    </a>{" "}
+    installs that version on fresh Linux, macOS and Windows runners through the
+    install scripts, npm and npx, pipx and uv, <code>cargo install</code> and{" "}
+    <code>cargo binstall</code>, Homebrew, WinGet, Scoop, Chocolatey, Snap, the
+    Launchpad PPA, conda-forge, Docker Hub, GHCR, the release archives and the
+    GitHub Action. Each install then runs <code>rasp --version</code>,{" "}
+    <code>rasp check</code>, <code>rasp fmt --check</code> and{" "}
+    <code>rasp lint</code> on a small repository. Its latest run shows which
+    channels already serve the newest version and how long each one took to
+    install.
+  </p>
 
   <h2 id="check">2. Check the project</h2>
   <p>

@@ -1,0 +1,27 @@
+$ rasp doctor
+rasp doctor: pack https://packs.acme.dev/team.json is not pinned yet; run rasp doctor update and commit .rasp/doctor.lock
+rasp doctor  shop  98/100 Great
+
+  Security           100  ■■■■■■■■■■  clean
+  Correctness        100  ■■■■■■■■■■  clean
+  State and effects  100  ■■■■■■■■■■  clean
+  Accessibility      100  ■■■■■■■■■■  clean
+  Performance        100  ■■■■■■■■■■  clean
+  Architecture        98  ■■■■■■■■■·  1 warning
+  Maintainability    100  ■■■■■■■■■■  clean
+  Dead code          100  ■■■■■■■■■■  clean
+
+Architecture
+  src/api.js
+       1:27  warn   Use the v2 API client  acme/no-legacy-api
+
+packs rasp/strict 1.1.0 (built-in), acme/team 1.0.0 (https://packs.acme.dev/team.json)
+engines rasp, oxlint, ruff skipped (no Python files)
+1 warning in 4 files
+Scored 4 files in 124ms
+$ rasp doctor packs list
+rasp doctor: pack https://packs.acme.dev/team.json is not pinned yet; run rasp doctor update and commit .rasp/doctor.lock
+rasp/strict  1.1.0  built into rasp
+acme/team    1.0.0  https://packs.acme.dev/team.json, signed by ed25519:827d3271fcb76b6c, not pinned yet
+No .rasp/doctor.lock yet; run rasp doctor update to pin these packs
+Listed 2 packs in 34ms

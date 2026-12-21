@@ -547,8 +547,9 @@ python3 eval/run.py report --results local/repos --local swr.md`;
           earlier in the run.
         </li>
         <li>
-          rasp gains little on the next push because the action does not yet
-          cache rasp's per-file results between runs.
+          This run's action did not cache rasp's per-file results between runs,
+          so rasp gains little on the next push here. The action has saved them
+          since, and the next measurement will include that cache.
         </li>
       </ul>
       <p class="links">

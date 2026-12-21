@@ -1,0 +1,7 @@
+{
+  "overrides": [
+    { "files": "lerna.json", "options": { "parser": "json-stringify" } },
+    { "files": "*.css", "options": { "parser": "scss" } },
+    { "files": "lwc/*.html", "options": { "parser": "lwc" } }
+  ]
+}

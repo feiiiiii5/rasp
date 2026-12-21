@@ -92,7 +92,7 @@ export const prettierOptions: { option: string; support: string }[] = [
   {
     option: "parser",
     support:
-      "picks the language, in overrides too (json-stringify for lerna.json, scss for a .css file); mdx is formatted as Markdown; a file set to lwc or glimmer is left as written, with a note",
+      "picks the formatter, in overrides too (json-stringify for lerna.json, scss for a .css file); mdx is formatted as Markdown; a file set to lwc or glimmer, or to svelte when it is not a .svelte file, is left as written with a warning",
   },
   { option: "plugins", support: "not supported, reported and ignored" },
 ];

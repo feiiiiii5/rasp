@@ -1,0 +1,2 @@
+$gap: 4px;
+.card { margin: $gap; &:hover { color: red } }

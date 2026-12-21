@@ -1,0 +1,4 @@
+[doctor]
+packs = [
+  { url = "https://packs.acme.dev/team.json", token-env = "ACME_PACKS_TOKEN", key = "keys/acme.pem" },
+]

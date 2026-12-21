@@ -251,10 +251,12 @@ rasp check src/payments`}</code></pre>
   </p>
   <div class="callout">
     <p>
-      The result cache does not help in CI when rasp is installed fresh in each
-      job. A new install has a new modification time, which counts as a new
-      build, so every stored result is ignored. Cache <code>.rasp/cache</code>{" "}
-      for the <a href="#the-task-cache">task cache</a> instead.
+      In CI, the <a href="/docs/ci/#the-rasp-action">rasp action</a> saves the
+      result cache with the task cache, also after a failing run, and installs
+      each release at the same path with the same modification time, so the next
+      push checks only the files it changed. If you install rasp another way,
+      keep its path and modification time the same between jobs, or every stored
+      result counts as from another build and is ignored.
     </p>
   </div>
 

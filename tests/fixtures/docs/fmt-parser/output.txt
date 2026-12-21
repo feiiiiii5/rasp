@@ -1,0 +1,5 @@
+formatted lerna.json  +6 -1
+formatted theme.css  +6 -1
+✓ formatted 2 files
+Scanned 3 files in 14ms
+warning: lwc/card.html is set to prettier's `lwc` parser, which rasp does not support, so it was left unformatted

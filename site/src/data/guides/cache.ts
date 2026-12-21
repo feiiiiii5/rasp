@@ -150,7 +150,7 @@ const guide: CommandGuide = {
     {
       title: "In CI",
       blocks: [
-        "Save `.rasp/cache` between jobs so CI runs hit the task cache. The [rasp GitHub Action](/docs/ci/#the-rasp-action) restores and saves it with `actions/cache`, keyed by runner OS, pipeline, rasp version and commit. On other systems, cache the `.rasp/cache` path with your provider's cache feature. The result cache lives in the runner's home directory and usually starts empty on hosted runners.",
+        "The [rasp GitHub Action](/docs/ci/#the-rasp-action) restores and saves both caches with `actions/cache`: `.rasp/cache`, the result cache and ruff's cache. It saves after failing runs too, keyed by runner OS, pipeline, an optional `cache-key`, rasp version and commit, so a push that changes a few files checks only those. On other systems, cache `.rasp/cache` and the `results` and `ruff` folders of the cache directory (`~/.cache/rasp` on Linux, or `RASP_CACHE_DIR`) with your provider's cache feature. Install rasp at the same path each time and keep its modification time, as `tar x` and `cp -p` do: the result cache treats a binary with another path or modification time as another build and ignores what it stored.",
       ],
     },
     {

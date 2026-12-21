@@ -1,0 +1,6 @@
+os = ["linux", "macos"]
+
+[[step]]
+rasp = ["fmt"]
+dir = "project"
+show = "all"

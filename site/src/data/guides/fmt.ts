@@ -7,6 +7,7 @@ import {
   sources,
 } from "../fmt";
 import fmtUnsupported from "../../../../tests/fixtures/docs/fmt-unsupported/output.txt?raw";
+import fmtParser from "../../../../tests/fixtures/docs/fmt-parser/output.txt?raw";
 import fmtCheck from "../../../../tests/fixtures/docs/fmt-check/output.txt?raw";
 import fmtDiff from "../../../../tests/fixtures/docs/fmt-diff/output.txt?raw";
 
@@ -266,6 +267,10 @@ const guide: CommandGuide = {
             ]),
           },
         },
+        "A `parser` in the config, or in one of its `overrides`, picks the formatter as it does in Prettier. Here `lerna.json` is formatted the way `json-stringify` prints it, a `.css` file as SCSS, and a Lightning Web Components template is left alone:",
+        {
+          code: fmtParser,
+        },
         { h3: "Biome formatter options" },
         "In a project with a `biome.json` or `biome.jsonc`, rasp formats JavaScript, TypeScript, JSON, CSS and GraphQL with Biome's own formatter crates. A file Biome does not format, such as SCSS, Vue, Markdown or a file the Biome config ignores, takes the nearest Prettier config instead, as a project that runs both tools does. Without one, rasp formats SCSS, Less, HTML, Vue and Svelte with Biome's settings and leaves the rest alone.",
         {
@@ -397,7 +402,7 @@ const guide: CommandGuide = {
       blocks: [
         {
           list: [
-            "`experimentalTernaries`, `insertPragma` and `plugins` from a Prettier config are not supported. rasp prints a warning and ignores them. A `parser` that rasp has no formatter for (`lwc`, `glimmer`) leaves the file as written, with a note.",
+            "`experimentalTernaries`, `insertPragma` and `plugins` from a Prettier config are not supported. rasp prints a warning and ignores them. A `parser` that rasp has no formatter for (`lwc`, `glimmer`, or `svelte` on a file that is not `.svelte`) leaves the file as written, with a warning.",
             'Prettier configs written in JavaScript are read without running them when they are built from object and array literals, local constants, `require()` and `import` of other config files or of a shared config package in `node_modules`, spreads, destructuring (`const { plugins, ...config } = require("../.prettierrc.js")`), `export default` of a constant, `export { default } from`, member access, `??` and `||`, `String.raw`, and TypeScript `satisfies` and `as`. Plugins given as objects are noted and ignored, like plugin names.',
             "A config that computes its options, such as one that calls a function, is evaluated with `node` the way Prettier loads it, once per config file per run. Without `node` on `PATH`, rasp reports that config once, with a hint, and exits 2.",
             "rasp points ruff's own cache at the `ruff` folder of its cache directory, so nothing is written to `.ruff_cache` in the project. `rasp cache stats` shows its size and `rasp cache clean` removes it.",
