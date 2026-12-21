@@ -782,9 +782,16 @@ def cmd_bench(args):
                     repo["name"],
                     None,
                     {
-                        "category": repo["category"],
-                        "url": repo["url"],
-                        "commit": repo["commit"],
+                        key: repo[key]
+                        for key in (
+                            "category",
+                            "language",
+                            "stars",
+                            "group",
+                            "url",
+                            "commit",
+                        )
+                        if key in repo
                     },
                 )
             )

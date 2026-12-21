@@ -7,8 +7,15 @@ on:
         description: rasp commit, branch or tag to build
         default: main
       repos:
-        description: Comma-separated repo names from eval/repos.toml, empty for all
+        description: Comma-separated repo names from eval/repos.toml, empty for the whole group
         default: ""
+      group:
+        description: Shard of eval/repos.toml to run (its group field), empty when repos is set
+        default: ""
+      timings:
+        description: Time the commands against other tools; off runs only the inventory, findings and stability sweep
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -31,15 +38,27 @@ jobs:
       - id: repos
         env:
           REPOS: ${{ inputs.repos }}
+          GROUP: ${{ inputs.group }}
         run: |
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import json, os, tomllib
-          known = [r["name"] for r in tomllib.load(open("eval/repos.toml", "rb"))["repo"]]
+          manifest = tomllib.load(open("eval/repos.toml", "rb"))["repo"]
+          known = [r["name"] for r in manifest]
           wanted = [r.strip() for r in os.environ["REPOS"].split(",") if r.strip()]
           unknown = sorted(set(wanted) - set(known))
           if unknown:
               raise SystemExit(f"not in eval/repos.toml: {', '.join(unknown)}")
-          print("repos=" + json.dumps(wanted or known))
+          group = os.environ["GROUP"].strip()
+          if group:
+              wanted += [r["name"] for r in manifest if str(r.get("group")) == group and r["name"] not in wanted]
+              if not wanted:
+                  raise SystemExit(f"no repos in group {group}")
+          if not wanted:
+              groups = sorted({str(r.get("group")) for r in manifest})
+              raise SystemExit(f"pick a group ({', '.join(groups)}) or name repos: a run is limited to 256 repos")
+          if len(wanted) > 256:
+              raise SystemExit(f"{len(wanted)} repos is over the 256 job matrix limit")
+          print("repos=" + json.dumps(wanted))
           EOF
 
   build:
@@ -116,7 +135,7 @@ jobs:
     name: ${{ matrix.repo }}
     needs: [plan, build, tools]
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -149,6 +168,8 @@ jobs:
           [ -x /usr/bin/time ] || { sudo apt-get update && sudo apt-get install -y time; }
           echo "slug=${REPO//\//__}" >> "$GITHUB_OUTPUT"
       - name: Benchmark
+        if: ${{ inputs.timings }}
+        timeout-minutes: 90
         env:
           REPO: ${{ matrix.repo }}
           RASP_BIN: ${{ runner.temp }}/rasp/rasp
@@ -156,7 +177,7 @@ jobs:
         run: |
           mkdir -p "$OUT/repos"
           head -1 /proc/stat > "$RUNNER_TEMP/stat-before"
-          python3 eval/run.py bench --only "$REPO" --out "$OUT/repos"
+          python3 eval/run.py bench --only "$REPO" --out "$OUT/repos" --keep
           head -1 /proc/stat > "$RUNNER_TEMP/stat-after"
           python3 - <<'EOF'
           import json, os
@@ -176,6 +197,14 @@ jobs:
           json.dump(info, open(f"{os.environ['OUT']}/runner.json", "w"), indent=1)
           print(json.dumps(info))
           EOF
+      - name: Inventory, findings and stability
+        if: ${{ !cancelled() }}
+        timeout-minutes: 60
+        env:
+          REPO: ${{ matrix.repo }}
+          RASP_BIN: ${{ runner.temp }}/rasp/rasp
+          OUT: ${{ runner.temp }}/out
+        run: python3 eval/sweep.py repo --only "$REPO" --out "$OUT/sweep"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -185,7 +214,7 @@ jobs:
           retention-days: 30
 
   report:
-    needs: bench
+    needs: [plan, bench]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -198,6 +227,8 @@ jobs:
           path: ${{ runner.temp }}/results
       - env:
           RESULTS: ${{ runner.temp }}/results
+          TIMINGS: ${{ inputs.timings }}
+          PLANNED: ${{ needs.plan.outputs.repos }}
         run: |
           python3 - <<'EOF'
           import collections, datetime, json, os, pathlib, shutil, statistics
@@ -206,15 +237,20 @@ jobs:
           (merged / "repos").mkdir(parents=True)
           runners, envs = [], []
           jobs = [results] if (results / "repos").is_dir() else sorted(results.iterdir())
+          (merged / "sweep").mkdir()
           for job in jobs:
               for result in (job / "repos").glob("*.json"):
                   shutil.copy(result, merged / "repos" / result.name)
+              for result in (job / "sweep").glob("*.json"):
+                  shutil.copy(result, merged / "sweep" / result.name)
               if (job / "runner.json").exists():
                   runners.append(json.loads((job / "runner.json").read_text()))
               if (job / "environment.json").exists():
                   envs.append(json.loads((job / "environment.json").read_text()))
           if not envs:
-              raise SystemExit("no results to report")
+              if os.environ["TIMINGS"] == "true":
+                  raise SystemExit("no results to report")
+              raise SystemExit(0)
           models = collections.Counter(r["cpu"] for r in runners)
           cores = statistics.median_low(e["cores"] for e in envs)
           known = {"AMD EPYC": "epyc", "Intel Xeon": "xeon"}
@@ -239,8 +275,13 @@ jobs:
           print(json.dumps(environment, indent=1))
           print(json.dumps(models, indent=1))
           EOF
-          python3 eval/run.py report --results bench-results/repos
-          cp eval/results/summary.json REPORT.md site/src/data/eval.json bench-results/
+          if [ "$TIMINGS" = true ]; then
+            python3 eval/run.py report --results bench-results/repos
+            cp eval/results/summary.json REPORT.md site/src/data/eval.json bench-results/
+          fi
+          printf '%s' "$PLANNED" > bench-results/planned.json
+          python3 eval/sweep.py report --results bench-results/sweep --expected bench-results/planned.json --out bench-results/sweep-summary.json --markdown bench-results/STABILITY.md
+          cat bench-results/STABILITY.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bench-summary

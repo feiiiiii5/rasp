@@ -1,599 +1,4598 @@
 [[repo]]
 name = "facebook/react"
 category = "js"
+language = "JavaScript"
+stars = 251540
 url = "https://github.com/facebook/react"
 commit = "e1dc39a000fdca480a56ed38ea9fbb25c1729037"
+group = 1
 
 [[repo]]
 name = "vuejs/core"
 category = "js"
+language = "TypeScript"
+stars = 55316
 url = "https://github.com/vuejs/core"
 commit = "ede97e29f65bf635c08136a35b2b36d0eb6eb23e"
+group = 2
 
 [[repo]]
 name = "sveltejs/svelte"
 category = "js"
+language = "JavaScript"
+stars = 90306
 url = "https://github.com/sveltejs/svelte"
 commit = "5732c5a28ffa2abe51a9fe214044e9eac0405b5d"
+group = 3
 
 [[repo]]
 name = "vitejs/vite"
 category = "js"
+language = "TypeScript"
+stars = 84608
 url = "https://github.com/vitejs/vite"
 commit = "2ac12eba2a23c2424092156227db8e1bef7a2c46"
+group = 1
 
 [[repo]]
 name = "vercel/swr"
 category = "js"
+language = "TypeScript"
+stars = 32501
 url = "https://github.com/vercel/swr"
 commit = "8148ef012fd5b317d1e8ec2da4b2ca0673f63c0f"
+group = 2
 
 [[repo]]
 name = "TanStack/query"
 category = "js"
+language = "TypeScript"
+stars = 50786
 url = "https://github.com/TanStack/query"
 commit = "cc65113e3e72b826564659d594241e283c5d5aa4"
+group = 3
 
 [[repo]]
 name = "trpc/trpc"
 category = "js"
+language = "TypeScript"
+stars = 41017
 url = "https://github.com/trpc/trpc"
 commit = "5f78df5dc8a689833d593c1fad25422e1b9914b0"
+group = 1
 
 [[repo]]
 name = "colinhacks/zod"
 category = "js"
+language = "TypeScript"
+stars = 44633
 url = "https://github.com/colinhacks/zod"
 commit = "e3309646b9165cffa3e0af305d9c01f6167bc2da"
+group = 2
 
 [[repo]]
 name = "expressjs/express"
 category = "js"
+language = "JavaScript"
+stars = 69792
 url = "https://github.com/expressjs/express"
 commit = "43fca52d28a422c8be48fd489cbd4f2d6152bab6"
+group = 3
 
 [[repo]]
 name = "fastify/fastify"
 category = "js"
+language = "JavaScript"
+stars = 37530
 url = "https://github.com/fastify/fastify"
 commit = "87b14fe8c2320ec9cbb3c1c3e09a62f07640916f"
+group = 1
 
 [[repo]]
 name = "nestjs/nest"
 category = "js"
+language = "TypeScript"
+stars = 77309
 url = "https://github.com/nestjs/nest"
 commit = "f91d8be8b4ea8e2d2bb1746ed9f64cd138c79722"
+group = 2
 
 [[repo]]
 name = "remix-run/react-router"
 category = "js"
+language = "TypeScript"
+stars = 56672
 url = "https://github.com/remix-run/react-router"
 commit = "76e71b6e8a005d9a47e11934edb7fc95fe1e1223"
+group = 3
 
 [[repo]]
 name = "withastro/astro"
 category = "js"
+language = "TypeScript"
+stars = 64779
 url = "https://github.com/withastro/astro"
 commit = "69bc31a931bbba03b0d45e2640a7801c01cab0b2"
+group = 1
 
 [[repo]]
 name = "shadcn-ui/ui"
 category = "js"
+language = "TypeScript"
+stars = 131194
 url = "https://github.com/shadcn-ui/ui"
 commit = "a934a52d241f9c6648a153680ea52bd13eb924a1"
+group = 2
 
 [[repo]]
 name = "excalidraw/excalidraw"
 category = "js"
+language = "TypeScript"
+stars = 137778
 url = "https://github.com/excalidraw/excalidraw"
 commit = "0d0121807d4ba7ec50b87f70f2cfcb9dc8817a91"
+group = 3
 
 [[repo]]
 name = "calcom/cal.com"
 category = "js"
+language = "TypeScript"
+stars = 50996
 url = "https://github.com/calcom/cal.com"
 commit = "ae027bb70e694e2d2c44569f398d6cbcee0389b1"
+group = 1
 
 [[repo]]
 name = "outline/outline"
 category = "js"
+language = "TypeScript"
+stars = 41617
 url = "https://github.com/outline/outline"
 commit = "9ec8babb8d2df425148f14b6779425e134430f58"
+group = 2
 
 [[repo]]
 name = "mermaid-js/mermaid"
 category = "js"
+language = "TypeScript"
+stars = 91610
 url = "https://github.com/mermaid-js/mermaid"
 commit = "379a81594423911642be55c3917b8adc044b9c70"
+group = 3
 
 [[repo]]
 name = "axios/axios"
 category = "js"
+language = "JavaScript"
+stars = 109515
 url = "https://github.com/axios/axios"
 commit = "d0b4227ce75fd93ff069aecda4b45361db4371cb"
+group = 1
 
 [[repo]]
 name = "date-fns/date-fns"
 category = "js"
+language = "TypeScript"
+stars = 36669
 url = "https://github.com/date-fns/date-fns"
 commit = "a9739fb3e5384a810e90d7376446f6d84ecc5029"
+group = 2
 
 [[repo]]
 name = "chartjs/Chart.js"
 category = "js"
+language = "JavaScript"
+stars = 67870
 url = "https://github.com/chartjs/Chart.js"
 commit = "027cc91d6ef936d545bb4eb630aecf298240c02a"
+group = 3
 
 [[repo]]
 name = "pmndrs/zustand"
 category = "js"
+language = "TypeScript"
+stars = 59138
 url = "https://github.com/pmndrs/zustand"
 commit = "e76346b36c1e29e4de747996748fda3b22cda6d9"
+group = 1
 
 [[repo]]
 name = "reduxjs/redux-toolkit"
 category = "js"
+language = "TypeScript"
+stars = 11245
 url = "https://github.com/reduxjs/redux-toolkit"
 commit = "53d701b699b402b5baf1bae740f7c5c82a48f171"
+group = 2
 
 [[repo]]
 name = "jestjs/jest"
 category = "js"
+language = "TypeScript"
+stars = 45460
 url = "https://github.com/jestjs/jest"
 commit = "a47fa649a8f20e79f7740d59941e2388cfe89a51"
+group = 3
 
 [[repo]]
 name = "hoppscotch/hoppscotch"
 category = "js"
+language = "TypeScript"
+stars = 81187
 url = "https://github.com/hoppscotch/hoppscotch"
 commit = "f690151d3f262c97305f87ddf141c6c39699b21e"
+group = 1
 
 [[repo]]
 name = "nuxt/nuxt"
 category = "js"
+language = "TypeScript"
+stars = 61141
 url = "https://github.com/nuxt/nuxt"
 commit = "007acc4c272896fa6e76796694e00105ed074e69"
+group = 2
 
 [[repo]]
 name = "honojs/hono"
 category = "js"
+language = "TypeScript"
+stars = 33506
 url = "https://github.com/honojs/hono"
 commit = "aa9467bcdbb4fc82e2b94c12d6d7cf2692c432d6"
+group = 3
 
 [[repo]]
 name = "drizzle-team/drizzle-orm"
 category = "js"
+language = "TypeScript"
+stars = 36634
 url = "https://github.com/drizzle-team/drizzle-orm"
 commit = "3bcb6a27ec1f4f1602aeeb0af2f5aec61010d72d"
+group = 1
 
 [[repo]]
 name = "t3-oss/create-t3-app"
 category = "js"
+language = "TypeScript"
+stars = 29266
 url = "https://github.com/t3-oss/create-t3-app"
 commit = "4709861f7e67a15564c0460c13e7b4b6cfcae40d"
+group = 2
 
 [[repo]]
 name = "socketio/socket.io"
 category = "js"
+language = "TypeScript"
+stars = 63281
 url = "https://github.com/socketio/socket.io"
 commit = "be68fad6bd041cf0d7d1a10062e8eb421bacf147"
+group = 3
 
 [[repo]]
 name = "typeorm/typeorm"
 category = "js"
+language = "TypeScript"
+stars = 36705
 url = "https://github.com/typeorm/typeorm"
 commit = "a68efbacdfceca3f2b76ffcbdf7de7c1ab8b09a5"
+group = 1
 
 [[repo]]
 name = "vercel/next.js"
 category = "js"
+language = "JavaScript"
+stars = 144099
 url = "https://github.com/vercel/next.js"
 commit = "7a59e1732a803cebe26b04451a6b94b87a85bbec"
+group = 2
 
 [[repo]]
 name = "django/django"
 category = "python"
+language = "Python"
+stars = 90274
 url = "https://github.com/django/django"
 commit = "7045038d1c888baf7efa694770e04b04fbfbce6b"
+group = 3
 
 [[repo]]
 name = "pallets/flask"
 category = "python"
+language = "Python"
+stars = 73687
 url = "https://github.com/pallets/flask"
 commit = "49943b5a94413a530761350f04e896f76e8d620e"
+group = 1
 
 [[repo]]
 name = "fastapi/fastapi"
 category = "python"
+language = "Python"
+stars = 105612
 url = "https://github.com/fastapi/fastapi"
 commit = "fa942656050bc6f5db4b0191f8edb54cabc8a7af"
+group = 2
 
 [[repo]]
 name = "psf/requests"
 category = "python"
+language = "Python"
+stars = 54912
 url = "https://github.com/psf/requests"
 commit = "76dfda3dbbe33933fa68700320ad889a3b97aa6a"
+group = 3
 
 [[repo]]
 name = "encode/httpx"
 category = "python"
+language = "Python"
+stars = 16084
 url = "https://github.com/encode/httpx"
 commit = "e347fb5e93b91f7cf63a575f595f33db8d90fe20"
+group = 1
 
 [[repo]]
 name = "pydantic/pydantic"
 category = "python"
+language = "Python"
+stars = 30016
 url = "https://github.com/pydantic/pydantic"
 commit = "7ca24548dc4edc11b5162bd68c8cdac95261b095"
+group = 2
 
 [[repo]]
 name = "fastapi/sqlmodel"
 category = "python"
+language = "Python"
+stars = 18857
 url = "https://github.com/fastapi/sqlmodel"
 commit = "318bac7ad67e81a2df743cd2a5a2c196af2fe5e6"
+group = 3
 
 [[repo]]
 name = "python-poetry/poetry"
 category = "python"
+language = "Python"
+stars = 34328
 url = "https://github.com/python-poetry/poetry"
 commit = "3e3f1827b91d1c9b11be8fe6a8bcdb59732d2bfe"
+group = 1
 
 [[repo]]
 name = "pypa/pip"
 category = "python"
+language = "Python"
+stars = 10357
 url = "https://github.com/pypa/pip"
 commit = "4a58567566995695d5b3ca5c7699316cc92a30c0"
+group = 2
 
 [[repo]]
 name = "scrapy/scrapy"
 category = "python"
+language = "Python"
+stars = 65968
 url = "https://github.com/scrapy/scrapy"
 commit = "585bfeca02fe6a089d431439958ff8b7c7ac610c"
+group = 3
 
 [[repo]]
 name = "sqlalchemy/sqlalchemy"
 category = "python"
+language = "Python"
+stars = 12368
 url = "https://github.com/sqlalchemy/sqlalchemy"
 commit = "9f43c7299ec2aa8a73b2d98cfaaae5f0d952220b"
+group = 1
 
 [[repo]]
 name = "pytest-dev/pytest"
 category = "python"
+language = "Python"
+stars = 14969
 url = "https://github.com/pytest-dev/pytest"
 commit = "40d0459c6248051c3a76e9e9760b88bf466caf1e"
+group = 2
 
 [[repo]]
 name = "celery/celery"
 category = "python"
+language = "Python"
+stars = 29387
 url = "https://github.com/celery/celery"
 commit = "0e500e09c40ad4fde502b5f3c9c45914fcee4e5c"
+group = 3
 
 [[repo]]
 name = "psf/black"
 category = "python"
+language = "Python"
+stars = 42338
 url = "https://github.com/psf/black"
 commit = "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1"
+group = 1
 
 [[repo]]
 name = "encode/starlette"
 category = "python"
+language = "Python"
+stars = 12851
 url = "https://github.com/encode/starlette"
 commit = "2cbdcfb54fa54032862ba05df12b2921c897118b"
+group = 2
 
 [[repo]]
 name = "Textualize/rich"
 category = "python"
+language = "Python"
+stars = 58134
 url = "https://github.com/Textualize/rich"
 commit = "7d1483398facc2a90e7dd247cf5a355980fb2d97"
+group = 3
 
 [[repo]]
 name = "Textualize/textual"
 category = "python"
+language = "Python"
+stars = 37942
 url = "https://github.com/Textualize/textual"
 commit = "f69e7d783f28bea326823a6a8d03ac7c2f4e6a18"
+group = 1
 
 [[repo]]
 name = "streamlit/streamlit"
 category = "python"
+language = "Python"
+stars = 46865
 url = "https://github.com/streamlit/streamlit"
 commit = "1a87e704163ca3de8a53dc295712b60545c6e5d1"
+group = 2
 
 [[repo]]
 name = "gin-gonic/gin"
 category = "go"
+language = "Go"
+stars = 89770
 url = "https://github.com/gin-gonic/gin"
 commit = "c46982bef4e631cd6e8af239a581325625c73dcc"
+group = 3
 
 [[repo]]
 name = "gohugoio/hugo"
 category = "go"
+language = "Go"
+stars = 90800
 url = "https://github.com/gohugoio/hugo"
 commit = "5d9ab126504211538076c166bf2294d3e73f144a"
+group = 1
 
 [[repo]]
 name = "junegunn/fzf"
 category = "go"
+language = "Go"
+stars = 85011
 url = "https://github.com/junegunn/fzf"
 commit = "22bf713b9a5bfebcb22c37125ee4672b1e125310"
+group = 2
 
 [[repo]]
 name = "spf13/cobra"
 category = "go"
+language = "Go"
+stars = 44968
 url = "https://github.com/spf13/cobra"
 commit = "27be41434d8149d6d08273b751ec070ad9bf6479"
+group = 3
 
 [[repo]]
 name = "prometheus/prometheus"
 category = "go"
+language = "Go"
+stars = 68479
 url = "https://github.com/prometheus/prometheus"
 commit = "dd1907f32a13abbbf594e6206514d1bf70c25c93"
+group = 1
 
 [[repo]]
 name = "caddyserver/caddy"
 category = "go"
+language = "Go"
+stars = 80308
 url = "https://github.com/caddyserver/caddy"
 commit = "23ef0d17ecbf79da414e48e2918886d4d1356d34"
+group = 2
 
 [[repo]]
 name = "go-gitea/gitea"
 category = "go"
+language = "Go"
+stars = 59739
 url = "https://github.com/go-gitea/gitea"
 commit = "da51aab5ed3301c3ec5d50551dde01f5b8d91a2b"
+group = 3
 
 [[repo]]
 name = "traefik/traefik"
 category = "go"
+language = "Go"
+stars = 66068
 url = "https://github.com/traefik/traefik"
 commit = "65afa7ef5788e1bbbb4f2185d05ab6d473f06ee5"
+group = 1
 
 [[repo]]
 name = "charmbracelet/bubbletea"
 category = "go"
+language = "Go"
+stars = 46161
 url = "https://github.com/charmbracelet/bubbletea"
 commit = "5fa601554ac54b88b389c6a313866229d1f07bac"
+group = 2
 
 [[repo]]
 name = "jesseduffield/lazygit"
 category = "go"
+language = "Go"
+stars = 84589
 url = "https://github.com/jesseduffield/lazygit"
 commit = "94f5b54d1f434b8195311b9b2a27dc7b3b5a2ac3"
+group = 3
 
 [[repo]]
 name = "BurntSushi/ripgrep"
 category = "rust"
+language = "Rust"
+stars = 71212
 url = "https://github.com/BurntSushi/ripgrep"
 commit = "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f"
+group = 1
 
 [[repo]]
 name = "sharkdp/fd"
 category = "rust"
+language = "Rust"
+stars = 45485
 url = "https://github.com/sharkdp/fd"
 commit = "d5e53849ce96ee1dd8a9a8daa50942bc820d7811"
+group = 2
 
 [[repo]]
 name = "sharkdp/bat"
 category = "rust"
+language = "Rust"
+stars = 61917
 url = "https://github.com/sharkdp/bat"
 commit = "b6818f5a163832963cb0b9ce928c12c41956333a"
+group = 3
 
 [[repo]]
 name = "tokio-rs/tokio"
 category = "rust"
+language = "Rust"
+stars = 34101
 url = "https://github.com/tokio-rs/tokio"
 commit = "c0187b1b035d88c25f42d1fc3e60011791ad8196"
+group = 1
 
 [[repo]]
 name = "serde-rs/serde"
 category = "rust"
+language = "Rust"
+stars = 11214
 url = "https://github.com/serde-rs/serde"
 commit = "0233d417233589e5429d6235cacdb93d738d543a"
+group = 2
 
 [[repo]]
 name = "alacritty/alacritty"
 category = "rust"
+language = "Rust"
+stars = 66564
 url = "https://github.com/alacritty/alacritty"
 commit = "3eb15387addf2861e07fbc02c3aa628725199333"
+group = 3
 
 [[repo]]
 name = "helix-editor/helix"
 category = "rust"
+language = "Rust"
+stars = 47364
 url = "https://github.com/helix-editor/helix"
 commit = "ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4"
+group = 1
 
 [[repo]]
 name = "XAMPPRocky/tokei"
 category = "rust"
+language = "Rust"
+stars = 15246
 url = "https://github.com/XAMPPRocky/tokei"
 commit = "c14f744716272fadeb27a74443cdffa0af35f82f"
+group = 2
 
 [[repo]]
 name = "starship/starship"
 category = "rust"
+language = "Rust"
+stars = 61296
 url = "https://github.com/starship/starship"
 commit = "735dc45d8c8734e2638c3fe9646a16191f09c67e"
+group = 3
 
 [[repo]]
 name = "clap-rs/clap"
 category = "rust"
+language = "Rust"
+stars = 17047
 url = "https://github.com/clap-rs/clap"
 commit = "275db34ea9ac56b0f07bba784ab77a535bb492cc"
+group = 1
 
 [[repo]]
 name = "facebook/react-native"
 category = "react-native"
+language = "C++"
+stars = 127180
 url = "https://github.com/facebook/react-native"
 commit = "8d7ae46ce8496dd7b2bbf7a2ba42979a12c890e9"
+group = 2
 
 [[repo]]
 name = "mattermost/mattermost-mobile"
 category = "react-native"
+language = "TypeScript"
+stars = 2753
 url = "https://github.com/mattermost/mattermost-mobile"
 commit = "e483d90b80e7ddb892767a4a647d530badcb0067"
+group = 3
 
 [[repo]]
 name = "bluesky-social/social-app"
 category = "react-native"
+language = "TypeScript"
+stars = 18463
 url = "https://github.com/bluesky-social/social-app"
 commit = "cc71349c9ff3efc78f05d964dff13d5c1a76c105"
+group = 1
 
 [[repo]]
 name = "infinitered/ignite"
 category = "react-native"
+language = "TypeScript"
+stars = 19959
 url = "https://github.com/infinitered/ignite"
 commit = "9433d3e7d532b8b2902f5108ae9e42d0255c1338"
+group = 2
 
 [[repo]]
 name = "software-mansion/react-native-reanimated"
 category = "react-native"
+language = "TypeScript"
+stars = 11156
 url = "https://github.com/software-mansion/react-native-reanimated"
 commit = "726ddce52fdb28327ab5b80df47d07df5296784b"
+group = 3
 
 [[repo]]
 name = "callstack/react-native-paper"
 category = "react-native"
+language = "TypeScript"
+stars = 14516
 url = "https://github.com/callstack/react-native-paper"
 commit = "fac35b7b020ea4617025a11f741bdc5d3c3a959f"
+group = 1
 
 [[repo]]
 name = "flutter/samples"
 category = "flutter"
+language = "Dart"
+stars = 19303
 url = "https://github.com/flutter/samples"
 commit = "6e54d9000b5d39be3e29c4938a248da570579347"
+group = 2
 
 [[repo]]
 name = "localsend/localsend"
 category = "flutter"
+language = "Dart"
+stars = 105335
 url = "https://github.com/localsend/localsend"
 commit = "c9c3e3fc01fbf96a835838b067a30f51787344bc"
+group = 3
 
 [[repo]]
 name = "felangel/bloc"
 category = "flutter"
+language = "Dart"
+stars = 12493
 url = "https://github.com/felangel/bloc"
 commit = "9b5cc1fefefebcab55968913a840ad223cd137a9"
+group = 1
 
 [[repo]]
 name = "AppFlowy-IO/AppFlowy"
 category = "flutter"
+language = "Dart"
+stars = 80741
 url = "https://github.com/AppFlowy-IO/AppFlowy"
 commit = "8fcee27d9bd93aad4ee0191d5d8d915d6a9a4e93"
+group = 2
 
 [[repo]]
 name = "immich-app/immich"
 category = "flutter"
+language = "TypeScript"
+stars = 123375
 url = "https://github.com/immich-app/immich"
 commit = "b4a369daf9d9e7b7c356e7b0f7f5434e2f1820fa"
+group = 3
 
 [[repo]]
 name = "Alamofire/Alamofire"
 category = "swift"
+language = "Swift"
+stars = 42399
 url = "https://github.com/Alamofire/Alamofire"
 commit = "e2b7fd322870326a017e5612c99d66862e4256d2"
+group = 1
 
 [[repo]]
 name = "ReactiveX/RxSwift"
 category = "swift"
+language = "Swift"
+stars = 24631
 url = "https://github.com/ReactiveX/RxSwift"
 commit = "3e33f90c1bcd3cdea25bdb49bd4a594a50c3ab84"
+group = 2
 
 [[repo]]
 name = "pointfreeco/swift-composable-architecture"
 category = "swift"
+language = "Swift"
+stars = 15050
 url = "https://github.com/pointfreeco/swift-composable-architecture"
 commit = "6bb56dad8d624d7ffdfc8e5929cb8585c63d18f0"
+group = 3
 
 [[repo]]
 name = "kean/Nuke"
 category = "swift"
+language = "Swift"
+stars = 8704
 url = "https://github.com/kean/Nuke"
 commit = "c240552c973374c25dc32dd4b8a426754449b5d3"
+group = 1
 
 [[repo]]
 name = "vapor/vapor"
 category = "swift"
+language = "Swift"
+stars = 26225
 url = "https://github.com/vapor/vapor"
 commit = "0740c65b45c0dd9db20286e252d59359e4d20059"
+group = 2
 
 [[repo]]
 name = "onevcat/Kingfisher"
 category = "swift"
+language = "Swift"
+stars = 24432
 url = "https://github.com/onevcat/Kingfisher"
 commit = "899f161f7eaae851b967d328e285fd5740d239e7"
+group = 3
 
 [[repo]]
 name = "android/nowinandroid"
 category = "kotlin"
+language = "Kotlin"
+stars = 22221
 url = "https://github.com/android/nowinandroid"
 commit = "2982e63cb691ad49cd009aab43dc206fee6699c2"
+group = 1
 
 [[repo]]
 name = "square/okhttp"
 category = "kotlin"
+language = "Kotlin"
+stars = 47145
 url = "https://github.com/square/okhttp"
 commit = "86886b5856552ad9f2a1276521b39ca8d767da8a"
+group = 2
 
 [[repo]]
 name = "square/retrofit"
 category = "kotlin"
+language = "Java"
+stars = 43938
 url = "https://github.com/square/retrofit"
 commit = "83c289313688eb1b85843b6de5e4855b8a4bddc5"
+group = 3
 
 [[repo]]
 name = "coil-kt/coil"
 category = "kotlin"
+language = "Kotlin"
+stars = 11979
 url = "https://github.com/coil-kt/coil"
 commit = "7a0dd412e27f452c515b10679bcc3c6feb4b6465"
+group = 1
 
 [[repo]]
 name = "android/architecture-samples"
 category = "kotlin"
+language = "Kotlin"
+stars = 45932
 url = "https://github.com/android/architecture-samples"
 commit = "ee66e1526b84c026615df032c705842b7d2a521f"
+group = 2
 
 [[repo]]
 name = "Kotlin/kotlinx.coroutines"
 category = "kotlin"
+language = "Kotlin"
+stars = 13833
 url = "https://github.com/Kotlin/kotlinx.coroutines"
 commit = "8de702c6c9d4767607f43e6228825c60ae1c6841"
+group = 3
 
 [[repo]]
 name = "facebook/docusaurus"
 category = "docs"
+language = "TypeScript"
+stars = 66975
 url = "https://github.com/facebook/docusaurus"
 commit = "30c5a951c4da388c5b29107f9c9641dae108381c"
+group = 1
 
 [[repo]]
 name = "withastro/docs"
 category = "docs"
+language = "MDX"
+stars = 1716
 url = "https://github.com/withastro/docs"
 commit = "83d45e8deef04b641e77e1e1df98211cf85eb12f"
+group = 2
 
 [[repo]]
 name = "reactjs/react.dev"
 category = "docs"
+language = "JavaScript"
+stars = 11877
 url = "https://github.com/reactjs/react.dev"
 commit = "3d9862bce9612a3aefb110d6e1f623e907e8bce2"
+group = 3
 
 [[repo]]
 name = "vuejs/docs"
 category = "docs"
+language = "Vue"
+stars = 3245
 url = "https://github.com/vuejs/docs"
 commit = "f66b5825d64a722ea6abc6eaae9974aa09c0c109"
+group = 1
 
 [[repo]]
 name = "nodejs/nodejs.org"
 category = "docs"
+language = "TypeScript"
+stars = 6887
 url = "https://github.com/nodejs/nodejs.org"
 commit = "fd2e7cd4afaad569155ba7b689422648fda27c65"
+group = 2
 
 [[repo]]
 name = "tailwindlabs/tailwindcss.com"
 category = "docs"
+language = "MDX"
+stars = 162
 url = "https://github.com/tailwindlabs/tailwindcss.com"
 commit = "7f92c2213315c195dae583d68752da4042da3ade"
+group = 3
 
 [[repo]]
 name = "vercel/turborepo"
 category = "docs"
+language = "Rust"
+stars = 31494
 url = "https://github.com/vercel/turborepo"
 commit = "e43eabcd7920dfd268a9e06245e4031836cbc820"
+group = 1
+
+[[repo]]
+name = "Genymobile/scrcpy"
+category = "c"
+language = "C"
+stars = 158748
+url = "https://github.com/Genymobile/scrcpy"
+commit = "3d624f8bab1295f3e8afc104296024128f62189a"
+group = 2
+
+[[repo]]
+name = "microsoft/PowerToys"
+category = "c"
+language = "C"
+stars = 142650
+url = "https://github.com/microsoft/PowerToys"
+commit = "934ac25413d5caa0c9130085f10544e74e304e2d"
+group = 3
+
+[[repo]]
+name = "ventoy/Ventoy"
+category = "c"
+language = "C"
+stars = 82182
+url = "https://github.com/ventoy/Ventoy"
+commit = "a54d7d296a4045dc019fee477dcf33eaa97ac7ef"
+group = 1
+
+[[repo]]
+name = "obsproject/obs-studio"
+category = "c"
+language = "C"
+stars = 81380
+url = "https://github.com/obsproject/obs-studio"
+commit = "8057a2e642bd3700d3ace9dce987e12d3c99b0b8"
+group = 2
+
+[[repo]]
+name = "redis/redis"
+category = "c"
+language = "C"
+stars = 78108
+url = "https://github.com/redis/redis"
+commit = "41eb2cb372fb7b90b72004f4fe455a0195823f59"
+group = 3
+
+[[repo]]
+name = "FFmpeg/FFmpeg"
+category = "c"
+language = "C"
+stars = 70057
+url = "https://github.com/FFmpeg/FFmpeg"
+commit = "7c3d05a81087aa81825f67b877fa7b297626926d"
+group = 1
+
+[[repo]]
+name = "git/git"
+category = "c"
+language = "C"
+stars = 64867
+url = "https://github.com/git/git"
+commit = "853bdae27a93482a3a1a93da3d4aff6e287877b3"
+group = 2
+
+[[repo]]
+name = "tmux/tmux"
+category = "c"
+language = "C"
+stars = 51009
+url = "https://github.com/tmux/tmux"
+commit = "e7ca7fb161700b4b01fb47e915dd4051f1938a15"
+group = 3
+
+[[repo]]
+name = "curl/curl"
+category = "c"
+language = "C"
+stars = 43876
+url = "https://github.com/curl/curl"
+commit = "61c28d4bd31197795a04a3811fe91ad6f7fc043d"
+group = 1
+
+[[repo]]
+name = "php/php-src"
+category = "c"
+language = "C"
+stars = 42022
+url = "https://github.com/php/php-src"
+commit = "84fbb003d749ec10c6dd0f44fa346b4d54827304"
+group = 2
+
+[[repo]]
+name = "wg/wrk"
+category = "c"
+language = "C"
+stars = 40423
+url = "https://github.com/wg/wrk"
+commit = "a211dd5a7050b1f9e8a9870b95513060e72ac4a0"
+group = 3
+
+[[repo]]
+name = "pbatard/rufus"
+category = "c"
+language = "C"
+stars = 38778
+url = "https://github.com/pbatard/rufus"
+commit = "067e3d382aac96a122e6d7890faea751a982d010"
+group = 1
+
+[[repo]]
+name = "mpv-player/mpv"
+category = "c"
+language = "C"
+stars = 38708
+url = "https://github.com/mpv-player/mpv"
+commit = "af4a2cd74959d5f734f3d772dae7362c661cf740"
+group = 2
+
+[[repo]]
+name = "jqlang/jq"
+category = "c"
+language = "C"
+stars = 36628
+url = "https://github.com/jqlang/jq"
+commit = "9ec630989563aa53c5f9f3af31f82c07cba7b926"
+group = 3
+
+[[repo]]
+name = "raysan5/raylib"
+category = "c"
+language = "C"
+stars = 36060
+url = "https://github.com/raysan5/raylib"
+commit = "0a770487ac6e84dd9c15f1fef7965b283c5e37e2"
+group = 1
+
+[[repo]]
+name = "nothings/stb"
+category = "c"
+language = "C"
+stars = 35264
+url = "https://github.com/nothings/stb"
+commit = "21866938dc8288aec83f31bb02e655a0d3847cd7"
+group = 2
+
+[[repo]]
+name = "valinet/ExplorerPatcher"
+category = "c"
+language = "C"
+stars = 34606
+url = "https://github.com/valinet/ExplorerPatcher"
+commit = "7f9e2b600e87546fc1e88b9f2470b8f711cb5f36"
+group = 3
+
+[[repo]]
+name = "nginx/nginx"
+category = "c"
+language = "C"
+stars = 34565
+url = "https://github.com/nginx/nginx"
+commit = "b4cf1d277be301a7d2df170eeab65d469230ba21"
+group = 1
+
+[[repo]]
+name = "bilibili/ijkplayer"
+category = "c"
+language = "C"
+stars = 33239
+url = "https://github.com/bilibili/ijkplayer"
+commit = "30eb9441945da795079492041a791c121d2b8206"
+group = 2
+
+[[repo]]
+name = "kingToolbox/WindTerm"
+category = "c"
+language = "C"
+stars = 32895
+url = "https://github.com/kingToolbox/WindTerm"
+commit = "a8336c1d1e3dd1a981500dae8ef9eb42066de95f"
+group = 3
+
+[[repo]]
+name = "lizongying/my-tv"
+category = "c"
+language = "C"
+stars = 31947
+url = "https://github.com/lizongying/my-tv"
+commit = "d65ac508eb56d454d565d7a53df35fa4d5403720"
+group = 1
+
+[[repo]]
+name = "openssl/openssl"
+category = "c"
+language = "C"
+stars = 31758
+url = "https://github.com/openssl/openssl"
+commit = "f2ad2789cf748d368ea2fec8b7eb9592c6c09363"
+group = 2
+
+[[repo]]
+name = "coolsnowwolf/lede"
+category = "c"
+language = "C"
+stars = 31622
+url = "https://github.com/coolsnowwolf/lede"
+commit = "a5ab9ccd3c01114400e35e2027885c84d05d96f8"
+group = 3
+
+[[repo]]
+name = "xiaojieonly/Ehviewer_CN_SXJ"
+category = "c"
+language = "C"
+stars = 30772
+url = "https://github.com/xiaojieonly/Ehviewer_CN_SXJ"
+commit = "7e62325e3179591f4c2fb597312337e53e1c5ac6"
+group = 1
+
+[[repo]]
+name = "asmvik/yabai"
+category = "c"
+language = "C"
+stars = 29924
+url = "https://github.com/asmvik/yabai"
+commit = "b96339d1f8c2bbb45387154da830e96c987a116c"
+group = 2
+
+[[repo]]
+name = "openwrt/openwrt"
+category = "c"
+language = "C"
+stars = 29782
+url = "https://github.com/openwrt/openwrt"
+commit = "294c81dd9d5d8d43be5786efd70cd5f8e4a4cf1f"
+group = 3
+
+[[repo]]
+name = "ValdikSS/GoodbyeDPI"
+category = "c"
+language = "C"
+stars = 28938
+url = "https://github.com/ValdikSS/GoodbyeDPI"
+commit = "f593a276f9ec753889f80208c6a7c5cf455df94a"
+group = 1
+
+[[repo]]
+name = "meta/zstd"
+category = "c"
+language = "C"
+stars = 28538
+url = "https://github.com/meta/zstd"
+commit = "6b69fd7c7df1e3568d25217e1f1ca14e128c5718"
+group = 2
+
+[[repo]]
+name = "tensorflow/tensorflow"
+category = "cpp"
+language = "C++"
+stars = 200286
+url = "https://github.com/tensorflow/tensorflow"
+commit = "a1c1086d27ca3bbcb1d5df3920180ad2daf828f6"
+group = 3
+
+[[repo]]
+name = "ggml-org/llama.cpp"
+category = "cpp"
+language = "C++"
+stars = 140079
+url = "https://github.com/ggml-org/llama.cpp"
+commit = "58b4833a34600790b5daa4ef51e6c165b496bd41"
+group = 1
+
+[[repo]]
+name = "react/react-native"
+category = "cpp"
+language = "C++"
+stars = 127180
+url = "https://github.com/react/react-native"
+commit = "9a28c48030c4dbb65df0e010f9e6b1afa57ea0c8"
+group = 2
+
+[[repo]]
+name = "electron/electron"
+category = "cpp"
+language = "C++"
+stars = 124440
+url = "https://github.com/electron/electron"
+commit = "54b8578b4db6f629df14f2ee884235863ef710c8"
+group = 3
+
+[[repo]]
+name = "microsoft/terminal"
+category = "cpp"
+language = "C++"
+stars = 105709
+url = "https://github.com/microsoft/terminal"
+commit = "cf1c62efcb2bbdb7859ce07ee2fbebd529cdf2f0"
+group = 1
+
+[[repo]]
+name = "bitcoin/bitcoin"
+category = "cpp"
+language = "C++"
+stars = 92514
+url = "https://github.com/bitcoin/bitcoin"
+commit = "33ef812fcaa650c3baa28ac8717ed7a5ec3923d1"
+group = 2
+
+[[repo]]
+name = "opencv/opencv"
+category = "cpp"
+language = "C++"
+stars = 92127
+url = "https://github.com/opencv/opencv"
+commit = "4dba14659ac3885aeb973f01f165309aa1c65cce"
+group = 3
+
+[[repo]]
+name = "tesseract-ocr/tesseract"
+category = "cpp"
+language = "C++"
+stars = 78020
+url = "https://github.com/tesseract-ocr/tesseract"
+commit = "ce4c7f5f78c6e3e51a4c52f57915411e62c17201"
+group = 1
+
+[[repo]]
+name = "ocornut/imgui"
+category = "cpp"
+language = "C++"
+stars = 77573
+url = "https://github.com/ocornut/imgui"
+commit = "4ae4a14e113feba6235430a2399253a18da67a60"
+group = 2
+
+[[repo]]
+name = "nomic-ai/gpt4all"
+category = "cpp"
+language = "C++"
+stars = 77331
+url = "https://github.com/nomic-ai/gpt4all"
+commit = "b666d16db5aeab8b91aaf7963adcee9c643734d7"
+group = 3
+
+[[repo]]
+name = "protocolbuffers/protobuf"
+category = "cpp"
+language = "C++"
+stars = 72255
+url = "https://github.com/protocolbuffers/protobuf"
+commit = "41d7076d14aea03dfac99e5f4553504ce5a188c0"
+group = 1
+
+[[repo]]
+name = "WerWolv/ImHex"
+category = "cpp"
+language = "C++"
+stars = 56399
+url = "https://github.com/WerWolv/ImHex"
+commit = "d07e366506766f095d0313b354ee2645e8c9dd53"
+group = 2
+
+[[repo]]
+name = "ggml-org/whisper.cpp"
+category = "cpp"
+language = "C++"
+stars = 56317
+url = "https://github.com/ggml-org/whisper.cpp"
+commit = "c331e9ca30b539cb5104150cabd654b6d6cd011c"
+group = 3
+
+[[repo]]
+name = "nlohmann/json"
+category = "cpp"
+language = "C++"
+stars = 51148
+url = "https://github.com/nlohmann/json"
+commit = "7c4236557e831964dcac573dab98effe7a90796c"
+group = 1
+
+[[repo]]
+name = "x64dbg/x64dbg"
+category = "cpp"
+language = "C++"
+stars = 50656
+url = "https://github.com/x64dbg/x64dbg"
+commit = "e77968e1d34efdda59ca50260a4d1dcfdfbca5fa"
+group = 2
+
+[[repo]]
+name = "zhongyang219/TrafficMonitor"
+category = "cpp"
+language = "C++"
+stars = 47445
+url = "https://github.com/zhongyang219/TrafficMonitor"
+commit = "930f17533d6098989ebad62f210aa97d75ef174b"
+group = 3
+
+[[repo]]
+name = "grpc/grpc"
+category = "cpp"
+language = "C++"
+stars = 45507
+url = "https://github.com/grpc/grpc"
+commit = "dcff5f8492fb852fc53ea715a9398e3e5f33179a"
+group = 1
+
+[[repo]]
+name = "SunshineStream/Sunshine"
+category = "cpp"
+language = "C++"
+stars = 45205
+url = "https://github.com/SunshineStream/Sunshine"
+commit = "6275fbd02320511239f8f606025c5d99fde9282c"
+group = 2
+
+[[repo]]
+name = "duckdb/duckdb"
+category = "cpp"
+language = "C++"
+stars = 44204
+url = "https://github.com/duckdb/duckdb"
+commit = "abdae2df1784f910f5ddc31ad0db7cddfdb25f72"
+group = 3
+
+[[repo]]
+name = "aria2/aria2"
+category = "cpp"
+language = "C++"
+stars = 43870
+url = "https://github.com/aria2/aria2"
+commit = "9e7273583f83e881e3ec067b523ba88724088d2f"
+group = 1
+
+[[repo]]
+name = "qbittorrent/qBittorrent"
+category = "cpp"
+language = "C++"
+stars = 42927
+url = "https://github.com/qbittorrent/qBittorrent"
+commit = "80e00eecd5db01336a4a3146c8335a9ac6a6cea1"
+group = 2
+
+[[repo]]
+name = "microsoft/BitNet"
+category = "cpp"
+language = "C++"
+stars = 42920
+url = "https://github.com/microsoft/BitNet"
+commit = "0b341e582afbf9e1011f24744b554c96a3477eb5"
+group = 3
+
+[[repo]]
+name = "facebookresearch/faiss"
+category = "cpp"
+language = "C++"
+stars = 42160
+url = "https://github.com/facebookresearch/faiss"
+commit = "e280b7c3ad30ab8caeae0af6a120e9d3c49cfc2a"
+group = 1
+
+[[repo]]
+name = "aseprite/aseprite"
+category = "cpp"
+language = "C++"
+stars = 41714
+url = "https://github.com/aseprite/aseprite"
+commit = "d961cbb156bd711f9ee186e574fd347755157572"
+group = 2
+
+[[repo]]
+name = "hyprwm/Hyprland"
+category = "cpp"
+language = "C++"
+stars = 41030
+url = "https://github.com/hyprwm/Hyprland"
+commit = "9c78b84e74d768ab96da086ee959a875d1803374"
+group = 3
+
+[[repo]]
+name = "google/googletest"
+category = "cpp"
+language = "C++"
+stars = 39902
+url = "https://github.com/google/googletest"
+commit = "784e0bed096412f1ce2e623283478ad0019411a8"
+group = 1
+
+[[repo]]
+name = "google/leveldb"
+category = "cpp"
+language = "C++"
+stars = 39638
+url = "https://github.com/google/leveldb"
+commit = "29465588d3dfdc80fba5e198037582b8fdb5dd60"
+group = 2
+
+[[repo]]
+name = "2dust/v2rayN"
+category = "csharp"
+language = "C#"
+stars = 123378
+url = "https://github.com/2dust/v2rayN"
+commit = "c7d410653685b9a656335ac69690d40bf219d141"
+group = 3
+
+[[repo]]
+name = "jellyfin/jellyfin"
+category = "csharp"
+language = "C#"
+stars = 60761
+url = "https://github.com/jellyfin/jellyfin"
+commit = "c8635f98cac37ff11f35db4792d554e54716acd2"
+group = 1
+
+[[repo]]
+name = "shadowsocks/shadowsocks-windows"
+category = "csharp"
+language = "C#"
+stars = 59443
+url = "https://github.com/shadowsocks/shadowsocks-windows"
+commit = "891d971682eefcaa2e640258d3b352a3ad3b2233"
+group = 2
+
+[[repo]]
+name = "PowerShell/PowerShell"
+category = "csharp"
+language = "C#"
+stars = 56616
+url = "https://github.com/PowerShell/PowerShell"
+commit = "6460b241f9291c850a0df92000b3544191739748"
+group = 3
+
+[[repo]]
+name = "files-community/Files"
+category = "csharp"
+language = "C#"
+stars = 47443
+url = "https://github.com/files-community/Files"
+commit = "e6c8539a3d52a8ab932d84b8c467593160041834"
+group = 1
+
+[[repo]]
+name = "ShareX/ShareX"
+category = "csharp"
+language = "C#"
+stars = 42511
+url = "https://github.com/ShareX/ShareX"
+commit = "9a806cad31da045b8d474f406a2ddc20280a86df"
+group = 2
+
+[[repo]]
+name = "huiyadanli/RevokeMsgPatcher"
+category = "csharp"
+language = "C#"
+stars = 39743
+url = "https://github.com/huiyadanli/RevokeMsgPatcher"
+commit = "b34c243a46b5445d65538ca64e3f754e0918438b"
+group = 3
+
+[[repo]]
+name = "dotnet/aspnetcore"
+category = "csharp"
+language = "C#"
+stars = 38584
+url = "https://github.com/dotnet/aspnetcore"
+commit = "c2c2928dadc52d98b6da722b04bcf8a5d964f9d3"
+group = 1
+
+[[repo]]
+name = "k1tbyte/Wand-Enhancer"
+category = "csharp"
+language = "C#"
+stars = 33775
+url = "https://github.com/k1tbyte/Wand-Enhancer"
+commit = "e8aecad4f9ea26c3820dfebda6371c6fef0f3035"
+group = 2
+
+[[repo]]
+name = "DevToys-app/DevToys"
+category = "csharp"
+language = "C#"
+stars = 32419
+url = "https://github.com/DevToys-app/DevToys"
+commit = "2dbbc8aa594978d11165a0e8112243c96a277dbc"
+group = 3
+
+[[repo]]
+name = "AvaloniaUI/Avalonia"
+category = "csharp"
+language = "C#"
+stars = 31970
+url = "https://github.com/AvaloniaUI/Avalonia"
+commit = "d07d5a0aa784adb6e7d095a551d62ee11d7d95ea"
+group = 1
+
+[[repo]]
+name = "microsoft/calculator"
+category = "csharp"
+language = "C#"
+stars = 31094
+url = "https://github.com/microsoft/calculator"
+commit = "e6b8a4e94b5a3e8c29d82372366b72fbf4bfdb5c"
+group = 2
+
+[[repo]]
+name = "microsoft/semantic-kernel"
+category = "csharp"
+language = "C#"
+stars = 28902
+url = "https://github.com/microsoft/semantic-kernel"
+commit = "f63e0ed87184485933684c2178660f161731f73e"
+group = 3
+
+[[repo]]
+name = "BeyondDimension/SteamTools"
+category = "csharp"
+language = "C#"
+stars = 28549
+url = "https://github.com/BeyondDimension/SteamTools"
+commit = "1069bd393cddf68bbacba972937889b108891c50"
+group = 1
+
+[[repo]]
+name = "NickeManarin/ScreenToGif"
+category = "csharp"
+language = "C#"
+stars = 28101
+url = "https://github.com/NickeManarin/ScreenToGif"
+commit = "a4d0a67c2131cd048ceec86cd40afc2f1a06f2fd"
+group = 2
+
+[[repo]]
+name = "Devolutions/UniGetUI"
+category = "csharp"
+language = "C#"
+stars = 27913
+url = "https://github.com/Devolutions/UniGetUI"
+commit = "b4120db84e9db763b2306b2afcc7f7ab5f26c2db"
+group = 3
+
+[[repo]]
+name = "icsharpcode/ILSpy"
+category = "csharp"
+language = "C#"
+stars = 27374
+url = "https://github.com/icsharpcode/ILSpy"
+commit = "822183c2b55bc54a191725de212b3435653175ca"
+group = 1
+
+[[repo]]
+name = "QL-Win/QuickLook"
+category = "csharp"
+language = "C#"
+stars = 26419
+url = "https://github.com/QL-Win/QuickLook"
+commit = "aa30f4778a46ae06dad3c5f3748a07cfc061d2c0"
+group = 2
+
+[[repo]]
+name = "BCUninstaller/Bulk-Crap-Uninstaller"
+category = "csharp"
+language = "C#"
+stars = 23491
+url = "https://github.com/BCUninstaller/Bulk-Crap-Uninstaller"
+commit = "30da609384c98ba6e35c6530129541ea4ff3970a"
+group = 3
+
+[[repo]]
+name = "QuantConnect/Lean"
+category = "csharp"
+language = "C#"
+stars = 23124
+url = "https://github.com/QuantConnect/Lean"
+commit = "78ec670f01303b9c2d6724b06af1033e3ceabbb3"
+group = 1
+
+[[repo]]
+name = "ntdevlabs/tiny11builder"
+category = "csharp"
+language = "C#"
+stars = 23118
+url = "https://github.com/ntdevlabs/tiny11builder"
+commit = "38f7ab6b1f177098c026a19b73ec84bca9c4b874"
+group = 2
+
+[[repo]]
+name = "peass-ng/PEASS-ng"
+category = "csharp"
+language = "C#"
+stars = 21002
+url = "https://github.com/peass-ng/PEASS-ng"
+commit = "6014e3bb8a55f7e64097d32cd695a5e3283a7ec9"
+group = 3
+
+[[repo]]
+name = "bitwarden/server"
+category = "csharp"
+language = "C#"
+stars = 20877
+url = "https://github.com/bitwarden/server"
+commit = "07dccd8b08a0661cae237da4804737a5ec05846b"
+group = 1
+
+[[repo]]
+name = "jasontaylordev/CleanArchitecture"
+category = "csharp"
+language = "C#"
+stars = 20765
+url = "https://github.com/jasontaylordev/CleanArchitecture"
+commit = "daf46a6d250f85cf27e0489229f05cd3ccdde891"
+group = 2
+
+[[repo]]
+name = "BluePointLilac/ContextMenuManager"
+category = "csharp"
+language = "C#"
+stars = 20603
+url = "https://github.com/BluePointLilac/ContextMenuManager"
+commit = "55507155dd8e49c7ab4606da97f2af192d590dfe"
+group = 3
+
+[[repo]]
+name = "lively-community/lively"
+category = "csharp"
+language = "C#"
+stars = 20549
+url = "https://github.com/lively-community/lively"
+commit = "bbffe033a85e5b4b6f65e127bd01efef72ffa703"
+group = 1
+
+[[repo]]
+name = "TGSAN/CMWTAT_Digital_Edition"
+category = "csharp"
+language = "C#"
+stars = 19868
+url = "https://github.com/TGSAN/CMWTAT_Digital_Edition"
+commit = "db2ff03fbf6e7a19d08f288c89729497d519da48"
+group = 2
+
+[[repo]]
+name = "ppy/osu"
+category = "csharp"
+language = "C#"
+stars = 19723
+url = "https://github.com/ppy/osu"
+commit = "1e794340c68b93e00ee14f9eaeaab4976f71fdb6"
+group = 3
+
+[[repo]]
+name = "flutter/flutter"
+category = "flutter"
+language = "Dart"
+stars = 181746
+url = "https://github.com/flutter/flutter"
+commit = "a717f29fdc1b21e96f0842654daca0019b99f447"
+group = 1
+
+[[repo]]
+name = "concord-net/FlClash"
+category = "flutter"
+language = "Dart"
+stars = 72011
+url = "https://github.com/concord-net/FlClash"
+commit = "d488ab617865816df06690b39a98f5a14c9b7f46"
+group = 2
+
+[[repo]]
+name = "Predidit/Kazumi"
+category = "flutter"
+language = "Dart"
+stars = 46652
+url = "https://github.com/Predidit/Kazumi"
+commit = "3f28ae8b90579a71b5d28e3c7e588fb578c78566"
+group = 3
+
+[[repo]]
+name = "hiddify/hiddify-app"
+category = "flutter"
+language = "Dart"
+stars = 35272
+url = "https://github.com/hiddify/hiddify-app"
+commit = "984e06a77ae1c77dd6f9c4d03474fe9d67d9b028"
+group = 1
+
+[[repo]]
+name = "ente/ente"
+category = "flutter"
+language = "Dart"
+stars = 31219
+url = "https://github.com/ente/ente"
+commit = "b1bdb5f1218bd25c933bc045d77aedf58347fa5d"
+group = 2
+
+[[repo]]
+name = "alibaba/flutter-go"
+category = "flutter"
+language = "Dart"
+stars = 23590
+url = "https://github.com/alibaba/flutter-go"
+commit = "a41b2124278e9f17d222ec1cea2ace3042be03f7"
+group = 3
+
+[[repo]]
+name = "ImranR98/Obtainium"
+category = "flutter"
+language = "Dart"
+stars = 22903
+url = "https://github.com/ImranR98/Obtainium"
+commit = "9f0bb2c82a4d91361f5c2f709a3f730cd9d39629"
+group = 1
+
+[[repo]]
+name = "mitesh77/Best-Flutter-UI-Templates"
+category = "flutter"
+language = "Dart"
+stars = 22864
+url = "https://github.com/mitesh77/Best-Flutter-UI-Templates"
+commit = "c85450cb4367742e879ebfae6cda2b7b4da1c3cd"
+group = 2
+
+[[repo]]
+name = "bggRGjQaUbCoE/PiliPlus"
+category = "flutter"
+language = "Dart"
+stars = 22399
+url = "https://github.com/bggRGjQaUbCoE/PiliPlus"
+commit = "72422c23d816e7d0b227f43f8917b04a1e2c2dd2"
+group = 3
+
+[[repo]]
+name = "getlantern/lantern"
+category = "flutter"
+language = "Dart"
+stars = 17265
+url = "https://github.com/getlantern/lantern"
+commit = "8cd5f08e5d697071d5a3f30039bbeadcf922cfcd"
+group = 1
+
+[[repo]]
+name = "KaringX/karing"
+category = "flutter"
+language = "Dart"
+stars = 16737
+url = "https://github.com/KaringX/karing"
+commit = "6f69a9ae323c46094d8a140c26d25c1a5244b167"
+group = 2
+
+[[repo]]
+name = "xiaoyaocz/dart_simple_live"
+category = "flutter"
+language = "Dart"
+stars = 16311
+url = "https://github.com/xiaoyaocz/dart_simple_live"
+commit = "613574f161cc248c97f25c529400c21a8da500fc"
+group = 3
+
+[[repo]]
+name = "bagisto/opensource-ecommerce-mobile-app"
+category = "flutter"
+language = "Dart"
+stars = 16219
+url = "https://github.com/bagisto/opensource-ecommerce-mobile-app"
+commit = "bc6ff0579d7271ee952053a02971033fce06b43e"
+group = 1
+
+[[repo]]
+name = "CarGuo/gsy_github_app_flutter"
+category = "flutter"
+language = "Dart"
+stars = 15522
+url = "https://github.com/CarGuo/gsy_github_app_flutter"
+commit = "88231fce70453ccf0afa13a64f34c9c20e2a7d92"
+group = 2
+
+[[repo]]
+name = "wanghongenpin/proxypin"
+category = "flutter"
+language = "Dart"
+stars = 14703
+url = "https://github.com/wanghongenpin/proxypin"
+commit = "35130ac779df5a74d9203945a03abed89c79e010"
+group = 3
+
+[[repo]]
+name = "Notsfsssf/pixez-flutter"
+category = "flutter"
+language = "Dart"
+stars = 13771
+url = "https://github.com/Notsfsssf/pixez-flutter"
+commit = "869b185b0af98a782643e1fc3fed2ef87b33d9ad"
+group = 1
+
+[[repo]]
+name = "cfug/dio"
+category = "flutter"
+language = "Dart"
+stars = 12838
+url = "https://github.com/cfug/dio"
+commit = "4158b919231ecf4c4df305d5a07ced417385f2e0"
+group = 2
+
+[[repo]]
+name = "KaringX/clashmi"
+category = "flutter"
+language = "Dart"
+stars = 11298
+url = "https://github.com/KaringX/clashmi"
+commit = "c817f2adb1551bf5beb8068ffd761effceca6c78"
+group = 3
+
+[[repo]]
+name = "jonataslaw/getx"
+category = "flutter"
+language = "Dart"
+stars = 11197
+url = "https://github.com/jonataslaw/getx"
+commit = "a294d2fbfc65856ca1da1bd37e5018e778e8939a"
+group = 1
+
+[[repo]]
+name = "flame-engine/flame"
+category = "flutter"
+language = "Dart"
+stars = 10850
+url = "https://github.com/flame-engine/flame"
+commit = "d8b07abe086c66a1a598c78f04f32f76104a6cd3"
+group = 2
+
+[[repo]]
+name = "Sle2p/AniCh"
+category = "flutter"
+language = "Dart"
+stars = 9533
+url = "https://github.com/Sle2p/AniCh"
+commit = "c5729a28af239aec78c7059ad122ff00f3f7c47a"
+group = 3
+
+[[repo]]
+name = "Anxcye/anx-reader"
+category = "flutter"
+language = "Dart"
+stars = 9484
+url = "https://github.com/Anxcye/anx-reader"
+commit = "5d7e8c008781a63cffb034933f6e0c6a197d465d"
+group = 1
+
+[[repo]]
+name = "lollipopkit/ServerBox"
+category = "flutter"
+language = "Dart"
+stars = 9314
+url = "https://github.com/lollipopkit/ServerBox"
+commit = "3b93995fe2f1cae075162a8abb0c16f62f8c25e6"
+group = 2
+
+[[repo]]
+name = "firebase/flutterfire"
+category = "flutter"
+language = "Dart"
+stars = 9284
+url = "https://github.com/firebase/flutterfire"
+commit = "72fe65b215a78f1a49b7944902c9f67bc04fa191"
+group = 3
+
+[[repo]]
+name = "ollama/ollama"
+category = "go"
+language = "Go"
+stars = 190941
+url = "https://github.com/ollama/ollama"
+commit = "660a5de9ac871df5414594320a133d21b101f6d6"
+group = 1
+
+[[repo]]
+name = "golang/go"
+category = "go"
+language = "Go"
+stars = 138405
+url = "https://github.com/golang/go"
+commit = "0066243b4935ff7770fb5f9d519495a2cebe15ef"
+group = 2
+
+[[repo]]
+name = "fatedier/frp"
+category = "go"
+language = "Go"
+stars = 111229
+url = "https://github.com/fatedier/frp"
+commit = "a1eb0ee0b006795f1e616363b43ed15d8748c58c"
+group = 3
+
+[[repo]]
+name = "infiniflow/ragflow"
+category = "go"
+language = "Go"
+stars = 95759
+url = "https://github.com/infiniflow/ragflow"
+commit = "f2aba051258534fd94cf29268dbf552b0a5c5481"
+group = 1
+
+[[repo]]
+name = "syncthing/syncthing"
+category = "go"
+language = "Go"
+stars = 91946
+url = "https://github.com/syncthing/syncthing"
+commit = "3875bc41607eb4843d7d95deb607ac5fe5d6efde"
+group = 2
+
+[[repo]]
+name = "netdata/netdata"
+category = "go"
+language = "Go"
+stars = 81975
+url = "https://github.com/netdata/netdata"
+commit = "a0813305e9d1707f71311e6a68467c29ed56cbfa"
+group = 3
+
+[[repo]]
+name = "nektos/act"
+category = "go"
+language = "Go"
+stars = 72983
+url = "https://github.com/nektos/act"
+commit = "9ae6f10002ba61c3af7112d2a2df1458e22d872a"
+group = 1
+
+[[repo]]
+name = "moby/moby"
+category = "go"
+language = "Go"
+stars = 72433
+url = "https://github.com/moby/moby"
+commit = "a59bf47e8f118800c6bb0b71b5e7872f64f5da6b"
+group = 2
+
+[[repo]]
+name = "usememos/memos"
+category = "go"
+language = "Go"
+stars = 65232
+url = "https://github.com/usememos/memos"
+commit = "e37423ccddad2b2ea4432fce65b7fa79f2b394d3"
+group = 3
+
+[[repo]]
+name = "rclone/rclone"
+category = "go"
+language = "Go"
+stars = 61832
+url = "https://github.com/rclone/rclone"
+commit = "d4681adba8e7573263827483f2b61f73973863c6"
+group = 1
+
+[[repo]]
+name = "router-for-me/CLIProxyAPI"
+category = "go"
+language = "Go"
+stars = 61077
+url = "https://github.com/router-for-me/CLIProxyAPI"
+commit = "fb3ba1e15de80ffc2465c635ce82f8e4fe70fe0d"
+group = 2
+
+[[repo]]
+name = "wagoodman/dive"
+category = "go"
+language = "Go"
+stars = 54828
+url = "https://github.com/wagoodman/dive"
+commit = "a998451ea66676a37ec7fe690e0256db0f839004"
+group = 3
+
+[[repo]]
+name = "QuantumNous/new-api"
+category = "go"
+language = "Go"
+stars = 53926
+url = "https://github.com/QuantumNous/new-api"
+commit = "712452ffe007248016bf678228210b73af3f1204"
+group = 1
+
+[[repo]]
+name = "jesseduffield/lazydocker"
+category = "go"
+language = "Go"
+stars = 53634
+url = "https://github.com/jesseduffield/lazydocker"
+commit = "596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb"
+group = 2
+
+[[repo]]
+name = "etcd-io/etcd"
+category = "go"
+language = "Go"
+stars = 52789
+url = "https://github.com/etcd-io/etcd"
+commit = "2288f7472b9cc2380ca54c5f57b0aa3635e4bdb1"
+group = 3
+
+[[repo]]
+name = "MHSanaei/3x-ui"
+category = "go"
+language = "Go"
+stars = 51996
+url = "https://github.com/MHSanaei/3x-ui"
+commit = "2789cae883e3a4f92fd1f1cf27e0dff35c2e457f"
+group = 1
+
+[[repo]]
+name = "ethereum/go-ethereum"
+category = "go"
+language = "Go"
+stars = 51510
+url = "https://github.com/ethereum/go-ethereum"
+commit = "e1b21911ff14432e52ba200601de785dc69572fe"
+group = 2
+
+[[repo]]
+name = "mudler/LocalAI"
+category = "go"
+language = "Go"
+stars = 51042
+url = "https://github.com/mudler/LocalAI"
+commit = "2d512e29740bbc6aece559f789193bc82622d138"
+group = 3
+
+[[repo]]
+name = "NationalSecurityAgency/ghidra"
+category = "java"
+language = "Java"
+stars = 103636
+url = "https://github.com/NationalSecurityAgency/ghidra"
+commit = "d5f0e68a7a38f6f969edbc6ed18218255dfd021c"
+group = 1
+
+[[repo]]
+name = "macrozheng/mall"
+category = "java"
+language = "Java"
+stars = 85117
+url = "https://github.com/macrozheng/mall"
+commit = "dcaa93b3150352e5044708d7211b5bed0af4509f"
+group = 2
+
+[[repo]]
+name = "spring-projects/spring-boot"
+category = "java"
+language = "Java"
+stars = 82024
+url = "https://github.com/spring-projects/spring-boot"
+commit = "4f153f065644f55e201867b43911c63b482cc8ea"
+group = 3
+
+[[repo]]
+name = "TheAlgorithms/Java"
+category = "java"
+language = "Java"
+stars = 67619
+url = "https://github.com/TheAlgorithms/Java"
+commit = "c902f5b65a3eb9008eaf0e666a19b05223d6f483"
+group = 1
+
+[[repo]]
+name = "termux/termux-app"
+category = "java"
+language = "Java"
+stars = 67581
+url = "https://github.com/termux/termux-app"
+commit = "e61a5bec9cb0a4b69476c35d08381a3ab94c6c4d"
+group = 2
+
+[[repo]]
+name = "spring-projects/spring-framework"
+category = "java"
+language = "Java"
+stars = 60363
+url = "https://github.com/spring-projects/spring-framework"
+commit = "fd5db19a18adc89b37b1c0be89d0167698660b5b"
+group = 3
+
+[[repo]]
+name = "dbeaver/dbeaver"
+category = "java"
+language = "Java"
+stars = 52776
+url = "https://github.com/dbeaver/dbeaver"
+commit = "72dc5fa0de73d1a216e42e9c709d81941a5a98f7"
+group = 1
+
+[[repo]]
+name = "skylot/jadx"
+category = "java"
+language = "Java"
+stars = 52414
+url = "https://github.com/skylot/jadx"
+commit = "63356dd4742b4703e991d12e261ce2eb35bd5a77"
+group = 2
+
+[[repo]]
+name = "google/guava"
+category = "java"
+language = "Java"
+stars = 51931
+url = "https://github.com/google/guava"
+commit = "a167bc9bccb014d9f99a446a4fedfd48c4806804"
+group = 3
+
+[[repo]]
+name = "jeecgboot/JeecgBoot"
+category = "java"
+language = "Java"
+stars = 48855
+url = "https://github.com/jeecgboot/JeecgBoot"
+commit = "909c80430912d03b9ebd090b64919a3e187cf183"
+group = 1
+
+[[repo]]
+name = "ReactiveX/RxJava"
+category = "java"
+language = "Java"
+stars = 48130
+url = "https://github.com/ReactiveX/RxJava"
+commit = "83564be29ae3761c74d4e53259c7fe331650d29e"
+group = 2
+
+[[repo]]
+name = "lysine-dev/retrofit"
+category = "java"
+language = "Java"
+stars = 43938
+url = "https://github.com/lysine-dev/retrofit"
+commit = "419f9897e01df5f59ae6a9a1b4e1d0b604a2d161"
+group = 3
+
+[[repo]]
+name = "apache/dubbo"
+category = "java"
+language = "Java"
+stars = 41569
+url = "https://github.com/apache/dubbo"
+commit = "e1e3f5c1ae00230b9298c7c1f1769bb9c7f8d767"
+group = 1
+
+[[repo]]
+name = "TeamNewPipe/NewPipe"
+category = "java"
+language = "Java"
+stars = 41540
+url = "https://github.com/TeamNewPipe/NewPipe"
+commit = "9cc925afef5f1dea39831cfcee470cce768c31d4"
+group = 2
+
+[[repo]]
+name = "YunaiV/ruoyi-vue-pro"
+category = "java"
+language = "Java"
+stars = 41095
+url = "https://github.com/YunaiV/ruoyi-vue-pro"
+commit = "7fce9b493990478e9cca9a628ae2c53b3d75b35d"
+group = 3
+
+[[repo]]
+name = "halo-dev/halo"
+category = "java"
+language = "Java"
+stars = 40791
+url = "https://github.com/halo-dev/halo"
+commit = "800cb339e1eb33e954b2a083003460c35db25cc1"
+group = 1
+
+[[repo]]
+name = "keycloak/keycloak"
+category = "java"
+language = "Java"
+stars = 38482
+url = "https://github.com/keycloak/keycloak"
+commit = "9272b48eb661dc454b1a04191fe6bdc924ab1c42"
+group = 2
+
+[[repo]]
+name = "alibaba/arthas"
+category = "java"
+language = "Java"
+stars = 37651
+url = "https://github.com/alibaba/arthas"
+commit = "30701d184c9f1b96eca019ec0fe8bec0b59691a5"
+group = 3
+
+[[repo]]
+name = "yuliskov/SmartTube"
+category = "java"
+language = "Java"
+stars = 37426
+url = "https://github.com/yuliskov/SmartTube"
+commit = "004262a120d95d906e7746d002360b1096e67dea"
+group = 1
+
+[[repo]]
+name = "airbnb/lottie-android"
+category = "java"
+language = "Java"
+stars = 35810
+url = "https://github.com/airbnb/lottie-android"
+commit = "05ea92e90381eb8a8ae06855ea2b74f322bebbec"
+group = 2
+
+[[repo]]
+name = "netty/netty"
+category = "java"
+language = "Java"
+stars = 35080
+url = "https://github.com/netty/netty"
+commit = "365ba9bd0027e23a8071f127ac1db168b815b74b"
+group = 3
+
+[[repo]]
+name = "bumptech/glide"
+category = "java"
+language = "Java"
+stars = 34992
+url = "https://github.com/bumptech/glide"
+commit = "b0c5039ab21cad79064838a12f7840091f682d59"
+group = 1
+
+[[repo]]
+name = "apache/kafka"
+category = "java"
+language = "Java"
+stars = 34527
+url = "https://github.com/apache/kafka"
+commit = "7426a7b3f20dedd8f31584183dacbf43e041e3e6"
+group = 2
+
+[[repo]]
+name = "zxing/zxing"
+category = "java"
+language = "Java"
+stars = 34410
+url = "https://github.com/zxing/zxing"
+commit = "2a59436247e911de1a0e768f41d2147a629b0358"
+group = 3
+
+[[repo]]
+name = "xkcoding/spring-boot-demo"
+category = "java"
+language = "Java"
+stars = 33998
+url = "https://github.com/xkcoding/spring-boot-demo"
+commit = "87a142f9604c1a5365b4d24d22c2c11c26a9d5ab"
+group = 1
+
+[[repo]]
+name = "alibaba/nacos"
+category = "java"
+language = "Java"
+stars = 33590
+url = "https://github.com/alibaba/nacos"
+commit = "8253648b0eb6c6197a7b2b68e4f2f8c658f8df70"
+group = 2
+
+[[repo]]
+name = "Blankj/AndroidUtilCode"
+category = "java"
+language = "Java"
+stars = 33576
+url = "https://github.com/Blankj/AndroidUtilCode"
+commit = "7b4caf9e5440046b3fefb63b6b6e2ead7ebaf809"
+group = 3
+
+[[repo]]
+name = "react/react"
+category = "js"
+language = "JavaScript"
+stars = 251540
+url = "https://github.com/react/react"
+commit = "b8346a23d1f3d2d9343c87efcae3bd9421cd3047"
+group = 1
+
+[[repo]]
+name = "trekhleb/javascript-algorithms"
+category = "js"
+language = "JavaScript"
+stars = 196761
+url = "https://github.com/trekhleb/javascript-algorithms"
+commit = "85293e3e2b88f4d2ce330d956b139cf628aa1e82"
+group = 2
+
+[[repo]]
+name = "open-webui/open-webui"
+category = "js"
+language = "Svelte"
+stars = 161660
+url = "https://github.com/open-webui/open-webui"
+commit = "8f8ff29b4c6e869049ccc915b2d73ab5ff3f03d4"
+group = 3
+
+[[repo]]
+name = "airbnb/javascript"
+category = "js"
+language = "JavaScript"
+stars = 148000
+url = "https://github.com/airbnb/javascript"
+commit = "8ed19247bef145e3cc41b24a02dd1fe6d9b5e681"
+group = 1
+
+[[repo]]
+name = "react/create-react-app"
+category = "js"
+language = "JavaScript"
+stars = 103188
+url = "https://github.com/react/create-react-app"
+commit = "6254386531d263688ccfa542d0e628fbc0de0b28"
+group = 2
+
+[[repo]]
+name = "mui/material-ui"
+category = "js"
+language = "JavaScript"
+stars = 99522
+url = "https://github.com/mui/material-ui"
+commit = "6d0b8d0f2f8817fb6f02bb69c76dd8ade017357c"
+group = 3
+
+[[repo]]
+name = "louislam/uptime-kuma"
+category = "js"
+language = "JavaScript"
+stars = 95773
+url = "https://github.com/louislam/uptime-kuma"
+commit = "40e3957cdcfda5ae4e32750d8f723bfa664123d3"
+group = 1
+
+[[repo]]
+name = "ryanmcdermott/clean-code-javascript"
+category = "js"
+language = "JavaScript"
+stars = 94664
+url = "https://github.com/ryanmcdermott/clean-code-javascript"
+commit = "5311f64b03fc0c2450ab17a45ee9818669c8b9b5"
+group = 2
+
+[[repo]]
+name = "PanJiaChen/vue-element-admin"
+category = "js"
+language = "Vue"
+stars = 90030
+url = "https://github.com/PanJiaChen/vue-element-admin"
+commit = "6858a9ad67483025f6a9432a926beb9327037be3"
+group = 3
+
+[[repo]]
+name = "anuraghazra/github-readme-stats"
+category = "js"
+language = "JavaScript"
+stars = 79837
+url = "https://github.com/anuraghazra/github-readme-stats"
+commit = "d650a91e4535387e8d9c67a90e8dbaa557d29ed4"
+group = 1
+
+[[repo]]
+name = "juliangarnier/anime"
+category = "js"
+language = "JavaScript"
+stars = 76250
+url = "https://github.com/juliangarnier/anime"
+commit = "271ec6787976305647d63cb4d406a8b3ca4fe447"
+group = 2
+
+[[repo]]
+name = "hakimel/reveal.js"
+category = "js"
+language = "JavaScript"
+stars = 72808
+url = "https://github.com/hakimel/reveal.js"
+commit = "e240e175232fa2de660a02bc0d7bf5f655b159bb"
+group = 3
+
+[[repo]]
+name = "gorhill/uBlock"
+category = "js"
+language = "JavaScript"
+stars = 70419
+url = "https://github.com/gorhill/uBlock"
+commit = "5f4b98cf0e1ee7c27a10df7f8c6052c9d26c59e2"
+group = 1
+
+[[repo]]
+name = "Mintplex-Labs/anything-llm"
+category = "js"
+language = "JavaScript"
+stars = 69466
+url = "https://github.com/Mintplex-Labs/anything-llm"
+commit = "e08c4e94ba8898acc8b4b42f429b448ffe6c83b1"
+group = 2
+
+[[repo]]
+name = "leonardomso/33-js-concepts"
+category = "js"
+language = "JavaScript"
+stars = 66531
+url = "https://github.com/leonardomso/33-js-concepts"
+commit = "16d0d95c02b19df6a8c841f1a0012d7b7367a340"
+group = 3
+
+[[repo]]
+name = "webpack/webpack"
+category = "js"
+language = "JavaScript"
+stars = 66012
+url = "https://github.com/webpack/webpack"
+commit = "8338bae89051005276a3a710615eeb83615da1a8"
+group = 1
+
+[[repo]]
+name = "jgraph/drawio-desktop"
+category = "js"
+language = "JavaScript"
+stars = 64551
+url = "https://github.com/jgraph/drawio-desktop"
+commit = "144bbc6a186a0126f0cfa0b62ceda6a97a7f1815"
+group = 2
+
+[[repo]]
+name = "lodash/lodash"
+category = "js"
+language = "JavaScript"
+stars = 61376
+url = "https://github.com/lodash/lodash"
+commit = "2b5e6f7399a7b48005140b5d5c6bc6c0e62919a8"
+group = 3
+
+[[repo]]
+name = "adam-p/markdown-here"
+category = "js"
+language = "JavaScript"
+stars = 60230
+url = "https://github.com/adam-p/markdown-here"
+commit = "e00d005299922198aef968e0cd42b275525c20a6"
+group = 1
+
+[[repo]]
+name = "jquery/jquery"
+category = "js"
+language = "JavaScript"
+stars = 60135
+url = "https://github.com/jquery/jquery"
+commit = "1bb74a971d615351d3b9af62ef8a0f0e4b1a6286"
+group = 2
+
+[[repo]]
+name = "gatsbyjs/gatsby"
+category = "js"
+language = "JavaScript"
+stars = 55904
+url = "https://github.com/gatsbyjs/gatsby"
+commit = "94a10a9a3e23fd42601f7ee39ccf06653af0628a"
+group = 3
+
+[[repo]]
+name = "DavidHDev/react-bits"
+category = "js"
+language = "JavaScript"
+stars = 54723
+url = "https://github.com/DavidHDev/react-bits"
+commit = "7fe393495a743d9ffa48665818c5a60ff99b77bc"
+group = 1
+
+[[repo]]
+name = "ElemeFE/element"
+category = "js"
+language = "Vue"
+stars = 53941
+url = "https://github.com/ElemeFE/element"
+commit = "c345bb453bf11badb4831a6a3f600c9372b3a336"
+group = 2
+
+[[repo]]
+name = "imputnet/cobalt"
+category = "js"
+language = "Svelte"
+stars = 48110
+url = "https://github.com/imputnet/cobalt"
+commit = "a636575b09de1fc55d9b8cd98cac88f5f2f16b42"
+group = 3
+
+[[repo]]
+name = "CorentinTh/it-tools"
+category = "js"
+language = "Vue"
+stars = 41538
+url = "https://github.com/CorentinTh/it-tools"
+commit = "d505845f918e946ec300af7b36efc107e2f66e9e"
+group = 1
+
+[[repo]]
+name = "bailicangdu/vue2-elm"
+category = "js"
+language = "Vue"
+stars = 40920
+url = "https://github.com/bailicangdu/vue2-elm"
+commit = "b85ff0220366be863868269177a4abf74c7a85ca"
+group = 2
+
+[[repo]]
+name = "lissy93/dashy"
+category = "js"
+language = "Vue"
+stars = 27255
+url = "https://github.com/lissy93/dashy"
+commit = "a9c056f87b6ff10d3bdb0371ed7fc7e9f37f0bee"
+group = 3
+
+[[repo]]
+name = "docmirror/dev-sidecar"
+category = "js"
+language = "Vue"
+stars = 25576
+url = "https://github.com/docmirror/dev-sidecar"
+commit = "052a695e580fd15beba179a390be421bafb85e25"
+group = 1
+
+[[repo]]
+name = "iview/iview"
+category = "js"
+language = "Vue"
+stars = 23729
+url = "https://github.com/iview/iview"
+commit = "c3f57f17716c2a631b2b0eb95c9c3ab8208b3be8"
+group = 2
+
+[[repo]]
+name = "FreeTubeApp/FreeTube"
+category = "js"
+language = "Vue"
+stars = 22775
+url = "https://github.com/FreeTubeApp/FreeTube"
+commit = "0240b1b63e06ca2ee353507356f1d1cba2e9708b"
+group = 3
+
+[[repo]]
+name = "vueComponent/ant-design-vue"
+category = "js"
+language = "Vue"
+stars = 21760
+url = "https://github.com/vueComponent/ant-design-vue"
+commit = "7483836f0adac76516e527df893c3d84a7cd4005"
+group = 1
+
+[[repo]]
+name = "AutomaApp/automa"
+category = "js"
+language = "Vue"
+stars = 21740
+url = "https://github.com/AutomaApp/automa"
+commit = "a4cbe34a60c92873c48c2470ca8ab1d96c22c7a0"
+group = 2
+
+[[repo]]
+name = "pure-admin/vue-pure-admin"
+category = "js"
+language = "Vue"
+stars = 20796
+url = "https://github.com/pure-admin/vue-pure-admin"
+commit = "02d4399d7c0f61f78c3d781a2936474eb227cf3f"
+group = 3
+
+[[repo]]
+name = "tipsy/profile-summary-for-github"
+category = "js"
+language = "Vue"
+stars = 19944
+url = "https://github.com/tipsy/profile-summary-for-github"
+commit = "abc440b87f4630b432ec91284fbe6e1835016b26"
+group = 1
+
+[[repo]]
+name = "lin-xin/vue-manage-system"
+category = "js"
+language = "Vue"
+stars = 19558
+url = "https://github.com/lin-xin/vue-manage-system"
+commit = "6a7019ec1a74cc05297d18647a5f944c242d468a"
+group = 2
+
+[[repo]]
+name = "zxwk1998/vue-admin-better"
+category = "js"
+language = "Vue"
+stars = 18947
+url = "https://github.com/zxwk1998/vue-admin-better"
+commit = "59b49d78a607bae01f947105df94588cf7b400ff"
+group = 3
+
+[[repo]]
+name = "airyland/vux"
+category = "js"
+language = "Vue"
+stars = 17436
+url = "https://github.com/airyland/vux"
+commit = "881e6803832b535aff3ef90a9aee9fba6aae1a9a"
+group = 1
+
+[[repo]]
+name = "salomonelli/best-resume-ever"
+category = "js"
+language = "Vue"
+stars = 16480
+url = "https://github.com/salomonelli/best-resume-ever"
+commit = "29e753cd842585b4a2e9dbbb5e1ef3a0f5e66767"
+group = 2
+
+[[repo]]
+name = "ElemeFE/mint-ui"
+category = "js"
+language = "Vue"
+stars = 16406
+url = "https://github.com/ElemeFE/mint-ui"
+commit = "c875541634c15f1f2e47e69f1e857eccdbe25e23"
+group = 3
+
+[[repo]]
+name = "iview/iview-admin"
+category = "js"
+language = "Vue"
+stars = 16302
+url = "https://github.com/iview/iview-admin"
+commit = "dd86e386a8542e8808a54ce7afeb713963c81d3c"
+group = 1
+
+[[repo]]
+name = "Hunlongyu/ZY-Player"
+category = "js"
+language = "Vue"
+stars = 14511
+url = "https://github.com/Hunlongyu/ZY-Player"
+commit = "68fd0d0c6ae79de3d1a7400a85d704f3717e1140"
+group = 2
+
+[[repo]]
+name = "primefaces/primevue"
+category = "js"
+language = "Vue"
+stars = 14450
+url = "https://github.com/primefaces/primevue"
+commit = "9e17144e9e37bcdb8343f4b25d6a2bb521e64165"
+group = 3
+
+[[repo]]
+name = "bailicangdu/vue2-manage"
+category = "js"
+language = "Vue"
+stars = 13593
+url = "https://github.com/bailicangdu/vue2-manage"
+commit = "dca263e3a8411ec47b5814a01470162d907d6964"
+group = 1
+
+[[repo]]
+name = "tiny-craft/tiny-rdm"
+category = "js"
+language = "Vue"
+stars = 13200
+url = "https://github.com/tiny-craft/tiny-rdm"
+commit = "c46b9934ff52cb82bc31bdd3738e77832520f1ea"
+group = 2
+
+[[repo]]
+name = "zyronon/TypeWords"
+category = "js"
+language = "Vue"
+stars = 12731
+url = "https://github.com/zyronon/TypeWords"
+commit = "2365041420a50c4dc1c598a46b9527fbc5ee84e7"
+group = 3
+
+[[repo]]
+name = "macrozheng/mall-admin-web"
+category = "js"
+language = "Vue"
+stars = 12655
+url = "https://github.com/macrozheng/mall-admin-web"
+commit = "81fc17e5a19f452bd854b106a9d59fa1ed5c7eac"
+group = 1
+
+[[repo]]
+name = "weilanwl/coloruicss"
+category = "js"
+language = "Vue"
+stars = 12356
+url = "https://github.com/weilanwl/coloruicss"
+commit = "ce1a7feb765f2d89b56577c5a9df96e214ed23ba"
+group = 2
+
+[[repo]]
+name = "chaitin/xray"
+category = "js"
+language = "Vue"
+stars = 11810
+url = "https://github.com/chaitin/xray"
+commit = "aee9f9cecc3d49a1842a33c38b96af35a7d90168"
+group = 3
+
+[[repo]]
+name = "homer-dashboard/homer"
+category = "js"
+language = "Vue"
+stars = 11794
+url = "https://github.com/homer-dashboard/homer"
+commit = "d63fb61a15cd9b779bb53023138147ee187fc59f"
+group = 1
+
+[[repo]]
+name = "Abdenasser/neohtop"
+category = "js"
+language = "Svelte"
+stars = 9648
+url = "https://github.com/Abdenasser/neohtop"
+commit = "dab34f5ccd2b1bf3df5d27be60d54301d9953bd2"
+group = 2
+
+[[repo]]
+name = "fireship-io/fireship.io"
+category = "js"
+language = "Svelte"
+stars = 3747
+url = "https://github.com/fireship-io/fireship.io"
+commit = "2f0b82121eaf4be8ba68a0e202d8f7bfbf9e0329"
+group = 3
+
+[[repo]]
+name = "open-webui/desktop"
+category = "js"
+language = "Svelte"
+stars = 3441
+url = "https://github.com/open-webui/desktop"
+commit = "f09e8015f7ffa237f4f1b99177abf42c11cc99bc"
+group = 1
+
+[[repo]]
+name = "threlte/threlte"
+category = "js"
+language = "Svelte"
+stars = 3381
+url = "https://github.com/threlte/threlte"
+commit = "a1e0018730b88a93a64951bb84581f1f238a0c78"
+group = 2
+
+[[repo]]
+name = "Figma-Linux/figma-linux"
+category = "js"
+language = "Svelte"
+stars = 3308
+url = "https://github.com/Figma-Linux/figma-linux"
+commit = "17e8d0ab0ed2c35a019567b796c4ab50112c99ed"
+group = 3
+
+[[repo]]
+name = "stemrollerapp/stemroller"
+category = "js"
+language = "Svelte"
+stars = 3209
+url = "https://github.com/stemrollerapp/stemroller"
+commit = "ea70ff971205780e05870384f938122051a18fb7"
+group = 1
+
+[[repo]]
+name = "matt8707/ha-fusion"
+category = "js"
+language = "Svelte"
+stars = 3028
+url = "https://github.com/matt8707/ha-fusion"
+commit = "7bb033b7fcd1a6702ec5034e24034e0f7b213309"
+group = 2
+
+[[repo]]
+name = "open-source-labs/Svelvet"
+category = "js"
+language = "Svelte"
+stars = 2777
+url = "https://github.com/open-source-labs/Svelvet"
+commit = "a4a42eb5e5a6894156e7dcabaabbc235b593e484"
+group = 3
+
+[[repo]]
+name = "lissy93/networking-toolbox"
+category = "js"
+language = "Svelte"
+stars = 2755
+url = "https://github.com/lissy93/networking-toolbox"
+commit = "90d018f4efab6ddbe98bc37aae84f0d255515ebc"
+group = 1
+
+[[repo]]
+name = "gurucomputing/headscale-ui"
+category = "js"
+language = "Svelte"
+stars = 2754
+url = "https://github.com/gurucomputing/headscale-ui"
+commit = "ce7569c8473b70f6f8359385f2dbd6af66f21e55"
+group = 2
+
+[[repo]]
+name = "PuruVJ/macos-web"
+category = "js"
+language = "Svelte"
+stars = 2697
+url = "https://github.com/PuruVJ/macos-web"
+commit = "14204808226d67fce14924d0b2ea889c807f12a9"
+group = 3
+
+[[repo]]
+name = "sparrowapp-dev/sparrow-app"
+category = "js"
+language = "Svelte"
+stars = 2538
+url = "https://github.com/sparrowapp-dev/sparrow-app"
+commit = "80618b7a23ac1b31246cfdcbc0f40cc91bb0baa9"
+group = 1
+
+[[repo]]
+name = "scosman/CMSaasStarter"
+category = "js"
+language = "Svelte"
+stars = 2374
+url = "https://github.com/scosman/CMSaasStarter"
+commit = "2e61406c0764585031b40e657ebebf50187c8429"
+group = 2
+
+[[repo]]
+name = "Niek/chatgpt-web"
+category = "js"
+language = "Svelte"
+stars = 2004
+url = "https://github.com/Niek/chatgpt-web"
+commit = "b5a9ae5c0303d555724bf01fc777b20589858087"
+group = 3
+
+[[repo]]
+name = "itswadesh/svelte-commerce"
+category = "js"
+language = "Svelte"
+stars = 1837
+url = "https://github.com/itswadesh/svelte-commerce"
+commit = "d876d72cbcb1f33798103424f9afd33ee8d21d8e"
+group = 1
+
+[[repo]]
+name = "mhkeller/layercake"
+category = "js"
+language = "Svelte"
+stars = 1802
+url = "https://github.com/mhkeller/layercake"
+commit = "7607782e6aed258f0e3074a5bc26d2f565fd5f84"
+group = 2
+
+[[repo]]
+name = "rgossiaux/svelte-headlessui"
+category = "js"
+language = "Svelte"
+stars = 1788
+url = "https://github.com/rgossiaux/svelte-headlessui"
+commit = "1b3cb7da17af89639126da8fd08406672260616f"
+group = 3
+
+[[repo]]
+name = "animotionjs/animotion"
+category = "js"
+language = "Svelte"
+stars = 1764
+url = "https://github.com/animotionjs/animotion"
+commit = "53100ef031db1251f0f2f10fa718959984e285c2"
+group = 1
+
+[[repo]]
+name = "chroxify/haptic"
+category = "js"
+language = "Svelte"
+stars = 1698
+url = "https://github.com/chroxify/haptic"
+commit = "e3cf1cfcb47691d367d60c6684579f47cb8e20af"
+group = 2
+
+[[repo]]
+name = "ItalyPaleAle/svelte-spa-router"
+category = "js"
+language = "Svelte"
+stars = 1616
+url = "https://github.com/ItalyPaleAle/svelte-spa-router"
+commit = "dd6ab160a5ad0cc0e59e699e5ef9fc65bc3c7882"
+group = 3
+
+[[repo]]
+name = "sveltejs/svelte-devtools"
+category = "js"
+language = "Svelte"
+stars = 1614
+url = "https://github.com/sveltejs/svelte-devtools"
+commit = "a953eba5e401a889cd9b80950e93db4a55f60a77"
+group = 1
+
+[[repo]]
+name = "cupcakearmy/cryptgeon"
+category = "js"
+language = "Svelte"
+stars = 1595
+url = "https://github.com/cupcakearmy/cryptgeon"
+commit = "f6ea6376e18a91ac1b72aa44fcaeea34a207ee70"
+group = 2
+
+[[repo]]
+name = "xxnuo/open-coreui"
+category = "js"
+language = "Svelte"
+stars = 1553
+url = "https://github.com/xxnuo/open-coreui"
+commit = "20dba39b35394b6f4e66c54b2b0f54a000450312"
+group = 3
+
+[[repo]]
+name = "matyunya/smelte"
+category = "js"
+language = "Svelte"
+stars = 1544
+url = "https://github.com/matyunya/smelte"
+commit = "d47f086682f12b4c951cee394583279e9f144a72"
+group = 1
+
+[[repo]]
+name = "Niek/obs-web"
+category = "js"
+language = "Svelte"
+stars = 1514
+url = "https://github.com/Niek/obs-web"
+commit = "737df36804b6b825674195ea5a3e1377830c32b5"
+group = 2
+
+[[repo]]
+name = "rogchap/wombat"
+category = "js"
+language = "Svelte"
+stars = 1428
+url = "https://github.com/rogchap/wombat"
+commit = "e1bcd80dc7540fa4e2dce37e82e876e24bbc1200"
+group = 3
+
+[[repo]]
+name = "2dust/v2rayNG"
+category = "kotlin"
+language = "Kotlin"
+stars = 68173
+url = "https://github.com/2dust/v2rayNG"
+commit = "c149b06cdcc7b548e83e2146be3cf268db8442b0"
+group = 1
+
+[[repo]]
+name = "topjohnwu/Magisk"
+category = "kotlin"
+language = "Kotlin"
+stars = 64986
+url = "https://github.com/topjohnwu/Magisk"
+commit = "abfc69364d5b8b9ea39c4cd2f0b3e13c534bc3d6"
+group = 2
+
+[[repo]]
+name = "bannedbook/fanqiang"
+category = "kotlin"
+language = "Kotlin"
+stars = 59371
+url = "https://github.com/bannedbook/fanqiang"
+commit = "ad8eb93ee0aa1322a1290b93015372ee6d6bf683"
+group = 3
+
+[[repo]]
+name = "team-spotube/spotube"
+category = "kotlin"
+language = "Kotlin"
+stars = 51466
+url = "https://github.com/team-spotube/spotube"
+commit = "8fbb86ea430c663362832a790f60914e2371fe5b"
+group = 1
+
+[[repo]]
+name = "gedoor/legado"
+category = "kotlin"
+language = "Kotlin"
+stars = 47434
+url = "https://github.com/gedoor/legado"
+commit = "9bb0569269ed557753fc3866250970de6d454fcf"
+group = 2
+
+[[repo]]
+name = "lysine-dev/okhttp"
+category = "kotlin"
+language = "Kotlin"
+stars = 47145
+url = "https://github.com/lysine-dev/okhttp"
+commit = "bd178c3dd74b97dafe28c276295403fa475e0e78"
+group = 3
+
+[[repo]]
+name = "gkd-kit/gkd"
+category = "kotlin"
+language = "Kotlin"
+stars = 46679
+url = "https://github.com/gkd-kit/gkd"
+commit = "301e7e0a2aeb6ede954dcb93dbf53e56ae45a57d"
+group = 1
+
+[[repo]]
+name = "PhilJay/MPAndroidChart"
+category = "kotlin"
+language = "Kotlin"
+stars = 38174
+url = "https://github.com/PhilJay/MPAndroidChart"
+commit = "fae4ad798564ea9ad494eaf037dca0e745400723"
+group = 2
+
+[[repo]]
+name = "RikkaApps/Shizuku"
+category = "kotlin"
+language = "Kotlin"
+stars = 37433
+url = "https://github.com/RikkaApps/Shizuku"
+commit = "b844bc491f1790c72328e1a8e5b2349f8978f0ea"
+group = 3
+
+[[repo]]
+name = "shadowsocks/shadowsocks-android"
+category = "kotlin"
+language = "Kotlin"
+stars = 36898
+url = "https://github.com/shadowsocks/shadowsocks-android"
+commit = "ae28fd91931fe4d2d5aab044de9ceaf9ed07ad56"
+group = 1
+
+[[repo]]
+name = "JunkFood02/Seal"
+category = "kotlin"
+language = "Kotlin"
+stars = 31847
+url = "https://github.com/JunkFood02/Seal"
+commit = "5a4f5fb920e668424b4ffffa321d36f269c2e019"
+group = 2
+
+[[repo]]
+name = "librepods-org/librepods"
+category = "kotlin"
+language = "Kotlin"
+stars = 31344
+url = "https://github.com/librepods-org/librepods"
+commit = "89356c08cea3db0b6b54792d9329d09a87cc85fa"
+group = 3
+
+[[repo]]
+name = "alibaba/p3c"
+category = "kotlin"
+language = "Kotlin"
+stars = 30847
+url = "https://github.com/alibaba/p3c"
+commit = "6c59c8c36ecd8722c712d5685b8c3822c1c8b030"
+group = 1
+
+[[repo]]
+name = "ReVanced/revanced-manager"
+category = "kotlin"
+language = "Kotlin"
+stars = 30524
+url = "https://github.com/ReVanced/revanced-manager"
+commit = "2a88257b71d35c9f141907ffea67c87e51bbb0db"
+group = 2
+
+[[repo]]
+name = "square/leakcanary"
+category = "kotlin"
+language = "Kotlin"
+stars = 30021
+url = "https://github.com/square/leakcanary"
+commit = "d130713b7902f622e8c964978a5c82b1a672d063"
+group = 3
+
+[[repo]]
+name = "pppscn/SmsForwarder"
+category = "kotlin"
+language = "Kotlin"
+stars = 29731
+url = "https://github.com/pppscn/SmsForwarder"
+commit = "a142f9270624e96b15ecfae53035581354fb6434"
+group = 1
+
+[[repo]]
+name = "mihonapp/mihon"
+category = "kotlin"
+language = "Kotlin"
+stars = 26403
+url = "https://github.com/mihonapp/mihon"
+commit = "e432937015fd6a8ba91f9cfec4e1692e6a265c3c"
+group = 2
+
+[[repo]]
+name = "komi-store/komi-store"
+category = "kotlin"
+language = "Kotlin"
+stars = 26070
+url = "https://github.com/komi-store/komi-store"
+commit = "efda5302c9c4cdf164c0a95a2420e238aaa739bb"
+group = 3
+
+[[repo]]
+name = "google-ai-edge/gallery"
+category = "kotlin"
+language = "Kotlin"
+stars = 25837
+url = "https://github.com/google-ai-edge/gallery"
+commit = "8f9a716bf518fd67a0dc288293e71fbc55cdb625"
+group = 1
+
+[[repo]]
+name = "CymChad/BaseRecyclerViewAdapterHelper"
+category = "kotlin"
+language = "Kotlin"
+stars = 24540
+url = "https://github.com/CymChad/BaseRecyclerViewAdapterHelper"
+commit = "40997b531652019b10ed2fdd2712da5709dd90d3"
+group = 2
+
+[[repo]]
+name = "android/compose-samples"
+category = "kotlin"
+language = "Kotlin"
+stars = 23614
+url = "https://github.com/android/compose-samples"
+commit = "924e1b5587f54f1a8b48c39aee0f30c2f503f97d"
+group = 3
+
+[[repo]]
+name = "open-ani/animeko"
+category = "kotlin"
+language = "Kotlin"
+stars = 22725
+url = "https://github.com/open-ani/animeko"
+commit = "240f7aeb38bfa08f9169212837f10fe464dc1149"
+group = 1
+
+[[repo]]
+name = "tiann/KernelSU"
+category = "kotlin"
+language = "Kotlin"
+stars = 22394
+url = "https://github.com/tiann/KernelSU"
+commit = "dc48a9d7b929957d5d0204390aaa1d4f6e37f8e6"
+group = 2
+
+[[repo]]
+name = "coollabsio/coolify"
+category = "php"
+language = "PHP"
+stars = 68526
+url = "https://github.com/coollabsio/coolify"
+commit = "afcad81491180199dd2f0c342ff79e28bb75cbe3"
+group = 3
+
+[[repo]]
+name = "laravel/framework"
+category = "php"
+language = "PHP"
+stars = 35430
+url = "https://github.com/laravel/framework"
+commit = "09afe3a063cc5f0aa5607c94329f9a8369859e77"
+group = 1
+
+[[repo]]
+name = "filamentphp/filament"
+category = "php"
+language = "PHP"
+stars = 32766
+url = "https://github.com/filamentphp/filament"
+commit = "5a081a5ee54487f36924ccc6c7a3455184e2248d"
+group = 2
+
+[[repo]]
+name = "symfony/symfony"
+category = "php"
+language = "PHP"
+stars = 31478
+url = "https://github.com/symfony/symfony"
+commit = "ceef123bfbfd6618665995f242ecb99c7957bb1b"
+group = 3
+
+[[repo]]
+name = "composer/composer"
+category = "php"
+language = "PHP"
+stars = 29597
+url = "https://github.com/composer/composer"
+commit = "515bf49fe2e17ce45171f992f33bff7c4ab912f3"
+group = 1
+
+[[repo]]
+name = "bagisto/bagisto"
+category = "php"
+language = "PHP"
+stars = 28590
+url = "https://github.com/bagisto/bagisto"
+commit = "6e21ae466be86e2517c55890804c9f1608e5a8a2"
+group = 2
+
+[[repo]]
+name = "monicahq/monica"
+category = "php"
+language = "PHP"
+stars = 26123
+url = "https://github.com/monicahq/monica"
+commit = "5ef2ef40c3310e0f649a9f6bf1c895431747deec"
+group = 3
+
+[[repo]]
+name = "firefly-iii/firefly-iii"
+category = "php"
+language = "PHP"
+stars = 25540
+url = "https://github.com/firefly-iii/firefly-iii"
+commit = "0c0fd18ba9ebe6d32bff54971aa283d72324df7e"
+group = 1
+
+[[repo]]
+name = "krayin/laravel-crm"
+category = "php"
+language = "PHP"
+stars = 24391
+url = "https://github.com/krayin/laravel-crm"
+commit = "d8f56150214ac5f89f3f6f5fc10e9254e84ec567"
+group = 2
+
+[[repo]]
+name = "livewire/livewire"
+category = "php"
+language = "PHP"
+stars = 23582
+url = "https://github.com/livewire/livewire"
+commit = "46705cf7725d3c19b2154653a868d128d4e0fa43"
+group = 3
+
+[[repo]]
+name = "guzzle/guzzle"
+category = "php"
+language = "PHP"
+stars = 23446
+url = "https://github.com/guzzle/guzzle"
+commit = "fbc5dc33a2e3acbac915b72caa9a61340c4103e4"
+group = 1
+
+[[repo]]
+name = "PHPMailer/PHPMailer"
+category = "php"
+language = "PHP"
+stars = 22362
+url = "https://github.com/PHPMailer/PHPMailer"
+commit = "de2ea1fa7782d928365b3c03ac417f6b4dd2eec2"
+group = 2
+
+[[repo]]
+name = "DesignPatternsPHP/DesignPatternsPHP"
+category = "php"
+language = "PHP"
+stars = 22168
+url = "https://github.com/DesignPatternsPHP/DesignPatternsPHP"
+commit = "54254e0f2a59e27280f81304bce9218e12f97a03"
+group = 3
+
+[[repo]]
+name = "matomo-org/matomo"
+category = "php"
+language = "PHP"
+stars = 22106
+url = "https://github.com/matomo-org/matomo"
+commit = "15237244a338d00fa0512f8eac9f8a4ab6f4f857"
+group = 1
+
+[[repo]]
+name = "WordPress/WordPress"
+category = "php"
+language = "PHP"
+stars = 21599
+url = "https://github.com/WordPress/WordPress"
+commit = "e7dfdb9a6b7bb892d14a459b9f71792b89645148"
+group = 2
+
+[[repo]]
+name = "Seldaek/monolog"
+category = "php"
+language = "PHP"
+stars = 21390
+url = "https://github.com/Seldaek/monolog"
+commit = "b68d165f6e9fe355967ea5d59da48cb0985b25bd"
+group = 3
+
+[[repo]]
+name = "sebastianbergmann/phpunit"
+category = "php"
+language = "PHP"
+stars = 20068
+url = "https://github.com/sebastianbergmann/phpunit"
+commit = "1c4eeb49df73ee14224e2592de1463dd1b2c9339"
+group = 1
+
+[[repo]]
+name = "fruitcake/laravel-debugbar"
+category = "php"
+language = "PHP"
+stars = 19289
+url = "https://github.com/fruitcake/laravel-debugbar"
+commit = "65bfe88a4266e724e10140846ca8fd77381ecb51"
+group = 2
+
+[[repo]]
+name = "BookStackApp/BookStack"
+category = "php"
+language = "PHP"
+stars = 19182
+url = "https://github.com/BookStackApp/BookStack"
+commit = "173fd868bc41f676d291984c444b8acca4537c36"
+group = 3
+
+[[repo]]
+name = "bcit-ci/CodeIgniter"
+category = "php"
+language = "PHP"
+stars = 18144
+url = "https://github.com/bcit-ci/CodeIgniter"
+commit = "3658d731eaabe6117298a105ffb5b9dd59e190ce"
+group = 1
+
+[[repo]]
+name = "nikic/PHP-Parser"
+category = "php"
+language = "PHP"
+stars = 17475
+url = "https://github.com/nikic/PHP-Parser"
+commit = "de4244d3d60edae5f385335541c455da9335fefd"
+group = 2
+
+[[repo]]
+name = "koel/koel"
+category = "php"
+language = "PHP"
+stars = 17390
+url = "https://github.com/koel/koel"
+commit = "daaaeb3ae088d6ef664e6a2b3578f6126983e8da"
+group = 3
+
+[[repo]]
+name = "FreshRSS/FreshRSS"
+category = "php"
+language = "PHP"
+stars = 16831
+url = "https://github.com/FreshRSS/FreshRSS"
+commit = "ba2ced7488cc7a2876dd2d5254246855b526395d"
+group = 1
+
+[[repo]]
+name = "briannesbitt/Carbon"
+category = "php"
+language = "PHP"
+stars = 16581
+url = "https://github.com/briannesbitt/Carbon"
+commit = "718bd5fd3f78802fbaffa6dd045c5856cfa0f8f9"
+group = 2
+
+[[repo]]
+name = "getgrav/grav"
+category = "php"
+language = "PHP"
+stars = 15749
+url = "https://github.com/getgrav/grav"
+commit = "4adfc56ed8dc6847ff564662d6d72b802db71cf9"
+group = 3
+
+[[repo]]
+name = "grokability/snipe-it"
+category = "php"
+language = "PHP"
+stars = 15421
+url = "https://github.com/grokability/snipe-it"
+commit = "10b8df53a98a5ce94655e33de786ac6378f6ff8b"
+group = 1
+
+[[repo]]
+name = "cachethq/cachet"
+category = "php"
+language = "PHP"
+stars = 15274
+url = "https://github.com/cachethq/cachet"
+commit = "9de56b67a50e50314bf0d49ed0d3c260380fcfa9"
+group = 2
+
+[[repo]]
+name = "erusev/parsedown"
+category = "php"
+language = "PHP"
+stars = 15047
+url = "https://github.com/erusev/parsedown"
+commit = "4e433a8d57078645b55d21fd12c887d3ba6ca01e"
+group = 3
+
+[[repo]]
+name = "TheAlgorithms/Python"
+category = "python"
+language = "Python"
+stars = 226892
+url = "https://github.com/TheAlgorithms/Python"
+commit = "9059f70e80e3be3c987b9e7c20d63f5053b0d440"
+group = 1
+
+[[repo]]
+name = "yt-dlp/yt-dlp"
+category = "python"
+language = "Python"
+stars = 217248
+url = "https://github.com/yt-dlp/yt-dlp"
+commit = "5069ada7332af7fa0f9ac3c770f402489621cbd7"
+group = 2
+
+[[repo]]
+name = "microsoft/markitdown"
+category = "python"
+language = "Python"
+stars = 203273
+url = "https://github.com/microsoft/markitdown"
+commit = "3ad018d01cdd2227f8e0942c18b199df547503b5"
+group = 3
+
+[[repo]]
+name = "Significant-Gravitas/AutoGPT"
+category = "python"
+language = "Python"
+stars = 188663
+url = "https://github.com/Significant-Gravitas/AutoGPT"
+commit = "4fe1e32e4814e7f5f0984c1188d273627c16398c"
+group = 1
+
+[[repo]]
+name = "huggingface/transformers"
+category = "python"
+language = "Python"
+stars = 170092
+url = "https://github.com/huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+group = 2
+
+[[repo]]
+name = "AUTOMATIC1111/stable-diffusion-webui"
+category = "python"
+language = "Python"
+stars = 165437
+url = "https://github.com/AUTOMATIC1111/stable-diffusion-webui"
+commit = "82a973c04367123ae98bd9abdf80d9eda9b910e2"
+group = 3
+
+[[repo]]
+name = "langgenius/dify"
+category = "python"
+language = "Python"
+stars = 163463
+url = "https://github.com/langgenius/dify"
+commit = "98ae1584b11968bc838489c8e74eebd797d0ee57"
+group = 1
+
+[[repo]]
+name = "github/spec-kit"
+category = "python"
+language = "Python"
+stars = 156459
+url = "https://github.com/github/spec-kit"
+commit = "b99507125d854013ce545171d85d563da5be76cc"
+group = 2
+
+[[repo]]
+name = "Comfy-Org/ComfyUI"
+category = "python"
+language = "Python"
+stars = 152309
+url = "https://github.com/Comfy-Org/ComfyUI"
+commit = "1d52500c4fc7e10521c0dca67363dacf8f90a913"
+group = 3
+
+[[repo]]
+name = "langchain-ai/langchain"
+category = "python"
+language = "Python"
+stars = 151027
+url = "https://github.com/langchain-ai/langchain"
+commit = "42c80e008de739454d1ed43b54d645dbe4809d5e"
+group = 1
+
+[[repo]]
+name = "rails/rails"
+category = "ruby"
+language = "Ruby"
+stars = 59140
+url = "https://github.com/rails/rails"
+commit = "53dff17f75303299a59be7a974c363e0cd00c530"
+group = 2
+
+[[repo]]
+name = "jekyll/jekyll"
+category = "ruby"
+language = "Ruby"
+stars = 51846
+url = "https://github.com/jekyll/jekyll"
+commit = "97c3bdc822df9d5bea4c269b29a28de5a5e29d70"
+group = 3
+
+[[repo]]
+name = "huginn/huginn"
+category = "ruby"
+language = "Ruby"
+stars = 50849
+url = "https://github.com/huginn/huginn"
+commit = "8ae044da1c350515781e7fa0e992761bf4fdc485"
+group = 1
+
+[[repo]]
+name = "mastodon/mastodon"
+category = "ruby"
+language = "Ruby"
+stars = 50761
+url = "https://github.com/mastodon/mastodon"
+commit = "fa509edc0489971daadf589e23590558d25920d8"
+group = 2
+
+[[repo]]
+name = "Homebrew/brew"
+category = "ruby"
+language = "Ruby"
+stars = 50638
+url = "https://github.com/Homebrew/brew"
+commit = "3556b4d95cf84fa711342491ca818295588798e3"
+group = 3
+
+[[repo]]
+name = "discourse/discourse"
+category = "ruby"
+language = "Ruby"
+stars = 48212
+url = "https://github.com/discourse/discourse"
+commit = "d874a1ef1a261399689466621409a9395e44c0ff"
+group = 1
+
+[[repo]]
+name = "fastlane/fastlane"
+category = "ruby"
+language = "Ruby"
+stars = 42684
+url = "https://github.com/fastlane/fastlane"
+commit = "423191d7a0ebf05ca56d9d5236a1813ce8c788cf"
+group = 2
+
+[[repo]]
+name = "chatwoot/chatwoot"
+category = "ruby"
+language = "Ruby"
+stars = 41747
+url = "https://github.com/chatwoot/chatwoot"
+commit = "d372548ec7fdbe71ca9a31fa50513a2578a28e39"
+group = 3
+
+[[repo]]
+name = "rapid7/metasploit-framework"
+category = "ruby"
+language = "Ruby"
+stars = 39862
+url = "https://github.com/rapid7/metasploit-framework"
+commit = "f57474fa421334b48cb2fbc948265fa662fd4b90"
+group = 1
+
+[[repo]]
+name = "freeCodeCamp/devdocs"
+category = "ruby"
+language = "Ruby"
+stars = 39744
+url = "https://github.com/freeCodeCamp/devdocs"
+commit = "55e9fce9002af50793b0134545e21e28c93c1c64"
+group = 2
+
+[[repo]]
+name = "hashicorp/vagrant"
+category = "ruby"
+language = "Ruby"
+stars = 27249
+url = "https://github.com/hashicorp/vagrant"
+commit = "747762783149cb6fe3bd6480970b5b1e660be5e5"
+group = 3
+
+[[repo]]
+name = "heartcombo/devise"
+category = "ruby"
+language = "Ruby"
+stars = 24340
+url = "https://github.com/heartcombo/devise"
+commit = "05811fb8366edd08874111d0f6fb44543e1c91ef"
+group = 1
+
+[[repo]]
+name = "ruby/ruby"
+category = "ruby"
+language = "Ruby"
+stars = 23911
+url = "https://github.com/ruby/ruby"
+commit = "a33bcf9878de0b0c906d8f5e3dbe25a5c6ffb045"
+group = 2
+
+[[repo]]
+name = "Homebrew/homebrew-cask"
+category = "ruby"
+language = "Ruby"
+stars = 22352
+url = "https://github.com/Homebrew/homebrew-cask"
+commit = "3b7468082750d597d81cc5db575eeffd701aa3db"
+group = 3
+
+[[repo]]
+name = "we-promise/sure"
+category = "ruby"
+language = "Ruby"
+stars = 19634
+url = "https://github.com/we-promise/sure"
+commit = "72b37660eb9c274c60f2a9dc3e0ac35a8af3f6a5"
+group = 1
+
+[[repo]]
+name = "docusealco/docuseal"
+category = "ruby"
+language = "Ruby"
+stars = 19386
+url = "https://github.com/docusealco/docuseal"
+commit = "9147d81883d646429e0f069a3d31e0cda8a376c5"
+group = 2
+
+[[repo]]
+name = "postalserver/postal"
+category = "ruby"
+language = "Ruby"
+stars = 17046
+url = "https://github.com/postalserver/postal"
+commit = "4f931a540890731ed4aa7da7a603780b1e1d3cd3"
+group = 3
+
+[[repo]]
+name = "spree/spree"
+category = "ruby"
+language = "Ruby"
+stars = 15900
+url = "https://github.com/spree/spree"
+commit = "8bbd222535e8b37e0244ea0b4e677250dedf8eef"
+group = 1
+
+[[repo]]
+name = "Homebrew/homebrew-core"
+category = "ruby"
+language = "Ruby"
+stars = 15733
+url = "https://github.com/Homebrew/homebrew-core"
+commit = "705c81392c4beecae264c661a3133fe338a3af59"
+group = 2
+
+[[repo]]
+name = "CocoaPods/CocoaPods"
+category = "ruby"
+language = "Ruby"
+stars = 14830
+url = "https://github.com/CocoaPods/CocoaPods"
+commit = "a4c819bb1be63f338eacd6b2907a5ba2484fe58f"
+group = 3
+
+[[repo]]
+name = "basecamp/kamal"
+category = "ruby"
+language = "Ruby"
+stars = 14822
+url = "https://github.com/basecamp/kamal"
+commit = "a60ddb0813e0006b872a36f8dc7a6475f3289c64"
+group = 1
+
+[[repo]]
+name = "mame/quine-relay"
+category = "ruby"
+language = "Ruby"
+stars = 14642
+url = "https://github.com/mame/quine-relay"
+commit = "900c941162ae69fb9a87d98e1da7da85d0d8d3ce"
+group = 2
+
+[[repo]]
+name = "gollum/gollum"
+category = "ruby"
+language = "Ruby"
+stars = 14364
+url = "https://github.com/gollum/gollum"
+commit = "d00fefc89be0ab22ab862a51299120a55ccd9280"
+group = 3
+
+[[repo]]
+name = "github-linguist/linguist"
+category = "ruby"
+language = "Ruby"
+stars = 13857
+url = "https://github.com/github-linguist/linguist"
+commit = "ebda35ed17a8c60935e25f0a9845507b1417e479"
+group = 1
+
+[[repo]]
+name = "tmuxinator/tmuxinator"
+category = "ruby"
+language = "Ruby"
+stars = 13747
+url = "https://github.com/tmuxinator/tmuxinator"
+commit = "059f8cd61a755f450cc1d4ab0c87fffa4ac95ef8"
+group = 2
+
+[[repo]]
+name = "fluent/fluentd"
+category = "ruby"
+language = "Ruby"
+stars = 13651
+url = "https://github.com/fluent/fluentd"
+commit = "1f734cf88467fc8016727be1e6124ba34d5324ac"
+group = 3
+
+[[repo]]
+name = "diaspora/diaspora"
+category = "ruby"
+language = "Ruby"
+stars = 13648
+url = "https://github.com/diaspora/diaspora"
+commit = "d382e334db882976a42e39a90e00cfe2619c3398"
+group = 1
+
+[[repo]]
+name = "sidekiq/sidekiq"
+category = "ruby"
+language = "Ruby"
+stars = 13576
+url = "https://github.com/sidekiq/sidekiq"
+commit = "b97c45a18bdfe7d7032a50d860c42fe62ad0f929"
+group = 2
+
+[[repo]]
+name = "anomalyco/opencode"
+category = "rust"
+language = "Rust"
+stars = 235001
+url = "https://github.com/anomalyco/opencode"
+commit = "2ef1aca8a0814499f60d88d00bc188e3de8610ab"
+group = 3
+
+[[repo]]
+name = "clash-verge-rev/clash-verge-rev"
+category = "rust"
+language = "Rust"
+stars = 166475
+url = "https://github.com/clash-verge-rev/clash-verge-rev"
+commit = "65ebc19020012b793ff3d48ad273aa648b57635c"
+group = 1
+
+[[repo]]
+name = "farion1231/cc-switch"
+category = "rust"
+language = "Rust"
+stars = 162956
+url = "https://github.com/farion1231/cc-switch"
+commit = "4e9fb3075fa6bd495bbe9da040d85c5f4272f38b"
+group = 2
+
+[[repo]]
+name = "openai/codex"
+category = "rust"
+language = "Rust"
+stars = 139493
+url = "https://github.com/openai/codex"
+commit = "37c4a209808a03963c1d4384cd1c64c4d2bac26f"
+group = 3
+
+[[repo]]
+name = "rustdesk/rustdesk"
+category = "rust"
+language = "Rust"
+stars = 136733
+url = "https://github.com/rustdesk/rustdesk"
+commit = "bfd51e9259dd838eb6e5e90d7b31de825c477581"
+group = 1
+
+[[repo]]
+name = "rust-lang/rust"
+category = "rust"
+language = "Rust"
+stars = 121928
+url = "https://github.com/rust-lang/rust"
+commit = "4e13eb8305391180246adb00ee4908edc28175fa"
+group = 2
+
+[[repo]]
+name = "tauri-apps/tauri"
+category = "rust"
+language = "Rust"
+stars = 113932
+url = "https://github.com/tauri-apps/tauri"
+commit = "5dc4023afbcad80424eac9f69a3c09ed11915901"
+group = 3
+
+[[repo]]
+name = "denoland/deno"
+category = "rust"
+language = "Rust"
+stars = 109146
+url = "https://github.com/denoland/deno"
+commit = "07205f38503f1c56fb2b385b7ab6a5369038f773"
+group = 1
+
+[[repo]]
+name = "ruvnet/RuView"
+category = "rust"
+language = "Rust"
+stars = 108012
+url = "https://github.com/ruvnet/RuView"
+commit = "ac573401e290f894bae13bf01d4b7cbda71b5995"
+group = 2
+
+[[repo]]
+name = "zed-industries/zed"
+category = "rust"
+language = "Rust"
+stars = 97358
+url = "https://github.com/zed-industries/zed"
+commit = "424843ec7fd80495be12ed3d7daaa4f4dbc4dacf"
+group = 3
+
+[[repo]]
+name = "astral-sh/uv"
+category = "rust"
+language = "Rust"
+stars = 93580
+url = "https://github.com/astral-sh/uv"
+commit = "64a02c3f4eca5d6f2deb1a173bf0286e40e3db28"
+group = 1
+
+[[repo]]
+name = "unionlabs/union"
+category = "rust"
+language = "Rust"
+stars = 73680
+url = "https://github.com/unionlabs/union"
+commit = "031785bb6dc6b957c624e62bc64c184409c97d7b"
+group = 2
+
+[[repo]]
+name = "dani-garcia/vaultwarden"
+category = "rust"
+language = "Rust"
+stars = 72999
+url = "https://github.com/dani-garcia/vaultwarden"
+commit = "d0eb00028fce1b399513b56442b0fcbb8b090b8d"
+group = 3
+
+[[repo]]
+name = "LadybirdBrowser/ladybird"
+category = "rust"
+language = "Rust"
+stars = 72555
+url = "https://github.com/LadybirdBrowser/ladybird"
+commit = "7d8db1ca20051308f72ee24d77ca2f05d95811c7"
+group = 1
+
+[[repo]]
+name = "openinterpreter/openinterpreter"
+category = "rust"
+language = "Rust"
+stars = 69113
+url = "https://github.com/openinterpreter/openinterpreter"
+commit = "60fe0c1209337e5b38000907ee2ea8139923c303"
+group = 2
+
+[[repo]]
+name = "warpdotdev/warp"
+category = "rust"
+language = "Rust"
+stars = 66383
+url = "https://github.com/warpdotdev/warp"
+commit = "1250905b1310caea993c354b5a902bcdabbca590"
+group = 3
+
+[[repo]]
+name = "rust-lang/rustlings"
+category = "rust"
+language = "Rust"
+stars = 65127
+url = "https://github.com/rust-lang/rustlings"
+commit = "e636ebeffee74f77b0bb1d6efa6e3f530447fa51"
+group = 1
+
+[[repo]]
+name = "twitter/the-algorithm"
+category = "scala"
+language = "Scala"
+stars = 74143
+url = "https://github.com/twitter/the-algorithm"
+commit = "c54bec0d4e029fe34926ef3258a86ccacc0d0182"
+group = 2
+
+[[repo]]
+name = "apache/spark"
+category = "scala"
+language = "Scala"
+stars = 44825
+url = "https://github.com/apache/spark"
+commit = "e426c0fcdb3ee064bf5ec60a86f0e440604a3063"
+group = 3
+
+[[repo]]
+name = "lichess-org/lila"
+category = "scala"
+language = "Scala"
+stars = 19177
+url = "https://github.com/lichess-org/lila"
+commit = "bff9db79cce913d533b9062120d488bd2eba7cc7"
+group = 1
+
+[[repo]]
+name = "scala/scala"
+category = "scala"
+language = "Scala"
+stars = 14511
+url = "https://github.com/scala/scala"
+commit = "6d0932f89c322c3bb40f59d23101af95f4334246"
+group = 2
+
+[[repo]]
+name = "akka/akka-core"
+category = "scala"
+language = "Scala"
+stars = 13297
+url = "https://github.com/akka/akka-core"
+commit = "5766a34d1b2ed71805f2f518db03836a205a6749"
+group = 3
+
+[[repo]]
+name = "playframework/playframework"
+category = "scala"
+language = "Scala"
+stars = 12628
+url = "https://github.com/playframework/playframework"
+commit = "356a652eb7f14c936074e4b0d4ee82aacf04e342"
+group = 1
+
+[[repo]]
+name = "rtyley/bfg-repo-cleaner"
+category = "scala"
+language = "Scala"
+stars = 12238
+url = "https://github.com/rtyley/bfg-repo-cleaner"
+commit = "1bd9715198dd53cdffa6512a5f3af3f04f82b803"
+group = 2
+
+[[repo]]
+name = "yahoo/CMAK"
+category = "scala"
+language = "Scala"
+stars = 11906
+url = "https://github.com/yahoo/CMAK"
+commit = "30abfde3d303134db171f140784c5d506885eaf8"
+group = 3
+
+[[repo]]
+name = "gitbucket/gitbucket"
+category = "scala"
+language = "Scala"
+stars = 9434
+url = "https://github.com/gitbucket/gitbucket"
+commit = "4053d8eb0b77d662ce40516fd820f7c161ed018f"
+group = 1
+
+[[repo]]
+name = "delta-io/delta"
+category = "scala"
+language = "Scala"
+stars = 9112
+url = "https://github.com/delta-io/delta"
+commit = "e2f22fa0368747456f27458e93e88bc1c0d94fe6"
+group = 2
+
+[[repo]]
+name = "twitter/finagle"
+category = "scala"
+language = "Scala"
+stars = 8868
+url = "https://github.com/twitter/finagle"
+commit = "69742682b3aeb3d456cbe75f02bbbfb31d1ce0ea"
+group = 3
+
+[[repo]]
+name = "OpenXiangShan/XiangShan"
+category = "scala"
+language = "Scala"
+stars = 7487
+url = "https://github.com/OpenXiangShan/XiangShan"
+commit = "111107722fb71aede19ef2195212f5605a296b2f"
+group = 1
+
+[[repo]]
+name = "snowplow/snowplow"
+category = "scala"
+language = "Scala"
+stars = 7056
+url = "https://github.com/snowplow/snowplow"
+commit = "2220c08070ae44532f783f02bcacbdcb7db2328b"
+group = 2
+
+[[repo]]
+name = "gatling/gatling"
+category = "scala"
+language = "Scala"
+stars = 6974
+url = "https://github.com/gatling/gatling"
+commit = "9fdf7b47f223145a71bfde233dbb8904cc4193e7"
+group = 3
+
+[[repo]]
+name = "lhartikk/ArnoldC"
+category = "scala"
+language = "Scala"
+stars = 6881
+url = "https://github.com/lhartikk/ArnoldC"
+commit = "3dd905be59525f0b9a04e0baa6fd6acab09db8ea"
+group = 1
+
+[[repo]]
+name = "apache/openwhisk"
+category = "scala"
+language = "Scala"
+stars = 6808
+url = "https://github.com/apache/openwhisk"
+commit = "033793ea603e09ad5c5feaa29a4f9cb3cdcabaf2"
+group = 2
+
+[[repo]]
+name = "scala/scala3"
+category = "scala"
+language = "Scala"
+stars = 6347
+url = "https://github.com/scala/scala3"
+commit = "5d9ebad404fc8b80729e0da0a9243c950e587a8f"
+group = 3
+
+[[repo]]
+name = "guardian/frontend"
+category = "scala"
+language = "Scala"
+stars = 5897
+url = "https://github.com/guardian/frontend"
+commit = "cc7b8ba0e8e868c9a091213b41d0445b367c9927"
+group = 1
+
+[[repo]]
+name = "fpinscala/fpinscala"
+category = "scala"
+language = "Scala"
+stars = 5888
+url = "https://github.com/fpinscala/fpinscala"
+commit = "7ed63bf0e1e61aefef430d12f0fc64190a2e3aef"
+group = 2
+
+[[repo]]
+name = "typelevel/cats"
+category = "scala"
+language = "Scala"
+stars = 5484
+url = "https://github.com/typelevel/cats"
+commit = "f5b36d257b2e863b144a755ac11332ba394bc1d2"
+group = 3
+
+[[repo]]
+name = "linkerd/linkerd"
+category = "scala"
+language = "Scala"
+stars = 5299
+url = "https://github.com/linkerd/linkerd"
+commit = "ea82499d386e44e8958be58e0386f593e639645b"
+group = 1
+
+[[repo]]
+name = "microsoft/SynapseML"
+category = "scala"
+language = "Scala"
+stars = 5264
+url = "https://github.com/microsoft/SynapseML"
+commit = "70b1ae23e7def53187577a14816d9fd5dca9e50f"
+group = 2
+
+[[repo]]
+name = "sbt/sbt"
+category = "scala"
+language = "Scala"
+stars = 4961
+url = "https://github.com/sbt/sbt"
+commit = "e9424a573985b4d6a37ca657e6a9ca4cfc46726c"
+group = 3
+
+[[repo]]
+name = "airbnb/aerosolve"
+category = "scala"
+language = "Scala"
+stars = 4806
+url = "https://github.com/airbnb/aerosolve"
+commit = "6f70f7300b7dce811c1ceeaae53181a84d99d030"
+group = 1
+
+[[repo]]
+name = "scala-native/scala-native"
+category = "scala"
+language = "Scala"
+stars = 4725
+url = "https://github.com/scala-native/scala-native"
+commit = "959b06e0fc2c18b4303421d18ddd05a71f37b9ae"
+group = 2
+
+[[repo]]
+name = "scala-js/scala-js"
+category = "scala"
+language = "Scala"
+stars = 4713
+url = "https://github.com/scala-js/scala-js"
+commit = "a07fdcfe7eeccb115e117ac8203e0c6e1167c63b"
+group = 3
+
+[[repo]]
+name = "scalaz/scalaz"
+category = "scala"
+language = "Scala"
+stars = 4670
+url = "https://github.com/scalaz/scalaz"
+commit = "e2b22796a4b1cbd19f373233b0382ef1c647536a"
+group = 1
+
+[[repo]]
+name = "zio/zio"
+category = "scala"
+language = "Scala"
+stars = 4448
+url = "https://github.com/zio/zio"
+commit = "86c9919665c0b4b1c14c54e5bf573d6d63508658"
+group = 2
+
+[[repo]]
+name = "obra/superpowers"
+category = "shell"
+language = "Shell"
+stars = 341666
+url = "https://github.com/obra/superpowers"
+commit = "522986dabe61efd8bee711a6ffe30df679cf6195"
+group = 3
+
+[[repo]]
+name = "ohmyzsh/ohmyzsh"
+category = "shell"
+language = "Shell"
+stars = 191451
+url = "https://github.com/ohmyzsh/ohmyzsh"
+commit = "0893db3e715cd36b26095739aa6ea546d6cf77fc"
+group = 1
+
+[[repo]]
+name = "d3/d3"
+category = "shell"
+language = "Shell"
+stars = 114172
+url = "https://github.com/d3/d3"
+commit = "04628441044a8259892ea722146872eb7c58a41e"
+group = 2
+
+[[repo]]
+name = "nvm-sh/nvm"
+category = "shell"
+language = "Shell"
+stars = 96495
+url = "https://github.com/nvm-sh/nvm"
+commit = "2c3c81460220c3164d991cfcd68f130dc85e25e2"
+group = 3
+
+[[repo]]
+name = "tw93/Mole"
+category = "shell"
+language = "Shell"
+stars = 78708
+url = "https://github.com/tw93/Mole"
+commit = "78b7aaa18b37804900679d76c0260b460f328a74"
+group = 1
+
+[[repo]]
+name = "pi-hole/pi-hole"
+category = "shell"
+language = "Shell"
+stars = 62933
+url = "https://github.com/pi-hole/pi-hole"
+commit = "f961c0b318cbfdb2e3e628e2f60c35952a915968"
+group = 2
+
+[[repo]]
+name = "romkatv/powerlevel10k"
+category = "shell"
+language = "Shell"
+stars = 55472
+url = "https://github.com/romkatv/powerlevel10k"
+commit = "00919c410b0b831044202028b0d77caa1a3a2f5a"
+group = 3
+
+[[repo]]
+name = "dockur/windows"
+category = "shell"
+language = "Shell"
+stars = 54619
+url = "https://github.com/dockur/windows"
+commit = "013ea27498e0e820a46b3861a0fa047d5b19d846"
+group = 1
+
+[[repo]]
+name = "sickcodes/Docker-OSX"
+category = "shell"
+language = "Shell"
+stars = 53045
+url = "https://github.com/sickcodes/Docker-OSX"
+commit = "aa05a2c9a06aabfc8542c1c373ad1ad0af74ede3"
+group = 2
+
+[[repo]]
+name = "omacom/omarchy"
+category = "shell"
+language = "Shell"
+stars = 48849
+url = "https://github.com/omacom/omarchy"
+commit = "b138f8af841b95330e81515f4c502400e6f8df40"
+group = 3
+
+[[repo]]
+name = "acmesh-official/acme.sh"
+category = "shell"
+language = "Shell"
+stars = 48074
+url = "https://github.com/acmesh-official/acme.sh"
+commit = "f5e0d74f8472e1088ee9c9b116da1e1ef609fe75"
+group = 1
+
+[[repo]]
+name = "pyenv/pyenv"
+category = "shell"
+language = "Shell"
+stars = 45201
+url = "https://github.com/pyenv/pyenv"
+commit = "7bf3aef2f62a01cfdc8f85697b48ab4231f0afa3"
+group = 2
+
+[[repo]]
+name = "zsh-users/zsh-autosuggestions"
+category = "shell"
+language = "Shell"
+stars = 36277
+url = "https://github.com/zsh-users/zsh-autosuggestions"
+commit = "85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5"
+group = 3
+
+[[repo]]
+name = "VSCodium/vscodium"
+category = "shell"
+language = "Shell"
+stars = 34583
+url = "https://github.com/VSCodium/vscodium"
+commit = "822731d026fbdad499a488542b56c96c08e9e68d"
+group = 1
+
+[[repo]]
+name = "mathiasbynens/dotfiles"
+category = "shell"
+language = "Shell"
+stars = 31528
+url = "https://github.com/mathiasbynens/dotfiles"
+commit = "b7c7894e7bb2de5d60bfb9a2f5e46d01a61300ea"
+group = 2
+
+[[repo]]
+name = "community-scripts/ProxmoxVE"
+category = "shell"
+language = "Shell"
+stars = 30393
+url = "https://github.com/community-scripts/ProxmoxVE"
+commit = "046ee1fe3c5a44eceaf7f967ffc842d97cae8e21"
+group = 3
+
+[[repo]]
+name = "233boy/v2ray"
+category = "shell"
+language = "Shell"
+stars = 29997
+url = "https://github.com/233boy/v2ray"
+commit = "707ecf7601ff49f91c2d12dd22b98e8f89588d1c"
+group = 1
+
+[[repo]]
+name = "hwdsl2/setup-ipsec-vpn"
+category = "shell"
+language = "Shell"
+stars = 29351
+url = "https://github.com/hwdsl2/setup-ipsec-vpn"
+commit = "ab2c4290e41f03921595657157e03d29ffb70a65"
+group = 2
+
+[[repo]]
+name = "mbadolato/iTerm2-Color-Schemes"
+category = "shell"
+language = "Shell"
+stars = 27361
+url = "https://github.com/mbadolato/iTerm2-Color-Schemes"
+commit = "81b76079296bc4dfb8584075f59ff3a34a4f2b4a"
+group = 3
+
+[[repo]]
+name = "yuaotian/go-cursor-help"
+category = "shell"
+language = "Shell"
+stars = 25861
+url = "https://github.com/yuaotian/go-cursor-help"
+commit = "2d00ebc01eb977b2575589d19f4201de9757368e"
+group = 1
+
+[[repo]]
+name = "gpakosz/.tmux"
+category = "shell"
+language = "Shell"
+stars = 25503
+url = "https://github.com/gpakosz/.tmux"
+commit = "58a3dcc0d718ec0fa1c0d5a2fddd640a1ad7a5b7"
+group = 2
+
+[[repo]]
+name = "kholia/OSX-KVM"
+category = "shell"
+language = "Shell"
+stars = 23918
+url = "https://github.com/kholia/OSX-KVM"
+commit = "4c378a4b5e0b219783683012bec680325eb40719"
+group = 3
+
+[[repo]]
+name = "zsh-users/zsh-syntax-highlighting"
+category = "shell"
+language = "Shell"
+stars = 23122
+url = "https://github.com/zsh-users/zsh-syntax-highlighting"
+commit = "0c549153c86faeac6078497c9c34a4abb11da001"
+group = 1
+
+[[repo]]
+name = "mack-a/v2ray-agent"
+category = "shell"
+language = "Shell"
+stars = 22707
+url = "https://github.com/mack-a/v2ray-agent"
+commit = "b66eb9bb8d686e9acd3ff59f7b38666254825478"
+group = 2
+
+[[repo]]
+name = "dockur/macos"
+category = "shell"
+language = "Shell"
+stars = 22150
+url = "https://github.com/dockur/macos"
+commit = "16a5b470cdd601bae8b05b02d748d7edfb36c12e"
+group = 3
+
+[[repo]]
+name = "spaceship-prompt/spaceship-prompt"
+category = "shell"
+language = "Shell"
+stars = 20620
+url = "https://github.com/spaceship-prompt/spaceship-prompt"
+commit = "ef7f71da63075ac5f842babfe11d9d8a5184feb4"
+group = 1
+
+[[repo]]
+name = "docker-mailserver/docker-mailserver"
+category = "shell"
+language = "Shell"
+stars = 19814
+url = "https://github.com/docker-mailserver/docker-mailserver"
+commit = "e9c58b4ac07564528f263501da55a6f45a8824ee"
+group = 2
+
+[[repo]]
+name = "tj/n"
+category = "shell"
+language = "Shell"
+stars = 19521
+url = "https://github.com/tj/n"
+commit = "443f75e6bb425f1a2d6e36c4b2032e6e9b6e1e99"
+group = 3
+
+[[repo]]
+name = "swiftlang/swift"
+category = "swift"
+language = "Swift"
+stars = 70738
+url = "https://github.com/swiftlang/swift"
+commit = "a8bc4d299a9dd66fe1734e8bd2fb9ae21e6792b9"
+group = 1
+
+[[repo]]
+name = "apple/container"
+category = "swift"
+language = "Swift"
+stars = 52465
+url = "https://github.com/apple/container"
+commit = "a907aab54ab33865e1a75dd394811031ecc166a6"
+group = 2
+
+[[repo]]
+name = "iina/iina"
+category = "swift"
+language = "Swift"
+stars = 47624
+url = "https://github.com/iina/iina"
+commit = "5fa9c1a78d97447aa18f89f12bf320a66e2f7ce3"
+group = 3
+
+[[repo]]
+name = "exelban/stats"
+category = "swift"
+language = "Swift"
+stars = 44160
+url = "https://github.com/exelban/stats"
+commit = "f89eceb0295fadd7c3f55aaf0e77c4a63171d6d1"
+group = 1
+
+[[repo]]
+name = "utmapp/UTM"
+category = "swift"
+language = "Swift"
+stars = 37420
+url = "https://github.com/utmapp/UTM"
+commit = "3d4b8d8cb1ce93a8b1a9610695c12487685f0c15"
+group = 2
+
+[[repo]]
+name = "permissionlesstech/bitchat"
+category = "swift"
+language = "Swift"
+stars = 37401
+url = "https://github.com/permissionlesstech/bitchat"
+commit = "ec14e944e9a9c0fdb0c20f38209bdbf82f82dfa5"
+group = 3
+
+[[repo]]
+name = "MonitorControl/MonitorControl"
+category = "swift"
+language = "Swift"
+stars = 35067
+url = "https://github.com/MonitorControl/MonitorControl"
+commit = "21f88557399d53ef389e5169558684f7beee6981"
+group = 1
+
+[[repo]]
+name = "shadowsocks/ShadowsocksX-NG"
+category = "swift"
+language = "Swift"
+stars = 32865
+url = "https://github.com/shadowsocks/ShadowsocksX-NG"
+commit = "e49963876af67896b11c03ae65cc83d4a58115ec"
+group = 2
+
+[[repo]]
+name = "rxhanson/Rectangle"
+category = "swift"
+language = "Swift"
+stars = 30541
+url = "https://github.com/rxhanson/Rectangle"
+commit = "1ddb1db4212e8b82cdb76584a38dcede0b9a0e7b"
+group = 3
+
+[[repo]]
+name = "jordanbaird/Ice"
+category = "swift"
+language = "Swift"
+stars = 30278
+url = "https://github.com/jordanbaird/Ice"
+commit = "11edd39115f3f43a83ae114b5348df6a0e1741cf"
+group = 1
+
+[[repo]]
+name = "kodecocodes/swift-algorithm-club"
+category = "swift"
+language = "Swift"
+stars = 29045
+url = "https://github.com/kodecocodes/swift-algorithm-club"
+commit = "05c6d0bc5fa9484dd29eb324603b3452f4f44f39"
+group = 2
+
+[[repo]]
+name = "ChartsOrg/Charts"
+category = "swift"
+language = "Swift"
+stars = 27957
+url = "https://github.com/ChartsOrg/Charts"
+commit = "1bad5469f57628782110b05996d4fa00473abf06"
+group = 3
+
+[[repo]]
+name = "airbnb/lottie-ios"
+category = "swift"
+language = "Swift"
+stars = 26985
+url = "https://github.com/airbnb/lottie-ios"
+commit = "490e6ba62eaa79ff08522908e3eb4599db0c27c0"
+group = 1
+
+[[repo]]
+name = "slopus/happy"
+category = "swift"
+language = "Swift"
+stars = 25162
+url = "https://github.com/slopus/happy"
+commit = "d2421e45357b1a0d5b9cd56ae6880ae156b0eb3d"
+group = 2
+
+[[repo]]
+name = "nikitabobko/AeroSpace"
+category = "swift"
+language = "Swift"
+stars = 24176
+url = "https://github.com/nikitabobko/AeroSpace"
+commit = "1bca9751bc9ba24da7b7e068231ef4a54f89965f"
+group = 3
+
+[[repo]]
+name = "steipete/CodexBar"
+category = "swift"
+language = "Swift"
+stars = 23858
+url = "https://github.com/steipete/CodexBar"
+commit = "ef89323e28c36716a57b18d836d0760cacbda5dc"
+group = 1
+
+[[repo]]
+name = "CodeEditApp/CodeEdit"
+category = "swift"
+language = "Swift"
+stars = 23162
+url = "https://github.com/CodeEditApp/CodeEdit"
+commit = "fa2aebd86373211c78626074b53ab75010767575"
+group = 2
+
+[[repo]]
+name = "SwiftyJSON/SwiftyJSON"
+category = "swift"
+language = "Swift"
+stars = 22914
+url = "https://github.com/SwiftyJSON/SwiftyJSON"
+commit = "3d2544101a03f22b2217d464dc7d359eeb86e159"
+group = 3
+
+[[repo]]
+name = "p0deje/Maccy"
+category = "swift"
+language = "Swift"
+stars = 22760
+url = "https://github.com/p0deje/Maccy"
+commit = "4f63376667ef8f104f3e211d615551b1983df0ef"
+group = 1
+
+[[repo]]
+name = "HeroTransitions/Hero"
+category = "swift"
+language = "Swift"
+stars = 22504
+url = "https://github.com/HeroTransitions/Hero"
+commit = "d7a72e13b034599ff694e6907f770e6bcb83f59d"
+group = 2
+
+[[repo]]
+name = "Caldis/Mos"
+category = "swift"
+language = "Swift"
+stars = 22203
+url = "https://github.com/Caldis/Mos"
+commit = "12f013a0ba3a056a0f6345808030dd820c2ee60a"
+group = 3
+
+[[repo]]
+name = "JohnCoates/Aerial"
+category = "swift"
+language = "Swift"
+stars = 21364
+url = "https://github.com/JohnCoates/Aerial"
+commit = "6b4aa82ab3d5e247a198d86c3d645fcf68c98fec"
+group = 1
