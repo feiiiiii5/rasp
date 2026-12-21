@@ -290,9 +290,17 @@ mod checker {
     pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> Result<Outcome> {
         let started = Instant::now();
         let storage = typos_cli::policy::ConfigStorage::new();
-        let speller = Speller::new(&storage, request.root, &request.paths)?;
+        let (speller, files) = std::thread::scope(|scope| {
+            let walk = scope.spawn(|| engine::select_files(request));
+            let speller = Speller::new(&storage, request.root, &request.paths);
+            let files = walk
+                .join()
+                .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+            (speller, files)
+        });
+        let speller = speller?;
+        let files = files?;
         let plan = Plan::new(request.config, &request.rule_filter)?;
-        let files = engine::select_files(request)?;
         let results = engine::result_cache(request, "spell");
         let done = AtomicUsize::new(0);
         let fixed_files = AtomicUsize::new(0);
