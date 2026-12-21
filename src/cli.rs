@@ -639,11 +639,12 @@ fn scope(
     let cwd = std::env::current_dir()?.canonicalize()?;
     let loaded = config::load(&cwd, config_path)?;
     let root = loaded.root.canonicalize().unwrap_or(loaded.root);
+    let mut canonical = crate::canonical::Canonical::default();
     let paths = paths
         .iter()
         .map(|p| {
-            cwd.join(p)
-                .canonicalize()
+            canonical
+                .path(&cwd.join(p))
                 .with_context(|| format!("no such path {}", p.display()))
         })
         .collect::<Result<Vec<_>>>()?;
@@ -770,9 +771,10 @@ fn setup(raw: Vec<OsString>) -> Result<Setup> {
     let cwd = std::env::current_dir()?.canonicalize()?;
     let loaded = config::load(&cwd, None)?;
     let root = loaded.root.canonicalize().unwrap_or(loaded.root);
+    let mut canonical = crate::canonical::Canonical::default();
     let scope: Vec<PathBuf> = targets(&extras.rest, &cwd)
         .into_iter()
-        .map(|path| path.canonicalize().unwrap_or(path))
+        .map(|path| canonical.path(&path).unwrap_or(path))
         .collect();
     let overrides = python::overrides(&loaded.config, &root, &scope)?;
     Ok(Setup {
@@ -808,12 +810,13 @@ fn prepare_parsed(mode: python::Mode, setup: Setup, first: python::Invocation) -
     let paths = if first.stdin {
         Vec::new()
     } else {
+        let mut canonical = crate::canonical::Canonical::default();
         first
             .files
             .iter()
             .map(|p| {
-                cwd.join(p)
-                    .canonicalize()
+                canonical
+                    .path(&cwd.join(p))
                     .with_context(|| format!("no such path {}", p.display()))
             })
             .collect::<Result<Vec<_>>>()?
@@ -997,11 +1000,12 @@ fn external_files(setup: &Setup) -> Result<Vec<PathBuf>> {
         setup.extras.affected.as_deref(),
     )?;
     let mut files = Vec::new();
+    let mut canonical = crate::canonical::Canonical::default();
     for path in tools::walk(&lint_targets(setup)) {
         if tools::linter(&path).is_none() || !path.is_file() {
             continue;
         }
-        let path = path.canonicalize().unwrap_or(path);
+        let path = canonical.path(&path).unwrap_or(path);
         if only
             .as_ref()
             .is_none_or(|selected| selected.contains(&path))
@@ -1324,6 +1328,7 @@ fn lintable_files(setup: &Setup, python: bool, scripts: bool) -> Result<usize> {
         setup.extras.affected.as_deref(),
     )?;
     let mut files = HashSet::new();
+    let mut canonical = crate::canonical::Canonical::default();
     for path in tools::walk(&lint_targets(setup)) {
         let lintable = (python && python::is_python(&path))
             || (scripts && oxlint::is_lintable(&path))
@@ -1331,7 +1336,7 @@ fn lintable_files(setup: &Setup, python: bool, scripts: bool) -> Result<usize> {
         if !lintable || !path.is_file() {
             continue;
         }
-        let path = path.canonicalize().unwrap_or(path);
+        let path = canonical.path(&path).unwrap_or(path);
         if only
             .as_ref()
             .is_none_or(|selected| selected.contains(&path))

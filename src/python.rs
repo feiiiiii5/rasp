@@ -699,7 +699,12 @@ fn hash(bytes: &[u8]) -> u64 {
 }
 
 fn notebooks(invocation: &Invocation) -> Result<Vec<(PathBuf, u64)>> {
-    if !invocation.writes {
+    let plain_files = !invocation.files.is_empty()
+        && invocation
+            .files
+            .iter()
+            .all(|file| file.extension().is_none_or(|ext| ext != "ipynb") && file.is_file());
+    if !invocation.writes || plain_files {
         return Ok(Vec::new());
     }
     let paths: Vec<PathBuf> =

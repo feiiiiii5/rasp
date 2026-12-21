@@ -17,6 +17,7 @@
 mod agents;
 mod audit;
 mod cache;
+mod canonical;
 mod child;
 mod cli;
 mod comments;
