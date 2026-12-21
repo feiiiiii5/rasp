@@ -205,7 +205,8 @@ jobs:
           merged = pathlib.Path("bench-results")
           (merged / "repos").mkdir(parents=True)
           runners, envs = [], []
-          for job in sorted(results.iterdir()):
+          jobs = [results] if (results / "repos").is_dir() else sorted(results.iterdir())
+          for job in jobs:
               for result in (job / "repos").glob("*.json"):
                   shutil.copy(result, merged / "repos" / result.name)
               if (job / "runner.json").exists():
