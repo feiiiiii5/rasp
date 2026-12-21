@@ -19,18 +19,19 @@ pub(crate) struct Captured {
 
 impl Captured {
     pub(crate) fn print(&self, without_summary: bool) -> Result<()> {
-        let mut out = std::io::stdout().lock();
+        let mut out = std::io::BufWriter::with_capacity(1 << 16, std::io::stdout().lock());
         for line in self.stdout.split_inclusive('\n') {
             if without_summary && summary(line.trim_end()).is_some() {
                 continue;
             }
             out.write_all(line.as_bytes())?;
         }
+        out.flush()?;
         Ok(())
     }
 
     pub(crate) fn print_terse(&self, paths: bool, errors: bool) -> Result<()> {
-        let mut out = std::io::stdout().lock();
+        let mut out = std::io::BufWriter::with_capacity(1 << 16, std::io::stdout().lock());
         let mut err = std::io::stderr().lock();
         for line in self.stdout.lines() {
             if line.trim().is_empty() || summary(line).is_some() {
@@ -44,11 +45,13 @@ impl Captured {
                 }
                 None => {
                     if errors {
+                        out.flush()?;
                         writeln!(err, "error: {line}")?;
                     }
                 }
             }
         }
+        out.flush()?;
         Ok(())
     }
 }
