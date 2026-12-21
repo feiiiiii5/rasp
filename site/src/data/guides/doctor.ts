@@ -49,6 +49,36 @@ const sarif = `- run: rasp doctor --format sarif > doctor.sarif
   with:
     sarif_file: doctor.sarif`;
 
+const pullRequests = `name: doctor
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+concurrency:
+  group: doctor-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  doctor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - uses: pulkitxm/rasp@v0
+        with:
+          run: false
+          doctor: true
+          doctor-args: --min-score 80`;
+
+const comment =
+  "<!-- rasp-doctor -->\n## rasp doctor: 80/100 Good (+6 against main @ a1226be)\n\n| Category | main | This PR | Change | New findings |\n| --- | ---: | ---: | ---: | ---: |\n| Security | 100 | 100 |  | 0 |\n| Correctness | 86 | 100 | +14 | 0 |\n| State and effects | 100 | 100 |  | 0 |\n| Accessibility | 100 | 100 |  | 0 |\n| Performance | 86 | 80 | -6 | 1 |\n| Architecture | 100 | 100 |  | 0 |\n| Maintainability | 100 | 100 |  | 0 |\n| Dead code | 100 | 100 |  | 0 |\n\n### New errors\n\n- `app/sale/page.tsx:5` **error** `react/no-array-index-key`: Usage of Array index in keys is not allowed: Use a unique data-dependent key to avoid unnecessary rerenders\n\n1 finding fixed by this PR.\n\nGate failed: 1 new error. With a base, the gate counts only new findings, and --min-score checks this PR's score.";
+
 const guide: CommandGuide = {
   group: "Check and fix",
   lead: "`rasp doctor` gives a project a health score from 0 to 100 and lists what to fix, grouped into security, correctness, state and effects, accessibility, performance, architecture, maintainability and dead code. It runs rasp's native rules, oxlint, ruff and SwiftLint with strict settings from [rule packs](/docs/doctor/rules/). Packs are data files, so the rules can change without a new rasp release.",
@@ -202,7 +232,7 @@ const guide: CommandGuide = {
             ],
             [
               "`markdown`",
-              "A summary for a pull request comment. Its first line is the marker `<!-- rasp-doctor -->`, so a sticky comment action can find and update it.",
+              "A summary for a pull request comment. Its first line is the marker `<!-- rasp-doctor -->`, so a sticky comment action can find and update it. With `--base` it is the comment `--post github` writes: the score change and only the new findings.",
             ],
             [
               "`github`",
@@ -216,7 +246,7 @@ const guide: CommandGuide = {
             ["`0`", "The gate passed."],
             [
               "`1`",
-              "The gate failed: a finding at or above `--fail-on`, or a score below `--min-score`.",
+              "The gate failed: a finding at or above `--fail-on`, or a score below `--min-score`. With a base, only new findings count.",
             ],
             [
               "`2`",
@@ -233,6 +263,35 @@ const guide: CommandGuide = {
         { code: "rasp doctor --min-score 80", lang: "sh" },
         "To send findings to GitHub code scanning, upload the SARIF report:",
         { code: sarif, lang: "yaml" },
+      ],
+    },
+    {
+      title: "On pull requests",
+      blocks: [
+        "`rasp doctor --post github` reviews a pull request against its base branch. It runs doctor twice, on the pull request and on the base commit, with the pull request's packs and settings for both, so the score change comes from the code alone. A finding is new when the base has no finding with the same fingerprint, and a file the pull request renames keeps its findings. It then posts three things:",
+        {
+          defs: [
+            [
+              "A comment",
+              "One comment on the pull request, edited in place on every push: the score and its change against the base, the categories, and only the findings the pull request adds, at most 50 with a link to the rest. A clean pull request gets the score line and `No new findings.`",
+            ],
+            [
+              "A check run",
+              "Named `rasp doctor` (`RASP_CHECK_NAME` changes it) on the pull request's head commit, with the same text and an annotation per new finding. It fails when the gate fails.",
+            ],
+            ["The job summary", "The same text with every new finding."],
+          ],
+        },
+        "With a base, the gate changes: `--fail-on` counts only new findings, so old debt does not block a pull request, and `--min-score` checks the pull request's score. The check run's title says so.",
+        { code: comment, lang: "markdown", title: "The comment" },
+        "The rasp action runs it with `doctor: true`. Check out two commits so the base is there: on a pull request, `actions/checkout` checks out a merge commit whose first parent is the base. Without one, doctor looks for `origin/<base branch>`, and without that it reports the pull request alone and says why.",
+        {
+          code: pullRequests,
+          lang: "yaml",
+          title: ".github/workflows/doctor.yml",
+        },
+        "The token needs `pull-requests: write` for the comment and `checks: write` for the check run. A pull request from a fork gets a read-only token, so doctor writes the job summary and log annotations instead and says why; a missing or refused token does the same. Posting never changes the exit code: only the gate does. To post as a GitHub App, pass its `app-client-id` and `app-private-key` to the action.",
+        "`--base <REF>` compares with any commit without posting, such as `rasp doctor --base origin/main` on your machine.",
       ],
     },
     {
@@ -283,6 +342,14 @@ const guide: CommandGuide = {
               flag: "--locked",
               text: "Require `.rasp/doctor.lock` and use exactly the packs it lists.",
               default: "on in CI",
+            },
+            {
+              flag: "--base <REF>",
+              text: "Compare with this commit: findings are new or existing, fixed ones are listed and the score change is shown. The gate then counts only new findings.",
+            },
+            {
+              flag: "--post <TARGET>",
+              text: "`github`: post a check run, one pull request comment edited in place and the job summary. The base defaults to the pull request's.",
             },
           ],
         },

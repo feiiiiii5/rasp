@@ -1,3 +1,5 @@
+mod base;
+mod comment;
 pub(crate) mod config;
 mod engines;
 mod fingerprint;
@@ -5,6 +7,7 @@ mod index;
 mod lock;
 mod merge;
 mod pack;
+mod post;
 mod report;
 mod score;
 mod store;
@@ -22,7 +25,7 @@ use serde_json::Value;
 use self::config::FailOn;
 use self::merge::Effective;
 use self::pack::Category;
-use self::report::{Finding, Gate, PackRef, Report, Summary};
+use self::report::{BaseReport, Finding, Gate, PackRef, Report, Summary};
 use crate::diagnostic::Severity;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
@@ -31,6 +34,11 @@ pub(crate) enum DoctorFormat {
     Json,
     Sarif,
     Markdown,
+    Github,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+pub(crate) enum PostTarget {
     Github,
 }
 
@@ -108,6 +116,19 @@ pub(crate) struct DoctorArgs {
         help = "Require .rasp/doctor.lock and use exactly the packs it lists; on by default in CI"
     )]
     locked: bool,
+    #[arg(
+        long,
+        value_name = "REF",
+        help = "Compare with this commit: mark findings new or existing, list fixed ones and show the score change; the gate then counts only new findings"
+    )]
+    base: Option<String>,
+    #[arg(
+        long,
+        value_enum,
+        value_name = "TARGET",
+        help = "Post the result: github adds a check run, one pull request comment edited in place and the job summary; the base defaults to the pull request's"
+    )]
+    post: Option<PostTarget>,
 }
 
 const CODE_EXTENSIONS: &[&str] = &[
@@ -145,8 +166,15 @@ fn default_fail_on() -> FailOn {
     }
 }
 
-fn gate(findings: &[Finding], fail_on: FailOn, min_score: Option<u8>, score: u8) -> Gate {
+fn gate(
+    findings: &[Finding],
+    fail_on: FailOn,
+    min_score: Option<u8>,
+    score: u8,
+    only_new: bool,
+) -> Gate {
     let mut reasons = Vec::new();
+    let new = if only_new { "new " } else { "" };
     let errors = findings
         .iter()
         .filter(|f| f.severity == Severity::Error)
@@ -156,11 +184,13 @@ fn gate(findings: &[Finding], fail_on: FailOn, min_score: Option<u8>, score: u8)
         .filter(|f| f.severity == Severity::Warn)
         .count();
     match fail_on {
-        FailOn::Error if errors > 0 => reasons.push(crate::style::plural(errors, "error")),
+        FailOn::Error if errors > 0 => {
+            reasons.push(crate::style::plural(errors, &format!("{new}error")));
+        }
         FailOn::Warn if errors + warnings > 0 => {
             reasons.push(format!(
                 "{} at warn or worse",
-                crate::style::plural(errors + warnings, "finding")
+                crate::style::plural(errors + warnings, &format!("{new}finding"))
             ));
         }
         _ => {}
@@ -225,6 +255,7 @@ fn write(
     root: &Path,
     verbose: bool,
     duration: Duration,
+    annotate: bool,
 ) -> Result<()> {
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
     match format {
@@ -238,6 +269,9 @@ fn write(
         DoctorFormat::Json => report::json(&mut out, report)?,
         DoctorFormat::Sarif => report::sarif(&mut out, report)?,
         DoctorFormat::Markdown => report::markdown(&mut out, report)?,
+        DoctorFormat::Github if !annotate => {
+            writeln!(out, "rasp doctor: {}/100 {}", report.score, report.label)?;
+        }
         DoctorFormat::Github => {
             let outcome = crate::engine::Outcome {
                 diagnostics: report.findings.iter().map(Finding::diagnostic).collect(),
@@ -312,8 +346,7 @@ fn specs(packs: &[String], doctor: &config::DoctorConfig) -> Vec<String> {
 }
 
 struct Evaluated {
-    effective: Effective,
-    collected_engines: Vec<engines::EngineRun>,
+    engines: Vec<engines::EngineRun>,
     all: Vec<Finding>,
     files: usize,
     size: f64,
@@ -343,13 +376,12 @@ fn effective(
 fn evaluate(
     root: &Path,
     paths: &[PathBuf],
-    packs: &[pack::Loaded],
+    effective: &Effective,
     project_config: &crate::config::Config,
 ) -> Result<Evaluated> {
-    let effective = effective(root, packs, project_config);
-    let files = engines::Files::collect(root, paths, engines::ignored(&effective, project_config))?;
-    let collected = engines::run(root, paths, &files, &effective);
-    let all = findings(root, collected.diagnostics, &effective);
+    let files = engines::Files::collect(root, paths, engines::ignored(effective, project_config))?;
+    let collected = engines::run(root, paths, &files, effective);
+    let all = findings(root, collected.diagnostics, effective);
     let size = kloc(&files.all);
     let counted: Vec<score::Counted<'_>> = all
         .iter()
@@ -361,13 +393,161 @@ fn evaluate(
         .collect();
     let scored = score::score(&counted, &effective.score, size);
     Ok(Evaluated {
-        effective,
-        collected_engines: collected.engines,
+        engines: collected.engines,
         all,
         files: files.all.len(),
         size,
         scored,
     })
+}
+
+struct Scope<'a> {
+    root: &'a Path,
+    paths: &'a [PathBuf],
+    effective: &'a Effective,
+    config: &'a crate::config::Config,
+}
+
+fn ran(engines: &[engines::EngineRun]) -> BTreeSet<&'static str> {
+    engines
+        .iter()
+        .filter(|engine| engine.status == engines::Status::Ran)
+        .map(|engine| engine.name)
+        .collect()
+}
+
+fn against_base(
+    scope: &Scope<'_>,
+    commit: &base::Commit,
+    head: &mut Evaluated,
+) -> Result<(BaseReport, Vec<Finding>)> {
+    let tree = base::checkout(scope.root, &commit.sha)?;
+    let paths: Vec<PathBuf> = scope
+        .paths
+        .iter()
+        .map(|path| {
+            tree.root
+                .join(path.strip_prefix(scope.root).unwrap_or(path))
+        })
+        .collect();
+    let base = evaluate(&tree.root, &paths, scope.effective, scope.config)?;
+    let fixed = base::compare(&mut head.all, &base.all);
+    let comparable = ran(&head.engines) == ran(&base.engines);
+    let note = (!comparable).then(|| {
+        "the engines that ran differ between this commit and the base, so the score change is left out".to_owned()
+    });
+    let report = BaseReport {
+        name: commit.name.clone(),
+        sha: commit.sha.clone(),
+        score: base.scored.score,
+        label: base.scored.label,
+        delta: comparable.then(|| i16::from(head.scored.score) - i16::from(base.scored.score)),
+        categories: base
+            .scored
+            .categories
+            .iter()
+            .map(|(category, score)| (*category, score.score))
+            .collect(),
+        note,
+    };
+    Ok((report, fixed))
+}
+
+fn base_commit(
+    args: &DoctorArgs,
+    root: &Path,
+    notes: &mut Vec<String>,
+) -> Result<Option<base::Commit>> {
+    match (&args.base, args.post) {
+        (Some(reference), _) => Ok(Some(base::resolve(root, Some(reference))?)),
+        (None, Some(_)) => Ok(base::resolve(root, None)
+            .map_err(|error| notes.push(format!("{error:#}")))
+            .ok()),
+        (None, None) => Ok(None),
+    }
+}
+
+fn severity_count(findings: &[Finding], severity: Severity, only_new: bool) -> usize {
+    findings
+        .iter()
+        .filter(|f| f.severity == severity && (!only_new || f.status == "new"))
+        .count()
+}
+
+fn build(
+    args: &DoctorArgs,
+    scope: &Scope<'_>,
+    head: Evaluated,
+    compared: Option<(BaseReport, Vec<Finding>)>,
+    notes: Vec<String>,
+) -> Report {
+    let doctor = &scope.config.doctor;
+    let effective = scope.effective;
+    let has_base = compared.is_some();
+    let gated: Vec<Finding> = head
+        .all
+        .iter()
+        .filter(|f| !has_base || f.status == "new")
+        .cloned()
+        .collect();
+    let fail_on = args
+        .fail_on
+        .or(doctor.fail_on)
+        .unwrap_or_else(default_fail_on);
+    let gate = gate(
+        &gated,
+        fail_on,
+        args.min_score.or(doctor.min_score),
+        head.scored.score,
+        has_base,
+    );
+    let shown: BTreeSet<Category> = args.category.iter().copied().collect();
+    let visible: Vec<Finding> = head
+        .all
+        .iter()
+        .filter(|f| shown.is_empty() || shown.contains(&f.category))
+        .cloned()
+        .collect();
+    let partial = head
+        .engines
+        .iter()
+        .any(|engine| engine.status == engines::Status::Unavailable);
+    let (base, fixed) = compared.map_or((None, Vec::new()), |(base, fixed)| (Some(base), fixed));
+    let mut unsupported = effective.unsupported.clone();
+    unsupported.extend(notes);
+    Report {
+        schema_version: 1,
+        score_version: effective.score.version,
+        preset_version: effective
+            .applied
+            .iter()
+            .map(|p| format!("{}@{}", p.name, p.version))
+            .collect::<Vec<_>>()
+            .join(" "),
+        root: scope.root.to_string_lossy().into_owned(),
+        name: project_name(scope.root),
+        scope: "full",
+        base,
+        packs: effective.applied.iter().map(PackRef::from).collect(),
+        engines: head.engines,
+        score: head.scored.score,
+        label: head.scored.label,
+        partial,
+        summary: Summary {
+            errors: severity_count(&head.all, Severity::Error, false),
+            warnings: severity_count(&head.all, Severity::Warn, false),
+            new_errors: severity_count(&head.all, Severity::Error, true),
+            new_warnings: severity_count(&head.all, Severity::Warn, true),
+            fixed: fixed.len(),
+            files: head.files,
+            rules_off: effective.turned_off.clone(),
+            unsupported,
+            gate,
+        },
+        projects: vec![report::scored_project(".", head.scored, head.size)],
+        findings: visible,
+        fixed,
+    }
 }
 
 pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
@@ -384,65 +564,32 @@ pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
     let root = loaded.root.canonicalize().unwrap_or(loaded.root);
     let project_config = loaded.config;
     let paths = resolve_paths(&cwd, &root, &args.paths)?;
-    let doctor = &project_config.doctor;
-    let packs = update::run_packs(&root, &specs(&args.packs, doctor), args.locked)?;
-    let Evaluated {
-        effective,
-        collected_engines,
-        all,
-        files,
-        size,
-        scored,
-    } = evaluate(&root, &paths, &packs, &project_config)?;
-    let fail_on = args
-        .fail_on
-        .or(doctor.fail_on)
-        .unwrap_or_else(default_fail_on);
-    let gate = gate(
-        &all,
-        fail_on,
-        args.min_score.or(doctor.min_score),
-        scored.score,
-    );
-    let shown: BTreeSet<Category> = args.category.iter().copied().collect();
-    let visible: Vec<Finding> = all
-        .iter()
-        .filter(|f| shown.is_empty() || shown.contains(&f.category))
-        .cloned()
-        .collect();
-    let partial = collected_engines
-        .iter()
-        .any(|engine| engine.status == engines::Status::Unavailable);
-    let report = Report {
-        schema_version: 1,
-        score_version: effective.score.version,
-        preset_version: effective
-            .applied
-            .iter()
-            .map(|p| format!("{}@{}", p.name, p.version))
-            .collect::<Vec<_>>()
-            .join(" "),
-        root: root.to_string_lossy().into_owned(),
-        name: project_name(&root),
-        scope: "full",
-        base: None,
-        packs: effective.applied.iter().map(PackRef::from).collect(),
-        engines: collected_engines,
-        score: scored.score,
-        label: scored.label,
-        partial,
-        projects: vec![report::scored_project(".", scored, size)],
-        summary: Summary {
-            errors: all.iter().filter(|f| f.severity == Severity::Error).count(),
-            warnings: all.iter().filter(|f| f.severity == Severity::Warn).count(),
-            files,
-            rules_off: effective.turned_off.clone(),
-            unsupported: effective.unsupported.clone(),
-            gate,
-        },
-        findings: visible,
-        fixed: Vec::new(),
+    let packs = update::run_packs(
+        &root,
+        &specs(&args.packs, &project_config.doctor),
+        args.locked,
+    )?;
+    let effective = effective(&root, &packs, &project_config);
+    let scope = Scope {
+        root: &root,
+        paths: &paths,
+        effective: &effective,
+        config: &project_config,
     };
+    let mut head = evaluate(&root, &paths, &effective, &project_config)?;
+    let mut notes = Vec::new();
+    let compared = match base_commit(args, &root, &mut notes)? {
+        Some(commit) => match against_base(&scope, &commit, &mut head) {
+            Ok(compared) => Some(compared),
+            Err(error) if args.base.is_none() => {
+                notes.push(format!("cannot compare with {}: {error:#}", commit.name));
+                None
+            }
+            Err(error) => return Err(error),
+        },
+        None => None,
+    };
+    let report = build(args, &scope, head, compared, notes);
     if let Some(path) = &args.json_out {
         let mut buffer = Vec::new();
         report::json(&mut buffer, &report)?;
@@ -456,7 +603,18 @@ pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
             DoctorFormat::Pretty
         }
     });
-    write(format, &report, &root, args.verbose, started.elapsed())?;
+    let posting = args.post == Some(PostTarget::Github);
+    write(
+        format,
+        &report,
+        &root,
+        args.verbose,
+        started.elapsed(),
+        !posting,
+    )?;
+    if posting {
+        post::github(&report, &root);
+    }
     exit(&report)
 }
 

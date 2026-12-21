@@ -205,6 +205,22 @@ const summary = `### rasp pipeline \`ci\` failed
 | \`fmt\` | **failed** | 93ms | 0 |
 | \`lint\` | **failed** | 150ms | 1 |`;
 
+const doctorStep = `permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+steps:
+  - uses: actions/checkout@v5
+    with:
+      fetch-depth: 2
+  - uses: pulkitxm/rasp@${tag}
+    with:
+      version: ${tag}
+      run: false
+      doctor: true
+      doctor-args: --min-score 80`;
+
 const checksPermissions = `permissions:
   contents: read
   checks: write`;
@@ -362,7 +378,8 @@ const annotations = `::group::check failed
 
   <h2 id="the-rasp-action">The rasp action</h2>
   <p>
-    <code>pulkitxm/rasp</code> is a composite action with three steps:
+    <code>pulkitxm/rasp</code> is a composite action with three steps, and a
+    fourth with <code>doctor: true</code>:
   </p>
   <ol>
     <li>
@@ -382,6 +399,12 @@ const annotations = `::group::check failed
       Run: <code>rasp run &lt;pipeline&gt; &lt;args&gt;</code> in{" "}
       <code>working-directory</code>. The step fails when the run exits
       non-zero.
+    </li>
+    <li>
+      Doctor: <code>rasp doctor --post github &lt;doctor-args&gt;</code>, which
+      on a pull request compares with the base and posts a check run and one
+      comment it edits on every push. See{" "}
+      <a href="#doctor">Doctor on pull requests</a>.
     </li>
   </ol>
   <table>
@@ -472,11 +495,73 @@ const annotations = `::group::check failed
         </td>
         <td>Repository to download releases from, for a fork or mirror.</td>
       </tr>
+      <tr>
+        <td>
+          <code>doctor</code>
+        </td>
+        <td>
+          <code>false</code>
+        </td>
+        <td>
+          Run <code>rasp doctor --post github</code> after the pipeline.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>doctor-args</code>
+        </td>
+        <td>empty</td>
+        <td>
+          Extra <code>rasp doctor</code> arguments, split on spaces, such as{" "}
+          <code>--min-score 80</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>github-token</code>
+        </td>
+        <td>
+          <code>github.token</code>
+        </td>
+        <td>
+          Token doctor posts with. It needs <code>pull-requests: write</code>{" "}
+          and <code>checks: write</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>app-client-id</code>, <code>app-private-key</code>
+        </td>
+        <td>empty</td>
+        <td>
+          Post as this GitHub App instead. When its token cannot be created,
+          doctor uses <code>github-token</code>.
+        </td>
+      </tr>
     </tbody>
   </table>
   <p>
     The action has two outputs: <code>version</code>, the installed rasp
     version, and <code>path</code>, the full path to the binary.
+  </p>
+
+  <h3 id="doctor">Doctor on pull requests</h3>
+  <p>
+    With <code>doctor: true</code> the action runs{" "}
+    <code>rasp doctor --post github</code>. On a pull request it scores the head
+    and the base commit with the same packs, then posts one comment that it
+    edits on every push, with the score change and only the findings the pull
+    request adds, plus a check run named <code>rasp doctor</code> and the job
+    summary. With a base, <code>--fail-on</code> counts only new findings and{" "}
+    <code>--min-score</code> checks the pull request's score. Check out two
+    commits so the base is there, and give the job the permissions:
+  </p>
+  <pre data-title=".github/workflows/rasp.yml"><code>{doctorStep}</code></pre>
+  <p>
+    A pull request from a fork gets a read-only token, so doctor writes the job
+    summary and log annotations instead. The{" "}
+    <a href="/docs/doctor/#on-pull-requests">doctor guide</a> shows the comment
+    and how findings are matched.
   </p>
 
   <h2>The reusable workflow</h2>

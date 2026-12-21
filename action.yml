@@ -38,6 +38,26 @@ inputs:
     description: Repository to download releases from
     required: false
     default: pulkitxm/rasp
+  doctor:
+    description: Run `rasp doctor --post github` after the pipeline; on a pull request it compares with the base and posts a check run and one comment it edits on every push
+    required: false
+    default: "false"
+  doctor-args:
+    description: Extra arguments for `rasp doctor`, such as --min-score 80
+    required: false
+    default: ""
+  github-token:
+    description: Token rasp doctor posts with; it needs pull-requests write and checks write
+    required: false
+    default: ${{ github.token }}
+  app-client-id:
+    description: Client id of a GitHub App to post as instead of github-token
+    required: false
+    default: ""
+  app-private-key:
+    description: Private key of that GitHub App
+    required: false
+    default: ""
 
 outputs:
   version:
@@ -152,3 +172,26 @@ runs:
         set -euo pipefail
         read -r -a extra <<< "$RASP_ARGS"
         rasp run "$RASP_PIPELINE" ${extra[@]+"${extra[@]}"}
+
+    - name: Create a GitHub App token for rasp doctor
+      id: app-token
+      if: ${{ !cancelled() && inputs.doctor == 'true' && inputs.app-client-id != '' && inputs.app-private-key != '' }}
+      continue-on-error: true
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        permission-checks: write
+        permission-pull-requests: write
+
+    - name: rasp doctor
+      if: ${{ !cancelled() && inputs.doctor == 'true' }}
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        RASP_GITHUB_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token }}
+        RASP_DOCTOR_ARGS: ${{ inputs.doctor-args }}
+      run: |
+        set -euo pipefail
+        read -r -a extra <<< "$RASP_DOCTOR_ARGS"
+        rasp doctor --post github ${extra[@]+"${extra[@]}"}

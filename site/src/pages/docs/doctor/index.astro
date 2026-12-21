@@ -73,6 +73,10 @@ const runField =
   "$ rasp doctor --pack ./packs/run.json\nrasp: ./packs/run.json is not a valid doctor pack: Additional properties are not allowed ('run' was unexpected) at ";
 const urlPack =
   "$ rasp doctor --pack https://packs.example.com/acme.json\nrasp: pack https://packs.example.com/acme.json: packs from a URL need rasp doctor update, which is not available yet";
+const basePretty =
+  "$ rasp doctor --base main\nrasp doctor  shop  80/100 Good\n+6 against main @ a1226be: 1 new error, 1 finding fixed\n\n  Security           100  ■■■■■■■■■■  clean\n  Correctness        100  ■■■■■■■■■■  clean\n  State and effects  100  ■■■■■■■■■■  clean\n  Accessibility      100  ■■■■■■■■■■  clean\n  Performance         80  ■■■■■■■■··  2 errors, 1 warning\n  Architecture       100  ■■■■■■■■■■  clean\n  Maintainability    100  ■■■■■■■■■■  clean\n  Dead code          100  ■■■■■■■■■■  clean\n\nPerformance\n  app/page.tsx\n       4:8   warn   Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images.  nextjs/no-img-element\n       7:15  error  Usage of Array index in keys is not allowed: Use a unique data-dependent key to avoid unnecessary rerenders  react/no-array-index-key\n  app/sale/page.tsx\n       5:13  error  Usage of Array index in keys is not allowed: Use a unique data-dependent key to avoid unnecessary rerenders  react/no-array-index-key  new\n\npacks rasp/strict 1.1.0 (built-in), rasp/react 1.0.0 (built-in), rasp/next 1.0.0 (built-in)\nengines rasp, oxlint, ruff skipped (no Python files)\n2 errors, 1 warning in 5 files\ngate failed: 1 new error\nScored 5 files in 575ms";
+const baseMarkdown =
+  "$ rasp doctor --base main --format markdown\n<!-- rasp-doctor -->\n## rasp doctor: 80/100 Good (+6 against main @ a1226be)\n\n| Category | main | This PR | Change | New findings |\n| --- | ---: | ---: | ---: | ---: |\n| Security | 100 | 100 |  | 0 |\n| Correctness | 86 | 100 | +14 | 0 |\n| State and effects | 100 | 100 |  | 0 |\n| Accessibility | 100 | 100 |  | 0 |\n| Performance | 86 | 80 | -6 | 1 |\n| Architecture | 100 | 100 |  | 0 |\n| Maintainability | 100 | 100 |  | 0 |\n| Dead code | 100 | 100 |  | 0 |\n\n### New errors\n\n- `app/sale/page.tsx:5` **error** `react/no-array-index-key`: Usage of Array index in keys is not allowed: Use a unique data-dependent key to avoid unnecessary rerenders\n\n1 finding fixed by this PR.\n\nGate failed: 1 new error. With a base, the gate counts only new findings, and --min-score checks this PR's score.";
 const noMatch =
   "$ rasp doctor --pack rasp/strict@^2\nrasp: pack rasp/strict@^2: no built-in pack matches";
 ---
@@ -643,6 +647,39 @@ const noMatch =
       Until then, official packs change only when you upgrade rasp.
     </p>
   </div>
+
+  <h2 id="on-pull-requests">10. On pull requests</h2>
+  <p>
+    A score on its own says how healthy a project is. On a pull request the
+    question is different: did this change make it better or worse? Pass{" "}
+    <code>--base</code> and doctor also scores that commit, with the same packs
+    and settings, and compares the two. Here a branch of the Next.js shop
+    removes the <code>debugger</code> from <code>lib/cart.ts</code> and adds a
+    sale page that uses an array index as a key:
+  </p>
+  <pre><code>{basePretty}</code></pre>
+  <p>
+    A finding is new when the base has none with the same fingerprint, so a
+    finding whose line only moved is not new, and a file the branch renames
+    keeps its findings. Findings the base had and the branch does not are
+    counted as fixed. The score went up by 6 because the correctness error is
+    gone, even though the branch added a performance error.
+  </p>
+  <p>
+    With a base, the gate changes: <code>--fail-on</code> counts only new
+    findings, so a pull request is not blocked by debt it did not add, and{" "}
+    <code>--min-score</code> still checks the branch's own score. The markdown
+    format becomes the pull request comment:
+  </p>
+  <pre><code>{baseMarkdown}</code></pre>
+  <p>
+    In GitHub Actions, <code>rasp doctor --post github</code> finds the base
+    itself, posts that comment once and edits it on every push, creates a check
+    run named <code>rasp doctor</code> that fails with the gate, and writes the
+    job summary. A pull request from a fork, or a job without a token that may
+    write, gets the job summary and log annotations instead. The{" "}
+    <a href="/docs/ci/#doctor">CI guide</a> has the workflow.
+  </p>
 
   <h2 id="related">Related</h2>
   <ul>

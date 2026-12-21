@@ -39,7 +39,46 @@ impl Repo {
             workspace: var("GITHUB_WORKSPACE").map(PathBuf::from),
         })
     }
+
+    pub(crate) fn head_sha(&self) -> &str {
+        &self.head_sha
+    }
+
+    pub(crate) fn workspace(&self) -> Option<&Path> {
+        self.workspace.as_deref()
+    }
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PullRequest {
+    pub(crate) number: u64,
+    pub(crate) fork: bool,
+}
+
+impl PullRequest {
+    pub(crate) fn from_env() -> Option<Self> {
+        let path = std::env::var_os("GITHUB_EVENT_PATH")?;
+        let event: Value = serde_json::from_slice(&std::fs::read(path).ok()?).ok()?;
+        let pull = event.get("pull_request")?;
+        let name = |pointer: &str| pull.pointer(pointer).and_then(Value::as_str);
+        let head = name("/head/repo/full_name");
+        Some(Self {
+            number: pull.get("number")?.as_u64()?,
+            fork: head.is_none() || head != name("/base/repo/full_name"),
+        })
+    }
+}
+
+#[derive(Debug)]
+pub(crate) struct HttpStatus(pub(crate) u16);
+
+impl std::fmt::Display for HttpStatus {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(formatter, "HTTP {}", self.0)
+    }
+}
+
+impl std::error::Error for HttpStatus {}
 
 fn event_head_sha() -> Option<String> {
     let path = std::env::var_os("GITHUB_EVENT_PATH")?;
@@ -62,7 +101,7 @@ pub(crate) struct Annotation {
 }
 
 impl Annotation {
-    fn new(path: String, diagnostic: &Diagnostic) -> Option<Self> {
+    pub(crate) fn new(path: String, diagnostic: &Diagnostic) -> Option<Self> {
         let level = match diagnostic.severity {
             Severity::Error => "failure",
             Severity::Warn => "warning",
@@ -136,6 +175,7 @@ pub(crate) struct Check<'a> {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Method {
+    Get,
     Post,
     Patch,
 }
@@ -152,30 +192,134 @@ fn agent() -> &'static ureq::Agent {
     })
 }
 
-fn send(repo: &Repo, method: Method, path: &str, body: &Value) -> Result<Value> {
-    let url = format!("{}{path}", repo.api);
-    let builder = match method {
-        Method::Post => agent().post(&url),
-        Method::Patch => agent().patch(&url),
+fn next_page(link: &str) -> Option<String> {
+    link.split(',').find_map(|part| {
+        let (url, rel) = part.split_once(';')?;
+        rel.contains("rel=\"next\"").then(|| {
+            url.trim()
+                .trim_start_matches('<')
+                .trim_end_matches('>')
+                .to_owned()
+        })
+    })
+}
+
+fn request(
+    repo: &Repo,
+    method: Method,
+    url: &str,
+    body: Option<&Value>,
+) -> Result<(Value, Option<String>)> {
+    let authorized = |builder: ureq::RequestBuilder<ureq::typestate::WithBody>| {
+        builder
+            .header("Authorization", format!("Bearer {}", repo.token))
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("Content-Type", "application/json")
+            .send(body.map_or_else(String::new, Value::to_string))
     };
-    let mut response = builder
-        .header("Authorization", format!("Bearer {}", repo.token))
-        .header("Accept", "application/vnd.github+json")
-        .header("X-GitHub-Api-Version", "2022-11-28")
-        .header("Content-Type", "application/json")
-        .send(body.to_string())
-        .map_err(|error| match error {
-            ureq::Error::StatusCode(code) => anyhow!("HTTP {code}"),
-            other => anyhow!(other),
-        })?;
+    let sent = match method {
+        Method::Get => agent()
+            .get(url)
+            .header("Authorization", format!("Bearer {}", repo.token))
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .call(),
+        Method::Post => authorized(agent().post(url)),
+        Method::Patch => authorized(agent().patch(url)),
+    };
+    let mut response = sent.map_err(|error| match error {
+        ureq::Error::StatusCode(code) => anyhow::Error::new(HttpStatus(code)),
+        other => anyhow!(other),
+    })?;
+    let next = response
+        .headers()
+        .get("link")
+        .and_then(|value| value.to_str().ok())
+        .and_then(next_page);
     let text = response
         .body_mut()
         .read_to_string()
         .context("cannot read the GitHub response")?;
-    serde_json::from_str(&text).context("GitHub sent a response that is not JSON")
+    let value = serde_json::from_str(&text).context("GitHub sent a response that is not JSON")?;
+    Ok((value, next))
 }
 
-fn clip(text: &str, limit: usize) -> String {
+fn send(repo: &Repo, method: Method, path: &str, body: &Value) -> Result<Value> {
+    Ok(request(repo, method, &format!("{}{path}", repo.api), Some(body))?.0)
+}
+
+const MAX_PAGES: usize = 10;
+
+fn list(repo: &Repo, path: &str) -> Result<Vec<Value>> {
+    let mut items = Vec::new();
+    let mut url = Some(format!("{}{path}", repo.api));
+    for _ in 0..MAX_PAGES {
+        let Some(current) = url.take() else {
+            break;
+        };
+        let (page, next) = request(repo, Method::Get, &current, None)?;
+        items.extend(page.as_array().into_iter().flatten().cloned());
+        url = next;
+    }
+    Ok(items)
+}
+
+fn refused(error: &anyhow::Error) -> bool {
+    error
+        .downcast_ref::<HttpStatus>()
+        .is_some_and(|status| matches!(status.0, 403 | 404))
+}
+
+pub(crate) fn upsert_comment(repo: &Repo, number: u64, marker: &str, body: &str) -> Result<String> {
+    let comments = list(
+        repo,
+        &format!(
+            "/repos/{}/issues/{number}/comments?per_page=100",
+            repo.repository
+        ),
+    )?;
+    let mine = comments.iter().find(|comment| {
+        comment.pointer("/user/type").and_then(Value::as_str) == Some("Bot")
+            && comment
+                .get("body")
+                .and_then(Value::as_str)
+                .is_some_and(|text| text.starts_with(marker))
+    });
+    let payload = json!({ "body": body });
+    if let Some(id) = mine
+        .and_then(|comment| comment.get("id"))
+        .and_then(Value::as_u64)
+    {
+        match send(
+            repo,
+            Method::Patch,
+            &format!("/repos/{}/issues/comments/{id}", repo.repository),
+            &payload,
+        ) {
+            Ok(updated) => return Ok(html_url(&updated)),
+            Err(error) if refused(&error) => {}
+            Err(error) => return Err(error),
+        }
+    }
+    let created = send(
+        repo,
+        Method::Post,
+        &format!("/repos/{}/issues/{number}/comments", repo.repository),
+        &payload,
+    )?;
+    Ok(html_url(&created))
+}
+
+fn html_url(value: &Value) -> String {
+    value
+        .get("html_url")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_owned()
+}
+
+pub(crate) fn clip(text: &str, limit: usize) -> String {
     let mut clipped = text.to_owned();
     if let Some((cut, _)) = clipped.char_indices().nth(limit) {
         clipped.truncate(cut);

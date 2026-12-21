@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::io::Write;
 
 use anyhow::Result;
@@ -71,6 +72,9 @@ pub(crate) struct ProjectScore {
 pub(crate) struct Summary {
     pub(crate) errors: usize,
     pub(crate) warnings: usize,
+    pub(crate) new_errors: usize,
+    pub(crate) new_warnings: usize,
+    pub(crate) fixed: usize,
     pub(crate) files: usize,
     pub(crate) rules_off: Vec<String>,
     pub(crate) unsupported: Vec<String>,
@@ -104,6 +108,20 @@ impl From<&Applied> for PackRef {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub(crate) struct BaseReport {
+    #[serde(rename = "ref")]
+    pub(crate) name: String,
+    pub(crate) sha: String,
+    pub(crate) score: u8,
+    pub(crate) label: &'static str,
+    pub(crate) delta: Option<i16>,
+    pub(crate) categories: BTreeMap<Category, u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) note: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct Report {
     pub(crate) schema_version: u32,
     pub(crate) score_version: u32,
@@ -111,7 +129,7 @@ pub(crate) struct Report {
     pub(crate) root: String,
     pub(crate) name: String,
     pub(crate) scope: &'static str,
-    pub(crate) base: Option<String>,
+    pub(crate) base: Option<BaseReport>,
     pub(crate) packs: Vec<PackRef>,
     pub(crate) engines: Vec<EngineRun>,
     pub(crate) projects: Vec<ProjectScore>,
@@ -165,7 +183,7 @@ pub(crate) fn json(out: &mut dyn Write, report: &Report) -> Result<()> {
     Ok(())
 }
 
-const fn severity_word(severity: Severity) -> &'static str {
+pub(crate) const fn severity_word(severity: Severity) -> &'static str {
     match severity {
         Severity::Error => "error",
         Severity::Warn => "warning",
@@ -252,7 +270,7 @@ pub(crate) fn sarif(out: &mut dyn Write, report: &Report) -> Result<()> {
     Ok(())
 }
 
-fn counts(errors: usize, warnings: usize) -> String {
+pub(crate) fn counts(errors: usize, warnings: usize) -> String {
     match (errors, warnings) {
         (0, 0) => "clean".to_owned(),
         (e, 0) => crate::style::plural(e, "error"),
@@ -265,7 +283,7 @@ fn counts(errors: usize, warnings: usize) -> String {
     }
 }
 
-fn grouped(findings: &[Finding]) -> BTreeMap<Category, BTreeMap<&str, Vec<&Finding>>> {
+pub(crate) fn grouped(findings: &[Finding]) -> BTreeMap<Category, BTreeMap<&str, Vec<&Finding>>> {
     let mut groups: BTreeMap<Category, BTreeMap<&str, Vec<&Finding>>> = BTreeMap::new();
     for finding in findings {
         groups
@@ -278,7 +296,7 @@ fn grouped(findings: &[Finding]) -> BTreeMap<Category, BTreeMap<&str, Vec<&Findi
     groups
 }
 
-fn capitalized(text: &str) -> String {
+pub(crate) fn capitalized(text: &str) -> String {
     let mut chars = text.chars();
     chars.next().map_or_else(String::new, |first| {
         first.to_uppercase().chain(chars).collect()
@@ -286,6 +304,12 @@ fn capitalized(text: &str) -> String {
 }
 
 pub(crate) fn markdown(out: &mut dyn Write, report: &Report) -> Result<()> {
+    if let Some(base) = &report.base {
+        out.write_all(
+            super::comment::render(report, base, &super::comment::Links::default()).as_bytes(),
+        )?;
+        return Ok(());
+    }
     writeln!(out, "{MARKER}")?;
     writeln!(out, "## rasp doctor: {}/100 {}", report.score, report.label)?;
     writeln!(out)?;
@@ -388,6 +412,9 @@ pub(crate) fn pretty(out: &mut dyn Write, report: &Report, verbose: bool) -> Res
         report.name(),
         style.bold(&painted_score(style, report.score, report.label))
     )?;
+    if let Some(base) = &report.base {
+        writeln!(out, "{}", style.dim(&compared(report, base)))?;
+    }
     if let Some(note) = report.partial_note() {
         writeln!(out, "{}", style.yellow(&note))?;
     }
@@ -440,9 +467,14 @@ pub(crate) fn pretty(out: &mut dyn Write, report: &Report, verbose: bool) -> Res
                     Severity::Error => style.red("error"),
                     _ => style.yellow("warn "),
                 };
+                let new = if report.base.is_some() && finding.status == "new" {
+                    format!("  {}", style.bold("new"))
+                } else {
+                    String::new()
+                };
                 writeln!(
                     out,
-                    "    {:>4}:{:<3} {severity}  {}  {}",
+                    "    {:>4}:{:<3} {severity}  {}  {}{new}",
                     finding.line,
                     finding.column,
                     finding.message.lines().next().unwrap_or_default(),
@@ -460,6 +492,26 @@ pub(crate) fn pretty(out: &mut dyn Write, report: &Report, verbose: bool) -> Res
     }
     writeln!(out)?;
     footer(out, report, style)
+}
+
+fn compared(report: &Report, base: &BaseReport) -> String {
+    let summary = &report.summary;
+    let mut text = format!("{}: ", super::comment::delta(base));
+    text.push_str(&super::comment::new_counts(
+        summary.new_errors,
+        summary.new_warnings,
+    ));
+    if summary.fixed > 0 {
+        _ = write!(
+            text,
+            ", {} fixed",
+            crate::style::plural(summary.fixed, "finding")
+        );
+    }
+    if let Some(note) = &base.note {
+        _ = write!(text, "; {note}");
+    }
+    text
 }
 
 fn footer(out: &mut dyn Write, report: &Report, style: Style) -> Result<()> {
@@ -535,6 +587,9 @@ mod tests {
             summary: Summary {
                 errors: 0,
                 warnings: 0,
+                new_errors: 0,
+                new_warnings: 0,
+                fixed: 0,
                 files: 1,
                 rules_off: Vec::new(),
                 unsupported: Vec::new(),

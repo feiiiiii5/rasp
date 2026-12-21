@@ -131,11 +131,14 @@ fn rule_changes(
 
 fn score(project: &Project, packs: &[Loaded]) -> Result<u8> {
     let paths = [project.root.clone()];
-    Ok(
-        super::evaluate(&project.root, &paths, packs, &project.config)?
-            .scored
-            .score,
-    )
+    Ok(super::evaluate(
+        &project.root,
+        &paths,
+        &super::effective(&project.root, packs, &project.config),
+        &project.config,
+    )?
+    .scored
+    .score)
 }
 
 pub(crate) fn update(args: &UpdateArgs) -> Result<ExitCode> {
