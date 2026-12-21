@@ -204,11 +204,30 @@ jobs:
           - shard: chromium
             engines: --engine chromium
             title: Audit the layout of every page in Chromium at 1440 and 390 wide, dark and light
-          - shard: webkit, firefox
-            key: webkit-firefox
-            engines: --engine webkit --engine firefox
+          - shard: webkit 1/2
+            key: webkit-1
+            engines: --engine webkit --shard 1/2
+            browsers: webkit
+            title: Audit the layout of the first half of the pages in WebKit at 390 light and 1440 dark
+          - shard: webkit 2/2
+            key: webkit-2
+            engines: --engine webkit --shard 2/2
+            browsers: webkit
+            title: Audit the layout of the second half of the pages in WebKit at 390 light and 1440 dark
+          - shard: firefox 1/2
+            key: firefox-1
+            engines: --engine firefox --shard 1/2
+            browsers: firefox
+            title: Audit the layout of the first half of the pages in Firefox at 390 light and 1440 dark
+          - shard: firefox 2/2
+            key: firefox-2
+            engines: --engine firefox --shard 2/2
+            browsers: firefox
+            title: Audit the layout of the second half of the pages in Firefox at 390 light and 1440 dark
+          - shard: tooling tests
+            key: tooling
             browsers: webkit firefox
-            title: Audit the layout of every page in WebKit and Firefox at 390 light and 1440 dark
+            tests: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -227,20 +246,26 @@ jobs:
         with:
           name: site
           path: site/dist
+      - if: matrix.browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('site/package-lock.json') }}-${{ matrix.browsers }}
       - name: Install the pinned ${{ matrix.browsers }}
         if: matrix.browsers
         working-directory: site
         run: npx playwright-core install --with-deps ${{ matrix.browsers }}
-      - if: matrix.browsers
+      - if: matrix.tests
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: site-generated
           path: site/src/generated
       - name: Test the site tooling
-        if: matrix.browsers
+        if: matrix.tests
         working-directory: site
         run: npm test
       - name: ${{ matrix.title }}
+        if: matrix.engines
         working-directory: site
         run: npm run audit -- ${{ matrix.engines }} --screenshots reports/layout
       - if: always()

@@ -36,7 +36,7 @@ const structuredData = JSON.stringify({
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-scripts="loading">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -232,6 +232,8 @@ const structuredData = JSON.stringify({
           button.textContent = "Copy";
         }, 1400);
       });
+
+      document.documentElement.dataset.scripts = "ready";
     </script>
   </body>
 </html>

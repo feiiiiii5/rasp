@@ -13,13 +13,17 @@ const widgets = `<style>body{background:#fff;color:#111}[data-theme=dark] body{b
 <dialog data-search aria-label="Search"><input aria-label="Query" data-query><div data-results></div></dialog>
 <div data-install><div role="group" aria-label="Install method"><button type="button" data-tab="a" aria-pressed="true">a</button><button type="button" data-tab="b" aria-pressed="false">b</button><button type="button" data-tab="c" aria-pressed="false">c</button><select data-pick="d" aria-label="d install method"><option value="d1">d1</option><option value="d2">d2</option></select></div><code data-install-command>install a</code></div>`;
 
-const widgetScript = (pickOnFocus) => `<script>
+const widgetScript = (
+  pickOnFocus,
+  { lateBy = 0, results = true } = {},
+) => `<script>
 const html = document.documentElement;
+${lateBy ? 'html.dataset.scripts = "loading";\nsetTimeout(() => {' : "{"}
 html.dataset.theme = "light";
 document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => { html.dataset.theme = html.dataset.theme === "light" ? "dark" : "light"; });
 const dialog = document.querySelector("dialog[data-search]");
 document.querySelector("[data-search-open]")?.addEventListener("click", () => { dialog.showModal(); dialog.querySelector("input").focus(); });
-dialog?.querySelector("[data-query]")?.addEventListener("input", () => { dialog.querySelector("[data-results]").innerHTML = '<a href="/clean/">result</a>'; });
+${results ? `dialog?.querySelector("[data-query]")?.addEventListener("input", () => { dialog.querySelector("[data-results]").innerHTML = '<a href="/clean/">result</a>'; });` : ""}
 document.addEventListener("keydown", (event) => {
   const menu = event.key === "Escape" && event.target.closest?.("details[open]:has(> nav)");
   if (menu) { menu.open = false; menu.querySelector("summary").focus(); }
@@ -31,6 +35,7 @@ for (const select of document.querySelectorAll("select[data-pick]")) {
   select.addEventListener(${pickOnFocus ? '"focus"' : '"keydown"'}, () => choose(select.value));
   select.addEventListener("change", () => choose(select.value));
 }
+${lateBy ? `html.dataset.scripts = "ready";\n}, ${lateBy});` : "}"}
 </script>`;
 
 const fixtures = {
@@ -124,6 +129,14 @@ ${widgets}${widgetScript(false)}`,
     kinds: ["keyboard search"],
     body: '<button type="button" data-search-open onclick="this.nextElementSibling.showModal()">Search</button><dialog data-search aria-label="Search"><input aria-label="Query"></dialog>',
   },
+  late: {
+    kinds: [],
+    body: `${widgets}${widgetScript(false, { lateBy: 1500 })}`,
+  },
+  noresults: {
+    kinds: ["keyboard search"],
+    body: `${widgets}${widgetScript(false, { results: false })}`,
+  },
   install: {
     kinds: ["keyboard install"],
     body: `${widgets}${widgetScript(true)}`,
@@ -161,6 +174,20 @@ afterAll(() => {
 });
 
 describe("audit", () => {
+  test("shards split the pages without overlap and cover them all", async () => {
+    const shards = await Promise.all(
+      [1, 2, 3].map((index) =>
+        audit({ dist, only: [], shard: { index, count: 3 } }),
+      ),
+    );
+    const routes = shards.flatMap((shard) => shard.routes);
+    expect(new Set(routes).size).toBe(routes.length);
+    expect(routes.toSorted()).toEqual(result.routes.toSorted());
+    expect(shards.map((shard) => shard.total)).toEqual(
+      Array(3).fill(result.routes.length),
+    );
+  });
+
   test("visits every page", () => {
     expect(result.routes.toSorted()).toEqual(
       Object.keys(fixtures)
@@ -171,6 +198,20 @@ describe("audit", () => {
 
   test("passes the clean page", () => {
     expect(result.faults.filter((fault) => fault.route === "/clean/")).toEqual(
+      [],
+    );
+  });
+
+  test("a search with no results leaves the later keyboard checks working", () => {
+    const kinds = result.faults
+      .filter((fault) => fault.route === "/noresults/")
+      .map((fault) => fault.kind);
+    expect(kinds.length).toBeGreaterThan(0);
+    expect(new Set(kinds)).toEqual(new Set(["keyboard search"]));
+  });
+
+  test("waits for page scripts that mark the page ready late", () => {
+    expect(result.faults.filter((fault) => fault.route === "/late/")).toEqual(
       [],
     );
   });

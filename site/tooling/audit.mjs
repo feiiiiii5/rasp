@@ -39,6 +39,8 @@ const axeSource = readFileSync(
   "utf8",
 );
 const tabLimit = 800;
+const loadingLimit = 60000;
+const quietAfterLoading = 3000;
 const shotLimit = 32000;
 
 function htmlFiles(root) {
@@ -639,6 +641,56 @@ async function tabTo(page, selector) {
   return false;
 }
 
+const networkOf = new WeakMap();
+
+function trackNetwork(page) {
+  const network = { inflight: 0, last: Date.now() };
+  const start = () => {
+    network.inflight += 1;
+    network.last = Date.now();
+  };
+  const end = () => {
+    network.inflight -= 1;
+    network.last = Date.now();
+  };
+  page.on("request", start);
+  page.on("requestfinished", end);
+  page.on("requestfailed", end);
+  networkOf.set(page, network);
+}
+
+async function waitWhileLoading(page, check) {
+  const network = networkOf.get(page);
+  const start = Date.now();
+  while (Date.now() - start < loadingLimit) {
+    if (await page.evaluate(check)) return true;
+    const quiet =
+      network.inflight === 0 &&
+      Date.now() - Math.max(network.last, start) >= quietAfterLoading;
+    if (quiet) return false;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return false;
+}
+
+async function scriptsReady(page) {
+  try {
+    await page.waitForFunction(
+      () => document.documentElement.dataset.scripts !== "loading",
+      undefined,
+      { timeout: loadingLimit },
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function closeOpenDialogs() {
+  for (const dialog of document.querySelectorAll("dialog[open]"))
+    dialog.close();
+}
+
 async function waitFor(page, check, argument) {
   try {
     await page.waitForFunction(check, argument, { timeout: 3000 });
@@ -682,7 +734,7 @@ async function searchFaults(page) {
   if (!(await waitFor(page, searchInputFocused)))
     return fault("Enter does not open the search with focus in its input");
   await page.keyboard.type("rasp");
-  const results = await waitFor(page, () =>
+  const results = await waitWhileLoading(page, () =>
     document.querySelector("dialog[data-search]")?.querySelector("a[href]"),
   );
   if (!results) return fault("typing a query shows no results");
@@ -902,8 +954,16 @@ async function auditView({
         `${request.failure()?.errorText ?? "failed"} ${request.url().replace(origin, "")}`,
       ),
     );
+    trackNetwork(page);
     await page.goto(`${origin}${route}`, { waitUntil: "load" });
     await settle(page);
+    const ready = await scriptsReady(page);
+    if (!ready)
+      record(route, {
+        kind: "page scripts",
+        selector: "html[data-scripts]",
+        text: "the page scripts never marked the page ready",
+      });
     const result = await page.evaluate(inspect, {
       codeLimit: view.width >= longTokenWidth ? Infinity : longTokenLength,
       overlapMargin,
@@ -935,14 +995,12 @@ async function auditView({
           : {}),
       });
     }
-    for (const check of [
-      tabFaults,
-      menuFaults,
-      searchFaults,
-      themeFaults,
-      installFaults,
-    ])
+    for (const check of ready
+      ? [tabFaults, menuFaults, searchFaults, themeFaults, installFaults]
+      : []) {
+      await page.evaluate(closeOpenDialogs);
       for (const fault of await check(page)) record(route, fault);
+    }
     await page.close();
   }
   await context.close();
@@ -953,9 +1011,13 @@ export async function audit({
   screenshots,
   executablePath,
   only = engines.map((engine) => engine.name),
+  shard = { index: 1, count: 1 },
 }) {
   const root = resolve(dist);
-  const files = htmlFiles(root).sort();
+  const all = htmlFiles(root).sort();
+  const files = all.filter(
+    (_, position) => position % shard.count === shard.index - 1,
+  );
   const routes = files.map((file) => routeOf(root, file));
   const faults = [];
   const record = (route, view, fault, engine) =>
@@ -1058,6 +1120,7 @@ export async function audit({
   }
   return {
     routes,
+    total: all.length,
     faults: [...unique.values()].sort((a, b) => a.line.localeCompare(b.line)),
   };
 }
@@ -1069,20 +1132,25 @@ if (import.meta.main) {
       dist: { type: "string", default: join(site, "dist") },
       screenshots: { type: "string" },
       engine: { type: "string", multiple: true },
+      shard: { type: "string", default: "1/1" },
     },
   });
   const only = values.engine ?? engines.map((engine) => engine.name);
-  const { routes, faults } = await audit({
+  const [index, count] = values.shard.split("/").map(Number);
+  if (!(Number.isInteger(count) && count >= 1 && index >= 1 && index <= count))
+    throw new Error(`--shard takes k/n with 1 <= k <= n, not ${values.shard}`);
+  const { routes, total, faults } = await audit({
     dist: values.dist,
     screenshots: values.screenshots,
     only,
+    shard: { index, count },
   });
   const lines = faults.map((fault) => fault.line);
   const kinds = Object.entries(
     Object.groupBy(faults, (fault) => fault.kind),
   ).map(([kind, list]) => `${list.length} ${kind}`);
   lines.push(
-    `audit: ${routes.length} pages in ${engines
+    `audit: ${routes.length} pages${count > 1 ? ` (shard ${index}/${count} of ${total})` : ""} in ${engines
       .filter(({ name }) => only.includes(name))
       .map(({ name, views: shown }) => `${name} at ${shown.length} views`)
       .join(
