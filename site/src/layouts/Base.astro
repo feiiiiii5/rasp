@@ -171,8 +171,14 @@ const structuredData = JSON.stringify({
           script.onerror = () => reject(new Error("search index missing"));
           document.head.append(script);
         }));
+      let returnFocusTo: HTMLElement | undefined;
       const openSearch = async () => {
         if (!dialog || dialog.open) return;
+        returnFocusTo =
+          document.activeElement instanceof HTMLElement &&
+          document.activeElement !== document.body
+            ? document.activeElement
+            : undefined;
         dialog.showModal();
         try {
           await loadSearch();
@@ -187,6 +193,12 @@ const structuredData = JSON.stringify({
         ?.addEventListener("click", openSearch);
       dialog?.addEventListener("click", (event) => {
         if (event.target === dialog) dialog.close();
+      });
+      dialog?.addEventListener("close", () => {
+        const target = returnFocusTo;
+        returnFocusTo = undefined;
+        if (target?.isConnected && document.activeElement !== target)
+          target.focus({ preventScroll: true });
       });
       document.addEventListener("keydown", (event) => {
         const typing =

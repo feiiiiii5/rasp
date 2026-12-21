@@ -679,31 +679,55 @@ async function searchFaults(page) {
   if (!(await tabTo(page, "[data-search-open]")))
     return fault("not reachable with Tab");
   await page.keyboard.press("Enter");
-  const focused = await waitFor(page, () => {
-    const dialog = document.querySelector("dialog[data-search]");
-    return (
-      dialog?.open &&
-      document.activeElement?.matches("input") &&
-      dialog.contains(document.activeElement)
-    );
-  });
-  if (!focused)
+  if (!(await waitFor(page, searchInputFocused)))
     return fault("Enter does not open the search with focus in its input");
   await page.keyboard.type("rasp");
   const results = await waitFor(page, () =>
     document.querySelector("dialog[data-search]")?.querySelector("a[href]"),
   );
   if (!results) return fault("typing a query shows no results");
+  if (!(await waitFor(page, searchInputFocused)))
+    return fault("showing results moves focus out of the search input");
+  const closing = await page.evaluateHandle(() => ({
+    closed: new Promise((resolve) =>
+      document
+        .querySelector("dialog[data-search]")
+        .addEventListener("close", () => resolve(true), { once: true }),
+    ),
+  }));
   await page.keyboard.press("Escape");
-  const closed = await waitFor(
-    page,
-    () =>
-      !document.querySelector("dialog[data-search]").open &&
-      document.activeElement?.matches("[data-search-open]"),
+  const closed = await page.evaluate(
+    ({ closed }) =>
+      Promise.race([
+        closed,
+        new Promise((resolve) => setTimeout(() => resolve(false), 3000)),
+      ]),
+    closing,
   );
-  if (!closed)
-    return fault("Escape does not close the search and return focus");
+  await closing.dispose();
+  if (!closed) return fault("Escape does not close the search");
+  const focus = await page.evaluate(() => {
+    const active = document.activeElement;
+    return active?.matches("[data-search-open]")
+      ? ""
+      : active && active !== document.body
+        ? active.tagName.toLowerCase()
+        : "the page";
+  });
+  if (focus)
+    return fault(
+      `Escape does not return focus to the search button (focus is on ${focus})`,
+    );
   return [];
+}
+
+function searchInputFocused() {
+  const dialog = document.querySelector("dialog[data-search]");
+  return (
+    dialog?.open &&
+    document.activeElement?.matches("input") &&
+    dialog.contains(document.activeElement)
+  );
 }
 
 async function menuFaults(page) {
