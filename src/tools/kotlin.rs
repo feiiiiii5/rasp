@@ -1,15 +1,15 @@
 use std::collections::BTreeSet;
 use std::io::Write as _;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::sync::OnceLock;
 
 use anyhow::{Context as _, Result, bail};
-use rayon::prelude::*;
 use serde::Deserialize;
 
 use super::Found;
 use super::managed::{Archive, Asset, Tool};
+use super::mirror::Mirror;
 use crate::diagnostic::Severity;
 
 const KTLINT_URL: &str = "https://github.com/pinterest/ktlint/releases/download/2.0.0/ktlint";
@@ -161,103 +161,34 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     Ok(String::from_utf8(output.stdout)?)
 }
 
-const ARGS_BYTES: usize = if cfg!(windows) { 24_000 } else { 1_000_000 };
-
-fn mirrored(path: &Path) -> PathBuf {
-    path.components()
-        .filter(|component| matches!(component, Component::Normal(_)))
-        .collect()
-}
-
-fn common_dir(targets: &[PathBuf]) -> PathBuf {
-    let mut common: Option<Vec<Component<'_>>> = None;
-    for target in targets {
-        let dir: Vec<_> = target
-            .parent()
-            .map_or_default(|dir| dir.components().collect());
-        common = Some(match common {
-            None => dir,
-            Some(prefix) => prefix
-                .into_iter()
-                .zip(dir)
-                .take_while(|(a, b)| a == b)
-                .map(|(a, _)| a)
-                .collect(),
-        });
-    }
-    common.unwrap_or_default().into_iter().collect()
-}
-
-fn batches(paths: &[String]) -> Vec<Vec<String>> {
-    let mut out: Vec<Vec<String>> = Vec::new();
-    let mut bytes = 0;
-    for path in paths {
-        if out
-            .last()
-            .is_none_or(|batch| !batch.is_empty() && bytes + path.len() + 1 > ARGS_BYTES)
-        {
-            out.push(Vec::new());
-            bytes = 0;
-        }
-        bytes += path.len() + 1;
-        if let Some(batch) = out.last_mut() {
-            batch.push(path.clone());
-        }
-    }
-    out
-}
-
 pub(crate) fn format_all(files: &[(&Path, &str)]) -> Result<Vec<Result<String>>> {
-    let mirror = tempfile::tempdir()?;
+    let mirror = Mirror::new(files)?;
     let mut configs = BTreeSet::new();
-    let mut targets = Vec::with_capacity(files.len());
-    for (path, text) in files {
-        let absolute = std::path::absolute(path)?;
-        let target = mirrored(&absolute);
-        let copy = mirror.path().join(&target);
-        if let Some(dir) = copy.parent() {
-            std::fs::create_dir_all(dir)?;
-        }
-        std::fs::write(&copy, text)?;
+    for (path, _) in files {
         configs.extend(
-            absolute
+            std::path::absolute(path)?
                 .ancestors()
                 .skip(1)
                 .map(|dir| dir.join(".editorconfig")),
         );
-        targets.push(target);
     }
     for config in configs.iter().filter(|config| config.is_file()) {
-        let copy = mirror.path().join(mirrored(config));
-        if let Some(dir) = copy.parent() {
-            std::fs::create_dir_all(dir)?;
-        }
-        _ = std::fs::copy(config, copy)?;
+        mirror.copy(config)?;
     }
-    let common = common_dir(&targets);
-    let cwd = mirror.path().join(&common);
-    let relative: Vec<String> = targets
-        .iter()
-        .map(|target| {
-            target
-                .strip_prefix(&common)
-                .unwrap_or(target)
-                .to_string_lossy()
-                .into_owned()
-        })
-        .collect();
-    let reports = batches(&relative)
-        .par_iter()
-        .map(|chunk| format_chunk(&cwd, chunk))
+    let cwd = mirror.cwd();
+    let reports = mirror
+        .batches()
+        .into_iter()
+        .map(|range| format_chunk(&cwd, mirror.relative.get(range).unwrap_or_default()))
         .collect::<Result<Vec<_>>>()?;
-    let roots = [mirror.path().to_path_buf(), mirror.path().canonicalize()?];
+    let roots = [mirror.root().to_path_buf(), mirror.root().canonicalize()?];
     let mut invalid = std::collections::HashMap::new();
     for report in reports.into_iter().flatten() {
         let reported = Path::new(&report.file);
         let target = roots
             .iter()
             .find_map(|root| reported.strip_prefix(root).ok())
-            .map_or_else(|| common.join(reported), Path::to_path_buf);
+            .map_or_else(|| mirror.common.join(reported), Path::to_path_buf);
         if let Some(error) = report
             .errors
             .into_iter()
@@ -268,7 +199,7 @@ pub(crate) fn format_all(files: &[(&Path, &str)]) -> Result<Vec<Result<String>>>
     }
     Ok(files
         .iter()
-        .zip(&targets)
+        .zip(&mirror.targets)
         .map(|((path, _), target)| {
             if let Some(error) = invalid.get(target) {
                 bail!(
@@ -279,7 +210,7 @@ pub(crate) fn format_all(files: &[(&Path, &str)]) -> Result<Vec<Result<String>>>
                     error.message
                 );
             }
-            Ok(std::fs::read_to_string(mirror.path().join(target))?)
+            mirror.read(target)
         })
         .collect())
 }
@@ -372,33 +303,4 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         }
     }
     Ok(found)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn batches_split_by_argument_bytes_and_keep_every_path() {
-        let long = "a".repeat(ARGS_BYTES - 10);
-        let paths = vec![long.clone(), long, "b.kt".to_owned()];
-        let split = batches(&paths);
-        assert_eq!(split.len(), 2);
-        assert_eq!(split.concat(), paths);
-        assert_eq!(batches(&[]), Vec::<Vec<String>>::new());
-    }
-
-    #[test]
-    fn common_dir_is_the_shared_parent() {
-        let targets = [
-            PathBuf::from("home/me/app/src/a/One.kt"),
-            PathBuf::from("home/me/app/src/b/Two.kt"),
-            PathBuf::from("home/me/app/src/Three.kt"),
-        ];
-        assert_eq!(common_dir(&targets), PathBuf::from("home/me/app/src"));
-        assert_eq!(
-            common_dir(&targets[..1]),
-            PathBuf::from("home/me/app/src/a")
-        );
-    }
 }

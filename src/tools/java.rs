@@ -1,11 +1,13 @@
+use std::collections::HashMap;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
-use anyhow::{Context as _, Result, bail};
+use anyhow::{Context as _, Result, anyhow, bail};
 use serde::Deserialize;
 
 use super::managed::{Archive, Asset, Tool};
+use super::mirror::Mirror;
 use super::tool_key::Key;
 use super::{Found, run_tool};
 #[derive(Debug, Clone, Copy, serde::Deserialize, schemars::JsonSchema)]
@@ -262,7 +264,7 @@ fn run_java(args: &[String], stdin: Option<&str>, dir: &Path) -> Result<Output> 
     Ok(output)
 }
 
-fn format_on_jvm(args: &[String], text: &str, dir: &Path) -> Result<Output> {
+fn format_on_jvm(args: &[String], stdin: Option<&str>, dir: &Path) -> Result<Output> {
     let mut command: Vec<String> = JAVAC_EXPORTS
         .iter()
         .map(|package| {
@@ -277,7 +279,7 @@ fn format_on_jvm(args: &[String], text: &str, dir: &Path) -> Result<Output> {
             .into_owned(),
     );
     command.extend(args.iter().cloned());
-    run_java(&command, Some(text), dir)
+    run_java(&command, stdin, dir)
 }
 
 pub(crate) fn is_java(name: &str) -> bool {
@@ -323,19 +325,27 @@ pub(crate) fn format_identity(key: &mut Key, options: &JavaFormat) -> Option<()>
     }
 }
 
+fn run_format(
+    options: &JavaFormat,
+    args: &[String],
+    stdin: Option<&str>,
+    dir: &Path,
+) -> Result<Output> {
+    if format_on_jvm_runtime(options) {
+        format_on_jvm(args, stdin, dir)
+    } else {
+        run_tool(&GOOGLE_JAVA_FORMAT, args, stdin, Some(dir))
+    }
+}
+
 pub(crate) fn format(path: &Path, text: &str, options: &JavaFormat) -> Result<String> {
-    let jvm = format_on_jvm_runtime(options);
+    let dir = path
+        .parent()
+        .filter(|dir| !dir.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
     let mut args = format_flags(options);
     args.push("-".to_owned());
-    let output = if jvm {
-        let dir = path
-            .parent()
-            .filter(|dir| !dir.as_os_str().is_empty())
-            .unwrap_or_else(|| Path::new("."));
-        format_on_jvm(&args, text, dir)?
-    } else {
-        run_tool(&GOOGLE_JAVA_FORMAT, &args, Some(text), path.parent())?
-    };
+    let output = run_format(options, &args, Some(text), dir)?;
     if !output.status.success() {
         bail!(
             "{}",
@@ -345,6 +355,95 @@ pub(crate) fn format(path: &Path, text: &str, options: &JavaFormat) -> Result<St
         );
     }
     Ok(String::from_utf8(output.stdout)?)
+}
+
+pub(crate) fn format_all(
+    files: &[(&Path, &str)],
+    options: &JavaFormat,
+) -> Result<Vec<Result<String>>> {
+    let mirror = Mirror::new(files)?;
+    let chunks = mirror
+        .batches()
+        .into_iter()
+        .map(|range| format_range(options, &mirror, files, range))
+        .collect::<Result<Vec<_>>>()?;
+    Ok(chunks.into_iter().flatten().collect())
+}
+
+fn format_range(
+    options: &JavaFormat,
+    mirror: &Mirror,
+    files: &[(&Path, &str)],
+    range: std::ops::Range<usize>,
+) -> Result<Vec<Result<String>>> {
+    let files = files.get(range.clone()).unwrap_or_default();
+    let paths: Vec<&Path> = files.iter().map(|(path, _)| *path).collect();
+    let relative = mirror.relative.get(range.clone()).unwrap_or_default();
+    let targets = mirror.targets.get(range).unwrap_or_default();
+    let Some(mut errors) = format_chunk(options, &mirror.cwd(), relative, &paths)? else {
+        return Ok(files
+            .iter()
+            .map(|(path, text)| format(path, text, options))
+            .collect());
+    };
+    Ok(targets
+        .iter()
+        .enumerate()
+        .map(|(at, target)| {
+            errors
+                .remove(&at)
+                .map_or_else(|| mirror.read(target), |message| Err(anyhow!("{message}")))
+        })
+        .collect())
+}
+
+fn format_chunk(
+    options: &JavaFormat,
+    cwd: &Path,
+    relative: &[String],
+    paths: &[&Path],
+) -> Result<Option<HashMap<usize, String>>> {
+    let mut args = format_flags(options);
+    args.push("--replace".to_owned());
+    args.extend(relative.iter().cloned());
+    let output = run_format(options, &args, None, cwd)?;
+    if output.status.success() {
+        return Ok(Some(HashMap::new()));
+    }
+    Ok(attribute(
+        &String::from_utf8_lossy(&output.stderr),
+        relative,
+        paths,
+    ))
+}
+
+fn attribute(stderr: &str, relative: &[String], paths: &[&Path]) -> Option<HashMap<usize, String>> {
+    let index: HashMap<&str, usize> = relative
+        .iter()
+        .enumerate()
+        .map(|(at, rel)| (rel.as_str(), at))
+        .collect();
+    let mut errors: HashMap<usize, String> = HashMap::new();
+    let mut current = None;
+    for line in stderr.split_inclusive('\n') {
+        let owner = line
+            .split_once(':')
+            .and_then(|(file, rest)| Some((*index.get(file)?, rest)));
+        let (at, text) = match (owner, current) {
+            (Some((at, rest)), _) => (at, format!("{}:{rest}", paths.get(at)?.display())),
+            (None, Some(at)) => (at, line.to_owned()),
+            (None, None) if line.trim().is_empty() => continue,
+            (None, None) => return None,
+        };
+        current = Some(at);
+        errors.entry(at).or_default().push_str(&text);
+    }
+    (!errors.is_empty()).then(|| {
+        errors
+            .into_iter()
+            .map(|(at, block)| (at, block.trim().to_owned()))
+            .collect()
+    })
 }
 
 #[derive(Deserialize)]
@@ -557,16 +656,53 @@ fn pmd(root: &Path, sources: &[String], ruleset: &str, found: &mut Vec<Found>) -
 
 #[cfg(test)]
 mod tests {
-    use super::{JavaFormat, format_flags};
+    use super::{JavaFormat, Path, attribute, format_flags};
 
     #[test]
     fn defaults_keep_every_google_java_format_pass_on() {
         assert_eq!(format_flags(&JavaFormat::default()), Vec::<String>::new());
         let empty: JavaFormat = toml::from_str("").unwrap();
         assert_eq!(format_flags(&empty), Vec::<String>::new());
-        let config = crate::config::Config::parse("", std::path::Path::new("rasp.toml")).unwrap();
+        let config = crate::config::Config::parse("", Path::new("rasp.toml")).unwrap();
         assert_eq!(format_flags(&config.fmt.java), Vec::<String>::new());
         let set: JavaFormat = toml::from_str("style = \"aosp\"\nsort_imports = false\n").unwrap();
         assert_eq!(format_flags(&set), ["--aosp", "--skip-sorting-imports"]);
+    }
+
+    #[test]
+    fn batch_errors_are_attributed_to_their_files() {
+        let relative = [
+            "a/Two.java".to_owned(),
+            "a/b/Bad.java".to_owned(),
+            "a/Good.java".to_owned(),
+        ];
+        let two = Path::new("/repo/a/Two.java");
+        let bad = Path::new("/repo/a/b/Bad.java");
+        let good = Path::new("/repo/a/Good.java");
+        let stderr = "a/Two.java:1:33: error: ';' expected\nclass Two { int y = 2 }\n                     ^\na/b/Bad.java:2:11: error: illegal start of expression\n  int x = ;\n          ^\na/b/Bad.java:4:2: error: reached end of file while parsing\n}\n ^\n";
+        let errors = attribute(stderr, &relative, &[two, bad, good]).unwrap();
+        assert_eq!(errors.len(), 2);
+        assert_eq!(
+            errors.get(&0).map(String::as_str),
+            Some(
+                "/repo/a/Two.java:1:33: error: ';' expected\nclass Two { int y = 2 }\n                     ^"
+            )
+        );
+        assert_eq!(
+            errors.get(&1).map(String::as_str),
+            Some(
+                "/repo/a/b/Bad.java:2:11: error: illegal start of expression\n  int x = ;\n          ^\n/repo/a/b/Bad.java:4:2: error: reached end of file while parsing\n}\n ^"
+            )
+        );
+        let windows = stderr.replace('\n', "\r\n");
+        let errors = attribute(&windows, &relative, &[two, bad, good]).unwrap();
+        assert_eq!(
+            errors.get(&0).map(String::as_str),
+            Some(
+                "/repo/a/Two.java:1:33: error: ';' expected\r\nclass Two { int y = 2 }\r\n                     ^"
+            )
+        );
+        assert!(attribute("Exception in thread main\n", &relative, &[two, bad, good]).is_none());
+        assert!(attribute("", &relative, &[two, bad, good]).is_none());
     }
 }

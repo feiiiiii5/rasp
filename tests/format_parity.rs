@@ -183,6 +183,86 @@ fn java_matches_google_java_format() {
 }
 
 #[test]
+fn java_in_many_batches_matches_google_java_format_file_by_file() {
+    let Some(gjf) = official("RASP_PARITY_GOOGLE_JAVA_FORMAT", "google-java-format") else {
+        return;
+    };
+    let templates = [
+        "package demo;\nimport java.util.List;\nimport java.util.ArrayList;\npublic class NAME{public List<String> names(){List<String> out=new ArrayList<>();out.add(\"a\");return out;}}\n",
+        "package demo;\n\npublic class NAME {\n  int x = 1;\n}\n",
+    ];
+    let broken = "package demo;\nclass Broken {\n  int x = ;\n}\n";
+    let deep = "src/main/java/a_rather_long_package_directory_name/another_long_directory_segment/yet_another_directory_segment";
+    let sources: Vec<(String, String)> = (0..4_000)
+        .map(|index| {
+            let name = format!("Generated{index}");
+            let text = templates[index % templates.len()].replace("NAME", &name);
+            (format!("{deep}/{name}.java"), text)
+        })
+        .chain([(format!("{deep}/Broken.java"), broken.to_owned())])
+        .collect();
+    let files: Vec<(&str, &str)> = sources
+        .iter()
+        .map(|(rel, text)| (rel.as_str(), text.as_str()))
+        .collect();
+    let (_dir, root) = project(&files);
+    let broken_path = deep
+        .split('/')
+        .fold(root.clone(), |path, segment| path.join(segment))
+        .join("Broken.java");
+    let output = rasp(&root, &["fmt", "--check", "."]);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(output.status.code(), Some(2), "{stdout}");
+    assert!(
+        stdout.contains("2,000 files need formatting, 1 file could not be formatted"),
+        "{stdout}"
+    );
+    let mut child = Command::new(&gjf)
+        .arg("-")
+        .stdin(Stdio::piped())
+        .stderr(Stdio::piped())
+        .stdout(Stdio::null())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(broken.as_bytes())
+        .unwrap();
+    let failed = child.wait_with_output().unwrap();
+    let message = String::from_utf8_lossy(&failed.stderr)
+        .trim()
+        .replace("<stdin>", &broken_path.display().to_string());
+    assert!(
+        stdout.contains(&format!("failed {deep}/Broken.java  {message}")),
+        "{stdout}"
+    );
+    assert_eq!(rasp(&root, &["fmt", "."]).status.code(), Some(2));
+    let expected: Vec<String> = templates
+        .iter()
+        .map(|template| {
+            piped(
+                &gjf,
+                &["-".to_owned()],
+                &root,
+                &template.replace("NAME", "Generated"),
+            )
+        })
+        .collect();
+    for (index, (rel, _)) in sources.iter().take(4_000).enumerate() {
+        let want =
+            expected[index % templates.len()].replace("Generated", &format!("Generated{index}"));
+        assert_eq!(
+            std::fs::read_to_string(root.join(rel)).unwrap(),
+            want,
+            "{rel}"
+        );
+    }
+    assert_eq!(std::fs::read_to_string(broken_path).unwrap(), broken);
+}
+
+#[test]
 fn proto_matches_buf_format() {
     let Some(buf) = official("RASP_PARITY_BUF", "buf") else {
         return;

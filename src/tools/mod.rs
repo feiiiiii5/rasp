@@ -8,6 +8,7 @@ pub(crate) mod kotlin;
 mod links;
 mod lint_cache;
 pub(crate) mod managed;
+mod mirror;
 pub(crate) mod php;
 pub(crate) mod proto;
 pub(crate) mod ruby;
@@ -211,6 +212,23 @@ pub(crate) fn format(
         Formatter::Rubocop => ruby::format(path, text),
         #[cfg(feature = "sql")]
         Formatter::Sqruff => sql::format(path, text),
+    }
+}
+
+pub(crate) const BATCHED: [Formatter; 2] = [Formatter::Ktlint, Formatter::GoogleJavaFormat];
+
+pub(crate) fn format_all(
+    formatter: Formatter,
+    files: &[(&Path, &str)],
+    config: &FmtConfig,
+) -> Result<Vec<Result<String>>> {
+    match formatter {
+        Formatter::Ktlint => kotlin::format_all(files),
+        Formatter::GoogleJavaFormat => java::format_all(files, &config.java),
+        _ => Ok(files
+            .iter()
+            .map(|(path, text)| format(formatter, path, text, config))
+            .collect()),
     }
 }
 

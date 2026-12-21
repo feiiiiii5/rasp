@@ -566,7 +566,7 @@ pub(crate) fn run(
         .collect();
     let total = files.len();
     let caches = external_caches(request.root, &files, resolver, mode);
-    let (files, kotlin_outcomes) = format_kotlin(files, mode, &caches);
+    let (files, batched_outcomes) = format_batched(files, mode, &caches, resolver.external());
     let done = AtomicUsize::new(total - files.len());
     let results = (mode.range.is_none())
         .then(|| {
@@ -603,7 +603,7 @@ pub(crate) fn run(
     };
     report.notes.extend(crate::tools::rust::take_notes());
     let mut broken = BTreeSet::new();
-    for (outcome, trace) in outcomes.into_iter().chain(kotlin_outcomes) {
+    for (outcome, trace) in outcomes.into_iter().chain(batched_outcomes) {
         report.sources.extend(trace);
         match outcome {
             FileOutcome::Skipped => continue,
@@ -849,18 +849,35 @@ fn external(
     })
 }
 
-fn format_kotlin(
+fn format_batched(
     files: Vec<(PathBuf, String, Kind)>,
     mode: &Mode,
     caches: &external_cache::Caches,
+    config: &crate::config::FmtConfig,
 ) -> (Vec<(PathBuf, String, Kind)>, Outcomes) {
-    let (kotlin, rest): (Vec<_>, Vec<_>) = files
-        .into_iter()
-        .partition(|(_, _, kind)| matches!(kind, Kind::External(crate::tools::Formatter::Ktlint)));
+    let mut rest = files;
     let mut outcomes = Vec::new();
-    let mut readable = Vec::with_capacity(kotlin.len());
-    for (path, rel, _) in &kotlin {
-        let pending = match caches.lookup(crate::tools::Formatter::Ktlint, path, rel) {
+    for tool in crate::tools::BATCHED {
+        let batch;
+        (batch, rest) = rest
+            .into_iter()
+            .partition(|(_, _, kind)| *kind == Kind::External(tool));
+        outcomes.extend(format_batch(tool, &batch, mode, caches, config));
+    }
+    (rest, outcomes)
+}
+
+fn format_batch(
+    tool: crate::tools::Formatter,
+    files: &[(PathBuf, String, Kind)],
+    mode: &Mode,
+    caches: &external_cache::Caches,
+    config: &crate::config::FmtConfig,
+) -> Outcomes {
+    let mut outcomes = Vec::new();
+    let mut readable = Vec::with_capacity(files.len());
+    for (path, rel, _) in files {
+        let pending = match caches.lookup(tool, path, rel) {
             external_cache::Cached::Clean => {
                 outcomes.push((FileOutcome::Clean, None));
                 continue;
@@ -883,31 +900,31 @@ fn format_kotlin(
         }
     }
     if readable.is_empty() {
-        return (rest, outcomes);
+        return outcomes;
     }
     let sources: Vec<(&Path, &str)> = readable
         .iter()
         .map(|(path, _, text, _)| (path.as_path(), text.as_str()))
         .collect();
-    let formatted = crate::tools::kotlin::format_all(&sources);
+    let formatted = crate::tools::format_all(tool, &sources, config);
     for (index, (path, rel, text, pending)) in readable.into_iter().enumerate() {
         let outcome = match &formatted {
             Ok(results) => match results.get(index) {
                 Some(Ok(formatted)) => {
-                    caches.store(crate::tools::Formatter::Ktlint, pending, &text, formatted);
+                    caches.store(tool, pending, &text, formatted);
                     finish(path, rel, &text, formatted, mode)
                 }
                 Some(Err(error)) => FileOutcome::Failed(Failed::external(rel, error)),
                 None => FileOutcome::Failed(Failed::external(
                     rel,
-                    &anyhow::anyhow!("ktlint returned no result"),
+                    &anyhow::anyhow!("the formatter returned no result"),
                 )),
             },
             Err(error) => FileOutcome::Failed(Failed::external(rel, error)),
         };
         outcomes.push((outcome, None));
     }
-    (rest, outcomes)
+    outcomes
 }
 
 fn finish(path: &Path, rel: &str, text: &str, formatted: &str, mode: &Mode) -> FileOutcome {
