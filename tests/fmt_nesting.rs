@@ -437,3 +437,43 @@ fn an_explicit_thread_count_is_capped_at_64() {
         "{ \"a\": 1 }\n"
     );
 }
+
+#[test]
+fn python_shapes_that_overflow_ruffs_stack_are_reported_before_ruff_runs() {
+    let depth = 100_000;
+    let mut fstring = "1".to_owned();
+    for _ in 0..depth {
+        fstring = format!("f\"{{{fstring}}}\"");
+    }
+    let shapes = [
+        ("attributes.py", format!("x = a{}\n", ".b".repeat(depth))),
+        (
+            "braces.py",
+            format!("x = {}1{}\n", "{".repeat(depth), "}".repeat(depth)),
+        ),
+        (
+            "calls.py",
+            format!("x = {}{}\n", "f(".repeat(depth), ")".repeat(depth)),
+        ),
+        ("methods.py", format!("x = a{}\n", ".b()".repeat(depth))),
+        ("lambdas.py", format!("x = {}1\n", "lambda: ".repeat(depth))),
+        ("subscripts.py", format!("x = a{}\n", "[0]".repeat(depth))),
+        ("fstrings.py", format!("x = {fstring}\n")),
+        ("nots.py", format!("x = {}y\n", "not ".repeat(depth))),
+        ("unary.py", format!("x = {}1\n", "-~+".repeat(33_334))),
+    ];
+    let (_dir, root) = project(&shapes);
+    for args in [&["fmt", "--check", "."][..], &["fmt", "."]] {
+        let output = rasp(&root, args);
+        let text = printed(&output);
+        assert_eq!(output.status.code(), Some(2), "{args:?}: {text}");
+        assert!(!text.contains("overflowed its stack"), "{args:?}: {text}");
+        for (rel, source) in &shapes {
+            assert!(
+                text.contains(&format!("error: Failed to format {rel}: {TOO_DEEP}")),
+                "{args:?}: {rel} not reported in {text}"
+            );
+            assert_eq!(&std::fs::read_to_string(root.join(rel)).unwrap(), source);
+        }
+    }
+}
