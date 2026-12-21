@@ -192,6 +192,18 @@ fn git(dir: &Path, temp: &Path, args: &[String]) {
     );
 }
 
+const QUIET_TOOLS: &[(&str, &str)] = &[
+    ("NPM_CONFIG_UPDATE_NOTIFIER", "false"),
+    ("NPM_CONFIG_FUND", "false"),
+    ("NPM_CONFIG_AUDIT", "false"),
+    ("NO_UPDATE_NOTIFIER", "1"),
+    ("COREPACK_ENABLE_DOWNLOAD_PROMPT", "0"),
+    ("YARN_DISABLE_SELF_UPDATE_CHECK", "true"),
+    ("YARN_ENABLE_TELEMETRY", "0"),
+    ("PIP_DISABLE_PIP_VERSION_CHECK", "1"),
+    ("PIP_NO_PYTHON_VERSION_WARNING", "1"),
+];
+
 fn command(
     step: &Step,
     env: &BTreeMap<String, String>,
@@ -222,6 +234,7 @@ fn command(
         .env_remove("RASP_OFFLINE")
         .env_remove("RASP_CACHE_DIR")
         .env_remove("RASP_NO_CACHE")
+        .envs(QUIET_TOOLS.iter().copied())
         .envs(env)
         .stdin(Stdio::null());
     command
@@ -363,6 +376,26 @@ fn normalise(text: &str) -> String {
         lines.push('\n');
     }
     lines.trim_matches('\n').to_owned()
+}
+
+#[test]
+fn package_managers_run_by_examples_print_no_update_notices() {
+    let temp = tempfile::tempdir().unwrap();
+    let step: Step = toml::from_str("rasp = [\"run\", \"lint\"]").unwrap();
+    let command = command(
+        &step,
+        &BTreeMap::new(),
+        temp.path(),
+        temp.path(),
+        temp.path(),
+    );
+    let set: BTreeMap<_, _> = command
+        .get_envs()
+        .filter_map(|(key, value)| Some((key.to_str()?, value?.to_str()?)))
+        .collect();
+    for (key, value) in QUIET_TOOLS {
+        assert_eq!(set.get(key), Some(value), "{key}");
+    }
 }
 
 #[test]
