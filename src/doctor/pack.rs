@@ -7,8 +7,10 @@ use semver::{Version, VersionReq};
 use serde::Deserialize;
 use serde_json::Value;
 
+use super::config::{PackEntry, UrlPack};
 use super::index::{Index, entry_url};
 use super::lock::{self, LOCAL_SIGNER, Lock, Locked};
+use super::remote;
 use super::store::{Store, sha256_hex};
 use crate::diagnostic::Severity;
 
@@ -204,6 +206,7 @@ pub(crate) enum Source {
     Locked,
     Index,
     Local(String),
+    Url(String),
 }
 
 impl Source {
@@ -213,7 +216,7 @@ impl Source {
             Self::Cache => "cache".to_owned(),
             Self::Locked => "locked".to_owned(),
             Self::Index => "index".to_owned(),
-            Self::Local(spec) => spec.clone(),
+            Self::Local(spec) | Self::Url(spec) => spec.clone(),
         }
     }
 }
@@ -285,11 +288,13 @@ pub(crate) fn snapshot() -> Result<Vec<Built>> {
 enum Spec {
     Official { name: String, range: VersionReq },
     Local(PathBuf),
+    Url,
 }
 
 fn spec(text: &str, root: &Path) -> Result<Spec> {
-    if text.starts_with("http://") || text.starts_with("https://") {
-        bail!("pack {text}: packs from a URL need rasp doctor update, which is not available yet");
+    if remote::is_url(text) {
+        remote::check(text)?;
+        return Ok(Spec::Url);
     }
     let looks_local = text.starts_with("./")
         || text.starts_with("../")
@@ -345,6 +350,7 @@ pub(crate) struct Resolver<'a> {
     locks: Vec<Locked>,
     seen: BTreeSet<String>,
     stack: Vec<String>,
+    pinned_only: bool,
 }
 
 fn current() -> Result<Version> {
@@ -394,16 +400,22 @@ impl<'a> Resolver<'a> {
             locks: Vec::new(),
             seen: BTreeSet::new(),
             stack: Vec::new(),
+            pinned_only: false,
         })
     }
 
-    pub(crate) fn resolve(self, specs: &[String]) -> Result<Vec<Loaded>> {
+    pub(crate) const fn pinned_only(mut self) -> Self {
+        self.pinned_only = true;
+        self
+    }
+
+    pub(crate) fn resolve(self, specs: &[PackEntry]) -> Result<Vec<Loaded>> {
         Ok(self.resolution(specs)?.packs)
     }
 
-    pub(crate) fn resolution(mut self, specs: &[String]) -> Result<Resolution> {
-        for text in specs {
-            self.add(text, 0)?;
+    pub(crate) fn resolution(mut self, specs: &[PackEntry]) -> Result<Resolution> {
+        for entry in specs {
+            self.add(entry.spec(), entry.options(), 0)?;
         }
         Ok(Resolution {
             packs: self.resolved,
@@ -420,7 +432,7 @@ impl<'a> Resolver<'a> {
         Ok(())
     }
 
-    fn add(&mut self, text: &str, depth: usize) -> Result<()> {
+    fn add(&mut self, text: &str, options: Option<&UrlPack>, depth: usize) -> Result<()> {
         if depth > 8 {
             bail!("pack {text}: extends is nested more than 8 levels deep");
         }
@@ -436,11 +448,15 @@ impl<'a> Resolver<'a> {
                 Some(loaded) => loaded,
                 None => return Ok(()),
             },
+            Spec::Url => match self.url(text, options)? {
+                Some(loaded) => loaded,
+                None => return Ok(()),
+            },
         };
         _ = self.seen.insert(loaded.pack.name.clone());
         self.stack.push(loaded.pack.name.clone());
         for parent in &loaded.pack.extends {
-            self.add(parent, depth + 1)?;
+            self.add(parent, None, depth + 1)?;
         }
         drop(self.stack.pop());
         self.resolved.push(loaded);
@@ -478,6 +494,129 @@ impl<'a> Resolver<'a> {
         Ok(Some(Loaded {
             pack,
             source: Source::Local(text.to_owned()),
+        }))
+    }
+
+    fn fetch_url(
+        &self,
+        text: &str,
+        options: Option<&UrlPack>,
+        key: Option<&remote::Key>,
+    ) -> Result<(Vec<u8>, Locked)> {
+        if self.store.is_some_and(|store| store.offline) {
+            bail!(
+                "pack {text} is not in {} and RASP_OFFLINE is set",
+                lock::PATH
+            );
+        }
+        let token = remote::token(text, options)?;
+        let bytes = remote::download(text, token.as_ref())?;
+        let sha256 = sha256_hex(&bytes);
+        let signer = match key {
+            None => remote::UNSIGNED.to_owned(),
+            Some(key) => {
+                let signature = remote::download(&remote::signature_url(text)?, token.as_ref())
+                    .with_context(|| format!("pack {text}: cannot download its signature"))?;
+                key.verify(text, &bytes, &signature)?;
+                if let Some(store) = self.store {
+                    store.keep_signature(&sha256, &signature)?;
+                }
+                key.signer.clone()
+            }
+        };
+        if let Some(store) = self.store {
+            store.keep(&sha256, &bytes)?;
+        }
+        Ok((
+            bytes,
+            Locked {
+                spec: text.to_owned(),
+                name: String::new(),
+                version: String::new(),
+                url: text.to_owned(),
+                sha256,
+                signer,
+            },
+        ))
+    }
+
+    fn locked_url(
+        &self,
+        text: &str,
+        options: Option<&UrlPack>,
+        key: Option<&remote::Key>,
+        entry: &Locked,
+    ) -> Result<Vec<u8>> {
+        let expected = key.map_or(remote::UNSIGNED, |key| key.signer.as_str());
+        if entry.signer != expected {
+            bail!(
+                "pack {text} is locked as {}, but rasp.toml now gives {expected}; run rasp doctor update and commit the lock",
+                entry.signer
+            );
+        }
+        let store = self
+            .store
+            .context("there is no pack cache to download into")?;
+        let bytes = match store.cached_body(&entry.sha256) {
+            Some(bytes) => bytes,
+            None => store.remote_body(
+                &entry.url,
+                &entry.sha256,
+                remote::token(text, options)?.as_ref(),
+            )?,
+        };
+        Ok(bytes)
+    }
+
+    fn url(&mut self, text: &str, options: Option<&UrlPack>) -> Result<Option<Loaded>> {
+        let key = remote::key(self.root, text, options)?;
+        let (bytes, mut entry, pinned) = match self.mode {
+            Mode::Update { .. } => {
+                let (bytes, entry) = self.fetch_url(text, options, key.as_ref())?;
+                (bytes, entry, false)
+            }
+            Mode::Run { lock, locked } => match lock.and_then(|lock| lock.find(text)) {
+                Some(entry) => {
+                    let bytes = self
+                        .locked_url(text, options, key.as_ref(), entry)
+                        .with_context(|| format!("cannot load pack {text}"))?;
+                    (bytes, entry.clone(), true)
+                }
+                None if locked => return Err(not_in_lock(text)),
+                None if self.pinned_only => return Ok(None),
+                None => {
+                    super::store::warn(&format!(
+                        "pack {text} is not pinned yet; run rasp doctor update and commit {}",
+                        lock::PATH
+                    ));
+                    let (bytes, entry) = self.fetch_url(text, options, key.as_ref())?;
+                    (bytes, entry, false)
+                }
+            },
+        };
+        let body = String::from_utf8(bytes).with_context(|| format!("pack {text} is not UTF-8"))?;
+        let pack = parse(&body, text)?;
+        if pinned && (pack.name != entry.name || pack.version.to_string() != entry.version) {
+            bail!(
+                "{} lists {} {} for {text}, but its bytes hold {} {}",
+                lock::PATH,
+                entry.name,
+                entry.version,
+                pack.name,
+                pack.version
+            );
+        }
+        self.check_cycle(&pack.name)?;
+        if self.seen.contains(&pack.name) {
+            return Ok(None);
+        }
+        needs_rasp(&pack)?;
+        entry.name.clone_from(&pack.name);
+        entry.version = pack.version.to_string();
+        self.locks.push(entry);
+        Ok(Some(Loaded {
+            pack,
+            source: Source::Url(text.to_owned()),
         }))
     }
 
@@ -813,7 +952,7 @@ mod tests {
         let root = Path::new(".");
         let resolved = Resolver::new(root)
             .unwrap()
-            .resolve(&["rasp/next@^1".to_owned()])
+            .resolve(&[PackEntry::Spec("rasp/next@^1".to_owned())])
             .unwrap();
         let names: Vec<&str> = resolved.iter().map(|l| l.pack.name.as_str()).collect();
         assert_eq!(names, ["rasp/strict", "rasp/react", "rasp/next"]);
@@ -844,7 +983,9 @@ mod tests {
                 sha256: String::new(),
             })
             .collect();
-        let error = resolver.resolve(&["acme/a@^1".to_owned()]).unwrap_err();
+        let error = resolver
+            .resolve(&[PackEntry::Spec("acme/a@^1".to_owned())])
+            .unwrap_err();
         assert_eq!(
             error.to_string(),
             "pack acme/a extends itself: acme/a -> acme/b -> acme/a"
@@ -855,7 +996,7 @@ mod tests {
     fn a_range_no_built_in_pack_matches_is_an_error() {
         let error = Resolver::new(Path::new("."))
             .unwrap()
-            .resolve(&["rasp/strict@^9".to_owned()])
+            .resolve(&[PackEntry::Spec("rasp/strict@^9".to_owned())])
             .unwrap_err();
         assert!(
             error.to_string().contains("no built-in pack matches"),

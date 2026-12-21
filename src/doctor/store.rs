@@ -137,6 +137,48 @@ impl Store {
         None
     }
 
+    fn signature_path(&self, sha: &str) -> PathBuf {
+        self.dir.join("sha256").join(format!("{sha}.sig"))
+    }
+
+    pub(crate) fn raw_body(&self, sha: &str) -> Option<Vec<u8>> {
+        std::fs::read(self.body_path(sha)).ok()
+    }
+
+    pub(crate) fn body_file(&self, sha: &str) -> PathBuf {
+        self.body_path(sha)
+    }
+
+    pub(crate) fn cached_signature(&self, sha: &str) -> Option<Vec<u8>> {
+        std::fs::read(self.signature_path(sha)).ok()
+    }
+
+    pub(crate) fn keep_signature(&self, sha: &str, bytes: &[u8]) -> Result<()> {
+        write_atomic(&self.dir.join("sha256"), &self.signature_path(sha), bytes)
+    }
+
+    pub(crate) fn remote_body(
+        &self,
+        url: &str,
+        sha: &str,
+        token: Option<&super::remote::Token>,
+    ) -> Result<Vec<u8>> {
+        if let Some(bytes) = self.cached_body(sha) {
+            return Ok(bytes);
+        }
+        if self.offline {
+            bail!("it is not in the pack cache and RASP_OFFLINE is set");
+        }
+        let bytes = super::remote::download(url, token)?;
+        if sha256_hex(&bytes) != sha {
+            bail!(
+                "its host now serves bytes whose sha256 differs from the lock, so rasp refuses them; run rasp doctor update to review the change"
+            );
+        }
+        self.keep(sha, &bytes)?;
+        Ok(bytes)
+    }
+
     pub(crate) fn keep(&self, sha: &str, bytes: &[u8]) -> Result<()> {
         if self.cached_body(sha).is_none() {
             write_atomic(&self.dir.join("sha256"), &self.body_path(sha), bytes)?;

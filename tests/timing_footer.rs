@@ -29,6 +29,7 @@ const ARGUMENTS: &[(&str, &[&str])] = &[
     ("grep", &["cart"]),
     ("files", &["cart"]),
     ("run", &["hello"]),
+    ("doctor packs show", &["rasp/strict"]),
 ];
 
 const FIXTURE: &[(&str, &str)] = &[

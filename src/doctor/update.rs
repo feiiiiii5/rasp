@@ -36,13 +36,13 @@ pub(crate) struct ListArgs {
     config: Option<PathBuf>,
 }
 
-struct Project {
-    root: PathBuf,
-    config: crate::config::Config,
-    specs: Vec<String>,
+pub(super) struct Project {
+    pub(super) root: PathBuf,
+    pub(super) config: crate::config::Config,
+    pub(super) specs: Vec<super::config::PackEntry>,
 }
 
-fn project(config: Option<&Path>) -> Result<Project> {
+pub(super) fn project(config: Option<&Path>) -> Result<Project> {
     let cwd = std::env::current_dir()?.canonicalize()?;
     let loaded = crate::config::load(&cwd, config)?;
     let root = loaded.root.canonicalize().unwrap_or(loaded.root);
@@ -54,7 +54,11 @@ fn project(config: Option<&Path>) -> Result<Project> {
     })
 }
 
-pub(crate) fn run_packs(root: &Path, specs: &[String], locked: bool) -> Result<Vec<Loaded>> {
+pub(crate) fn run_packs(
+    root: &Path,
+    specs: &[super::config::PackEntry],
+    locked: bool,
+) -> Result<Vec<Loaded>> {
     let locked = locked || crate::style::in_ci();
     let lock = lock::read(root)?;
     if locked && lock.is_none() {
@@ -75,7 +79,7 @@ pub(crate) fn run_packs(root: &Path, specs: &[String], locked: bool) -> Result<V
     .resolve(specs)
 }
 
-const fn level(severity: Severity) -> &'static str {
+pub(super) const fn level(severity: Severity) -> &'static str {
     match severity {
         Severity::Off => "off",
         Severity::Warn => "warn",
@@ -143,8 +147,17 @@ fn score(project: &Project, packs: &[Loaded]) -> Result<u8> {
 
 pub(crate) fn update(args: &UpdateArgs) -> Result<ExitCode> {
     let project = project(args.config.as_deref())?;
+    for entry in &project.specs {
+        drop(super::remote::token(entry.spec(), entry.options())?);
+    }
     let old = lock::read(&project.root)?;
     let store = Store::new()?;
+    let mut current = project.specs.clone();
+    for entry in old.iter().flat_map(|old| &old.packs) {
+        if !current.iter().any(|known| known.spec() == entry.spec) {
+            current.push(super::config::PackEntry::Spec(entry.spec.clone()));
+        }
+    }
     let before = Resolver::with(
         &project.root,
         Mode::Run {
@@ -153,7 +166,7 @@ pub(crate) fn update(args: &UpdateArgs) -> Result<ExitCode> {
         },
         Some(&store),
     )
-    .and_then(|resolver| resolver.resolve(&project.specs))
+    .and_then(|resolver| resolver.pinned_only().resolve(&current))
     .unwrap_or_else(|error| {
         store::warn(&format!("cannot load the current packs: {error:#}"));
         Vec::new()
@@ -211,6 +224,18 @@ pub(crate) fn update(args: &UpdateArgs) -> Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
+pub(super) fn trust(signer: Option<&str>, pinned: bool) -> String {
+    let pin = if pinned {
+        "pinned by hash"
+    } else {
+        "not pinned yet"
+    };
+    match signer {
+        Some(signer) if signer.starts_with("ed25519:") => format!("signed by {signer}, {pin}"),
+        _ => format!("unsigned, {pin}"),
+    }
+}
+
 pub(crate) fn list(args: &ListArgs) -> Result<ExitCode> {
     let project = project(args.config.as_deref())?;
     let lock = lock::read(&project.root)?;
@@ -242,6 +267,11 @@ pub(crate) fn list(args: &ListArgs) -> Result<ExitCode> {
                 Source::Cache => "pack cache".to_owned(),
                 Source::Index => "index".to_owned(),
                 Source::Local(spec) => spec.clone(),
+                Source::Url(url) => {
+                    let signer = signers.get(loaded.pack.name.as_str()).copied();
+                    let pinned = lock.as_ref().is_some_and(|lock| lock.find(url).is_some());
+                    format!("{url}, {}", trust(signer, pinned))
+                }
             };
             (
                 loaded.pack.name.clone(),

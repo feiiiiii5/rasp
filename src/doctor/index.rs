@@ -37,18 +37,18 @@ fn test_key() -> Option<Vec<u8>> {
         .and_then(|encoded| STANDARD.decode(encoded.trim()).ok())
 }
 
-fn pem_key(pem: &str) -> Result<Vec<u8>> {
+pub(crate) fn pem_key(pem: &str) -> Result<Vec<u8>> {
     let body: String = pem
         .lines()
         .filter(|line| !line.starts_with("-----"))
         .collect();
     let der = STANDARD
         .decode(body.trim())
-        .context("a built-in doctor key is not base64")?;
+        .context("the key is not base64")?;
     der.strip_prefix(&SPKI_ED25519)
         .filter(|key| key.len() == 32)
         .map(<[u8]>::to_vec)
-        .context("a built-in doctor key is not an Ed25519 public key")
+        .context("the key is not an Ed25519 public key")
 }
 
 fn trusted_key(key_id: &str, extra: Option<Vec<u8>>) -> Result<Vec<u8>> {

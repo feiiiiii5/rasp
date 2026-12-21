@@ -463,7 +463,10 @@ mod tests {
     use crate::doctor::pack::Resolver;
 
     fn effective(specs: &[&str], user: &[(&str, Value)]) -> Effective {
-        let specs: Vec<String> = specs.iter().map(|s| (*s).to_owned()).collect();
+        let specs: Vec<crate::doctor::config::PackEntry> = specs
+            .iter()
+            .map(|s| crate::doctor::config::PackEntry::Spec((*s).to_owned()))
+            .collect();
         let packs = Resolver::new(std::path::Path::new("."))
             .unwrap()
             .resolve(&specs)

@@ -2901,9 +2901,8 @@
             "null"
           ],
           "items": {
-            "type": "string"
-          },
-          "default": null
+            "$ref": "#/$defs/PackEntry"
+          }
         },
         "rules": {
           "type": "object",
@@ -2933,6 +2932,42 @@
           "default": null
         }
       }
+    },
+    "PackEntry": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/UrlPack"
+        }
+      ]
+    },
+    "UrlPack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "token-env": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "url"
+      ]
     },
     "FailOn": {
       "type": "string",

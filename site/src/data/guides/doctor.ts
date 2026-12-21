@@ -44,6 +44,12 @@ url = "https://rasp.pulkit.page/doctor/v1/packs/rasp/strict/1.1.0.json"
 sha256 = "6ef3ff4fe056cafd42a5b02a108ffe05134996f5e9a06df882f53b1099a4d2d7"
 signer = "rasp-2026"`;
 
+const urlConfig = `[doctor]
+packs = [
+  "rasp/strict@^1",
+  { url = "https://packs.acme.dev/team.json", token-env = "ACME_PACKS_TOKEN", key = "keys/acme.pem" },
+]`;
+
 const sarif = `- run: rasp doctor --format sarif > doctor.sarif
 - uses: github/codeql-action/upload-sarif@v3
   with:
@@ -162,7 +168,7 @@ const guide: CommandGuide = {
           defs: [
             [
               "`packs`",
-              "The packs to use, in order. An official pack is `scope/name@range`, like `rasp/strict@^1`, and a path ending in `.json`, `.yaml` or `.yml` is a pack in the repository. Without `packs`, all four official packs are listed and each applies when its condition matches.",
+              "The packs to use, in order. An official pack is `scope/name@range`, like `rasp/strict@^1`, a path ending in `.json`, `.yaml` or `.yml` is a pack in the repository, and an `https://` URL is a team pack hosted elsewhere. Write an entry as a table to give a URL pack a token or a signing key. Without `packs`, all four official packs are listed and each applies when its condition matches.",
             ],
             [
               "`fail-on`",
@@ -192,6 +198,27 @@ const guide: CommandGuide = {
         "Official packs are published at `rasp.pulkit.page/doctor/v1/` with an index signed by the `rasp-2026` key that is built into rasp. `rasp doctor update` reads the index, picks the newest version of each pack that your range allows and this rasp can read, downloads it and writes `.rasp/doctor.lock`. Commit the lock, so every machine and every CI run uses the same bytes:",
         { code: lock, lang: "toml", title: ".rasp/doctor.lock" },
         "Before it writes, `update` lists the packs that change, the rules they add, drop or move to another level, and the score before and after. `rasp doctor update --check` prints the same list without the score, exits `1` when the lock would change and writes nothing. `rasp doctor packs list` shows each pack, its version and where it comes from. Packs from the repository are locked by their hash too.",
+        "`rasp doctor packs show <PACK>` prints one pack: where it comes from, its sha256, what it extends, when it applies and every rule it turns on with its level and category. `--format json` gives the same as JSON. `rasp doctor packs verify` hashes every pack the lock lists again, from the cache, the built-in packs or the repository, checks signatures where there are any, prints `ok` or `FAIL` for each and exits `1` on a mismatch. A pack that is not cached is downloaded and checked, except under `RASP_OFFLINE=1`, where that is a failure. It never writes the lock or repairs the cache, so it fits a CI step.",
+        { h3: "Team packs from a URL" },
+        "A pack can live on any https host, such as an internal server or a raw file in a private repository:",
+        { code: urlConfig, lang: "toml", title: "rasp.toml" },
+        {
+          defs: [
+            [
+              "`url`",
+              "Where the pack is. Only `https://` is accepted, or `http://` to `localhost`, `127.0.0.1` or `::1`. A user name or password in the URL is refused: use `token-env`. The URL is written to the lock, so keep secrets out of its query string.",
+            ],
+            [
+              "`token-env`",
+              "The name of an environment variable holding a token. rasp sends it as `Authorization: Bearer` only to the pack's own scheme, host and port, drops it when a redirect goes anywhere else, and never prints it or writes it to the lock or the cache.",
+            ],
+            [
+              "`key`",
+              "An Ed25519 public key in PEM form, as a path relative to `rasp.toml` or inline. With a key, rasp also downloads `<url>.sig`, the base64 signature of the exact pack bytes, and refuses the pack unless it verifies.",
+            ],
+          ],
+        },
+        "`rasp doctor update` downloads the pack, checks it against the schema, verifies its signature when there is a key, and locks its URL and sha256. A locked run then uses those exact bytes from the cache, downloads them again only when the cache lacks them, and refuses a body whose hash differs. A team pack can extend official packs only. Without a key the pack is unsigned, and `packs list` says `unsigned, pinned by hash`: the hash is trusted when `update` first sees it, and every later change shows up in the next `update`. The [Project health](/docs/doctor/#pin-and-share) guide shows how to sign a pack with openssl.",
         { h3: "Where packs come from" },
         {
           defs: [
@@ -201,7 +228,7 @@ const guide: CommandGuide = {
             ],
             [
               "Without a lock",
-              "The newest version in the cached index if it is newer than the built-in pack, otherwise the built-in pack. A plain `rasp doctor` never goes to the network on its own.",
+              "The newest version in the cached index if it is newer than the built-in pack, otherwise the built-in pack. A plain `rasp doctor` never goes to the network on its own, except to fetch a URL pack that is not pinned yet, and it says so.",
             ],
             [
               "In CI and with `--locked`",

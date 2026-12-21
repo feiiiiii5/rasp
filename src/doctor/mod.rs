@@ -4,10 +4,12 @@ pub(crate) mod config;
 mod engines;
 mod fingerprint;
 mod index;
+mod inspect;
 mod lock;
 mod merge;
 mod pack;
 mod post;
+mod remote;
 mod report;
 mod score;
 mod store;
@@ -59,6 +61,12 @@ pub(crate) enum DoctorCommand {
 pub(crate) enum PacksCommand {
     #[command(about = "List each pack, its version and where it comes from")]
     List(update::ListArgs),
+    #[command(about = "Show one pack: its rules, levels, categories and where it comes from")]
+    Show(inspect::ShowArgs),
+    #[command(
+        about = "Check every pack in .rasp/doctor.lock against the bytes rasp would use; exit 1 on a mismatch"
+    )]
+    Verify(inspect::VerifyArgs),
 }
 
 #[derive(Debug, clap::Args)]
@@ -333,14 +341,17 @@ fn resolve_paths(cwd: &Path, root: &Path, paths: &[PathBuf]) -> Result<Vec<PathB
         .collect()
 }
 
-fn specs(packs: &[String], doctor: &config::DoctorConfig) -> Vec<String> {
+fn specs(packs: &[String], doctor: &config::DoctorConfig) -> Vec<config::PackEntry> {
     if !packs.is_empty() {
-        return packs.to_vec();
+        return packs
+            .iter()
+            .map(|spec| config::PackEntry::Spec(spec.clone()))
+            .collect();
     }
     doctor.packs.clone().unwrap_or_else(|| {
         pack::OFFICIAL
             .iter()
-            .map(|spec| (*spec).to_owned())
+            .map(|spec| config::PackEntry::Spec((*spec).to_owned()))
             .collect()
     })
 }
@@ -553,9 +564,13 @@ fn build(
 pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
     match &args.command {
         Some(DoctorCommand::Update(update)) => return update::update(update),
-        Some(DoctorCommand::Packs {
-            command: PacksCommand::List(list),
-        }) => return update::list(list),
+        Some(DoctorCommand::Packs { command }) => {
+            return match command {
+                PacksCommand::List(list) => update::list(list),
+                PacksCommand::Show(show) => inspect::show(show),
+                PacksCommand::Verify(verify) => inspect::verify(verify),
+            };
+        }
         None => {}
     }
     let started = Instant::now();

@@ -71,12 +71,26 @@ const selfExtends =
   "$ rasp doctor --pack ./packs/self.json\nrasp: pack acme/self extends itself: acme/self -> acme/self";
 const runField =
   "$ rasp doctor --pack ./packs/run.json\nrasp: ./packs/run.json is not a valid doctor pack: Additional properties are not allowed ('run' was unexpected) at ";
-const urlPack =
-  "$ rasp doctor --pack https://packs.example.com/acme.json\nrasp: pack https://packs.example.com/acme.json: packs from a URL need rasp doctor update, which is not available yet";
 const basePretty =
   "$ rasp doctor --base main\nrasp doctor  shop  80/100 Good\n+6 against main @ a1226be: 1 new error, 1 finding fixed\n\n  Security           100  ■■■■■■■■■■  clean\n  Correctness        100  ■■■■■■■■■■  clean\n  State and effects  100  ■■■■■■■■■■  clean\n  Accessibility      100  ■■■■■■■■■■  clean\n  Performance         80  ■■■■■■■■··  2 errors, 1 warning\n  Architecture       100  ■■■■■■■■■■  clean\n  Maintainability    100  ■■■■■■■■■■  clean\n  Dead code          100  ■■■■■■■■■■  clean\n\nPerformance\n  app/page.tsx\n       4:8   warn   Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images.  nextjs/no-img-element\n       7:15  error  Usage of Array index in keys is not allowed: Use a unique data-dependent key to avoid unnecessary rerenders  react/no-array-index-key\n  app/sale/page.tsx\n       5:13  error  Usage of Array index in keys is not allowed: Use a unique data-dependent key to avoid unnecessary rerenders  react/no-array-index-key  new\n\npacks rasp/strict 1.1.0 (built-in), rasp/react 1.0.0 (built-in), rasp/next 1.0.0 (built-in)\nengines rasp, oxlint, ruff skipped (no Python files)\n2 errors, 1 warning in 5 files\ngate failed: 1 new error\nScored 5 files in 575ms";
 const baseMarkdown =
   "$ rasp doctor --base main --format markdown\n<!-- rasp-doctor -->\n## rasp doctor: 80/100 Good (+6 against main @ a1226be)\n\n| Category | main | This PR | Change | New findings |\n| --- | ---: | ---: | ---: | ---: |\n| Security | 100 | 100 |  | 0 |\n| Correctness | 86 | 100 | +14 | 0 |\n| State and effects | 100 | 100 |  | 0 |\n| Accessibility | 100 | 100 |  | 0 |\n| Performance | 86 | 80 | -6 | 1 |\n| Architecture | 100 | 100 |  | 0 |\n| Maintainability | 100 | 100 |  | 0 |\n| Dead code | 100 | 100 |  | 0 |\n\n### New errors\n\n- `app/sale/page.tsx:5` **error** `react/no-array-index-key`: Usage of Array index in keys is not allowed: Use a unique data-dependent key to avoid unnecessary rerenders\n\n1 finding fixed by this PR.\n\nGate failed: 1 new error. With a base, the gate counts only new findings, and --min-score checks this PR's score.";
+const signCommands =
+  "$ openssl genpkey -algorithm ed25519 -out team.pem\n$ openssl pkey -in team.pem -pubout -out keys/acme.pem\n$ openssl pkeyutl -sign -inkey team.pem -rawin -in team.json | openssl base64 -A > team.json.sig";
+const urlConfig =
+  '[doctor]\npacks = [\n  { url = "https://packs.acme.dev/team.json", token-env = "ACME_PACKS_TOKEN", key = "keys/acme.pem" },\n]';
+const urlUpdate =
+  "$ rasp doctor update\nPacks:\n  + acme/team 1.0.0\nRules:\n  + acme/no-legacy-api warn\nScore 100 -> 98\nWrote .rasp/doctor.lock\nLocked 2 packs in 308ms";
+const urlLock =
+  '[[pack]]\nspec = "https://packs.acme.dev/team.json"\nname = "acme/team"\nversion = "1.0.0"\nurl = "https://packs.acme.dev/team.json"\nsha256 = "889ad7184eebf6108e5d70c99975caee4f81b7229275448a4e214cdc92c8a01e"\nsigner = "ed25519:c2cda31cf1751d1c"';
+const urlRefused =
+  "$ rasp doctor --locked\nrasp: cannot load pack https://packs.acme.dev/team.json: its host now serves bytes whose sha256 differs from the lock, so rasp refuses them; run rasp doctor update to review the change";
+const packsList =
+  "$ rasp doctor packs list\nrasp/strict  1.1.0  locked, signed by rasp-2026\nacme/team    1.0.0  https://packs.acme.dev/team.json, signed by ed25519:c2cda31cf1751d1c, pinned by hash\nListed 2 packs in 35ms";
+const packsShow =
+  "$ rasp doctor packs show acme/team\nacme/team 1.0.0\nsource   https://packs.acme.dev/team.json, signed by ed25519:c2cda31cf1751d1c, pinned by hash\nsha256   889ad7184eebf6108e5d70c99975caee4f81b7229275448a4e214cdc92c8a01e\nneeds    rasp 0.1.0 or newer\nextends  rasp/strict@^1\napplies  always\n\nRules (1)\n  acme/no-legacy-api  warn   Architecture: Use the v2 API client\nShowed acme/team 1.0.0 in 35ms";
+const packsVerify =
+  "$ rasp doctor packs verify\nFAIL  acme/team 1.0.0  the cached copy ~/.rasp/packs/sha256/889ad7184eebf6108e5d70c99975caee4f81b7229275448a4e214cdc92c8a01e.json does not match the lock\nok    rasp/strict 1.1.0  pack cache\n1 of 2 packs in .rasp/doctor.lock failed; a normal run downloads a damaged pack again, and rasp doctor update re-pins a changed one\nVerified 2 packs in 37ms";
 const noMatch =
   "$ rasp doctor --pack rasp/strict@^2\nrasp: pack rasp/strict@^2: no built-in pack matches";
 ---
@@ -627,26 +641,84 @@ const noMatch =
     </li>
   </ul>
 
-  <h2 id="offline">9. Offline use</h2>
+  <h2 id="pin-and-share">9. Pin and share packs</h2>
   <p>
-    doctor never uses the network. Official packs come from the snapshot built
-    into the binary and your own packs from the repository, so it works on a
-    plane and in a locked-down CI runner, and a given rasp version always picks
-    the same official pack versions. A pack range the snapshot cannot satisfy,
-    or a pack from a URL, is an error rather than a download:
+    Without a lock, doctor uses the official packs built into the binary and
+    your own packs from the repository, and goes to the network only for a pack
+    from a URL. <code>rasp doctor update</code> fetches newer official packs
+    from the signed index and writes <code>.rasp/doctor.lock</code>, which pins
+    every pack to its exact bytes by SHA-256. Commit it, and every machine and
+    every CI run uses the same rules. The{" "}
+    <a href="/docs/commands/doctor/#locking-the-packs">rasp doctor</a> page
+    covers the lock and the index in full; this section shows a team pack that
+    lives outside the repository.
   </p>
-  <pre><code>{noMatch}
-
-{urlPack}</code></pre>
-  <div class="callout">
-    <p>
-      Coming next: a lock file that pins the exact pack versions a project uses,
-      and <code>rasp doctor update</code>, which fetches newer official packs
-      from the signed index, checks the signature with a key compiled into rasp
-      and each pack against the hash the index lists, and updates the lock.
-      Until then, official packs change only when you upgrade rasp.
-    </p>
-  </div>
+  <h3 id="url-packs">A team pack from a URL</h3>
+  <p>
+    The team pack from section 7 can live on an internal host and be shared by
+    every repository. This team also signs it. The private half of the key stays
+    with whoever publishes the pack; the public half goes in each repository:
+  </p>
+  <pre><code>{signCommands}</code></pre>
+  <p>
+    Publish <code>team.json</code> and <code>team.json.sig</code> side by side,
+    and point <code>rasp.toml</code> at the pack. <code>token-env</code> names
+    the variable that holds a token for a private host: rasp sends it as a
+    bearer header only to the pack's own scheme, host and port, drops it when a
+    redirect goes anywhere else, and never prints it or writes it down. Only
+    https is accepted, except to localhost.
+  </p>
+  <pre data-title="rasp.toml"><code>{urlConfig}</code></pre>
+  <pre><code>{urlUpdate}</code></pre>
+  <p>
+    The lock already pinned <code>rasp/strict</code>, so only the team pack is
+    new. Its entry:
+  </p>
+  <pre data-title=".rasp/doctor.lock"><code>{urlLock}</code></pre>
+  <p>
+    The lock now holds the URL, the hash and the key that signed the pack. From
+    here on a run uses exactly those bytes, from the cache in{" "}
+    <code>~/.rasp/packs</code> or downloaded again when the cache lacks them. If
+    the host starts serving something else, rasp refuses it until someone runs{" "}
+    <code>update</code> and the change shows up in review:
+  </p>
+  <pre><code>{urlRefused}</code></pre>
+  <p>
+    Signing is optional. Without a <code>key</code>, the pack is{" "}
+    <em>unsigned, pinned by hash</em>: the first <code>update</code> trusts what
+    the host serves, and every later change is caught by the hash. A key also
+    protects that first download, and a key that changes in{" "}
+    <code>rasp.toml</code> without an <code>update</code> is an error. A team
+    pack can extend official packs, but not other URLs.
+  </p>
+  <p>
+    The signature is the base64 of a raw Ed25519 signature over the exact bytes
+    of the pack. OpenSSL 3 or newer makes one, as above; the LibreSSL that comes
+    with macOS has no Ed25519, so use <code>brew install openssl</code> there.
+  </p>
+  <h3 id="show-and-verify">See and check what is pinned</h3>
+  <pre><code>{packsList}</code></pre>
+  <pre><code>{packsShow}</code></pre>
+  <p>
+    <code>rasp doctor packs verify</code> hashes every pack in the lock again
+    and checks every signature. Run it in CI: it exits 1 on a mismatch, and it
+    never writes the lock or repairs anything. Here the cached copy was changed
+    on disk:
+  </p>
+  <pre><code>{packsVerify}</code></pre>
+  <p>
+    A normal run notices the same damage on its own, downloads the pack again
+    and checks it against the lock.
+  </p>
+  <h3 id="offline">Offline</h3>
+  <p>
+    With <code>RASP_OFFLINE=1</code>, rasp never downloads. Packs that are
+    cached or built in still run, and a locked pack that is missing stops the
+    run with exit 2 and names it. <code>packs verify</code> reports a pack it
+    cannot fetch as a failure that says so. A pack range the built-in packs
+    cannot satisfy is an error without a lock:
+  </p>
+  <pre><code>{noMatch}</code></pre>
 
   <h2 id="on-pull-requests">10. On pull requests</h2>
   <p>

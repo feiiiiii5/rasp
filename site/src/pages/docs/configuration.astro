@@ -253,7 +253,7 @@ todo-comments = "error"`}</code></pre>
             <code>[fmt]</code>, <code>[lint]</code>, <code>[loc]</code>,{" "}
             <code>[hooks]</code>, <code>[tasks]</code>, <code>[pipelines]</code>
             , <code>[env]</code>, <code>[schema]</code>, <code>[i18n]</code>,{" "}
-            <code>[audit]</code>
+            <code>[audit]</code>, <code>[doctor]</code>
           </a>
         </td>
         <td>tables</td>
@@ -698,6 +698,20 @@ level = "warn"`}</code></pre>
         <td>
           The directory or URLs to audit, pages, and budgets under{" "}
           <code>[audit.web.budgets]</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>[doctor]</code>
+        </td>
+        <td>
+          <a href="/docs/commands/doctor/">rasp doctor</a>
+        </td>
+        <td>
+          The rule <code>packs</code>: official specs, paths in the repository,
+          or URL tables with <code>url</code>, <code>token-env</code> and{" "}
+          <code>key</code>. Also <code>fail-on</code>, <code>min-score</code>{" "}
+          and rule levels under <code>[doctor.rules]</code>.
         </td>
       </tr>
     </tbody>
