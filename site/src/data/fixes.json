@@ -2,13 +2,11 @@
   "fixes": [
     {
       "prs": [279],
-      "open": true,
       "before": "with no .clang-tidy file, rasp lint ran clang-tidy's static analyzer on every C and C++ file, one process per core",
       "after": "the analyzer is opt-in: 21 NationalSecurityAgency/ghidra files took 26 s instead of 198 s, and clang-tidy runs only as many processes as fit in half the free memory"
     },
     {
       "prs": [245],
-      "open": true,
       "before": "rasp lint re-ran itself as a child process to collect each engine's JSON since #225",
       "after": "oxlint, ruff and the external linters run in rasp's own process, with the same output and exit codes"
     },
