@@ -11,6 +11,7 @@ mod config;
 #[derive(Debug)]
 pub(crate) struct Invocation {
     command: LintCommand,
+    args: Vec<OsString>,
 }
 
 #[derive(Debug)]
@@ -27,7 +28,10 @@ impl Rejected {
 pub(crate) fn parse(args: &[OsString]) -> Result<Invocation, Rejected> {
     lint_command()
         .run_inner(bpaf::Args::from(args).set_name("rasp lint"))
-        .map(|command| Invocation { command })
+        .map(|command| Invocation {
+            command,
+            args: args.to_vec(),
+        })
         .map_err(Rejected)
 }
 
@@ -63,6 +67,18 @@ impl Invocation {
     pub(crate) fn replace_paths(&mut self, paths: Vec<PathBuf>) {
         self.command.paths = paths;
     }
+
+    pub(crate) fn as_json(&self, args: &[OsString]) -> Result<Self> {
+        let mut json = parse(args).map_err(|rejected| {
+            anyhow::anyhow!("oxlint rejected its arguments: {:?}", rejected.0)
+        })?;
+        json.command.paths.clone_from(&self.command.paths);
+        Ok(json)
+    }
+
+    pub(crate) fn args(&self) -> &[OsString] {
+        &self.args
+    }
 }
 
 pub(crate) fn is_lintable(path: &Path) -> bool {
@@ -85,6 +101,18 @@ pub(crate) fn run(invocation: Invocation) -> Result<u8> {
         .with_config_loader(Some(config::loader()))
         .run(&mut stdout, &mut stderr);
     stdout.flush()?;
+    stderr.flush()?;
+    Ok(u8::from(result.report() != ExitCode::SUCCESS))
+}
+
+pub(crate) fn run_into(invocation: Invocation, out: &mut Vec<u8>) -> Result<u8> {
+    let command = invocation.command;
+    init_tracing();
+    command.handle_threads();
+    let mut stderr = BufWriter::new(std::io::stderr());
+    let result = CliRunner::new(command, None)
+        .with_config_loader(Some(config::loader()))
+        .run(out, &mut stderr);
     stderr.flush()?;
     Ok(u8::from(result.report() != ExitCode::SUCCESS))
 }

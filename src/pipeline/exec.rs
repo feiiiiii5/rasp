@@ -1,13 +1,18 @@
+use std::collections::HashMap;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result};
+use serde::Deserialize;
+use serde::de::IgnoredAny;
 use serde_json::Value;
+use serde_json::value::RawValue;
 
 use super::config::Step;
 use super::graph::Node;
+use crate::canonical::Canonical;
 use crate::diagnostic::{Diagnostic, Severity};
 use crate::engine::ToolFailure;
 
@@ -167,7 +172,7 @@ fn builtin(step: Step, node: &Node, ctx: &Context<'_>) -> Result<StepResult> {
             let value: Option<Value> = serde_json::from_str(out.stdout.trim()).ok();
             let diagnostics = value
                 .as_ref()
-                .and_then(|value| report(value, ctx.root, &node.dir));
+                .and_then(|value| report(value, &mut Rebase::new(ctx.root), &node.dir));
             let mut log = out.stderr;
             if diagnostics.is_none() {
                 log.insert_str(0, &out.stdout);
@@ -245,19 +250,43 @@ fn quiet_stderr(stderr: &str) -> String {
         })
 }
 
-pub(crate) fn rebase(path: &str, child_root: &Path, root: &Path) -> String {
-    let candidate = Path::new(path);
-    let absolute = if candidate.is_absolute() {
-        candidate.to_path_buf()
-    } else {
-        child_root.join(candidate)
-    };
-    let absolute = absolute.canonicalize().unwrap_or(absolute);
-    let root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
-    absolute.strip_prefix(&root).map_or_else(
-        |_| path.replace('\\', "/"),
-        |relative| relative.to_string_lossy().replace('\\', "/"),
-    )
+struct Rebase {
+    root: PathBuf,
+    files: HashMap<PathBuf, PathBuf>,
+    canonical: Canonical,
+}
+
+impl Rebase {
+    fn new(root: &Path) -> Self {
+        Self {
+            root: root.canonicalize().unwrap_or_else(|_| root.to_path_buf()),
+            files: HashMap::new(),
+            canonical: Canonical::default(),
+        }
+    }
+
+    fn path(&mut self, path: &str, child_root: &Path) -> String {
+        let candidate = Path::new(path);
+        let absolute = if candidate.is_absolute() {
+            candidate.to_path_buf()
+        } else {
+            child_root.join(candidate)
+        };
+        let Self {
+            root,
+            files,
+            canonical,
+        } = self;
+        let resolved = files.entry(absolute).or_insert_with_key(|absolute| {
+            canonical
+                .path(absolute)
+                .unwrap_or_else(|_| absolute.clone())
+        });
+        resolved.strip_prefix(root).map_or_else(
+            |_| path.replace('\\', "/"),
+            |relative| relative.to_string_lossy().replace('\\', "/"),
+        )
+    }
 }
 
 fn failures(value: &Value) -> Vec<ToolFailure> {
@@ -267,7 +296,7 @@ fn failures(value: &Value) -> Vec<ToolFailure> {
         .unwrap_or_default()
 }
 
-fn report(value: &Value, root: &Path, dir: &Path) -> Option<Vec<Diagnostic>> {
+fn report(value: &Value, rebase: &mut Rebase, dir: &Path) -> Option<Vec<Diagnostic>> {
     let child_root = value
         .get("root")
         .and_then(Value::as_str)
@@ -278,7 +307,7 @@ fn report(value: &Value, root: &Path, dir: &Path) -> Option<Vec<Diagnostic>> {
         diagnostics
             .into_iter()
             .map(|mut d| {
-                d.path = rebase(&d.path, &child_root, root);
+                d.path = rebase.path(&d.path, &child_root);
                 d
             })
             .collect(),
@@ -286,6 +315,7 @@ fn report(value: &Value, root: &Path, dir: &Path) -> Option<Vec<Diagnostic>> {
 }
 
 fn parse_fmt(output: &str, root: &Path, dir: &Path) -> Vec<Diagnostic> {
+    let mut rebase = Rebase::new(root);
     let mut found = Vec::new();
     let mut ruff_pending = false;
     for line in output.lines() {
@@ -318,7 +348,7 @@ fn parse_fmt(output: &str, root: &Path, dir: &Path) -> Vec<Diagnostic> {
         found.push(Diagnostic {
             rule: "fmt".to_owned(),
             severity: Severity::Error,
-            path: rebase(path, base, root),
+            path: rebase.path(path, base),
             line: position.0,
             column: position.1,
             end_line: position.0,
@@ -331,9 +361,57 @@ fn parse_fmt(output: &str, root: &Path, dir: &Path) -> Vec<Diagnostic> {
     found
 }
 
-fn number(value: Option<&Value>) -> usize {
+#[derive(Deserialize)]
+struct Document<'a> {
+    #[serde(borrow)]
+    version: Option<&'a RawValue>,
+    root: Option<String>,
+    #[serde(borrow)]
+    diagnostics: Option<&'a RawValue>,
+    #[serde(borrow)]
+    failed: Option<&'a RawValue>,
+}
+
+#[derive(Deserialize)]
+struct RuffItem {
+    code: Option<String>,
+    filename: Option<String>,
+    location: Option<Position>,
+    end_location: Option<Position>,
+    message: Option<String>,
+    fix: Option<IgnoredAny>,
+}
+
+#[derive(Deserialize)]
+struct Position {
+    row: Option<u64>,
+    column: Option<u64>,
+}
+
+#[derive(Deserialize)]
+struct OxlintItem {
+    code: Option<String>,
+    filename: Option<String>,
+    message: Option<String>,
+    help: Option<String>,
+    severity: Option<String>,
+    labels: Option<Vec<Label>>,
+}
+
+#[derive(Deserialize)]
+struct Label {
+    span: Option<Span>,
+}
+
+#[derive(Deserialize)]
+struct Span {
+    line: Option<u64>,
+    column: Option<u64>,
+    length: Option<u64>,
+}
+
+fn number(value: Option<u64>) -> usize {
     value
-        .and_then(Value::as_u64)
         .and_then(|n| usize::try_from(n).ok())
         .unwrap_or(1)
         .max(1)
@@ -344,114 +422,99 @@ pub(crate) fn parse_lint(
     root: &Path,
     dir: &Path,
 ) -> Option<(Vec<Diagnostic>, Vec<ToolFailure>)> {
-    let documents: Vec<Value> = serde_json::Deserializer::from_str(stdout)
-        .into_iter::<Value>()
+    let documents: Vec<&RawValue> = serde_json::Deserializer::from_str(stdout)
+        .into_iter::<&RawValue>()
         .collect::<Result<_, _>>()
         .ok()?;
     if documents.is_empty() {
         return None;
     }
+    let mut rebase = Rebase::new(root);
     let mut found = Vec::new();
     let mut failed = Vec::new();
-    for document in &documents {
-        match document {
-            Value::Array(items) => found.extend(ruff(items, root)),
-            _ if document.get("version").is_some() => {
-                found.extend(report(document, root, dir)?);
-                failed.extend(failures(document));
-            }
-            _ => found.extend(oxlint(document, root, dir)?),
+    for document in documents {
+        let text = document.get();
+        if text.starts_with('[') {
+            let items: Vec<RuffItem> = serde_json::from_str(text).ok()?;
+            found.extend(items.into_iter().map(|item| ruff(item, root, &mut rebase)));
+            continue;
+        }
+        let object: Document<'_> = serde_json::from_str(text).ok()?;
+        let diagnostics = object.diagnostics?.get();
+        if object.version.is_some() {
+            let child_root = object.root.map_or_else(|| dir.to_path_buf(), PathBuf::from);
+            let items: Vec<Diagnostic> = serde_json::from_str(diagnostics).ok()?;
+            found.extend(items.into_iter().map(|mut d| {
+                d.path = rebase.path(&d.path, &child_root);
+                d
+            }));
+            failed.extend(
+                object
+                    .failed
+                    .and_then(|failed| serde_json::from_str::<Vec<ToolFailure>>(failed.get()).ok())
+                    .unwrap_or_default(),
+            );
+        } else {
+            let items: Vec<OxlintItem> = serde_json::from_str(diagnostics).ok()?;
+            found.extend(items.into_iter().map(|item| oxlint(item, &mut rebase, dir)));
         }
     }
     Some((found, failed))
 }
 
-fn ruff(items: &[Value], root: &Path) -> Vec<Diagnostic> {
-    items
-        .iter()
-        .map(|item| {
-            let code = item.get("code").and_then(Value::as_str).unwrap_or("syntax");
-            let location = item.get("location");
-            let end = item.get("end_location");
-            Diagnostic {
-                rule: format!("ruff/{code}"),
-                severity: Severity::Error,
-                path: rebase(
-                    item.get("filename")
-                        .and_then(Value::as_str)
-                        .unwrap_or_default(),
-                    root,
-                    root,
-                ),
-                line: number(location.and_then(|l| l.get("row"))),
-                column: number(location.and_then(|l| l.get("column"))),
-                end_line: number(end.and_then(|l| l.get("row"))),
-                end_column: number(end.and_then(|l| l.get("column"))),
-                message: item
-                    .get("message")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_owned(),
-                source: None,
-                fixable: item.get("fix").is_some_and(|fix| !fix.is_null()),
-            }
-        })
-        .collect()
+fn ruff(item: RuffItem, root: &Path, rebase: &mut Rebase) -> Diagnostic {
+    let location = item.location.as_ref();
+    let end = item.end_location.as_ref();
+    Diagnostic {
+        rule: format!("ruff/{}", item.code.as_deref().unwrap_or("syntax")),
+        severity: Severity::Error,
+        path: rebase.path(item.filename.as_deref().unwrap_or_default(), root),
+        line: number(location.and_then(|l| l.row)),
+        column: number(location.and_then(|l| l.column)),
+        end_line: number(end.and_then(|l| l.row)),
+        end_column: number(end.and_then(|l| l.column)),
+        message: item.message.unwrap_or_default(),
+        source: None,
+        fixable: item.fix.is_some(),
+    }
 }
 
-fn oxlint(value: &Value, root: &Path, dir: &Path) -> Option<Vec<Diagnostic>> {
-    let items = value.get("diagnostics")?.as_array()?;
-    Some(
-        items
-            .iter()
-            .map(|item| {
-                let label = item
-                    .get("labels")
-                    .and_then(Value::as_array)
-                    .and_then(|labels| labels.first())
-                    .and_then(|label| label.get("span"));
-                let line = number(label.and_then(|s| s.get("line")));
-                let column = number(label.and_then(|s| s.get("column")));
-                let length = label
-                    .and_then(|s| s.get("length"))
-                    .and_then(Value::as_u64)
-                    .and_then(|n| usize::try_from(n).ok())
-                    .unwrap_or(0);
-                let code = item.get("code").and_then(Value::as_str).unwrap_or("oxlint");
-                let severity = match item.get("severity").and_then(Value::as_str) {
-                    Some("error") => Severity::Error,
-                    _ => Severity::Warn,
-                };
-                let mut message = item
-                    .get("message")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_owned();
-                if let Some(help) = item.get("help").and_then(Value::as_str) {
-                    message.push_str(": ");
-                    message.push_str(help);
-                }
-                Diagnostic {
-                    rule: format!("oxlint/{}", oxlint_rule(code)),
-                    severity,
-                    path: rebase(
-                        item.get("filename")
-                            .and_then(Value::as_str)
-                            .unwrap_or_default(),
-                        dir,
-                        root,
-                    ),
-                    line,
-                    column,
-                    end_line: line,
-                    end_column: column + length,
-                    message,
-                    source: None,
-                    fixable: false,
-                }
-            })
-            .collect(),
-    )
+fn oxlint(item: OxlintItem, rebase: &mut Rebase, dir: &Path) -> Diagnostic {
+    let span = item
+        .labels
+        .as_ref()
+        .and_then(|labels| labels.first())
+        .and_then(|label| label.span.as_ref());
+    let line = number(span.and_then(|s| s.line));
+    let column = number(span.and_then(|s| s.column));
+    let length = span
+        .and_then(|s| s.length)
+        .and_then(|n| usize::try_from(n).ok())
+        .unwrap_or(0);
+    let severity = match item.severity.as_deref() {
+        Some("error") => Severity::Error,
+        _ => Severity::Warn,
+    };
+    let mut message = item.message.unwrap_or_default();
+    if let Some(help) = &item.help {
+        message.push_str(": ");
+        message.push_str(help);
+    }
+    Diagnostic {
+        rule: format!(
+            "oxlint/{}",
+            oxlint_rule(item.code.as_deref().unwrap_or("oxlint"))
+        ),
+        severity,
+        path: rebase.path(item.filename.as_deref().unwrap_or_default(), dir),
+        line,
+        column,
+        end_line: line,
+        end_column: column + length,
+        message,
+        source: None,
+        fixable: false,
+    }
 }
 
 fn oxlint_rule(code: &str) -> String {
@@ -462,5 +525,93 @@ fn oxlint_rule(code: &str) -> String {
             rest.trim_end_matches(')')
         ),
         None => code.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Rebase, parse_lint};
+
+    #[test]
+    fn parse_lint_reads_ruff_oxlint_and_rasp_documents() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let ruff_file = root.join("a.py");
+        let stdout = format!(
+            concat!(
+                "  [{{\"code\":\"F401\",\"filename\":{file},\"location\":{{\"row\":2,\"column\":8}},",
+                "\"end_location\":{{\"row\":2,\"column\":10}},\"message\":\"unused\",\"fix\":{{\"edits\":[]}}}},",
+                "{{\"code\":null,\"filename\":{file},\"location\":null,\"end_location\":null,\"message\":\"bad\",\"fix\":null}}]\n",
+                "{{\"diagnostics\":[{{\"code\":\"eslint(no-debugger)\",\"filename\":\"b.js\",\"message\":\"no debugger\",",
+                "\"help\":\"remove it\",\"severity\":\"error\",\"labels\":[{{\"span\":{{\"line\":3,\"column\":5,\"length\":8}}}}]}},",
+                "{{\"message\":\"plain\",\"labels\":[]}}],\"number_of_files\":2}}\n",
+                "{{\"version\":\"0.0.0\",\"diagnostics\":[{{\"rule\":\"lychee\",\"severity\":\"warn\",\"path\":\"c.md\",",
+                "\"line\":1,\"column\":1,\"end_line\":1,\"end_column\":2,\"message\":\"dead link\"}}],",
+                "\"failed\":[]}}\n"
+            ),
+            file = serde_json::to_string(&ruff_file.to_string_lossy()).unwrap()
+        );
+        let (found, failed) = parse_lint(&stdout, &root, &root).unwrap();
+        assert!(failed.is_empty());
+        let summary: Vec<String> = found
+            .iter()
+            .map(|d| {
+                format!(
+                    "{} {:?} {} {}:{}-{}:{} {} {}",
+                    d.rule,
+                    d.severity,
+                    d.path,
+                    d.line,
+                    d.column,
+                    d.end_line,
+                    d.end_column,
+                    d.message,
+                    d.fixable
+                )
+            })
+            .collect();
+        assert_eq!(
+            summary,
+            [
+                "ruff/F401 Error a.py 2:8-2:10 unused true",
+                "ruff/syntax Error a.py 1:1-1:1 bad false",
+                "oxlint/eslint/no-debugger Error b.js 3:5-3:13 no debugger: remove it false",
+                "oxlint/oxlint Warn  1:1-1:1 plain false",
+                "lychee Warn c.md 1:1-1:2 dead link false",
+            ]
+        );
+        assert!(parse_lint("not json", &root, &root).is_none());
+        assert!(parse_lint("{\"version\":\"1\"}", &root, &root).is_none());
+    }
+
+    #[test]
+    fn rebase_reports_paths_relative_to_the_root() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        std::fs::create_dir_all(root.join("src/deep")).unwrap();
+        std::fs::write(root.join("src/deep/a.js"), "").unwrap();
+        let mut rebase = Rebase::new(&root);
+        assert_eq!(rebase.path("src/deep/a.js", &root), "src/deep/a.js");
+        let absolute = root.join("src/deep/a.js");
+        assert_eq!(
+            rebase.path(&absolute.to_string_lossy(), &root),
+            "src/deep/a.js"
+        );
+        assert_eq!(rebase.path("src/deep/../deep/a.js", &root), "src/deep/a.js");
+        assert_eq!(rebase.path("src/missing.js", &root), "src/missing.js");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn rebase_follows_symlinked_files_and_directories() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        std::fs::create_dir_all(root.join("real")).unwrap();
+        std::fs::write(root.join("real/a.js"), "").unwrap();
+        std::os::unix::fs::symlink(root.join("real/a.js"), root.join("link.js")).unwrap();
+        std::os::unix::fs::symlink(root.join("real"), root.join("alias")).unwrap();
+        let mut rebase = Rebase::new(&root);
+        assert_eq!(rebase.path("link.js", &root), "real/a.js");
+        assert_eq!(rebase.path("alias/a.js", &root), "real/a.js");
     }
 }
