@@ -106,6 +106,31 @@ fn lint_skips_python_that_rasp_excludes() {
 }
 
 #[test]
+fn explicit_paths_skip_what_rasp_excludes() {
+    let dir = project();
+    let paths = [
+        "main.py",
+        "local.py",
+        "keep_old.py",
+        "a_old.py",
+        "legacy/leg.py",
+        "generated/gen.py",
+        "pkg",
+        "pkg/local.py",
+        "only_named/kept.py",
+    ];
+    for command in [
+        &["fmt", "--check", "--force-exclude"][..],
+        &["lint", "--output-format", "full", "--force-exclude"][..],
+    ] {
+        let args: Vec<&str> = command.iter().copied().chain(paths).collect();
+        let (text, code) = rasp(dir.path(), &args);
+        assert_eq!(code, Some(1), "{text}");
+        assert_only_kept(&text);
+    }
+}
+
+#[test]
 fn a_nested_raspignore_applies_from_a_subdirectory() {
     let dir = project();
     let (text, code) = rasp(&dir.path().join("pkg"), &["fmt", "--check"]);

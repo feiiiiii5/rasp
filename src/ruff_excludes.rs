@@ -7,23 +7,29 @@ use globset::{Glob, GlobSet, GlobSetBuilder};
 use crate::config::{self, Config};
 use crate::engine::{self, WalkEntry};
 
-pub(crate) fn globs(root: &Path, config: &Config) -> Result<Vec<String>> {
-    let start = [root.to_path_buf()];
-    let kept = engine::walk_with(&start, true, true);
-    let raspignore = kept.iter().any(|entry| {
-        entry
-            .path
-            .file_name()
-            .is_some_and(|name| name == ".raspignore")
-    }) || root
+pub(crate) fn globs(root: &Path, config: &Config, targets: &[PathBuf]) -> Result<Vec<String>> {
+    let dirs: HashSet<&Path> = root
         .ancestors()
-        .skip(1)
-        .any(|dir| dir.join(".raspignore").is_file());
+        .chain(targets.iter().flat_map(|target| target.ancestors().skip(1)))
+        .collect();
+    let above = dirs.iter().any(|dir| dir.join(".raspignore").is_file());
+    if config.files.exclude.is_empty() && !above && targets.iter().all(|target| target.is_file()) {
+        return Ok(Vec::new());
+    }
+    let start = [root.to_path_buf()];
+    let kept = engine::walk_with(&start, targets, true, true);
+    let raspignore = above
+        || kept.iter().any(|entry| {
+            entry
+                .path
+                .file_name()
+                .is_some_and(|name| name == ".raspignore")
+        });
     if config.files.exclude.is_empty() && !raspignore {
         return Ok(Vec::new());
     }
     let all = if raspignore {
-        engine::walk_with(&start, true, false)
+        engine::walk_with(&start, targets, true, false)
     } else {
         Vec::new()
     };

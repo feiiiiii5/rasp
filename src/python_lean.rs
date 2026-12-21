@@ -65,7 +65,7 @@ pub(crate) fn is_python(_: &Path) -> bool {
     false
 }
 
-pub(crate) fn overrides(_: &Config, _: &Path) -> Result<Vec<String>> {
+pub(crate) fn overrides(_: &Config, _: &Path, _: &[PathBuf]) -> Result<Vec<String>> {
     Ok(Vec::new())
 }
 

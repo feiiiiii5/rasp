@@ -405,11 +405,12 @@ pub(crate) fn is_excluded_dir(dir: &Path) -> bool {
 }
 
 pub(crate) fn walk(starts: &[PathBuf], include_hidden: bool) -> Vec<WalkEntry> {
-    walk_with(starts, include_hidden, true)
+    walk_with(starts, &[], include_hidden, true)
 }
 
 pub(crate) fn walk_with(
     starts: &[PathBuf],
+    within: &[PathBuf],
     include_hidden: bool,
     raspignore: bool,
 ) -> Vec<WalkEntry> {
@@ -432,8 +433,17 @@ pub(crate) fn walk_with(
             .hidden(!include_hidden)
             .git_global(false)
             .require_git(false)
-            .filter_entry(|entry| {
-                !(entry.file_type().is_some_and(|t| t.is_dir()) && is_excluded_dir(entry.path()))
+            .filter_entry({
+                let within = within.to_vec();
+                move |entry| {
+                    let path = entry.path();
+                    let in_scope = within.is_empty()
+                        || within
+                            .iter()
+                            .any(|target| target.starts_with(path) || path.starts_with(target));
+                    in_scope
+                        && !(entry.file_type().is_some_and(|t| t.is_dir()) && is_excluded_dir(path))
+                }
             })
             .build_parallel();
         walker.run(|| {

@@ -770,7 +770,11 @@ fn setup(raw: Vec<OsString>) -> Result<Setup> {
     let cwd = std::env::current_dir()?.canonicalize()?;
     let loaded = config::load(&cwd, None)?;
     let root = loaded.root.canonicalize().unwrap_or(loaded.root);
-    let overrides = python::overrides(&loaded.config, &root)?;
+    let scope: Vec<PathBuf> = targets(&extras.rest, &cwd)
+        .into_iter()
+        .map(|path| path.canonicalize().unwrap_or(path))
+        .collect();
+    let overrides = python::overrides(&loaded.config, &root, &scope)?;
     Ok(Setup {
         extras,
         cwd,
@@ -952,9 +956,13 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
 }
 
 fn lint_targets(setup: &Setup) -> Vec<PathBuf> {
+    targets(&setup.extras.rest, &setup.cwd)
+}
+
+fn targets(rest: &[OsString], cwd: &Path) -> Vec<PathBuf> {
     let mut targets = Vec::new();
     let mut skip_value = false;
-    for arg in &setup.extras.rest {
+    for arg in rest {
         let Some(text) = arg.to_str() else { continue };
         if skip_value {
             skip_value = false;
@@ -970,13 +978,13 @@ fn lint_targets(setup: &Setup) -> Vec<PathBuf> {
                     .unwrap_or(false);
             continue;
         }
-        let path = setup.cwd.join(text);
+        let path = cwd.join(text);
         if path.exists() {
             targets.push(path);
         }
     }
     if targets.is_empty() {
-        targets.push(setup.cwd.clone());
+        targets.push(cwd.to_path_buf());
     }
     targets
 }
@@ -1876,7 +1884,12 @@ fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
             .invocation
             .as_ref()
             .is_some_and(|invocation| invocation.stdin);
-    let blocks = if stdin {
+    let only_plain_files = !prepared.paths.is_empty()
+        && prepared
+            .paths
+            .iter()
+            .all(|path| path.is_file() && path.extension().is_none_or(|ext| ext != "md"));
+    let blocks = if stdin || only_plain_files {
         python::Blocks::default()
     } else {
         python::markdown_blocks(&prepared.ruff_args, &prepared.overrides).unwrap_or_default()
