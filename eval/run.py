@@ -36,6 +36,7 @@ ANSI = re.compile(r"\x1b\[[0-9;]*m")
 SETUP_ERROR = re.compile(
     r"Cannot find (?:package|module) '[^']+' imported from|ERR_MODULE_NOT_FOUND|Couldn't resolve|Failed to (?:load|parse)|Invalid configuration"
 )
+STDOUT_SETUP_ERRORS = {"oxlint"}
 PRETTIER_PACKAGE = re.compile(
     r"""["'`]((?:@[a-z0-9][\w.-]*/)?(?:[a-z0-9][\w.-]*-)?prettier-[\w.-]+|@[a-z0-9][\w.-]*/prettier(?:-[\w.-]+)?)(?:/[^"'`]*)?["'`]"""
 )
@@ -379,7 +380,7 @@ def file_lists(info, path):
         except subprocess.CalledProcessError as error:
             text = f"{error.stderr or ''}\n{error.stdout or ''}"
             lines = [line for line in ANSI.sub("", text).splitlines() if line.strip()]
-            reason = setup_error(text) or (
+            reason = setup_line(text) or (
                 lines[-1] if lines else f"exit {error.returncode}"
             )
             errors[task] = f"listing its files failed: {tail(reason)}"
@@ -515,7 +516,7 @@ def run_env(extra):
     return {**os.environ, **extra}
 
 
-def setup_error(text):
+def setup_line(text):
     return next(
         (
             line.strip()
@@ -523,6 +524,12 @@ def setup_error(text):
             if SETUP_ERROR.search(line)
         ),
         None,
+    )
+
+
+def setup_error(tool, output, errors):
+    return setup_line(errors) or (
+        setup_line(output) if tool in STDOUT_SETUP_ERRORS else None
     )
 
 
@@ -535,7 +542,7 @@ def tail(text):
     return "\n".join(line[:300] for line in lines)
 
 
-def probe(cmd, cwd, env=None, fresh=()):
+def probe(tool, cmd, cwd, env=None, fresh=()):
     empty(fresh)
     with (
         tempfile.NamedTemporaryFile("r", suffix=".time") as out,
@@ -589,7 +596,7 @@ def probe(cmd, cwd, env=None, fresh=()):
     if code != 0:
         result["stdout_tail"] = tail(output)
         result["stderr_tail"] = tail(errors)
-        setup = setup_error(errors + "\n" + output)
+        setup = setup_error(tool, output, errors)
         if setup:
             result["setup_error"] = tail(setup)
             result["status"] = "error"
@@ -689,8 +696,8 @@ def bench_repo(name, path, meta):
 REPEAT_TASKS = ("check", "fmt", "lint", "spell")
 
 
-def timed_run(command, path, env, fresh=()):
-    measured = probe(command, path, env, fresh)
+def timed_run(tool, command, path, env, fresh=()):
+    measured = probe(tool, command, path, env, fresh)
     if measured["status"] == "ok" and measured["probe_s"] >= 10:
         measured.update(
             {
@@ -711,8 +718,8 @@ def repeat_run(command, path):
     cache = Path(tempfile.mkdtemp(prefix="rasp-eval-repeat-", dir=CACHE))
     env = {"RASP_CACHE_DIR": str(cache)}
     try:
-        prime = probe(command, path, env)
-        measured = timed_run(command, path, env)
+        prime = probe("rasp", command, path, env)
+        measured = timed_run("rasp", command, path, env)
         measured["prime_s"] = prime["probe_s"]
     finally:
         shutil.rmtree(cache, ignore_errors=True)
@@ -730,7 +737,9 @@ def measure_commands(result, pairs, path):
     for task, tools in pairs.items():
         result["commands"][task] = {}
         for tool, command in tools.items():
-            measured = timed_run(command["cmd"], path, command["env"], command["fresh"])
+            measured = timed_run(
+                tool, command["cmd"], path, command["env"], command["fresh"]
+            )
             reset(path)
             if tool == "rasp" and task in REPEAT_TASKS:
                 measured["repeat"] = repeat_run(command["cmd"], path)
