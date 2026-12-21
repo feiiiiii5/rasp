@@ -28,7 +28,6 @@ pub(crate) const DEFAULT_EXCLUDES: &[&str] = &[
     ".vercel",
     ".output",
     "coverage",
-    "vendor",
     "__pycache__",
     ".venv",
     "venv",
@@ -48,6 +47,9 @@ pub(crate) const DEFAULT_EXCLUDES: &[&str] = &[
     "storybook-static",
     "bower_components",
 ];
+
+pub(crate) const VENDORED: &[&str] =
+    &["vendor", "Vendor", "third_party", "third-party", "external"];
 
 const SKIPPED_NAMES: &[&str] = &[
     "package-lock.json",
@@ -373,7 +375,7 @@ pub(crate) fn collect_files(
     } else {
         paths.to_vec()
     };
-    let mut files: Vec<PathBuf> = walk(&starts, true)
+    let mut files: Vec<PathBuf> = walk_with(&starts, &[], true, true, config.files.vendored)
         .into_iter()
         .filter(|entry| !entry.is_dir)
         .map(|entry| entry.path)
@@ -401,10 +403,15 @@ pub(crate) struct WalkEntry {
 const OUTPUT_DIRS: &[&str] = &["build", "dist", "out", "target", "coverage"];
 
 pub(crate) fn is_excluded_dir(start: &Path, dir: &Path) -> bool {
+    is_pruned_dir(start, dir, false)
+}
+
+fn is_pruned_dir(start: &Path, dir: &Path, vendored: bool) -> bool {
     dir.file_name().is_some_and(|name| {
         let name = name.to_string_lossy();
-        DEFAULT_EXCLUDES.contains(&name.as_ref())
-            && !(OUTPUT_DIRS.contains(&name.as_ref()) && in_source_tree(start, dir))
+        (DEFAULT_EXCLUDES.contains(&name.as_ref())
+            && !(OUTPUT_DIRS.contains(&name.as_ref()) && in_source_tree(start, dir)))
+            || (!vendored && VENDORED.contains(&name.as_ref()))
     }) || dir.join("pyvenv.cfg").is_file()
 }
 
@@ -424,7 +431,7 @@ fn in_source_tree(start: &Path, dir: &Path) -> bool {
 }
 
 pub(crate) fn walk(starts: &[PathBuf], include_hidden: bool) -> Vec<WalkEntry> {
-    walk_with(starts, &[], include_hidden, true)
+    walk_with(starts, &[], include_hidden, true, false)
 }
 
 pub(crate) fn walk_with(
@@ -432,6 +439,7 @@ pub(crate) fn walk_with(
     within: &[PathBuf],
     include_hidden: bool,
     raspignore: bool,
+    vendored: bool,
 ) -> Vec<WalkEntry> {
     let found = Mutex::new(Vec::new());
     for start in starts {
@@ -463,7 +471,7 @@ pub(crate) fn walk_with(
                             .any(|target| target.starts_with(path) || path.starts_with(target));
                     in_scope
                         && !(entry.file_type().is_some_and(|t| t.is_dir())
-                            && is_excluded_dir(&start, path))
+                            && is_pruned_dir(&start, path, vendored || entry.depth() == 0))
                 }
             })
             .build_parallel();

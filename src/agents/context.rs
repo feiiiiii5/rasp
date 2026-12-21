@@ -6,7 +6,7 @@ use anyhow::Result;
 use serde::Serialize;
 
 use crate::config::{self, Config, Preset};
-use crate::engine::{self, DEFAULT_EXCLUDES};
+use crate::engine::{self, DEFAULT_EXCLUDES, VENDORED};
 use crate::lang::Lang;
 
 const PACKAGE_MARKERS: &[(&str, &str)] = &[
@@ -149,7 +149,11 @@ fn top_level_dirs(root: &Path) -> Vec<String> {
             .filter_map(Result::ok)
             .filter(|entry| entry.file_type().is_ok_and(|t| t.is_dir()))
             .map(|entry| entry.file_name().to_string_lossy().into_owned())
-            .filter(|name| !name.starts_with('.') && !DEFAULT_EXCLUDES.contains(&name.as_str()))
+            .filter(|name| {
+                !name.starts_with('.')
+                    && !DEFAULT_EXCLUDES.contains(&name.as_str())
+                    && !VENDORED.contains(&name.as_str())
+            })
             .collect()
     });
     dirs.sort_unstable();

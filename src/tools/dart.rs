@@ -1,7 +1,6 @@
 use std::collections::BTreeSet;
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
+use std::process::{Command, Output};
 use std::sync::OnceLock;
 
 use anyhow::{Context as _, Result, bail};
@@ -55,35 +54,28 @@ pub(crate) fn available() -> bool {
     dart().is_some()
 }
 
-fn run(args: &[&str], stdin: Option<&str>, dir: &Path) -> Result<Output> {
+fn run(
+    args: &[&str],
+    stdin: Option<&str>,
+    dir: &Path,
+    limits: crate::child::Limits,
+) -> Result<Output> {
     let dart = dart().context("the Dart SDK is not installed; install it or set RASP_DART")?;
-    let mut child = Command::new(dart)
-        .args(args)
-        .current_dir(dir)
-        .stdin(if stdin.is_some() {
-            Stdio::piped()
-        } else {
-            Stdio::null()
-        })
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .with_context(|| format!("cannot run {}", dart.display()))?;
-    let writer = stdin.zip(child.stdin.take()).map(|(text, mut pipe)| {
-        let text = text.to_owned();
-        std::thread::spawn(move || pipe.write_all(text.as_bytes()))
-    });
-    let output = child.wait_with_output()?;
-    if let Some(writer) = writer {
-        drop(writer.join());
-    }
-    Ok(output)
+    let mut command = Command::new(dart);
+    _ = command.args(args).current_dir(dir);
+    crate::child::output(&mut command, stdin, limits)
+        .with_context(|| format!("cannot run {}", dart.display()))
 }
 
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     let dir = path.parent().unwrap_or_else(|| Path::new("."));
     let name = format!("--stdin-name={}", path.display());
-    let output = run(&["format", "--output=show", &name], Some(text), dir)?;
+    let output = run(
+        &["format", "--output=show", &name],
+        Some(text),
+        dir,
+        crate::child::Limits::per_file(1),
+    )?;
     if !output.status.success() {
         bail!("{}", super::reason(&output));
     }
@@ -108,7 +100,12 @@ pub(crate) fn fix(_: &Path, files: &[PathBuf]) -> Result<usize> {
     }
     let before: Vec<_> = files.iter().map(|f| std::fs::read(f).ok()).collect();
     for package in packages(files) {
-        let output = run(&["fix", "--apply"], None, &package)?;
+        let output = run(
+            &["fix", "--apply"],
+            None,
+            &package,
+            crate::child::Limits::per_file(files.len()),
+        )?;
         if !output.status.success() {
             bail!(
                 "dart fix failed in {}: {}",
@@ -188,7 +185,12 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         .collect();
     let mut found = Vec::new();
     for package in packages(files) {
-        let output = run(&["analyze", "--format=machine"], None, &package)?;
+        let output = run(
+            &["analyze", "--format=machine"],
+            None,
+            &package,
+            crate::child::Limits::per_file(files.len()),
+        )?;
         let text = String::from_utf8_lossy(&output.stderr).into_owned()
             + &String::from_utf8_lossy(&output.stdout);
         found.extend(

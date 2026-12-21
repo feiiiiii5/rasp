@@ -75,7 +75,13 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
         "--stdin-input".to_owned(),
         format!("--stdin-filepath={}", path.display()),
     ];
-    let output = run_tool(&MAGO, &args, Some(text), Some(root))?;
+    let output = run_tool(
+        &MAGO,
+        &args,
+        Some(text),
+        Some(root),
+        crate::child::Limits::per_file(1),
+    )?;
     if !output.status.success() {
         bail!("{}", super::reason(&output));
     }
@@ -135,7 +141,13 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
         for chunk in paths.chunks(256) {
             let mut args = vec!["lint".to_owned(), "--fix".to_owned()];
             args.extend(chunk.iter().cloned());
-            let output = run_tool(&MAGO, &args, None, Some(&dir))?;
+            let output = run_tool(
+                &MAGO,
+                &args,
+                None,
+                Some(&dir),
+                crate::child::Limits::per_file(chunk.len()),
+            )?;
             if output.status.code().is_none_or(|code| code > 1) {
                 bail!("mago lint --fix failed: {}", super::reason(&output));
             }
@@ -158,7 +170,13 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
                 "json".to_owned(),
             ];
             args.extend(chunk.iter().cloned());
-            let output = run_tool(&MAGO, &args, None, Some(&dir))?;
+            let output = run_tool(
+                &MAGO,
+                &args,
+                None,
+                Some(&dir),
+                crate::child::Limits::per_file(chunk.len()),
+            )?;
             let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
                 bail!("mago lint failed: {}", super::reason(&output));
             };

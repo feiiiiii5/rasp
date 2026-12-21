@@ -45,6 +45,8 @@ pub(crate) struct RuleTable {
 pub(crate) struct Files {
     #[serde(default)]
     pub(crate) exclude: Vec<String>,
+    #[serde(default)]
+    pub(crate) vendored: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
@@ -180,6 +182,36 @@ pub(crate) struct Config {
     pub(crate) audit: crate::audit::config::AuditConfig,
     #[serde(default)]
     pub(crate) doctor: crate::doctor::config::DoctorConfig,
+    #[serde(default)]
+    pub(crate) limits: Limits,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Limits {
+    #[serde(default = "Limits::default_timeout")]
+    pub(crate) timeout: u64,
+    #[serde(default = "Limits::default_memory")]
+    pub(crate) memory: u64,
+}
+
+impl Limits {
+    const fn default_timeout() -> u64 {
+        120
+    }
+
+    const fn default_memory() -> u64 {
+        4096
+    }
+}
+
+impl Default for Limits {
+    fn default() -> Self {
+        Self {
+            timeout: Self::default_timeout(),
+            memory: Self::default_memory(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
@@ -358,10 +390,9 @@ pub(crate) fn load(start: &Path, explicit: Option<&Path>) -> Result<Loaded> {
         .into_iter()
         .map(|(_, table)| table)
         .collect::<Result<Vec<_>>>()?;
-    Ok(Loaded {
-        config: Config::from_table(merged(tables.into_iter()), &origin)?,
-        root,
-    })
+    let config = Config::from_table(merged(tables.into_iter()), &origin)?;
+    crate::child::configure(config.limits);
+    Ok(Loaded { config, root })
 }
 
 pub(crate) fn schema_settings(

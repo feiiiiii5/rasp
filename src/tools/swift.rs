@@ -1,6 +1,5 @@
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::sync::OnceLock;
 
 use anyhow::{Context as _, Result, bail};
@@ -92,20 +91,13 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     let Some(binary) = swift_format() else {
         bail!("swift-format is not installed; install a Swift toolchain or set RASP_SWIFT_FORMAT");
     };
-    let mut child = Command::new(binary)
+    let mut command = Command::new(binary);
+    _ = command
         .arg("format")
         .arg(format!("--assume-filename={}", path.display()))
-        .current_dir(path.parent().unwrap_or_else(|| Path::new(".")))
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
+        .current_dir(path.parent().unwrap_or_else(|| Path::new(".")));
+    let output = crate::child::output(&mut command, Some(text), crate::child::Limits::per_file(1))
         .with_context(|| format!("cannot run {}", binary.display()))?;
-    let mut stdin = child.stdin.take().context("swift-format has no stdin")?;
-    let input = text.to_owned();
-    let writer = std::thread::spawn(move || stdin.write_all(input.as_bytes()));
-    let output = child.wait_with_output()?;
-    drop(writer.join());
     if !output.status.success() {
         bail!("{}", super::reason(&output));
     }
@@ -138,7 +130,13 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
     for chunk in files.chunks(256) {
         let mut args = vec!["--fix".to_owned(), "--quiet".to_owned()];
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-        let output = run_tool(&SWIFTLINT, &args, None, Some(root))?;
+        let output = run_tool(
+            &SWIFTLINT,
+            &args,
+            None,
+            Some(root),
+            crate::child::Limits::per_file(chunk.len()),
+        )?;
         if output.status.code().is_none_or(|code| code > 2) {
             bail!("swiftlint --fix failed: {}", failure(&output.stderr));
         }
@@ -172,7 +170,13 @@ pub(crate) fn lint_with(
             args.push(config.display().to_string());
         }
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-        let output = run_tool(&SWIFTLINT, &args, None, Some(root))?;
+        let output = run_tool(
+            &SWIFTLINT,
+            &args,
+            None,
+            Some(root),
+            crate::child::Limits::per_file(chunk.len()),
+        )?;
         if output.stdout.is_empty() && output.status.code().is_none_or(|code| code > 2) {
             bail!("swiftlint failed: {}", failure(&output.stderr));
         }

@@ -1,1 +1,1 @@
-rasp: invalid config /home/you/rasp.toml: unknown field `nope`, expected one of `$schema`, `root`, `preset`, `files`, `rules`, `overrides`, `custom`, `agents`, `fmt`, `loc`, `lint`, `hooks`, `tasks`, `pipelines`, `env`, `schema`, `i18n`, `audit`, `doctor`
+rasp: invalid config /home/you/rasp.toml: unknown field `nope`, expected one of `$schema`, `root`, `preset`, `files`, `rules`, `overrides`, `custom`, `agents`, `fmt`, `loc`, `lint`, `hooks`, `tasks`, `pipelines`, `env`, `schema`, `i18n`, `audit`, `doctor`, `limits`

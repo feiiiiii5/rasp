@@ -106,7 +106,13 @@ pub(crate) fn is_terraform(name: &str) -> bool {
 
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     let args = ["fmt".to_owned(), "-no-color".to_owned(), "-".to_owned()];
-    let output = run_tool(&TERRAFORM, &args, Some(text), path.parent())?;
+    let output = run_tool(
+        &TERRAFORM,
+        &args,
+        Some(text),
+        path.parent(),
+        crate::child::Limits::per_file(1),
+    )?;
     if !output.status.success() {
         let message = String::from_utf8_lossy(&output.stderr)
             .trim()
@@ -167,7 +173,13 @@ fn module_errors(root: &Path, options: &TerraformLint, dir: &str) -> Result<Vec<
         .filter(|arg| arg != "--recursive")
         .collect();
     args.push(format!("--chdir={dir}"));
-    let output = run_tool(&TFLINT, &args, None, Some(root))?;
+    let output = run_tool(
+        &TFLINT,
+        &args,
+        None,
+        Some(root),
+        crate::child::Limits::per_file(1),
+    )?;
     let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
         bail!("tflint failed in {dir}: {}", super::reason(&output));
     };
@@ -223,7 +235,13 @@ fn init_plugins(root: &Path, options: &TerraformLint) -> Result<()> {
         "--init".to_owned(),
         format!("--config={}", config.display()),
     ];
-    let output = run_tool(&TFLINT, &args, None, Some(root))?;
+    let output = run_tool(
+        &TFLINT,
+        &args,
+        None,
+        Some(root),
+        crate::child::Limits::per_file(1),
+    )?;
     if !output.status.success() {
         bail!(
             "tflint --init failed: {}{}",
@@ -247,7 +265,13 @@ fn position(root: &Path, range: &Range) -> (String, usize, usize, usize, usize) 
 pub(crate) fn lint(root: &Path, files: &[PathBuf], options: &TerraformLint) -> Result<Vec<Found>> {
     init_plugins(root, options)?;
     let args = tflint_args(root, options)?;
-    let output = run_tool(&TFLINT, &args, None, Some(root))?;
+    let output = run_tool(
+        &TFLINT,
+        &args,
+        None,
+        Some(root),
+        crate::child::Limits::per_file(files.len()),
+    )?;
     let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
         bail!("tflint failed: {}", super::reason(&output));
     };

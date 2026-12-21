@@ -1,6 +1,5 @@
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
+use std::process::{Command, Output};
 use std::sync::OnceLock;
 
 use anyhow::{Context as _, Result, bail};
@@ -48,29 +47,17 @@ pub(crate) fn available() -> bool {
     rubocop().is_some()
 }
 
-fn run(args: &[String], stdin: Option<&str>, dir: &Path) -> Result<Output> {
+fn run(
+    args: &[String],
+    stdin: Option<&str>,
+    dir: &Path,
+    limits: crate::child::Limits,
+) -> Result<Output> {
     let rubocop = rubocop().context("RuboCop is not installed; run `gem install rubocop`")?;
-    let mut child = Command::new(rubocop)
-        .args(args)
-        .current_dir(dir)
-        .stdin(if stdin.is_some() {
-            Stdio::piped()
-        } else {
-            Stdio::null()
-        })
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .with_context(|| format!("cannot run {}", rubocop.display()))?;
-    let writer = stdin.zip(child.stdin.take()).map(|(text, mut pipe)| {
-        let text = text.to_owned();
-        std::thread::spawn(move || pipe.write_all(text.as_bytes()))
-    });
-    let output = child.wait_with_output()?;
-    if let Some(writer) = writer {
-        drop(writer.join());
-    }
-    Ok(output)
+    let mut command = Command::new(rubocop);
+    _ = command.args(args).current_dir(dir);
+    crate::child::output(&mut command, stdin, limits)
+        .with_context(|| format!("cannot run {}", rubocop.display()))
 }
 
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
@@ -82,7 +69,7 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
         "--stdin".to_owned(),
         path.display().to_string(),
     ];
-    let output = run(&args, Some(text), dir)?;
+    let output = run(&args, Some(text), dir, crate::child::Limits::per_file(1))?;
     if output.status.code().is_none_or(|code| code > 1) {
         bail!("{}", super::reason(&output));
     }
@@ -124,7 +111,12 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
     for chunk in files.chunks(256) {
         let mut args = vec!["--autocorrect".to_owned(), "--format=quiet".to_owned()];
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-        let output = run(&args, None, root)?;
+        let output = run(
+            &args,
+            None,
+            root,
+            crate::child::Limits::per_file(chunk.len()),
+        )?;
         if output.status.code().is_none_or(|code| code > 1) {
             bail!("rubocop --autocorrect failed: {}", super::reason(&output));
         }
@@ -144,7 +136,12 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
     for chunk in files.chunks(256) {
         let mut args = vec!["--format=json".to_owned(), "--force-exclusion".to_owned()];
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-        let output = run(&args, None, root)?;
+        let output = run(
+            &args,
+            None,
+            root,
+            crate::child::Limits::per_file(chunk.len()),
+        )?;
         let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
             bail!("rubocop failed: {}", super::reason(&output));
         };

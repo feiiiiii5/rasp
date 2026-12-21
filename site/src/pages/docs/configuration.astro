@@ -204,6 +204,18 @@ todo-comments = "error"`}</code></pre>
       </tr>
       <tr>
         <td>
+          <a href="#limits">
+            <code>[limits]</code>
+          </a>
+        </td>
+        <td>table</td>
+        <td>
+          Time and memory each formatter or linter process may use before rasp
+          stops it.
+        </td>
+      </tr>
+      <tr>
+        <td>
           <a href="#rules">
             <code>[rules]</code>
           </a>
@@ -336,6 +348,16 @@ todo-comments = "error"`}</code></pre>
       skips them too when <code>rasp fmt</code> and <code>rasp lint</code> run
       it on Python.
     </dd>
+    <dt>
+      <code>vendored</code>
+    </dt>
+    <dd>
+      Whether to check and format vendored code: folders named{" "}
+      <code>vendor</code>, <code>Vendor</code>, <code>third_party</code>,{" "}
+      <code>third-party</code> or <code>external</code>, at any depth. It
+      defaults to <code>false</code>, so they are skipped, as GitHub's linguist
+      does. A path you pass on the command line is still checked.
+    </dd>
   </dl>
   <table>
     <thead>
@@ -398,10 +420,42 @@ exclude = ["fixtures/**", "*.generated.ts", "src/gen", "**/legacy/**"]`}</code><
     </a>
     , and build and dependency folders such as <code>node_modules</code>,{" "}
     <code>target</code>, <code>dist</code>, <code>build</code>, <code>out</code>
-    , <code>.next</code>, <code>coverage</code>, <code>vendor</code>,{" "}
-    <code>__pycache__</code>, <code>site-packages</code> and Python virtualenvs
-    of any name.
+    , <code>.next</code>, <code>coverage</code>, <code>__pycache__</code>,{" "}
+    <code>site-packages</code> and Python virtualenvs of any name. Vendored
+    folders are skipped too unless <code>vendored = true</code>.
   </p>
+
+  <h2 id="limits">limits</h2>
+  <p>
+    rasp runs official tools such as clang-format, shfmt, ktlint and clang-tidy
+    as child processes. A pathological input can make one of them run for hours
+    or grow without bound, so each one is watched and stopped when it passes a
+    limit. The file is then reported as{" "}
+    <code>skipped: path (clang-format timed out after 120s)</code> and the run
+    goes on; a skip does not fail <code>--check</code>. When rasp itself is
+    interrupted or terminated, it stops these processes and their children
+    first.
+  </p>
+  <dl>
+    <dt>
+      <code>timeout</code>
+    </dt>
+    <dd>
+      Seconds a tool may run per file. A tool that checks a batch of files gets
+      that many seconds for each file in the batch. Default <code>120</code>;{" "}
+      <code>0</code> turns the limit off.
+    </dd>
+    <dt>
+      <code>memory</code>
+    </dt>
+    <dd>
+      MiB of resident memory one tool process may use. Default <code>4096</code>
+      ; <code>0</code> turns the limit off.
+    </dd>
+  </dl>
+  <pre><code>{`[limits]
+timeout = 300
+memory = 8192`}</code></pre>
 
   <h2 id="rules">rules</h2>
   <p>

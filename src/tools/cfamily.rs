@@ -423,7 +423,13 @@ fn tidy(
     args.extend_from_slice(extra);
     args.extend_from_slice(rels);
     args.extend_from_slice(tail);
-    let output = run_tool(&CLANG_TIDY, &args, None, Some(root))?;
+    let output = run_tool(
+        &CLANG_TIDY,
+        &args,
+        None,
+        Some(root),
+        crate::child::Limits::per_file(rels.len()),
+    )?;
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
     let mut found = Vec::new();
@@ -524,7 +530,13 @@ pub(crate) fn is_c_family(name: &str) -> bool {
 
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     let args = [format!("--assume-filename={}", path.display())];
-    let output = run_tool(&CLANG_FORMAT, &args, Some(text), path.parent())?;
+    let output = run_tool(
+        &CLANG_FORMAT,
+        &args,
+        Some(text),
+        path.parent(),
+        crate::child::Limits::per_file(1),
+    )?;
     if !output.status.success() {
         bail!("{}", super::reason(&output));
     }

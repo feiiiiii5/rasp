@@ -119,6 +119,9 @@
     },
     "doctor": {
       "$ref": "#/$defs/DoctorConfig"
+    },
+    "limits": {
+      "$ref": "#/$defs/Limits"
     }
   },
   "title": "rasp.toml",
@@ -142,6 +145,10 @@
             "type": "string"
           },
           "default": []
+        },
+        "vendored": {
+          "type": "boolean",
+          "default": false
         }
       }
     },
@@ -2976,6 +2983,24 @@
         "warn",
         "none"
       ]
+    },
+    "Limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeout": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "default": 120
+        },
+        "memory": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "default": 4096
+        }
+      }
     }
   }
 }

@@ -1,7 +1,6 @@
 use std::collections::HashMap;
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
+use std::process::{Command, Output};
 
 use anyhow::{Context as _, Result, anyhow, bail};
 use serde::Deserialize;
@@ -237,34 +236,29 @@ pub(crate) enum Engine {
     Pmd,
 }
 
-fn run_java(args: &[String], stdin: Option<&str>, dir: &Path) -> Result<Output> {
+fn run_java(
+    args: &[String],
+    stdin: Option<&str>,
+    dir: &Path,
+    limits: crate::child::Limits,
+) -> Result<Output> {
     let java = super::kotlin::java()
         .context("Java linting and the google-java-format jar need Java; install a JDK or set JAVA_HOME or RASP_JAVA")?;
-    let mut child = Command::new(java)
+    let mut command = Command::new(java);
+    _ = command
         .args(super::kotlin::JVM_LOGS_TO_STDERR)
         .args(args)
-        .current_dir(dir)
-        .stdin(if stdin.is_some() {
-            Stdio::piped()
-        } else {
-            Stdio::null()
-        })
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .with_context(|| format!("cannot run {}", java.display()))?;
-    let writer = stdin.zip(child.stdin.take()).map(|(text, mut pipe)| {
-        let text = text.to_owned();
-        std::thread::spawn(move || pipe.write_all(text.as_bytes()))
-    });
-    let output = child.wait_with_output()?;
-    if let Some(writer) = writer {
-        drop(writer.join());
-    }
-    Ok(output)
+        .current_dir(dir);
+    crate::child::output(&mut command, stdin, limits)
+        .with_context(|| format!("cannot run {}", java.display()))
 }
 
-fn format_on_jvm(args: &[String], stdin: Option<&str>, dir: &Path) -> Result<Output> {
+fn format_on_jvm(
+    args: &[String],
+    stdin: Option<&str>,
+    dir: &Path,
+    limits: crate::child::Limits,
+) -> Result<Output> {
     let mut command: Vec<String> = JAVAC_EXPORTS
         .iter()
         .map(|package| {
@@ -279,7 +273,7 @@ fn format_on_jvm(args: &[String], stdin: Option<&str>, dir: &Path) -> Result<Out
             .into_owned(),
     );
     command.extend(args.iter().cloned());
-    run_java(&command, stdin, dir)
+    run_java(&command, stdin, dir, limits)
 }
 
 pub(crate) fn is_java(name: &str) -> bool {
@@ -330,11 +324,12 @@ fn run_format(
     args: &[String],
     stdin: Option<&str>,
     dir: &Path,
+    limits: crate::child::Limits,
 ) -> Result<Output> {
     if format_on_jvm_runtime(options) {
-        format_on_jvm(args, stdin, dir)
+        format_on_jvm(args, stdin, dir, limits)
     } else {
-        run_tool(&GOOGLE_JAVA_FORMAT, args, stdin, Some(dir))
+        run_tool(&GOOGLE_JAVA_FORMAT, args, stdin, Some(dir), limits)
     }
 }
 
@@ -345,7 +340,13 @@ pub(crate) fn format(path: &Path, text: &str, options: &JavaFormat) -> Result<St
         .unwrap_or_else(|| Path::new("."));
     let mut args = format_flags(options);
     args.push("-".to_owned());
-    let output = run_format(options, &args, Some(text), dir)?;
+    let output = run_format(
+        options,
+        &args,
+        Some(text),
+        dir,
+        crate::child::Limits::per_file(1),
+    )?;
     if !output.status.success() {
         bail!(
             "{}",
@@ -380,7 +381,16 @@ fn format_range(
     let paths: Vec<&Path> = files.iter().map(|(path, _)| *path).collect();
     let relative = mirror.relative.get(range.clone()).unwrap_or_default();
     let targets = mirror.targets.get(range).unwrap_or_default();
-    let Some(mut errors) = format_chunk(options, &mirror.cwd(), relative, &paths)? else {
+    let chunk = match format_chunk(options, &mirror.cwd(), relative, &paths) {
+        Ok(chunk) => chunk,
+        Err(error) => {
+            let Some(stopped) = error.downcast_ref::<crate::child::Stopped>() else {
+                return Err(error);
+            };
+            return Ok(files.iter().map(|_| Err(stopped.clone().into())).collect());
+        }
+    };
+    let Some(mut errors) = chunk else {
         return Ok(files
             .iter()
             .map(|(path, text)| format(path, text, options))
@@ -406,7 +416,13 @@ fn format_chunk(
     let mut args = format_flags(options);
     args.push("--replace".to_owned());
     args.extend(relative.iter().cloned());
-    let output = run_format(options, &args, None, cwd)?;
+    let output = run_format(
+        options,
+        &args,
+        None,
+        cwd,
+        crate::child::Limits::per_file(relative.len()),
+    )?;
     if output.status.success() {
         return Ok(Some(HashMap::new()));
     }
@@ -551,7 +567,12 @@ fn checkstyle(root: &Path, sources: &[String], config: &str, found: &mut Vec<Fou
         config.to_owned(),
     ];
     args.extend(sources.iter().cloned());
-    let output = run_java(&args, None, root)?;
+    let output = run_java(
+        &args,
+        None,
+        root,
+        crate::child::Limits::per_file(sources.len()),
+    )?;
     let stdout = String::from_utf8_lossy(&output.stdout);
     let mut matched = false;
     for line in stdout.lines() {
@@ -610,7 +631,12 @@ fn pmd(root: &Path, sources: &[String], ruleset: &str, found: &mut Vec<Found>) -
         "-d".to_owned(),
         sources.join(","),
     ];
-    let output = run_java(&args, None, root)?;
+    let output = run_java(
+        &args,
+        None,
+        root,
+        crate::child::Limits::per_file(sources.len()),
+    )?;
     let Ok(report) = serde_json::from_slice::<PmdReport>(&output.stdout) else {
         bail!("pmd failed: {}", super::reason(&output));
     };

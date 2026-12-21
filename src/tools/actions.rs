@@ -78,7 +78,13 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
             format!("-shellcheck={}", shellcheck.display()),
         ];
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-        let output = run_tool(&ACTIONLINT, &args, None, Some(root))?;
+        let output = run_tool(
+            &ACTIONLINT,
+            &args,
+            None,
+            Some(root),
+            crate::child::Limits::per_file(chunk.len()),
+        )?;
         if output.status.code().is_none_or(|code| code > 1) {
             bail!("actionlint failed: {}", super::reason(&output));
         }

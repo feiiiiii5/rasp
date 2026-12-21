@@ -8,6 +8,16 @@ use crate::config::{self, Config};
 use crate::engine::{self, WalkEntry};
 
 pub(crate) fn globs(root: &Path, config: &Config, targets: &[PathBuf]) -> Result<Vec<String>> {
+    let mut out = listed(root, config, targets)?;
+    if !config.files.vendored
+        && (targets.is_empty() || targets.iter().any(|target| !target.is_file()))
+    {
+        out.extend(engine::VENDORED.iter().map(|name| (*name).to_owned()));
+    }
+    Ok(out)
+}
+
+fn listed(root: &Path, config: &Config, targets: &[PathBuf]) -> Result<Vec<String>> {
     let dirs: HashSet<&Path> = root
         .ancestors()
         .chain(targets.iter().flat_map(|target| target.ancestors().skip(1)))
@@ -17,7 +27,7 @@ pub(crate) fn globs(root: &Path, config: &Config, targets: &[PathBuf]) -> Result
         return Ok(Vec::new());
     }
     let start = [root.to_path_buf()];
-    let kept = engine::walk_with(&start, targets, true, true);
+    let kept = engine::walk_with(&start, targets, true, true, config.files.vendored);
     let raspignore = above
         || kept.iter().any(|entry| {
             entry
@@ -29,7 +39,7 @@ pub(crate) fn globs(root: &Path, config: &Config, targets: &[PathBuf]) -> Result
         return Ok(Vec::new());
     }
     let all = if raspignore {
-        engine::walk_with(&start, targets, true, false)
+        engine::walk_with(&start, targets, true, false, config.files.vendored)
     } else {
         Vec::new()
     };

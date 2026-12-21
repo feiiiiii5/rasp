@@ -61,7 +61,13 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
         "format".to_owned(),
         format!("--stdin-filepath={}", name.to_string_lossy()),
     ];
-    let output = run_tool(&BUF, &args, Some(text), path.parent())?;
+    let output = run_tool(
+        &BUF,
+        &args,
+        Some(text),
+        path.parent(),
+        crate::child::Limits::per_file(1),
+    )?;
     if !output.status.success() {
         bail!("{}", super::reason(&output));
     }
@@ -100,7 +106,13 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
     let mut found = Vec::new();
     for (dir, wanted) in modules {
         let args = ["lint".to_owned(), "--error-format=json".to_owned()];
-        let output = run_tool(&BUF, &args, None, Some(&dir))?;
+        let output = run_tool(
+            &BUF,
+            &args,
+            None,
+            Some(&dir),
+            crate::child::Limits::per_file(wanted.len()),
+        )?;
         let stdout = String::from_utf8_lossy(&output.stdout);
         if !output.status.success() && stdout.trim().is_empty() {
             bail!(

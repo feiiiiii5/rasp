@@ -70,7 +70,13 @@ pub(crate) fn format(path: &Path, text: &str, options: &GoFormat) -> Result<Stri
     if options.simplify {
         args.push("-s".to_owned());
     }
-    let output = run_tool(&GOFMT, &args, Some(text), path.parent())?;
+    let output = run_tool(
+        &GOFMT,
+        &args,
+        Some(text),
+        path.parent(),
+        crate::child::Limits::per_file(1),
+    )?;
     if !output.status.success() {
         let message = String::from_utf8_lossy(&output.stderr)
             .trim()

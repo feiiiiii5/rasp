@@ -70,7 +70,13 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
     for chunk in files.chunks(256) {
         let mut args = vec!["--format=json".to_owned(), "--no-color".to_owned()];
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-        let output = run_tool(&HADOLINT, &args, None, Some(root))?;
+        let output = run_tool(
+            &HADOLINT,
+            &args,
+            None,
+            Some(root),
+            crate::child::Limits::per_file(chunk.len()),
+        )?;
         if output.stdout.is_empty() && !output.status.success() {
             bail!("hadolint failed: {}", super::reason(&output));
         }

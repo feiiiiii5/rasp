@@ -69,6 +69,7 @@ regex-syntax = "0.8"
 nu-ansi-term = "0.50"
 argmax = "0.4"
 ctrlc = "3.5"
+sysinfo = { version = "0.38", default-features = false, features = ["system"] }
 normpath = "1.5"
 crossbeam-channel = "0.5"
 faccess = "0.2"
@@ -165,6 +166,7 @@ sql = ["dep:sqruff-lib", "dep:log"]
 
 [target.'cfg(unix)'.dependencies]
 nix = { version = "0.32", default-features = false, features = ["user", "hostname", "signal", "process"] }
+signal-hook = "0.4"
 
 [target.'cfg(windows)'.dependencies]
 winapi-util = "0.1"

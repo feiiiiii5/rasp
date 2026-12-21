@@ -176,7 +176,13 @@ fn shfmt_args(options: &ShellFormat) -> Vec<String> {
 pub(crate) fn format(path: &Path, text: &str, options: &ShellFormat) -> Result<String> {
     let mut args = shfmt_args(options);
     args.push(format!("--filename={}", path.display()));
-    let output = run_tool(&SHFMT, &args, Some(text), path.parent())?;
+    let output = run_tool(
+        &SHFMT,
+        &args,
+        Some(text),
+        path.parent(),
+        crate::child::Limits::per_file(1),
+    )?;
     if !output.status.success() {
         bail!("{}", super::reason(&output));
     }
@@ -237,7 +243,13 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
     for chunk in files.chunks(256) {
         let mut args = vec!["--format=json1".to_owned()];
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-        let output = run_tool(&SHELLCHECK, &args, None, Some(root))?;
+        let output = run_tool(
+            &SHELLCHECK,
+            &args,
+            None,
+            Some(root),
+            crate::child::Limits::per_file(chunk.len()),
+        )?;
         if output.status.code().is_none_or(|code| code > 1) {
             bail!("shellcheck failed: {}", super::reason(&output));
         }

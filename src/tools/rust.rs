@@ -1,5 +1,4 @@
 use std::collections::{BTreeSet, HashMap};
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::sync::{LazyLock, Mutex, PoisonError};
@@ -188,17 +187,7 @@ fn edition(path: &Path) -> Option<String> {
 }
 
 fn piped(mut command: Command, stdin: &str) -> Result<Output> {
-    let mut child = command
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()?;
-    let mut pipe = child.stdin.take().context("rustfmt has no stdin")?;
-    let text = stdin.to_owned();
-    let writer = std::thread::spawn(move || pipe.write_all(text.as_bytes()));
-    let output = child.wait_with_output()?;
-    drop(writer.join());
-    Ok(output)
+    crate::child::output(&mut command, Some(stdin), crate::child::Limits::per_file(1))
 }
 
 pub(crate) fn format_identity(key: &mut Key, files: &[PathBuf]) -> Option<()> {
