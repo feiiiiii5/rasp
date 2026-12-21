@@ -6,6 +6,7 @@ use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
 
 use super::managed::{Archive, Asset, Tool};
+use super::relative::Relative;
 use super::tool_key::Key;
 use super::{Found, run_tool};
 use crate::diagnostic::Severity;
@@ -118,11 +119,44 @@ fn failure(stderr: &[u8]) -> String {
 #[derive(Debug, Deserialize)]
 struct Violation {
     character: Option<usize>,
+    #[serde(default)]
     file: String,
-    line: usize,
+    line: Option<usize>,
+    #[serde(default)]
     reason: String,
+    #[serde(default)]
     rule_id: String,
+    #[serde(default)]
     severity: String,
+}
+
+fn findings(root: &Path, stdout: &[u8]) -> Result<Vec<Found>> {
+    let violations: Vec<Violation> =
+        serde_json::from_slice(stdout).context("swiftlint printed invalid JSON")?;
+    let mut relative = Relative::new(root);
+    Ok(violations
+        .into_iter()
+        .map(|violation| {
+            let path = relative.path(Path::new(&violation.file));
+            let line = violation.line.unwrap_or(1).max(1);
+            let column = violation.character.unwrap_or(1).max(1);
+            Found {
+                rule: format!("swiftlint/{}", violation.rule_id),
+                severity: if violation.severity == "Error" {
+                    Severity::Error
+                } else {
+                    Severity::Warn
+                },
+                path,
+                line,
+                column,
+                end_line: line,
+                end_column: column,
+                message: violation.reason,
+                fixes: Vec::new(),
+            }
+        })
+        .collect())
 }
 
 pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
@@ -180,26 +214,60 @@ pub(crate) fn lint_with(
         if output.stdout.is_empty() && output.status.code().is_none_or(|code| code > 2) {
             bail!("swiftlint failed: {}", failure(&output.stderr));
         }
-        let violations: Vec<Violation> =
-            serde_json::from_slice(&output.stdout).context("swiftlint printed invalid JSON")?;
-        for violation in violations {
-            let column = violation.character.unwrap_or(1);
-            found.push(Found {
-                rule: format!("swiftlint/{}", violation.rule_id),
-                severity: if violation.severity == "Error" {
-                    Severity::Error
-                } else {
-                    Severity::Warn
-                },
-                path: crate::engine::relative(root, Path::new(&violation.file)),
-                line: violation.line,
-                column,
-                end_line: violation.line,
-                end_column: column,
-                message: violation.reason,
-                fixes: Vec::new(),
-            });
-        }
+        found.extend(findings(root, &output.stdout)?);
     }
     Ok(found)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use super::findings;
+
+    const WHITESPACE_ONLY_AND_TODO: &str = r#"[
+  {"character": null, "file": "blank.swift", "line": 1, "reason": "Files should not contain leading whitespace", "rule_id": "leading_whitespace", "severity": "Warning", "type": "Leading Whitespace"},
+  {"character": null, "file": "blank.swift", "line": null, "reason": "Limit vertical whitespace to a single empty line; currently 2", "rule_id": "vertical_whitespace", "severity": "Warning", "type": "Vertical Whitespace"},
+  {"character": 4, "file": "a.swift", "line": 1, "reason": "TODOs should be resolved (a)", "rule_id": "todo", "severity": "Warning", "type": "Todo"}
+]"#;
+
+    #[test]
+    fn a_violation_without_a_line_is_file_level_and_keeps_the_rest() {
+        let found = findings(Path::new("."), WHITESPACE_ONLY_AND_TODO.as_bytes()).unwrap();
+        let shown: Vec<(&str, usize, usize, &str)> = found
+            .iter()
+            .map(|f| (f.path.as_str(), f.line, f.column, f.rule.as_str()))
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                ("blank.swift", 1, 1, "swiftlint/leading_whitespace"),
+                ("blank.swift", 1, 1, "swiftlint/vertical_whitespace"),
+                ("a.swift", 1, 4, "swiftlint/todo"),
+            ]
+        );
+    }
+
+    #[test]
+    fn an_absolute_path_with_forward_slashes_is_relative_to_the_root() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("blank.swift"), "   \n\n").unwrap();
+        let file = dunce::canonicalize(dir.path())
+            .unwrap()
+            .join("blank.swift")
+            .to_string_lossy()
+            .replace('\\', "/");
+        let json = serde_json::json!([{
+            "character": null,
+            "file": file,
+            "line": null,
+            "reason": "Limit vertical whitespace to a single empty line; currently 2",
+            "rule_id": "vertical_whitespace",
+            "severity": "Warning",
+        }])
+        .to_string();
+        let found = findings(dir.path(), json.as_bytes()).unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!((found[0].path.as_str(), found[0].line), ("blank.swift", 1));
+    }
 }

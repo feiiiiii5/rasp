@@ -24,9 +24,18 @@ const FILES: &[(&str, &str)] = &[
     ),
 ];
 
+const WHITESPACE_ONLY: &[(&str, &str)] = &[
+    ("Sources/App/Todo.swift", "// TODO: a\nlet value = 1\n"),
+    ("Sources/App/Blank.swift", "   \n\n"),
+];
+
 type Key = (String, u64, u64, String);
 
 fn project() -> (tempfile::TempDir, PathBuf) {
+    project_with(FILES)
+}
+
+fn project_with(files: &[(&str, &str)]) -> (tempfile::TempDir, PathBuf) {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().canonicalize().unwrap();
     _ = Command::new("git")
@@ -34,7 +43,7 @@ fn project() -> (tempfile::TempDir, PathBuf) {
         .current_dir(&root)
         .status()
         .unwrap();
-    for (rel, text) in FILES {
+    for (rel, text) in files {
         let path = root.join(rel);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, text).unwrap();
@@ -43,9 +52,13 @@ fn project() -> (tempfile::TempDir, PathBuf) {
 }
 
 fn swiftlint_findings(swiftlint: &Path, root: &Path) -> BTreeSet<Key> {
+    swiftlint_findings_in(swiftlint, root, FILES)
+}
+
+fn swiftlint_findings_in(swiftlint: &Path, root: &Path, files: &[(&str, &str)]) -> BTreeSet<Key> {
     let output = Command::new(swiftlint)
         .args(["lint", "--reporter", "json", "--quiet"])
-        .args(FILES.iter().map(|(rel, _)| *rel))
+        .args(files.iter().map(|(rel, _)| *rel))
         .current_dir(root)
         .output()
         .unwrap();
@@ -62,6 +75,11 @@ fn swiftlint_findings(swiftlint: &Path, root: &Path) -> BTreeSet<Key> {
         .iter()
         .map(|v| {
             let file = PathBuf::from(v["file"].as_str().unwrap());
+            let file = if file.is_absolute() {
+                file.canonicalize().unwrap_or(file)
+            } else {
+                file
+            };
             let rel = file
                 .strip_prefix(root)
                 .unwrap_or(&file)
@@ -69,7 +87,7 @@ fn swiftlint_findings(swiftlint: &Path, root: &Path) -> BTreeSet<Key> {
                 .replace('\\', "/");
             (
                 rel,
-                v["line"].as_u64().unwrap(),
+                v["line"].as_u64().unwrap_or(1),
                 v["character"].as_u64().unwrap_or(1),
                 format!("swiftlint/{}", v["rule_id"].as_str().unwrap()),
             )
@@ -124,6 +142,30 @@ fn lint_matches_swiftlint() {
     let (_dir, root) = project();
     let want = swiftlint_findings(&swiftlint, &root);
     assert!(want.len() > 4, "the corpus triggers SwiftLint");
+    assert_eq!(rasp_findings(&root), want);
+}
+
+#[test]
+fn a_violation_without_a_line_keeps_every_other_finding() {
+    let Some(swiftlint) = official() else {
+        return;
+    };
+    let (_dir, root) = project_with(WHITESPACE_ONLY);
+    let want = swiftlint_findings_in(&swiftlint, &root, WHITESPACE_ONLY);
+    assert!(
+        want.contains(&(
+            "Sources/App/Blank.swift".to_owned(),
+            1,
+            1,
+            "swiftlint/vertical_whitespace".to_owned()
+        )),
+        "swiftlint reports vertical_whitespace without a line: {want:?}"
+    );
+    assert!(
+        want.iter()
+            .any(|k| k.0 == "Sources/App/Todo.swift" && k.3 == "swiftlint/todo"),
+        "the normal violation is there too: {want:?}"
+    );
     assert_eq!(rasp_findings(&root), want);
 }
 

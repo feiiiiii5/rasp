@@ -11,6 +11,7 @@ pub(crate) mod managed;
 mod mirror;
 pub(crate) mod php;
 pub(crate) mod proto;
+pub(crate) mod relative;
 pub(crate) mod ruby;
 pub(crate) mod rust;
 pub(crate) mod shell;
