@@ -444,7 +444,7 @@ fn run_linter(
         Linter::Mago => php::lint(root, files),
         Linter::Rubocop => ruby::lint(root, files),
         Linter::Lychee => Ok(Vec::new()),
-        Linter::ClangTidy => cfamily::lint(root, files, &config.lint.cpp),
+        Linter::ClangTidy => cfamily::lint(root, files, &config.lint.cpp, !options.fix),
         Linter::Java => java::lint(root, files, &config.lint.java),
         Linter::Tflint => terraform::lint(root, files, &config.lint.terraform),
         #[cfg(feature = "sql")]

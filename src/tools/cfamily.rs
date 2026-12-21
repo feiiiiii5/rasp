@@ -1,11 +1,18 @@
+use std::cell::RefCell;
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
+use std::time::UNIX_EPOCH;
 
 use anyhow::{Result, bail};
 
+use twox_hash::XxHash3_128;
+
 use super::managed::{Archive, Asset, Tool};
+use super::tool_key::Key;
 use super::{Found, run_bounded, run_tool};
+use crate::cache::{Lookup, ResultCache};
 #[derive(Debug, Clone, Default, serde::Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct CppLint {
@@ -169,34 +176,256 @@ fn sysroot() -> Option<&'static str> {
     .as_deref()
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf], options: &CppLint) -> Result<Vec<Found>> {
+pub(crate) fn lint(
+    root: &Path,
+    files: &[PathBuf],
+    options: &CppLint,
+    cache: bool,
+) -> Result<Vec<Found>> {
     let (base, database) = tidy_args(root, options)?;
-    let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
-    let mut found = Vec::new();
-    for chunk in run_bounded(files.chunks(64).collect(), cores, |chunk| {
-        lint_chunk(root, chunk, &base, database)
-    }) {
-        found.extend(chunk.map_err(|_| anyhow::anyhow!("clang-tidy panicked"))??);
+    let mut tail = Vec::new();
+    if !database {
+        tail.push("--".to_owned());
+        if let Some(sdk) = sysroot() {
+            tail.extend(["-isysroot".to_owned(), sdk.to_owned()]);
+        }
     }
+    let results = if cache {
+        open_cache(root, files, options, &base)
+    } else {
+        ResultCache::off()
+    };
+    let found = if results.enabled() {
+        lint_cached(root, files, &base, &tail, &results)?
+    } else {
+        let mut found = Vec::new();
+        for run in bounded(files.chunks(64).collect(), |chunk| {
+            let rels: Vec<String> = chunk
+                .iter()
+                .map(|path| crate::engine::relative(root, path))
+                .collect();
+            tidy(root, &rels, &base, &tail, &[])
+        })? {
+            found.extend(run.found);
+        }
+        found
+    };
+    Ok(dedupe(found))
+}
+
+fn open_cache(root: &Path, files: &[PathBuf], options: &CppLint, base: &[String]) -> ResultCache {
+    let mut key = Key::new(format!("{base:?}{:?}", sysroot()));
+    if key.tool(&CLANG_TIDY).is_none()
+        || key
+            .ancestors(files, &[".clang-tidy", "_clang-tidy"])
+            .is_none()
+    {
+        return ResultCache::off();
+    }
+    key.env(&[
+        "CPATH",
+        "C_INCLUDE_PATH",
+        "CPLUS_INCLUDE_PATH",
+        "OBJC_INCLUDE_PATH",
+        "SDKROOT",
+    ]);
+    if let Ok(Some(dir)) = compile_commands(root, options) {
+        key.file(dir.join("compile_commands.json"));
+    }
+    key.finish("lint-clang-tidy", |_, _| false)
+        .map_or_else(ResultCache::off, |namespace| {
+            ResultCache::open(root, "lint-clang-tidy", namespace)
+        })
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct Cached {
+    found: Vec<Found>,
+    deps: Vec<PathBuf>,
+    bases: Vec<PathBuf>,
+    missing: Vec<String>,
+    digest: String,
+}
+
+fn lint_cached(
+    root: &Path,
+    files: &[PathBuf],
+    base: &[String],
+    tail: &[String],
+    results: &ResultCache,
+) -> Result<Vec<Found>> {
+    let stamps = Stamps::default();
+    let mut found = Vec::new();
+    let mut misses = Vec::new();
+    for file in files {
+        let rel = crate::engine::relative(root, file);
+        match results.lookup(file, &rel, |cached: &Cached| {
+            stamps.digest(&cached.deps, &cached.bases, &cached.missing) == cached.digest
+        }) {
+            Lookup::Hit(cached) => found.extend(cached.found),
+            Lookup::Miss(pending) => misses.push((
+                rel,
+                pending.map(|mut pending| {
+                    pending.release_bytes();
+                    pending
+                }),
+            )),
+        }
+    }
+    let extra = ["--extra-arg=-H".to_owned(), "--extra-arg=-v".to_owned()];
+    let runs = bounded(misses.iter().collect(), |(rel, _)| {
+        let run = tidy(root, std::slice::from_ref(rel), base, tail, &extra)?;
+        let watched = watched(&run.stderr, &root.join(rel));
+        Ok((run.found, watched))
+    })?;
+    for ((_, pending), (fresh, watched)) in misses.into_iter().zip(runs) {
+        match (pending, watched) {
+            (Some(pending), Some((deps, bases))) => {
+                let missing: Vec<String> = fresh
+                    .iter()
+                    .filter(|item| item.rule == "clang-tidy/clang-diagnostic-error")
+                    .filter_map(|item| NOT_FOUND.captures(&item.message)?.get(1))
+                    .map(|name| name.as_str().to_owned())
+                    .collect();
+                let digest = stamps.digest(&deps, &bases, &missing);
+                let cached = Cached {
+                    found: fresh,
+                    deps,
+                    bases,
+                    missing,
+                    digest,
+                };
+                results.store(pending, &cached);
+                found.extend(cached.found);
+            }
+            _ => found.extend(fresh),
+        }
+    }
+    drop(results.save());
     Ok(found)
 }
 
-fn lint_chunk(
-    root: &Path,
-    chunk: &[PathBuf],
-    base: &[String],
-    database: bool,
-) -> Result<Vec<Found>> {
-    let mut args = base.to_vec();
-    args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-    if !database {
-        args.push("--".to_owned());
-        if let Some(sdk) = sysroot() {
-            args.extend(["-isysroot".to_owned(), sdk.to_owned()]);
+#[expect(
+    clippy::expect_used,
+    reason = "the pattern is a constant exercised by the tests"
+)]
+static COMPILATION_DIR: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(r#""-fdebug-compilation-dir=([^"]*)""#)
+        .expect("valid compilation dir pattern")
+});
+
+#[expect(
+    clippy::expect_used,
+    reason = "the pattern is a constant exercised by the tests"
+)]
+static NOT_FOUND: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+    regex::Regex::new("^'(.+?)' file not found").expect("valid missing include pattern")
+});
+
+fn watched(stderr: &str, main: &Path) -> Option<(Vec<PathBuf>, Vec<PathBuf>)> {
+    let dir = PathBuf::from(COMPILATION_DIR.captures(stderr)?.get(1)?.as_str());
+    let mut bases = BTreeSet::new();
+    let mut deps = vec![main.to_path_buf()];
+    let mut listing = false;
+    for line in stderr.lines() {
+        if let Some(header) = line
+            .strip_prefix('.')
+            .map(|rest| rest.trim_start_matches('.'))
+            .and_then(|rest| rest.strip_prefix(' '))
+        {
+            deps.push(dir.join(header));
+        } else if line.starts_with("#include ") && line.ends_with("search starts here:") {
+            listing = true;
+        } else if line == "End of search list." {
+            listing = false;
+        } else if let Some(missing) = line
+            .strip_prefix("ignoring nonexistent directory \"")
+            .and_then(|rest| rest.strip_suffix('"'))
+        {
+            _ = bases.insert(dir.join(missing));
+        } else if listing && let Some(entry) = line.strip_prefix(' ') {
+            let entry = entry
+                .strip_suffix(" (framework directory)")
+                .or_else(|| entry.strip_suffix(" (headermap)"))
+                .unwrap_or(entry);
+            _ = bases.insert(dir.join(entry));
         }
     }
+    deps.sort();
+    deps.dedup();
+    bases.extend(
+        deps.iter()
+            .filter_map(|dep| dep.parent().map(Path::to_path_buf)),
+    );
+    Some((deps, bases.into_iter().collect()))
+}
+
+#[derive(Default)]
+struct Stamps(RefCell<HashMap<PathBuf, Option<(u64, u128)>>>);
+
+impl Stamps {
+    fn digest(&self, deps: &[PathBuf], bases: &[PathBuf], missing: &[String]) -> String {
+        let mut memo = self.0.borrow_mut();
+        let mut hasher = XxHash3_128::new();
+        let mut visit = |path: &Path| {
+            let stamp = memo.get(path).copied().unwrap_or_else(|| {
+                let stamp = std::fs::metadata(path).ok().and_then(|meta| {
+                    let modified = meta.modified().ok()?.duration_since(UNIX_EPOCH).ok()?;
+                    Some((meta.len(), modified.as_nanos()))
+                });
+                _ = memo.insert(path.to_path_buf(), stamp);
+                stamp
+            });
+            match stamp {
+                Some((len, modified)) => {
+                    hasher.write(&[1]);
+                    hasher.write(&len.to_le_bytes());
+                    hasher.write(&modified.to_le_bytes());
+                }
+                None => hasher.write(&[0]),
+            }
+        };
+        for path in deps.iter().chain(bases) {
+            visit(path);
+        }
+        for dep in deps {
+            for base in bases {
+                let Ok(rest) = dep.strip_prefix(base) else {
+                    continue;
+                };
+                for shadow in bases {
+                    visit(&shadow.join(rest));
+                }
+            }
+        }
+        for name in missing {
+            for base in bases {
+                visit(&base.join(name));
+            }
+        }
+        format!("{:x}", hasher.finish_128())
+    }
+}
+
+struct Run {
+    found: Vec<Found>,
+    stderr: String,
+}
+
+fn tidy(
+    root: &Path,
+    rels: &[String],
+    base: &[String],
+    tail: &[String],
+    extra: &[String],
+) -> Result<Run> {
+    let mut args = base.to_vec();
+    args.extend_from_slice(extra);
+    args.extend_from_slice(rels);
+    args.extend_from_slice(tail);
     let output = run_tool(&CLANG_TIDY, &args, None, Some(root))?;
     let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
     let mut found = Vec::new();
     for line in stdout.lines() {
         let Some(caps) = DIAGNOSTIC.captures(line) else {
@@ -208,7 +437,17 @@ fn lint_chunk(
                 .unwrap_or(1)
         };
         let (line, column) = (number(2), number(3));
-        let file = root.join(caps.get(1).map_or("", |m| m.as_str()));
+        let mut file = PathBuf::new();
+        for part in root
+            .join(caps.get(1).map_or("", |m| m.as_str()))
+            .components()
+        {
+            match part {
+                std::path::Component::ParentDir => _ = file.pop(),
+                std::path::Component::CurDir => {}
+                part => file.push(part),
+            }
+        }
         found.push(Found {
             rule: format!("clang-tidy/{}", caps.get(6).map_or("", |m| m.as_str())),
             severity: if caps.get(4).is_some_and(|m| m.as_str() == "error") {
@@ -225,13 +464,40 @@ fn lint_chunk(
             fixes: Vec::new(),
         });
     }
-    if found.is_empty() && !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        if let Some(error) = stderr.lines().find(|l| l.starts_with("Error")) {
-            bail!("clang-tidy failed: {error}");
-        }
+    if found.is_empty()
+        && !output.status.success()
+        && let Some(error) = stderr.lines().find(|l| l.starts_with("Error"))
+    {
+        bail!("clang-tidy failed: {error}");
     }
-    Ok(found)
+    Ok(Run { found, stderr })
+}
+
+fn bounded<T: Send, R: Send>(
+    items: Vec<T>,
+    work: impl Fn(T) -> Result<R> + Sync,
+) -> Result<Vec<R>> {
+    let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+    run_bounded(items, cores, work)
+        .into_iter()
+        .map(|result| result.map_err(|_| anyhow::anyhow!("clang-tidy panicked"))?)
+        .collect()
+}
+
+fn dedupe(found: Vec<Found>) -> Vec<Found> {
+    let mut seen = HashSet::new();
+    found
+        .into_iter()
+        .filter(|item| {
+            seen.insert((
+                item.path.clone(),
+                item.line,
+                item.column,
+                item.rule.clone(),
+                item.message.clone(),
+            ))
+        })
+        .collect()
 }
 
 pub(crate) fn is_c_family(name: &str) -> bool {
