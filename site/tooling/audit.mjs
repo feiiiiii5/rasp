@@ -524,18 +524,30 @@ function focusState(again) {
     hidden = "outside the viewport";
   const covering = (() => {
     if (hidden) return null;
-    const x = Math.min(Math.max(rect.left + rect.width / 2, 0), innerWidth - 1);
-    const y = Math.min(
-      Math.max(rect.top + rect.height / 2, 0),
-      innerHeight - 1,
+    const lines = [...element.getClientRects()].filter(
+      (line) => line.width > 0 && line.height > 0,
     );
-    const top = document.elementFromPoint(x, y);
-    return top &&
-      top !== element &&
-      !element.contains(top) &&
-      !top.contains(element)
-      ? top
-      : null;
+    let first = null;
+    for (const line of lines.length ? lines : [rect]) {
+      const x = Math.min(
+        Math.max(line.left + line.width / 2, 0),
+        innerWidth - 1,
+      );
+      const y = Math.min(
+        Math.max(line.top + line.height / 2, 0),
+        innerHeight - 1,
+      );
+      const top = document.elementFromPoint(x, y);
+      if (
+        !top ||
+        top === element ||
+        element.contains(top) ||
+        top.contains(element)
+      )
+        return null;
+      first ??= top;
+    }
+    return first;
   })();
   if ((hidden || covering) && !again) return { retry: true };
   if (hidden) {

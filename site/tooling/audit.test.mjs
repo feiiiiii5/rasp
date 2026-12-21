@@ -117,6 +117,10 @@ ${widgets}${widgetScript(false)}`,
     kinds: ["focus obscured"],
     body: '<div style="position:fixed;top:0;left:0;right:0;height:120px;background:#ddd;color:#111;text-align:right">Bar</div><p style="margin-top:70px"><a href="/clean/">under the bar</a></p>',
   },
+  wrapped: {
+    kinds: [],
+    body: '<p style="width:25ch;font:16px/24px monospace">Set it to a <a id="wrapped" href="/clean/">native rule name</a> here.</p><code id="dot" style="position:absolute;font:6px/6px monospace">x</code><script>const box = document.getElementById("wrapped").getBoundingClientRect(); const dot = document.getElementById("dot"); dot.style.left = `${box.left + box.width / 2 - 2 + scrollX}px`; dot.style.top = `${box.top + box.height / 2 - 3 + scrollY}px`;</script>',
+  },
   theme: {
     kinds: ["keyboard theme toggle"],
     body: '<div data-theme-toggle onclick="document.body.style.background=\'#000\'">Theme</div><a href="/clean/">home</a>',
@@ -208,6 +212,12 @@ describe("audit", () => {
       .map((fault) => fault.kind);
     expect(kinds.length).toBeGreaterThan(0);
     expect(new Set(kinds)).toEqual(new Set(["keyboard search"]));
+  });
+
+  test("does not call a wrapped link obscured by what sits at its box centre", () => {
+    expect(
+      result.faults.filter((fault) => fault.route === "/wrapped/"),
+    ).toEqual([]);
   });
 
   test("waits for page scripts that mark the page ready late", () => {
