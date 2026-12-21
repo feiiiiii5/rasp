@@ -140,6 +140,40 @@ impl Files {
         drop(self.changed.insert(path, None));
     }
 
+    fn format_json(&mut self) {
+        let Some(resolver) = crate::config::load(&self.top, None)
+            .ok()
+            .and_then(|loaded| {
+                crate::fmt::Resolver::new(
+                    &self.top,
+                    &loaded.config.fmt,
+                    crate::fmt::Discovery::Auto,
+                    &[],
+                )
+                .ok()
+            })
+        else {
+            return;
+        };
+        for (path, text) in &mut self.changed {
+            let Some(text) = text else {
+                continue;
+            };
+            if path.extension().is_none_or(|ext| ext != "json") {
+                continue;
+            }
+            let rel = path
+                .strip_prefix(&self.top)
+                .unwrap_or(path)
+                .to_string_lossy()
+                .replace('\\', "/");
+            if let Ok(Some(formatted)) = crate::fmt::format_file(&resolver, path, &rel, text, None)
+            {
+                *text = formatted;
+            }
+        }
+    }
+
     pub(crate) fn has(&self, name: &str) -> bool {
         let path = self.path(name);
         self.changed
@@ -279,6 +313,7 @@ fn run(dry_run: bool, remove_sources: bool) -> Result<ExitCode> {
             }
         }
     }
+    files.format_json();
     if dry_run {
         diff(&files, &mut out)?;
         report(&mut std::io::stderr().lock(), &sources)?;

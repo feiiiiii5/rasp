@@ -411,6 +411,22 @@ fn the_gate_fails_on_errors_in_ci_and_on_a_low_score() {
         .output()
         .unwrap();
     assert_eq!(ci.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&ci.stderr).contains("rasp doctor: gate failed: "),
+        "{}",
+        String::from_utf8_lossy(&ci.stderr)
+    );
+    let gated: Value = serde_json::from_slice(&ci.stdout).unwrap();
+    assert_eq!(gated["summary"]["gate"]["passed"], false);
+    let markdown = command(&root, &["--format", "markdown", "--min-score", "100"])
+        .output()
+        .unwrap();
+    assert_eq!(markdown.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&markdown.stderr).contains("is below 100"),
+        "{}",
+        String::from_utf8_lossy(&markdown.stderr)
+    );
     assert_eq!(run(&root, &["--fail-on", "error"]).status.code(), Some(1));
     let none = command(&root, &["--fail-on", "none"])
         .env("CI", "1")

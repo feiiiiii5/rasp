@@ -1,4 +1,5 @@
-use std::path::PathBuf;
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::LazyLock;
 
@@ -20,10 +21,19 @@ struct Journey {
     _dir: tempfile::TempDir,
     root: PathBuf,
     gitconfig: PathBuf,
+    cache: Option<PathBuf>,
 }
 
 impl Journey {
     fn new(files: &[(&str, &str)]) -> Self {
+        Self::create(files, None)
+    }
+
+    fn cached(files: &[(&str, &str)], cache: &Path) -> Self {
+        Self::create(files, Some(cache.to_path_buf()))
+    }
+
+    fn create(files: &[(&str, &str)], cache: Option<PathBuf>) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().join("repo");
         let gitconfig = dir.path().join("gitconfig");
@@ -33,6 +43,7 @@ impl Journey {
             _dir: dir,
             root,
             gitconfig,
+            cache,
         };
         drop(journey.git_ok(&["init", "-q", "-b", "main"]));
         drop(journey.git_ok(&["config", "user.name", "dev"]));
@@ -47,22 +58,41 @@ impl Journey {
     }
 
     fn command(&self, program: &str, args: &[&str]) -> Run {
-        let output = Command::new(program)
+        self.command_with(program, args, &[])
+    }
+
+    fn command_with(&self, program: &str, args: &[&str], env: &[(&str, &str)]) -> Run {
+        let bin = Path::new(RASP).parent().unwrap();
+        let path = std::env::join_paths(std::iter::once(bin.to_path_buf()).chain(
+            std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()),
+        ))
+        .unwrap();
+        let mut command = Command::new(program);
+        _ = command
+            .env("PATH", path)
             .args(args)
             .current_dir(&self.root)
             .env("NO_COLOR", "1")
-            .env("RASP_NO_CACHE", "1")
             .env("RASP_BIN", RASP)
             .env("GIT_CONFIG_GLOBAL", &self.gitconfig)
             .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env_remove("CI")
             .env_remove("GITHUB_ACTIONS")
             .env_remove("GITHUB_STEP_SUMMARY")
             .env_remove("RASP_SKIP_HOOKS")
-            .env_remove("RASP_CACHE_DIR")
+            .env_remove("RASP_CACHE_MAX_SIZE")
             .env_remove("GIT_DIR")
-            .env_remove("GIT_INDEX_FILE")
-            .output()
-            .unwrap();
+            .env_remove("GIT_INDEX_FILE");
+        _ = match &self.cache {
+            Some(cache) => command
+                .env("RASP_CACHE_DIR", cache)
+                .env_remove("RASP_NO_CACHE"),
+            None => command
+                .env("RASP_NO_CACHE", "1")
+                .env_remove("RASP_CACHE_DIR"),
+        };
+        _ = command.envs(env.iter().copied());
+        let output = command.output().unwrap();
         Run {
             code: output.status.code(),
             out: format!(
@@ -73,8 +103,33 @@ impl Journey {
         }
     }
 
+    fn lock_doctor_packs(&self) {
+        let published: serde_json::Value =
+            serde_json::from_str(include_str!("fixtures/doctor/published.json")).unwrap();
+        let mut lock = String::from("version = 1\n");
+        for (name, version) in [
+            ("rasp/strict", "1.1.0"),
+            ("rasp/react", "1.0.0"),
+            ("rasp/next", "1.0.0"),
+            ("rasp/swift", "1.0.0"),
+        ] {
+            let sha256 = published[format!("{name}@{version}")]["sha256"]
+                .as_str()
+                .unwrap();
+            _ = write!(
+                lock,
+                "\n[[pack]]\nspec = \"{name}@^1\"\nname = \"{name}\"\nversion = \"{version}\"\nurl = \"https://rasp.pulkit.page/doctor/v1/packs/{name}/{version}.json\"\nsha256 = \"{sha256}\"\nsigner = \"rasp-2026\"\n"
+            );
+        }
+        self.write(".rasp/doctor.lock", &lock);
+    }
+
     fn rasp(&self, args: &[&str], code: i32) -> String {
-        let run = self.command(RASP, args);
+        self.rasp_with(args, &[], code)
+    }
+
+    fn rasp_with(&self, args: &[&str], env: &[(&str, &str)], code: i32) -> String {
+        let run = self.command_with(RASP, args, env);
         assert_eq!(
             run.code,
             Some(code),
@@ -213,6 +268,26 @@ impl Journey {
             .map(|args| VARYING.replace_all(&self.rasp(args, 0), "<n>").into_owned())
             .collect()
     }
+}
+
+fn stat<'a>(stats: &'a str, label: &str) -> &'a str {
+    stats
+        .lines()
+        .find_map(|line| {
+            line.strip_prefix(label)
+                .filter(|rest| rest.starts_with(' '))
+                .map(str::trim)
+        })
+        .unwrap_or_default()
+}
+
+fn steady(text: &str) -> String {
+    VARYING
+        .replace_all(text, "<n>")
+        .lines()
+        .filter(|line| !line.starts_with("warning: Detected debug build"))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 fn subcommands(text: &str) -> Vec<String> {
@@ -636,4 +711,341 @@ fn a_polyglot_monorepo_moves_from_lefthook() {
     mono.adds_github_ci();
     mono.ci_runs_every_tool_the_hook_runs();
     mono.validates_rasp_toml();
+}
+
+const STOREFRONT_PAGE: &str = "import { useEffect, useState } from 'react'
+
+export default function Page({ items }: { items: string[] }) {
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    setCount(items.length)
+  }, [items])
+  debugger
+  return (
+    <ul>
+      {items.map((item, index) => (
+        <li key={index}>{item}</li>
+      ))}
+      <li>{count}</li>
+    </ul>
+  )
+}
+";
+
+fn removes_the_eslint_config_once_nothing_is_left_behind(app: &Journey) {
+    let kept = app.rasp(&["config", "migrate", "--remove-sources"], 0);
+    assert!(
+        kept.contains("kept .eslintrc.json: 1 setting not imported"),
+        "{kept}"
+    );
+    assert!(app.exists(".eslintrc.json"), "{kept}");
+    app.write(
+        ".eslintrc.json",
+        "{\n  \"extends\": [\"eslint:recommended\", \"prettier\"],\n  \"plugins\": [\"react\"],\n  \"rules\": { \"no-debugger\": \"error\", \"react/jsx-key\": \"error\" }\n}\n",
+    );
+    let removed = app.rasp(&["config", "migrate", "--remove-sources"], 0);
+    assert!(removed.contains("removed .eslintrc.json"), "{removed}");
+    assert!(!app.exists(".eslintrc.json"), "{removed}");
+}
+
+#[test]
+fn a_next_app_moves_from_eslint_and_prettier_and_gates_ci_on_doctor() {
+    let cache = tempfile::tempdir().unwrap();
+    let app = Journey::cached(
+        &[
+            (
+                "package.json",
+                "{\n  \"name\": \"storefront\",\n  \"private\": true,\n  \"dependencies\": {\n    \"next\": \"15.0.0\",\n    \"react\": \"19.0.0\",\n    \"react-dom\": \"19.0.0\"\n  },\n  \"devDependencies\": {\n    \"eslint\": \"8.57.0\",\n    \"eslint-plugin-react\": \"7.35.0\",\n    \"prettier\": \"3.3.0\"\n  }\n}\n",
+            ),
+            (
+                ".eslintrc.json",
+                "{\n  \"extends\": [\"eslint:recommended\", \"plugin:react/recommended\", \"prettier\"],\n  \"plugins\": [\"react\"],\n  \"rules\": { \"no-debugger\": \"error\", \"react/jsx-key\": \"error\" }\n}\n",
+            ),
+            (
+                ".prettierrc",
+                "{\n  \"singleQuote\": true,\n  \"semi\": false\n}\n",
+            ),
+            (".gitignore", "node_modules/\n.next/\n"),
+            ("app/page.tsx", STOREFRONT_PAGE),
+        ],
+        cache.path(),
+    );
+
+    let migrated = app.rasp(&["config", "migrate"], 0);
+    assert!(
+        migrated.contains(
+            ".eslintrc.json -> .oxlintrc.json\n  imported rules no-debugger, react/jsx-key, plugins react\n"
+        ),
+        "{migrated}"
+    );
+    assert!(
+        migrated.contains(
+            "not imported extends plugin:react/recommended: the preset's rules are not expanded"
+        ),
+        "{migrated}"
+    );
+    let formatted = app.rasp(&["fmt", "--check"], 0);
+    assert!(
+        formatted.contains("✓ 0 files need formatting"),
+        "config migrate wrote a file rasp fmt rewrites:\n{formatted}"
+    );
+
+    removes_the_eslint_config_once_nothing_is_left_behind(&app);
+    drop(app.commit("move to rasp", 0));
+
+    let lint = app.rasp(&["lint"], 1);
+    assert!(
+        lint.contains("error  `debugger` statement is not allowed: Remove the debugger statement  oxlint/eslint/no-debugger"),
+        "{lint}"
+    );
+    assert!(lint.contains("✗ 1 error and 1 warning in 1 file"), "{lint}");
+
+    let doctor = app.rasp(&["doctor"], 0);
+    assert!(
+        doctor.contains("rasp doctor  storefront  66/100 Needs work"),
+        "{doctor}"
+    );
+    assert!(doctor.contains("Correctness         86"), "{doctor}");
+    assert!(
+        doctor.contains("rasp/react 1.0.0 (built-in), rasp/next 1.0.0 (built-in)"),
+        "{doctor}"
+    );
+    for rule in [
+        "eslint/no-debugger",
+        "react/set-state-in-effect",
+        "react/no-array-index-key",
+    ] {
+        assert!(doctor.contains(rule), "{doctor}");
+    }
+
+    let gate = [("CI", "1")];
+    let unlocked = app.rasp_with(&["doctor"], &gate, 2);
+    assert!(
+        unlocked.contains("rasp doctor needs .rasp/doctor.lock in CI and with --locked; run rasp doctor update and commit it"),
+        "{unlocked}"
+    );
+    app.lock_doctor_packs();
+    drop(app.commit("lock the doctor packs", 0));
+    let comment = app.rasp_with(
+        &["doctor", "--min-score", "80", "--format", "markdown"],
+        &gate,
+        1,
+    );
+    assert!(
+        comment.starts_with("<!-- rasp-doctor -->\n## rasp doctor: 66/100 Needs work"),
+        "{comment}"
+    );
+    assert!(
+        comment.contains("| Correctness | 86 | 1 error |"),
+        "{comment}"
+    );
+    assert!(
+        comment.contains("rasp doctor: gate failed: 3 errors; score 66 is below 80"),
+        "{comment}"
+    );
+
+    app.write(
+        "app/page.tsx",
+        "export default function Page({ items }: { items: string[] }) {\n  return (\n    <ul>\n      {items.map((item) => (\n        <li key={item}>{item}</li>\n      ))}\n      <li>{items.length}</li>\n    </ul>\n  )\n}\n",
+    );
+    let passed = app.rasp_with(&["doctor", "--min-score", "80"], &gate, 0);
+    assert!(
+        passed.contains("rasp doctor  storefront  100/100 Great"),
+        "{passed}"
+    );
+
+    let first = [
+        steady(&app.rasp(&["fmt", "--check"], 0)),
+        steady(&app.rasp(&["lint"], 0)),
+    ];
+    let second = [
+        steady(&app.rasp(&["fmt", "--check"], 0)),
+        steady(&app.rasp(&["lint"], 0)),
+    ];
+    assert_eq!(
+        first, second,
+        "a run served from the cache changed the output"
+    );
+    let stats = app.rasp(&["cache", "stats"], 0);
+    assert!(!stat(&stats, "fmt").is_empty(), "{stats}");
+}
+
+fn numbered(prefix: &str, count: usize) -> String {
+    (0..count).fold(String::new(), |mut text, index| {
+        _ = writeln!(text, "{prefix}{index}");
+        text
+    })
+}
+
+#[test]
+fn a_python_service_moves_from_black_isort_and_flake8_in_setup_cfg() {
+    let cache = tempfile::tempdir().unwrap();
+    let older = Journey::cached(
+        &[("notes/plan.md", "# Plan\n\nShip the ledger.\n")],
+        cache.path(),
+    );
+    drop(older.rasp(&["check"], 0));
+
+    let legacy = format!(
+        "\"\"\"Rates.\"\"\"\n\n{}",
+        numbered("RATE_", 820).replace('\n', " = 1\n")
+    );
+    let ledger = Journey::cached(
+        &[
+            (
+                "pyproject.toml",
+                "[project]\nname = \"ledger\"\nversion = \"0.1.0\"\nrequires-python = \">=3.11\"\n\n[tool.black]\nline-length = 100\n",
+            ),
+            (
+                "setup.cfg",
+                "[metadata]\nname = ledger\n\n[flake8]\nmax-line-length = 100\nextend-ignore = E203\n\n[isort]\nprofile = black\n",
+            ),
+            ("src/ledger/__init__.py", "\"\"\"Ledger.\"\"\"\n"),
+            (
+                "src/ledger/book.py",
+                "import sys\nimport os\n\n\ndef total(entries, currency=\"EUR\", rounding=2, include_pending=False, include_void=False):\n    breakpoint()\n    return round(sum(e.amount for e in entries if include_pending or not e.pending), rounding)\n",
+            ),
+            ("src/ledger/rates.py", &legacy),
+            ("src/ledger/rates.csv", &numbered("EUR,", 900)),
+            (
+                "tests/test_book.py",
+                "from ledger.book import total\n\n\ndef test_total():\n    assert total([]) == 0\n",
+            ),
+        ],
+        cache.path(),
+    );
+
+    let migrated = ledger.rasp(&["config", "migrate"], 0);
+    for line in [
+        "[tool.black] in pyproject.toml -> pyproject.toml\n  imported line-length = 100\n",
+        "[flake8] in setup.cfg -> pyproject.toml\n",
+        "lint.ignore = [\"E203\"]",
+        "[isort] in setup.cfg -> pyproject.toml\n  left out profile = black: ruff sorts imports the way the black profile does\n",
+    ] {
+        assert!(migrated.contains(line), "{migrated}");
+    }
+    assert!(
+        ledger
+            .read("pyproject.toml")
+            .contains("[tool.ruff]\nline-length = 100\n\n[tool.ruff.lint]\nselect = [\"E\", \"F\", \"W\"]\nignore = [\"E203\"]\n"),
+        "{}",
+        ledger.read("pyproject.toml")
+    );
+    let removed = ledger.rasp(&["config", "migrate", "--remove-sources"], 0);
+    assert!(
+        removed.contains("removed [flake8] from setup.cfg"),
+        "{removed}"
+    );
+    assert!(
+        removed.contains("removed [isort] from setup.cfg"),
+        "{removed}"
+    );
+    assert_eq!(ledger.read("setup.cfg"), "[metadata]\nname = ledger\n");
+    assert!(!ledger.read("pyproject.toml").contains("[tool.black]"));
+
+    let formatted = ledger.rasp(&["fmt", "--check"], 0);
+    assert!(
+        formatted.contains("✓ 0 files need formatting"),
+        "{formatted}"
+    );
+    let lint = ledger.rasp(&["lint"], 1);
+    assert!(lint.contains("F401"), "{lint}");
+
+    let doctor = ledger.rasp(&["doctor"], 0);
+    assert!(
+        doctor.contains("packs rasp/strict 1.1.0 (built-in)\n"),
+        "{doctor}"
+    );
+    assert!(doctor.contains("ruff/T100"), "{doctor}");
+    assert!(
+        !doctor.contains("debug-leftovers"),
+        "rasp/strict 1.1.0 leaves Python debug calls to ruff:\n{doctor}"
+    );
+    assert!(doctor.contains("src/ledger/rates.py"), "{doctor}");
+    assert!(doctor.contains("max-lines"), "{doctor}");
+    assert!(
+        !doctor.contains("src/ledger/rates.csv"),
+        "rasp/strict 1.1.0 turns max-lines off for data files:\n{doctor}"
+    );
+
+    let all = ledger.rasp(&["cache", "stats", "--all"], 0);
+    assert_eq!(stat(&all, "repos"), "2", "{all}");
+    let capped = cache.path().join("results").join(".capped");
+    std::fs::File::options()
+        .write(true)
+        .open(&capped)
+        .unwrap()
+        .set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(7200))
+        .unwrap();
+    ledger.write("src/ledger/fees.py", "FEE = 2\n");
+    drop(ledger.rasp_with(&["check"], &[("RASP_CACHE_MAX_SIZE", "1 KB")], 0));
+    let left = ledger.rasp_with(
+        &["cache", "stats", "--all"],
+        &[("RASP_CACHE_MAX_SIZE", "1 KB")],
+        0,
+    );
+    assert_eq!(stat(&left, "repos"), "1", "{left}");
+    assert!(
+        stat(&left, "limit").contains(", all projects use "),
+        "{left}"
+    );
+    let older_stats = older.rasp(&["cache", "stats"], 0);
+    assert_eq!(stat(&older_stats, "total"), "0 files, 0 B", "{older_stats}");
+}
+
+#[test]
+fn a_repo_with_shell_scripts_and_a_dockerfile_lints_from_the_cache() {
+    let cache = tempfile::tempdir().unwrap();
+    let repo = Journey::cached(
+        &[
+            (
+                "scripts/deploy.sh",
+                "#!/bin/bash\n# shellcheck source=lib/env.sh\nsource ./lib/env.sh\necho \"deploying to $region\"\n",
+            ),
+            ("lib/env.sh", "#!/bin/bash\nexport region=eu-west-1\n"),
+            (
+                "Dockerfile",
+                "FROM debian:12\nRUN apt-get update && apt-get install -y curl\n",
+            ),
+        ],
+        cache.path(),
+    );
+    let first = repo.command(RASP, &["lint"]);
+    if first.out.contains("could not be installed") || first.out.contains("is not installed") {
+        return;
+    }
+    assert_eq!(first.code, Some(1), "{}", first.out);
+    assert!(first.out.contains("hadolint/DL3008"), "{}", first.out);
+    assert!(!first.out.contains("shellcheck/"), "{}", first.out);
+
+    let second = repo.rasp(&["lint"], 1);
+    assert_eq!(
+        steady(&second),
+        steady(&first.out),
+        "the cached run changed the output"
+    );
+    let fresh = repo.rasp_with(&["lint"], &[("RASP_NO_CACHE", "1")], 1);
+    assert_eq!(
+        steady(&fresh),
+        steady(&first.out),
+        "the cache changed the findings"
+    );
+    let stats = repo.rasp(&["cache", "stats"], 0);
+    assert!(
+        stat(&stats, "lint-hadolint").starts_with("1 file, "),
+        "{stats}"
+    );
+    assert!(
+        stat(&stats, "lint-shellcheck").starts_with("2 files, "),
+        "{stats}"
+    );
+
+    repo.write("lib/env.sh", "#!/bin/bash\nexport REGION=eu-west-1\n");
+    let edited = repo.rasp(&["lint"], 1);
+    assert!(
+        edited.contains("region is referenced but not assigned"),
+        "editing the sourced file did not reach deploy.sh:\n{edited}"
+    );
+    assert!(edited.contains("shellcheck/SC2154"), "{edited}");
+    assert!(edited.contains("hadolint/DL3008"), "{edited}");
 }

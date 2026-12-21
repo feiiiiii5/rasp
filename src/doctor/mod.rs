@@ -258,6 +258,13 @@ fn write(
         }
     }
     out.flush()?;
+    if !matches!(format, DoctorFormat::Pretty) && !report.summary.gate.passed {
+        writeln!(
+            std::io::stderr().lock(),
+            "rasp doctor: gate failed: {}",
+            report.summary.gate.reasons.join("; ")
+        )?;
+    }
     Ok(())
 }
 
