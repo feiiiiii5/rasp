@@ -7,7 +7,7 @@ use crate::{
     ast_nodes::{AstNode, AstNodes},
     format_args,
     formatter::{
-        Comments, JsFormatContext,
+        JsFormatContext,
         prelude::{tag::GroupMode, *},
     },
     utils::{
@@ -21,7 +21,7 @@ use crate::{
 };
 use std::cell::RefCell;
 
-use crate::print::host_raw_text;
+use crate::print::{host_markup, host_raw_text};
 
 #[derive(Debug, Clone, Default)]
 pub struct FormatJsxChildList {
@@ -40,7 +40,7 @@ impl FormatJsxChildList {
         f: &mut JsFormatter<'_, 'a>,
     ) -> FormatChildrenResult<'a, 'b> {
         // Use Biome's exact approach - no need for jsx_split_children at this stage
-        let children_meta = Self::children_meta(children, f.context().comments());
+        let children_meta = Self::children_meta(children, f);
         let layout = self.layout(children_meta);
 
         let multiline_layout = if children_meta.meaningful_text {
@@ -340,7 +340,7 @@ impl FormatJsxChildList {
                     } else {
                         let memoized = non_text.memoized();
 
-                        child_breaks = memoized.inspect(f).will_break();
+                        child_breaks |= memoized.inspect(f).will_break();
 
                         if !child_breaks {
                             flat.write(&format_args!(memoized, separator), f);
@@ -376,13 +376,15 @@ impl FormatJsxChildList {
 
     fn children_meta(
         children: &AstNode<'_, '_, ArenaVec<'_, JSXChild<'_>>>,
-        comments: &Comments<'_>,
+        f: &JsFormatter<'_, '_>,
     ) -> ChildrenMeta {
+        let comments = f.context().comments();
         let mut meta = ChildrenMeta::default();
         let mut has_expression = false;
 
         for child in children {
             match child.as_ref() {
+                JSXChild::Element(element) if host_markup::is_comment(element, f) => {}
                 JSXChild::Element(_) | JSXChild::Fragment(_) => {
                     meta.any_tag = true;
                 }

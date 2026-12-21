@@ -71,6 +71,7 @@ pub struct Preformatted<'a> {
     /// Each is host IR in the child's, so the parent writes it as a `host_part`, and the child's IR in a `host_frame`
     /// (`builders::host_part`).
     pub parts: &'a [(u32, &'a [FormatElement<'a>])],
+    pub comments: &'a [u32],
 }
 
 /// `len` bytes at `at` in a child's text are at `src` in the parent's source ([`Preformatted::runs`]).

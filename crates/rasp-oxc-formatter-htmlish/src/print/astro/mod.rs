@@ -226,6 +226,7 @@ pub struct JsText<'a> {
     masked: ArenaVec<'a, (u32, &'a str)>,
     /// The markup's IR, by the offset of its hole in [`Self::code`].
     parts: ArenaVec<'a, (u32, &'a [FormatElement<'a>])>,
+    comments: ArenaVec<'a, u32>,
 }
 
 impl<'a> JsText<'a> {
@@ -236,6 +237,7 @@ impl<'a> JsText<'a> {
             runs: ArenaVec::new_in(&allocator),
             masked: ArenaVec::new_in(&allocator),
             parts: ArenaVec::new_in(&allocator),
+            comments: ArenaVec::new_in(&allocator),
         }
     }
 
@@ -291,6 +293,12 @@ impl<'a> JsText<'a> {
         self.anchor(span.end);
     }
 
+    pub fn comment_hole(&mut self, ir: ArenaVec<'a, FormatElement<'a>>, span: Span) {
+        let at = self.offset();
+        self.comments.push(at);
+        self.hole(ir, span, true);
+    }
+
     /// Writes attribute hole `ir` (`host_part`), `span` of the source, as a valueless attribute (`x`).
     pub fn attribute_hole(&mut self, ir: ArenaVec<'a, FormatElement<'a>>, span: Span) {
         self.anchor(span.start);
@@ -314,13 +322,14 @@ impl<'a> JsText<'a> {
         part: JsInAstroExpression,
         f: &HtmlishFormatter<'_, 'a>,
     ) -> Result<Option<ArenaVec<'a, FormatElement<'a>>>, OxcDiagnostic> {
-        let Self { source, code, runs, masked, parts } = self;
+        let Self { source, code, runs, masked, parts, comments } = self;
         let runs = runs.into_arena_slice();
         let preformatted = Preformatted {
             source,
             runs,
             masked: masked.into_arena_slice(),
             parts: parts.into_arena_slice(),
+            comments: comments.into_arena_slice(),
         };
         dispatch_js(code.into_str(), Some(&part), Some(preformatted), runs, f)
     }

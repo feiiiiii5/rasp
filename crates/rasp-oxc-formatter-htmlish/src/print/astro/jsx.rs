@@ -81,7 +81,11 @@ fn as_written<'a>(
 /// Writes node `id` as a markup hole, formatted by this.
 fn hole<'a>(t: &'a Tree<'a>, id: NodeId, s: &mut JsText<'a>, f: &mut HtmlishFormatter<'_, 'a>) {
     let ir = markup_ir(f, |f| write_child(t, id, f));
-    s.hole(ir, written(t, id), has_end_tag(t, id));
+    if matches!(t.kind(id), NodeKind::Comment(_)) {
+        s.comment_hole(ir, written(t, id));
+    } else {
+        s.hole(ir, written(t, id), has_end_tag(t, id));
+    }
 }
 
 /// Node `id` as written: an unclosed element up to its content's end, trailing whitespace aside, as a suppressed node prints (`write_child`).

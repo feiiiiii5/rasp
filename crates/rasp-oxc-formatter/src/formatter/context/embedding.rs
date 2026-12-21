@@ -58,6 +58,12 @@ impl<'a> HostText<'a> {
         self.preformatted.parts.binary_search_by_key(&at, |&(at, _)| at).ok()
     }
 
+    pub(crate) fn is_comment(&self, start: u32) -> bool {
+        start
+            .checked_sub(self.shift)
+            .is_some_and(|at| self.preformatted.comments.binary_search(&at).is_ok())
+    }
+
     /// The host's IR for the node starting at program offset `start`, if any, marked written.
     pub(crate) fn take_markup(&mut self, start: u32) -> Option<&'a [FormatElement<'a>]> {
         let i = self.part_index(start)?;
