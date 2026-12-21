@@ -23,9 +23,16 @@ const keep =
         const options = {
           ignorePath: [join(root, ".gitignore"), join(root, ".prettierignore")],
         };
+        const config = await prettier.resolveConfig(path).catch(() => null);
         const info = await prettier
-          .getFileInfo(path, { ...options, resolveConfig: true })
-          .catch(() => prettier.getFileInfo(path, options));
+          .getFileInfo(path, {
+            ...options,
+            plugins: config?.plugins ?? [],
+            resolveConfig: false,
+          })
+          .catch(() =>
+            prettier.getFileInfo(path, { ...options, resolveConfig: false }),
+          );
         return !info.ignored && info.inferredParser !== null;
       }
     : await (async () => {

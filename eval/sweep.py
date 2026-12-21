@@ -57,6 +57,8 @@ def peak_rss_mb(report, usage):
 
 HIGH_MEMORY_MB = 2048
 TAIL = 1500
+DIFFS = 5
+DIFF_LINES = 60
 PR_SET_CHILD_SUBREAPER = 36
 
 STABILITY = {
@@ -835,12 +837,19 @@ def parity_run(path, files, reference, rasp, env):
     rasp_tree = snapshot(path)
     restore(path)
     differ = changed(path, reference_tree, rasp_tree)
+    diffs = {
+        name: git(path, "diff", reference_tree, rasp_tree, "--", name).splitlines()[
+            :DIFF_LINES
+        ]
+        for name in differ[:DIFFS]
+    }
     return {
         "files": len(files),
         "reference_changed": len(changed(path, head, reference_tree)),
         "rasp_changed": len(changed(path, head, rasp_tree)),
         "differ": len(differ),
         "differ_examples": differ[:20],
+        "differ_diffs": diffs,
         "reference_failed_batches": failures,
     }
 
