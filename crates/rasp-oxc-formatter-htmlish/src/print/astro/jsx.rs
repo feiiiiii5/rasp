@@ -194,7 +194,7 @@ fn node<'a>(t: &'a Tree<'a>, id: NodeId, s: &mut JsText<'a>, f: &mut HtmlishForm
             // A tag's form as written, as in every dialect, but a void element's `/>`
             if t[id].first_child.is_none()
                 && ((!t[id].has_dangling_spaces && el.end_tag.is_none())
-                    || (closes_when_empty(t, id, name) && !keeps_space_inside(t, id)))
+                    || (el.end_tag.is_some() && t[id].self_closing))
             {
                 s.push(" />");
                 s.anchor(written.end);
@@ -379,41 +379,6 @@ fn list<'a>(
 /// Whitespace a component reads as written (`JsxMarkup::reads_raw_text`), as written.
 fn raw_gap(t: &Tree<'_>, from: u32, to: u32, s: &mut JsText<'_>) {
     s.push(&t.source()[from as usize..to as usize]);
-}
-
-fn closes_when_empty(t: &Tree<'_>, id: NodeId, name: &str) -> bool {
-    const RAW_TEXT: [&str; 12] = [
-        "pre",
-        "listing",
-        "iframe",
-        "noembed",
-        "noframes",
-        "math",
-        "plaintext",
-        "script",
-        "style",
-        "textarea",
-        "title",
-        "xmp",
-    ];
-    let Some(el) = t.element(id) else { return false };
-    let source = t.source();
-    el.end_tag.is_some()
-        && !name.contains(['.', ':'])
-        && !RAW_TEXT.contains(&name)
-        && (name.starts_with(|c: char| c.is_ascii_uppercase())
-            || name == "slot"
-            || el
-                .attributes
-                .iter()
-                .any(|attribute| matches!(attribute.name.slice(source), "set:html" | "set:text")))
-}
-
-fn keeps_space_inside(t: &Tree<'_>, id: NodeId) -> bool {
-    let (from, to) = (t.content_start(id), t.end_tag_start(id).unwrap_or(t[id].span.end));
-    let slot = t.element(id).is_some_and(|el| el.name.slice(t.source()) == "slot");
-    has_whitespace(t, from, to)
-        && (slot || (t[id].dangling_sensitive && t.line_breaks(from, to) == 0))
 }
 
 fn has_whitespace(t: &Tree<'_>, from: u32, to: u32) -> bool {

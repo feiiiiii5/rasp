@@ -1,0 +1,22 @@
+---
+import C from "./C.astro";
+const h = "x";
+---
+
+<body>
+  <C></C>
+  <C>
+  </C>
+  <C> </C>
+  <slot></slot>
+  <slot>
+  </slot>
+  <slot> </slot>
+  <div set:html={h}></div>
+  <p set:text={h}>
+  </p>
+  <span set:html={h}> </span>
+  <C.Item></C.Item>
+  <my-el></my-el>
+  <C><!-- c --></C>
+</body>

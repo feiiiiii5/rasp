@@ -165,7 +165,7 @@ impl<'a> Tree<'a> {
     pub fn drops_lone_whitespace(&self, parent: NodeId) -> bool {
         match self.rules.lone_whitespace {
             LoneWhitespace::Kept => false,
-            LoneWhitespace::Dropped => true,
+            LoneWhitespace::Dropped => self.tag(parent) != "slot",
             LoneWhitespace::DroppedInComponents => {
                 let tag = self.tag(parent);
                 self.astro_element(parent) == AstroElement::Component

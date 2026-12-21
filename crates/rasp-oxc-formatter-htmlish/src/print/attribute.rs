@@ -62,7 +62,7 @@ pub fn write_attributes<'a>(t: &'a Tree<'a>, id: NodeId, f: &mut HtmlishFormatte
     let item = &t[id];
     let Some(el) = t.element(id) else { return };
     // `<br />`
-    let slash = el.self_closing || el.void;
+    let slash = el.self_closing || el.void || item.self_closing;
     if el.attributes.is_empty() {
         if slash {
             write!(f, space());
