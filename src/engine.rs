@@ -398,10 +398,29 @@ pub(crate) struct WalkEntry {
     pub(crate) is_dir: bool,
 }
 
-pub(crate) fn is_excluded_dir(dir: &Path) -> bool {
-    dir.file_name()
-        .is_some_and(|name| DEFAULT_EXCLUDES.contains(&name.to_string_lossy().as_ref()))
-        || dir.join("pyvenv.cfg").is_file()
+const OUTPUT_DIRS: &[&str] = &["build", "dist", "out", "target", "coverage"];
+
+pub(crate) fn is_excluded_dir(start: &Path, dir: &Path) -> bool {
+    dir.file_name().is_some_and(|name| {
+        let name = name.to_string_lossy();
+        DEFAULT_EXCLUDES.contains(&name.as_ref())
+            && !(OUTPUT_DIRS.contains(&name.as_ref()) && in_source_tree(start, dir))
+    }) || dir.join("pyvenv.cfg").is_file()
+}
+
+fn in_source_tree(start: &Path, dir: &Path) -> bool {
+    let (Ok(start), Ok(dir)) = (std::path::absolute(start), std::path::absolute(dir)) else {
+        return false;
+    };
+    let top = dir
+        .ancestors()
+        .skip(1)
+        .find(|ancestor| ancestor.join(".git").exists())
+        .unwrap_or(&start);
+    dir.strip_prefix(top)
+        .ok()
+        .and_then(Path::parent)
+        .is_some_and(|inside| inside.components().any(|part| part.as_os_str() == "src"))
 }
 
 pub(crate) fn walk(starts: &[PathBuf], include_hidden: bool) -> Vec<WalkEntry> {
@@ -435,6 +454,7 @@ pub(crate) fn walk_with(
             .require_git(false)
             .filter_entry({
                 let within = within.to_vec();
+                let start = start.clone();
                 move |entry| {
                     let path = entry.path();
                     let in_scope = within.is_empty()
@@ -442,7 +462,8 @@ pub(crate) fn walk_with(
                             .iter()
                             .any(|target| target.starts_with(path) || path.starts_with(target));
                     in_scope
-                        && !(entry.file_type().is_some_and(|t| t.is_dir()) && is_excluded_dir(path))
+                        && !(entry.file_type().is_some_and(|t| t.is_dir())
+                            && is_excluded_dir(&start, path))
                 }
             })
             .build_parallel();

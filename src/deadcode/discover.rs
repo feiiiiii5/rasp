@@ -35,14 +35,15 @@ pub(crate) struct Nested {
 }
 
 pub(crate) fn nested(base: &Path, langs: &[Lang]) -> Nested {
+    let start = base.to_path_buf();
     let walker = ignore::WalkBuilder::new(base)
         .add_custom_ignore_filename(".raspignore")
         .git_global(false)
         .require_git(false)
-        .filter_entry(|entry| {
+        .filter_entry(move |entry| {
             entry.depth() == 0
                 || !(entry.file_type().is_some_and(|kind| kind.is_dir())
-                    && crate::engine::is_excluded_dir(entry.path()))
+                    && crate::engine::is_excluded_dir(&start, entry.path()))
         })
         .build();
     let mut found: BTreeMap<Lang, Vec<PathBuf>> = BTreeMap::new();
