@@ -220,6 +220,24 @@ class BudgetTest(unittest.TestCase):
         self.assertFalse(survived)
         self.assertEqual(sweep.outcome("files", result)["classes"], ["timeout"])
 
+    def test_a_timed_out_command_gets_a_grace_period_and_survivors_are_orphans(self):
+        saved = sweep.GRACE_S
+        sweep.GRACE_S = 1
+        try:
+            sweep.TIMEOUT_S = 1
+            sweep.DEADLINE[0] = float("inf")
+            polite, _ = self.run_shell("sleep 30")
+            stubborn, _ = self.run_shell("trap '' TERM; sleep 30; true")
+        finally:
+            sweep.GRACE_S = saved
+        self.assertTrue(polite["timed_out"])
+        self.assertFalse(polite["orphans"])
+        self.assertTrue(stubborn["timed_out"])
+        self.assertIn("sleep 30", " ".join(stubborn["orphans"]))
+        self.assertEqual(
+            sweep.outcome("files", stubborn)["classes"], ["timeout", "orphan"]
+        )
+
     def test_the_repo_budget_stops_a_command_and_skips_the_rest(self):
         sweep.TIMEOUT_S = 600
         sweep.DEADLINE[0] = time.monotonic() + 1
