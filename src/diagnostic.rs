@@ -84,6 +84,33 @@ pub(crate) struct Diagnostic {
     pub(crate) fixable: bool,
 }
 
+impl Diagnostic {
+    fn engine(&self) -> &str {
+        self.rule.split_once('/').map_or("", |(engine, _)| engine)
+    }
+
+    fn order_key(&self) -> impl Ord + '_ {
+        (
+            (&self.path, self.line, self.column),
+            (self.engine(), &self.rule, std::cmp::Reverse(self.severity)),
+            (&self.message, self.end_line, self.end_column),
+            (&self.source, self.fixable),
+        )
+    }
+}
+
+impl Ord for Diagnostic {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.order_key().cmp(&other.order_key())
+    }
+}
+
+impl PartialOrd for Diagnostic {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
 #[derive(Debug)]
 pub(crate) struct LineIndex {
     starts: Vec<usize>,
@@ -130,7 +157,57 @@ impl LineIndex {
 
 #[cfg(test)]
 mod tests {
-    use super::LineIndex;
+    use super::{Diagnostic, LineIndex, Severity};
+
+    fn at_one_place(rule: &str, severity: Severity, message: &str) -> Diagnostic {
+        Diagnostic {
+            rule: rule.to_owned(),
+            severity,
+            path: "src/a.ts".to_owned(),
+            line: 3,
+            column: 7,
+            end_line: 3,
+            end_column: 9,
+            message: message.to_owned(),
+            source: None,
+            fixable: false,
+        }
+    }
+
+    fn permutations(items: &[Diagnostic]) -> Vec<Vec<Diagnostic>> {
+        if items.len() <= 1 {
+            return vec![items.to_vec()];
+        }
+        let mut all = Vec::new();
+        for index in 0..items.len() {
+            let mut rest = items.to_vec();
+            let first = rest.remove(index);
+            for mut tail in permutations(&rest) {
+                tail.insert(0, first.clone());
+                all.push(tail);
+            }
+        }
+        all
+    }
+
+    #[test]
+    fn ties_at_one_position_sort_by_engine_rule_severity_then_message() {
+        let expected = vec![
+            at_one_place("conflict-markers", Severity::Error, "marker"),
+            at_one_place("oxlint/eslint/no-var", Severity::Warn, "var"),
+            at_one_place("oxlint/oxlint", Severity::Error, "Failed to open b.ts"),
+            at_one_place("oxlint/oxlint", Severity::Warn, "Failed to open a.ts"),
+            at_one_place("oxlint/oxlint", Severity::Warn, "Failed to open c.ts"),
+            at_one_place("ruff/F401", Severity::Error, "unused"),
+            at_one_place("ruff/F811", Severity::Error, "redefined"),
+        ];
+        for tail in permutations(&expected[2..]) {
+            let mut order: Vec<Diagnostic> =
+                expected[..2].iter().rev().cloned().chain(tail).collect();
+            order.sort();
+            assert_eq!(order, expected);
+        }
+    }
 
     #[test]
     fn positions_are_one_based() {

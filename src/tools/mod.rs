@@ -636,7 +636,7 @@ pub(crate) fn lint(
             fixable: !item.fixes.is_empty(),
         });
     }
-    engine::sort(&mut outcome.diagnostics);
+    outcome.diagnostics.sort();
     outcome.files_checked = files
         .iter()
         .filter_map(|file| linter(file))

@@ -659,10 +659,11 @@ fn github_report(
     outcomes: &[Outcome],
     elapsed: Duration,
 ) -> Result<()> {
-    let diagnostics: Vec<_> = outcomes
+    let mut diagnostics: Vec<_> = outcomes
         .iter()
         .flat_map(|o| o.diagnostics.clone())
         .collect();
+    diagnostics.sort();
     let summary = report::markdown(graph, outcomes, elapsed);
     crate::github::annotate(
         out,

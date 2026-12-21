@@ -41,10 +41,12 @@ pub(crate) fn tail(log: &str, lines: usize) -> String {
 }
 
 fn diagnostics(outcomes: &[Outcome]) -> Vec<Diagnostic> {
-    outcomes
+    let mut all: Vec<Diagnostic> = outcomes
         .iter()
         .flat_map(|o| o.diagnostics.clone())
-        .collect()
+        .collect();
+    all.sort();
+    all
 }
 
 pub(crate) fn render(
@@ -212,7 +214,8 @@ pub(crate) fn markdown(graph: &Graph, outcomes: &[Outcome], elapsed: Duration) -
             outcome.diagnostics.len()
         );
     }
-    let findings: Vec<&Diagnostic> = outcomes.iter().flat_map(|o| &o.diagnostics).collect();
+    let mut findings: Vec<&Diagnostic> = outcomes.iter().flat_map(|o| &o.diagnostics).collect();
+    findings.sort();
     if !findings.is_empty() {
         text.push_str("\n<details><summary>Findings</summary>\n\n```text\n");
         for d in findings.iter().take(200) {

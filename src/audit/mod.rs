@@ -314,7 +314,7 @@ fn web(args: &WebArgs) -> Result<ExitCode> {
     } else {
         static_pass(&targets, &root, &web)?
     };
-    static_findings.sort_by(|a, b| (&a.path, a.line, &a.rule).cmp(&(&b.path, b.line, &b.rule)));
+    static_findings.sort();
     let baseline_path = args
         .baseline
         .clone()

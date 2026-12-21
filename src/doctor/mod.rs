@@ -223,9 +223,7 @@ fn findings(
         .into_iter()
         .filter(|d| d.severity != Severity::Off)
         .collect();
-    diagnostics.sort_by(|a, b| {
-        (&a.path, a.line, a.column, &a.rule).cmp(&(&b.path, b.line, b.column, &b.rule))
-    });
+    diagnostics.sort();
     diagnostics.dedup_by(|a, b| {
         a.path == b.path && a.line == b.line && a.column == b.column && a.rule == b.rule
     });

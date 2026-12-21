@@ -374,7 +374,7 @@ mod checker {
             })
             .collect();
         progress(files.len());
-        engine::sort(&mut diagnostics);
+        diagnostics.sort();
         let mut notes = too_big
             .into_inner()
             .unwrap_or_else(std::sync::PoisonError::into_inner);

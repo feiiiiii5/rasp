@@ -486,7 +486,7 @@ pub(crate) fn check(args: &CheckArgs) -> Result<ExitCode> {
         }
     }
     let mut diagnostics = reporter.diagnostics;
-    diagnostics.sort_by(|a, b| (&a.path, a.line, &a.message).cmp(&(&b.path, b.line, &b.message)));
+    diagnostics.sort();
     let outcome = Outcome {
         diagnostics,
         files_checked,

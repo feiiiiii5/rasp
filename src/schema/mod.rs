@@ -692,7 +692,7 @@ pub(crate) fn validate(args: &ValidateArgs) -> Result<ExitCode> {
         .collect();
     let files_checked = results.iter().filter(|(checked, _)| *checked).count();
     let mut diagnostics: Vec<Diagnostic> = results.into_iter().flat_map(|(_, d)| d).collect();
-    diagnostics.sort_by(|a, b| (&a.path, a.line, &a.message).cmp(&(&b.path, b.line, &b.message)));
+    diagnostics.sort();
     let outcome = Outcome {
         diagnostics,
         files_checked,

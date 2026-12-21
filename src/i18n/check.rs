@@ -893,10 +893,7 @@ pub(crate) fn run(
         0
     };
     let mut diagnostics = sink.finish(&texts, i18n.separator());
-    diagnostics.sort_by(|a, b| {
-        (&a.path, a.line, a.column, &a.rule, &a.message)
-            .cmp(&(&b.path, b.line, b.column, &b.rule, &b.message))
-    });
+    diagnostics.sort();
     diagnostics.dedup();
     let files_checked = bundles.iter().map(|b| b.bundle.files.len()).sum::<usize>() + code_files;
     Ok(Report {

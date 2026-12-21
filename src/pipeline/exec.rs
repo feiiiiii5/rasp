@@ -496,6 +496,10 @@ fn oxlint(item: OxlintItem, rebase: &mut Rebase, dir: &Path) -> Diagnostic {
         _ => Severity::Warn,
     };
     let mut message = item.message.unwrap_or_default();
+    let filename = item
+        .filename
+        .filter(|name| !name.is_empty())
+        .or_else(|| unopened(&message));
     if let Some(help) = &item.help {
         message.push_str(": ");
         message.push_str(help);
@@ -506,7 +510,7 @@ fn oxlint(item: OxlintItem, rebase: &mut Rebase, dir: &Path) -> Diagnostic {
             oxlint_rule(item.code.as_deref().unwrap_or("oxlint"))
         ),
         severity,
-        path: rebase.path(item.filename.as_deref().unwrap_or_default(), dir),
+        path: rebase.path(filename.as_deref().unwrap_or_default(), dir),
         line,
         column,
         end_line: line,
@@ -515,6 +519,12 @@ fn oxlint(item: OxlintItem, rebase: &mut Rebase, dir: &Path) -> Diagnostic {
         source: None,
         fixable: false,
     }
+}
+
+fn unopened(message: &str) -> Option<String> {
+    let rest = message.strip_prefix("Failed to open file ")?;
+    rest.rsplit_once(" with error \"")
+        .map(|(path, _)| path.to_owned())
 }
 
 fn oxlint_rule(code: &str) -> String {

@@ -802,6 +802,11 @@ tasks = ["check", "fmt", "lint", "spell"]`}</code></pre>
       <a href="#what-the-job-shows">what the job shows</a>. Upload SARIF to code
       scanning with the recipe below.
     </li>
+    <li>
+      Every report lists its findings in the same order on every run, whatever
+      the thread count: by path, line and column, then engine, rule, severity
+      and message. Two runs' reports can be compared with a plain diff.
+    </li>
   </ul>
   <p>
     For how long each step takes on real repositories, see the measured timings

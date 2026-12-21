@@ -1284,9 +1284,7 @@ fn merged_lint(
         out.flush()?;
         return Ok(ExitCode::from(code));
     };
-    diagnostics.sort_by(|a, b| {
-        (&a.path, a.line, a.column, &a.rule).cmp(&(&b.path, b.line, b.column, &b.rule))
-    });
+    diagnostics.sort();
     let outcome = engine::Outcome {
         diagnostics,
         files_checked: scan.checked,
@@ -1367,9 +1365,7 @@ fn lint_to_file(
         std::io::stdout().lock().write_all(text.as_bytes())?;
         return Ok(ExitCode::from(code));
     };
-    diagnostics.sort_by(|a, b| {
-        (&a.path, a.line, a.column, &a.rule).cmp(&(&b.path, b.line, b.column, &b.rule))
-    });
+    diagnostics.sort();
     let outcome = engine::Outcome {
         diagnostics,
         files_checked: scan.checked,
