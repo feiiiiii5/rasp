@@ -415,8 +415,10 @@ fn lint_fix_writes_only_the_files_it_was_given() {
     );
     std::fs::write(root.join(".gitignore"), "/target\n/src/generated.rs\n").unwrap();
     let read = |rel: &str| std::fs::read_to_string(root.join(rel)).unwrap();
+    let opened = std::fs::File::open(root.join("src/asked.rs")).unwrap();
     drop(rasp(&root, &["lint", "--fix", "src/asked.rs"]));
     assert_ne!(read("src/asked.rs"), UNTIDY);
+    assert_eq!(std::io::read_to_string(opened).unwrap(), UNTIDY);
     assert_eq!(read("src/other.rs"), UNTIDY);
     assert_eq!(read("src/generated.rs"), UNTIDY);
     drop(rasp(&root, &["lint", "--fix", "."]));

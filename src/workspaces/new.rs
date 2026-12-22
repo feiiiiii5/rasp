@@ -106,7 +106,8 @@ fn write(root: &Path, relative: &str, content: &str, created: &mut Vec<String>) 
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
     }
-    std::fs::write(&path, content).with_context(|| format!("cannot write {}", path.display()))?;
+    crate::write::replace(&path, content)
+        .with_context(|| format!("cannot write {}", path.display()))?;
     created.push(relative.to_owned());
     Ok(())
 }

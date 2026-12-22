@@ -609,7 +609,7 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf], online: bool) -> Result<usize>
                 }
                 for path in culprits(&edits, &new) {
                     if let Some((_, before)) = edits.remove(&path) {
-                        std::fs::write(root.join(&path), before)?;
+                        crate::write::replace(&root.join(&path), before)?;
                     }
                     _ = wanted.remove(&path);
                 }
@@ -673,7 +673,7 @@ fn apply(root: &Path, workspace: &Path, wanted: &BTreeSet<String>, fixes: Fixes)
         }
         let updated = code.finish()?;
         if updated != text {
-            std::fs::write(&file, updated)?;
+            crate::write::replace(&file, updated)?;
             drop(edits.insert(path, (package, text)));
         }
     }

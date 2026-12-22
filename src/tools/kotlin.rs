@@ -375,7 +375,7 @@ pub(crate) fn fix(_root: &Path, files: &[PathBuf]) -> Result<usize> {
         if let Ok(formatted) = result
             && formatted != *text
         {
-            std::fs::write(file, formatted)?;
+            crate::write::replace(file, formatted)?;
             fixed += 1;
         }
     }

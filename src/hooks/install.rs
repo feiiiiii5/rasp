@@ -112,7 +112,7 @@ pub(crate) fn install(force: bool) -> Result<ExitCode> {
                 continue;
             }
         }
-        std::fs::write(&path, script(name))
+        crate::write::replace(&path, script(name))
             .with_context(|| format!("cannot write {}", path.display()))?;
         make_executable(&path)?;
         writeln!(out, "installed {name} -> {}", shown(&top, &path))?;

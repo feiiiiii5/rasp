@@ -138,7 +138,7 @@ fn restore_line_endings(file: &Path, before: Option<&[u8]>) -> Result<()> {
         return Ok(());
     }
     if let Ok(text) = String::from_utf8(after) {
-        std::fs::write(file, undo_text_mode(text))?;
+        crate::write::replace(file, undo_text_mode(text))?;
     }
     Ok(())
 }
