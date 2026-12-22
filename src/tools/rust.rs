@@ -202,7 +202,18 @@ fn edition(path: &Path) -> Option<String> {
     };
     let member = manifest(path)?;
     let table = read(member.clone())?;
-    let package = table.get("package")?;
+    let shared = |workspace: &toml::Value| {
+        Some(
+            workspace
+                .get("package")?
+                .get("edition")?
+                .as_str()?
+                .to_owned(),
+        )
+    };
+    let Some(package) = table.get("package") else {
+        return shared(table.get("workspace")?);
+    };
     let edition = package.get("edition")?;
     if let Some(edition) = edition.as_str() {
         return Some(edition.to_owned());
@@ -217,7 +228,7 @@ fn edition(path: &Path) -> Option<String> {
         .map(|dir| dir.join("Cargo.toml"))
         .filter_map(read)
         .find_map(|mut table| table.remove("workspace"))?;
-    Some(root.get("package")?.get("edition")?.as_str()?.to_owned())
+    shared(&root)
 }
 
 const CONFIGS: [&str; 2] = [".rustfmt.toml", "rustfmt.toml"];
