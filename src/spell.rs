@@ -330,6 +330,7 @@ mod checker {
         let fixed_files = AtomicUsize::new(0);
         let fixes_applied = AtomicUsize::new(0);
         let too_big = std::sync::Mutex::new(Vec::new());
+        let unsaved = std::sync::Mutex::new(Vec::new());
         let mut diagnostics: Vec<Diagnostic> = files
             .par_iter()
             .flat_map_iter(|path| {
@@ -379,7 +380,18 @@ mod checker {
                 let count = edits.len();
                 let Some(updated) = engine::apply_fixes(&text, edits)
                     .filter(|_| lossless)
-                    .filter(|updated| engine::overwrite(path, &text, updated).is_ok())
+                    .filter(|updated| {
+                        let saved = engine::overwrite(path, &text, updated)
+                            .map_err(|error| engine::Unsaved::new(path, error));
+                        saved
+                            .map_err(|error| {
+                                unsaved
+                                    .lock()
+                                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                                    .push(engine::ToolFailure::new("spell", &error.into()));
+                            })
+                            .is_ok()
+                    })
                 else {
                     return cached;
                 };
@@ -406,7 +418,9 @@ mod checker {
         notes.sort();
         Ok(Outcome {
             notes,
-            failed: Vec::new(),
+            failed: unsaved
+                .into_inner()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
             diagnostics,
             files_checked: files.len(),
             files_fixed: fixed_files.into_inner(),

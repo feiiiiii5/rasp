@@ -32,6 +32,7 @@ members = [
   "crates/rasp-oxc-linter",
   "crates/rasp-oxc-macros",
   "crates/rasp-oxlint",
+  "crates/rasp-ruff",
   "crates/rasp-write",
 ]
 
@@ -128,7 +129,7 @@ oxc_resolver = { version = "11.25.0", optional = true }
 oxc_semantic = { version = "=0.163.0", optional = true }
 oxc_str = { version = "=0.163.0", optional = true }
 oxc_span = { version = "=0.163.0", optional = true }
-ruff = { version = "=0.17.7", optional = true }
+ruff = { package = "rasp-ruff", version = "=0.1.5", path = "crates/rasp-ruff", optional = true }
 ruff_formatter = { version = "0.0.24", optional = true }
 ruff_linter = { version = "=0.17.7", optional = true }
 ruff_python_formatter = { version = "0.0.24", optional = true }

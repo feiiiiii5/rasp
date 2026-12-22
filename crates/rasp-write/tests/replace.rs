@@ -41,14 +41,15 @@ fn a_missing_file_is_created() {
 }
 
 #[test]
-fn every_hard_link_gets_the_new_content() {
+fn a_file_with_hard_links_is_left_alone() {
     let (directory, path) = file("a.txt");
     let link = directory.path().join("b.txt");
     fs::hard_link(&path, &link).unwrap();
-    rasp_write::replace(&path, "new").unwrap();
-    assert_eq!(fs::read_to_string(&link).unwrap(), "new");
-    rasp_write::replace(&link, "longer than before").unwrap();
-    assert_eq!(fs::read_to_string(&path).unwrap(), "longer than before");
+    let error = rasp_write::replace(&path, "new").unwrap_err();
+    assert!(error.to_string().contains("hard link"), "{error}");
+    for name in [&path, &link] {
+        assert_eq!(fs::read_to_string(name).unwrap(), "a long original text");
+    }
     assert_eq!(names(directory.path()), ["a.txt", "b.txt"]);
 }
 
@@ -115,13 +116,34 @@ mod unix {
     }
 
     #[test]
-    fn a_directory_that_takes_no_new_files_still_gets_the_content() {
+    fn a_directory_that_takes_no_new_files_leaves_the_file_alone() {
         let (directory, path) = file("a.txt");
         fs::set_permissions(directory.path(), fs::Permissions::from_mode(0o555)).unwrap();
-        rasp_write::replace(&path, "new").unwrap();
+        let probe = directory.path().join("probe");
+        let takes_files = fs::write(&probe, "").is_ok();
+        drop(fs::remove_file(&probe));
+        let replaced = rasp_write::replace(&path, "new");
         fs::set_permissions(directory.path(), fs::Permissions::from_mode(0o755)).unwrap();
-        assert_eq!(fs::read_to_string(&path).unwrap(), "new");
+        assert_eq!(replaced.is_ok(), takes_files);
+        let expected = if takes_files {
+            "new"
+        } else {
+            "a long original text"
+        };
+        assert_eq!(fs::read_to_string(&path).unwrap(), expected);
         assert_eq!(names(directory.path()), ["a.txt"]);
+    }
+
+    #[test]
+    fn a_new_file_gets_the_mode_of_any_new_file() {
+        let (directory, path) = file("a.txt");
+        let created = directory.path().join("new.txt");
+        rasp_write::replace(&created, "new").unwrap();
+        assert_eq!(
+            fs::metadata(&created).unwrap().mode(),
+            fs::metadata(&path).unwrap().mode()
+        );
+        assert_eq!(names(directory.path()), ["a.txt", "new.txt"]);
     }
 
     #[test]

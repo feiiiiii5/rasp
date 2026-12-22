@@ -33,6 +33,16 @@ const CASES: &[Case] = &[
         line: concat!("recie", "ve it"),
     },
     Case {
+        args: &["fmt"],
+        name: "a.py",
+        line: "value=[1,2,  3]",
+    },
+    Case {
+        args: &["lint", "--fix"],
+        name: "a.py",
+        line: "value = f\"text\"",
+    },
+    Case {
         args: &["lint", "--fix"],
         name: "a.sql",
         line: "SELECT 1   ;",
@@ -99,29 +109,46 @@ fn a_kill_in_the_middle_of_a_write_keeps_the_original() {
     use std::os::unix::process::ExitStatusExt as _;
 
     for case in CASES.iter().filter(|case| case.name != "a.sql") {
-        for linked in [false, true] {
-            let shown = format!("{:?} {} linked: {linked}", case.args, case.name);
-            let project = project(case, 6000);
-            let path = project.path().join(case.name);
-            let before = fs::read_to_string(&path).unwrap();
-            if linked {
-                fs::hard_link(&path, project.path().join("link")).unwrap();
-            }
-            let status = Command::new("sh")
-                .args(["-c", "ulimit -c 0; ulimit -f 32; exec \"$0\" \"$@\""])
-                .arg(env!("CARGO_BIN_EXE_rasp"))
-                .args(case.args)
-                .arg(case.name)
-                .current_dir(project.path())
-                .output()
-                .unwrap()
-                .status;
-            assert_eq!(status.signal(), Some(SIGXFSZ), "{shown}: {status}");
-            assert!(
-                fs::read_to_string(&path).unwrap() == before,
-                "{shown} lost the original content"
-            );
-        }
+        let shown = format!("{:?} {}", case.args, case.name);
+        let project = project(case, 6000);
+        let path = project.path().join(case.name);
+        let before = fs::read_to_string(&path).unwrap();
+        let status = Command::new("sh")
+            .args(["-c", "ulimit -c 0; ulimit -f 32; exec \"$0\" \"$@\""])
+            .arg(env!("CARGO_BIN_EXE_rasp"))
+            .args(case.args)
+            .arg(case.name)
+            .current_dir(project.path())
+            .output()
+            .unwrap()
+            .status;
+        assert_eq!(status.signal(), Some(SIGXFSZ), "{shown}: {status}");
+        assert!(
+            fs::read_to_string(&path).unwrap() == before,
+            "{shown} lost the original content"
+        );
+    }
+}
+
+#[test]
+fn a_file_with_a_second_name_is_left_alone() {
+    for case in CASES {
+        let shown = format!("{:?} {}", case.args, case.name);
+        let project = project(case, 3);
+        let path = project.path().join(case.name);
+        let link = project.path().join("link");
+        let before = fs::read_to_string(&path).unwrap();
+        fs::hard_link(&path, &link).unwrap();
+        let output = rasp(project.path())
+            .args(case.args)
+            .arg(case.name)
+            .output()
+            .unwrap();
+        let log = String::from_utf8_lossy(&output.stdout) + String::from_utf8_lossy(&output.stderr);
+        assert_eq!(fs::read_to_string(&path).unwrap(), before, "{shown}");
+        assert_eq!(fs::read_to_string(&link).unwrap(), before, "{shown}");
+        assert!(!output.status.success(), "{shown}: {log}");
+        assert!(log.contains("more than one hard link"), "{shown}: {log}");
     }
 }
 

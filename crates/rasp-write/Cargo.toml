@@ -2,7 +2,7 @@
 name = "rasp-write"
 version.workspace = true
 edition = "2024"
-description = "Replaces a file's content so that a crash or a kill never loses it"
+description = "Replaces a file in one step, or leaves it alone"
 repository = "https://github.com/pulkitxm/rasp"
 license = "MIT"
 rust-version = "1.98"
@@ -14,6 +14,9 @@ tempfile = "3.20"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 xattr = "1.7"
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+nix = { version = "0.32", default-features = false, features = ["fs"] }
 
 [target.'cfg(windows)'.dependencies]
 winapi-util = "0.1"

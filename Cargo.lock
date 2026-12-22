@@ -4546,12 +4546,12 @@ dependencies = [
  "rasp-oxc-formatter-yaml",
  "rasp-oxc-linter",
  "rasp-oxlint",
+ "rasp-ruff",
  "rasp-write",
  "rayon",
  "regex",
  "regex-syntax",
  "ring",
- "ruff",
  "ruff_formatter",
  "ruff_linter",
  "ruff_markdown",
@@ -4890,9 +4890,67 @@ dependencies = [
 ]
 
 [[package]]
+name = "rasp-ruff"
+version = "0.1.5"
+dependencies = [
+ "anyhow",
+ "bitflags 2.13.2",
+ "cachedir",
+ "clap",
+ "clap_complete_command",
+ "clearscreen",
+ "colored",
+ "filetime",
+ "globwalk",
+ "ignore",
+ "indexmap",
+ "is-macro",
+ "itertools 0.15.0",
+ "jiff",
+ "log",
+ "notify",
+ "path-absolutize 4.0.1",
+ "rasp-write",
+ "rayon",
+ "regex",
+ "rkyv",
+ "ruff_cache",
+ "ruff_command_line",
+ "ruff_db",
+ "ruff_diagnostics",
+ "ruff_graph",
+ "ruff_linter",
+ "ruff_macros",
+ "ruff_markdown",
+ "ruff_notebook",
+ "ruff_options_metadata",
+ "ruff_python_ast",
+ "ruff_python_codegen",
+ "ruff_python_formatter",
+ "ruff_python_index",
+ "ruff_python_parser",
+ "ruff_ranged_value",
+ "ruff_server",
+ "ruff_source_file",
+ "ruff_text_size",
+ "ruff_workspace",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "shellexpand",
+ "strum 0.28.0",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml 1.2.3+spec-1.1.0",
+ "tracing",
+ "walkdir",
+]
+
+[[package]]
 name = "rasp-write"
 version = "0.1.5"
 dependencies = [
+ "nix 0.32.0",
  "tempfile",
  "winapi-util",
  "winsafe",
@@ -5063,65 +5121,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
-]
-
-[[package]]
-name = "ruff"
-version = "0.17.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7e7f09dc1412858d4ad00c801b8bfd8d49ba8262cc3656429e7b54422d6e6fba"
-dependencies = [
- "anyhow",
- "bitflags 2.13.2",
- "cachedir",
- "clap",
- "clap_complete_command",
- "clearscreen",
- "colored",
- "filetime",
- "globwalk",
- "ignore",
- "indexmap",
- "is-macro",
- "itertools 0.15.0",
- "jiff",
- "log",
- "mimalloc",
- "notify",
- "path-absolutize 4.0.1",
- "rayon",
- "regex",
- "rkyv",
- "ruff_cache",
- "ruff_command_line",
- "ruff_db",
- "ruff_diagnostics",
- "ruff_graph",
- "ruff_linter",
- "ruff_macros",
- "ruff_markdown",
- "ruff_notebook",
- "ruff_options_metadata",
- "ruff_python_ast",
- "ruff_python_formatter",
- "ruff_python_parser",
- "ruff_ranged_value",
- "ruff_server",
- "ruff_source_file",
- "ruff_text_size",
- "ruff_workspace",
- "rustc-hash",
- "serde",
- "serde_json",
- "shellexpand",
- "strum 0.28.0",
- "tempfile",
- "thiserror 2.0.21",
- "tikv-jemallocator",
- "toml 1.2.3+spec-1.1.0",
- "tracing",
- "walkdir",
- "wild",
 ]
 
 [[package]]
@@ -7615,15 +7614,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "02dcfab1bfc27ac683a5d3575510a6790986484b7ff56ccfc0aece0ec490f7db"
 dependencies = [
  "libc",
-]
-
-[[package]]
-name = "wild"
-version = "2.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a3131afc8c575281e1e80f36ed6a092aa502c08b18ed7524e86fbbb12bb410e1"
-dependencies = [
- "glob",
 ]
 
 [[package]]

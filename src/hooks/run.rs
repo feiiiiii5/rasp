@@ -693,10 +693,16 @@ fn stash_unstaged(top: &Path, staged: &[String]) -> Result<(Option<Stash>, BTree
     ];
     args.extend(partial.iter().map(String::as_str));
     let diff = git::output(top, &args)?;
-    std::fs::write(&patch, &diff).with_context(|| format!("cannot write {}", patch.display()))?;
+    crate::write::replace(&patch, &diff)
+        .with_context(|| format!("cannot write {}", patch.display()))?;
     let mut checkout = vec!["checkout", "--"];
     checkout.extend(partial.iter().map(String::as_str));
-    drop(git::output(top, &checkout)?);
+    drop(git::output(top, &checkout).with_context(|| {
+        format!(
+            "cannot set your unstaged changes aside; they are saved in {}",
+            patch.display()
+        )
+    })?);
     let remaining = unstaged
         .into_iter()
         .filter(|file| !partial.contains(file))

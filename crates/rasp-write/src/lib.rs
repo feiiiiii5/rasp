@@ -1,5 +1,5 @@
 use std::fs::{File, Metadata, OpenOptions};
-use std::io::{self, ErrorKind, Seek as _, SeekFrom, Write as _};
+use std::io::{self, ErrorKind, Write as _};
 use std::path::Path;
 use std::sync::{PoisonError, RwLock, RwLockWriteGuard};
 
@@ -14,92 +14,122 @@ pub fn wait_and_block() -> RwLockWriteGuard<'static, ()> {
 pub fn replace(path: &Path, contents: impl AsRef<[u8]>) -> io::Result<()> {
     let _writing = WRITING.read().unwrap_or_else(PoisonError::into_inner);
     let contents = contents.as_ref();
-    let resolved = std::fs::canonicalize(path);
-    if resolved
-        .as_ref()
-        .is_err_and(|error| error.kind() == ErrorKind::NotFound)
-    {
-        return std::fs::write(path, contents);
-    }
-    let file = OpenOptions::new().write(true).open(path)?;
+    let target = match std::fs::canonicalize(path) {
+        Ok(target) => target,
+        Err(error) if error.kind() == ErrorKind::NotFound => return create(path, contents),
+        Err(error) if std::fs::symlink_metadata(path)?.is_symlink() => return Err(error),
+        Err(_) => path.to_path_buf(),
+    };
+    let file = OpenOptions::new().write(true).open(&target)?;
     let metadata = file.metadata()?;
     if !metadata.is_file() {
         return (&file).write_all(contents);
     }
-    if let Ok(target) = resolved
-        && platform::replaceable(&file, &metadata)
-        && swap(&target, &metadata, contents).is_ok()
-    {
-        return Ok(());
+    if platform::links(&file, &metadata)? > 1 {
+        return Err(io::Error::other(
+            "it has more than one hard link, so it cannot be replaced in one step",
+        ));
     }
-    overwrite(path, &file, contents)
+    drop(file);
+    swap(&target, &metadata, contents).map_err(|error| {
+        if error.kind() == ErrorKind::PermissionDenied {
+            io::Error::new(
+                error.kind(),
+                format!("it cannot be replaced in one step: {error}"),
+            )
+        } else {
+            error
+        }
+    })
+}
+
+fn create(path: &Path, contents: &[u8]) -> io::Result<()> {
+    let mut path = path.to_path_buf();
+    while let Ok(target) = std::fs::read_link(&path) {
+        path = parent(&path).join(target);
+    }
+    let mut staged = beside(parent(&path), |options| permit(options, 0o666))?;
+    staged.write_all(contents)?;
+    settle(staged.as_file())?;
+    staged.persist(&path).map(drop).map_err(|error| error.error)
 }
 
 fn swap(target: &Path, metadata: &Metadata, contents: &[u8]) -> io::Result<()> {
-    let directory = target.parent().ok_or(ErrorKind::InvalidInput)?;
-    let staged = beside(directory, ".tmp")?;
+    let staged = beside(parent(target), |options| {
+        platform::carry_attributes(options, metadata);
+    })?;
     platform::copy_attributes(target, metadata, staged.as_file(), staged.path())?;
     staged.as_file().set_len(0)?;
     staged.as_file().write_all(contents)?;
+    settle(staged.as_file())?;
     platform::rename(staged.into_temp_path(), target)
 }
 
-fn overwrite(path: &Path, file: &File, contents: &[u8]) -> io::Result<()> {
-    let original = std::fs::read(path)?;
-    let mut backup = path
-        .parent()
-        .ok_or_else(|| ErrorKind::InvalidInput.into())
-        .and_then(|directory| beside(directory, ".backup"))
-        .or_else(|_| beside(&std::env::temp_dir(), ".backup"))?;
-    backup.write_all(&original)?;
-    let Err(error) = fill(file, contents) else {
-        return Ok(());
-    };
-    if fill(file, &original).is_ok() {
-        return Err(error);
+fn settle(file: &File) -> io::Result<()> {
+    match platform::sync(file) {
+        Err(error)
+            if matches!(
+                error.kind(),
+                ErrorKind::InvalidInput | ErrorKind::Unsupported
+            ) =>
+        {
+            Ok(())
+        }
+        synced => synced,
     }
-    let kept = backup.into_temp_path().keep()?;
-    Err(io::Error::new(
-        error.kind(),
-        format!("{error}; the original content is in {}", kept.display()),
-    ))
 }
 
-fn fill(mut file: &File, contents: &[u8]) -> io::Result<()> {
-    file.seek(SeekFrom::Start(0))?;
-    file.write_all(contents)?;
-    let end = file.stream_position()?;
-    file.set_len(end)
+fn parent(path: &Path) -> &Path {
+    path.parent()
+        .filter(|directory| !directory.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."))
 }
 
-fn beside(directory: &Path, suffix: &str) -> io::Result<NamedTempFile> {
-    let directory = if directory.as_os_str().is_empty() {
-        Path::new(".")
-    } else {
-        directory
-    };
+fn beside(directory: &Path, prepare: impl Fn(&mut OpenOptions)) -> io::Result<NamedTempFile> {
     tempfile::Builder::new()
         .prefix(".rasp-")
-        .suffix(suffix)
-        .make_in(directory, create)
+        .suffix(".tmp")
+        .make_in(directory, |path| {
+            let mut options = OpenOptions::new();
+            options.write(true).create_new(true);
+            prepare(&mut options);
+            options.open(path)
+        })
 }
 
-fn create(path: &Path) -> io::Result<File> {
-    let mut options = OpenOptions::new();
-    options.write(true).create_new(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    options.open(path)
+#[cfg(unix)]
+fn permit(options: &mut OpenOptions, mode: u32) {
+    std::os::unix::fs::OpenOptionsExt::mode(options, mode);
 }
+
+#[cfg(not(unix))]
+const fn permit(_: &mut OpenOptions, _: u32) {}
 
 #[cfg(unix)]
 mod platform {
     use std::os::unix::fs::{MetadataExt as _, fchown};
 
-    use super::{File, Metadata, Path, TempPath, io};
+    use super::{File, Metadata, OpenOptions, Path, TempPath, io, permit};
 
-    pub(super) fn replaceable(_: &File, metadata: &Metadata) -> bool {
-        metadata.nlink() == 1
+    pub(super) fn links(_: &File, metadata: &Metadata) -> io::Result<u64> {
+        Ok(metadata.nlink())
+    }
+
+    pub(super) fn carry_attributes(options: &mut OpenOptions, _: &Metadata) {
+        permit(options, 0o600);
+    }
+
+    #[cfg(not(target_vendor = "apple"))]
+    pub(super) fn sync(file: &File) -> io::Result<()> {
+        file.sync_data()
+    }
+
+    #[cfg(target_vendor = "apple")]
+    pub(super) fn sync(file: &File) -> io::Result<()> {
+        use nix::fcntl::{FcntlArg, fcntl};
+        fcntl(file, FcntlArg::F_BARRIERFSYNC)
+            .map(drop)
+            .or_else(|_| file.sync_data())
     }
 
     pub(super) fn copy_attributes(
@@ -147,17 +177,27 @@ mod platform {
 
 #[cfg(windows)]
 mod platform {
-    use std::os::windows::fs::MetadataExt as _;
+    use std::os::windows::fs::{MetadataExt as _, OpenOptionsExt as _};
 
-    use super::{ErrorKind, File, Metadata, Path, TempPath, io};
+    use super::{ErrorKind, File, Metadata, OpenOptions, Path, TempPath, io};
 
+    const HIDDEN: u32 = 0x2;
+    const SYSTEM: u32 = 0x4;
     const ARCHIVE: u32 = 0x20;
-    const NORMAL: u32 = 0x80;
     const NOT_CONTENT_INDEXED: u32 = 0x2000;
 
-    pub(super) fn replaceable(file: &File, metadata: &Metadata) -> bool {
-        metadata.file_attributes() & !(ARCHIVE | NORMAL | NOT_CONTENT_INDEXED) == 0
-            && winapi_util::file::information(file).is_ok_and(|found| found.number_of_links() == 1)
+    pub(super) fn links(file: &File, _: &Metadata) -> io::Result<u64> {
+        winapi_util::file::information(file).map(|found| found.number_of_links())
+    }
+
+    pub(super) fn carry_attributes(options: &mut OpenOptions, metadata: &Metadata) {
+        options.attributes(
+            metadata.file_attributes() & (HIDDEN | SYSTEM | ARCHIVE | NOT_CONTENT_INDEXED),
+        );
+    }
+
+    pub(super) fn sync(file: &File) -> io::Result<()> {
+        file.sync_data()
     }
 
     pub(super) fn copy_attributes(_: &Path, _: &Metadata, _: &File, _: &Path) -> io::Result<()> {

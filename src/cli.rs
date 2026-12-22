@@ -697,12 +697,18 @@ fn diagnose(args: &CheckArgs, label: &str, run: Engine) -> Result<ExitCode> {
     for note in &outcome.notes {
         writeln!(err, "warning: {note}")?;
     }
+    for failure in &outcome.failed {
+        writeln!(err, "rasp: {}", failure.message)?;
+    }
     drop(err);
     let mut out = std::io::stdout().lock();
     if args.quiet {
         output::render_quiet(&mut out, format, &outcome, &scope.root.to_string_lossy())?;
     } else {
         output::render(&mut out, format, &outcome, &scope.root.to_string_lossy())?;
+    }
+    if !outcome.failed.is_empty() {
+        return Ok(ExitCode::from(2));
     }
     let failed = outcome.count(Severity::Error) > 0
         || (args.deny_warnings && outcome.count(Severity::Warn) > 0);
@@ -1481,13 +1487,14 @@ fn lint_to_file(
         ..engine::Outcome::default()
     };
     let target = setup.cwd.join(path);
-    let mut file = std::fs::File::create(&target)
-        .with_context(|| format!("cannot write {}", path.display()))?;
+    let mut report = Vec::new();
     if matches!(format, Format::Pretty) {
-        output::pretty(&mut file, &outcome, Style { color: false })?;
+        output::pretty(&mut report, &outcome, Style { color: false })?;
     } else {
-        output::render(&mut file, format, &outcome, &setup.root.to_string_lossy())?;
+        output::render(&mut report, format, &outcome, &setup.root.to_string_lossy())?;
     }
+    crate::write::replace(&target, report)
+        .with_context(|| format!("cannot write {}", path.display()))?;
     output::summary(&mut std::io::stdout().lock(), &outcome, Style::stdout())?;
     Ok(ExitCode::from(code))
 }
@@ -1568,6 +1575,7 @@ impl External {
         let (fatal, skipped): (Vec<_>, Vec<_>) =
             self.failures.iter().partition(|(linter, error)| {
                 requested.contains(linter)
+                    || error.is::<engine::Unsaved>()
                     || error
                         .downcast_ref::<tools::managed::NotInstalled>()
                         .is_some()

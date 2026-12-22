@@ -283,9 +283,9 @@ fn write_reports(dir: &Path, report: &Report) -> Result<()> {
     std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
     let mut json = Vec::new();
     report::json(&mut json, report)?;
-    std::fs::write(dir.join("report.json"), json)?;
-    std::fs::write(dir.join("report.md"), report::markdown(report))?;
-    std::fs::write(dir.join("report.html"), report::html(report))?;
+    crate::write::replace(&dir.join("report.json"), json)?;
+    crate::write::replace(&dir.join("report.md"), report::markdown(report))?;
+    crate::write::replace(&dir.join("report.html"), report::html(report))?;
     Ok(())
 }
 

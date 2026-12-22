@@ -107,7 +107,31 @@ pub(crate) enum Problem {
     NotInstalled,
     Failed,
     FileFailed,
+    Unsaved,
 }
+
+#[derive(Debug)]
+pub(crate) struct Unsaved {
+    path: PathBuf,
+    reason: std::io::Error,
+}
+
+impl Unsaved {
+    pub(crate) fn new(path: &Path, reason: std::io::Error) -> Self {
+        Self {
+            path: path.to_path_buf(),
+            reason,
+        }
+    }
+}
+
+impl std::fmt::Display for Unsaved {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "cannot write {}: {}", self.path.display(), self.reason)
+    }
+}
+
+impl std::error::Error for Unsaved {}
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub(crate) struct ToolFailure {
@@ -125,6 +149,8 @@ impl ToolFailure {
                 Problem::NotInstalled
             } else if error.downcast_ref::<crate::tools::FileFailure>().is_some() {
                 Problem::FileFailed
+            } else if error.downcast_ref::<Unsaved>().is_some() {
+                Problem::Unsaved
             } else {
                 Problem::Failed
             },
@@ -139,6 +165,7 @@ pub(crate) fn describe(failures: &[ToolFailure]) -> String {
         (Problem::NotInstalled, "could not be installed"),
         (Problem::Failed, "could not run"),
         (Problem::FileFailed, "could not lint every file"),
+        (Problem::Unsaved, "could not save every fix"),
     ] {
         let mut tools: Vec<&str> = failures
             .iter()
@@ -648,8 +675,12 @@ pub(crate) fn read_text(path: impl AsRef<Path>) -> std::io::Result<String> {
     Ok(text)
 }
 
-pub(crate) fn overwrite(path: &Path, read: &str, updated: &str) -> std::io::Result<()> {
-    if std::fs::read(path)? != read.as_bytes() {
+pub(crate) fn overwrite(
+    path: &Path,
+    read: impl AsRef<[u8]>,
+    updated: impl AsRef<[u8]>,
+) -> std::io::Result<()> {
+    if std::fs::read(path)? != read.as_ref() {
         return Err(std::io::Error::other(
             "the file changed while rasp was running, so it was left alone; run rasp again",
         ));
@@ -697,6 +728,7 @@ pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> R
     let checked = AtomicUsize::new(0);
     let fixed_files = AtomicUsize::new(0);
     let fixes_applied = AtomicUsize::new(0);
+    let unsaved = Mutex::new(Vec::new());
     let mut diagnostics: Vec<Diagnostic> = files
         .par_iter()
         .flat_map_iter(|path| {
@@ -712,6 +744,12 @@ pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> R
                         _ = fixed_files.fetch_add(1, Ordering::Relaxed);
                         _ = fixes_applied.fetch_add(file.fixes, Ordering::Relaxed);
                     }
+                    if let Some(error) = file.unsaved {
+                        unsaved
+                            .lock()
+                            .unwrap_or_else(std::sync::PoisonError::into_inner)
+                            .push(ToolFailure::new("check", &error.into()));
+                    }
                     file.diagnostics
                 }
                 None => Vec::new(),
@@ -723,7 +761,9 @@ pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> R
     progress(files.len());
     Ok(Outcome {
         notes: Vec::new(),
-        failed: Vec::new(),
+        failed: unsaved
+            .into_inner()
+            .unwrap_or_else(std::sync::PoisonError::into_inner),
         diagnostics,
         files_checked: files.len(),
         files_fixed: fixed_files.into_inner(),
@@ -736,6 +776,7 @@ pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> R
 struct FileResult {
     diagnostics: Vec<Diagnostic>,
     fixes: usize,
+    unsaved: Option<Unsaved>,
 }
 
 fn cached_check(
@@ -763,6 +804,7 @@ fn cached_check(
     Some(FileResult {
         diagnostics,
         fixes: 0,
+        unsaved: None,
     })
 }
 
@@ -798,6 +840,7 @@ fn check_file(
         return Some(FileResult {
             diagnostics,
             fixes: 0,
+            unsaved: None,
         });
     }
     let bytes = match bytes {
@@ -808,20 +851,29 @@ fn check_file(
     let lang = Lang::detect(rel);
     let mut found = analyze(rel, &text, lang, plan);
     let mut fixes = 0;
+    let mut unsaved = None;
     let mut current = text;
     if fix {
         let edits: Vec<Fix> = found.iter().filter_map(|(_, _, f)| f.fix.clone()).collect();
         if !edits.is_empty()
             && let Some(updated) = apply_fixes(&current, edits)
-            && overwrite(path, &current, &updated).is_ok()
         {
-            fixes = found.iter().filter(|(_, _, f)| f.fix.is_some()).count();
-            current = updated;
-            found = analyze(rel, &current, lang, plan);
+            match overwrite(path, &current, &updated) {
+                Ok(()) => {
+                    fixes = found.iter().filter(|(_, _, f)| f.fix.is_some()).count();
+                    current = updated;
+                    found = analyze(rel, &current, lang, plan);
+                }
+                Err(error) => unsaved = Some(Unsaved::new(path, error)),
+            }
         }
     }
     diagnostics.extend(to_diagnostics(rel, &current, found));
-    Some(FileResult { diagnostics, fixes })
+    Some(FileResult {
+        diagnostics,
+        fixes,
+        unsaved,
+    })
 }
 
 pub(crate) fn to_diagnostics(
