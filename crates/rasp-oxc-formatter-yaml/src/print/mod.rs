@@ -157,6 +157,9 @@ pub fn write_node<'a>(node: &'a Node<'a>, f: &mut YamlFormatter<'_, 'a>) {
     // A block collection's trailing suppression marker is NOT a middle comment:
     // it stays pending so the first item's check can claim it.
     let middles_bound = suppression_flush_bound(is_block_collection, content_start, f);
+    if node.props.anchor.is_none() && node.props.tag.is_none() {
+        flush_leading_comments(middles_bound, f);
+    }
     let middles = f.context().comments().take_before(middles_bound);
     if middles.len() > 1 {
         write!(f, hard_line_break());
