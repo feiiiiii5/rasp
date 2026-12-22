@@ -525,6 +525,26 @@ Prettier prints the following, and rasp prints the source:
 </ul>
 ```
 
+## HTML: pages of October CMS and Winter CMS stay as written
+
+A page, layout, partial or mail template of these systems is a `.htm` file with settings in the INI format, then PHP code and then the markup, with a line of `==` between the parts. Prettier 3.10.3 reads the settings as text and joins their lines, so the page loses its address and its layout. rasp leaves an HTML file as it is when it does not start with `<` and has a line with only `==`.
+
+With the source:
+
+```html
+title = "Blog post"
+url = "/blog/:slug"
+==
+<h1>{{ post.title }}</h1>
+```
+
+Prettier prints the following, and rasp prints the source:
+
+```html
+title = "Blog post" url = "/blog/:slug" ==
+<h1>{{ post.title }}</h1>
+```
+
 ## Markdown: a code span line that would open a block stays indented
 
 Prettier 3.10.3 prints the later lines of a code span without the indentation of the list or quote around it, so each run moves such a line further to the left. Once it is far enough left, a line that starts like a list item, a heading or another block is no longer part of the code span. rasp keeps the indentation of those lines and moves the others where repeated runs of Prettier put them.

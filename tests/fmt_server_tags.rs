@@ -50,3 +50,15 @@ fn a_page_with_templates_for_the_browser_is_formatted() {
         "<div id=\"a\"></div>\n<script type=\"text/template\">\n  <%= a %>\n</script>\n"
     );
 }
+
+#[test]
+fn pages_of_october_and_winter_cms_stay_as_written() {
+    let page = "title = \"Post\"\nurl = \"/blog/:slug\"\n\n[blogPost]\nslug = \"{{ :slug }}\"\n==\n<?php\nfunction onStart()\n{\n    $this['a'] = 1;\n}\n?>\n==\n{% partial \"header\" %}\n<h1>{{ post.title }}</h1>\n";
+    let mail =
+        "subject = \"Welcome\"\nlayout = \"system\"\n==\nHello {{ name }},\n\n- one\n- two\n";
+    for text in [page, mail] {
+        assert_eq!(format("page.htm", text), text);
+        let block = format!("```html\n{text}```\n");
+        assert_eq!(format("a.md", &block), block);
+    }
+}
