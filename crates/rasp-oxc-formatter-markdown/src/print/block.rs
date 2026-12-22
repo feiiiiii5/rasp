@@ -192,10 +192,19 @@ pub fn double_gap(
         return !after_definition && !multi_line;
     }
 
-    // A nested list after a paragraph / code / HTML block keeps its blank line
+    // A nested list keeps its blank line after a block whose last line it would otherwise continue
     if matches!(node, Block::List(_))
         && matches!(parent, Parent::ListItem { .. })
-        && matches!(previous, Block::CodeBlock(_) | Block::Paragraph(_) | Block::HtmlBlock(_))
+        && matches!(
+            previous,
+            Block::CodeBlock(_)
+                | Block::Paragraph(_)
+                | Block::HtmlBlock(_)
+                | Block::Liquid(_)
+                | Block::MathBlock(_)
+                | Block::Definition(_)
+                | Block::ContainerDirective(_)
+        )
         && !adjacent
     {
         return true;
