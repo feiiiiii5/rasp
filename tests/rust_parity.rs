@@ -228,6 +228,45 @@ fn lint_matches_cargo_clippy() {
 }
 
 #[test]
+fn fmt_uses_the_edition_a_workspace_root_package_inherits_from_itself() {
+    if cargo().is_none() {
+        return;
+    }
+    let source = "use std::{u8, u16};\n\npub fn first(value: Option<u8>) -> u8 {\n    if let Some(value) = value\n        && value > 1\n    {\n        return value;\n    }\n    0\n}\n";
+    let (_dir, root) = project_with(
+        "root-package",
+        &[
+            (
+                "Cargo.toml",
+                "[workspace]\nmembers = [\"member\"]\n\n[workspace.package]\nedition = \"2024\"\n\n[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition.workspace = true\n",
+            ),
+            ("src/lib.rs", source),
+            (
+                "member/Cargo.toml",
+                "[package]\nname = \"member\"\nversion = \"0.1.0\"\nedition.workspace = true\n",
+            ),
+            ("member/src/lib.rs", source),
+            (
+                "apart/Cargo.toml",
+                "[package]\nname = \"apart\"\nversion = \"0.1.0\"\nedition.workspace = true\nworkspace = \"../other\"\n",
+            ),
+            ("apart/src/lib.rs", source),
+            (
+                "other/Cargo.toml",
+                "[workspace]\nmembers = [\"../apart\"]\n\n[workspace.package]\nedition = \"2024\"\n",
+            ),
+        ],
+    );
+    let output = rasp(&root, &["fmt", "--check", "."]);
+    assert!(
+        output.status.success(),
+        "files cargo fmt calls clean are left alone: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
 fn lint_reports_crates_checked_after_a_failing_one() {
     let Some(cargo) = cargo() else {
         return;

@@ -162,28 +162,27 @@ fn manifest(path: &Path) -> Option<PathBuf> {
 }
 
 fn edition(path: &Path) -> Option<String> {
-    let mut inherited = false;
-    for manifest in path
+    let read = |manifest: PathBuf| -> Option<toml::Table> {
+        toml::from_str(&crate::engine::read_text(&manifest).ok()?).ok()
+    };
+    let member = manifest(path)?;
+    let table = read(member.clone())?;
+    let package = table.get("package")?;
+    let edition = package.get("edition")?;
+    if let Some(edition) = edition.as_str() {
+        return Some(edition.to_owned());
+    }
+    let start = match package.get("workspace").and_then(toml::Value::as_str) {
+        Some(root) => member.with_file_name(root).join("Cargo.toml"),
+        None => member,
+    };
+    let root = start
         .ancestors()
         .skip(1)
         .map(|dir| dir.join("Cargo.toml"))
-        .filter(|manifest| manifest.is_file())
-    {
-        let text = crate::engine::read_text(&manifest).ok()?;
-        let value: toml::Table = toml::from_str(&text).ok()?;
-        let table = if inherited {
-            value.get("workspace").and_then(|w| w.get("package"))
-        } else {
-            value.get("package")
-        };
-        match table.and_then(|t| t.get("edition")) {
-            Some(toml::Value::String(edition)) => return Some(edition.clone()),
-            Some(toml::Value::Table(_)) => inherited = true,
-            _ if inherited => {}
-            _ => return None,
-        }
-    }
-    None
+        .filter_map(read)
+        .find_map(|mut table| table.remove("workspace"))?;
+    Some(root.get("package")?.get("edition")?.as_str()?.to_owned())
 }
 
 fn piped(mut command: Command, stdin: &str) -> Result<Output> {
