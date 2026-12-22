@@ -317,7 +317,9 @@ fn dispatch<'a>(
     session: &FormatSession<'a>,
     request: &DispatchRequest<'a, '_>,
 ) -> DispatchResponse<'a> {
-    let Some(language) = Language::embedded(request.language) else {
+    let Some(language) = Language::embedded(request.language).filter(|language| {
+        !(matches!(language, Language::Html(_)) && super::server_tags::has(request.text))
+    }) else {
         return DispatchResponse::PreserveOriginal;
     };
     let text = request.text;

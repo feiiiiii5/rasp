@@ -11,6 +11,8 @@ pub(crate) mod options;
 mod oxc;
 #[cfg(feature = "python")]
 mod python;
+#[cfg(feature = "js")]
+mod server_tags;
 mod stable;
 #[cfg(feature = "js")]
 mod static_config;
@@ -362,6 +364,9 @@ pub(crate) fn format_text(
         Kind::Oxc(language) => {
             let name = path.to_string_lossy();
             let group = kind.group();
+            if matches!(group, Group::Html) && server_tags::has(text) {
+                return Ok(text.to_owned());
+            }
             if options.biome == Some(true) && biome::handles(group, &extension(&name)) {
                 return biome::format(&name, group, options, text);
             }
