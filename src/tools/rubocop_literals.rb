@@ -37,3 +37,78 @@ end
 
 RuboCop::Cop::Layout::TrailingWhitespace.prepend(KeepLiteralText::TrailingWhitespace)
 RuboCop::Cop::Layout::HeredocIndentation.prepend(KeepLiteralText::HeredocIndentation)
+
+module KeepEscapedInterpolation
+  def add_offense(range, **options, &correction)
+    before = range.source_buffer.source[range.begin_pos - 1]
+    return super unless correction && before == '#'
+
+    super(range, **options) { |corrector| corrector }
+  end
+end
+
+module KeepAssertions
+  def add_offense(range, **options, &correction)
+    place = range.respond_to?(:source_range) ? range.source_range : range
+    before = place.source_buffer.source[0...place.end_pos]
+    asserts = before.match?(/\b(?:should|should_not|be)\s*(?:={2,3}|!=)(?:\s*nil)?\z/)
+    return super unless correction && asserts
+
+    super(range, **options) { |corrector| corrector }
+  end
+end
+
+module KeepCode
+  WRONG = %w[
+    Lint/RedundantSplatExpansion
+    Lint/UselessAccessModifier
+    Lint/UselessAssignment
+    Lint/Void
+    Style/EvalWithLocation
+    Style/FormatString
+    Style/ParallelAssignment
+  ].freeze
+
+  def autocorrect_enabled?
+    return super if cop_name.start_with?('Layout/')
+
+    super && !WRONG.include?(cop_name) && cop_config['AutoCorrect'].to_s != 'contextual'
+  end
+end
+
+module KeepValidSyntax
+  def collate_corrections(report, **options)
+    @corrections_on_their_own = false
+    corrector = super
+    return corrector unless breaks?(report.processed_source, corrector)
+
+    @corrections_on_their_own = report.processed_source
+    corrector = super
+    return corrector unless breaks?(report.processed_source, corrector)
+
+    RuboCop::Cop::Corrector.new(report.processed_source)
+  end
+
+  private
+
+  def each_corrector(report)
+    source = @corrections_on_their_own
+    return super unless source
+
+    super { |corrector| yield corrector unless breaks?(source, corrector) }
+  end
+
+  def breaks?(source, corrector)
+    return false if corrector.empty?
+    return false if corrector.source_buffer.source != source.raw_source.gsub("\r\n", "\n")
+
+    corrected = source.class.new(corrector.rewrite, source.ruby_version, source.path)
+    !corrected.valid_syntax?
+  end
+end
+
+RuboCop::Cop::Base.prepend(KeepCode)
+RuboCop::Cop::Style::NilComparison.prepend(KeepAssertions)
+RuboCop::Cop::Style::NonNilCheck.prepend(KeepAssertions)
+RuboCop::Cop::Style::RedundantRegexpEscape.prepend(KeepEscapedInterpolation)
+RuboCop::Cop::Team.prepend(KeepValidSyntax)
