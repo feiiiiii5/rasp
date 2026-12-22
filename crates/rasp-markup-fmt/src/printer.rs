@@ -787,15 +787,19 @@ impl<'s> DocGen<'s> for Element<'s> {
                             } else {
                                 ctx.format_script(text_node.raw, lang, text_node.start, &state)
                             };
+                            let is_svelte = ctx.language == Language::Svelte;
                             let doc = if matches!(
                                 ctx.options.script_formatter,
                                 Some(ScriptFormatter::Dprint)
                             ) {
                                 Doc::hard_line().concat(reflow_owned(formatted.trim()))
                             } else {
-                                Doc::hard_line().concat(reflow_with_indent(formatted.trim(), true))
+                                Doc::hard_line()
+                                    .concat(reflow_with_indent(formatted.trim(), !is_svelte))
                             };
-                            if is_script_indent {
+                            if is_svelte && matches!(formatted, Cow::Borrowed(..)) {
+                                docs.extend(reflow_raw(text_node.raw.trim_ascii_end()));
+                            } else if is_script_indent {
                                 docs.push(doc.nest(ctx.indent_width));
                             } else {
                                 docs.push(doc);
