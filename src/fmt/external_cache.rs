@@ -110,7 +110,8 @@ fn namespace(
         }
         Formatter::Mago => {
             key.tool(&tools::php::MAGO)?;
-            key.ancestors(files, &["mago.toml", "composer.json"])?;
+            key.ancestors(files, &tools::php::CONFIG_NAMES)?;
+            key.ancestors(files, &["composer.json"])?;
             key.file(root.join("mago.toml"));
             key.file(root.join("composer.json"));
             key.env(&["MAGO_"]);

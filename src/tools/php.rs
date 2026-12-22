@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Result, bail};
+use regex::Regex;
 use serde::Deserialize;
 
 use super::managed::{Archive, Asset, Tool};
@@ -55,6 +56,63 @@ pub(crate) fn is_php(name: &str) -> bool {
     name.rsplit_once('.').is_some_and(|(_, ext)| ext == "php")
 }
 
+pub(crate) const CONFIG_NAMES: [&str; 8] = [
+    "mago.toml",
+    "mago.yaml",
+    "mago.yml",
+    "mago.json",
+    "mago.dist.toml",
+    "mago.dist.yaml",
+    "mago.dist.yml",
+    "mago.dist.json",
+];
+
+const OLDEST_PHP: &str = "7.4";
+
+fn oldest_allowed(constraint: &str) -> Option<(u32, u32)> {
+    let version = Regex::new(r"(<=?|!=)?\s*v?(\d+)(?:\.(\d+))?[\d.*x]*").ok()?;
+    constraint
+        .split('|')
+        .filter(|range| !range.trim().is_empty())
+        .map(|range| {
+            let found = version
+                .captures_iter(range)
+                .find(|found| found.get(1).is_none())?;
+            let minor = found.get(3).map_or(Ok(0), |minor| minor.as_str().parse());
+            Some((found[2].parse().ok()?, minor.ok()?))
+        })
+        .collect::<Option<Vec<_>>>()?
+        .into_iter()
+        .min()
+}
+
+fn project_php(dir: &Path) -> Option<String> {
+    dir.ancestors().find_map(|dir| {
+        let text = std::fs::read(dir.join("composer.json")).ok()?;
+        let manifest: serde_json::Value = serde_json::from_slice(&text).ok()?;
+        let (major, minor) = oldest_allowed(manifest.pointer("/require/php")?.as_str()?)?;
+        Some(format!("{major}.{minor}"))
+    })
+}
+
+fn version_args(dir: &Path, fallback: Option<&str>) -> Vec<String> {
+    let configured = std::env::var_os("MAGO_PHP_VERSION").is_some()
+        || dir
+            .ancestors()
+            .any(|dir| CONFIG_NAMES.iter().any(|name| dir.join(name).is_file()));
+    if configured {
+        return Vec::new();
+    }
+    project_php(dir)
+        .or_else(|| fallback.map(str::to_owned))
+        .map_or_default(|version| {
+            vec![
+                format!("--php-version={version}"),
+                "--allow-unsupported-php-version".to_owned(),
+            ]
+        })
+}
+
 fn workspace(root: &Path, file: &Path) -> PathBuf {
     file.ancestors()
         .skip(1)
@@ -70,11 +128,12 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
         .ancestors()
         .find(|d| d.join("mago.toml").is_file())
         .unwrap_or(dir);
-    let args = [
+    let mut args = version_args(&std::path::absolute(dir)?, Some(OLDEST_PHP));
+    args.extend([
         "fmt".to_owned(),
         "--stdin-input".to_owned(),
         format!("--stdin-filepath={}", path.display()),
-    ];
+    ]);
     let output = run_tool(
         &MAGO,
         &args,
@@ -99,6 +158,12 @@ struct Issue {
     code: String,
     message: String,
     annotations: Vec<Annotation>,
+}
+
+impl Issue {
+    fn needs_newer_php(&self) -> bool {
+        self.code == "semantics" && self.message.contains("available in PHP")
+    }
 }
 
 #[derive(Deserialize)]
@@ -138,8 +203,10 @@ fn grouped(root: &Path, files: &[PathBuf]) -> BTreeMap<PathBuf, Vec<String>> {
 pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
     let before: Vec<_> = files.iter().map(|f| std::fs::read(f).ok()).collect();
     for (dir, paths) in grouped(root, files) {
+        let version = version_args(&std::path::absolute(&dir)?, Some(OLDEST_PHP));
         for chunk in paths.chunks(256) {
-            let mut args = vec!["lint".to_owned(), "--fix".to_owned()];
+            let mut args = version.clone();
+            args.extend(["lint".to_owned(), "--fix".to_owned()]);
             args.extend(chunk.iter().cloned());
             let output = run_tool(
                 &MAGO,
@@ -163,12 +230,14 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
 pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
     let mut found = Vec::new();
     for (dir, paths) in grouped(root, files) {
+        let version = version_args(&std::path::absolute(&dir)?, None);
         for chunk in paths.chunks(256) {
-            let mut args = vec![
+            let mut args = version.clone();
+            args.extend([
                 "lint".to_owned(),
                 "--reporting-format".to_owned(),
                 "json".to_owned(),
-            ];
+            ]);
             args.extend(chunk.iter().cloned());
             let output = run_tool(
                 &MAGO,
@@ -184,6 +253,9 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
                 bail!("mago lint failed: {}", super::reason(&output));
             };
             for issue in report.issues {
+                if !version.is_empty() && issue.needs_newer_php() {
+                    continue;
+                }
                 let Some(annotation) = issue
                     .annotations
                     .iter()
@@ -212,4 +284,32 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         }
     }
     Ok(found)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::oldest_allowed;
+
+    #[test]
+    fn composer_constraints_give_the_oldest_php() {
+        for (constraint, oldest) in [
+            ("^8.1", Some((8, 1))),
+            (">=7.4", Some((7, 4))),
+            (">= 7.2.5", Some((7, 2))),
+            ("~8.3.0", Some((8, 3))),
+            ("8.*", Some((8, 0))),
+            ("8.4.*", Some((8, 4))),
+            ("^8", Some((8, 0))),
+            ("^8.0 || ^7.4", Some((7, 4))),
+            ("^5.6|^7.0", Some((5, 6))),
+            ("<8.5.1, >=8.2", Some((8, 2))),
+            ("!=8.0.2 >=8.0", Some((8, 0))),
+            ("7.3 - 8.4", Some((7, 3))),
+            ("<9", None),
+            ("*", None),
+            ("^8.2 || *", None),
+        ] {
+            assert_eq!(oldest_allowed(constraint), oldest, "{constraint}");
+        }
+    }
 }
