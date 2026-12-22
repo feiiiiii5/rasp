@@ -246,11 +246,15 @@ where
             let keeps_source_indent = will_add_brackets || matches!(formatted, Cow::Borrowed(_));
             let mut formatted =
                 formatted.trim_matches(|c: char| c.is_ascii_whitespace() || c == ';');
-            formatted = trim_delim(code, formatted, '[', ']');
-            formatted = trim_delim(code, formatted, '(', ')');
             if will_add_brackets {
-                formatted = formatted.trim_ascii_end().trim_end_matches(',');
+                formatted = formatted
+                    .strip_prefix('[')
+                    .and_then(|s| s.strip_suffix(']'))
+                    .unwrap_or(formatted)
+                    .trim_ascii_end()
+                    .trim_end_matches(',');
             }
+            formatted = trim_delim(code, formatted, '(', ')');
             Ok(AttrExpr {
                 code: formatted.trim_ascii().to_owned(),
                 keeps_source_indent,
