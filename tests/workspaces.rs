@@ -318,6 +318,84 @@ fn cargo_go_uv_and_nx_workspaces() {
 }
 
 #[test]
+fn uv_sources_say_where_a_package_is_and_not_that_it_is_needed() {
+    let dir = repo();
+    let root = dir.path();
+    write(
+        root,
+        "pyproject.toml",
+        "[project]\nname = \"all\"\ndependencies = [\"api\"]\n[tool.uv.workspace]\nmembers = [\"libs/*\"]\n[tool.uv.sources]\napi = { workspace = true }\ncore = { workspace = true }\n",
+    );
+    write(
+        root,
+        "libs/api/pyproject.toml",
+        "[project]\nname = \"api\"\ndependencies = [\"core\"]\n",
+    );
+    write(
+        root,
+        "libs/core/pyproject.toml",
+        "[project]\nname = \"core\"\n[tool.uv.sources]\napi = { workspace = true }\n",
+    );
+    let graph = graph(root);
+    assert_eq!(names(&package(&graph, "all")["dependencies"]), ["api"]);
+    assert_eq!(names(&package(&graph, "api")["dependencies"]), ["core"]);
+    assert_eq!(
+        package(&graph, "core")["dependencies"],
+        serde_json::json!([])
+    );
+}
+
+#[test]
+fn uv_dependencies_come_from_every_place_a_project_can_name_them() {
+    let dir = repo();
+    let root = dir.path();
+    write(
+        root,
+        "pyproject.toml",
+        "[project]\nname = \"all\"\n[tool.uv.workspace]\nmembers = [\"libs/*\"]\n",
+    );
+    write(
+        root,
+        "libs/core/pyproject.toml",
+        "[project]\nname = \"core\"\n",
+    );
+    write(
+        root,
+        "libs/build/pyproject.toml",
+        "[project]\nname = \"build\"\n[build-system]\nrequires = [\"hatchling\", \"core\"]\n",
+    );
+    write(
+        root,
+        "libs/dev/pyproject.toml",
+        "[project]\nname = \"dev\"\n[tool.uv]\ndev-dependencies = [\"core>=1\"]\n",
+    );
+    let hooked = |name: &str| {
+        format!(
+            "[project]\nname = \"{name}\"\ndynamic = [\"version\", \"dependencies\"]\n[tool.uv.sources]\ncore = {{ workspace = true }}\n"
+        )
+    };
+    write(root, "libs/hook/pyproject.toml", &hooked("hook"));
+    let before = graph(root);
+    for name in ["build", "dev", "hook"] {
+        assert_eq!(
+            names(&package(&before, name)["dependencies"]),
+            ["core"],
+            "{name}"
+        );
+    }
+    write(
+        root,
+        "uv.lock",
+        "version = 1\n[[package]]\nname = \"hook\"\nsource = { editable = \"libs/hook\" }\ndependencies = [{ name = \"dev\" }]\n[package.optional-dependencies]\nx = [{ name = \"build\" }]\n",
+    );
+    assert_eq!(
+        names(&package(&graph(root), "hook")["dependencies"]),
+        ["build", "dev"],
+        "uv.lock has what the build wrote"
+    );
+}
+
+#[test]
 fn no_workspace_is_an_error() {
     let dir = repo();
     let out = rasp(dir.path(), &["workspaces"]);
