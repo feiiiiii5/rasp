@@ -3,6 +3,7 @@ use std::ops::Deref;
 use oxc_ast::ast::{JSXAttributeItem, JSXAttributeValue, JSXElementName, JSXOpeningElement};
 use oxc_span::GetSpan;
 
+use super::{FormatTagName, has_line_comment_before};
 use crate::{
     ast_nodes::AstNode, formatter::prelude::*,
     utils::tailwindcss::tailwind_context_for_jsx_attribute, write,
@@ -40,8 +41,11 @@ impl<'a, 'b> FormatOpeningElement<'a, 'b> {
             self.type_arguments().map_or_else(|| self.name.span().end, |t| t.span.end);
         let first_attribute_start_or_element_end =
             self.attributes.first().map_or_else(|| self.span.end, |a| a.span().start);
-        let name_has_comment = comments
-            .has_comment_in_range(type_arguments_or_name_end, first_attribute_start_or_element_end);
+        let name_has_comment = has_line_comment_before(&self.name, f)
+            || comments.has_comment_in_range(
+                type_arguments_or_name_end,
+                first_attribute_start_or_element_end,
+            );
 
         if self.is_self_closing && attributes.is_empty() && !name_has_comment {
             OpeningElementLayout::Inline
@@ -88,7 +92,8 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatOpeningElement<'a, '_> {
 
         let attributes = self.attributes();
 
-        let format_open = format_with(|f| write!(f, ["<", self.name(), self.type_arguments(),]));
+        let format_open =
+            format_with(|f| write!(f, ["<", FormatTagName(&self.name()), self.type_arguments()]));
         let format_close = format_with(|f| write!(f, [self.is_self_closing.then_some("/"), ">"]));
 
         match layout {
