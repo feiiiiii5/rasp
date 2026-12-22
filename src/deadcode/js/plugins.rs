@@ -3,6 +3,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use serde::Deserialize;
+use serde_json::Value as Json;
 
 use super::config::PluginSetting;
 
@@ -25,6 +26,86 @@ pub(crate) struct Plugin {
     pub(crate) production: Vec<String>,
     #[serde(default)]
     pub(crate) project: Vec<String>,
+    #[serde(default)]
+    pub(crate) alias: BTreeMap<String, Vec<String>>,
+    #[serde(default)]
+    pub(crate) dependencies: Vec<String>,
+    #[serde(default, rename = "ignoreDependencies")]
+    pub(crate) ignore_dependencies: Vec<String>,
+    #[serde(default, rename = "ignoreUnresolved")]
+    pub(crate) ignore_unresolved: Vec<String>,
+}
+
+impl Plugin {
+    pub(crate) fn move_sources(&mut self, dir: &Path, settings: &[Json]) {
+        let setting = |pointers: &[&str]| {
+            settings.iter().find_map(|value| {
+                pointers
+                    .iter()
+                    .find_map(|pointer| value.pointer(pointer).and_then(Json::as_str))
+                    .map(|text| {
+                        text.trim_start_matches("./")
+                            .trim_end_matches('/')
+                            .to_owned()
+                    })
+            })
+        };
+        let Some(known) = PLUGINS.iter().find(|plugin| plugin.name == self.name) else {
+            return;
+        };
+        match self.name.as_str() {
+            "astro" => {
+                if let Some(source) = setting(&["/srcDir"]) {
+                    let shift = |pattern: &mut String| {
+                        if !known.entry.contains(pattern) && !known.production.contains(pattern) {
+                            return;
+                        }
+                        let (sign, body) = pattern
+                            .strip_prefix('!')
+                            .map_or(("", pattern.as_str()), |rest| ("!", rest));
+                        if let Some(rest) = body.strip_prefix("src/") {
+                            *pattern = format!("{sign}{source}/{rest}");
+                        }
+                    };
+                    self.entry.iter_mut().for_each(shift);
+                    self.production.iter_mut().for_each(shift);
+                }
+            }
+            "nuxt" => {
+                let source = setting(&["/srcDir"])
+                    .or_else(|| dir.join("app").is_dir().then(|| "app".to_owned()))
+                    .filter(|source| !source.is_empty());
+                self.production.clone_from(&known.production);
+                if let Some(source) = source {
+                    let moved = known
+                        .production
+                        .iter()
+                        .chain(&known.entry)
+                        .filter(|p| !p.starts_with("server/") && !p.starts_with("shared/"))
+                        .map(|p| format!("{source}/{p}"));
+                    self.production.extend(moved);
+                    for key in ["~/*", "@/*"] {
+                        drop(
+                            self.alias.insert(
+                                key.to_owned(),
+                                vec![format!("{source}/*"), "*".to_owned()],
+                            ),
+                        );
+                    }
+                }
+            }
+            "sveltekit" => {
+                if let Some(lib) = setting(&["/kit/files/lib", "/files/lib"]) {
+                    drop(self.alias.insert("$lib".to_owned(), vec![lib.clone()]));
+                    drop(
+                        self.alias
+                            .insert("$lib/*".to_owned(), vec![format!("{lib}/*")]),
+                    );
+                }
+            }
+            _ => {}
+        }
+    }
 }
 
 static PLUGINS: LazyLock<Vec<Plugin>> = LazyLock::new(|| {

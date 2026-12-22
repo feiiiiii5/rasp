@@ -277,6 +277,12 @@ pub(crate) fn parse(path: &Path, raw: &str, strings: bool) -> Module {
     declarations(program, &source, &mut module, &collector.uses);
     module.imports.extend(collector.imports);
     module.strings = collector.strings;
+    if path
+        .extension()
+        .is_some_and(|ext| ext == "svelte" || ext == "mdx")
+    {
+        module.exports.clear();
+    }
     module.local = collector
         .uses
         .into_iter()
