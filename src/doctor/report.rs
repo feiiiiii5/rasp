@@ -235,7 +235,7 @@ pub(crate) fn sarif(out: &mut dyn Write, report: &Report) -> Result<()> {
                 "message": { "text": finding.message },
                 "locations": [{
                     "physicalLocation": {
-                        "artifactLocation": { "uri": finding.path, "uriBaseId": "%SRCROOT%" },
+                        "artifactLocation": { "uri": crate::output::uri(&finding.path), "uriBaseId": "%SRCROOT%" },
                         "region": {
                             "startLine": finding.line.max(1),
                             "startColumn": finding.column.max(1),

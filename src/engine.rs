@@ -483,6 +483,33 @@ fn is_pruned_dir(start: &Path, dir: &Path, vendored: bool) -> bool {
     }) || dir.join("pyvenv.cfg").is_file()
 }
 
+pub(crate) fn may_be_ignored(top: &Path, file: &Path, vendored: bool) -> bool {
+    let folders = file.ancestors().skip(1);
+    let pruned = folders
+        .clone()
+        .take_while(|dir| *dir != top)
+        .any(|dir| is_pruned_dir(top, dir, vendored));
+    pruned
+        || folders
+            .flat_map(|dir| {
+                let above = dir != top && top.starts_with(dir);
+                [
+                    Some(".ignore"),
+                    Some(".raspignore"),
+                    above.then_some(".gitignore"),
+                ]
+                .into_iter()
+                .flatten()
+                .map(|name| dir.join(name))
+            })
+            .any(|rules| {
+                ignore::gitignore::Gitignore::new(rules)
+                    .0
+                    .matched_path_or_any_parents(file, false)
+                    .is_ignore()
+            })
+}
+
 pub(crate) fn is_vendored(dir: &Path) -> bool {
     dir.file_name()
         .is_some_and(|name| VENDORED.contains(&name.to_string_lossy().as_ref()))

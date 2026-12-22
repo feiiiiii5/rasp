@@ -1,8 +1,10 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::io::Write;
+use std::path::Path;
 
 use anyhow::Result;
+use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
 use serde::Serialize;
 use serde_json::json;
 
@@ -231,7 +233,7 @@ struct JsonReport<'a> {
 fn json_report(out: &mut dyn Write, outcome: &Outcome, root: &str) -> Result<()> {
     let report = JsonReport {
         version: env!("CARGO_PKG_VERSION"),
-        root: crate::slash::path(std::path::Path::new(root)),
+        root: crate::slash::path(Path::new(root)),
         files_checked: outcome.files_checked,
         duration_ms: outcome.duration.as_secs_f64() * 1000.0,
         summary: json!({
@@ -249,6 +251,42 @@ fn json_report(out: &mut dyn Write, outcome: &Outcome, root: &str) -> Result<()>
     Ok(())
 }
 
+const URI_KEPT: &AsciiSet = &NON_ALPHANUMERIC
+    .remove(b'-')
+    .remove(b'.')
+    .remove(b'_')
+    .remove(b'~')
+    .remove(b'/');
+
+pub(crate) fn uri(path: &str) -> String {
+    let encoded = utf8_percent_encode(path, URI_KEPT);
+    if path.starts_with('/') {
+        format!("file://{encoded}")
+    } else if Path::new(path).is_absolute() {
+        format!("file:///{encoded}")
+    } else {
+        encoded.to_string()
+    }
+}
+
+fn sarif_rule(id: &str) -> serde_json::Value {
+    let summary = rules::meta(id)
+        .map(|meta| meta.summary)
+        .or_else(|| crate::i18n::rule_summary(id));
+    match summary {
+        Some(summary) => json!({
+            "id": id,
+            "shortDescription": { "text": summary },
+            "helpUri": format!("https://rasp.pulkit.page/docs/rules#{id}"),
+        }),
+        None if id.starts_with("custom/") => json!({
+            "id": id,
+            "shortDescription": { "text": "Custom rule from rasp.toml" },
+        }),
+        None => json!({ "id": id, "shortDescription": { "text": id } }),
+    }
+}
+
 fn sarif(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
     let mut rule_ids: Vec<&str> = outcome
         .diagnostics
@@ -257,16 +295,7 @@ fn sarif(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
         .collect();
     rule_ids.sort_unstable();
     rule_ids.dedup();
-    let rules_json: Vec<_> = rule_ids
-        .iter()
-        .map(|id| {
-            let summary = rules::meta(id)
-                .map(|m| m.summary)
-                .or_else(|| crate::i18n::rule_summary(id))
-                .unwrap_or("Custom rule from rasp.toml");
-            json!({ "id": id, "shortDescription": { "text": summary }, "helpUri": format!("https://rasp.pulkit.page/docs/rules#{id}") })
-        })
-        .collect();
+    let rules_json: Vec<_> = rule_ids.iter().map(|id| sarif_rule(id)).collect();
     let results: Vec<_> = outcome
         .diagnostics
         .iter()
@@ -276,7 +305,7 @@ fn sarif(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
                 "level": if d.severity == Severity::Error { "error" } else { "warning" },
                 "message": { "text": d.message },
                 "locations": [{ "physicalLocation": {
-                    "artifactLocation": { "uri": d.path },
+                    "artifactLocation": { "uri": uri(&d.path) },
                     "region": { "startLine": d.line, "startColumn": d.column, "endLine": d.end_line, "endColumn": d.end_column.max(d.column + usize::from(d.end_line == d.line && d.end_column <= d.column)) }
                 }}]
             })
@@ -367,7 +396,7 @@ pub(crate) fn github(out: &mut dyn Write, outcome: &Outcome, root: &str) -> Resu
         out,
         &crate::github::command_name(),
         &outcome.diagnostics,
-        std::path::Path::new(root),
+        Path::new(root),
         &summary,
         !outcome.failed.is_empty(),
     )?;

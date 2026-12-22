@@ -141,7 +141,10 @@ const guide: CommandGuide = {
               text: "Files or directories to lint.",
               default: "the current directory",
             },
-            { flag: "--staged", text: "Only lint files staged in git." },
+            {
+              flag: "--staged",
+              text: "Only lint files staged in git. One that is missing from the disk is named in a warning.",
+            },
             {
               flag: "--changed [<REF>]",
               text: "Only lint files changed since `REF`, plus untracked files. Write `--changed main` or `--changed=main`.",
@@ -187,7 +190,7 @@ const guide: CommandGuide = {
             },
             {
               flag: "--exit-zero",
-              text: "Exit `0` even when ruff or an official tool finds problems. Runs ruff alone among the compiled linters.",
+              text: "Exit `0` even when a linter finds problems. It never hides a wrong config or a path that does not exist: those still exit `2`.",
             },
             {
               flag: "--deny-warnings",

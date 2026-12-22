@@ -17,6 +17,12 @@ pub(crate) struct Invocation {
     args: Vec<OsString>,
 }
 
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Finished {
+    Linted(u8),
+    Broken,
+}
+
 #[derive(Debug)]
 pub(crate) struct Rejected(bpaf::ParseFailure);
 
@@ -100,12 +106,12 @@ pub(crate) fn is_lintable(path: &Path) -> bool {
         .is_some_and(|ext| oxc_linter::loader::LINTABLE_EXTENSIONS.contains(&ext))
 }
 
-pub(crate) fn run(invocation: Invocation) -> Result<u8> {
+pub(crate) fn run(invocation: Invocation) -> Result<Finished> {
     let command = invocation.command;
     init_tracing();
     if command.lsp {
         tokio::runtime::Runtime::new()?.block_on(oxlint::lsp::run_lsp(None));
-        return Ok(0);
+        return Ok(Finished::Linted(0));
     }
     command.handle_threads();
     let mut stdout = BufWriter::new(std::io::stdout());
@@ -115,7 +121,33 @@ pub(crate) fn run(invocation: Invocation) -> Result<u8> {
         .run(&mut stdout, &mut stderr);
     stdout.flush()?;
     stderr.flush()?;
-    Ok(u8::from(result.report() != ExitCode::SUCCESS))
+    Ok(finished(result))
+}
+
+const fn could_not_run(result: &CliRunResult) -> bool {
+    matches!(
+        result,
+        CliRunResult::JsPluginWorkspaceSetupFailed
+            | CliRunResult::InvalidOptionConfig
+            | CliRunResult::InvalidOptionTsConfig
+            | CliRunResult::InvalidOptionTypeCheckWithoutTypeAware
+            | CliRunResult::InvalidOptionTypeCheckOnlyWithFix
+            | CliRunResult::InvalidOptionTypeCheckOnlyWithSuppressionUpdate
+            | CliRunResult::InvalidOptionSeverityWithoutFilter
+            | CliRunResult::InvalidOptionSeverityWithoutPluginName
+            | CliRunResult::InvalidOptionSeverityWithoutRuleName
+            | CliRunResult::ConfigFileInitFailed
+            | CliRunResult::TsGoLintError
+    )
+}
+
+fn finished(result: CliRunResult) -> Finished {
+    if could_not_run(&result) {
+        _ = result.report();
+        Finished::Broken
+    } else {
+        Finished::Linted(u8::from(result.report() != ExitCode::SUCCESS))
+    }
 }
 
 pub(crate) fn run_into(invocation: Invocation, out: &mut Vec<u8>) -> Result<u8> {
@@ -134,22 +166,6 @@ pub(crate) fn run_into(invocation: Invocation, out: &mut Vec<u8>) -> Result<u8> 
     }
     out.append(&mut stdout);
     Ok(u8::from(result.report() != ExitCode::SUCCESS))
-}
-
-const fn could_not_run(result: &CliRunResult) -> bool {
-    matches!(
-        result,
-        CliRunResult::JsPluginWorkspaceSetupFailed
-            | CliRunResult::InvalidOptionConfig
-            | CliRunResult::InvalidOptionTsConfig
-            | CliRunResult::InvalidOptionTypeCheckWithoutTypeAware
-            | CliRunResult::InvalidOptionTypeCheckOnlyWithFix
-            | CliRunResult::InvalidOptionTypeCheckOnlyWithSuppressionUpdate
-            | CliRunResult::InvalidOptionSeverityWithoutFilter
-            | CliRunResult::InvalidOptionSeverityWithoutPluginName
-            | CliRunResult::InvalidOptionSeverityWithoutRuleName
-            | CliRunResult::TsGoLintError
-    )
 }
 
 fn runner(command: LintCommand) -> CliRunner {

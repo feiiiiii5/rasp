@@ -10,6 +10,16 @@ pub(crate) struct Invocation {
 }
 
 #[derive(Debug, Clone, Copy)]
+pub(crate) enum Finished {
+    Linted(u8),
+    #[expect(
+        dead_code,
+        reason = "matches the variants of the oxlint-enabled module"
+    )]
+    Broken,
+}
+
+#[derive(Debug, Clone, Copy)]
 pub(crate) struct Rejected;
 
 impl Rejected {
@@ -63,8 +73,8 @@ pub(crate) fn is_lintable(_: &Path) -> bool {
     false
 }
 
-pub(crate) fn run(_: Invocation) -> Result<u8> {
-    Ok(0)
+pub(crate) fn run(_: Invocation) -> Result<Finished> {
+    Ok(Finished::Linted(0))
 }
 
 pub(crate) fn run_into(_: Invocation, _: &mut Vec<u8>) -> Result<u8> {

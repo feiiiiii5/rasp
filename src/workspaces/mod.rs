@@ -12,7 +12,7 @@ use clap::{Args, Subcommand};
 use serde::Serialize;
 
 use self::detect::{Found, Kind};
-use crate::cli::{git_files, git_toplevel};
+use crate::cli::{changed_since, git_toplevel};
 use crate::style::Style;
 
 pub(crate) use self::new::Template;
@@ -194,19 +194,8 @@ pub(crate) struct Affected {
     pub(crate) all: bool,
     pub(crate) direct: BTreeSet<usize>,
     pub(crate) packages: BTreeSet<usize>,
-    pub(crate) loose: Vec<PathBuf>,
+    pub(crate) files: Vec<PathBuf>,
     pub(crate) changed: usize,
-}
-
-pub(crate) fn changed_since(top: &Path, base: &str) -> Result<Vec<PathBuf>> {
-    let mut files = git_files(top, &["diff", "--name-only", base, "--"])?;
-    files.extend(git_files(
-        top,
-        &["ls-files", "--others", "--exclude-standard"],
-    )?);
-    files.sort();
-    files.dedup();
-    Ok(files)
 }
 
 pub(crate) fn affected(workspace: &Workspace, base: &str) -> Result<Affected> {
@@ -216,9 +205,9 @@ pub(crate) fn affected(workspace: &Workspace, base: &str) -> Result<Affected> {
         .root
         .canonicalize()
         .unwrap_or_else(|_| workspace.root.clone());
-    let changed = changed_since(&top, base)?;
+    let changed: BTreeSet<PathBuf> = changed_since(&top, base, true)?.into_iter().collect();
     let mut direct = BTreeSet::new();
-    let mut loose = Vec::new();
+    let mut files = Vec::new();
     let mut all = false;
     for file in &changed {
         let Ok(relative) = file.strip_prefix(&root) else {
@@ -228,12 +217,12 @@ pub(crate) fn affected(workspace: &Workspace, base: &str) -> Result<Affected> {
         if GLOBAL_FILES.contains(&relative.as_str()) {
             all = true;
         }
-        match workspace.owner_of(&relative) {
-            Some(index) if workspace.packages.get(index).is_some_and(|p| p.path != ".") => {
-                _ = direct.insert(index);
-            }
-            _ => loose.push(file.clone()),
+        if let Some(index) = workspace.owner_of(&relative)
+            && workspace.packages.get(index).is_some_and(|p| p.path != ".")
+        {
+            _ = direct.insert(index);
         }
+        files.push(file.clone());
     }
     let packages = if all {
         (0..workspace.packages.len()).collect()
@@ -244,7 +233,7 @@ pub(crate) fn affected(workspace: &Workspace, base: &str) -> Result<Affected> {
         all,
         direct,
         packages,
-        loose,
+        files,
         changed: changed.len(),
     })
 }
@@ -256,7 +245,7 @@ pub(crate) fn affected_files(start: &Path, base: &str) -> Result<Option<HashSet<
         return Ok(None);
     }
     let mut files: HashSet<PathBuf> = affected
-        .loose
+        .files
         .iter()
         .filter_map(|p| p.canonicalize().ok())
         .collect();
@@ -268,6 +257,9 @@ pub(crate) fn affected_files(start: &Path, base: &str) -> Result<Option<HashSet<
             continue;
         }
         for entry in ignore::WalkBuilder::new(workspace.abs(package))
+            .hidden(false)
+            .git_global(false)
+            .filter_entry(|entry| entry.file_name() != ".git")
             .build()
             .filter_map(Result::ok)
         {

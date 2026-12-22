@@ -205,6 +205,11 @@ impl Cache {
             return Ok(());
         }
 
+        self.package.files.retain(|path, _| path.to_str().is_some());
+        if self.package.package_root.to_str().is_none() {
+            return Ok(());
+        }
+
         // Write the cache to a temporary file first and then rename it for an "atomic" write.
         // Protects against data loss if the process is killed during the write and races between different ruff
         // processes, resulting in a corrupted cache file. https://github.com/astral-sh/ruff/issues/8147#issuecomment-1943345964

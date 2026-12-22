@@ -149,7 +149,10 @@ const guide: CommandGuide = {
               text: "Files or directories to format. `-` reads Python from stdin.",
               default: "the current directory",
             },
-            { flag: "--staged", text: "Only format files staged in git." },
+            {
+              flag: "--staged",
+              text: "Only format files staged in git. One that is missing from the disk is named in a warning.",
+            },
             {
               flag: "--changed [<REF>]",
               text: "Only format files changed since `REF`, plus untracked files. Write `--changed main` or `--changed=main`.",

@@ -43,7 +43,10 @@ const guide: CommandGuide = {
               text: "Files or directories to check.",
               default: "the project root",
             },
-            { flag: "--staged", text: "Only check files staged in git." },
+            {
+              flag: "--staged",
+              text: "Only check files staged in git. One that is missing from the disk is named in a warning.",
+            },
             {
               flag: "--changed [<REF>]",
               text: "Only check files changed since `REF`, plus untracked files.",

@@ -56,7 +56,7 @@ const guide: CommandGuide = {
             },
             {
               flag: "--staged",
-              text: "Only check files staged in git. This is the flag for pre-commit hooks. It checks the files as they are on disk, so stage your changes before you run it.",
+              text: "Only check files staged in git. This is the flag for pre-commit hooks. It checks the files as they are on disk, so stage your changes before you run it. A staged file that is missing from the disk is named in a warning, and rasp exits with code 2 when it would have checked that file.",
             },
             {
               flag: "--affected [<REF>]",
@@ -205,7 +205,7 @@ const guide: CommandGuide = {
               ],
               [
                 "`2`",
-                "rasp could not run: an invalid `rasp.toml`, a path that does not exist, `--changed` or `--staged` outside git, or `--affected` outside a workspace. The reason is printed on stderr after `rasp:`.",
+                "rasp could not run: an invalid `rasp.toml`, a path that does not exist, `--changed` or `--staged` outside git, a staged file that is missing from the disk, or `--affected` outside a workspace. The reason is printed on stderr after `rasp:`.",
               ],
             ],
           },
