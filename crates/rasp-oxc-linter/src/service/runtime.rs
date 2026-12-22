@@ -583,17 +583,14 @@ impl Runtime {
             Err(e) => return Some(Err(Self::open_file_error(path, e))),
         };
 
-        if ext == "ts"
-            && [
-                b"<?xml".as_slice(),
-                b"<!DOCTYPE TS",
-                b"<TS version=",
-                b"<TS language=",
-                b"<TS sourcelanguage=",
-            ]
-            .iter()
-            .any(|start| source.as_bytes().starts_with(start))
-        {
+        let xml: &[&str] = match ext {
+            "ts" => {
+                &["<?xml", "<!DOCTYPE TS", "<TS version=", "<TS language=", "<TS sourcelanguage="]
+            }
+            "tsx" => &["<?xml"],
+            _ => &[],
+        };
+        if xml.iter().any(|start| source.as_bytes().starts_with(start.as_bytes())) {
             return None;
         }
 
