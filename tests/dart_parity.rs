@@ -102,6 +102,63 @@ fn fmt_matches_dart_format() {
     }
 }
 
+const OLD: &[(&str, &str)] = &[
+    (
+        "pubspec.yaml",
+        "name: demo\nenvironment:\n  sdk: \">=3.0.0 <4.0.0\"\n",
+    ),
+    (
+        "lib/main.dart",
+        "void main( ) {\n  final result = someFunction(argumentNumberOne, argumentNumberTwo,\n      argumentNumberThree, argumentNumberFour);\n}\n",
+    ),
+    (
+        "lib/model.dart",
+        "class Model {\n  const Model({required final String name, this.other})  : _name = name;\n  final String _name;\n  final int? other;\n}\n",
+    ),
+];
+
+#[test]
+fn fmt_uses_the_language_version_of_the_pubspec_before_pub_get() {
+    let Some(dart) = official() else {
+        return;
+    };
+    let project = |resolved: bool| {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        std::fs::create_dir_all(root.join("lib")).unwrap();
+        for (rel, text) in OLD {
+            std::fs::write(root.join(rel), text).unwrap();
+        }
+        if resolved {
+            std::fs::create_dir_all(root.join(".dart_tool")).unwrap();
+            std::fs::write(
+                root.join(".dart_tool/package_config.json"),
+                "{\"configVersion\":2,\"packages\":[{\"name\":\"demo\",\"rootUri\":\"../\",\"packageUri\":\"lib/\",\"languageVersion\":\"3.0\"}]}",
+            )
+            .unwrap();
+        }
+        (dir, root)
+    };
+    let (_dir, fresh) = project(false);
+    let output = rasp(&fresh, &dart, &["fmt", "lib"]);
+    assert!(
+        output.status.success(),
+        "rasp fmt failed: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let (_resolved_dir, resolved) = project(true);
+    for (rel, original) in OLD.iter().filter(|(rel, _)| rel.starts_with("lib/")) {
+        let got = std::fs::read_to_string(fresh.join(rel)).unwrap();
+        assert_ne!(got, *original, "{rel} was reformatted");
+        assert_eq!(
+            got,
+            dart_format(&dart, &resolved, rel, original),
+            "{rel} differs from dart format after dart pub get"
+        );
+    }
+}
+
 fn analyze_findings(dart: &Path, root: &Path) -> BTreeSet<Key> {
     let output = Command::new(dart)
         .args(["analyze", "--format=machine"])
