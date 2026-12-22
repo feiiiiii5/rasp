@@ -1,6 +1,6 @@
+pub(crate) mod document;
 pub(crate) mod fetch;
 mod locate;
-pub(crate) mod toml_json;
 pub(crate) mod zod;
 
 use std::collections::{BTreeMap, HashMap};
@@ -18,6 +18,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
 
+use self::document::{DocumentJson, DocumentNode};
 use self::fetch::{Fetcher, file_uri, is_remote};
 use self::zod::Field;
 use crate::diagnostic::{Diagnostic, Severity};
@@ -328,14 +329,12 @@ fn parse_documents(text: &str, syntax: Syntax) -> Result<Vec<Value>> {
     }
 }
 
-type Compiled<F> = Result<Arc<jsonschema::Validator<F>>, String>;
-type Cache<F> = std::sync::Mutex<HashMap<Source, Compiled<F>>>;
+type Compiled = Result<Arc<jsonschema::Validator<DocumentJson>>, String>;
 
 #[derive(Debug)]
 struct Loader {
     fetcher: Fetcher,
-    compiled: Cache<jsonschema::json::SerdeJson>,
-    compiled_toml: Cache<toml_json::TomlJson>,
+    compiled: std::sync::Mutex<HashMap<Source, Compiled>>,
     rules: Vec<Value>,
     show_values: bool,
 }
@@ -418,34 +417,38 @@ fn secret_in_schema(root: &Value, node: &Value, segments: &[String], depth: usiz
 }
 
 impl Loader {
-    fn errors<'i, F: jsonschema::json::Json>(
+    fn errors<'i>(
         &self,
         source: &Source,
-        validator: &'i jsonschema::Validator<F>,
+        validator: &'i jsonschema::Validator<DocumentJson>,
         documents: &'i [Value],
-        node: impl Fn(&'i Value) -> F::Node<'i>,
+        toml: bool,
     ) -> Vec<(usize, String, String, String)> {
         documents
             .iter()
             .enumerate()
             .flat_map(|(number, document)| {
-                validator.iter_errors(node(document)).map(move |error| {
-                    let pointer = error.instance_path().to_string();
-                    let key = match error.kind() {
-                        jsonschema::error::ValidationErrorKind::AdditionalProperties {
-                            unexpected,
-                        } => unexpected.first().map(String::as_str),
-                        jsonschema::error::ValidationErrorKind::PropertyNames { error } => {
-                            error.instance().as_str()
-                        }
-                        _ => None,
-                    };
-                    let at = key.map_or_else(
-                        || pointer.clone(),
-                        |key| format!("{pointer}/{}", key.replace('~', "~0").replace('/', "~1")),
-                    );
-                    (number, pointer, at, self.message(source, &error))
-                })
+                validator
+                    .iter_errors(DocumentNode::new(document, toml))
+                    .map(move |error| {
+                        let pointer = error.instance_path().to_string();
+                        let key = match error.kind() {
+                            jsonschema::error::ValidationErrorKind::AdditionalProperties {
+                                unexpected,
+                            } => unexpected.first().map(String::as_str),
+                            jsonschema::error::ValidationErrorKind::PropertyNames { error } => {
+                                error.instance().as_str()
+                            }
+                            _ => None,
+                        };
+                        let at = key.map_or_else(
+                            || pointer.clone(),
+                            |key| {
+                                format!("{pointer}/{}", key.replace('~', "~0").replace('/', "~1"))
+                            },
+                        );
+                        (number, pointer, at, self.message(source, &error))
+                    })
             })
             .collect()
     }
@@ -480,24 +483,20 @@ impl Loader {
 }
 
 impl Loader {
-    fn validator<F: jsonschema::json::Json>(
-        &self,
-        cache: &Cache<F>,
-        source: &Source,
-    ) -> Compiled<F> {
-        if let Ok(cache) = cache.lock()
+    fn validator(&self, source: &Source) -> Compiled {
+        if let Ok(cache) = self.compiled.lock()
             && let Some(found) = cache.get(source)
         {
             return found.clone();
         }
         let built = self.build(source);
-        if let Ok(mut cache) = cache.lock() {
+        if let Ok(mut cache) = self.compiled.lock() {
             drop(cache.insert(source.clone(), built.clone()));
         }
         built
     }
 
-    fn build<F: jsonschema::json::Json>(&self, source: &Source) -> Compiled<F> {
+    fn build(&self, source: &Source) -> Compiled {
         let (schema, base) = match source {
             Source::Rule(index) => (self.rules.get(*index).cloned().ok_or("missing rule")?, None),
             Source::Rasp => (crate::config::schema(), None),
@@ -512,7 +511,7 @@ impl Loader {
             }
         };
         let options = || {
-            jsonschema::ValidationOptions::<_, F>::default()
+            jsonschema::ValidationOptions::<_, DocumentJson>::default()
                 .with_retriever(self.fetcher.clone())
                 .should_validate_formats(true)
         };
@@ -667,7 +666,6 @@ pub(crate) fn validate(args: &ValidateArgs) -> Result<ExitCode> {
     let schema_loader = Loader {
         fetcher,
         compiled: std::sync::Mutex::new(HashMap::new()),
-        compiled_toml: std::sync::Mutex::new(HashMap::new()),
         rules,
         show_values: args.show_values,
     };
@@ -834,17 +832,14 @@ fn check_file(
         }
     };
     for schema in &assigned {
-        let reported = if syntax == Syntax::Toml {
-            loader
-                .validator(&loader.compiled_toml, &schema.source)
-                .map(|validator| {
-                    loader.errors(&schema.source, &validator, &documents, toml_json::TomlNode)
-                })
-        } else {
-            loader
-                .validator(&loader.compiled, &schema.source)
-                .map(|validator| loader.errors(&schema.source, &validator, &documents, |d| d))
-        };
+        let reported = loader.validator(&schema.source).map(|validator| {
+            loader.errors(
+                &schema.source,
+                &validator,
+                &documents,
+                syntax == Syntax::Toml,
+            )
+        });
         let reported = match reported {
             Ok(reported) => reported,
             Err(error) => {
