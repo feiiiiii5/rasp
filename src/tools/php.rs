@@ -177,6 +177,9 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
                 Some(&dir),
                 crate::child::Limits::per_file(chunk.len()),
             )?;
+            if output.status.success() && output.stdout.trim_ascii().is_empty() {
+                continue;
+            }
             let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
                 bail!("mago lint failed: {}", super::reason(&output));
             };
