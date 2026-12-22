@@ -17,6 +17,7 @@ use crate::{
     formatter::{Comments, JsFormatter, prelude::*},
     parentheses::NeedsParentheses,
     utils::{
+        call_expression::comments_kept_by_callee,
         is_long_curried_call,
         member_chain::{
             chain_member::{CallExpressionPosition, ChainMember},
@@ -314,11 +315,17 @@ fn compute_remaining_groups<'a, 'b>(
     let mut has_seen_call_expression = false;
     let mut groups_builder = MemberChainGroupsBuilder::default();
 
-    for member in members {
+    let mut members = members.into_iter().peekable();
+    while let Some(member) = members.next() {
         let span = member.span();
         let has_trailing_comment =
             f.comments().comments_after(span.end).first().is_some_and(|comment| {
                 f.source_text().bytes_range(span.end, comment.span.start).trim_ascii().is_empty()
+            }) && members.peek().is_none_or(|next| match next {
+                ChainMember::CallExpression { expression, .. } => {
+                    !comments_kept_by_callee(expression, f).is_empty()
+                }
+                _ => true,
             });
 
         match member {

@@ -1,4 +1,7 @@
-use oxc_ast::{Comment, ast::Statement};
+use oxc_ast::{
+    Comment,
+    ast::{CallExpression, Statement},
+};
 use oxc_formatter_core::Format;
 use oxc_span::GetSpan;
 
@@ -13,7 +16,10 @@ use crate::{
         trivia::{FormatCommentBeforeContent, FormatLeadingComments, FormatTrailingComments},
     },
     print::semicolon::write_suppressed_statement,
-    utils::format_node_without_trailing_comments::FormatNodeWithoutTrailingComments,
+    utils::{
+        call_expression::comments_kept_by_callee,
+        format_node_without_trailing_comments::FormatNodeWithoutTrailingComments,
+    },
     write,
 };
 
@@ -135,6 +141,20 @@ where
         FormatNodeWithoutTrailingComments(self.0).fmt(f);
         write_comments_before_opener(self.0.span().end, self.1, f);
     }
+}
+
+pub struct FormatCallee<'b, 'a>(pub &'b AstNode<'b, 'a, CallExpression<'a>>);
+
+impl<'a> Format<'a, JsFormatContext<'a>> for FormatCallee<'_, 'a> {
+    fn fmt(&self, f: &mut JsFormatter<'_, 'a>) {
+        FormatNodeWithoutTrailingComments(&self.0.callee()).fmt(f);
+        write_comments_kept_by_callee(self.0, f);
+    }
+}
+
+pub fn write_comments_kept_by_callee(call: &CallExpression<'_>, f: &mut JsFormatter<'_, '_>) {
+    let comments = comments_kept_by_callee(call, f);
+    write_comments_between_blocks(comments, f);
 }
 
 /// Prints the pending comments before `opener` (a call's `?.`, `<` or `(`, a module's `with` or `assert`)

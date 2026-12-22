@@ -5,7 +5,7 @@ use oxc_span::GetSpan;
 
 use crate::{
     ast_nodes::{AstNode, AstNodes},
-    formatter::Comments,
+    formatter::{Comments, JsFormatter},
 };
 
 /// This is a specialized function that checks if the current [call expression]
@@ -229,4 +229,30 @@ pub fn callee_opener(call: &CallExpression<'_>) -> u8 {
     } else {
         b'('
     }
+}
+
+pub fn comments_kept_by_callee<'a>(
+    call: &CallExpression<'_>,
+    f: &JsFormatter<'_, 'a>,
+) -> &'a [Comment] {
+    let comments = f.context().comments();
+    let before_opener =
+        comments.comments_before_character(call.callee.span().end, callee_opener(call));
+    let Some(argument) = call.arguments.first().filter(|_| call.type_arguments.is_none()) else {
+        return before_opener;
+    };
+    if before_opener.iter().any(|comment| comments.is_type_cast_comment(comment)) {
+        return before_opener;
+    }
+    let same_line_count =
+        before_opener.iter().take_while(|comment| !comment.preceded_by_newline()).count();
+    let same_line = &before_opener[..same_line_count];
+    if call.optional || same_line.last().is_none_or(Comment::is_line) {
+        return same_line;
+    }
+    let breaks_before_argument =
+        comments.comments_before(argument.span().start)[same_line_count..].iter().any(|comment| {
+            comment.is_line() || (comment.preceded_by_newline() && comment.followed_by_newline())
+        });
+    if breaks_before_argument { same_line } else { &[] }
 }

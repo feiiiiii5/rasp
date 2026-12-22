@@ -6,9 +6,9 @@ use crate::{
     ast_nodes::AstNode,
     formatter::prelude::*,
     utils::{
-        call_expression::{callee_opener, is_test_call_expression},
+        call_expression::is_test_call_expression,
         member_chain::MemberChain,
-        statement_body::FormatBeforeOpener,
+        statement_body::{FormatBeforeOpener, FormatCallee},
         tailwindcss::tailwind_context_for_callee,
     },
     write,
@@ -44,14 +44,7 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, CallExpression<'a>> {
             MemberChain::from_call_expression(self, f).fmt(f);
         } else {
             let format_inner = format_with(|f| {
-                write!(
-                    f,
-                    [
-                        FormatBeforeOpener(&callee, callee_opener(self)),
-                        self.optional.then_some("?."),
-                        type_arguments
-                    ]
-                );
+                write!(f, [FormatCallee(self), self.optional.then_some("?."), type_arguments]);
                 write!(f, arguments);
             });
             if matches!(callee.as_ref(), Expression::CallExpression(_)) {

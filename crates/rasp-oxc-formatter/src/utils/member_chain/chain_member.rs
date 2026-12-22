@@ -8,7 +8,7 @@ use crate::{
         prelude::*,
         trivia::{FormatLeadingComments, format_trailing_comments},
     },
-    utils::{call_expression::callee_opener, statement_body::write_comments_before_opener},
+    utils::statement_body::write_comments_kept_by_callee,
     write,
 };
 use oxc_ast::ast::*;
@@ -161,7 +161,7 @@ fn write_member_lookup<'b, 'a, P: GetSpan>(
     if let AstNodes::CallExpression(call) = member.parent()
         && !call.optional
     {
-        write_comments_before_opener(member.span().end, callee_opener(call), f);
+        write_comments_kept_by_callee(call, f);
     } else {
         format_trailing_comments(
             member.parent().span(),
