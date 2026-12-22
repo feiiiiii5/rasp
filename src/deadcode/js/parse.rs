@@ -10,9 +10,9 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{
     Argument, BindingPattern, Declaration, ExportDefaultDeclarationKind, Expression,
     ImportDeclarationSpecifier, ImportOrExportKind, JSXMemberExpression, JSXMemberExpressionObject,
-    ModuleExportName, ObjectPropertyKind, Program, PropertyKey, Statement, StaticMemberExpression,
-    TSEnumMemberName, TSModuleReference, TSQualifiedName, TSTypeName, TSTypeQuery,
-    TSTypeQueryExprName, VariableDeclarator,
+    ModuleExportName, ObjectPropertyKind, Program, PropertyKey, RegExpFlags, Statement,
+    StaticMemberExpression, TSEnumMemberName, TSModuleReference, TSQualifiedName, TSTypeName,
+    TSTypeQuery, TSTypeQueryExprName, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -84,6 +84,13 @@ pub(crate) struct Import {
     pub(crate) namespace: Option<String>,
 }
 
+#[derive(Debug, Clone, Default)]
+pub(crate) struct ImportGlob {
+    pub(crate) folder: Option<String>,
+    pub(crate) patterns: Vec<String>,
+    pub(crate) filter: Option<String>,
+}
+
 #[derive(Debug, Clone)]
 pub(crate) enum ReExportKind {
     Named { imported: String, exported: String },
@@ -103,6 +110,7 @@ pub(crate) struct ReExport {
 #[derive(Debug, Default)]
 pub(crate) struct Module {
     pub(crate) imports: Vec<Import>,
+    pub(crate) globs: Vec<ImportGlob>,
     pub(crate) exports: Vec<Export>,
     pub(crate) reexports: Vec<ReExport>,
     pub(crate) strings: Vec<String>,
@@ -269,6 +277,7 @@ pub(crate) fn parse(path: &Path, raw: &str, strings: bool) -> Module {
     let mut collector = Collector {
         uses: HashMap::new(),
         imports: Vec::new(),
+        globs: Vec::new(),
         strings: Vec::new(),
         collect_strings: strings,
     };
@@ -276,6 +285,15 @@ pub(crate) fn parse(path: &Path, raw: &str, strings: bool) -> Module {
     references(program, &source, &mut module);
     declarations(program, &source, &mut module, &collector.uses);
     module.imports.extend(collector.imports);
+    module.globs = collector.globs;
+    for import in module.imports.extract_if(.., |i| {
+        i.specifier.starts_with('.') && i.specifier.contains('*')
+    }) {
+        module.globs.push(ImportGlob {
+            patterns: vec![import.specifier],
+            ..ImportGlob::default()
+        });
+    }
     module.strings = collector.strings;
     if path
         .extension()
@@ -846,8 +864,55 @@ use oxc_span::GetSpan as _;
 struct Collector<'a> {
     uses: HashMap<&'a str, Usage>,
     imports: Vec<Import>,
+    globs: Vec<ImportGlob>,
     strings: Vec<String>,
     collect_strings: bool,
+}
+
+fn import_glob(call: &oxc_ast::ast::CallExpression<'_>) -> Option<ImportGlob> {
+    let Expression::StaticMemberExpression(member) = &call.callee else {
+        return None;
+    };
+    let argument = |index: usize| call.arguments.get(index).and_then(Argument::as_expression);
+    let named = |expression: &Expression<'_>| literal_specifier(expression).map(|(name, _)| name);
+    let first = argument(0)?;
+    match member.property.name.as_str() {
+        "glob" | "globEager" if matches!(member.object, Expression::ImportMeta(_)) => {
+            let patterns = match first {
+                Expression::ArrayExpression(list) => list
+                    .elements
+                    .iter()
+                    .filter_map(|item| item.as_expression().and_then(named))
+                    .collect(),
+                pattern => vec![named(pattern)?],
+            };
+            Some(ImportGlob {
+                patterns,
+                ..ImportGlob::default()
+            })
+        }
+        "context" if member.object.is_specific_id("require") => {
+            let deep =
+                !matches!(argument(1), Some(Expression::BooleanLiteral(deep)) if !deep.value);
+            let filter = match argument(2) {
+                Some(Expression::RegExpLiteral(filter)) => {
+                    let case = if filter.regex.flags.contains(RegExpFlags::I) {
+                        "(?i)"
+                    } else {
+                        ""
+                    };
+                    Some(format!("{case}{}", filter.regex.pattern.text))
+                }
+                _ => None,
+            };
+            Some(ImportGlob {
+                folder: named(first)?.rsplit('!').next().map(str::to_owned),
+                patterns: vec![if deep { "**/*" } else { "*" }.to_owned()],
+                filter,
+            })
+        }
+        _ => None,
+    }
 }
 
 fn literal_specifier(expression: &Expression<'_>) -> Option<(String, u32)> {
@@ -1002,6 +1067,7 @@ impl<'a> Visit<'a> for Collector<'a> {
     }
 
     fn visit_call_expression(&mut self, it: &oxc_ast::ast::CallExpression<'a>) {
+        self.globs.extend(import_glob(it));
         let first = it
             .arguments
             .first()

@@ -19,7 +19,7 @@ use rayon::prelude::*;
 use serde_json::Value as Json;
 
 use self::config::{KnipConfig, Scope, matches_name};
-use self::parse::{ExportKind, Module, ReExportKind};
+use self::parse::{ExportKind, Import, ImportGlob, Module, ReExportKind};
 use self::plugins::Plugin;
 use super::glob::{Patterns, base_dir};
 use super::report::{Issue, Kind, Position};
@@ -485,6 +485,64 @@ impl Graph<'_> {
         }
     }
 
+    fn globbed(&self, from: &Path, glob: &ImportGlob) -> Vec<PathBuf> {
+        let Some(folder) = from.parent() else {
+            return Vec::new();
+        };
+        let project = self
+            .owner(from)
+            .and_then(|ws| self.workspace_paths.get(ws))
+            .unwrap_or(&self.root);
+        let filter = glob
+            .filter
+            .as_deref()
+            .and_then(|filter| regex::Regex::new(filter).ok());
+        let base = |mut pattern: &str| {
+            let mut dir = if pattern.starts_with('/') {
+                pattern = pattern.trim_start_matches('/');
+                project.clone()
+            } else {
+                folder.to_path_buf()
+            };
+            loop {
+                if let Some(rest) = pattern.strip_prefix("./") {
+                    pattern = rest;
+                } else if let Some(rest) = pattern.strip_prefix("../") {
+                    pattern = rest;
+                    _ = dir.pop();
+                } else {
+                    return (dir, pattern.to_owned());
+                }
+            }
+        };
+        let matched = |pattern: &str| {
+            let (dir, pattern) = glob.folder.as_ref().map_or_else(
+                || base(pattern),
+                |folder| {
+                    let (dir, rest) = base(&format!("{folder}/"));
+                    (dir.join(rest), pattern.to_owned())
+                },
+            );
+            let mut files = config_matches(&dir, &[pattern]);
+            files.retain(|path| {
+                let name = format!("./{}", rel_path(&dir, path));
+                is_script(path) && filter.as_ref().is_none_or(|filter| filter.is_match(&name))
+            });
+            files
+        };
+        let (excluded, wanted): (Vec<&String>, Vec<&String>) =
+            glob.patterns.iter().partition(|p| p.starts_with('!'));
+        let excluded: HashSet<PathBuf> = excluded
+            .into_iter()
+            .flat_map(|pattern| matched(pattern.trim_start_matches('!')))
+            .collect();
+        wanted
+            .into_iter()
+            .flat_map(|pattern| matched(pattern))
+            .filter(|path| !excluded.contains(path) && path != from)
+            .collect()
+    }
+
     fn build(&mut self, entries: &BTreeSet<PathBuf>) {
         let mut frontier: Vec<PathBuf> = entries
             .iter()
@@ -510,16 +568,32 @@ impl Graph<'_> {
                     let source = crate::engine::read_bytes(path)
                         .and_then(|bytes| String::from_utf8(bytes).ok())
                         .unwrap_or_default();
-                    let module = if is_script(path) {
+                    let mut module = if is_script(path) {
                         parse::parse(path, &source, self.string_files.contains(path))
                     } else {
                         Module::default()
                     };
-                    let imports = module
+                    let mut imports: Vec<(Target, Option<PathBuf>)> = module
                         .imports
                         .iter()
                         .map(|i| self.target(path, &i.specifier))
                         .collect();
+                    let found: Vec<PathBuf> = module
+                        .globs
+                        .iter()
+                        .flat_map(|g| self.globbed(path, g))
+                        .collect();
+                    for file in found {
+                        module.imports.push(Import {
+                            specifier: String::new(),
+                            pos: 0,
+                            names: Vec::new(),
+                            all: true,
+                            type_only: false,
+                            namespace: None,
+                        });
+                        imports.push((Target::Skip, Some(file)));
+                    }
                     let reexports = module
                         .reexports
                         .iter()
