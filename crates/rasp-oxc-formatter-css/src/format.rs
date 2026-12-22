@@ -2,6 +2,7 @@ use cow_utils::CowUtils;
 use oxc_css_parser::{
     ParserBuilder, ParserOptions, TemplatePlaceholder,
     ast::{AtRulePrelude, Statement, Stylesheet, UnknownAtRulePrelude},
+    error::ErrorKind,
     token::Token,
 };
 
@@ -517,9 +518,12 @@ fn parse_stylesheet<'a>(
         .build();
 
     let stylesheet = parser.parse::<Stylesheet>().map_err(|error| to_diagnostic(&error))?;
-    // Any recoverable error rejects the file, a root declaration included;
-    // a fragment never emits one (AGENTS.md "Error semantics").
-    if let Some(error) = parser.recoverable_errors().first() {
+    // Any recoverable error but a root declaration rejects the file.
+    if let Some(error) = parser
+        .recoverable_errors()
+        .iter()
+        .find(|error| !matches!(error.kind, ErrorKind::TopLevelDeclaration))
+    {
         return Err(to_diagnostic(error));
     }
     if let Some(span) = open_string(&stylesheet) {
