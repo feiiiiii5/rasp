@@ -2318,6 +2318,7 @@ fn reflow_lines<'i, 'o: 'i>(
         let verbatim = line.starts_with('\0');
         let start = line_start + usize::from(verbatim);
         line_start += line.len() + 1;
+        let is_last = line_start > text.len();
         let line = line.strip_prefix('\0').unwrap_or(line);
         let s = line.strip_suffix('\r').unwrap_or(line);
         let trimmed = if s.starts_with([' ', '\t']) {
@@ -2407,7 +2408,7 @@ fn reflow_lines<'i, 'o: 'i>(
         [
             if i == 0 {
                 Doc::nil()
-            } else if trimmed.trim().is_empty() || should_keep_raw || verbatim {
+            } else if (trimmed.trim().is_empty() && !is_last) || should_keep_raw || verbatim {
                 Doc::empty_line()
             } else {
                 Doc::hard_line()
