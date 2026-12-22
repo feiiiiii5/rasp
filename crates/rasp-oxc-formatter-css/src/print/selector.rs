@@ -207,6 +207,7 @@ fn write_combinator(
                 write!(f, soft_line_break_or_space());
             }
             match kind {
+                CombinatorKind::Child if is_deep_combinator(combinator, f) => write!(f, ">>>"),
                 CombinatorKind::Child => write!(f, ">"),
                 CombinatorKind::NextSibling => write!(f, "+"),
                 CombinatorKind::LaterSibling => write!(f, "~"),
@@ -226,6 +227,10 @@ fn write_combinator(
             }
         }
     }
+}
+
+fn is_deep_combinator(combinator: &Combinator, f: &CssFormatter<'_, '_>) -> bool {
+    f.context().source_text()[combinator.span.start as usize..].starts_with(">>>")
 }
 
 fn write_compound_selector<'a>(compound: &CompoundSelector<'a>, f: &mut CssFormatter<'_, 'a>) {
@@ -248,7 +253,10 @@ fn write_simple_selector<'a>(selector: &SimpleSelector<'a>, f: &mut CssFormatter
     let source = f.context().source_text();
     match selector {
         SimpleSelector::Class(class) => {
-            write!(f, ".");
+            write!(
+                f,
+                if source.text_for(&to_span(class.span)).starts_with('/') { "/" } else { "." }
+            );
             write_interpolable_ident(&class.name, f);
         }
         SimpleSelector::Id(id) => {
@@ -525,7 +533,10 @@ fn write_pseudo_class_arg<'a>(
         // and normalizes them (`:lang('de')` -> `:lang("de")`, `:foo(.a [x='y'])` -> `[x="y"]`).
         _ => {
             let span = to_span(kind.span());
-            write!(f, text(source.text_for(&span)));
+            let raw = source.text_for(&span);
+            if !raw.trim().is_empty() {
+                write!(f, text(raw));
+            }
         }
     }
 }
