@@ -55,7 +55,8 @@ pub fn format_with_session<'a>(
     );
     let parsed = parse_for_format(session.allocator(), source_text)?;
 
-    let context = MarkdownFormatContext::new(options, parsed.source, parsed.blanks, false);
+    let context = MarkdownFormatContext::new(options, parsed.source, parsed.blanks, false)
+        .with_front_matter(parsed.front_matter.is_some());
     // A root `Document` owns a fresh Tailwind class scope (a fenced code block's classes join it)
     let session = session.with_new_tailwind_scope();
     let mut state = FormatState::new_with_session(context, session.clone());
@@ -134,7 +135,8 @@ pub fn format_to_ir<'a>(
         ));
     }
 
-    let context = MarkdownFormatContext::new(options, parsed.source, parsed.blanks, in_js_template);
+    let context = MarkdownFormatContext::new(options, parsed.source, parsed.blanks, in_js_template)
+        .with_front_matter(parsed.front_matter.is_some());
     let mut state = FormatState::new_with_session(context, session.clone());
     let mut buffer = Formatter::new(&mut state);
 

@@ -322,7 +322,7 @@ fn front_matter_risk(
     index: usize,
     f: &MarkdownFormatter<'_, '_>,
 ) -> bool {
-    if parent != Parent::Root || index != 0 {
+    if parent != Parent::Root || index != 0 || f.context().has_front_matter() {
         return false;
     }
     let source = f.context().source_text().as_str();
