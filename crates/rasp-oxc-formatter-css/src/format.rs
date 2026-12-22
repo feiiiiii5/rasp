@@ -14,7 +14,7 @@ use oxc_span::Span;
 use crate::{
     comments::CssComment,
     context::CssFormatContext,
-    options::CssFormatOptions,
+    options::{CssFormatOptions, CssVariant},
     print::{self, CssFormatter},
 };
 
@@ -237,6 +237,11 @@ fn parse_stylesheet<'a>(
 ) -> Result<(Stylesheet<'a>, &'a [CssComment]), OxcDiagnostic> {
     debug_assert!(!parse_source.starts_with('\u{feff}'), "callers must never pass a leading BOM");
 
+    if let Some(at) = nameless_class(parse_source.as_bytes(), options.variant) {
+        return Err(OxcDiagnostic::error("Syntax error: a class name cannot start this way")
+            .with_label(Span::new(at, at + 2)));
+    }
+
     let mut parser = ParserBuilder::new(allocator, parse_source)
         .syntax(options.variant.to_css_syntax())
         .options(ParserOptions {
@@ -274,6 +279,79 @@ fn parse_stylesheet<'a>(
     .into_arena_slice();
 
     Ok((stylesheet, comments))
+}
+
+fn nameless_class(source: &[u8], variant: CssVariant) -> Option<u32> {
+    if variant == CssVariant::Scss {
+        return None;
+    }
+    let less = variant == CssVariant::Less;
+    let starts_with = |at: usize, word: &[u8]| {
+        source.get(at..at + word.len()).is_some_and(|found| found.eq_ignore_ascii_case(word))
+    };
+    let mut candidate = None;
+    let mut in_value = false;
+    let mut at = 0;
+    while let Some(&byte) = source.get(at) {
+        let end_of = |open: usize, close: &[u8]| {
+            (at + open..source.len())
+                .find(|&end| source[end..].starts_with(close))
+                .map_or(source.len(), |end| end + close.len())
+        };
+        match byte {
+            b'\\' => at += 2,
+            b'/' if starts_with(at, b"/*") => at = end_of(2, b"*/"),
+            b'/' if less && starts_with(at, b"//") => at = end_of(2, b"\n"),
+            b'"' | b'\'' => {
+                at += 1;
+                while let Some(&inner) = source.get(at)
+                    && inner != byte
+                    && inner != b'\n'
+                {
+                    at += if inner == b'\\' { 2 } else { 1 };
+                }
+                at += 1;
+            }
+            b'u' | b'U' if starts_with(at, b"url(") => {
+                let quoted = source[at + 4..]
+                    .iter()
+                    .find(|byte| !byte.is_ascii_whitespace())
+                    .is_some_and(|byte| matches!(byte, b'"' | b'\''));
+                at = if quoted { at + 4 } else { end_of(4, b")") };
+            }
+            b'.' if starts_with(at, b".-")
+                && source.get(at + 2).is_none_or(|&next| {
+                    !(next.is_ascii_alphabetic()
+                        || matches!(next, b'-' | b'_' | b'\\')
+                        || !next.is_ascii())
+                }) =>
+            {
+                if less || !in_value {
+                    return u32::try_from(at).ok();
+                }
+                candidate = candidate.or(Some(at));
+                at += 2;
+            }
+            b'{' => {
+                if let Some(at) = candidate {
+                    return u32::try_from(at).ok();
+                }
+                in_value = false;
+                at += 1;
+            }
+            b';' | b'}' => {
+                candidate = None;
+                in_value = false;
+                at += 1;
+            }
+            b':' => {
+                in_value = true;
+                at += 1;
+            }
+            _ => at += 1,
+        }
+    }
+    None
 }
 
 fn to_diagnostic(error: &oxc_css_parser::error::Error) -> OxcDiagnostic {
