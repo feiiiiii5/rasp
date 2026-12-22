@@ -103,7 +103,7 @@ const overview: string[][] = [
     "Go",
     "gofmt from Go 1.27.5",
     "`go vet`, `go mod tidy -diff`",
-    "gofmt managed, vet from your toolchain",
+    "gofmt compiled in, vet from your toolchain or its untyped checks compiled in",
     "`[fmt.go]`",
     "`govet/printf`, `gomod/tidy`",
   ],
@@ -198,7 +198,7 @@ const sections: Section[] = [
         defs: [
           [
             "Compiled in",
-            "The engine is part of the rasp binary: ruff, oxc, oxlint, Biome's formatter crates, markup_fmt, sqruff and typos. Nothing is installed and nothing runs as a separate process.",
+            "The engine is part of the rasp binary: ruff, oxc, oxlint, Biome's formatter crates, markup_fmt, sqruff, typos and a port of gofmt. Nothing is installed and nothing runs as a separate process.",
           ],
           [
             "Managed",
@@ -225,7 +225,7 @@ const sections: Section[] = [
               "Never download. A tool that is not cached fails with `shellcheck 0.12.0 is not installed and RASP_OFFLINE is set`, or the same message for another tool.",
             ],
             [
-              "`RASP_SHFMT`, `RASP_SHELLCHECK`, `RASP_HADOLINT`, `RASP_ACTIONLINT`, `RASP_GOFMT`, `RASP_SWIFTLINT`, `RASP_KTLINT`, `RASP_TERRAFORM`, `RASP_TFLINT`, `RASP_CLANG_FORMAT`, `RASP_CLANG_TIDY`, `RASP_GOOGLE_JAVA_FORMAT`, `RASP_GOOGLE_JAVA_FORMAT_JAR`, `RASP_CHECKSTYLE`, `RASP_PMD`, `RASP_BUF`, `RASP_MAGO`, `RASP_LYCHEE`",
+              "`RASP_SHFMT`, `RASP_SHELLCHECK`, `RASP_HADOLINT`, `RASP_ACTIONLINT`, `RASP_SWIFTLINT`, `RASP_KTLINT`, `RASP_TERRAFORM`, `RASP_TFLINT`, `RASP_CLANG_FORMAT`, `RASP_CLANG_TIDY`, `RASP_GOOGLE_JAVA_FORMAT`, `RASP_GOOGLE_JAVA_FORMAT_JAR`, `RASP_CHECKSTYLE`, `RASP_PMD`, `RASP_BUF`, `RASP_MAGO`, `RASP_LYCHEE`",
               "Use this binary instead of the managed one. Needed on a platform the tool publishes no build for.",
             ],
             [
@@ -238,7 +238,7 @@ const sections: Section[] = [
       { h3: "Install tools ahead of time" },
       "`rasp init` with no flags lists the ecosystems it finds, downloads their managed tools, and names the toolchain each of the others needs. Run it in a CI setup step so the tools land in the cache before the real work:",
       {
-        code: "$ rasp init\ngo: uses go vet and go mod tidy from your Go toolchain\nsql: uses sqruff, compiled into rasp\ngo: gofmt 1.27.5 at ~/.cache/rasp/tools/gofmt-1.27.5/gofmt\nterraform: terraform 1.17.3 at ~/.cache/rasp/tools/terraform-1.17.3/terraform\nterraform: tflint 0.66.0 at ~/.cache/rasp/tools/tflint-0.66.0/tflint\nc-family: clang-format 23.1.8 at ~/.cache/rasp/tools/clang-format-23.1.8/clang-format\nc-family: clang-tidy 23.1.7 at ~/.cache/rasp/tools/clang-tidy-23.1.7/clang_tidy/data/bin/clang-tidy\nprotobuf: buf 1.76.0 at ~/.cache/rasp/tools/buf-1.76.0/buf\nphp: mago 1.66.3 at ~/.cache/rasp/tools/mago-1.66.3/mago\nSet up 6 ecosystems in 3.4s",
+        code: "$ rasp init\ngo: uses gofmt built into rasp, go vet and go mod tidy from your Go toolchain\nsql: uses sqruff, compiled into rasp\nterraform: terraform 1.17.3 at ~/.cache/rasp/tools/terraform-1.17.3/terraform\nterraform: tflint 0.66.0 at ~/.cache/rasp/tools/tflint-0.66.0/tflint\nc-family: clang-format 23.1.8 at ~/.cache/rasp/tools/clang-format-23.1.8/clang-format\nc-family: clang-tidy 23.1.7 at ~/.cache/rasp/tools/clang-tidy-23.1.7/clang_tidy/data/bin/clang-tidy\nprotobuf: buf 1.76.0 at ~/.cache/rasp/tools/buf-1.76.0/buf\nphp: mago 1.66.3 at ~/.cache/rasp/tools/mago-1.66.3/mago\nSet up 6 ecosystems in 3.4s",
       },
       { h3: "Downloads and offline use" },
       "A managed tool is downloaded once and then read from the cache, so a machine without a network keeps working with every tool it has already used, every engine compiled into rasp and every toolchain tool. A download that cannot connect within 10 seconds, stops sending data for 30 seconds, cannot find the host or gets a 429 or 5xx answer is retried twice, 1 and 3 seconds apart, with a line such as `rasp: retrying download of shfmt 3.15.0 (attempt 2 of 3): ...` on stderr. With `RASP_OFFLINE=1` rasp does not try at all and the error is `shfmt 3.15.0 is not installed and RASP_OFFLINE is set`.",
@@ -323,11 +323,12 @@ const sections: Section[] = [
   {
     title: "Go",
     blocks: [
-      "`rasp fmt` formats `.go` files with gofmt from Go 1.27.5, extracted from the official Go release, so the output is byte for byte gofmt's. `[fmt.go]` takes `simplify = true`, the same as `gofmt -s`.",
+      "`rasp fmt` formats `.go` files in process with a Rust port of gofmt from Go 1.27.5. Nothing is downloaded and no Go toolchain is needed. On 75,539 files of 55 public repositories and Go itself the output is byte for byte gofmt's, except for 21 files where a second run of gofmt changes its own output: there rasp writes the text gofmt settles on, so a second run of `rasp fmt` changes nothing. `[fmt.go]` takes `simplify = true`, the same as `gofmt -s`.",
       "When a Go toolchain is on `PATH`, or named by `RASP_GO`, `rasp lint` runs `go vet` in every module that holds a linted file and reports findings as `govet/printf`, `govet/assign` and so on. It also runs `go mod tidy -diff` and reports an untidy module as `gomod/tidy`. Vet needs the module to build, so it uses your toolchain and module cache:",
       {
         code: 'svc/main.go:4:13: error [govet/printf] fmt.Printf format %d has arg "x" of wrong type string',
       },
+      "Without a Go toolchain, rasp runs the part of vet that needs no type information, compiled in as Rust code: `appends`, `assign`, `atomic`, `bools`, `buildtag`, `defers`, `directive`, `nilfunc`, `stdmethods`, `structtag`, `tests`, `unreachable` and `unusedresult`. It reports only what `go vet` would report too, and leaves out what needs types, such as `printf` and `copylocks`. A warning says that Go is not installed.",
     ],
   },
   {

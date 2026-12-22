@@ -2,60 +2,18 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use anyhow::{Context as _, Result, bail};
+use anyhow::{Context as _, Result, anyhow, bail};
+use rayon::prelude::*;
 
-use super::managed::{Archive, Asset, Tool};
-use super::{Found, run_tool};
+use super::Found;
+use crate::diagnostic::Severity;
+
 #[derive(Debug, Clone, Default, serde::Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct GoFormat {
     #[serde(default)]
     simplify: bool,
 }
-use crate::diagnostic::Severity;
-
-pub(crate) static GOFMT: Tool = Tool {
-    name: "gofmt",
-    version: "1.27.5",
-    env: "RASP_GOFMT",
-    assets: &[
-        Asset {
-            target: "linux-x86_64",
-            url: "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz",
-            sha256: "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
-            archive: Archive::TarGz,
-            member: "go/bin/gofmt",
-        },
-        Asset {
-            target: "linux-aarch64",
-            url: "https://go.dev/dl/go1.27.5.linux-arm64.tar.gz",
-            sha256: "6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb",
-            archive: Archive::TarGz,
-            member: "go/bin/gofmt",
-        },
-        Asset {
-            target: "macos-x86_64",
-            url: "https://go.dev/dl/go1.27.5.darwin-amd64.tar.gz",
-            sha256: "830cfc7aa9cac957f03908131bee2a0e0e5d5b22f1596e2b5dcdd8740e1ee597",
-            archive: Archive::TarGz,
-            member: "go/bin/gofmt",
-        },
-        Asset {
-            target: "macos-aarch64",
-            url: "https://go.dev/dl/go1.27.5.darwin-arm64.tar.gz",
-            sha256: "fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0",
-            archive: Archive::TarGz,
-            member: "go/bin/gofmt",
-        },
-        Asset {
-            target: "windows-x86_64",
-            url: "https://go.dev/dl/go1.27.5.windows-amd64.zip",
-            sha256: "d32fac0b088b92c35df5c230fd5e8a71f3b68c5196c5c53dd349cbcb989e1847",
-            archive: Archive::Zip,
-            member: "go/bin/gofmt.exe",
-        },
-    ],
-};
 
 pub(crate) fn is_go(name: &str) -> bool {
     name.rsplit_once('.').is_some_and(|(_, ext)| ext == "go")
@@ -66,24 +24,10 @@ pub(crate) fn is_go_mod(name: &str) -> bool {
 }
 
 pub(crate) fn format(path: &Path, text: &str, options: &GoFormat) -> Result<String> {
-    let mut args = Vec::new();
-    if options.simplify {
-        args.push("-s".to_owned());
-    }
-    let output = run_tool(
-        &GOFMT,
-        &args,
-        Some(text),
-        path.parent(),
-        crate::child::Limits::per_file(1),
-    )?;
-    if !output.status.success() {
-        let message = String::from_utf8_lossy(&output.stderr)
-            .trim()
-            .replace("<standard input>", &path.display().to_string());
-        bail!("{message}");
-    }
-    Ok(String::from_utf8(output.stdout)?)
+    let options = rasp_go::Options {
+        simplify: options.simplify,
+    };
+    rasp_go::format(text, options).map_err(|error| anyhow!("{}:{error}", path.display()))
 }
 
 pub(crate) fn available() -> bool {
@@ -253,9 +197,74 @@ fn offline_hint(online: bool, message: &str) -> &'static str {
     }
 }
 
+fn is_vetted(module: &Path, dir: &Path) -> bool {
+    dir.strip_prefix(module).is_ok_and(|dir| {
+        dir.components().all(|part| {
+            let name = part.as_os_str().to_string_lossy();
+            !name.starts_with(['.', '_']) && name != "testdata" && name != "vendor"
+        })
+    })
+}
+
+fn package_dirs(files: &[PathBuf]) -> BTreeSet<&Path> {
+    files
+        .iter()
+        .filter(|file| file.extension().is_some_and(|extension| extension == "go"))
+        .filter_map(|file| {
+            let dir = file.parent()?;
+            let module = dir.ancestors().find(|dir| dir.join("go.mod").is_file())?;
+            is_vetted(module, dir).then_some(dir)
+        })
+        .collect()
+}
+
+fn go_sources(dir: &Path) -> std::io::Result<Vec<(String, String)>> {
+    let mut sources = Vec::new();
+    for entry in std::fs::read_dir(dir)? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if is_go(&name) && entry.path().is_file() {
+            sources.push((name, std::fs::read_to_string(entry.path())?));
+        }
+    }
+    sources.sort();
+    Ok(sources)
+}
+
+fn vet_package(root: &Path, dir: &Path) -> Vec<Found> {
+    let Ok(texts) = go_sources(dir) else {
+        return Vec::new();
+    };
+    let sources: Vec<_> = texts
+        .iter()
+        .map(|(name, text)| rasp_go::Source { name, text })
+        .collect();
+    rasp_go::vet(&sources)
+        .into_iter()
+        .map(|finding| Found {
+            rule: format!("govet/{}", finding.analyzer),
+            severity: Severity::Error,
+            path: crate::engine::relative(root, &dir.join(&finding.file)),
+            line: finding.line,
+            column: finding.column,
+            end_line: finding.line,
+            end_column: finding.column,
+            message: finding.message,
+            fixes: Vec::new(),
+        })
+        .collect()
+}
+
+fn vet_without_go(root: &Path, files: &[PathBuf]) -> Vec<Found> {
+    package_dirs(files)
+        .into_par_iter()
+        .flat_map_iter(|dir| vet_package(root, dir))
+        .collect()
+}
+
 pub(crate) fn lint(root: &Path, files: &[PathBuf], online: bool) -> Result<Vec<Found>> {
     let Some(go) = go_binary() else {
-        return Ok(Vec::new());
+        return Ok(vet_without_go(root, files));
     };
     let mut found = Vec::new();
     for module in module_roots(files) {

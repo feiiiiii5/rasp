@@ -598,36 +598,48 @@ type Fixer = fn(&Path, &[PathBuf]) -> Result<usize>;
 struct Requirement {
     name: &'static str,
     install: &'static str,
+    fallback: Option<&'static str>,
     available: fn() -> bool,
+}
+
+impl Requirement {
+    fn is_met(&self) -> bool {
+        self.fallback.is_some() || (self.available)()
+    }
 }
 
 const JAVA: Requirement = Requirement {
     name: "Java",
     install: "install a JDK or set JAVA_HOME or RASP_JAVA",
+    fallback: None,
     available: kotlin::available,
 };
 
 const DART: Requirement = Requirement {
     name: "the Dart SDK",
     install: "install it or set RASP_DART",
+    fallback: None,
     available: dart::available,
 };
 
 const RUBOCOP: Requirement = Requirement {
     name: "RuboCop",
     install: "run `gem install rubocop`",
+    fallback: None,
     available: ruby::available,
 };
 
 const GO: Requirement = Requirement {
     name: "Go",
     install: "install Go or set RASP_GO",
+    fallback: Some("were only checked for what vet finds without types"),
     available: golang::available,
 };
 
 const CARGO: Requirement = Requirement {
     name: "cargo",
     install: "install Rust with rustup or set RASP_CARGO",
+    fallback: None,
     available: rust::available,
 };
 
@@ -644,7 +656,7 @@ const fn requirement(linter: Linter) -> Option<(&'static Requirement, &'static s
 }
 
 fn missing_runtimes(files: &[PathBuf]) -> Vec<String> {
-    let mut skipped: BTreeMap<&'static str, (&'static str, BTreeSet<&'static str>)> =
+    let mut skipped: BTreeMap<&'static str, (&'static Requirement, BTreeSet<&'static str>)> =
         BTreeMap::new();
     for engine in files.iter().filter_map(|file| linter(file)) {
         if let Some((needed, language)) = requirement(engine)
@@ -652,18 +664,20 @@ fn missing_runtimes(files: &[PathBuf]) -> Vec<String> {
         {
             skipped
                 .entry(needed.name)
-                .or_insert_with(|| (needed.install, BTreeSet::new()))
+                .or_insert_with(|| (needed, BTreeSet::new()))
                 .1
                 .extend([language]);
         }
     }
     skipped
         .into_iter()
-        .map(|(name, (install, languages))| {
+        .map(|(name, (needed, languages))| {
             let languages: Vec<&str> = languages.into_iter().collect();
             format!(
-                "{name} is not installed, so {} files were not linted; {install}",
-                languages.join(" and ")
+                "{name} is not installed, so {} files {}; {}",
+                languages.join(" and "),
+                needed.fallback.unwrap_or("were not linted"),
+                needed.install
             )
         })
         .collect()
@@ -778,7 +792,7 @@ pub(crate) fn lint(
     outcome.files_checked = files
         .iter()
         .filter_map(|file| linter(file))
-        .filter(|engine| requirement(*engine).is_none_or(|(needed, _)| (needed.available)()))
+        .filter(|engine| requirement(*engine).is_none_or(|(needed, _)| needed.is_met()))
         .count();
     outcome.duration = started.elapsed();
     outcome.failed = failures
@@ -804,10 +818,6 @@ const ECOSYSTEMS: &[Ecosystem] = &[
     Ecosystem {
         name: "dockerfile",
         tools: &[&docker::HADOLINT],
-    },
-    Ecosystem {
-        name: "go",
-        tools: &[&golang::GOFMT],
     },
     Ecosystem {
         name: "swift",
@@ -870,7 +880,10 @@ fn ecosystem(path: &Path) -> Option<&'static str> {
 }
 
 const TOOLCHAINS: &[(&str, &str)] = &[
-    ("go", "go vet and go mod tidy from your Go toolchain"),
+    (
+        "go",
+        "gofmt built into rasp, go vet and go mod tidy from your Go toolchain",
+    ),
     ("swift", "swift-format from your Swift toolchain"),
     ("kotlin", "your Java to run ktlint"),
     ("dart", "dart format and dart analyze from your Dart SDK"),

@@ -15,6 +15,7 @@ exclude = [".github/", "site/", "bench/", "assets/", "npm/", "packaging/", "scri
 
 [workspace]
 members = [
+  "crates/rasp-go",
   "crates/rasp-grep",
   "crates/rasp-markup-fmt",
   "crates/rasp-oxc-config",
@@ -58,6 +59,7 @@ globset = "0.4"
 quick-xml = "0.42"
 dialoguer = { version = "0.12", default-features = false }
 grep-searcher = "0.1.18"
+rasp-go = { version = "=0.1.5", path = "crates/rasp-go" }
 rasp-grep = { version = "=0.1.5", path = "crates/rasp-grep" }
 rasp-write = { version = "=0.1.5", path = "crates/rasp-write" }
 ignore = "0.4"
