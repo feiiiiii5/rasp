@@ -164,6 +164,8 @@ pub fn content_prints_as_written(multiline: bool, f: &YamlFormatter<'_, '_>) -> 
     f.options().prose_wrap == ProseWrap::Preserve && !multiline
 }
 
+const YAML_SPACE: [char; 3] = [' ', '\t', '\r'];
+
 /// Prettier's `getFlowScalarLineContents`:
 /// position-dependent trimming, then paragraph merging (unless `preserve`),
 /// then `never` collapses each paragraph onto one line.
@@ -181,11 +183,11 @@ fn flow_scalar_line_contents<'s>(
             if count == 1 {
                 *l
             } else if i != 0 && i != count - 1 {
-                l.trim()
+                l.trim_matches(YAML_SPACE)
             } else if i == 0 {
-                l.trim_end()
+                l.trim_end_matches(YAML_SPACE)
             } else {
-                l.trim_start()
+                l.trim_start_matches(YAML_SPACE)
             }
         })
         .collect();
