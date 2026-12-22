@@ -824,12 +824,7 @@ fn flatten_condition<'b, 'a>(cond: &'b ComponentValue<'a>, out: &mut Vec<CondPar
             flatten_condition(&binary.left, out);
             let class = match binary.op.kind {
                 SassBinaryOperatorKind::And | SassBinaryOperatorKind::Or => OpClass::Logical,
-                SassBinaryOperatorKind::EqualsEquals
-                | SassBinaryOperatorKind::ExclamationEquals
-                | SassBinaryOperatorKind::GreaterThan
-                | SassBinaryOperatorKind::GreaterThanOrEqual
-                | SassBinaryOperatorKind::LessThan
-                | SassBinaryOperatorKind::LessThanOrEqual => OpClass::Comparison,
+                ref kind if value::is_comparison(kind) => OpClass::Comparison,
                 SassBinaryOperatorKind::Division => OpClass::Division,
                 _ => OpClass::Other,
             };
@@ -888,6 +883,23 @@ fn write_condition_chain<'a>(
                 ) =>
             {
                 glued[i + 1] = false;
+            }
+            CondPart::Op(span, _) if source.text_for(&to_span(span)) == "+" => {
+                if let (CondPart::Value(left), CondPart::Value(right)) =
+                    (&parts[i - 1], &parts[i + 1])
+                    && value::is_plus_spaced(left, right)
+                {
+                    glued[i] = false;
+                    glued[i + 1] = false;
+                }
+            }
+            CondPart::Op(_, OpClass::Comparison) => {
+                if let (CondPart::Value(left), CondPart::Value(right)) =
+                    (&parts[i - 1], &parts[i + 1])
+                {
+                    glued[i] &= !value::ends_word(left);
+                    glued[i + 1] &= !value::is_string(right);
+                }
             }
             _ => {}
         }
