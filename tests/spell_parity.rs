@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -278,6 +278,118 @@ fn rasp_spell_checks_files_whose_names_are_not_utf8() {
             .iter()
             .all(|(_, line, word)| *line == 1 && *word == the)
     );
+}
+
+fn title(word: &str) -> String {
+    let mut chars = word.chars();
+    chars
+        .next()
+        .map_or_default(|first| first.to_uppercase().chain(chars).collect::<String>())
+}
+
+fn every_known_word() -> Vec<String> {
+    let mut words = BTreeSet::new();
+    for (typo, corrections) in typos_dict::WORD.map.entries() {
+        _ = words.insert(typo.into_inner());
+        words.extend(corrections.iter().copied());
+    }
+    words
+        .into_iter()
+        .enumerate()
+        .map(|(number, word)| match number % 4 {
+            0 => title(word),
+            1 => word.to_uppercase(),
+            2 => word.replace('k', "\u{212a}"),
+            _ => word.to_owned(),
+        } + "\n")
+        .collect()
+}
+
+fn rasp_corrections(dir: &Path) -> BTreeMap<(String, u64), String> {
+    let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(["spell", "--format", "json"])
+        .current_dir(dir)
+        .env_remove("GITHUB_ACTIONS")
+        .output()
+        .unwrap();
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    report["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|diagnostic| {
+            let path = diagnostic["path"].as_str().unwrap().to_owned();
+            let message = diagnostic["message"].as_str().unwrap().to_owned();
+            ((path, diagnostic["line"].as_u64().unwrap()), message)
+        })
+        .collect()
+}
+
+fn typos_corrections(binary: &Path, dir: &Path) -> BTreeMap<(String, u64), String> {
+    let output = Command::new(binary)
+        .args(["--format", "json"])
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    String::from_utf8(output.stdout)
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str::<serde_json::Value>(line).unwrap())
+        .filter(|message| message["type"] == "typo")
+        .map(|message| {
+            let path = message["path"].as_str().unwrap().replace('\\', "/");
+            let path = path.strip_prefix("./").unwrap_or(&path).to_owned();
+            let corrections: Vec<String> = message["corrections"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|word| format!("`{}`", word.as_str().unwrap()))
+                .collect();
+            (
+                (path, message["line_num"].as_u64().unwrap()),
+                format!(
+                    "`{}` should be {}",
+                    message["typo"].as_str().unwrap(),
+                    corrections.join(", ")
+                ),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn every_word_of_the_dictionary_gets_the_corrections_typos_gives() {
+    let Some(binary) = official() else {
+        return;
+    };
+    let words = every_known_word();
+    let locales = ["en-us", "en-gb", "en-ca", "en-au"];
+    let mut config = "[default.extend-words]\ncolor = \"hue\"\n".to_owned();
+    let mut files = vec![("words.txt".to_owned(), words.concat())];
+    for (number, locale) in locales.into_iter().enumerate() {
+        config.extend([format!(
+            "\n[type.{locale}]\nextend-glob = [\"*.{locale}\"]\nlocale = \"{locale}\"\n\n[type.{locale}.extend-words]\ncenter = \"middle\"\n"
+        )]);
+        let share = words.iter().skip(number).step_by(locales.len());
+        files.push((format!("notes/words.{locale}"), share.cloned().collect()));
+    }
+    files.push(("_typos.toml".to_owned(), config));
+    let files: Vec<_> = files
+        .iter()
+        .map(|(path, text)| (path.as_str(), text.clone()))
+        .collect();
+    let dir = project(&files);
+    let expected = typos_corrections(&binary, dir.path());
+    assert!(expected.len() > 180_000, "typos reads every word");
+    let found = rasp_corrections(dir.path());
+    let differing: Vec<_> = expected
+        .iter()
+        .map(|(place, message)| (place, message, found.get(place)))
+        .filter(|(_, message, found)| *found != Some(*message))
+        .take(5)
+        .collect();
+    assert_eq!(differing, Vec::new());
+    assert_eq!(found.len(), expected.len());
 }
 
 fn walked(config: &str) -> tempfile::TempDir {
