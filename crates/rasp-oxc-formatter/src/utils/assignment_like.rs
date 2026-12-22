@@ -429,7 +429,15 @@ impl<'a, 'b> AssignmentLike<'a, 'b> {
         }
 
         if self.should_break_left_hand_side(right_shape, left_may_break) {
-            return AssignmentLikeLayout::BreakLeftHandSide;
+            let has_comment_above_right = self
+                .right_start()
+                .is_some_and(|start| f.comments().has_leading_own_line_comment(start))
+                && !self.get_right_expression().is_some_and(|right| right.is_jsx());
+            return if has_comment_above_right {
+                AssignmentLikeLayout::BreakAfterOperator
+            } else {
+                AssignmentLikeLayout::BreakLeftHandSide
+            };
         }
 
         // Before the alias union's predicates: they read the comments still to print,
@@ -583,6 +591,18 @@ impl<'a, 'b> AssignmentLike<'a, 'b> {
                         .is_some_and(|ident| ident.name == "require"),
                     _ => false,
                 })
+            }
+            _ => false,
+        }
+    }
+
+    fn left_is_object_pattern(&self) -> bool {
+        match self {
+            Self::VariableDeclarator(declarator) => {
+                matches!(&declarator.id, BindingPattern::ObjectPattern(pattern) if !pattern.is_empty())
+            }
+            Self::AssignmentExpression(assignment) => {
+                matches!(&assignment.left, AssignmentTarget::ObjectAssignmentTarget(target) if !target.is_empty())
             }
             _ => false,
         }
@@ -1057,7 +1077,16 @@ impl<'a> Format<'a, JsFormatContext<'a>> for AssignmentLike<'a, '_> {
                 && !flushes_past_right)
                 || !right_leading_run.is_empty();
 
-            let left = format_once(move |f| f.write_elements(formatted_left.drain()));
+            let breaks_pattern = (!operator_line_run.is_empty()
+                || printed_line_comment_before_operator)
+                && (!flushes_past_right || layout == AssignmentLikeLayout::BreakAfterOperator)
+                && self.left_is_object_pattern();
+            let left = format_once(move |f| {
+                f.write_elements(formatted_left.drain());
+                if breaks_pattern {
+                    write!(f, expand_parent());
+                }
+            });
 
             let right = format_with(|f| self.write_right(f, layout));
 
