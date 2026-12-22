@@ -1,4 +1,5 @@
 use std::ffi::OsString;
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -30,7 +31,12 @@ pub(crate) struct Formattable {
 pub(crate) struct Blocks;
 
 impl Blocks {
-    pub(crate) const fn format(&self, _: &Path, _: &str) -> Option<String> {
+    pub(crate) fn format(
+        &self,
+        _: &Path,
+        _: &str,
+        _: impl FnOnce(&str) -> Vec<Range<usize>>,
+    ) -> Option<String> {
         None
     }
 

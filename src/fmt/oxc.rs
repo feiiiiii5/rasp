@@ -1,3 +1,4 @@
+use std::ops::Range;
 use std::sync::Arc;
 
 use anyhow::{Result, anyhow};
@@ -127,6 +128,12 @@ impl Settings {
             ..self.htmlish.clone()
         }
     }
+}
+
+pub(crate) fn html_block_lines(markdown: &str) -> Vec<Range<usize>> {
+    let allocator = Allocator::default();
+    oxc_formatter_markdown::parse_for_format(&allocator, markdown)
+        .map_or_default(|parsed| parsed.html_block_lines())
 }
 
 pub(crate) fn format(options: &Options, language: Language, text: &str) -> Result<String> {

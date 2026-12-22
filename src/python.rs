@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::ffi::OsString;
 use std::hash::{Hash, Hasher};
 use std::io::Write;
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -390,6 +391,53 @@ pub(crate) struct Formattable {
     pub(crate) too_deep: Vec<PathBuf>,
 }
 
+struct HiddenFences {
+    backtick: char,
+    tilde: char,
+}
+
+impl HiddenFences {
+    fn unused_in(text: &str) -> Option<Self> {
+        let mut unused = ('\u{E000}'..='\u{F8FF}').filter(|private| !text.contains(*private));
+        Some(Self {
+            backtick: unused.next()?,
+            tilde: unused.next()?,
+        })
+    }
+
+    fn hide(&self, text: &str, lines: &[Range<usize>]) -> String {
+        let mut hidden = String::with_capacity(text.len());
+        let mut line = 0;
+        let mut after_carriage_return = false;
+        for piece in text.split_inclusive(['\r', '\n']) {
+            if lines.iter().any(|range| range.contains(&line)) {
+                hidden.extend(piece.chars().map(|character| match character {
+                    '`' => self.backtick,
+                    '~' => self.tilde,
+                    other => other,
+                }));
+            } else {
+                hidden.push_str(piece);
+            }
+            if !(after_carriage_return && piece == "\n") {
+                line += 1;
+            }
+            after_carriage_return = piece.ends_with('\r');
+        }
+        hidden
+    }
+
+    fn restore(&self, text: &str) -> String {
+        text.chars()
+            .map(|character| match character {
+                hidden if hidden == self.backtick => '`',
+                hidden if hidden == self.tilde => '~',
+                other => other,
+            })
+            .collect()
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Blocks(HashMap<PathBuf, FormatterSettings>);
 
@@ -401,11 +449,24 @@ impl Blocks {
         self.0.get(&path.canonicalize().ok()?)
     }
 
-    pub(crate) fn format(&self, path: &Path, text: &str) -> Option<String> {
-        match format_code_blocks(text, Some(path), self.settings(path)?) {
+    pub(crate) fn format(
+        &self,
+        path: &Path,
+        text: &str,
+        html_block_lines: impl FnOnce(&str) -> Vec<Range<usize>>,
+    ) -> Option<String> {
+        let settings = self.settings(path)?;
+        let format = |text: &str| match format_code_blocks(text, Some(path), settings) {
             MarkdownResult::Formatted(formatted) => Some(formatted),
             MarkdownResult::Unchanged => None,
+        };
+        let formatted = format(text)?;
+        let html = html_block_lines(text);
+        if html.is_empty() {
+            return Some(formatted);
         }
+        let hidden = HiddenFences::unused_in(text)?;
+        format(&hidden.hide(text, &html)).map(|formatted| hidden.restore(&formatted))
     }
 
     pub(crate) fn key(&self, path: &Path) -> String {

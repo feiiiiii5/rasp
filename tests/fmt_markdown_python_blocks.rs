@@ -152,3 +152,52 @@ fn python_blocks_follow_the_ruff_settings_of_the_project() {
         "# Notes\n\n```python\nskip=1\n```\n"
     );
 }
+
+fn formatted_twice(text: &str) -> String {
+    let dir = repo(&[("guide.md", text)]);
+    let (code, out) = rasp(dir.path(), &["fmt"]);
+    assert_eq!(code, Some(0), "{out}");
+    let once = read(dir.path(), "guide.md");
+    let (code, out) = rasp(dir.path(), &["fmt"]);
+    assert_eq!(code, Some(0), "{out}");
+    assert_eq!(
+        read(dir.path(), "guide.md"),
+        once,
+        "second pass of {text:?}"
+    );
+    let (code, out) = rasp(dir.path(), &["fmt", "--check"]);
+    assert_eq!(code, Some(0), "{out}");
+    once
+}
+
+#[test]
+fn a_python_fence_in_an_html_block_stays_byte_for_byte() {
+    for text in [
+        "# Title\n\n<div markdown=\"1\">\n```python\nfrom a import b\nx = b('y')\n```\n</div>\n\nText.\n",
+        "# Title\n\n<div markdown=\"1\">\n~~~python\nfrom a import b\nx = b('y')\n~~~\n</div>\n\nText.\n",
+        "- item\n\n  <div>\n  ```python\n  from a import b\n  x = b('y')\n  ```\n  </div>\n\nText.\n",
+        "<pre>\n```python\nfrom a import b\n\nx = b('y')\n```\n</pre>\n\nText.\n",
+        "<div>\n```python\nx=1\n</div>\n\n```js\na;\n```\n",
+    ] {
+        assert_eq!(formatted_twice(text), text);
+    }
+}
+
+#[test]
+fn an_html_block_fence_with_carriage_returns_stays_byte_for_byte() {
+    let text = "<div>\r\n```python\r\nfrom a import b\r\nx = b('y')\r\n```\r\n</div>\r\n\r\n```python\r\ny = 1\r\n```\r\n";
+    let dir = repo(&[
+        (".prettierrc", "{\"endOfLine\":\"crlf\"}"),
+        ("guide.md", text),
+    ]);
+    let (code, out) = rasp(dir.path(), &["fmt", "guide.md"]);
+    assert_eq!(code, Some(0), "{out}");
+    assert_eq!(read(dir.path(), "guide.md"), text);
+}
+
+#[test]
+fn fences_outside_html_blocks_are_still_formatted_and_directives_still_apply() {
+    let text = "<div>\n```python\nx=1\n```\n</div>\n\n```python\nx=1\n```\n\n<div>\n\n```python\ny=2\n```\n\n</div>\n\n<!-- fmt: off -->\n\n```python\nz=3\n```\n\n<!-- fmt: on -->\n\n~~~python\nz=3\n~~~\n";
+    let expected = "<div>\n```python\nx=1\n```\n</div>\n\n```python\nx = 1\n```\n\n<div>\n\n```python\ny = 2\n```\n\n</div>\n\n<!-- fmt: off -->\n\n```python\nz=3\n```\n\n<!-- fmt: on -->\n\n```python\nz = 3\n```\n";
+    assert_eq!(formatted_twice(text), expected);
+}
