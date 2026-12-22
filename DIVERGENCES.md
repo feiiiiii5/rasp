@@ -484,6 +484,34 @@ a {
 
 rasp prints the source.
 
+## Markdown: a pipe in a link of a table cell stays escaped
+
+A `|` inside a table cell needs a backslash, also in the address or the title of a link. Prettier 3.10.3 drops that backslash, so the next reader of the file ends the cell in the middle of the link.
+
+With the source:
+
+```md
+| Type                            | Required |
+| ------------------------------- | -------- |
+| [a\|b](/types/a\|b.html "c\|d") | yes      |
+```
+
+Prettier prints the following, where the link is gone and the row has four cells:
+
+```text
+| Type                          | Required |
+| ----------------------------- | -------- |
+| [a\|b](/types/a|b.html "c|d") | yes      |
+```
+
+rasp prints:
+
+```md
+| Type                            | Required |
+| ------------------------------- | -------- |
+| [a\|b](/types/a\|b.html "c\|d") | yes      |
+```
+
 ## Markdown: a tag line directly below a list item or a quote continues its text
 
 Prettier 3.10.3 reads a line that holds only a tag as an HTML block when it follows the text of a list item or a quote. CommonMark does not let such a line end a paragraph, so with Hugo and markdown-it it is part of the text. GitHub ends the list or the quote there. rasp reads the line as text, so the lines after it stay in the item, and keeps a tag that starts left of the text of its item at the column of the outer list or quote it reaches, so that both show the page as before.
