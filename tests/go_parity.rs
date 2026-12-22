@@ -250,6 +250,21 @@ fn fmt_matches_gofmt_simplify_on_the_go_tree() {
 }
 
 #[test]
+fn fmt_names_a_file_it_leaves_alone_once() {
+    let source = "package p\n\ntype I interface {\n\tm() //go:build x\n\terror\n}\n";
+    let (_dir, root) = project(&[("a.go", source)]);
+    let output = rasp(&root, &["fmt", "a.go"], None);
+    let printed = String::from_utf8_lossy(&output.stdout).into_owned()
+        + &String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(2), "{printed}");
+    assert_eq!(printed.matches("a.go").count(), 1, "{printed}");
+    assert!(
+        printed.contains("a.go  formatting would change the meaning of the code"),
+        "{printed}"
+    );
+}
+
+#[test]
 fn fmt_reports_syntax_errors() {
     let source = "package main\nfunc {\n";
     let (_dir, root) = project(&[("broken.go", source)]);
