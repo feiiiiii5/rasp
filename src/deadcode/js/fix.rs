@@ -91,7 +91,7 @@ impl Plan {
                 let out = empty.replace_all(&out, "").into_owned();
                 let out = dangling.replace_all(&out, "$1$2}").into_owned();
                 if out != source {
-                    std::fs::write(path, out)
+                    crate::write::replace(path, out)
                         .with_context(|| format!("cannot write {}", path.display()))?;
                 }
             }
@@ -134,7 +134,7 @@ impl Plan {
                 let mut serializer = serde_json::Serializer::with_formatter(&mut buffer, formatter);
                 serde::Serialize::serialize(&value, &mut serializer)?;
                 buffer.push(b'\n');
-                std::fs::write(path, buffer)
+                crate::write::replace(path, buffer)
                     .with_context(|| format!("cannot write {}", path.display()))?;
             }
         }

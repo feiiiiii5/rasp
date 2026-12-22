@@ -322,7 +322,7 @@ fn run(dry_run: bool, remove_sources: bool) -> Result<ExitCode> {
     }
     for (path, text) in &files.changed {
         match text {
-            Some(text) => std::fs::write(path, text)
+            Some(text) => crate::write::replace(path, text)
                 .with_context(|| format!("cannot write {}", files.shown(path)))?,
             None => std::fs::remove_file(path)
                 .with_context(|| format!("cannot remove {}", files.shown(path)))?,

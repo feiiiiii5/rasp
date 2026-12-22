@@ -952,7 +952,7 @@ pub(crate) fn rewrite(plan: &Plan) -> Result<usize> {
             }
             source.replace_range(finding.start..finding.end, &finding.replacement);
         }
-        std::fs::write(path, source)?;
+        crate::write::replace(path, source)?;
         written += 1;
     }
     Ok(written)

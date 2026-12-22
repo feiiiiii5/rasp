@@ -692,7 +692,7 @@ pub(crate) fn lint(
             if let Some(updated) = engine::apply_fixes(&text, fixes)
                 && updated != text
             {
-                std::fs::write(&absolute, updated)?;
+                crate::write::replace(&absolute, updated)?;
                 outcome.files_fixed += 1;
                 outcome.fixes_applied += count;
             }

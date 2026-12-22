@@ -453,7 +453,7 @@ fn tool_fix(args: &Value) -> ToolResult {
             continue;
         };
         if !dry_run {
-            std::fs::write(&path, &after)
+            crate::write::replace(&path, &after)
                 .map_err(|e| ToolError(format!("cannot write {rel}: {e}")))?;
         }
         let diff = similar::TextDiff::from_lines(&before, &after)

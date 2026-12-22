@@ -1,0 +1,23 @@
+[package]
+name = "rasp-write"
+version.workspace = true
+edition = "2024"
+description = "Replaces a file's content so that a crash or a kill never loses it"
+repository = "https://github.com/pulkitxm/rasp"
+license = "MIT"
+rust-version = "1.98"
+keywords = ["atomic", "file", "write"]
+categories = ["filesystem"]
+
+[dependencies]
+tempfile = "3.20"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+xattr = "1.7"
+
+[target.'cfg(windows)'.dependencies]
+winapi-util = "0.1"
+winsafe = { version = "0.0.29", features = ["kernel"] }
+
+[lints.rust]
+unsafe_code = "forbid"

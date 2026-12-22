@@ -599,7 +599,7 @@ pub(crate) fn package(
         Template::Py => scaffold_py(&workspace.root, &dir, &full_name, &mut created)?,
     }
     if let Some(registration) = &registration {
-        std::fs::write(&registration.path, &registration.text)?;
+        crate::write::replace(&registration.path, &registration.text)?;
     }
     let mut out = std::io::stdout().lock();
     writeln!(out, "created {full_name} in {dir}")?;

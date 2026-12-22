@@ -718,7 +718,7 @@ fn check_file(
             && let Some(updated) = apply_fixes(&current, edits)
         {
             fixes = found.iter().filter(|(_, _, f)| f.fix.is_some()).count();
-            if std::fs::write(path, &updated).is_ok() {
+            if crate::write::replace(path, &updated).is_ok() {
                 current = updated;
                 found = analyze(rel, &current, lang, plan);
             }

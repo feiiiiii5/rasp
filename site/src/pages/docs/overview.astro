@@ -348,6 +348,13 @@ const faq = [
       as whitespace, line endings and invisible characters. Anything that needs
       judgment is reported and left to you.
     </dd>
+    <dt>Never leaves half a file</dt>
+    <dd>
+      rasp's own formatters and fixers write the new content beside the file and
+      then swap it in, so a crash, a full disk or Ctrl-C leaves either the old
+      content or the new. Permissions, symlinks and hard links stay as they
+      were.
+    </dd>
     <dt>Loud about mistakes</dt>
     <dd>
       An unknown key or a typo in <code>rasp.toml</code> stops every command

@@ -757,7 +757,7 @@ pub(crate) fn run_here(invocation: Invocation) -> Result<u8> {
             && let Some(sorted) = sort_notebook(&bytes)
             && sorted != bytes
         {
-            std::fs::write(&path, sorted)?;
+            crate::write::replace(&path, sorted)?;
         }
     }
     Ok(status)

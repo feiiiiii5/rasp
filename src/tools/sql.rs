@@ -74,7 +74,7 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
         let text = std::fs::read_to_string(file)?;
         let updated = fix_text(&linter, &config, file, &text)?;
         if updated != text {
-            std::fs::write(file, updated)?;
+            crate::write::replace(file, updated)?;
             fixed += 1;
         }
     }

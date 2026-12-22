@@ -325,7 +325,8 @@ impl Baseline {
         }
         let mut text = serde_json::to_string_pretty(self)?;
         text.push('\n');
-        std::fs::write(path, text).with_context(|| format!("cannot write {}", path.display()))
+        crate::write::replace(path, text)
+            .with_context(|| format!("cannot write {}", path.display()))
     }
 }
 

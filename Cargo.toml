@@ -31,6 +31,7 @@ members = [
   "crates/rasp-oxc-linter",
   "crates/rasp-oxc-macros",
   "crates/rasp-oxlint",
+  "crates/rasp-write",
 ]
 
 [workspace.package]
@@ -58,6 +59,7 @@ quick-xml = "0.42"
 dialoguer = { version = "0.12", default-features = false }
 grep-searcher = "0.1.18"
 rasp-grep = { version = "=0.1.5", path = "crates/rasp-grep" }
+rasp-write = { version = "=0.1.5", path = "crates/rasp-write" }
 ignore = "0.4"
 indicatif = "0.18"
 memchr = "2.8"

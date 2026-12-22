@@ -2,7 +2,6 @@ use std::{
     borrow::Cow,
     ffi::OsStr,
     fmt::Display,
-    fs,
     hash::{BuildHasherDefault, Hash, Hasher},
     mem::take,
     path::{Path, PathBuf},
@@ -441,7 +440,7 @@ impl RuntimeFileSystem for OsFileSystem {
     }
 
     fn write_file(&self, path: &Path, content: &str) -> Result<(), std::io::Error> {
-        fs::write(path, content)
+        rasp_write::replace(path, content)
     }
 }
 

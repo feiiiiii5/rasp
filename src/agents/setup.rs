@@ -446,7 +446,7 @@ fn write_file(path: &Path, text: &str) -> Result<()> {
         std::fs::create_dir_all(parent)
             .with_context(|| format!("cannot create {}", parent.display()))?;
     }
-    std::fs::write(path, text).with_context(|| format!("cannot write {}", path.display()))
+    crate::write::replace(path, text).with_context(|| format!("cannot write {}", path.display()))
 }
 
 fn write_object(root: &Path, file: &str, value: &Map<String, Value>) -> Result<()> {

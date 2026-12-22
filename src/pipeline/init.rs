@@ -71,7 +71,7 @@ pub(crate) fn run(
                     text.push('\n');
                 }
                 text.push_str(".rasp/cache/\n");
-                std::fs::write(&gitignore, text)?;
+                crate::write::replace(&gitignore, text)?;
                 writeln!(out, ".gitignore: added .rasp/cache/")?;
             }
         }

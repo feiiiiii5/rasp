@@ -1025,7 +1025,7 @@ fn finish(path: &Path, rel: &str, text: &str, formatted: &str, mode: &Mode) -> F
 fn changed(path: &Path, rel: &str, text: &str, formatted: &str, mode: &Mode) -> FileOutcome {
     let (added, removed) = line_changes(text, formatted);
     if mode.write
-        && let Err(error) = std::fs::write(path, formatted)
+        && let Err(error) = crate::write::replace(path, formatted)
     {
         return FileOutcome::Failed(Failed {
             path: rel.to_owned(),

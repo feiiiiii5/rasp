@@ -66,7 +66,8 @@ pub(crate) fn write(root: &Path, lock: &Lock) -> Result<()> {
         std::fs::create_dir_all(parent)
             .with_context(|| format!("cannot create {}", parent.display()))?;
     }
-    std::fs::write(&path, render(lock)?).with_context(|| format!("cannot write {}", path.display()))
+    crate::write::replace(&path, render(lock)?)
+        .with_context(|| format!("cannot write {}", path.display()))
 }
 
 #[cfg(test)]

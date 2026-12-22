@@ -60,6 +60,7 @@ mod spell;
 mod style;
 mod tools;
 mod workspaces;
+mod write;
 
 use std::io::Write;
 use std::process::ExitCode;

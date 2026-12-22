@@ -720,7 +720,7 @@ fn run_merge(args: &MergeArgs) -> Result<ExitCode> {
         crate::footer::say_beside_data("Merged the catalog");
     } else {
         crate::footer::say("Merged the catalog");
-        std::fs::write(&out_path, text)?;
+        crate::write::replace(&out_path, text)?;
         writeln!(
             out,
             "{} merged into {}",
