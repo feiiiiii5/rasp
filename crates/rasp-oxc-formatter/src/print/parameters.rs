@@ -163,7 +163,7 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, FormalParameter<'a>> {
         } else if decorators.is_empty() {
             write!(f, [group(&content)]);
         } else {
-            write!(f, [group(&decorators), group(&content)]);
+            write!(f, [group(&format_args!(decorators, group(&content)))]);
         }
     }
 }
