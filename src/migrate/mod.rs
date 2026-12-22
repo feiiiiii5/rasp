@@ -167,7 +167,8 @@ impl Files {
                 .unwrap_or(path)
                 .to_string_lossy()
                 .replace('\\', "/");
-            if let Ok(Some(formatted)) = crate::fmt::format_file(&resolver, path, &rel, text, None)
+            if let Ok(Some(formatted)) =
+                crate::fmt::format_file(&self.top, &resolver, path, &rel, text, None)
             {
                 *text = formatted;
             }

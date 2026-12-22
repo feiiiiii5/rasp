@@ -231,6 +231,11 @@ fn ruby_matches_rubocop() {
             &root,
             original,
         );
+        let want = if cfg!(windows) {
+            want.replace("\r\n", "\n")
+        } else {
+            want
+        };
         assert_eq!(
             std::fs::read_to_string(root.join(rel)).unwrap(),
             want,

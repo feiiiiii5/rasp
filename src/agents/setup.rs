@@ -360,7 +360,7 @@ fn format_settings(root: &Path, file: &str, text: &str) -> Option<String> {
     let resolver =
         crate::fmt::Resolver::new(root, &loaded.config.fmt, crate::fmt::Discovery::Auto, &[])
             .ok()?;
-    crate::fmt::format_file(&resolver, &root.join(file), file, text, None)
+    crate::fmt::format_file(root, &resolver, &root.join(file), file, text, None)
         .ok()
         .flatten()
 }

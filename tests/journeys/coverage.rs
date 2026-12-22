@@ -1394,7 +1394,8 @@ fn per_language_fmt_sections_and_pragmas_match_prettier_overrides() {
     );
 }
 
-const SCRIPT: &str = "foo() {\necho   \"a\"     # keep\n}\nif [ -n \"$x\" ]; then\n  echo hi\nfi\n";
+const SCRIPT: &str =
+    "foo() {\necho   \"a\"\n}\nif [ -n \"$x\" ]; then\n  echo hi\nfi\ny=1     # keep\n";
 
 const JAVA: &str = "package a;\n\n/**\n * Doc   with   spaces.\n *   indented\n */\nclass A {\n  String s = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\";\n}\n";
 
@@ -1407,20 +1408,20 @@ fn shell_and_java_formatter_settings_reach_shfmt_and_google_java_format() {
     }
     assert_eq!(
         repo.read("run.sh"),
-        "foo() {\n\techo \"a\" # keep\n}\nif [ -n \"$x\" ]; then\n\techo hi\nfi\n"
+        "foo() {\n\techo \"a\"\n}\nif [ -n \"$x\" ]; then\n\techo hi\nfi\ny=1 # keep\n"
     );
     for (key, want) in [
         (
             "keep_padding",
-            "foo() {\n\techo \"a\"    # keep\n}\nif [ -n \"$x\" ]; then\n\techo hi\nfi\n",
+            "foo() {\n\techo \"a\"\n}\nif [ -n \"$x\" ]; then\n\techo hi\nfi\ny=1     # keep\n",
         ),
         (
             "func_next_line",
-            "foo()\n{\n\techo \"a\" # keep\n}\nif [ -n \"$x\" ]; then\n\techo hi\nfi\n",
+            "foo()\n{\n\techo \"a\"\n}\nif [ -n \"$x\" ]; then\n\techo hi\nfi\ny=1 # keep\n",
         ),
         (
             "minify",
-            "foo(){\necho \"a\"\n}\nif [ -n \"$x\" ];then\necho hi\nfi\n",
+            "foo(){\necho \"a\"\n}\nif [ -n \"$x\" ];then\necho hi\nfi\ny=1\n",
         ),
     ] {
         repo.write("rasp.toml", &format!("[fmt.shell]\n{key} = true\n"));

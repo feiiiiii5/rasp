@@ -2397,7 +2397,7 @@ fn format_stdin(
     let formatted = if resolver.ignored(&absolute) {
         None
     } else {
-        match fmt::format_file(resolver, &absolute, &rel, &text, range) {
+        match fmt::format_file(root, resolver, &absolute, &rel, &text, range) {
             Ok(formatted) => formatted,
             Err(error) => {
                 if level >= LogLevel::Error {

@@ -86,7 +86,8 @@ impl Project {
 
     fn format(&self, resolver: &Resolver, rel: &str, text: &str) -> Option<String> {
         let path = self.root().join(rel);
-        format_file(resolver, &path, rel, text, None).unwrap_or_else(|e| panic!("{rel}: {e:#}"))
+        format_file(&self.root(), resolver, &path, rel, text, None)
+            .unwrap_or_else(|e| panic!("{rel}: {e:#}"))
     }
 }
 

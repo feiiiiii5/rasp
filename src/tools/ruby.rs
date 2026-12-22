@@ -73,7 +73,15 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     if output.status.code().is_none_or(|code| code > 1) {
         bail!("{}", super::reason(&output));
     }
-    Ok(String::from_utf8(output.stdout)?)
+    Ok(undo_text_mode(String::from_utf8(output.stdout)?))
+}
+
+fn undo_text_mode(piped: String) -> String {
+    if cfg!(windows) {
+        piped.replace("\r\n", "\n")
+    } else {
+        piped
+    }
 }
 
 #[derive(Deserialize)]

@@ -359,6 +359,14 @@ struct Entry {
     used: u64,
 }
 
+type Covers<'a, T> = &'a dyn Fn(&T, u128) -> bool;
+
+impl Entry {
+    fn value<T: DeserializeOwned>(&self) -> Option<T> {
+        serde_json::from_slice(&self.payload).ok()
+    }
+}
+
 #[derive(Debug, Default)]
 struct Shard {
     loaded: bool,
@@ -478,6 +486,63 @@ impl ResultCache {
         T: DeserializeOwned,
         V: Fn(&T) -> bool,
     {
+        match self.find(path, rel, valid, None) {
+            Lookup::Hit((value, _)) => Lookup::Hit(value),
+            Lookup::Miss(pending) => Lookup::Miss(pending),
+        }
+    }
+
+    pub(crate) fn lookup_covering<T: DeserializeOwned>(
+        &self,
+        path: &Path,
+        rel: &str,
+        covers: Covers<'_, T>,
+    ) -> Lookup<(T, u128)> {
+        self.find(path, rel, |_| true, Some(covers))
+    }
+
+    pub(crate) fn lookup_text<T: DeserializeOwned>(
+        &self,
+        rel: &str,
+        text: &str,
+        covers: Covers<'_, T>,
+    ) -> Lookup<(T, u128)> {
+        if !self.enabled() {
+            return Lookup::Miss(None);
+        }
+        let index = shard_of(rel);
+        let content = content(text.as_bytes());
+        let known = self
+            .shard(index)
+            .and_then(|shard| shard.entries.get(rel).cloned());
+        if let Some(entry) = &known
+            && entry.namespace == self.namespace
+            && let Some(value) = entry
+                .value()
+                .filter(|value| entry.content == content || covers(value, content))
+        {
+            return Lookup::Hit((value, content));
+        }
+        Lookup::Miss(Some(Pending {
+            index,
+            rel: rel.to_owned(),
+            stamp: Stamp::UNKNOWN,
+            content,
+            bytes: Vec::new(),
+        }))
+    }
+
+    fn find<T, V>(
+        &self,
+        path: &Path,
+        rel: &str,
+        valid: V,
+        covers: Option<Covers<'_, T>>,
+    ) -> Lookup<(T, u128)>
+    where
+        T: DeserializeOwned,
+        V: Fn(&T) -> bool,
+    {
         if !self.enabled() {
             return Lookup::Miss(None);
         }
@@ -493,9 +558,10 @@ impl ResultCache {
             && entry.namespace == self.namespace
             && stamp.known()
             && entry.stamp == stamp
-            && let Some(value) = self.hit(index, rel, entry, stamp).filter(&valid)
+            && let Some(value) = entry.value().filter(&valid)
         {
-            return Lookup::Hit(value);
+            self.touch(index, rel, entry.content, stamp);
+            return Lookup::Hit((value, entry.content));
         }
         let Ok(bytes) = std::fs::read(path) else {
             return Lookup::Miss(None);
@@ -503,10 +569,13 @@ impl ResultCache {
         let content = XxHash3_128::oneshot(&bytes);
         if let Some(entry) = &known
             && entry.namespace == self.namespace
-            && entry.content == content
-            && let Some(value) = self.hit(index, rel, entry, stamp).filter(&valid)
+            && (entry.content == content || covers.is_some())
+            && let Some(value) = entry.value().filter(&valid).filter(|value| {
+                entry.content == content || covers.is_some_and(|covers| covers(value, content))
+            })
         {
-            return Lookup::Hit(value);
+            self.touch(index, rel, content, stamp);
+            return Lookup::Hit((value, content));
         }
         Lookup::Miss(Some(Pending {
             index,
@@ -557,26 +626,21 @@ impl ResultCache {
         }
     }
 
-    fn hit<T: DeserializeOwned>(
-        &self,
-        index: usize,
-        rel: &str,
-        entry: &Entry,
-        stamp: Stamp,
-    ) -> Option<T> {
-        let value = serde_json::from_slice(&entry.payload).ok()?;
-        let mut shard = self.shard(index)?;
+    fn touch(&self, index: usize, rel: &str, content: u128, stamp: Stamp) {
+        let Some(mut shard) = self.shard(index) else {
+            return;
+        };
         let now = now_secs();
         if let Some(stored) = shard.entries.get_mut(rel)
             && (stored.stamp != stamp
+                || stored.content != content
                 || now.saturating_sub(stored.used) >= USE_GRANULARITY.as_secs())
         {
             stored.stamp = stamp;
+            stored.content = content;
             stored.used = now;
             shard.dirty = true;
         }
-        drop(shard);
-        Some(value)
     }
 
     pub(crate) fn save(&self) -> Result<()> {
