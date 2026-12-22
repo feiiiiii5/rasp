@@ -89,6 +89,29 @@ pub(crate) fn can_format() -> bool {
 }
 
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
+    if !text.starts_with("#!") {
+        return format_code(path, text);
+    }
+    let (shebang, rest) = text.split_once('\n').unwrap_or((text, ""));
+    let formatted = format_code(path, &format!("\n{rest}"))?;
+    let formatted = formatted.trim_start_matches('\n');
+    if formatted == rest.trim_start() && rest.contains("// swift-format-ignore-file") {
+        return Ok(text.to_owned());
+    }
+    let gap = if rest.trim_start_matches([' ', '\t', '\r']).starts_with('\n') {
+        "\n\n"
+    } else {
+        "\n"
+    };
+    let shebang = shebang.trim_end();
+    Ok(if formatted.is_empty() {
+        format!("{shebang}\n")
+    } else {
+        format!("{shebang}{gap}{formatted}")
+    })
+}
+
+fn format_code(path: &Path, text: &str) -> Result<String> {
     let Some(binary) = swift_format() else {
         bail!("swift-format is not installed; install a Swift toolchain or set RASP_SWIFT_FORMAT");
     };
