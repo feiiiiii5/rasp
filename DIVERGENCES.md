@@ -435,6 +435,40 @@ result.should
 - `Style/RedundantRegexpEscape` turns `/[^#\{b}]/` into `/[^#{b}]/`, where `#{` starts an interpolation. rasp keeps that backslash.
 - When the corrections of a run would turn a file with valid syntax into one with a syntax error, rasp applies only those that keep the syntax valid.
 
+## HTML: the ends of a conditional comment stay in one piece
+
+Outlook and old versions of Internet Explorer read the text between `<!--[if gte mso 9]>` and `<![endif]-->`. When no space stands next to these marks, Prettier 3.10.3 breaks the lines inside them, so `<!` and `[endif]-->` land on two lines and Outlook does not find the end. rasp breaks the line on the inner side of the mark. Browsers read the whole text as a comment, so nothing changes for them.
+
+With the source:
+
+```text
+<!--[if gte mso 9]><style>li { text-indent: -1em; }</style><![endif]-->
+```
+
+Prettier prints:
+
+```text
+<!--[if gte mso 9
+  ]><style>
+    li {
+      text-indent: -1em;
+    }
+  </style><!
+[endif]-->
+```
+
+rasp prints:
+
+```text
+<!--[if gte mso 9]>
+  <style>
+    li {
+      text-indent: -1em;
+    }
+  </style>
+<![endif]-->
+```
+
 ## HTML: Django and Jinja tags stay as written
 
 Prettier 3.10.3 reads `{% if %}`, `{{ value }}` and `{# note #}` in an HTML file as text, attributes or script code. It breaks tags over several lines, which Django does not accept, joins the spaces inside them, splits one tag into several attributes and changes the quotes around them. rasp writes every tag back exactly as it was and lays out the page around it.
