@@ -34,6 +34,7 @@ The tag starts the Release workflow (`.github/workflows/release.yml`).
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tag matches every version | Nothing; fails the release if `scripts/check-version.sh vX.Y.Z` fails                                                                                                                                                   |
 | build                     | Release binaries for macOS (arm64, x86_64), Linux musl (arm64, x86_64) and Windows (x86_64)                                                                                                                             |
+| gate                      | Nothing; checks the Linux build on the pinned repos in `eval/gate.toml` and stops the release on a new failure                                                                                                          |
 | Publish GitHub release    | The GitHub release with the five archives and `SHA256SUMS`                                                                                                                                                              |
 | Packages and manifests    | Signed `.deb`, `.rpm`, `.apk` and `.pkg.tar.zst` (with `.sig`) for both architectures, plus `rasp.rb`, `rasp.json`, `rasp-bin.PKGBUILD`, `rasp-chocolatey.zip` and `rasp-winget-manifests.zip`, attached to the release |
 | crates.io                 | Every crate under `crates/`, in dependency order, then `rasp-cli`; a version already on crates.io is skipped                                                                                                            |
@@ -45,6 +46,12 @@ The tag starts the Release workflow (`.github/workflows/release.yml`).
 | Snap (amd64, arm64)       | Uploads to the Snap Store's stable channel                                                                                                                                                                              |
 | AUR                       | Pushes `rasp-bin`                                                                                                                                                                                                       |
 | Launchpad PPA             | Uploads signed source packages to `ppa:pulkitxm/rasp`                                                                                                                                                                   |
+
+The gate runs every read-only command and `rasp fmt` twice on about 40 small public repositories, then compares the findings of `rasp check`, `rasp lint` and `rasp spell` with the last release. A panic, timeout, leftover process, tool failure, output that changes between runs, file that a second `rasp fmt` changes or finding the last release had fails it. If the change is intended or already has an issue, add a `[[known]]` entry with the issue or pull request number to `eval/gate.toml` on `main` (without `repo` it covers every repo), then move the tag to that commit: nothing is published before the gate passes. The Stability gate workflow (`.github/workflows/gate.yml`) runs the same check on `main` every week and can be started by hand, so run it before tagging:
+
+```sh
+gh workflow run gate.yml -R pulkitxm/rasp
+```
 
 The WinGet, Chocolatey, Snap, AUR and PPA jobs skip with a notice when their secret is not set. When the workflow is done, check that the release has all its assets and that `releases/latest` is the new tag.
 

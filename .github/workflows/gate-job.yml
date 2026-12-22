@@ -1,0 +1,73 @@
+name: Stability gate job
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Shard ${{ matrix.shard }} of 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      DART_VERSION: 3.14.4
+      RUBOCOP_VERSION: 1.93.0
+      BASELINE_URL: https://github.com/pulkitxm/rasp/releases/latest/download/rasp-x86_64-unknown-linux-musl.tar.xz
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rasp-x86_64-unknown-linux-musl
+          path: ${{ runner.temp }}/candidate
+      - name: Install the Dart and Ruby toolchains and the last release
+        run: |
+          cd "$RUNNER_TEMP"
+          tar -xf candidate/rasp-x86_64-unknown-linux-musl.tar.xz -C candidate
+          mkdir baseline
+          curl -fsSL --retry 4 --retry-all-errors --retry-delay 5 "$BASELINE_URL" | tar -xJ -C baseline
+          curl -fsSL --retry 4 --retry-all-errors --retry-delay 5 -o dart.zip "https://storage.googleapis.com/dart-archive/channels/stable/release/$DART_VERSION/sdk/dartsdk-linux-x64-release.zip"
+          unzip -q dart.zip
+          sudo gem install rubocop -v "$RUBOCOP_VERSION" --no-document
+          echo "RASP_DART=$RUNNER_TEMP/dart-sdk/bin/dart" >> "$GITHUB_ENV"
+          candidate/rasp --version
+          baseline/rasp --version
+      - name: Check the pinned repos
+        env:
+          RASP_BIN: ${{ runner.temp }}/candidate/rasp
+          SHARD: ${{ matrix.shard }}
+        run: python3 eval/gate.py run --baseline "$RUNNER_TEMP/baseline/rasp" --shard "$SHARD/4" --out "$RUNNER_TEMP/results"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gate-${{ matrix.shard }}
+          path: ${{ runner.temp }}/results
+          if-no-files-found: ignore
+          retention-days: 30
+
+  verdict:
+    name: Verdict
+    needs: check
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: gate-*
+          path: ${{ runner.temp }}/results
+          merge-multiple: true
+      - name: Fail on a failure that is not in the known list
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/results"
+          python3 eval/gate.py report --results "$RUNNER_TEMP/results" | tee -a "$GITHUB_STEP_SUMMARY"

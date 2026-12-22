@@ -334,7 +334,7 @@ def adopted():
             continue
         try:
             stat = (entry / "stat").read_text()
-            parent = stat.rsplit(")", 1)[1].split()[1]
+            state, parent = stat.rsplit(")", 1)[1].split()[:2]
             if parent != me:
                 continue
             command = (
@@ -346,9 +346,8 @@ def adopted():
             )
         except (OSError, IndexError):
             continue
-        found.append(
-            (int(entry.name), command[:200] or stat.split("(", 1)[1].split(")", 1)[0])
-        )
+        name = command[:200] or stat.split("(", 1)[1].split(")", 1)[0]
+        found.append((int(entry.name), None if state == "Z" else name))
     return found
 
 
@@ -528,7 +527,7 @@ def execute(args, cwd, env, track_orphans):
         if track_orphans:
             time.sleep(1)
             lingering = adopted()
-            orphans = [command for _, command in lingering]
+            orphans = [command for _, command in lingering if command]
             reap([pid for pid, _ in lingering])
         if watch.survivors:
             orphans = [*(orphans or []), *watch.survivors]
