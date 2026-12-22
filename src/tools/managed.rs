@@ -1,6 +1,6 @@
 use std::io::{ErrorKind, Read as _};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command};
+use std::process::Command;
 use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
@@ -9,6 +9,7 @@ use etcetera::BaseStrategy as _;
 use sha2::{Digest as _, Sha256};
 
 use crate::output::hex;
+use crate::process_tree::ProcessTree;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Archive {
@@ -259,8 +260,8 @@ fn extract(bytes: &[u8], asset: &Asset) -> Result<Vec<u8>> {
 
 const BUSY_RETRIES: u32 = 6;
 
-pub(crate) fn spawn(command: &mut Command) -> std::io::Result<Child> {
-    retry_while_busy(Duration::from_millis(10), || command.spawn())
+pub(crate) fn spawn(command: &mut Command) -> std::io::Result<ProcessTree> {
+    retry_while_busy(Duration::from_millis(10), || ProcessTree::spawn(command))
 }
 
 fn retry_while_busy<T>(

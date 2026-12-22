@@ -189,3 +189,40 @@ fn a_terminated_rasp_takes_its_formatter_and_its_children_down() {
         std::thread::sleep(Duration::from_millis(50));
     }
 }
+
+#[cfg(windows)]
+#[test]
+fn a_killed_rasp_takes_its_formatter_down() {
+    use std::process::Stdio;
+
+    let dir = project("");
+    let tools = tempfile::tempdir().unwrap_or_else(|error| panic!("{error}"));
+    let began = tools.path().join("began");
+    let ended = tools.path().join("ended");
+    let slow = fake(
+        tools.path(),
+        "slow",
+        &format!(
+            "echo began> \"{}\"\r\nping -n 5 127.0.0.1 >nul\r\necho ended> \"{}\"",
+            began.display(),
+            ended.display()
+        ),
+    );
+    let mut child = rasp(dir.path(), &slow)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let started = Instant::now();
+    while !began.exists() {
+        assert!(
+            started.elapsed() < Duration::from_secs(30),
+            "the fake formatter never started"
+        );
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    child.kill().unwrap_or_else(|error| panic!("{error}"));
+    drop(child.wait());
+    std::thread::sleep(Duration::from_secs(8));
+    assert!(!ended.exists(), "the formatter outlived rasp");
+}

@@ -176,6 +176,8 @@ nix = { version = "0.32", default-features = false, features = ["user", "hostnam
 signal-hook = "0.4"
 
 [target.'cfg(windows)'.dependencies]
+process-wrap = { version = "11.1", default-features = false, features = ["std", "job-object"] }
+win32job = "2.1"
 winapi-util = "0.1"
 
 [build-dependencies]

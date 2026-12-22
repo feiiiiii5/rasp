@@ -7,6 +7,8 @@ use std::sync::{Mutex, OnceLock, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
+use crate::process_tree::ProcessTree;
+
 const SPAWNED: &str = "RASP_SPAWNED_BY_RASP";
 
 pub(crate) fn rasp() -> std::io::Result<Command> {
@@ -136,13 +138,14 @@ pub(crate) fn run_unless(
     command: &mut Command,
     cancelled: &AtomicBool,
 ) -> std::io::Result<Option<Finished>> {
-    let mut child = command
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()?;
-    let stdout = drain(child.stdout.take());
-    let stderr = drain(child.stderr.take());
+    let mut child = ProcessTree::foreground(
+        command
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped()),
+    )?;
+    let stdout = drain(child.take_stdout());
+    let stderr = drain(child.take_stderr());
     let status = loop {
         if let Some(status) = child.try_wait()? {
             break Some(status);
@@ -162,7 +165,7 @@ pub(crate) fn run_unless(
     }))
 }
 
-fn end(child: &mut Child) -> std::io::Result<()> {
+fn end(child: &mut ProcessTree) -> std::io::Result<()> {
     #[cfg(unix)]
     if let Ok(pid) = i32::try_from(child.id()) {
         _ = nix::sys::signal::kill(
@@ -177,8 +180,7 @@ fn end(child: &mut Child) -> std::io::Result<()> {
             thread::sleep(Duration::from_millis(5));
         }
     }
-    kill_tree(child);
-    _ = child.wait()?;
+    child.kill();
     Ok(())
 }
 
@@ -240,11 +242,7 @@ pub(crate) fn output(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt as _;
-        _ = command.process_group(0);
-        watch_signals();
-    }
+    watch_signals();
     let tool = std::path::Path::new(command.get_program())
         .file_stem()
         .map_or_else(String::new, |stem| stem.to_string_lossy().into_owned());
@@ -280,16 +278,15 @@ fn attempt(
     {
         running.pid = Some(child.id());
     }
-    let writer = stdin.zip(child.stdin.take()).map(|(text, mut pipe)| {
+    let writer = stdin.zip(child.take_stdin()).map(|(text, mut pipe)| {
         let text = text.to_owned();
         thread::spawn(move || pipe.write_all(text.as_bytes()))
     });
-    let stdout = drain(child.stdout.take());
-    let stderr = drain(child.stderr.take());
+    let stdout = drain(child.take_stdout());
+    let stderr = drain(child.take_stderr());
     let waited = supervise(&mut child, limits, slot, tool);
     if !matches!(waited, Ok(Ok(_))) {
-        kill_tree(&mut child);
-        drop(child.wait());
+        child.kill();
     }
     release(slot);
     if let Some(writer) = writer {
@@ -316,7 +313,7 @@ fn pause(running: Duration) -> Duration {
 }
 
 fn supervise(
-    child: &mut Child,
+    child: &mut ProcessTree,
     limits: Limits,
     slot: u64,
     tool: &str,
@@ -577,30 +574,6 @@ fn release(slot: u64) {
     );
 }
 
-fn kill_tree(child: &mut Child) {
-    #[cfg(unix)]
-    kill_group(child.id());
-    #[cfg(windows)]
-    drop(
-        Command::new("taskkill")
-            .args(["/T", "/F", "/PID", &child.id().to_string()])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status(),
-    );
-    drop(child.kill());
-}
-
-#[cfg(unix)]
-fn kill_group(id: u32) {
-    if let Ok(pid) = i32::try_from(id) {
-        _ = nix::sys::signal::killpg(
-            nix::unistd::Pid::from_raw(pid),
-            nix::sys::signal::Signal::SIGKILL,
-        );
-    }
-}
-
 #[cfg(not(unix))]
 pub(crate) const fn watch_signals() {}
 
@@ -621,7 +594,7 @@ pub(crate) fn watch_signals() {
                             running
                                 .values()
                                 .filter_map(|running| running.pid)
-                                .for_each(kill_group);
+                                .for_each(crate::process_tree::kill_group);
                         }
                         let _written = rasp_write::wait_and_block();
                         drop(signal_hook::low_level::emulate_default_handler(signal));

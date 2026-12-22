@@ -277,7 +277,7 @@ run = "echo from-two; touch two.start; i=0; while [ ! -f one.start ] && [ $i -lt
     let out = commit(dir.path(), "feat: b");
     assert!(!out.status.success(), "blocked");
     assert!(
-        cfg!(windows) || started.elapsed().as_secs() < 4,
+        started.elapsed().as_secs() < 4,
         "fail fast killed the slow job"
     );
     assert!(
@@ -286,6 +286,62 @@ run = "echo from-two; touch two.start; i=0; while [ ! -f one.start ] && [ $i -lt
         text(&out.stderr)
     );
     assert!(!dir.path().join("slow.log").exists(), "slow job killed");
+}
+
+#[cfg(windows)]
+#[test]
+fn a_killed_rasp_takes_its_commands_down() {
+    for parallel in [true, false] {
+        let dir = repo(&format!(
+            "[hooks.pre-commit]\nparallel = {parallel}\ncommands = [{{ name = \"slow\", run = \"touch began.log; sleep 4; touch slow.log\" }}]\n",
+        ));
+        write(dir.path(), "a.txt", "a\n");
+        drop(git(dir.path(), &["add", "a.txt"]));
+        let mut child = Command::new(bin())
+            .args(["hooks", "run", "pre-commit"])
+            .current_dir(dir.path())
+            .env_remove("RASP_SKIP_HOOKS")
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .unwrap();
+        let started = std::time::Instant::now();
+        while !dir.path().join("began.log").exists() {
+            assert!(
+                started.elapsed().as_secs() < 30,
+                "the command never started"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        child.kill().unwrap();
+        drop(child.wait());
+        std::thread::sleep(std::time::Duration::from_secs(6));
+        assert!(
+            !dir.path().join("slow.log").exists(),
+            "the command outlived rasp, parallel = {parallel}"
+        );
+    }
+}
+
+#[test]
+fn a_background_process_outlives_the_command_that_started_it() {
+    for parallel in [true, false] {
+        let dir = repo(&format!(
+            "[hooks.pre-commit]\nparallel = {parallel}\ncommands = [{{ name = \"start\", run = \"(sleep 2; touch late.log) > /dev/null 2>&1 &\" }}]\n",
+        ));
+        write(dir.path(), "a.txt", "a\n");
+        drop(git(dir.path(), &["add", "a.txt"]));
+        let out = rasp(dir.path(), &["hooks", "run", "pre-commit"]);
+        assert!(out.status.success(), "{}", text(&out.stderr));
+        let ended = std::time::Instant::now();
+        while !dir.path().join("late.log").exists() {
+            assert!(
+                ended.elapsed().as_secs() < 15,
+                "the background process was stopped, parallel = {parallel}"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+    }
 }
 
 #[test]

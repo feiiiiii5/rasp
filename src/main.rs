@@ -43,6 +43,7 @@ mod oxlint;
 #[path = "oxlint_lean.rs"]
 mod oxlint;
 mod pipeline;
+mod process_tree;
 mod progress;
 #[cfg(feature = "python")]
 mod python;
