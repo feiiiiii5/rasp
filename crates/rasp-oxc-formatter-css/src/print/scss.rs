@@ -458,16 +458,33 @@ pub(super) fn write_sass_list<'a>(
     if list.comma_spans.is_some() {
         let keep_trailing_comma = is_single_item_list(list);
         let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
+            let source = f.context().source_text();
+            let own_line: Vec<Span> = f
+                .context()
+                .comments()
+                .iter_before(list.span.end)
+                .filter(|c| c.inline && value::comment_is_own_line(**c, source))
+                .map(|c| c.span)
+                .collect();
             let mut filler = f.fill();
             for (i, el) in list.elements.iter().enumerate() {
                 let is_last = i + 1 == list.elements.len();
                 let content = format_with(move |f: &mut CssFormatter<'_, 'a>| {
-                    value::write_component_value(el, ctx, f);
+                    value::write_list_element(el, ctx, f);
                     if !is_last || keep_trailing_comma {
                         value::write_group_comma(list_comma_start(list, i), f);
                     }
                 });
-                filler.entry(&soft_line_break_or_space(), &content);
+                let prev_end =
+                    i.checked_sub(1).and_then(|p| list.elements.get(p)).map(|prev| prev.span().end);
+                let starts_line = prev_end.is_some_and(|prev_end| {
+                    own_line.iter().any(|c| c.start >= prev_end && c.end <= el.span().start)
+                });
+                if starts_line {
+                    filler.entry(&hard_line_break(), &content);
+                } else {
+                    filler.entry(&soft_line_break_or_space(), &content);
+                }
             }
             filler.finish();
         });
