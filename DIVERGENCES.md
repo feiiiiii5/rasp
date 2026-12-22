@@ -1080,6 +1080,18 @@ text
 more
 ```
 
+## Markdown: a list item that holds only dashes stays a list item
+
+Prettier 3.10.3 writes every list with `-` as its marker. An item whose text is `--` then becomes `- --`, which is a horizontal rule, and the list is cut in two:
+
+```text
+* one
+* --
+* two
+```
+
+rasp uses `*` for such a list, so nothing changes in the example. A list with an item `**` gets `-`.
+
 ## Markdown: a nested list keeps the blank line above it
 
 A numbered list that starts with another number than 1 needs a blank line above it, or it is text. Inside a list item, Prettier 3.10.3 removes the blank line between a template tag, a formula or a link definition and the list below it.
