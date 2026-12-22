@@ -170,8 +170,6 @@ impl<'a, 'b> FormatJsArrowFunctionExpression<'a, 'b> {
                         }),
                     };
                     // A cast-wrapped body has no kind (see `is_cast_target`)
-                    // Prettier also keeps a parens-adding conditional on the same line (its hug layout);
-                    // we don't, see DIVERGENCES.md#arrow-exact-fill-signature
                     body_kind_hugs && !is_cast_target(expression.span(), f)
                 });
 
@@ -192,8 +190,6 @@ impl<'a, 'b> FormatJsArrowFunctionExpression<'a, 'b> {
                         write!(f, [space(), format_body]);
                     }
                 } else {
-                    let should_add_parens = body.as_expression().is_some_and(should_add_parens);
-
                     let is_last_call_arg = matches!(
                         self.options.call_argument_layout,
                         Some(GroupedCallArgumentLayout::GroupedLastArgument)
@@ -204,18 +200,27 @@ impl<'a, 'b> FormatJsArrowFunctionExpression<'a, 'b> {
                         || (f.context().reads_as_jsx_container(self.arrow.parent()).is_some()
                             && !f.context().comments().has_comment_in_range(arrow.span.end, self.arrow.parent().span().end));
 
-                    write!(
-                        f,
-                        group(&format_args!(
-                            soft_line_indent_or_space(&format_args!(
-                                should_add_parens.then_some(if_group_fits_on_line(&token("("))),
-                                format_body,
-                                should_add_parens.then_some(if_group_fits_on_line(&token(")")))
-                            )),
-                            is_last_call_arg.then_some(&FormatTrailingCommas::All),
-                            should_add_soft_line.then_some(soft_line_break())
-                        ))
-                    );
+                    let format_end = format_with(|f| {
+                        write!(
+                            f,
+                            [
+                                is_last_call_arg.then_some(&FormatTrailingCommas::All),
+                                should_add_soft_line.then_some(soft_line_break())
+                            ]
+                        );
+                    });
+
+                    if hugs_conditional_body(arrow, f) {
+                        write_hugged_conditional_body(&format_body, &format_end, f);
+                    } else {
+                        write!(
+                            f,
+                            group(&format_args!(
+                                soft_line_indent_or_space(&format_body),
+                                format_end
+                            ))
+                        );
+                    }
                 }
             }
         }
@@ -435,8 +440,6 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ArrowChain<'a, '_> {
         // soft line break before the body so that it prints on a separate line
         // in its entirety.
         // A cast-wrapped body has no kind (see `is_cast_target`).
-        // Prettier also keeps a parens-adding conditional on the same line (its hug layout) unless the chain breaks;
-        // we don't, see DIVERGENCES.md#arrow-exact-fill-signature.
         let body_on_separate_line = !tail.get_expression().is_none_or(|expression| {
             matches!(
                 expression,
@@ -456,6 +459,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ArrowChain<'a, '_> {
             !matches!(tail.get_expression(), Some(Expression::SequenceExpression(_)))
                 && has_own_line_comment_before_body(tail, f);
         let body_on_separate_line = body_on_separate_line || tail_body_has_leading_own_line_comment;
+        let hugs_conditional = !expand_signatures && hugs_conditional_body(tail, f);
 
         // Each non-tail arrow's "body" is the next arrow in the chain,
         // so this covers own-line comments before any chain link as well as before the tail body.
@@ -468,7 +472,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ArrowChain<'a, '_> {
         // If the arrow chain will break onto multiple lines, either because
         // it's a callee or because the body is printed on its own line, then
         // the signatures should be expanded first.
-        let break_signatures = (is_callee && body_on_separate_line)
+        let break_signatures = (is_callee && body_on_separate_line && !hugs_conditional)
             || matches!(
                 self.options.assignment_layout,
                 Some(AssignmentLikeLayout::ChainTailArrowFunction)
@@ -591,15 +595,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ArrowChain<'a, '_> {
                     write!(f, [token("("), format_tail_body, token(")")]);
                 }
             } else {
-                let should_add_parens = tail_body.as_expression().is_some_and(should_add_parens);
-                write!(
-                    f,
-                    [
-                        should_add_parens.then_some(if_group_fits_on_line(&token("("))),
-                        format_tail_body,
-                        should_add_parens.then_some(if_group_fits_on_line(&token(")")))
-                    ]
-                );
+                write!(f, [format_tail_body]);
             }
         });
 
@@ -608,7 +604,10 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ArrowChain<'a, '_> {
             let should_add_soft_line =
                 f.context().reads_as_jsx_container(self.head.parent()).is_some();
 
-            if body_on_separate_line {
+            if hugs_conditional {
+                let format_end = should_add_soft_line.then_some(soft_line_break());
+                write_hugged_conditional_body(&format_tail_body_inner, &format_end, f);
+            } else if body_on_separate_line {
                 write!(
                     f,
                     [
@@ -693,6 +692,33 @@ fn should_add_parens(expression: AstNode<'_, '_, Expression<'_>>) -> bool {
     // unless the body starts with an object, which always brings one (its own or an ancestor's).
     matches!(&*expression, Expression::ConditionalExpression(_))
         && !matches!(ExpressionLeftSide::leftmost(&expression), Expression::ObjectExpression(_))
+}
+
+fn hugs_conditional_body<'a>(
+    arrow: &AstNode<'_, 'a, ArrowFunctionExpression<'a>>,
+    f: &JsFormatter<'_, 'a>,
+) -> bool {
+    arrow.body().as_expression().is_some_and(should_add_parens)
+        && !has_own_line_comment_before_body(arrow, f)
+}
+
+fn write_hugged_conditional_body<'a>(
+    body: &impl Format<'a, JsFormatContext<'a>>,
+    end: &impl Format<'a, JsFormatContext<'a>>,
+    f: &mut JsFormatter<'_, 'a>,
+) {
+    write!(
+        f,
+        [
+            space(),
+            group(&format_args!(
+                if_group_fits_on_line(&token("(")),
+                indent(&format_args!(soft_line_break(), body)),
+                if_group_fits_on_line(&token(")")),
+                end
+            ))
+        ]
+    );
 }
 
 fn has_rest_object_or_array_parameter(params: &FormalParameters) -> bool {
