@@ -231,7 +231,17 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
                 .replace("<stdin>", &path.display().to_string())
         );
     }
-    Ok(String::from_utf8(output.stdout)?)
+    let formatted = String::from_utf8(output.stdout)?;
+    if drops_a_comment(text, &formatted) {
+        bail!("rustfmt drops a comment from this file, so it was left as it was");
+    }
+    Ok(formatted)
+}
+
+fn drops_a_comment(before: &str, after: &str) -> bool {
+    let comments = |text: &str| text.matches("//").count() + text.matches("/*").count();
+    let letters = |text: &str| text.chars().filter(|c| c.is_alphanumeric()).count();
+    comments(after) < comments(before) && letters(after) < letters(before)
 }
 
 fn workspaces(files: &[PathBuf]) -> BTreeSet<PathBuf> {
