@@ -167,8 +167,19 @@ fn vet(go: &Path, root: &Path, module: &Path, online: bool) -> Result<Vec<Found>
     let stdout = String::from_utf8_lossy(&output.stdout);
     let (json, other) = vet_json(&stdout, &stderr);
     if !output.status.success() && json.is_empty() {
-        let message = other
-            .first()
+        let error = other.iter().find(|line| {
+            !matches!(
+                line.as_str(),
+                r#"go: warning: "./..." matched no packages"# | "no packages to vet"
+            )
+        });
+        // An empty module is a successful no-op for lint, not an engine failure.
+        // Do not swallow another diagnostic printed alongside the warning.
+        if output.status.code() == Some(1) && !other.is_empty() && error.is_none() {
+            return Ok(Vec::new());
+        }
+        let message = error
+            .or_else(|| other.first())
             .map_or_else(|| super::reason(&output), Clone::clone);
         bail!(
             "go vet failed in {}: {message}{}",

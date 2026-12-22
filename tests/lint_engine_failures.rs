@@ -123,6 +123,46 @@ fn go_vet_findings_survive_download_lines_on_stderr() {
 }
 
 #[test]
+fn go_vet_findings_survive_a_module_without_packages() {
+    let (_dir, root) = project(&[
+        ("app/go.mod", "module example.com/app\n\ngo 1.22\n"),
+        ("app/main.go", "package main\n\nfunc main() {}\n"),
+        ("docs/go.mod", "module example.com/docs\n\ngo 1.22\n"),
+    ]);
+    let empty_module = r#"if [ "$1" = vet ] && [ "${PWD##*/}" = docs ]; then
+  echo 'go: warning: "./..." matched no packages' >&2
+  echo 'no packages to vet' >&2
+  exit 1
+fi
+"#;
+    let go = script(&root, "fake-go", &format!("{empty_module}{VET}"));
+    let (code, stdout, stderr) = lint(&root, &["."], &[("RASP_GO", &go)]);
+    assert_eq!(code, Some(1), "{stdout}{stderr}");
+    assert!(stdout.contains("govet/printf"), "{stdout}{stderr}");
+    assert!(!stderr.contains("go vet could not run"), "{stderr}");
+}
+
+#[test]
+fn a_no_packages_warning_does_not_hide_a_go_vet_error() {
+    let (_dir, root, _) = go_project();
+    let go = script(
+        &root,
+        "broken-go",
+        r#"echo 'go: warning: "./..." matched no packages' >&2
+echo 'go: build failed for a different module' >&2
+exit 1
+"#,
+    );
+    let (code, stdout, stderr) = lint(&root, &["."], &[("RASP_GO", &go)]);
+    assert_eq!(code, Some(0), "{stdout}{stderr}");
+    assert!(stderr.contains("go vet could not run"), "{stderr}");
+    assert!(
+        stderr.contains("build failed for a different module"),
+        "{stderr}"
+    );
+}
+
+#[test]
 fn go_runs_offline_unless_online_is_passed() {
     let (_dir, root, go) = go_project();
     let seen = root.join("go-env.txt");
