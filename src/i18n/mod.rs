@@ -786,6 +786,7 @@ fn run_translate(args: &TranslateArgs) -> Result<ExitCode> {
             keys.is_match(format!("/{}", i.key)) || keys.is_match(format!("/{}", i.id))
         });
     }
+    translate::separate_shared_ids(&mut items);
     if items.is_empty() {
         writeln!(out, "{} nothing to translate", style.green("✓"))?;
         return Ok(ExitCode::SUCCESS);
