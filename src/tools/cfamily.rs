@@ -150,6 +150,23 @@ fn has_config(folder: &Path) -> bool {
         .any(|dir| dir.join(".clang-tidy").is_file() || dir.join("_clang-tidy").is_file())
 }
 
+fn config_without_removed_key(folder: &Path) -> Option<String> {
+    let config = folder
+        .ancestors()
+        .map(|dir| dir.join(".clang-tidy"))
+        .find(|config| config.is_file())?;
+    let text = std::fs::read_to_string(config).ok()?;
+    let kept: String = text
+        .split_inclusive('\n')
+        .filter(|line| !line.starts_with("AnalyzeTemporaryDtors:"))
+        .collect();
+    let inherits = kept
+        .lines()
+        .filter_map(|line| line.strip_prefix("InheritParentConfig:"))
+        .any(|value| value.trim_start().starts_with("true"));
+    (kept.len() < text.len() && !kept.trim().is_empty() && !inherits).then_some(kept)
+}
+
 pub(crate) fn tidy_args(root: &Path, options: &CppLint) -> Result<(Vec<String>, bool)> {
     let mut args = vec!["--quiet".to_owned(), "--allow-no-checks".to_owned()];
     if let Some(checks) = &options.checks {
@@ -425,6 +442,9 @@ struct Run {
 
 fn tidy(root: &Path, rel: &str, base: &[String], tail: &[String], extra: &[String]) -> Result<Run> {
     let mut args = base.to_vec();
+    if let Some(config) = root.join(rel).parent().and_then(config_without_removed_key) {
+        args.push(format!("--config={config}"));
+    }
     let has_checks = args.iter().any(|arg| arg.starts_with("--checks="))
         || root.join(rel).parent().is_some_and(has_config);
     if !has_checks {

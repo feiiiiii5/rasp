@@ -203,6 +203,41 @@ fn lint_matches_clang_tidy_without_a_compile_database() {
 }
 
 #[test]
+fn a_config_with_the_removed_temporary_dtors_key_still_applies() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(
+        root.join(".clang-tidy"),
+        "---\nChecks: '-*,bugprone-sizeof-expression'\nAnalyzeTemporaryDtors: false\nCheckOptions:\n  - key: bugprone-sizeof-expression.WarnOnSizeOfPointer\n    value: true\n...\n",
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("src/size.c"),
+        "int size(int *p) {\n  int unused = 1 / 2;\n  return sizeof(p);\n}\n",
+    )
+    .unwrap();
+    for cached in [true, true, false] {
+        let value = lint_json(&root, &tidy, cached);
+        assert_eq!(value["summary"]["complete"], true, "{value}");
+        let found: Vec<(u64, &str)> = value["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|d| (d["line"].as_u64().unwrap(), d["rule"].as_str().unwrap()))
+            .collect();
+        assert_eq!(
+            found,
+            [(3, "clang-tidy/bugprone-sizeof-expression")],
+            "{value}"
+        );
+    }
+}
+
+#[test]
 fn clang_tidy_file_replaces_the_default_checks() {
     let Some(tidy) = official() else {
         return;
