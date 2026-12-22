@@ -8,13 +8,18 @@ pub(crate) struct Canonical {
 
 impl Canonical {
     pub(crate) fn path(&mut self, path: &Path) -> std::io::Result<PathBuf> {
+        if std::fs::symlink_metadata(path)?.file_type().is_symlink() {
+            return path.canonicalize();
+        }
+        self.entry(path)
+    }
+
+    pub(crate) fn entry(&mut self, path: &Path) -> std::io::Result<PathBuf> {
         let (Some(parent), Some(name)) = (path.parent(), path.file_name()) else {
             return path.canonicalize();
         };
-        if parent.as_os_str().is_empty()
-            || std::fs::symlink_metadata(path)?.file_type().is_symlink()
-        {
-            return path.canonicalize();
+        if parent.as_os_str().is_empty() {
+            return Ok(Path::new(".").canonicalize()?.join(name));
         }
         if let Some(dir) = self.dirs.get(parent) {
             return Ok(dir.join(name));

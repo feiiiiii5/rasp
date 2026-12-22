@@ -279,7 +279,7 @@ impl Rebase {
         } = self;
         let resolved = files.entry(absolute).or_insert_with_key(|absolute| {
             canonical
-                .path(absolute)
+                .entry(absolute)
                 .unwrap_or_else(|_| absolute.clone())
         });
         resolved.strip_prefix(root).map_or_else(
@@ -613,7 +613,7 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn rebase_follows_symlinked_files_and_directories() {
+    fn rebase_follows_symlinked_directories_and_keeps_symlinked_files() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().canonicalize().unwrap();
         std::fs::create_dir_all(root.join("real")).unwrap();
@@ -621,7 +621,7 @@ mod tests {
         std::os::unix::fs::symlink(root.join("real/a.js"), root.join("link.js")).unwrap();
         std::os::unix::fs::symlink(root.join("real"), root.join("alias")).unwrap();
         let mut rebase = Rebase::new(&root);
-        assert_eq!(rebase.path("link.js", &root), "real/a.js");
+        assert_eq!(rebase.path("link.js", &root), "link.js");
         assert_eq!(rebase.path("alias/a.js", &root), "real/a.js");
     }
 }
