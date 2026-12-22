@@ -340,6 +340,9 @@ pub(crate) fn format_text(
     if options.require_pragma == Some(true) && !ignores_require_pragma(kind) && !has_pragma(text) {
         return Ok(text.to_owned());
     }
+    if is_qt_translation(path, text) {
+        return Ok(text.to_owned());
+    }
     if depth_syntax(kind, path)
         .is_some_and(|syntax| depth::nesting(text, syntax) > depth::MAX_NESTING)
     {
@@ -378,6 +381,13 @@ pub(crate) fn format_text(
             markup::format_svelte(text, options, &|ext, code| embedded(options, ext, code))
         }
     }
+}
+
+fn is_qt_translation(path: &Path, text: &str) -> bool {
+    path.extension().is_some_and(|ext| ext == "ts")
+        && ["<?xml", "<!DOCTYPE TS"]
+            .iter()
+            .any(|start| text.starts_with(start))
 }
 
 #[cfg(feature = "js")]

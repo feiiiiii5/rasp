@@ -583,6 +583,14 @@ impl Runtime {
             Err(e) => return Some(Err(Self::open_file_error(path, e))),
         };
 
+        if ext == "ts"
+            && [b"<?xml".as_slice(), b"<!DOCTYPE TS"]
+                .iter()
+                .any(|start| source.as_bytes().starts_with(start))
+        {
+            return None;
+        }
+
         // Offsets of sections and of diagnostics within a file are `u32`s,
         // so the file must be no longer than `u32::MAX` bytes
         if u32::try_from(source.len()).is_err() {
