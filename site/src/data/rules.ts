@@ -116,6 +116,7 @@ export const ruleDocs: Record<string, RuleDoc> = {
   "invisible-unicode": {
     flags: [
       "Bidirectional control characters (U+202A to U+202E and U+2066 to U+2069), zero-width characters (U+200B to U+200D, U+2060), the byte order mark when it is not the first character, and the soft hyphen (U+00AD). These can make code read differently from how it runs, the attack known as Trojan Source.",
+      "Characters that a text needs are left alone: joiners (U+200C and U+200D) next to a letter of a script that uses them, such as Arabic, Persian, Hindi or Bengali, a joiner between two emoji, and the zero-width space next to a letter of a script written without spaces, such as Thai or Khmer.",
     ],
     example: {
       path: "src/auth.ts",
@@ -125,7 +126,7 @@ export const ruleDocs: Record<string, RuleDoc> = {
       legend: "`<U+202E>` and `<U+200B>` stand for the invisible characters.",
     },
     fix: [
-      "`rasp --fix` deletes the characters. A byte order mark at the very start of a file is left alone.",
+      "`rasp --fix` deletes the characters. A byte order mark at the very start of a file is left alone, and so are the joiners and zero-width spaces named above.",
     ],
   },
   "debug-leftovers": {

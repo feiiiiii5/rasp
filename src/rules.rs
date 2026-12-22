@@ -456,24 +456,84 @@ const fn is_invisible(c: char) -> bool {
     matches!(c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{200B}'..='\u{200D}' | '\u{2060}' | '\u{FEFF}' | '\u{00AD}')
 }
 
+const fn is_joined_script(c: char) -> bool {
+    matches!(
+        c,
+        '\u{0600}'..='\u{109F}'
+            | '\u{1780}'..='\u{18AF}'
+            | '\u{1900}'..='\u{1C7F}'
+            | '\u{1CD0}'..='\u{1CFF}'
+            | '\u{A800}'..='\u{AAFF}'
+            | '\u{ABC0}'..='\u{ABFF}'
+            | '\u{FB50}'..='\u{FDFF}'
+            | '\u{FE70}'..='\u{FEFC}'
+            | '\u{10A00}'..='\u{11FFF}'
+            | '\u{1E900}'..='\u{1E95F}'
+    )
+}
+
+const fn is_unspaced_script(c: char) -> bool {
+    matches!(
+        c,
+        '\u{0E00}'..='\u{0EFF}'
+            | '\u{1000}'..='\u{109F}'
+            | '\u{1780}'..='\u{17FF}'
+            | '\u{1950}'..='\u{19DF}'
+            | '\u{1A20}'..='\u{1AAF}'
+            | '\u{A9E0}'..='\u{A9FF}'
+            | '\u{AA60}'..='\u{AADF}'
+    )
+}
+
+const fn is_pictograph(c: char) -> bool {
+    matches!(
+        c,
+        '\u{00A9}' | '\u{00AE}' | '\u{3030}' | '\u{303D}' | '\u{3297}' | '\u{3299}'
+            | '\u{2190}'..='\u{2BFF}'
+            | '\u{1F000}'..='\u{1FAFF}'
+    )
+}
+
+const fn ends_pictograph(c: char) -> bool {
+    is_pictograph(c) || matches!(c, '\u{FE0F}' | '\u{E0020}'..='\u{E007F}')
+}
+
+fn shapes_text(c: char, before: Option<char>, after: Option<char>) -> bool {
+    let beside =
+        |in_script: fn(char) -> bool| before.is_some_and(in_script) || after.is_some_and(in_script);
+    match c {
+        '\u{200B}' => beside(is_unspaced_script),
+        '\u{200C}' => beside(is_joined_script),
+        '\u{200D}' => {
+            beside(is_joined_script)
+                || (before.is_some_and(ends_pictograph) && after.is_some_and(is_pictograph))
+        }
+        _ => false,
+    }
+}
+
 pub(crate) fn invisible_unicode(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     if ctx.text.is_ascii() {
         return;
     }
-    for (at, c) in ctx.text.char_indices() {
-        if at == 0 && c == '\u{FEFF}' {
+    let mut chars = ctx.text.char_indices().peekable();
+    let mut last = None;
+    while let Some((at, c)) = chars.next() {
+        let before = last.replace(c);
+        if !is_invisible(c) || (at == 0 && c == '\u{FEFF}') {
             continue;
         }
-        if is_invisible(c) {
-            out.push(
-                Finding::new(
-                    at,
-                    at + c.len_utf8(),
-                    format!("invisible character U+{:04X}", u32::from(c)),
-                )
-                .with_fix(""),
-            );
+        if shapes_text(c, before, chars.peek().map(|&(_, after)| after)) {
+            continue;
         }
+        out.push(
+            Finding::new(
+                at,
+                at + c.len_utf8(),
+                format!("invisible character U+{:04X}", u32::from(c)),
+            )
+            .with_fix(""),
+        );
     }
 }
 

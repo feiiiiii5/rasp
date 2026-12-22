@@ -238,6 +238,25 @@ fn check_fix_repairs_every_fixable_rule() {
 }
 
 #[test]
+fn check_fix_keeps_the_joiners_that_words_and_emoji_need() {
+    let source = "می\u{200C}خواهم وب\u{200C} و Hook\u{200C}ها\n\
+        অর\u{200D}্যাক ক্\u{200C}ষ स्\u{200D}टोर\n\
+        ภาษา\u{200B}ไทย ភាសា\u{200B}ខ្មែរ\n\
+        👩\u{200D}👩\u{200D}👧 🧑🏼\u{200D}🏭 🏳️\u{200D}🌈 🤷\u{200D}♂️ 🐈\u{200D}⬛\n";
+    let dir = project(&[
+        ("words.md", source),
+        (
+            "stray.md",
+            "is\u{200C}Admin is\u{200D}Admin 👩\u{200D} is\u{200B}Admin\n",
+        ),
+    ]);
+    let fixed = rasp(dir.path(), &["check", "--fix"]);
+    assert_eq!(fixed.code, Some(0), "{}", fixed.both());
+    assert_eq!(read(dir.path(), "words.md"), source);
+    assert_eq!(read(dir.path(), "stray.md"), "isAdmin isAdmin 👩 isAdmin\n");
+}
+
+#[test]
 fn staged_checks_only_what_is_staged() {
     let dir = committed_repo();
     std::fs::write(dir.path().join("staged.txt"), "b = 2   \n").unwrap();
