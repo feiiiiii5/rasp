@@ -414,7 +414,8 @@ fn is_pruned_dir(start: &Path, dir: &Path, vendored: bool) -> bool {
     dir.file_name().is_some_and(|name| {
         let name = name.to_string_lossy();
         (DEFAULT_EXCLUDES.contains(&name.as_ref())
-            && !(OUTPUT_DIRS.contains(&name.as_ref()) && in_source_tree(start, dir)))
+            && !(OUTPUT_DIRS.contains(&name.as_ref()) && in_source_tree(start, dir))
+            && !(matches!(name.as_ref(), "out" | "target") && holds_tracked_sources(dir)))
             || (!vendored && VENDORED.contains(&name.as_ref()))
     }) || dir.join("pyvenv.cfg").is_file()
 }
@@ -432,6 +433,44 @@ fn in_source_tree(start: &Path, dir: &Path) -> bool {
         .ok()
         .and_then(Path::parent)
         .is_some_and(|inside| inside.components().any(|part| part.as_os_str() == "src"))
+}
+
+fn holds_tracked_sources(dir: &Path) -> bool {
+    let Ok(dir) = std::path::absolute(dir) else {
+        return false;
+    };
+    if dir.with_file_name("package.json").is_file() {
+        return false;
+    }
+    dir.ancestors()
+        .skip(1)
+        .find(|ancestor| ancestor.join(".git").exists())
+        .and_then(|top| Some((std::fs::read(index_file(top)?).ok()?, relative(top, &dir))))
+        .is_some_and(|(index, rel)| tracks_folder(&index, &rel))
+}
+
+fn index_file(top: &Path) -> Option<PathBuf> {
+    let git = top.join(".git");
+    if git.is_dir() {
+        return Some(git.join("index"));
+    }
+    let link = std::fs::read_to_string(git).ok()?;
+    let target = link.strip_prefix("gitdir:")?.trim();
+    Some(top.join(target).join("index"))
+}
+
+fn tracks_folder(index: &[u8], rel: &str) -> bool {
+    memchr::memmem::find_iter(index, format!("{rel}/").as_bytes()).any(|at| {
+        let length = at
+            .checked_sub(2)
+            .and_then(|flags| index.get(flags..at)?.try_into().ok())
+            .map(|flags| usize::from(u16::from_be_bytes(flags) & 0x0fff));
+        let name = index
+            .get(at..)
+            .and_then(|rest| memchr::memchr(0, rest))
+            .map(|end| end.min(0x0fff));
+        length.is_some() && length == name
+    })
 }
 
 pub(crate) fn walk(starts: &[PathBuf], include_hidden: bool) -> Vec<WalkEntry> {

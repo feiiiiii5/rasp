@@ -173,3 +173,34 @@ fn a_project_inside_a_folder_named_src_still_skips_its_output() {
     );
     assert_only(&project, &[], &sources);
 }
+
+#[test]
+fn out_and_target_folders_tracked_by_git_are_checked() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let sources = ["target/arm/cpu.c", "video/out/gpu.c", "video/out/wl.c"];
+    let output = [
+        "audio/out/generated.c",
+        "docs/video/out/generated.c",
+        "extension/out/main.js",
+    ];
+    tree(
+        root,
+        &[&sources[..], &output, &["extension/package.json"]].concat(),
+    );
+    let git = |args: &[&str]| {
+        assert!(
+            Command::new("git")
+                .args(args)
+                .current_dir(root)
+                .status()
+                .unwrap()
+                .success()
+        );
+    };
+    std::fs::write(root.join(".gitignore"), "*.log\n").unwrap();
+    git(&["add", "target/arm/cpu.c", "video", "extension"]);
+    assert_only(root, &[], &sources);
+    git(&["rm", "-rq", "--cached", "target"]);
+    assert_only(root, &[], &sources[1..]);
+}
