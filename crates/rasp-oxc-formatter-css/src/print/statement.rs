@@ -389,7 +389,9 @@ pub(super) fn write_declaration_until<'a>(
     } else if tail_end.is_some() {
         value::write_colon(decl.colon_span.start, f);
         value::flush_trailing_value_comments(between_upper, f);
-        write!(f, space());
+        if value_start.is_some() {
+            write!(f, space());
+        }
     } else {
         if matches!(decl.value.first(), Some(ComponentValue::SassNestingDeclaration(_)))
             && trimmed_between.starts_with("/*")
@@ -404,20 +406,21 @@ pub(super) fn write_declaration_until<'a>(
     if decl.value.is_empty() {
         // An empty value prints as `prop:;`, except a custom property's whitespace-only value,
         // which is its value: `--x: ;` substitutes a space where `--x:;` substitutes nothing, so it is kept verbatim.
-        // Scan up to the `;` (or the `!important`) in the source.
+        // Scan up to the `;`, the `}`, the `)` or the `!important` in the source.
         if is_custom_property {
             let colon_end = decl.colon_span.end;
             let bytes = source.as_bytes();
             let mut i = colon_end as usize;
-            while i < bytes.len() && (bytes[i] == b' ' || bytes[i] == b'\t') {
+            while bytes.get(i).is_some_and(u8::is_ascii_whitespace) {
                 i += 1;
             }
             verbatim_empty_value = match &decl.important {
                 Some(important) => i == important.span.start as usize,
-                None => i < bytes.len() && bytes[i] == b';',
+                None => matches!(bytes.get(i), None | Some(b';' | b'}' | b')')),
             };
             if verbatim_empty_value && i > colon_end as usize {
-                write!(f, text(source.slice_range(colon_end, u32::try_from(i).unwrap())));
+                let gap = source.slice_range(colon_end, u32::try_from(i).unwrap());
+                write!(f, text(if gap.contains(['\n', '\r']) { " " } else { gap }));
             }
         }
     } else {
