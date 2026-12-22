@@ -10,8 +10,9 @@ use oxc_formatter_core::{
     spec::{is_suppression_marker, parse_front_matter},
     write,
 };
-use oxc_markdown_parser::ast::{
-    Block, FootnoteDefinition, Heading, HeadingKind, HtmlBlock, Liquid, MathBlock,
+use oxc_markdown_parser::{
+    Span,
+    ast::{Block, FootnoteDefinition, Heading, HeadingKind, HtmlBlock, Liquid, MathBlock},
 };
 
 use crate::{
@@ -20,8 +21,8 @@ use crate::{
 };
 
 use super::{
-    MarkdownFormatter, blockquote, code, format_with, inline, join_pieces, line_shape, link, list,
-    python_block, table, with_depth, write_indented_lines, write_verbatim,
+    MarkdownFormatter, blockquote, code, column_of, format_with, inline, join_pieces, line_shape,
+    link, list, python_block, table, with_depth, write_indented_lines, write_lines, write_verbatim,
 };
 
 /// What contains the blocks being written; the gap policy depends on it.
@@ -81,9 +82,70 @@ pub fn write_blocks<'a>(
             continue;
         }
 
+        if let Some(end) = write_definition_list(blocks, index, f) {
+            index = end + 1;
+            continue;
+        }
+
         write_block(block, blocks, index, parent, f);
         index += 1;
     }
+}
+
+pub fn write_definition_list(
+    siblings: &[Block<'_>],
+    index: usize,
+    f: &mut MarkdownFormatter<'_, '_>,
+) -> Option<usize> {
+    let end = definition_end(siblings, index, f)?;
+    let column = column_of(f.context().source_text().as_str(), siblings[index].span().start);
+    write_kept_blocks(&siblings[index..=end], column, f);
+    Some(end)
+}
+
+pub fn write_kept_blocks(blocks: &[Block<'_>], column: usize, f: &mut MarkdownFormatter<'_, '_>) {
+    let [first, ..] = blocks else { return };
+    let span = Span::new(first.span().start, blocks[blocks.len() - 1].span().end);
+    let lines = f.context().slice(span).trim_end_matches('\n').split('\n').enumerate();
+    write_lines(
+        lines.map(|(index, line)| {
+            let prefix = line.bytes().take(column).take_while(|byte| matches!(byte, b' ' | b'>'));
+            if index == 0 { line } else { &line[prefix.count()..] }
+        }),
+        exact_line_breaks(1),
+        f,
+    );
+}
+
+pub fn definition_end(
+    siblings: &[Block<'_>],
+    index: usize,
+    f: &MarkdownFormatter<'_, '_>,
+) -> Option<usize> {
+    let source = f.context().source_text().as_str();
+    let Block::Paragraph(paragraph) = &siblings[index] else { return None };
+    let mut start = paragraph.span.start as usize;
+    let marker = paragraph
+        .span
+        .slice(source)
+        .split_inclusive('\n')
+        .filter_map(|line| {
+            let text = line.trim_start_matches([' ', '\t', '>']);
+            let at = start + line.len() - text.len();
+            start += line.len();
+            text.strip_prefix(':')?.starts_with([' ', '\t']).then_some(at)
+        })
+        .last()?;
+    let column = source[..marker].len() - source[..marker].rfind('\n').map_or(0, |line| line + 1);
+    let inside = siblings[index + 1..]
+        .iter()
+        .take_while(|block| {
+            let text = &source[block.span().start as usize..];
+            let indent = text.len() - text.trim_start_matches(' ').len();
+            column_of(source, block.span().start) + indent > column
+        })
+        .count();
+    (inside > 0).then_some(index + inside)
 }
 
 fn write_gap(

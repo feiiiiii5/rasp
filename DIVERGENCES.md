@@ -497,6 +497,28 @@ Prettier prints the following, which includes neither file:
 
 rasp prints the source as it is.
 
+## Markdown: the blocks inside a definition stay there
+
+Hugo, Jekyll, PHP Markdown Extra and Pandoc read `: text` below a term as its definition, and indented blocks below it as a part of it. Prettier 3.10.3 does not know definitions. It moves those blocks to the first column, which takes them out of the definition. rasp prints a definition with indented blocks below it as written.
+
+With the source:
+
+```text
+term
+: def
+
+  second paragraph
+```
+
+Prettier prints the following, rasp keeps the source:
+
+```text
+term
+: def
+
+second paragraph
+```
+
 ## `.inc`, `.scd`, `.yy` and `.ice` files are left alone
 
 Prettier 3.10.3 picks a parser from the file extension and reads `.inc` as HTML, `.scd` as Markdown, and `.yy` and `.ice` as JSON. In most projects these extensions belong to other languages: `.inc` is a C, assembly, BitBake or PHP include, `.scd` a scdoc manual page, `.yy` a Bison grammar and `.ice` a Slice interface.

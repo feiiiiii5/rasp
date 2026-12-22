@@ -112,7 +112,11 @@ fn write_list_item<'a>(
     let alignment = indent_width.saturating_sub(list_prefix_len).min(3);
     let parent = block::Parent::ListItem { loose, after_checkbox: false };
 
+    let mut next = 0;
     for (i, child) in item.children.iter().enumerate() {
+        if i < next {
+            continue;
+        }
         if i > 0 {
             let blank = block::double_gap(&item.children, i, parent, f);
             // A type 7 HTML block right after a paragraph starts on a lazy line
@@ -128,13 +132,26 @@ fn write_list_item<'a>(
                 write_gap(blank, f);
             }
         }
+        let kept = block::definition_end(&item.children, i, f);
+        next = kept.unwrap_or(i) + 1;
         // The first block follows the checkbox on its line: its first line is not a line start
         let child_parent = if i == 0 && !checkbox.is_empty() {
             block::Parent::ListItem { loose, after_checkbox: true }
         } else {
             parent
         };
-        let body = format_with(|f| block::write_block(child, &item.children, i, child_parent, f));
+        let body = format_with(|f| match kept {
+            Some(end) => {
+                let source = f.context().source_text().as_str();
+                let column = if i == 0 && !checkbox.is_empty() {
+                    column_of(source, item.marker.end) + usize::from(item.padding)
+                } else {
+                    column_of(source, child.span().start)
+                };
+                block::write_kept_blocks(&item.children[i..=end], column, f);
+            }
+            None => block::write_block(child, &item.children, i, child_parent, f),
+        });
         if i > 0
             && let Some(code) = python_block::inner_code(&item.children, i, f)
         {
@@ -157,7 +174,8 @@ fn write_list_item<'a>(
         // other children get the tab-width alignment.
         // `checkbox` is `[x] ` / `[ ] ` / empty, `alignment` is at most 3.
         if i == 0 && !matches!(child, Block::List(_)) {
-            write!(f, space_align(checkbox.len(), &body));
+            let width = if kept.is_some() { 0 } else { checkbox.len() };
+            write!(f, space_align(width, &body));
         } else {
             f.context().child_offset().set(alignment);
             write!(f, [token(&"   "[..alignment]), space_align(alignment, &body)]);
