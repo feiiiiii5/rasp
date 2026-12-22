@@ -595,8 +595,21 @@ pub(crate) fn debug_leftovers(ctx: &FileCtx<'_>, options: &Options, out: &mut Ve
     }
 }
 
+fn has_extension(ctx: &FileCtx<'_>, extensions: &[&str]) -> bool {
+    std::path::Path::new(ctx.path)
+        .extension()
+        .is_some_and(|ext| {
+            extensions
+                .iter()
+                .any(|known| ext.eq_ignore_ascii_case(known))
+        })
+}
+
+const PATCHES: &[&str] = &["patch", "diff"];
+const TABLES: &[&str] = &["csv", "tsv", "tab"];
+
 pub(crate) fn trailing_whitespace(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
-    if ctx.lang == Lang::Markdown {
+    if ctx.lang == Lang::Markdown || has_extension(ctx, PATCHES) || has_extension(ctx, TABLES) {
         return;
     }
     let mut offset = 0;
@@ -626,6 +639,9 @@ pub(crate) fn final_newline(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
         out.push(Finding::new(text.len(), text.len(), "missing final newline").with_fix("\n"));
         return;
     }
+    if has_extension(ctx, PATCHES) {
+        return;
+    }
     let trimmed = text.trim_end_matches(['\n', '\r']);
     let newline = if text.ends_with("\r\n") { "\r\n" } else { "\n" };
     if text.len() - trimmed.len() > newline.len() && !trimmed.is_empty() {
@@ -641,6 +657,9 @@ pub(crate) fn final_newline(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
 }
 
 pub(crate) fn no_crlf(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
+    if has_extension(ctx, PATCHES) {
+        return;
+    }
     for at in memchr::memmem::find_iter(ctx.text.as_bytes(), b"\r\n") {
         out.push(Finding::new(at, at + 2, "CRLF line ending").with_fix("\n"));
     }

@@ -162,7 +162,7 @@ export const ruleDocs: Record<string, RuleDoc> = {
   },
   "trailing-whitespace": {
     flags: [
-      "Spaces and tabs at the end of a line. Markdown files are skipped, because two trailing spaces are a hard line break there.",
+      "Spaces and tabs at the end of a line. Markdown files are skipped, because two trailing spaces are a hard line break there. So are patches (`.patch`, `.diff`), where they belong to the changed lines, and tables (`.csv`, `.tsv`, `.tab`), where they belong to the last column.",
     ],
     example: {
       path: "src/cart.py",
@@ -185,12 +185,12 @@ export const ruleDocs: Record<string, RuleDoc> = {
       "`rasp --fix` adds the missing newline or removes the extra blank lines, keeping the file's line ending style.",
     ],
     notes: [
-      "A file with blank lines at the end is reported as `extra blank lines at end of file`.",
+      "A file with blank lines at the end is reported as `extra blank lines at end of file`. In a patch (`.patch`, `.diff`) such a line belongs to the change, so it is not reported.",
     ],
   },
   "no-crlf": {
     flags: [
-      "Windows CRLF line endings. Each one is reported. It is off in the recommended preset.",
+      "Windows CRLF line endings. Each one is reported, except in patches (`.patch`, `.diff`), where they belong to the changed lines. It is off in the recommended preset.",
     ],
     example: {
       path: "src/a.ts",
