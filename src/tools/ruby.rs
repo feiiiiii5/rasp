@@ -268,9 +268,6 @@ fn timed_out() -> anyhow::Error {
 }
 
 fn together(files: &[Source<'_>]) -> Vec<Answer> {
-    if files.len() < 2 {
-        return Vec::new();
-    }
     let answers = || {
         let dir = tempfile::tempdir().ok()?;
         ask(files, dir.path())?;

@@ -57,6 +57,13 @@ if seconds
   end
 end
 
+included = lambda do |name|
+  finder = RuboCop::TargetFinder.new(RuboCop::ConfigStore.new)
+  finder.find([name], :only_recognized_file_types).any?
+rescue StandardError, LoadError
+  true
+end
+
 request['files'].each do |path, text|
   turn.synchronize { started = now.call }
   $stdin = StringIO.new(text.b)
@@ -66,7 +73,7 @@ request['files'].each do |path, text|
   status = Dir.chdir(File.dirname(path)) do
     RuboCop::PathUtil.reset_pwd if RuboCop::PathUtil.respond_to?(:reset_pwd)
     RuboCop::ConfigFinder.project_root = nil
-    RuboCop::CLI.new.run(arguments)
+    included.call(name) ? RuboCop::CLI.new.run(arguments) : $stdout.write(text) && 0
   end
   $stdout.close
   text = File.binread(printed).force_encoding(Encoding::UTF_8) if status <= 1
