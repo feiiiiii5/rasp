@@ -83,6 +83,14 @@ pub(crate) fn is_python(path: &Path) -> bool {
         })
 }
 
+pub(crate) fn is_named(path: &Path, mode: Mode) -> bool {
+    path.extension().is_some_and(|ext| ext == "pyw")
+        || (matches!(mode, Mode::Check)
+            && path.file_name().is_some_and(|name| {
+                name == "pyproject.toml" || name == "ruff.toml" || name == ".ruff.toml"
+            }))
+}
+
 fn mapped_extensions(sub: &clap::ArgMatches) -> Vec<String> {
     sub.get_raw("extension")
         .into_iter()

@@ -169,3 +169,7 @@ pub(crate) fn ruff_code(code: &str) -> Option<RuffCode> {
         all: 1,
     })
 }
+
+pub(crate) const fn is_named(_: &Path, _: Mode) -> bool {
+    false
+}
