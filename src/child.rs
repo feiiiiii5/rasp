@@ -202,6 +202,18 @@ impl Limits {
         }
     }
 
+    pub(crate) fn per_batch(files: usize) -> Self {
+        let (alone, all) = (Self::per_file(1), Self::per_file(files));
+        let shared = alone
+            .time
+            .zip(all.time)
+            .map(|(alone, all)| all.min(alone + all / 64));
+        Self {
+            time: shared,
+            memory: all.memory,
+        }
+    }
+
     pub(crate) fn seconds(self) -> Option<u64> {
         self.time.map(|time| time.as_secs())
     }

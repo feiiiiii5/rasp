@@ -429,16 +429,7 @@ fn format_range(
     let paths: Vec<&Path> = files.iter().map(|(path, _)| *path).collect();
     let relative = mirror.relative.get(range.clone()).unwrap_or_default();
     let targets = mirror.targets.get(range).unwrap_or_default();
-    let chunk = match format_chunk(options, &mirror.cwd(), relative, &paths) {
-        Ok(chunk) => chunk,
-        Err(error) => {
-            let Some(stopped) = error.downcast_ref::<crate::child::Stopped>() else {
-                return Err(error);
-            };
-            return Ok(files.iter().map(|_| Err(stopped.clone().into())).collect());
-        }
-    };
-    let Some(mut errors) = chunk else {
+    let Some(mut errors) = format_chunk(options, &mirror.cwd(), relative, &paths)? else {
         return Ok(files
             .iter()
             .map(|(path, text)| format_styled(path, text, options))
@@ -469,7 +460,7 @@ fn format_chunk(
         &args,
         None,
         cwd,
-        crate::child::Limits::per_file(relative.len()),
+        crate::child::Limits::per_batch(relative.len()),
     )?;
     if output.status.success() {
         return Ok(Some(HashMap::new()));

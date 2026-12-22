@@ -105,7 +105,7 @@ fn a_batched_java_format_past_the_time_limit_skips_its_files() {
     for name in ["A", "B", "C"] {
         assert!(
             text.contains(&format!(
-                "skipped: {name}.java (slowjava timed out after 3s)"
+                "skipped: {name}.java (slowjava timed out after 1s)"
             )),
             "{text}"
         );

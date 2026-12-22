@@ -333,7 +333,7 @@ fn format_mirrored(files: &[(&Path, &str)], braces: WhenBraces) -> Result<Vec<Re
 fn format_chunk(cwd: &Path, chunk: &[String]) -> Result<Vec<Report>> {
     let mut args = vec!["--format".to_owned()];
     args.extend(chunk.iter().cloned());
-    lint_reports(args, cwd, crate::child::Limits::per_file(chunk.len()))
+    lint_reports(args, cwd, crate::child::Limits::per_batch(chunk.len()))
 }
 
 fn lint_reports(
