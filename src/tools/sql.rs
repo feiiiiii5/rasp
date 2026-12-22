@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Result, anyhow};
-use sqruff_lib::core::config::FluffConfig;
+use sqruff_lib::core::config::{FluffConfig, Value};
 use sqruff_lib::core::linter::core::Linter;
 
 use super::Found;
@@ -43,10 +43,28 @@ fn fix_text(linter: &Linter, config: &FluffConfig, path: &Path, text: &str) -> R
     Ok(file.fix_string())
 }
 
+fn only_moves_text(code: &str) -> bool {
+    code.starts_with("LT") || matches!(code, "CP01" | "CP04" | "JJ01")
+}
+
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
-    let root = std::env::current_dir()?;
-    let (linter, config) = linter(&root, true)?;
-    fix_text(&linter, &config, path, text)
+    quiet();
+    let mut config = config(&std::env::current_dir()?)?
+        .make_child_from_path(path)
+        .map_err(|error| anyhow!("{}", error.value))?;
+    let new = |config: &FluffConfig| {
+        Linter::new(config.clone(), None, None, true).map_err(|error| anyhow!(error))
+    };
+    let allowed = new(&config)?
+        .rules()
+        .map_err(|error| anyhow!("{}", error.value))?
+        .iter()
+        .map(|rule| rule.code())
+        .filter(|code| only_moves_text(code))
+        .map(|code| Value::String(code.into()))
+        .collect();
+    config.set_core_override("rule_allowlist", Value::Array(allowed));
+    fix_text(&new(&config)?, &config, path, text)
 }
 
 pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {

@@ -137,11 +137,12 @@ fn lint_matches_sqruff_with_config_and_rasp_rules() {
     assert_eq!(rasp_findings(&root), filtered);
 }
 
-fn check_fmt(config: Option<&str>) {
+fn check_fmt(config: &str) {
     let Some(sqruff) = official() else {
         return;
     };
-    let (_expected_dir, expected) = project(config);
+    let rules = "[sqruff]\nrules = CP01,CP04,JJ01,LT01,LT02,LT05,LT06,LT07,LT08,LT10,LT11,LT12\n";
+    let (_expected_dir, expected) = project(Some(&config.replacen("[sqruff]\n", rules, 1)));
     let output = Command::new(&sqruff)
         .args(["fix"])
         .args(FILES.iter().map(|(rel, _)| *rel))
@@ -152,7 +153,7 @@ fn check_fmt(config: Option<&str>) {
         output.status.code().is_some_and(|code| code <= 1),
         "sqruff fix ran"
     );
-    let (_dir, root) = project(config);
+    let (_dir, root) = project(Some(config));
     let output = rasp(&root, &["fmt", "."]);
     assert!(
         output.status.success(),
@@ -175,15 +176,15 @@ fn check_fmt(config: Option<&str>) {
 }
 
 #[test]
-fn fmt_matches_sqruff_fix() {
-    check_fmt(None);
+fn fmt_matches_the_layout_rules_of_sqruff_fix() {
+    check_fmt("[sqruff]\n");
 }
 
 #[test]
-fn fmt_matches_sqruff_fix_with_config() {
-    check_fmt(Some(
+fn fmt_matches_the_layout_rules_of_sqruff_fix_with_config() {
+    check_fmt(
         "[sqruff]\ndialect = postgres\n\n[sqruff:rules:capitalisation.keywords]\ncapitalisation_policy = lower\n",
-    ));
+    );
 }
 
 #[test]
@@ -206,5 +207,47 @@ fn lint_fix_matches_sqruff_fix() {
             std::fs::read_to_string(expected.join(rel)).unwrap(),
             "{rel} differs from sqruff fix"
         );
+    }
+}
+
+#[test]
+fn fmt_changes_no_names_and_no_operators() {
+    let (_dir, root) = project(None);
+    for (config, source, expected) in [
+        (
+            None,
+            "SELECT a   FROM t UNION SELECT B FROM u;\n",
+            "SELECT a FROM t\nUNION\nSELECT B FROM u;\n",
+        ),
+        (
+            None,
+            "SELECT Total,   NAME2, a b FROM orders o;\n",
+            "SELECT Total, NAME2, a b FROM orders o;\n",
+        ),
+        (
+            None,
+            "SELECT toDate(x),   COUNT(*) from t\n",
+            "SELECT toDate(x), COUNT(*) FROM t\n",
+        ),
+        (
+            Some("[sqruff]\nrules = AL05,LT01\n"),
+            "SELECT a   FROM t x;\n",
+            "SELECT a FROM t x;\n",
+        ),
+        (
+            Some("[sqruff]\nexclude_rules = LT01\n"),
+            "SELECT a   FROM t x;\n",
+            "SELECT a   FROM t x;\n",
+        ),
+    ] {
+        let path = root.join("queries/q.sql");
+        std::fs::write(&path, source).unwrap();
+        match config {
+            Some(config) => std::fs::write(root.join("queries/.sqruff"), config).unwrap(),
+            None => drop(std::fs::remove_file(root.join("queries/.sqruff"))),
+        }
+        let output = rasp(&root, &["fmt", "--no-cache", "queries/q.sql"]);
+        assert!(output.status.success(), "{source}");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), expected);
     }
 }

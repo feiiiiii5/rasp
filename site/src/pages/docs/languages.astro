@@ -270,7 +270,7 @@ const sections: Section[] = [
   {
     title: "SQL",
     blocks: [
-      "SQL runs on sqruff 0.44.0, compiled into rasp. `rasp fmt` rewrites `.sql` files the way `sqruff fix` does, `rasp lint` reports sqruff's rules as `sqruff/LT01`, `sqruff/CP01` and so on, and `rasp lint --fix` applies sqruff's fixes. Settings come from `.sqruff` or `.sqlfluff` files, plus `-- noqa` comments in the SQL:",
+      "SQL runs on sqruff 0.44.0, compiled into rasp. `rasp fmt` applies the fixes of its layout rules and of keyword case, `rasp lint` reports sqruff's rules as `sqruff/LT01`, `sqruff/CP01` and so on, and `rasp lint --fix` applies sqruff's fixes. Settings come from `.sqruff` or `.sqlfluff` files, plus `-- noqa` comments in the SQL:",
       {
         title: ".sqruff",
         lang: "ini",
