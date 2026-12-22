@@ -134,6 +134,47 @@ fn fmt_matches_cargo_fmt() {
     }
 }
 
+#[test]
+fn fmt_leaves_the_files_that_rustfmt_toml_ignores() {
+    if cargo().is_none() {
+        return;
+    }
+    let untidy = "pub fn  value( )->i32{ 1 }\n";
+    let (_dir, root) = project_with(
+        "fmt-ignore",
+        &[
+            (
+                "Cargo.toml",
+                "[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+            ),
+            (
+                "rustfmt.toml",
+                "ignore = [\"src/generated\", \"/bindings.rs\", \"*_pb.rs\"]\n",
+            ),
+            ("src/lib.rs", untidy),
+            ("src/bindings.rs", untidy),
+            ("src/generated/api.rs", untidy),
+            ("src/user_pb.rs", untidy),
+            ("bindings.rs", untidy),
+            ("nested/.rustfmt.toml", "max_width = 80\n"),
+            ("nested/user_pb.rs", untidy),
+        ],
+    );
+    let output = rasp(&root, &["fmt", "."]);
+    assert!(
+        output.status.success(),
+        "rasp fmt failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let changed = |rel: &str| std::fs::read_to_string(root.join(rel)).unwrap() != untidy;
+    for rel in ["src/lib.rs", "src/bindings.rs", "nested/user_pb.rs"] {
+        assert!(changed(rel), "{rel} is formatted");
+    }
+    for rel in ["src/generated/api.rs", "src/user_pb.rs", "bindings.rs"] {
+        assert!(!changed(rel), "{rel} is ignored by rustfmt.toml");
+    }
+}
+
 fn clippy_findings(cargo: &Path, root: &Path) -> BTreeSet<Key> {
     let output = official(
         cargo,

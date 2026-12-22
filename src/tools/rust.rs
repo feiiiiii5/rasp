@@ -4,6 +4,7 @@ use std::process::{Command, Output, Stdio};
 use std::sync::{LazyLock, Mutex, PoisonError};
 
 use anyhow::{Context as _, Result, bail};
+use ignore::gitignore::GitignoreBuilder;
 use serde::Deserialize;
 
 use super::Found;
@@ -185,6 +186,8 @@ fn edition(path: &Path) -> Option<String> {
     Some(root.get("package")?.get("edition")?.as_str()?.to_owned())
 }
 
+const CONFIGS: [&str; 2] = [".rustfmt.toml", "rustfmt.toml"];
+
 fn piped(mut command: Command, stdin: &str) -> Result<Output> {
     crate::child::output(&mut command, Some(stdin), crate::child::Limits::per_file(1))
 }
@@ -208,7 +211,40 @@ pub(crate) fn format_identity(key: &mut Key, files: &[PathBuf]) -> Option<()> {
     Some(())
 }
 
+fn ignored_by_config(path: &Path) -> bool {
+    let Ok(path) = std::path::absolute(path) else {
+        return false;
+    };
+    let Some(config) = path
+        .ancestors()
+        .skip(1)
+        .flat_map(|dir| CONFIGS.map(|name| dir.join(name)))
+        .find(|config| {
+            std::fs::metadata(config).is_ok_and(|meta| meta.is_file() && meta.len() > 0)
+        })
+    else {
+        return false;
+    };
+    let patterns = crate::engine::read_text(&config)
+        .ok()
+        .and_then(|text| toml::from_str::<toml::Table>(&text).ok())
+        .and_then(|mut table| table.remove("ignore"));
+    let (Some(toml::Value::Array(patterns)), Some(dir)) = (patterns, config.parent()) else {
+        return false;
+    };
+    let mut ignore = GitignoreBuilder::new(dir);
+    for pattern in patterns.iter().filter_map(toml::Value::as_str) {
+        drop(ignore.add_line(None, pattern));
+    }
+    ignore
+        .build()
+        .is_ok_and(|ignore| ignore.matched_path_or_any_parents(&path, false).is_ignore())
+}
+
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
+    if ignored_by_config(path) {
+        return Ok(text.to_owned());
+    }
     let dir = file_dir(path);
     let rustfmt = resolve(&dir).map_err(anyhow::Error::msg)?;
     let mut command = Command::new(&rustfmt);
