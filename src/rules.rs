@@ -1,3 +1,4 @@
+use std::cell::LazyCell;
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -326,29 +327,168 @@ pub(crate) fn no_comments(ctx: &FileCtx<'_>, options: &Options, out: &mut Vec<Fi
 
 const EM_DASH: &str = "\u{2014}";
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Place {
+    Comment,
+    Prose,
+    Code,
+    Value,
+}
+
+struct Places {
+    lexed: comments::Lexed,
+    yaml_blocks: Vec<std::ops::Range<usize>>,
+    outside: Place,
+}
+
+impl Places {
+    fn new(ctx: &FileCtx<'_>) -> Self {
+        let extension = std::path::Path::new(ctx.path).extension();
+        let outside = match ctx.lang {
+            Lang::Markdown => Place::Prose,
+            Lang::Text
+                if extension.is_some_and(|ext| {
+                    ["txt", "rst", "adoc"]
+                        .iter()
+                        .any(|prose| ext.eq_ignore_ascii_case(prose))
+                }) =>
+            {
+                Place::Prose
+            }
+            lang if lang.is_code() => Place::Code,
+            _ => Place::Value,
+        };
+        Self {
+            lexed: comments::lex(ctx.text, ctx.lang),
+            yaml_blocks: if ctx.lang == Lang::Yaml {
+                yaml_blocks(ctx.text)
+            } else {
+                Vec::new()
+            },
+            outside,
+        }
+    }
+
+    fn at(&self, at: usize) -> Place {
+        let after = self.yaml_blocks.partition_point(|block| block.start <= at);
+        let in_block = self
+            .yaml_blocks
+            .get(..after)
+            .and_then(<[_]>::last)
+            .is_some_and(|block| block.contains(&at));
+        if in_block || self.lexed.in_string(at) {
+            Place::Value
+        } else if self.lexed.comment_at(at).is_some() {
+            Place::Comment
+        } else {
+            self.outside
+        }
+    }
+}
+
+fn opens_yaml_block(line: &str) -> bool {
+    let code = line.split(" #").next().unwrap_or(line);
+    let last = code.split_whitespace().next_back().unwrap_or("");
+    !code.trim_start().starts_with('#')
+        && last.starts_with(['|', '>'])
+        && last
+            .chars()
+            .skip(1)
+            .all(|c| c.is_ascii_digit() || matches!(c, '+' | '-'))
+}
+
+fn yaml_blocks(text: &str) -> Vec<std::ops::Range<usize>> {
+    let mut blocks = Vec::new();
+    let mut open: Option<(usize, usize)> = None;
+    let mut offset = 0;
+    for line in text.split_inclusive('\n') {
+        let mut rest = line.trim_start_matches(' ');
+        let indent = line.len() - rest.len();
+        if let Some((start, parent)) = open
+            && !line.trim().is_empty()
+            && indent <= parent
+        {
+            blocks.push(start..offset);
+            open = None;
+        }
+        offset += line.len();
+        if open.is_none() && opens_yaml_block(line) {
+            let mut parent = indent;
+            while let Some(item) = rest.strip_prefix("- ").map(str::trim_start)
+                && !item.starts_with(['|', '>'])
+            {
+                parent += rest.len() - item.len();
+                rest = item;
+            }
+            open = Some((offset, parent));
+        }
+    }
+    blocks.extend(open.map(|(start, _)| start..text.len()));
+    blocks
+}
+
+static KEPT_IN_PROSE: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    Regex::new(
+        r"(?ms)^[ \t>]*```.*?(?:^[ \t>]*```|\z)|^[ \t>]*~~~.*?(?:^[ \t>]*~~~|\z)|(?-s:``.+?``|`[^`\n]+`|\]\([^)\n]*\)|\[\[[^\]\n]*\]\]|https?://\S+)",
+    )
+    .ok()
+});
+
+fn between_words(text: &str, from: usize, start: usize, end: usize) -> bool {
+    const QUOTES: [char; 5] = ['"', '\'', '`', '(', ')'];
+    let before = text.get(from..start).unwrap_or("");
+    let before = before.rsplit(['\n', '|']).next().unwrap_or("");
+    let after = text.get(end..).unwrap_or("");
+    let after = after.split(['\n', '|']).next().unwrap_or("");
+    let quoted = before.ends_with(QUOTES) && after.starts_with(QUOTES);
+    !quoted && before.contains(char::is_alphanumeric) && after.contains(char::is_alphanumeric)
+}
+
 pub(crate) fn no_em_dash(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     let bytes = ctx.text.as_bytes();
-    for at in memchr::memmem::find_iter(bytes, EM_DASH.as_bytes()) {
-        let mut start = at;
-        let mut end = at + EM_DASH.len();
-        while start > 0 && bytes.get(start - 1) == Some(&b' ') {
-            start -= 1;
-        }
-        while bytes.get(end) == Some(&b' ') {
-            end += 1;
-        }
-        let spaced = start < at || end > at + EM_DASH.len();
-        let replacement = ", ";
-        let fix_start = if spaced { start } else { at };
-        out.push(
-            Finding {
-                start: at,
-                end: at + EM_DASH.len(),
-                message: "em-dash found; use a comma, colon or separate sentence".to_owned(),
-                fix: None,
+    let mut found = memchr::memmem::find_iter(bytes, EM_DASH.as_bytes()).peekable();
+    if found.peek().is_none() {
+        return;
+    }
+    let places = Places::new(ctx);
+    let mut kept = KEPT_IN_PROSE
+        .iter()
+        .filter(|_| places.outside == Place::Prose)
+        .flat_map(|re| re.find_iter(ctx.text))
+        .peekable();
+    for at in found {
+        let end = at + EM_DASH.len();
+        while kept.next_if(|span| span.end() <= at).is_some() {}
+        let fixable = match places.at(at) {
+            Place::Comment => {
+                let from = places
+                    .lexed
+                    .comment_at(at)
+                    .map_or(0, |comment| comment.start);
+                between_words(ctx.text, from, at, end)
             }
-            .with_span_fix(fix_start, end, replacement),
+            Place::Prose => {
+                kept.peek().is_none_or(|span| at < span.start())
+                    && between_words(ctx.text, 0, at, end)
+            }
+            Place::Code | Place::Value => false,
+        };
+        let finding = Finding::new(
+            at,
+            end,
+            "em-dash found; use a comma, colon or separate sentence",
         );
+        if !fixable {
+            out.push(finding);
+            continue;
+        }
+        let spaces = |side: &[u8]| side.iter().take_while(|byte| **byte == b' ').count();
+        let before = bytes.get(..at).unwrap_or(&[]);
+        let start = before
+            .iter()
+            .rposition(|byte| *byte != b' ')
+            .map_or(0, |last| last + 1);
+        out.push(finding.with_span_fix(start, end + spaces(bytes.get(end..).unwrap_or(&[])), ", "));
     }
 }
 
@@ -516,6 +656,7 @@ pub(crate) fn invisible_unicode(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     if ctx.text.is_ascii() {
         return;
     }
+    let places = LazyCell::new(|| Places::new(ctx));
     let mut chars = ctx.text.char_indices().peekable();
     let mut last = None;
     while let Some((at, c)) = chars.next() {
@@ -526,14 +667,16 @@ pub(crate) fn invisible_unicode(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
         if shapes_text(c, before, chars.peek().map(|&(_, after)| after)) {
             continue;
         }
-        out.push(
-            Finding::new(
-                at,
-                at + c.len_utf8(),
-                format!("invisible character U+{:04X}", u32::from(c)),
-            )
-            .with_fix(""),
+        let finding = Finding::new(
+            at,
+            at + c.len_utf8(),
+            format!("invisible character U+{:04X}", u32::from(c)),
         );
+        out.push(if places.at(at) == Place::Value {
+            finding
+        } else {
+            finding.with_fix("")
+        });
     }
 }
 
@@ -541,13 +684,19 @@ pub(crate) fn no_smart_quotes(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     if ctx.text.is_ascii() || !ctx.lang.is_code() {
         return;
     }
+    let places = LazyCell::new(|| Places::new(ctx));
     for (at, c) in ctx.text.char_indices() {
         let replacement = match c {
             '\u{2018}' | '\u{2019}' => "'",
             '\u{201C}' | '\u{201D}' => "\"",
             _ => continue,
         };
-        out.push(Finding::new(at, at + c.len_utf8(), "curly quote in code").with_fix(replacement));
+        let finding = Finding::new(at, at + c.len_utf8(), "curly quote in code");
+        out.push(if places.at(at) == Place::Value {
+            finding
+        } else {
+            finding.with_fix(replacement)
+        });
     }
 }
 

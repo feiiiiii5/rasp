@@ -193,7 +193,7 @@ fn check_prints_github_annotations_on_request_and_inside_actions() {
 
 #[test]
 fn check_fix_repairs_every_fixable_rule() {
-    let source = "one \u{2014} two\nzero\u{200B}width\ncurly \u{201C}q\u{201D}\r\nno newline";
+    let source = "// one \u{2014} two\nzero\u{200B}width\ncurly \u{201C}q\u{201D}\r\nno newline";
     let dir = project(&[
         ("f.ts", source),
         (
@@ -231,7 +231,7 @@ fn check_fix_repairs_every_fixable_rule() {
     );
     assert_eq!(
         read(dir.path(), "f.ts"),
-        "one, two\nzerowidth\ncurly \"q\"\nno newline\n"
+        "// one, two\nzerowidth\ncurly \"q\"\nno newline\n"
     );
     let again = rasp(dir.path(), &["check", "f.ts"]);
     assert_eq!(again.code, Some(0), "{}", again.both());
