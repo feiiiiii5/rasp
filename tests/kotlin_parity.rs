@@ -211,6 +211,35 @@ fn fmt_and_fix_match_ktlint_format() {
 }
 
 #[test]
+fn a_ktlint_setting_formats_a_project_whose_build_names_ktfmt() {
+    let Some((java, _)) = official() else {
+        return;
+    };
+    let build = (
+        "build.gradle.kts",
+        "spotless {\n    kotlin {\n        ktfmt()\n    }\n}\n",
+    );
+    let config = (
+        ".editorconfig",
+        "root = true\n[*.{kt,kts}]\nktlint_code_style = ktlint_official\n",
+    );
+    for (extra, formats) in [(&[build][..], false), (&[build, config][..], true)] {
+        let (_dir, root) = project(extra);
+        let output = rasp(&root, &java, &["fmt", "."]);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(
+            stderr.contains("left the Kotlin files"),
+            !formats,
+            "{stderr}"
+        );
+        for (rel, original) in FILES.iter().filter(|(rel, _)| rel.starts_with("src")) {
+            let got = std::fs::read_to_string(root.join(rel)).unwrap();
+            assert_eq!(got != *original, formats, "{rel}\n{stderr}");
+        }
+    }
+}
+
+#[test]
 fn jvm_log_lines_on_stdout_leave_lint_and_fmt_intact() {
     let Some((java, jar)) = official() else {
         return;

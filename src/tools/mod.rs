@@ -10,6 +10,7 @@ mod lint_cache;
 pub(crate) mod managed;
 mod mirror;
 pub(crate) mod php;
+pub(crate) mod project_formatter;
 pub(crate) mod proto;
 pub(crate) mod relative;
 pub(crate) mod ruby;
@@ -238,6 +239,33 @@ pub(crate) fn format(
     not_emptied(text, output)
 }
 
+fn format_groups<K: Ord + Copy>(
+    files: &[(&Path, &str)],
+    group: impl Fn(&Path) -> Option<K>,
+    format: impl Fn(&[(&Path, &str)], K) -> Result<Vec<Result<String>>>,
+) -> Result<Vec<Result<String>>> {
+    let mut groups: BTreeMap<K, Vec<usize>> = BTreeMap::new();
+    let mut results: Vec<Result<String>> = Vec::with_capacity(files.len());
+    for (at, (path, text)) in files.iter().enumerate() {
+        if let Some(group) = group(path) {
+            groups.entry(group).or_default().push(at);
+        }
+        results.push(Ok((*text).to_owned()));
+    }
+    for (group, members) in groups {
+        let chosen: Vec<(&Path, &str)> = members
+            .iter()
+            .filter_map(|at| files.get(*at).copied())
+            .collect();
+        for (at, result) in members.into_iter().zip(format(&chosen, group)?) {
+            if let Some(slot) = results.get_mut(at) {
+                *slot = result;
+            }
+        }
+    }
+    Ok(results)
+}
+
 pub(crate) const BATCHED: [Formatter; 2] = [Formatter::Ktlint, Formatter::GoogleJavaFormat];
 
 pub(crate) fn format_all(
@@ -391,7 +419,10 @@ fn collect(
 }
 
 pub(crate) fn take_notes() -> impl Iterator<Item = String> {
-    rust::take_notes().into_iter().chain(swift::take_notes())
+    rust::take_notes()
+        .into_iter()
+        .chain(swift::take_notes())
+        .chain(project_formatter::take_notes())
 }
 
 fn reason(output: &Output) -> String {

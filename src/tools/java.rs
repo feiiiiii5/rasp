@@ -16,7 +16,18 @@ pub(crate) enum Runtime {
     Jvm,
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Deserialize, schemars::JsonSchema)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    Default,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Style {
     #[default]
@@ -32,7 +43,7 @@ pub(crate) enum Style {
 )]
 pub(crate) struct JavaFormat {
     runtime: Option<Runtime>,
-    style: Style,
+    style: Option<Style>,
     sort_imports: bool,
     remove_unused_imports: bool,
     reflow_long_strings: bool,
@@ -43,7 +54,7 @@ impl Default for JavaFormat {
     fn default() -> Self {
         Self {
             runtime: None,
-            style: Style::Google,
+            style: None,
             sort_imports: true,
             remove_unused_imports: true,
             reflow_long_strings: true,
@@ -282,7 +293,7 @@ pub(crate) fn is_java(name: &str) -> bool {
 
 fn format_flags(options: &JavaFormat) -> Vec<String> {
     let flags = [
-        (options.style == Style::Aosp, "--aosp"),
+        (options.style == Some(Style::Aosp), "--aosp"),
         (!options.sort_imports, "--skip-sorting-imports"),
         (
             !options.remove_unused_imports,
@@ -308,7 +319,15 @@ fn format_on_jvm_runtime(options: &JavaFormat) -> bool {
     )
 }
 
-pub(crate) fn format_identity(key: &mut Key, options: &JavaFormat) -> Option<()> {
+pub(crate) fn format_identity(
+    key: &mut Key,
+    files: &[PathBuf],
+    options: &JavaFormat,
+) -> Option<()> {
+    key.part(Some(super::project_formatter::identity(files, |path| {
+        let style = super::project_formatter::java_style(path, options.style);
+        format!("{style:?}")
+    })))?;
     if format_on_jvm_runtime(options) {
         key.tool(&GOOGLE_JAVA_FORMAT_JAR)?;
         key.binary(super::kotlin::java()?)?;
@@ -333,7 +352,22 @@ fn run_format(
     }
 }
 
+fn styled(path: &Path, options: &JavaFormat) -> Option<JavaFormat> {
+    let style = super::project_formatter::java_style(path, options.style)?;
+    Some(JavaFormat {
+        style: Some(style),
+        ..options.clone()
+    })
+}
+
 pub(crate) fn format(path: &Path, text: &str, options: &JavaFormat) -> Result<String> {
+    styled(path, options).map_or_else(
+        || Ok(text.to_owned()),
+        |options| format_styled(path, text, &options),
+    )
+}
+
+fn format_styled(path: &Path, text: &str, options: &JavaFormat) -> Result<String> {
     let dir = path
         .parent()
         .filter(|dir| !dir.as_os_str().is_empty())
@@ -362,6 +396,20 @@ pub(crate) fn format_all(
     files: &[(&Path, &str)],
     options: &JavaFormat,
 ) -> Result<Vec<Result<String>>> {
+    super::format_groups(
+        files,
+        |path| styled(path, options).and_then(|options| options.style),
+        |files, style| {
+            let options = JavaFormat {
+                style: Some(style),
+                ..options.clone()
+            };
+            format_all_styled(files, &options)
+        },
+    )
+}
+
+fn format_all_styled(files: &[(&Path, &str)], options: &JavaFormat) -> Result<Vec<Result<String>>> {
     let mirror = Mirror::new(files)?;
     let chunks = mirror
         .batches()
@@ -393,7 +441,7 @@ fn format_range(
     let Some(mut errors) = chunk else {
         return Ok(files
             .iter()
-            .map(|(path, text)| format(path, text, options))
+            .map(|(path, text)| format_styled(path, text, options))
             .collect());
     };
     Ok(targets

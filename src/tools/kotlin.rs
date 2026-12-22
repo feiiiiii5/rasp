@@ -136,6 +136,9 @@ fn failure(output: &Output) -> String {
 }
 
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
+    if !super::project_formatter::formats_kotlin(path) {
+        return Ok(text.to_owned());
+    }
     let dir = path.parent().unwrap_or_else(|| Path::new("."));
     let args = [
         "--stdin".to_owned(),
@@ -161,6 +164,14 @@ fn keeps_bars(before: &str, after: &str) -> bool {
 }
 
 pub(crate) fn format_all(files: &[(&Path, &str)]) -> Result<Vec<Result<String>>> {
+    super::format_groups(
+        files,
+        |path| super::project_formatter::formats_kotlin(path).then_some(()),
+        |files, ()| format_all_with_ktlint(files),
+    )
+}
+
+fn format_all_with_ktlint(files: &[(&Path, &str)]) -> Result<Vec<Result<String>>> {
     let mut results = format_mirrored(files, WhenBraces::Added)?;
     let damaged: Vec<usize> = files
         .iter()

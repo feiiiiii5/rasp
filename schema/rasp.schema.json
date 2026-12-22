@@ -854,7 +854,14 @@
           ]
         },
         "style": {
-          "$ref": "#/$defs/Style"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "sort_imports": {
           "type": "boolean",

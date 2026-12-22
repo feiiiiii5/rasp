@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use crate::cache::{Lookup, Pending, ResultCache};
 use crate::config::FmtConfig;
 use crate::tools::tool_key::Key;
-use crate::tools::{self, Formatter};
+use crate::tools::{self, Formatter, project_formatter};
 
 pub(super) struct Caches {
     open: Vec<(Formatter, ResultCache)>,
@@ -117,6 +117,9 @@ fn namespace(
             key.tool(&tools::kotlin::KTLINT)?;
             key.binary(tools::kotlin::java()?)?;
             key.ancestors(files, &[".editorconfig"])?;
+            key.part(Some(project_formatter::identity(files, |path| {
+                project_formatter::formats_kotlin(path).to_string()
+            })))?;
             key.env(&[
                 "KTLINT_",
                 "JAVA_TOOL_OPTIONS",
@@ -124,7 +127,9 @@ fn namespace(
                 "_JAVA_OPTIONS",
             ]);
         }
-        Formatter::GoogleJavaFormat => tools::java::format_identity(&mut key, &config.java)?,
+        Formatter::GoogleJavaFormat => {
+            tools::java::format_identity(&mut key, files, &config.java)?;
+        }
         Formatter::Dart => {
             tools::dart::format_identity(&mut key)?;
             key.ancestors(

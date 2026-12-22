@@ -347,6 +347,7 @@ const sections: Section[] = [
     title: "Kotlin",
     blocks: [
       "`.kt` and `.kts` files go through ktlint 2.0.0. rasp downloads the official ktlint jar, checks it, and runs it on your Java. `rasp fmt` gives the output of `ktlint --format`, `rasp lint` reports findings as `ktlint/standard/<rule>`, and `rasp lint --fix` applies ktlint's fixes. ktlint's `when-entry-bracing` rule removes a `|` at the start of a line, as in a table inside a raw string, so rasp leaves `when` branches without new braces in such files. Configure ktlint in `.editorconfig`. Without Java, Kotlin files are not formatted.",
+      "When a Gradle script or `pom.xml` sets up ktfmt, `rasp fmt` leaves the Kotlin files as they are and says so. A `ktlint` setting in `.editorconfig`, such as `ktlint_code_style`, formats them with ktlint instead.",
     ],
   },
   {
@@ -382,7 +383,8 @@ const sections: Section[] = [
       {
         code: '[fmt.java]\nstyle = "aosp"\nsort_imports = true\nremove_unused_imports = true\nreflow_long_strings = true\nformat_javadoc = true\nruntime = "native"',
       },
-      "`style` is `google` (the default) or `aosp`. The four switches default to `true`; set one to `false` to skip that step.",
+      "`style` is `google` or `aosp`. Without it, rasp takes the style from the google-java-format setup of your build, such as `googleJavaFormat().aosp()` in Spotless, and falls back to `google`. The four switches default to `true`; set one to `false` to skip that step.",
+      "When the build names another Java formatter, rasp leaves the Java files as they are and says so: palantir-java-format, spring-javaformat, the Eclipse formatter and prettier-plugin-java, set up in a `pom.xml`, its parent, a Gradle script or the build's convention plugins. Set `style` to format them with google-java-format instead.",
       '`rasp lint` runs Checkstyle 14.5.0 on your Java, with findings named `checkstyle/<check>`. It reads `checkstyle.xml` or `config/checkstyle/checkstyle.xml`, and falls back to Google style. Set `engine = "pmd"` to run PMD 7.30.0 instead, with findings named `pmd/<rule>`. It reads `pmd.xml`, `pmd-ruleset.xml` or `config/pmd/pmd.xml`, and falls back to PMD\'s quickstart rules. `config` names the file for either engine:',
       { code: '[lint.java]\nengine = "pmd"\nconfig = "tools/pmd-rules.xml"' },
     ],

@@ -252,7 +252,7 @@ const guide: CommandGuide = {
             ["`[fmt.go]`", "`simplify = true` runs `gofmt -s`."],
             [
               "`[fmt.java]`",
-              '`style` is `google` or `aosp`. `sort_imports`, `remove_unused_imports`, `reflow_long_strings` and `format_javadoc` default to `true`; set one to `false` to skip that step. `runtime = "jvm"` runs the jar on your JDK instead of the native build.',
+              '`style` is `google` or `aosp`; without it, rasp follows the google-java-format setup in your Maven or Gradle build. `sort_imports`, `remove_unused_imports`, `reflow_long_strings` and `format_javadoc` default to `true`; set one to `false` to skip that step. `runtime = "jvm"` runs the jar on your JDK instead of the native build.',
             ],
           ],
         },
