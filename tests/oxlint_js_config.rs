@@ -95,7 +95,79 @@ fn without_a_runtime_a_typescript_config_fails_the_run() {
     assert!(text.contains("oxlint.config.ts"), "{text}");
     assert!(text.contains("Node.js 22.18"), "{text}");
     assert!(text.contains(".oxlintrc.json"), "{text}");
-    assert_ne!(output.status.code(), Some(0), "{text}");
+    assert_eq!(output.status.code(), Some(2), "{text}");
+}
+
+const BROKEN: &[(&str, &str)] = &[
+    (
+        "oxlint.config.ts",
+        "import preset from \"missing-preset\";\nexport default preset;\n",
+    ),
+    ("index.ts", "export const one = 1;\n"),
+    ("tool.py", "import os\n"),
+];
+
+#[test]
+fn a_config_that_cannot_load_keeps_the_other_findings_and_is_reported_once() {
+    let empty = tempfile::tempdir().unwrap();
+    let runtimes = [Some(empty.path()), None];
+    for path in runtimes
+        .into_iter()
+        .filter(|path| path.is_some() || node_strips_types())
+    {
+        let (_dir, root) = project(BROKEN);
+        let output = rasp(&root, &["lint", "."], path, None);
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.code(), Some(2), "{stdout}{stderr}");
+        assert!(stdout.contains("ruff/F401"), "{stdout}");
+        assert!(
+            stdout.contains("incomplete: oxlint could not run"),
+            "{stdout}"
+        );
+        assert!(!stdout.contains("filesChecked"), "{stdout}");
+        assert!(!stdout.contains("oxlint configuration file"), "{stdout}");
+        assert_eq!(
+            stderr
+                .matches("rasp: oxlint failed: Failed to parse oxlint configuration file.")
+                .count(),
+            1,
+            "{stderr}"
+        );
+
+        let output = rasp(&root, &["lint", "--output-format", "json", "."], path, None);
+        let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(output.status.code(), Some(2), "{report}");
+        assert_eq!(report["summary"]["complete"], false, "{report}");
+        assert_eq!(report["failed"].as_array().unwrap().len(), 1, "{report}");
+        assert_eq!(report["failed"][0]["tool"], "oxlint", "{report}");
+        assert_eq!(report["failed"][0]["problem"], "failed", "{report}");
+        assert_eq!(report["diagnostics"][0]["rule"], "ruff/F401", "{report}");
+
+        let file = root.join("report.json");
+        let output = rasp(
+            &root,
+            &["lint", "-o", "report.json", "--output-format", "json", "."],
+            path,
+            None,
+        );
+        assert_eq!(output.status.code(), Some(2), "{}", printed(&output));
+        let written: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
+        assert_eq!(written["failed"], report["failed"]);
+        assert_eq!(written["diagnostics"], report["diagnostics"]);
+    }
+}
+
+#[test]
+fn a_pipeline_lint_step_keeps_the_other_findings_when_the_config_cannot_load() {
+    let empty = tempfile::tempdir().unwrap();
+    let (_dir, root) = project(BROKEN);
+    let output = rasp(&root, &["run", "lint"], Some(empty.path()), None);
+    let text = printed(&output);
+    assert!(!output.status.success(), "{text}");
+    assert!(text.contains("ruff/F401"), "{text}");
+    assert!(!text.contains("filesChecked"), "{text}");
 }
 
 #[cfg(unix)]

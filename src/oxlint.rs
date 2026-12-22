@@ -5,7 +5,8 @@ use std::process::{ExitCode, Termination};
 
 use anyhow::Result;
 use oxlint::cli::{
-    CliRunner, LintCommand, init_tracing, lint_command, skip_files_with, skip_folders_with,
+    CliRunResult, CliRunner, LintCommand, init_tracing, lint_command, skip_files_with,
+    skip_folders_with,
 };
 
 mod config;
@@ -122,12 +123,33 @@ pub(crate) fn run_into(invocation: Invocation, out: &mut Vec<u8>) -> Result<u8> 
     init_tracing();
     crate::child::watch_signals();
     command.handle_threads();
+    let mut stdout = Vec::new();
     let mut stderr = BufWriter::new(std::io::stderr());
     let result = runner(command)
         .with_config_loader(Some(config::loader()))
-        .run(out, &mut stderr);
+        .run(&mut stdout, &mut stderr);
     stderr.flush()?;
+    if could_not_run(&result) {
+        anyhow::bail!("oxlint failed: {}", String::from_utf8_lossy(&stdout).trim());
+    }
+    out.append(&mut stdout);
     Ok(u8::from(result.report() != ExitCode::SUCCESS))
+}
+
+const fn could_not_run(result: &CliRunResult) -> bool {
+    matches!(
+        result,
+        CliRunResult::JsPluginWorkspaceSetupFailed
+            | CliRunResult::InvalidOptionConfig
+            | CliRunResult::InvalidOptionTsConfig
+            | CliRunResult::InvalidOptionTypeCheckWithoutTypeAware
+            | CliRunResult::InvalidOptionTypeCheckOnlyWithFix
+            | CliRunResult::InvalidOptionTypeCheckOnlyWithSuppressionUpdate
+            | CliRunResult::InvalidOptionSeverityWithoutFilter
+            | CliRunResult::InvalidOptionSeverityWithoutPluginName
+            | CliRunResult::InvalidOptionSeverityWithoutRuleName
+            | CliRunResult::TsGoLintError
+    )
 }
 
 fn runner(command: LintCommand) -> CliRunner {

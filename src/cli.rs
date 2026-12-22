@@ -1334,7 +1334,7 @@ fn engine_reports(
             .collect();
         let mut script = script.as_json(&args)?;
         if pick_scripts(setup, only.as_ref(), &mut script) {
-            codes.push(oxlint::run_into(script, &mut json)?);
+            codes.push(script_report(setup, script, &mut json)?);
         }
     }
     if let Some(first) = ruff {
@@ -1370,6 +1370,20 @@ fn engine_reports(
         json: String::from_utf8(json)
             .unwrap_or_else(|error| String::from_utf8_lossy(error.as_bytes()).into_owned()),
     })
+}
+
+fn script_report(setup: &Setup, script: oxlint::Invocation, out: &mut Vec<u8>) -> Result<u8> {
+    let error = match oxlint::run_into(script, out) {
+        Ok(code) => return Ok(code),
+        Err(error) => anyhow::anyhow!("{}", without_colors(&format!("{error:#}"))),
+    };
+    writeln!(std::io::stderr().lock(), "rasp: {error:#}")?;
+    let outcome = engine::Outcome {
+        failed: vec![engine::ToolFailure::new("oxlint", &error)],
+        ..engine::Outcome::default()
+    };
+    output::render(out, Format::Json, &outcome, &setup.root.to_string_lossy())?;
+    Ok(2)
 }
 
 fn merged_lint(
@@ -1609,7 +1623,7 @@ impl External {
     }
 }
 
-fn first_line(text: &str) -> String {
+fn without_colors(text: &str) -> String {
     let mut plain = String::with_capacity(text.len());
     let mut chars = text.chars();
     while let Some(c) = chars.next() {
@@ -1624,6 +1638,10 @@ fn first_line(text: &str) -> String {
         }
     }
     plain
+}
+
+fn first_line(text: &str) -> String {
+    without_colors(text)
         .lines()
         .map(str::trim)
         .find(|line| !line.is_empty())
@@ -1752,10 +1770,15 @@ fn lint_with(
     if let Some(mut script) = script
         && pick_scripts(&setup, only.as_ref(), &mut script)
     {
-        if std::env::var_os(LINT_JSON).is_some() {
+        codes.push(if std::env::var_os(LINT_JSON).is_some() {
             script.accept_no_files();
-        }
-        codes.push(oxlint::run(script)?);
+            let mut json = Vec::new();
+            let code = script_report(&setup, script, &mut json)?;
+            std::io::stdout().lock().write_all(&json)?;
+            code
+        } else {
+            oxlint::run(script)?
+        });
     }
     if let Some(first) = ruff {
         let mut setup = setup;
