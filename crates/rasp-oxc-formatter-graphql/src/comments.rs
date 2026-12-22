@@ -195,10 +195,11 @@ pub fn flush_trailing_comment_before_break(upper: u32, f: &mut GraphqlFormatter<
 /// `None` when the source gap is not measurable (the printed output has already moved past the comment's position),
 /// the comment then goes on its own line.
 ///
-/// Each `line_suffix` follows a `line_suffix_boundary`: a comment still pending from an earlier claim
+/// The first `line_suffix` follows a `line_suffix_boundary`: a comment still pending from an earlier claim
 /// (one moved past tokens, `h: String` + `# a` + `! # b`) ends its line first,
 /// or a same-line one would join it and the two merge into one comment (lossless).
 /// Nothing is pending otherwise, and the boundary is a no-op.
+/// The next ones start on their own line, and a boundary there would break the group before them.
 fn write_trailing_inside_comments<'a>(
     comments: &[Span],
     lower_bound: Option<u32>,
@@ -206,6 +207,9 @@ fn write_trailing_inside_comments<'a>(
 ) {
     let source = f.context().source_text();
     let mut prev_end = lower_bound;
+    if !comments.is_empty() {
+        write!(f, line_suffix_boundary());
+    }
     for &span in comments {
         // Positional-cursor invariant; see `flush_overlooked_inside_comments`
         debug_assert!(prev_end.is_none_or(|pe| pe <= span.start));
@@ -218,7 +222,7 @@ fn write_trailing_inside_comments<'a>(
             }
             write_single_comment(span, f);
         });
-        write!(f, [line_suffix_boundary(), line_suffix(&content), expand_parent()]);
+        write!(f, [line_suffix(&content), expand_parent()]);
         prev_end = Some(span.end);
     }
 }
