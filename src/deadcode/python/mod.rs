@@ -1,3 +1,4 @@
+mod declared;
 mod deps;
 
 use std::collections::{BTreeSet, HashMap};

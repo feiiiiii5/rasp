@@ -1,231 +1,17 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use rayon::prelude::*;
-use ruff_python_ast::Stmt;
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
+use ruff_python_ast::{Expr, Stmt};
 use ruff_text_size::Ranged;
 
 use super::super::report::Finding;
-
-#[derive(Debug, Default)]
-struct Declared {
-    main: BTreeMap<String, usize>,
-    dev: BTreeMap<String, usize>,
-    file: String,
-}
-
-#[derive(Debug, Default)]
-struct DeptryConfig {
-    ignore: BTreeSet<String>,
-    per_rule: BTreeMap<String, BTreeSet<String>>,
-    known_first_party: BTreeSet<String>,
-    exclude: Vec<String>,
-    module_map: BTreeMap<String, Vec<String>>,
-}
+use super::declared::{Dependency, Project, Settings};
 
 pub(crate) fn normalize(name: &str) -> String {
     name.to_lowercase().replace(['-', '.'], "_")
-}
-
-fn requirement_name(spec: &str) -> Option<String> {
-    let spec = spec.trim();
-    if spec.is_empty() || spec.starts_with('#') || spec.starts_with('-') {
-        return None;
-    }
-    let end = spec
-        .find(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')))
-        .unwrap_or(spec.len());
-    let name = spec.get(..end)?;
-    (!name.is_empty()).then(|| name.to_owned())
-}
-
-fn line_of(text: &str, needle: &str) -> usize {
-    let quoted = [
-        format!("\"{needle}"),
-        format!("'{needle}"),
-        format!("{needle} ="),
-        format!("{needle}="),
-    ];
-    text.lines()
-        .position(|l| {
-            let t = l.trim_start();
-            quoted
-                .iter()
-                .any(|q| t.starts_with(q.as_str()) || l.contains(&format!("\"{needle}")))
-        })
-        .map_or(1, |i| i + 1)
-}
-
-fn strings(value: Option<&toml::Value>) -> Vec<String> {
-    value.and_then(toml::Value::as_array).map_or_default(|a| {
-        a.iter()
-            .filter_map(toml::Value::as_str)
-            .map(str::to_owned)
-            .collect()
-    })
-}
-
-#[expect(clippy::too_many_lines, reason = "one pass over every manifest format")]
-fn declared(root: &Path, cwd: &Path) -> (Declared, DeptryConfig) {
-    let mut out = Declared::default();
-    let mut config = DeptryConfig {
-        exclude: [
-            "venv",
-            r"\.venv",
-            r"\.direnv",
-            "tests",
-            r"\.git",
-            "setup\\.py",
-        ]
-        .map(str::to_owned)
-        .to_vec(),
-        ..DeptryConfig::default()
-    };
-    let path = root.join("pyproject.toml");
-    let text = crate::engine::read_text(&path).unwrap_or_default();
-    let doc = text.parse::<toml::Table>().unwrap_or_default();
-    out.file = path
-        .strip_prefix(cwd)
-        .unwrap_or(&path)
-        .to_string_lossy()
-        .replace('\\', "/");
-    let add = |map: &mut BTreeMap<String, usize>, spec: &str| {
-        if let Some(name) = requirement_name(spec) {
-            let line = line_of(&text, &name);
-            _ = map.entry(name).or_insert(line);
-        }
-    };
-    if let Some(project) = doc.get("project") {
-        for spec in strings(project.get("dependencies")) {
-            add(&mut out.main, &spec);
-        }
-        if let Some(optional) = project
-            .get("optional-dependencies")
-            .and_then(toml::Value::as_table)
-        {
-            for group in optional.values() {
-                for spec in strings(Some(group)) {
-                    add(&mut out.main, &spec);
-                }
-            }
-        }
-    }
-    if let Some(groups) = doc.get("dependency-groups").and_then(toml::Value::as_table) {
-        for group in groups.values() {
-            for spec in strings(Some(group)) {
-                add(&mut out.dev, &spec);
-            }
-        }
-    }
-    let tool = doc.get("tool");
-    if let Some(poetry) = tool.and_then(|t| t.get("poetry")) {
-        if let Some(deps) = poetry.get("dependencies").and_then(toml::Value::as_table) {
-            for name in deps.keys().filter(|k| *k != "python") {
-                let line = line_of(&text, name);
-                _ = out.main.entry(name.clone()).or_insert(line);
-            }
-        }
-        if let Some(deps) = poetry
-            .get("dev-dependencies")
-            .and_then(toml::Value::as_table)
-        {
-            for name in deps.keys() {
-                let line = line_of(&text, name);
-                _ = out.dev.entry(name.clone()).or_insert(line);
-            }
-        }
-        if let Some(groups) = poetry.get("group").and_then(toml::Value::as_table) {
-            for group in groups.values() {
-                if let Some(deps) = group.get("dependencies").and_then(toml::Value::as_table) {
-                    for name in deps.keys() {
-                        let line = line_of(&text, name);
-                        _ = out.dev.entry(name.clone()).or_insert(line);
-                    }
-                }
-            }
-        }
-    }
-    for spec in strings(
-        tool.and_then(|t| t.get("uv"))
-            .and_then(|u| u.get("dev-dependencies")),
-    ) {
-        add(&mut out.dev, &spec);
-    }
-    if let Some(groups) = tool
-        .and_then(|t| t.get("pdm"))
-        .and_then(|p| p.get("dev-dependencies"))
-        .and_then(toml::Value::as_table)
-    {
-        for group in groups.values() {
-            for spec in strings(Some(group)) {
-                add(&mut out.dev, &spec);
-            }
-        }
-    }
-    if out.main.is_empty() && out.dev.is_empty() {
-        for (name, dev) in [
-            ("requirements.txt", false),
-            ("requirements.in", false),
-            ("requirements-dev.txt", true),
-            ("dev-requirements.txt", true),
-            ("requirements-test.txt", true),
-            ("requirements_dev.txt", true),
-        ] {
-            let path = root.join(name);
-            let Ok(reqs) = crate::engine::read_text(&path) else {
-                continue;
-            };
-            if out.file.ends_with("pyproject.toml") && text.is_empty() {
-                out.file = path
-                    .strip_prefix(cwd)
-                    .unwrap_or(&path)
-                    .to_string_lossy()
-                    .replace('\\', "/");
-            }
-            for (index, line) in reqs.lines().enumerate() {
-                if let Some(req) = requirement_name(line) {
-                    let map = if dev { &mut out.dev } else { &mut out.main };
-                    _ = map.entry(req).or_insert(index + 1);
-                }
-            }
-        }
-    }
-    if let Some(deptry) = tool.and_then(|t| t.get("deptry")) {
-        config.ignore = strings(deptry.get("ignore")).into_iter().collect();
-        config.known_first_party = strings(deptry.get("known_first_party"))
-            .into_iter()
-            .collect();
-        if deptry.get("exclude").is_some() {
-            config.exclude = strings(deptry.get("exclude"));
-        }
-        config.exclude.extend(strings(deptry.get("extend_exclude")));
-        if let Some(rules) = deptry
-            .get("per_rule_ignores")
-            .and_then(toml::Value::as_table)
-        {
-            for (rule, names) in rules {
-                drop(
-                    config
-                        .per_rule
-                        .insert(rule.clone(), strings(Some(names)).into_iter().collect()),
-                );
-            }
-        }
-        if let Some(map) = deptry
-            .get("package_module_name_map")
-            .and_then(toml::Value::as_table)
-        {
-            for (package, modules) in map {
-                let list = match modules {
-                    toml::Value::String(s) => vec![s.clone()],
-                    other => strings(Some(other)),
-                };
-                drop(config.module_map.insert(normalize(package), list));
-            }
-        }
-    }
-    (out, config)
 }
 
 fn site_packages(root: &Path) -> Vec<PathBuf> {
@@ -323,18 +109,34 @@ fn installed(root: &Path) -> BTreeMap<String, BTreeSet<String>> {
     map
 }
 
-fn first_party(root: &Path, config: &DeptryConfig) -> BTreeSet<String> {
-    let mut out: BTreeSet<String> = config.known_first_party.clone();
-    let Ok(read) = std::fs::read_dir(root) else {
-        return out;
+fn has_python_files(dir: &Path, deep: bool) -> bool {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return false;
     };
-    for entry in read.flatten() {
+    entries.flatten().any(|entry| {
         let path = entry.path();
-        let name = entry.file_name().to_string_lossy().into_owned();
-        if path.is_dir() && path.join("__init__.py").is_file() {
-            _ = out.insert(name);
-        } else if let Some(stem) = name.strip_suffix(".py") {
-            _ = out.insert(stem.to_owned());
+        path.extension().is_some_and(|ext| ext == "py")
+            || (deep && path.is_dir() && has_python_files(&path, deep))
+    })
+}
+
+fn first_party(root: &Path, project: &Project) -> BTreeSet<String> {
+    let mut out = project.settings.known_first_party.clone();
+    out.extend(project.name.clone());
+    for source in [root.to_path_buf(), root.join("src")] {
+        let Ok(read) = std::fs::read_dir(&source) else {
+            continue;
+        };
+        for entry in read.flatten() {
+            let path = entry.path();
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if path.is_dir() {
+                if has_python_files(&path, project.settings.namespace_packages) {
+                    _ = out.insert(name);
+                }
+            } else if let Some(stem) = name.strip_suffix(".py") {
+                _ = out.insert(stem.to_owned());
+            }
         }
     }
     out
@@ -346,48 +148,118 @@ struct ImportSite {
     file: String,
     line: usize,
     col: usize,
+    ignored: Vec<String>,
 }
 
-struct Imports<'s> {
-    source: &'s str,
-    found: Vec<(String, usize, usize)>,
+#[derive(Default)]
+struct Imports {
+    found: Vec<(String, u32)>,
+    importers: BTreeSet<String>,
+    typing: BTreeSet<String>,
 }
 
-impl Imports<'_> {
-    fn position(&self, offset: u32) -> (usize, usize) {
-        let before = self.source.get(..offset as usize).unwrap_or("");
-        let line = before.matches('\n').count() + 1;
-        let col = before.len() - before.rfind('\n').map_or(0, |i| i + 1) + 1;
-        (line, col)
+impl Imports {
+    fn add(&mut self, module: &str, start: u32) {
+        let top = module.split('.').next().unwrap_or_default();
+        self.found.push((top.to_owned(), start));
+    }
+
+    fn only_for_type_checkers(&self, test: &Expr) -> bool {
+        match test {
+            Expr::Name(name) => name.id == "TYPE_CHECKING",
+            Expr::Attribute(attribute) => {
+                attribute.attr.as_str() == "TYPE_CHECKING"
+                    && matches!(&*attribute.value, Expr::Name(name) if self.typing.contains(name.id.as_str()))
+            }
+            _ => false,
+        }
+    }
+
+    fn imported_by_call<'a>(&self, value: &'a Expr) -> Option<&'a str> {
+        let call = value.as_call_expr()?;
+        let function = match &*call.func {
+            Expr::Name(name) => name.id.to_string(),
+            Expr::Attribute(attribute) => {
+                format!("{}.{}", attribute.value.as_name_expr()?.id, attribute.attr)
+            }
+            _ => return None,
+        };
+        if !self.importers.contains(&function) {
+            return None;
+        }
+        let module = call.arguments.args.first()?.as_string_literal_expr()?;
+        Some(module.value.to_str())
     }
 }
 
-impl<'a> StatementVisitor<'a> for Imports<'_> {
+impl<'a> StatementVisitor<'a> for Imports {
     fn visit_stmt(&mut self, stmt: &'a Stmt) {
+        let start = stmt.start().to_u32();
         match stmt {
-            Stmt::Import(i) => {
-                for alias in &i.names {
-                    let (line, col) = self.position(alias.start().to_u32());
-                    let top = alias
-                        .name
-                        .as_str()
-                        .split('.')
-                        .next()
-                        .unwrap_or("")
-                        .to_owned();
-                    self.found.push((top, line, col));
+            Stmt::Import(import) => {
+                for alias in &import.names {
+                    self.add(alias.name.as_str(), alias.start().to_u32());
+                    let name = alias.asname.as_ref().unwrap_or(&alias.name);
+                    match alias.name.as_str() {
+                        "importlib" => {
+                            _ = self.importers.insert(format!("{name}.import_module"));
+                        }
+                        "typing" => _ = self.typing.insert(name.to_string()),
+                        _ => {}
+                    }
                 }
             }
-            Stmt::ImportFrom(i) if i.level == 0 => {
-                if let Some(module) = &i.module {
-                    let (line, col) = self.position(stmt.start().to_u32());
-                    let top = module.as_str().split('.').next().unwrap_or("").to_owned();
-                    self.found.push((top, line, col));
+            Stmt::ImportFrom(import) => {
+                if let Some(module) = import.module.as_ref().filter(|_| import.level == 0) {
+                    self.add(module.as_str(), start);
+                    if module.as_str() == "importlib" {
+                        self.importers.extend(
+                            import
+                                .names
+                                .iter()
+                                .filter(|alias| alias.name.as_str() == "import_module")
+                                .map(|alias| {
+                                    alias.asname.as_ref().unwrap_or(&alias.name).to_string()
+                                }),
+                        );
+                    }
                 }
             }
+            Stmt::Expr(expression) => {
+                if let Some(module) = self.imported_by_call(&expression.value) {
+                    self.add(module, start);
+                }
+            }
+            Stmt::If(guard) if self.only_for_type_checkers(&guard.test) => {}
             _ => walk_stmt(self, stmt),
         }
     }
+}
+
+fn position(source: &str, offset: u32) -> (usize, usize) {
+    let before = source.get(..offset as usize).unwrap_or("");
+    let line = before.matches('\n').count() + 1;
+    let col = before.len() - before.rfind('\n').map_or(0, |i| i + 1) + 1;
+    (line, col)
+}
+
+static IGNORE: LazyLock<Option<regex::Regex>> =
+    LazyLock::new(|| regex::Regex::new(r"#\s*deptry:\s*ignore(?:\[([A-Z0-9,\s]+)\])?").ok());
+
+fn ignored_rules(source: &str, line: usize) -> Vec<String> {
+    let text = source.lines().nth(line - 1).unwrap_or_default();
+    IGNORE
+        .as_ref()
+        .and_then(|pattern| pattern.captures(text))
+        .map_or_default(|found| {
+            found.get(1).map_or_else(
+                || vec!["ALL".to_owned()],
+                |rules| {
+                    let rules = rules.as_str().split(',');
+                    rules.map(|rule| rule.trim().to_owned()).collect()
+                },
+            )
+        })
 }
 
 fn notebook_code(raw: &str) -> String {
@@ -423,7 +295,7 @@ fn notebook_code(raw: &str) -> String {
     out
 }
 
-fn imports(root: &Path, cwd: &Path, exclude: &[regex::Regex]) -> Vec<ImportSite> {
+fn imports(root: &Path, cwd: &Path, exclude: &[regex::Regex], notebooks: bool) -> Vec<ImportSite> {
     let walker = ignore::WalkBuilder::new(root)
         .hidden(false)
         .require_git(false)
@@ -432,7 +304,10 @@ fn imports(root: &Path, cwd: &Path, exclude: &[regex::Regex]) -> Vec<ImportSite>
         .flatten()
         .filter(|e| e.file_type().is_some_and(|t| !t.is_dir()))
         .map(ignore::DirEntry::into_path)
-        .filter(|p| p.extension().is_some_and(|e| e == "py" || e == "ipynb"))
+        .filter(|p| {
+            p.extension()
+                .is_some_and(|e| e == "py" || (notebooks && e == "ipynb"))
+        })
         .filter(|p| {
             let rel = p
                 .strip_prefix(root)
@@ -451,10 +326,7 @@ fn imports(root: &Path, cwd: &Path, exclude: &[regex::Regex]) -> Vec<ImportSite>
             } else {
                 raw
             };
-            let mut visitor = Imports {
-                source: &source,
-                found: Vec::new(),
-            };
+            let mut visitor = Imports::default();
             if let Ok(parsed) = ruff_python_parser::parse_module(&source) {
                 visitor.visit_body(&parsed.syntax().body);
             }
@@ -466,11 +338,15 @@ fn imports(root: &Path, cwd: &Path, exclude: &[regex::Regex]) -> Vec<ImportSite>
             visitor
                 .found
                 .into_iter()
-                .map(|(module, line, col)| ImportSite {
-                    module,
-                    file: file.clone(),
-                    line,
-                    col,
+                .map(|(module, start)| {
+                    let (line, col) = position(&source, start);
+                    ImportSite {
+                        module,
+                        file: file.clone(),
+                        line,
+                        col,
+                        ignored: ignored_rules(&source, line),
+                    }
                 })
                 .collect::<Vec<_>>()
         })
@@ -479,93 +355,89 @@ fn imports(root: &Path, cwd: &Path, exclude: &[regex::Regex]) -> Vec<ImportSite>
     sites
 }
 
-fn modules_of(
-    package: &str,
+fn providers<'a>(
+    dependencies: &'a [Dependency],
     installed: &BTreeMap<String, BTreeSet<String>>,
-    config: &DeptryConfig,
-) -> BTreeSet<String> {
-    let key = normalize(package);
-    if let Some(mapped) = config.module_map.get(&key) {
-        return mapped.iter().cloned().collect();
+    settings: &Settings,
+) -> BTreeMap<String, Vec<&'a str>> {
+    let mut out: BTreeMap<String, Vec<&str>> = BTreeMap::new();
+    for dependency in dependencies {
+        let key = normalize(&dependency.name);
+        let mut modules = BTreeSet::new();
+        if let Some(mapped) = settings.module_map.get(&key) {
+            modules.extend(mapped.iter().cloned());
+        } else if let Some(found) = installed.get(&key) {
+            modules.extend(found.iter().cloned());
+        } else {
+            _ = modules.insert(dependency.name.replace('-', "_").to_lowercase());
+        }
+        if installed.contains_key(&key) {
+            _ = modules.insert(key);
+        }
+        for module in modules {
+            out.entry(module).or_default().push(&dependency.name);
+        }
     }
-    installed
-        .get(&key)
-        .cloned()
-        .unwrap_or_else(|| BTreeSet::from([key.clone()]))
+    out
+}
+
+fn known_module(name: &str) -> bool {
+    ruff_python_stdlib::sys::is_known_standard_library(13, name)
+        || ruff_python_stdlib::sys::is_builtin_module(13, name)
 }
 
 pub(crate) fn analyze(root: &Path, cwd: &Path) -> Vec<Finding> {
-    let (declared, config) = declared(root, cwd);
-    if declared.main.is_empty() && declared.dev.is_empty() {
+    let project = super::declared::read(root, cwd);
+    let Some(declared) = &project.declared else {
         return Vec::new();
-    }
+    };
+    let settings = &project.settings;
     let installed = installed(root);
-    let local = first_party(root, &config);
-    let exclude: Vec<regex::Regex> = config
+    let local = first_party(root, &project);
+    let exclude: Vec<regex::Regex> = settings
         .exclude
         .iter()
         .filter_map(|p| regex::Regex::new(&format!("^(?:{p})")).ok())
         .collect();
-    let sites = imports(root, cwd, &exclude);
-    let main_modules: BTreeMap<String, &String> = declared
-        .main
-        .keys()
-        .flat_map(|p| {
-            modules_of(p, &installed, &config)
-                .into_iter()
-                .map(move |m| (m, p))
-        })
-        .collect();
-    let dev_modules: BTreeMap<String, &String> = declared
-        .dev
-        .keys()
-        .flat_map(|p| {
-            modules_of(p, &installed, &config)
-                .into_iter()
-                .map(move |m| (m, p))
-        })
-        .collect();
-    let installed_modules: BTreeSet<String> = installed.values().flatten().cloned().collect();
+    let main = providers(&declared.main, &installed, settings);
+    let dev = providers(&declared.dev, &installed, settings);
+    let installed_modules: BTreeSet<&String> = installed.values().flatten().collect();
     let ignored = |rule: &str, name: &str| {
-        config.ignore.contains(name) || config.per_rule.get(rule).is_some_and(|s| s.contains(name))
+        settings.ignore.contains(rule)
+            || settings
+                .per_rule
+                .get(rule)
+                .is_some_and(|names| names.contains(name))
     };
     let mut findings = Vec::new();
-    let mut used_packages: BTreeSet<&String> = BTreeSet::new();
-    for site in &sites {
+    let mut used: BTreeSet<&str> = BTreeSet::new();
+    for site in imports(root, cwd, &exclude, !settings.ignore_notebooks) {
         let module = site.module.as_str();
+        if let Some(packages) = main.get(module) {
+            used.extend(packages);
+            continue;
+        }
         if module.is_empty()
             || module == "__future__"
             || local.contains(module)
-            || ruff_python_stdlib::sys::is_known_standard_library(13, module)
-            || ruff_python_stdlib::sys::is_builtin_module(13, module)
+            || known_module(module)
         {
             continue;
         }
-        if let Some(package) = main_modules.get(module) {
-            _ = used_packages.insert(package);
-            continue;
-        }
-        #[expect(
-            clippy::option_if_let_else,
-            reason = "three distinct outcomes read clearer as a chain"
-        )]
-        let (code, message) = if let Some(package) = dev_modules.get(module) {
-            (
-                "DEP004",
-                format!("'{package}' imported but declared as a dev dependency"),
-            )
-        } else if installed_modules.contains(module) {
-            (
-                "DEP003",
-                format!("'{module}' imported but it is a transitive dependency"),
-            )
-        } else {
-            (
-                "DEP001",
-                format!("'{module}' imported but missing from the dependency definitions"),
-            )
+        let present =
+            installed.contains_key(&normalize(module)) || installed_modules.contains(&site.module);
+        let (code, reason) = match dev.get(module) {
+            Some(packages) if packages.len() > 1 && !present => continue,
+            Some(_) => ("DEP004", "but declared as a dev dependency"),
+            None if present => ("DEP003", "but it is a transitive dependency"),
+            None => ("DEP001", "but missing from the dependency definitions"),
         };
-        if ignored(code, module) {
+        if ignored(code, module)
+            || site
+                .ignored
+                .iter()
+                .any(|rule| rule == code || rule == "ALL")
+        {
             continue;
         }
         findings.push(Finding {
@@ -577,26 +449,45 @@ pub(crate) fn analyze(root: &Path, cwd: &Path) -> Vec<Finding> {
             code: code.to_owned(),
             kind: "dependency".to_owned(),
             name: module.to_owned(),
-            message,
+            message: format!("'{module}' imported {reason}"),
             confidence: None,
         });
     }
-    for (package, line) in &declared.main {
-        if used_packages.contains(package) || ignored("DEP002", package) {
+    let mut seen = BTreeSet::new();
+    for dependency in &declared.main {
+        let name = dependency.name.as_str();
+        if !seen.insert((name, &dependency.file, dependency.line)) {
             continue;
         }
-        findings.push(Finding {
-            lang: "python",
-            file: declared.file.clone(),
-            line: *line,
-            col: None,
-            last_line: *line,
-            code: "DEP002".to_owned(),
-            kind: "dependency".to_owned(),
-            name: package.clone(),
-            message: format!("'{package}' defined as a dependency but not used in the codebase"),
-            confidence: None,
-        });
+        let unused = !used.contains(name);
+        for (code, applies, reason) in [
+            (
+                "DEP002",
+                unused,
+                "defined as a dependency but not used in the codebase",
+            ),
+            (
+                "DEP005",
+                known_module(name),
+                "is defined as a dependency but it is included in the Python standard library.",
+            ),
+        ] {
+            if !applies || ignored(code, name) {
+                continue;
+            }
+            findings.push(Finding {
+                lang: "python",
+                file: dependency.file.clone(),
+                line: dependency.line,
+                col: None,
+                last_line: dependency.line,
+                code: code.to_owned(),
+                kind: "dependency".to_owned(),
+                name: name.to_owned(),
+                message: format!("'{name}' {reason}"),
+                confidence: None,
+            });
+        }
     }
     findings
 }
