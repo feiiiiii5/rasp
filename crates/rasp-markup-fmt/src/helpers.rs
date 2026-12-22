@@ -247,6 +247,63 @@ pub(crate) fn is_indentable_block_comment(comment: &str) -> bool {
             .all(|line| line.trim_start().starts_with('*'))
 }
 
+pub(crate) fn allows_regex(before: &str, after: &str) -> bool {
+    if before.ends_with(' ') && !after.starts_with([' ', '=', '>']) {
+        return true;
+    }
+    let before = before.trim_end();
+    let is_name = |c: char| c.is_alphanumeric() || matches!(c, '_' | '$');
+    let rest = before.trim_end_matches(is_name);
+    match before.strip_prefix(rest) {
+        Some("") => {
+            before.is_empty()
+                || before.ends_with("=>")
+                || before.ends_with([
+                    '(', '[', '{', ',', ';', ':', '=', '!', '?', '&', '|', '^', '~', '+', '-', '*',
+                    '%',
+                ])
+        }
+        Some(name) => {
+            !rest.ends_with('.')
+                && matches!(
+                    name,
+                    "await"
+                        | "case"
+                        | "delete"
+                        | "do"
+                        | "else"
+                        | "in"
+                        | "instanceof"
+                        | "new"
+                        | "of"
+                        | "return"
+                        | "throw"
+                        | "typeof"
+                        | "void"
+                        | "yield"
+                )
+        }
+        None => false,
+    }
+}
+
+pub(crate) fn regex_len(line: &str) -> Option<usize> {
+    let mut in_class = false;
+    let mut chars = line.char_indices().skip(1);
+    while let Some((at, c)) = chars.next() {
+        match c {
+            '\\' => {
+                chars.next();
+            }
+            '[' => in_class = true,
+            ']' => in_class = false,
+            '/' if !in_class => return Some(at + 1),
+            _ => {}
+        }
+    }
+    None
+}
+
 pub(crate) fn pascal2kebab(s: &'_ str) -> Cow<'_, str> {
     let uppers = s.chars().filter(char::is_ascii_uppercase).count();
     if uppers > 1

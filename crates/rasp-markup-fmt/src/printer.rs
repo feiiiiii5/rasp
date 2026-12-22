@@ -2257,6 +2257,9 @@ fn reflow_lines<'i, 'o: 'i>(
     };
     let mut pair_stack = vec![];
     let mut raw_comment = false;
+    let mut continued = false;
+    let mut quasi_start = 0;
+    let mut rooted = None;
     let mut line_start = 0;
     text.split('\n').enumerate().flat_map(move |(i, line)| {
         let start = line_start;
@@ -2267,14 +2270,22 @@ fn reflow_lines<'i, 'o: 'i>(
         } else {
             s
         };
-        let should_keep_raw = match pair_stack.last() {
-            Some('`') => true,
-            Some('*') => raw_comment,
-            _ => false,
-        };
+        let should_keep_raw = rooted.is_some()
+            || match pair_stack.last() {
+                Some('`') => true,
+                Some('\'' | '"') => continued,
+                Some('*') => raw_comment,
+                _ => false,
+            };
 
         let mut chars = s.char_indices().peekable();
         while let Some((at, c)) = chars.next() {
+            if matches!(pair_stack.last(), Some('*')) {
+                if c == '*' && chars.next_if(|(_, next)| *next == '/').is_some() {
+                    pair_stack.pop();
+                }
+                continue;
+            }
             match c {
                 '`' | '\'' | '"' => {
                     let last = pair_stack.last();
@@ -2282,18 +2293,31 @@ fn reflow_lines<'i, 'o: 'i>(
                         pair_stack.pop();
                     } else if matches!(last, Some('$' | '{') | None) {
                         pair_stack.push(c);
+                        quasi_start = start + at + 1;
                     }
                 }
                 '$' if matches!(pair_stack.last(), Some('`'))
                     && chars.next_if(|(_, next)| *next == '{').is_some() =>
                 {
                     pair_stack.push('$');
+                    if rooted.is_none()
+                        && text
+                            .get(quasi_start..start + at)
+                            .and_then(|quasi| quasi.rsplit_once('\n'))
+                            .is_some_and(|(_, last)| {
+                                last.is_empty() || last.starts_with([' ', '\t'])
+                            })
+                    {
+                        rooted = Some(pair_stack.len());
+                    }
                 }
                 '{' if !matches!(pair_stack.last(), Some('`' | '\'' | '"' | '/')) => {
                     pair_stack.push('{');
                 }
                 '}' if matches!(pair_stack.last(), Some('$' | '{')) => {
                     pair_stack.pop();
+                    rooted = rooted.filter(|depth| *depth <= pair_stack.len());
+                    quasi_start = start + at + 1;
                 }
                 '/' if !matches!(pair_stack.last(), Some('\'' | '"' | '`')) => {
                     if chars.next_if(|(_, next)| *next == '*').is_some() {
@@ -2304,16 +2328,25 @@ fn reflow_lines<'i, 'o: 'i>(
                                 .is_some_and(helpers::is_indentable_block_comment);
                     } else if chars.next_if(|(_, next)| *next == '/').is_some() {
                         break;
+                    } else if text.get(..start + at).is_some_and(|before| {
+                        helpers::allows_regex(
+                            before,
+                            text.get(start + at + 1..).unwrap_or_default(),
+                        )
+                    }) && let Some(end) = s.get(at..).and_then(helpers::regex_len)
+                    {
+                        while chars.next_if(|(next, _)| *next < at + end).is_some() {}
                     }
-                }
-                '*' if chars.next_if(|(_, next)| *next == '/').is_some() => {
-                    pair_stack.pop();
                 }
                 '\\' if matches!(pair_stack.last(), Some('\'' | '"' | '`')) => {
                     chars.next();
                 }
                 _ => {}
             }
+        }
+        continued = s.ends_with('\\');
+        if matches!(pair_stack.last(), Some('\'')) && !continued {
+            pair_stack.pop();
         }
 
         [
