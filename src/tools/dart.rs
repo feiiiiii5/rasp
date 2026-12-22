@@ -118,7 +118,7 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let output = run(&args, Some(text), dir, crate::child::Limits::per_file(1))?;
     if !output.status.success() {
-        bail!("{}", super::reason(&output));
+        bail!("{}", super::reason_from(&output, "Could not format"));
     }
     Ok(String::from_utf8(output.stdout)?)
 }

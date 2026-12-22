@@ -458,6 +458,19 @@ fn reason(output: &Output) -> String {
     )
 }
 
+fn reason_from(output: &Output, marker: &str) -> String {
+    let all = reason(output);
+    let lines: Vec<&str> = all
+        .lines()
+        .skip_while(|line| !line.contains(marker))
+        .collect();
+    if lines.is_empty() {
+        all
+    } else {
+        lines.join("\n")
+    }
+}
+
 fn panic_message(panic: &(dyn std::any::Any + Send)) -> &str {
     panic
         .downcast_ref::<&str>()

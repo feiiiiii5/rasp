@@ -156,7 +156,7 @@ fn format_code(path: &Path, text: &str) -> Result<String> {
     let output = crate::child::output(&mut command, Some(text), crate::child::Limits::per_file(1))
         .with_context(|| format!("cannot run {}", binary.display()))?;
     if !output.status.success() {
-        bail!("{}", super::reason(&output));
+        bail!("{}", super::reason_from(&output, ": error: "));
     }
     Ok(String::from_utf8(output.stdout)?)
 }

@@ -78,6 +78,24 @@ fn dart_format(dart: &Path, root: &Path, rel: &str, text: &str) -> String {
 }
 
 #[test]
+fn a_syntax_error_is_the_first_reason_fmt_gives() {
+    let Some(dart) = official() else {
+        return;
+    };
+    let (_dir, root) = project();
+    std::fs::write(root.join("lib/broken.dart"), "void main( {\n").unwrap();
+    std::fs::write(
+        root.join("analysis_options.yaml"),
+        "include: package:lints/core.yaml\n",
+    )
+    .unwrap();
+    let output = rasp(&root, &dart, &["fmt", "lib/broken.dart"]);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let first = stdout.lines().next().unwrap();
+    assert!(first.contains("Could not format"), "{stdout}");
+}
+
+#[test]
 fn fmt_matches_dart_format() {
     let Some(dart) = official() else {
         return;
