@@ -762,8 +762,8 @@ fn answer_slowly(request: tiny_http::Request, visits: &Visits) {
     let path = request.url().to_owned();
     let pause = if path.starts_with("/slow") { 3000 } else { 300 };
     std::thread::sleep(Duration::from_millis(pause));
-    drop(request.respond(tiny_http::Response::empty(200)));
     visits.lock().unwrap().push((path, started, Instant::now()));
+    drop(request.respond(tiny_http::Response::empty(200)));
 }
 
 struct SlowSite {
