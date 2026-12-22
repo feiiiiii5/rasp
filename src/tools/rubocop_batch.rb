@@ -31,6 +31,15 @@ end
 
 RuboCop::Config.prepend(DefaultExcludes)
 
+module ReadOnce
+  def configuration_from_file(file, **options)
+    @read_once ||= {}
+    @read_once[[Dir.pwd, file, options]] ||= super
+  end
+end
+
+RuboCop::ConfigLoader.singleton_class.prepend(ReadOnce)
+
 output = $stdout
 printed = File.join(__dir__, 'printed')
 seconds = request['seconds']

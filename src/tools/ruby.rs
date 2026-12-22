@@ -136,12 +136,13 @@ fn undo_text_mode(piped: String) -> String {
     }
 }
 
-const BATCH: usize = 32;
+const BATCH: usize = 128;
 
 const DRIVER: &str = include_str!("rubocop_batch.rb");
 
-const PROJECT: [&str; 11] = [
-    ".rubocop.yml",
+const CONFIG: &str = ".rubocop.yml";
+
+const PROJECT: [&str; 10] = [
     ".config/.rubocop.yml",
     ".config/rubocop/config.yml",
     ".ruby-version",
@@ -184,18 +185,72 @@ pub(crate) fn gemspecs_above(files: &[PathBuf]) -> BTreeSet<PathBuf> {
     folders.iter().flat_map(|dir| gemspecs(dir)).collect()
 }
 
-fn project_dir<'a>(path: &'a Path, known: &mut HashMap<&'a Path, bool>) -> Option<&'a Path> {
+fn nearest<'a>(
+    path: &'a Path,
+    known: &mut HashMap<&'a Path, bool>,
+    wanted: impl Fn(&Path) -> bool,
+) -> Option<&'a Path> {
     path.ancestors()
         .skip(1)
-        .find(|dir| *known.entry(*dir).or_insert_with(|| is_project(dir)))
+        .find(|dir| *known.entry(*dir).or_insert_with(|| wanted(dir)))
+}
+
+fn code_loaders(config: PathBuf, seen: &mut BTreeSet<PathBuf>, loaders: &mut BTreeSet<PathBuf>) {
+    if !seen.insert(config.clone()) {
+        return;
+    }
+    let settings = std::fs::read_to_string(&config)
+        .ok()
+        .filter(|text| !text.contains("<%"))
+        .and_then(|text| serde_yaml_ng::from_str::<serde_yaml_ng::Value>(&text).ok());
+    let inherited: Option<Vec<&str>> = match settings.as_ref().map(|all| all.get("inherit_from")) {
+        Some(None) => Some(Vec::new()),
+        Some(Some(serde_yaml_ng::Value::String(path))) => Some(vec![path]),
+        Some(Some(serde_yaml_ng::Value::Sequence(paths))) => {
+            paths.iter().map(serde_yaml_ng::Value::as_str).collect()
+        }
+        _ => None,
+    };
+    let loads_code = settings.as_ref().is_none_or(|all| {
+        ["inherit_gem", "plugins", "require"]
+            .iter()
+            .any(|key| all.get(key).is_some())
+    });
+    let Some(inherited) = inherited.filter(|paths| {
+        !loads_code
+            && !paths
+                .iter()
+                .any(|path| path.contains(['*', '?', '[', '{', ':']))
+    }) else {
+        _ = loaders.insert(config);
+        return;
+    };
+    let dir = config.parent().unwrap_or_else(|| Path::new("."));
+    for path in inherited {
+        let inherited = dir.join(path);
+        code_loaders(inherited.canonicalize().unwrap_or(inherited), seen, loaders);
+    }
 }
 
 pub(crate) fn format_all(files: &[Source<'_>]) -> Vec<Result<String>> {
     let mut known = HashMap::new();
-    let mut groups: BTreeMap<Option<&Path>, Vec<usize>> = BTreeMap::new();
+    let mut configs: HashMap<&Path, bool> = HashMap::new();
+    let mut loaded: HashMap<&Path, BTreeSet<PathBuf>> = HashMap::new();
+    let mut groups: BTreeMap<(Option<&Path>, BTreeSet<PathBuf>), Vec<usize>> = BTreeMap::new();
     for (index, (path, _)) in files.iter().enumerate() {
+        let configured = nearest(path, &mut configs, |dir| dir.join(CONFIG).is_file());
+        let loaders = configured.map_or_default(|dir| {
+            loaded
+                .entry(dir)
+                .or_insert_with(|| {
+                    let mut loaders = BTreeSet::new();
+                    code_loaders(dir.join(CONFIG), &mut BTreeSet::new(), &mut loaders);
+                    loaders
+                })
+                .clone()
+        });
         groups
-            .entry(project_dir(path, &mut known))
+            .entry((nearest(path, &mut known, is_project), loaders))
             .or_default()
             .push(index);
     }
