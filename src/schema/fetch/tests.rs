@@ -4,6 +4,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
+#[cfg(all(unix, not(target_vendor = "apple")))]
+use super::pem;
 use super::{Silent, Timeouts, download_agent, download_with};
 
 const FAST: Timeouts = Timeouts {
@@ -177,4 +179,19 @@ fn three_server_errors_give_up_with_the_last_status() {
         format!("{error:#}"),
         format!("cannot download shfmt 3.12.0 from {url} after 3 attempts: http status: 500")
     );
+}
+
+#[cfg(all(unix, not(target_vendor = "apple")))]
+#[test]
+fn the_root_file_reads_back_as_the_same_certificates() {
+    use rustls::pki_types::CertificateDer;
+    use rustls::pki_types::pem::PemObject as _;
+
+    let roots = webpki_root_certs::TLS_SERVER_ROOT_CERTS;
+    let text = pem(roots);
+    let read: Vec<_> = CertificateDer::pem_slice_iter(text.as_bytes())
+        .map(Result::unwrap)
+        .collect();
+    assert!(read.len() > 100, "{} certificates", read.len());
+    assert_eq!(read, roots);
 }

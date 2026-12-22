@@ -162,9 +162,20 @@ pub(crate) fn run_tool(
     cwd: Option<&Path>,
     limits: crate::child::Limits,
 ) -> Result<Output> {
+    run_tool_with(tool, args, &[], stdin, cwd, limits)
+}
+
+fn run_tool_with(
+    tool: &'static managed::Tool,
+    args: &[String],
+    settings: &[(&str, &Path)],
+    stdin: Option<&str>,
+    cwd: Option<&Path>,
+    limits: crate::child::Limits,
+) -> Result<Output> {
     let binary = tool.binary()?;
     let mut command = Command::new(&binary);
-    _ = command.args(args);
+    _ = command.args(args).envs(settings.iter().copied());
     if let Some(dir) = cwd.filter(|dir| !dir.as_os_str().is_empty()) {
         _ = command.current_dir(dir);
     }

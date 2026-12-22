@@ -8,7 +8,7 @@ use serde::Deserialize;
 
 use super::lint_cache::{Dependency, Linted};
 use super::managed::{Archive, Asset, Tool};
-use super::{Found, run_tool};
+use super::{Found, run_tool_with};
 #[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
 #[serde(untagged)]
 pub(crate) enum Setting {
@@ -288,6 +288,11 @@ pub(crate) fn lint(
     if track {
         base.push("--verbose".to_owned());
     }
+    let roots = crate::schema::fetch::root_file()?;
+    let settings: Vec<_> = roots
+        .iter()
+        .map(|file| ("SSL_CERT_FILE", file.path()))
+        .collect();
     let mut found = Vec::new();
     let mut headings = HashMap::new();
     let mut targets: BTreeMap<String, BTreeSet<(PathBuf, bool)>> = BTreeMap::new();
@@ -301,9 +306,10 @@ pub(crate) fn lint(
                 .iter()
                 .map(|p| globset::escape(&crate::engine::relative(root, p))),
         );
-        let output = run_tool(
+        let output = run_tool_with(
             &LYCHEE,
             &args,
+            &settings,
             None,
             Some(root),
             crate::child::Limits::per_file(chunk.len()),

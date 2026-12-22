@@ -5,6 +5,8 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, anyhow, bail};
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD;
 use serde_json::Value;
 use sha2::{Digest as _, Sha256};
 use url::Position;
@@ -47,9 +49,66 @@ pub(crate) fn tls() -> ureq::tls::TlsConfig {
     let crypto = Arc::new(provider);
     ureq::tls::TlsConfig::builder()
         .provider(ureq::tls::TlsProvider::Rustls)
-        .root_certs(ureq::tls::RootCerts::PlatformVerifier)
+        .root_certs(roots())
         .unversioned_rustls_crypto_provider(crypto)
         .build()
+}
+
+#[cfg(all(unix, not(target_vendor = "apple")))]
+fn missing_roots() -> &'static [rustls::pki_types::CertificateDer<'static>] {
+    static MISSING: OnceLock<bool> = OnceLock::new();
+    let missing = *MISSING.get_or_init(|| {
+        let configured = ["SSL_CERT_FILE", "SSL_CERT_DIR"]
+            .iter()
+            .any(|name| std::env::var_os(name).is_some());
+        !configured && rustls_native_certs::load_native_certs().certs.is_empty()
+    });
+    if missing {
+        webpki_root_certs::TLS_SERVER_ROOT_CERTS
+    } else {
+        &[]
+    }
+}
+
+#[cfg(not(all(unix, not(target_vendor = "apple"))))]
+const fn missing_roots() -> &'static [rustls::pki_types::CertificateDer<'static>] {
+    &[]
+}
+
+fn roots() -> ureq::tls::RootCerts {
+    let missing = missing_roots();
+    if missing.is_empty() {
+        return ureq::tls::RootCerts::PlatformVerifier;
+    }
+    missing
+        .iter()
+        .map(|root| ureq::tls::Certificate::from_der(root))
+        .into()
+}
+
+pub(crate) fn root_file() -> Result<Option<tempfile::NamedTempFile>> {
+    let missing = missing_roots();
+    if missing.is_empty() {
+        return Ok(None);
+    }
+    let mut file = tempfile::NamedTempFile::new()?;
+    file.write_all(pem(missing).as_bytes())?;
+    Ok(Some(file))
+}
+
+fn pem(roots: &[rustls::pki_types::CertificateDer<'_>]) -> String {
+    let mut text = String::new();
+    for root in roots {
+        text.push_str("-----BEGIN CERTIFICATE-----\n");
+        for (index, char) in STANDARD.encode(root).chars().enumerate() {
+            if index > 0 && index % 64 == 0 {
+                text.push('\n');
+            }
+            text.push(char);
+        }
+        text.push_str("\n-----END CERTIFICATE-----\n");
+    }
+    text
 }
 
 fn agent() -> &'static ureq::Agent {
