@@ -471,10 +471,18 @@ fn budget() -> Option<u64> {
             None => {
                 let mut system = sysinfo::System::new();
                 system.refresh_memory();
-                Some(system.total_memory().div_euclid(2)).filter(|half| *half > 0)
+                let machine = Some(system.total_memory()).filter(|total| *total > 0)?;
+                let container = system.cgroup_limits().map(|limits| limits.total_memory);
+                Some(half_available(machine, container))
             }
         },
     )
+}
+
+fn half_available(machine: u64, container: Option<u64>) -> u64 {
+    container
+        .map_or(machine, |limit| limit.min(machine))
+        .div_euclid(2)
 }
 
 fn gives_way(slot: u64) -> bool {
@@ -609,7 +617,7 @@ mod tests {
     use std::collections::BTreeMap;
     use std::time::Duration;
 
-    use super::{LEAST_JAVA, MIB, fits, pause};
+    use super::{LEAST_JAVA, MIB, fits, half_available, pause};
 
     #[test]
     fn a_quick_child_is_noticed_as_soon_as_it_ends() {
@@ -678,6 +686,13 @@ mod tests {
             0,
             None
         ));
+    }
+
+    #[test]
+    fn a_container_limit_below_the_machine_sets_the_budget() {
+        assert_eq!(half_available(32768 * MIB, None), 16384 * MIB);
+        assert_eq!(half_available(32768 * MIB, Some(2048 * MIB)), 1024 * MIB);
+        assert_eq!(half_available(32768 * MIB, Some(u64::MAX)), 16384 * MIB);
     }
 
     #[test]
