@@ -15,6 +15,7 @@ use crate::{
     parentheses::NeedsParentheses,
     print::{FormatWrite, semicolon::write_suppressed_statement},
     utils::{
+        called_function::write_called_function,
         suppressed::{FormatSuppressedNode, write_suppressed_expression},
         typecast::{
             TypeCast, classify_type_cast, format_leading_comments_and_open_paren,
@@ -3638,6 +3639,9 @@ impl<'a> Format<'a, JsFormatContext<'a>> for AstNode<'_, 'a, BindingRestElement<
 
 impl<'a> Format<'a, JsFormatContext<'a>> for AstNode<'_, 'a, Function<'a>> {
     fn fmt(&self, f: &mut JsFormatter<'_, 'a>) {
+        if write_called_function(self, f) {
+            return;
+        }
         if f.comments().is_quiet(
             self.span(),
             || self.parent.span(),
@@ -3785,6 +3789,9 @@ impl<'a> Format<'a, JsFormatContext<'a>> for AstNode<'_, 'a, ArrowFunctionBody<'
 
 impl<'a> Format<'a, JsFormatContext<'a>> for AstNode<'_, 'a, ArrowFunctionExpression<'a>> {
     fn fmt(&self, f: &mut JsFormatter<'_, 'a>) {
+        if write_called_function(self, f) {
+            return;
+        }
         if f.comments().is_quiet(
             self.span(),
             || self.parent.span(),
