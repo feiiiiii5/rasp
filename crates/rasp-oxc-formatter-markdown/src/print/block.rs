@@ -233,7 +233,29 @@ fn write_gap(
     if python_block::write_inner_gap(siblings, index, f) {
         return;
     }
+    if write_hard_break_beside_tag(siblings, index, f) {
+        return;
+    }
     super::write_gap(double_gap(siblings, index, parent, f), f);
+}
+
+pub fn write_hard_break_beside_tag(
+    siblings: &[Block<'_>],
+    index: usize,
+    f: &mut MarkdownFormatter<'_, '_>,
+) -> bool {
+    let (previous, node) = (&siblings[index - 1], &siblings[index]);
+    let gap = f.context().source_text().slice_range(previous.span().end, node.span().start);
+    let kept = matches!(
+        (previous, node),
+        (Block::Liquid(_), Block::Liquid(_) | Block::Paragraph(_))
+            | (Block::Paragraph(_), Block::Liquid(_))
+    ) && !f.context().has_blank_between(previous.span().end, node.span().start)
+        && gap.starts_with("  ");
+    if kept {
+        write!(f, [token("  "), mark_as_root(&literal_line_break())]);
+    }
+    kept
 }
 
 /// Whether `siblings[index]` gets a blank line before it.

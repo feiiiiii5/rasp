@@ -128,7 +128,9 @@ fn write_list_item<'a>(
             );
             if lazy_html && !blank {
                 write!(f, dedent(&hard_line_break()));
-            } else if !python_block::write_inner_gap(&item.children, i, f) {
+            } else if !python_block::write_inner_gap(&item.children, i, f)
+                && !block::write_hard_break_beside_tag(&item.children, i, f)
+            {
                 write_gap(blank, f);
             }
         }
