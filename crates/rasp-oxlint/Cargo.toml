@@ -20,11 +20,11 @@ doctest = false
 oxc_allocator = { version = "=0.163.0", features = ["fixed_size", "pool"] }
 oxc_ast = { version = "=0.163.0" }
 oxc_ast_visit = { version = "=0.163.0", features = ["serialize"] }
-oxc_config = { package = "rasp-oxc-config", version = "=0.1.5", path = "../rasp-oxc-config", features = ["bpaf"] }
+oxc_config = { package = "rasp-oxc-config", version = "=0.1.6", path = "../rasp-oxc-config", features = ["bpaf"] }
 oxc_diagnostics = { version = "=0.163.0" }
 oxc_estree_tokens = { version = "=0.163.0" }
-oxc_language_server = { package = "rasp-oxc-language-server", version = "=0.1.5", path = "../rasp-oxc-language-server", default-features = false }
-oxc_linter = { package = "rasp-oxc-linter", version = "=0.1.5", path = "../rasp-oxc-linter" }
+oxc_language_server = { package = "rasp-oxc-language-server", version = "=0.1.6", path = "../rasp-oxc-language-server", default-features = false }
+oxc_linter = { package = "rasp-oxc-linter", version = "=0.1.6", path = "../rasp-oxc-linter" }
 oxc_parser = { version = "=0.163.0", features = ["regular_expression"] }
 oxc_semantic = { version = "=0.163.0" }
 oxc_span = { version = "=0.163.0" }
