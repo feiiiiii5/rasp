@@ -1,7 +1,7 @@
 use std::io::{ErrorKind, Read as _};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
 use anyhow::{Context as _, Result, bail};
@@ -51,7 +51,24 @@ pub(crate) struct Tool {
 }
 
 pub(crate) fn target() -> String {
-    format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH)
+    static LIBC: OnceLock<&str> = OnceLock::new();
+    let (os, arch) = (std::env::consts::OS, std::env::consts::ARCH);
+    if os == "linux" {
+        let libc = LIBC.get_or_init(|| libc(Path::new("/"), arch));
+        return format!("linux-{libc}-{arch}");
+    }
+    format!("{os}-{arch}")
+}
+
+fn libc(root: &Path, arch: &str) -> &'static str {
+    let musl = root.join(format!("lib/libc.musl-{arch}.so.1")).exists();
+    let glibc = [
+        format!("lib64/ld-linux-{}.so.2", arch.replace('_', "-")),
+        format!("lib/ld-linux-{arch}.so.1"),
+    ]
+    .iter()
+    .any(|loader| root.join(loader).exists());
+    if musl || !glibc { "musl" } else { "gnu" }
 }
 
 fn tools_dir() -> Result<PathBuf> {
@@ -81,9 +98,9 @@ impl Tool {
     }
 
     fn directory(&self) -> String {
-        let musl = self
-            .asset()
-            .is_ok_and(|asset| asset.url.contains("-linux-musl"));
+        let musl = self.asset().is_ok_and(|asset| {
+            asset.url.contains("-linux-musl") || asset.url.contains("musllinux")
+        });
         let build = if musl { "-musl" } else { "" };
         format!("{}-{}{build}", self.name, self.version)
     }
@@ -100,9 +117,15 @@ impl Tool {
 
     fn asset(&self) -> Result<&'static Asset> {
         let target = target();
+        let any_libc = target.replace("-gnu-", "-").replace("-musl-", "-");
         self.assets
             .iter()
-            .find(|asset| asset.target == target)
+            .find(|asset| asset.target == target || asset.target == any_libc)
+            .or_else(|| {
+                let emulated = target == "windows-aarch64";
+                let mut assets = self.assets.iter();
+                assets.find(|asset| emulated && asset.target == "windows-x86_64")
+            })
             .with_context(|| {
                 format!(
                     "{} {} has no official build for {target}; set {} to a local binary",
@@ -287,7 +310,7 @@ mod tests {
     use std::io::{Error, ErrorKind};
     use std::time::Duration;
 
-    use super::{BUSY_RETRIES, retry_while_busy};
+    use super::{BUSY_RETRIES, libc, retry_while_busy};
 
     fn counted<T>(
         attempts: &Cell<u32>,
@@ -297,6 +320,44 @@ mod tests {
             attempts.set(attempts.get() + 1);
             outcome(attempts.get())
         })
+    }
+
+    #[test]
+    fn the_libc_is_read_from_the_installed_loaders() {
+        let glibc = "lib64/ld-linux-x86-64.so.2";
+        for (system, files, expected) in [
+            ("Debian", &[glibc][..], "gnu"),
+            (
+                "Debian with the musl package",
+                &[glibc, "lib/ld-musl-x86_64.so.1"],
+                "gnu",
+            ),
+            (
+                "Alpine",
+                &["lib/ld-musl-x86_64.so.1", "lib/libc.musl-x86_64.so.1"],
+                "musl",
+            ),
+            (
+                "Alpine with gcompat",
+                &["lib/libc.musl-x86_64.so.1", glibc],
+                "musl",
+            ),
+            ("an image with no loader", &[], "musl"),
+        ] {
+            let root = tempfile::tempdir().unwrap_or_else(|error| panic!("{error}"));
+            for file in files {
+                let path = root.path().join(file);
+                std::fs::create_dir_all(path.parent().unwrap_or(&path))
+                    .and_then(|()| std::fs::write(&path, ""))
+                    .unwrap_or_else(|error| panic!("{error}"));
+            }
+            assert_eq!(libc(root.path(), "x86_64"), expected, "{system}");
+        }
+        let arm = tempfile::tempdir().unwrap_or_else(|error| panic!("{error}"));
+        std::fs::create_dir_all(arm.path().join("lib"))
+            .and_then(|()| std::fs::write(arm.path().join("lib/ld-linux-aarch64.so.1"), ""))
+            .unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(libc(arm.path(), "aarch64"), "gnu", "Debian on arm64");
     }
 
     #[test]

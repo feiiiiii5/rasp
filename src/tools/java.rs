@@ -82,14 +82,14 @@ pub(crate) static GOOGLE_JAVA_FORMAT: Tool = Tool {
     env: "RASP_GOOGLE_JAVA_FORMAT",
     assets: &[
         Asset {
-            target: "linux-x86_64",
+            target: "linux-gnu-x86_64",
             url: "https://github.com/google/google-java-format/releases/download/v2.0.0/google-java-format_linux-x86-64",
             sha256: "c351f587e6dd1f11836be7296894ea2ab3bd91847dbd14101f4f04d390380fe9",
             archive: Archive::Raw,
             member: "",
         },
         Asset {
-            target: "linux-aarch64",
+            target: "linux-gnu-aarch64",
             url: "https://github.com/google/google-java-format/releases/download/v2.0.0/google-java-format_linux-arm64",
             sha256: "3193ae2e3a32634a45effc9f575005e7adf202699ab4d9d6488ff1a715588d10",
             archive: Archive::Raw,

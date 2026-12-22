@@ -15,18 +15,32 @@ pub(crate) static MAGO: Tool = Tool {
     env: "RASP_MAGO",
     assets: &[
         Asset {
-            target: "linux-x86_64",
+            target: "linux-gnu-x86_64",
             url: "https://github.com/carthage-software/mago/releases/download/1.66.3/mago-1.66.3-x86_64-unknown-linux-gnu.tar.gz",
             sha256: "47cb86b2f31a8503580bd0228b409aee09c269378019a0979fab2987225033c8",
             archive: Archive::TarGz,
             member: "mago-1.66.3-x86_64-unknown-linux-gnu/mago",
         },
         Asset {
-            target: "linux-aarch64",
+            target: "linux-gnu-aarch64",
             url: "https://github.com/carthage-software/mago/releases/download/1.66.3/mago-1.66.3-aarch64-unknown-linux-gnu.tar.gz",
             sha256: "94361da0f3e572a487ed59964168b9131d1c3028e6bfaa915b632655c71a0c2f",
             archive: Archive::TarGz,
             member: "mago-1.66.3-aarch64-unknown-linux-gnu/mago",
+        },
+        Asset {
+            target: "linux-musl-x86_64",
+            url: "https://github.com/carthage-software/mago/releases/download/1.66.3/mago-1.66.3-x86_64-unknown-linux-musl.tar.gz",
+            sha256: "c70669d844e53373ced08bcfac72a029c630c7beaa9a851bb528c943adc75552",
+            archive: Archive::TarGz,
+            member: "mago-1.66.3-x86_64-unknown-linux-musl/mago",
+        },
+        Asset {
+            target: "linux-musl-aarch64",
+            url: "https://github.com/carthage-software/mago/releases/download/1.66.3/mago-1.66.3-aarch64-unknown-linux-musl.tar.gz",
+            sha256: "addd585ecb47770f9922485638484752b7fc783cf43d6688b3a781d41b0d13c1",
+            archive: Archive::TarGz,
+            member: "mago-1.66.3-aarch64-unknown-linux-musl/mago",
         },
         Asset {
             target: "macos-x86_64",
