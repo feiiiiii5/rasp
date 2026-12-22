@@ -12,6 +12,7 @@ use crate::{
     context::MarkdownFormatContext,
     options::MarkdownFormatOptions,
     print::{self, MarkdownFormatter},
+    python_blocks::part_python_blocks,
     tag_lines::{join_tag_lines, outside_lines},
 };
 
@@ -53,7 +54,7 @@ pub fn format_with_session<'a>(
         session.input_kind() == InputKind::PhysicalFile,
         "format_with_session is the physical-root entry; embedded inputs go through format_to_ir"
     );
-    let parsed = parse_for_format(session.allocator(), source_text)?;
+    let parsed = parse_physical(session.allocator(), source_text, true)?;
 
     let context = MarkdownFormatContext::new(options, parsed.source, parsed.blanks, false)
         .with_front_matter(parsed.front_matter.is_some())
@@ -102,8 +103,16 @@ pub fn parse_for_format<'a>(
     allocator: &'a Allocator,
     source_text: &'a str,
 ) -> Result<ParsedMarkdown<'a>, OxcDiagnostic> {
+    parse_physical(allocator, source_text, false)
+}
+
+fn parse_physical<'a>(
+    allocator: &'a Allocator,
+    source_text: &'a str,
+    parts_python_blocks: bool,
+) -> Result<ParsedMarkdown<'a>, OxcDiagnostic> {
     let (has_bom, stripped) = oxc_formatter_core::spec::split_bom(source_text);
-    parse_root(allocator, stripped, has_bom).map_err(|mut err| {
+    parse_root(allocator, stripped, has_bom, parts_python_blocks).map_err(|mut err| {
         oxc_formatter_core::rebase_labels(&mut err.labels, source_text, stripped);
         err
     })
@@ -128,7 +137,7 @@ pub fn format_to_ir<'a>(
 ) -> Result<EmbeddedIr<'a>, OxcDiagnostic> {
     let allocator = session.allocator();
     // `FormatSession::dispatch` never hands a BOM-headed input to an embedded part
-    let parsed = parse_root(allocator, source_text, false)?;
+    let parsed = parse_root(allocator, source_text, false, true)?;
     if parsed.front_matter.is_some() && !session.input_kind().owns_front_matter() {
         // A fragment (a JSDoc fence) never acquires file envelope semantics:
         // refuse the whole child instead of partially treating its head as front matter.
@@ -155,6 +164,7 @@ fn parse_root<'a>(
     allocator: &'a Allocator,
     source_text: &'a str,
     has_bom: bool,
+    parts_python_blocks: bool,
 ) -> Result<ParsedMarkdown<'a>, OxcDiagnostic> {
     // Normalize line endings BEFORE parsing:
     // the printer slices verbatim text from the source in many places (html, code, liquid, math),
@@ -175,6 +185,10 @@ fn parse_root<'a>(
     };
 
     let mut ret = Parser::new(allocator, source).parse();
+    if parts_python_blocks && let Some(parted) = part_python_blocks(&ret.root, source) {
+        source = allocator.alloc_str(&parted);
+        ret = Parser::new(allocator, source).parse();
+    }
     let mut outside_tags = Vec::new();
     while let Some((joined, tags)) = join_tag_lines(&ret.root, source, &outside_tags) {
         outside_tags = tags;

@@ -3,7 +3,7 @@ use std::ops::Range;
 use oxc_markdown_parser::ast::{Block, ListItem, Root};
 
 #[derive(Clone, Copy)]
-enum Container {
+pub enum Container {
     Quote,
     Item(usize),
     Other,
@@ -120,7 +120,7 @@ fn content_column(item: &ListItem<'_>, source: &str) -> usize {
     item.marker.end as usize - line + usize::from(item.padding)
 }
 
-fn visit<'b, 'a>(
+pub fn visit<'b, 'a>(
     blocks: &'b [Block<'a>],
     source: &str,
     containers: &mut Vec<Container>,

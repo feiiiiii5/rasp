@@ -18,6 +18,7 @@ mod context;
 mod format;
 mod options;
 mod print;
+mod python_blocks;
 mod snippets;
 mod tag_lines;
 mod verbatim_lines;

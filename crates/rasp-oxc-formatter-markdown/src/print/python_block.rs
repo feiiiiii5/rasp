@@ -3,7 +3,7 @@ use oxc_markdown_parser::ast::{Block, CodeBlock, CodeBlockKind, Paragraph};
 
 use super::{MarkdownFormatter, column_of, join_pieces, write_lines};
 
-const CONTENT_INDENT: usize = 4;
+pub const CONTENT_INDENT: usize = 4;
 
 pub fn is_python_block(paragraph: &Paragraph<'_>, f: &MarkdownFormatter<'_, '_>) -> bool {
     let lines = lines(paragraph, f);
@@ -94,7 +94,7 @@ fn lines<'a>(paragraph: &Paragraph<'_>, f: &MarkdownFormatter<'_, 'a>) -> Vec<(u
         .collect()
 }
 
-fn indent_after_quotes(line: &str, quotes: usize) -> (usize, &str) {
+pub fn indent_after_quotes(line: &str, quotes: usize) -> (usize, &str) {
     let mut column = 0;
     let mut open = quotes;
     for (at, byte) in line.bytes().enumerate() {
@@ -111,7 +111,7 @@ fn indent_after_quotes(line: &str, quotes: usize) -> (usize, &str) {
     (column, "")
 }
 
-fn opens_block(line: &str) -> bool {
+pub fn opens_block(line: &str) -> bool {
     let Some((marker, rest)) = ["!!!", "???+", "???", "///", "===!", "===+", "==="]
         .iter()
         .find_map(|marker| line.strip_prefix(marker).map(|rest| (*marker, rest)))
