@@ -12,7 +12,7 @@ use oxc_markdown_parser::{
     lexical,
 };
 
-use crate::context::ListFrame;
+use crate::context::{Container, ListFrame};
 
 use super::{MarkdownFormatter, block, column_of, format_with, python_block, write_gap};
 
@@ -86,12 +86,12 @@ pub fn write_list<'a>(
         let prefix: &'a str = f.allocator().alloc_str(&prefix);
         write!(f, text(prefix));
 
-        let outermost = f.context().enter_container(prefix.len());
+        f.context().enter_container(Container::Indent(prefix.len()));
         let body = format_with(|f| write_list_item(item, checkbox, prefix.len(), loose, f));
         // The item's content column is the root that verbatim continuation lines return to.
         // Its columns are syntax, spaces under `useTabs` too (see `space_align`).
         write!(f, space_align(prefix.len(), &mark_as_root(&body)));
-        f.context().leave_container(outermost);
+        f.context().leave_container();
     }
 
     f.context().lists().borrow_mut().pop();
@@ -159,7 +159,9 @@ fn write_list_item<'a>(
         if i == 0 && !matches!(child, Block::List(_)) {
             write!(f, space_align(checkbox.len(), &body));
         } else {
+            f.context().child_offset().set(alignment);
             write!(f, [token(&"   "[..alignment]), space_align(alignment, &body)]);
+            f.context().child_offset().set(0);
         }
     }
     let last_paragraph_offset = if item.children.len() == 1 { checkbox.len() } else { alignment };

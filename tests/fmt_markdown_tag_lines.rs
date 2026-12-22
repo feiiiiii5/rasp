@@ -23,26 +23,63 @@ fn formatted(source: &str) -> String {
 }
 
 #[test]
-fn a_tag_line_below_text_in_a_list_or_a_quote_continues_the_text() {
+fn a_tag_line_outside_a_list_or_a_quote_stays_there_with_the_lines_below_it() {
+    for source in [
+        "- a\n<br>\n",
+        "- a\n<br>\nb\n",
+        "- a\n<br>\n<br>\nb\n",
+        "- [ ] a\n<br>\nb\n",
+        "> a\n<br>\nb\n",
+        "> - a\n<br>\nb\n",
+        "- a\n  - b\n<br>\nc\n",
+        "- a\n<br>\n- b\n<br>\n",
+        "- a  \n<br>\nb\n",
+        "- a\n- b\n<br>\n\n## c\n",
+        "<Note>\n\n1. a\n2. b\n</Note>\n",
+        "1. a\n\n   b\n</Note>\n\nc\n",
+        "- _a_\n</b>\n_b_ `c`\nd\n",
+        "---\nt: 1\n---\n\n- a\n<br>\nb\n",
+    ] {
+        assert_eq!(formatted(source), source, "{source:?}");
+    }
     for (source, expected) in [
         (
             "1. Run `x`\n<br>\n    Or `y`:\n    ```sh\n    z\n    ```\n\n2. Add\n",
-            "1. Run `x`\n   <br>\n   Or `y`:\n\n   ```sh\n   z\n   ```\n\n2. Add\n",
+            "1. Run `x`\n<br>\nOr `y`:\n\n   ```sh\n   z\n   ```\n\n2. Add\n",
         ),
-        ("- a\n<br>\n", "- a\n  <br>\n"),
-        ("- a\n<br>\nb\n", "- a\n  <br>\n  b\n"),
-        ("- a\n<br>\n  b\n\n  c\n", "- a\n  <br>\n  b\n\n  c\n"),
-        ("- a\n<br>\n<br>\nb\n", "- a\n  <br>\n  <br>\n  b\n"),
-        ("- [ ] a\n<br>\nb\n", "- [ ] a\n      <br>\n      b\n"),
-        ("> a\n<br>\nb\n", "> a\n> <br>\n> b\n"),
-        ("> - a\n<br>\nb\n", "> - a\n>   <br>\n>   b\n"),
-        ("- a\n  - b\n<br>\nc\n", "- a\n  - b\n    <br>\n    c\n"),
-        ("- a\n<br>\n- b\n<br>\n", "- a\n  <br>\n- b\n  <br>\n"),
+        ("* a\n<br>\n  *b*\n\n  c\n", "- a\n<br>\n_b_\n\n  c\n"),
+        ("- é\r\n<br>\r\nb\r\n", "- é\n<br>\nb\n"),
+    ] {
+        assert_eq!(formatted(source), expected, "{source:?}");
+    }
+}
+
+#[test]
+fn a_tag_line_stays_in_the_outer_item_or_quote_it_belongs_to() {
+    for source in [
+        "> - a\n> <br>\n> b\n",
+        "- a\n  - b\n  <br>\n  c\n",
+        "- a\n  - b\n  <br>\nc\n",
+        "- a\n  - b\n  <br>\n  <img src=\"c\">\n\n- d\n",
+        "1. a\n   - b\n   - c\n   <br/>\n\n2. d\n",
+        "- a\n  > b\n  <br>\n  c\n",
+        "> - a\n>   - b\n>   <br>\n>   c\n",
+        "- a\n  - b\n    - c\n    <br>\n  <br>\n",
+    ] {
+        assert_eq!(formatted(source), source, "{source:?}");
+    }
+    for (source, expected) in [
+        ("- a\n <br>\n- b\n", "- a\n<br>\n- b\n"),
         (
-            "---\nt: 1\n---\n\n- a\n<br>\nb\n",
-            "---\nt: 1\n---\n\n- a\n  <br>\n  b\n",
+            "4. a:\n    - b\n    - c <br/>\n    <img src=\"d\" />\n\n5. e\n",
+            "4. a:\n   - b\n   - c <br/>\n   <img src=\"d\" />\n\n5. e\n",
         ),
-        ("- é\r\n<br>\r\nb\r\n", "- é\n  <br>\n  b\n"),
+        (
+            "*   a\n    *   b\n    <br>\n    _c_\n\n    d\n",
+            "- a\n  - b\n  <br>\n  _c_\n\n  d\n",
+        ),
+        ("- a\n    <br>\n", "- a\n  <br>\n"),
+        ("1. a\n<br>\n   b\n", "1. a\n<br>\nb\n"),
     ] {
         assert_eq!(formatted(source), expected, "{source:?}");
     }
