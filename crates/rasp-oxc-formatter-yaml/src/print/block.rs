@@ -4,13 +4,13 @@ use crate::yaml_parser::ast::{BlockScalar, Chomping, Content, MappingItem, Node,
 use oxc_formatter_core::{
     builders::{
         align, dedent, dedent_to_root, exact_line_breaks, hard_line_break, literal_line_break,
-        mark_as_root, soft_line_break_or_space, text,
+        mark_as_root, soft_line_break_or_space, space, text,
     },
     write,
 };
 
 use crate::{
-    comments::FormatLineCommentSuffix,
+    comments::write_comment_text,
     options::ProseWrap,
     print::{
         YamlFormatter, format_with,
@@ -89,7 +89,8 @@ pub fn write_block_scalar<'a>(
         && comment.own_line_column.is_none()
     {
         f.context().comments().take_before(comment.span.end);
-        write!(f, FormatLineCommentSuffix::new(comment.span).with_leading_space());
+        write!(f, space());
+        write_comment_text(comment.span, f);
     }
 
     let line_groups: Vec<Vec<&'a str>> =

@@ -75,7 +75,7 @@ pub fn write_blank_preserving_break(
 }
 
 /// Emit raw comment text without its required following line boundary.
-fn write_comment_text(span: Span, f: &mut YamlFormatter<'_, '_>) {
+pub fn write_comment_text(span: Span, f: &mut YamlFormatter<'_, '_>) {
     let content = f.context().source_text().text_for(&span);
     write!(f, text(content.trim_end()));
 }

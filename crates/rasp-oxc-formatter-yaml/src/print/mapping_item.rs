@@ -287,7 +287,7 @@ pub fn write_mapping_item<'a>(
     //   measured flat with early-exit at hardlines:
     //   variant 1 fits = `: ` + the value's FIRST line fit after the key
     //   (a multiline value's own hardlines don't re-flow the key line, Prettier's `conditionalGroup` boundary;
-    //   for a block scalar that first line is just the `| ` / `>` header, sans any line-suffix trailing comment)
+    //   for a block scalar that first line is just the `| ` / `>` header with its comment)
     let key = format_with(|f: &mut YamlFormatter<'_, 'a>| write_key(item, f)).memoized();
     // The group wrapper mirrors Prettier's `genericPrint` (`group(printNode())`)
     // and is what decides variant 1 for a multi-paragraph value:
