@@ -97,8 +97,10 @@ fn lost_word<'text>(before: &'text str, after: &'text str) -> Option<&'text str>
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 struct Module {
     dir: PathBuf,
-    configured: bool,
+    build_adds_imports: bool,
 }
+
+const BUILD_FILES: [&str; 4] = ["pom.xml", "build.gradle", "build.gradle.kts", "build.sbt"];
 
 fn module(root: &Path, file: &Path) -> Module {
     let configured = file
@@ -108,8 +110,15 @@ fn module(root: &Path, file: &Path) -> Module {
         .find(|dir| dir.join("buf.yaml").is_file() || dir.join("buf.work.yaml").is_file());
     Module {
         dir: configured.map_or_else(|| source_folder(root, file), Path::to_path_buf),
-        configured: configured.is_some(),
+        build_adds_imports: configured.is_none() && has_build_file(root, file),
     }
+}
+
+fn has_build_file(root: &Path, file: &Path) -> bool {
+    file.ancestors()
+        .skip(1)
+        .take_while(|dir| dir.starts_with(root))
+        .any(|dir| BUILD_FILES.iter().any(|name| dir.join(name).is_file()))
 }
 
 fn source_folder(root: &Path, file: &Path) -> PathBuf {
@@ -187,7 +196,10 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Linted> {
 }
 
 fn lint_module(root: &Path, module: &Module, wanted: &[String]) -> Result<Linted> {
-    let Module { dir, configured } = module;
+    let Module {
+        dir,
+        build_adds_imports,
+    } = module;
     let mut linted = Linted::default();
     let args = ["lint".to_owned(), "--error-format=json".to_owned()];
     let output = run_tool(
@@ -215,7 +227,7 @@ fn lint_module(root: &Path, module: &Module, wanted: &[String]) -> Result<Linted
         .iter()
         .filter(|found| found.message == NO_IMPORT)
     {
-        if !*configured {
+        if *build_adds_imports {
             _ = unresolved
                 .entry(&annotation.path)
                 .or_insert(annotation.start_line);

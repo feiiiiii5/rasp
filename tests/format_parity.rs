@@ -515,7 +515,10 @@ fn a_proto_import_that_only_the_build_provides_is_a_warning() {
         return;
     }
     let broken = "syntax = \"proto3\";\n\npackage demo;\n\nimport \"validate/validate.proto\";\n\nmessage Person {\n  validate.Rules rules = 1;\n}\n";
-    let (_dir, root) = project(&[("src/main/proto/demo/person.proto", broken)]);
+    let (_dir, root) = project(&[
+        ("pom.xml", "<project></project>\n"),
+        ("src/main/proto/demo/person.proto", broken),
+    ]);
     let output = rasp(&root, &["lint", "."]);
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert_eq!(proto_findings(&root), []);
@@ -536,4 +539,21 @@ fn a_proto_import_that_only_the_build_provides_is_a_warning() {
             .iter()
             .any(|(_, line, _, rule)| *line == 5 && rule == "buf/COMPILE")
     );
+}
+
+#[test]
+fn a_missing_proto_import_is_an_error_without_a_build_that_provides_it() {
+    let Some(buf) = official("RASP_PARITY_BUF", "buf") else {
+        return;
+    };
+    let broken = "syntax = \"proto3\";\n\npackage demo;\n\nimport \"demo/missing.proto\";\n\nmessage Person {\n  demo.Gone gone = 1;\n}\n";
+    let (_dir, root) = project(&[("demo/person.proto", broken)]);
+    let mut want = buf_lint(&buf, &root);
+    want.sort();
+    assert!(
+        want.iter()
+            .any(|(_, line, _, rule)| *line == 5 && rule == "buf/COMPILE"),
+        "{want:?}"
+    );
+    assert_eq!(proto_findings(&root), want);
 }
