@@ -347,7 +347,7 @@ jobs:
           if-no-files-found: ignore
 
   lighthouse:
-    name: Lighthouse (${{ matrix.shard }}/4)
+    name: Lighthouse (${{ matrix.shard }}/8)
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     needs: build
     runs-on: ubuntu-latest
@@ -355,7 +355,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -372,13 +372,13 @@ jobs:
         with:
           name: rasp
           path: ${{ runner.temp }}/rasp-build
-      - name: Audit a quarter of the pages in the sitemap with Lighthouse on mobile and desktop
+      - name: Audit an eighth of the pages in the sitemap with Lighthouse on mobile and desktop, three times each
         uses: ./
         with:
           binary: ${{ runner.temp }}/rasp-build/rasp
           run: "false"
           audit: "true"
-          audit-args: --shard ${{ matrix.shard }}/4 --runs 1 --report-dir site/reports/lighthouse
+          audit-args: --shard ${{ matrix.shard }}/8 --runs 3 --report-dir site/reports/lighthouse
           cache-key: shard-${{ matrix.shard }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
