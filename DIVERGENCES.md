@@ -644,6 +644,10 @@ rasp prints the source as it is.
 
 Hugo, Jekyll, PHP Markdown Extra and Pandoc read `: text` below a term as its definition, and indented blocks below it as a part of it. Prettier 3.10.3 does not know definitions. It moves those blocks to the first column, which takes them out of the definition. rasp prints a definition with indented blocks below it as written.
 
+## Markdown: front matter ends only at a line of its own
+
+A page can start with a `---` line that is a rule, not front matter. Prettier 3.10.3 ends the front matter at the next line that starts with `---`, even when more follows on that line, such as the underline of a heading or the second row of a table. It then cuts that line in two. rasp ends the front matter only at a line that holds nothing but the delimiter, as Jekyll, Hugo and GitHub do.
+
 With the source:
 
 ```text
@@ -660,6 +664,33 @@ term
 : def
 
 second paragraph
+
+---
+
+a | b
+---|---
+c | d
+```
+
+Prettier prints:
+
+```text
+---
+a | b
+---
+
+|---
+c | d
+```
+
+rasp prints:
+
+```text
+***
+
+| a   | b   |
+| --- | --- |
+| c   | d   |
 ```
 
 ## `.inc`, `.scd`, `.yy` and `.ice` files are left alone

@@ -7,7 +7,7 @@ use oxc_formatter_core::{
         soft_line_break_or_space, space, space_align, text, token,
     },
     format_args,
-    spec::{is_suppression_marker, parse_front_matter},
+    spec::{is_suppression_marker, parse_page_front_matter},
     write,
 };
 use oxc_markdown_parser::{
@@ -402,7 +402,7 @@ fn front_matter_risk(
     }
     let source = f.context().source_text().as_str();
     let head = &source[siblings[0].span().start as usize..];
-    parse_front_matter(head).is_some()
+    parse_page_front_matter(head).is_some()
         || (head.starts_with("---")
             && siblings.iter().skip(1).any(|b| matches!(b, Block::ThematicBreak(_))))
 }

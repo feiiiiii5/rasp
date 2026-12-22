@@ -3,7 +3,7 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_formatter_core::{
     Document, EmbeddedIr, Format, FormatSession, FormatState, Formatted, Formatter, InputKind,
     builders::{empty_line, hard_line_break, text},
-    spec::{FrontMatter, blank_front_matter, parse_front_matter},
+    spec::{FrontMatter, blank_front_matter, parse_page_front_matter},
     write, write_front_matter,
 };
 use oxc_markdown_parser::{Parser, Span, ast::Root};
@@ -168,7 +168,7 @@ fn parse_root<'a>(
     // and because every span, `blanks` and `fm.raw` then share one offset space.
     // The printer slices the blanked copy too, so that such a body line prints as the parser read it (`   <div>`),
     // not as the delimiter again.
-    let front_matter = parse_front_matter(unblanked).or_else(|| open_front_matter(unblanked));
+    let front_matter = parse_page_front_matter(unblanked).or_else(|| open_front_matter(unblanked));
     let mut source: &'a str = match &front_matter {
         Some(fm) => allocator.alloc_str(&blank_front_matter(unblanked, fm.raw.len())),
         None => unblanked,
