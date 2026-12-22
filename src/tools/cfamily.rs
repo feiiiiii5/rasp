@@ -18,7 +18,7 @@ pub(crate) struct CppLint {
     compile_commands: Option<String>,
     checks: Option<String>,
 }
-use crate::diagnostic::Severity;
+use crate::diagnostic::{Diagnostic, Severity};
 
 pub(crate) static CLANG_FORMAT: Tool = Tool {
     name: "clang-format",
@@ -142,6 +142,28 @@ fn compile_commands(root: &Path, options: &CppLint) -> Result<Option<PathBuf>> {
         .collect();
     builds.sort();
     Ok(builds.into_iter().next())
+}
+
+pub(crate) fn missing_headers(
+    root: &Path,
+    config: &crate::config::Config,
+    found: &[Diagnostic],
+) -> Option<String> {
+    let files: BTreeSet<&str> = found
+        .iter()
+        .filter(|item| {
+            item.rule == "clang-tidy/clang-diagnostic-error"
+                && item.message.ends_with("file not found")
+        })
+        .map(|item| item.path.as_str())
+        .collect();
+    if files.is_empty() || !matches!(compile_commands(root, &config.lint.cpp), Ok(None)) {
+        return None;
+    }
+    let files = crate::style::plural(files.len(), "file");
+    Some(format!(
+        "clang-tidy could not find headers included in {files}, because there is no compile_commands.json with the include folders; CMake writes one with -DCMAKE_EXPORT_COMPILE_COMMANDS=ON and Meson always does"
+    ))
 }
 
 fn has_config(folder: &Path) -> bool {

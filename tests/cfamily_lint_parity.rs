@@ -369,6 +369,49 @@ fn every_chunk_of_a_large_project_is_reported() {
 }
 
 #[test]
+fn headers_missing_without_a_compile_database_get_one_hint() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::create_dir_all(root.join("include")).unwrap();
+    std::fs::write(root.join("include/size.h"), "int size(void);\n").unwrap();
+    for name in ["a.c", "b.c"] {
+        std::fs::write(root.join(name), "#include \"size.h\"\n").unwrap();
+    }
+    let stderr = || {
+        let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+            .arg("lint")
+            .current_dir(&root)
+            .env("RASP_CLANG_TIDY", &tidy)
+            .env("RASP_NO_CACHE", "1")
+            .env_remove("GITHUB_ACTIONS")
+            .output()
+            .unwrap();
+        String::from_utf8(output.stderr).unwrap()
+    };
+    let hint = "warning: clang-tidy could not find headers included in 2 files, because there is no compile_commands.json";
+    assert_eq!(stderr().matches(hint).count(), 1, "{}", stderr());
+    let commands: Vec<serde_json::Value> = ["a.c", "b.c"]
+        .iter()
+        .map(|name| {
+            serde_json::json!({
+                "directory": root,
+                "file": name,
+                "arguments": ["clang", "-I", "include", "-c", name],
+            })
+        })
+        .collect();
+    std::fs::write(
+        root.join("compile_commands.json"),
+        serde_json::to_string(&commands).unwrap(),
+    )
+    .unwrap();
+    assert!(!stderr().contains("compile_commands.json"), "{}", stderr());
+}
+
+#[test]
 fn clang_tidy_and_oxlint_both_report_in_one_run() {
     let Some(tidy) = official() else {
         return;
