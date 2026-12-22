@@ -92,7 +92,6 @@ json5 = "1.3"
 jsonc-parser = { version = "0.34", features = ["cst", "serde_json"] }
 configparser = { version = "3.3", features = ["indexmap"] }
 indexmap = "2"
-ec4rs = "1.2"
 similar = "3.3"
 terminal_size = "0.4"
 toml = { version = "1.2", default-features = false, features = ["display", "parse", "serde", "std"] }

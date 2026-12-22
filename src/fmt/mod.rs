@@ -2,6 +2,7 @@
 mod biome;
 pub(crate) mod depth;
 pub(crate) mod discover;
+mod editorconfig;
 mod external_cache;
 #[cfg(feature = "markup")]
 mod markup;
@@ -284,7 +285,7 @@ pub(crate) fn on_large_stacks<T: Send>(work: impl FnOnce() -> T + Send) -> Resul
     }
 }
 
-fn on_large_stack<T: Send>(work: impl FnOnce() -> T + Send) -> Result<T> {
+pub(crate) fn on_large_stack<T: Send>(work: impl FnOnce() -> T + Send) -> Result<T> {
     std::thread::scope(|scope| {
         let thread = std::thread::Builder::new()
             .stack_size(STACK_SIZE)
@@ -688,12 +689,15 @@ pub(crate) fn run(
     progress: &(dyn Fn(usize) + Sync),
 ) -> Result<Report> {
     let started = Instant::now();
-    let files: Vec<_> = engine::select_files(request)?
+    let selected = engine::select_files(request)?
         .into_iter()
         .filter(|path| !resolver.ignored(path))
         .filter(|path| {
             !std::fs::metadata(path).is_ok_and(|meta| crate::skipped::too_large(path, meta.len()))
         })
+        .collect();
+    let files: Vec<_> = crate::tools::in_scope(request.root, selected)?
+        .into_iter()
         .filter_map(|path| {
             let rel = engine::relative(request.root, &path);
             Kind::detect(&rel)

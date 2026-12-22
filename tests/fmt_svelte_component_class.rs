@@ -4,7 +4,12 @@ use std::io::Write as _;
 use std::process::{Command, Stdio};
 
 fn rasp(text: &str) -> String {
+    rasp_with("{}", text)
+}
+
+fn rasp_with(config: &str, text: &str) -> String {
     let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join(".prettierrc"), config).unwrap();
     std::fs::create_dir_all(dir.path().join(".git")).unwrap();
     let mut child = Command::new(env!("CARGO_BIN_EXE_rasp"))
         .args(["fmt", "--stdin-filepath", "a.svelte"])
@@ -120,4 +125,43 @@ fn attributes_with_lists_stay_as_written() {
 <p aria-describedby=" one   two "></p>
 "#,
     );
+}
+
+#[test]
+fn a_class_loses_the_same_spaces_with_windows_line_endings() {
+    let source = r#"<div
+  class="a \
+   b  c   \
+
+  d {x}  \
+  e  {y}  f  \
+"
+></div>
+<p class="  one   two  \
+    three   \
+  four  ">t</p>
+"#
+    .replace('\\', "");
+    let expected = r#"<div
+  class="a
+   b c
+
+  d {x}  \
+  e {y}  f
+"
+></div>
+<p
+  class="  one two
+    three
+  four"
+>
+  t
+</p>
+"#
+    .replace('\\', "");
+    check(&source, &expected);
+    let [source, expected] = [source, expected].map(|text| text.replace('\n', "\r\n"));
+    let config = r#"{ "endOfLine": "crlf" }"#;
+    assert_eq!(rasp_with(config, &source), expected);
+    assert_eq!(rasp_with(config, &expected), expected, "second run");
 }

@@ -12,6 +12,7 @@ use regex::Regex;
 use crate::cache::{self, Computed, ResultCache};
 use crate::config::{self, Config, RuleSetting};
 use crate::diagnostic::{Diagnostic, Finding, Fix, LineIndex, Severity};
+use crate::jvm_package::is_jvm_package;
 use crate::lang::Lang;
 use crate::rules::{self, CATALOG, FileCtx, Options};
 
@@ -423,10 +424,17 @@ fn is_pruned_dir(start: &Path, dir: &Path, vendored: bool) -> bool {
     dir.file_name().is_some_and(|name| {
         let name = name.to_string_lossy();
         (DEFAULT_EXCLUDES.contains(&name.as_ref())
-            && !(OUTPUT_DIRS.contains(&name.as_ref()) && in_source_tree(start, dir))
+            && !(OUTPUT_DIRS.contains(&name.as_ref())
+                && (in_source_tree(start, dir) || is_jvm_package(dir)))
             && !(matches!(name.as_ref(), "out" | "target") && holds_tracked_sources(dir)))
-            || (!vendored && VENDORED.contains(&name.as_ref()))
+            || (!vendored && is_vendored(dir))
     }) || dir.join("pyvenv.cfg").is_file()
+}
+
+pub(crate) fn is_vendored(dir: &Path) -> bool {
+    dir.file_name()
+        .is_some_and(|name| VENDORED.contains(&name.to_string_lossy().as_ref()))
+        && !is_jvm_package(dir)
 }
 
 fn in_source_tree(start: &Path, dir: &Path) -> bool {

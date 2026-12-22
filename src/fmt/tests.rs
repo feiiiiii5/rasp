@@ -282,6 +282,118 @@ fn prettier_overrides_and_ignore_apply() {
 
 #[test]
 #[cfg(feature = "js")]
+fn editorconfig_sections_match_as_in_prettier() {
+    let source = "function f(){return 1}\n";
+    for (pattern, matching, other) in [
+        ("{js/**,docs/**}", &["js/a.js", "docs/a.js"][..], "a.js"),
+        ("{js/*.js,a.js}", &["js/b.js", "a.js"], "docs/a.js"),
+        ("[jd]*/**", &["js/a.js", "docs/a.js"], "a.js"),
+        ("js/**.js", &["js/a.js", "js/deep/a.js"], "docs/a.js"),
+        ("*.{js,ts}", &["a.js", "js/a.js"], "a.cjs"),
+        ("js/**/a.js", &["js/a.js", "js/deep/er/a.js"], "js/b.js"),
+        ("/js/*.js", &["js/a.js"], "docs/js/a.js"),
+        ("js/", &[], "js/a.js"),
+    ] {
+        let config = format!("root = true\n[*]\nindent_size = 2\n[{pattern}]\nindent_size = 7\n");
+        let project = Project::new(&[(".editorconfig", &config)]);
+        let resolver = project.resolver("");
+        for path in matching {
+            assert_eq!(
+                project.format(&resolver, path, source).as_deref(),
+                Some("function f() {\n       return 1;\n}\n"),
+                "[{pattern}] matches {path}"
+            );
+        }
+        assert_eq!(
+            project.format(&resolver, other, source).as_deref(),
+            Some("function f() {\n  return 1;\n}\n"),
+            "[{pattern}] does not match {other}"
+        );
+    }
+}
+
+#[test]
+#[cfg(feature = "js")]
+fn editorconfig_lines_read_as_before() {
+    let source = "function f(){return 1}\n";
+    for (config, indent) in [
+        (
+            "root = true\n[*.js] # docs\nindent_size = 5\nindent_style = space\n",
+            "     ",
+        ),
+        (
+            "root = true\n[*.js] ; docs\nindent_size = 5\nindent_style = space\n",
+            "     ",
+        ),
+        (
+            "Root = True\n[*]\nIndent_Size = 4\nINDENT_STYLE = Space\n",
+            "    ",
+        ),
+        (
+            "root = true\n[*]\nindent_size = 4\n[*.js]\nindent_size = tab\n",
+            "\t",
+        ),
+        (
+            "root = true\n[*]\nindent_size = 4\nindent_style = space\n[*.js]\nindent_size = tab\n",
+            "  ",
+        ),
+        ("root = true\n[a{1..3}.js]\nindent_size = 6\n", "      "),
+        (
+            "root = true\n[*]\nindent_size = 4\ntab_width = 8\n",
+            "        ",
+        ),
+        (
+            "root = true\n[*]\nindent_size = 4\nnot a property\n",
+            "       ",
+        ),
+    ] {
+        let project = Project::new(&[
+            (".editorconfig", "root = true\n[*]\nindent_size = 7\n"),
+            ("in/.editorconfig", config),
+        ]);
+        let resolver = project.resolver("");
+        assert_eq!(
+            project.format(&resolver, "in/a2.js", source).as_deref(),
+            Some(format!("function f() {{\n{indent}return 1;\n}}\n").as_str()),
+            "{config}"
+        );
+    }
+}
+
+#[test]
+#[cfg(feature = "js")]
+fn nested_editorconfigs_layer_up_to_the_root() {
+    let project = Project::new(&[
+        (
+            ".editorconfig",
+            "root = true\n[*]\nindent_style = tab\nindent_size = 3\n",
+        ),
+        ("spaces/.editorconfig", "[*.js]\nindent_style = space\n"),
+        (
+            "plain/.editorconfig",
+            "[*]\nindent_style = unset\nindent_size = unset\n",
+        ),
+        ("own/.editorconfig", "root = true\n[*]\nindent_size = 5\n"),
+    ]);
+    let resolver = project.resolver("");
+    let source = "function f(){return 1}\n";
+    for (path, indent) in [
+        ("a.js", "\t"),
+        ("spaces/a.js", "   "),
+        ("spaces/deep/a.js", "   "),
+        ("plain/a.js", "  "),
+        ("own/a.js", "     "),
+    ] {
+        assert_eq!(
+            project.format(&resolver, path, source).as_deref(),
+            Some(format!("function f() {{\n{indent}return 1;\n}}\n").as_str()),
+            "{path}"
+        );
+    }
+}
+
+#[test]
+#[cfg(feature = "js")]
 fn editorconfig_applies_and_prettierrc_wins() {
     let project = Project::new(&[
         (

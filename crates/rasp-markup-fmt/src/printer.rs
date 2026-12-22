@@ -3002,6 +3002,9 @@ fn collapse_class_spaces(text: &str, is_last: bool) -> String {
     text.split('\n')
         .enumerate()
         .map(|(i, line)| {
+            let (line, ending) = line
+                .strip_suffix('\r')
+                .map_or((line, ""), |line| (line, "\r"));
             let content = line.trim_start_matches([' ', '\t']);
             let indent = line.strip_suffix(content).unwrap_or_default();
             let words = content
@@ -3014,7 +3017,7 @@ fn collapse_class_spaces(text: &str, is_last: bool) -> String {
             } else {
                 ""
             };
-            format!("{indent}{words}{trailing}")
+            format!("{indent}{words}{trailing}{ending}")
         })
         .join("\n")
 }

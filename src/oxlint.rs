@@ -4,7 +4,9 @@ use std::path::{Path, PathBuf};
 use std::process::{ExitCode, Termination};
 
 use anyhow::Result;
-use oxlint::cli::{CliRunner, LintCommand, init_tracing, lint_command, skip_files_with};
+use oxlint::cli::{
+    CliRunner, LintCommand, init_tracing, lint_command, skip_files_with, skip_folders_with,
+};
 
 mod config;
 
@@ -62,22 +64,6 @@ impl Invocation {
             || command.lsp
             || command.misc_options.print_config
             || command.basic_options.init
-    }
-
-    pub(crate) fn ignore_dirs(&mut self, targets: &[PathBuf], names: &[&str]) {
-        let targeted = |dir: &&str| {
-            targets.iter().any(|target| {
-                target
-                    .components()
-                    .any(|part| part.as_os_str() == std::ffi::OsStr::new(*dir))
-            })
-        };
-        self.command.ignore_options.ignore_pattern.extend(
-            names
-                .iter()
-                .filter(|dir| !targeted(dir))
-                .map(|dir| format!("{dir}/")),
-        );
     }
 
     pub(crate) fn replace_paths(&mut self, paths: Vec<PathBuf>) {
@@ -147,6 +133,10 @@ pub(crate) fn run_into(invocation: Invocation, out: &mut Vec<u8>) -> Result<u8> 
 fn runner(command: LintCommand) -> CliRunner {
     skip_files_with(crate::skipped::too_large);
     CliRunner::new(command, None)
+}
+
+pub(crate) fn skip_vendored() {
+    skip_folders_with(crate::engine::is_vendored);
 }
 
 pub(crate) const VERSION: &str = oxlint::cli::VERSION;

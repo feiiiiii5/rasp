@@ -214,6 +214,124 @@ The same goes for the comma after the last parameter of a function, which PHP 7.
 
 When the project has no mago config, rasp gives mago the oldest version that `require.php` in the nearest `composer.json` allows, and PHP 7.4 when nothing names a version. `rasp lint` passes the version of `composer.json` too, so it does not ask for functions that PHP version does not have. With a mago config or `MAGO_PHP_VERSION`, rasp prints what mago prints.
 
+## Kotlin: the semicolon of an empty `else` is not dropped
+
+ktlint 2.0.0 removes the semicolon that ends an `else` without a body. The next statement then becomes that body. rasp leaves such a file as written and reports that it could not be formatted.
+
+With the source:
+
+```text
+fun close(done: Boolean) {
+    if (done) save() else;
+    exit()
+}
+```
+
+ktlint prints the following, which only calls `exit` when `done` is false:
+
+```text
+fun close(done: Boolean) {
+    if (done) save() else
+    exit()
+}
+```
+
+## EditorConfig: a comment can follow a section header
+
+Prettier 3.10.3 ignores a whole `.editorconfig` when a comment follows a section header, as in `[*.md] # docs`. rasp reads the section and leaves out the comment.
+
+## SQL: a comment after a long statement stays behind it
+
+When a line with a comment at its end is longer than `max_line_length`, sqruff 0.44.0 moves the comment above the line. After a finished statement that puts the comment in front of the statement it follows. Migrations of drizzle are split at the comment `--> statement-breakpoint`, so statements that ran one by one then run together.
+
+With the source:
+
+```sql
+CREATE UNIQUE INDEX groups_external_id ON groups (external_id);--> statement-breakpoint
+CREATE UNIQUE INDEX users_external_id ON users (external_id);
+```
+
+sqruff prints:
+
+```sql
+--> statement-breakpoint
+CREATE UNIQUE INDEX groups_external_id ON groups (external_id);
+CREATE UNIQUE INDEX users_external_id ON users (external_id);
+```
+
+rasp leaves such a comment where it is, in `rasp fmt` and in `rasp lint --fix`. The long line is still reported as `LT05`. Comments inside a statement move as in sqruff.
+
+## A bracketed query after WITH does not stop LT08
+
+sqruff 0.44.0 crashes in LT08 when the query after `WITH` is in brackets and
+nothing follows it:
+
+```sql
+WITH a AS (SELECT 1 AS x)
+
+(SELECT x FROM a)
+```
+
+rasp gives the rule only the opening bracket of that query, so the tables are
+still checked and the file is linted and formatted.
+
+## LT06 leaves Oracle functions alone
+
+In the Oracle dialect sqruff 0.44.0 gives function names a kind of their own,
+and LT06 crashes on every call, such as `SELECT MAX(a) FROM t`. rasp skips LT06
+for a call the rule cannot read, so the other rules still run.
+
+## SQL text that a space would change keeps its spacing
+
+LT01 of sqruff 0.44.0 puts spaces around and between operator characters even
+where they are part of a name or a value, takes a word apart from a quote or a
+number next to it, and removes spaces where that makes another operator or
+another word:
+
+```sql
+SET path = s3a://bucket/path-to/data;
+CREATE USER 'a'@'localhost' IDENTIFIED BY 'b';
+SELECT 'abc' ^@ 'a';
+SELECT ~ ~5;
+SELECT x'00ff' FROM t;
+SELECT a MULTISET EXCEPT b FROM t;
+DELIMITER ;
+```
+
+sqruff writes `s3a: / / bucket / path - to / data`, `'a' @ 'localhost'`,
+`^ @'a'`, `~~5`, `x '00ff'`, `MULTISETEXCEPT` and `DELIMITER;`, which is another
+setting, an account name some servers refuse, a syntax error, another operator,
+a column with an alias, an unknown word and a command without its argument.
+rasp neither reports nor fixes a space where the fix would join two words, take
+a word apart from the number or the quote it belongs to, or change such an `@`
+or two operator characters. The same goes for everything inside the `SET`
+statements of Spark and Databricks and the script bodies of Exasol.
+
+## ClickHouse engines and types keep their case
+
+ClickHouse reads the names of engines and types letter by letter, but CP01 of
+sqruff 0.44.0 treats some of them as keywords. It turns `ENGINE = MySQL(...)`
+into `ENGINE = MYSQL(...)` and `Tuple(Int8, Int8)` into `TUPLE(Int8, Int8)`,
+which ClickHouse does not know. rasp leaves these names alone.
+
+## LT07 reports every closing bracket
+
+When several tables of one `WITH` clause close on the line of their last
+column, sqruff reports one of them, and which one changes from run to run:
+
+```sql
+WITH a AS (
+    SELECT 1 AS x),
+
+b AS (
+    SELECT 2 AS x)
+
+SELECT x FROM a
+```
+
+rasp reports all of them, here on lines 2 and 5. `rasp fmt` and
+`rasp lint --fix` correct all of them, as sqruff does.
+
 ## HTML: Django and Jinja tags stay as written
 
 Prettier 3.10.3 reads `{% if %}`, `{{ value }}` and `{# note #}` in an HTML file as text, attributes or script code. It breaks tags over several lines, which Django does not accept, joins the spaces inside them, splits one tag into several attributes and changes the quotes around them. rasp writes every tag back exactly as it was and lays out the page around it.

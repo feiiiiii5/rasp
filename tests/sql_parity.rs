@@ -336,3 +336,206 @@ fn fmt_changes_no_names_and_no_operators() {
         assert_eq!(std::fs::read_to_string(&path).unwrap(), expected);
     }
 }
+
+#[test]
+fn a_bracketed_query_after_with_is_read() {
+    let (_dir, root) = project(Some("[sqruff]\nrules = LT08\n"));
+    let findings = |source: &str| -> Vec<String> {
+        std::fs::write(root.join("queries/q.sql"), source).unwrap();
+        let output = rasp(
+            &root,
+            &[
+                "lint",
+                "--no-cache",
+                "--output-format",
+                "concise",
+                "queries/q.sql",
+            ],
+        );
+        assert!(matches!(output.status.code(), Some(0 | 1)), "{output:?}");
+        String::from_utf8_lossy(&output.stdout)
+            .replace('\\', "/")
+            .lines()
+            .filter_map(|line| line.split_once(": error [sqruff/LT08]"))
+            .map(|(place, _)| place.to_owned())
+            .collect()
+    };
+    let spaced = "WITH a AS (SELECT 1 AS x)\n\n(SELECT x FROM a)\n";
+    let close = "WITH a AS (SELECT 1 AS x)\n(SELECT x FROM a)\n";
+    assert_eq!(findings(spaced), [""; 0]);
+    assert_eq!(
+        findings("SELECT (WITH a AS (SELECT 1 AS x)\n\n((SELECT x FROM a))) AS y\n"),
+        [""; 0]
+    );
+    assert_eq!(findings(close), ["queries/q.sql:2:1"]);
+    let output = rasp(&root, &["fmt", "--no-cache", "queries/q.sql"]);
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        std::fs::read_to_string(root.join("queries/q.sql")).unwrap(),
+        spaced
+    );
+}
+
+#[test]
+fn function_calls_in_the_oracle_dialect_are_read() {
+    let (_dir, root) = project(Some("[sqruff]\ndialect = oracle\n"));
+    let path = root.join("queries/q.sql");
+    let source = "SELECT MAX(a)   FROM t;\nSELECT * FROM JSON_TABLE (b, '$' COLUMNS (c NUMBER PATH '$.c'))   j;\n";
+    std::fs::write(&path, source).unwrap();
+    let output = rasp(&root, &["lint", "--no-cache", "queries/q.sql"]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let output = rasp(&root, &["fmt", "--no-cache", "queries/q.sql"]);
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        std::fs::read_to_string(&path).unwrap(),
+        source.replace("   ", " ")
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn sql_needs_no_more_than_the_small_main_stack_of_windows() {
+    let (_dir, root) = project(Some("[sqruff]\ndialect = databricks\n"));
+    std::fs::write(root.join("queries/q.sql"), "SELECT a FROM t;\n").unwrap();
+    for args in ["fmt", "lint", "lint --fix"] {
+        let output = Command::new("sh")
+            .args([
+                "-c",
+                &format!("ulimit -s 1024 && exec \"$0\" {args} --no-cache queries/q.sql"),
+                env!("CARGO_BIN_EXE_rasp"),
+            ])
+            .current_dir(&root)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{args} {output:?}");
+    }
+}
+
+const KEPT: &[(&str, &str)] = &[
+    (
+        "sparksql",
+        "SET path = s3a://bucket/path-to/data;\nSET mode = dynamic,static;\nSELECT * FROM events@v123;\n",
+    ),
+    ("databricks", "SET path = s3a://bucket/path-to/data;\n"),
+    (
+        "mysql",
+        "CREATE DEFINER=admin@'%' FUNCTION f() RETURNS INT DETERMINISTIC RETURN 1;\n",
+    ),
+    ("mysql", "DELIMITER ~\n\nSELECT 1~\n\nDELIMITER ;\n"),
+    (
+        "mariadb",
+        "CREATE USER 'a'@'localhost' IDENTIFIED BY 'b';\n",
+    ),
+    (
+        "oracle",
+        "SELECT a FROM t WHERE b MULTISET EXCEPT ALL c = d;\nSELECT a FROM t WHERE b MULTISET\nEXCEPT c = d;\nCREATE INDEX i ON t (a) STORAGE (INITIAL 64K NEXT 1M);\n",
+    ),
+    ("db2", "SELECT x'00ff' FROM t;\n"),
+    ("teradata", ".IF ERRORCODE > 0 THEN .QUIT 4\n"),
+    ("duckdb", "SELECT 'abc' ^@ 'a';\n"),
+    ("ansi", "SELECT + +5;\nSELECT - -5;\nSELECT ~ ~5;\n"),
+    (
+        "exasol",
+        "CREATE LUA SCALAR SCRIPT s.f (a DOUBLE) RETURNS DOUBLE AS\nfunction run(ctx)\n    if ctx.a ~= nil and ctx.b==nil then return {x=1} end\nend\n/\n",
+    ),
+];
+
+#[test]
+fn fmt_and_fix_keep_text_that_a_space_would_change() {
+    std::thread::scope(|scope| {
+        for (dialect, source) in KEPT {
+            drop(scope.spawn(move || {
+                let (_dir, root) = project(Some(&format!("[sqruff]\ndialect = {dialect}\n")));
+                let path = root.join("queries/q.sql");
+                for args in [
+                    &["fmt", "--no-cache", "queries/q.sql"][..],
+                    &["lint", "--fix", "--no-cache", "queries/q.sql"],
+                ] {
+                    std::fs::write(&path, source).unwrap();
+                    let output = rasp(&root, args);
+                    assert!(
+                        matches!(output.status.code(), Some(0 | 1)),
+                        "{dialect} {output:?}"
+                    );
+                    let kept = std::fs::read_to_string(&path).unwrap();
+                    assert_eq!(
+                        kept.replace(" = admin", "=admin").trim_end(),
+                        source.trim_end(),
+                        "{dialect} {args:?}"
+                    );
+                }
+            }));
+        }
+    });
+}
+
+#[test]
+fn operators_that_start_with_an_at_sign_are_spaced() {
+    let (_dir, root) = project(Some("[sqruff]\ndialect = postgres\n"));
+    let path = root.join("queries/q.sql");
+    std::fs::write(&path, "SELECT a@>b, a@@b FROM t;\n").unwrap();
+    let output = rasp(&root, &["fmt", "--no-cache", "queries/q.sql"]);
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        std::fs::read_to_string(&path).unwrap(),
+        "SELECT a @> b, a @@ b FROM t;\n"
+    );
+}
+
+#[test]
+fn the_same_closing_brackets_are_reported_on_every_run() {
+    let source = "WITH a AS (\n    SELECT 1 AS x),\n\nb AS (\n    SELECT 2 AS x),\n\nc AS (\n    SELECT 3 AS x),\n\nd AS (\n    SELECT 4 AS x)\n\nSELECT x FROM a\n";
+    let (_dir, root) = project(None);
+    std::fs::write(root.join("queries/.sqruff"), "[sqruff]\nrules = LT07\n").unwrap();
+    std::fs::write(root.join("queries/q.sql"), source).unwrap();
+    for _ in 0..8 {
+        let output = rasp(
+            &root,
+            &[
+                "lint",
+                "--no-cache",
+                "--output-format",
+                "concise",
+                "queries/q.sql",
+            ],
+        );
+        let stdout = String::from_utf8_lossy(&output.stdout).replace('\\', "/");
+        let found: Vec<_> = stdout
+            .lines()
+            .filter(|line| line.contains("[sqruff/LT07]"))
+            .filter_map(|line| line.split_once(": "))
+            .map(|(place, _)| place)
+            .collect();
+        assert_eq!(
+            found,
+            [
+                "queries/q.sql:2:18",
+                "queries/q.sql:5:18",
+                "queries/q.sql:8:18",
+                "queries/q.sql:11:18"
+            ]
+        );
+    }
+    let output = rasp(&root, &["fmt", "--no-cache", "queries/q.sql"]);
+    assert!(output.status.success());
+    assert_eq!(
+        std::fs::read_to_string(root.join("queries/q.sql")).unwrap(),
+        source
+            .replace("x),", "x\n),")
+            .replace("4 AS x)", "4 AS x\n)")
+    );
+}
+
+#[test]
+fn clickhouse_engines_and_types_keep_their_case() {
+    let (_dir, root) = project(Some("[sqruff]\ndialect = clickhouse\n"));
+    let path = root.join("queries/q.sql");
+    let source = "create DATABASE m ENGINE = MySQL('h', 'd', 'u', 'p');\nSELECT CAST(a AS Tuple(Int8, Int8)) FROM t;\n";
+    std::fs::write(&path, source).unwrap();
+    let output = rasp(&root, &["fmt", "--no-cache", "queries/q.sql"]);
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        std::fs::read_to_string(&path).unwrap(),
+        "create database m engine = MySQL('h', 'd', 'u', 'p');\nselect CAST(a as Tuple(Int8, Int8)) from t;\n"
+    );
+}

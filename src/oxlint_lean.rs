@@ -31,8 +31,6 @@ impl Invocation {
         false
     }
 
-    pub(crate) const fn ignore_dirs(&mut self, _: &[PathBuf], _: &[&str]) {}
-
     pub(crate) fn replace_paths(&mut self, paths: Vec<PathBuf>) {
         self.paths = paths;
     }
@@ -54,6 +52,8 @@ impl Invocation {
         &[]
     }
 }
+
+pub(crate) const fn skip_vendored() {}
 
 pub(crate) const fn flag_takes_value(_: &str) -> Option<bool> {
     None

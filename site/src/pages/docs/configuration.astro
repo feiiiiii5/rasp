@@ -357,7 +357,9 @@ todo-comments = "error"`}</code></pre>
       <code>vendor</code>, <code>Vendor</code>, <code>third_party</code>,{" "}
       <code>third-party</code> or <code>external</code>, at any depth. It
       defaults to <code>false</code>, so they are skipped, as GitHub's linguist
-      does. A path you pass on the command line is still checked.
+      does. A path you pass on the command line is still checked, and so is a
+      folder whose Java or Kotlin files declare it as their package, such as{" "}
+      <code>org/acme/external</code>.
     </dd>
   </dl>
   <table>

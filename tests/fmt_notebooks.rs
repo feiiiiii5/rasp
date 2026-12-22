@@ -185,3 +185,26 @@ fn integers_of_a_notebook_on_stdin_keep_every_digit() {
     );
     assert_every_digit(&text);
 }
+
+#[test]
+fn a_notebook_with_many_wide_integers_formats_in_time() {
+    let dir = tempfile::tempdir().unwrap_or_else(|error| panic!("{error}"));
+    let wide: Vec<String> = (0..80_000)
+        .map(|index| format!("1234567890123456789012345{index:05}"))
+        .collect();
+    let numbers = wide.join(",");
+    let notebook = format!(
+        r#"{{"cells": [{{"cell_type": "code", "execution_count": null, "id": "a", "metadata": {{"wide": [{numbers}]}}, "outputs": [], "source": ["x  =  1"]}}], "metadata": {{}}, "nbformat": 4, "nbformat_minor": 5}}"#
+    );
+    write(dir.path(), "nb.ipynb", &notebook);
+    assert!(finishes(dir.path(), &["fmt", "nb.ipynb"]));
+    let text = std::fs::read_to_string(dir.path().join("nb.ipynb"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    assert!(text.contains("\"x = 1\""));
+    let kept: Vec<&str> = text
+        .lines()
+        .map(|line| line.trim().trim_end_matches(','))
+        .filter(|line| line.starts_with("12345678901234567890"))
+        .collect();
+    assert_eq!(kept, wide);
+}

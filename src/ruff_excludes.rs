@@ -24,14 +24,37 @@ pub(crate) fn excluded(
     targets: &[PathBuf],
     nested_configs: bool,
 ) -> Result<Excluded> {
-    let mut excluded = listed(root, config, targets, nested_configs)?;
-    let out = &mut excluded.globs;
+    let (mut excluded, kept) = listed(root, config, targets, nested_configs)?;
     if !config.files.vendored
         && (targets.is_empty() || targets.iter().any(|target| !target.is_file()))
     {
-        out.extend(engine::VENDORED.iter().map(|name| (*name).to_owned()));
+        excluded.globs.extend(vendored(root, targets, &kept));
     }
     Ok(excluded)
+}
+
+fn vendored(root: &Path, targets: &[PathBuf], kept: &[WalkEntry]) -> Vec<String> {
+    let packages: HashSet<&str> = kept
+        .iter()
+        .filter(|entry| entry.is_dir && root != entry.path)
+        .filter_map(|entry| entry.path.file_name()?.to_str())
+        .filter(|name| engine::VENDORED.contains(name))
+        .collect();
+    let mut out: Vec<String> = engine::VENDORED
+        .iter()
+        .filter(|name| !packages.contains(*name))
+        .map(|name| (*name).to_owned())
+        .collect();
+    if !packages.is_empty() {
+        out.extend(
+            engine::walk_with(&[root.to_path_buf()], targets, true, true, true)
+                .iter()
+                .filter(|entry| entry.is_dir && engine::is_vendored(&entry.path))
+                .filter(|entry| !targets.iter().any(|target| target.starts_with(&entry.path)))
+                .map(|entry| literal(&entry.path)),
+        );
+    }
+    out
 }
 
 fn listed(
@@ -39,21 +62,22 @@ fn listed(
     config: &Config,
     targets: &[PathBuf],
     nested_configs: bool,
-) -> Result<Excluded> {
+) -> Result<(Excluded, Vec<WalkEntry>)> {
     let dirs: HashSet<&Path> = root
         .ancestors()
         .chain(targets.iter().flat_map(|target| target.ancestors().skip(1)))
         .collect();
     let above = dirs.iter().any(|dir| dir.join(".raspignore").is_file());
     if config.files.exclude.is_empty() && !above && targets.iter().all(|target| target.is_file()) {
-        return Ok(Excluded {
+        let excluded = Excluded {
             globs: Vec::new(),
             unreadable: if nested_configs {
                 unreadable_configs(&[], root, targets)
             } else {
                 Vec::new()
             },
-        });
+        };
+        return Ok((excluded, Vec::new()));
     }
     let start = [root.to_path_buf()];
     let kept = engine::walk_with(&start, targets, true, true, config.files.vendored);
@@ -74,10 +98,11 @@ fn listed(
                 .is_some_and(|name| name == ".raspignore")
         });
     if config.files.exclude.is_empty() && !raspignore {
-        return Ok(Excluded {
+        let excluded = Excluded {
             globs: out,
             unreadable,
-        });
+        };
+        return Ok((excluded, kept));
     }
     let all = if raspignore {
         engine::walk_with(&start, targets, true, false, config.files.vendored)
@@ -101,13 +126,14 @@ fn listed(
         }
     }
     if raspignore {
-        let kept: HashSet<&Path> = kept.iter().map(|entry| entry.path.as_path()).collect();
-        out.extend(dropped(root, &all, &kept).iter().map(|path| literal(path)));
+        let paths: HashSet<&Path> = kept.iter().map(|entry| entry.path.as_path()).collect();
+        out.extend(dropped(root, &all, &paths).iter().map(|path| literal(path)));
     }
-    Ok(Excluded {
+    let excluded = Excluded {
         globs: out,
         unreadable,
-    })
+    };
+    Ok((excluded, kept))
 }
 
 #[derive(Debug, Clone)]

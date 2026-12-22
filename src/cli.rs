@@ -944,16 +944,10 @@ fn lint_files(raw: Vec<OsString>) -> Result<ExitCode> {
     let ruff_rest = json_for(&ruff_args, "--output-format");
     let script_rest = json_for(&script_args, "--format");
     let ruff = python::parse(python::Mode::Check, &ruff_rest, &setup.overrides);
-    let script = oxlint::parse(&script_rest).map(|mut script| {
-        if !setup.config.files.vendored {
-            let inside: Vec<PathBuf> = lint_targets(&setup)
-                .iter()
-                .filter_map(|target| target.strip_prefix(&setup.cwd).ok().map(Path::to_path_buf))
-                .collect();
-            script.ignore_dirs(&inside, engine::VENDORED);
-        }
-        script
-    });
+    if !setup.config.files.vendored {
+        oxlint::skip_vendored();
+    }
+    let script = oxlint::parse(&script_rest);
     let (ruff, mut script) = match (ruff, script) {
         (Err(error), Err(rejected)) => {
             let (python, scripts) = languages(std::slice::from_ref(&setup.cwd));
@@ -2477,7 +2471,9 @@ fn format_stdin(
     };
     let absolute = std::env::current_dir()?.join(path);
     let rel = engine::relative(root, &absolute);
-    let formatted = if resolver.ignored(&absolute) {
+    let ignored =
+        resolver.ignored(&absolute) || tools::in_scope(root, vec![absolute.clone()])?.is_empty();
+    let formatted = if ignored {
         None
     } else {
         match fmt::format_file(root, resolver, &absolute, &rel, &text, range) {

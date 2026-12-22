@@ -347,7 +347,7 @@ const sections: Section[] = [
   {
     title: "Kotlin",
     blocks: [
-      "`.kt` and `.kts` files go through ktlint 2.0.0. rasp downloads the official ktlint jar, checks it, and runs it on your Java. `rasp fmt` gives the output of `ktlint --format`, `rasp lint` reports findings as `ktlint/standard/<rule>`, and `rasp lint --fix` applies ktlint's fixes. ktlint's `when-entry-bracing` rule removes a `|` at the start of a line, as in a table inside a raw string, so rasp leaves `when` branches without new braces in such files. Configure ktlint in `.editorconfig`. Without Java, Kotlin files are not formatted.",
+      "`.kt` and `.kts` files go through ktlint 2.0.0. rasp downloads the official ktlint jar, checks it, and runs it on your Java. `rasp fmt` gives the output of `ktlint --format`, `rasp lint` reports findings as `ktlint/standard/<rule>`, and `rasp lint --fix` applies ktlint's fixes. ktlint's `when-entry-bracing` rule removes a `|` at the start of a line, as in a table inside a raw string, so rasp leaves `when` branches without new braces in such files. In `var size = 1; private set`, ktlint moves `private set` to its own line and keeps the `;`, which is not valid Kotlin, so rasp drops the `;`. Configure ktlint in `.editorconfig`. Without Java, Kotlin files are not formatted.",
       "When a Gradle script or `pom.xml` sets up ktfmt, `rasp fmt` leaves the Kotlin files as they are and says so. A `ktlint` setting in `.editorconfig`, such as `ktlint_code_style`, formats them with ktlint instead.",
     ],
   },

@@ -561,3 +561,169 @@ fn stdin_keeps_a_leading_bar_in_a_when_branch() {
         OPERATOR_FORMATTED
     );
 }
+
+const ACCESSORS_AFTER_SEMICOLONS: &str = r#"class Counter {
+    var count = 1; private set
+    var total by lazy { 1 }; @Synchronized internal set // note
+    var size: Int = 1; get() = field; set(value) { field = value }
+    var last = 2; /* kept */ private set; val next = 3
+
+    fun update(): Int {
+        val local = 1; set(local)
+        return local
+    }
+
+    fun set(value: Int) = value
+
+    val sample = """
+        var count = 1; private set
+        var quoted = 1;
+            private set
+    """
+}
+
+var top = 1; private set
+"#;
+
+const ACCESSORS_FORMATTED: &str = r#"class Counter {
+    var count = 1
+        private set
+    var total by lazy { 1 }
+        @Synchronized internal set // note
+    var size: Int = 1
+        get() = field
+        set(value) {
+            field = value
+        }
+    var last = 2
+        // kept
+        private set
+    val next = 3
+
+    fun update(): Int {
+        val local = 1
+        set(local)
+        return local
+    }
+
+    fun set(value: Int) = value
+
+    val sample = """
+        var count = 1; private set
+        var quoted = 1;
+            private set
+    """
+}
+
+var top = 1
+    private set
+"#;
+
+#[test]
+fn an_accessor_after_a_semicolon_stays_valid_kotlin() {
+    let Some((java, _)) = official() else {
+        return;
+    };
+    let name = "src/main/kotlin/Counter.kt";
+    for args in [&["fmt", "."][..], &["lint", "--fix", "."][..]] {
+        let (_dir, root) = project(&[(name, ACCESSORS_AFTER_SEMICOLONS)]);
+        for run in 1..=2 {
+            drop(rasp(&root, &java, args));
+            assert_eq!(
+                std::fs::read_to_string(root.join(name)).unwrap(),
+                ACCESSORS_FORMATTED,
+                "run {run} of rasp {args:?}"
+            );
+        }
+    }
+}
+
+const LOOPS_WITHOUT_BODIES: &str = r#"class Drain {
+    var count = 1; get() = field
+
+    fun run(queue: java.util.Queue<Int>) {
+        while (queue.poll() != null); set(0)
+        while (queue.poll() != null); set(count) { it }
+        for (i in 1..2); set(1)
+        if (queue.isEmpty()); set(2)
+    }
+
+    val sql = """
+        begin;
+        set role admin;
+        var a = 1;
+            private set
+        var b = 1; private set
+    """
+    val text = "a; ${count.let { if (it > 1) "b; private set" else "c" }}"; private set
+}
+"#;
+
+const LOOPS_FORMATTED: &str = r#"class Drain {
+    var count = 1
+        get() = field
+
+    fun run(queue: java.util.Queue<Int>) {
+        while (queue.poll() != null);
+        set(0)
+        while (queue.poll() != null);
+        set(count) { it }
+        for (i in 1..2);
+        set(1)
+        if (queue.isEmpty()) ;
+        set(2)
+    }
+
+    val sql = """
+        begin;
+        set role admin;
+        var a = 1;
+            private set
+        var b = 1; private set
+    """
+    val text = "a; ${count.let { if (it > 1) "b; private set" else "c" }}"
+        private set
+}
+"#;
+
+const LOOPS_IN_A_SCRIPT: &str = "fun set(i: Int) {}\nval y = 2;\nset(0)\nwhile (y > 2); set(0)\n";
+
+const SCRIPT_FORMATTED: &str = "fun set(i: Int) {}\nval y = 2;\nset(0)\nwhile (y > 2);\nset(0)\n";
+
+const EMPTY_ELSE: &str =
+    "fun run(a: Boolean) {\n    if (a) set(1) else; set(0)\n    val  b = 1\n}\n";
+
+#[test]
+fn semicolons_of_empty_loops_and_of_text_stay() {
+    let Some((java, _)) = official() else {
+        return;
+    };
+    let files = [
+        (
+            "src/main/kotlin/Drain.kt",
+            LOOPS_WITHOUT_BODIES,
+            LOOPS_FORMATTED,
+        ),
+        ("drain.main.kts", LOOPS_IN_A_SCRIPT, SCRIPT_FORMATTED),
+        ("src/main/kotlin/Else.kt", EMPTY_ELSE, EMPTY_ELSE),
+    ];
+    let sources = files.map(|(name, source, _)| (name, source));
+    std::thread::scope(|scope| {
+        for args in [&["fmt", "."][..], &["lint", "--fix", "."][..]] {
+            let (java, sources) = (&java, &sources);
+            drop(scope.spawn(move || {
+                let (_dir, root) = project(sources);
+                for run in 1..=2 {
+                    drop(rasp(&root, java, args));
+                    for (name, _, expected) in files {
+                        assert_eq!(
+                            std::fs::read_to_string(root.join(name)).unwrap(),
+                            expected,
+                            "{name} after run {run} of rasp {args:?}"
+                        );
+                    }
+                }
+            }));
+        }
+    });
+}
