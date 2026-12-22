@@ -239,6 +239,14 @@ fn offset(text: &str, line: usize, column: usize) -> usize {
             .map_or(rest.len(), |(at, _)| at)
 }
 
+fn keeps_meaning(code: u32, text: &str) -> bool {
+    match code {
+        2250 => true,
+        2006 => !text.starts_with("`(") && !text.contains(['\\', '#']) && !text.contains("case"),
+        _ => false,
+    }
+}
+
 pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Linted> {
     super::lint_batches(SHELLCHECK.name, root, files, |rels| check(root, rels))
 }
@@ -265,7 +273,12 @@ fn check(root: &Path, rels: &[String]) -> Result<Vec<Found>> {
             _ => Severity::Warn,
         };
         let source = std::fs::read_to_string(root.join(&comment.file)).unwrap_or_default();
-        let edits = comment.fix.map_or_else(Vec::new, |fix| {
+        let start = offset(&source, comment.line, comment.column);
+        let end = offset(&source, comment.end_line, comment.end_column);
+        let safe = source
+            .get(start..end)
+            .is_some_and(|text| keeps_meaning(comment.code, text));
+        let edits = comment.fix.filter(|_| safe).map_or_else(Vec::new, |fix| {
             fix.replacements
                 .into_iter()
                 .map(|r| Fix {

@@ -61,9 +61,9 @@ fn lint_fix_leaves_a_file_saved_while_it_was_being_linted() {
     let tools = tempfile::tempdir().unwrap();
     let path = project.path().join("a.sh");
     let source = "#!/bin/sh\necho $1\n";
-    let report = r#"{"comments":[{"file":"a.sh","line":2,"endLine":2,"column":6,"endColumn":8,"level":"info","code":2086,"message":"quote","fix":{"replacements":[{"line":2,"column":6,"endLine":2,"endColumn":6,"replacement":"\""},{"line":2,"column":8,"endLine":2,"endColumn":8,"replacement":"\""}]}}]}"#;
+    let report = r#"{"comments":[{"file":"a.sh","line":2,"endLine":2,"column":6,"endColumn":8,"level":"info","code":2250,"message":"braces","fix":{"replacements":[{"line":2,"column":7,"endLine":2,"endColumn":7,"replacement":"{"},{"line":2,"column":8,"endLine":2,"endColumn":8,"replacement":"}"}]}}]}"#;
     for (save, expected) in [
-        ("", "#!/bin/sh\necho \"$1\"\n"),
+        ("", "#!/bin/sh\necho ${1}\n"),
         (
             "[ -e \"$0.ran\" ] || printf '#!/bin/sh\\nset -eu\\necho $1\\n' > a.sh\n: > \"$0.ran\"\n",
             "#!/bin/sh\nset -eu\necho $1\n",

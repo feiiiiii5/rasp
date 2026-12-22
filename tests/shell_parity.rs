@@ -248,17 +248,47 @@ fn lint_respects_shellcheckrc_and_rasp_rules() {
     assert_eq!(rasp_findings(&root), filtered);
 }
 
+fn lint_fix(script: &str) -> Option<String> {
+    drop(official("RASP_PARITY_SHELLCHECK", "shellcheck")?);
+    let dir = project();
+    let path = dir.path().join("fixed.sh");
+    std::fs::write(&path, script).unwrap();
+    drop(rasp(dir.path(), &["lint", "--fix", "fixed.sh"]));
+    Some(std::fs::read_to_string(path).unwrap())
+}
+
 #[test]
 fn lint_fix_applies_shellcheck_fixes() {
-    if official("RASP_PARITY_SHELLCHECK", "shellcheck").is_none() {
+    let Some(fixed) = lint_fix("#!/bin/sh\necho \"today: `date +%d`\"\n") else {
         return;
-    }
-    let dir = lint_project();
-    let root = dir.path().canonicalize().unwrap();
-    drop(rasp(&root, &["lint", "--fix", "."]));
-    let fixed = std::fs::read_to_string(root.join("deploy.sh")).unwrap();
-    assert!(
-        fixed.contains("[ \"$1\" = prod ]"),
-        "SC2086 fix applied: {fixed}"
-    );
+    };
+    assert_eq!(fixed, "#!/bin/sh\necho \"today: $(date +%d)\"\n");
+}
+
+#[cfg(unix)]
+#[test]
+fn lint_fix_keeps_what_a_script_does() {
+    let script = r#"#!/bin/sh
+files="a b"
+name="My File.xib"
+printf '%s\n' $files
+echo "`basename \"$name\" .xib`.nib"
+echo `(echo one; echo two)`
+echo `echo three # four
+`
+cd "$1"
+echo five
+"#;
+    let Some(fixed) = lint_fix(script) else {
+        return;
+    };
+    let run = |text: &str| {
+        let output = Command::new("sh")
+            .args(["-c", text, "sh", "/missing"])
+            .output()
+            .unwrap();
+        String::from_utf8(output.stdout).unwrap()
+    };
+    assert_eq!(run(script), "a\nb\nMy File.nib\none two\nthree\nfive\n");
+    assert_eq!(run(&fixed), run(script), "{fixed}");
 }
