@@ -345,6 +345,65 @@ fn lint_json(root: &Path, tidy: &Path, cached: bool) -> serde_json::Value {
 }
 
 #[test]
+fn a_header_finding_shared_by_several_files_is_reported_once_cold_warm_and_uncached() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    let write = |rel: &str, text: &str| {
+        let path = root.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    };
+    let header = "#pragma once\ninline int size(int *p) { return sizeof(p) / sizeof(int *); }\n";
+    write("src/size.hpp", header);
+    write(
+        ".clang-tidy",
+        "Checks: '-*,bugprone-sizeof-expression'\nHeaderFilterRegex: '.*\\.hpp'\n",
+    );
+    let sources: Vec<String> = (0..6).map(|n| format!("src/u{n}.cpp")).collect();
+    for (n, rel) in sources.iter().enumerate() {
+        write(
+            rel,
+            &format!("#include \"size.hpp\"\nint u{n}(int *p) {{ return size(p); }}\n"),
+        );
+    }
+    let official = Command::new(&tidy)
+        .arg("--quiet")
+        .args(&sources)
+        .arg("--")
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    let want: Vec<Key> = parse_tidy(&root, &official.stdout).into_iter().collect();
+    assert_eq!(want.len(), 1, "{want:?}");
+    let findings = |cached: bool| -> Vec<Key> {
+        lint_json(&root, &tidy, cached)["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|d| {
+                (
+                    d["path"].as_str().unwrap().to_owned(),
+                    d["line"].as_u64().unwrap(),
+                    d["column"].as_u64().unwrap(),
+                    d["rule"].as_str().unwrap().to_owned(),
+                )
+            })
+            .collect()
+    };
+    for cached in [true, true, false] {
+        assert_eq!(findings(cached), want, "cached {cached}");
+    }
+    write("src/size.hpp", &header.replace("/ sizeof(int *)", "/ 2"));
+    for cached in [true, false] {
+        assert_eq!(findings(cached), [], "cached {cached}");
+    }
+}
+
+#[test]
 fn a_file_clang_tidy_cannot_process_keeps_the_other_files_findings() {
     let Some(tidy) = official() else {
         return;
