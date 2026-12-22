@@ -488,7 +488,7 @@ fn write_html_block<'a>(
     if is_last_in_root {
         value = value.trim_end_matches(['\n', ' ', '\t']);
     }
-    if after_list && !value.trim_start().starts_with("<!--") {
+    if after_list {
         let indent = value.len() - value.trim_start_matches(' ').len();
         value = &value[indent.saturating_sub(1)..];
     }

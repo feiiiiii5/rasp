@@ -11,7 +11,6 @@ const SOURCES: &[&str] = &[
     "> <!--\n> text\n>\n> more\n> --> tail\n",
     "> - a\n>   <!--\n>   text\n>\n>   more\n>   --> tail\n",
     "- a\n  <!--\n  text\n  \n  more\n  -->\n",
-    " - #### Notes:\n  \n  <!--\n  text\n  \n  more\n  --> (#1, @someone)\n  - next\n",
 ];
 
 fn prettier() -> PathBuf {

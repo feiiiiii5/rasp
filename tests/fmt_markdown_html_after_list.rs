@@ -26,10 +26,22 @@ fn html_below_a_list_stays_outside_of_it() {
         ),
         ("-   a\n\n   <p>\n  b\n</p>\n", "- a\n\n <p>\n  b\n</p>\n"),
         (" 1. a\n\n   <p>\n   b\n", "1.  a\n\n <p>\n   b\n"),
-        (" * a\n\n  <!-- b -->\n\nc\n", "- a\n\n  <!-- b -->\n\nc\n"),
+        (" * a\n\n  <!-- b -->\n\nc\n", "- a\n\n <!-- b -->\n\nc\n"),
+        (
+            "   - a\n   <!-- b\n     - x\n   -->\n- c\n",
+            "- a\n\n <!-- b\n     - x\n   -->\n\n- c\n",
+        ),
+        (
+            " - a\n\n  <!--\n  b\n  \n  c\n  --> d\n  - e\n",
+            "- a\n\n <!--\n  b\n  \n  c\n  --> d\n\n- e\n",
+        ),
+        (
+            "  1. a\n   <!-- b -->\n1. c\n",
+            "1. a\n\n <!-- b -->\n\n1. c\n",
+        ),
         (
             " * a\n\n  <!-- prettier-ignore -->\n  | b |\n  | - |\n",
-            "- a\n\n  <!-- prettier-ignore -->\n\n| b   |\n| --- |\n",
+            "- a\n\n <!-- prettier-ignore -->\n\n| b   |\n| --- |\n",
         ),
         ("> -   a\n>\n>   <p>\n>   b\n", "> - a\n>\n>  <p>\n>   b\n"),
         (
