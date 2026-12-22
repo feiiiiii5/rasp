@@ -24,6 +24,8 @@ use self::plugins::Plugin;
 use super::glob::{Patterns, base_dir};
 use super::report::{Issue, Kind, Position};
 
+const PLATFORMS: &[&str] = &["native", "ios", "android", "web", "windows", "macos"];
+
 const DEFAULT_EXTENSIONS: &str = "{js,mjs,cjs,jsx,ts,tsx,mts,cts}";
 const IGNORED_DEPENDENCIES: &[&str] = &["knip", "typescript"];
 const RUNTIMES: &[&str] = &["node", "bun", "deno"];
@@ -401,6 +403,15 @@ impl Graph<'_> {
             if let Ok(found) = self.resolvers[1].resolve_file(from, &path) {
                 return Ok(found.into_path_buf());
             }
+        }
+        if let Some(found) = PLATFORMS.iter().find_map(|platform| {
+            self.resolvers.iter().find_map(|resolver| {
+                resolver
+                    .resolve_file(from, &format!("{clean}.{platform}"))
+                    .ok()
+            })
+        }) {
+            return Ok(found.into_path_buf());
         }
         if let Some(name) = package_name(clean)
             && let Some(ws) = self.workspace_names.get(&name)
@@ -1189,7 +1200,7 @@ fn candidates(value: &str) -> Vec<String> {
     if value.is_empty() || value.len() > 214 || value.contains(' ') {
         return out;
     }
-    if let Some(name) = package_name(value) {
+    if let Some(name) = package_name(value.trim_start_matches("module:")) {
         out.push(name);
     }
     let name = value.strip_prefix("plugin:").unwrap_or(value);
