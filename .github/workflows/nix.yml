@@ -12,6 +12,7 @@ on:
         ".github/workflows/nix.yml",
       ]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       [
         "flake.nix",
@@ -28,6 +29,7 @@ permissions:
 jobs:
   build:
     name: Build the flake (${{ matrix.os }})
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

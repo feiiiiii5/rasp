@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "site/**"
       - ".github/workflows/site.yml"
@@ -194,6 +195,7 @@ jobs:
 
   layout:
     name: Layout audit (${{ matrix.shard }})
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -338,6 +340,7 @@ jobs:
 
   lighthouse:
     name: Lighthouse
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
