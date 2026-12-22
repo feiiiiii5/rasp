@@ -19,6 +19,14 @@ const FILES: &[(&str, &str)] = &[
         "slice/Hello.ice",
         "module Demo { interface Hello { void sayHello(); } }\n",
     ),
+    (
+        "share/ini.syntax",
+        "context default\n    keyword \"=\" yellow\n    spellcheck\n",
+    ),
+    (
+        "share/sh.syntax",
+        "context default\n    keyword whole if yellow\n\ncontext exclusive \" \" green\n",
+    ),
 ];
 
 fn rasp(root: &Path, args: &[&str]) -> Output {

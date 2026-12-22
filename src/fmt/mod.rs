@@ -227,7 +227,7 @@ fn web_language(name: &str, ext: &str) -> Option<oxc::Language> {
         "css" | "wxss" | "pcss" | "postcss" => Language::Css(CssVariant::Css),
         "scss" => Language::Css(CssVariant::Scss),
         "less" => Language::Css(CssVariant::Less),
-        "yml" | "yaml" | "mir" | "reek" | "rviz" | "sublime-syntax" | "syntax" => Language::Yaml,
+        "yml" | "yaml" | "mir" | "reek" | "rviz" | "sublime-syntax" => Language::Yaml,
         _ if matches!(
             name,
             ".clang-format"
