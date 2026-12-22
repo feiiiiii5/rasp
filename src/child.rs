@@ -120,7 +120,9 @@ static SLOTS: AtomicU64 = AtomicU64::new(0);
 
 const MIB: u64 = 1024 * 1024;
 
-const UNMEASURED: u64 = 600 * MIB;
+const LEAST: u64 = 600 * MIB;
+
+const LEAST_JAVA: u64 = 2300 * MIB;
 
 const ADMIT_EVERY: Duration = Duration::from_millis(20);
 
@@ -330,7 +332,10 @@ fn fits(
     if live.is_empty() {
         return true;
     }
-    let estimate = |tool: &str| peaks.get(tool).copied().unwrap_or(0).max(UNMEASURED);
+    let estimate = |tool: &str| {
+        let least = if tool == "java" { LEAST_JAVA } else { LEAST };
+        peaks.get(tool).copied().unwrap_or(0).max(least)
+    };
     let reserved = live
         .iter()
         .map(|(tool, rss)| (*rss).max(estimate(tool)))
@@ -417,7 +422,7 @@ fn watch_signals() {
 mod tests {
     use std::collections::BTreeMap;
 
-    use super::{MIB, fits};
+    use super::{LEAST_JAVA, MIB, fits};
 
     #[test]
     fn a_child_starts_only_while_the_running_ones_and_it_fit_the_budget() {
@@ -466,5 +471,15 @@ mod tests {
             "clang-tidy",
             None
         ));
+    }
+
+    #[test]
+    fn java_processes_started_together_reserve_what_one_grows_to() {
+        let peaks = BTreeMap::from([("java".to_owned(), 40 * MIB)]);
+        let budget = Some(3 * LEAST_JAVA);
+        let running = [("java", 0), ("java", 40 * MIB), ("java", 0)];
+        assert!(fits(&running[..2], &peaks, "java", budget));
+        assert!(!fits(&running, &peaks, "java", budget));
+        assert!(fits(&[], &peaks, "java", Some(MIB)));
     }
 }

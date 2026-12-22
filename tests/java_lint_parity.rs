@@ -132,6 +132,59 @@ fn lint_matches_checkstyle() {
 }
 
 #[test]
+fn lint_over_many_chunks_matches_one_checkstyle_run() {
+    let (Some(java), Some(jar)) = (parity("RASP_PARITY_JAVA"), parity("RASP_PARITY_CHECKSTYLE"))
+    else {
+        return;
+    };
+    let (_dir, root) = project(None);
+    let names: Vec<String> = (0..600)
+        .map(|n| format!("src/main/java/demo/many/Item{n}.java"))
+        .collect();
+    std::fs::create_dir_all(root.join("src/main/java/demo/many")).unwrap();
+    for (n, name) in names.iter().enumerate() {
+        std::fs::write(
+            root.join(name),
+            format!(
+                "package demo.many;\nimport java.util.List;\npublic class Item{n} {{\n  int Value{n};\n  void set(int v){{ if(v==1){{}} Value{n}=v; }}\n}}\n"
+            ),
+        )
+        .unwrap();
+    }
+    let output = Command::new(&java)
+        .arg("-jar")
+        .arg(&jar)
+        .args(["-c", "/google_checks.xml"])
+        .args(FILES.iter().map(|(rel, _)| *rel))
+        .args(&names)
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    let pattern =
+        regex::Regex::new(r"^\[(?:WARN|ERROR|INFO)\] (.+?):(\d+):(?:(\d+):)? .* \[(\w+)\]$")
+            .unwrap();
+    let want: BTreeSet<Key> = String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .filter_map(|line| pattern.captures(line))
+        .map(|caps| {
+            (
+                relative(&root, &caps[1]),
+                caps[2].parse().unwrap(),
+                caps.get(3).map_or(1, |m| m.as_str().parse().unwrap()),
+                format!("checkstyle/{}", &caps[4]),
+            )
+        })
+        .collect();
+    let files: BTreeSet<&str> = want.iter().map(|key| key.0.as_str()).collect();
+    assert_eq!(
+        files.len(),
+        names.len() + FILES.len(),
+        "every file has findings"
+    );
+    assert_eq!(rasp_findings(&root, &java, "checkstyle/"), want);
+}
+
+#[test]
 fn lint_matches_pmd() {
     let (Some(java), Some(pmd)) = (parity("RASP_PARITY_JAVA"), parity("RASP_PARITY_PMD")) else {
         return;
