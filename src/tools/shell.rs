@@ -147,6 +147,29 @@ pub(crate) fn is_shell(name: &str) -> bool {
     matches!(ext, "sh" | "bash" | "ksh" | "mksh" | "bats")
 }
 
+fn is_shader(text: &str) -> bool {
+    if text.starts_with("#!") {
+        return false;
+    }
+    let start = text.trim_start();
+    start.starts_with("//")
+        || start.starts_with("/*")
+        || text
+            .lines()
+            .take_while(|line| !line.contains("<<"))
+            .any(|line| {
+                [
+                    "#include <",
+                    "#include \"",
+                    "#define ",
+                    "#ifdef ",
+                    "#ifndef ",
+                ]
+                .iter()
+                .any(|directive| line.starts_with(directive))
+            })
+}
+
 fn shfmt_args(options: &ShellFormat) -> Vec<String> {
     let flags = [
         (options.binary_next_line, "-bn"),
@@ -175,6 +198,9 @@ fn shfmt_args(options: &ShellFormat) -> Vec<String> {
 }
 
 pub(crate) fn format(path: &Path, text: &str, options: &ShellFormat) -> Result<String> {
+    if is_shader(text) {
+        return Ok(text.to_owned());
+    }
     let mut args = shfmt_args(options);
     args.push(format!("--filename={}", path.display()));
     let output = run_tool(
@@ -248,7 +274,14 @@ fn keeps_meaning(code: u32, text: &str) -> bool {
 }
 
 pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Linted> {
-    super::lint_batches(SHELLCHECK.name, root, files, |rels| check(root, rels))
+    let scripts: Vec<PathBuf> = files
+        .iter()
+        .filter(|file| {
+            !std::fs::read(file).is_ok_and(|text| is_shader(&String::from_utf8_lossy(&text)))
+        })
+        .cloned()
+        .collect();
+    super::lint_batches(SHELLCHECK.name, root, &scripts, |rels| check(root, rels))
 }
 
 fn check(root: &Path, rels: &[String]) -> Result<Vec<Found>> {
@@ -301,4 +334,32 @@ fn check(root: &Path, rels: &[String]) -> Result<Vec<Found>> {
         });
     }
     Ok(found)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_shader;
+
+    #[test]
+    fn shader_headers_are_told_from_scripts() {
+        for text in [
+            "#ifndef COMMON_SH\n#define COMMON_SH\n",
+            "#include \"common.sh\"\n",
+            "\nuniform vec4 u_params[2];\n#define u_time u_params[0].x\n",
+            "/*\n * Shared.\n */\nuniform vec4 u_color;\n",
+            "// Noise.\nuniform vec4 u_seed;\n",
+        ] {
+            assert!(is_shader(text), "{text:?}");
+        }
+        for text in [
+            "",
+            "#!/bin/sh\n#define A 1\n",
+            "cat >a.c <<EOF\n#include <stdio.h>\nEOF\n",
+            "# include the helpers\n. ./helpers.sh\n",
+            "#include the helpers\n. ./helpers.sh\n",
+            "/usr/bin/true\n",
+        ] {
+            assert!(!is_shader(text), "{text:?}");
+        }
+    }
 }
