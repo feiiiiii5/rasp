@@ -155,6 +155,9 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     if !super::project_formatter::formats_kotlin(path) {
         return Ok(text.to_owned());
     }
+    if COMMENT_BEFORE_HANDLER.is_match(text) {
+        return format_alone(path, text);
+    }
     let dir = path.parent().unwrap_or_else(|| Path::new("."));
     let args = [
         "--stdin".to_owned(),
@@ -170,6 +173,10 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     if keeps_bars(text, &formatted) {
         return Ok(formatted);
     }
+    format_alone(path, text)
+}
+
+fn format_alone(path: &Path, text: &str) -> Result<String> {
     format_all(&[(path, text)])?
         .pop()
         .context("ktlint formatted no file")?
@@ -217,8 +224,39 @@ pub(crate) fn format_all(files: &[(&Path, &str)]) -> Result<Vec<Result<String>>>
     )
 }
 
+static COMMENT_BEFORE_HANDLER: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+    #[expect(clippy::expect_used, reason = "the pattern is a constant")]
+    regex::Regex::new(r"(?://[^\n]*\n|\*/)\s*(?:catch|finally)\b").expect("the pattern compiles")
+});
+
+const WHEN_BRACES: &str = "when-entry-bracing";
+
+const TRY_SPACING: &str = "try-catch-finally-spacing";
+
 fn format_all_with_ktlint(files: &[(&Path, &str)]) -> Result<Vec<Result<String>>> {
-    let mut results = format_mirrored(files, WhenBraces::Added)?;
+    let (commented, plain): (Vec<_>, Vec<_>) = files
+        .iter()
+        .copied()
+        .enumerate()
+        .partition(|(_, (_, text))| COMMENT_BEFORE_HANDLER.is_match(text));
+    let mut results = Vec::with_capacity(files.len());
+    for (members, disabled) in [(plain, &[][..]), (commented, &[TRY_SPACING][..])] {
+        if members.is_empty() {
+            continue;
+        }
+        let (places, sources): (Vec<usize>, Vec<(&Path, &str)>) = members.into_iter().unzip();
+        results.extend(
+            places
+                .into_iter()
+                .zip(format_keeping_bars(&sources, disabled)?),
+        );
+    }
+    results.sort_unstable_by_key(|(place, _)| *place);
+    Ok(results.into_iter().map(|(_, result)| result).collect())
+}
+
+fn format_keeping_bars(files: &[(&Path, &str)], disabled: &[&str]) -> Result<Vec<Result<String>>> {
+    let mut results = format_mirrored(files, disabled)?;
     let damaged: Vec<usize> = files
         .iter()
         .zip(&results)
@@ -237,13 +275,13 @@ fn format_all_with_ktlint(files: &[(&Path, &str)]) -> Result<Vec<Result<String>>
         .iter()
         .filter_map(|index| files.get(*index).copied())
         .collect();
-    let unbraced = format_mirrored(&sources, WhenBraces::Unchanged)?;
+    let unbraced = format_mirrored(&sources, &[disabled, &[WHEN_BRACES]].concat())?;
     let retried: Vec<_> = sources
         .iter()
         .zip(&unbraced)
         .map(|((path, text), result)| (*path, result.as_deref().unwrap_or(text)))
         .collect();
-    let braced = format_mirrored(&retried, WhenBraces::Added)?;
+    let braced = format_mirrored(&retried, disabled)?;
     for (((index, (path, text)), unbraced), braced) in
         damaged.into_iter().zip(sources).zip(unbraced).zip(braced)
     {
@@ -262,15 +300,7 @@ fn format_all_with_ktlint(files: &[(&Path, &str)]) -> Result<Vec<Result<String>>
     Ok(results)
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum WhenBraces {
-    Added,
-    Unchanged,
-}
-
-const KEEP_WHEN_BRACES: &str = "\n[*.{kt,kts}]\nktlint_standard_when-entry-bracing = disabled\n";
-
-fn format_mirrored(files: &[(&Path, &str)], braces: WhenBraces) -> Result<Vec<Result<String>>> {
+fn format_mirrored(files: &[(&Path, &str)], disabled: &[&str]) -> Result<Vec<Result<String>>> {
     let mirror = Mirror::new(files)?;
     let mut configs = BTreeSet::new();
     for (path, _) in files {
@@ -284,10 +314,15 @@ fn format_mirrored(files: &[(&Path, &str)], braces: WhenBraces) -> Result<Vec<Re
     for config in configs.iter().filter(|config| config.is_file()) {
         mirror.copy(config)?;
     }
-    if braces == WhenBraces::Unchanged {
+    if !disabled.is_empty() {
+        let rules: String = disabled
+            .iter()
+            .flat_map(|rule| ["ktlint_standard_", rule, " = disabled\n"])
+            .collect();
+        let settings = format!("\n[*.{{kt,kts}}]\n{rules}");
         let folders: BTreeSet<_> = mirror.targets.iter().filter_map(|t| t.parent()).collect();
         for folder in folders {
-            mirror.append(&folder.join(".editorconfig"), KEEP_WHEN_BRACES)?;
+            mirror.append(&folder.join(".editorconfig"), &settings)?;
         }
     }
     let cwd = mirror.cwd();
