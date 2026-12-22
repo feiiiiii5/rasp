@@ -436,12 +436,21 @@ pub(crate) fn fix(_root: &Path, files: &[PathBuf]) -> Result<usize> {
         .iter()
         .map(|(file, text)| (*file, text.as_str()))
         .collect();
+    let changed: Vec<_> = sources
+        .iter()
+        .zip(format_all(&sources)?)
+        .filter_map(|((file, text), result)| {
+            Some((*file, result.ok().filter(|formatted| formatted != text)?))
+        })
+        .collect();
+    let written: Vec<_> = changed
+        .iter()
+        .map(|(file, text)| (*file, text.as_str()))
+        .collect();
     let mut fixed = 0;
-    for ((file, text), result) in sources.iter().zip(format_all(&sources)?) {
-        if let Ok(formatted) = result
-            && formatted != *text
-        {
-            crate::write::replace(file, formatted)?;
+    for ((file, text), again) in written.iter().zip(format_all(&written)?) {
+        if again.is_ok() {
+            crate::write::replace(file, text)?;
             fixed += 1;
         }
     }
