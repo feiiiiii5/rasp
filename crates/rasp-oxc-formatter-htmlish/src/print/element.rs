@@ -294,7 +294,11 @@ fn node_content<'a>(t: &'a Tree<'a>, id: NodeId) -> &'a str {
         end += closing_start_marker(t, id).len();
     } else if t[id].borrows.last_child_closing_end {
         let last = item.last_child.expect("borrowed by the last child");
-        end -= closing_end_marker(t, last).len();
+        end -= if t[last].self_closing && !t.source()[..end].ends_with("/>") {
+            ">".len()
+        } else {
+            closing_end_marker(t, last).len()
+        };
         if !t.is_unclosed(last) {
             // The whitespace before the marker is inside the last child's tag (`</a⏎>`, `<x />`), not content:
             // the line before the marker prints it, and kept as written, that line would add to it every pass
