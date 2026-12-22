@@ -399,11 +399,11 @@ fn write_footnote_definition<'a>(
 
 /// `---`, except inside a list
 /// (alternating with `***` by the list's sibling parity so the marker never collides with a bullet)
-/// and as the first block of the document (`***`, so it never reads as front matter).
+/// and as the first block of a document without front matter (`***`, so it never reads as front matter).
 fn write_thematic_break(index: usize, parent: Parent, f: &mut MarkdownFormatter<'_, '_>) {
     let frame = f.context().lists().borrow().last().copied();
     let star = match frame {
-        None => index == 0 && parent == Parent::Root,
+        None => index == 0 && parent == Parent::Root && !f.context().has_front_matter(),
         Some(frame) => !frame.alternate_marker,
     };
     write!(f, token(if star { "***" } else { "---" }));
