@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use super::{Timeouts, download_agent, download_with};
+use super::{Silent, Timeouts, download_agent, download_with};
 
 const FAST: Timeouts = Timeouts {
     connect: Duration::from_millis(300),
@@ -64,7 +64,12 @@ fn serve(replies: Vec<&'static str>) -> (String, Arc<AtomicUsize>) {
 }
 
 fn fetch(url: &str) -> anyhow::Result<Vec<u8>> {
-    download_with(&download_agent(&FAST), &FAST, "shfmt 3.12.0", url, 1024)
+    fetch_after(&Silent::default(), url)
+}
+
+fn fetch_after(silent: &Silent, url: &str) -> anyhow::Result<Vec<u8>> {
+    let agent = download_agent(&FAST);
+    download_with(&agent, &FAST, silent, "shfmt 3.12.0", url, 1024)
 }
 
 #[test]
@@ -81,6 +86,38 @@ fn a_server_that_never_answers_fails_fast_after_three_attempts() {
         )),
         "{message}"
     );
+}
+
+#[test]
+fn a_host_that_did_not_answer_is_not_asked_again() {
+    let silent = Silent::default();
+    let (url, accepted) = serve(vec![SILENCE, SILENCE, SILENCE, TOOL]);
+    drop(fetch_after(&silent, &url).unwrap_err());
+    let error = fetch_after(&silent, &url).unwrap_err();
+    assert_eq!(accepted.load(Ordering::SeqCst), 3);
+    assert!(
+        format!("{error:#}").ends_with("did not answer a moment ago"),
+        "{error:#}"
+    );
+}
+
+#[test]
+fn a_second_silent_host_is_asked_only_once() {
+    let silent = Silent::default();
+    let (first, _) = serve(vec![SILENCE, SILENCE, SILENCE]);
+    let (second, accepted) = serve(vec![SILENCE, TOOL]);
+    drop(fetch_after(&silent, &first).unwrap_err());
+    drop(fetch_after(&silent, &second).unwrap_err());
+    assert_eq!(accepted.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn a_host_that_answered_with_an_error_is_asked_again() {
+    let silent = Silent::default();
+    let (url, accepted) = serve(vec![UNAVAILABLE, UNAVAILABLE, UNAVAILABLE, TOOL]);
+    drop(fetch_after(&silent, &url).unwrap_err());
+    assert_eq!(fetch_after(&silent, &url).unwrap(), b"tool bytes");
+    assert_eq!(accepted.load(Ordering::SeqCst), 4);
 }
 
 #[test]
