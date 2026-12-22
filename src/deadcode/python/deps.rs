@@ -445,7 +445,7 @@ fn imports(root: &Path, cwd: &Path, exclude: &[regex::Regex]) -> Vec<ImportSite>
     let mut sites: Vec<ImportSite> = files
         .par_iter()
         .flat_map_iter(|path| {
-            let raw = std::fs::read_to_string(path).unwrap_or_default();
+            let raw = super::read_source(path).unwrap_or_default();
             let source = if path.extension().is_some_and(|e| e == "ipynb") {
                 notebook_code(&raw)
             } else {

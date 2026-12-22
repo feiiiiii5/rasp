@@ -283,3 +283,27 @@ fn whitelist_reporter_and_make_whitelist_print_vulture_whitelists() {
     let (stdout, stderr, code) = deadcode(dir.path(), &[]);
     assert_eq!(code, Some(0), "{stdout}{stderr}");
 }
+
+#[test]
+fn python_names_used_in_a_file_with_another_encoding_are_used() {
+    let dir = tempfile::tempdir().unwrap();
+    write(
+        dir.path(),
+        &[
+            (
+                "a.py",
+                "def helper(x):\n    return x\n\n\ndef other(x):\n    return x\n",
+            ),
+            ("bad.py", "from a import other\nprint \"x\"\nother(1)\n"),
+        ],
+    );
+    std::fs::write(
+        dir.path().join("latin.py"),
+        b"# -*- coding: latin-1 -*-\nfrom a import helper\nX = \"\xe9\"\nhelper(X)\n",
+    )
+    .unwrap();
+    let (stdout, stderr, code) = deadcode(dir.path(), &["--lang", "python"]);
+    assert_eq!(stdout, "a.py:5: unused function 'other' (60% confidence)\n");
+    assert!(stderr.contains("skipped bad.py: "), "{stderr}");
+    assert_eq!(code, Some(1));
+}
