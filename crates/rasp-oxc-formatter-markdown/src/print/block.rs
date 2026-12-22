@@ -49,6 +49,42 @@ impl Parent {
     }
 }
 
+fn tagged_list_end(
+    siblings: &[Block<'_>],
+    index: usize,
+    ctx: &MarkdownFormatContext<'_>,
+) -> Option<usize> {
+    let source = ctx.source_text().as_str();
+    let indent = |block: &Block<'_>| {
+        let start = block.span().start;
+        let text = &source[start as usize..];
+        column_of(source, start) + text.len() - text.trim_start_matches(' ').len()
+    };
+    let list = indent(siblings.get(index).filter(|block| matches!(block, Block::List(_)))?);
+    let inside = |block: &Block<'_>| indent(block) > list + 1;
+    let pairs = siblings[index..]
+        .windows(2)
+        .take_while(|pair| {
+            matches!(pair[1], Block::List(_) | Block::Liquid(_))
+                || inside(&pair[1])
+                || !ctx.has_blank_between(pair[0].span().end, pair[1].span().start)
+        })
+        .count();
+    siblings[index..=index + pairs]
+        .windows(2)
+        .any(|pair| matches!(pair[0], Block::Liquid(_)) && inside(&pair[1]))
+        .then_some(index + pairs)
+}
+
+fn ends_in_liquid(block: &Block<'_>) -> bool {
+    match block {
+        Block::Blockquote(quote) => quote.children.last(),
+        Block::List(list) => list.children.last().and_then(|item| item.children.last()),
+        _ => return matches!(block, Block::Liquid(_)),
+    }
+    .is_some_and(ends_in_liquid)
+}
+
 /// Emits sibling blocks with a blank line between them, except where one line break is the rule
 /// (tight list items, adjacent HTML, consecutive definitions, ...).
 ///
@@ -64,6 +100,14 @@ pub fn write_blocks<'a>(
         let block = &blocks[index];
         if index > 0 {
             write_gap(blocks, index, parent, f);
+        }
+
+        if parent == Parent::Root
+            && let Some(end) = tagged_list_end(blocks, index, f.context())
+        {
+            write_verbatim(Span::new(block.span().start, blocks[end].span().end), f);
+            index = end + 1;
+            continue;
         }
 
         // `<!-- prettier-ignore-start -->` ... `<!-- prettier-ignore-end -->`: the range is source text.
@@ -225,7 +269,7 @@ pub fn double_gap(
         matches!((previous, node), (Block::Paragraph(_), Block::HtmlBlock(h)) if h.kind != 7);
     let list_in_python_paragraph = f.options().python_markdown
         && matches!((previous, node), (Block::Paragraph(_), Block::List(_)));
-    let liquid = matches!(previous, Block::Liquid(_)) || matches!(node, Block::Liquid(_));
+    let liquid = ends_in_liquid(previous) || matches!(node, Block::Liquid(_));
     let directive_after_directive =
         matches!((previous, node), (Block::ContainerDirective(_), Block::ContainerDirective(_)));
     // The rest of a paragraph a definition was split from,
