@@ -219,6 +219,43 @@ fn clippy_findings(cargo: &Path, root: &Path) -> BTreeSet<Key> {
     keys
 }
 
+#[test]
+fn fmt_names_the_options_only_nightly_rustfmt_reads() {
+    if cargo().is_none() {
+        return;
+    }
+    let version = Command::new("rustfmt").arg("--version").output().unwrap();
+    if String::from_utf8_lossy(&version.stdout).contains("nightly") {
+        return;
+    }
+    let (_dir, root) = project_with(
+        "nightly-options",
+        &[
+            (
+                "Cargo.toml",
+                "[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+            ),
+            (
+                "rustfmt.toml",
+                "max_width = 80\ngroup_imports = \"StdExternalCrate\"\nimports_granularity = \"Crate\"\n",
+            ),
+            ("src/lib.rs", "pub mod other;\npub fn  one() {}\n"),
+            ("src/other.rs", "pub fn  two() {}\n"),
+            ("broken/src/lib.rs", "pub fn three( {}\n"),
+        ],
+    );
+    let output = rasp(&root, &["fmt", "."]);
+    let shown = String::from_utf8_lossy(&output.stdout).into_owned()
+        + &String::from_utf8_lossy(&output.stderr);
+    let note = "only nightly rustfmt reads group_imports and imports_granularity";
+    assert_eq!(shown.matches(note).count(), 1, "one note: {shown}");
+    assert!(!shown.contains("max_width"), "stable options work: {shown}");
+    assert!(
+        !shown.contains("can't set"),
+        "the parse error comes without the option warnings: {shown}"
+    );
+}
+
 fn rasp_findings(root: &Path) -> BTreeSet<Key> {
     let output = rasp(root, &["lint", "--output-format", "json", "."]);
     let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {

@@ -48,6 +48,40 @@ pub(crate) fn take_notes() -> Vec<String> {
         .collect()
 }
 
+fn without_nightly_options(stderr: &str) -> String {
+    let option = |line: &str| -> Option<String> {
+        let (setting, reason) = line
+            .strip_prefix("Warning: can't set `")?
+            .split_once("`, ")?;
+        let name = setting.split_once(" =")?.0;
+        reason.contains("nightly").then(|| name.to_owned())
+    };
+    let options: BTreeSet<String> = stderr
+        .lines()
+        .filter_map(option)
+        .filter(|name| name != "ignore")
+        .collect();
+    let mut names: Vec<String> = options.into_iter().collect();
+    if let Some(last) = names.pop() {
+        let names = if names.is_empty() {
+            last
+        } else {
+            format!("{} and {last}", names.join(", "))
+        };
+        _ = NOTES
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(format!(
+                "only nightly rustfmt reads {names} from rustfmt.toml, so Rust files were formatted without; set RUSTUP_TOOLCHAIN=nightly to use nightly rustfmt"
+            ));
+    }
+    stderr
+        .lines()
+        .filter(|line| option(line).is_none())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 fn rustup_home() -> Option<PathBuf> {
     std::env::var_os("RUSTUP_HOME")
         .map(PathBuf::from)
@@ -258,10 +292,11 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     }
     let output =
         piped(command, text).with_context(|| format!("cannot run {}", rustfmt.display()))?;
+    let stderr = without_nightly_options(&String::from_utf8_lossy(&output.stderr));
     if !output.status.success() {
         bail!(
             "{}",
-            String::from_utf8_lossy(&output.stderr)
+            stderr
                 .trim()
                 .replace("<stdin>", &path.display().to_string())
         );
