@@ -130,6 +130,8 @@
 "purgecss":{"enablers":["purgecss","@fullhuman/postcss-purgecss"],"entry":["purgecss.config.js"]},
 "quasar":{"enablers":["@quasar/app","@quasar/app-vite","@quasar/app-webpack"],"config":["quasar.config.{js,cjs,mjs,ts}","quasar.conf.js"],"production":["src/App.vue","src/router/index.{js,ts}","src/stores/index.{js,ts}","src/store/index.{js,ts}","src-pwa/register-service-worker.{js,ts}","src-pwa/register-sw.{js,ts}","src-pwa/custom-service-worker.{js,ts}","src-pwa/sw/custom-sw.{js,ts}","src-electron/electron-main.{js,ts}","src-electron/electron-preload.{js,ts}","src-ssr/server.{js,ts}","src-ssr/middlewares/*.{js,ts}","src-bex/**/*.{js,ts}"]},
 "qwik":{"enablers":["@builder.io/qwik"],"config":["vite.config.{js,mjs,ts,cjs,mts,cts}"],"entry":["src/entry.dev.tsx"],"production":["src/root.tsx","src/entry.*.tsx","src/routes/**/*.{tsx,ts,md,mdx}"],"ignoreDependencies":["@qwik-city-plan","@qwik-city-sw-register","@qwik-client-manifest"]},
+"rails":{"custom":true,"production":["app/{javascript,frontend}/*.{js,mjs,jsx,ts,mts,tsx}","app/{javascript,frontend}/{packs,entrypoints}/**/*.{js,mjs,jsx,ts,mts,tsx}","app/**/*_controller.{js,ts}","{app,lib,vendor}/assets/**/*.js","app/views/**/*.js","{spec,test}/javascripts/**/*.js","config/webpack/**/*.js"]},
+"rails-importmap":{"custom":true,"production":["{app,vendor}/javascript/**/*.{js,mjs}"]},
 "railway":{"enablers":["railway"],"config":[".railway/railway.ts"]},
 "raycast":{"enablers":["@raycast/api"],"config":["package.json"]},
 "react-cosmos":{"enablers":["react-cosmos"],"config":["cosmos.config.json"],"entry":["**/*.fixture.{js,jsx,ts,tsx,md,mdx}","__fixtures__/**/*.{js,jsx,ts,tsx,md,mdx}","**/fixture.{js,jsx,ts,tsx,md,mdx}","**/cosmos.decorator.{jsx,tsx}"]},

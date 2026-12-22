@@ -36,7 +36,7 @@ const guide: CommandGuide = {
         "When the directory has none of those files, rasp looks in its subfolders, skipping what `.gitignore`, `.raspignore` and the default excludes (`node_modules`, virtualenvs, build output) leave out. Each language's shallowest folders with a manifest, such as `web/package.json` or `api/pyproject.toml`, are analyzed as separate projects, and rasp never looks inside a project it found, so a nested `package.json` stays with its parent or its workspaces. Paths stay relative to where you ran rasp. With no manifest anywhere, loose `.py` files are analyzed as one Python project.",
         "A `.py` file you pass is analyzed as Python even without a manifest. If nothing is found, rasp prints `nothing to analyze` with the files it looked for on stderr, reports no issues and exits `0`, so a shared pipeline still passes on a docs-only repository.",
         { h3: "JavaScript and TypeScript" },
-        "Every workspace in the repository is analyzed together. rasp parses each file, resolves its imports, and walks the graph from the entry files. Entry files come from `package.json` (`main`, `bin`, `exports` and the scripts), from common names such as `index` and `main`, and from 225 built-in plugins for frameworks and tools. A plugin turns on when a workspace lists its package, so Next.js, Vite or Vitest entry files count only when those packages are dependencies.",
+        "Every workspace in the repository is analyzed together. rasp parses each file, resolves its imports, and walks the graph from the entry files. Entry files come from `package.json` (`main`, `bin`, `exports` and the scripts), from common names such as `index` and `main`, and from more than 220 built-in plugins for frameworks and tools. A plugin turns on when a workspace lists its package, so Next.js, Vite or Vitest entry files count only when those packages are dependencies.",
         "Anything the walk does not reach is reported. These are the issue types, the same keys knip uses:",
         {
           table: {
@@ -589,6 +589,10 @@ const guide: CommandGuide = {
             [
               "A test or config file is reported as unused",
               "Its plugin is off because the workspace does not list the package, or the file does not match the plugin's globs. Add the file to `entry` in your knip config.",
+            ],
+            [
+              "A script of a Rails app is reported as unused",
+              "In a folder with `config/application.rb` or `bin/rails`, the files directly in `app/javascript`, its `packs` and `entrypoints` folders, Stimulus controllers and the scripts of the asset pipeline are entry files. With `config/importmap.rb` every file in `app/javascript` is one. Add any other script that a view loads to `entry`.",
             ],
             [
               "An export that a framework uses is reported",

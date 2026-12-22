@@ -157,6 +157,10 @@ fn custom_enabled(
         "dotenv" => deps.contains("dotenv") || deps.contains("dotenv-cli"),
         "pnpm" => has("pnpm-lock.yaml") || has("pnpm-workspace.yaml"),
         "yarn" => has("yarn.lock"),
+        "rails" => {
+            ws_dir.join("config/application.rb").exists() || ws_dir.join("bin/rails").exists()
+        }
+        "rails-importmap" => ws_dir.join("config/importmap.rb").exists(),
         "mise" => is_root && (has("mise.toml") || has(".mise.toml")),
         "travis" => is_root && has(".travis.yml"),
         "taskfile" => has("Taskfile.yml") || has("taskfile.yml"),
@@ -171,6 +175,21 @@ fn custom_enabled(
         | "firebase" => deps.contains(name),
         _ => false,
     }
+}
+
+pub(crate) fn pinned_names(ws_dir: &Path) -> Vec<String> {
+    static NAME: LazyLock<Option<regex::Regex>> = LazyLock::new(|| {
+        regex::Regex::new(
+            r#"(?m)^\s*pin\s*\(?\s*["']([^"']+)|^\s*pin_all_from\b.*\bunder:\s*["']([^"']+)"#,
+        )
+        .ok()
+    });
+    let text = crate::engine::read_text(ws_dir.join("config/importmap.rb")).unwrap_or_default();
+    NAME.iter()
+        .flat_map(|name| name.captures_iter(&text))
+        .filter_map(|found| found.get(1).or_else(|| found.get(2)))
+        .filter_map(|name| super::package_name(name.as_str()))
+        .collect()
 }
 
 pub(crate) fn enabled(

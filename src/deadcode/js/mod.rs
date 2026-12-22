@@ -1323,6 +1323,11 @@ pub(crate) fn analyze(root: &Path, options: &Options) -> Result<Analysis> {
                 .ignore_unresolved
                 .extend(plugin.ignore_unresolved.iter().cloned());
         }
+        if ws.plugins.iter().any(|p| p.name == "rails-importmap") {
+            ws.scope
+                .ignore_dependencies
+                .extend(plugins::pinned_names(&ws.dir));
+        }
         let mut entry: Vec<String> = ws.scope.entry.clone().map_or_else(
             || {
                 vec![
