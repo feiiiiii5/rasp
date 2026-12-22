@@ -2262,8 +2262,10 @@ fn reflow_lines<'i, 'o: 'i>(
     let mut rooted = None;
     let mut line_start = 0;
     text.split('\n').enumerate().flat_map(move |(i, line)| {
-        let start = line_start;
+        let verbatim = line.starts_with('\0');
+        let start = line_start + usize::from(verbatim);
         line_start += line.len() + 1;
+        let line = line.strip_prefix('\0').unwrap_or(line);
         let s = line.strip_suffix('\r').unwrap_or(line);
         let trimmed = if s.starts_with([' ', '\t']) {
             s.get(indent..).unwrap_or(s)
@@ -2352,12 +2354,12 @@ fn reflow_lines<'i, 'o: 'i>(
         [
             if i == 0 {
                 Doc::nil()
-            } else if trimmed.trim().is_empty() || should_keep_raw {
+            } else if trimmed.trim().is_empty() || should_keep_raw || verbatim {
                 Doc::empty_line()
             } else {
                 Doc::hard_line()
             },
-            if should_keep_raw {
+            if should_keep_raw || verbatim {
                 Doc::text(s.to_owned())
             } else {
                 Doc::text(trimmed.to_owned())

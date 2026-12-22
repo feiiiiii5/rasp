@@ -411,7 +411,7 @@ fn embedded(options: &Options, ext: &str, code: &str) -> Option<String> {
     #[cfg(feature = "js")]
     {
         let language = oxc::Language::embedded(ext)?;
-        oxc::format(options, language, code).ok()
+        oxc::format_marking_verbatim_lines(options, language, code).ok()
     }
     #[cfg(not(feature = "js"))]
     {

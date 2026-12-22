@@ -44,8 +44,13 @@ pub(super) fn format_svelte(
             ..LanguageOptions::default()
         },
     };
-    markup_fmt::format_text(text, Language::Svelte, &format, |code, hints| {
+    let formatted = markup_fmt::format_text(text, Language::Svelte, &format, |code, hints| {
         Ok(embedded(hints.ext, code).map_or(Cow::Borrowed(code), Cow::Owned))
     })
-    .map_err(|e| anyhow!("{e:?}"))
+    .map_err(|e| anyhow!("{e:?}"))?;
+    Ok(if formatted.contains('\0') && !text.contains('\0') {
+        formatted.replace('\0', "")
+    } else {
+        formatted
+    })
 }
