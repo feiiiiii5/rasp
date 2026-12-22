@@ -97,6 +97,12 @@ if (toc?.checkVisibility()) {
     const heading = document.getElementById(id);
     if (heading) observer.observe(heading);
   }
+  toc.addEventListener("focusin", () => {
+    const pushedUp =
+      Number.parseFloat(getComputedStyle(toc).top) -
+      toc.getBoundingClientRect().top;
+    if (pushedUp > 0) scrollBy({ top: -pushedUp, behavior: "instant" });
+  });
 }
 
 document.documentElement.dataset.scripts = "ready";
