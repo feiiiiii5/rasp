@@ -2210,6 +2210,16 @@ fn format_files(raw: Vec<OsString>) -> Result<ExitCode> {
     Ok(combine(&codes))
 }
 
+fn warn_notes(report: &fmt::Report, level: LogLevel) -> Result<()> {
+    if level >= LogLevel::Warn {
+        let mut err = std::io::stderr().lock();
+        for note in &report.notes {
+            writeln!(err, "warning: {note}")?;
+        }
+    }
+    Ok(())
+}
+
 fn format_web(
     prepared: &Prepared,
     flags: &WebFlags,
@@ -2227,7 +2237,10 @@ fn format_web(
                 }
                 Ok(code)
             }
-            Native::Report(report) => fmt_json(&prepared.root, captured, &report, style),
+            Native::Report(report) => {
+                warn_notes(&report, flags.level())?;
+                fmt_json(&prepared.root, captured, &report, style)
+            }
         };
     }
     let others = match &native {
@@ -2247,13 +2260,9 @@ fn format_web(
         Native::Report(report) => report,
     };
     let dry = flags.dry();
+    warn_notes(&report, level)?;
     let mut out = std::io::stdout().lock();
     let mut err = std::io::stderr().lock();
-    if level >= LogLevel::Warn {
-        for note in &report.notes {
-            writeln!(err, "warning: {note}")?;
-        }
-    }
     if level >= LogLevel::Debug {
         for (path, source) in &report.sources {
             writeln!(err, "debug: {path} uses {source}")?;
