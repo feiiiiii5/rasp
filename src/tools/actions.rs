@@ -3,8 +3,9 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
 
+use super::lint_cache::Linted;
 use super::managed::{Archive, Asset, Tool};
-use super::{Found, run_bounded, run_tool, shell};
+use super::{FileFailure, Found, run_bounded, run_tool, shell};
 use crate::diagnostic::Severity;
 
 pub(crate) static ACTIONLINT: Tool = Tool {
@@ -68,25 +69,39 @@ struct Finding {
     end_column: usize,
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
+pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Linted> {
     let shellcheck = shell::SHELLCHECK.binary()?;
     let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
-    let runs = run_bounded(files.iter().collect(), cores, |file| {
-        lint_one(root, file, &shellcheck)
+    let rels: Vec<String> = files
+        .iter()
+        .map(|file| crate::engine::relative(root, file))
+        .collect();
+    let runs = run_bounded(rels.iter().collect(), cores, |rel| {
+        lint_one(root, rel, &shellcheck)
     });
-    let mut found = Vec::new();
-    for run in runs {
-        found.extend(run.map_err(|_| anyhow::anyhow!("actionlint panicked"))??);
+    let mut linted = Linted::from(Vec::new());
+    for (rel, run) in rels.iter().zip(runs) {
+        match run.map_err(|_| anyhow::anyhow!("actionlint panicked"))? {
+            Ok(found) => linted.found.extend(found),
+            Err(error) => {
+                let stopped = error.downcast::<crate::child::Stopped>()?;
+                linted.failed.push(FileFailure {
+                    tool: ACTIONLINT.name,
+                    path: rel.clone(),
+                    reason: stopped.to_string(),
+                });
+            }
+        }
     }
-    Ok(found)
+    Ok(linted)
 }
 
-fn lint_one(root: &Path, file: &Path, shellcheck: &Path) -> Result<Vec<Found>> {
+fn lint_one(root: &Path, rel: &str, shellcheck: &Path) -> Result<Vec<Found>> {
     let args = vec![
         "-format={{json .}}".to_owned(),
         "-no-color".to_owned(),
         format!("-shellcheck={}", shellcheck.display()),
-        crate::engine::relative(root, file),
+        rel.to_owned(),
     ];
     let output = run_tool(
         &ACTIONLINT,

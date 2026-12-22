@@ -524,7 +524,7 @@ fn run_linter(
     let found = match linter {
         Linter::Shellcheck => return shell::lint(root, files),
         Linter::Hadolint => return docker::lint(root, files),
-        Linter::Actionlint => actions::lint(root, files),
+        Linter::Actionlint => return actions::lint(root, files),
         Linter::Govet => golang::lint(root, files, options.online),
         Linter::Swiftlint => swift::lint(root, files),
         Linter::Ktlint => kotlin::lint(root, files),

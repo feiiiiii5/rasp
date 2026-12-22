@@ -452,8 +452,9 @@ exclude = ["fixtures/**", "*.generated.ts", "src/gen", "**/legacy/**"]`}</code><
       <code>memory</code>
     </dt>
     <dd>
-      MiB of resident memory one tool process may use. Default <code>4096</code>
-      ; <code>0</code> turns the limit off.
+      MiB of resident memory one tool process and the processes it starts, such
+      as the shellcheck runs of actionlint, may use together. Default{" "}
+      <code>4096</code>; <code>0</code> turns the limit off.
     </dd>
     <dt>
       <code>total_memory</code>
