@@ -184,9 +184,9 @@ fn web_language(name: &str, ext: &str) -> Option<oxc::Language> {
         _ if matches!(name, "package.json" | "composer.json") => {
             Language::Json(JsonVariant::JsonStringify)
         }
-        "json" | "4dform" | "4dproject" | "avsc" | "geojson" | "gltf" | "har" | "ice"
+        "json" | "4dform" | "4dproject" | "avsc" | "geojson" | "gltf" | "har"
         | "json-tmlanguage" | "mcmeta" | "tfstate" | "topojson" | "webapp" | "webmanifest"
-        | "yy" | "yyp" | "importmap" => Language::Json(JsonVariant::Json),
+        | "yyp" | "importmap" => Language::Json(JsonVariant::Json),
         _ if matches!(
             name,
             ".all-contributorsrc"
@@ -232,9 +232,9 @@ fn web_language(name: &str, ext: &str) -> Option<oxc::Language> {
             Language::Yaml
         }
         "md" | "markdown" | "livemd" | "mdown" | "mdwn" | "mkd" | "mkdn" | "mkdown" | "ronn"
-        | "scd" | "workbook" => Language::Markdown,
+        | "workbook" => Language::Markdown,
         "html" if name.ends_with(".component.html") => Language::Html(HtmlishVariant::Angular),
-        "html" | "htm" | "hta" | "inc" => Language::Html(HtmlishVariant::Html),
+        "html" | "htm" | "hta" => Language::Html(HtmlishVariant::Html),
         "xhtml" | "xht" => Language::Html(HtmlishVariant::Xhtml),
         "vue" => Language::Html(HtmlishVariant::Vue),
         "astro" => Language::Html(HtmlishVariant::Astro),
@@ -304,10 +304,7 @@ fn depth_syntax(kind: Kind, path: &Path) -> Option<depth::Syntax> {
         Group::Graphql => depth::Syntax::Graphql,
         Group::Markdown => depth::Syntax::Markdown,
         Group::Html => depth::Syntax::Markup {
-            expressions: !matches!(
-                ext.as_str(),
-                "html" | "htm" | "hta" | "inc" | "xhtml" | "xht"
-            ),
+            expressions: !matches!(ext.as_str(), "html" | "htm" | "hta" | "xhtml" | "xht"),
         },
         Group::Svelte => depth::Syntax::Markup { expressions: true },
         Group::Python => depth::Syntax::Python,
