@@ -333,7 +333,7 @@ def biome_files(path):
             "format",
             "--verbose",
             "--colors=off",
-            "--max-diagnostics=none",
+            "--max-diagnostics=0",
             "--files-ignore-unknown=true",
             ".",
         ],
