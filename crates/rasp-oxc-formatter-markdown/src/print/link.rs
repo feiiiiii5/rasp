@@ -54,7 +54,9 @@ pub fn collect_link<'a>(
         }
         LinkKind::Reference { kind, .. } => {
             // Kept as written, re-split into words for wrapping
+            let start = parts.len();
             collect_raw_children(&link.children, parts, f);
+            parts.mark(Mark::Opaque { start, end: parts.len() });
             parts.push_str("]");
             if *kind == ReferenceKind::Collapsed {
                 parts.push_str("[]");
