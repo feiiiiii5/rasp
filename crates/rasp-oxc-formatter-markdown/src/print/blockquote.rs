@@ -18,6 +18,8 @@ pub fn write_blockquote<'a>(quote: &'a Blockquote<'a>, f: &mut MarkdownFormatter
     let body = format_with(|f| {
         block::write_blocks(&quote.children, block::Parent::Container { top_level: false }, f);
     });
+    let outermost = f.context().enter_container(0);
     // The prefixed column is the root that verbatim continuation lines return to
     write!(f, ["> ", prefix_align(&"> ", &mark_as_root(&body))]);
+    f.context().leave_container(outermost);
 }

@@ -171,16 +171,21 @@ impl<'a> Parts<'a> {
     pub fn push_lines(&mut self, value: &'a str) {
         for (i, line) in value.split('\n').enumerate() {
             if i > 0 {
-                self.push_atom(Atom::VerbatimLine);
+                self.push_verbatim_line(line);
+            } else {
+                self.push_str(line);
             }
-            self.push_str(line);
         }
     }
 
-    pub fn push_raw_lines(&mut self, value: &'a str) {
-        if !value.is_empty() {
-            self.push_atom(Atom::Str(value));
-        }
+    pub fn push_verbatim_line(&mut self, line: &'a str) {
+        self.push_atom(Atom::VerbatimLine);
+        self.push_str(line);
+    }
+
+    pub fn push_raw_line(&mut self, line: &'a str) {
+        self.push_atom(Atom::Str("\n"));
+        self.push_str(line);
     }
 
     /// The content on one line (table cells): every separator is a space.

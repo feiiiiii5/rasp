@@ -41,6 +41,7 @@ pub struct MarkdownFormatContext<'a> {
     /// Embedded in a JS template literal: code fences use `~`.
     in_js_template: bool,
     lazy_closing_fence: Cell<Option<(u32, Span)>>,
+    outer_indent: Cell<Option<usize>>,
 }
 
 /// Whether text is printed as written, newlines included.
@@ -84,6 +85,7 @@ impl<'a> MarkdownFormatContext<'a> {
             literal_markers: Cell::new(false),
             in_js_template,
             lazy_closing_fence: Cell::new(None),
+            outer_indent: Cell::new(None),
         }
     }
 
@@ -148,6 +150,24 @@ impl<'a> MarkdownFormatContext<'a> {
 
     pub fn lazy_closing_fence(&self) -> &Cell<Option<(u32, Span)>> {
         &self.lazy_closing_fence
+    }
+
+    pub fn outer_indent(&self) -> Option<usize> {
+        self.outer_indent.get()
+    }
+
+    pub fn enter_container(&self, indent: usize) -> bool {
+        let outermost = self.outer_indent.get().is_none();
+        if outermost {
+            self.outer_indent.set(Some(indent));
+        }
+        outermost
+    }
+
+    pub fn leave_container(&self, outermost: bool) {
+        if outermost {
+            self.outer_indent.set(None);
+        }
     }
 }
 

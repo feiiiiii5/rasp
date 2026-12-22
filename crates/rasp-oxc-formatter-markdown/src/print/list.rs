@@ -86,10 +86,12 @@ pub fn write_list<'a>(
         let prefix: &'a str = f.allocator().alloc_str(&prefix);
         write!(f, text(prefix));
 
+        let outermost = f.context().enter_container(prefix.len());
         let body = format_with(|f| write_list_item(item, checkbox, prefix.len(), loose, f));
         // The item's content column is the root that verbatim continuation lines return to.
         // Its columns are syntax, spaces under `useTabs` too (see `space_align`).
         write!(f, space_align(prefix.len(), &mark_as_root(&body)));
+        f.context().leave_container(outermost);
     }
 
     f.context().lists().borrow_mut().pop();
