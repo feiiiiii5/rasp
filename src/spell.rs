@@ -178,6 +178,7 @@ mod checker {
 
     struct Source {
         text: String,
+        raw: Option<Vec<u8>>,
         lossless: bool,
     }
 
@@ -202,6 +203,7 @@ mod checker {
         match String::from_utf8(bytes) {
             Ok(text) => Source {
                 text,
+                raw: None,
                 lossless: true,
             },
             Err(error) => {
@@ -213,6 +215,7 @@ mod checker {
                 }
                 Source {
                     text,
+                    raw: Some(bytes),
                     lossless: false,
                 }
             }
@@ -223,17 +226,22 @@ mod checker {
         let (text, had_errors) = encoding.decode_with_bom_removal(bytes);
         (!had_errors).then(|| Source {
             text: text.into_owned(),
+            raw: None,
             lossless: false,
         })
     }
 
     fn find(text: &str, policy: &Policy<'_>) -> Vec<Finding> {
+        find_in(text, text.as_bytes(), policy)
+    }
+
+    fn find_in(text: &str, raw: &[u8], policy: &Policy<'_>) -> Vec<Finding> {
         let ignored: Vec<std::ops::Range<usize>> = policy
             .ignore
             .iter()
             .flat_map(|pattern| pattern.find_iter(text).map(|found| found.range()))
             .collect();
-        typos::check_str(text, policy.tokenizer, policy.dict)
+        typos::check_bytes(raw, policy.tokenizer, policy.dict)
             .filter(|typo| {
                 let first = typo.byte_offset;
                 let last = (first + typo.typo.len()).saturating_sub(1);
@@ -345,7 +353,7 @@ mod checker {
                 if !request.fix || !cached.iter().any(|d| d.fixable) {
                     return cached;
                 }
-                let Some(Source { text, lossless }) = read(path, *explicit, policy) else {
+                let Some(Source { text, lossless, .. }) = read(path, *explicit, policy) else {
                     return cached;
                 };
                 let edits: Vec<_> = find(&text, policy)
@@ -368,6 +376,7 @@ mod checker {
                     policy,
                     Some(Source {
                         text: updated,
+                        raw: None,
                         lossless,
                     }),
                 )
@@ -412,10 +421,15 @@ mod checker {
                 fixable: false,
             })
             .collect();
-        let Some(Source { text, lossless }) = source else {
+        let Some(Source {
+            text,
+            raw,
+            lossless,
+        }) = source
+        else {
             return diagnostics;
         };
-        let mut found = find(&text, policy);
+        let mut found = find_in(&text, raw.as_deref().unwrap_or(text.as_bytes()), policy);
         if !lossless {
             for finding in &mut found {
                 finding.fix = None;
