@@ -394,6 +394,7 @@ const sections: Section[] = [
     title: "Protocol Buffers, PHP and Ruby",
     blocks: [
       "`.proto` files go through buf 1.76.0. `rasp fmt` matches `buf format`, and `rasp lint` runs `buf lint` in the module that holds each file, honoring `buf.yaml`, with findings named `buf/<rule>`.",
+      "Without a `buf.yaml`, the module is the folder that the package and the imports of the file start from, such as `src/main/proto` in a Maven or Gradle project. An import that is not in that folder, because the build takes it from a dependency, gives a warning instead of errors.",
       "`.php` files go through mago 1.66.3. `rasp fmt` matches `mago fmt`, `rasp lint` reports findings as `mago/<rule>`, and `rasp lint --fix` applies mago's fixes. `mago.toml` is read as usual.",
       "With RuboCop installed, on `PATH` or as `RASP_RUBOCOP`, `rasp fmt` applies RuboCop's layout corrections only, `rasp lint` reports offenses as `rubocop/<Department>/<Cop>`, and `rasp lint --fix` runs RuboCop's safe autocorrect. `.rubocop.yml` applies unchanged. Without RuboCop, Ruby files are not formatted.",
     ],

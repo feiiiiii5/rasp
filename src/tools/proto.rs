@@ -1,11 +1,14 @@
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
-use anyhow::{Context as _, Result, bail};
+use anyhow::{Context as _, Result, anyhow, bail};
+use regex::Regex;
 use serde::Deserialize;
 
+use super::lint_cache::Linted;
 use super::managed::{Archive, Asset, Tool};
-use super::{Found, run_tool};
+use super::{FileFailure, Found, run_tool};
 use crate::diagnostic::Severity;
 
 pub(crate) static BUF: Tool = Tool {
@@ -91,13 +94,62 @@ fn lost_word<'text>(before: &'text str, after: &'text str) -> Option<&'text str>
     })
 }
 
-fn module(root: &Path, file: &Path) -> PathBuf {
-    file.ancestors()
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
+struct Module {
+    dir: PathBuf,
+    configured: bool,
+}
+
+fn module(root: &Path, file: &Path) -> Module {
+    let configured = file
+        .ancestors()
         .skip(1)
         .take_while(|dir| dir.starts_with(root))
-        .find(|dir| dir.join("buf.yaml").is_file() || dir.join("buf.work.yaml").is_file())
+        .find(|dir| dir.join("buf.yaml").is_file() || dir.join("buf.work.yaml").is_file());
+    Module {
+        dir: configured.map_or_else(|| source_folder(root, file), Path::to_path_buf),
+        configured: configured.is_some(),
+    }
+}
+
+fn source_folder(root: &Path, file: &Path) -> PathBuf {
+    static PACKAGE: LazyLock<Regex> = LazyLock::new(|| compile(r"(?m)^\s*package\s+([\w.]+)\s*;"));
+    static IMPORT: LazyLock<Regex> =
+        LazyLock::new(|| compile(r#"(?m)^\s*import\s+(?:public\s+|weak\s+)?["']([^"']+)["']"#));
+    let text = std::fs::read_to_string(file).unwrap_or_default();
+    let first = |pattern: &Regex| Some(pattern.captures(&text)?.get(1)?.as_str().to_owned());
+    let dir = file.parent().unwrap_or(root);
+    let below_package = first(&PACKAGE).and_then(|package| {
+        let folders: PathBuf = package.split('.').collect();
+        dir.ends_with(&folders)
+            .then(|| dir.ancestors().nth(folders.components().count()))?
+    });
+    let below_source_set = dir.ancestors().find(|dir| {
+        dir.ancestors()
+            .nth(2)
+            .is_some_and(|sources| sources.ends_with("src"))
+    });
+    let imports: Vec<&str> = IMPORT
+        .captures_iter(&text)
+        .filter_map(|import| Some(import.get(1)?.as_str()))
+        .collect();
+    [Some(dir), Some(root), below_source_set, below_package]
+        .into_iter()
+        .flatten()
+        .filter(|dir| dir.starts_with(root))
+        .max_by_key(|dir| {
+            imports
+                .iter()
+                .filter(|import| dir.join(import).is_file())
+                .count()
+        })
         .unwrap_or(root)
         .to_path_buf()
+}
+
+fn compile(pattern: &str) -> Regex {
+    #[expect(clippy::expect_used, reason = "every pattern is a literal")]
+    Regex::new(pattern).expect("the pattern is valid")
 }
 
 #[derive(Deserialize)]
@@ -112,51 +164,92 @@ struct Annotation {
     message: String,
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
-    let mut modules: BTreeMap<PathBuf, Vec<String>> = BTreeMap::new();
+const NO_IMPORT: &str = "imported file does not exist";
+
+pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Linted> {
+    let mut modules: BTreeMap<Module, Vec<String>> = BTreeMap::new();
     for file in files {
         modules
             .entry(module(root, file))
             .or_default()
             .push(crate::engine::relative(root, file));
     }
-    let mut found = Vec::new();
-    for (dir, wanted) in modules {
-        let args = ["lint".to_owned(), "--error-format=json".to_owned()];
-        let output = run_tool(
-            &BUF,
-            &args,
-            None,
-            Some(&dir),
-            crate::child::Limits::per_file(wanted.len()),
-        )?;
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        if !output.status.success() && stdout.trim().is_empty() {
-            bail!(
-                "buf lint failed in {}: {}",
-                dir.display(),
-                super::reason(&output)
-            );
+    let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+    let mut linted = Linted::default();
+    for run in super::run_bounded(modules.into_iter().collect(), cores, |(module, wanted)| {
+        lint_module(root, &module, &wanted)
+    }) {
+        let run = run.map_err(|_| anyhow!("buf lint panicked"))??;
+        linted.found.extend(run.found);
+        linted.failed.extend(run.failed);
+    }
+    Ok(linted)
+}
+
+fn lint_module(root: &Path, module: &Module, wanted: &[String]) -> Result<Linted> {
+    let Module { dir, configured } = module;
+    let mut linted = Linted::default();
+    let args = ["lint".to_owned(), "--error-format=json".to_owned()];
+    let output = run_tool(
+        &BUF,
+        &args,
+        None,
+        Some(dir),
+        crate::child::Limits::per_file(wanted.len()),
+    )?;
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    if !output.status.success() && stdout.trim().is_empty() {
+        bail!(
+            "buf lint failed in {}: {}",
+            dir.display(),
+            super::reason(&output)
+        );
+    }
+    let annotations = stdout
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(|line| serde_json::from_str(line).context("buf printed invalid JSON"))
+        .collect::<Result<Vec<Annotation>>>()?;
+    let mut unresolved: BTreeMap<&str, usize> = BTreeMap::new();
+    for annotation in annotations
+        .iter()
+        .filter(|found| found.message == NO_IMPORT)
+    {
+        if !*configured {
+            _ = unresolved
+                .entry(&annotation.path)
+                .or_insert(annotation.start_line);
         }
-        for line in stdout.lines().filter(|line| !line.trim().is_empty()) {
-            let annotation: Annotation =
-                serde_json::from_str(line).context("buf printed invalid JSON")?;
-            let path = crate::engine::relative(root, &dir.join(&annotation.path));
-            if !wanted.contains(&path) {
-                continue;
-            }
-            found.push(Found {
-                rule: format!("buf/{}", annotation.kind),
-                severity: Severity::Error,
+    }
+    for annotation in &annotations {
+        let path = crate::engine::relative(root, &dir.join(&annotation.path));
+        if !wanted.contains(&path) || unresolved.contains_key(annotation.path.as_str()) {
+            continue;
+        }
+        linted.found.push(Found {
+            rule: format!("buf/{}", annotation.kind),
+            severity: Severity::Error,
+            path,
+            line: annotation.start_line.max(1),
+            column: annotation.start_column.max(1),
+            end_line: annotation.end_line.max(1),
+            end_column: annotation.end_column.max(1),
+            message: annotation.message.clone(),
+            fixes: Vec::new(),
+        });
+    }
+    let folder = Some(crate::engine::relative(root, dir))
+        .filter(|folder| !folder.is_empty())
+        .unwrap_or_else(|| "the project".to_owned());
+    for (path, line) in unresolved {
+        let path = crate::engine::relative(root, &dir.join(path));
+        if wanted.contains(&path) {
+            linted.failed.push(FileFailure {
+                tool: "buf",
                 path,
-                line: annotation.start_line.max(1),
-                column: annotation.start_column.max(1),
-                end_line: annotation.end_line.max(1),
-                end_column: annotation.end_column.max(1),
-                message: annotation.message,
-                fixes: Vec::new(),
+                reason: format!("line {line} imports a file that is not in {folder}"),
             });
         }
     }
-    Ok(found)
+    Ok(linted)
 }
