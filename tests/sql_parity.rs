@@ -210,6 +210,91 @@ fn lint_fix_matches_sqruff_fix() {
     }
 }
 
+fn cte_file(ctes: usize) -> String {
+    let bodies: Vec<String> = (0..ctes)
+        .map(|n| format!("c{n} as (\n    select {n} as x)"))
+        .collect();
+    format!("with {}\nselect * from c0\n", bodies.join(",\n"))
+}
+
+fn cte_brackets(findings: BTreeSet<Key>) -> Vec<(u64, u64)> {
+    findings
+        .into_iter()
+        .filter(|(_, _, _, rule)| rule == "sqruff/LT07")
+        .map(|(_, line, column, _)| (line, column))
+        .collect()
+}
+
+#[test]
+fn every_cte_bracket_after_code_is_reported_on_every_run() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    std::fs::write(
+        root.join("w.sql"),
+        "with a as (\n    select 1 as x),\nb as (\n    select 2 as x\n),\nc as (select 3 as x),\nd as (\n    with e as (\n        select 4 as x)\n    select x from e)\nselect * from a, b, c, d\n",
+    )
+    .unwrap();
+    for _ in 0..4 {
+        assert_eq!(
+            cte_brackets(rasp_findings(&root)),
+            [(2, 18), (9, 22), (10, 20)]
+        );
+    }
+}
+
+#[test]
+fn the_cte_brackets_sqruff_picks_are_among_the_reported_ones() {
+    let Some(sqruff) = official() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    std::fs::write(root.join("w.sql"), cte_file(6)).unwrap();
+    let got = cte_brackets(rasp_findings(&root));
+    assert_eq!(got.len(), 6);
+    for _ in 0..4 {
+        let output = Command::new(&sqruff)
+            .args(["lint", "--format", "json", "w.sql"])
+            .current_dir(&root)
+            .output()
+            .unwrap();
+        let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let picked: Vec<(u64, u64)> = value["w.sql"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|f| f["code"] == "LT07")
+            .map(|f| {
+                let start = &f["range"]["start"];
+                (
+                    start["line"].as_u64().unwrap(),
+                    start["character"].as_u64().unwrap(),
+                )
+            })
+            .collect();
+        assert_eq!(picked.len(), 1);
+        assert!(got.contains(&picked[0]), "{picked:?} is not in {got:?}");
+    }
+}
+
+#[test]
+fn fmt_moves_every_cte_bracket_in_one_run() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    std::fs::write(root.join("w.sql"), cte_file(25)).unwrap();
+    let output = rasp(&root, &["fmt", "."]);
+    assert!(output.status.success());
+    let text = std::fs::read_to_string(root.join("w.sql")).unwrap();
+    assert_eq!(
+        text.lines().filter(|line| line.starts_with(')')).count(),
+        25
+    );
+    assert!(rasp(&root, &["fmt", "--check", "."]).status.success());
+}
+
 #[test]
 fn fmt_changes_no_names_and_no_operators() {
     let (_dir, root) = project(None);
