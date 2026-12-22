@@ -42,7 +42,8 @@ impl<'a> FrontMatter<'a> {
 /// Detects a [`FrontMatter`] block at byte 0 of `text`.
 ///
 /// Rules (Prettier `front-matter/parse.js` parity):
-/// - only `---` / `+++` at byte 0 open a candidate, and the opening line must end in a newline
+/// - only `---` / `+++` at byte 0 open a candidate, and the opening line must end in a newline;
+///   a longer run (`----`) is a thematic break
 /// - the closing delimiter is `\n` + the SAME delimiter (`---` never closes `+++`)
 /// - `\n...` closes only as a fallback: opening `---`, resolved language `yaml`,
 ///   and no `\n---` found ANYWHERE (a later `\n---` beats an earlier `\n...`)
@@ -61,6 +62,9 @@ pub fn parse_front_matter(text: &str) -> Option<FrontMatter<'_>> {
     // (`trim` also drops a CRLF's `\r` so it never leaks into the language tag).
     let opening_newline = text.find('\n')?;
     let explicit = text[start_delimiter.len()..opening_newline].trim();
+    if explicit.starts_with(['-', '+']) {
+        return None;
+    }
     let explicit_language = (!explicit.is_empty()).then_some(explicit);
     let resolved_yaml = explicit_language.is_none_or(|language| language == "yaml");
 
