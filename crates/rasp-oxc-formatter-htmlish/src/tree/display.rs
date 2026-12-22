@@ -51,14 +51,14 @@ pub fn ua_display(tag: &str) -> Display {
         // `script` as the UA has it;
         // Prettier lays it out as a block (DIVERGENCES.md#script-display-none).
         "area" | "base" | "basefont" | "datalist" | "head" | "link" | "meta" | "noembed"
-        | "noframes" | "rp" | "script" | "style" | "title" => Display::None,
+        | "noframes" | "script" | "style" | "title" => Display::None,
         "param" | "html" | "body" | "address" | "blockquote" | "center" | "div" | "figure"
         | "figcaption" | "footer" | "form" | "header" | "hr" | "legend" | "listing" | "main"
         | "p" | "plaintext" | "pre" | "search" | "xmp" | "article" | "aside" | "h1" | "h2"
         | "h3" | "h4" | "h5" | "h6" | "hgroup" | "nav" | "section" | "dir" | "dd" | "dl" | "dt"
         | "menu" | "ol" | "ul" | "fieldset" | "details" | "summary" | "option" | "optgroup"
         | "source" | "track" => Display::Block,
-        "slot" | "ruby" | "rt" => Display::Other,
+        "slot" | "ruby" | "rt" | "rp" => Display::Other,
         "li" => Display::ListItem,
         "table" | "caption" | "colgroup" | "col" | "thead" | "tbody" | "tfoot" | "tr" => {
             Display::Table
