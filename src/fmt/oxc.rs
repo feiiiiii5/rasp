@@ -23,7 +23,7 @@ use oxc_formatter_htmlish::{
 use oxc_formatter_json::{JsonFormatOptions, JsonVariant};
 use oxc_formatter_markdown::{MarkdownFormatOptions, XxxInMarkdownCodeBlock};
 use oxc_formatter_toml::TomlFormatOptions;
-use oxc_formatter_yaml::YamlFormatOptions;
+use oxc_formatter_yaml::{YamlFormatContext, YamlFormatOptions};
 use oxc_span::Span;
 
 use super::options::Options;
@@ -178,9 +178,7 @@ fn format_with(settings: &Arc<Settings>, language: Language, text: &str) -> Resu
             oxc_formatter_css::format_with_session(&session(), text, settings.css_options(variant))
                 .and_then(print)
         }
-        Language::Yaml => {
-            oxc_formatter_yaml::format(&allocator, text, settings.yaml).and_then(print)
-        }
+        Language::Yaml => format_yaml(&allocator, text, settings.yaml).and_then(print),
         Language::Markdown => {
             oxc_formatter_markdown::format_with_session(&session(), text, settings.markdown)
                 .and_then(print)
@@ -243,6 +241,34 @@ fn has_flow_pragma(text: &str) -> bool {
                 .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_')
         })
     })
+}
+
+fn format_yaml<'a>(
+    allocator: &'a Allocator,
+    text: &'a str,
+    options: YamlFormatOptions,
+) -> Result<Formatted<'a, YamlFormatContext<'a>>, OxcDiagnostic> {
+    let first = match oxc_formatter_yaml::format(allocator, text, options) {
+        Err(error) if unterminated_quote(&error).is_some() => error,
+        result => return result,
+    };
+    let mut quote = unterminated_quote(&first);
+    let mut source = text;
+    while let Some(indented) = quote.and_then(|at| super::yaml_quotes::indented(source, at)) {
+        source = allocator.alloc_str(&indented);
+        match oxc_formatter_yaml::format(allocator, source, options) {
+            Ok(formatted) => return Ok(formatted),
+            Err(error) => quote = unterminated_quote(&error),
+        }
+    }
+    Err(first)
+}
+
+fn unterminated_quote(error: &OxcDiagnostic) -> Option<usize> {
+    if error.message != "Syntax error: unterminated quoted scalar" {
+        return None;
+    }
+    usize::try_from(error.labels.iter().next()?.offset()).ok()
 }
 
 fn describe(error: &OxcDiagnostic, text: &str) -> String {

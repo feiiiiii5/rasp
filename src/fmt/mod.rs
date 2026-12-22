@@ -15,6 +15,8 @@ mod python;
 mod static_config;
 #[cfg(feature = "js")]
 mod template;
+#[cfg(feature = "js")]
+mod yaml_quotes;
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
