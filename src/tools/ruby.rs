@@ -405,7 +405,12 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
     }
     let mut found = Vec::new();
     for chunk in files.chunks(256) {
-        let mut args = vec!["--format=json".to_owned(), "--force-exclusion".to_owned()];
+        let report = tempfile::NamedTempFile::new()?.into_temp_path();
+        let mut args = vec![
+            "--format=json".to_owned(),
+            format!("--out={}", report.display()),
+            "--force-exclusion".to_owned(),
+        ];
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
         let output = run(
             &args,
@@ -413,7 +418,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
             root,
             crate::child::Limits::per_file(chunk.len()),
         )?;
-        let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
+        let Ok(report) = serde_json::from_slice::<Report>(&std::fs::read(&report)?) else {
             bail!("rubocop failed: {}", super::reason(&output));
         };
         for file in report.files {

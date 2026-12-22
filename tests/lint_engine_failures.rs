@@ -216,7 +216,7 @@ fn a_tool_that_lints_but_cannot_fix_is_named() {
     let broken = script(
         &root,
         "broken-rubocop",
-        "case \"$*\" in *--autocorrect*) echo 'no space left' >&2; exit 2;; esac\necho '{\"files\":[]}'\n",
+        "case \"$*\" in *--autocorrect*) echo 'no space left' >&2; exit 2;; esac\nfor arg; do case \"$arg\" in --out=*) echo '{\"files\":[]}' > \"${arg#--out=}\";; esac; done\n",
     );
     let (code, stdout, stderr) = lint(&root, &["--fix", "."], &[("RASP_RUBOCOP", &broken)]);
     assert_eq!(code, Some(0), "{stdout}{stderr}");

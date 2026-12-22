@@ -35,6 +35,39 @@ module KeepLiteralText
   end
 end
 
+module SourceOnly
+  class << self
+    attr_accessor :target
+  end
+
+  module Run
+    def run(*)
+      before = $stdout
+      SourceOnly.target = before
+      $stdout = $stderr
+      super
+    ensure
+      $stdout = before
+    end
+  end
+
+  module Print
+    private
+
+    def maybe_print_corrected_source
+      before = $stdout
+      $stdout = SourceOnly.target
+      super
+    ensure
+      $stdout = before
+    end
+  end
+end
+
+SourceOnly.target = $stdout
+$stdout = $stderr
+RuboCop::CLI.prepend(SourceOnly::Run)
+RuboCop::CLI::Command::ExecuteRunner.prepend(SourceOnly::Print)
 RuboCop::Cop::Layout::TrailingWhitespace.prepend(KeepLiteralText::TrailingWhitespace)
 RuboCop::Cop::Layout::HeredocIndentation.prepend(KeepLiteralText::HeredocIndentation)
 
