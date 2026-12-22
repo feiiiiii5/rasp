@@ -267,7 +267,7 @@ const guide: CommandGuide = {
             ]),
           },
         },
-        "A `parser` in the config, or in one of its `overrides`, picks the formatter as it does in Prettier. Here `lerna.json` is formatted the way `json-stringify` prints it, a `.css` file as SCSS, and a Lightning Web Components template is left alone:",
+        "A `parser` in the config, or in one of its `overrides`, picks the formatter as it does in Prettier. A `parser` for the whole config only reaches files of its own language: with `typescript`, YAML, JSON and Markdown files keep their own formatter, where Prettier would write TypeScript into them. Here `lerna.json` is formatted the way `json-stringify` prints it, a `.css` file as SCSS, and a Lightning Web Components template is left alone:",
         {
           code: fmtParser,
         },
