@@ -1,6 +1,7 @@
 use std::cell::LazyCell;
 use std::sync::LazyLock;
 
+use aho_corasick::{AhoCorasick, MatchKind};
 use regex::Regex;
 
 use crate::comments;
@@ -537,7 +538,42 @@ static SECRET_PATTERNS: LazyLock<Vec<(&'static str, Regex)>> = LazyLock::new(|| 
     .collect()
 });
 
+const SECRET_LITERALS: &[&str] = &[
+    "AKIA",
+    "ASIA",
+    "ghp_",
+    "gho_",
+    "ghu_",
+    "ghs_",
+    "ghr_",
+    "github_pat_",
+    "glpat-",
+    "xox",
+    "_live_",
+    "sk-ant-",
+    "sk-proj-",
+    "sk-svcacct-",
+    "sk-admin-",
+    "AIza",
+    "npm_",
+    "PRIVATE KEY",
+];
+
+static SECRET_HINT: LazyLock<Option<AhoCorasick>> = LazyLock::new(|| {
+    AhoCorasick::builder()
+        .match_kind(MatchKind::LeftmostFirst)
+        .build(SECRET_LITERALS)
+        .ok()
+});
+
+fn may_hold_a_secret(text: &str) -> bool {
+    SECRET_HINT.as_ref().is_none_or(|hint| hint.is_match(text))
+}
+
 pub(crate) fn secrets(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
+    if !may_hold_a_secret(ctx.text) {
+        return;
+    }
     for (name, re) in SECRET_PATTERNS.iter() {
         for found in re.find_iter(ctx.text) {
             out.push(Finding::new(
@@ -552,6 +588,9 @@ pub(crate) fn secrets(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
 const SECRET_SHOWN_CHARS: usize = 4;
 
 pub(crate) fn mask_secrets(line: &str) -> std::borrow::Cow<'_, str> {
+    if !may_hold_a_secret(line) {
+        return std::borrow::Cow::Borrowed(line);
+    }
     let spans: Vec<(usize, usize)> = SECRET_PATTERNS
         .iter()
         .flat_map(|(_, re)| re.find_iter(line).map(|m| (m.start(), m.end())))
@@ -574,7 +613,16 @@ pub(crate) fn mask_secrets(line: &str) -> std::borrow::Cow<'_, str> {
     )
 }
 
+fn holds(text: &str, literals: &[&str]) -> bool {
+    literals
+        .iter()
+        .any(|literal| memchr::memmem::find(text.as_bytes(), literal.as_bytes()).is_some())
+}
+
 pub(crate) fn conflict_markers(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
+    if !holds(ctx.text, &["<<<<<<<", ">>>>>>>", "|||||||"]) {
+        return;
+    }
     let mut offset = 0;
     for line in ctx.text.split_inclusive('\n') {
         let trimmed = line.trim_end_matches(['\n', '\r']);
@@ -717,15 +765,18 @@ pub(crate) fn debug_leftovers(ctx: &FileCtx<'_>, options: &Options, out: &mut Ve
     {
         return;
     }
-    let re = match ctx.lang {
-        lang if lang.is_js_family() => DEBUG_JS.as_ref(),
-        Lang::Python => DEBUG_PY.as_ref(),
-        Lang::Rust => DEBUG_RS.as_ref(),
-        Lang::Ruby => DEBUG_RB.as_ref(),
-        _ => None,
+    let (literals, re): (&[&str], _) = match ctx.lang {
+        lang if lang.is_js_family() => (&["console.", "debugger"], &DEBUG_JS),
+        Lang::Python => (&["breakpoint()", "pdb"], &DEBUG_PY),
+        Lang::Rust => (&["dbg!"], &DEBUG_RS),
+        Lang::Ruby => (&["binding.", "byebug"], &DEBUG_RB),
+        _ => return,
     };
-    let Some(re) = re else { return };
-    let lexed = comments::lex(ctx.text, ctx.lang);
+    if !holds(ctx.text, literals) {
+        return;
+    }
+    let Some(re) = re.as_ref() else { return };
+    let lexed = LazyCell::new(|| comments::lex(ctx.text, ctx.lang));
     let mut offset = 0;
     for line in ctx.text.split_inclusive('\n') {
         for found in re.find_iter(line) {
@@ -761,21 +812,25 @@ pub(crate) fn trailing_whitespace(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     if ctx.lang == Lang::Markdown || has_extension(ctx, PATCHES) || has_extension(ctx, TABLES) {
         return;
     }
-    let mut offset = 0;
-    for line in ctx.text.split_inclusive('\n') {
-        let content = line.trim_end_matches(['\n', '\r']);
-        let kept = content.trim_end_matches([' ', '\t']);
-        if kept.len() < content.len() {
-            out.push(
-                Finding::new(
-                    offset + kept.len(),
-                    offset + content.len(),
-                    "trailing whitespace",
-                )
-                .with_fix(""),
-            );
+    let bytes = ctx.text.as_bytes();
+    let mut start = 0;
+    for end in memchr::memchr_iter(b'\n', bytes).chain([bytes.len()]) {
+        let line = ctx.text.get(start..end).unwrap_or("");
+        if matches!(line.as_bytes().last(), Some(b' ' | b'\t' | b'\r')) {
+            let content = line.trim_end_matches('\r');
+            let kept = content.trim_end_matches([' ', '\t']);
+            if kept.len() < content.len() {
+                out.push(
+                    Finding::new(
+                        start + kept.len(),
+                        start + content.len(),
+                        "trailing whitespace",
+                    )
+                    .with_fix(""),
+                );
+            }
         }
-        offset += line.len();
+        start = end + 1;
     }
 }
 
@@ -1031,6 +1086,94 @@ mod tests {
             1,
             "dbg"
         );
+    }
+
+    #[test]
+    fn every_kind_of_secret_marker_and_debug_call_is_found() {
+        let long = "a1B2".repeat(20);
+        let upper = "ABCD".repeat(4);
+        let exact = |length: usize| long.get(..length).unwrap().to_owned();
+        let samples = [
+            ["AKIA", &upper].concat(),
+            ["ASIA", &upper].concat(),
+            ["ghp_", &exact(36)].concat(),
+            ["gho_", &exact(36)].concat(),
+            ["ghu_", &exact(36)].concat(),
+            ["ghs_", &exact(36)].concat(),
+            ["ghr_", &exact(36)].concat(),
+            ["github_pat_", &long].concat(),
+            ["glpat-", &exact(20)].concat(),
+            ["xoxb-", &exact(12)].concat(),
+            ["sk_live_", &exact(24)].concat(),
+            ["rk_live_", &exact(24)].concat(),
+            ["sk-ant-api03-", &exact(44)].concat(),
+            ["sk-ant-admin01-", &exact(44)].concat(),
+            ["sk-proj-", &exact(44)].concat(),
+            ["sk-svcacct-", &exact(44)].concat(),
+            ["sk-admin-", &exact(44)].concat(),
+            ["AIza", &exact(35)].concat(),
+            ["npm_", &exact(36)].concat(),
+            ["-----BEGIN ", "PRIVATE KEY-----"].concat(),
+            ["-----BEGIN RSA ", "PRIVATE KEY-----"].concat(),
+            ["-----BEGIN PGP ", "PRIVATE KEY BLOCK-----"].concat(),
+        ];
+        for sample in &samples {
+            let line = format!("key = {sample} end");
+            assert_eq!(run("a.txt", &line, secrets).len(), 1, "{sample}");
+            assert_ne!(super::mask_secrets(&line), line, "{sample}");
+        }
+        for (_, pattern) in super::SECRET_PATTERNS.iter() {
+            assert!(
+                samples.iter().any(|sample| pattern.is_match(sample)),
+                "{pattern} has no sample"
+            );
+        }
+        for marker in ["<<<<<<<", "<<<<<<< a", ">>>>>>> b", "||||||| c"] {
+            let text = format!("x\r\n{marker}\r\ny");
+            assert_eq!(run("a.txt", &text, conflict_markers).len(), 1, "{marker}");
+        }
+        for (path, call) in [
+            ("a.js", "console.log(1)"),
+            ("a.js", "console.debug (1)"),
+            ("a.tsx", "console.trace(1)"),
+            ("a.ts", "console.dir(1)"),
+            ("a.js", "  debugger;"),
+            ("a.py", "breakpoint()"),
+            ("a.py", "pdb.set_trace()"),
+            ("a.py", "import pdb"),
+            ("a.py", "import ipdb"),
+            ("a.rs", "dbg!(1)"),
+            ("a.rb", "binding.pry"),
+            ("a.rb", "binding.irb"),
+            ("a.rb", "byebug"),
+        ] {
+            assert_eq!(debug_columns(path, call).len(), 1, "{call}");
+        }
+    }
+
+    #[test]
+    fn trailing_whitespace_is_found_on_every_kind_of_line() {
+        let parts = ["a", " ", "\t", "\r", "\n", "\r\n", "\u{e4}", "\u{a0}"];
+        for number in 0..8_usize.pow(5) {
+            let text: String = (0..5)
+                .map(|at| parts[number.wrapping_shr(3 * at) & 7])
+                .collect();
+            let mut wanted = Vec::new();
+            let mut offset = 0;
+            for line in text.split_inclusive('\n') {
+                let content = line.trim_end_matches(['\n', '\r']);
+                let kept = content.trim_end_matches([' ', '\t']);
+                if kept.len() < content.len() {
+                    wanted.push((offset + kept.len(), offset + content.len()));
+                }
+                offset += line.len();
+            }
+            let found: Vec<(usize, usize)> = run("a.txt", &text, trailing_whitespace)
+                .iter()
+                .map(|found| (found.start, found.end))
+                .collect();
+            assert_eq!(found, wanted, "{text:?}");
+        }
     }
 
     fn debug_columns(path: &str, text: &str) -> Vec<usize> {

@@ -176,7 +176,7 @@ spell = ["dep:typos", "dep:typos-cli", "dep:typos-dict", "dep:unicase", "dep:con
 sql = ["dep:sqruff-lib", "dep:sqruff-lib-core", "dep:hashbrown", "dep:log"]
 
 [target.'cfg(unix)'.dependencies]
-nix = { version = "0.32", default-features = false, features = ["user", "hostname", "signal", "process"] }
+nix = { version = "0.32", default-features = false, features = ["user", "hostname", "signal", "process", "fs"] }
 signal-hook = "0.4"
 
 [target.'cfg(windows)'.dependencies]

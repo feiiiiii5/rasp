@@ -701,12 +701,13 @@ fn diagnose(args: &CheckArgs, label: &str, run: Engine) -> Result<ExitCode> {
         writeln!(err, "rasp: {}", failure.message)?;
     }
     drop(err);
-    let mut out = std::io::stdout().lock();
+    let mut out = std::io::BufWriter::new(std::io::stdout().lock());
     if args.quiet {
         output::render_quiet(&mut out, format, &outcome, &scope.root.to_string_lossy())?;
     } else {
         output::render(&mut out, format, &outcome, &scope.root.to_string_lossy())?;
     }
+    out.flush()?;
     if !outcome.failed.is_empty() {
         return Ok(ExitCode::from(2));
     }

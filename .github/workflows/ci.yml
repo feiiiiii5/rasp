@@ -194,6 +194,41 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token || github.token }}
 
+  speed:
+    name: No command gets slower
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
+      ONE_UNIT: profile.release.package.rasp-cli.codegen-units=1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: rustfmt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: speed
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: sudo apt-get update && sudo apt-get install -y valgrind
+      - name: Build rasp before and after this change
+        env:
+          BEFORE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+        run: |
+          after=$(git rev-parse HEAD)
+          if [ "$BEFORE" != "HEAD^1" ]; then git fetch --depth=1 origin "$BEFORE"; fi
+          git checkout "$BEFORE"
+          cargo build --release --locked --bin rasp --config "$ONE_UNIT"
+          cp target/release/rasp "$RUNNER_TEMP/rasp-base"
+          git checkout "$after"
+          cargo build --release --locked --bin rasp --config "$ONE_UNIT"
+      - run: python3 scripts/bench.py count --base "$RUNNER_TEMP/rasp-base" --head target/release/rasp --limit 3
+
   versions:
     name: Versions match
     runs-on: ubuntu-latest

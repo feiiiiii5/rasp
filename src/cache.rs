@@ -1,7 +1,9 @@
 use std::collections::HashMap;
-use std::io::Write as _;
+use std::fs::File;
+use std::io::{Read as _, Write as _};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result};
@@ -10,16 +12,26 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use twox_hash::{XxHash3_64, XxHash3_128};
 
-const MAGIC: &[u8; 8] = b"RASPRC04";
-const RACY_WINDOW: Duration = Duration::from_secs(2);
-const MAX_UNUSED: Duration = Duration::from_hours(30 * 24);
-const USE_GRANULARITY: Duration = Duration::from_hours(24);
+mod stamp;
+mod table;
+
+pub(crate) use stamp::{FileState, states};
+use stamp::{Stamp, nanos};
+use table::{Entry, Fresh, OnDisk, Peek, Table};
+
+const STORE_FILE: &str = "results.bin";
+const RECENT_FILE: &str = "recent.bin";
+const RECENT_SHARE: usize = 16;
+const MAX_PEEKS: usize = 256;
+const MAX_UNUSED_SECS: u32 = 30 * 24 * 60 * 60;
+const USE_GRANULARITY_SECS: u32 = 24 * 60 * 60;
 const ROOT_FILE: &str = "root";
-const SHARDS: usize = 256;
+const FRESH_SHARDS: usize = 64;
 const PERSIST_ATTEMPTS: usize = 5;
 const PERSIST_PAUSE: Duration = Duration::from_millis(5);
 const DEFAULT_MAX_BYTES: u64 = 1 << 30;
 const CAP_EVERY: Duration = Duration::from_hours(1);
+const KEEP_UNFINISHED: Duration = Duration::from_hours(1);
 const CAP_FILE: &str = ".capped";
 const USED_FILE: &str = "used";
 const USE_STAMP_EVERY: Duration = Duration::from_secs(60);
@@ -77,10 +89,13 @@ pub(crate) fn enforce_cap(base: &Path, keep: &Path) {
     _ = trim(base, keep, max);
 }
 
-fn shard_bytes(repo: &Path) -> u64 {
-    repo_dirs(repo)
-        .iter()
-        .filter_map(|tool| std::fs::read_dir(tool).ok())
+fn stored_bytes(repo: &Path) -> u64 {
+    repo_dirs(repo).iter().map(|tool| store_size(tool)).sum()
+}
+
+fn store_size(tool: &Path) -> u64 {
+    std::fs::read_dir(tool)
+        .into_iter()
         .flatten()
         .filter_map(Result::ok)
         .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "bin"))
@@ -96,7 +111,7 @@ fn shard_bytes(repo: &Path) -> u64 {
 fn trim(base: &Path, keep: &Path, max: u64) -> u64 {
     let mut repos: Vec<(SystemTime, u64, PathBuf)> = repo_dirs(base)
         .into_iter()
-        .map(|repo| (last_used(&repo), shard_bytes(&repo), repo))
+        .map(|repo| (last_used(&repo), stored_bytes(&repo), repo))
         .collect();
     let mut total: u64 = repos.iter().map(|(_, size, _)| size).sum();
     if total <= max {
@@ -187,7 +202,7 @@ fn project_dir(base: &Path, root: &Path) -> Option<PathBuf> {
     }
     let marker = repo.join(ROOT_FILE);
     if !marker.exists() {
-        write_atomic(&repo, &marker, root.to_str()?.as_bytes()).ok()?;
+        _ = write_atomic(&repo, &marker, root.to_str()?.as_bytes()).ok()?;
     }
     Some(repo)
 }
@@ -238,11 +253,11 @@ fn build_id() -> u128 {
 }
 
 pub(crate) fn fingerprint(path: &Path) -> Option<u64> {
-    let stamp = Stamp::of(path, &std::fs::metadata(path).ok()?);
+    let stamp = FileState::of(path, &std::fs::metadata(path).ok()?).stamp;
     if !stamp.known() {
         return None;
     }
-    let mut bytes = Vec::with_capacity(56);
+    let mut bytes = Vec::with_capacity(40);
     bytes.extend_from_slice(&stamp.size.to_le_bytes());
     bytes.extend_from_slice(&stamp.modified.to_le_bytes());
     bytes.extend_from_slice(&stamp.changed.to_le_bytes());
@@ -265,121 +280,130 @@ pub(crate) fn namespace(tool: &str, parts: &[&str]) -> u128 {
     hasher.finish_128()
 }
 
-fn nanos(time: SystemTime) -> i128 {
-    time.duration_since(UNIX_EPOCH).map_or_else(
-        |before| -i128::try_from(before.duration().as_nanos()).unwrap_or(i128::MAX),
-        |after| i128::try_from(after.as_nanos()).unwrap_or(i128::MAX),
-    )
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Stamp {
-    size: u64,
-    modified: i128,
-    changed: i128,
-    file: u128,
-}
-
-impl Stamp {
-    const UNKNOWN: Self = Self {
-        size: u64::MAX,
-        modified: i128::MIN,
-        changed: i128::MIN,
-        file: u128::MAX,
-    };
-
-    fn of(path: &Path, meta: &std::fs::Metadata) -> Self {
-        let Ok(modified) = meta.modified() else {
-            return Self::UNKNOWN;
-        };
-        let Some((changed, file)) = identity(path, meta) else {
-            return Self::UNKNOWN;
-        };
-        let latest = nanos(modified).max(changed);
-        let now = nanos(SystemTime::now());
-        if now.saturating_sub(latest) < i128::try_from(RACY_WINDOW.as_nanos()).unwrap_or(i128::MAX)
-        {
-            return Self::UNKNOWN;
-        }
-        Self {
-            size: meta.len(),
-            modified: nanos(modified),
-            changed,
-            file,
-        }
-    }
-
-    fn known(self) -> bool {
-        self != Self::UNKNOWN
-    }
-}
-
-#[cfg(unix)]
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "matches the Windows lookup, which can fail"
-)]
-fn identity(_path: &Path, meta: &std::fs::Metadata) -> Option<(i128, u128)> {
-    use std::os::unix::fs::MetadataExt as _;
-    let changed = i128::from(meta.ctime()) * 1_000_000_000 + i128::from(meta.ctime_nsec());
-    Some((
-        changed,
-        (u128::from(meta.dev()) << 64) | u128::from(meta.ino()),
-    ))
-}
-
-#[cfg(windows)]
-fn identity(path: &Path, meta: &std::fs::Metadata) -> Option<(i128, u128)> {
-    use std::os::windows::fs::MetadataExt as _;
-    let handle = winapi_util::Handle::from_path_any(path).ok()?;
-    let info = winapi_util::file::information(&handle).ok()?;
-    Some((
-        i128::from(meta.creation_time()),
-        (u128::from(info.volume_serial_number()) << 64) | u128::from(info.file_index()),
-    ))
-}
-
-#[cfg(not(any(unix, windows)))]
-fn identity(_path: &Path, _meta: &std::fs::Metadata) -> Option<(i128, u128)> {
-    None
-}
-
-fn now_secs() -> u64 {
+fn now_secs() -> u32 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map_or(0, |since| since.as_secs())
-}
-
-#[derive(Debug, Clone)]
-struct Entry {
-    stamp: Stamp,
-    content: u128,
-    namespace: u128,
-    payload: Arc<[u8]>,
-    used: u64,
+        .map_or(0, |since| {
+            u32::try_from(since.as_secs()).unwrap_or(u32::MAX)
+        })
 }
 
 type Covers<'a, T> = &'a dyn Fn(&T, u128) -> bool;
 
-impl Entry {
-    fn value<T: DeserializeOwned>(&self) -> Option<T> {
-        serde_json::from_slice(&self.payload).ok()
-    }
+fn decoded<T: DeserializeOwned>(entry: &Entry<'_>) -> Option<T> {
+    serde_json::from_slice(entry.payload).ok()
 }
 
 #[derive(Debug, Default)]
-struct Shard {
-    loaded: bool,
-    dirty: bool,
-    entries: HashMap<String, Entry>,
+struct Stored {
+    file: PathBuf,
+    disk: Option<OnDisk>,
+    whole: OnceLock<Table>,
+    peeks: AtomicUsize,
+    recent: Table,
+    seen: [Seen; 2],
 }
+
+type Seen = Option<(u64, SystemTime)>;
+
+#[expect(
+    clippy::verbose_file_reads,
+    reason = "the stamp has to come from the file that is read"
+)]
+fn read(path: &Path) -> std::io::Result<(Stamp, Vec<u8>)> {
+    let mut file = File::open(path)?;
+    let state = FileState::of(path, &file.metadata()?);
+    let mut bytes = Vec::new();
+    bytes.try_reserve_exact(usize::try_from(state.len).unwrap_or(usize::MAX))?;
+    _ = file.read_to_end(&mut bytes)?;
+    Ok((state.stamp, bytes))
+}
+
+fn seen(dir: &Path) -> [Seen; 2] {
+    [STORE_FILE, RECENT_FILE].map(|name| {
+        let meta = std::fs::metadata(dir.join(name)).ok()?;
+        Some((meta.len(), meta.modified().ok()?))
+    })
+}
+
+fn table(file: &Path) -> Table {
+    std::fs::read(file)
+        .ok()
+        .and_then(Table::parse)
+        .unwrap_or_default()
+}
+
+impl Stored {
+    fn open(dir: &Path) -> Self {
+        Self {
+            seen: seen(dir),
+            recent: table(&dir.join(RECENT_FILE)),
+            disk: OnDisk::open(&dir.join(STORE_FILE)),
+            file: dir.join(STORE_FILE),
+            whole: OnceLock::new(),
+            peeks: AtomicUsize::new(0),
+        }
+    }
+
+    fn whole(&self) -> &Table {
+        self.whole.get_or_init(|| {
+            self.disk.as_ref().map_or_else(
+                || table(&self.file),
+                |disk| disk.whole().unwrap_or_default(),
+            )
+        })
+    }
+
+    fn known<R>(
+        &self,
+        hash: u64,
+        rel: &str,
+        read: impl FnOnce(Entry<'_>) -> Option<R>,
+    ) -> Option<R> {
+        if let Some(entry) = self.recent.get(hash, rel) {
+            return read(entry);
+        }
+        if self.whole.get().is_none()
+            && let Some(disk) = &self.disk
+            && self.peeks.fetch_add(1, Ordering::Relaxed) < MAX_PEEKS
+        {
+            match disk.peek(hash, rel) {
+                Peek::Found(found) => return disk.entry(&found).and_then(read),
+                Peek::Absent => return None,
+                Peek::Unclear => {}
+            }
+        }
+        self.whole().get(hash, rel).and_then(read)
+    }
+
+    fn stored_len(&self) -> usize {
+        self.disk
+            .as_ref()
+            .map_or_else(|| self.whole().len(), OnDisk::len)
+    }
+
+    fn len(&self) -> usize {
+        let whole = self.whole();
+        let added = self
+            .recent
+            .iter()
+            .filter(|(hash, rel, _)| whole.get(*hash, rel).is_none())
+            .count();
+        whole.iter().count() + added
+    }
+}
+
+type FreshShard = Mutex<HashMap<String, Fresh>>;
 
 #[derive(Debug)]
 pub(crate) struct ResultCache {
     dir: Option<PathBuf>,
     root: PathBuf,
     namespace: u128,
-    shards: Box<[Mutex<Shard>]>,
+    stored: OnceLock<Stored>,
+    fresh: Box<[FreshShard]>,
+    any_fresh: AtomicBool,
+    dirty: AtomicBool,
 }
 
 pub(crate) enum Lookup<T> {
@@ -388,7 +412,7 @@ pub(crate) enum Lookup<T> {
 }
 
 pub(crate) struct Pending {
-    index: usize,
+    hash: u64,
     rel: String,
     stamp: Stamp,
     content: u128,
@@ -422,12 +446,8 @@ impl<T> Computed<T> {
     }
 }
 
-fn shard_of(rel: &str) -> usize {
-    usize::from(XxHash3_64::oneshot(rel.as_bytes()).to_le_bytes()[0])
-}
-
-fn shard_file(dir: &Path, index: usize) -> PathBuf {
-    dir.join(format!("{index:02x}.bin"))
+fn shard_of(hash: u64) -> usize {
+    usize::from(hash.to_le_bytes()[0]) % FRESH_SHARDS
 }
 
 impl ResultCache {
@@ -436,7 +456,10 @@ impl ResultCache {
             dir,
             root,
             namespace,
-            shards: (0..SHARDS).map(|_| Mutex::default()).collect(),
+            stored: OnceLock::new(),
+            fresh: (0..FRESH_SHARDS).map(|_| Mutex::default()).collect(),
+            any_fresh: AtomicBool::new(false),
+            dirty: AtomicBool::new(false),
         }
     }
 
@@ -463,22 +486,73 @@ impl ResultCache {
         self.dir.is_some()
     }
 
-    fn shard(&self, index: usize) -> Option<MutexGuard<'_, Shard>> {
-        let mut shard = self
-            .shards
-            .get(index)?
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if !shard.loaded {
-            shard.loaded = true;
-            if let Some(dir) = &self.dir {
-                shard.entries = std::fs::read(shard_file(dir, index))
-                    .ok()
-                    .and_then(|bytes| decode(&bytes))
-                    .unwrap_or_default();
+    fn stored(&self) -> &Stored {
+        self.stored
+            .get_or_init(|| self.dir.as_deref().map_or_default(Stored::open))
+    }
+
+    pub(crate) fn preload(&self) {
+        _ = self.stored().whole();
+    }
+
+    fn fresh_shard(&self, hash: u64) -> Option<MutexGuard<'_, HashMap<String, Fresh>>> {
+        self.fresh
+            .get(shard_of(hash))
+            .map(|shard| shard.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+
+    fn remember(&self, hash: u64, rel: String, entry: Fresh) {
+        if let Some(mut shard) = self.fresh_shard(hash) {
+            drop(shard.insert(rel, entry));
+            self.any_fresh.store(true, Ordering::Release);
+            self.dirty.store(true, Ordering::Release);
+        }
+    }
+
+    fn known<R>(
+        &self,
+        hash: u64,
+        rel: &str,
+        read: impl FnOnce(Entry<'_>) -> Option<R>,
+    ) -> Option<R> {
+        if self.any_fresh.load(Ordering::Acquire) {
+            let shard = self.fresh_shard(hash)?;
+            if let Some(entry) = shard.get(rel) {
+                return read(entry.entry());
             }
         }
-        Some(shard)
+        self.stored().known(hash, rel, read)
+    }
+
+    fn hit<T>(
+        &self,
+        hash: u64,
+        rel: &str,
+        stamp: Stamp,
+        read: impl FnOnce(&Entry<'_>) -> Option<(T, u128)>,
+    ) -> Option<(T, u128)> {
+        let now = now_secs();
+        let (found, moved) = self.known(hash, rel, |entry| {
+            if entry.namespace != self.namespace {
+                return None;
+            }
+            let (value, content) = read(&entry)?;
+            let moved = (entry.stamp != stamp
+                || entry.content != content
+                || now.saturating_sub(entry.used) >= USE_GRANULARITY_SECS)
+                .then(|| Fresh {
+                    stamp,
+                    content,
+                    namespace: entry.namespace,
+                    used: now,
+                    payload: entry.payload.into(),
+                });
+            Some(((value, content), moved))
+        })?;
+        if let Some(entry) = moved {
+            self.remember(hash, rel.to_owned(), entry);
+        }
+        Some(found)
     }
 
     pub(crate) fn lookup<T, V>(&self, path: &Path, rel: &str, valid: V) -> Lookup<T>
@@ -486,7 +560,17 @@ impl ResultCache {
         T: DeserializeOwned,
         V: Fn(&T) -> bool,
     {
-        match self.find(path, rel, valid, None) {
+        std::fs::metadata(path).map_or(Lookup::Miss(None), |meta| {
+            self.lookup_known(path, rel, &FileState::of(path, &meta), valid)
+        })
+    }
+
+    fn lookup_known<T, V>(&self, path: &Path, rel: &str, state: &FileState, valid: V) -> Lookup<T>
+    where
+        T: DeserializeOwned,
+        V: Fn(&T) -> bool,
+    {
+        match self.find((path, state), rel, valid, None) {
             Lookup::Hit((value, _)) => Lookup::Hit(value),
             Lookup::Miss(pending) => Lookup::Miss(pending),
         }
@@ -498,7 +582,14 @@ impl ResultCache {
         rel: &str,
         covers: Covers<'_, T>,
     ) -> Lookup<(T, u128)> {
-        self.find(path, rel, |_| true, Some(covers))
+        std::fs::metadata(path).map_or(Lookup::Miss(None), |meta| {
+            self.find(
+                (path, &FileState::of(path, &meta)),
+                rel,
+                |_| true,
+                Some(covers),
+            )
+        })
     }
 
     pub(crate) fn lookup_text<T: DeserializeOwned>(
@@ -510,21 +601,19 @@ impl ResultCache {
         if !self.enabled() {
             return Lookup::Miss(None);
         }
-        let index = shard_of(rel);
+        let hash = table::hash(rel);
         let content = content(text.as_bytes());
-        let known = self
-            .shard(index)
-            .and_then(|shard| shard.entries.get(rel).cloned());
-        if let Some(entry) = &known
-            && entry.namespace == self.namespace
-            && let Some(value) = entry
-                .value()
-                .filter(|value| entry.content == content || covers(value, content))
-        {
+        let found = self.known(hash, rel, |entry| {
+            if entry.namespace != self.namespace {
+                return None;
+            }
+            decoded(&entry).filter(|value| entry.content == content || covers(value, content))
+        });
+        if let Some(value) = found {
             return Lookup::Hit((value, content));
         }
         Lookup::Miss(Some(Pending {
-            index,
+            hash,
             rel: rel.to_owned(),
             stamp: Stamp::UNKNOWN,
             content,
@@ -534,7 +623,7 @@ impl ResultCache {
 
     fn find<T, V>(
         &self,
-        path: &Path,
+        (path, state): (&Path, &FileState),
         rel: &str,
         valid: V,
         covers: Option<Covers<'_, T>>,
@@ -546,39 +635,38 @@ impl ResultCache {
         if !self.enabled() {
             return Lookup::Miss(None);
         }
-        let index = shard_of(rel);
-        let known = self
-            .shard(index)
-            .and_then(|shard| shard.entries.get(rel).cloned());
-        let Ok(meta) = std::fs::metadata(path) else {
-            return Lookup::Miss(None);
-        };
-        let stamp = Stamp::of(path, &meta);
-        if let Some(entry) = &known
-            && entry.namespace == self.namespace
-            && stamp.known()
-            && entry.stamp == stamp
-            && let Some(value) = entry.value().filter(&valid)
-        {
-            self.touch(index, rel, entry.content, stamp);
-            return Lookup::Hit((value, entry.content));
-        }
-        let Ok(bytes) = std::fs::read(path) else {
-            return Lookup::Miss(None);
-        };
-        let content = XxHash3_128::oneshot(&bytes);
-        if let Some(entry) = &known
-            && entry.namespace == self.namespace
-            && (entry.content == content || covers.is_some())
-            && let Some(value) = entry.value().filter(&valid).filter(|value| {
-                entry.content == content || covers.is_some_and(|covers| covers(value, content))
+        let hash = table::hash(rel);
+        let stamp = state.stamp;
+        if stamp.known()
+            && let Some(found) = self.hit(hash, rel, stamp, |entry| {
+                (entry.stamp == stamp)
+                    .then(|| decoded(entry).filter(&valid))
+                    .flatten()
+                    .map(|value| (value, entry.content))
             })
         {
-            self.touch(index, rel, content, stamp);
-            return Lookup::Hit((value, content));
+            return Lookup::Hit(found);
+        }
+        let Ok((stamp, bytes)) = read(path) else {
+            return Lookup::Miss(None);
+        };
+        let content = content(&bytes);
+        let found = self.hit(hash, rel, stamp, |entry| {
+            if entry.content != content && covers.is_none() {
+                return None;
+            }
+            decoded(entry)
+                .filter(&valid)
+                .filter(|value| {
+                    entry.content == content || covers.is_some_and(|covers| covers(value, content))
+                })
+                .map(|value| (value, content))
+        });
+        if let Some(found) = found {
+            return Lookup::Hit(found);
         }
         Lookup::Miss(Some(Pending {
-            index,
+            hash,
             rel: rel.to_owned(),
             stamp,
             content,
@@ -590,20 +678,17 @@ impl ResultCache {
         let Ok(payload) = serde_json::to_vec(value) else {
             return;
         };
-        let Some(mut shard) = self.shard(pending.index) else {
-            return;
-        };
-        drop(shard.entries.insert(
+        self.remember(
+            pending.hash,
             pending.rel,
-            Entry {
+            Fresh {
                 stamp: pending.stamp,
                 content: pending.content,
                 namespace: self.namespace,
                 payload: payload.into(),
                 used: now_secs(),
             },
-        ));
-        shard.dirty = true;
+        );
     }
 
     pub(crate) fn get_or_compute<T, F>(&self, path: &Path, rel: &str, compute: F) -> Option<T>
@@ -611,7 +696,29 @@ impl ResultCache {
         T: Serialize + DeserializeOwned,
         F: FnOnce(Option<Vec<u8>>) -> Option<Computed<T>>,
     {
-        match self.lookup(path, rel, |_: &T| true) {
+        self.settle(path, self.lookup(path, rel, |_| true), compute)
+    }
+
+    pub(crate) fn get_or_compute_known<T, F>(
+        &self,
+        path: &Path,
+        rel: &str,
+        state: &FileState,
+        compute: F,
+    ) -> Option<T>
+    where
+        T: Serialize + DeserializeOwned,
+        F: FnOnce(Option<Vec<u8>>) -> Option<Computed<T>>,
+    {
+        self.settle(path, self.lookup_known(path, rel, state, |_| true), compute)
+    }
+
+    fn settle<T, F>(&self, path: &Path, found: Lookup<T>, compute: F) -> Option<T>
+    where
+        T: Serialize,
+        F: FnOnce(Option<Vec<u8>>) -> Option<Computed<T>>,
+    {
+        match found {
             Lookup::Hit(value) => Some(value),
             Lookup::Miss(None) => {
                 compute(crate::engine::read_bytes(path)).map(|computed| computed.value)
@@ -626,50 +733,53 @@ impl ResultCache {
         }
     }
 
-    fn touch(&self, index: usize, rel: &str, content: u128, stamp: Stamp) {
-        let Some(mut shard) = self.shard(index) else {
-            return;
-        };
-        let now = now_secs();
-        if let Some(stored) = shard.entries.get_mut(rel)
-            && (stored.stamp != stamp
-                || stored.content != content
-                || now.saturating_sub(stored.used) >= USE_GRANULARITY.as_secs())
-        {
-            stored.stamp = stamp;
-            stored.content = content;
-            stored.used = now;
-            shard.dirty = true;
-        }
-    }
-
     pub(crate) fn save(&self) -> Result<()> {
         let Some(dir) = &self.dir else {
             return Ok(());
         };
-        let oldest = now_secs().saturating_sub(MAX_UNUSED.as_secs());
-        let mut prepared = false;
-        for (index, shard) in self.shards.iter().enumerate() {
-            let mut shard = shard
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
-            if !shard.dirty {
-                continue;
-            }
-            if !prepared {
-                self.prepare(dir)?;
-                prepared = true;
-            }
-            shard.entries.retain(|_, entry| entry.used >= oldest);
-            let bytes = encode(&shard.entries);
-            write_atomic(dir, &shard_file(dir, index), &bytes)?;
-            shard.dirty = false;
+        let wrote = self.dirty.swap(false, Ordering::AcqRel);
+        if wrote && let Err(error) = self.write(dir) {
+            self.dirty.store(true, Ordering::Release);
+            return Err(error);
         }
         if let Some(repo) = dir.parent() {
             stamp_use(repo);
-            if prepared && let Some(base) = repo.parent() {
+            if wrote && let Some(base) = repo.parent() {
                 enforce_cap(base, repo);
             }
+        }
+        Ok(())
+    }
+
+    fn write(&self, dir: &Path) -> Result<()> {
+        self.prepare(dir)?;
+        let shards: Vec<MutexGuard<'_, HashMap<String, Fresh>>> = self
+            .fresh
+            .iter()
+            .map(|shard| shard.lock().unwrap_or_else(PoisonError::into_inner))
+            .collect();
+        let opened = self.stored();
+        let reopened = (seen(dir) != opened.seen).then(|| Stored::open(dir));
+        let stored = reopened.as_ref().unwrap_or(opened);
+        let recent = &stored.recent;
+        let mut fresh: Vec<(u64, &str, Entry<'_>)> = shards
+            .iter()
+            .flat_map(|shard| shard.iter())
+            .map(|(rel, entry)| (table::hash(rel), rel.as_str(), entry.entry()))
+            .collect();
+        let oldest = now_secs().saturating_sub(MAX_UNUSED_SECS);
+        if (recent.len() + fresh.len()).saturating_mul(RECENT_SHARE) < stored.stored_len() {
+            let merged = recent.merged(&mut fresh, oldest);
+            return write_atomic(dir, &dir.join(RECENT_FILE), &merged).map(drop);
+        }
+        fresh.extend(recent.iter().filter(|(hash, rel, _)| {
+            shards
+                .get(shard_of(*hash))
+                .is_none_or(|shard| !shard.contains_key(*rel))
+        }));
+        let merged = stored.whole().merged(&mut fresh, oldest);
+        if write_atomic(dir, &dir.join(STORE_FILE), &merged)? {
+            remove_other_stores(dir);
         }
         Ok(())
     }
@@ -689,58 +799,55 @@ impl ResultCache {
             }
         }
         let repo = dir.parent().context("cache dir has no parent")?;
-        if let Some(name) = dir.file_name() {
-            let mut legacy = name.to_os_string();
-            legacy.push(".bin");
-            drop(std::fs::remove_file(repo.join(legacy)));
-        }
         let marker = repo.join(ROOT_FILE);
         if let Some(root) = self.root.to_str()
             && !marker.exists()
         {
-            write_atomic(repo, &marker, root.as_bytes())?;
+            _ = write_atomic(repo, &marker, root.as_bytes())?;
         }
         Ok(())
     }
 
     #[cfg(test)]
     fn keys(&self) -> Vec<String> {
-        let mut keys: Vec<String> = (0..SHARDS)
-            .filter_map(|index| self.shard(index))
-            .flat_map(|shard| shard.entries.keys().cloned().collect::<Vec<_>>())
+        let stored = self.stored();
+        let mut keys: Vec<String> = stored
+            .whole()
+            .iter()
+            .chain(stored.recent.iter())
+            .map(|(_, rel, _)| rel.to_owned())
+            .chain(
+                self.fresh
+                    .iter()
+                    .flat_map(|shard| shard.lock().unwrap().keys().cloned().collect::<Vec<_>>()),
+            )
             .collect();
         keys.sort();
+        keys.dedup();
         keys
     }
 
     #[cfg(test)]
-    fn entry(&self, rel: &str) -> Option<Entry> {
-        self.shard(shard_of(rel))?.entries.get(rel).cloned()
-    }
-
-    #[cfg(test)]
-    fn put(&self, rel: &str, entry: Entry) {
-        if let Some(mut shard) = self.shard(shard_of(rel)) {
-            drop(shard.entries.insert(rel.to_owned(), entry));
-            shard.dirty = true;
-        }
-    }
-
-    #[cfg(test)]
-    fn loaded(&self) -> usize {
-        self.shards
-            .iter()
-            .filter(|shard| {
-                shard
-                    .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner)
-                    .loaded
-            })
-            .count()
+    fn fresh(&self, rel: &str) -> Option<Fresh> {
+        let hash = table::hash(rel);
+        self.fresh_shard(hash)?.get(rel).cloned()
     }
 }
 
-fn write_atomic(dir: &Path, file: &Path, bytes: &[u8]) -> Result<()> {
+fn remove_other_stores(dir: &Path) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for path in entries.filter_map(Result::ok).map(|entry| entry.path()) {
+        let left_over =
+            path.extension().is_some_and(|ext| ext == "bin") || older_than(&path, KEEP_UNFINISHED);
+        if left_over && !path.ends_with(STORE_FILE) {
+            drop(std::fs::remove_file(path));
+        }
+    }
+}
+
+fn write_atomic(dir: &Path, file: &Path, bytes: &[u8]) -> Result<bool> {
     let mut temp = tempfile::NamedTempFile::new_in(dir)
         .with_context(|| format!("cannot create a temporary file in {}", dir.display()))?;
     temp.write_all(bytes)?;
@@ -748,7 +855,7 @@ fn write_atomic(dir: &Path, file: &Path, bytes: &[u8]) -> Result<()> {
         match temp.persist(file) {
             Ok(persisted) => {
                 drop(persisted);
-                return Ok(());
+                return Ok(true);
             }
             Err(error) if lost_race(&error.error, file) => {
                 temp = error.file;
@@ -758,11 +865,13 @@ fn write_atomic(dir: &Path, file: &Path, bytes: &[u8]) -> Result<()> {
         }
     }
     match temp.persist(file) {
-        Ok(persisted) => drop(persisted),
-        Err(error) if lost_race(&error.error, file) => {}
-        Err(error) => return Err(error.into()),
+        Ok(persisted) => {
+            drop(persisted);
+            Ok(true)
+        }
+        Err(error) if lost_race(&error.error, file) => Ok(false),
+        Err(error) => Err(error.into()),
     }
-    Ok(())
 }
 
 fn lost_race(error: &std::io::Error, file: &Path) -> bool {
@@ -773,86 +882,6 @@ impl Drop for ResultCache {
     fn drop(&mut self) {
         drop(self.save());
     }
-}
-
-fn encode(entries: &HashMap<String, Entry>) -> Vec<u8> {
-    let mut sorted: Vec<(&String, &Entry)> = entries.iter().collect();
-    sorted.sort_unstable_by(|a, b| a.0.cmp(b.0));
-    let mut out = Vec::with_capacity(16 + sorted.len() * 96);
-    out.extend_from_slice(MAGIC);
-    out.extend_from_slice(&(sorted.len() as u64).to_le_bytes());
-    for (rel, entry) in sorted {
-        out.extend_from_slice(&(rel.len() as u64).to_le_bytes());
-        out.extend_from_slice(rel.as_bytes());
-        out.extend_from_slice(&entry.stamp.size.to_le_bytes());
-        out.extend_from_slice(&entry.stamp.modified.to_le_bytes());
-        out.extend_from_slice(&entry.stamp.changed.to_le_bytes());
-        out.extend_from_slice(&entry.stamp.file.to_le_bytes());
-        out.extend_from_slice(&entry.used.to_le_bytes());
-        out.extend_from_slice(&entry.content.to_le_bytes());
-        out.extend_from_slice(&entry.namespace.to_le_bytes());
-        out.extend_from_slice(&(entry.payload.len() as u64).to_le_bytes());
-        out.extend_from_slice(&entry.payload);
-    }
-    out
-}
-
-struct Reader<'a> {
-    bytes: &'a [u8],
-}
-
-impl<'a> Reader<'a> {
-    fn take(&mut self, len: usize) -> Option<&'a [u8]> {
-        let (head, rest) = self.bytes.split_at_checked(len)?;
-        self.bytes = rest;
-        Some(head)
-    }
-
-    fn array<const N: usize>(&mut self) -> Option<[u8; N]> {
-        self.take(N)?.try_into().ok()
-    }
-
-    fn len(&mut self) -> Option<usize> {
-        usize::try_from(u64::from_le_bytes(self.array()?)).ok()
-    }
-}
-
-fn decode(bytes: &[u8]) -> Option<HashMap<String, Entry>> {
-    let mut reader = Reader { bytes };
-    if reader.take(MAGIC.len())? != MAGIC {
-        return None;
-    }
-    let count = reader.len()?;
-    let mut entries = HashMap::with_capacity(count.min(1 << 20));
-    for _ in 0..count {
-        let len = reader.len()?;
-        let rel = std::str::from_utf8(reader.take(len)?).ok()?.to_owned();
-        let size = u64::from_le_bytes(reader.array()?);
-        let modified = i128::from_le_bytes(reader.array()?);
-        let changed = i128::from_le_bytes(reader.array()?);
-        let file = u128::from_le_bytes(reader.array()?);
-        let used = u64::from_le_bytes(reader.array()?);
-        let content = u128::from_le_bytes(reader.array()?);
-        let namespace = u128::from_le_bytes(reader.array()?);
-        let len = reader.len()?;
-        let payload: Arc<[u8]> = reader.take(len)?.into();
-        drop(entries.insert(
-            rel,
-            Entry {
-                stamp: Stamp {
-                    size,
-                    modified,
-                    changed,
-                    file,
-                },
-                content,
-                namespace,
-                payload,
-                used,
-            },
-        ));
-    }
-    Some(entries)
 }
 
 #[derive(Debug, Default)]
@@ -935,7 +964,7 @@ pub(crate) fn stats(root: &Path, all: bool) -> Stats {
         return stats;
     };
     let every = repo_dirs(&base);
-    stats.every_repo_bytes = every.iter().map(|repo| shard_bytes(repo)).sum();
+    stats.every_repo_bytes = every.iter().map(|repo| stored_bytes(repo)).sum();
     let repos = if all {
         every
     } else {
@@ -956,23 +985,14 @@ pub(crate) fn stats(root: &Path, all: bool) -> Stats {
             else {
                 continue;
             };
-            let Ok(shards) = std::fs::read_dir(&path) else {
-                continue;
-            };
+            let stored = Stored::open(&path);
             let slot = tools.entry(tool.to_owned()).or_default();
-            for shard in shards.filter_map(Result::ok).map(|entry| entry.path()) {
-                if shard.extension().is_none_or(|ext| ext != "bin") {
-                    continue;
-                }
-                let Ok(bytes) = std::fs::read(&shard) else {
-                    continue;
-                };
-                let count = decode(&bytes).map_or(0, |entries| entries.len());
-                stats.entries += count;
-                stats.bytes += bytes.len() as u64;
-                slot.0 += count;
-                slot.1 += bytes.len() as u64;
-            }
+            let bytes = store_size(&path);
+            let count = stored.len();
+            stats.entries += count;
+            stats.bytes += bytes;
+            slot.0 += count;
+            slot.1 += bytes;
         }
     }
     stats.tools = tools.into_iter().map(|(k, (n, b))| (k, n, b)).collect();
