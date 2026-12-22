@@ -106,7 +106,7 @@ impl Kept {
         let mut base = tempfile::NamedTempFile::new()?;
         base.write_all(staged)?;
         let merged = git::merge(top, [&now, base.path(), at])?;
-        fs::write(&now, merged)?;
+        crate::write::replace(&now, merged)?;
         fs::set_permissions(&now, at.metadata()?.permissions())?;
         Ok(())
     }
