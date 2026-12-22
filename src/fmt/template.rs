@@ -140,6 +140,7 @@ struct Html<'a> {
     attribute: Range<usize>,
     opening: Range<usize>,
     script_quote: Option<char>,
+    raw_end: usize,
 }
 
 impl<'a> Html<'a> {
@@ -152,6 +153,7 @@ impl<'a> Html<'a> {
             attribute: 0..0,
             opening: 0..0,
             script_quote: None,
+            raw_end: source.len(),
         }
     }
 
@@ -159,7 +161,7 @@ impl<'a> Html<'a> {
         let mut at = 0;
         while let Some(next) = self.source.get(at..)?.chars().next() {
             let braces = self.state != State::Raw || !self.in_jsx();
-            if let Some(end) = tag_end(self.source, at, braces) {
+            if let Some(end) = tag_end(self.source.get(..self.raw_end)?, at, braces) {
                 self.tag(at..end)?;
                 at = end;
                 continue;
@@ -285,7 +287,15 @@ impl<'a> Html<'a> {
     fn leave_tag(&mut self, at: usize) -> State {
         self.opening.end = at;
         self.script_quote = None;
+        self.raw_end = self.source.len();
         if RAW_TEXT.iter().any(|raw| self.name_is(&self.element, raw)) {
+            let raw = self.source.get(at..).unwrap_or_default();
+            if let Some((close, _)) = raw
+                .match_indices("</")
+                .find(|(close, _)| self.closes_raw(raw.get(*close..).unwrap_or_default()))
+            {
+                self.raw_end = at + close;
+            }
             State::Raw
         } else {
             State::Text

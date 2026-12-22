@@ -137,6 +137,53 @@ fn scripts_and_styles_with_tags_outside_strings_stay_as_written() {
 }
 
 #[test]
+fn braces_in_a_script_do_not_open_a_tag_that_ends_after_the_script() {
+    assert_eq!(
+        html(
+            r#"<body>
+<script type="math/tex">\frac{{x_b}^2}{y_b}</script><p>a   b</p>
+<script>
+  a = {b:{c:1}}
+</script>
+<div><style>
+  a::before{content:"{{"}
+</style>
+  <textarea>{%</textarea> <em>x</em></div>
+<p>{{ d }}   e</p>
+<script>
+  const f = "{{ g }}"
+  const h = '%}'
+</script>
+</body>
+"#
+        ),
+        r#"<body>
+  <script type="math/tex">
+    \frac{{x_b}^2}{y_b}
+  </script>
+  <p>a b</p>
+  <script>
+    a = { b: { c: 1 } };
+  </script>
+  <div>
+    <style>
+      a::before {
+        content: "{{";
+      }
+    </style>
+    <textarea>{%</textarea> <em>x</em>
+  </div>
+  <p>{{ d }} e</p>
+  <script>
+    const f = "{{ g }}";
+    const h = "%}";
+  </script>
+</body>
+"#
+    );
+}
+
+#[test]
 fn a_page_that_cannot_keep_its_tags_stays_as_written() {
     for page in [
         "<input   value={{ name }}>\n",
