@@ -666,10 +666,15 @@ pub(crate) fn run(
         match outcome {
             FileOutcome::Skipped => continue,
             FileOutcome::NotText(path) => {
-                if std::fs::File::open(request.root.join(&path)).is_ok() {
-                    report.notes.push(format!(
-                        "{path} could not be read as UTF-8 text, so it was left unformatted"
-                    ));
+                if let Ok(bytes) = std::fs::read(request.root.join(&path)) {
+                    let reason = if std::str::from_utf8(&bytes).is_ok() {
+                        "contains a NUL byte"
+                    } else {
+                        "could not be read as UTF-8 text"
+                    };
+                    report
+                        .notes
+                        .push(format!("{path} {reason}, so it was left unformatted"));
                 }
                 continue;
             }

@@ -76,3 +76,31 @@ fn a_utf16_markdown_file_is_skipped_with_a_warning_and_the_run_goes_on() {
         printed(&piped)
     );
 }
+
+#[test]
+fn a_utf8_file_with_a_nul_byte_is_skipped_with_a_warning_that_names_the_nul_byte() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    let source = "const a=\"x\0y\"\n";
+    std::fs::write(root.join("app.js"), source).unwrap();
+    std::fs::write(root.join("run.sh"), "echo   'a\0b'\n").unwrap();
+    std::fs::write(root.join("ok.js"), "const b=1\n").unwrap();
+
+    let write = rasp(&root, &["fmt"], None);
+    let text = printed(&write);
+    assert_eq!(write.status.code(), Some(0), "{text}");
+    for name in ["app.js", "run.sh"] {
+        let warning = format!("{name} contains a NUL byte, so it was left unformatted");
+        assert_eq!(text.matches(&warning).count(), 1, "{text}");
+    }
+    assert!(!text.contains("UTF-8"), "{text}");
+    assert_eq!(
+        std::fs::read_to_string(root.join("app.js")).unwrap(),
+        source
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.join("ok.js")).unwrap(),
+        "const b = 1;\n"
+    );
+}
