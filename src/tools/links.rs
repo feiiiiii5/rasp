@@ -1,7 +1,9 @@
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use anyhow::{Result, bail};
+use regex::Regex;
 use serde::Deserialize;
 
 use super::lint_cache::{Dependency, Linted};
@@ -169,6 +171,83 @@ fn target(root: &Path, url: &str) -> String {
     )
 }
 
+static NAMED_IN_COMMENT: LazyLock<Option<Regex>> =
+    LazyLock::new(|| Regex::new(r"\{\s*/\*\s*#?([^\s*]+)\s*\*/\s*\}").ok());
+
+static MARKUP: LazyLock<Option<Regex>> =
+    LazyLock::new(|| Regex::new(r"\[([^\]]*)\]\([^)]*\)|<[^>]*>|\{[^}]*\}").ok());
+
+fn heading_ids(text: &str, mdx: bool) -> HashSet<String> {
+    let mut ids = HashSet::new();
+    let mut slugs = HashMap::new();
+    let mut fence: Option<&str> = None;
+    for line in text.lines() {
+        let line = line.trim_start();
+        let ticks = line.len() - line.trim_start_matches(['`', '~']).len();
+        if let Some(open) = fence {
+            if line.starts_with(open) {
+                fence = None;
+            }
+            continue;
+        }
+        if ticks >= 3 {
+            fence = line.get(..ticks);
+            continue;
+        }
+        let title = line.trim_start_matches('#');
+        if title.len() == line.len() || !title.starts_with([' ', '\t']) {
+            continue;
+        }
+        if let Some(named) = NAMED_IN_COMMENT
+            .as_ref()
+            .and_then(|regex| regex.captures(title))
+            .and_then(|found| found.get(1))
+        {
+            _ = ids.insert(named.as_str().to_lowercase());
+        } else if mdx && let Some(markup) = MARKUP.as_ref() {
+            let slug: String = markup
+                .replace_all(title, "$1")
+                .trim()
+                .trim_end_matches('#')
+                .trim_end()
+                .to_lowercase()
+                .chars()
+                .filter_map(|c| match c {
+                    ' ' => Some('-'),
+                    '-' | '_' => Some(c),
+                    _ => c.is_alphanumeric().then_some(c),
+                })
+                .collect();
+            let count = slugs.entry(slug.clone()).or_insert(0_usize);
+            _ = ids.insert(if *count == 0 {
+                slug
+            } else {
+                format!("{slug}-{count}")
+            });
+            *count += 1;
+        }
+    }
+    ids
+}
+
+fn is_heading(url: &str, known: &mut HashMap<PathBuf, HashSet<String>>) -> bool {
+    let Some((path, fragment)) = url::Url::parse(url).ok().and_then(|url| {
+        Some((
+            url.to_file_path().ok()?,
+            decode(url.fragment()?).to_lowercase(),
+        ))
+    }) else {
+        return false;
+    };
+    known
+        .entry(path)
+        .or_insert_with_key(|path| {
+            let mdx = path.extension().is_some_and(|ext| ext == "mdx");
+            std::fs::read_to_string(path).map_or_default(|text| heading_ids(&text, mdx))
+        })
+        .contains(&fragment)
+}
+
 pub(crate) fn lychee_args(options: &LinksLint, online: bool) -> Vec<String> {
     let mut args = Vec::new();
     if online || options.online {
@@ -210,6 +289,7 @@ pub(crate) fn lint(
         base.push("--verbose".to_owned());
     }
     let mut found = Vec::new();
+    let mut headings = HashMap::new();
     let mut targets: BTreeMap<String, BTreeSet<(PathBuf, bool)>> = BTreeMap::new();
     for chunk in files.chunks(256) {
         let mut args = base.clone();
@@ -241,12 +321,16 @@ pub(crate) fn lint(
         for (input, entries) in report.error_map.into_iter().chain(report.timeout_map) {
             let path = crate::engine::relative(root, &root.join(&input));
             for entry in entries {
+                let rule = rule(&entry.status.text);
+                if rule == "links/missing-fragment" && is_heading(&entry.url, &mut headings) {
+                    continue;
+                }
                 let (line, column) = entry
                     .span
                     .as_ref()
                     .map_or((1, 1), |span| (span.line, span.column));
                 found.push(Found {
-                    rule: rule(&entry.status.text).to_owned(),
+                    rule: rule.to_owned(),
                     severity: Severity::Error,
                     path: path.clone(),
                     line,

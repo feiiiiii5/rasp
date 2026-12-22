@@ -406,6 +406,7 @@ const sections: Section[] = [
       {
         code: "README.md:3:5: error [links/missing-file] File not found. Check if file exists and path is correct: setup.md\nREADME.md:3:27: error [links/missing-fragment] Cannot find fragment: README.md#intro",
       },
+      "Two kinds of headings that lychee does not know count as well: an id in a comment, as in `## Usage {/*usage*/}`, and in `.mdx` files a heading directly below a tag such as `<Steps>`.",
       "`rasp lint --online`, or `online = true` in `[lint.links]`, checks web links too. A dead one is `links/broken`. Responses are cached in `.lycheecache` for a day and requests are rate limited per host. Turn it on with `online = true`; the other settings and their defaults are below:",
       {
         code: '[lint.links]\nonline = true\nmax_cache_age = "1d"\nmax_concurrency = 16\nhost_concurrency = 4\nhost_request_interval = "100ms"\nmax_retries = 2\ntimeout = 20',

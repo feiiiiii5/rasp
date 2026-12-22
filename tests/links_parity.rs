@@ -331,3 +331,31 @@ fn file_names_with_glob_characters_are_checked_like_lychee_walks_them() {
     let got: BTreeSet<String> = got.into_iter().map(|(path, ..)| path).collect();
     assert_eq!(got, want);
 }
+
+#[test]
+fn links_to_headings_of_mdx_are_not_reported() {
+    if official().is_none() {
+        return;
+    }
+    let (_dir, root) = project();
+    let write = |rel: &str, text: &str| std::fs::write(root.join(rel), text).unwrap();
+    write(
+        "docs/ids.md",
+        "[a](#state) [b](page.mdx#set-up) [c](page.mdx#set-up-1) [d](page.mdx#rasp-fmt) [e](page.mdx#t%C3%A9) [f](page.mdx#gone) [g](#code) [h](#gone)\n\n## The state of it {/*state*/}\n\n```md\n## Code {/*code*/}\n```\n",
+    );
+    write(
+        "docs/page.mdx",
+        "<Steps>\n## Set up\n</Steps>\n\n<Steps>\n## Set up\n</Steps>\n\n<Box>\n### `rasp fmt`\n### T\u{e9}\n</Box>\n",
+    );
+    let (_, messages) = rasp_findings(&root);
+    let mut missing: Vec<&str> = messages
+        .iter()
+        .filter_map(|message| message.strip_prefix("Cannot find fragment: "))
+        .filter(|target| !target.starts_with("README.md") && !target.contains("guide.md"))
+        .collect();
+    missing.sort_unstable();
+    assert_eq!(
+        missing,
+        ["docs/ids.md#code", "docs/ids.md#gone", "docs/page.mdx#gone"]
+    );
+}
