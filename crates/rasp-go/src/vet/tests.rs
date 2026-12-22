@@ -108,12 +108,10 @@ fn example_name(
 
 fn example_output(function: &Function<'_, '_>, report: &mut Report<'_, '_>) {
     let (start, end) = (function.decl.typ.pos(), function.decl.end());
-    let comments: Vec<_> = report
-        .source
-        .file
-        .comments
+    let groups = &report.source.comments.groups;
+    let first = groups.partition_point(|group| group.pos() < start);
+    let comments: Vec<_> = groups[first..]
         .iter()
-        .skip_while(|group| group.pos() < start)
         .take_while(|group| group.end() <= end)
         .map(|group| (group.pos(), is_output(&comment_text(group))))
         .collect();

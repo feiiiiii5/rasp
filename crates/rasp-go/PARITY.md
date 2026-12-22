@@ -30,6 +30,17 @@ var x = [
 
 gofmt prints a line break that ends the statement inside the brackets. The result is not valid Go.
 
+rasp also leaves a file as it was when gofmt's output is valid Go with another meaning. Example:
+
+```go
+type I interface {
+	m() //go:build x
+	error
+}
+```
+
+gofmt moves the build line to the top of the file and joins the next line to the method: `m() error`.
+
 1.4 million runs on random token sequences: no crash and no output that a second run changes.
 
 ### Behavior that is chosen, not copied

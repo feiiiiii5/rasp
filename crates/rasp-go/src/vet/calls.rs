@@ -147,7 +147,7 @@ impl<'e, 's: 'e> Visitor<'e, 's> for Calls<'_, '_, '_, 's> {
                 if assign.lhs.len() == assign.rhs.len()
                     && !(assign.lhs.len() == 1 && assign.tok == Token::Define) =>
             {
-                for (target, value) in assign.lhs.iter().zip(&assign.rhs) {
+                for (target, value) in assign.lhs.iter().zip(assign.rhs.iter()) {
                     if let Expr::Call(call) = value {
                         self.atomic_assignment(target, call);
                     }

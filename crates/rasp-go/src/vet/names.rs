@@ -143,7 +143,7 @@ impl<'p, 's> Package<'p, 's> {
             for decl in &source.file.decls {
                 crate::walk::walk_decl(&mut hidden, decl);
                 for params in type_parameters(decl) {
-                    hidden.hide(params.list.iter().flat_map(|field| &field.names));
+                    hidden.hide(params.list.iter().flat_map(|field| field.names.iter()));
                 }
                 match decl {
                     Decl::Func(decl) if decl.recv.is_some() => {
@@ -181,7 +181,7 @@ impl<'p, 's> Package<'p, 's> {
             },
             _ => return false,
         };
-        let mut names = fields.iter().flat_map(|field| &field.names);
+        let mut names = fields.iter().flat_map(|field| field.names.iter());
         fields.iter().all(|field| !field.names.is_empty())
             && !names.any(|field| field.as_ident().is_some_and(|field| field.name == member))
             && !self.methods.contains(&(name, member))
@@ -200,7 +200,7 @@ fn declare_specs<'p, 's>(
     file: usize,
     declared: &mut HashMap<&'s str, Declared<'p, 's>>,
 ) {
-    for spec in &decl.specs {
+    for spec in decl.specs.iter() {
         match spec {
             Spec::Import(_) => {}
             Spec::Value(spec) => {
@@ -237,7 +237,7 @@ impl<'s> Locals<'s> {
     }
 
     fn declare_fields(&mut self, fields: &FieldList<'s>, kind: Kind) {
-        for name in fields.list.iter().flat_map(|field| &field.names) {
+        for name in fields.list.iter().flat_map(|field| field.names.iter()) {
             self.declare(name, kind);
         }
     }
@@ -270,7 +270,7 @@ impl<'s> Locals<'s> {
                 locals.declare_fields(params, Kind::Type);
                 locals.field_types(params);
             }
-            let fields = || [&typ.params].into_iter().chain(&typ.results);
+            let fields = || [&typ.params].into_iter().chain(typ.results.iter());
             for fields in fields() {
                 locals.field_types(fields);
             }
@@ -284,7 +284,7 @@ impl<'s> Locals<'s> {
     }
 
     fn receiver_types(&mut self, recv: &FieldList<'s>) {
-        for field in &recv.list {
+        for field in recv.list.iter() {
             let mut typ = &field.typ;
             while let Expr::Star(star) = typ {
                 typ = &star.x;
@@ -292,7 +292,7 @@ impl<'s> Locals<'s> {
             match typ {
                 Expr::Index(index) => self.declare(&index.index, Kind::Type),
                 Expr::IndexList(index) => {
-                    for index in &index.indices {
+                    for index in index.indices.iter() {
                         self.declare(index, Kind::Type);
                     }
                 }
@@ -303,13 +303,13 @@ impl<'s> Locals<'s> {
     }
 
     fn specs(&mut self, decl: &GenDecl<'s>, is_local: bool) {
-        for spec in &decl.specs {
+        for spec in decl.specs.iter() {
             match spec {
                 Spec::Import(_) => {}
                 Spec::Value(spec) => {
                     walk_exprs(self, spec.values.iter().chain(&spec.typ));
                     if is_local {
-                        for name in &spec.names {
+                        for name in spec.names.iter() {
                             self.declare(name, value_kind(decl));
                         }
                     }
@@ -354,9 +354,9 @@ impl<'a, 's: 'a> Visitor<'a, 's> for Locals<'s> {
             Stmt::Labeled(x) => walk_stmt(self, &x.stmt),
             Stmt::Branch(_) => {}
             Stmt::Assign(x) => {
-                walk_exprs(self, x.rhs.iter().chain(&x.lhs));
+                walk_exprs(self, x.rhs.iter().chain(x.lhs.iter()));
                 if x.tok == Token::Define {
-                    for name in &x.lhs {
+                    for name in x.lhs.iter() {
                         self.declare(name, Kind::Variable);
                     }
                 }
@@ -369,8 +369,8 @@ impl<'a, 's: 'a> Visitor<'a, 's> for Locals<'s> {
                 walk_stmts(locals, &x.otherwise);
             }),
             Stmt::Case(x) => {
-                walk_exprs(self, &x.list);
-                self.in_scope(|locals| walk_stmts(locals, &x.body));
+                walk_exprs(self, x.list.iter());
+                self.in_scope(|locals| walk_stmts(locals, x.body.iter()));
             }
             Stmt::Switch(x) => self.in_scope(|locals| {
                 walk_stmts(locals, &x.init);
@@ -384,7 +384,7 @@ impl<'a, 's: 'a> Visitor<'a, 's> for Locals<'s> {
             }),
             Stmt::Comm(x) => self.in_scope(|locals| {
                 walk_stmts(locals, &x.comm);
-                walk_stmts(locals, &x.body);
+                walk_stmts(locals, x.body.iter());
             }),
             Stmt::For(x) => self.in_scope(|locals| {
                 walk_stmts(locals, &x.init);
@@ -428,7 +428,7 @@ impl<'a, 'p, 's> Names<'a, 'p, 's> {
                 }
                 Decl::Gen(decl) => {
                     locals.specs(decl, false);
-                    for spec in &decl.specs {
+                    for spec in decl.specs.iter() {
                         let Spec::Import(spec) = spec else {
                             continue;
                         };

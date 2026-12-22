@@ -1,19 +1,28 @@
-pub(crate) fn unquote(quoted: &str) -> Option<Vec<u8>> {
+use std::borrow::Cow;
+
+pub(crate) fn unquote(quoted: &str) -> Option<Cow<'_, [u8]>> {
     let quote = quoted.as_bytes().first()?;
     let inner = quoted
         .strip_prefix(char::from(*quote))?
         .strip_suffix(char::from(*quote))?;
     match quote {
-        b'`' if !inner.contains('`') => Some(inner.replace('\r', "").into_bytes()),
-        b'"' if !inner.contains('\n') => unescape(inner),
+        b'`' if !inner.contains('`') => Some(if inner.contains('\r') {
+            Cow::Owned(inner.replace('\r', "").into_bytes())
+        } else {
+            Cow::Borrowed(inner.as_bytes())
+        }),
+        b'"' if !inner.contains('\n') => {
+            if inner.contains(['\\', '"']) {
+                unescape(inner).map(Cow::Owned)
+            } else {
+                Some(Cow::Borrowed(inner.as_bytes()))
+            }
+        }
         _ => None,
     }
 }
 
 fn unescape(inner: &str) -> Option<Vec<u8>> {
-    if !inner.contains(['\\', '"']) {
-        return Some(inner.as_bytes().to_vec());
-    }
     let mut out = Vec::with_capacity(inner.len());
     let mut rest = inner.chars();
     while let Some(c) = rest.next() {

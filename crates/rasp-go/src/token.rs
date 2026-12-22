@@ -1,3 +1,5 @@
+use crate::swar;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Token {
     Illegal,
@@ -172,33 +174,20 @@ impl Token {
         }
     }
 
+    pub const fn padded_str(self) -> &'static [u8; LONGEST_TOKEN] {
+        &PADDED[self as usize]
+    }
+
+    pub fn short_keyword(word: u64) -> Self {
+        let (keyword, token) = KEYWORDS[keyword_slot(word)];
+        if keyword == word { token } else { Self::Ident }
+    }
+
     pub fn lookup(name: &str) -> Self {
         match name {
-            "break" => Self::Break,
-            "case" => Self::Case,
-            "chan" => Self::Chan,
-            "const" => Self::Const,
-            "continue" => Self::Continue,
-            "default" => Self::Default,
-            "defer" => Self::Defer,
-            "else" => Self::Else,
             "fallthrough" => Self::Fallthrough,
-            "for" => Self::For,
-            "func" => Self::Func,
-            "go" => Self::Go,
-            "goto" => Self::Goto,
-            "if" => Self::If,
-            "import" => Self::Import,
             "interface" => Self::Interface,
-            "map" => Self::Map,
-            "package" => Self::Package,
-            "range" => Self::Range,
-            "return" => Self::Return,
-            "select" => Self::Select,
-            "struct" => Self::Struct,
-            "switch" => Self::Switch,
-            "type" => Self::Type,
-            "var" => Self::Var,
+            _ if name.len() <= swar::WORD => Self::short_keyword(swar::load(name.as_bytes(), 0)),
             _ => Self::Ident,
         }
     }
@@ -231,3 +220,152 @@ impl Token {
 pub const LOWEST_PRECEDENCE: u8 = 0;
 pub const UNARY_PRECEDENCE: u8 = 6;
 pub const HIGHEST_PRECEDENCE: u8 = 7;
+
+pub const LONGEST_TOKEN: usize = 16;
+
+const ALL: [Token; 82] = [
+    Token::Illegal,
+    Token::Eof,
+    Token::Comment,
+    Token::Ident,
+    Token::Int,
+    Token::Float,
+    Token::Imag,
+    Token::Char,
+    Token::String,
+    Token::Add,
+    Token::AddAssign,
+    Token::Sub,
+    Token::SubAssign,
+    Token::Mul,
+    Token::MulAssign,
+    Token::Quo,
+    Token::QuoAssign,
+    Token::Rem,
+    Token::RemAssign,
+    Token::And,
+    Token::AndAssign,
+    Token::Or,
+    Token::OrAssign,
+    Token::Xor,
+    Token::XorAssign,
+    Token::Shl,
+    Token::ShlAssign,
+    Token::Shr,
+    Token::ShrAssign,
+    Token::AndNot,
+    Token::AndNotAssign,
+    Token::LAnd,
+    Token::LOr,
+    Token::Arrow,
+    Token::Inc,
+    Token::Dec,
+    Token::Eql,
+    Token::Lss,
+    Token::Gtr,
+    Token::Assign,
+    Token::Not,
+    Token::Neq,
+    Token::Leq,
+    Token::Geq,
+    Token::Define,
+    Token::Ellipsis,
+    Token::LParen,
+    Token::LBrack,
+    Token::LBrace,
+    Token::Comma,
+    Token::Period,
+    Token::RParen,
+    Token::RBrack,
+    Token::RBrace,
+    Token::Semicolon,
+    Token::Colon,
+    Token::Tilde,
+    Token::Break,
+    Token::Case,
+    Token::Chan,
+    Token::Const,
+    Token::Continue,
+    Token::Default,
+    Token::Defer,
+    Token::Else,
+    Token::Fallthrough,
+    Token::For,
+    Token::Func,
+    Token::Go,
+    Token::Goto,
+    Token::If,
+    Token::Import,
+    Token::Interface,
+    Token::Map,
+    Token::Package,
+    Token::Range,
+    Token::Return,
+    Token::Select,
+    Token::Struct,
+    Token::Switch,
+    Token::Type,
+    Token::Var,
+];
+
+const PADDED: [[u8; LONGEST_TOKEN]; ALL.len()] = {
+    let mut table = [[b' '; LONGEST_TOKEN]; ALL.len()];
+    let mut index = 0;
+    while index < ALL.len() {
+        let text = ALL[index].as_str().as_bytes();
+        let mut byte = 0;
+        while byte < text.len() {
+            table[ALL[index] as usize][byte] = text[byte];
+            byte += 1;
+        }
+        index += 1;
+    }
+    table
+};
+
+const KEYWORD_SLOTS: usize = 32;
+const KEYWORD_SPREAD: u64 = 0x59C6_D398_6B2B_AA93;
+
+const fn keyword_slot(word: u64) -> usize {
+    (word.wrapping_mul(KEYWORD_SPREAD) >> (u64::BITS - KEYWORD_SLOTS.trailing_zeros())) as usize
+}
+
+const KEYWORDS: [(u64, Token); KEYWORD_SLOTS] = {
+    let mut table = [(0, Token::Ident); KEYWORD_SLOTS];
+    let mut index = Token::Break as usize;
+    while index < ALL.len() {
+        let text = ALL[index].as_str().as_bytes();
+        if text.len() <= swar::WORD {
+            let mut word = 0;
+            let mut byte = 0;
+            while byte < text.len() {
+                word |= (text[byte] as u64) << (byte * 8);
+                byte += 1;
+            }
+            table[keyword_slot(word)] = (word, ALL[index]);
+        }
+        index += 1;
+    }
+    table
+};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_keyword_is_found() {
+        for (index, token) in ALL.iter().enumerate() {
+            assert_eq!(*token as usize, index);
+            let text = token.as_str();
+            assert!(token.padded_str().starts_with(text.as_bytes()));
+            if index >= Token::Break as usize {
+                assert_eq!(Token::lookup(text), *token);
+                assert_eq!(Token::lookup(&format!("{text}x")), Token::Ident);
+                assert_eq!(Token::lookup(&text[1..]), Token::Ident);
+            }
+        }
+        assert_eq!(Token::lookup(""), Token::Ident);
+        assert_eq!(Token::lookup("x"), Token::Ident);
+    }
+}

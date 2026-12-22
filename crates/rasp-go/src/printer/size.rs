@@ -6,7 +6,8 @@ use crate::ast::{Block, Expr, Stmt};
 use crate::source::Pos;
 use crate::token::Token;
 
-use super::{ESCAPE, INFINITY, Printer};
+use super::layout::{Layout, Mode};
+use super::{INFINITY, Printer};
 
 #[derive(Default)]
 pub(super) struct AddressHasher(u64);
@@ -29,34 +30,32 @@ impl Hasher for AddressHasher {
     }
 }
 
+const KEPT_CAPACITY: usize = 64;
+
 type AddressMap = HashMap<usize, i32, BuildHasherDefault<AddressHasher>>;
 
 #[derive(Default)]
 pub(super) struct Sizes {
     exprs: AddressMap,
     stmts: AddressMap,
-    buffers: Vec<Vec<u8>>,
 }
 
-fn trimmed_size(output: &[u8]) -> usize {
-    let mut size = 0;
-    let mut spaces = 0;
-    let mut escaped = false;
-    for byte in output {
-        match byte {
-            &ESCAPE => {
-                if !escaped {
-                    size += mem::take(&mut spaces);
-                }
-                escaped = !escaped;
-            }
-            b' ' | b'\t' | b'\x0B' if !escaped => spaces += 1,
-            _ => {
-                size += mem::take(&mut spaces) + 1;
-            }
+impl Sizes {
+    pub(super) fn emptied(self) -> Self {
+        Self {
+            exprs: emptied(self.exprs),
+            stmts: emptied(self.stmts),
         }
     }
-    size
+}
+
+fn emptied(map: AddressMap) -> AddressMap {
+    if map.capacity() > KEPT_CAPACITY {
+        return AddressMap::default();
+    }
+    let mut map = map;
+    map.clear();
+    map
 }
 
 const fn at_most(size: usize, max: i32) -> i32 {
@@ -69,27 +68,26 @@ const fn at_most(size: usize, max: i32) -> i32 {
 
 impl<'a, 's> Printer<'a, 's> {
     fn measure(&mut self, max: i32, print: impl FnOnce(&mut Self)) -> i32 {
-        let mut sizes = mem::take(&mut self.sizes);
-        let mut output = sizes.buffers.pop().unwrap_or_default();
-        output.clear();
-        let mut printer = Self::new(self.file, self.lines, output, sizes);
+        let sizes = mem::take(&mut self.sizes);
+        let layout = Layout::new(Mode::Measured, 0);
+        let mut printer = Self::new(self.groups, self.lines, layout, sizes);
         printer.measuring = true;
+        printer.longest = max as usize;
         printer.line_hint.set(self.line_hint.get());
         print(&mut printer);
         let mut size = max + 1;
-        if !printer.broke_line {
+        if !printer.abandoned() {
             printer.finish();
             if !printer.broke_line {
-                size = at_most(trimmed_size(&printer.output), max);
+                size = at_most(printer.layout.size(), max);
             }
         }
         self.sizes = printer.sizes;
-        self.sizes.buffers.push(printer.output);
         size
     }
 
     pub(super) const fn abandoned(&self) -> bool {
-        self.measuring && self.broke_line
+        self.measuring && (self.broke_line || self.layout.size() > self.longest)
     }
 
     pub(super) fn expr_size(&mut self, expr: &'a Expr<'s>, max: i32) -> i32 {
@@ -133,7 +131,7 @@ impl<'a, 's> Printer<'a, 's> {
         if self.line_for(body.lbrace) != self.line_for(body.rbrace) || body.list.len() > 5 {
             return max + 1;
         }
-        let mut size = self.comment_size_before(self.position_for(body.rbrace));
+        let mut size = self.comment_size_before(self.position_for(body.rbrace), max);
         for (index, stmt) in body.list.iter().enumerate() {
             if size > max {
                 break;

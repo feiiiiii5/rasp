@@ -58,13 +58,13 @@ impl<'s> Flow<'_, '_, '_, 's> {
 
     fn find_labels_in_target(&mut self, target: &Stmt<'s>, body: &Block<'s>) {
         let outer = self.break_target.replace(address(target));
-        self.find_labels_in(&body.list);
+        self.find_labels_in(body.list);
         self.break_target = outer;
     }
 
     fn find_labels(&mut self, stmt: &Stmt<'s>) {
         match stmt {
-            Stmt::Block(x) => self.find_labels_in(&x.list),
+            Stmt::Block(x) => self.find_labels_in(x.list),
             Stmt::Branch(x) => {
                 let label = x.label.as_ref().and_then(Expr::as_ident);
                 match (x.tok, label) {
@@ -79,7 +79,7 @@ impl<'s> Flow<'_, '_, '_, 's> {
                 }
             }
             Stmt::If(x) => {
-                self.find_labels_in(&x.body.list);
+                self.find_labels_in(x.body.list);
                 if let Some(otherwise) = &x.otherwise {
                     self.find_labels(otherwise);
                 }
@@ -95,8 +95,8 @@ impl<'s> Flow<'_, '_, '_, 's> {
             Stmt::Select(x) => self.find_labels_in_target(stmt, &x.body),
             Stmt::Switch(x) => self.find_labels_in_target(stmt, &x.body),
             Stmt::TypeSwitch(x) => self.find_labels_in_target(stmt, &x.body),
-            Stmt::Comm(x) => self.find_labels_in(&x.body),
-            Stmt::Case(x) => self.find_labels_in(&x.body),
+            Stmt::Comm(x) => self.find_labels_in(x.body),
+            Stmt::Case(x) => self.find_labels_in(x.body),
             _ => {}
         }
     }
@@ -110,7 +110,7 @@ impl<'s> Flow<'_, '_, '_, 's> {
     fn any_clause_continues(&mut self, body: &Block<'s>) -> (bool, bool) {
         let mut any_reachable = false;
         let mut has_default = false;
-        for clause in &body.list {
+        for clause in body.list.iter() {
             let stmts = match clause {
                 Stmt::Case(clause) => {
                     has_default |= clause.list.is_empty();
@@ -139,13 +139,13 @@ impl<'s> Flow<'_, '_, '_, 's> {
         {
             self.reachable = true;
         }
-        if !self.reachable && !matches!(stmt, Stmt::Empty { .. }) {
+        if !self.reachable && !matches!(stmt, Stmt::Empty(_)) {
             self.report
                 .add("unreachable", stmt.pos(), "unreachable code");
             self.reachable = true;
         }
         match stmt {
-            Stmt::Block(x) => self.find_dead_in(&x.list),
+            Stmt::Block(x) => self.find_dead_in(x.list),
             Stmt::Branch(_) | Stmt::Return(_) => self.reachable = false,
             Stmt::Expr(expr) => {
                 if let Expr::Call(call) = &**expr
@@ -155,11 +155,11 @@ impl<'s> Flow<'_, '_, '_, 's> {
                 }
             }
             Stmt::For(x) => {
-                self.find_dead_in(&x.body.list);
+                self.find_dead_in(x.body.list);
                 self.reachable = x.cond.is_some() || self.has_break.contains(&address(stmt));
             }
             Stmt::If(x) => {
-                self.find_dead_in(&x.body.list);
+                self.find_dead_in(x.body.list);
                 let after_body = self.reachable;
                 self.reachable = true;
                 if let Some(otherwise) = &x.otherwise {
@@ -169,7 +169,7 @@ impl<'s> Flow<'_, '_, '_, 's> {
             }
             Stmt::Labeled(x) => self.find_dead(&x.stmt),
             Stmt::Range(x) => {
-                self.find_dead_in(&x.body.list);
+                self.find_dead_in(x.body.list);
                 self.reachable = true;
             }
             Stmt::Select(x) => {
@@ -201,8 +201,8 @@ impl<'s> Functions<'_, '_, '_, 's> {
             break_target: None,
             reachable: true,
         };
-        flow.find_labels_in(&body.list);
-        flow.find_dead_in(&body.list);
+        flow.find_labels_in(body.list);
+        flow.find_dead_in(body.list);
     }
 }
 

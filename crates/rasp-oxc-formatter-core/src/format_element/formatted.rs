@@ -4,11 +4,16 @@ use crate::{Document, FormatContext, FormatOptions, PrintResult, Printed};
 pub struct Formatted<'a, C> {
     document: Document<'a>,
     context: C,
+    printed: Option<String>,
 }
 
 impl<'a, C> Formatted<'a, C> {
     pub fn new(document: Document<'a>, context: C) -> Self {
-        Self { document, context }
+        Self { document, context, printed: None }
+    }
+
+    pub fn printed(code: String, context: C) -> Self {
+        Self { document: Document::empty(), context, printed: Some(code) }
     }
 
     /// Returns the formatted document.
@@ -40,6 +45,9 @@ impl<C: FormatContext> Formatted<'_, C> {
 
     #[expect(clippy::missing_errors_doc, reason = "fails exactly as print does")]
     pub fn print_from_column(self, column: u32) -> PrintResult<Printed> {
+        if let Some(code) = self.printed {
+            return Ok(Printed::new(code));
+        }
         let print_options = self.context.options().as_print_options().with_start_column(column);
         let source_size_hint = self.context.source_code().len();
         self.document.print(source_size_hint, print_options)

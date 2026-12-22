@@ -1,4 +1,4 @@
-use crate::ast::{Decl, FuncDecl, GenDecl, ImportSpec, Spec, ValueSpec};
+use crate::ast::{Decl, File, FuncDecl, GenDecl, ImportSpec, Spec, ValueSpec};
 use crate::literal::unquote;
 use crate::source::Pos;
 use crate::token::Token;
@@ -33,7 +33,8 @@ fn keep_type_column(specs: &[Spec<'_>]) -> Vec<bool> {
 
 fn canonical_import_path(quoted: &str) -> Option<String> {
     const ILLEGAL: &str = "!\"#$%&'()*,:;<=>?[\\]^{|}`\u{FFFD}";
-    let path = String::from_utf8(unquote(quoted)?).ok()?;
+    let path = unquote(quoted)?.into_owned();
+    let path = String::from_utf8(path).ok()?;
     let legal = |c| is_visible(c) && !ILLEGAL.contains(c);
     if path.is_empty() || !path.chars().all(legal) {
         return None;
@@ -44,7 +45,7 @@ fn canonical_import_path(quoted: &str) -> Option<String> {
 impl<'a, 's> Printer<'a, 's> {
     fn aligned_value_spec(&mut self, s: &'a ValueSpec<'s>, keep_type: bool) {
         self.set_comment(s.doc.as_ref());
-        self.ident_list(&s.names, false);
+        self.ident_list(s.names, false);
         let mut extra_tabs = 3;
         if s.typ.is_some() || keep_type {
             self.space(Space::Vtab);
@@ -56,7 +57,7 @@ impl<'a, 's> Printer<'a, 's> {
         if !s.values.is_empty() {
             self.space(Space::Vtab);
             self.token_blank(Token::Assign);
-            self.expr_list(&s.values, ListLayout::plain(Pos::NONE, Pos::NONE, 1));
+            self.expr_list(s.values, ListLayout::plain(Pos::NONE, Pos::NONE, 1));
             extra_tabs -= 1;
         }
         if s.comment.is_some() {
@@ -73,7 +74,7 @@ impl<'a, 's> Printer<'a, 's> {
             self.expr(name);
             self.blank();
         }
-        match canonical_import_path(&s.path.value) {
+        match canonical_import_path(s.path.value) {
             Some(path) => {
                 self.set_pos(s.path.pos);
                 self.literal(Token::String, &path);
@@ -89,7 +90,7 @@ impl<'a, 's> Printer<'a, 's> {
             Spec::Import(s) => self.import_spec(s),
             Spec::Value(s) => {
                 self.set_comment(s.doc.as_ref());
-                self.ident_list(&s.names, indent);
+                self.ident_list(s.names, indent);
                 if let Some(typ) = &s.typ {
                     self.blank();
                     self.expr(typ);
@@ -97,7 +98,7 @@ impl<'a, 's> Printer<'a, 's> {
                 if !s.values.is_empty() {
                     self.blank();
                     self.token_blank(Token::Assign);
-                    self.expr_list(&s.values, ListLayout::plain(Pos::NONE, Pos::NONE, 1));
+                    self.expr_list(s.values, ListLayout::plain(Pos::NONE, Pos::NONE, 1));
                 }
                 self.set_comment(s.comment.as_ref());
             }
@@ -124,7 +125,7 @@ impl<'a, 's> Printer<'a, 's> {
     fn grouped_specs(&mut self, d: &'a GenDecl<'s>) {
         let count = d.specs.len();
         let keep = if count > 1 && matches!(d.tok, Token::Const | Token::Var) {
-            Some(keep_type_column(&d.specs))
+            Some(keep_type_column(d.specs))
         } else {
             None
         };
@@ -154,7 +155,7 @@ impl<'a, 's> Printer<'a, 's> {
         self.set_comment(d.doc.as_ref());
         self.set_pos(d.pos);
         self.token_blank(d.tok);
-        match d.specs.as_slice() {
+        match &*d.specs {
             [spec] if !d.lparen.is_valid() => self.spec(spec, 1, true),
             specs => {
                 self.token_at(d.lparen, Token::LParen);
@@ -187,28 +188,31 @@ impl<'a, 's> Printer<'a, 's> {
         self.line_for(decl.end()) > self.line_for(decl.pos())
     }
 
-    pub(super) fn file(&mut self) {
-        let file = self.file;
+    pub(crate) fn package_clause(&mut self, file: &'a File<'s>) {
         self.set_comment(file.doc.as_ref());
         self.set_pos(file.package);
         self.token_blank(Token::Package);
         self.expr(&file.name);
-        let mut previous = Token::Illegal;
-        for decl in &file.decls {
-            let token = decl.token();
-            let min = if previous != token || decl.doc().is_some() {
-                2
-            } else {
-                1
-            };
-            previous = token;
-            let new_section = token == Token::Func && self.spans_lines(decl);
-            let _ = self.linebreak(self.line_for(decl.pos()), min, Space::Ignore, new_section);
-            match decl {
-                Decl::Gen(d) => self.gen_decl(d),
-                Decl::Func(d) => self.func_decl(d),
-            }
+    }
+
+    pub(crate) fn decl(&mut self, decl: &'a Decl<'s>) {
+        let token = decl.token();
+        let min = if self.previous_decl != token || decl.doc().is_some() {
+            2
+        } else {
+            1
+        };
+        self.previous_decl = token;
+        let new_section = token == Token::Func && self.spans_lines(decl);
+        let _ = self.linebreak(self.line_for(decl.pos()), min, Space::Ignore, new_section);
+        match decl {
+            Decl::Gen(d) => self.gen_decl(d),
+            Decl::Func(d) => self.func_decl(d),
         }
+    }
+
+    pub(crate) fn end_file(&mut self) {
         self.space(Space::Newline);
+        self.finish();
     }
 }

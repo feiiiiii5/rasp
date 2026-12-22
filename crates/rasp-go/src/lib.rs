@@ -9,10 +9,11 @@ mod literal;
 mod parser;
 mod pdqsort;
 mod printer;
+mod rewrite;
 mod scanner;
 mod simplify;
 mod source;
-mod tabwriter;
+mod swar;
 mod token;
 mod unicode;
 mod vet;
@@ -24,9 +25,9 @@ use std::{mem, thread};
 pub use error::{FormatError, SyntaxError};
 pub use vet::{Finding, Source, vet};
 
-use check::Fingerprint;
 use parser::ParseFailure;
-use source::{Lines, Pos};
+use printer::Mode;
+use rewrite::{Request, rewrite};
 
 const SHALLOW_NESTING: usize = 200;
 const DEEPEST_NESTING: usize = 100_000;
@@ -38,52 +39,37 @@ pub struct Options {
     pub simplify: bool,
 }
 
-struct Previous<'s> {
-    source: Cow<'s, str>,
-    fingerprint: Fingerprint,
-    body: Pos,
-}
-
 fn settle(source: &str, options: Options, limit: usize) -> Result<String, ParseFailure> {
-    let mut current = Cow::Borrowed(source);
-    let mut previous: Option<Previous<'_>> = None;
-    for _ in 0..MAX_PASSES {
-        let mut lines = Lines::new(&current);
-        let mut file = match parser::parse_file(&current, &lines, limit) {
-            Err(ParseFailure::Error(_)) if previous.is_some() => {
-                return Err(FormatError::Unsafe.into());
-            }
-            parsed => parsed?,
+    let request = Request {
+        simplify: options.simplify,
+        limit,
+    };
+    let first = rewrite(source, request, Mode::Aligned, false)?;
+    if first.text == source {
+        return Ok(first.text);
+    }
+    let mut fingerprint = rewrite::fingerprint(source, request)?;
+    let mut before = (Cow::Borrowed(source), first.body);
+    let mut current = first.text;
+    for _ in 1..MAX_PASSES {
+        let next = match rewrite(&current, request, Mode::Aligned, true) {
+            Err(ParseFailure::Error(_)) => return Err(FormatError::Unsafe.into()),
+            next => next?,
         };
-        let body = check::body_start(&file);
-        imports::sort_imports(&mut file, &mut lines);
-        if options.simplify {
-            simplify::simplify(&mut file);
-        }
-        let output = printer::print_file(&file, &lines, current.len());
-        let settled = output == *current;
-        if settled && previous.is_none() {
-            return Ok(output);
-        }
-        let fingerprint = check::fingerprint(&file);
-        if let Some(before) = &previous
-            && (before.fingerprint != fingerprint
-                || !check::same_tokens(
-                    (&before.source, before.body),
-                    (&current, body),
-                    options.simplify,
-                ))
-        {
+        let is_same = next.fingerprint.as_ref() == Some(&fingerprint)
+            && check::same_tokens(
+                (&before.0, before.1),
+                (&current, next.body),
+                options.simplify,
+            );
+        if !is_same {
             return Err(FormatError::Unsafe.into());
         }
-        if settled {
-            return Ok(output);
+        if next.text == current {
+            return Ok(next.text);
         }
-        previous = Some(Previous {
-            source: mem::replace(&mut current, Cow::Owned(output)),
-            fingerprint,
-            body,
-        });
+        fingerprint = next.fingerprint.unwrap_or(fingerprint);
+        before = (Cow::Owned(mem::replace(&mut current, next.text)), next.body);
     }
     Err(FormatError::Unstable.into())
 }

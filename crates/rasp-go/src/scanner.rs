@@ -1,6 +1,8 @@
 use std::borrow::Cow;
+use std::mem;
 
-use crate::source::Pos;
+use crate::source::{Lines, MergedLines, Pos};
+use crate::swar;
 use crate::token::Token;
 use crate::unicode::{is_digit, is_letter};
 
@@ -14,34 +16,48 @@ pub(crate) struct ScanError {
     pub(crate) message: String,
 }
 
-type Scan<T> = Result<T, ScanError>;
+type Scan<T> = Result<T, Box<ScanError>>;
 
-#[derive(Debug)]
-pub(crate) struct Lexeme<'s> {
-    pub(crate) pos: Pos,
-    pub(crate) end: Pos,
-    pub(crate) token: Token,
-    pub(crate) text: Cow<'s, str>,
-}
+const IDENT_BYTE: [bool; 256] = {
+    let mut table = [false; 256];
+    let mut byte = 0;
+    while byte < 256 {
+        table[byte] = (byte as u8).is_ascii_alphanumeric() || byte as u8 == b'_';
+        byte += 1;
+    }
+    table
+};
+
+const PLAIN_STRING_BYTE: [bool; 256] = {
+    let mut table = [true; 256];
+    table[b'"' as usize] = false;
+    table[b'\\' as usize] = false;
+    table[b'\n' as usize] = false;
+    table
+};
+
+const SHORT_STRING: usize = 24;
 
 #[derive(Debug)]
 pub(crate) struct Scanner<'s> {
     src: &'s str,
     bytes: &'s [u8],
     offset: usize,
+    start: usize,
+    line: u32,
+    lines: Lines,
     insert_semicolon: bool,
     pending_newline: Option<usize>,
+    automatic_semicolon: bool,
+    has_carriage_returns: bool,
 }
 
+#[cold]
 fn error<T>(offset: usize, message: impl Into<String>) -> Scan<T> {
-    Err(ScanError {
+    Err(Box::new(ScanError {
         offset,
         message: message.into(),
-    })
-}
-
-const fn is_ident_byte(byte: u8) -> bool {
-    byte.is_ascii_alphanumeric() || byte == b'_'
+    }))
 }
 
 const fn literal_name(prefix: u8) -> &'static str {
@@ -169,9 +185,71 @@ impl<'s> Scanner<'s> {
             src,
             bytes,
             offset: start,
+            start,
+            line: 1,
+            lines: Lines::new(src),
             insert_semicolon: false,
             pending_newline: None,
+            automatic_semicolon: false,
+            has_carriage_returns: memchr::memchr(b'\r', bytes).is_some(),
         })
+    }
+
+    pub(crate) const fn pos(&self) -> Pos {
+        Pos::on_line(self.start, self.line)
+    }
+
+    pub(crate) const fn end(&self) -> Pos {
+        Pos::on_line(self.offset, self.current_line())
+    }
+
+    pub(crate) const fn line(&self) -> u32 {
+        self.line
+    }
+
+    pub(crate) const fn current_line(&self) -> u32 {
+        self.lines.count() as u32
+    }
+
+    pub(crate) const fn at_automatic_semicolon(&self) -> bool {
+        self.automatic_semicolon
+    }
+
+    pub(crate) const fn lines(&self) -> &Lines {
+        &self.lines
+    }
+
+    pub(crate) fn into_lines(self) -> Lines {
+        self.lines
+    }
+
+    pub(crate) fn merge_lines(&mut self, merge: impl FnOnce(&mut MergedLines<'_>)) -> u32 {
+        let mut lines = MergedLines::new(&mut self.lines);
+        merge(&mut lines);
+        let merged = lines.apply(self.offset) as u32;
+        self.line -= merged;
+        merged
+    }
+
+    pub(crate) fn text(&self, token: Token) -> Cow<'s, str> {
+        let text = &self.src[self.start..self.offset];
+        match token {
+            Token::Comment if self.has_carriage_returns => {
+                if text.starts_with("//") {
+                    strip_carriage_returns(text.strip_suffix('\r').unwrap_or(text), false)
+                } else {
+                    strip_carriage_returns(text, true)
+                }
+            }
+            Token::String if self.has_carriage_returns && text.starts_with('`') => {
+                strip_carriage_returns(text, false)
+            }
+            _ => Cow::Borrowed(text),
+        }
+    }
+
+    pub(crate) fn source_text(&self) -> &'s str {
+        &self.src[self.start..self.offset]
     }
 
     fn peek(&self) -> u8 {
@@ -193,67 +271,70 @@ impl<'s> Scanner<'s> {
     }
 
     fn skip_whitespace(&mut self) {
-        while let Some(byte) = self.bytes.get(self.offset) {
-            match byte {
-                b' ' | b'\t' | b'\r' => self.offset += 1,
-                b'\n' if !self.insert_semicolon => self.offset += 1,
-                _ => break,
+        loop {
+            let blanks = swar::blank_length(swar::load(self.bytes, self.offset));
+            self.offset += blanks;
+            if blanks == swar::WORD {
+                continue;
             }
+            if self.insert_semicolon || self.bytes.get(self.offset) != Some(&b'\n') {
+                return;
+            }
+            self.offset += 1;
+            self.lines.start_at(self.offset);
         }
     }
 
-    pub(crate) fn scan(&mut self) -> Scan<Lexeme<'s>> {
-        if let Some(newline) = self.pending_newline.take() {
-            return Ok(Lexeme {
-                pos: Pos::from_offset(newline),
-                end: Pos::from_offset(newline + 1),
-                token: Token::Semicolon,
-                text: Cow::Borrowed("\n"),
-            });
+    pub(crate) fn scan(&mut self) -> Scan<Token> {
+        if let Some(newline) = self.pending_newline {
+            self.pending_newline = None;
+            self.start = newline;
+            self.automatic_semicolon = true;
+            return Ok(Token::Semicolon);
         }
         self.skip_whitespace();
         let start = self.offset;
-        let (token, text) = self.token(start)?;
-        Ok(Lexeme {
-            pos: Pos::from_offset(start),
-            end: Pos::from_offset(self.offset),
-            token,
-            text,
-        })
-    }
-
-    fn token(&mut self, start: usize) -> Scan<(Token, Cow<'s, str>)> {
+        self.start = start;
+        self.line = self.current_line();
         let Some(first) = self.bytes.get(start).copied() else {
-            if self.insert_semicolon {
-                self.insert_semicolon = false;
-                return Ok((Token::Semicolon, Cow::Borrowed("\n")));
-            }
-            return Ok((Token::Eof, Cow::Borrowed("")));
+            self.automatic_semicolon = mem::take(&mut self.insert_semicolon);
+            return Ok(if self.automatic_semicolon {
+                Token::Semicolon
+            } else {
+                Token::Eof
+            });
         };
-        if is_ident_byte(first) && !first.is_ascii_digit()
-            || first >= 0x80 && self.char().is_some_and(is_letter)
-        {
+        if IDENT_BYTE[usize::from(first)] && !first.is_ascii_digit() {
             return Ok(self.identifier(start));
         }
+        self.symbol(start, first)
+    }
+
+    fn symbol(&mut self, start: usize, first: u8) -> Scan<Token> {
         if first.is_ascii_digit() || first == b'.' && self.byte(1).is_ascii_digit() {
             self.insert_semicolon = true;
-            let token = self.number()?;
-            return Ok((token, Cow::Borrowed(&self.src[start..self.offset])));
+            return self.number();
+        }
+        if first >= 0x80 && self.char().is_some_and(is_letter) {
+            return Ok(self.identifier(start));
         }
         self.offset += 1;
-        let semicolon_before = self.insert_semicolon;
-        self.insert_semicolon = false;
+        let semicolon_before = mem::take(&mut self.insert_semicolon);
         let token = match first {
-            b'\n' => return Ok((Token::Semicolon, Cow::Borrowed("\n"))),
+            b'\n' => {
+                self.lines.start_at(self.offset);
+                self.automatic_semicolon = true;
+                return Ok(Token::Semicolon);
+            }
             b'"' => {
                 self.insert_semicolon = true;
                 self.string(start)?;
-                return Ok((Token::String, Cow::Borrowed(&self.src[start..self.offset])));
+                return Ok(Token::String);
             }
             b'\'' => {
                 self.insert_semicolon = true;
                 self.rune(start)?;
-                return Ok((Token::Char, Cow::Borrowed(&self.src[start..self.offset])));
+                return Ok(Token::Char);
             }
             b'`' => {
                 self.insert_semicolon = true;
@@ -261,62 +342,79 @@ impl<'s> Scanner<'s> {
                     return error(start, "raw string literal not terminated");
                 };
                 self.offset += length + 1;
-                let text = strip_carriage_returns(&self.src[start..self.offset], false);
-                return Ok((Token::String, text));
+                self.lines
+                    .start_after_newlines(&self.bytes[start..self.offset], start);
+                return Ok(Token::String);
             }
             b'/' if matches!(self.peek(), b'/' | b'*') => {
-                let text = self.comment(start, semicolon_before)?;
-                return Ok((Token::Comment, text));
+                self.comment(start, semicolon_before)?;
+                return Ok(Token::Comment);
             }
-            b';' => return Ok((Token::Semicolon, Cow::Borrowed(";"))),
+            b';' => {
+                self.automatic_semicolon = false;
+                return Ok(Token::Semicolon);
+            }
             _ => self.operator(first),
         };
         let Some(token) = token else {
-            self.offset = start;
-            let c = self.char();
-            return if matches!(c, Some('\u{201C}' | '\u{201D}')) {
-                error(
-                    start,
-                    format!(
-                        "curly quotation mark '{}' (use neutral '\"')",
-                        c.unwrap_or_default()
-                    ),
-                )
-            } else {
-                error(start, format!("illegal character {}", code_point(c)))
-            };
+            return self.illegal_character(start);
         };
         self.insert_semicolon = matches!(
             token,
             Token::RParen | Token::RBrack | Token::RBrace | Token::Inc | Token::Dec
         );
-        Ok((token, Cow::Borrowed("")))
+        Ok(token)
     }
 
-    fn identifier(&mut self, start: usize) -> (Token, Cow<'s, str>) {
-        loop {
-            while self
-                .bytes
-                .get(self.offset)
-                .is_some_and(|byte| is_ident_byte(*byte))
-            {
-                self.offset += 1;
-            }
-            if self.peek() < 0x80 {
-                break;
-            }
-            match self.char() {
-                Some(c) if is_letter(c) || is_digit(c) => self.offset += c.len_utf8(),
-                _ => break,
-            }
+    #[cold]
+    fn illegal_character(&mut self, start: usize) -> Scan<Token> {
+        self.offset = start;
+        let c = self.char();
+        if matches!(c, Some('\u{201C}' | '\u{201D}')) {
+            error(
+                start,
+                format!(
+                    "curly quotation mark '{}' (use neutral '\"')",
+                    c.unwrap_or_default()
+                ),
+            )
+        } else {
+            error(start, format!("illegal character {}", code_point(c)))
         }
-        let name = &self.src[start..self.offset];
-        let token = Token::lookup(name);
+    }
+
+    fn identifier(&mut self, start: usize) -> Token {
+        let word = swar::load(self.bytes, start);
+        let length = swar::identifier_length(word);
+        self.offset = start + length;
+        let token = if length < swar::WORD && self.peek() < 0x80 {
+            Token::short_keyword(swar::first_bytes(word, length))
+        } else {
+            self.long_identifier();
+            Token::lookup(&self.src[start..self.offset])
+        };
         self.insert_semicolon = matches!(
             token,
             Token::Ident | Token::Break | Token::Continue | Token::Fallthrough | Token::Return
         );
-        (token, Cow::Borrowed(name))
+        token
+    }
+
+    fn long_identifier(&mut self) {
+        loop {
+            let length = swar::identifier_length(swar::load(self.bytes, self.offset));
+            self.offset += length;
+            if length == swar::WORD {
+                continue;
+            }
+            if self.peek() < 0x80 {
+                return;
+            }
+            match self.char() {
+                Some(c) if is_letter(c) || is_digit(c) => self.offset += c.len_utf8(),
+                _ => return,
+            }
+        }
     }
 
     fn operator(&mut self, first: u8) -> Option<Token> {
@@ -386,7 +484,7 @@ impl<'s> Scanner<'s> {
         }
     }
 
-    fn comment(&mut self, start: usize, semicolon_before: bool) -> Scan<Cow<'s, str>> {
+    fn comment(&mut self, start: usize, semicolon_before: bool) -> Scan<()> {
         let rest = &self.bytes[self.offset + 1..];
         if self.peek() == b'/' {
             self.insert_semicolon = semicolon_before;
@@ -397,7 +495,7 @@ impl<'s> Scanner<'s> {
             if start == 0 || self.bytes[start - 1] == b'\n' {
                 check_line_directive(start, text)?;
             }
-            return Ok(strip_carriage_returns(text, false));
+            return Ok(());
         }
         let Some(length) = memchr::memmem::find(rest, b"*/") else {
             return error(start, "comment not terminated");
@@ -405,13 +503,16 @@ impl<'s> Scanner<'s> {
         self.offset += 1 + length + 2;
         let text = &self.src[start..self.offset];
         match memchr::memchr(b'\n', text.as_bytes()) {
-            Some(newline) if semicolon_before => {
-                self.pending_newline = Some(start + newline);
+            Some(newline) => {
+                self.lines
+                    .start_after_newlines(&self.bytes[start..self.offset], start);
+                if semicolon_before {
+                    self.pending_newline = Some(start + newline);
+                }
             }
-            _ => self.insert_semicolon = semicolon_before,
+            None => self.insert_semicolon = semicolon_before,
         }
-        check_line_directive(start, &text[..text.len() - 2])?;
-        Ok(strip_carriage_returns(text, true))
+        check_line_directive(start, &text[..text.len() - 2])
     }
 
     fn digits(&mut self, base: u8, invalid: &mut Option<usize>) -> (bool, bool) {
@@ -578,7 +679,15 @@ impl<'s> Scanner<'s> {
     fn string(&mut self, start: usize) -> Scan<()> {
         loop {
             let rest = &self.bytes[self.offset..];
-            let Some(length) = memchr::memchr3(b'"', b'\\', b'\n', rest) else {
+            let short = &rest[..rest.len().min(SHORT_STRING)];
+            let special = short
+                .iter()
+                .position(|byte| !PLAIN_STRING_BYTE[usize::from(*byte)])
+                .or_else(|| {
+                    memchr::memchr3(b'"', b'\\', b'\n', &rest[short.len()..])
+                        .map(|length| short.len() + length)
+                });
+            let Some(length) = special else {
                 return error(start, "string literal not terminated");
             };
             self.offset += length + 1;

@@ -142,7 +142,7 @@ impl<'s> Methods<'_, '_, '_, 's> {
 
     fn actual(&self, fields: Option<&FieldList<'s>>) -> Vec<Actual<'s>> {
         let mut actual = Vec::new();
-        for field in fields.into_iter().flat_map(|fields| &fields.list) {
+        for field in fields.into_iter().flat_map(|fields| fields.list.iter()) {
             let (typ, is_certain) = self.type_name(&field.typ);
             let names = field.names.iter().filter_map(Expr::as_ident);
             let unnamed = field.names.is_empty().then_some("");
@@ -232,7 +232,7 @@ impl<'e, 's: 'e> Visitor<'e, 's> for Methods<'_, '_, '_, 's> {
     fn expr(&mut self, expr: &'e Expr<'s>) -> bool {
         if let Expr::Interface(interface) = expr {
             let is_error = self.is_error_interface(&interface.methods);
-            for field in &interface.methods.list {
+            for field in interface.methods.list.iter() {
                 if let Expr::Func(typ) = &field.typ {
                     for name in field.names.iter().filter_map(Expr::as_ident) {
                         self.method(name, typ, || is_error);

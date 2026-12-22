@@ -33,8 +33,8 @@ pub fn walk_stmts<'a, 's: 'a, V: Visitor<'a, 's>>(
 }
 
 pub fn walk_fields<'a, 's: 'a, V: Visitor<'a, 's>>(visitor: &mut V, fields: &'a FieldList<'s>) {
-    for field in &fields.list {
-        walk_exprs(visitor, &field.names);
+    for field in fields.list.iter() {
+        walk_exprs(visitor, field.names.iter());
         walk_expr(visitor, &field.typ);
     }
 }
@@ -59,13 +59,13 @@ pub fn walk_expr<'a, 's: 'a, V: Visitor<'a, 's>>(visitor: &mut V, expr: &'a Expr
         Expr::Ellipsis(x) => walk_exprs(visitor, &x.elt),
         Expr::FuncLit(x) => {
             walk_func_type(visitor, &x.typ);
-            walk_stmts(visitor, &x.body.list);
+            walk_stmts(visitor, x.body.list.iter());
         }
-        Expr::CompositeLit(x) => walk_exprs(visitor, x.typ.iter().chain(&x.elts)),
+        Expr::CompositeLit(x) => walk_exprs(visitor, x.typ.iter().chain(x.elts.iter())),
         Expr::Paren(x) => walk_expr(visitor, &x.x),
         Expr::Selector(x) => walk_expr(visitor, &x.x),
         Expr::Index(x) => walk_exprs(visitor, [&x.x, &x.index]),
-        Expr::IndexList(x) => walk_exprs(visitor, [&x.x].into_iter().chain(&x.indices)),
+        Expr::IndexList(x) => walk_exprs(visitor, [&x.x].into_iter().chain(x.indices.iter())),
         Expr::Slice(x) => walk_exprs(
             visitor,
             [&x.x]
@@ -75,7 +75,7 @@ pub fn walk_expr<'a, 's: 'a, V: Visitor<'a, 's>>(visitor: &mut V, expr: &'a Expr
                 .chain(&x.max),
         ),
         Expr::TypeAssert(x) => walk_exprs(visitor, [&x.x].into_iter().chain(&x.typ)),
-        Expr::Call(x) => walk_exprs(visitor, [&x.fun].into_iter().chain(&x.args)),
+        Expr::Call(x) => walk_exprs(visitor, [&x.fun].into_iter().chain(x.args.iter())),
         Expr::Star(x) => walk_expr(visitor, &x.x),
         Expr::Unary(x) => walk_expr(visitor, &x.x),
         Expr::Binary(x) => walk_exprs(visitor, [&x.x, &x.y]),
@@ -91,7 +91,7 @@ pub fn walk_expr<'a, 's: 'a, V: Visitor<'a, 's>>(visitor: &mut V, expr: &'a Expr
 }
 
 pub fn walk_block<'a, 's: 'a, V: Visitor<'a, 's>>(visitor: &mut V, block: &'a Block<'s>) {
-    walk_stmts(visitor, &block.list);
+    walk_stmts(visitor, block.list.iter());
 }
 
 pub fn walk_stmt<'a, 's: 'a, V: Visitor<'a, 's>>(visitor: &mut V, stmt: &'a Stmt<'s>) {
@@ -100,7 +100,7 @@ pub fn walk_stmt<'a, 's: 'a, V: Visitor<'a, 's>>(visitor: &mut V, stmt: &'a Stmt
     }
     match stmt {
         Stmt::Decl(s) => walk_gen_decl(visitor, s),
-        Stmt::Empty { .. } => {}
+        Stmt::Empty(_) => {}
         Stmt::Labeled(s) => {
             walk_expr(visitor, &s.label);
             walk_stmt(visitor, &s.stmt);
@@ -108,9 +108,9 @@ pub fn walk_stmt<'a, 's: 'a, V: Visitor<'a, 's>>(visitor: &mut V, stmt: &'a Stmt
         Stmt::Expr(s) => walk_expr(visitor, s),
         Stmt::Send(s) => walk_exprs(visitor, [&s.chan, &s.value]),
         Stmt::IncDec(s) => walk_expr(visitor, &s.x),
-        Stmt::Assign(s) => walk_exprs(visitor, s.lhs.iter().chain(&s.rhs)),
+        Stmt::Assign(s) => walk_exprs(visitor, s.lhs.iter().chain(s.rhs.iter())),
         Stmt::Go(s) | Stmt::Defer(s) => walk_expr(visitor, &s.call),
-        Stmt::Return(s) => walk_exprs(visitor, &s.results),
+        Stmt::Return(s) => walk_exprs(visitor, s.results.iter()),
         Stmt::Branch(s) => walk_exprs(visitor, &s.label),
         Stmt::Block(s) => walk_block(visitor, s),
         Stmt::If(s) => {
@@ -120,8 +120,8 @@ pub fn walk_stmt<'a, 's: 'a, V: Visitor<'a, 's>>(visitor: &mut V, stmt: &'a Stmt
             walk_stmts(visitor, &s.otherwise);
         }
         Stmt::Case(s) => {
-            walk_exprs(visitor, &s.list);
-            walk_stmts(visitor, &s.body);
+            walk_exprs(visitor, s.list.iter());
+            walk_stmts(visitor, s.body.iter());
         }
         Stmt::Switch(s) => {
             walk_stmts(visitor, &s.init);
@@ -135,7 +135,7 @@ pub fn walk_stmt<'a, 's: 'a, V: Visitor<'a, 's>>(visitor: &mut V, stmt: &'a Stmt
         }
         Stmt::Comm(s) => {
             walk_stmts(visitor, &s.comm);
-            walk_stmts(visitor, &s.body);
+            walk_stmts(visitor, s.body.iter());
         }
         Stmt::Select(s) => walk_block(visitor, &s.body),
         Stmt::For(s) => {
@@ -153,11 +153,11 @@ pub fn walk_stmt<'a, 's: 'a, V: Visitor<'a, 's>>(visitor: &mut V, stmt: &'a Stmt
 }
 
 pub fn walk_gen_decl<'a, 's: 'a, V: Visitor<'a, 's>>(visitor: &mut V, decl: &'a GenDecl<'s>) {
-    for spec in &decl.specs {
+    for spec in decl.specs.iter() {
         match spec {
             Spec::Import(s) => walk_exprs(visitor, &s.name),
             Spec::Value(s) => {
-                walk_exprs(visitor, s.names.iter().chain(&s.typ).chain(&s.values));
+                walk_exprs(visitor, s.names.iter().chain(&s.typ).chain(s.values.iter()));
             }
             Spec::Type(s) => {
                 walk_expr(visitor, &s.name);

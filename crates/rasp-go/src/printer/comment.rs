@@ -2,7 +2,6 @@ use std::borrow::Cow;
 
 use crate::ast::{Comment, CommentGroup};
 use crate::comment_text::is_directive;
-use crate::constraint;
 use crate::doc;
 use crate::source::{Pos, Position};
 use crate::token::Token;
@@ -18,6 +17,15 @@ pub(super) struct CommentState<'a, 's> {
 }
 
 impl CommentState<'_, '_> {
+    pub(super) const fn detached<'b, 'n>(self) -> CommentState<'b, 'n> {
+        CommentState {
+            index: self.index,
+            group: None,
+            offset: self.offset,
+            has_newline: self.has_newline,
+        }
+    }
+
     pub(super) const fn exhausted() -> Self {
         Self {
             index: 0,
@@ -37,7 +45,7 @@ struct Written {
 impl Written {
     fn of(comment: &Comment<'_>) -> Self {
         Self {
-            slash: comment.slash,
+            slash: comment.slash.get(),
             is_line: comment.is_line(),
         }
     }
@@ -125,27 +133,22 @@ fn all_stars(text: &str) -> bool {
         .all(|line| line.trim_start_matches([' ', '\t']).starts_with('*'))
 }
 
-fn format_doc_comment<'s>(list: &[Comment<'s>]) -> Option<Vec<Comment<'s>>> {
+fn format_doc_comment(list: &[Comment<'_>]) -> Option<String> {
     let first = list.first()?;
-    let slash = first.slash;
     if list.len() == 1 && first.text.starts_with("/*") {
-        let text = &first.text;
+        let text = first.text;
         if !text.contains('\n') || all_stars(text) {
             return None;
         }
         let body = &text[2..text.len() - 2];
-        let text = format!("/*\n{}*/", doc::reformat(body));
-        return Some(vec![Comment {
-            slash,
-            text: Cow::Owned(text),
-        }]);
+        return Some(format!("/*\n{}*/", doc::reformat(body)));
     }
     let mut text = String::new();
     let mut directives = Vec::new();
     for comment in list {
         let after = comment.text.strip_prefix("//")?;
         if is_directive(after) {
-            directives.push(comment);
+            directives.push(comment.text);
             continue;
         }
         text.push_str(after.strip_prefix(' ').unwrap_or(after));
@@ -155,36 +158,44 @@ fn format_doc_comment<'s>(list: &[Comment<'s>]) -> Option<Vec<Comment<'s>>> {
         return None;
     }
     let formatted = doc::reformat(&text);
-    let comment = |text| Comment { slash, text };
-    let mut out: Vec<Comment<'s>> = formatted
-        .split_terminator('\n')
-        .map(|line| {
-            comment(match line {
-                "" => Cow::Borrowed("//"),
-                _ if line.starts_with('\t') => Cow::Owned(format!("//{line}")),
-                _ => Cow::Owned(format!("// {line}")),
-            })
-        })
-        .collect();
+    let mut out = String::with_capacity(formatted.len() + formatted.len() / 8);
+    for line in formatted.split_terminator('\n') {
+        out.push_str(if line.is_empty() || line.starts_with('\t') {
+            "//"
+        } else {
+            "// "
+        });
+        out.push_str(line);
+        out.push('\n');
+    }
     if !directives.is_empty() {
-        out.push(comment(Cow::Borrowed("//")));
-        out.extend(
-            directives
-                .into_iter()
-                .map(|directive| comment(directive.text.clone())),
-        );
+        out.push_str("//\n");
+        for directive in directives {
+            out.push_str(directive);
+            out.push('\n');
+        }
     }
     Some(out)
 }
 
 impl<'a, 's> Printer<'a, 's> {
     fn has_newline(&self, list: &[Comment<'s>]) -> bool {
-        let line = list.first().map_or(0, |first| self.line_for(first.slash));
+        let line = list
+            .first()
+            .map_or(0, |first| self.line_for(first.slash.get()));
         list.iter().any(|comment| {
             comment.is_line()
                 || memchr::memchr(b'\n', comment.text.as_bytes()).is_some()
-                || self.line_for(comment.slash) != line
+                || self.line_for(comment.slash.get()) != line
         })
+    }
+
+    pub(super) fn find_upcoming_comment(&mut self) {
+        if self.upcoming.offset == INFINITY {
+            self.next_comment();
+        } else {
+            self.upcoming.group = self.group(self.upcoming.index - 1);
+        }
     }
 
     pub(super) fn next_comment(&mut self) {
@@ -193,7 +204,7 @@ impl<'a, 's> Printer<'a, 's> {
                 index: self.upcoming.index + 1,
                 group: Some(group),
                 offset: self.position_for(group.pos()).offset,
-                has_newline: self.has_newline(&group.list),
+                has_newline: self.has_newline(group.list),
             };
             return;
         }
@@ -204,15 +215,20 @@ impl<'a, 's> Printer<'a, 's> {
         self.upcoming.offset < next.offset && (!self.implied_semi || !self.upcoming.has_newline)
     }
 
-    pub(super) fn comment_size_before(&mut self, next: Position) -> i32 {
+    pub(super) fn comment_size_before(&mut self, next: Position, max: i32) -> i32 {
         let saved = self.upcoming;
         let mut size = 0;
         while self.comment_before(next) {
-            let list = self.upcoming.group.map_or(&[][..], |group| &group.list);
-            size += list
-                .iter()
-                .map(|comment| comment.text.len() as i32)
-                .sum::<i32>();
+            let list = self.upcoming.group.map_or(&[][..], |group| group.list);
+            for comment in list {
+                size += comment.text.len() as i32;
+                if size > max {
+                    break;
+                }
+            }
+            if size > max {
+                break;
+            }
             self.next_comment();
         }
         self.upcoming = saved;
@@ -226,14 +242,14 @@ impl<'a, 's> Printer<'a, 's> {
         previous: Option<Written>,
         token: Token,
     ) {
-        if self.output.is_empty() {
+        if self.layout.is_empty() {
             return;
         }
         if pos.line == self.last.line && previous.is_none_or(|previous| !previous.is_line) {
             let mut has_separator = false;
             if previous.is_none() {
                 let mut end = 0;
-                for (index, space) in self.pending.iter_mut().enumerate() {
+                for (index, space) in self.pending.as_mut_slice().iter_mut().enumerate() {
                     match space {
                         Space::Blank => {
                             *space = Space::Ignore;
@@ -252,8 +268,11 @@ impl<'a, 's> Printer<'a, 's> {
                 self.write_whitespace(end);
             }
             if !has_separator {
-                let separator = if pos.line == next.line { b' ' } else { b'\t' };
-                self.write_byte(separator, 1);
+                if pos.line == next.line {
+                    self.write_blank();
+                } else {
+                    self.write_separator(true);
+                }
             }
             return;
         }
@@ -269,22 +288,22 @@ impl<'a, 's> Printer<'a, 's> {
     ) {
         let mut dropped_linebreak = false;
         let mut end = 0;
-        for index in 0..self.pending.len() {
-            match self.pending[index] {
+        for index in 0..self.pending.len {
+            match self.pending.spaces[index] {
                 Space::Blank | Space::Vtab => {
-                    self.pending[index] = Space::Ignore;
+                    self.pending.spaces[index] = Space::Ignore;
                     continue;
                 }
                 Space::Indent => continue,
                 Space::Unindent => {
-                    if self.pending.get(index + 1) == Some(&Space::Unindent)
+                    if self.pending.as_slice().get(index + 1) == Some(&Space::Unindent)
                         || token != Token::RBrace && pos.column == next.column
                     {
                         continue;
                     }
                 }
                 Space::Newline | Space::Formfeed => {
-                    self.pending[index] = Space::Ignore;
+                    self.pending.spaces[index] = Space::Ignore;
                     dropped_linebreak = previous.is_none();
                 }
                 Space::Ignore => {}
@@ -304,24 +323,21 @@ impl<'a, 's> Printer<'a, 's> {
             count = 1;
         }
         if count > 0 {
-            self.write_byte(b'\x0C', at_most_two(count));
+            self.write_newlines(true, at_most_two(count));
         }
     }
 
-    fn write_comment(&mut self, comment: &Comment<'s>) {
-        let text = &*comment.text;
-        let mut pos = self.position_for(comment.slash);
+    fn write_comment(&mut self, comment: &Comment<'_>) {
+        let text = comment.text;
+        let mut pos = self.position_for(comment.slash.get());
         let indent = self.indent;
         if text.starts_with("//line ") && (!pos.is_valid() || pos.column == 1) {
             self.indent = 0;
         }
         if comment.is_line() {
-            if constraint::is_go_build(text) {
-                self.go_build.push(self.output.len());
-            } else if constraint::is_plus_build(text) {
-                self.plus_build.push(self.output.len());
-            }
-            self.write_string(pos, text.trim_end(), true);
+            let is_even = self.indent == 0 && self.layout.is_even() && !self.lines.has_formfeeds();
+            self.build.record(text, self.layout.len(), is_even);
+            self.write_literal(pos, text.trim_end());
             self.indent = indent;
             return;
         }
@@ -334,11 +350,11 @@ impl<'a, 's> Printer<'a, 's> {
         strip_common_prefix(&mut lines);
         for (index, line) in lines.iter().enumerate() {
             if index > 0 {
-                self.write_byte(b'\x0C', 1);
+                self.write_newlines(true, 1);
                 pos = self.pos;
             }
             if !line.is_empty() {
-                self.write_string(pos, line.trim_end(), true);
+                self.write_literal(pos, line.trim_end());
             }
         }
         self.indent = indent;
@@ -348,7 +364,7 @@ impl<'a, 's> Printer<'a, 's> {
         let mut needs_linebreak = needs_linebreak;
         let mut wrote_newline = false;
         let mut dropped_formfeed = false;
-        for space in &mut self.pending {
+        for space in self.pending.as_mut_slice() {
             match space {
                 Space::Blank | Space::Vtab => *space = Space::Ignore,
                 Space::Newline | Space::Formfeed => {
@@ -363,9 +379,9 @@ impl<'a, 's> Printer<'a, 's> {
                 _ => {}
             }
         }
-        self.write_whitespace(self.pending.len());
+        self.write_whitespace(self.pending.len);
         if needs_linebreak {
-            self.write_byte(b'\n', 1);
+            self.write_newlines(false, 1);
             wrote_newline = true;
         }
         (wrote_newline, dropped_formfeed)
@@ -375,7 +391,7 @@ impl<'a, 's> Printer<'a, 's> {
         token != Token::Ident
             && self.last_tok != Token::Import
             && self.position_for(group.pos()).column == 1
-            && self.position_for(group.end().plus(1)) == next
+            && self.position_for(group.end().after(1)) == next
     }
 
     pub(super) fn intersperse_comments(&mut self, next: Position, token: Token) -> (bool, bool) {
@@ -386,11 +402,26 @@ impl<'a, 's> Printer<'a, 's> {
             };
             let is_doc = self.is_doc_comment(group, next, token);
             let formatted = if is_doc {
-                format_doc_comment(&group.list)
+                format_doc_comment(group.list)
             } else {
                 None
             };
-            let list = formatted.as_deref().unwrap_or(&group.list);
+            let slash = group.pos();
+            let formatted: Option<Vec<Comment<'_>>> = formatted.as_deref().map(|text| {
+                if text.starts_with("/*") {
+                    return vec![Comment {
+                        slash: slash.into(),
+                        text,
+                    }];
+                }
+                text.split_terminator('\n')
+                    .map(|text| Comment {
+                        slash: slash.into(),
+                        text,
+                    })
+                    .collect()
+            });
+            let list = formatted.as_deref().unwrap_or(group.list);
             if list.is_empty() {
                 self.write_comment_prefix(self.position_for(group.pos()), next, last, token);
                 self.pos = next;
@@ -399,7 +430,12 @@ impl<'a, 's> Printer<'a, 's> {
                 return self.write_comment_suffix(false);
             }
             for comment in list {
-                self.write_comment_prefix(self.position_for(comment.slash), next, last, token);
+                self.write_comment_prefix(
+                    self.position_for(comment.slash.get()),
+                    next,
+                    last,
+                    token,
+                );
                 self.write_comment(comment);
                 last = Some(Written::of(comment));
             }
@@ -421,13 +457,13 @@ impl<'a, 's> Printer<'a, 's> {
             && (token != Token::RParen || self.prev_open == Token::LParen)
             && (token != Token::RBrack || self.prev_open == Token::LBrack)
         {
-            if self.pending.iter().any(|space| space.is_break())
+            if self.pending.as_slice().iter().any(|space| space.is_break())
                 && self.mode & NO_EXTRA_LINEBREAK == 0
                 && self.level == 0
             {
                 needs_linebreak = true;
             } else {
-                self.write_byte(b' ', 1);
+                self.write_blank();
             }
         }
         if last.is_line

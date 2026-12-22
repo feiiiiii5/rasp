@@ -50,12 +50,12 @@ pub(super) fn check(report: &mut Report<'_, '_>) {
         allows_debug: source.package() == "main" || source.is_test(),
         in_header: true,
     };
-    for group in &source.file.comments {
+    for group in &source.comments.groups {
         if group.pos() >= source.file.package {
             checker.in_header = false;
         }
-        for comment in &group.list {
-            checker.comment(comment.slash, &comment.text, report);
+        for comment in group.list {
+            checker.comment(comment.slash.get(), comment.text, report);
         }
     }
 }

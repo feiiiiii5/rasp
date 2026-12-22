@@ -124,7 +124,7 @@ impl<'s> Operands<'_, '_, '_, 's> {
             return;
         }
         let mut repeated = Vec::new();
-        for (target, value) in assign.lhs.iter().zip(&assign.rhs) {
+        for (target, value) in assign.lhs.iter().zip(assign.rhs.iter()) {
             if std::mem::discriminant(target) != std::mem::discriminant(value)
                 || matches!(target.unparen(), Expr::Index(_))
                 || self.has_effects(target)

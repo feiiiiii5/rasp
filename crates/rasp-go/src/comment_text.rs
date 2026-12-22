@@ -35,7 +35,7 @@ pub(crate) fn comment_text(group: &CommentGroup<'_>) -> String {
     for line in group
         .list
         .iter()
-        .filter_map(|comment| content(&comment.text))
+        .filter_map(|comment| content(comment.text))
         .flat_map(|content| content.split('\n'))
     {
         let line = line.trim_end_matches([' ', '\t', '\n', '\r']);

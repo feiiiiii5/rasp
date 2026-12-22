@@ -1,16 +1,9 @@
 use crate::constraint::{self, Expr};
 
-use super::{ESCAPE, Printer};
+use super::ESCAPE;
 
 const fn is_break(byte: u8) -> bool {
     matches!(byte, b'\n' | b'\x0C')
-}
-
-fn push_escaped_line(block: &mut Vec<u8>, line: &str) {
-    block.push(ESCAPE);
-    block.extend_from_slice(line.as_bytes());
-    block.push(ESCAPE);
-    block.push(b'\n');
 }
 
 fn append_lines(out: &mut Vec<u8>, lines: &[u8]) {
@@ -24,7 +17,57 @@ fn append_lines(out: &mut Vec<u8>, lines: &[u8]) {
     out.extend_from_slice(&lines[skip..]);
 }
 
-impl Printer<'_, '_> {
+#[derive(Debug, Default)]
+pub(super) struct BuildLines {
+    go: Vec<usize>,
+    plus: Vec<usize>,
+    is_uneven: bool,
+}
+
+impl BuildLines {
+    pub(super) const fn is_empty(&self) -> bool {
+        self.go.is_empty() && self.plus.is_empty()
+    }
+
+    pub(super) const fn is_even(&self) -> bool {
+        !self.is_uneven
+    }
+
+    pub(super) fn record(&mut self, comment: &str, at: usize, is_even: bool) {
+        if constraint::is_go_build(comment) {
+            self.go.push(at);
+        } else if constraint::is_plus_build(comment) {
+            self.plus.push(at);
+        } else {
+            return;
+        }
+        self.is_uneven |= !is_even;
+    }
+
+    pub(super) fn fix(&self, output: Vec<u8>, mark: &[u8]) -> Vec<u8> {
+        Fixer {
+            build: self,
+            output: &output,
+            mark,
+        }
+        .fix()
+    }
+}
+
+struct Fixer<'o> {
+    build: &'o BuildLines,
+    output: &'o [u8],
+    mark: &'o [u8],
+}
+
+impl Fixer<'_> {
+    fn push_line(&self, block: &mut Vec<u8>, line: &str) {
+        block.extend_from_slice(self.mark);
+        block.extend_from_slice(line.as_bytes());
+        block.extend_from_slice(self.mark);
+        block.push(b'\n');
+    }
+
     fn line_at(&self, start: usize) -> &[u8] {
         let rest = &self.output[start..];
         let length = memchr::memchr2(b'\n', b'\x0C', rest).map_or(rest.len(), |index| index + 1);
@@ -32,13 +75,13 @@ impl Printer<'_, '_> {
     }
 
     fn comment_text_at(&self, start: usize) -> &str {
-        let rest = self.output[start..].strip_prefix(&[ESCAPE]).unwrap_or(&[]);
+        let rest = self.output[start..].strip_prefix(self.mark).unwrap_or(&[]);
         let length = memchr::memchr3(ESCAPE, b'\n', b'\x0C', rest).unwrap_or(rest.len());
         std::str::from_utf8(&rest[..length]).unwrap_or_default()
     }
 
     fn latest_build_position(&self) -> usize {
-        let output = &self.output;
+        let output = self.output;
         let mut insert = 0;
         let mut pos = 0;
         loop {
@@ -46,7 +89,10 @@ impl Printer<'_, '_> {
             while matches!(output.get(pos), Some(b' ' | b'\t')) {
                 pos += 1;
             }
-            if pos + 3 < output.len() && output[pos..].starts_with(&[ESCAPE, b'/', b'/']) {
+            if output[pos..]
+                .strip_prefix(self.mark)
+                .is_some_and(|rest| rest.starts_with(b"//"))
+            {
                 blank = false;
                 while output.get(pos).is_some_and(|byte| !is_break(*byte)) {
                     pos += 1;
@@ -63,9 +109,9 @@ impl Printer<'_, '_> {
     }
 
     fn build_expression(&self) -> Option<Expr> {
-        match self.go_build.as_slice() {
+        match self.build.go.as_slice() {
             [] => {
-                let mut lines = self.plus_build.iter();
+                let mut lines = self.build.plus.iter();
                 let mut all = constraint::parse(self.comment_text_at(*lines.next()?)).ok()?;
                 for pos in lines {
                     let next = constraint::parse(self.comment_text_at(*pos)).ok()?;
@@ -81,16 +127,16 @@ impl Printer<'_, '_> {
     fn build_block(&self) -> Vec<u8> {
         let mut block = Vec::new();
         if let Some(expression) = self.build_expression() {
-            push_escaped_line(&mut block, &format!("//go:build {expression}"));
-            if !self.plus_build.is_empty() {
+            self.push_line(&mut block, &format!("//go:build {expression}"));
+            if !self.build.plus.is_empty() {
                 let lines = constraint::plus_build_lines(&expression)
                     .unwrap_or_else(|error| vec![format!("// +build error: {error}")]);
                 for line in &lines {
-                    push_escaped_line(&mut block, line);
+                    self.push_line(&mut block, line);
                 }
             }
         } else {
-            for pos in self.go_build.iter().chain(&self.plus_build) {
+            for pos in self.build.go.iter().chain(&self.build.plus) {
                 block.extend_from_slice(self.line_at(*pos));
             }
         }
@@ -98,21 +144,19 @@ impl Printer<'_, '_> {
         block
     }
 
-    pub(super) fn fix_build_lines(&mut self) {
-        if self.go_build.is_empty() && self.plus_build.is_empty() {
-            return;
-        }
+    fn fix(&self) -> Vec<u8> {
         let mut insert = self.latest_build_position();
-        if let Some(first) = self.go_build.first().filter(|first| **first < insert) {
+        if let Some(first) = self.build.go.first().filter(|first| **first < insert) {
             insert = *first;
-        } else if let Some(first) = self.plus_build.first().filter(|first| **first < insert) {
+        } else if let Some(first) = self.build.plus.first().filter(|first| **first < insert) {
             insert = *first;
         }
         let block = self.build_block();
         let mut deleted: Vec<usize> = self
-            .go_build
+            .build
+            .go
             .iter()
-            .chain(&self.plus_build)
+            .chain(&self.build.plus)
             .copied()
             .collect();
         deleted.sort_unstable();
@@ -132,8 +176,10 @@ impl Printer<'_, '_> {
         {
             let _ = after.pop();
         }
-        self.output.truncate(insert);
-        self.output.extend_from_slice(&block);
-        self.output.extend_from_slice(&after);
+        let mut fixed = Vec::with_capacity(insert + block.len() + after.len());
+        fixed.extend_from_slice(&self.output[..insert]);
+        fixed.extend_from_slice(&block);
+        fixed.extend_from_slice(&after);
+        fixed
     }
 }

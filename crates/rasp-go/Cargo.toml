@@ -10,6 +10,7 @@ keywords = ["go", "gofmt", "formatter", "parser", "vet"]
 categories = ["development-tools", "parser-implementations"]
 
 [dependencies]
+bumpalo = "3.20"
 memchr = "2.8"
 unicode-general-category = "1.1"
 

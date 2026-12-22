@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use crate::ast::{Expr, Field, Ident};
 use crate::doc::chars::is_upper;
 use crate::literal::unquote;
@@ -35,11 +37,11 @@ fn embedded_name<'p, 's>(typ: &'p Expr<'s>) -> Option<&'p Ident<'s>> {
     }
 }
 
-fn field_tag(field: &Field<'_>) -> Vec<u8> {
+fn field_tag<'s>(field: &Field<'s>) -> Cow<'s, [u8]> {
     field
         .tag
         .as_ref()
-        .and_then(|tag| unquote(&tag.value))
+        .and_then(|tag| unquote(tag.value))
         .unwrap_or_default()
 }
 
@@ -76,7 +78,7 @@ fn struct_fields<'p, 's>(
     let (mut file, mut typ) = (file, typ);
     for _ in 0..MAX_EMBEDDING {
         typ = match typ {
-            Expr::Struct(typ) => return Some((file, &typ.fields.list)),
+            Expr::Struct(typ) => return Some((file, typ.fields.list)),
             Expr::Index(index) => &index.x,
             Expr::IndexList(index) => &index.x,
             Expr::Paren(paren) => &paren.x,
@@ -113,7 +115,7 @@ fn quoted_length(text: &[u8]) -> Option<usize> {
 }
 
 fn unquote_value(quoted: &[u8]) -> Option<Vec<u8>> {
-    unquote(std::str::from_utf8(quoted).ok()?)
+    unquote(std::str::from_utf8(quoted).ok()?).map(Cow::into_owned)
 }
 
 fn lookup(tag: &[u8], wanted: &str) -> Vec<u8> {
@@ -366,7 +368,7 @@ impl<'e, 's: 'e> Visitor<'e, 's> for Checker<'_, '_, '_, 's> {
     fn expr(&mut self, expr: &'e Expr<'s>) -> bool {
         if let Expr::Struct(typ) = expr {
             let mut seen = Vec::new();
-            for field in &typ.fields.list {
+            for field in typ.fields.list.iter() {
                 let tag = field_tag(field);
                 for variable in variables(self.file, field, &tag) {
                     self.field(variable, &mut seen);

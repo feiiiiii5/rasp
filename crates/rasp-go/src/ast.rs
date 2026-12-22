@@ -1,17 +1,18 @@
-use std::borrow::Cow;
+use std::cell::Cell;
+use std::mem;
 
 use crate::source::Pos;
 use crate::token::Token;
 
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct Comment<'s> {
-    pub slash: Pos,
-    pub text: Cow<'s, str>,
+    pub slash: Cell<Pos>,
+    pub text: &'s str,
 }
 
 impl Comment<'_> {
     pub fn end(&self) -> Pos {
-        self.slash.plus(self.text.len())
+        self.slash.get().after(self.text.len())
     }
 
     pub fn is_line(&self) -> bool {
@@ -19,14 +20,16 @@ impl Comment<'_> {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct CommentGroup<'s> {
-    pub list: Vec<Comment<'s>>,
+    pub list: &'s [Comment<'s>],
 }
 
 impl CommentGroup<'_> {
     pub fn pos(&self) -> Pos {
-        self.list.first().map_or(Pos::NONE, |first| first.slash)
+        self.list
+            .first()
+            .map_or(Pos::NONE, |first| first.slash.get())
     }
 
     pub fn end(&self) -> Pos {
@@ -36,6 +39,32 @@ impl CommentGroup<'_> {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CommentId(pub u32);
+
+#[derive(Debug, Default)]
+pub struct Comments<'s> {
+    pub groups: Vec<CommentGroup<'s>>,
+    pub order: Vec<CommentId>,
+}
+
+impl Comments<'static> {
+    pub const NONE: &'static Self = &Self {
+        groups: Vec::new(),
+        order: Vec::new(),
+    };
+}
+
+impl<'s> Comments<'s> {
+    pub fn get(&self, id: CommentId) -> &CommentGroup<'s> {
+        &self.groups[id.0 as usize]
+    }
+
+    pub fn push(&mut self, group: CommentGroup<'s>) -> CommentId {
+        let id = CommentId(self.groups.len() as u32);
+        self.groups.push(group);
+        self.order.push(id);
+        id
+    }
+}
 
 #[derive(Clone, Copy, Debug)]
 pub struct Ident<'s> {
@@ -49,20 +78,20 @@ impl Ident<'_> {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct BasicLit<'s> {
     pub pos: Pos,
     pub end: Pos,
     pub kind: Token,
-    pub value: Cow<'s, str>,
+    pub value: &'s str,
 }
 
 #[derive(Debug)]
 pub struct Field<'s> {
     pub doc: Option<CommentId>,
-    pub names: Vec<Expr<'s>>,
+    pub names: &'s mut [Expr<'s>],
     pub typ: Expr<'s>,
-    pub tag: Option<Box<BasicLit<'s>>>,
+    pub tag: Option<&'s mut BasicLit<'s>>,
     pub comment: Option<CommentId>,
 }
 
@@ -81,7 +110,7 @@ impl Field<'_> {
 #[derive(Debug, Default)]
 pub struct FieldList<'s> {
     pub opening: Pos,
-    pub list: Vec<Field<'s>>,
+    pub list: &'s mut [Field<'s>],
     pub closing: Pos,
 }
 
@@ -136,7 +165,7 @@ pub enum ChanDir {
 #[derive(Debug)]
 pub struct Block<'s> {
     pub lbrace: Pos,
-    pub list: Vec<Stmt<'s>>,
+    pub list: &'s mut [Stmt<'s>],
     pub rbrace: Pos,
 }
 
@@ -160,9 +189,10 @@ pub struct FuncLit<'s> {
 
 #[derive(Debug)]
 pub struct CompositeLit<'s> {
+    pub start: Pos,
     pub typ: Option<Expr<'s>>,
     pub lbrace: Pos,
-    pub elts: Vec<Expr<'s>>,
+    pub elts: &'s mut [Expr<'s>],
     pub rbrace: Pos,
 }
 
@@ -175,12 +205,14 @@ pub struct ParenExpr<'s> {
 
 #[derive(Debug)]
 pub struct SelectorExpr<'s> {
+    pub start: Pos,
     pub x: Expr<'s>,
     pub sel: Ident<'s>,
 }
 
 #[derive(Debug)]
 pub struct IndexExpr<'s> {
+    pub start: Pos,
     pub x: Expr<'s>,
     pub lbrack: Pos,
     pub index: Expr<'s>,
@@ -189,14 +221,16 @@ pub struct IndexExpr<'s> {
 
 #[derive(Debug)]
 pub struct IndexListExpr<'s> {
+    pub start: Pos,
     pub x: Expr<'s>,
     pub lbrack: Pos,
-    pub indices: Vec<Expr<'s>>,
+    pub indices: &'s mut [Expr<'s>],
     pub rbrack: Pos,
 }
 
 #[derive(Debug)]
 pub struct SliceExpr<'s> {
+    pub start: Pos,
     pub x: Expr<'s>,
     pub lbrack: Pos,
     pub low: Option<Expr<'s>>,
@@ -207,6 +241,7 @@ pub struct SliceExpr<'s> {
 
 #[derive(Debug)]
 pub struct TypeAssertExpr<'s> {
+    pub start: Pos,
     pub x: Expr<'s>,
     pub lparen: Pos,
     pub typ: Option<Expr<'s>>,
@@ -215,9 +250,10 @@ pub struct TypeAssertExpr<'s> {
 
 #[derive(Debug)]
 pub struct CallExpr<'s> {
+    pub start: Pos,
     pub fun: Expr<'s>,
     pub lparen: Pos,
-    pub args: Vec<Expr<'s>>,
+    pub args: &'s mut [Expr<'s>],
     pub ellipsis: Pos,
     pub rparen: Pos,
 }
@@ -304,6 +340,7 @@ impl<'s> BinaryExpr<'s> {
 
 #[derive(Debug)]
 pub struct KeyValueExpr<'s> {
+    pub start: Pos,
     pub key: Expr<'s>,
     pub colon: Pos,
     pub value: Expr<'s>,
@@ -345,61 +382,55 @@ pub struct ChanType<'s> {
 
 #[derive(Debug)]
 pub enum Expr<'s> {
-    Ident(Ident<'s>),
-    BasicLit(Box<BasicLit<'s>>),
-    Ellipsis(Box<Ellipsis<'s>>),
-    FuncLit(Box<FuncLit<'s>>),
-    CompositeLit(Box<CompositeLit<'s>>),
-    Paren(Box<ParenExpr<'s>>),
-    Selector(Box<SelectorExpr<'s>>),
-    Index(Box<IndexExpr<'s>>),
-    IndexList(Box<IndexListExpr<'s>>),
-    Slice(Box<SliceExpr<'s>>),
-    TypeAssert(Box<TypeAssertExpr<'s>>),
-    Call(Box<CallExpr<'s>>),
-    Star(Box<StarExpr<'s>>),
-    Unary(Box<UnaryExpr<'s>>),
-    Binary(Box<BinaryExpr<'s>>),
-    KeyValue(Box<KeyValueExpr<'s>>),
-    Array(Box<ArrayType<'s>>),
-    Struct(Box<StructType<'s>>),
-    Func(Box<FuncType<'s>>),
-    Interface(Box<InterfaceType<'s>>),
-    Map(Box<MapType<'s>>),
-    Chan(Box<ChanType<'s>>),
+    Ident(&'s Ident<'s>),
+    BasicLit(&'s mut BasicLit<'s>),
+    Ellipsis(&'s mut Ellipsis<'s>),
+    FuncLit(&'s mut FuncLit<'s>),
+    CompositeLit(&'s mut CompositeLit<'s>),
+    Paren(&'s mut ParenExpr<'s>),
+    Selector(&'s mut SelectorExpr<'s>),
+    Index(&'s mut IndexExpr<'s>),
+    IndexList(&'s mut IndexListExpr<'s>),
+    Slice(&'s mut SliceExpr<'s>),
+    TypeAssert(&'s mut TypeAssertExpr<'s>),
+    Call(&'s mut CallExpr<'s>),
+    Star(&'s mut StarExpr<'s>),
+    Unary(&'s mut UnaryExpr<'s>),
+    Binary(&'s mut BinaryExpr<'s>),
+    KeyValue(&'s mut KeyValueExpr<'s>),
+    Array(&'s mut ArrayType<'s>),
+    Struct(&'s mut StructType<'s>),
+    Func(&'s mut FuncType<'s>),
+    Interface(&'s mut InterfaceType<'s>),
+    Map(&'s mut MapType<'s>),
+    Chan(&'s mut ChanType<'s>),
 }
 
 impl<'s> Expr<'s> {
     pub fn pos(&self) -> Pos {
-        let mut expr = self;
-        loop {
-            expr = match expr {
-                Self::Ident(x) => return x.pos,
-                Self::BasicLit(x) => return x.pos,
-                Self::Ellipsis(x) => return x.pos,
-                Self::FuncLit(x) => return x.typ.pos(),
-                Self::CompositeLit(x) => match &x.typ {
-                    Some(typ) => typ,
-                    None => return x.lbrace,
-                },
-                Self::Paren(x) => return x.lparen,
-                Self::Selector(x) => &x.x,
-                Self::Index(x) => &x.x,
-                Self::IndexList(x) => &x.x,
-                Self::Slice(x) => &x.x,
-                Self::TypeAssert(x) => &x.x,
-                Self::Call(x) => &x.fun,
-                Self::Star(x) => return x.star,
-                Self::Unary(x) => return x.op_pos,
-                Self::Binary(x) => return x.start,
-                Self::KeyValue(x) => &x.key,
-                Self::Array(x) => return x.lbrack,
-                Self::Struct(x) => return x.pos,
-                Self::Func(x) => return x.pos(),
-                Self::Interface(x) => return x.pos,
-                Self::Map(x) => return x.pos,
-                Self::Chan(x) => return x.begin,
-            };
+        match self {
+            Self::Ident(x) => x.pos,
+            Self::BasicLit(x) => x.pos,
+            Self::Ellipsis(x) => x.pos,
+            Self::FuncLit(x) => x.typ.pos(),
+            Self::CompositeLit(x) => x.start,
+            Self::Paren(x) => x.lparen,
+            Self::Selector(x) => x.start,
+            Self::Index(x) => x.start,
+            Self::IndexList(x) => x.start,
+            Self::Slice(x) => x.start,
+            Self::TypeAssert(x) => x.start,
+            Self::Call(x) => x.start,
+            Self::Star(x) => x.star,
+            Self::Unary(x) => x.op_pos,
+            Self::Binary(x) => x.start,
+            Self::KeyValue(x) => x.start,
+            Self::Array(x) => x.lbrack,
+            Self::Struct(x) => x.pos,
+            Self::Func(x) => x.pos(),
+            Self::Interface(x) => x.pos,
+            Self::Map(x) => x.pos,
+            Self::Chan(x) => x.begin,
         }
     }
 
@@ -436,11 +467,21 @@ impl<'s> Expr<'s> {
         }
     }
 
-    pub const fn as_ident(&self) -> Option<&Ident<'s>> {
+    pub const fn as_ident(&self) -> Option<&'s Ident<'s>> {
         match self {
             Self::Ident(ident) => Some(ident),
             _ => None,
         }
+    }
+
+    pub const fn take(&mut self) -> Self {
+        mem::replace(
+            self,
+            Self::Ident(&Ident {
+                pos: Pos::NONE,
+                name: "",
+            }),
+        )
     }
 
     pub fn unparen(&self) -> &Self {
@@ -490,10 +531,10 @@ pub struct IncDecStmt<'s> {
 
 #[derive(Debug)]
 pub struct AssignStmt<'s> {
-    pub lhs: Vec<Expr<'s>>,
+    pub lhs: &'s mut [Expr<'s>],
     pub tok_pos: Pos,
     pub tok: Token,
-    pub rhs: Vec<Expr<'s>>,
+    pub rhs: &'s mut [Expr<'s>],
 }
 
 #[derive(Debug)]
@@ -505,7 +546,7 @@ pub struct CallStmt<'s> {
 #[derive(Debug)]
 pub struct ReturnStmt<'s> {
     pub pos: Pos,
-    pub results: Vec<Expr<'s>>,
+    pub results: &'s mut [Expr<'s>],
 }
 
 #[derive(Debug)]
@@ -527,9 +568,9 @@ pub struct IfStmt<'s> {
 #[derive(Debug)]
 pub struct CaseClause<'s> {
     pub pos: Pos,
-    pub list: Vec<Expr<'s>>,
+    pub list: &'s mut [Expr<'s>],
     pub colon: Pos,
-    pub body: Vec<Stmt<'s>>,
+    pub body: &'s mut [Stmt<'s>],
 }
 
 #[derive(Debug)]
@@ -553,7 +594,7 @@ pub struct CommClause<'s> {
     pub pos: Pos,
     pub comm: Option<Stmt<'s>>,
     pub colon: Pos,
-    pub body: Vec<Stmt<'s>>,
+    pub body: &'s mut [Stmt<'s>],
 }
 
 #[derive(Debug)]
@@ -584,33 +625,33 @@ pub struct RangeStmt<'s> {
 
 #[derive(Debug)]
 pub enum Stmt<'s> {
-    Decl(Box<GenDecl<'s>>),
-    Empty { semicolon: Pos },
-    Labeled(Box<LabeledStmt<'s>>),
-    Expr(Box<Expr<'s>>),
-    Send(Box<SendStmt<'s>>),
-    IncDec(Box<IncDecStmt<'s>>),
-    Assign(Box<AssignStmt<'s>>),
-    Go(Box<CallStmt<'s>>),
-    Defer(Box<CallStmt<'s>>),
-    Return(Box<ReturnStmt<'s>>),
-    Branch(Box<BranchStmt<'s>>),
-    Block(Box<Block<'s>>),
-    If(Box<IfStmt<'s>>),
-    Case(Box<CaseClause<'s>>),
-    Switch(Box<SwitchStmt<'s>>),
-    TypeSwitch(Box<TypeSwitchStmt<'s>>),
-    Comm(Box<CommClause<'s>>),
-    Select(Box<SelectStmt<'s>>),
-    For(Box<ForStmt<'s>>),
-    Range(Box<RangeStmt<'s>>),
+    Decl(&'s mut GenDecl<'s>),
+    Empty(&'s Pos),
+    Labeled(&'s mut LabeledStmt<'s>),
+    Expr(&'s mut Expr<'s>),
+    Send(&'s mut SendStmt<'s>),
+    IncDec(&'s mut IncDecStmt<'s>),
+    Assign(&'s mut AssignStmt<'s>),
+    Go(&'s mut CallStmt<'s>),
+    Defer(&'s mut CallStmt<'s>),
+    Return(&'s mut ReturnStmt<'s>),
+    Branch(&'s mut BranchStmt<'s>),
+    Block(&'s mut Block<'s>),
+    If(&'s mut IfStmt<'s>),
+    Case(&'s mut CaseClause<'s>),
+    Switch(&'s mut SwitchStmt<'s>),
+    TypeSwitch(&'s mut TypeSwitchStmt<'s>),
+    Comm(&'s mut CommClause<'s>),
+    Select(&'s mut SelectStmt<'s>),
+    For(&'s mut ForStmt<'s>),
+    Range(&'s mut RangeStmt<'s>),
 }
 
 impl Stmt<'_> {
     pub fn pos(&self) -> Pos {
         match self {
             Self::Decl(s) => s.pos,
-            Self::Empty { semicolon } => *semicolon,
+            Self::Empty(semicolon) => **semicolon,
             Self::Labeled(s) => s.label.pos(),
             Self::Expr(s) => s.pos(),
             Self::Send(s) => s.chan.pos(),
@@ -644,9 +685,9 @@ pub struct ImportSpec<'s> {
 #[derive(Debug)]
 pub struct ValueSpec<'s> {
     pub doc: Option<CommentId>,
-    pub names: Vec<Expr<'s>>,
+    pub names: &'s mut [Expr<'s>],
     pub typ: Option<Expr<'s>>,
-    pub values: Vec<Expr<'s>>,
+    pub values: &'s mut [Expr<'s>],
     pub comment: Option<CommentId>,
 }
 
@@ -662,9 +703,9 @@ pub struct TypeSpec<'s> {
 
 #[derive(Debug)]
 pub enum Spec<'s> {
-    Import(Box<ImportSpec<'s>>),
-    Value(Box<ValueSpec<'s>>),
-    Type(Box<TypeSpec<'s>>),
+    Import(&'s mut ImportSpec<'s>),
+    Value(&'s mut ValueSpec<'s>),
+    Type(&'s mut TypeSpec<'s>),
 }
 
 impl Spec<'_> {
@@ -717,7 +758,7 @@ pub struct GenDecl<'s> {
     pub pos: Pos,
     pub tok: Token,
     pub lparen: Pos,
-    pub specs: Vec<Spec<'s>>,
+    pub specs: &'s mut [Spec<'s>],
     pub rparen: Pos,
 }
 
@@ -749,8 +790,8 @@ impl FuncDecl<'_> {
 
 #[derive(Debug)]
 pub enum Decl<'s> {
-    Gen(Box<GenDecl<'s>>),
-    Func(Box<FuncDecl<'s>>),
+    Gen(&'s mut GenDecl<'s>),
+    Func(&'s mut FuncDecl<'s>),
 }
 
 impl Decl<'_> {
@@ -789,12 +830,4 @@ pub struct File<'s> {
     pub package: Pos,
     pub name: Expr<'s>,
     pub decls: Vec<Decl<'s>>,
-    pub comments: Vec<CommentGroup<'s>>,
-    pub order: Vec<CommentId>,
-}
-
-impl<'s> File<'s> {
-    pub fn comment(&self, id: CommentId) -> &CommentGroup<'s> {
-        &self.comments[id.0 as usize]
-    }
 }

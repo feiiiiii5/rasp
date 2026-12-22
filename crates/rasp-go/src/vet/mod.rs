@@ -11,7 +11,9 @@ mod unreachable;
 
 use std::thread;
 
-use crate::ast::{Expr, File};
+use bumpalo::Bump;
+
+use crate::ast::{Comments, Expr, File};
 use crate::source::{Lines, Pos};
 use crate::{DEEP_STACK, DEEPEST_NESTING, parser, printer};
 
@@ -37,6 +39,7 @@ struct Parsed<'s> {
     name: &'s str,
     lines: Lines,
     file: File<'s>,
+    comments: Comments<'s>,
 }
 
 impl Parsed<'_> {
@@ -58,7 +61,7 @@ struct Report<'a, 's> {
     findings: &'a mut Vec<Finding>,
 }
 
-impl Report<'_, '_> {
+impl<'s> Report<'_, 's> {
     fn add(&mut self, analyzer: &'static str, pos: Pos, message: impl Into<String>) {
         let position = self.source.lines.position(pos);
         self.findings.push(Finding {
@@ -70,8 +73,8 @@ impl Report<'_, '_> {
         });
     }
 
-    fn print(&self, expr: &Expr<'_>) -> String {
-        printer::print_expr(&self.source.file, &self.source.lines, expr)
+    fn print(&self, expr: &Expr<'s>) -> String {
+        printer::print_expr(&self.source.comments, &self.source.lines, expr)
     }
 }
 
@@ -106,17 +109,18 @@ fn is_one_package(files: &[Parsed<'_>]) -> bool {
         .all(|pair| pair[0].package() == pair[1].package())
 }
 
-fn parse<'s>(source: &Source<'s>) -> Option<Parsed<'s>> {
-    let lines = Lines::new(source.text);
-    let file = parser::parse_file(source.text, &lines, DEEPEST_NESTING).ok()?;
+fn parse<'s>(arena: &'s Bump, source: &Source<'s>) -> Option<Parsed<'s>> {
+    let parsed = parser::parse_file(arena, source.text, DEEPEST_NESTING).ok()?;
     Some(Parsed {
         name: source.name,
-        lines,
-        file,
+        lines: parsed.lines,
+        file: parsed.file,
+        comments: parsed.comments,
     })
 }
 
 fn check_directory(sources: &[Source<'_>], findings: &mut Vec<Finding>) {
+    let arena = Bump::new();
     let platform = Platform::host();
     let mut package = Vec::new();
     let mut external_test = Vec::new();
@@ -126,7 +130,7 @@ fn check_directory(sources: &[Source<'_>], findings: &mut Vec<Finding>) {
             continue;
         }
         let is_built = platform.builds(source);
-        let Some(parsed) = parse(source) else {
+        let Some(parsed) = parse(&arena, source) else {
             if is_built {
                 return;
             }

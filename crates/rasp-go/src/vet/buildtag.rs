@@ -185,7 +185,7 @@ fn join(left: Option<Expr>, right: Expr) -> Expr {
 }
 
 pub(super) fn check(report: &mut Report<'_, '_>) {
-    let file = &report.source.file;
+    let source = report.source;
     let mut checker = Checker {
         report,
         plus_build_ok: true,
@@ -196,18 +196,18 @@ pub(super) fn check(report: &mut Report<'_, '_>) {
         plus_build_pos: None,
         plus_build: None,
     };
-    for group in &file.comments {
-        if group.end().plus(1) >= file.package {
+    for group in &source.comments.groups {
+        if group.end().after(1) >= source.file.package {
             checker.plus_build_ok = false;
         }
-        if group.pos() >= file.package {
+        if group.pos() >= source.file.package {
             checker.go_build_ok = false;
         }
-        for comment in &group.list {
+        for comment in group.list {
             if !comment.is_line() {
                 checker.plus_build_ok = false;
             }
-            checker.comment(comment.slash, &comment.text);
+            checker.comment(comment.slash.get(), comment.text);
         }
     }
     checker.finish();

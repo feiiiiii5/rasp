@@ -63,10 +63,10 @@ impl<'a, 's> Printer<'a, 's> {
             if self.abandoned() {
                 return;
             }
-            if matches!(stmt, Stmt::Empty { .. }) {
+            if matches!(stmt, Stmt::Empty(_)) {
                 continue;
             }
-            if !self.output.is_empty() {
+            if !self.layout.is_empty() {
                 let new_section = printed == 0 || !indent || self.grew_since(slot);
                 let _ = self.linebreak(self.line_for(stmt.pos()), 1, Space::Ignore, new_section);
             }
@@ -87,7 +87,7 @@ impl<'a, 's> Printer<'a, 's> {
 
     pub(super) fn block(&mut self, block: &'a Block<'s>, indent: bool) {
         self.token_at(block.lbrace, Token::LBrace);
-        self.stmt_list(&block.list, indent, true);
+        self.stmt_list(block.list, indent, true);
         let _ = self.linebreak(self.line_for(block.rbrace), 1, Space::Ignore, true);
         self.token_at(block.rbrace, Token::RBrace);
     }
@@ -178,10 +178,10 @@ impl<'a, 's> Printer<'a, 's> {
         self.expr(&s.label);
         self.token_at(s.colon, Token::Colon);
         self.space(Space::Indent);
-        if let Stmt::Empty { semicolon, .. } = &s.stmt {
+        if let Stmt::Empty(semicolon) = &s.stmt {
             if !next_is_brace {
                 self.space(Space::Newline);
-                self.token_at(*semicolon, Token::Semicolon);
+                self.token_at(**semicolon, Token::Semicolon);
                 return;
             }
         } else {
@@ -197,13 +197,13 @@ impl<'a, 's> Printer<'a, 's> {
         }
         self.blank();
         let mut layout = ListLayout::plain(Pos::NONE, Pos::NONE, 1);
-        if self.should_indent_results(&s.results) {
+        if self.should_indent_results(s.results) {
             layout.indent = false;
             self.space(Space::Indent);
-            self.expr_list(&s.results, layout);
+            self.expr_list(s.results, layout);
             self.space(Space::Unindent);
         } else {
-            self.expr_list(&s.results, layout);
+            self.expr_list(s.results, layout);
         }
     }
 
@@ -272,7 +272,7 @@ impl<'a, 's> Printer<'a, 's> {
         self.set_pos(stmt.pos());
         match stmt {
             Stmt::Decl(s) => self.gen_decl(s),
-            Stmt::Empty { .. } => {}
+            Stmt::Empty(_) => {}
             Stmt::Labeled(s) => self.labeled(s, next_is_brace),
             Stmt::Expr(s) => self.expr0(s, 1),
             Stmt::Send(s) => {
@@ -292,11 +292,11 @@ impl<'a, 's> Printer<'a, 's> {
                 } else {
                     1
                 };
-                self.expr_list(&s.lhs, ListLayout::plain(stmt.pos(), s.tok_pos, depth));
+                self.expr_list(s.lhs, ListLayout::plain(stmt.pos(), s.tok_pos, depth));
                 self.blank();
                 self.set_pos(s.tok_pos);
                 self.token_blank(s.tok);
-                self.expr_list(&s.rhs, ListLayout::plain(s.tok_pos, Pos::NONE, depth));
+                self.expr_list(s.rhs, ListLayout::plain(s.tok_pos, Pos::NONE, depth));
             }
             Stmt::Go(s) => {
                 self.token_blank(Token::Go);
@@ -321,9 +321,9 @@ impl<'a, 's> Printer<'a, 's> {
                     self.token(Token::Default);
                 } else {
                     self.token_blank(Token::Case);
-                    self.expr_list(&s.list, ListLayout::plain(s.pos, s.colon, 1));
+                    self.expr_list(s.list, ListLayout::plain(s.pos, s.colon, 1));
                 }
-                self.clause_body(s.colon, &s.body, next_is_brace);
+                self.clause_body(s.colon, s.body, next_is_brace);
             }
             Stmt::Switch(s) => {
                 self.token(Token::Switch);
@@ -339,7 +339,7 @@ impl<'a, 's> Printer<'a, 's> {
                     }
                     None => self.token(Token::Default),
                 }
-                self.clause_body(s.colon, &s.body, next_is_brace);
+                self.clause_body(s.colon, s.body, next_is_brace);
             }
             Stmt::Select(s) => self.select(&s.body),
             Stmt::For(s) => {

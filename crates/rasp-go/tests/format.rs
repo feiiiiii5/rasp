@@ -79,6 +79,16 @@ fn numbers_and_line_endings_are_normalized() {
 }
 
 #[test]
+fn a_carriage_return_in_a_quoted_string_is_kept() {
+    for source in [
+        "package p\n\nvar x = \"a\rb\"\n",
+        "package p\n\nimport (\n\t\"a\rc\"\n\t\"ab\"\n)\n",
+    ] {
+        assert_eq!(gofmt(source), source);
+    }
+}
+
+#[test]
 fn simplify_shortens_code() {
     assert_eq!(
         simplify(
@@ -132,8 +142,11 @@ fn deep_nesting_is_formatted_or_refused() {
 
 #[test]
 fn comments_that_gofmt_moves_into_code_are_refused() {
-    assert_eq!(
-        rejection("package p\n\nvar x = [\n/* c */]T{}\n"),
-        FormatError::Unsafe
-    );
+    for source in [
+        "package p\n\nvar x = [\n/* c */]T{}\n",
+        "package p\n\ntype I interface {\n\tm() //go:build x\n\terror\n}\n",
+        "package p\n\ntype T struct {\n\tA func() /* \u{c} */\n\terror\n}\n",
+    ] {
+        assert_eq!(rejection(source), FormatError::Unsafe, "{source:?}");
+    }
 }
