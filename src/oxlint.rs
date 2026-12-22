@@ -64,6 +64,22 @@ impl Invocation {
             || command.basic_options.init
     }
 
+    pub(crate) fn ignore_dirs(&mut self, targets: &[PathBuf], names: &[&str]) {
+        let targeted = |dir: &&str| {
+            targets.iter().any(|target| {
+                target
+                    .components()
+                    .any(|part| part.as_os_str() == std::ffi::OsStr::new(*dir))
+            })
+        };
+        self.command.ignore_options.ignore_pattern.extend(
+            names
+                .iter()
+                .filter(|dir| !targeted(dir))
+                .map(|dir| format!("{dir}/")),
+        );
+    }
+
     pub(crate) fn replace_paths(&mut self, paths: Vec<PathBuf>) {
         self.command.paths = paths;
     }
@@ -73,6 +89,10 @@ impl Invocation {
             anyhow::anyhow!("oxlint rejected its arguments: {:?}", rejected.0)
         })?;
         json.command.paths.clone_from(&self.command.paths);
+        json.command
+            .ignore_options
+            .ignore_pattern
+            .clone_from(&self.command.ignore_options.ignore_pattern);
         Ok(json)
     }
 

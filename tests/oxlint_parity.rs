@@ -234,6 +234,7 @@ fn project() -> tempfile::TempDir {
     write(root, "nested/.oxlintrc.json", NESTED);
     write(root, "nested/inner.js", PLAIN);
     write(root, "vendor/lib.js", PLAIN);
+    write(root, "rasp.toml", "[files]\nvendored = true\n");
     write(root, "ignored/skip.js", PLAIN);
     write(root, "dist/app.min.js", PLAIN);
     dir

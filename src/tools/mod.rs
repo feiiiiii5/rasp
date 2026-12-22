@@ -769,6 +769,18 @@ pub(crate) fn walk(roots: &[PathBuf]) -> impl Iterator<Item = PathBuf> {
     })
 }
 
+pub(crate) fn walk_lintable(roots: &[PathBuf], vendored: bool) -> impl Iterator<Item = PathBuf> {
+    paths(roots, move |builder| {
+        _ = builder.hidden(false).filter_entry(move |entry| {
+            entry.file_name() != ".git"
+                && (vendored
+                    || entry.depth() == 0
+                    || !entry.file_type().is_some_and(|kind| kind.is_dir())
+                    || !engine::VENDORED.contains(&entry.file_name().to_string_lossy().as_ref()))
+        });
+    })
+}
+
 pub(crate) fn paths(
     roots: &[PathBuf],
     configure: impl FnOnce(&mut ignore::WalkBuilder),
