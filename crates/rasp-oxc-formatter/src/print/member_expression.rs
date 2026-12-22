@@ -154,12 +154,14 @@ fn layout<'a>(
         return StaticMemberLayout::NoBreak;
     }
 
-    let mut first_non_static_member_ancestor = parent;
+    let chain_is_a_node = f.context().source_type().is_typescript();
+    let mut first_non_static_member_ancestor = member.parent();
     while first_non_static_member_ancestor.is_member_expression()
-        || matches!(
-            first_non_static_member_ancestor,
-            AstNodes::ChainExpression(_) | AstNodes::TSNonNullExpression(_)
-        )
+        || match first_non_static_member_ancestor {
+            AstNodes::ChainExpression(_) => !chain_is_a_node,
+            AstNodes::TSNonNullExpression(_) => true,
+            _ => false,
+        }
     {
         first_non_static_member_ancestor = first_non_static_member_ancestor.parent();
     }
