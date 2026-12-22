@@ -23,7 +23,7 @@ memchr = { version = "2.8.2" }
 oxc-htmlish-parser = { version = "0.0.19" }
 oxc_allocator = { version = "=0.163.0" }
 oxc_diagnostics = { version = "=0.163.0" }
-oxc_formatter_core = { package = "rasp-oxc-formatter-core", version = "=0.1.4", path = "../rasp-oxc-formatter-core" }
+oxc_formatter_core = { package = "rasp-oxc-formatter-core", version = "=0.1.5", path = "../rasp-oxc-formatter-core" }
 oxc_span = { version = "=0.163.0" }
 
 [lints.rust]

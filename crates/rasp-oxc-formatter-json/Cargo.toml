@@ -20,7 +20,7 @@ doctest = false
 oxc_allocator = { version = "=0.163.0" }
 oxc_ast = { version = "=0.163.0" }
 oxc_diagnostics = { version = "=0.163.0" }
-oxc_formatter_core = { package = "rasp-oxc-formatter-core", version = "=0.1.4", path = "../rasp-oxc-formatter-core" }
+oxc_formatter_core = { package = "rasp-oxc-formatter-core", version = "=0.1.5", path = "../rasp-oxc-formatter-core" }
 oxc_parser = { version = "=0.163.0", features = ["regular_expression"] }
 oxc_span = { version = "=0.163.0" }
 oxc_str = { version = "=0.163.0" }

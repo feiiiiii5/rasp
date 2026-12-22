@@ -20,7 +20,7 @@ doctest = false
 cow-utils = { version = "0.1.3" }
 oxc_allocator = { version = "=0.163.0" }
 oxc_diagnostics = { version = "=0.163.0" }
-oxc_formatter_core = { package = "rasp-oxc-formatter-core", version = "=0.1.4", path = "../rasp-oxc-formatter-core" }
+oxc_formatter_core = { package = "rasp-oxc-formatter-core", version = "=0.1.5", path = "../rasp-oxc-formatter-core" }
 oxc_span = { version = "=0.163.0" }
 phf = { version = "0.14.0", features = ["macros"] }
 smallvec = { version = "1.15.2", features = ["serde", "union"] }
