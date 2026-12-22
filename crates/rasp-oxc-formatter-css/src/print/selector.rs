@@ -701,16 +701,14 @@ pub(super) fn write_keyframe_selector<'a>(
             }
         },
         KeyframeSelector::Percentage(percentage) => {
-            value::write_number(&percentage.value, f);
-            write!(f, "%");
+            write!(f, text(source.text_for(&to_span(percentage.span))));
         }
         // Scroll-driven animations: `entry 0%` etc.
         // The range name keeps its case: from/to lowercasing applies only to the bare-`Ident` arm above.
         KeyframeSelector::TimelineRange(range) => {
             write_interpolable_ident(&range.name, f);
             write!(f, " ");
-            value::write_number(&range.percentage.value, f);
-            write!(f, "%");
+            write!(f, text(source.text_for(&to_span(range.percentage.span))));
         }
     }
 }
