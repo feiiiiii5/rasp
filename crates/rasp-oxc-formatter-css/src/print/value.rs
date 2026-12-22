@@ -1962,6 +1962,10 @@ pub(super) fn write_component_value<'a>(
                 write!(f, ["(", indent(&body), hard_line_break(), ")"]);
                 return;
             }
+            if ctx.no_break && comma_list.is_none() {
+                write_parenthesized(&paren.expr, r_paren, inner_ctx, f);
+                return;
+            }
             let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
                 write!(f, soft_line_break());
                 // A comma list directly inside parens shares the paren's
