@@ -407,9 +407,13 @@ fn write_attribute_selector<'a>(attribute: &AttributeSelector<'a>, f: &mut CssFo
         match value {
             // Unquoted values get quoted (Prettier's `quoteAttributeValue`).
             AttributeSelectorValue::Ident(ident) => {
-                let quote = f.options().quote_style.as_str();
-                let span = to_span(ident.span());
-                write!(f, [text(quote), text(source.text_for(&span)), text(quote)]);
+                let raw = source.text_for(&to_span(ident.span()));
+                if raw.contains(['"', '\'']) {
+                    write!(f, text(raw));
+                } else {
+                    let quote = f.options().quote_style.as_str();
+                    write!(f, [text(quote), text(raw), text(quote)]);
+                }
             }
             AttributeSelectorValue::Str(InterpolableStr::Literal(str)) => {
                 value::write_attribute_str(str, f);

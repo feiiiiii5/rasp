@@ -1,6 +1,12 @@
 {
   "fixes": [
     {
+      "prs": [335],
+      "open": true,
+      "before": "an unquoted attribute selector value holding an escaped quote, such as gatsby's input[type=\\\"submit\\\"], was wrapped in quotes, and a second rasp fmt re-quoted it again",
+      "after": "the value stays as written, as Prettier's quoteAttributeValue leaves it, and the file is stable on the first pass"
+    },
+    {
       "prs": [295],
       "before": "rasp lint ran actionlint once over all workflows, and actionlint reports a broken local action at only one of the workflows that use it, a different one from run to run",
       "after": "each workflow is linted on its own, so the report names every workflow that uses the action and is the same on every run"
