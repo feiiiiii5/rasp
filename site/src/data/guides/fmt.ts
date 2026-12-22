@@ -97,7 +97,7 @@ const guide: CommandGuide = {
               ["Dart", "`.dart`", "dart format", "toolchain"],
               [
                 "Ruby",
-                "`.rb`, `.rake`, `.gemspec`, `.ru`, `Gemfile`, `Rakefile`",
+                "`.rb`, `.rake`, `.gemspec`, `.jbuilder`, `Gemfile`, `Rakefile`, `Podfile` and the other names RuboCop reads, except `.spec`, `.schema` and `.arb`",
                 "RuboCop, layout cops only",
                 "toolchain",
               ],

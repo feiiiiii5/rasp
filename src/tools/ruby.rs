@@ -11,10 +11,58 @@ use super::Found;
 use super::tool_key::Key;
 use crate::diagnostic::Severity;
 
+const EXTENSIONS: &[&str] = &[
+    "axlsx",
+    "builder",
+    "gemfile",
+    "gemspec",
+    "jb",
+    "jbuilder",
+    "mspec",
+    "opal",
+    "pluginspec",
+    "podspec",
+    "rabl",
+    "rake",
+    "rb",
+    "rbw",
+    "ru",
+    "ruby",
+    "thor",
+];
+
+const NAMES: &[&str] = &[
+    ".irbrc",
+    ".pryrc",
+    ".simplecov",
+    "Appraisals",
+    "Berksfile",
+    "Brewfile",
+    "Buildfile",
+    "Capfile",
+    "Dangerfile",
+    "Deliverfile",
+    "Gemfile",
+    "Guardfile",
+    "Jarfile",
+    "Mavenfile",
+    "Podfile",
+    "Puppetfile",
+    "Rakefile",
+    "Schemafile",
+    "Snapfile",
+    "Steepfile",
+    "Thorfile",
+    "Vagrantfile",
+    "buildfile",
+    "rakefile",
+];
+
 pub(crate) fn is_ruby(name: &str) -> bool {
     name.rsplit_once('.')
-        .is_some_and(|(_, ext)| matches!(ext, "rb" | "rake" | "gemspec" | "ru"))
-        || matches!(name, "Gemfile" | "Rakefile")
+        .is_some_and(|(_, ext)| EXTENSIONS.contains(&ext))
+        || NAMES.contains(&name)
+        || name.ends_with("Fastfile")
 }
 
 fn rubocop() -> Option<&'static PathBuf> {
