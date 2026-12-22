@@ -59,6 +59,8 @@ const PRETTIER_FILES: &[&str] = &[
     ".prettierrc.toml",
 ];
 
+const MKDOCS_FILES: &[&str] = &["mkdocs.yml", "mkdocs.yaml"];
+
 const BIOME_FILES: &[&str] = &["biome.json", "biome.jsonc", ".biome.json", ".biome.jsonc"];
 
 pub(crate) fn is_formatter_config(path: &Path) -> bool {
@@ -254,6 +256,7 @@ pub(crate) struct Resolver {
     cache: Mutex<HashMap<PathBuf, Found>>,
     prettier_cache: Mutex<HashMap<PathBuf, Found>>,
     editorconfig_dirs: Mutex<HashMap<PathBuf, bool>>,
+    python_sites: Mutex<HashMap<PathBuf, Option<PathBuf>>>,
     ignores: Vec<Gitignore>,
     notes: Mutex<BTreeSet<String>>,
     external: FmtConfig,
@@ -300,6 +303,7 @@ impl Resolver {
             cache: Mutex::new(HashMap::new()),
             prettier_cache: Mutex::new(HashMap::new()),
             editorconfig_dirs: Mutex::new(HashMap::new()),
+            python_sites: Mutex::new(HashMap::new()),
             ignores,
             notes: Mutex::new(notes.into_iter().collect()),
             external: fmt.clone(),
@@ -429,6 +433,29 @@ impl Resolver {
         found
     }
 
+    fn python_site_pages(&self, dir: &Path) -> Option<PathBuf> {
+        if let Some(found) = self
+            .python_sites
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(dir)
+        {
+            return found.clone();
+        }
+        let found = MKDOCS_FILES
+            .iter()
+            .find_map(|name| std::fs::read_to_string(dir.join(name)).ok())
+            .map(|config| dir.join(docs_dir(&config)))
+            .or_else(|| self.python_site_pages(dir.parent()?));
+        drop(
+            self.python_sites
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .insert(dir.to_path_buf(), found.clone()),
+        );
+        found
+    }
+
     pub(crate) const fn external(&self) -> &FmtConfig {
         &self.external
     }
@@ -506,6 +533,10 @@ impl Resolver {
                 }
             }
         }
+        options.python_markdown = group == Group::Markdown
+            && self
+                .python_site_pages(dir)
+                .is_some_and(|pages| path.starts_with(pages));
         Ok(Resolved {
             options,
             skip,
@@ -513,6 +544,17 @@ impl Resolver {
             source,
         })
     }
+}
+
+fn docs_dir(config: &str) -> PathBuf {
+    #[derive(serde::Deserialize)]
+    struct Site {
+        docs_dir: Option<PathBuf>,
+    }
+    serde_yaml_ng::from_str::<Site>(config)
+        .ok()
+        .and_then(|site| site.docs_dir)
+        .unwrap_or_else(|| PathBuf::from("docs"))
 }
 
 const fn biome_formats(group: Group) -> bool {

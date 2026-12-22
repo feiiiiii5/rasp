@@ -160,6 +160,8 @@ pub(crate) struct Options {
     pub(crate) css_modules: Option<bool>,
     #[serde(skip)]
     pub(crate) css_tailwind: Option<bool>,
+    #[serde(skip)]
+    pub(crate) python_markdown: bool,
     pub(crate) print_width: Option<u16>,
     pub(crate) tab_width: Option<u8>,
     pub(crate) use_tabs: Option<bool>,
@@ -586,6 +588,11 @@ mod oxc_mapping {
             } else {
                 oxc_formatter_markdown::QuoteStyle::Double
             };
+            if self.python_markdown {
+                options.python_markdown = true;
+                options.indent_width =
+                    IndentWidth::try_from(self.tab_width_or(4).clamp(4, 24)).unwrap_or_default();
+            }
             options
         }
 

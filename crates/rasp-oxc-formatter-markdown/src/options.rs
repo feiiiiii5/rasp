@@ -16,6 +16,7 @@ pub struct MarkdownFormatOptions {
     pub prose_wrap: ProseWrap,
     /// Preferred quote for re-quotable titles. Mirrors Prettier's `singleQuote`.
     pub quote_style: QuoteStyle,
+    pub python_markdown: bool,
 }
 
 /// How paragraph text is re-flowed.
