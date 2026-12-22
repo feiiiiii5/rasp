@@ -338,3 +338,38 @@ fn a_complete_check_says_so_in_json() {
     assert_eq!(report["summary"]["complete"], true, "{report}");
     assert_eq!(report["failed"], serde_json::json!([]), "{report}");
 }
+
+#[cfg(unix)]
+#[test]
+fn lint_keeps_hadolint_findings_after_configured_text_output() {
+    use std::os::unix::fs::PermissionsExt as _;
+
+    let dir = project(&[
+        ("Dockerfile", "FROM debian:12\nRUN cd /tmp && echo hi\n"),
+        (".hadolint.yaml", "format: tty\n"),
+    ]);
+    let fake = dir.path().join("hadolint.sh");
+    std::fs::write(
+        &fake,
+        r#"#!/bin/sh
+printf '%s\n' 'Dockerfile:2 DL3003 warning: Use WORKDIR to switch to a directory'
+printf '%s' '[{"code":"DL3003","column":1,"file":"Dockerfile","level":"warning","line":2,"message":"Use WORKDIR to switch to a directory"}]'
+exit 1
+"#,
+    )
+    .unwrap();
+    std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let output = rasp(
+        dir.path(),
+        &["lint", "Dockerfile"],
+        &[
+            ("RASP_OFFLINE", "1"),
+            ("RASP_HADOLINT", fake.to_str().unwrap()),
+        ],
+    );
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(1), "{stdout}{stderr}");
+    assert!(stdout.contains("hadolint/DL3003"), "{stdout}");
+    assert!(stderr.is_empty(), "{stderr}");
+}

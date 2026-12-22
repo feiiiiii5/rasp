@@ -80,8 +80,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         if output.stdout.is_empty() && !output.status.success() {
             bail!("hadolint failed: {}", super::reason(&output));
         }
-        let findings: Vec<Finding> =
-            serde_json::from_slice(&output.stdout).context("hadolint printed invalid JSON")?;
+        let findings = parse_findings(&output.stdout).context("hadolint printed invalid JSON")?;
         for finding in findings {
             let severity = match finding.level.as_str() {
                 "error" | "warning" => Severity::Error,
@@ -101,4 +100,29 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         }
     }
     Ok(found)
+}
+
+fn parse_findings(stdout: &[u8]) -> serde_json::Result<Vec<Finding>> {
+    serde_json::from_slice(stdout).or_else(|err| {
+        // A configured formatter can print its report before the compact JSON
+        // requested on the command line. Only the last nonempty line is JSON.
+        let Some(last) = stdout
+            .rsplit(|&byte| byte == b'\n')
+            .find(|line| !line.iter().all(u8::is_ascii_whitespace))
+        else {
+            return Err(err);
+        };
+        serde_json::from_slice(last).or(Err(err))
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_findings;
+
+    #[test]
+    fn hadolint_still_rejects_missing_or_truncated_json() {
+        assert!(parse_findings(b"Dockerfile:2 DL3003 warning\n").is_err());
+        assert!(parse_findings(b"[]\nDockerfile:2 DL3003 warning\n[{\n").is_err());
+    }
 }
