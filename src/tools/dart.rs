@@ -123,16 +123,13 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     Ok(String::from_utf8(output.stdout)?)
 }
 
-fn packages(files: &[PathBuf]) -> BTreeSet<PathBuf> {
-    files
-        .iter()
-        .filter_map(|file| {
-            file.ancestors()
-                .skip(1)
-                .find(|dir| dir.join("pubspec.yaml").is_file())
-                .map(Path::to_path_buf)
-        })
-        .collect()
+const TARGETS_PER_RUN: usize = 128;
+
+fn package(file: &Path) -> Option<PathBuf> {
+    file.ancestors()
+        .skip(1)
+        .find(|dir| dir.join("pubspec.yaml").is_file())
+        .map(Path::to_path_buf)
 }
 
 pub(crate) fn fix(_: &Path, files: &[PathBuf]) -> Result<usize> {
@@ -140,7 +137,8 @@ pub(crate) fn fix(_: &Path, files: &[PathBuf]) -> Result<usize> {
         return Ok(0);
     }
     let before: Vec<_> = files.iter().map(|f| std::fs::read(f).ok()).collect();
-    for package in packages(files) {
+    let packages: BTreeSet<PathBuf> = files.iter().filter_map(|file| package(file)).collect();
+    for package in packages {
         let output = run(
             &["fix", "--apply"],
             None,
@@ -181,19 +179,19 @@ fn plain(path: &str) -> String {
     path.trim_start_matches(r"\\?\").to_ascii_lowercase()
 }
 
-fn locate(package: &Path, file: &str) -> PathBuf {
-    let base = plain(&package.to_string_lossy());
+fn locate(root: &Path, file: &str) -> PathBuf {
+    let base = plain(&root.to_string_lossy());
     let full = plain(file);
     full.strip_prefix(&base).map_or_else(
         || PathBuf::from(file),
         |rest| {
             let tail = file.get(file.len() - rest.len()..).unwrap_or(rest);
-            package.join(tail.trim_start_matches(['/', '\\']))
+            root.join(tail.trim_start_matches(['/', '\\']))
         },
     )
 }
 
-fn finding(root: &Path, package: &Path, line: &str) -> Option<Found> {
+fn finding(root: &Path, line: &str) -> Option<Found> {
     let [severity, _, code, file, line_no, column, _, message] = &fields(line)[..] else {
         return None;
     };
@@ -206,7 +204,7 @@ fn finding(root: &Path, package: &Path, line: &str) -> Option<Found> {
         } else {
             Severity::Error
         },
-        path: crate::engine::relative(root, &locate(package, file)),
+        path: crate::engine::relative(root, &locate(root, file)),
         line: line_no,
         column,
         end_line: line_no,
@@ -232,18 +230,28 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         .iter()
         .map(|file| crate::engine::relative(root, file))
         .collect();
+    let targets: BTreeSet<PathBuf> = files
+        .iter()
+        .map(|file| package(file).unwrap_or_else(|| file.clone()))
+        .collect();
+    let targets: Vec<PathBuf> = targets.into_iter().collect();
     let mut found = Vec::new();
-    for package in packages(files) {
+    let mut seen = BTreeSet::new();
+    for chunk in targets.chunks(TARGETS_PER_RUN) {
+        let mut args = vec!["analyze".to_owned(), "--format=machine".to_owned()];
+        args.extend(chunk.iter().map(|target| target.display().to_string()));
+        let args: Vec<&str> = args.iter().map(String::as_str).collect();
         let output = run(
-            &["analyze", "--format=machine"],
+            &args,
             None,
-            &package,
+            root,
             crate::child::Limits::per_file(files.len()),
         )?;
         let text = analyzed(&output)?;
         found.extend(
             text.lines()
-                .filter_map(|line| finding(root, &package, line))
+                .filter(|line| seen.insert((*line).to_owned()))
+                .filter_map(|line| finding(root, line))
                 .filter(|item| wanted.contains(&item.path)),
         );
     }

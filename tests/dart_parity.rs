@@ -291,3 +291,86 @@ fn lint_fix_matches_dart_fix() {
     }
     assert!(changed > 0, "dart fix changed something");
 }
+
+const NESTED: &[(&str, &str)] = &[
+    ("pubspec.yaml", "name: demo\nenvironment:\n  sdk: ^3.10.0\n"),
+    (
+        "analysis_options.yaml",
+        "analyzer:\n  exclude:\n    - plugins/**\n",
+    ),
+    ("lib/main.dart", "void main() {\n  int count = 1;\n}\n"),
+    (
+        "example/pubspec.yaml",
+        "name: example\nenvironment:\n  sdk: ^3.10.0\n",
+    ),
+    (
+        "example/lib/main.dart",
+        "void main() {\n  int count = 1;\n}\n",
+    ),
+    (
+        "plugins/camera/pubspec.yaml",
+        "name: camera\nenvironment:\n  sdk: ^3.10.0\n",
+    ),
+    (
+        "plugins/camera/lib/main.dart",
+        "void main() {\n  int count = 1;\n}\n",
+    ),
+];
+
+fn unused_variables(dart: &Path, files: &[(&str, &str)]) -> Vec<String> {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    for (rel, text) in files {
+        let path = root.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    let output = rasp(&root, dart, &["lint", "--output-format", "json", "."]);
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    value["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| {
+            assert_eq!(d["rule"], "dart/unused_local_variable");
+            d["path"].as_str().unwrap().to_owned()
+        })
+        .collect()
+}
+
+#[test]
+fn lint_reports_a_nested_package_once() {
+    let Some(dart) = official() else {
+        return;
+    };
+    assert_eq!(
+        unused_variables(&dart, NESTED),
+        [
+            "example/lib/main.dart",
+            "lib/main.dart",
+            "plugins/camera/lib/main.dart",
+        ]
+    );
+}
+
+#[test]
+fn lint_checks_files_outside_a_package() {
+    let Some(dart) = official() else {
+        return;
+    };
+    let unused = "void main() {\n  int count = 1;\n}\n";
+    assert_eq!(
+        unused_variables(
+            &dart,
+            &[
+                ("tips/map + set/main.dart", unused),
+                (
+                    "app/pubspec.yaml",
+                    "name: app\nenvironment:\n  sdk: ^3.10.0\n"
+                ),
+                ("app/lib/main.dart", unused),
+            ],
+        ),
+        ["app/lib/main.dart", "tips/map + set/main.dart"]
+    );
+}
