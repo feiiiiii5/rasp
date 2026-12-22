@@ -91,6 +91,19 @@ fn pages_of_a_mkdocs_site_nest_lists_by_four_spaces() {
             "docs_dir: ./pages\nmarkdown_extensions:\n  - pymdownx.emoji:\n      emoji_index: !!python/name:material.extensions.emoji.twemoji\n",
             "site/pages/page.md",
         ),
+        (
+            "zensical.toml",
+            "[project]\nsite_name = \"Demo\"\n",
+            "docs/page.md",
+        ),
+        (
+            "zensical.toml",
+            "[project]\ndocs_dir = \"pages\"\n",
+            "pages/guide/page.md",
+        ),
+        ("zensical.toml", "docs_dir = \"text\"\n", "text/page.md"),
+        ("mkdocs.de.yml", "docs_dir: docs/de\n", "docs/de/page.md"),
+        ("zensical-fr.yaml", "docs_dir: docs/fr\n", "docs/fr/page.md"),
     ] {
         assert_eq!(
             format(
@@ -103,6 +116,24 @@ fn pages_of_a_mkdocs_site_nest_lists_by_four_spaces() {
             ),
             FOUR_SPACES
         );
+    }
+}
+
+#[test]
+fn every_config_of_a_site_in_several_languages_names_its_pages() {
+    let configs = [
+        ("mkdocs.de.yml", "docs_dir: pages/de\n"),
+        ("mkdocs.yml", "docs_dir: pages/en\n"),
+        ("mkdocs.json", "{\"docs_dir\": \"other\"}\n"),
+    ];
+    for (page, expected) in [
+        ("pages/de/page.md", "- one\n    - two\n"),
+        ("pages/en/page.md", "- one\n    - two\n"),
+        ("other/page.md", "- one\n  - two\n"),
+    ] {
+        let mut files = configs.to_vec();
+        files.push((page, "* one\n    * two\n"));
+        assert_eq!(format(&files, page), expected, "{page}");
     }
 }
 

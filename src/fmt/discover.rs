@@ -61,8 +61,6 @@ const PRETTIER_FILES: &[&str] = &[
     ".prettierrc.toml",
 ];
 
-const MKDOCS_FILES: &[&str] = &["mkdocs.yml", "mkdocs.yaml"];
-
 const BIOME_FILES: &[&str] = &["biome.json", "biome.jsonc", ".biome.json", ".biome.jsonc"];
 
 pub(crate) fn is_formatter_config(path: &Path) -> bool {
@@ -331,7 +329,7 @@ pub(crate) struct Resolver {
     rasp: Option<RaspLayers>,
     cache: Mutex<HashMap<PathBuf, Found>>,
     prettier_cache: Mutex<HashMap<PathBuf, Found>>,
-    python_sites: Mutex<HashMap<PathBuf, Option<PathBuf>>>,
+    python_sites: Mutex<HashMap<PathBuf, Arc<[PathBuf]>>>,
     editorconfigs: Mutex<HashMap<PathBuf, Arc<[Arc<EditorConfig>]>>>,
     ignores: Vec<Gitignore>,
     notes: Mutex<BTreeSet<String>>,
@@ -533,25 +531,25 @@ impl Resolver {
         found
     }
 
-    fn python_site_pages(&self, dir: &Path) -> Option<PathBuf> {
+    fn python_site_pages(&self, dir: &Path) -> Arc<[PathBuf]> {
         if let Some(found) = self
             .python_sites
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .get(dir)
         {
-            return found.clone();
+            return Arc::clone(found);
         }
-        let found = MKDOCS_FILES
-            .iter()
-            .find_map(|name| std::fs::read_to_string(dir.join(name)).ok())
-            .map(|config| dir.join(docs_dir(&config)))
-            .or_else(|| self.python_site_pages(dir.parent()?));
+        let pages = site_pages(dir);
+        let found = match dir.parent() {
+            Some(parent) if pages.is_empty() => self.python_site_pages(parent),
+            _ => pages.into(),
+        };
         drop(
             self.python_sites
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner)
-                .insert(dir.to_path_buf(), found.clone()),
+                .insert(dir.to_path_buf(), Arc::clone(&found)),
         );
         found
     }
@@ -635,7 +633,8 @@ impl Resolver {
         options.python_markdown = group == Group::Markdown
             && self
                 .python_site_pages(dir)
-                .is_some_and(|pages| path.starts_with(pages));
+                .iter()
+                .any(|pages| path.starts_with(pages));
         Ok(Resolved {
             options,
             skip,
@@ -645,15 +644,46 @@ impl Resolver {
     }
 }
 
-fn docs_dir(config: &str) -> PathBuf {
+fn site_pages(dir: &Path) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    entries
+        .filter_map(|entry| {
+            let name = entry.ok()?.file_name();
+            let name = name.to_str()?;
+            if !name.starts_with("mkdocs") && !name.starts_with("zensical") {
+                return None;
+            }
+            let docs_dir = match super::extension(name).as_str() {
+                "yml" | "yaml" => yaml_docs_dir,
+                "toml" => toml_docs_dir,
+                _ => return None,
+            };
+            let config = std::fs::read_to_string(dir.join(name)).ok()?;
+            Some(dir.join(docs_dir(&config).unwrap_or_else(|| PathBuf::from("docs"))))
+        })
+        .collect()
+}
+
+#[derive(serde::Deserialize)]
+struct Site {
+    docs_dir: Option<PathBuf>,
+}
+
+fn yaml_docs_dir(config: &str) -> Option<PathBuf> {
+    serde_yaml_ng::from_str::<Site>(config).ok()?.docs_dir
+}
+
+fn toml_docs_dir(config: &str) -> Option<PathBuf> {
     #[derive(serde::Deserialize)]
-    struct Site {
-        docs_dir: Option<PathBuf>,
+    struct Zensical {
+        project: Option<Site>,
+        #[serde(flatten)]
+        site: Site,
     }
-    serde_yaml_ng::from_str::<Site>(config)
-        .ok()
-        .and_then(|site| site.docs_dir)
-        .unwrap_or_else(|| PathBuf::from("docs"))
+    let config = toml::from_str::<Zensical>(config).ok()?;
+    config.project.unwrap_or(config.site).docs_dir
 }
 
 const fn biome_formats(group: Group) -> bool {
