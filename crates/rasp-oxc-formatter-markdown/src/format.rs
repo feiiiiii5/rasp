@@ -168,7 +168,7 @@ fn parse_root<'a>(
     // and because every span, `blanks` and `fm.raw` then share one offset space.
     // The printer slices the blanked copy too, so that such a body line prints as the parser read it (`   <div>`),
     // not as the delimiter again.
-    let front_matter = parse_front_matter(unblanked);
+    let front_matter = parse_front_matter(unblanked).or_else(|| open_front_matter(unblanked));
     let mut source: &'a str = match &front_matter {
         Some(fm) => allocator.alloc_str(&blank_front_matter(unblanked, fm.raw.len())),
         None => unblanked,
@@ -231,10 +231,45 @@ impl<'a> Format<'a, MarkdownFormatContext<'a>> for FormatMarkdownEmbedded<'_, 'a
 /// The front matter (a blank line after it when a body follows) and the blocks.
 fn write_document<'a>(parsed: &ParsedMarkdown<'a>, f: &mut MarkdownFormatter<'_, 'a>) {
     if let Some(fm) = &parsed.front_matter {
-        write_front_matter(fm, &["yaml", "toml"], f);
+        if fm.end_delimiter.is_empty() {
+            write!(f, text(fm.raw));
+        } else {
+            write_front_matter(fm, &["yaml", "toml"], f);
+        }
         if !parsed.root.children.is_empty() {
             write!(f, empty_line());
         }
     }
     print::write_root(parsed.root, f);
+}
+
+fn open_front_matter(source: &str) -> Option<FrontMatter<'_>> {
+    let value = source.strip_prefix("---\n")?.trim_end();
+    if !value.lines().next().is_some_and(starts_with_key) || !value.lines().all(is_data_line) {
+        return None;
+    }
+    Some(FrontMatter {
+        raw: source.strip_suffix('\n').unwrap_or(source),
+        value,
+        start_delimiter: "---",
+        end_delimiter: "",
+        explicit_language: None,
+    })
+}
+
+fn is_data_line(line: &str) -> bool {
+    line.trim().is_empty()
+        || line.starts_with([' ', '\t', '#'])
+        || line == "-"
+        || line.starts_with("- ")
+        || starts_with_key(line)
+}
+
+fn starts_with_key(line: &str) -> bool {
+    let name = |c: char| c.is_alphanumeric() || matches!(c, '_' | '-' | '.');
+    line.split_once(':').is_some_and(|(key, value)| {
+        !key.is_empty()
+            && key.chars().all(name)
+            && (value.is_empty() || value.starts_with([' ', '\t']))
+    })
 }
