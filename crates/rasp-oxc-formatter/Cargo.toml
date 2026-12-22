@@ -37,7 +37,6 @@ itoa = { version = "1.0.18" }
 phf = { version = "0.14.0", features = ["macros"] }
 rustc-hash = { version = "2" }
 smallvec = { version = "1.15.2", features = ["serde", "union"] }
-unicode-width = { version = "0.2" }
 
 [features]
 detect_code_removal = ["dep:oxc_semantic"]

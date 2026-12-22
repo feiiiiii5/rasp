@@ -1,6 +1,6 @@
 use std::{borrow::Cow, ops::Deref};
 
-use unicode_width::UnicodeWidthStr;
+use oxc_formatter_core::string_width;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::StringLiteral;
@@ -116,7 +116,7 @@ impl Deref for CleanedStringLiteralText<'_> {
 
 impl CleanedStringLiteralText<'_> {
     pub fn width(&self) -> usize {
-        self.text.width()
+        string_width(&self.text)
     }
 }
 

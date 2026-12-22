@@ -9,7 +9,6 @@ use std::num::NonZeroU8;
 
 pub use options::*;
 use oxc_data_structures::code_buffer::{self, CodeBuffer};
-use unicode_width::UnicodeWidthChar;
 
 use crate::{
     ActualStart, BestFittingElement, Condition, DedentMode, FormatElement, GroupId, IndentStyle,
@@ -824,7 +823,7 @@ impl<'a> Printer<'a> {
         if self.state.line_width == 0 && self.state.pending_indent.prefix.is_some() {
             self.emit_prefix_chain(self.state.pending_indent, true);
         }
-        self.print_char('\n');
+        self.print_line_ending();
         self.state.pending_indent = next;
     }
 
@@ -930,14 +929,13 @@ impl<'a> Printer<'a> {
                             self.print_literal_line(root);
                             if !line.is_empty() {
                                 self.flush_pending_indention_and_space();
-                                for char in line.chars() {
-                                    self.print_char(char);
-                                }
+                                self.print_line_of_text(line);
                             }
                         }
                     } else {
-                        for char in remaining.chars() {
-                            self.print_char(char);
+                        for line in remaining.split('\n').skip(1) {
+                            self.print_line_ending();
+                            self.print_line_of_text(line);
                         }
                     }
                 } else {
@@ -950,28 +948,18 @@ impl<'a> Printer<'a> {
         self.state.has_empty_line = false;
     }
 
-    fn print_char(&mut self, char: char) {
-        if char == '\n' {
-            // SAFETY: `line_ending` is one of `\n`, `\r\n` or `\r`, all valid ASCII sequences
-            unsafe {
-                self.state.buffer.print_bytes_unchecked(self.options.line_ending.as_bytes());
-            }
+    fn print_line_of_text(&mut self, line: &str) {
+        self.state.buffer.print_str(line);
+        self.state.line_width +=
+            TextWidth::from_text(line, self.options.indent_width()).value() as usize;
+    }
 
-            self.state.line_width = 0;
-        } else {
-            let char_width = if char == '\t' {
-                // SAFETY: `'\t'` is an valid ASCII character
-                unsafe {
-                    self.state.buffer.print_byte_unchecked(b'\t');
-                }
-                self.options.indent_width().value() as usize
-            } else {
-                self.state.buffer.print_char(char);
-                char.width().unwrap_or(0)
-            };
-
-            self.state.line_width += char_width;
+    fn print_line_ending(&mut self) {
+        // SAFETY: `line_ending` is one of `\n`, `\r\n` or `\r`, all valid ASCII sequences
+        unsafe {
+            self.state.buffer.print_bytes_unchecked(self.options.line_ending.as_bytes());
         }
+        self.state.line_width = 0;
     }
 }
 

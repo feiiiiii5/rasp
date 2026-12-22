@@ -4,7 +4,7 @@ pub mod simple_argument;
 
 use std::iter;
 
-use unicode_width::UnicodeWidthStr;
+use oxc_formatter_core::string_width;
 
 use oxc_ast::ast::*;
 use oxc_formatter_core::Format;
@@ -406,7 +406,7 @@ pub fn is_member_call_chain<'a>(
 }
 
 fn has_short_name(name: &str, tab_width: u8) -> bool {
-    name.width() <= tab_width as usize
+    string_width(name) <= tab_width as usize
 }
 
 fn chain_members_iter<'a, 'b>(

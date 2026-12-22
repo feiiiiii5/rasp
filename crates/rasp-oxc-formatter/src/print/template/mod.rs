@@ -2,7 +2,7 @@ mod embed;
 
 pub use embed::embed_hug;
 
-use unicode_width::UnicodeWidthStr;
+use oxc_formatter_core::string_width;
 
 use std::cmp;
 
@@ -536,7 +536,7 @@ struct EachTemplateColumn<'a> {
 
 impl<'a> EachTemplateColumn<'a> {
     fn new(text: &'a str, will_break: bool) -> Self {
-        let width = text.width();
+        let width = string_width(text);
 
         Self { text, width, will_break }
     }

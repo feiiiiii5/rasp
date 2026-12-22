@@ -1,4 +1,4 @@
-use unicode_width::UnicodeWidthStr;
+use oxc_formatter_core::string_width;
 
 use oxc_ast::ast::*;
 use oxc_syntax::identifier::is_identifier_name_patched;
@@ -75,7 +75,7 @@ pub fn write_member_name<'a>(
     } else {
         write!(f, key);
 
-        f.source_text().text_for(key).width()
+        string_width(f.source_text().text_for(key))
     }
 }
 

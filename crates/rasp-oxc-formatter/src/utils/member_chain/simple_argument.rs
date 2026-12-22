@@ -1,4 +1,4 @@
-use unicode_width::UnicodeWidthStr;
+use oxc_formatter_core::string_width;
 
 use oxc_ast::{ast::*, match_expression};
 
@@ -70,7 +70,7 @@ impl<'a, 'b> SimpleArgument<'a, 'b> {
                 | Expression::ThisExpression(_)
                 | Expression::Identifier(_)
                 | Expression::Super(_) => true,
-                Expression::RegExpLiteral(regex) => regex.regex.pattern.text.width() <= 5,
+                Expression::RegExpLiteral(regex) => string_width(&regex.regex.pattern.text) <= 5,
                 Expression::TemplateLiteral(template) => {
                     is_simple_template_literal(template, depth + 1)
                 }
