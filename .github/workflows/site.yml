@@ -339,11 +339,15 @@ jobs:
           if-no-files-found: ignore
 
   lighthouse:
-    name: Lighthouse
+    name: Lighthouse (${{ matrix.shard }}/4)
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -362,13 +366,13 @@ jobs:
         with:
           name: site
           path: site/dist
-      - name: Audit each page template with Lighthouse on mobile and desktop
+      - name: Audit a quarter of the pages with Lighthouse on mobile and desktop
         working-directory: site
-        run: npm run lighthouse -- --min-score 100 --min-performance 99
+        run: npm run lighthouse -- --shard ${{ matrix.shard }}/4 --min-score 100 --min-performance 99 --max-lcp 1500 --max-tbt 50 --max-cls 0.01
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: lighthouse
+          name: lighthouse-${{ matrix.shard }}
           path: site/reports/lighthouse
           if-no-files-found: ignore
 

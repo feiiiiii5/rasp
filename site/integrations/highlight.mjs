@@ -65,36 +65,6 @@ const grammars = [
   "make",
 ];
 
-const labels = {
-  bash: "Shell",
-  console: "Terminal",
-  output: "Output",
-  toml: "TOML",
-  json: "JSON",
-  jsonc: "JSON",
-  yaml: "YAML",
-  typescript: "TypeScript",
-  tsx: "TSX",
-  javascript: "JavaScript",
-  python: "Python",
-  rust: "Rust",
-  go: "Go",
-  diff: "Diff",
-  dotenv: ".env",
-  html: "HTML",
-  css: "CSS",
-  markdown: "Markdown",
-  ini: "INI",
-  xml: "XML",
-  ruby: "Ruby",
-  sql: "SQL",
-  dockerfile: "Dockerfile",
-  make: "Makefile",
-  ignore: "Ignore file",
-  script: "Shell script",
-  text: "Text",
-};
-
 const byName = {
   Dockerfile: "dockerfile",
   Makefile: "make",
@@ -244,13 +214,31 @@ export function detect(text) {
   return "output";
 }
 
+const plain = new Set(["#1f2328 #e6edf3"]);
+const colorClasses = new Map();
+
+function colorClass(style = {}) {
+  const light = style["--shiki-light"]?.toLowerCase();
+  const dark = style["--shiki-dark"]?.toLowerCase();
+  const pair = `${light} ${dark}`;
+  if (!light || plain.has(pair)) return undefined;
+  if (!colorClasses.has(pair)) colorClasses.set(pair, `t${colorClasses.size}`);
+  return colorClasses.get(pair);
+}
+
+export function colorRules(html) {
+  return [...colorClasses]
+    .filter(([, name]) => html.includes(`class="${name}"`))
+    .map(
+      ([pair, name]) => `.${name}{color:light-dark(${pair.replace(" ", ",")})}`,
+    )
+    .join("");
+}
+
 function span(content, style) {
-  if (!content) return "";
-  const vars = Object.entries(style ?? {})
-    .map(([key, value]) => `${key}:${value}`)
-    .join(";");
-  return vars
-    ? `<span style="${vars}">${escape(content)}</span>`
+  const name = content.trim() && colorClass(style);
+  return name
+    ? `<span class="${name}">${escape(content)}</span>`
     : escape(content);
 }
 
@@ -483,7 +471,6 @@ export function render(code, requested, title) {
   } else {
     lines = outputLines(text).map((html) => wrapLine(html));
   }
-  const label = labels[lang] ?? lang;
   const kind =
     lang === "console" || lang === "bash"
       ? "term"
@@ -491,30 +478,11 @@ export function render(code, requested, title) {
         ? "plain"
         : "source";
   const head = title
-    ? `<div class="code-head"><span class="code-title">${escape(title)}</span><span class="code-lang" data-pagefind-ignore>${escape(label)}</span></div>`
+    ? `<figcaption class="code-head"><span class="code-title">${escape(title)}</span></figcaption>`
     : "";
   const source =
     kind === "term" ? `data-copy="${escape(copy)}"` : "data-copy-pre";
-  const button = `<button type="button" class="copy" data-pagefind-ignore ${source} aria-label="Copy ${title ? escape(title) : "code"} to clipboard">Copy</button>`;
+  const button = `<button type="button" class="copy" ${source} aria-label="Copy ${title ? escape(title) : "code"} to clipboard"></button>`;
   const pre = `<pre tabindex="0" class="${kind}"><code>${lines.join("")}</code></pre>`;
-  const corner = title
-    ? ""
-    : `<span class="code-label" aria-hidden="true" data-pagefind-ignore>${escape(label)}</span>`;
-  const firstLine = text.split("\n")[0].length + (lang === "bash" ? 2 : 0);
-  const classes = ["code-block"];
-  if (title) classes.push("titled");
-  else if (reachesCorner(firstLine)) classes.push("reach");
-  return `<figure class="${classes.join(" ")}" data-kind="${kind}">${head}${pre}${corner}${button}</figure>`;
-}
-
-const narrowestDesktopBlock = 608;
-const blockPadding = 18;
-const monoAdvance = 7.85;
-const cornerWidth = 64;
-
-function reachesCorner(characters) {
-  return (
-    blockPadding + characters * monoAdvance >
-    narrowestDesktopBlock - cornerWidth
-  );
+  return `<figure class="code-block${title ? " titled" : ""}" data-kind="${kind}">${head}${pre}${button}</figure>`;
 }

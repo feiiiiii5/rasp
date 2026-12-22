@@ -1,4 +1,5 @@
 ---
+import Alert from "../../components/ui/Alert.astro";
 import Docs from "../../layouts/Docs.astro";
 import { version } from "../../data/site";
 
@@ -141,14 +142,14 @@ const S = {
     <code>regression.metric</code> (default <code>0.1</code>, which is 10%):
   </p>
   <pre><code>{S.regress}</code></pre>
-  <div class="callout warn">
+  <Alert warning>
     <p>
       This regression came from a single run, and the TBT jump was noise. Lab
       numbers vary, which is why rasp keeps the median of several runs. Keep{" "}
       <code>runs</code> at 3 or more for a baseline you gate on. Changes under
       50 ms, 0.01 CLS or 1 KB never count as regressions.
     </p>
-  </div>
+  </Alert>
 
   <h3>6. Write reports</h3>
   <pre><code>{S.reports}</code></pre>

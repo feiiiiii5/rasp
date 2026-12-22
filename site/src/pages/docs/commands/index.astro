@@ -32,9 +32,9 @@ const ungrouped = reference.commands.filter(
       <>
         <h2>{group.title}</h2>
         <p>{group.text}</p>
-        <div class="cards">
+        <div class="items">
           {group.commands.map((command) => (
-            <a class="card" href={`/docs/commands/${command.name}/`}>
+            <a class="item" href={`/docs/commands/${command.name}/`}>
               <h3>rasp {command.name}</h3>
               <p set:html={inline(command.summary)} />
             </a>
@@ -45,9 +45,9 @@ const ungrouped = reference.commands.filter(
   {ungrouped.length > 0 && (
     <>
       <h2>Other commands</h2>
-      <div class="cards">
+      <div class="items">
         {ungrouped.map((command) => (
-          <a class="card" href={`/docs/commands/${command.name}/`}>
+          <a class="item" href={`/docs/commands/${command.name}/`}>
             <h3>rasp {command.name}</h3>
             <p>{command.summary}</p>
           </a>

@@ -1,4 +1,5 @@
 ---
+import Alert from "../../components/ui/Alert.astro";
 import Docs from "../../layouts/Docs.astro";
 
 const firstRun = `$ rasp tasks
@@ -284,7 +285,7 @@ const junit = `<?xml version="1.0" encoding="UTF-8"?>
     <a href="/docs/monorepos/">Monorepos</a> for how changed files map to
     packages.
   </p>
-  <div class="callout warn">
+  <Alert warning>
     <p>
       <code>--affected</code> needs a monorepo workspace. In a single-package
       repository the built-in steps fail with <code>no workspace found</code>.
@@ -292,7 +293,7 @@ const junit = `<?xml version="1.0" encoding="UTF-8"?>
       <code>[tasks.changed]</code> with <code>step = "check"</code> and{" "}
       <code>args = ["--changed", "origin/main"]</code>.
     </p>
-  </div>
+  </Alert>
 
   <h2 id="task-keys">Task keys</h2>
   <p>
@@ -658,13 +659,13 @@ const junit = `<?xml version="1.0" encoding="UTF-8"?>
     </a>{" "}
     deletes everything.
   </p>
-  <div class="callout">
+  <Alert>
     <p>
       The key does not cover tools outside the project, such as your Node or
       compiler version. Add the version to a <code>pass_env</code> variable, or
       run <code>rasp run --force</code> after an upgrade.
     </p>
-  </div>
+  </Alert>
 
   <h2>Parallelism and failures</h2>
   <p>

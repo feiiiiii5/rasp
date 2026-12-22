@@ -192,6 +192,8 @@ export function byId(id: string) {
   return row;
 }
 
+export const percent = (value: number) => Number(value.toFixed(2));
+
 export function times(value: number) {
   if (value >= 1) return `${value.toFixed(1)}x`;
   if (value >= 0.1) return `${value.toFixed(2)}x`;
@@ -294,7 +296,7 @@ export const scale = (() => {
     low,
     high,
     position: (value: number) =>
-      ((Math.log10(value) - low) / (high - low)) * 100,
+      percent(((Math.log10(value) - low) / (high - low)) * 100),
     ticks: Array.from(
       { length: high - low + 1 },
       (_, index) => 10 ** (low + index),

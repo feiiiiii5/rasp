@@ -62,7 +62,7 @@ export function block(value: Block): string {
   if ("code" in value)
     return `<pre${value.lang ? ` data-lang="${escape(value.lang)}"` : ""}${value.title ? ` data-title="${escape(value.title)}"` : ""}><code>${escape(value.code)}</code></pre>`;
   if ("callout" in value)
-    return `<div class="${value.warn ? "callout warn" : "callout"}"><p>${inline(value.callout)}</p></div>`;
+    return `<div class="${value.warn ? "alert warning" : "alert"}" role="note" aria-label="${value.warn ? "Warning" : "Note"}"><p>${inline(value.callout)}</p></div>`;
   if ("table" in value) {
     const head = value.table.head
       .map((cell) => `<th>${inline(cell)}</th>`)

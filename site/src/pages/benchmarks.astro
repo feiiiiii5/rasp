@@ -1,6 +1,6 @@
 ---
-import Base from "../layouts/Base.astro";
-import "../styles/report.css";
+import BarList from "../components/BarList.astro";
+import Report from "../layouts/Report.astro";
 import {
   categories,
   ciTime,
@@ -95,14 +95,12 @@ const rows = (row: Comparison) =>
 const repeatRows = Object.entries(summary.repeat)
   .map(([task, row]) => ({ task, ...row }))
   .toSorted((a, b) => b.median_ratio - a.median_ratio);
-const repeatMax = Math.max(...repeatRows.map((row) => row.median_cold_s));
 const best = repeatRows[0];
 
 const ciRows = Object.entries(summary.ci).map(([name, row]) => ({
   name,
   ...row,
 }));
-const ciMax = Math.max(...ciRows.map((row) => row.median_cold_s));
 const ci = summary.ci;
 const wholeSeconds = (value: number) => `${Math.round(value)} s`;
 const ratio = (value: number) => `${value.toFixed(2)}x`;
@@ -129,12 +127,12 @@ const sizeRows = [
     bytes: toolchain.replaced_bytes,
   },
 ];
-const sizeMax = Math.max(...sizeRows.map((row) => row.bytes));
 
-const percent = (value: number, max: number) =>
-  `${Math.max(1, (value / max) * 100).toFixed(1)}%`;
-
-const cell = (value: number | null) => (value == null ? "n/a" : times(value));
+const plain = (value: number) => times(value).replace("x", "");
+const count = (value: number) => Math.round(value).toLocaleString("en-US");
+const sortKey = (value?: number | null) =>
+  value == null ? "" : Number(value.toPrecision(6));
+const cell = (value: number | null) => (value == null ? "n/a" : plain(value));
 const dispatch = `gh repo fork pulkitxm/rasp --clone=false
 gh workflow enable bench.yml --repo YOUR_NAME/rasp
 gh workflow run bench.yml --repo YOUR_NAME/rasp -f ref=main -f repos=vercel/swr,fastapi/fastapi`;
@@ -147,600 +145,548 @@ python3 eval/run.py bench --only vercel/swr --out local/repos
 python3 eval/run.py report --results local/repos --local swr.md`;
 ---
 
-<Base
+<Report
   title="rasp benchmarks"
   description={`What rasp claims about speed and size, measured on ${summary.repo_count} public repositories on GitHub runners, and how to check it.`}
 >
-  <article class="wrap bench">
-    <h1>Benchmarks</h1>
-    <p class="sub">
-      {environment.rasp} against the tools it replaces on {summary.repo_count}{" "}
-      popular public repositories, each pinned to a commit and measured on its
-      own GitHub-hosted runner in <a href={run.url}>run {run.id}</a> on{" "}
-      {run.date}. Every number on this page comes from that run's data.{" "}
-      <a href="/research/">Research</a> puts them next to real CI jobs and the
-      fixes testing led to.
-    </p>
+  <h1>Benchmarks</h1>
+  <p class="lead">
+    {environment.rasp} against the tools it replaces on {summary.repo_count}{" "}
+    popular public repositories, each pinned to a commit and measured on its own
+    GitHub-hosted runner in <a href={run.url}>run {run.id}</a> on {run.date}.
+    Every number on this page comes from that run's data. See{" "}
+    <a href="#method">how it is measured</a>. <a href="/research/">Research</a>{" "}
+    puts them next to real CI jobs and the fixes testing led to.
+  </p>
 
-    <section aria-labelledby="claims">
-      <h2 id="claims">The claims</h2>
-      <ol class="claims">
-        {claims.map((claim) => (
-          <li id={claim.id}>
-            {claim.text} <a href={claim.evidence}>See the evidence</a>
-          </li>
-        ))}
-      </ol>
-      {versionNote?.claims && <p class="claims-note">{versionNote.claims}</p>}
-    </section>
-
-    <section aria-labelledby="method">
-      <h2 id="method">How it is measured</h2>
-      <ul class="facts">
-        <li>
-          <strong>Hardware.</strong> {environment.cpu}: {environment.cores} vCPU
-          and {environment.memory_gb} GB RAM each. One repository per runner, so
-          no benchmark shares a machine with another.
+  <section aria-labelledby="claims">
+    <h2 id="claims">The claims</h2>
+    <ol class="claims">
+      {claims.map((claim) => (
+        <li id={claim.id}>
+          {claim.text} <a href={claim.evidence}>See the evidence</a>
         </li>
-        <li>
-          <strong>Cold runs.</strong> No tool reuses a result cache: rasp runs
-          with <code>RASP_NO_CACHE=1</code>, ruff with <code>--no-cache</code>,
-          Black with an emptied cache directory, and the other tools keep none.
-          The operating system's file cache is warm for every tool alike.
-        </li>
-        <li>
-          <strong>Runs.</strong> {environment.hyperfine}: an untimed warmup,
-          then 3 to 10 timed runs; commands that take 10 s or more are timed
-          once. Each time is the median of its runs.
-        </li>
-        <li>
-          <strong>Same files.</strong> Each comparison passes rasp the files the
-          other tool works on, from that tool's own list: the files prettier
-          checks, Biome formats, ESLint or oxlint lints, and for ruff format,
-          Black, ruff check and Flake8 the <code>.py</code> and{" "}
-          <code>.pyi</code> files <code>ruff check --show-files</code> lists.
-        </li>
-        <li>
-          <strong>Median speedup.</strong> For each repository, the other tool's
-          time divided by rasp's; then the median across repositories. Above 1x
-          rasp was faster, below 1x it was slower.
-        </li>
-      </ul>
-      <div class="split">
-        <div
-          class="table data-table"
-          tabindex="0"
-          role="region"
-          aria-label="Tool versions table"
-        >
-          <table>
-            <caption>Tool versions</caption>
-            <thead>
-              <tr>
-                <th scope="col">Tool</th>
-                <th scope="col">Version</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="row-head">rasp</td>
-                <td>{environment.rasp.replace("rasp ", "")}</td>
-              </tr>
-              {versions.map((row) => (
-                <tr>
-                  <td class="row-head">{row.name}</td>
-                  <td>{row.version}</td>
-                </tr>
-              ))}
-              <tr>
-                <td class="row-head">hyperfine</td>
-                <td>{environment.hyperfine.replace("hyperfine ", "")}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div
-          class="table data-table"
-          tabindex="0"
-          role="region"
-          aria-label="Runner CPUs table"
-        >
-          <table>
-            <caption>Runner CPUs</caption>
-            <thead>
-              <tr>
-                <th scope="col">CPU</th>
-                <th scope="col">Repos</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cpuModels.map((row) => (
-                <tr>
-                  <td class="row-head">{row.model}</td>
-                  <td>{row.count}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <p class="links">
-        <a href={`${repo}/blob/main/.github/workflows/bench.yml`}>bench.yml</a>
-        <a href={`${repo}/blob/main/eval/repos.toml`}>eval/repos.toml</a>
-        <a href={`${repo}/tree/main/eval/results`}>eval/results</a>
-        <a href={run.url}>run {run.id}</a>
-        <a href={`${repo}/blob/main/site/src/data/eval.json`}>raw JSON</a>
-      </p>
-    </section>
-
-    <section aria-labelledby="results">
-      <h2 id="results">Results per comparison</h2>
-      <p class="legend">
-        Each dot is one repository, placed by speedup on a log scale. Filled
-        dots are repositories where rasp was faster, hollow dots where it was
-        slower. The solid line marks the median, the dashed line marks 1x, the
-        same speed. Hover a dot for its repository and times.
-      </p>
-      {[
-        {
-          id: "replaces",
-          title: "Where rasp replaces a slower tool",
-          intro: `rasp is at least ${replacesThreshold}x faster at the median.`,
-          group: replaces,
-        },
-        {
-          id: "even",
-          title: "Where rasp is about even or slower",
-          intro:
-            "These tools are already fast, single-purpose and written in Rust; rasp embeds several of them.",
-          group: even,
-        },
-      ].map((section) => (
-        <section aria-labelledby={section.id}>
-          <h3 id={section.id}>{section.title}</h3>
-          <p>{section.intro}</p>
-          {section.group.map((row) => (
-            <figure class="strip" id={row.id}>
-              <figcaption>
-                <h4>
-                  <span>
-                    <code>{row.command}</code> vs {row.tool}
-                  </span>
-                  <span class="median">{times(row.median)}</span>
-                </h4>
-                <p id={`${row.id}-text`}>{describe(row)}</p>
-                {reasons[row.id]?.(row) && (
-                  <p class="reason">{reasons[row.id](row)}</p>
-                )}
-              </figcaption>
-              <svg
-                class="plot"
-                role="img"
-                aria-labelledby={`${row.id}-text`}
-                height="64"
-                width="100%"
-              >
-                <line
-                  class="one"
-                  x1={`${scale.position(1)}%`}
-                  x2={`${scale.position(1)}%`}
-                  y1="0"
-                  y2="64"
-                />
-                <line
-                  class="mid"
-                  x1={`${scale.position(row.median)}%`}
-                  x2={`${scale.position(row.median)}%`}
-                  y1="0"
-                  y2="64"
-                />
-                {rows(row).map((point) => (
-                  <circle
-                    class={point.speedup >= 1 ? "faster" : "slower"}
-                    cx={`${point.x}%`}
-                    cy={point.y}
-                    r="4"
-                  >
-                    <title>
-                      {point.repo}: {times(point.speedup)} ({row.tool}{" "}
-                      {seconds(point.toolSeconds)}, rasp{" "}
-                      {seconds(point.raspSeconds)})
-                    </title>
-                  </circle>
-                ))}
-              </svg>
-              <div class="axis" aria-hidden="true">
-                {scale.ticks.map((value) => (
-                  <span
-                    class={
-                      Math.round(Math.log10(value)) % 2 ? "minor" : undefined
-                    }
-                    style={`left:${scale.position(value)}%`}
-                  >
-                    {tick(value)}
-                  </span>
-                ))}
-              </div>
-            </figure>
-          ))}
-        </section>
       ))}
-    </section>
+    </ol>
+    {versionNote?.claims && <p class="muted">{versionNote.claims}</p>}
+  </section>
 
-    <section aria-labelledby="repeat">
-      <h2 id="repeat">Repeat runs</h2>
-      <p>
-        With its result cache kept from a priming run, as in a pre-commit hook
-        or a CI run that restores the cache, <code>rasp {best.task}</code> is{" "}
-        {times(best.median_ratio)} faster at the median (
-        {seconds(best.median_cold_s)} cold, {seconds(best.median_repeat_s)}{" "}
-        repeat); the others gain less. These times never enter a speedup above.
-      </p>
-      <div
-        class="bars"
-        role="img"
-        aria-label="Median cold and repeat run times per rasp command"
-      >
-        {repeatRows.map((row) => (
-          <div class="bar-group">
-            <span class="name">
-              <code>rasp {row.task}</code>
-            </span>
-            <span class="bar-row">
-              <span class="track">
-                <span
-                  class="fill cold"
-                  style={`width:${percent(row.median_cold_s, repeatMax)}`}
-                />
-              </span>
-              <span class="value">cold {seconds(row.median_cold_s)}</span>
-            </span>
-            <span class="bar-row">
-              <span class="track">
-                <span
-                  class="fill warm"
-                  style={`width:${percent(row.median_repeat_s, repeatMax)}`}
-                />
-              </span>
-              <span class="value">repeat {seconds(row.median_repeat_s)}</span>
-            </span>
-          </div>
+  <section aria-labelledby="results">
+    <h2 id="results">Results per comparison</h2>
+    <table data-kind="data">
+      <caption>Speedup: tool time divided by rasp time</caption>
+      <thead>
+        <tr>
+          <th scope="col">Comparison</th>
+          <th scope="col">Median (x)</th>
+          <th scope="col">Lowest (x)</th>
+          <th scope="col">Highest (x)</th>
+          <th scope="col">rasp faster (repos)</th>
+          <th scope="col">rasp slower (repos)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {[...replaces, ...even].map((row) => (
+          <tr>
+            <td>
+              <a href={`#${row.id}`}>
+                {row.command} vs {row.tool}
+              </a>
+            </td>
+            <td>{plain(row.median)}</td>
+            <td>{plain(row.points[0].speedup)}</td>
+            <td>{plain(row.points.at(-1)!.speedup)}</td>
+            <td>{row.faster}</td>
+            <td>{row.slower}</td>
+          </tr>
         ))}
-      </div>
-    </section>
-
-    <section aria-labelledby="ci">
-      <h2 id="ci">CI simulation</h2>
-      <p>
-        Installing the tools and running format check, lint and spell check
-        takes a median {seconds(ci.classic.median_cold_s)} per repository with
-        the classic tools (prettier, ESLint, Black, Flake8, typos),{" "}
-        {seconds(ci.modern.median_cold_s)} with the modern ones (Biome, oxlint,
-        ruff, typos) and {seconds(ci.rasp.median_cold_s)} with rasp, cold, over
-        the {ci.rasp.repos} repositories where every setup completed.
-      </p>
-      {versionNote?.ci && <p class="claims-note">{versionNote.ci}</p>}
-      <div
-        class="bars"
-        role="img"
-        aria-label="Median CI time per setup, cold and with a warm package cache"
-      >
-        {ciRows.map((row) => (
-          <div class="bar-group">
-            <span class="name">{row.name}</span>
-            <span class="bar-row">
-              <span class="track">
-                <span
-                  class="fill cold"
-                  style={`width:${percent(row.median_cold_s, ciMax)}`}
-                />
-              </span>
-              <span class="value">cold {seconds(row.median_cold_s)}</span>
-            </span>
-            <span class="bar-row">
-              <span class="track">
-                <span
-                  class="fill warm"
-                  style={`width:${percent(row.median_cached_s, ciMax)}`}
-                />
-              </span>
-              <span class="value">cached {seconds(row.median_cached_s)}</span>
-            </span>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <section aria-labelledby="ci-time">
-      <h2 id="ci-time">CI time</h2>
-      <p>
-        The simulation above runs inside the benchmark harness. Here the usual
-        lint and format job and the rasp action each run as real GitHub Actions
-        jobs on {ciTime.repos.length} pinned public repositories, each job on a
-        fresh <code>ubuntu-latest</code> runner. Over all {ciTime.repos.length}{" "}
-        repositories the usual jobs took{" "}
-        {wholeSeconds(ciTimeTotals.baseline_first_s)} and rasp{" "}
-        {wholeSeconds(ciTimeTotals.rasp_first_s)} on a first push, and{" "}
-        {wholeSeconds(ciTimeTotals.baseline_second_s)} against{" "}
-        {wholeSeconds(ciTimeTotals.rasp_second_s)} on the next push. Per
-        repository, the usual job took a median{" "}
-        {ratio(ciTime.median_ratio.first)} as long as rasp on a first push and{" "}
-        {ratio(ciTime.median_ratio.second)} on the next.
-      </p>
-      <div
-        class="table data-table"
-        tabindex="0"
-        role="region"
-        aria-label="CI time table"
-      >
-        <table>
-          <caption>Job wall time, median of {ciTime.attempts} attempts</caption>
-          <thead>
-            <tr>
-              <th scope="col">Repository</th>
-              <th scope="col">Languages</th>
-              <th scope="col">Usual job, first push</th>
-              <th scope="col">rasp, first push</th>
-              <th scope="col">Usual job, next push</th>
-              <th scope="col">rasp, next push</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ciTime.repos.map((row) => (
-              <tr>
-                <td class="row-head">
-                  <a href={row.url}>{row.name}</a>
-                </td>
-                <td>{languageList(row.languages)}</td>
-                <td>{wholeSeconds(row.baseline_first_s)}</td>
-                <td>{wholeSeconds(row.rasp_first_s)}</td>
-                <td>{wholeSeconds(row.baseline_second_s)}</td>
-                <td>{wholeSeconds(row.rasp_second_s)}</td>
-              </tr>
-            ))}
-            <tr>
-              <td class="row-head">Total</td>
-              <td>{allLanguages}</td>
-              <td>{wholeSeconds(ciTimeTotals.baseline_first_s)}</td>
-              <td>{wholeSeconds(ciTimeTotals.rasp_first_s)}</td>
-              <td>{wholeSeconds(ciTimeTotals.baseline_second_s)}</td>
-              <td>{wholeSeconds(ciTimeTotals.rasp_second_s)}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <h3 id="ci-time-method">How it is measured</h3>
-      <ul class="facts">
-        <li>
-          The usual job sets up Node or Python, installs pinned prettier,
-          ESLint, typescript-eslint and ruff, and runs their checks. The rasp
-          job runs the rasp action on the repository's default <code>ci</code>{" "}
-          pipeline.
-        </li>
-        <li>
-          The time is the job's wall time from the GitHub API, from the moment
-          the job starts to the moment it ends, so it includes checking out the
-          repository and installing the tools: the usual tools take{" "}
-          {baselineInstall[0]} to {baselineInstall[1]} s to install, rasp{" "}
-          {raspInstall[0]} to {raspInstall[1]} s.
-        </li>
-        <li>
-          The next push restores the caches the first push saved and adds one
-          file, as a new commit to a pull request would.
-        </li>
-        <li>
-          {ciTime.jobs} jobs in <a href={ciTimeRun.url}>run {ciTimeRun.id}</a>{" "}
-          on {ciTimeRun.date}, with rasp built from commit{" "}
-          <code>{ciTimeRun.commit}</code>.
-        </li>
-      </ul>
-      <h3 id="ci-time-limits">What these numbers leave out</h3>
-      <ul class="facts">
-        <li>
-          The usual job runs ESLint with one shared config, not each
-          repository's own. A repository's real config usually loads more
-          plugins and rules and takes longer, so the usual job's times are a
-          lower bound.
-        </li>
-        <li>
-          Building rasp is not counted: the rasp jobs use a release build made
-          earlier in the run.
-        </li>
-        <li>
-          This run's action did not cache rasp's per-file results between runs,
-          so rasp gains little on the next push here. The action has saved them
-          since, and the next measurement will include that cache.
-        </li>
-      </ul>
-      <p class="links">
-        <a href={`${repo}/blob/main/.github/workflows/ci-cost.yml`}>
-          ci-cost.yml
-        </a>
-        <a href={`${repo}/blob/main/eval/ci_cost.py`}>eval/ci_cost.py</a>
-        <a href={ciTimeRun.url}>run {ciTimeRun.id}</a>
-        <a href={`${repo}/blob/main/site/src/data/ci-cost.json`}>raw JSON</a>
-      </p>
-    </section>
-
-    <section aria-labelledby="toolchain">
-      <h2 id="toolchain">Toolchain size</h2>
-      <p>
-        rasp is one {megabytes(toolchain.rasp_bytes)} binary with no
-        dependencies; the {toolchain.replaced_tools.length} tools it replaces (
-        {toolchain.replaced_tools.join(", ")}) install{" "}
-        {megabytes(toolchain.replaced_bytes)} and{" "}
-        {toolchain.replaced_dependencies} dependencies.
-      </p>
-      <div
-        class="bars"
-        role="img"
-        aria-label="Installed size of rasp and of the tools it replaces"
-      >
-        {sizeRows.map((row) => (
-          <div class="bar-group">
-            <span class="name">{row.name}</span>
-            <span class="bar-row">
-              <span class="track">
-                <span
-                  class="fill cold"
-                  style={`width:${percent(row.bytes, sizeMax)}`}
-                />
-              </span>
-              <span class="value">{megabytes(row.bytes)}</span>
-            </span>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <section aria-labelledby="repos">
-      <h2 id="repos">Per-repository results</h2>
-      <details class="repos">
-        <summary>Show all {table.length} repositories</summary>
-        <p>
-          Speedups are the other tool's time over rasp's on that repository; CI
-          is the cold classic setup against rasp. Sort by any column, or filter
-          by language.
-        </p>
-        <label class="filter">
-          Language
-          <select data-filter>
-            <option value="">All</option>
-            {categories.map((category) => (
-              <option value={category}>{category}</option>
-            ))}
-          </select>
-        </label>
-        <div
-          class="table data-table"
-          tabindex="0"
-          role="region"
-          aria-label="Per-repository results table"
-        >
-          <table data-sortable>
-            <thead>
-              <tr>
-                {[
-                  ["Repository", "text"],
-                  ["Language", "text"],
-                  ["Code lines", "number"],
-                  ["rasp check", "number"],
-                  ["vs prettier", "number"],
-                  ["vs ESLint", "number"],
-                  ["vs Black", "number"],
-                  ["vs Flake8", "number"],
-                  ["CI classic to rasp", "number"],
-                ].map(([label, kind], index) => (
-                  <th
-                    scope="col"
-                    aria-sort={index === 0 ? "ascending" : undefined}
-                  >
-                    <button type="button" data-column={index} data-kind={kind}>
-                      {label}
-                    </button>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {table.map((row) => (
-                <tr data-category={row.category}>
-                  <td class="row-head" data-value={row.name}>
-                    <a href={row.url}>{row.name}</a>
-                  </td>
-                  <td data-value={row.category}>{row.category}</td>
-                  <td data-value={row.codeLines}>
-                    {row.codeLines.toLocaleString("en-US")}
-                  </td>
-                  <td data-value={row.check ?? ""}>
-                    {row.check == null ? "n/a" : seconds(row.check)}
-                  </td>
-                  <td data-value={row.prettier ?? ""}>{cell(row.prettier)}</td>
-                  <td data-value={row.eslint ?? ""}>{cell(row.eslint)}</td>
-                  <td data-value={row.black ?? ""}>{cell(row.black)}</td>
-                  <td data-value={row.flake8 ?? ""}>{cell(row.flake8)}</td>
-                  <td data-value={row.ci ? row.ci[0] / row.ci[1] : ""}>
-                    {row.ci
-                      ? `${seconds(row.ci[0])} to ${seconds(row.ci[1])}`
-                      : "n/a"}
-                  </td>
-                </tr>
+      </tbody>
+    </table>
+    <p class="muted">
+      Each dot is one repository, placed by speedup on a log scale. Filled dots
+      are repositories where rasp was faster, hollow dots where it was slower.
+      The solid line marks the median, the dashed line marks 1x, the same speed.
+      Hover a dot for its repository and times.
+    </p>
+    {[
+      {
+        id: "replaces",
+        title: "Where rasp replaces a slower tool",
+        intro: `rasp is at least ${replacesThreshold}x faster at the median.`,
+        group: replaces,
+      },
+      {
+        id: "even",
+        title: "Where rasp is about even or slower",
+        intro:
+          "These tools are already fast, single-purpose and written in Rust; rasp embeds several of them.",
+        group: even,
+      },
+    ].map((section) => (
+      <section aria-labelledby={section.id}>
+        <h3 id={section.id}>{section.title}</h3>
+        <p>{section.intro}</p>
+        {section.group.map((row) => (
+          <figure class="strip" id={row.id}>
+            <figcaption>
+              <h4>
+                <span>
+                  <code>{row.command}</code> vs {row.tool}
+                </span>
+                <span class="median-value">{times(row.median)}</span>
+              </h4>
+              <p id={`${row.id}-text`}>{describe(row)}</p>
+              {reasons[row.id]?.(row) && (
+                <p class="muted">{reasons[row.id](row)}</p>
+              )}
+            </figcaption>
+            <svg
+              class="plot"
+              role="img"
+              aria-labelledby={`${row.id}-text`}
+              height="64"
+              width="100%"
+            >
+              <line
+                class="even"
+                x1={`${scale.position(1)}%`}
+                x2={`${scale.position(1)}%`}
+                y1="0"
+                y2="64"
+              />
+              <line
+                class="median"
+                x1={`${scale.position(row.median)}%`}
+                x2={`${scale.position(row.median)}%`}
+                y1="0"
+                y2="64"
+              />
+              {rows(row).map((point) => (
+                <circle
+                  class={point.speedup >= 1 ? "faster" : "slower"}
+                  cx={`${point.x}%`}
+                  cy={point.y}
+                  r="4"
+                >
+                  <title>{`${point.repo}: ${times(point.speedup)} (${row.tool} ${seconds(point.toolSeconds)}, rasp ${seconds(point.raspSeconds)})`}</title>
+                </circle>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-    </section>
+            </svg>
+            <div class="axis" aria-hidden="true">
+              {scale.ticks.map((value) => (
+                <span
+                  class={
+                    Math.round(Math.log10(value)) % 2 ? "minor" : undefined
+                  }
+                  style={`left:${scale.position(value)}%`}
+                >
+                  {tick(value)}
+                </span>
+              ))}
+            </div>
+          </figure>
+        ))}
+      </section>
+    ))}
+  </section>
 
-    <section aria-labelledby="reproduce">
-      <h2 id="reproduce">Reproduce it</h2>
+  <section aria-labelledby="repeat">
+    <h2 id="repeat">Repeat runs</h2>
+    <p>
+      With its result cache kept from a priming run, as in a pre-commit hook or
+      a CI run that restores the cache, <code>rasp {best.task}</code> is{" "}
+      {times(best.median_ratio)} faster at the median (
+      {seconds(best.median_cold_s)} cold, {seconds(best.median_repeat_s)}{" "}
+      repeat); the others gain less. These times never enter a speedup above.
+    </p>
+    <BarList
+      label="Median cold and repeat run times per rasp command"
+      rows={repeatRows.map((row) => ({
+        name: `rasp ${row.task}`,
+        code: true,
+        bars: [
+          {
+            note: "cold",
+            value: row.median_cold_s,
+            text: seconds(row.median_cold_s),
+          },
+          {
+            note: "repeat",
+            value: row.median_repeat_s,
+            text: seconds(row.median_repeat_s),
+          },
+        ],
+      }))}
+    />
+  </section>
+
+  <section aria-labelledby="ci">
+    <h2 id="ci">CI simulation</h2>
+    <p>
+      Installing the tools and running format check, lint and spell check takes
+      a median {seconds(ci.classic.median_cold_s)} per repository with the
+      classic tools (prettier, ESLint, Black, Flake8, typos),{" "}
+      {seconds(ci.modern.median_cold_s)} with the modern ones (Biome, oxlint,
+      ruff, typos) and {seconds(ci.rasp.median_cold_s)} with rasp, cold, over
+      the {ci.rasp.repos} repositories where every setup completed.
+    </p>
+    {versionNote?.ci && <p class="muted">{versionNote.ci}</p>}
+    <BarList
+      label="Median CI time per setup, cold and with a warm package cache"
+      rows={ciRows.map((row) => ({
+        name: row.name,
+        bars: [
+          {
+            note: "cold",
+            value: row.median_cold_s,
+            text: seconds(row.median_cold_s),
+          },
+          {
+            note: "cached",
+            value: row.median_cached_s,
+            text: seconds(row.median_cached_s),
+          },
+        ],
+      }))}
+    />
+  </section>
+
+  <section aria-labelledby="ci-time">
+    <h2 id="ci-time">CI time</h2>
+    <p>
+      The simulation above runs inside the benchmark harness. Here the usual
+      lint and format job and the rasp action each run as real GitHub Actions
+      jobs on {ciTime.repos.length} pinned public repositories, each job on a
+      fresh <code>ubuntu-latest</code> runner. Over all {ciTime.repos.length}{" "}
+      repositories the usual jobs took{" "}
+      {wholeSeconds(ciTimeTotals.baseline_first_s)} and rasp{" "}
+      {wholeSeconds(ciTimeTotals.rasp_first_s)} on a first push, and{" "}
+      {wholeSeconds(ciTimeTotals.baseline_second_s)} against{" "}
+      {wholeSeconds(ciTimeTotals.rasp_second_s)} on the next push. Per
+      repository, the usual job took a median {ratio(ciTime.median_ratio.first)}{" "}
+      as long as rasp on a first push and {ratio(ciTime.median_ratio.second)} on
+      the next.
+    </p>
+    <table data-kind="data">
+      <caption>Job wall time, median of {ciTime.attempts} attempts</caption>
+      <thead>
+        <tr>
+          <th scope="col">Repository</th>
+          <th scope="col">Languages</th>
+          <th scope="col">Usual job, first push (s)</th>
+          <th scope="col">rasp, first push (s)</th>
+          <th scope="col">Usual job, next push (s)</th>
+          <th scope="col">rasp, next push (s)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {ciTime.repos.map((row) => (
+          <tr>
+            <td>
+              <a href={row.url}>{row.name}</a>
+            </td>
+            <td>{languageList(row.languages)}</td>
+            <td>{Math.round(row.baseline_first_s)}</td>
+            <td>{Math.round(row.rasp_first_s)}</td>
+            <td>{Math.round(row.baseline_second_s)}</td>
+            <td>{Math.round(row.rasp_second_s)}</td>
+          </tr>
+        ))}
+        <tr class="total">
+          <td>Total</td>
+          <td>{allLanguages}</td>
+          <td>{Math.round(ciTimeTotals.baseline_first_s)}</td>
+          <td>{Math.round(ciTimeTotals.rasp_first_s)}</td>
+          <td>{Math.round(ciTimeTotals.baseline_second_s)}</td>
+          <td>{Math.round(ciTimeTotals.rasp_second_s)}</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3 id="ci-time-method">How it is measured</h3>
+    <ul>
+      <li>
+        The usual job sets up Node or Python, installs pinned prettier, ESLint,
+        typescript-eslint and ruff, and runs their checks. The rasp job runs the
+        rasp action on the repository's default <code>ci</code> pipeline.
+      </li>
+      <li>
+        The time is the job's wall time from the GitHub API, from the moment the
+        job starts to the moment it ends, so it includes checking out the
+        repository and installing the tools: the usual tools take{" "}
+        {baselineInstall[0]} to {baselineInstall[1]} s to install, rasp{" "}
+        {raspInstall[0]} to {raspInstall[1]} s.
+      </li>
+      <li>
+        The next push restores the caches the first push saved and adds one
+        file, as a new commit to a pull request would.
+      </li>
+      <li>
+        {ciTime.jobs} jobs in <a href={ciTimeRun.url}>run {ciTimeRun.id}</a> on{" "}
+        {ciTimeRun.date}, with rasp built from commit{" "}
+        <code>{ciTimeRun.commit}</code>.
+      </li>
+    </ul>
+    <h3 id="ci-time-limits">What these numbers leave out</h3>
+    <ul>
+      <li>
+        The usual job runs ESLint with one shared config, not each repository's
+        own. A repository's real config usually loads more plugins and rules and
+        takes longer, so the usual job's times are a lower bound.
+      </li>
+      <li>
+        Building rasp is not counted: the rasp jobs use a release build made
+        earlier in the run.
+      </li>
+      <li>
+        This run's action did not cache rasp's per-file results between runs, so
+        rasp gains little on the next push here. The action has saved them
+        since, and the next measurement will include that cache.
+      </li>
+    </ul>
+    <p class="links">
+      <a href={`${repo}/blob/main/.github/workflows/ci-cost.yml`}>
+        ci-cost.yml
+      </a>
+      <a href={`${repo}/blob/main/eval/ci_cost.py`}>eval/ci_cost.py</a>
+      <a href={ciTimeRun.url}>run {ciTimeRun.id}</a>
+      <a href={`${repo}/blob/main/site/src/data/ci-cost.json`}>raw JSON</a>
+    </p>
+  </section>
+
+  <section aria-labelledby="toolchain">
+    <h2 id="toolchain">Toolchain size</h2>
+    <p>
+      rasp is one {megabytes(toolchain.rasp_bytes)} binary with no dependencies;
+      the {toolchain.replaced_tools.length} tools it replaces (
+      {toolchain.replaced_tools.join(", ")}) install{" "}
+      {megabytes(toolchain.replaced_bytes)} and{" "}
+      {toolchain.replaced_dependencies} dependencies.
+    </p>
+    <BarList
+      label="Installed size of rasp and of the tools it replaces"
+      rows={sizeRows.map((row) => ({
+        name: row.name,
+        bars: [{ value: row.bytes, text: megabytes(row.bytes) }],
+      }))}
+    />
+  </section>
+
+  <section aria-labelledby="repos">
+    <h2 id="repos">Per-repository results</h2>
+    <details class="repos">
+      <summary>Show all {table.length} repositories</summary>
       <p>
-        Run the whole benchmark, or a few repositories, on your own fork. Each
-        repository gets its own runner; results land in the run's{" "}
-        <code>bench-summary</code> artifact.
+        Speedups are the other tool's time over rasp's on that repository; CI is
+        the cold classic setup against rasp. Sort by any column, or filter by
+        language.
       </p>
-      <pre tabindex="0"><code>{dispatch}</code></pre>
-      <p>
-        Or benchmark one repository on your machine with{" "}
-        <code>eval/run.py</code>, after putting rg, fd, typos, tokei and
-        hyperfine on your PATH at the versions above:
-      </p>
-      <pre tabindex="0"><code>{local}</code></pre>
-    </section>
-
-    <section aria-labelledby="limits">
-      <h2 id="limits">What it does not show</h2>
-      <ul class="facts">
-        <li>
-          These are medians on a {environment.cores}-vCPU GitHub runner. Your
-          machine, disk and file cache will give different times.
-        </li>
-        <li>
-          Only speed, memory and size are compared here, not whether the outputs
-          agree. Output parity is tested separately: see the{" "}
-          <a href={`${repo}/tree/main/tests`}>parity tests</a> and the formatter
-          parity on the <a href="/docs/commands/fmt/">fmt page</a>.
-        </li>
-        <li>
-          The {summary.repo_count} repositories are popular public projects
-          picked to cover {categories.length} language groups, not a random
-          sample.
-        </li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="history">
-      <h2 id="history">Run history</h2>
-      <div
-        class="table data-table"
-        tabindex="0"
-        role="region"
-        aria-label="Benchmark runs table"
-      >
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Version</th>
-              <th scope="col">Date</th>
-              <th scope="col">Run</th>
-            </tr>
-          </thead>
-          <tbody>
-            {runs.toReversed().map((entry) => (
-              <tr>
-                <td class="row-head">{entry.rasp}</td>
-                <td>{entry.date}</td>
-                <td>
-                  <a href={entry.url}>{entry.id}</a>
-                </td>
-              </tr>
+      <label class="filter">
+        Language
+        <select data-filter>
+          <option value="">All</option>
+          {categories.map((category) => (
+            <option value={category}>{category}</option>
+          ))}
+        </select>
+      </label>
+      <table data-sortable data-kind="data">
+        <thead>
+          <tr>
+            {[
+              ["Repository", "text"],
+              ["Language", "text"],
+              ["Code lines", "number"],
+              ["rasp check (ms)", "number"],
+              ["vs prettier (x)", "number"],
+              ["vs ESLint (x)", "number"],
+              ["vs Black (x)", "number"],
+              ["vs Flake8 (x)", "number"],
+              ["CI classic (s)", "number"],
+              ["CI rasp (s)", "number"],
+            ].map(([label, kind], index) => (
+              <th scope="col" aria-sort={index === 0 ? "ascending" : undefined}>
+                <button type="button" data-column={index} data-kind={kind}>
+                  {label}
+                </button>
+              </th>
             ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </article>
-</Base>
+          </tr>
+        </thead>
+        <tbody>
+          {table.map((row) => (
+            <tr data-category={row.category}>
+              <td data-value={row.name}>
+                <a href={row.url}>{row.name}</a>
+              </td>
+              <td data-value={row.category}>{row.category}</td>
+              <td data-value={row.codeLines}>
+                {row.codeLines.toLocaleString("en-US")}
+              </td>
+              <td data-value={sortKey(row.check)}>
+                {row.check == null ? "n/a" : count(row.check * 1000)}
+              </td>
+              <td data-value={sortKey(row.prettier)}>{cell(row.prettier)}</td>
+              <td data-value={sortKey(row.eslint)}>{cell(row.eslint)}</td>
+              <td data-value={sortKey(row.black)}>{cell(row.black)}</td>
+              <td data-value={sortKey(row.flake8)}>{cell(row.flake8)}</td>
+              <td data-value={sortKey(row.ci?.[0])}>
+                {row.ci ? row.ci[0].toFixed(1) : "n/a"}
+              </td>
+              <td data-value={sortKey(row.ci?.[1])}>
+                {row.ci ? row.ci[1].toFixed(1) : "n/a"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  <section aria-labelledby="method">
+    <h2 id="method">How it is measured</h2>
+    <ul>
+      <li>
+        <strong>Hardware.</strong> {environment.cpu}: {environment.cores} vCPU
+        and {environment.memory_gb} GB RAM each. One repository per runner, so
+        no benchmark shares a machine with another.
+      </li>
+      <li>
+        <strong>Cold runs.</strong> No tool reuses a result cache: rasp runs
+        with <code>RASP_NO_CACHE=1</code>, ruff with <code>--no-cache</code>,
+        Black with an emptied cache directory, and the other tools keep none.
+        The operating system's file cache is warm for every tool alike.
+      </li>
+      <li>
+        <strong>Runs.</strong> {environment.hyperfine}: an untimed warmup, then
+        3 to 10 timed runs; commands that take 10 s or more are timed once. Each
+        time is the median of its runs.
+      </li>
+      <li>
+        <strong>Same files.</strong> Each comparison passes rasp the files the
+        other tool works on, from that tool's own list: the files prettier
+        checks, Biome formats, ESLint or oxlint lints, and for ruff format,
+        Black, ruff check and Flake8 the <code>.py</code> and <code>.pyi</code>{" "}
+        files <code>ruff check --show-files</code> lists.
+      </li>
+      <li>
+        <strong>Median speedup.</strong> For each repository, the other tool's
+        time divided by rasp's; then the median across repositories. Above 1x
+        rasp was faster, below 1x it was slower.
+      </li>
+    </ul>
+    <div class="pair-of-tables">
+      <table data-kind="data">
+        <caption>Tool versions</caption>
+        <thead>
+          <tr>
+            <th scope="col">Tool</th>
+            <th scope="col">Version</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>rasp</td>
+            <td>{environment.rasp.replace("rasp ", "")}</td>
+          </tr>
+          {versions.map((row) => (
+            <tr>
+              <td>{row.name}</td>
+              <td>{row.version}</td>
+            </tr>
+          ))}
+          <tr>
+            <td>hyperfine</td>
+            <td>{environment.hyperfine.replace("hyperfine ", "")}</td>
+          </tr>
+        </tbody>
+      </table>
+      <table data-kind="data">
+        <caption>Runner CPUs</caption>
+        <thead>
+          <tr>
+            <th scope="col">CPU</th>
+            <th scope="col">Repos</th>
+          </tr>
+        </thead>
+        <tbody>
+          {cpuModels.map((row) => (
+            <tr>
+              <td>{row.model}</td>
+              <td>{row.count}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="links">
+      <a href={`${repo}/blob/main/.github/workflows/bench.yml`}>bench.yml</a>
+      <a href={`${repo}/blob/main/eval/repos.toml`}>eval/repos.toml</a>
+      <a href={`${repo}/tree/main/eval/results`}>eval/results</a>
+      <a href={run.url}>run {run.id}</a>
+      <a href={`${repo}/blob/main/site/src/data/eval.json`}>raw JSON</a>
+    </p>
+  </section>
+
+  <section aria-labelledby="limits">
+    <h2 id="limits">What it does not show</h2>
+    <ul>
+      <li>
+        These are medians on a {environment.cores}-vCPU GitHub runner. Your
+        machine, disk and file cache will give different times.
+      </li>
+      <li>
+        Only speed, memory and size are compared here, not whether the outputs
+        agree. Output parity is tested separately: see the{" "}
+        <a href={`${repo}/tree/main/tests`}>parity tests</a> and the formatter
+        parity on the <a href="/docs/commands/fmt/">fmt page</a>.
+      </li>
+      <li>
+        The {summary.repo_count} repositories are popular public projects picked
+        to cover {categories.length} language groups, not a random sample.
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="reproduce">
+    <h2 id="reproduce">Reproduce it</h2>
+    <p>
+      Run the whole benchmark, or a few repositories, on your own fork. Each
+      repository gets its own runner; results land in the run's{" "}
+      <code>bench-summary</code> artifact.
+    </p>
+    <pre tabindex="0"><code>{dispatch}</code></pre>
+    <p>
+      Or benchmark one repository on your machine with <code>eval/run.py</code>,
+      after putting rg, fd, typos, tokei and hyperfine on your PATH at the
+      versions above:
+    </p>
+    <pre tabindex="0"><code>{local}</code></pre>
+  </section>
+
+  <section aria-labelledby="history">
+    <h2 id="history">Run history</h2>
+    <table data-kind="data">
+      <thead>
+        <tr>
+          <th scope="col">Version</th>
+          <th scope="col">Date</th>
+          <th scope="col">Run</th>
+        </tr>
+      </thead>
+      <tbody>
+        {runs.toReversed().map((entry) => (
+          <tr>
+            <td>{entry.rasp}</td>
+            <td>{entry.date}</td>
+            <td>
+              <a href={entry.url}>{entry.id}</a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+</Report>
 
 <script>
   for (const table of document.querySelectorAll<HTMLTableElement>(

@@ -1,0 +1,156 @@
+---
+import { ranges, type Range } from "../data/research";
+import { percent, tick, times } from "../data/benchmarks";
+
+interface Props {
+  label: string;
+  caption?: string;
+}
+
+const all = ranges.flatMap((row) => [row.p25, row.p75, row.median]);
+const low = Math.floor(Math.log10(Math.min(...all)));
+const high = Math.ceil(Math.log10(Math.max(...all)));
+const position = (value: number) =>
+  percent(((Math.log10(value) - low) / (high - low)) * 100);
+const ticks = Array.from(
+  { length: high - low + 1 },
+  (_, index) => 10 ** (low + index),
+);
+const describe = (row: Range) =>
+  `${row.command} against ${row.tool}: median ${times(row.median)}, middle half from ${times(row.p25)} to ${times(row.p75)}, ${row.n} repositories.`;
+---
+
+<figure class="ranges" aria-label={Astro.props.label}>
+  {Astro.props.caption && <figcaption>{Astro.props.caption}</figcaption>}
+  <ul>
+    {ranges.map((row) => (
+      <li class="range" title={describe(row)}>
+        <span class="name">
+          <code>{row.command}</code> vs {row.tool}
+        </span>
+        <svg
+          class={row.median >= 1 ? "faster" : "slower"}
+          role="img"
+          aria-label={describe(row)}
+          height="24"
+          width="100%"
+        >
+          {ticks.map((value) => (
+            <line
+              class={value === 1 ? "even" : "grid"}
+              x1={`${position(value)}%`}
+              x2={`${position(value)}%`}
+              y1="0"
+              y2="24"
+            />
+          ))}
+          <rect
+            x={`${position(row.p25)}%`}
+            width={`${percent(Math.max(0.5, position(row.p75) - position(row.p25)))}%`}
+            y="8"
+            height="8"
+            rx="2"
+          />
+          <line
+            class="median"
+            x1={`${position(row.median)}%`}
+            x2={`${position(row.median)}%`}
+            y1="4"
+            y2="20"
+          />
+        </svg>
+        <span class="value">{times(row.median)}</span>
+      </li>
+    ))}
+    <li class="range" aria-hidden="true">
+      <span class="axis">
+        {ticks.map((value) => (
+          <span style={`left:${position(value)}%`}>{tick(value)}</span>
+        ))}
+      </span>
+    </li>
+  </ul>
+</figure>
+
+<style>
+  .ranges {
+    margin: 20px 0 28px;
+    font-size: 14px;
+  }
+  figcaption {
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .ranges ul {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .range {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 56px;
+    grid-template-areas:
+      "name value"
+      "plot plot";
+    align-items: center;
+    column-gap: 16px;
+    margin: 0;
+    padding: 6px 0 2px;
+  }
+  .name {
+    grid-area: name;
+  }
+  svg,
+  .axis {
+    grid-area: plot;
+    display: block;
+    overflow: visible;
+  }
+  .value {
+    grid-area: value;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    text-align: right;
+  }
+  .grid {
+    stroke: var(--border);
+  }
+  .even {
+    stroke: var(--muted-foreground);
+    stroke-dasharray: 3 3;
+  }
+  .median {
+    stroke: var(--foreground);
+    stroke-width: 2;
+  }
+  .faster rect {
+    fill: var(--chart-1);
+  }
+  .slower rect {
+    fill: var(--chart-2);
+  }
+  .axis {
+    position: relative;
+    height: 20px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+  }
+  .axis span {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+  .axis span:first-child {
+    transform: none;
+  }
+  .axis span:last-child {
+    transform: translateX(-100%);
+  }
+  @media (min-width: 640px) {
+    .range {
+      grid-template-columns: 190px minmax(0, 1fr) 56px;
+      grid-template-areas: "name plot value";
+      padding: 2px 0;
+    }
+  }
+</style>

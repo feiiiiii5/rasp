@@ -25,32 +25,37 @@ const fileWide = ["max-file-size", "lockfile-conflict"];
   title={rule.id}
   seoTitle={`rasp ${rule.id} rule`}
   description={`${rule.summary}. What the rasp ${rule.id} rule flags, how to fix it and how to configure it.`}
+  parents={[{ label: "Rules", href: "/docs/rules/" }]}
 >
-  <h1>
-    <code>{rule.id}</code>
-  </h1>
+  <h1>{rule.id}</h1>
   <p class="lead">
     {rule.summary}.{" "}
     {rule.fixable
       ? "rasp can fix it for you with --fix."
       : "rasp reports it and leaves the fix to you."}
   </p>
-  <table>
-    <thead>
-      <tr>
-        <th>recommended preset</th>
-        <th>strict preset</th>
-        <th>Autofix</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>{label(rule.recommended)}</td>
-        <td>{label(rule.strict)}</td>
-        <td>{rule.fixable ? "yes, with rasp --fix" : "no"}</td>
-      </tr>
-    </tbody>
-  </table>
+  <dl class="facts" data-pagefind-ignore>
+    <div>
+      <dt>Recommended preset</dt>
+      <dd>
+        <span class:list={["badge", label(rule.recommended)]}>
+          {label(rule.recommended)}
+        </span>
+      </dd>
+    </div>
+    <div>
+      <dt>Strict preset</dt>
+      <dd>
+        <span class:list={["badge", label(rule.strict)]}>
+          {label(rule.strict)}
+        </span>
+      </dd>
+    </div>
+    <div>
+      <dt>Autofix</dt>
+      <dd>{rule.fixable ? "yes, with rasp --fix" : "no"}</dd>
+    </div>
+  </dl>
   {doc && (
     <>
       <h2>What it flags</h2>

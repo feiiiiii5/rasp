@@ -1,0 +1,20 @@
+---
+import Toc from "../components/Toc.astro";
+import "../styles/prose.css";
+import "../styles/report.css";
+import Base from "./Base.astro";
+
+interface Props {
+  title: string;
+  description: string;
+}
+---
+
+<Base title={Astro.props.title} description={Astro.props.description}>
+  <div class="wrap report-page">
+    <article class="prose report" data-pagefind-body>
+      <slot />
+    </article>
+    <Toc />
+  </div>
+</Base>

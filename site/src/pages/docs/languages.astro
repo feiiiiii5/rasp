@@ -439,8 +439,10 @@ const sections: Section[] = [
   <div class="engines">
     {overview.map(([language, fmt, lint, source, reads, rules]) => (
       <div class="engine">
-        <p class="name">{language}</p>
-        <p class="source">{source}</p>
+        <div>
+          <p class="name">{language}</p>
+          <p>{source}</p>
+        </div>
         <dl>
           <dt>Formats</dt>
           {fmt ? (
@@ -490,67 +492,48 @@ const sections: Section[] = [
 </Docs>
 
 <style>
-  .engines {
+  :global(.prose) .engines dl {
     display: grid;
-    gap: 12px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-    margin: 20px 0 32px;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 2px 12px;
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 24px;
+  }
+  .engines {
+    margin: 16px 0 24px;
+    border-top: 1px solid var(--border);
   }
   .engine {
-    padding: 16px 18px 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-2);
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
   }
-  .engine .name {
+  :global(.prose) .engine p {
     margin: 0;
-    color: var(--text);
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-  .engine .source {
-    margin: 2px 0 12px;
-    color: var(--faint);
-    font-size: 13px;
-  }
-  .engine dl {
-    display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
-    gap: 8px 12px;
-    margin: 0;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
+    color: var(--muted-foreground);
     font-size: 14px;
   }
-  .engine dt,
-  .engine dd {
-    min-width: 0;
-    margin: 0;
+  :global(.prose) .engine .name {
+    color: var(--foreground);
+    font-size: 16px;
+    font-weight: 500;
+  }
+  :global(.prose) .engines :is(dt, dd) {
     padding: 0;
     border: 0;
   }
-  .engine dt {
-    color: var(--faint);
-    font-size: 13px;
+  :global(.prose) .engines :is(dt, .none) {
+    color: var(--muted-foreground);
     font-weight: 400;
-    line-height: 22px;
   }
-  .engine dd {
-    color: var(--muted);
-    line-height: 22px;
-  }
-  @media (max-width: 560px) {
-    .engine dl {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
+  @media (min-width: 640px) {
+    .engine {
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: 24px;
     }
-    .engine dd {
-      margin-bottom: 8px;
+    :global(.prose) .engines dl {
+      margin: 0;
     }
-  }
-  .engine dd.none {
-    color: var(--faint);
-    font-style: italic;
   }
 </style>

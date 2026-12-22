@@ -1,4 +1,5 @@
 ---
+import Alert from "../../components/ui/Alert.astro";
 import Docs from "../../layouts/Docs.astro";
 import data from "../../data/eval.json";
 
@@ -249,7 +250,7 @@ rasp check src/payments`}</code></pre>
     If the cache directory cannot be written, rasp runs normally and only loses
     the speedup.
   </p>
-  <div class="callout">
+  <Alert>
     <p>
       In CI, the <a href="/docs/ci/#the-rasp-action">rasp action</a> saves the
       result cache with the task cache, also after a failing run, and installs
@@ -258,7 +259,7 @@ rasp check src/payments`}</code></pre>
       keep its path and modification time the same between jobs, or every stored
       result counts as from another build and is ignored.
     </p>
-  </div>
+  </Alert>
 
   <h3 id="measurements">What to expect</h3>
   <p>
@@ -271,7 +272,7 @@ rasp check src/payments`}</code></pre>
     median of hyperfine runs after a warmup; commands that take 10 s or more are
     timed once.
   </p>
-  <table class="timings">
+  <table>
     <thead>
       <tr>
         <th>Command</th>
@@ -295,7 +296,7 @@ rasp check src/payments`}</code></pre>
       ))}
     </tbody>
   </table>
-  <table class="timings">
+  <table>
     <thead>
       <tr>
         <th>Repository</th>
@@ -405,9 +406,3 @@ rasp check src/payments`}</code></pre>
     </li>
   </ul>
 </Docs>
-
-<style>
-  .timings :is(th, td) {
-    white-space: nowrap;
-  }
-</style>

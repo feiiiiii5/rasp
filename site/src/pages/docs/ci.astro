@@ -1,4 +1,5 @@
 ---
+import Alert from "../../components/ui/Alert.astro";
 import Docs from "../../layouts/Docs.astro";
 import { reference } from "../../data/site";
 
@@ -859,7 +860,7 @@ tasks = ["check", "fmt", "lint", "spell"]`}</code></pre>
     provider's cache feature to skip unchanged tasks.{" "}
     <code>RASP_INSTALL_DIR</code> changes where the script installs the binary.
   </p>
-  <div class="callout">
+  <Alert>
     <p>
       The <code>ghcr.io/pulkitxm/rasp</code> image runs <code>rasp</code> as its
       entrypoint on a distroless base with no shell or git. It suits one-off
@@ -868,7 +869,7 @@ tasks = ["check", "fmt", "lint", "spell"]`}</code></pre>
       but not pipelines with <code>run</code> tasks or <code>--changed</code>,
       and not CI systems that need a shell inside the image.
     </p>
-  </div>
+  </Alert>
 
   <h2>Reports</h2>
   <p>

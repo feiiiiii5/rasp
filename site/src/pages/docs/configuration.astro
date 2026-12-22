@@ -1,4 +1,5 @@
 ---
+import Alert from "../../components/ui/Alert.astro";
 import Docs from "../../layouts/Docs.astro";
 import { reference } from "../../data/site";
 import unknownKey from "../../../../tests/fixtures/docs/config-unknown-key/output.txt?raw";
@@ -110,7 +111,7 @@ autofix = true`}</code></pre>
       file and makes its directory the root.
     </li>
   </ul>
-  <div class="callout warn">
+  <Alert warning>
     <p>
       Config is chosen by the directory you run rasp in, not file by file.
       Running <code>rasp</code> at the repository root reads only the root
@@ -119,7 +120,7 @@ autofix = true`}</code></pre>
       express per-folder differences with <code>[[overrides]]</code> in the root
       config.
     </p>
-  </div>
+  </Alert>
 
   <h3>Nested configs in a monorepo</h3>
   <p>
@@ -404,14 +405,14 @@ todo-comments = "error"`}</code></pre>
   </table>
   <pre><code>{`[files]
 exclude = ["fixtures/**", "*.generated.ts", "src/gen", "**/legacy/**"]`}</code></pre>
-  <div class="callout">
+  <Alert>
     <p>
       A bare name such as <code>"legacy"</code> matches files named{" "}
       <code>legacy</code>, not the contents of a folder with that name. Write{" "}
       <code>"**/legacy/**"</code> or a <code>.raspignore</code> line{" "}
       <code>legacy/</code> to skip a folder.
     </p>
-  </div>
+  </Alert>
   <p>
     These come on top of what rasp always skips: anything matched by{" "}
     <code>.gitignore</code>, <code>.ignore</code> or{" "}
@@ -540,14 +541,14 @@ sqruff = "warn"
     <code>oxlint.config.ts</code> instead. The{" "}
     <a href="/docs/commands/lint/">rasp lint</a> page has the details.
   </p>
-  <div class="callout warn">
+  <Alert warning>
     <p>
       Rule ids that contain a <code>/</code>, such as{" "}
       <code>"shellcheck/SC2086"</code>, are not checked against a list, because
       engine rules can have any name. A misspelled one is ignored without a
       warning, so compare it with the ids <code>rasp lint</code> prints.
     </p>
-  </div>
+  </Alert>
 
   <h2 id="overrides">overrides</h2>
   <p>

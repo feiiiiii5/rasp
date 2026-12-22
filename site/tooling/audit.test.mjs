@@ -7,9 +7,9 @@ import { audit, engines, nestedInteractive } from "./audit.mjs";
 const page = (body) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>fixture</title><style>body{font:16px/1.5 sans-serif;margin:16px}</style></head><body><main>${body}</main></body></html>`;
 
-const widgets = `<style>body{background:#fff;color:#111}[data-theme=dark] body{background:#111;color:#eee}[data-tab]{min-width:32px;min-height:32px}</style>
+const widgets = `<style>body{background:#fff;color:#111}[data-theme=dark] body{background:#111;color:#eee}header button,[data-tab]{min-width:32px;min-height:32px}</style>
 <header style="display:flex;gap:8px"><button type="button" data-search-open>Search docs</button><button type="button" data-theme-toggle>Theme</button>
-<details class="nav-menu"><summary>Menu</summary><nav aria-label="Mobile"><a href="/clean/">Home</a></nav></details></header>
+<button type="button" popovertarget="menu">Menu</button><div id="menu" popover><nav aria-label="Mobile"><a href="/clean/">Home</a></nav></div></header>
 <dialog data-search aria-label="Search"><input aria-label="Query" data-query><div data-results></div></dialog>
 <div data-install><div role="group" aria-label="Install method"><button type="button" data-tab="a" aria-pressed="true">a</button><button type="button" data-tab="b" aria-pressed="false">b</button><button type="button" data-tab="c" aria-pressed="false">c</button><select data-pick="d" aria-label="d install method"><option value="d1">d1</option><option value="d2">d2</option></select></div><code data-install-command>install a</code></div>`;
 
@@ -24,10 +24,6 @@ document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
 const dialog = document.querySelector("dialog[data-search]");
 document.querySelector("[data-search-open]")?.addEventListener("click", () => { dialog.showModal(); dialog.querySelector("input").focus(); });
 ${results ? `dialog?.querySelector("[data-query]")?.addEventListener("input", () => { dialog.querySelector("[data-results]").innerHTML = '<a href="/clean/">result</a>'; });` : ""}
-document.addEventListener("keydown", (event) => {
-  const menu = event.key === "Escape" && event.target.closest?.("details[open]:has(> nav)");
-  if (menu) { menu.open = false; menu.querySelector("summary").focus(); }
-});
 const command = document.querySelector("[data-install-command]");
 const choose = (group) => { command.textContent = "install " + group; for (const tab of document.querySelectorAll("[data-tab]")) tab.setAttribute("aria-pressed", String(tab.dataset.tab === group)); };
 for (const tab of document.querySelectorAll("button[data-tab]")) tab.addEventListener("click", () => choose(tab.dataset.tab));
@@ -127,7 +123,7 @@ ${widgets}${widgetScript(false)}`,
   },
   menu: {
     kinds: ["keyboard menu"],
-    body: '<details><summary>Menu</summary><nav aria-label="Main"><a href="/clean/">Home</a></nav></details>',
+    body: '<button type="button" popovertarget="menu" onclick="event.preventDefault()">Menu</button><div id="menu" popover><nav aria-label="Main"><a href="/clean/">Home</a></nav></div>',
   },
   search: {
     kinds: ["keyboard search"],

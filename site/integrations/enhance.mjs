@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "node-html-parser";
 import * as pagefind from "pagefind";
-import { detect, loadHighlighter, render } from "./highlight.mjs";
+import { colorRules, detect, loadHighlighter, render } from "./highlight.mjs";
 
 function htmlFiles(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -36,56 +36,84 @@ function escape(text) {
 }
 
 const measurement =
-  /^[~<>]?\s*[\d.,]+(\s*±\s*[\d.,]+)?\s*(ms|s|µs|KB|MB|GB|x|%)?$/;
+  /^[~<>+-]?\s*[\d.,]+(\s*±\s*[\d.,]+)?\s*(ms|s|µs|KB|MB|GB|KiB|MiB|x|%)?$/;
+const unmeasured = /^(|n\/a|none|-)$/;
+const desktopColumn = 608;
+const reportColumn = 960;
+const tallTable = 20;
+const longestTerm = 23;
 
-function labelTable(table) {
-  const rows = table.querySelectorAll("tr");
-  const labels = (rows[0]?.querySelectorAll("th") ?? []).map((cell) =>
-    cell.text.trim(),
-  );
+function columnsOf(rows) {
+  const labels = [];
+  const columns = [];
   const spans = [];
-  const values = [];
   for (const row of rows) {
-    const cells = row.querySelectorAll("td");
-    if (cells.length === 0) {
-      continue;
-    }
     let column = 0;
-    for (const cell of cells) {
+    for (const cell of row.querySelectorAll("th, td")) {
       while (spans[column] > 0) {
         spans[column] -= 1;
         column += 1;
       }
-      if (column > 0) {
-        values.push(cell.text.trim());
+      if (cell.tagName === "TH") {
+        labels[column] = cell;
       } else {
-        cell.classList.add("row-head");
-      }
-      if (labels[column]) {
-        cell.setAttribute("data-label", labels[column]);
+        columns[column] ??= [];
+        columns[column].push(cell);
+        if (labels[column])
+          cell.setAttribute("data-label", labels[column].text.trim());
       }
       const span = Number(cell.getAttribute("rowspan") ?? 1);
-      if (span > 1) {
-        spans[column] = span - 1;
-      }
+      if (span > 1) spans[column] = span - 1;
       column += 1;
     }
-    for (let rest = column; rest < spans.length; rest += 1) {
-      if (spans[rest] > 0) {
-        spans[rest] -= 1;
-      }
-    }
+    for (let rest = column; rest < spans.length; rest += 1)
+      if (spans[rest] > 0) spans[rest] -= 1;
   }
-  const measured = values.filter((value) => measurement.test(value)).length;
-  if (values.length > 0 && measured * 2 >= values.length) {
-    return "data-table";
-  }
-  return narrowest(rows) > desktopColumn
-    ? "prose-table stack-table"
-    : "prose-table";
+  return { labels, columns };
 }
 
-const desktopColumn = 608;
+function describeTable(table, room) {
+  const rows = table.querySelectorAll("tr");
+  const { labels, columns } = columnsOf(rows);
+  let values = 0;
+  let measured = 0;
+  for (const [index, cells = []] of columns.entries()) {
+    if (index === 0) {
+      for (const cell of cells) cell.classList.add("row-head");
+      continue;
+    }
+    const texts = cells.map((cell) => cell.text.trim());
+    const numbers = texts.filter((text) => measurement.test(text)).length;
+    values += texts.length;
+    measured += numbers;
+    if (
+      numbers > 0 &&
+      texts.every((text) => measurement.test(text) || unmeasured.test(text))
+    )
+      for (const cell of [labels[index], ...cells]) cell?.classList.add("num");
+  }
+  const kind = table.getAttribute("data-kind");
+  if (kind === "data" || (!kind && values > 0 && measured * 2 >= values)) {
+    const classes = ["data-table"];
+    if (textWidth(columns) > room) classes.push("wide");
+    if (rows.length > tallTable) classes.push("tall");
+    return classes;
+  }
+  const classes = ["prose-table"];
+  if (narrowest(rows) > room) classes.push("stack-table");
+  if (columns.length === 2) classes.push("pair");
+  return classes;
+}
+
+function textWidth(columns) {
+  return columns.reduce(
+    (sum, cells = []) =>
+      sum +
+      Math.max(...cells.map((cell) => cell.text.trim().length)) * 7.6 +
+      20,
+    0,
+  );
+}
 
 function sectionOf(node) {
   for (
@@ -103,7 +131,7 @@ function sectionOf(node) {
           : sibling.text
       ).trim();
   }
-  return "Data";
+  return node.parentNode?.tagName ? sectionOf(node.parentNode) : "Data";
 }
 
 function unbreakable(cell) {
@@ -174,22 +202,33 @@ export function enhance(html) {
       code.classList.add(text.length <= 30 ? "token" : "long-token");
     }
   }
-  for (const cell of article.querySelectorAll("td")) {
-    if (cell.text.trim().length <= 18 && !cell.querySelector("br")) {
+  for (const cell of article.querySelectorAll("th, td")) {
+    if (cell.text.trim().length <= 22 && !cell.querySelector("br, pre")) {
       cell.classList.add("short");
     }
   }
+  const room = article.classList.contains("report")
+    ? reportColumn
+    : desktopColumn;
   for (const table of article.querySelectorAll("table")) {
-    if (!table.parentNode?.classList?.contains("table-wrap"))
-      table.replaceWith(`<div class="table-wrap">${table.toString()}</div>`);
+    const classes = describeTable(table, room);
+    const caption = table.querySelector("caption")?.text.trim();
+    const region = classes.includes("data-table")
+      ? ` tabindex="0" role="region" aria-label="${escape(caption ?? sectionOf(table))} table"`
+      : "";
+    table.replaceWith(
+      `<div class="table-wrap ${classes.join(" ")}"${region}>${table.toString()}</div>`,
+    );
   }
-  for (const wrap of article.querySelectorAll(".table-wrap")) {
-    const kind = labelTable(wrap.querySelector("table"));
-    wrap.classList.add(...kind.split(" "));
-    if (!kind.includes("data-table")) continue;
-    wrap.setAttribute("tabindex", "0");
-    wrap.setAttribute("role", "region");
-    wrap.setAttribute("aria-label", `${sectionOf(wrap)} table`);
+  for (const list of article.querySelectorAll("dl")) {
+    const longest = Math.max(
+      0,
+      ...list
+        .querySelectorAll("dt code")
+        .flatMap((code) => code.text.split(/\s+/))
+        .map((word) => word.length),
+    );
+    if (longest > longestTerm) list.classList.add("stacked");
   }
   const textOf = (pre) =>
     (pre.querySelector("code") ?? pre).text.replace(/\n+$/, "");
@@ -224,7 +263,7 @@ export function enhance(html) {
   if (toc) {
     if (entries.length >= 2) {
       toc.set_content(
-        `<p>On this page</p><ul>${entries
+        `<p aria-hidden="true">On this page</p><ul>${entries
           .map(
             (entry) =>
               `<li class="l${entry.level}"><a href="#${entry.id}">${escape(entry.text)}</a></li>`,
@@ -241,6 +280,11 @@ export function enhance(html) {
       `a link inside a link breaks the page: ${nested.parentNode.toString().slice(0, 160)}`,
     );
   }
+  const rules = colorRules(article.toString());
+  if (rules)
+    root
+      .querySelector("head")
+      ?.insertAdjacentHTML("beforeend", `<style>${rules}</style>`);
   return root.toString();
 }
 

@@ -1,317 +1,183 @@
-.bench {
-  padding-block: 48px;
-  max-width: 960px;
+.report {
+  padding-top: 40px;
 }
-.bench .sub {
-  color: var(--muted);
-  max-width: 760px;
+.report .claims {
+  max-width: none;
+  margin: 16px 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  counter-reset: claim;
+  list-style: none;
 }
-.bench h2 {
-  margin-top: 56px;
-}
-.bench h3 {
-  margin-top: 32px;
-}
-.bench .claims {
+.report .claims li {
+  counter-increment: claim;
   display: grid;
-  gap: 12px;
-  padding-left: 20px;
-  font-size: 17px;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 4px 8px;
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
 }
-.bench .claims-note {
-  margin-top: 16px;
-  color: var(--muted);
+.report .claims li::before {
+  content: counter(claim);
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
 }
-.bench .claims a,
-.bench .links a {
-  white-space: nowrap;
-}
-.bench .facts {
-  display: grid;
-  gap: 10px;
-  padding-left: 20px;
-  color: var(--muted);
-}
-.bench :not(pre) > code {
-  white-space: nowrap;
-}
-.bench .facts strong {
-  color: var(--text);
-  font-weight: 500;
-}
-.bench .split {
-  display: grid;
-  gap: 24px;
-  margin-block: 24px;
+.report .claims a {
+  grid-column: 2;
+  justify-self: start;
+  font-size: 14px;
 }
 @media (min-width: 768px) {
-  .bench .split {
+  .report .claims li {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    column-gap: 16px;
+  }
+  .report .claims a {
+    grid-column: 3;
+    line-height: 26px;
+  }
+}
+.report .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-size: 14px;
+}
+.report .pair-of-tables {
+  display: grid;
+  column-gap: 48px;
+}
+@media (min-width: 768px) {
+  .report .pair-of-tables {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     align-items: start;
   }
 }
-.bench .table {
-  overflow-x: auto;
-  margin-block: 16px;
+.report .strip {
+  margin: 0;
+  padding: 24px 0 20px;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 0;
 }
-.bench table {
-  border-collapse: collapse;
-  font-size: 13px;
-  width: 100%;
-}
-.bench caption {
-  text-align: left;
-  color: var(--text);
-  font-weight: 500;
-  padding-bottom: 8px;
-}
-.bench th,
-.bench td {
-  border-bottom: 1px solid var(--line);
-  padding: 6px 10px;
-  text-align: left;
-  white-space: nowrap;
-}
-.bench th {
-  color: var(--muted);
-  font-weight: 500;
-}
-.bench th button {
-  all: unset;
-  cursor: pointer;
-  color: var(--muted);
-}
-.bench th button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.bench th[aria-sort="ascending"] button::after {
-  content: " \2191" / " ascending";
-}
-.bench th[aria-sort="descending"] button::after {
-  content: " \2193" / " descending";
-}
-.bench .links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-}
-.bench .legend,
-.bench .reason {
-  color: var(--muted);
-}
-.bench .strip {
-  margin: 28px 0;
-}
-.bench .strip h4 {
+.report .strip h4 {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 0 6px;
-  font-size: 15px;
+  margin: 0 0 4px;
 }
-.bench .strip figcaption p {
-  margin: 4px 0;
+.report .strip .median-value {
+  font-variant-numeric: tabular-nums;
+}
+.report .strip p {
+  margin: 4px 0 0;
   font-size: 14px;
 }
-.bench .median {
-  font-family: var(--mono);
-}
-.bench .plot {
+.report .plot {
   display: block;
-  margin-top: 10px;
+  margin-top: 14px;
   overflow: visible;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border);
 }
-.bench .plot .one {
-  stroke: var(--faint);
+.plot .even {
+  stroke: var(--muted-foreground);
   stroke-dasharray: 3 3;
 }
-.bench .plot .mid {
-  stroke: var(--accent);
+.plot .median {
+  stroke: var(--foreground);
   stroke-width: 2;
 }
-.bench .plot circle {
+.plot circle {
   stroke-width: 1.5;
 }
-.bench .plot .faster {
-  fill: var(--green);
-  stroke: var(--green);
-  fill-opacity: 0.75;
+.plot .faster {
+  fill: var(--chart-1);
+  stroke: var(--background);
+  stroke-width: 1;
 }
-.bench .plot .slower {
-  fill: none;
-  stroke: var(--red);
+.plot .slower {
+  fill: var(--background);
+  stroke: var(--chart-2);
 }
-.bench .axis {
+.report .axis {
   position: relative;
   height: 20px;
-  font-size: 11px;
-  font-family: var(--mono);
-  color: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 12px;
 }
-.bench .axis span {
+.report .axis span {
   position: absolute;
   top: 4px;
   transform: translateX(-50%);
 }
-.bench .axis span:first-child {
+.report .axis span:first-child {
   transform: none;
 }
-.bench .axis span:last-child {
+.report .axis span:last-child {
   transform: translateX(-100%);
 }
+.report .repos {
+  border-block: 1px solid var(--border);
+}
+.report .repos summary {
+  padding: 12px 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+.report .repos :is(th, td) {
+  padding-right: 12px;
+  font-size: 13px;
+}
+.report .filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.report .filter select {
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+}
+.report th button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  text-align: inherit;
+}
+.report th[aria-sort] button {
+  color: var(--foreground);
+}
+.report th[aria-sort="ascending"] button::after {
+  content: " \2191" / " ascending";
+}
+.report th[aria-sort="descending"] button::after {
+  content: " \2193" / " descending";
+}
+.report .badge {
+  margin-left: 6px;
+}
+.report tr.total td {
+  font-weight: 500;
+}
 @media (max-width: 639px) {
-  .bench .axis .minor {
+  .report .axis .minor {
     display: none;
   }
 }
-.bench .bars {
-  display: grid;
-  gap: 14px;
-  margin-block: 20px;
-}
-.bench .bar-group {
-  display: grid;
-  gap: 4px;
-  font-size: 13px;
-}
-.bench .bar-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 120px;
-  gap: 12px;
-  align-items: center;
-}
-.bench .track {
-  height: 12px;
-  background: var(--bg-3);
-  border-radius: 2px;
-}
-.bench .fill {
-  display: block;
-  height: 100%;
-  border-radius: 2px;
-}
-.bench .fill.cold {
-  background: var(--blue);
-}
-.bench .fill.warm {
-  background: var(--faint);
-}
-.bench .value {
-  font-family: var(--mono);
-  color: var(--muted);
-}
-.bench .repos summary {
-  cursor: pointer;
-  font-weight: 500;
-}
-.bench .filter {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  margin-block: 8px;
-  font-size: 14px;
-}
-.bench .filter select {
-  font: inherit;
-  color: var(--text);
-  background: var(--bg-2);
-  border: 1px solid var(--line-2);
-  border-radius: 6px;
-  padding: 4px 8px;
-}
-.bench pre {
-  overflow-x: auto;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font-size: 13px;
-}
-.bench .ranges {
-  display: grid;
-  gap: 8px;
-  margin: 20px 0;
-}
-.bench .ranges figcaption {
-  font-size: 14px;
-  font-weight: 500;
-  margin-bottom: 4px;
-}
-.bench .range-row {
-  display: grid;
-  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 64px;
-  grid-template-areas: "name plot value";
-  gap: 4px 12px;
-  align-items: center;
-  font-size: 13px;
-}
-.bench .range-row .name {
-  grid-area: name;
-}
-.bench .range-row .range-plot,
-.bench .range-row .axis {
-  grid-area: plot;
-}
-.bench .range-row .value {
-  grid-area: value;
-  text-align: right;
-}
-.bench .range-plot {
-  margin-top: 0;
-  border-bottom: none;
-}
-.bench .range-plot .band {
-  fill: var(--blue);
-  fill-opacity: 0.45;
-}
-@media (max-width: 639px) {
-  .bench .range-row {
-    grid-template-columns: minmax(0, 1fr) 64px;
-    grid-template-areas:
-      "name value"
-      "plot plot";
+@media (min-width: 1280px) {
+  .report-page {
+    display: grid;
+    grid-template-columns: minmax(0, 60rem) 200px;
+    justify-content: space-between;
+    column-gap: 64px;
   }
-}
-.bench .bar-row.labelled {
-  grid-template-columns: minmax(150px, 240px) minmax(0, 1fr) 100px;
-}
-@media (max-width: 639px) {
-  .bench .bar-row.labelled {
-    grid-template-columns: minmax(0, 1fr) 100px;
+  .report-page .toc-col {
+    padding-top: 48px;
   }
-  .bench .bar-row.labelled .name {
-    grid-column: 1 / -1;
-  }
-}
-.bench .wrap-cells td {
-  white-space: normal;
-  min-width: 240px;
-  vertical-align: top;
-}
-.bench .wrap-cells td.row-head {
-  white-space: nowrap;
-  min-width: 0;
-}
-.bench .loose-head {
-  scroll-padding-inline-start: calc(var(--head) + 8px);
-}
-.bench .loose-head :is(th:first-child, td.row-head) {
-  width: var(--head);
-  min-width: var(--head);
-}
-.bench .loose-head td {
-  min-width: 0;
-}
-.bench .loose-head td.wide {
-  min-width: 220px;
-}
-.bench .state {
-  margin-left: 8px;
-  padding: 1px 6px;
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 11px;
-  white-space: nowrap;
 }

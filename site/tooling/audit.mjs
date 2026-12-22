@@ -795,58 +795,57 @@ function searchInputFocused() {
 }
 
 async function menuFaults(page) {
-  const menus = await page.$$eval("details:has(> nav)", (all) =>
-    all.map((menu, index) => ({
-      index,
-      name: `details${[...menu.classList].map((name) => `.${name}`).join("")}`,
-      shown: menu.querySelector(":scope > summary")?.checkVisibility() ?? false,
-    })),
+  const menus = await page.evaluate(() =>
+    [...document.querySelectorAll("[popovertarget]")]
+      .filter((button) => {
+        const menu = document.getElementById(
+          button.getAttribute("popovertarget"),
+        );
+        return (
+          menu?.querySelector("nav") &&
+          !menu.contains(button) &&
+          button.checkVisibility()
+        );
+      })
+      .map((button) => button.getAttribute("popovertarget")),
   );
   const faults = [];
-  for (const { index, name, shown } of menus) {
-    if (!shown) continue;
-    await page.evaluate((position) => {
-      for (const [at, menu] of document
-        .querySelectorAll("details:has(> nav)")
-        .entries())
-        menu.toggleAttribute("data-audit-menu", at === position);
-    }, index);
-    const target = "details[data-audit-menu] > summary";
+  for (const id of menus) {
+    const target = `[popovertarget="${id}"]:not([popovertargetaction="hide"])`;
     const fault = (text) =>
-      faults.push({ kind: "keyboard menu", selector: name, text });
-    const isOpen = () =>
+      faults.push({ kind: "keyboard menu", selector: `#${id}`, text });
+    const state = () =>
       page.evaluate(
-        () => document.querySelector("details[data-audit-menu]").open,
+        ({ id, target }) => {
+          const menu = document.getElementById(id);
+          const active = document.activeElement;
+          return {
+            open: menu.matches(":popover-open"),
+            inside: menu.contains(active) && active.checkVisibility(),
+            returned: active?.matches(target) ?? false,
+          };
+        },
+        { id, target },
       );
     if (!(await tabTo(page, target))) {
       fault("not reachable with Tab");
       continue;
     }
     await page.keyboard.press("Enter");
-    if (!(await isOpen())) {
+    if (!(await state()).open) {
       fault("Enter does not open the menu");
       continue;
     }
-    await pressTab(page);
-    const inside = await page.evaluate(() => {
-      const menu = document.querySelector("details[data-audit-menu]");
-      const active = document.activeElement;
-      return menu.contains(active) && active.checkVisibility();
-    });
-    if (!inside) fault("Tab does not move into the open menu");
+    if (!(await state()).inside) await pressTab(page);
+    if (!(await state()).inside) fault("Tab does not move into the open menu");
     await page.keyboard.press("Escape");
-    const closed = await page.evaluate(
-      (selector) =>
-        !document.querySelector("details[data-audit-menu]").open &&
-        document.activeElement?.matches(selector),
-      target,
-    );
-    if (!closed) {
+    const { open, returned } = await state();
+    if (open || !returned) {
       fault("Escape does not close the menu and return focus to its button");
       continue;
     }
     await page.keyboard.press("Space");
-    if (!(await isOpen())) fault("Space does not open the menu");
+    if (!(await state()).open) fault("Space does not open the menu");
     await page.keyboard.press("Escape");
   }
   return faults;
