@@ -201,21 +201,35 @@ fn lint_module(root: &Path, module: &Module, wanted: &[String]) -> Result<Linted
         build_adds_imports,
     } = module;
     let mut linted = Linted::default();
+    let folder = Some(crate::engine::relative(root, dir))
+        .filter(|folder| !folder.is_empty())
+        .unwrap_or_else(|| "the project".to_owned());
+    let failed = |reason: String| {
+        let failure = FileFailure {
+            tool: "buf",
+            path: folder.clone(),
+            reason,
+        };
+        Ok(Linted {
+            failed: vec![failure],
+            ..Linted::default()
+        })
+    };
     let args = ["lint".to_owned(), "--error-format=json".to_owned()];
-    let output = run_tool(
+    let run = run_tool(
         &BUF,
         &args,
         None,
         Some(dir),
         crate::child::Limits::per_file(wanted.len()),
-    )?;
+    );
+    let output = match run {
+        Ok(output) => output,
+        Err(error) => return failed(error.downcast::<crate::child::Stopped>()?.to_string()),
+    };
     let stdout = String::from_utf8_lossy(&output.stdout);
     if !output.status.success() && stdout.trim().is_empty() {
-        bail!(
-            "buf lint failed in {}: {}",
-            dir.display(),
-            super::reason(&output)
-        );
+        return failed(super::reason(&output));
     }
     let annotations = stdout
         .lines()
@@ -250,9 +264,6 @@ fn lint_module(root: &Path, module: &Module, wanted: &[String]) -> Result<Linted
             fixes: Vec::new(),
         });
     }
-    let folder = Some(crate::engine::relative(root, dir))
-        .filter(|folder| !folder.is_empty())
-        .unwrap_or_else(|| "the project".to_owned());
     for (path, line) in unresolved {
         let path = crate::engine::relative(root, &dir.join(path));
         if wanted.contains(&path) {

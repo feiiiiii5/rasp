@@ -408,6 +408,34 @@ fn proto_findings(root: &Path) -> Vec<ProtoFinding> {
 }
 
 #[test]
+fn a_failing_buf_module_leaves_the_findings_of_the_others() {
+    let Some(buf) = official("RASP_PARITY_BUF", "buf") else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let message = "syntax = \"proto3\";\npackage demo.v1;\nmessage bad_name {}\n";
+    for (module, rule) in [("broken", "NO_SUCH_RULE"), ("good", "MESSAGE_PASCAL_CASE")] {
+        let module = dir.path().join(module);
+        std::fs::create_dir_all(&module).unwrap();
+        std::fs::write(module.join("a.proto"), message).unwrap();
+        std::fs::write(
+            module.join("buf.yaml"),
+            format!("version: v2\nlint:\n  use:\n    - {rule}\n"),
+        )
+        .unwrap();
+    }
+    let expected: Vec<ProtoFinding> = buf_lint(&buf, &dir.path().join("good"))
+        .into_iter()
+        .map(|(path, line, column, rule)| (format!("good/{path}"), line, column, rule))
+        .collect();
+    assert_eq!(expected.len(), 1);
+    assert_eq!(proto_findings(dir.path()), expected);
+    let output = rasp(dir.path(), &["lint", "."]);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("buf could not lint broken: "), "{stderr}");
+}
+
+#[test]
 fn proto_lint_matches_buf_lint() {
     let Some(buf) = official("RASP_PARITY_BUF", "buf") else {
         return;
