@@ -197,6 +197,12 @@ pub(crate) fn capture(root: &Path, args: &[OsString]) -> Result<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn a_running_thread_pool_is_reused() {
+        rayon::join(|| (), || ());
+        super::parse(&[]).unwrap().command.handle_threads();
+    }
+
+    #[test]
     fn maps_eslint_names_to_oxlint() {
         assert_eq!(super::plugin("@typescript-eslint"), Some("typescript"));
         assert_eq!(super::plugin("react-hooks"), Some("react"));
