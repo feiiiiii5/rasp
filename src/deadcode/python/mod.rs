@@ -202,9 +202,14 @@ struct Scanner<'s> {
     no_fall_through: BTreeSet<usize>,
 }
 
+static PERCENT_NAME: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"%\((\w+)\)").ok());
+
 fn noqa_lines(source: &str) -> HashMap<String, BTreeSet<usize>> {
+    static NOQA: LazyLock<Option<Regex>> = LazyLock::new(|| {
+        Regex::new(r"(?i)# noqa(?::\s?(?P<codes>([A-Z]+[0-9]+(?:[,\s]+)?)+))?").ok()
+    });
     let mut map: HashMap<String, BTreeSet<usize>> = HashMap::new();
-    let Ok(regex) = Regex::new(r"(?i)# noqa(?::\s?(?P<codes>([A-Z]+[0-9]+(?:[,\s]+)?)+))?") else {
+    let Some(regex) = &*NOQA else {
         return map;
     };
     for (index, line) in source.lines().enumerate() {
@@ -642,13 +647,11 @@ impl Scanner<'_> {
     }
 
     fn format_names(&mut self, text: &str) {
-        let Ok(field) = Regex::new(r"\{([^{}!:]*)") else {
-            return;
-        };
-        let Ok(brackets) = Regex::new(r"\[\w*\]") else {
-            return;
-        };
-        let Ok(ident) = Regex::new("^[a-zA-Z_][a-zA-Z0-9_]*") else {
+        static FIELD: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\{([^{}!:]*)").ok());
+        static BRACKETS: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\[\w*\]").ok());
+        static IDENTIFIER: LazyLock<Option<Regex>> =
+            LazyLock::new(|| Regex::new("^[a-zA-Z_][a-zA-Z0-9_]*").ok());
+        let (Some(field), Some(brackets), Some(ident)) = (&*FIELD, &*BRACKETS, &*IDENTIFIER) else {
             return;
         };
         let cleaned = text.replace("{{", "").replace("}}", "");
@@ -822,7 +825,7 @@ impl<'a> Visitor<'a> for Scanner<'_> {
                 if let Expr::StringLiteral(s) = b.left.as_ref()
                     && b.op == Operator::Mod
                     && is_locals_call(&b.right)
-                    && let Ok(regex) = Regex::new(r"%\((\w+)\)")
+                    && let Some(regex) = &*PERCENT_NAME
                 {
                     for capture in regex.captures_iter(s.value.to_str()) {
                         if let Some(m) = capture.get(1) {
