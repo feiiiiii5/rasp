@@ -1276,7 +1276,18 @@ impl<'s> DocGen<'s> for NativeAttribute<'s> {
             let mut docs = Vec::with_capacity(5);
             docs.push(name);
             docs.push(Doc::char('='));
-            if helpers::should_be_space_separated(self.name, state.current_tag_name) {
+            if ctx.language == Language::Svelte && !self.name.eq_ignore_ascii_case("style") {
+                quote = compute_attr_value_quote(&value, self.quote, ctx);
+                let is_element_class = self.name == "class"
+                    && state
+                        .current_tag_name
+                        .is_some_and(helpers::is_svelte_regular_element);
+                docs.extend(reflow_owned(&if is_element_class {
+                    Cow::from(collapse_svelte_class(&value))
+                } else {
+                    value
+                }));
+            } else if helpers::should_be_space_separated(self.name, state.current_tag_name) {
                 quote = compute_attr_value_quote(&value, self.quote, ctx);
                 let value = value.trim();
                 let maybe_line_break = if value.contains('\n') {
@@ -1302,8 +1313,12 @@ impl<'s> DocGen<'s> for NativeAttribute<'s> {
                 let (statics, dynamics) =
                     parse_as_interpolated(&value, value_start, ctx.language, true);
                 const PLACEHOLDER: &str = "_mnk0430_";
-                let formatted =
-                    ctx.format_style_attr(&statics.join(PLACEHOLDER), value_start, state);
+                let joined = statics.join(PLACEHOLDER);
+                let formatted = if ctx.language == Language::Svelte {
+                    joined
+                } else {
+                    ctx.format_style_attr(&joined, value_start, state)
+                };
                 quote = compute_attr_value_quote(&formatted, self.quote, ctx);
                 docs.push(Doc::text(
                     formatted
@@ -2970,6 +2985,38 @@ where
             &ctx.format_stmt_header(fake_keyword, code),
             true,
         ))
+}
+
+fn collapse_svelte_class(value: &str) -> String {
+    let (statics, dynamics) = parse_as_interpolated(value, 0, Language::Svelte, true);
+    statics
+        .iter()
+        .enumerate()
+        .map(|(i, text)| collapse_class_spaces(text, i == dynamics.len()))
+        .interleave(dynamics.iter().map(|(expr, _)| format!("{{{expr}}}")))
+        .collect()
+}
+
+fn collapse_class_spaces(text: &str, is_last: bool) -> String {
+    let lines = text.split('\n').count();
+    text.split('\n')
+        .enumerate()
+        .map(|(i, line)| {
+            let content = line.trim_start_matches([' ', '\t']);
+            let indent = line.strip_suffix(content).unwrap_or_default();
+            let words = content
+                .split([' ', '\t'])
+                .filter(|word| !word.is_empty())
+                .join(" ");
+            let ends_text = i + 1 == lines;
+            let trailing = if ends_text && !is_last && content.ends_with([' ', '\t']) {
+                " "
+            } else {
+                ""
+            };
+            format!("{indent}{words}{trailing}")
+        })
+        .join("\n")
 }
 
 /// Computes the appropriate quote character (single or double) to use for an attribute value.

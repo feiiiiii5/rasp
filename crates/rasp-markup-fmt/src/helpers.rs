@@ -144,6 +144,13 @@ static SVELTE_BLOCK_ELEMENTS: [&str; 34] = [
     "ul",
 ];
 
+pub(crate) fn is_svelte_regular_element(name: &str) -> bool {
+    !name.starts_with(|c: char| c.is_uppercase())
+        && !name.contains('.')
+        && !name.starts_with("svelte:")
+        && name != "slot"
+}
+
 static VOID_ELEMENTS: [&str; 14] = [
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track",
     "wbr", "param",
