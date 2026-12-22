@@ -160,6 +160,12 @@ pub(crate) struct Options {
     #[serde(skip)]
     pub(crate) biome: Option<bool>,
     #[serde(skip)]
+    pub(crate) parameter_decorators: Option<bool>,
+    #[serde(skip)]
+    pub(crate) json_comments: Option<bool>,
+    #[serde(skip)]
+    pub(crate) json_trailing_commas: Option<bool>,
+    #[serde(skip)]
     pub(crate) expand: Option<Expand>,
     #[serde(skip)]
     pub(crate) css_modules: Option<bool>,
@@ -297,6 +303,9 @@ impl Options {
         }
         take!(
             biome,
+            parameter_decorators,
+            json_comments,
+            json_trailing_commas,
             expand,
             css_modules,
             css_tailwind,

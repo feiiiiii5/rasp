@@ -1036,11 +1036,21 @@ fn biome_layers(
     for (section, groups) in BIOME_SECTIONS {
         let formatter = entry.get(*section).and_then(|s| s.get("formatter"));
         let (mut options, mut enabled) = biome_options(formatter, *section == "json", notes);
-        if *section == "css" {
-            let parser = entry.get("css").and_then(|s| s.get("parser"));
-            let flag = |key: &str| parser.and_then(|p| p.get(key)).and_then(Value::as_bool);
-            options.css_modules = flag("cssModules");
-            options.css_tailwind = flag("tailwindDirectives");
+        let parser = entry.get(*section).and_then(|s| s.get("parser"));
+        let flag = |key: &str| parser.and_then(|p| p.get(key)).and_then(Value::as_bool);
+        match *section {
+            "javascript" => {
+                options.parameter_decorators = flag("unsafeParameterDecoratorsEnabled");
+            }
+            "json" => {
+                options.json_comments = flag("allowComments");
+                options.json_trailing_commas = flag("allowTrailingCommas");
+            }
+            "css" => {
+                options.css_modules = flag("cssModules");
+                options.css_tailwind = flag("tailwindDirectives");
+            }
+            _ => {}
         }
         if *section == "html" && matcher.is_none() && enabled.is_none() {
             enabled = Some(false);

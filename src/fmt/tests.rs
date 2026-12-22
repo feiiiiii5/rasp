@@ -315,6 +315,30 @@ fn rasp_toml_takes_precedence_over_prettier() {
 
 #[test]
 #[cfg(feature = "js")]
+fn biome_parser_options_accept_what_biome_accepts() {
+    let project = Project::new(&[(
+        "biome.json",
+        r#"{
+          "javascript": { "parser": { "unsafeParameterDecoratorsEnabled": true } },
+          "json": { "parser": { "allowComments": true, "allowTrailingCommas": true } }
+        }"#,
+    )]);
+    let resolver = project.resolver("");
+    let class = "class A { constructor(@inject(B) private readonly b: B) {} }\n";
+    assert_eq!(
+        project.format(&resolver, "a.ts", class).as_deref(),
+        Some("class A {\n\tconstructor(@inject(B) private readonly b: B) {}\n}\n")
+    );
+    assert_eq!(
+        project
+            .format(&resolver, "a.json", "{\n// c\n\"a\":1,}\n")
+            .as_deref(),
+        Some("{\n\t// c\n\t\"a\": 1\n}\n")
+    );
+}
+
+#[test]
+#[cfg(feature = "js")]
 fn biome_config_maps_options_and_scope() {
     let project = Project::new(&[(
         "biome.jsonc",
