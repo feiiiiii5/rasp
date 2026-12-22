@@ -3,10 +3,11 @@ use std::fmt::Write as _;
 use std::io::Write;
 
 use anyhow::Result;
+use serde::Serialize;
 use serde_json::json;
 
 use crate::diagnostic::{Diagnostic, Severity};
-use crate::engine::Outcome;
+use crate::engine::{Outcome, ToolFailure};
 use crate::rules;
 use crate::style::{Style, duration, plural, timing};
 
@@ -215,23 +216,35 @@ fn compact(out: &mut dyn Write, outcome: &Outcome) -> Result<()> {
     Ok(())
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct JsonReport<'a> {
+    version: &'a str,
+    root: String,
+    files_checked: usize,
+    duration_ms: f64,
+    summary: serde_json::Value,
+    failed: &'a [ToolFailure],
+    diagnostics: &'a [Diagnostic],
+}
+
 fn json_report(out: &mut dyn Write, outcome: &Outcome, root: &str) -> Result<()> {
-    let value = json!({
-        "version": env!("CARGO_PKG_VERSION"),
-        "root": crate::slash::path(std::path::Path::new(root)),
-        "filesChecked": outcome.files_checked,
-        "durationMs": outcome.duration.as_secs_f64() * 1000.0,
-        "summary": {
+    let report = JsonReport {
+        version: env!("CARGO_PKG_VERSION"),
+        root: crate::slash::path(std::path::Path::new(root)),
+        files_checked: outcome.files_checked,
+        duration_ms: outcome.duration.as_secs_f64() * 1000.0,
+        summary: json!({
             "errors": outcome.count(Severity::Error),
             "warnings": outcome.count(Severity::Warn),
             "fixable": outcome.diagnostics.iter().filter(|d| d.fixable).count(),
             "fixesApplied": outcome.fixes_applied,
             "complete": outcome.failed.is_empty(),
-        },
-        "failed": outcome.failed,
-        "diagnostics": outcome.diagnostics,
-    });
-    serde_json::to_writer_pretty(&mut *out, &value)?;
+        }),
+        failed: &outcome.failed,
+        diagnostics: &outcome.diagnostics,
+    };
+    serde_json::to_writer_pretty(&mut *out, &report)?;
     writeln!(out)?;
     Ok(())
 }

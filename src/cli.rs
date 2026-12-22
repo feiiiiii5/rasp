@@ -1276,12 +1276,45 @@ fn project_engines(cwd: &Path) -> usize {
     usize::from(python) + usize::from(scripts) + usize::from(external)
 }
 
+struct Reports {
+    code: u8,
+    external: Option<engine::Outcome>,
+    json: String,
+}
+
+impl Reports {
+    fn outcome(self, setup: &Setup) -> Result<engine::Outcome, Box<Self>> {
+        let parsed = if self.json.trim().is_empty() {
+            Some((Vec::new(), Vec::new()))
+        } else {
+            pipeline::parse_lint(&self.json, &setup.root, &setup.cwd)
+        };
+        let Some((found, failed)) = parsed else {
+            return Err(Box::new(self));
+        };
+        let mut outcome = self.external.unwrap_or_default();
+        pipeline::resolve_links(&mut outcome.diagnostics, &setup.root);
+        outcome.diagnostics.extend(found);
+        outcome.diagnostics.sort();
+        outcome.failed.extend(failed);
+        Ok(outcome)
+    }
+
+    fn write_unread(&self, out: &mut dyn Write, setup: &Setup) -> Result<()> {
+        if let Some(external) = &self.external {
+            output::render(out, Format::Json, external, &setup.root.to_string_lossy())?;
+        }
+        out.write_all(self.json.as_bytes())?;
+        Ok(())
+    }
+}
+
 fn engine_reports(
     setup: &Setup,
     external: &[PathBuf],
     ruff: Option<python::Invocation>,
     script: Option<oxlint::Invocation>,
-) -> Result<(u8, String)> {
+) -> Result<Reports> {
     let only = selection(
         &setup.root,
         setup.extras.staged,
@@ -1289,8 +1322,11 @@ fn engine_reports(
         setup.extras.affected.as_deref(),
     )?;
     let mut json = Vec::new();
-    let (external, _) = external_into(setup, external, Format::Json, &mut json)?;
-    let mut codes = vec![external];
+    let external = run_external(setup, external)?;
+    let mut codes = Vec::new();
+    if let Some(external) = &external {
+        codes.push(external.settle(setup)?);
+    }
     if let Some(script) = script {
         let args: Vec<OsString> = [OsString::from("--format"), OsString::from("json")]
             .into_iter()
@@ -1323,15 +1359,17 @@ fn engine_reports(
         let mut prepared = prepare_parsed(python::Mode::Check, ruff_setup, first)?;
         if let Some(invocation) = prepared.invocation.take() {
             codes.push(python::run(invocation)?);
-            if let Ok(found) = std::fs::read(&file) {
-                json.extend(found);
+            if let Ok(mut found) = std::fs::File::open(&file) {
+                _ = std::io::copy(&mut found, &mut json)?;
             }
         }
     }
-    Ok((
-        codes.into_iter().max().unwrap_or(0),
-        String::from_utf8_lossy(&json).into_owned(),
-    ))
+    Ok(Reports {
+        code: codes.into_iter().max().unwrap_or(0),
+        external: external.map(|external| external.outcome),
+        json: String::from_utf8(json)
+            .unwrap_or_else(|error| String::from_utf8_lossy(error.as_bytes()).into_owned()),
+    })
 }
 
 fn merged_lint(
@@ -1342,21 +1380,26 @@ fn merged_lint(
     let started = std::time::Instant::now();
     let scan = scan(setup, ruff.is_some(), script.is_some())?;
     let unreadable = unreadable_failures(setup, ruff.as_ref());
-    let (code, text) = engine_reports(setup, &scan.external, ruff, script)?;
+    let reports = engine_reports(setup, &scan.external, ruff, script)?;
+    let code = reports.code;
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
-    let Some((mut diagnostics, mut failed)) = pipeline::parse_lint(&text, &setup.root, &setup.cwd)
-    else {
-        out.write_all(text.as_bytes())?;
-        out.flush()?;
+    if reports.external.is_none() && reports.json.is_empty() {
         return Ok(ExitCode::from(code));
+    }
+    let mut found = match reports.outcome(setup) {
+        Ok(found) => found,
+        Err(unread) => {
+            unread.write_unread(&mut out, setup)?;
+            out.flush()?;
+            return Ok(ExitCode::from(code));
+        }
     };
-    diagnostics.sort();
-    failed.extend(unreadable);
+    found.failed.extend(unreadable);
     let outcome = engine::Outcome {
-        diagnostics,
+        diagnostics: found.diagnostics,
         files_checked: scan.checked,
         duration: started.elapsed(),
-        failed,
+        failed: found.failed,
         ..engine::Outcome::default()
     };
     let format = lint_format(&setup.extras.rest);
@@ -1426,20 +1469,21 @@ fn lint_to_file(
     let (python, scripts) = languages(&lint_targets(setup));
     let scan = scan(setup, python, scripts)?;
     let unreadable = unreadable_failures(setup, ruff.as_ref());
-    let (code, text) = engine_reports(setup, &scan.external, ruff, script)?;
-    let parsed = pipeline::parse_lint(&text, &setup.root, &setup.cwd)
-        .or_else(|| text.trim().is_empty().then(Default::default));
-    let Some((mut diagnostics, mut failed)) = parsed else {
-        std::io::stdout().lock().write_all(text.as_bytes())?;
-        return Ok(ExitCode::from(code));
+    let reports = engine_reports(setup, &scan.external, ruff, script)?;
+    let code = reports.code;
+    let mut found = match reports.outcome(setup) {
+        Ok(found) => found,
+        Err(unread) => {
+            unread.write_unread(&mut std::io::stdout().lock(), setup)?;
+            return Ok(ExitCode::from(code));
+        }
     };
-    diagnostics.sort();
-    failed.extend(unreadable);
+    found.failed.extend(unreadable);
     let outcome = engine::Outcome {
-        diagnostics,
+        diagnostics: found.diagnostics,
         files_checked: scan.checked,
         duration: started.elapsed(),
-        failed,
+        failed: found.failed,
         ..engine::Outcome::default()
     };
     let target = setup.cwd.join(path);
@@ -1486,55 +1530,81 @@ fn external_into(
     format: Format,
     out: &mut dyn Write,
 ) -> Result<(u8, Option<String>)> {
-    if files.is_empty() {
+    let Some(external) = run_external(setup, files)? else {
         return Ok((0, None));
+    };
+    let outcome = &external.outcome;
+    output::render(out, format, outcome, &setup.root.to_string_lossy())?;
+    let incomplete = (!outcome.failed.is_empty()
+        && matches!(format, Format::Pretty | Format::Compact | Format::Github))
+    .then(|| engine::describe(&outcome.failed));
+    let code = external.settle(setup)?;
+    Ok((code, incomplete))
+}
+
+struct External {
+    outcome: engine::Outcome,
+    failures: Vec<tools::EngineFailure>,
+    warnings: Vec<String>,
+}
+
+fn run_external(setup: &Setup, files: &[PathBuf]) -> Result<Option<External>> {
+    if files.is_empty() {
+        return Ok(None);
     }
     let options = tools::LintOptions {
         fix: setup.extras.rest.iter().any(|arg| arg == "--fix"),
         online: setup.extras.online,
     };
     let (outcome, failures, warnings) = tools::lint(&setup.root, &setup.config, files, options)?;
-    let requested: BTreeSet<tools::Linter> = lint_targets(setup)
-        .iter()
-        .filter(|target| target.is_file())
-        .filter_map(|target| tools::linter(target))
-        .collect();
-    let (fatal, skipped): (Vec<_>, Vec<_>) = failures.into_iter().partition(|(linter, error)| {
-        requested.contains(linter)
-            || error
-                .downcast_ref::<tools::managed::NotInstalled>()
-                .is_some()
-    });
-    output::render(out, format, &outcome, &setup.root.to_string_lossy())?;
-    let incomplete = (!outcome.failed.is_empty()
-        && matches!(format, Format::Pretty | Format::Compact | Format::Github))
-    .then(|| engine::describe(&outcome.failed));
-    let mut err = std::io::stderr().lock();
-    for warning in &warnings {
-        writeln!(err, "warning: {warning}")?;
-    }
-    for (linter, failure) in &skipped {
-        if let Some(file) = failure.downcast_ref::<tools::FileFailure>() {
-            writeln!(err, "warning: {}", first_line(&file.to_string()))?;
-            continue;
+    Ok(Some(External {
+        outcome,
+        failures,
+        warnings,
+    }))
+}
+
+impl External {
+    fn settle(&self, setup: &Setup) -> Result<u8> {
+        let requested: BTreeSet<tools::Linter> = lint_targets(setup)
+            .iter()
+            .filter(|target| target.is_file())
+            .filter_map(|target| tools::linter(target))
+            .collect();
+        let (fatal, skipped): (Vec<_>, Vec<_>) =
+            self.failures.iter().partition(|(linter, error)| {
+                requested.contains(linter)
+                    || error
+                        .downcast_ref::<tools::managed::NotInstalled>()
+                        .is_some()
+            });
+        let mut err = std::io::stderr().lock();
+        for warning in &self.warnings {
+            writeln!(err, "warning: {warning}")?;
         }
-        writeln!(
-            err,
-            "warning: {} could not run, so its files were not linted: {}",
-            linter.tool(),
-            first_line(&format!("{failure:#}"))
-        )?;
+        for (linter, failure) in &skipped {
+            if let Some(file) = failure.downcast_ref::<tools::FileFailure>() {
+                writeln!(err, "warning: {}", first_line(&file.to_string()))?;
+                continue;
+            }
+            writeln!(
+                err,
+                "warning: {} could not run, so its files were not linted: {}",
+                linter.tool(),
+                first_line(&format!("{failure:#}"))
+            )?;
+        }
+        for (_, failure) in &fatal {
+            writeln!(err, "rasp: {failure:#}")?;
+        }
+        if !fatal.is_empty() {
+            return Ok(2);
+        }
+        let flag = |name: &str| setup.extras.rest.iter().any(|arg| arg == name);
+        let failing = self.outcome.count(Severity::Error) > 0
+            || (flag(DENY_WARNINGS) && self.outcome.count(Severity::Warn) > 0);
+        Ok(u8::from(!flag("--exit-zero") && failing))
     }
-    for (_, failure) in &fatal {
-        writeln!(err, "rasp: {failure:#}")?;
-    }
-    if !fatal.is_empty() {
-        return Ok((2, incomplete));
-    }
-    let flag = |name: &str| setup.extras.rest.iter().any(|arg| arg == name);
-    let failing = outcome.count(Severity::Error) > 0
-        || (flag(DENY_WARNINGS) && outcome.count(Severity::Warn) > 0);
-    Ok((u8::from(!flag("--exit-zero") && failing), incomplete))
 }
 
 fn first_line(text: &str) -> String {

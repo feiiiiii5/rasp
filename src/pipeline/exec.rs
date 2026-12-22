@@ -417,6 +417,13 @@ fn number(value: Option<u64>) -> usize {
         .max(1)
 }
 
+pub(crate) fn resolve_links(diagnostics: &mut [Diagnostic], root: &Path) {
+    let mut rebase = Rebase::new(root);
+    for diagnostic in diagnostics {
+        diagnostic.path = rebase.path(&diagnostic.path, root);
+    }
+}
+
 pub(crate) fn parse_lint(
     stdout: &str,
     root: &Path,
