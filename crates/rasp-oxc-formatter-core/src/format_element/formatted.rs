@@ -35,7 +35,12 @@ impl<C: FormatContext> Formatted<'_, C> {
     /// # Errors
     /// Returns `PrintError` if the document contains invalid structure.
     pub fn print(self) -> PrintResult<Printed> {
-        let print_options = self.context.options().as_print_options();
+        self.print_from_column(0)
+    }
+
+    #[expect(clippy::missing_errors_doc, reason = "fails exactly as print does")]
+    pub fn print_from_column(self, column: u32) -> PrintResult<Printed> {
+        let print_options = self.context.options().as_print_options().with_start_column(column);
         let source_size_hint = self.context.source_code().len();
         self.document.print(source_size_hint, print_options)
     }

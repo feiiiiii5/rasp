@@ -4,15 +4,24 @@ use std::num::NonZeroUsize;
 use anyhow::{Result, anyhow};
 use markup_fmt::Language;
 use markup_fmt::config::{
-    FormatOptions, LanguageOptions, LayoutOptions, LineBreak, Quotes, WhitespaceSensitivity,
+    ClosingTagLineBreakForEmpty, FormatOptions, LanguageOptions, LayoutOptions, LineBreak, Quotes,
+    WhitespaceSensitivity,
 };
 
 use super::options::{EndOfLine, Options, WhitespaceSensitivity as Sensitivity};
 
+#[derive(Debug, Clone, Copy)]
+pub(super) struct At {
+    pub(super) width: usize,
+    pub(super) column: usize,
+}
+
+type Embedded<'a> = dyn Fn(&str, &str, Option<At>) -> Option<String> + 'a;
+
 pub(super) fn format_svelte(
     text: &str,
     options: &Options,
-    embedded: &dyn Fn(&str, &str) -> Option<String>,
+    embedded: &Embedded<'_>,
 ) -> Result<String> {
     let indent = options.svelte_indent_script_and_style.unwrap_or(true);
     let format = FormatOptions {
@@ -30,6 +39,7 @@ pub(super) fn format_svelte(
             script_indent: indent,
             style_indent: indent,
             closing_bracket_same_line: options.bracket_same_line.unwrap_or(false),
+            closing_tag_line_break_for_empty: ClosingTagLineBreakForEmpty::Never,
             max_attrs_per_line: options
                 .single_attribute_per_line
                 .unwrap_or(false)
@@ -45,7 +55,11 @@ pub(super) fn format_svelte(
         },
     };
     let formatted = markup_fmt::format_text(text, Language::Svelte, &format, |code, hints| {
-        Ok(embedded(hints.ext, code).map_or(Cow::Borrowed(code), Cow::Owned))
+        let at = hints.start_column.map(|column| At {
+            width: hints.print_width,
+            column,
+        });
+        Ok(embedded(hints.ext, code, at).map_or(Cow::Borrowed(code), Cow::Owned))
     })
     .map_err(|e| anyhow!("{e:?}"))?;
     Ok(if formatted.contains('\0') && !text.contains('\0') {

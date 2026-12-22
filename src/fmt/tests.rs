@@ -591,6 +591,61 @@ fn svelte_keeps_identifiers_attributes_and_comments_that_end_in_multibyte_charac
     assert_eq!(format_default("multibyte.svelte", &out), out);
 }
 
+#[test]
+#[cfg(all(feature = "markup", feature = "js"))]
+fn svelte_attribute_expressions_break_when_the_attribute_passes_the_print_width() {
+    let flat = include_str!("../../tests/fixtures/svelte-attribute-width/input.svelte");
+    let expected = include_str!("../../tests/fixtures/svelte-attribute-width/prettier.svelte");
+    for semi in [true, false] {
+        let options = Options {
+            semi: Some(semi),
+            single_quote: Some(true),
+            ..Options::default()
+        };
+        let formatted = format_text(Path::new("a.svelte"), Kind::Svelte, flat, &options)
+            .unwrap_or_else(|e| panic!("{e:#}"));
+        let expected = if semi {
+            expected.to_owned()
+        } else {
+            expected
+                .replace("let a = 1;", "let a = 1")
+                .replace("submitEverything(event);", "submitEverything(event)")
+        };
+        assert_eq!(formatted, expected, "semi {semi}");
+        let again = format_text(Path::new("a.svelte"), Kind::Svelte, &formatted, &options)
+            .unwrap_or_else(|e| panic!("{e:#}"));
+        assert_eq!(again, expected, "second pass, semi {semi}");
+    }
+}
+
+#[test]
+#[cfg(all(feature = "markup", feature = "js"))]
+fn svelte_template_literals_keep_the_column_their_text_sets() {
+    let input = include_str!("../../tests/fixtures/svelte-attribute-width/template-input.svelte");
+    let expected =
+        include_str!("../../tests/fixtures/svelte-attribute-width/template-prettier.svelte");
+    let options = Options {
+        use_tabs: Some(true),
+        single_quote: Some(true),
+        ..Options::default()
+    };
+    for text in [input, expected] {
+        let formatted = format_text(Path::new("a.svelte"), Kind::Svelte, text, &options)
+            .unwrap_or_else(|e| panic!("{e:#}"));
+        assert_eq!(formatted, expected);
+    }
+}
+
+#[test]
+#[cfg(feature = "markup")]
+fn svelte_empty_elements_close_right_after_broken_attributes() {
+    let text = "<div class=\"aaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbb\" id=\"cccccccccccccccccccccc\" title=\"ddd\"></div>\n<div class=\"a\"></div>\n";
+    assert_eq!(
+        format_default("a.svelte", text),
+        "<div\n  class=\"aaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbb\"\n  id=\"cccccccccccccccccccccc\"\n  title=\"ddd\"\n></div>\n<div class=\"a\"></div>\n"
+    );
+}
+
 #[cfg(feature = "js")]
 struct Shape {
     name: &'static str,

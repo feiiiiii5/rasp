@@ -2,7 +2,7 @@ use crate::{
     Language,
     ast::*,
     config::{Quotes, ScriptFormatter, VSlotStyle, VueComponentCase, WhitespaceSensitivity},
-    ctx::{Ctx, Hints},
+    ctx::{AttrExpr, Ctx, Hints},
     helpers,
     parser::parse_as_interpolated,
     state::State,
@@ -1226,7 +1226,10 @@ impl<'s> DocGen<'s> for NativeAttribute<'s> {
                         .and_then(|s| s.strip_suffix('}'))
                         .filter(|s| !s.contains('{'))
                     {
-                        let formatted_expr = ctx.format_expr(expr, false, value_start);
+                        let AttrExpr {
+                            code: formatted_expr,
+                            keeps_source_indent,
+                        } = ctx.format_attr_expr(expr, value_start, Some(self.name), state);
                         return match self.name.split_once(':') {
                             Some((_, name))
                                 if matches!(ctx.options.svelte_directive_shorthand, Some(true))
@@ -1238,12 +1241,15 @@ impl<'s> DocGen<'s> for NativeAttribute<'s> {
                                 && self.name == formatted_expr =>
                             {
                                 Doc::char('{')
-                                    .concat(reflow_with_indent(&formatted_expr, true))
+                                    .concat(reflow_with_indent(
+                                        &formatted_expr,
+                                        keeps_source_indent,
+                                    ))
                                     .append(Doc::char('}'))
                             }
                             _ => Doc::text(self.name.to_owned())
                                 .append(Doc::text("={"))
-                                .concat(reflow_with_indent(&formatted_expr, true))
+                                .concat(reflow_with_indent(&formatted_expr, keeps_source_indent))
                                 .append(Doc::char('}')),
                         };
                     } else {
@@ -1483,13 +1489,16 @@ impl<'s> DocGen<'s> for SvelteAtTag<'s> {
 }
 
 impl<'s> DocGen<'s> for SvelteAttribute<'s> {
-    fn doc<F>(&self, ctx: &mut Ctx<'s, F>, _: &State<'s>) -> Doc<'s>
+    fn doc<F>(&self, ctx: &mut Ctx<'s, F>, state: &State<'s>) -> Doc<'s>
     where
         F: for<'a> FnMut(&'a str, Hints) -> Result<Cow<'a, str>, Error>,
     {
-        let expr_code = ctx.format_expr(self.expr.0, false, self.expr.1);
+        let AttrExpr {
+            code: expr_code,
+            keeps_source_indent,
+        } = ctx.format_attr_expr(self.expr.0, self.expr.1, self.name, state);
         let expr = Doc::char('{')
-            .concat(reflow_with_indent(&expr_code, true))
+            .concat(reflow_with_indent(&expr_code, keeps_source_indent))
             .append(Doc::char('}'));
         if let Some(name) = self.name {
             match name.split_once(':') {

@@ -138,7 +138,7 @@ pub(crate) fn verbatim_lines(markdown: &str, is_fragment: fn(&str) -> bool) -> V
 }
 
 pub(crate) fn format(options: &Options, language: Language, text: &str) -> Result<String> {
-    format_with(&Arc::new(Settings::new(options, text)), language, text)
+    format_with(&Arc::new(Settings::new(options, text)), language, text, 0)
 }
 
 #[cfg(feature = "markup")]
@@ -146,13 +146,19 @@ pub(crate) fn format_marking_verbatim_lines(
     options: &Options,
     language: Language,
     text: &str,
+    column: u32,
 ) -> Result<String> {
     let mut settings = Settings::new(options, text);
     settings.js.mark_verbatim_lines = !text.contains('\0');
-    format_with(&Arc::new(settings), language, text)
+    format_with(&Arc::new(settings), language, text, column)
 }
 
-fn format_with(settings: &Arc<Settings>, language: Language, text: &str) -> Result<String> {
+fn format_with(
+    settings: &Arc<Settings>,
+    language: Language,
+    text: &str,
+    column: u32,
+) -> Result<String> {
     if text.trim().is_empty() {
         return Ok(String::new());
     }
@@ -179,7 +185,7 @@ fn format_with(settings: &Arc<Settings>, language: Language, text: &str) -> Resu
             let source = Source::from_str(text, source_type, &allocator);
             oxc_formatter::format_with_session(&session, source, settings.js.clone())
                 .result
-                .and_then(print)
+                .and_then(|formatted| print_from(formatted, column))
         }
         Language::Json(variant) => {
             oxc_formatter_json::format(&allocator, text, settings.json_options(variant))
@@ -302,8 +308,15 @@ fn describe(error: &OxcDiagnostic, text: &str) -> String {
 }
 
 fn print<C: FormatContext>(formatted: Formatted<'_, C>) -> Result<String, OxcDiagnostic> {
+    print_from(formatted, 0)
+}
+
+fn print_from<C: FormatContext>(
+    formatted: Formatted<'_, C>,
+    column: u32,
+) -> Result<String, OxcDiagnostic> {
     formatted
-        .print()
+        .print_from_column(column)
         .map(Printed::into_code)
         .map_err(|error| OxcDiagnostic::error(format!("failed to print: {error}")))
 }
@@ -440,7 +453,9 @@ fn breaks_template_tags(
     ) && request
         .parent_context_as::<XxxInMarkdownCodeBlock>()
         .is_some()
-        && template::breaks_html(request.text, |text| format_with(settings, language, text))
+        && template::breaks_html(request.text, |text| {
+            format_with(settings, language, text, 0)
+        })
 }
 
 const fn expression(layout: ExpressionLayout) -> ExpressionRoot {
