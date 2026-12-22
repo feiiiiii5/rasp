@@ -692,6 +692,7 @@ pub(super) fn write_sass_include<'a>(include: &SassInclude<'a>, f: &mut CssForma
 
 /// `@if cond { } @else if cond { } @else { }`
 pub(super) fn write_sass_if_at_rule<'a>(if_rule: &SassIfAtRule<'a>, f: &mut CssFormatter<'_, 'a>) {
+    let was = f.context().in_at_rule().replace(true);
     write!(f, ["@if", space()]);
     write_control_condition(&if_rule.if_clause.condition, f);
     write_block_after(if_rule.if_clause.condition.span().end, &if_rule.if_clause.block, f);
@@ -713,6 +714,7 @@ pub(super) fn write_sass_if_at_rule<'a>(if_rule: &SassIfAtRule<'a>, f: &mut CssF
         write_else_join(else_span.start, f);
         write_block_after(else_span.end, else_block, f);
     }
+    f.context().in_at_rule().set(was);
 }
 
 /// A clause's block, with the comments between its head (ending at `head_end`)

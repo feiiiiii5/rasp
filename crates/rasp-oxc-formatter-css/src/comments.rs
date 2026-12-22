@@ -38,7 +38,7 @@ pub use oxc_formatter_core::spec::{Gap, classify_gap};
 
 /// Emit raw comment text, trimming trailing whitespace from `//`.
 /// Private because it does not emit the line boundary `//` requires.
-fn write_comment_text(comment: CssComment, f: &mut CssFormatter<'_, '_>) {
+pub fn write_comment_text(comment: CssComment, f: &mut CssFormatter<'_, '_>) {
     let content = f.context().source_text().text_for(&comment.span);
     if comment.inline {
         write!(f, text(content.trim_end()));

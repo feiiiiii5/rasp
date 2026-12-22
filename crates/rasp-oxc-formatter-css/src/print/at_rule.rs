@@ -49,6 +49,12 @@ pub(super) fn write_at_rule_name(span: oxc_span::Span, f: &mut CssFormatter<'_, 
 
 /// Mirrors Prettier's `css-atrule`.
 pub(super) fn write_at_rule<'a>(at_rule: &AtRule<'a>, f: &mut CssFormatter<'_, 'a>) {
+    let was = f.context().in_at_rule().replace(true);
+    write_at_rule_contents(at_rule, f);
+    f.context().in_at_rule().set(was);
+}
+
+fn write_at_rule_contents<'a>(at_rule: &AtRule<'a>, f: &mut CssFormatter<'_, 'a>) {
     let source = f.context().source_text();
     let name_span = to_span(at_rule.name.span());
     let name_raw = source.text_for(&name_span);
