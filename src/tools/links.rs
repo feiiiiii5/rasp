@@ -52,17 +52,17 @@ pub(crate) static LYCHEE: Tool = Tool {
     assets: &[
         Asset {
             target: "linux-x86_64",
-            url: "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz",
-            sha256: "1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a",
+            url: "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz",
+            sha256: "73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5",
             archive: Archive::TarGz,
-            member: "lychee-x86_64-unknown-linux-gnu/lychee",
+            member: "lychee-x86_64-unknown-linux-musl/lychee",
         },
         Asset {
             target: "linux-aarch64",
-            url: "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-aarch64-unknown-linux-gnu.tar.gz",
-            sha256: "91a7bd65685da41b90ccb9bc867a3d649a7818042dae04ff405e55a25bddee4c",
+            url: "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-aarch64-unknown-linux-musl.tar.gz",
+            sha256: "5d0b0e3aeab240f41920c633a6eaf97599be6eedda034b36e858ede7dba5e535",
             archive: Archive::TarGz,
-            member: "lychee-aarch64-unknown-linux-gnu/lychee",
+            member: "lychee-aarch64-unknown-linux-musl/lychee",
         },
         Asset {
             target: "macos-x86_64",

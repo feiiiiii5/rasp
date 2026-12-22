@@ -72,11 +72,19 @@ fn executable(name: &str) -> String {
 
 impl Tool {
     pub(crate) fn installed_path(&self) -> Result<PathBuf> {
-        let dir = tools_dir()?.join(format!("{}-{}", self.name, self.version));
+        let dir = tools_dir()?.join(self.directory());
         if let Some(asset) = self.tree_asset() {
             return Ok(dir.join(asset.member));
         }
         Ok(dir.join(executable(self.name)))
+    }
+
+    fn directory(&self) -> String {
+        let musl = self
+            .asset()
+            .is_ok_and(|asset| asset.url.contains("-linux-musl"));
+        let build = if musl { "-musl" } else { "" };
+        format!("{}-{}{build}", self.name, self.version)
     }
 
     pub(crate) fn native(&self) -> bool {
@@ -174,7 +182,7 @@ impl Tool {
 
 impl Tool {
     fn install_tree(&self, bytes: &[u8], keep: &[&str], path: &Path, asset: &Asset) -> Result<()> {
-        let dir = tools_dir()?.join(format!("{}-{}", self.name, self.version));
+        let dir = tools_dir()?.join(self.directory());
         let parent = dir.parent().context("tool directory has no parent")?;
         std::fs::create_dir_all(parent)
             .with_context(|| format!("cannot create {}; {TOOLS_DIR_HINT}", parent.display()))?;
