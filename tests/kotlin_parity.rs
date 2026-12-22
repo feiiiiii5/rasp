@@ -71,8 +71,8 @@ fn ktlint_findings(java: &Path, jar: &Path, root: &Path) -> BTreeSet<Key> {
     let mut keys = BTreeSet::new();
     for report in value.as_array().unwrap() {
         let file = PathBuf::from(report["file"].as_str().unwrap());
-        let rel = file
-            .strip_prefix(root)
+        let rel = dunce::simplified(&file)
+            .strip_prefix(dunce::simplified(root))
             .unwrap_or(&file)
             .to_string_lossy()
             .replace('\\', "/");

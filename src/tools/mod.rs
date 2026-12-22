@@ -105,6 +105,25 @@ impl Linter {
 
 pub(crate) type EngineFailure = (Linter, anyhow::Error);
 
+#[derive(Debug)]
+pub(crate) struct FileFailure {
+    pub(crate) tool: &'static str,
+    pub(crate) path: String,
+    pub(crate) reason: String,
+}
+
+impl std::fmt::Display for FileFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{} could not lint {}: {}",
+            self.tool, self.path, self.reason
+        )
+    }
+}
+
+impl std::error::Error for FileFailure {}
+
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Found {
     pub(crate) rule: String,
@@ -326,6 +345,12 @@ fn collect(
                     ready.finish(&linted);
                 }
                 found.extend(linted.found);
+                failures.extend(
+                    linted
+                        .failed
+                        .into_iter()
+                        .map(|failure| (linter, anyhow::Error::new(failure))),
+                );
             }
             Ok(Err(error)) => failures.push((linter, error)),
             Err(panic) => failures.push((
@@ -435,7 +460,7 @@ fn run_linter(
         return links::lint(root, files, &config.lint.links, options.online, track);
     }
     let found = match linter {
-        Linter::Shellcheck => shell::lint(root, files),
+        Linter::Shellcheck => return shell::lint(root, files),
         Linter::Hadolint => docker::lint(root, files),
         Linter::Actionlint => actions::lint(root, files),
         Linter::Govet => golang::lint(root, files, options.online),
@@ -447,7 +472,9 @@ fn run_linter(
         Linter::Mago => php::lint(root, files),
         Linter::Rubocop => ruby::lint(root, files),
         Linter::Lychee => Ok(Vec::new()),
-        Linter::ClangTidy => cfamily::lint(root, files, &config.lint.cpp, !options.fix),
+        Linter::ClangTidy => {
+            return cfamily::lint(root, files, &config.lint.cpp, !options.fix);
+        }
         Linter::Java => java::lint(root, files, &config.lint.java),
         Linter::Tflint => terraform::lint(root, files, &config.lint.terraform),
         #[cfg(feature = "sql")]
@@ -644,31 +671,13 @@ pub(crate) fn lint(
         .filter(|engine| requirement(*engine).is_none_or(|(needed, _)| (needed.available)()))
         .count();
     outcome.duration = started.elapsed();
-    let (failures, skipped) = skipped(failures);
     outcome.failed = failures
         .iter()
         .map(|(linter, error)| ToolFailure::new(linter.tool(), error))
         .collect();
     let mut warnings = missing_runtimes(files);
     warnings.extend(jobs_warning);
-    warnings.extend(skipped);
     Ok((outcome, failures, warnings))
-}
-
-fn skipped(failures: Vec<EngineFailure>) -> (Vec<EngineFailure>, Vec<String>) {
-    let mut kept = Vec::new();
-    let mut skipped = Vec::new();
-    for (linter, error) in failures {
-        match error.downcast_ref::<crate::child::Stopped>() {
-            Some(stopped) => {
-                skipped.push(format!(
-                    "skipped: some files were not linted because {stopped}"
-                ));
-            }
-            None => kept.push((linter, error)),
-        }
-    }
-    (kept, skipped)
 }
 
 #[derive(Debug, Clone, Copy)]

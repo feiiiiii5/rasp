@@ -145,8 +145,8 @@ fn vet_findings(go: &Path, root: &Path) -> BTreeSet<Key> {
                     let column: u64 = parts.next().unwrap().parse().unwrap();
                     let line: u64 = parts.next().unwrap().parse().unwrap();
                     let file = PathBuf::from(parts.next().unwrap());
-                    let rel = file
-                        .strip_prefix(root)
+                    let rel = dunce::simplified(&file)
+                        .strip_prefix(dunce::simplified(root))
                         .unwrap_or(&file)
                         .to_string_lossy()
                         .replace('\\', "/");

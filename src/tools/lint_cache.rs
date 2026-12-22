@@ -114,6 +114,7 @@ impl Dependency {
 pub(crate) struct Linted {
     pub(crate) found: Vec<Found>,
     pub(crate) deps: BTreeMap<String, Vec<Dependency>>,
+    pub(crate) failed: Vec<super::FileFailure>,
 }
 
 impl From<Vec<Found>> for Linted {
@@ -121,6 +122,7 @@ impl From<Vec<Found>> for Linted {
         Self {
             found,
             deps: BTreeMap::new(),
+            failed: Vec::new(),
         }
     }
 }
@@ -178,6 +180,9 @@ impl Prepared {
             }
         }
         for (rel, pending) in self.pending {
+            if fresh.failed.iter().any(|failure| failure.path == rel) {
+                continue;
+            }
             let found = by_path.remove(&rel).unwrap_or_default();
             let deps = fresh.deps.get(&rel).map_or(&[][..], Vec::as_slice);
             results.store(pending, &CachedRef { found, deps });

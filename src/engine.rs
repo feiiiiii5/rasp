@@ -105,6 +105,7 @@ pub(crate) struct Outcome {
 pub(crate) enum Problem {
     NotInstalled,
     Failed,
+    FileFailed,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -121,6 +122,8 @@ impl ToolFailure {
             tool: missing.map_or(tool, |missing| missing.tool).to_owned(),
             problem: if missing.is_some() {
                 Problem::NotInstalled
+            } else if error.downcast_ref::<crate::tools::FileFailure>().is_some() {
+                Problem::FileFailed
             } else {
                 Problem::Failed
             },
@@ -134,6 +137,7 @@ pub(crate) fn describe(failures: &[ToolFailure]) -> String {
     for (problem, phrase) in [
         (Problem::NotInstalled, "could not be installed"),
         (Problem::Failed, "could not run"),
+        (Problem::FileFailed, "could not lint every file"),
     ] {
         let mut tools: Vec<&str> = failures
             .iter()
@@ -510,7 +514,10 @@ fn is_regular_file(file_type: std::fs::FileType) -> bool {
 }
 
 pub(crate) fn relative(root: &Path, path: &Path) -> String {
-    let rel = path.strip_prefix(root).unwrap_or(path);
+    let rel = path
+        .strip_prefix(root)
+        .or_else(|_| dunce::simplified(path).strip_prefix(dunce::simplified(root)))
+        .unwrap_or(path);
     let text = rel.to_string_lossy();
     if std::path::MAIN_SEPARATOR == '/' {
         text.into_owned()
@@ -982,6 +989,18 @@ fn lockfile_conflicts(root: &Path, files: &[PathBuf], plan: &Plan) -> Vec<Diagno
 #[cfg(test)]
 mod tests {
     use super::{apply_fixes, collect_files};
+
+    #[cfg(windows)]
+    #[test]
+    fn a_tool_path_without_the_verbatim_prefix_is_relative_to_a_verbatim_root() {
+        assert_eq!(
+            super::relative(
+                std::path::Path::new(r"\\?\C:\work\repo"),
+                std::path::Path::new("C:/work/repo/src/ok.c")
+            ),
+            "src/ok.c"
+        );
+    }
     use crate::config::Config;
     use crate::diagnostic::Fix;
 

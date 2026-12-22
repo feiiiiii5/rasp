@@ -1461,6 +1461,10 @@ fn external_into(
         writeln!(err, "warning: {warning}")?;
     }
     for (linter, failure) in &skipped {
+        if let Some(file) = failure.downcast_ref::<tools::FileFailure>() {
+            writeln!(err, "warning: {}", first_line(&file.to_string()))?;
+            continue;
+        }
         writeln!(
             err,
             "warning: {} could not run, so its files were not linted: {}",

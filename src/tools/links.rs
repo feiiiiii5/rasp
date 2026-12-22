@@ -280,5 +280,9 @@ pub(crate) fn lint(
             (input, observed)
         })
         .collect();
-    Ok(Linted { found, deps })
+    Ok(Linted {
+        found,
+        deps,
+        failed: Vec::new(),
+    })
 }

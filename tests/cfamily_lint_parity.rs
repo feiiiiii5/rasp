@@ -106,8 +106,8 @@ fn parse_tidy(root: &Path, stdout: &[u8]) -> BTreeSet<Key> {
         .filter_map(|line| pattern.captures(line))
         .map(|caps| {
             let path = root.join(&caps[1]);
-            let rel = path
-                .strip_prefix(root)
+            let rel = dunce::simplified(&path)
+                .strip_prefix(dunce::simplified(root))
                 .unwrap_or(&path)
                 .to_string_lossy()
                 .replace('\\', "/");
@@ -319,4 +319,74 @@ fn clang_tidy_and_oxlint_both_report_in_one_run() {
         engines.contains("clang-tidy") && engines.contains("oxlint"),
         "{engines:?} {stderr}"
     );
+}
+
+fn lint_json(root: &Path, tidy: &Path, cached: bool) -> serde_json::Value {
+    let cache = root.join(".rasp-test-cache");
+    let mut command = Command::new(env!("CARGO_BIN_EXE_rasp"));
+    _ = command
+        .args(["lint", "--output-format", "json", "."])
+        .current_dir(root)
+        .env("RASP_CLANG_TIDY", tidy)
+        .env("RASP_CACHE_DIR", &cache)
+        .env_remove("RASP_NO_CACHE")
+        .env_remove("GITHUB_ACTIONS");
+    if !cached {
+        _ = command.env("RASP_NO_CACHE", "1");
+    }
+    let output = command.output().unwrap();
+    serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
+        panic!(
+            "rasp lint printed invalid JSON ({e}): {}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )
+    })
+}
+
+#[test]
+fn a_file_clang_tidy_cannot_process_keeps_the_other_files_findings() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(
+        root.join("src/ok.c"),
+        "int size(int *p) {\n  return sizeof(p) / sizeof(int *);\n}\n",
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("src/table.inl"),
+        "static const int table[] = {1, 2, 3};\n",
+    )
+    .unwrap();
+    for cached in [true, true, false] {
+        let value = lint_json(&root, &tidy, cached);
+        let rules: Vec<(&str, &str)> = value["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|d| (d["path"].as_str().unwrap(), d["rule"].as_str().unwrap()))
+            .collect();
+        assert_eq!(
+            rules,
+            [("src/ok.c", "clang-tidy/bugprone-sizeof-expression")],
+            "cached {cached}: {value}"
+        );
+        assert_eq!(value["summary"]["complete"], false, "{value}");
+        let failed = value["failed"].as_array().unwrap();
+        assert_eq!(failed.len(), 1, "{value}");
+        assert_eq!(
+            failed[0]["message"],
+            "clang-tidy could not lint src/table.inl: unable to handle compilation, expected exactly one compiler job in ''",
+            "{value}"
+        );
+    }
 }

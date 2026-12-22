@@ -90,7 +90,8 @@ fn rasp_findings(root: &Path, java: &Path, prefix: &str) -> BTreeSet<Key> {
 
 fn relative(root: &Path, path: &str) -> String {
     let path = root.join(path);
-    path.strip_prefix(root)
+    dunce::simplified(&path)
+        .strip_prefix(dunce::simplified(root))
         .unwrap_or(&path)
         .to_string_lossy()
         .replace('\\', "/")
