@@ -150,3 +150,42 @@ fn markdown_outside_the_site_nests_lists_as_prettier_does() {
         "- one\n  - two\n\nText\n\n- tight\n"
     );
 }
+
+#[test]
+fn code_blocks_of_a_site_page_keep_the_width_of_their_language() {
+    let page = "- one
+
+    ```css
+    a {
+      color: red;
+    }
+    ```
+
+```json
+{
+  \"a\": [1, 2]
+}
+```
+
+```graphql
+{
+  user {
+    name
+  }
+}
+```
+";
+    let files = [("mkdocs.yml", "site_name: A\n"), ("docs/a.md", page)];
+    assert_eq!(format(&files, "docs/a.md"), page);
+    assert_eq!(
+        format(
+            &[files[0], files[1], (".prettierrc", "tabWidth: 4\n")],
+            "docs/a.md"
+        ),
+        page.replace("  color", "    color")
+            .replace("  \"a\"", "    \"a\"")
+            .replace("    name", "        name")
+            .replace("\n  user", "\n    user")
+            .replace("\n  }\n}", "\n    }\n}")
+    );
+}

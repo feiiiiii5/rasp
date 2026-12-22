@@ -56,6 +56,11 @@ impl MarkdownFormatOptions {
     pub fn preferred_quote(self, inner: &str) -> u8 {
         oxc_formatter_core::spec::preferred_quote(inner, self.quote_style.as_byte())
     }
+
+    pub(crate) fn list_indent_width(self) -> usize {
+        let width = usize::from(self.indent_width.value());
+        if self.python_markdown { width.max(4) } else { width }
+    }
 }
 
 impl FormatOptions for MarkdownFormatOptions {

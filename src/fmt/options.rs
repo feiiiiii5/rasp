@@ -606,11 +606,7 @@ mod oxc_mapping {
             } else {
                 oxc_formatter_markdown::QuoteStyle::Double
             };
-            if self.python_markdown {
-                options.python_markdown = true;
-                options.indent_width =
-                    IndentWidth::try_from(self.tab_width_or(4).clamp(4, 24)).unwrap_or_default();
-            }
+            options.python_markdown = self.python_markdown;
             options
         }
 

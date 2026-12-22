@@ -38,7 +38,7 @@ pub fn write_list<'a>(
     let next = siblings.get(index + 1);
     let aligned = is_aligned(list, next, f);
     let min_indent = required_indent(next, f);
-    let indent_width = usize::from(f.options().indent_width.value());
+    let indent_width = f.options().list_indent_width();
     let ordered = is_ordered(list);
     let start = list.children.first().map_or(1, |item| marker_number(item, f));
 
@@ -108,7 +108,7 @@ fn write_list_item<'a>(
 
     // Non-first children (and a first child that is a list) sit `tabWidth - prefix` further in,
     // capped at 3 (4+ would read as indented code).
-    let indent_width = usize::from(f.options().indent_width.value());
+    let indent_width = f.options().list_indent_width();
     let alignment = indent_width.saturating_sub(list_prefix_len).min(3);
     let parent = block::Parent::ListItem { loose, after_checkbox: false };
 
@@ -282,7 +282,7 @@ fn is_aligned(list: &List<'_>, next: Option<&Block<'_>>, f: &MarkdownFormatter<'
     let item_start = |item: &ListItem<'_>| -> Option<usize> {
         item.children.first().map(|child| column_of(source, child.span().start))
     };
-    let indent_width = usize::from(f.options().indent_width.value());
+    let indent_width = f.options().list_indent_width();
 
     let first = &list.children[0];
     if first.padding > 1 {
