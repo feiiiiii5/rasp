@@ -219,6 +219,14 @@ pub(crate) fn parse_vento_tag(tag: &str) -> (&str, &str) {
 pub(crate) static UNESCAPING_AC: LazyLock<AhoCorasick> =
     LazyLock::new(|| AhoCorasick::new(["&quot;", "&#x22;", "&#x27;"]).unwrap());
 
+pub(crate) fn is_tag(tag_name: &str, name: &str, language: Language) -> bool {
+    if language == Language::Svelte {
+        tag_name == name
+    } else {
+        tag_name.eq_ignore_ascii_case(name)
+    }
+}
+
 pub(crate) fn detect_indent(s: &str) -> usize {
     s.lines()
         .skip(if s.starts_with([' ', '\t']) { 0 } else { 1 })

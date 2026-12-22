@@ -710,7 +710,7 @@ impl<'s> DocGen<'s> for Element<'s> {
             )
         };
 
-        if tag_name.eq_ignore_ascii_case("script") && ctx.language != Language::Xml {
+        if helpers::is_tag(tag_name, "script", ctx.language) && ctx.language != Language::Xml {
             if let [
                 Node {
                     kind: NodeKind::Text(text_node),
@@ -824,7 +824,8 @@ impl<'s> DocGen<'s> for Element<'s> {
                     docs.push(Doc::hard_line());
                 }
             }
-        } else if tag_name.eq_ignore_ascii_case("style") && ctx.language != Language::Xml {
+        } else if helpers::is_tag(tag_name, "style", ctx.language) && ctx.language != Language::Xml
+        {
             if let [
                 Node {
                     kind: NodeKind::Text(text_node),
@@ -888,7 +889,8 @@ impl<'s> DocGen<'s> for Element<'s> {
                     );
                 }
             }
-        } else if tag_name.eq_ignore_ascii_case("pre") || tag_name.eq_ignore_ascii_case("textarea")
+        } else if helpers::is_tag(tag_name, "pre", ctx.language)
+            || helpers::is_tag(tag_name, "textarea", ctx.language)
         {
             if let [
                 Node {
