@@ -154,14 +154,13 @@ pub(super) fn write_statement_sequence_bounded<'a>(
         } else {
             swallowed || matches!(stmt, Statement::Placeholder(_))
         };
-        // A suppressed statement printed its comments verbatim; any other comment left here is LOST:
-        // a position the statement printer does not claim (verbatim paths drain their own)
-        let unclaimed = f.context().comments().take_before(end);
-        debug_assert!(
-            is_suppressed || unclaimed.is_empty(),
-            "unclaimed comment dropped: {:?}",
-            unclaimed.iter().map(|c| source.text_for(&c.span)).collect::<Vec<_>>()
-        );
+        // A suppressed statement printed its comments verbatim; any other comment left here has a position
+        // the statement printer does not claim (`&:extend(a) /* c */;`), so it trails the statement
+        if is_suppressed {
+            f.context().comments().take_before(end);
+        } else {
+            value::flush_trailing_value_comments(end, f);
+        }
     }
     if let Some(last) = statements.last() {
         write_trailing_same_line_comments(stmt_end(last, f), upper, f);
