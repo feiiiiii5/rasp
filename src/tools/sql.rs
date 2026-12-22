@@ -77,7 +77,7 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
         };
         let updated = fix_text(&linter, &config, file, &text)?;
         if updated != text {
-            crate::write::replace(file, updated)?;
+            crate::engine::overwrite(file, &text, &updated)?;
             fixed += 1;
         }
     }

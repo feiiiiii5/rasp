@@ -363,7 +363,7 @@ mod checker {
                 let count = edits.len();
                 let Some(updated) = engine::apply_fixes(&text, edits)
                     .filter(|_| lossless)
-                    .filter(|updated| crate::write::replace(path, updated).is_ok())
+                    .filter(|updated| engine::overwrite(path, &text, updated).is_ok())
                 else {
                     return cached;
                 };
