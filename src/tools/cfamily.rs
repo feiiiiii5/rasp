@@ -143,17 +143,16 @@ fn compile_commands(root: &Path, options: &CppLint) -> Result<Option<PathBuf>> {
     Ok(builds.into_iter().next())
 }
 
-fn has_config(root: &Path) -> bool {
-    root.ancestors()
+fn has_config(folder: &Path) -> bool {
+    folder
+        .ancestors()
         .any(|dir| dir.join(".clang-tidy").is_file() || dir.join("_clang-tidy").is_file())
 }
 
 pub(crate) fn tidy_args(root: &Path, options: &CppLint) -> Result<(Vec<String>, bool)> {
-    let mut args = vec!["--quiet".to_owned()];
+    let mut args = vec!["--quiet".to_owned(), "--allow-no-checks".to_owned()];
     if let Some(checks) = &options.checks {
         args.push(format!("--checks={checks}"));
-    } else if !has_config(root) {
-        args.push(format!("--checks={DEFAULT_CHECKS}"));
     }
     let database = compile_commands(root, options)?;
     if let Some(dir) = &database {
@@ -222,7 +221,7 @@ pub(crate) fn lint(
 }
 
 fn open_cache(root: &Path, files: &[PathBuf], options: &CppLint, base: &[String]) -> ResultCache {
-    let mut key = Key::new(format!("{base:?}{:?}", sysroot()));
+    let mut key = Key::new(format!("{base:?}{DEFAULT_CHECKS}{:?}", sysroot()));
     if key.tool(&CLANG_TIDY).is_none()
         || key
             .ancestors(files, &[".clang-tidy", "_clang-tidy"])
@@ -438,6 +437,11 @@ impl Run {
 
 fn tidy(root: &Path, rel: &str, base: &[String], tail: &[String], extra: &[String]) -> Result<Run> {
     let mut args = base.to_vec();
+    let has_checks = args.iter().any(|arg| arg.starts_with("--checks="))
+        || root.join(rel).parent().is_some_and(has_config);
+    if !has_checks {
+        args.push(format!("--checks={DEFAULT_CHECKS}"));
+    }
     args.extend_from_slice(extra);
     args.push(rel.to_owned());
     args.extend_from_slice(tail);

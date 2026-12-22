@@ -390,3 +390,47 @@ fn a_file_clang_tidy_cannot_process_keeps_the_other_files_findings() {
         );
     }
 }
+
+#[test]
+fn a_nested_clang_tidy_file_that_disables_every_check_silences_only_its_folder() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    let source = "int size(int *p) {\n  return sizeof(p) / sizeof(int *);\n}\n";
+    for rel in ["src/a.c", "gen/b.c"] {
+        std::fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
+        std::fs::write(root.join(rel), source).unwrap();
+    }
+    std::fs::write(root.join("gen/.clang-tidy"), "Checks: '-*'\n").unwrap();
+    for root_config in [None, Some("Checks: '-*,bugprone-*'\n")] {
+        if let Some(config) = root_config {
+            std::fs::write(root.join(".clang-tidy"), config).unwrap();
+        }
+        for cached in [true, true, false] {
+            let value = lint_json(&root, &tidy, cached);
+            let rules: Vec<(&str, &str)> = value["diagnostics"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|d| (d["path"].as_str().unwrap(), d["rule"].as_str().unwrap()))
+                .collect();
+            assert_eq!(
+                rules,
+                [("src/a.c", "clang-tidy/bugprone-sizeof-expression")],
+                "root config {root_config:?}, cached {cached}: {value}"
+            );
+            assert_eq!(
+                value["failed"].as_array().map_or(0, Vec::len),
+                0,
+                "root config {root_config:?}, cached {cached}: {value}"
+            );
+        }
+    }
+}
