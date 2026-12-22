@@ -1781,8 +1781,14 @@ pub(super) fn write_component_value<'a>(
         }
         ComponentValue::HexColor(hex) => {
             write!(f, "#");
-            let lower = hex.raw.cow_to_ascii_lowercase();
-            write!(f, text(arena_cow_str(&lower, f)));
+            if matches!(hex.raw.len(), 3 | 4 | 6 | 8)
+                && hex.raw.bytes().all(|byte| byte.is_ascii_hexdigit())
+            {
+                let lower = hex.raw.cow_to_ascii_lowercase();
+                write!(f, text(arena_cow_str(&lower, f)));
+            } else {
+                write!(f, text(hex.raw));
+            }
         }
         ComponentValue::InterpolableIdent(InterpolableIdent::Literal(ident)) => {
             let raw = source.text_for(&to_span(ident.span));
