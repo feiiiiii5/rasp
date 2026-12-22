@@ -601,6 +601,10 @@ const guide: CommandGuide = {
               "rasp finds the binaries a package provides in `node_modules`. Install dependencies before you run it, as you would for knip.",
             ],
             [
+              "Files of a nested package are not checked",
+              "A folder with its own `package.json` that lists dependencies or scripts is a separate project unless the root names it in `workspaces`. knip reports all its files as unused there. Run `rasp deadcode` in that folder, or add it to `workspaces`.",
+            ],
+            [
               "A test or config file is reported as unused",
               "Its plugin is off because the workspace does not list the package, or the file does not match the plugin's globs. Add the file to `entry` in your knip config.",
             ],
