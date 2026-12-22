@@ -13,6 +13,8 @@ mod oxc;
 mod python;
 #[cfg(feature = "js")]
 mod static_config;
+#[cfg(feature = "js")]
+mod template;
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -21,6 +23,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, bail};
+#[cfg(feature = "js")]
+use oxc_formatter_htmlish::HtmlishVariant;
 use rayon::prelude::*;
 
 use self::discover::ConfigError;
@@ -359,7 +363,13 @@ pub(crate) fn format_text(
             {
                 return Ok(json);
             }
-            oxc::format(options, language, text)
+            let format = |text: &str| oxc::format(options, language, text);
+            match language {
+                oxc::Language::Html(HtmlishVariant::Html | HtmlishVariant::Xhtml) => {
+                    template::format_html(text, format)
+                }
+                _ => format(text),
+            }
         }
         Kind::External(_) => bail!("{} needs the project formatter settings", path.display()),
         #[cfg(feature = "markup")]

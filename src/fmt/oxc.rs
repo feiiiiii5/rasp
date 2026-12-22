@@ -27,6 +27,7 @@ use oxc_formatter_yaml::YamlFormatOptions;
 use oxc_span::Span;
 
 use super::options::Options;
+use super::template;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Language {
@@ -137,7 +138,10 @@ pub(crate) fn html_block_lines(markdown: &str) -> Vec<Range<usize>> {
 }
 
 pub(crate) fn format(options: &Options, language: Language, text: &str) -> Result<String> {
-    let settings = &Arc::new(Settings::new(options, text));
+    format_with(&Arc::new(Settings::new(options, text)), language, text)
+}
+
+fn format_with(settings: &Arc<Settings>, language: Language, text: &str) -> Result<String> {
     if text.trim().is_empty() {
         return Ok(String::new());
     }
@@ -272,7 +276,7 @@ fn dispatcher(settings: Arc<Settings>) -> FormatDispatcher {
 }
 
 fn dispatch<'a>(
-    settings: &Settings,
+    settings: &Arc<Settings>,
     session: &FormatSession<'a>,
     request: &DispatchRequest<'a, '_>,
 ) -> DispatchResponse<'a> {
@@ -280,6 +284,9 @@ fn dispatch<'a>(
         return DispatchResponse::PreserveOriginal;
     };
     let text = request.text;
+    if breaks_template_tags(settings, request, language) {
+        return DispatchResponse::PreserveOriginal;
+    }
     let ir: Result<EmbeddedIr<'a>, EmbeddedError> = match language {
         Language::Js(source_type) => {
             let (root, embedded_in) = js_root_of(request);
@@ -381,6 +388,20 @@ fn dispatch<'a>(
         Err(EmbeddedError::Syntax(error)) => DispatchResponse::SyntaxError(error),
         Err(EmbeddedError::Unformattable(_)) => DispatchResponse::PreserveOriginal,
     }
+}
+
+fn breaks_template_tags(
+    settings: &Arc<Settings>,
+    request: &DispatchRequest<'_, '_>,
+    language: Language,
+) -> bool {
+    matches!(
+        language,
+        Language::Html(HtmlishVariant::Html | HtmlishVariant::Xhtml)
+    ) && request
+        .parent_context_as::<XxxInMarkdownCodeBlock>()
+        .is_some()
+        && template::breaks_html(request.text, |text| format_with(settings, language, text))
 }
 
 const fn expression(layout: ExpressionLayout) -> ExpressionRoot {

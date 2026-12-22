@@ -65,6 +65,57 @@ rasp prints the following, which renders `<p>Read the<em>\n    docs\n  </em>toda
 
 Checked with `astro build` on Astro 7.4.14.
 
+## HTML: Django and Jinja tags stay as written
+
+Prettier 3.10.3 reads `{% if %}`, `{{ value }}` and `{# note #}` in an HTML file as text, attributes or script code. It breaks tags over several lines, which Django does not accept, joins the spaces inside them, splits one tag into several attributes and changes the quotes around them. rasp writes every tag back exactly as it was and lays out the page around it.
+
+With the source:
+
+```html
+<option value="{{ choice.value }}" {% if choice.value == field.data %}selected{% endif %}>{{ choice.label|default('a  b') }}</option>
+<script>
+const data = JSON.parse('{{ data|tojson }}');
+</script>
+```
+
+Prettier prints the following, where the `if` tag is gone, the default has one space less and the script ends its string at the first quote of the JSON text:
+
+```html
+<option
+  value="{{ choice.value }}"
+  {%
+  if
+  choice.value=""
+  ="field.data"
+  %}selected{%
+  endif
+  %}
+>
+  {{ choice.label|default('a b') }}
+</option>
+<script>
+  const data = JSON.parse("{{ data|tojson }}");
+</script>
+```
+
+rasp prints:
+
+```html
+<option
+  value="{{ choice.value }}"
+  {% if choice.value == field.data %}selected{% endif %}
+>
+  {{ choice.label|default('a  b') }}
+</option>
+<script>
+  const data = JSON.parse('{{ data|tojson }}');
+</script>
+```
+
+A `style` attribute that contains a tag stays as written, and so does a page whose tags cannot be kept, such as one with an unquoted attribute value that contains a tag.
+
+An HTML code block in a Markdown file stays as written when formatting it would change a tag.
+
 ## Markdown: a code span line that would open a block stays indented
 
 Prettier 3.10.3 prints the later lines of a code span without the indentation of the list or quote around it, so each run moves such a line further to the left. Once it is far enough left, a line that starts like a list item, a heading or another block is no longer part of the code span. rasp keeps the indentation of those lines and moves the others where repeated runs of Prettier put them.
