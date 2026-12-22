@@ -781,6 +781,31 @@ With the source:
 
 ruff prints `{ "id": 1.2345678901234568e29 }`, rasp prints the source as it is.
 
+## Markdown: a math block without an end gets none
+
+Prettier 3.10.3 reads a line with only `$$` as the start of a math block that runs to the end of its quote, its list item or the file, and writes a second `$$` there. On GitHub, and wherever `$$` has no meaning, the new line is text on the page. rasp adds no `$$`. When the block is cut off because its next lines lack the `>` or the indent, rasp prints the quote or list and the text directly below it as written.
+
+With the source:
+
+```text
+> $$
+a
+$$
+```
+
+Prettier prints the following, rasp keeps the source:
+
+```text
+> $$
+> $$
+
+a
+
+$$
+
+$$
+```
+
 ## Markdown: an HTML block below a list stays outside of it
 
 Prettier 3.10.3 prints every list item with a short marker, `- a`, but keeps the spaces in front of an HTML block. A block that stood below a list because its indent was too small for `-   a` is then deep enough for the new marker, so it moves into the list item and its later lines leave it again. rasp leaves one space in front of the block, which is never deep enough for an item. A comment keeps its spaces, as in Prettier.

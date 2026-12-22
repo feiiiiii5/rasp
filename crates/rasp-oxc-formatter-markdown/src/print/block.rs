@@ -130,6 +130,20 @@ pub fn write_blocks<'a>(
             index = end + 1;
             continue;
         }
+        if ends_in_open_math(block, f.context().source_text().as_str()) {
+            let end = index + 1..blocks.len();
+            let end = end
+                .take_while(|&next| {
+                    let previous = blocks[next - 1].span().end;
+                    !f.context().has_blank_between(previous, blocks[next].span().start)
+                })
+                .last();
+            if let Some(end) = end {
+                write_verbatim(Span::new(block.span().start, blocks[end].span().end), f);
+                index = end + 1;
+                continue;
+            }
+        }
 
         write_block(block, blocks, index, parent, f);
         index += 1;
@@ -190,6 +204,24 @@ pub fn definition_end(
         })
         .count();
     (inside > 0).then_some(index + inside)
+}
+
+fn ends_in_open_math(block: &Block<'_>, source: &str) -> bool {
+    match block {
+        Block::Blockquote(quote) => quote.children.last(),
+        Block::List(list) => list.children.last().and_then(|item| item.children.last()),
+        Block::MathBlock(math) => return is_open_math(math, source),
+        _ => None,
+    }
+    .is_some_and(|last| ends_in_open_math(last, source))
+}
+
+fn is_open_math(math: &MathBlock<'_>, source: &str) -> bool {
+    let text = math.span.slice(source).trim_end();
+    let fence = text.len() - text.trim_start_matches('$').len();
+    let last = text.rsplit_once('\n').map_or("", |(_, line)| line);
+    let end = last.trim_start_matches([' ', '\t', '>']);
+    end.len() < fence || end.bytes().any(|byte| byte != b'$')
 }
 
 fn write_gap(
@@ -573,6 +605,10 @@ fn write_html_block<'a>(
 
 /// `$$` fences are normalized; the content is verbatim.
 fn write_math_block<'a>(math: &'a MathBlock<'a>, f: &mut MarkdownFormatter<'_, 'a>) {
+    if is_open_math(math, f.context().source_text().as_str()) {
+        write_open_math(math, f);
+        return;
+    }
     write!(f, token("$$"));
     if let Some(meta) = math.meta {
         let raw = f.context().slice(meta);
@@ -586,6 +622,17 @@ fn write_math_block<'a>(math: &'a MathBlock<'a>, f: &mut MarkdownFormatter<'_, '
         write!(f, exact_line_breaks(1));
     }
     write!(f, token("$$"));
+}
+
+fn write_open_math<'a>(math: &'a MathBlock<'a>, f: &mut MarkdownFormatter<'_, 'a>) {
+    let source = f.context().slice(math.span);
+    let first = source.lines().next().unwrap_or(source);
+    write!(f, text(first.trim_end()));
+    let lines = join_pieces(&math.lines, f).trim_end();
+    if !lines.is_empty() {
+        write!(f, hard_line_break());
+        write_indented_lines(lines, f);
+    }
 }
 
 /// A `{% %}` / `{{ }}` tag standing alone is verbatim, line by line.
