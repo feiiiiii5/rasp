@@ -230,3 +230,51 @@ fn code_blocks_in_markdown_whose_tags_are_safe_are_still_formatted() {
     let formatted = "```html\n<div id=\"a\">{{ message }}</div>\n```\n";
     assert_eq!(format(&[("a.md", page)]), [formatted]);
 }
+
+#[test]
+fn expressions_of_a_fluid_template_stay_as_written() {
+    let page = "<f:section name=\"Main\">
+<input type=\"checkbox\" name=\"{name}\" value=\"1\" class=\"toggle\"{f:if(condition: value, then:' checked=\"checked\"')} />
+<iframe src=\"{url}\" style=\"{f:if(condition: '{mode} == \\'slider\\'', then: 'height: 0px;')}\"></iframe>
+<p>Some rather long text that goes on for a while and then {f:translate(key: 'LLL:EXT:site/Resources/locallang.xlf:title')} ends.</p>
+<script>
+const url = '{f:uri.action(action: \"list\")}';
+if (url) {start()}
+</script>
+</f:section>
+";
+    let expected = "<f:section name=\"Main\">
+  <input
+    type=\"checkbox\"
+    name=\"{name}\"
+    value=\"1\"
+    class=\"toggle\"
+    {f:if(condition: value, then:' checked=\"checked\"')}
+  />
+  <iframe
+    src=\"{url}\"
+    style=\"{f:if(condition: '{mode} == \\'slider\\'', then: 'height: 0px;')}\"
+  ></iframe>
+  <p>
+    Some rather long text that goes on for a while and then
+    {f:translate(key: 'LLL:EXT:site/Resources/locallang.xlf:title')} ends.
+  </p>
+  <script>
+    const url = '{f:uri.action(action: \"list\")}';
+    if (url) {
+      start();
+    }
+  </script>
+</f:section>
+";
+    assert_eq!(html(page), expected);
+}
+
+#[test]
+fn a_file_named_as_a_fluid_template_keeps_its_expressions() {
+    let page = "<div style=\"{style -> x:trim(chars: ' ;')}\">{a   ?  b : c}</div>\n";
+    assert_eq!(
+        format(&[("Item.fluid.html", page), ("item.html", "<p>{a   b}</p>\n")]),
+        [page, "<p>{a b}</p>\n"]
+    );
+}

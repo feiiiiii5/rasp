@@ -1,16 +1,28 @@
 use std::ops::Range;
+use std::sync::LazyLock;
+
+use regex::Regex;
 
 const RAW_TEXT: &[&str] = &["script", "style", "textarea", "title"];
 const JSX_TYPES: &[&str] = &["babel", "jsx", "tsx", "typescript"];
 
+static FLUID: LazyLock<Option<Regex>> =
+    LazyLock::new(|| Regex::new(r"</?f:[a-z]|\{f:[a-z]|\{namespace |typo3\.org/ns/").ok());
+static FLUID_IN_CODE: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    Regex::new(r"^\{\s*(?:[\w.-]+\s*(?:\}|->)|[A-Za-z][\w.]*:[A-Za-z][\w.]*\()").ok()
+});
+
 pub(super) fn format_html<E>(
+    name: &str,
     text: &str,
     format: impl Fn(&str) -> Result<String, E>,
 ) -> Result<String, E> {
-    if !has_html_tags(text) {
+    let fluid = is_fluid(name, text);
+    if !has_html_tags(text, fluid) {
         return format(text);
     }
-    let Some(hidden) = Marks::unused_in(text).and_then(|marks| Html::new(text, marks).hide())
+    let Some(hidden) =
+        Marks::unused_in(text).and_then(|marks| Html::new(text, marks, fluid).hide())
     else {
         return Ok(text.to_owned());
     };
@@ -20,35 +32,70 @@ pub(super) fn format_html<E>(
         .unwrap_or_else(|| text.to_owned()))
 }
 
-fn has_html_tags(text: &str) -> bool {
+fn is_fluid(name: &str, text: &str) -> bool {
+    name.ends_with(".fluid.html") || FLUID.as_ref().is_some_and(|fluid| fluid.is_match(text))
+}
+
+fn has_html_tags(text: &str, fluid: bool) -> bool {
+    let braces = if fluid { Braces::Fluid } else { Braces::Double };
     text.match_indices('{')
-        .any(|(at, _)| tag_end(text, at, true).is_some())
+        .any(|(at, _)| tag_end(text, at, braces).is_some())
 }
 
 pub(super) fn breaks_html<E>(text: &str, format: impl Fn(&str) -> Result<String, E>) -> bool {
-    has_html_tags(text)
+    has_html_tags(text, is_fluid("", text))
         && format(text).is_ok_and(|plain| {
-            format_html(text, format)
+            format_html("", text, format)
                 .ok()
                 .is_none_or(|kept| kept != plain)
         })
 }
 
-fn tag_end(text: &str, start: usize, braces: bool) -> Option<usize> {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Braces {
+    None,
+    Double,
+    Fluid,
+    FluidInCode,
+}
+
+fn tag_end(text: &str, start: usize, braces: Braces) -> Option<usize> {
     let rest = text.get(start..)?;
     let close = if rest.starts_with("{%") {
         "%}"
     } else if rest.starts_with("{#") {
         "#}"
-    } else if braces && rest.starts_with("{{{") {
+    } else if braces != Braces::None && rest.starts_with("{{{") {
         "}}}"
-    } else if braces && rest.starts_with("{{") {
+    } else if braces != Braces::None && rest.starts_with("{{") {
         "}}"
+    } else if braces == Braces::Fluid
+        || braces == Braces::FluidInCode
+            && FLUID_IN_CODE
+                .as_ref()
+                .is_some_and(|code| code.is_match(rest))
+    {
+        return Some(start + balanced(rest)?);
     } else {
         return None;
     };
     let inside = rest.get(close.len()..)?;
     Some(start + close.len() + inside.find(close)? + close.len())
+}
+
+fn balanced(text: &str) -> Option<usize> {
+    let mut open = 0_usize;
+    for (at, next) in text.char_indices() {
+        match next {
+            '{' => open += 1,
+            '}' => open = open.checked_sub(1)?,
+            _ => {}
+        }
+        if open == 0 {
+            return (at > 0).then_some(at + 1);
+        }
+    }
+    None
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -141,10 +188,11 @@ struct Html<'a> {
     opening: Range<usize>,
     script_quote: Option<char>,
     raw_end: usize,
+    fluid: bool,
 }
 
 impl<'a> Html<'a> {
-    fn new(source: &'a str, marks: Marks) -> Self {
+    fn new(source: &'a str, marks: Marks, fluid: bool) -> Self {
         Self {
             source,
             hidden: Hidden::new(source, marks),
@@ -154,13 +202,14 @@ impl<'a> Html<'a> {
             opening: 0..0,
             script_quote: None,
             raw_end: source.len(),
+            fluid,
         }
     }
 
     fn hide(mut self) -> Option<Hidden<'a>> {
         let mut at = 0;
         while let Some(next) = self.source.get(at..)?.chars().next() {
-            let braces = self.state != State::Raw || !self.in_jsx();
+            let braces = self.braces();
             if let Some(end) = tag_end(self.source.get(..self.raw_end)?, at, braces) {
                 self.tag(at..end)?;
                 at = end;
@@ -181,6 +230,15 @@ impl<'a> Html<'a> {
             }
         }
         Some(self.hidden)
+    }
+
+    fn braces(&self) -> Braces {
+        match (self.state == State::Raw, self.fluid) {
+            (true, _) if self.in_jsx() => Braces::None,
+            (_, false) => Braces::Double,
+            (true, true) => Braces::FluidInCode,
+            (false, true) => Braces::Fluid,
+        }
     }
 
     fn tag(&mut self, range: Range<usize>) -> Option<()> {
@@ -222,7 +280,7 @@ impl<'a> Html<'a> {
         let mut at = start;
         let mut templated = false;
         while let Some(next) = self.source.get(at..)?.chars().next() {
-            if let Some(end) = tag_end(self.source, at, true) {
+            if let Some(end) = tag_end(self.source, at, self.braces()) {
                 templated = true;
                 at = end;
             } else if next == quote {
