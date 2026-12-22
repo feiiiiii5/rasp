@@ -234,6 +234,62 @@ fn clang_tidy_file_replaces_the_default_checks() {
     assert_eq!(rasp_findings(&root), want);
 }
 
+fn alias_project(rules: &str) -> (tempfile::TempDir, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    let files = [
+        ("a.c", "int scale(int x) { return x * 1234; }\n"),
+        (
+            ".clang-tidy",
+            "Checks: '-*,readability-magic-numbers,cppcoreguidelines-avoid-magic-numbers'\nWarningsAsErrors: '*'\n",
+        ),
+        ("rasp.toml", rules),
+    ];
+    for (rel, text) in files {
+        std::fs::write(root.join(rel), text).unwrap();
+    }
+    (dir, root)
+}
+
+#[test]
+fn warnings_as_errors_and_aliases_keep_the_check_name() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let reported = |rules: &str| -> Vec<(String, String)> {
+        let (_dir, root) = alias_project(rules);
+        lint_json(&root, &tidy, false)["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|d| {
+                (
+                    d["rule"].as_str().unwrap().to_owned(),
+                    d["severity"].as_str().unwrap().to_owned(),
+                )
+            })
+            .collect()
+    };
+    let found = |rule: &str, severity: &str| vec![(rule.to_owned(), severity.to_owned())];
+    assert_eq!(
+        reported(""),
+        found("clang-tidy/cppcoreguidelines-avoid-magic-numbers", "error")
+    );
+    assert_eq!(
+        reported("[rules]\n\"clang-tidy/readability-magic-numbers\" = \"warn\"\n"),
+        found("clang-tidy/readability-magic-numbers", "warn")
+    );
+    for rule in [
+        "readability-magic-numbers",
+        "cppcoreguidelines-avoid-magic-numbers",
+    ] {
+        assert_eq!(
+            reported(&format!("[rules]\n\"clang-tidy/{rule}\" = \"off\"\n")),
+            []
+        );
+    }
+}
+
 #[test]
 fn every_chunk_of_a_large_project_is_reported() {
     let Some(tidy) = official() else {

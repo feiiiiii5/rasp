@@ -339,14 +339,32 @@ pub(crate) fn linter(path: &Path) -> Option<Linter> {
     docker::is_dockerfile(name).then_some(Linter::Hadolint)
 }
 
+fn named(config: &Config, key: &str) -> bool {
+    config.rules.contains_key(key) || config.overrides.iter().any(|o| o.rules.contains_key(key))
+}
+
 fn configured(config: &Config, rule: &str) -> bool {
     let family = rule.split_once('/').map_or(rule, |(family, _)| family);
-    let keys = [rule, family];
-    keys.iter().any(|key| config.rules.contains_key(*key))
-        || config
-            .overrides
-            .iter()
-            .any(|o| keys.iter().any(|key| o.rules.contains_key(*key)))
+    named(config, rule) || named(config, family)
+}
+
+fn reported_rule(config: &Config, rule: String) -> String {
+    let Some((family, names)) = rule
+        .split_once('/')
+        .filter(|(_, names)| names.contains(','))
+    else {
+        return rule;
+    };
+    let aliases: Vec<String> = names
+        .split(',')
+        .map(|name| format!("{family}/{name}"))
+        .collect();
+    aliases
+        .iter()
+        .find(|alias| named(config, alias))
+        .or_else(|| aliases.first())
+        .cloned()
+        .unwrap_or(rule)
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -761,7 +779,8 @@ pub(crate) fn lint(
         }
     }
     let mut texts: BTreeMap<String, (String, LineIndex)> = BTreeMap::new();
-    for item in found {
+    for mut item in found {
+        item.rule = reported_rule(config, item.rule);
         let severity = if configured(config, &item.rule) {
             plan.engine_level(&item.rule, &item.path)
         } else {

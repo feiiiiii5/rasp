@@ -113,8 +113,10 @@ const DEFAULT_CHECKS: &str = "clang-diagnostic-*,bugprone-*,-bugprone-easily-swa
     reason = "the pattern is a constant exercised by the tests"
 )]
 static DIAGNOSTIC: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-    regex::Regex::new(r"^(.+?):(\d+):(\d+): (warning|error): (.*) \[([^\]]+)\]$")
-        .expect("valid clang-tidy pattern")
+    regex::Regex::new(
+        r"^(.+?):(\d+):(\d+): (warning|error): (.*) \[([^\]]+?)(?:,-warnings-as-errors)?\]$",
+    )
+    .expect("valid clang-tidy pattern")
 });
 
 fn compile_commands(root: &Path, options: &CppLint) -> Result<Option<PathBuf>> {
