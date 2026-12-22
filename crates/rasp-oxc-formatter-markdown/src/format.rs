@@ -12,6 +12,7 @@ use crate::{
     context::MarkdownFormatContext,
     options::MarkdownFormatOptions,
     print::{self, MarkdownFormatter},
+    tag_lines::join_tag_lines,
 };
 
 /// Parse `source_text` as a Markdown document and build its formatter IR.
@@ -163,12 +164,16 @@ fn parse_root<'a>(
     // The printer slices the blanked copy too, so that such a body line prints as the parser read it (`   <div>`),
     // not as the delimiter again.
     let front_matter = parse_front_matter(unblanked);
-    let source: &'a str = match &front_matter {
+    let mut source: &'a str = match &front_matter {
         Some(fm) => allocator.alloc_str(&blank_front_matter(unblanked, fm.raw.len())),
         None => unblanked,
     };
 
-    let ret = Parser::new(allocator, source).parse();
+    let mut ret = Parser::new(allocator, source).parse();
+    while let Some(joined) = join_tag_lines(&ret.root, source) {
+        source = allocator.alloc_str(&joined);
+        ret = Parser::new(allocator, source).parse();
+    }
     if let Some(diagnostic) = ret.diagnostics.first() {
         return Err(OxcDiagnostic::error(format!("Syntax error: {diagnostic}"))
             .with_label(oxc_span::Span::new(diagnostic.span.start, diagnostic.span.end)));

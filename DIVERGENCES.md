@@ -189,6 +189,35 @@ which renders one item, Prettier prints the following on its second run, which r
 
 rasp prints the source as it is.
 
+## Markdown: a tag line directly below a list item or a quote continues its text
+
+Prettier 3.10.3 reads a line that holds only a tag as an HTML block when it follows the text of a list item or a quote. CommonMark does not let such a line end a paragraph, so on GitHub, with Hugo and with markdown-it it is part of the text. Lines after it can leave the item, and Markdown below it is printed as raw HTML. rasp reads the line as text.
+
+With the source:
+
+```text
+- a
+<br>
+b
+```
+
+Prettier prints the following, which moves `b` out of the list:
+
+```text
+- a
+<br>
+
+b
+```
+
+rasp prints:
+
+```text
+- a
+  <br>
+  b
+```
+
 ## `.inc`, `.scd`, `.yy` and `.ice` files are left alone
 
 Prettier 3.10.3 picks a parser from the file extension and reads `.inc` as HTML, `.scd` as Markdown, and `.yy` and `.ice` as JSON. In most projects these extensions belong to other languages: `.inc` is a C, assembly, BitBake or PHP include, `.scd` a scdoc manual page, `.yy` a Bison grammar and `.ice` a Slice interface.
