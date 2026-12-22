@@ -212,3 +212,164 @@ commit = "e7d4d661a4188bc31b2fe2319a5710e037963278"
 name = "nodejs/docker-node"
 url = "https://github.com/nodejs/docker-node"
 commit = "b88a487c8c7dc48b1990f1321fec1b15074b6387"
+
+[[known]]
+repo = "chinnonsantos/sql-paises-estados-cidades"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/????"
+issue = 629
+
+[[known]]
+repo = "chinnonsantos/sql-paises-estados-cidades"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/LT02"
+issue = 629
+
+[[known]]
+repo = "chinnonsantos/sql-paises-estados-cidades"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/LT05"
+issue = 629
+
+[[known]]
+repo = "chinnonsantos/sql-paises-estados-cidades"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/LXR"
+issue = 629
+
+[[known]]
+repo = "denysdovhan/wtfjs"
+class = "lost finding"
+command = "check"
+rule = "invisible-unicode"
+issue = 466
+
+[[known]]
+repo = "filp/whoops"
+class = "lost finding"
+command = "lint"
+rule = "mago/literal-named-argument"
+issue = 484
+
+[[known]]
+repo = "filp/whoops"
+class = "lost finding"
+command = "lint"
+rule = "mago/prefer-arrow-function"
+issue = 484
+
+[[known]]
+repo = "filp/whoops"
+class = "lost finding"
+command = "lint"
+rule = "mago/prefer-first-class-callable"
+issue = 484
+
+[[known]]
+repo = "filp/whoops"
+class = "lost finding"
+command = "lint"
+rule = "mago/readable-literal"
+issue = 484
+
+[[known]]
+repo = "filp/whoops"
+class = "lost finding"
+command = "lint"
+rule = "mago/str-contains"
+issue = 484
+
+[[known]]
+repo = "filp/whoops"
+class = "lost finding"
+command = "lint"
+rule = "mago/str-starts-with"
+issue = 484
+
+[[known]]
+repo = "google/snappy"
+class = "lost finding"
+command = "spell"
+rule = "typos"
+issue = 486
+
+[[known]]
+repo = "iamkun/dayjs"
+class = "lost finding"
+command = "check"
+rule = "invisible-unicode"
+issue = 466
+
+[[known]]
+repo = "iamkun/dayjs"
+class = "lost finding"
+command = "check"
+rule = "trailing-whitespace"
+issue = 587
+
+[[known]]
+repo = "nvbn/thefuck"
+class = "lost finding"
+command = "check"
+rule = "invisible-unicode"
+issue = 466
+
+[[known]]
+repo = "pgvector/pgvector"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/LT02"
+issue = 629
+
+[[known]]
+repo = "pgvector/pgvector"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/LT05"
+issue = 629
+
+[[known]]
+repo = "pgvector/pgvector"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/LXR"
+issue = 629
+
+[[known]]
+repo = "phpdotenv/phpdotenv"
+class = "lost finding"
+command = "lint"
+rule = "mago/literal-named-argument"
+issue = 484
+
+[[known]]
+repo = "phpdotenv/phpdotenv"
+class = "lost finding"
+command = "lint"
+rule = "mago/prefer-arrow-function"
+issue = 484
+
+[[known]]
+repo = "phpdotenv/phpdotenv"
+class = "lost finding"
+command = "lint"
+rule = "mago/readable-literal"
+issue = 484
+
+[[known]]
+repo = "phpdotenv/phpdotenv"
+class = "lost finding"
+command = "lint"
+rule = "mago/sensitive-parameter"
+issue = 484
+
+[[known]]
+repo = "phpdotenv/phpdotenv"
+class = "lost finding"
+command = "lint"
+rule = "mago/str-contains"
+issue = 484
