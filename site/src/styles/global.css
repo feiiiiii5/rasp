@@ -589,8 +589,8 @@ p {
 }
 .prose blockquote {
   margin: 18px 0;
-  padding: 2px 0 2px 18px;
-  border-left: 2px solid var(--line-2);
+  padding: 0 24px;
+  color: var(--muted);
 }
 .prose dl {
   margin: 18px 0;
@@ -986,21 +986,37 @@ p {
 }
 
 .callout {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E");
   display: block;
+  position: relative;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--blue);
-  border-radius: 8px;
-  padding: 14px 18px;
-  background: var(--bg-2);
+  border-radius: 10px;
+  padding: 14px 18px 14px 46px;
   color: var(--muted);
   font-size: 15px;
   margin: 20px 0;
+}
+.callout::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  width: 16px;
+  height: 16px;
+  background: var(--text);
+  mask: var(--icon) center / contain no-repeat;
+}
+.callout > :first-child {
+  margin-top: 0;
 }
 .callout > :last-child {
   margin-bottom: 0;
 }
 .callout.warn {
-  border-left-color: var(--yellow);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01'/%3E%3C/svg%3E");
+}
+.callout.warn::before {
+  background: var(--yellow);
 }
 .cards {
   display: grid;
