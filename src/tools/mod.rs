@@ -124,6 +124,17 @@ impl std::fmt::Display for FileFailure {
 
 impl std::error::Error for FileFailure {}
 
+#[derive(Debug)]
+struct Crashed(String);
+
+impl std::fmt::Display for Crashed {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Crashed {}
+
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Found {
     pub(crate) rule: String,
@@ -441,6 +452,57 @@ where
     done.into_iter().map(|(_, result)| result).collect()
 }
 
+fn lint_batches(
+    tool: &'static str,
+    root: &Path,
+    files: &[PathBuf],
+    check: impl Fn(&[String]) -> Result<Vec<Found>> + Sync,
+) -> Result<lint_cache::Linted> {
+    let failure = |rel: &String, error: anyhow::Error| -> Result<FileFailure> {
+        let reason = match error.downcast::<Crashed>() {
+            Ok(crashed) => crashed.0,
+            Err(error) => error.downcast::<crate::child::Stopped>()?.to_string(),
+        };
+        Ok(FileFailure {
+            tool,
+            path: rel.clone(),
+            reason,
+        })
+    };
+    let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+    let mut linted = lint_cache::Linted::from(Vec::new());
+    for chunk in files.chunks(256) {
+        let rels: Vec<String> = chunk
+            .iter()
+            .map(|file| engine::relative(root, file))
+            .collect();
+        let error = match check(&rels) {
+            Ok(found) => {
+                linted.found.extend(found);
+                continue;
+            }
+            Err(error) => error,
+        };
+        if let [rel] = rels.as_slice() {
+            linted.failed.push(failure(rel, error)?);
+            continue;
+        }
+        if !error.is::<Crashed>() && !error.is::<crate::child::Stopped>() {
+            return Err(error);
+        }
+        let alone = run_bounded(rels.iter().collect(), cores.div_ceil(2), |rel| {
+            check(std::slice::from_ref(rel))
+        });
+        for (rel, result) in rels.iter().zip(alone) {
+            match result.map_err(|_| anyhow::anyhow!("{tool} panicked"))? {
+                Ok(found) => linted.found.extend(found),
+                Err(error) => linted.failed.push(failure(rel, error)?),
+            }
+        }
+    }
+    Ok(linted)
+}
+
 fn lint_settings(linter: Linter, config: &Config) -> String {
     match linter {
         Linter::Lychee => format!("{:?}", config.lint.links),
@@ -461,7 +523,7 @@ fn run_linter(
     }
     let found = match linter {
         Linter::Shellcheck => return shell::lint(root, files),
-        Linter::Hadolint => docker::lint(root, files),
+        Linter::Hadolint => return docker::lint(root, files),
         Linter::Actionlint => actions::lint(root, files),
         Linter::Govet => golang::lint(root, files, options.online),
         Linter::Swiftlint => swift::lint(root, files),

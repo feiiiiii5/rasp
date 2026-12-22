@@ -3,8 +3,9 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
 
+use super::lint_cache::Linted;
 use super::managed::{Archive, Asset, Tool};
-use super::{Found, run_tool};
+use super::{Crashed, Found, run_tool};
 use crate::diagnostic::Severity;
 use crate::lang::Lang;
 
@@ -65,40 +66,49 @@ struct Finding {
     message: String,
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
-    let mut found = Vec::new();
-    for chunk in files.chunks(256) {
-        let mut args = vec!["--format=json".to_owned(), "--no-color".to_owned()];
-        args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-        let output = run_tool(
-            &HADOLINT,
-            &args,
-            None,
-            Some(root),
-            crate::child::Limits::per_file(chunk.len()),
-        )?;
-        if output.stdout.is_empty() && !output.status.success() {
-            bail!("hadolint failed: {}", super::reason(&output));
+pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Linted> {
+    super::lint_batches(HADOLINT.name, root, files, |rels| check(root, rels))
+}
+
+fn check(root: &Path, rels: &[String]) -> Result<Vec<Found>> {
+    let mut args = vec!["--format=json".to_owned(), "--no-color".to_owned()];
+    args.extend_from_slice(rels);
+    let output = run_tool(
+        &HADOLINT,
+        &args,
+        None,
+        Some(root),
+        crate::child::Limits::per_file(rels.len()),
+    )?;
+    if output.stdout.is_empty() && !output.status.success() {
+        let reason = super::reason(&output);
+        if output.status.code().is_none() || reason.contains("HasCallStack") {
+            let first = reason.lines().next().unwrap_or_default();
+            let message = match first.split_once(": ") {
+                Some(("hadolint" | "hadolint.exe", message)) => message,
+                _ => first,
+            };
+            return Err(Crashed(message.to_owned()).into());
         }
-        let findings: Vec<Finding> =
-            serde_json::from_slice(&output.stdout).context("hadolint printed invalid JSON")?;
-        for finding in findings {
-            let severity = match finding.level.as_str() {
+        bail!("hadolint failed: {reason}");
+    }
+    let findings: Vec<Finding> =
+        serde_json::from_slice(&output.stdout).context("hadolint printed invalid JSON")?;
+    Ok(findings
+        .into_iter()
+        .map(|finding| Found {
+            rule: format!("hadolint/{}", finding.code),
+            severity: match finding.level.as_str() {
                 "error" | "warning" => Severity::Error,
                 _ => Severity::Warn,
-            };
-            found.push(Found {
-                rule: format!("hadolint/{}", finding.code),
-                severity,
-                path: finding.file,
-                line: finding.line,
-                column: finding.column,
-                end_line: finding.line,
-                end_column: finding.column,
-                message: finding.message,
-                fixes: Vec::new(),
-            });
-        }
-    }
-    Ok(found)
+            },
+            path: finding.file,
+            line: finding.line,
+            column: finding.column,
+            end_line: finding.line,
+            end_column: finding.column,
+            message: finding.message,
+            fixes: Vec::new(),
+        })
+        .collect())
 }

@@ -69,22 +69,30 @@ fn hadolint_findings(hadolint: &Path, root: &Path) -> BTreeSet<Key> {
         .collect()
 }
 
-fn rasp_findings(root: &Path) -> BTreeSet<Key> {
+fn rasp_report(root: &Path, no_cache: &str) -> serde_json::Value {
     let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
         .args(["lint", "--output-format", "json", "."])
         .current_dir(root)
+        .env("RASP_NO_CACHE", no_cache)
         .env_remove("RASP_HADOLINT")
         .env_remove("GITHUB_ACTIONS")
         .output()
         .unwrap();
-    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
+    serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
         panic!(
             "rasp lint printed invalid JSON ({e}): {}{}",
             String::from_utf8_lossy(&output.stdout),
             String::from_utf8_lossy(&output.stderr)
         )
-    });
-    value["diagnostics"]
+    })
+}
+
+fn rasp_findings(root: &Path) -> BTreeSet<Key> {
+    findings(&rasp_report(root, ""))
+}
+
+fn findings(report: &serde_json::Value) -> BTreeSet<Key> {
+    report["diagnostics"]
         .as_array()
         .unwrap()
         .iter()
@@ -137,4 +145,33 @@ fn lint_respects_hadolint_config_and_rasp_rules() {
         .filter(|k| k.3 != "hadolint/DL3020")
         .collect();
     assert_eq!(rasp_findings(&root), filtered);
+}
+
+#[test]
+fn a_dockerfile_that_crashes_hadolint_keeps_the_other_files_findings() {
+    let Some(hadolint) = official() else {
+        return;
+    };
+    let (_dir, root) = project();
+    let want = hadolint_findings(&hadolint, &root);
+    std::fs::write(
+        root.join("Dockerfile.build"),
+        "FROM alpine:3 AS build_x\nFROM build_${A}${B} AS build\n",
+    )
+    .unwrap();
+    for no_cache in ["", "", "1"] {
+        let report = rasp_report(&root, no_cache);
+        assert_eq!(findings(&report), want);
+        assert_eq!(report["summary"]["complete"], false, "{report}");
+        let failed: Vec<&str> = report["failed"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|failure| failure["message"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            failed,
+            ["hadolint could not lint Dockerfile.build: Data.Text.breakOn: empty input"]
+        );
+    }
 }

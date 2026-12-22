@@ -240,47 +240,7 @@ fn offset(text: &str, line: usize, column: usize) -> usize {
 }
 
 pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Linted> {
-    let mut linted = Linted::from(Vec::new());
-    for chunk in files.chunks(256) {
-        let rels: Vec<String> = chunk
-            .iter()
-            .map(|p| crate::engine::relative(root, p))
-            .collect();
-        let error = match check(root, &rels) {
-            Ok(found) => {
-                linted.found.extend(found);
-                continue;
-            }
-            Err(error) => error,
-        };
-        let stopped = error.downcast::<crate::child::Stopped>()?;
-        if let [rel] = rels.as_slice() {
-            linted.failed.push(stopped_on(rel, &stopped));
-            continue;
-        }
-        let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
-        let alone = super::run_bounded(rels.iter().collect(), cores.div_ceil(2), |rel| {
-            check(root, std::slice::from_ref(rel))
-        });
-        for (rel, result) in rels.iter().zip(alone) {
-            match result.map_err(|_| anyhow::anyhow!("shellcheck panicked"))? {
-                Ok(found) => linted.found.extend(found),
-                Err(error) => {
-                    let stopped = error.downcast::<crate::child::Stopped>()?;
-                    linted.failed.push(stopped_on(rel, &stopped));
-                }
-            }
-        }
-    }
-    Ok(linted)
-}
-
-fn stopped_on(rel: &str, stopped: &crate::child::Stopped) -> super::FileFailure {
-    super::FileFailure {
-        tool: SHELLCHECK.name,
-        path: rel.to_owned(),
-        reason: stopped.to_string(),
-    }
+    super::lint_batches(SHELLCHECK.name, root, files, |rels| check(root, rels))
 }
 
 fn check(root: &Path, rels: &[String]) -> Result<Vec<Found>> {
