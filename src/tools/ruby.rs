@@ -62,12 +62,14 @@ fn run(
 
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     let dir = path.parent().unwrap_or_else(|| Path::new("."));
+    let name = path.file_name().unwrap_or(path.as_os_str());
     let args = [
         "--fix-layout".to_owned(),
+        "--force-exclusion".to_owned(),
         "--stderr".to_owned(),
         "--format=quiet".to_owned(),
         "--stdin".to_owned(),
-        path.display().to_string(),
+        Path::new(".").join(name).display().to_string(),
     ];
     let output = run(&args, Some(text), dir, crate::child::Limits::per_file(1))?;
     if output.status.code().is_none_or(|code| code > 1) {
@@ -117,7 +119,11 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
     }
     let before: Vec<_> = files.iter().map(|f| std::fs::read(f).ok()).collect();
     for chunk in files.chunks(256) {
-        let mut args = vec!["--autocorrect".to_owned(), "--format=quiet".to_owned()];
+        let mut args = vec![
+            "--autocorrect".to_owned(),
+            "--force-exclusion".to_owned(),
+            "--format=quiet".to_owned(),
+        ];
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
         let output = run(
             &args,
