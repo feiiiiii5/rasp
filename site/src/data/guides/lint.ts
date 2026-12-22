@@ -263,7 +263,7 @@ const guide: CommandGuide = {
             ],
             [
               "`[lint.java]`",
-              "`engine` is `checkstyle` (the default) or `pmd`. `config` names the rules file. Without it, rasp looks for `checkstyle.xml` or `config/checkstyle/checkstyle.xml`, or for PMD `pmd.xml`, `pmd-ruleset.xml` or `config/pmd/pmd.xml`, and falls back to Google style or PMD's quickstart rules.",
+              "`engine` is `checkstyle` (the default) or `pmd`. `config` names the rules file. Without it, rasp uses the Checkstyle file named in `pom.xml` or a Gradle file, then looks for `checkstyle.xml` or `config/checkstyle/checkstyle.xml`, or for PMD `pmd.xml`, `pmd-ruleset.xml` or `config/pmd/pmd.xml`, and falls back to Google style or PMD's quickstart rules.",
             ],
             [
               "`[lint.terraform]`",

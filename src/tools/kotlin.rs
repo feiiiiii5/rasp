@@ -101,7 +101,27 @@ pub(crate) fn available() -> bool {
     java().is_some()
 }
 
-pub(crate) const JVM_LOGS_TO_STDERR: [&str; 2] = ["-Xlog:disable", "-Xlog:all=warning:stderr"];
+const JVM_LOGS_TO_STDERR: [&str; 2] = ["-Xlog:disable", "-Xlog:all=warning:stderr"];
+
+pub(crate) fn jvm(java: &Path) -> Command {
+    let mut command = Command::new(java);
+    _ = command.args(JVM_LOGS_TO_STDERR);
+    if cfg!(target_os = "linux") && !utf8_locale() {
+        _ = command.env("LC_ALL", "C.UTF-8");
+    }
+    command
+}
+
+fn utf8_locale() -> bool {
+    ["LC_ALL", "LC_CTYPE", "LANG"]
+        .iter()
+        .filter_map(std::env::var_os)
+        .find(|value| !value.is_empty())
+        .is_some_and(|value| {
+            let name = value.to_string_lossy().to_ascii_lowercase();
+            name.contains("utf-8") || name.contains("utf8")
+        })
+}
 
 fn ktlint(
     args: &[String],
@@ -111,13 +131,8 @@ fn ktlint(
 ) -> Result<Output> {
     let java = java().context("ktlint needs Java; install a JDK or set JAVA_HOME or RASP_JAVA")?;
     let jar = KTLINT.binary()?;
-    let mut command = Command::new(java);
-    _ = command
-        .args(JVM_LOGS_TO_STDERR)
-        .arg("-jar")
-        .arg(&jar)
-        .args(args)
-        .current_dir(dir);
+    let mut command = jvm(java);
+    _ = command.arg("-jar").arg(&jar).args(args).current_dir(dir);
     crate::child::output(&mut command, stdin, limits)
         .with_context(|| format!("cannot run {}", java.display()))
 }
