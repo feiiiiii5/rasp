@@ -265,3 +265,25 @@ fn jvm_format_matches_the_native_build() {
         assert_eq!(got, String::from_utf8(expected.stdout).unwrap(), "{rel}");
     }
 }
+
+#[test]
+fn pmd_reads_a_path_with_a_comma() {
+    let Some(java) = parity("RASP_PARITY_JAVA") else {
+        return;
+    };
+    let (_dir, root) = project(Some("[lint.java]\nengine = \"pmd\"\n"));
+    let named = "src/main/java/demo/a,b/Box.java";
+    std::fs::create_dir_all(root.join("src/main/java/demo/a,b")).unwrap();
+    std::fs::write(root.join(named), FILES[1].1).unwrap();
+    let found = rasp_findings(&root, &java, "pmd/");
+    let at = |path: &str| -> BTreeSet<(u64, u64, String)> {
+        found
+            .iter()
+            .filter(|key| key.0 == path)
+            .map(|key| (key.1, key.2, key.3.clone()))
+            .collect()
+    };
+    let want = at("src/main/java/demo/Box.java");
+    assert!(!want.is_empty(), "PMD reports the plain path");
+    assert_eq!(at(named), want);
+}

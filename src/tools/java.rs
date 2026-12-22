@@ -625,7 +625,7 @@ fn pmd(root: &Path, sources: &[String], ruleset: &str) -> Result<Vec<Found>> {
         .join("lib");
     let separator = if cfg!(windows) { ";" } else { ":" };
     let classpath = format!("{}{separator}{}", lib.join("*").display(), lib.display());
-    let args = vec![
+    let mut args = vec![
         "-cp".to_owned(),
         classpath,
         "net.sourceforge.pmd.cli.PmdCli".to_owned(),
@@ -636,9 +636,9 @@ fn pmd(root: &Path, sources: &[String], ruleset: &str) -> Result<Vec<Found>> {
         "json".to_owned(),
         "-R".to_owned(),
         ruleset.to_owned(),
-        "-d".to_owned(),
-        sources.join(","),
+        "--".to_owned(),
     ];
+    args.extend(sources.iter().cloned());
     let output = run_java(
         &args,
         None,
