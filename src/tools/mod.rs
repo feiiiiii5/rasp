@@ -225,6 +225,9 @@ pub(crate) fn format(
     text: &str,
     config: &FmtConfig,
 ) -> Result<String> {
+    if formatter == Formatter::Mago && text.is_empty() {
+        return Ok(String::new());
+    }
     let output = match formatter {
         Formatter::Shfmt => shell::format(path, text, &config.shell),
         Formatter::Gofmt => golang::format(path, text, &config.go),
