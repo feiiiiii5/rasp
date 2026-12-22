@@ -94,6 +94,97 @@ const TOLERATED: &[(&str, &str, &str)] = &[
     ),
     ("1545", "using.ts", "declare namespace N { using x = y }\n"),
     ("1546", "await-using.d.ts", "await using x = y\n"),
+    (
+        "1015",
+        "optional-default.ts",
+        "function  a(b?:string='x') {}\n",
+    ),
+    (
+        "1016",
+        "required-after-optional.ts",
+        "function  a(b?:string, c:number) { return c }\n",
+    ),
+    (
+        "1016",
+        "required-after-optional-method.ts",
+        "class A { constructor(b?:string, private c:number) {} m(b?:string, c:number):void {} }\n",
+    ),
+    (
+        "1016",
+        "required-after-optional-type.ts",
+        "type A = (b?:string, c:number)=>void\n",
+    ),
+    (
+        "1029",
+        "modifier-order.ts",
+        "class A { static public a=1; constructor(readonly private b:C) {} async static m() {} }\n",
+    ),
+    (
+        "1047",
+        "optional-rest.ts",
+        "function a(...b?:string[]) {}\n",
+    ),
+    (
+        "1049",
+        "setter-parameters.ts",
+        "class A { set a() {} set b(c,d) {} }\n",
+    ),
+    (
+        "1051",
+        "optional-setter-parameter.ts",
+        "class A { set a(b?:string) {} }\n",
+    ),
+    (
+        "1092",
+        "constructor-type-parameter.ts",
+        "class A { constructor<T>(a:T) {} }\n",
+    ),
+    (
+        "1093",
+        "constructor-return-type.ts",
+        "class A { constructor(a:B):A {} }\n",
+    ),
+    (
+        "1094",
+        "accessor-type-parameter.ts",
+        "class A { get a<T>() { return 1 } }\n",
+    ),
+    (
+        "1095",
+        "setter-return-type.ts",
+        "class A { set a(b):void {} }\n",
+    ),
+    ("1248", "const-member.ts", "class A { static const a=1 }\n"),
+    (
+        "1257",
+        "required-after-optional-element.ts",
+        "type A = [a?:string, b:number]\n",
+    ),
+    (
+        "1354",
+        "readonly-type.ts",
+        "type A = readonly  Array<string>\n",
+    ),
+    (
+        "2206",
+        "type-in-type-import.ts",
+        "import type {type a, b as c} from 'd'\n",
+    ),
+    (
+        "2207",
+        "type-in-type-export.ts",
+        "export type {type a, b as c} from 'd'\n",
+    ),
+    (
+        "18010",
+        "private-name-modifier.ts",
+        "class A { private readonly #a=1 }\n",
+    ),
+    (
+        "18019",
+        "abstract-private-name.ts",
+        "abstract class A { abstract #a():void }\n",
+    ),
 ];
 
 const REFUSED: &[(&str, &str)] = &[
@@ -108,6 +199,19 @@ const REFUSED: &[(&str, &str)] = &[
         "context-and-syntax-error.ts",
         "declare class A { m() {} }\nlet = ;\n",
     ),
+];
+
+const INCOMPLETE: &[(&str, &str)] = &[
+    ("optional-accessor.ts", "class A { accessor a?: string }\n"),
+    (
+        "index-parameters.ts",
+        "interface A { [a: string, b: string]: string }\n",
+    ),
+    (
+        "optional-index-parameter.ts",
+        "interface A { [a?: string]: string }\n",
+    ),
+    ("shorthand-default.ts", "const a = { b = 1 };\n"),
 ];
 
 fn prettier() -> PathBuf {
@@ -168,7 +272,7 @@ fn format_stdin(program: &Path, prefix: &[&str], name: &str, text: &str) -> Outp
 }
 
 #[test]
-fn typescript_that_only_breaks_context_checks_formats_like_prettier() {
+fn typescript_that_only_breaks_checks_on_its_meaning_formats_like_prettier() {
     let prettier = prettier();
     let rasp = PathBuf::from(env!("CARGO_BIN_EXE_rasp"));
     for (code, name, text) in TOLERATED {
@@ -196,6 +300,21 @@ fn typescript_that_only_breaks_context_checks_formats_like_prettier() {
             String::from_utf8_lossy(&expected.stdout),
             "{name}"
         );
+    }
+}
+
+#[test]
+fn typescript_whose_tree_misses_a_part_of_the_source_stays_refused() {
+    let rasp = PathBuf::from(env!("CARGO_BIN_EXE_rasp"));
+    for (name, text) in INCOMPLETE {
+        let output = format_stdin(&rasp, &["fmt"], name, text);
+        assert_eq!(
+            output.status.code(),
+            Some(2),
+            "rasp on {name}: {}",
+            String::from_utf8_lossy(&output.stdout)
+        );
+        assert!(output.stdout.is_empty(), "{name}");
     }
 }
 
