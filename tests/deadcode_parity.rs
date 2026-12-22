@@ -128,6 +128,11 @@ fn lines(output: &Output) -> BTreeSet<String> {
 }
 
 #[test]
+fn matches_knip_on_tools_used_without_an_import() {
+    knip_parity("js-implied-tools");
+}
+
+#[test]
 fn matches_vulture() {
     let vulture = tool("RASP_PARITY_VULTURE", &["vulture", "vulture.exe"]);
     let dir = fixture("py-basic");

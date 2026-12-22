@@ -975,6 +975,23 @@ fn yaml_runs(value: &serde_yaml_ng::Value, out: &mut Vec<String>) {
     }
 }
 
+const COMPILERS: &[&str] = &[
+    "@mdx-js/esbuild",
+    "@mdx-js/loader",
+    "@mdx-js/mdx",
+    "@mdx-js/node-loader",
+    "@mdx-js/preact",
+    "@mdx-js/react",
+    "@mdx-js/rollup",
+    "@mdx-js/vue",
+    "less",
+    "node-sass",
+    "remark-mdx",
+    "sass",
+    "sass-embedded",
+    "stylus",
+];
+
 fn hook_scripts(root: &Path) -> Vec<String> {
     let mut out = Vec::new();
     if let Ok(read) = std::fs::read_dir(root.join(".husky")) {
@@ -1038,6 +1055,9 @@ fn tsconfig_refs(dir: &Path) -> Vec<String> {
             _ => {}
         }
         let options = value.get("compilerOptions");
+        if options.and_then(|o| o.get("importHelpers")) == Some(&Json::Bool(true)) {
+            out.push("tslib".to_owned());
+        }
         if let Some(Json::Array(types)) = options.and_then(|o| o.get("types")) {
             for t in types.iter().filter_map(Json::as_str) {
                 out.push(t.to_owned());
@@ -1476,6 +1496,7 @@ pub(crate) fn analyze(root: &Path, options: &Options) -> Result<Analysis> {
             }
         }
         config_texts.extend(css_dependencies(&ws.dir).into_iter().map(|d| (index, d)));
+        config_texts.extend(COMPILERS.iter().map(|name| (index, (*name).to_owned())));
         for reference in tsconfig_refs(&ws.dir) {
             config_texts.push((index, reference));
         }
@@ -1492,6 +1513,10 @@ pub(crate) fn analyze(root: &Path, options: &Options) -> Result<Analysis> {
     for (index, script, report) in ws_scripts {
         let parsed = scripts::parse(&script);
         if let Some(ws) = workspaces.get(index) {
+            if script.contains("vitest") && script.contains("--coverage") {
+                config_texts.push((index, "@vitest/coverage-v8".to_owned()));
+                config_texts.push((index, "@vitest/coverage-istanbul".to_owned()));
+            }
             for file in &parsed.files {
                 for path in source_candidates(&ws.dir, file)
                     .into_iter()
