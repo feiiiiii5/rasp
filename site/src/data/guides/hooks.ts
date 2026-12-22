@@ -120,7 +120,7 @@ const guide: CommandGuide = {
               ],
               [
                 "`1`",
-                "A command failed, the commit message has an error, unstaged changes could not be restored, or `install` found hooks it would not overwrite.",
+                "A command failed, the commit message has an error, a hook changed lines next to unstaged edits, or `install` found hooks it would not overwrite.",
               ],
               [
                 "`2`",
@@ -216,12 +216,12 @@ const guide: CommandGuide = {
               "Another tool owns that hook file. Run `rasp hooks migrate` to import it, or `rasp hooks install --force` to back it up and replace it.",
             ],
             [
-              "`could not restore unstaged changes`",
-              "A command changed lines that your unstaged edits touch or sit right next to, so git cannot place the edits safely. The commit is aborted and your unstaged edits are saved in `.git/rasp-unstaged.patch`. Apply them with `git apply --3way .git/rasp-unstaged.patch`, resolve any conflict, then delete the file.",
+              "`a hook changed lines on or right next to your unstaged edits`",
+              "The two cannot be merged safely, so the commit is aborted, your file is as you left it, and only the staged version has the changes of the hook. Look at `git diff`, then commit again.",
             ],
             [
-              "`a previous hook run left unstaged changes`",
-              "The patch file from the case above still exists. rasp will not run hooks until you apply it with `git apply --3way` and delete it.",
+              "`a previous hook run was stopped and left your unstaged files`",
+              "rasp was killed while the commands ran. Your files are in `.git/rasp-unstaged` under the same paths. Move them back to their places and delete the folder, then rasp runs hooks again.",
             ],
             [
               "`rasp: not found on PATH, skipping the pre-commit hook`",

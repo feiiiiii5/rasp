@@ -1,3 +1,4 @@
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -5,6 +6,7 @@ use anyhow::{Context as _, Result, bail};
 
 pub(crate) fn output(dir: &Path, args: &[&str]) -> Result<Vec<u8>> {
     let out = Command::new("git")
+        .arg("--literal-pathspecs")
         .args(args)
         .current_dir(dir)
         .output()
@@ -15,6 +17,20 @@ pub(crate) fn output(dir: &Path, args: &[&str]) -> Result<Vec<u8>> {
             args.join(" "),
             String::from_utf8_lossy(&out.stderr).trim()
         );
+    }
+    Ok(out.stdout)
+}
+
+pub(crate) fn merge(dir: &Path, [ours, base, theirs]: [&Path; 3]) -> Result<Vec<u8>> {
+    let sides = [ours, base, theirs].map(Path::as_os_str);
+    let out = Command::new("git")
+        .args(["merge-file", "--quiet", "--stdout"].map(OsStr::new))
+        .args(sides)
+        .current_dir(dir)
+        .output()
+        .context("cannot run git")?;
+    if !out.status.success() {
+        bail!("the edits touch the same lines");
     }
     Ok(out.stdout)
 }

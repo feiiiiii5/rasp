@@ -78,13 +78,13 @@ const sections: Section[] = [
   {
     title: "Partial staging and restaging",
     blocks: [
-      "On pre-commit, rasp makes sure your commands see exactly what you are about to commit. If a staged file also has unstaged edits, rasp saves those edits as a patch in the git directory, checks the staged version out, runs the commands, stages what they fixed, and applies the patch again. Your unstaged edits survive, and the commit gets the formatted staged content.",
+      "On pre-commit, rasp makes sure your commands see exactly what you are about to commit. If a staged file also has unstaged edits, rasp moves your file into the git directory, checks the staged version out, runs the commands, stages what they fixed, and moves your file back. A file that the commands did not change comes back byte for byte, whatever git filters such as nbstripout or line ending settings do to it. When they did change it, their changes are merged into your file. Your unstaged edits survive, and the commit gets the formatted staged content.",
       "Restaging is limited to files that were staged and that the command was given. A command without placeholders or filters restages every staged file it changed. Files with other unstaged edits are never restaged when `stash_unstaged` is off, so unstaged work never sneaks into a commit.",
-      "If a formatter changed lines that your unstaged edits touch or sit right next to, the patch cannot be applied safely. rasp keeps it as `rasp-unstaged.patch` in the git directory, fails the hook, and tells you how to recover. The real message has the full path:",
+      "If a formatter changed lines that your unstaged edits touch or sit right next to, the two cannot be merged safely. rasp then puts your file back as you left it, keeps the changes of the formatter in the staged version only, and fails the hook so that you can look before you commit again:",
       {
-        code: "error: could not restore unstaged changes in src/math.ts because a hook changed lines on or right next to them; they are saved in .git/rasp-unstaged.patch, apply them with `git apply --3way .git/rasp-unstaged.patch`",
+        code: "error: a hook changed lines on or right next to your unstaged edits; src/math.ts is as you left it and only the staged version has the changes of the hook, commit again to use it",
       },
-      "Apply the patch, resolve any conflict markers, and delete the file. rasp refuses to run hooks while that file exists, so nothing is lost by accident. Each worktree has its own patch file.",
+      "If rasp is killed while the commands run, your files are still in the `rasp-unstaged` folder of the git directory, under the same paths. rasp refuses to run hooks while that folder exists, so nothing is lost by accident: move the files back and delete the folder. Each worktree has its own folder.",
     ],
   },
   {
@@ -415,8 +415,8 @@ const sections: Section[] = [
             "Hook commands need a git repository. Run them inside one.",
           ],
           [
-            "`a previous hook run left unstaged changes`",
-            "Apply `.git/rasp-unstaged.patch` as described under partial staging, then delete it.",
+            "`a previous hook run was stopped and left your unstaged files`",
+            "Move the files in `.git/rasp-unstaged` back to their places as described under partial staging, then delete the folder.",
           ],
           [
             "A command never runs",

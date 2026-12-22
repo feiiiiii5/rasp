@@ -10,6 +10,7 @@ use globset::GlobSet;
 use regex::Regex;
 
 use super::config::{HookCommand, HookConfig, Skip, SkipWhen};
+use super::unstaged::{self, Unstaged};
 use super::{commit_msg, git};
 use crate::config;
 use crate::process_tree::ProcessTree;
@@ -659,84 +660,29 @@ fn finish_job(outcomes: &mut [Outcome], job: Running, status: Status) {
     }
 }
 
-#[derive(Debug)]
-struct Stash {
-    patch: PathBuf,
-    files: Vec<String>,
-}
-
-fn stash_path(top: &Path) -> Result<PathBuf> {
-    git::git_path(top, "rasp-unstaged.patch")
-}
-
-fn stash_unstaged(top: &Path, staged: &[String]) -> Result<(Option<Stash>, BTreeSet<String>)> {
-    let unstaged: BTreeSet<String> = git::paths(top, &["diff", "--name-only", "-z"])?
+fn set_aside_unstaged(
+    top: &Path,
+    staged: &[String],
+) -> Result<(Option<Unstaged>, BTreeSet<String>)> {
+    let mut unstaged: BTreeSet<String> = git::paths(top, &["diff", "--name-only", "-z"])?
         .into_iter()
         .collect();
+    let is_folder = |file: &str| {
+        top.join(file)
+            .symlink_metadata()
+            .is_ok_and(|meta| meta.is_dir())
+    };
     let partial: Vec<String> = staged
         .iter()
-        .filter(|file| unstaged.contains(*file))
+        .filter(|file| unstaged.contains(*file) && !is_folder(file))
         .cloned()
         .collect();
     if partial.is_empty() {
         return Ok((None, unstaged));
     }
-    let patch = stash_path(top)?;
-    let mut args = vec![
-        "diff",
-        "--binary",
-        "--no-color",
-        "--no-ext-diff",
-        "--src-prefix=a/",
-        "--dst-prefix=b/",
-        "--",
-    ];
-    args.extend(partial.iter().map(String::as_str));
-    let diff = git::output(top, &args)?;
-    crate::write::replace(&patch, &diff)
-        .with_context(|| format!("cannot write {}", patch.display()))?;
-    let mut checkout = vec!["checkout", "--"];
-    checkout.extend(partial.iter().map(String::as_str));
-    drop(git::output(top, &checkout).with_context(|| {
-        format!(
-            "cannot set your unstaged changes aside; they are saved in {}",
-            patch.display()
-        )
-    })?);
-    let remaining = unstaged
-        .into_iter()
-        .filter(|file| !partial.contains(file))
-        .collect();
-    Ok((
-        Some(Stash {
-            patch,
-            files: partial,
-        }),
-        remaining,
-    ))
-}
-
-fn restore(top: &Path, stash: &Stash, style: Style) -> Result<bool> {
-    let patch = stash.patch.to_string_lossy().into_owned();
-    let applied = git::succeeds(top, &["apply", "--whitespace=nowarn", &patch])
-        || git::succeeds(
-            top,
-            &["apply", "--whitespace=nowarn", "--recount", "-C1", &patch],
-        );
-    let mut err = std::io::stderr().lock();
-    if applied {
-        drop(std::fs::remove_file(&stash.patch));
-        return Ok(true);
-    }
-    writeln!(
-        err,
-        "{} could not restore unstaged changes in {} because a hook changed lines on or right next to them; they are saved in {}, apply them with `git apply --3way {}`",
-        style.red("error:"),
-        stash.files.join(", "),
-        patch,
-        patch
-    )?;
-    Ok(false)
+    let aside = unstaged::set_aside(top, &partial)?;
+    unstaged.retain(|file| !partial.contains(file));
+    Ok((Some(aside), unstaged))
 }
 
 fn restage_files(top: &Path, candidates: &[String], dirty: &BTreeSet<String>) -> Result<usize> {
@@ -791,11 +737,10 @@ pub(crate) fn run(options: &Options) -> Result<ExitCode> {
         stdin,
         all_files: options.all_files,
     };
-    let leftover = stash_path(&top)?;
+    let leftover = unstaged::dir(&top)?;
     if leftover.exists() {
         bail!(
-            "a previous hook run left unstaged changes in {}; apply them with `git apply --3way {}` and delete the file",
-            leftover.display(),
+            "a previous hook run was stopped and left your unstaged files in {}; move them back to their places and delete the folder",
             leftover.display()
         );
     }
@@ -836,9 +781,18 @@ fn run_commands(
         plans.push((label, plan));
     }
     let any_runs = plans.iter().any(|(_, plan)| matches!(plan, Plan::Run(_)));
-    let (stash, dirty) = if pre_commit && any_runs && hook.stash_unstaged.unwrap_or(true) {
+    drop(ctrlc::set_handler(|| {
+        INTERRUPTED.store(true, Ordering::SeqCst);
+    }));
+    writeln!(
+        std::io::stderr(),
+        "{} {}",
+        style.dim("rasp hooks"),
+        style.bold(ctx.hook)
+    )?;
+    let (aside, dirty) = if pre_commit && any_runs && hook.stash_unstaged.unwrap_or(true) {
         let staged = ctx.staged(&mut lists)?;
-        stash_unstaged(ctx.top, &staged)?
+        set_aside_unstaged(ctx.top, &staged)?
     } else if stage_fixed {
         let dirty = git::paths(ctx.top, &["diff", "--name-only", "-z"])?
             .into_iter()
@@ -847,12 +801,6 @@ fn run_commands(
     } else {
         (None, BTreeSet::new())
     };
-    drop(ctrlc::set_handler(|| {
-        INTERRUPTED.store(true, Ordering::SeqCst);
-    }));
-    let mut err = std::io::stderr().lock();
-    writeln!(err, "{} {}", style.dim("rasp hooks"), style.bold(ctx.hook))?;
-    drop(err);
     let started = Instant::now();
     let mut restage = Vec::new();
     let outcomes = if hook.parallel {
@@ -866,17 +814,22 @@ fn run_commands(
             .any(|o| matches!(o.status, Status::Failed(..)))
     });
     let restaged = if failed {
-        0
+        Ok(0)
     } else {
-        restage_files(ctx.top, &restage, &dirty)?
+        restage_files(ctx.top, &restage, &dirty)
     };
-    let restored = match &stash {
-        Some(stash) => restore(ctx.top, stash, style)?,
-        None => true,
-    };
-    let outcomes = outcomes?;
+    let apart = aside.map_or_else(|| Ok(Vec::new()), Unstaged::put_back)?;
+    if !failed && !apart.is_empty() {
+        writeln!(
+            std::io::stderr(),
+            "{} a hook changed lines on or right next to your unstaged edits; {} is as you left it and only the staged version has the changes of the hook, commit again to use it",
+            style.red("error:"),
+            apart.join(", ")
+        )?;
+    }
+    let (outcomes, restaged) = (outcomes?, restaged?);
     report(&outcomes, restaged, started.elapsed(), style)?;
-    Ok(if failed || !restored || problems > 0 {
+    Ok(if failed || !apart.is_empty() || problems > 0 {
         ExitCode::from(1)
     } else {
         ExitCode::SUCCESS
