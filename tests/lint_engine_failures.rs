@@ -175,3 +175,54 @@ fn a_sql_file_that_is_not_utf8_leaves_the_other_sql_files_linted() {
         }
     }
 }
+
+#[test]
+fn a_fixer_that_cannot_run_leaves_the_other_languages_fixed_and_reported() {
+    let (_dir, root) = project(&[
+        ("app.py", "import os\nx = y\n"),
+        ("app.rb", "x = 1\n"),
+        ("other.rb", "x = 1\n"),
+    ]);
+    let broken = script(
+        &root,
+        "broken-rubocop",
+        "echo 'Unable to find gem rubocop-example' >&2\necho 'config_loader.rb:385: in gem' >&2\nexit 2\n",
+    );
+    let env: &[(&str, &Path)] = &[("RASP_RUBOCOP", &broken)];
+    let (code, stdout, stderr) = lint(&root, &["--fix", "."], env);
+    assert_eq!(code, Some(1), "{stdout}{stderr}");
+    assert_eq!(
+        std::fs::read_to_string(root.join("app.py")).unwrap(),
+        "x = y\n"
+    );
+    assert!(stdout.contains("F821"), "{stdout}");
+    assert_eq!(
+        stderr
+            .lines()
+            .filter(|line| line.contains("rubocop"))
+            .collect::<Vec<_>>(),
+        [
+            "warning: rubocop could not run, so its files were not linted: rubocop failed: Unable to find gem rubocop-example"
+        ],
+        "{stderr}"
+    );
+    let (code, _, stderr) = lint(&root, &["--fix", "app.rb"], env);
+    assert_eq!(code, Some(2), "{stderr}");
+}
+
+#[test]
+fn a_tool_that_lints_but_cannot_fix_is_named() {
+    let (_dir, root) = project(&[("app.py", "import os\n"), ("app.rb", "x = 1\n")]);
+    let broken = script(
+        &root,
+        "broken-rubocop",
+        "case \"$*\" in *--autocorrect*) echo 'no space left' >&2; exit 2;; esac\necho '{\"files\":[]}'\n",
+    );
+    let (code, stdout, stderr) = lint(&root, &["--fix", "."], &[("RASP_RUBOCOP", &broken)]);
+    assert_eq!(code, Some(0), "{stdout}{stderr}");
+    assert!(
+        stderr.contains("warning: rubocop could not fix its files: rubocop --autocorrect"),
+        "{stderr}"
+    );
+    assert!(stdout.contains("incomplete"), "{stdout}");
+}
