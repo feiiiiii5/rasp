@@ -564,12 +564,17 @@ COULD_NOT_FORMAT = re.compile(r"\b\d+ files? could not be formatted")
 PER_FILE_CODES = {"failed-to-format", "invalid-syntax"}
 
 
+def crashed(result):
+    return result["exit"] in (101, -signal.SIGABRT)
+
+
+def tool_panic(result):
+    lines = run.ANSI.sub("", result["stderr"]).splitlines()
+    return next((line.strip()[:400] for line in lines if "panicked at" in line), None)
+
+
 def unformattable(name, result, root=None):
-    if (
-        not name.startswith("fmt")
-        or result["exit"] != 2
-        or "panicked at" in result["stderr"]
-    ):
+    if not name.startswith("fmt") or result["exit"] != 2:
         return None
     stdout = run.ANSI.sub("", result["stdout"])
     stderr = run.ANSI.sub("", result["stderr"])
@@ -603,7 +608,7 @@ def outcome(name, result, root=None):
         classes.append("memory limit")
     elif result["timed_out"]:
         classes.append("timeout")
-    elif result["exit"] == 101 or "panicked at" in result["stderr"]:
+    elif crashed(result):
         classes.append("panic")
     elif result["exit"] < 0 and not result.get("memory_killed"):
         classes.append(f"signal {-result['exit']}")
@@ -632,6 +637,8 @@ def outcome(name, result, root=None):
         record["timed_out"] = True
     if failed_files:
         record["unformattable"] = failed_files[:50]
+    if not crashed(result) and tool_panic(result):
+        record["tool_panic"] = tool_panic(result)
     if classes:
         record["classes"] = classes
         record["stderr_tail"] = run.ANSI.sub("", result["stderr"])[-TAIL:]
