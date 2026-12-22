@@ -34,10 +34,8 @@ enum ItemTail {
     /// The item ends in a block scalar at SOME depth, whose span consumes the trailing line breaks:
     /// a following own-line comment would LOOK same-line,
     /// and absorbing it onto the header would change the parsed value, skip the same-line check, still claim end comments.
-    /// Also every sequence-item block scalar, direct or not
-    /// (Prettier's `shouldOwnEndComment` has no block-scalar exclusion for sequence items).
     EndsInBlockScalar,
-    /// The item's VALUE is a block scalar (mapping only):
+    /// The item's VALUE is a block scalar:
     /// it cannot own end comments either
     /// (Prettier's `shouldOwnEndComment` exclusion, an ancestor whose value is a collection still can);
     /// skip both, the comments fall through to the enclosing container or the next node's leading position.
@@ -145,9 +143,13 @@ pub fn write_sequence<'a>(sequence: &'a Sequence<'a>, f: &mut YamlFormatter<'_, 
         }
         let last_block = item.content.as_deref().and_then(last_descendant_block_scalar);
         prev_end = Some(item_gap_anchor(last_block, item.span.end, f));
-        // Never `ValueIsBlockScalar` here: see its doc on [`ItemTail`]
-        prev_tail =
-            if last_block.is_some() { ItemTail::EndsInBlockScalar } else { ItemTail::Plain };
+        prev_tail = match item.content.as_ref().map(|node| &node.content) {
+            Some(Content::BlockLiteral(_) | Content::BlockFolded(_)) => {
+                ItemTail::ValueIsBlockScalar
+            }
+            _ if last_block.is_some() => ItemTail::EndsInBlockScalar,
+            _ => ItemTail::Plain,
+        };
 
         if is_suppressed_last_before(f, item.span.start) {
             write_suppressed_node(to_span(item.span), f);

@@ -68,6 +68,26 @@ a: "one\
 
 rasp prints the source. This is also true for an escaped tab, and with `proseWrap` set to `always` no line ends at an escaped space.
 
+## YAML: a comment below a block text in a list stays a comment
+
+```text
+script:
+  - |
+      make test
+    # make lint
+  - make build
+```
+
+Prettier 3.10.3 gives the comment the indentation of the text, and `# make lint` becomes a line of the script. rasp puts the comment below the dash of its item:
+
+```yaml
+script:
+  - |
+    make test
+  # make lint
+  - make build
+```
+
 ## YAML: a text in front matter keeps its number of blank lines
 
 In YAML, the lines after `|+` or `>+` keep every blank line below them as part of the value. When such a text is the last entry of the front matter, or of a YAML block in a Vue file, Prettier 3.10.3 always prints exactly one blank line after it. A text without a blank line gains one, and a text with several loses all but one, so the value changes. rasp prints as many blank lines as the source has.
