@@ -309,6 +309,12 @@ enum End {
     Crowded(u64),
 }
 
+fn pause(running: Duration) -> Duration {
+    running
+        .div_f32(10.0)
+        .clamp(Duration::from_micros(500), Duration::from_millis(10))
+}
+
 fn supervise(
     child: &mut Child,
     limits: Limits,
@@ -339,7 +345,7 @@ fn supervise(
                 return Ok(Err(End::Crowded(rss)));
             }
         }
-        thread::sleep(Duration::from_millis(10));
+        thread::sleep(pause(started.elapsed()));
     }
 }
 
@@ -628,8 +634,23 @@ pub(crate) fn watch_signals() {
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;
+    use std::time::Duration;
 
-    use super::{LEAST_JAVA, MIB, fits};
+    use super::{LEAST_JAVA, MIB, fits, pause};
+
+    #[test]
+    fn a_quick_child_is_noticed_as_soon_as_it_ends() {
+        let ends_after = |run: Duration| {
+            let mut at = Duration::ZERO;
+            while at < run {
+                at += pause(at);
+            }
+            at.saturating_sub(run)
+        };
+        assert!(ends_after(Duration::from_millis(4)) < Duration::from_millis(1));
+        assert!(ends_after(Duration::from_millis(12)) < Duration::from_millis(2));
+        assert_eq!(pause(Duration::from_secs(5)), Duration::from_millis(10));
+    }
 
     #[test]
     fn a_child_starts_only_while_the_running_ones_and_it_fit_the_budget() {
