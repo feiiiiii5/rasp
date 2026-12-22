@@ -5,7 +5,7 @@ use oxc_css_parser::ast::{
     ComponentValue, InterpolableIdent, InterpolableStr, SassBinaryOperatorKind, SassEach, SassFor,
     SassForBoundaryKind, SassForward, SassForwardVisibilityModifierKind, SassFunction,
     SassIfAtRule, SassInclude, SassList, SassMap, SassMixin, SassModuleConfig, SassParameters,
-    SassUnaryOperatorKind, SassUse, SassUseNamespaceKind, SassVariableDeclaration, SimpleBlock,
+    SassUnaryOperatorKind, SassUse, SassUseNamespaceKind, SassVariableDeclaration,
 };
 use oxc_formatter_core::{
     builders::{
@@ -38,43 +38,26 @@ pub(super) fn write_sass_variable_declaration<'a>(
     write!(f, "$");
     let name_span = to_span(decl.name.name.span());
     write!(f, text(source.text_for(&name_span)));
-    value::write_colon(decl.colon_span.start, f);
-    write!(f, space());
-
-    let ctx = ValueContext { decl_prop: Some("$"), map_break: true, ..ValueContext::default() };
-    // Comments between the colon and the value keep their line:
-    // a same-line `//` stays on the colon's (`$x: // c`), an own-line one stays own-line,
-    // and the value then continues one level under the name.
-    // A hard-broken comma list indents itself and claims an own-line lead inside that indent.
     let value_start = decl.value.span().start;
-    let inline_lead = f.context().comments().iter_before(value_start).any(|c| c.inline);
-    let own_line_lead = f
-        .context()
-        .comments()
-        .iter_before(value_start)
-        .next()
-        .copied()
-        .is_some_and(|c| value::comment_is_own_line(c, source));
-    let hard_list = top_level_value_breaks_hard(&decl.value, ctx, f);
-    let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
-        if own_line_lead {
-            write!(f, hard_line_break());
-        }
-        if hard_list && own_line_lead {
-            write_top_level_value(&decl.value, ctx, f);
-        } else {
-            write_top_level_list_element(&decl.value, ctx, f);
-        }
-    });
-    if (inline_lead || own_line_lead) && !hard_list {
-        write!(f, indent(&body));
-    } else {
-        write!(f, body);
-    }
+    statement::write_between(name_span.end, decl.colon_span.end, Some(value_start), f);
+    let ctx = ValueContext { decl_prop: Some("$"), map_break: true, ..ValueContext::default() };
+    write_top_level_value(&decl.value, ctx, f);
 
     for flag in decl.flags {
         let span = to_span(flag.span());
-        value::flush_trailing_value_comments(span.start, f);
+        let pending = f.context().comments().take_before(span.start);
+        let is_single = pending.iter().filter(|comment| comment.inline).count() == 1;
+        for &comment in pending {
+            if comment.inline && is_single {
+                write!(f, FormatLineCommentSuffix::new(comment).with_leading_space());
+            } else if comment.inline {
+                write!(f, " ");
+                write!(f, FormatCommentBeforeContent::new(comment, BlockCommentAfter::None));
+            } else {
+                write!(f, space());
+                comments::write_comment_text(comment, f);
+            }
+        }
         write!(f, space());
         write!(f, text(source.text_for(&span)));
     }
@@ -284,7 +267,7 @@ pub(super) fn write_sass_map<'a>(
             if ctx.map_key && f.options().allow_trailing_comma() {
                 write!(f, if_group_breaks(&text(",")));
             }
-            value::flush_paren_tail_comments(map.span().end.saturating_sub(1), false, true, f);
+            value::flush_paren_tail_comments(map.span().end.saturating_sub(1), true, f);
         });
         write!(
             f,
@@ -297,7 +280,6 @@ pub(super) fn write_sass_map<'a>(
         );
         return;
     }
-    let trailing = f.options().allow_trailing_comma();
     let r_paren = map.span().end.saturating_sub(1);
     let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
         write!(f, hard_line_break());
@@ -388,7 +370,10 @@ pub(super) fn write_sass_map<'a>(
                         value::write_colon(item.colon_span.start, f);
                     });
                     let val = format_with(move |f: &mut CssFormatter<'_, 'a>| {
-                        write_top_level_list_element(&item.value, val_ctx, f);
+                        let value = format_with(move |f: &mut CssFormatter<'_, 'a>| {
+                            write_top_level_list_element(&item.value, val_ctx, f);
+                        });
+                        value::write_after_colon(item.value.span().start, &value, f);
                     });
                     filler.entry(&soft_line_break_or_space(), &key);
                     filler.entry(&soft_line_break_or_space(), &val);
@@ -397,44 +382,52 @@ pub(super) fn write_sass_map<'a>(
                 write!(f, group(&indent(&pair)));
             }
         }
-        // Comment presence never changes the comma.
-        if trailing {
-            write!(f, ",");
-        }
-        // The comment goes to its own line only when BOTH a comma is printed
-        // and the source comma preceded the comment (true next-slot comment).
-        if let Some(last) = map.items.last() {
-            let source_comma_start =
-                map.comma_spans.get(map.items.len() - 1).map_or(u32::MAX, |sp| sp.start);
-            // Only inside function/include arguments does the comment move
-            // to the next slot; `$map:` declarations keep it attached.
-            let next_slot = trailing
-                && ctx.in_args
-                && f.context().comments().peek().is_some_and(|c| c.span.start > source_comma_start);
-            if !next_slot {
-                value::flush_same_line_comments(last.span().end, r_paren, f);
-            }
-        }
-        // The rest goes below the last item, one line per `//`;
-        // block comments after a block comment stay glued.
-        // Not `write_paren_tail_comments`:
-        // a next-slot comment (above) is same-line in source but still starts a line here,
-        // and consecutive own-line block comments glue.
-        let mut after_inline = false;
-        for (i, &comment) in f.context().comments().take_before(r_paren).iter().enumerate() {
-            // A `//` already ended its line
-            if !after_inline {
-                if i == 0 || comment.inline {
-                    write!(f, hard_line_break());
-                } else {
-                    write!(f, " ");
-                }
-            }
-            write!(f, FormatCommentBeforeContent::new(comment, BlockCommentAfter::None));
-            after_inline = comment.inline;
-        }
+        let comma = map.comma_spans.get(map.items.len() - 1).map(|sp| sp.start);
+        write_broken_tail(comma, r_paren, !ctx.in_args && !ctx.paren_break, f);
     });
     write!(f, group(&format_args!["(", indent(&body), hard_line_break(), ")"]));
+}
+
+pub(super) fn write_broken_tail(
+    source_comma: Option<u32>,
+    r_paren: u32,
+    outermost: bool,
+    f: &mut CssFormatter<'_, '_>,
+) {
+    let trailing = f.options().allow_trailing_comma();
+    let tail = f.context().comments().take_before(r_paren);
+    let before_comma = tail.partition_point(|c| c.span.end <= source_comma.unwrap_or(r_paren));
+    let trails_item = outermost && tail.len() == before_comma + 1;
+    let attached = &tail[..if trails_item { tail.len() } else { before_comma }];
+    let blocks = attached.iter().take_while(|c| !c.inline).count();
+    for &comment in &attached[..blocks] {
+        write!(f, space());
+        comments::write_comment_text(comment, f);
+    }
+    if trailing {
+        write!(f, ",");
+    }
+    let mut below = &tail[blocks..];
+    let mut starts_line = false;
+    if let Some((&comment, rest)) = below.split_first()
+        && blocks < attached.len()
+        && (outermost && rest.is_empty() || !trailing)
+    {
+        write!(f, [space(), FormatCommentBeforeContent::new(comment, BlockCommentAfter::None)]);
+        below = rest;
+        starts_line = true;
+    }
+    for (i, &comment) in below.iter().enumerate() {
+        if !starts_line {
+            if i == 0 {
+                write!(f, hard_line_break());
+            } else {
+                write!(f, space());
+            }
+        }
+        write!(f, FormatCommentBeforeContent::new(comment, BlockCommentAfter::None));
+        starts_line = comment.inline;
+    }
 }
 
 pub(super) fn leads_with_paren_block(value: &ComponentValue<'_>) -> bool {
@@ -525,6 +518,7 @@ pub(super) fn write_sass_each<'a>(each: &SassEach<'a>, f: &mut CssFormatter<'_, 
                         let mut inner = f.fill();
                         let binding = format_with(move |f: &mut CssFormatter<'_, 'a>| {
                             value::write_text_with_leading_comments(span, f);
+                            value::flush_trailing_value_comments(in_span.start, f);
                         });
                         let in_expr = format_with(move |f: &mut CssFormatter<'_, 'a>| {
                             write!(f, "in");
@@ -577,13 +571,18 @@ pub(super) fn write_sass_for<'a>(sass_for: &SassFor<'a>, f: &mut CssFormatter<'_
     let source = f.context().source_text();
     let binding_span = to_span(sass_for.binding.span());
     write!(f, text(source.text_for(&binding_span)));
-    write!(f, [space(), "from", space()]);
-    value::write_list_element(&sass_for.start, ValueContext::default(), f);
-    match sass_for.boundary.kind {
-        SassForBoundaryKind::Inclusive => write!(f, [space(), "through", space()]),
-        SassForBoundaryKind::Exclusive => write!(f, [space(), "to", space()]),
-    }
-    value::write_list_element(&sass_for.end, ValueContext::default(), f);
+    let range = format_with(move |f: &mut CssFormatter<'_, 'a>| {
+        value::flush_trailing_value_comments(sass_for.from_span.start, f);
+        write!(f, [space(), "from", space()]);
+        value::write_list_element(&sass_for.start, ValueContext::default(), f);
+        value::flush_trailing_value_comments(sass_for.boundary.span.start, f);
+        match sass_for.boundary.kind {
+            SassForBoundaryKind::Inclusive => write!(f, [space(), "through", space()]),
+            SassForBoundaryKind::Exclusive => write!(f, [space(), "to", space()]),
+        }
+        value::write_list_element(&sass_for.end, ValueContext::default(), f);
+    });
+    write!(f, indent(&range));
 }
 
 /// `@mixin name($params...)`
@@ -630,12 +629,7 @@ fn write_sass_parameters<'a>(parameters: &SassParameters<'a>, f: &mut CssFormatt
             write!(f, "...");
         }
         let after_content = !parameters.params.is_empty() || parameters.arbitrary_param.is_some();
-        value::flush_paren_tail_comments(
-            r_paren,
-            /* body_hard_broken */ false,
-            after_content,
-            f,
-        );
+        value::flush_paren_tail_comments(r_paren, after_content, f);
     });
     write!(
         f,
@@ -694,12 +688,7 @@ pub(super) fn write_sass_include<'a>(include: &SassInclude<'a>, f: &mut CssForma
                 write_top_level_list_element(arg, arg_ctx, f);
             }
             let after_content = !args.is_empty();
-            value::flush_paren_tail_comments(
-                r_paren,
-                /* body_hard_broken */ false,
-                after_content,
-                f,
-            );
+            value::flush_paren_tail_comments(r_paren, after_content, f);
         });
         write!(
             f,
@@ -712,7 +701,13 @@ pub(super) fn write_sass_include<'a>(include: &SassInclude<'a>, f: &mut CssForma
         );
     }
     if let Some(content_params) = &include.content_block_params {
-        write!(f, [space(), "using", space()]);
+        let head = format_with(move |f: &mut CssFormatter<'_, 'a>| {
+            value::flush_trailing_value_comments(content_params.using_span.start, f);
+            write!(f, [space(), "using"]);
+            value::flush_trailing_value_comments(content_params.params.span.start, f);
+            write!(f, space());
+        });
+        write!(f, indent(&head));
         write_sass_parameters(&content_params.params, f);
     }
 }
@@ -721,34 +716,40 @@ pub(super) fn write_sass_include<'a>(include: &SassInclude<'a>, f: &mut CssForma
 pub(super) fn write_sass_if_at_rule<'a>(if_rule: &SassIfAtRule<'a>, f: &mut CssFormatter<'_, 'a>) {
     let was = f.context().in_at_rule().replace(true);
     write!(f, ["@if", space()]);
-    write_control_condition(&if_rule.if_clause.condition, f);
-    write_block_after(if_rule.if_clause.condition.span().end, &if_rule.if_clause.block, f);
+    let block = &if_rule.if_clause.block;
+    write_control_condition(&if_rule.if_clause.condition, block.span.start, f);
+    statement::write_block(block, f);
     for (clause, else_span) in if_rule.else_if_clauses.iter().zip(if_rule.else_spans) {
         write_else_join(else_span.start, f);
+        write!(f, space());
+        let source = f.context().source_text();
+        let mut if_start = else_span.end;
+        while let Some(comment) = f.context().comments().peek()
+            && source.bytes_range(if_start, comment.span.start).trim_ascii().is_empty()
+        {
+            f.context().comments().take_before(comment.span.end);
+            write!(f, FormatCommentBeforeContent::new(comment, BlockCommentAfter::Space));
+            if_start = comment.span.end;
+        }
         // `if` is a value word in postcss, so the condition may break after it
         if matches!(clause.condition, ComponentValue::SassParenthesizedExpression(_)) {
             write!(f, ["if", space()]);
-            write_control_condition(&clause.condition, f);
+            write_control_condition(&clause.condition, clause.block.span.start, f);
         } else {
-            write_condition_chain(Some("if"), &clause.condition, f);
+            write_condition_chain(Some("if"), &clause.condition, clause.block.span.start, f);
         }
-        write_block_after(clause.condition.span().end, &clause.block, f);
+        statement::write_block(&clause.block, f);
     }
     if let Some(else_block) = &if_rule.else_clause {
         let block_start = else_block.span.start;
         let else_span =
             if_rule.else_spans.last().map_or(Span::empty(block_start), |&sp| to_span(sp));
         write_else_join(else_span.start, f);
-        write_block_after(else_span.end, else_block, f);
+        value::write_comments_before_block(else_span.end, block_start, f);
+        write!(f, space());
+        statement::write_block(else_block, f);
     }
     f.context().in_at_rule().set(was);
-}
-
-/// A clause's block, with the comments between its head (ending at `head_end`)
-/// and `{` placed first (`@if $a // c\n{`), so they do not fall into the block as its first leading comment.
-fn write_block_after<'a>(head_end: u32, block: &SimpleBlock<'a>, f: &mut CssFormatter<'_, 'a>) {
-    value::write_comments_before_block(head_end, block.span.start, f);
-    statement::write_block(block, f);
 }
 
 /// `} @else`: comments between them break the join; each keeps its line
@@ -767,9 +768,9 @@ fn write_else_join(else_start: u32, f: &mut CssFormatter<'_, '_>) {
         write!(f, FormatCommentBeforeContent::new(comment, BlockCommentAfter::None));
     }
     if between.is_empty() {
-        write!(f, [space(), "@else", space()]);
+        write!(f, [space(), "@else"]);
     } else {
-        write!(f, [hard_line_break(), "@else", space()]);
+        write!(f, [hard_line_break(), "@else"]);
     }
 }
 
@@ -778,19 +779,22 @@ fn write_else_join(else_start: u32, f: &mut CssFormatter<'_, '_>) {
 /// A fully parenthesized condition keeps `{` on the `)` line.
 pub(super) fn write_control_condition<'a>(
     condition: &ComponentValue<'a>,
+    block_start: u32,
     f: &mut CssFormatter<'_, 'a>,
 ) {
     if matches!(condition, ComponentValue::SassParenthesizedExpression(_)) {
         value::write_list_element(condition, ValueContext::default(), f);
+        value::write_comments_before_block(condition.span().end, block_start, f);
         write!(f, space());
         return;
     }
     if matches!(condition, ComponentValue::SassBinaryExpression(_)) {
-        write_condition_chain(None, condition, f);
+        write_condition_chain(None, condition, block_start, f);
         return;
     }
     let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
         value::write_list_element(condition, ValueContext::default(), f);
+        value::write_comments_before_block(condition.span().end, block_start, f);
         write!(f, soft_line_break_or_space());
     });
     write!(f, group(&body));
@@ -850,6 +854,7 @@ fn flatten_condition<'b, 'a>(cond: &'b ComponentValue<'a>, out: &mut Vec<CondPar
 fn write_condition_chain<'a>(
     prefix: Option<&'static str>,
     condition: &ComponentValue<'a>,
+    block_start: u32,
     f: &mut CssFormatter<'_, 'a>,
 ) {
     let mut parts = Vec::new();
@@ -921,6 +926,7 @@ fn write_condition_chain<'a>(
         f,
         group(&format_with(move |f: &mut CssFormatter<'_, 'a>| {
             write!(f, indent(&inner));
+            value::write_comments_before_block(condition.span().end, block_start, f);
             write!(f, soft_line_break_or_space());
         }))
     );
@@ -1040,10 +1046,13 @@ fn write_module_path<'a>(path: &InterpolableStr<'a>, f: &mut CssFormatter<'_, 'a
 /// (consistent with the map printer; Prettier pulls it up: a known divergence).
 fn write_sass_module_config<'a>(config: &SassModuleConfig<'a>, f: &mut CssFormatter<'_, 'a>) {
     let source = f.context().source_text();
-    // Comments between the module path and `with` stay glued to the head
-    // (`@use "a" /* c */ with (`).
-    write_same_line_trailing_comments(config.with_span.start, f);
-    write!(f, [space(), "with", space(), "("]);
+    let head = format_with(move |f: &mut CssFormatter<'_, 'a>| {
+        value::flush_trailing_value_comments(config.with_span.start, f);
+        write!(f, [space(), "with"]);
+        value::flush_trailing_value_comments(config.lparen_span.start, f);
+        write!(f, [space(), "("]);
+    });
+    write!(f, indent(&head));
     let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
         write!(f, hard_line_break());
         for (i, item) in config.items.iter().enumerate() {
@@ -1082,6 +1091,7 @@ fn write_sass_module_config<'a>(config: &SassModuleConfig<'a>, f: &mut CssFormat
             write_top_level_list_element(&item.value, item_ctx, f);
             for flag in item.flags {
                 let span = to_span(flag.span());
+                value::flush_trailing_value_comments(span.start, f);
                 write!(f, space());
                 write!(f, text(source.text_for(&span)));
             }
@@ -1118,17 +1128,15 @@ fn write_same_line_trailing_comments(
 ) -> Option<u32> {
     let mut last_end = None;
     while let Some(comment) = f.context().comments().peek() {
-        if comment.span.end > upper_bound
-            || value::comment_is_own_line(comment, f.context().source_text())
-        {
+        if comment.span.end > upper_bound {
             break;
         }
         f.context().comments().take_before(comment.span.end);
         if comment.inline {
             write!(f, FormatLineCommentSuffix::new(comment).with_leading_space());
-        } else {
-            write!(f, [space(), FormatCommentBeforeContent::new(comment, BlockCommentAfter::None)]);
+            return Some(comment.span.end);
         }
+        write!(f, [space(), FormatCommentBeforeContent::new(comment, BlockCommentAfter::None)]);
         last_end = Some(comment.span.end);
     }
     last_end

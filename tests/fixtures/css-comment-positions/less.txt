@@ -1,0 +1,70 @@
+@import| "one"|;|
+@import| (¦reference¦,¦ css¦)| "one"|;|
+@import| (¦reference¦)| "one"¦ screen|;|
+@a|:| 1px¦;|
+@a|:| {| b|:| c|;| }¦;|
+@a¦:¦ 1px| 2px|,| 3px¦;|
+@plugin| "plugin"¦;|
+a| {| .m(|)¦;| }|
+a| {| .m(|1px|,| 2px|)¦;| }|
+a| {| .m(|@a|;| @b|)¦;| }|
+a| {| .m(|@a|:| 1px|;| @b|:| 2px|)¦;| }|
+a| {| .m(¦)¦ !important¦;| }|
+a| {| #ns¦ >| .m(¦)¦;| }|
+a| {| #ns.m(|)¦;| }|
+.m(|@a|,| @b|:| 2px|)| {| c|:| d|;| }|
+.m(|@a|;| @b|)| when| (|@a| >| 1|)| and| (|@b|)| {| c|:| d|;| }|
+.m(|)| when| (|default(|)|)| {| c|:| d|;| }|
+.m(|@rest...|)| {| c|:| d|;| }|
+a| {| color|:| @a|;| }|
+a| {| width|:| (¦@a¦ +¦ 1px|)| *| 2|;| }|
+a| {| width|:| ~¦"calc(1px)"|;| }|
+a| {| @r|:| {| b|:| c|;| }¦;| }|
+a| {| @r(¦)¦;| }|
+a| {| .b¦;| }|
+a|:extend(|.b| all|)| {| c|:| d|;| }|
+a| {| &-b| {| c|:| d|;| }| }|
+.@{n}| {| c|:| d|;| }|
+a| {| @{p}-x|:| d|;| }|
+a| {| color|:| fade(|@a|,| 50%|)|;| }|
+a| {| color|:| if(|(¦@a¦ >¦ 1¦)|,| red|,| blue|)|;| }|
+@media¦ @phone¦ {| a| {| b|:| c|;| }| }|
+@b|:| @a¦[¦@c¦]¦;|
+a| {| b|:| .m(¦)¦[¦@r¦]|;| }|
+@a|:| @@b¦;|
+@a|:| ~¦`|js|`¦;|
+@a|:| %¦(|"%d"|,| 1|)¦;|
+@a|:| (¦@b¦ +¦ 1|)| *| 2¦;|
+@a|:¦ @b|,| @c¦;|
+@r|:| {| .m(|)| {| a|:| b|;| }| }¦;|
+a| {| .m(|1px|,| 2px|;| 3px|)¦;| }|
+a| {| .m(|{| b|:| c|;| }|)¦;| }|
+a| {| .m(|#fff|,| @b...|)¦;| }|
+a| {| b|:| e(|"c"|)|;| }|
+a| {| b|:| @c¦ !important¦;| }|
+a| when| (|@b| =| 1|)| {| c|:| d|;| }|
+.m(|@a|)| when| (|isnumber(|@a|)|)| and| not| (|@b|)| {| c|:| d|;| }|
+.m(|@a|:| 1px|,| @b|:| ~|"x"|)| {| c|:| d|;| }|
+.m(|@a|)| when| (|default(|)|)|,| (|@a| =| 1|)| {| c|:| d|;| }|
+a| {| &|:hover| when| (|@b|)| {| c|:| d|;| }| }|
+a| {| @media¦ (¦min-width¦:¦ @b¦)¦ {| c|:| d|;| }| }|
+@media¦ @a¦ and¦ (¦min-width¦:¦ @b¦)¦ {| c| {| d|:| e|;| }| }|
+a| {| b|:| ~¦"@{c}px"|;| }|
+a| {| b|:| @c| -| 1|;| d|:| -@e|;| }|
+a| {| b|:| (¦@c¦ /¦ 2|)|;| }|
+a| {| b|:| percentage(|(¦1¦ /¦ 3|)|)|;| }|
+a| {| .b(|)¦;| .c¦;| }|
+.a| {| .mixin(|@color|;| @padding|:| 2px|)¦;| }|
+@plugin| (|optional|)| "x"¦;|
+a| {| b|:| @c|[¦d¦]|;| }|
+a| {| b|:| @c¦[¦@@d¦]|;| }|
+a¦ {¦ @r|:¦ @s(¦)¦;¦ }¦
+@{a}| {| b|:| c|;| }|
+a| {| color|:| @b|;| .c| {| d|:| @e|;| }| }|
+a| {| filter|:| ~¦"ms:alwaysHasItsOwnSyntax.For.Stuff()"|;| }|
+.guard| when| (|@mode| =| huge|)| {| width|:| 100%|;| }|
+@media¦ @a¦,¦ @b¦ and¦ (¦c¦:¦ @d¦)¦ {| e| {| f|:| g|;| }| }|
+@media¦ @a¦ and¦ (¦min-width¦:¦ @b¦)¦ and¦ (¦max-width¦:¦ (¦@c¦ -¦ 1¦)¦)¦ {| d| {| e|:| f|;| }| }|
+@media¦ @{a}¦ and¦ (¦b¦:¦ 1px¦)¦ {| d| {| e|:| f|;| }| }|
+@media¦ (¦@a¦)¦ and¦ (¦b¦:¦ c¦)¦ {| d| {| e|:| f|;| }| }|
+a| {| @extend| .b| .c|,| .d|:|hover¦;| }|

@@ -8,19 +8,18 @@ use oxc_span::Span;
 
 use oxc_formatter_core::{
     arena_cow_str,
-    builders::{
-        block_indent, dedent, hard_line_break, if_group_breaks, indent, space, text, token,
-    },
+    builders::{block_indent, hard_line_break, if_group_breaks, indent, space, text, token},
     write,
 };
 
 use crate::{
     comments::{
-        Gap, breaks_after, classify_gap, flush_trailing_inside_comments, is_suppression_comment,
+        Gap, classify_gap, flush_trailing_inside_comments, is_suppression_comment,
         last_line_has_inline_comment, write_comments, write_statement_separator,
         write_trailing_same_line_comments,
     },
     format::to_span,
+    options::CssVariant,
     print::{
         CssFormatter, at_rule, block_comment_end, format_with, has_comments_between, is_glued,
         less, postcss_simple_vars, scss, selector,
@@ -243,21 +242,17 @@ pub(super) fn write_statement<'a>(stmt: &Statement<'a>, f: &mut CssFormatter<'_,
             );
         }
         Statement::KeyframeBlock(keyframe_block) => {
-            // Comments follow the list-separator rule (pre-comma stays before the comma, post-comma leads the next selector).
-            // Prettier instead keeps a COMMENTED selector list verbatim on one line.
+            let start = keyframe_block.selectors[0].span().start;
+            if has_comments_between(start, keyframe_block.block.span.start, f) {
+                write_verbatim_prelude_rule(start, &keyframe_block.block, false, f);
+                return;
+            }
             for (i, sel) in keyframe_block.selectors.iter().enumerate() {
                 if i > 0 {
-                    value::write_group_comma(
-                        keyframe_block.comma_spans.get(i - 1).map(|sp| sp.start),
-                        f,
-                    );
-                    write!(f, hard_line_break());
+                    write!(f, [",", hard_line_break()]);
                 }
-                value::flush_value_comments(sel.span().start, f);
                 selector::write_keyframe_selector(sel, f);
             }
-            // Trailing comments before `{` stay on the selector line
-            value::flush_trailing_value_comments(keyframe_block.block.span().start, f);
             write!(f, space());
             write_block(&keyframe_block.block, f);
         }
@@ -372,28 +367,11 @@ pub(super) fn write_declaration_until<'a>(
     }
     // An interpolated name (`#{/* c */ $p}`) prints its comments as written
     value::claim_comments_in(name_span, f);
-    // Prettier prints the WHOLE `raws.between`
-    // (prop → value, `:` and any comments included) trimmed but otherwise verbatim,
-    // with a space before a leading `//` comment and a space before the value.
     let colon_end = decl.colon_span.end;
-    let between_upper = if decl.value.is_empty() { colon_end } else { decl.value[0].span().start };
-    let between = source.slice_range(name_span.end, between_upper);
-    let trimmed_between = between.trim_ascii();
-    // `lastLineHasInlineComment`: the value drops to the next line,
-    // one indent under the prop (`indent([hardline, dedent(value)])`).
-    // Printed as written, as Prettier does, with a `//`, a Less merge marker or a line break inside it
-    // (a comment starting a line after the `:` or alone on its line keeps it, and so does a second pass);
-    // otherwise its block comments are spaced (DIVERGENCES.md#declaration-colon-comments)
-    let verbatim_between = trimmed_between != ":";
-    // The value starts the next line after a `//`, and after a block comment ending its source line
-    // (`BlockCommentAfter::Space`)
-    let between_breaks = trimmed_between != ":"
-        && (trimmed_between.rsplit(['\n', '\r']).next().unwrap_or(trimmed_between).contains("//")
-            || f.context()
-                .comments()
-                .iter_before(between_upper)
-                .last()
-                .is_some_and(|&c| c.span.start >= decl.colon_span.end && breaks_after(c, source)));
+    let value_start = decl.value.first().map(|value| value.span().start);
+    let between_upper = value_start.unwrap_or(colon_end);
+    let trimmed_between = source.slice_range(name_span.end, between_upper).trim_ascii();
+    let mut between_breaks = false;
     // A Less merge marker (`prop+: val` / `prop+_: val`)
     // glues to the property name and its spaces drop, leaving only `:`
     // (as Prettier since #19517; the SPACED `+_` is ours alone, postcss-less cannot parse it).
@@ -404,43 +382,22 @@ pub(super) fn write_declaration_until<'a>(
                 && source.slice_range(span.end, between_upper).trim_ascii() == ":"
         });
     if let Some(span) = merge_marker {
-        write!(f, text(source.text_for(&span)));
-        write!(f, ":");
-    } else if trimmed_between == ":" {
-        write!(f, ":");
-    } else if !verbatim_between {
-        // Block comments around the `:` are spaced as in a media feature (`prop /* c */: /* d */ value`).
-        value::write_colon(decl.colon_span.start, f);
-        value::flush_trailing_value_comments(between_upper, f);
-    } else {
-        let _ = f.context().comments().take_before(between_upper);
-        if trimmed_between.starts_with("//") {
+        write!(f, [text(source.text_for(&span)), ":"]);
+        if value_start.is_some() {
             write!(f, space());
         }
-        // Runs of spaces before a same-line `//` comment collapse to one
-        // (postcss-less keeps inline comments out of `raws.between`).
-        if trimmed_between.contains("  //") {
-            let mut out = String::with_capacity(trimmed_between.len());
-            for (i, line) in trimmed_between.split('\n').enumerate() {
-                if i > 0 {
-                    out.push('\n');
-                }
-                if let Some(pos) = line.find("//") {
-                    let (head, tail) = line.split_at(pos);
-                    let trimmed_head = head.trim_end();
-                    if head.len() > trimmed_head.len() + 1 && !trimmed_head.is_empty() {
-                        out.push_str(trimmed_head);
-                        out.push(' ');
-                        out.push_str(tail);
-                        continue;
-                    }
-                }
-                out.push_str(line);
-            }
-            write!(f, text(f.allocator().alloc_str(&out)));
-        } else {
-            write!(f, text(trimmed_between));
+    } else if tail_end.is_some() {
+        value::write_colon(decl.colon_span.start, f);
+        value::flush_trailing_value_comments(between_upper, f);
+        write!(f, space());
+    } else {
+        if matches!(decl.value.first(), Some(ComponentValue::SassNestingDeclaration(_)))
+            && trimmed_between.starts_with("/*")
+            && !source.slice_range(name_span.end, between_upper).starts_with("/*")
+        {
+            write!(f, space());
         }
+        between_breaks = write_between(name_span.end, colon_end, value_start, f);
     }
     // A custom property's whitespace-only value is printed as written, `!important` glued to it
     let mut verbatim_empty_value = false;
@@ -464,8 +421,6 @@ pub(super) fn write_declaration_until<'a>(
             }
         }
     } else {
-        write!(f, space());
-
         // `filter: progid:...` values are printed verbatim
         // (the parser accepts the prefix case-insensitively; postcss rejects an uppercase one).
         let value_start = decl.value[0].span().start;
@@ -543,8 +498,7 @@ pub(super) fn write_declaration_until<'a>(
                 no_break: prop_lower == "composes",
                 // Prettier's printer counts a multi-line between's FULL width,
                 // so the first trailing comment always wraps.
-                // (only where it is printed as written)
-                tail_break: verbatim_between && trimmed_between.contains('\n'),
+                tail_break: between_breaks,
                 ..ValueContext::default()
             };
 
@@ -565,26 +519,14 @@ pub(super) fn write_declaration_until<'a>(
             // A trailing nested block hugs the declaration; leading values are space-joined flat.
             if let Some(ComponentValue::SassNestingDeclaration(nesting)) = values.last() {
                 for v in &values[..values.len() - 1] {
-                    value::write_component_value(v, ctx, f);
+                    value::write_list_element(v, ctx, f);
                     write!(f, space());
                 }
+                value::flush_value_comments(nesting.block.span.start, f);
                 write_block(&nesting.block, f);
                 return;
             }
-            if between_breaks {
-                // `indent([hardline, dedent(value)])`,
-                // the value's own indent is cancelled so it sits exactly one level under the prop.
-                let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
-                    write!(f, hard_line_break());
-                    let inner = format_with(move |f: &mut CssFormatter<'_, 'a>| {
-                        value::write_declaration_value(values, ctx, f);
-                    });
-                    write!(f, dedent(&inner));
-                });
-                write!(f, indent(&body));
-            } else {
-                value::write_declaration_value(values, ctx, f);
-            }
+            value::write_declaration_value(values, ctx, f);
         }
     }
     if let Some(important) = &decl.important {
@@ -595,6 +537,59 @@ pub(super) fn write_declaration_until<'a>(
         }
     }
     write_terminator_tail_comments(decl.span().end, f);
+}
+
+/// Prettier prints the WHOLE `raws.between`
+/// (prop → value, `:` and any comments included) trimmed but otherwise verbatim,
+/// with a space before a leading `//` comment, then the separator before the value.
+/// When its last line holds a `//` (`lastLineHasInlineComment`) the value starts the next line.
+pub(super) fn write_between(
+    name_end: u32,
+    colon_end: u32,
+    value_start: Option<u32>,
+    f: &mut CssFormatter<'_, '_>,
+) -> bool {
+    let source = f.context().source_text();
+    let Some(value_start) = value_start else {
+        let _ = f.context().comments().take_before(colon_end);
+        write!(f, text(source.slice_range(name_end, colon_end).trim_ascii()));
+        return false;
+    };
+    let comment = f
+        .context()
+        .comments()
+        .iter_before(value_start)
+        .find(|c| c.inline && c.span.start >= colon_end)
+        .copied();
+    if f.options().variant == CssVariant::Less
+        && let Some(comment) = comment
+    {
+        let head = source.slice_range(name_end, comment.span.start).trim_ascii();
+        let _ = f.context().comments().take_before(comment.span.end);
+        write!(f, [text(head), space(), text(source.text_for(&comment.span).trim_end())]);
+        write_value_line(value_start, f);
+        return head.contains('\n');
+    }
+    let between = source.slice_range(name_end, value_start).trim_ascii();
+    let _ = f.context().comments().take_before(value_start);
+    if between.starts_with("//") {
+        write!(f, space());
+    }
+    write!(f, text(between));
+    if last_line_has_inline_comment(between) {
+        write_value_line(value_start, f);
+    } else {
+        write!(f, space());
+    }
+    between.contains('\n')
+}
+
+fn write_value_line(value_start: u32, f: &mut CssFormatter<'_, '_>) {
+    let line = format_with(move |f: &mut CssFormatter<'_, '_>| {
+        write!(f, hard_line_break());
+        value::flush_value_comments(value_start, f);
+    });
+    write!(f, indent(&line));
 }
 
 /// Comments between a declaration's content and its `;` (`value /* c */;`), kept in place.
@@ -624,7 +619,6 @@ fn write_custom_property_block<'a>(value_text: &'a str, f: &mut CssFormatter<'_,
             && !prefix.is_empty()
             && prefix.starts_with("/*")
             && prefix.ends_with("*/")
-            && !rest.trim().is_empty()
         {
             decls.last_mut().unwrap().1 = Some(prefix);
             let remainder = rest.trim();
@@ -647,6 +641,15 @@ fn write_custom_property_block<'a>(value_text: &'a str, f: &mut CssFormatter<'_,
         for (i, (decl, trailing)) in decls.iter().enumerate() {
             if i > 0 {
                 write!(f, hard_line_break());
+            }
+            let mut decl = *decl;
+            while decl.starts_with("/*") {
+                let (comment, rest) = decl.split_at(block_comment_end(decl, 0));
+                if rest.trim().is_empty() {
+                    break;
+                }
+                write!(f, [text(comment), hard_line_break()]);
+                decl = rest.trim_start();
             }
             // Re-flow line by line (keeps interior comments in place)
             for (j, line) in decl.lines().map(str::trim).filter(|l| !l.is_empty()).enumerate() {

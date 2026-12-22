@@ -1,4 +1,9 @@
-use oxc_css_parser::{ParserBuilder, ParserOptions, TemplatePlaceholder, ast::Stylesheet};
+use cow_utils::CowUtils;
+use oxc_css_parser::{
+    ParserBuilder, ParserOptions, TemplatePlaceholder,
+    ast::{AtRulePrelude, Statement, Stylesheet, UnknownAtRulePrelude},
+    token::Token,
+};
 
 use oxc_allocator::{Allocator, ArenaVec};
 use oxc_diagnostics::OxcDiagnostic;
@@ -133,14 +138,44 @@ fn mask_interpolated_percentages(source: &str) -> Option<String> {
         if !number.ends_with('}') || !ends_with_block(&source[at + 1..]) {
             continue;
         }
-        let line = &number[number.rfind('\n').unwrap_or(0)..];
-        if line.contains("#{") && !line.contains(':') {
+        let line = number.rfind('\n').unwrap_or(0);
+        let selector = &number[statement_start(number).max(line)..];
+        if selector.contains("#{") && !selector.contains(':') {
             masked
                 .get_or_insert_with(|| source.to_owned())
                 .replace_range(number.len()..=at, &"_".repeat(at + 1 - number.len()));
         }
     }
     masked
+}
+
+fn statement_start(source: &str) -> usize {
+    let mut end = source.len();
+    while let Some(at) = source[..end].rfind(['{', '}', ';']) {
+        let interpolation = source[at..]
+            .starts_with('}')
+            .then(|| matching_brace(&source[..at]))
+            .flatten()
+            .filter(|&open| source[..open].ends_with('#'));
+        let Some(open) = interpolation else {
+            return at + 1;
+        };
+        end = open;
+    }
+    0
+}
+
+fn matching_brace(source: &str) -> Option<usize> {
+    let mut depth = 0_usize;
+    source.rmatch_indices(['{', '}']).find_map(|(at, brace)| {
+        if brace == "}" {
+            depth += 1;
+            return None;
+        }
+        let is_match = depth == 0;
+        depth = depth.saturating_sub(1);
+        is_match.then_some(at)
+    })
 }
 
 fn ends_with_block(mut selectors: &str) -> bool {
@@ -247,12 +282,63 @@ fn prepare_source<'a>(allocator: &'a Allocator, source_text: &'a str) -> Prepare
         Some(fm) => allocator.alloc_str(&blank_front_matter(source, fm.raw.len())),
         None => source,
     };
+    let parse_source = mask_urls(allocator, parse_source);
     let parse_source = match mask_selectors(parse_source) {
         Some(masked) => allocator.alloc_str(&masked),
         None => parse_source,
     };
 
     PreparedSource { source, parse_source, front_matter }
+}
+
+fn mask_urls<'a>(allocator: &'a Allocator, source: &'a str) -> &'a str {
+    if !source.contains("//") {
+        return source;
+    }
+    let mut masked = String::with_capacity(source.len());
+    let mut copied = 0;
+    let mut at = 0;
+    while let Some(offset) = source[at..].find(['"', '\'', '/', '(']) {
+        at += offset;
+        let rest = &source[at..];
+        at += match rest.as_bytes()[0] {
+            quote @ (b'"' | b'\'') => string_length(rest, quote),
+            _ if rest.starts_with("/*") => rest.find("*/").map_or(rest.len(), |end| end + 2),
+            _ if rest.starts_with("//") && !source[..at].ends_with(':') => {
+                rest.find('\n').unwrap_or(rest.len())
+            }
+            b'(' if ends_with_url(&source[..at]) => {
+                let address = rest[1..].trim_start();
+                let start = rest.len() - address.len();
+                let after = address.trim_start_matches(|c: char| {
+                    !c.is_whitespace() && !matches!(c, '"' | '\'' | '(' | ')')
+                });
+                let end = rest.len() - after.len();
+                if after.trim_start().starts_with(')') {
+                    masked.push_str(&source[copied..at + start]);
+                    masked.push_str(&rest[start..end].cow_replace("//", "__"));
+                    copied = at + end;
+                    end
+                } else {
+                    1
+                }
+            }
+            _ => 1,
+        };
+    }
+    if copied == 0 {
+        return source;
+    }
+    masked.push_str(&source[copied..]);
+    allocator.alloc_str(&masked)
+}
+
+fn ends_with_url(before: &str) -> bool {
+    let Some((name, function)) = before.as_bytes().split_last_chunk::<3>() else { return false };
+    function.eq_ignore_ascii_case(b"url")
+        && !name.last().is_some_and(|&byte| {
+            byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_') || !byte.is_ascii()
+        })
 }
 
 fn mask_selectors(source: &str) -> Option<String> {
@@ -295,12 +381,9 @@ fn mask_selectors(source: &str) -> Option<String> {
 
 fn is_empty_selector_list(before: &str, rest: &str) -> bool {
     rest[1..].trim_start().starts_with(')')
-        && before.rfind(':').is_some_and(|colon| {
-            matches!(
-                &before[colon + 1..],
-                "deep" | "global" | "has" | "host" | "is" | "local" | "not" | "slotted" | "where"
-            )
-        })
+        && ["deep", "global", "has", "host", "is", "local", "not", "slotted", "where"]
+            .iter()
+            .any(|name| before.strip_suffix(name).is_some_and(|before| before.ends_with(':')))
         && is_before_block(rest)
 }
 
@@ -322,6 +405,73 @@ fn is_before_block(text: &str) -> bool {
     text.find(['{', '}', ';']).is_some_and(|end| text.as_bytes()[end] == b'{')
 }
 
+fn end_calls_with_mixins<'a>(
+    allocator: &'a Allocator,
+    source: &'a str,
+    variant: CssVariant,
+) -> &'a str {
+    if !matches!(variant, CssVariant::Less) || !source.contains(".(") {
+        return source;
+    }
+    let mut ended = None;
+    let mut open = Vec::new();
+    let mut rest = source;
+    while let Some(c) = rest.chars().next() {
+        let at = source.len() - rest.len();
+        let skipped = match c {
+            '\\' => rest[1..].chars().next().map(|escaped| 1 + escaped.len_utf8()),
+            '"' | '\'' => Some(string_length(rest, c as u8)),
+            '/' if rest.starts_with("/*") => rest.find("*/").map(|end| end + 2),
+            '/' if rest.starts_with("//") && !source[..at].ends_with(':') => rest.find('\n'),
+            _ => Some(c.len_utf8()),
+        };
+        match c {
+            '(' | '{' => {
+                let is_mixin = source[..at]
+                    .strip_suffix('.')
+                    .is_some_and(|before| before.trim_end().ends_with(','));
+                if let Some(has_mixin) = open.last_mut() {
+                    *has_mixin |= is_mixin;
+                }
+                open.push(false);
+            }
+            ')' | '}' => {
+                let has_mixin = open.pop().unwrap_or(false);
+                let after = &source[at + 1..];
+                if has_mixin
+                    && after.starts_with(|c: char| c.is_ascii_whitespace())
+                    && !after.trim_start().starts_with([';', ',', ')', '}'])
+                {
+                    ended
+                        .get_or_insert_with(|| source.to_owned())
+                        .replace_range(at + 1..at + 2, ";");
+                }
+            }
+            _ => {}
+        }
+        rest = &rest[skipped.unwrap_or(rest.len())..];
+    }
+    ended.map_or(source, |ended| allocator.alloc_str(&ended))
+}
+
+fn mask_moz_pref<'a>(allocator: &'a Allocator, source: &'a str) -> &'a str {
+    let mut masked = None;
+    for (call, _) in source.match_indices("-moz-pref(") {
+        let before = &source[..call];
+        let prelude = &before[before.rfind(['{', '}', ';']).map_or(0, |end| end + 1)..];
+        let len = source[call..].find(')').map(|end| end + 1);
+        if let Some(len) = len
+            && prelude.contains("@media")
+            && !before.ends_with('(')
+        {
+            masked
+                .get_or_insert_with(|| source.to_owned())
+                .replace_range(call..call + len, &format!("({})", "-".repeat(len - 2)));
+        }
+    }
+    masked.map_or(source, |masked| allocator.alloc_str(&masked))
+}
+
 /// Parse the (already normalized, front-matter-blanked) source into an AST
 /// and collect comments, bailing out on any error.
 ///
@@ -336,6 +486,7 @@ fn parse_stylesheet<'a>(
     options: CssFormatOptions,
     root: CssRoot,
 ) -> Result<(Stylesheet<'a>, &'a [CssComment]), OxcDiagnostic> {
+    let parse_source = mask_container_queries(allocator, parse_source);
     debug_assert!(!parse_source.starts_with('\u{feff}'), "callers must never pass a leading BOM");
 
     if let Some(at) = nameless_class(parse_source.as_bytes(), options.variant) {
@@ -343,6 +494,8 @@ fn parse_stylesheet<'a>(
             .with_label(Span::new(at, at + 2)));
     }
 
+    let parse_source = end_calls_with_mixins(allocator, parse_source, options.variant);
+    let parse_source = mask_moz_pref(allocator, parse_source);
     let mut parser = ParserBuilder::new(allocator, parse_source)
         .syntax(options.variant.to_css_syntax())
         .options(ParserOptions {
@@ -369,6 +522,9 @@ fn parse_stylesheet<'a>(
     if let Some(error) = parser.recoverable_errors().first() {
         return Err(to_diagnostic(error));
     }
+    if let Some(span) = open_string(&stylesheet) {
+        return Err(OxcDiagnostic::error("Syntax error: unterminated string").with_label(span));
+    }
 
     let comments: &'a [CssComment] = ArenaVec::from_iter_in(
         parser.comments().iter().map(|c| CssComment {
@@ -380,6 +536,20 @@ fn parse_stylesheet<'a>(
     .into_arena_slice();
 
     Ok((stylesheet, comments))
+}
+
+fn open_string(stylesheet: &Stylesheet<'_>) -> Option<Span> {
+    let Some(Statement::AtRule(at_rule)) = stylesheet.statements.last() else {
+        return None;
+    };
+    let Some(AtRulePrelude::Unknown(unknown)) = &at_rule.prelude else {
+        return None;
+    };
+    let UnknownAtRulePrelude::TokenSeq(tokens) = &**unknown else {
+        return None;
+    };
+    let last = tokens.tokens.last()?;
+    matches!(last.token, Token::BadStr(_)).then(|| to_span(last.span))
 }
 
 fn nameless_class(source: &[u8], variant: CssVariant) -> Option<u32> {
@@ -461,6 +631,44 @@ fn to_diagnostic(error: &oxc_css_parser::error::Error) -> OxcDiagnostic {
 
 pub fn to_span(span: oxc_css_parser::Span) -> Span {
     Span::new(span.start, span.end)
+}
+
+fn mask_container_queries<'a>(allocator: &'a Allocator, source: &'a str) -> &'a str {
+    let mut masked = None;
+    for (rule, _) in source.match_indices("@container") {
+        let end = source[rule..].find('{').map_or(source.len(), |block| rule + block);
+        let prelude = &source[rule..end];
+        for (at, _) in prelude.match_indices('(') {
+            let (name, query) = prelude.split_at(at);
+            let general = match name.rsplit([' ', '\n', '(']).next() {
+                Some("style") => is_range(&query[1..]),
+                Some("scroll-state") => {
+                    query[1..].split(':').next().is_some_and(|name| name.contains('('))
+                }
+                _ => false,
+            };
+            if general {
+                masked
+                    .get_or_insert_with(|| source.to_owned())
+                    .replace_range(rule + at - 1..rule + at, "_");
+            }
+        }
+    }
+    masked.map_or(source, |masked| allocator.alloc_str(&masked))
+}
+
+fn is_range(query: &str) -> bool {
+    let mut depth = 0u32;
+    for c in query.chars() {
+        match c {
+            '(' => depth += 1,
+            ')' if depth == 0 => return false,
+            ')' => depth -= 1,
+            '<' | '>' | '=' => return true,
+            _ => {}
+        }
+    }
+    false
 }
 
 fn write_front_matter<'a>(fm: &FrontMatter<'a>, f: &mut CssFormatter<'_, 'a>) {
