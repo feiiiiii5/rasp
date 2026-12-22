@@ -45,19 +45,19 @@ impl Language {
     pub(crate) fn embedded(name: &str) -> Option<Self> {
         let js = |ext| SourceType::from_extension(ext).ok().map(Self::Js);
         Some(match name {
-            "javascript" | "js" => return js("js"),
+            "javascript" | "js" | "wxs" => return js("js"),
             "jsx" => return js("jsx"),
             "typescript" | "ts" | "angular-ts" => return js("ts"),
             "tsx" => return js("tsx"),
             "json" => Self::Json(JsonVariant::Json),
             "jsonc" => Self::Json(JsonVariant::Jsonc),
             "json5" => Self::Json(JsonVariant::Json5),
-            "css" | "postcss" => Self::Css(CssVariant::Css),
+            "css" | "pcss" | "postcss" | "wxss" => Self::Css(CssVariant::Css),
             "scss" => Self::Css(CssVariant::Scss),
             "less" => Self::Css(CssVariant::Less),
             "yaml" | "yml" => Self::Yaml,
             "markdown" | "md" => Self::Markdown,
-            "graphql" | "gql" => Self::Graphql,
+            "graphql" | "gql" | "graphqls" => Self::Graphql,
             "html" => Self::Html(HtmlishVariant::Html),
             "angular-html" | "angular" => Self::Html(HtmlishVariant::Angular),
             "vue" => Self::Html(HtmlishVariant::Vue),
