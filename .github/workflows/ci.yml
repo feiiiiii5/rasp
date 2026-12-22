@@ -68,6 +68,11 @@ jobs:
           path: ${{ runner.temp }}/rasp-tools
           key: rasp-tools-${{ runner.os }}-${{ runner.arch }}-${{ steps.managed-tools.outputs.pins }}
       - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint --no-fail-fast
+      - name: Fuzz the formatters
+        if: runner.os == 'Linux'
+        env:
+          PROPTEST_CASES: 400
+        run: cargo test --locked --test fuzz_fmt
       - name: The action installs a verified release
         id: release
         uses: ./

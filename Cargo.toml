@@ -185,6 +185,7 @@ tikv-jemallocator = "0.6.0"
 
 [dev-dependencies]
 flate2 = "1.1"
+proptest = "1.12"
 
 [target.'cfg(unix)'.dev-dependencies]
 portable-pty = "0.9"
