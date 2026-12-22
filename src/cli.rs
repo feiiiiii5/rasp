@@ -551,8 +551,10 @@ fn human_bytes(bytes: u64) -> String {
 }
 
 pub(crate) fn git_files(root: &Path, args: &[&str]) -> Result<Vec<PathBuf>> {
+    let (command, rest) = args.split_first().context("no git command")?;
     let output = std::process::Command::new("git")
-        .args(args)
+        .args([command, "-z"])
+        .args(rest)
         .current_dir(root)
         .output()
         .context("cannot run git")?;
@@ -564,9 +566,8 @@ pub(crate) fn git_files(root: &Path, args: &[&str]) -> Result<Vec<PathBuf>> {
         );
     }
     Ok(String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .filter(|l| !l.is_empty())
-        .map(|l| root.join(l))
+        .split_terminator('\0')
+        .map(|name| root.join(name))
         .collect())
 }
 
