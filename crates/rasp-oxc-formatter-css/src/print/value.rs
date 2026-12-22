@@ -383,8 +383,7 @@ pub(super) fn write_requoted_verbatim(span: Span, f: &mut CssFormatter<'_, '_>) 
 
     let content = &raw[1..raw.len() - 1];
     // Interpolated strings whose content has quote characters keep their original quotes
-    // (the inner quotes confuse the preference count),
-    // but bare quoted numbers inside `#{}` are normalized (postcss sees them as unquoted numbers).
+    // (the inner quotes confuse the preference count).
     if content.contains("#{") && (content.contains('"') || content.contains('\'')) {
         // The outer quote re-appearing inside the content splits the string in postcss;
         // every piece gets requoted to the preferred quote.
@@ -392,14 +391,10 @@ pub(super) fn write_requoted_verbatim(span: Span, f: &mut CssFormatter<'_, '_>) 
         let preferred = f.options().quote_style.as_byte() as char;
         if outer != preferred && content.contains(outer) && !content.contains(preferred) {
             let replaced = raw.cow_replace(outer, f.options().quote_style.as_str());
-            let normalized = normalize_quoted_numbers(&replaced);
-            write!(f, text(f.allocator().alloc_str(&normalized)));
+            write!(f, text(f.allocator().alloc_str(&replaced)));
             return;
         }
-        match normalize_quoted_numbers(raw) {
-            Cow::Borrowed(_) => write!(f, text(raw)),
-            Cow::Owned(normalized) => write!(f, text(f.allocator().alloc_str(&normalized))),
-        }
+        write!(f, text(raw));
         return;
     }
 
@@ -409,45 +404,6 @@ pub(super) fn write_requoted_verbatim(span: Span, f: &mut CssFormatter<'_, '_>) 
     } else {
         write!(f, text(quoted(enclosing, content, f.allocator())));
     }
-}
-
-/// Normalizes `".5"`-style quoted bare numbers inside an interpolated string.
-/// Returns `Cow::Borrowed` when nothing changed.
-fn normalize_quoted_numbers(raw: &str) -> Cow<'_, str> {
-    let bytes = raw.as_bytes();
-    let mut out = String::new();
-    // Start of the pending verbatim span.
-    // Quotes are ASCII, so the byte scan is safe;
-    // everything between rewrites copies span-wise (UTF-8 included).
-    let mut copied = 0;
-    let mut i = 1;
-    // Content bounds inside the outer quotes
-    let end = raw.len() - 1;
-    while i < end {
-        let b = bytes[i];
-        if (b == b'"' || b == b'\'') && i + 1 < end {
-            // Find the matching close within the content
-            if let Some(close_rel) = raw[i + 1..end].find(b as char) {
-                let close = i + 1 + close_rel;
-                let inner = &raw[i + 1..close];
-                if !inner.is_empty() && inner.bytes().all(|c| c.is_ascii_digit() || c == b'.') {
-                    if let Cow::Owned(printed) = print_css_number(inner) {
-                        out.push_str(&raw[copied..=i]);
-                        out.push_str(&printed);
-                        copied = close;
-                    }
-                    i = close + 1;
-                    continue;
-                }
-            }
-        }
-        i += 1;
-    }
-    if out.is_empty() {
-        return Cow::Borrowed(raw);
-    }
-    out.push_str(&raw[copied..]);
-    Cow::Owned(out)
 }
 
 fn is_wide_keyword(value: &str) -> bool {
