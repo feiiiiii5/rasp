@@ -56,6 +56,10 @@ impl<'parent, 'a> AstNodes<'parent, 'a> {
         }
     }
 
+    pub fn is_non_computed_member_object_span(&self, span: Span) -> bool {
+        !matches!(self, AstNodes::ComputedMemberExpression(_)) && self.is_member_object_span(span)
+    }
+
     /// Check if this is a member expression: `a.b`, `a[b]`, or `a.#b`
     pub fn is_member_expression(&self) -> bool {
         matches!(
