@@ -148,7 +148,9 @@ pub fn write_element<'a>(t: &'a Tree<'a>, id: NodeId, f: &mut HtmlishFormatter<'
         } else if t[first].has_leading_spaces && t[first].leading_sensitive {
             write!(f, soft_line_break_or_space());
         } else if t.is_text(first) && item.pre_like {
-            write!(f, dedent_to_root(&soft_line_break()));
+            if !opening_end_borrowed(t, id) {
+                write!(f, dedent_to_root(&soft_line_break()));
+            }
         } else {
             write!(f, soft_line_break());
         }
