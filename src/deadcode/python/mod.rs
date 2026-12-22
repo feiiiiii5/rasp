@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use rayon::prelude::*;
 use regex::Regex;
+use ruff_python_ast::token::TokenKind;
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
     BoolOp, ElifElseClause, ExceptHandler, Expr, ExprContext, Number, Operator, Parameter,
@@ -611,6 +612,33 @@ impl Scanner<'_> {
         }
     }
 
+    fn type_comment(&mut self, comment: &str) {
+        let Some(text) = comment
+            .strip_prefix('#')
+            .and_then(|text| text.trim_start().strip_prefix("type:"))
+            .map(str::trim_start)
+        else {
+            return;
+        };
+        if text
+            .strip_prefix("ignore")
+            .is_some_and(|rest| !rest.starts_with(|c: char| c.is_ascii_alphanumeric()))
+        {
+            return;
+        }
+        let parts = match text.split_once("->") {
+            Some((parameters, returned)) if parameters.starts_with('(') => {
+                vec![format!("self{parameters}"), returned.to_owned()]
+            }
+            _ => vec![text.to_owned()],
+        };
+        for part in parts {
+            if let Ok(parsed) = ruff_python_parser::parse_expression(part.trim()) {
+                self.visit_expr(parsed.expr());
+            }
+        }
+    }
+
     fn format_names(&mut self, text: &str) {
         let Ok(field) = Regex::new(r"\{([^{}!:]*)") else {
             return;
@@ -887,6 +915,13 @@ fn scan(
         scanner.visit_stmt(stmt);
     }
     _ = scanner.statements(&module.body);
+    for token in parsed.tokens() {
+        if token.kind() == TokenKind::Comment
+            && let Some(comment) = source.get(token.range().to_std_range())
+        {
+            scanner.type_comment(comment);
+        }
+    }
     let _ = scanner.path;
     Some(scanner.result)
 }
@@ -1154,6 +1189,23 @@ mod tests {
             "if: {messages:?}"
         );
         assert!(!messages.iter().any(|m| m.contains("'sys'")), "sys used");
+    }
+
+    #[test]
+    fn names_in_type_comments_are_used() {
+        let found = run(concat!(
+            "from typing import Any, Dict, List, Optional, Text\n",
+            "import socket\n",
+            "import unused\n",
+            "def f(x, *a, **k):\n",
+            "    # type: (Any, *List[int], **Dict[str, socket.socket]) -> Optional[int]\n",
+            "    y = []  #type: Text\n",
+            "    z = 1  # type: ignore[unused]\n",
+            "    return x, a, k, y, z\n",
+            "f(1)\n",
+        ));
+        let messages: Vec<&str> = found.iter().map(|f| f.0.as_str()).collect();
+        assert_eq!(messages, ["unused import 'unused'"]);
     }
 
     #[test]
