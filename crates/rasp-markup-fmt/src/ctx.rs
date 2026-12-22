@@ -339,10 +339,13 @@ where
                     if has_initializer {
                         Some(s)
                     } else {
-                        s.strip_suffix(" = 0")
+                        s.strip_suffix('0')?
+                            .trim_ascii_end()
+                            .strip_suffix('=')
+                            .map(str::trim_ascii_end)
                     }
                 })
-                .unwrap_or(formatted)
+                .unwrap_or(code)
                 .to_owned()
         }
     }
@@ -370,7 +373,7 @@ where
                 .and_then(|s| s.strip_suffix("> = 0"))
                 .map(|s| s.trim())
                 .map(|s| s.strip_suffix(',').unwrap_or(s))
-                .unwrap_or(formatted)
+                .unwrap_or(code)
                 .to_owned()
         }
     }
