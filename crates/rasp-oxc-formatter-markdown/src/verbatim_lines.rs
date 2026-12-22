@@ -5,12 +5,15 @@ use oxc_markdown_parser::{
     ast::{Block, CodeBlockKind},
 };
 
-use crate::format::ParsedMarkdown;
+use crate::{format::ParsedMarkdown, snippets::has_snippet_line};
 
 impl ParsedMarkdown<'_> {
     pub fn verbatim_lines(&self, is_fragment: impl Fn(&str) -> bool) -> Vec<Range<usize>> {
         let mut spans = Vec::new();
-        let keeps = |lines: &[Segment]| is_fragment(&Segment::join(self.source, lines));
+        let keeps = |lines: &[Segment]| {
+            let code = Segment::join(self.source, lines);
+            has_snippet_line(&code) || is_fragment(&code)
+        };
         collect(&self.root.children, &keeps, &mut spans);
         if spans.is_empty() {
             return Vec::new();

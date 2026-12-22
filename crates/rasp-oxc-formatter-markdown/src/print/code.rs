@@ -20,6 +20,7 @@ use oxc_markdown_parser::{
 use super::{
     MarkdownFormatter, fence_run, format_with, join_pieces, max_run, write_indented_lines,
 };
+use crate::snippets::has_snippet_line;
 
 pub fn write_code_block<'a>(code: &'a CodeBlock<'a>, f: &mut MarkdownFormatter<'_, 'a>) {
     let value: &'a str = join_pieces(&code.lines, f);
@@ -107,7 +108,10 @@ fn format_embedded<'a>(
     fence_char: u8,
     f: &MarkdownFormatter<'_, 'a>,
 ) -> Option<(ArenaVec<'a, FormatElement<'a>>, usize)> {
-    if !f.session().formats_embedded_languages() || meta.is_some_and(has_line_ranges) {
+    if !f.session().formats_embedded_languages()
+        || meta.is_some_and(has_line_ranges)
+        || has_snippet_line(value)
+    {
         return None;
     }
     let language = decode::decode(lang, true);
