@@ -1,3 +1,4 @@
+use crate::yaml_parser::ast::{Content, MappingItem, Node};
 use oxc_formatter_core::{
     Format, GroupId, MemoizeFormat, best_fitting,
     builders::{
@@ -6,7 +7,6 @@ use oxc_formatter_core::{
     },
     format_args, write,
 };
-use oxc_yaml_parser::ast::{Content, MappingItem, Node};
 
 use crate::{
     comments::{

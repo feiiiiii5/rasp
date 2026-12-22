@@ -1,3 +1,4 @@
+use crate::yaml_parser::{Parser, ast::Root};
 use oxc_allocator::{Allocator, ArenaVec};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_formatter_core::{
@@ -5,7 +6,6 @@ use oxc_formatter_core::{
     builders::{hard_line_break, text},
     write,
 };
-use oxc_yaml_parser::{Parser, ast::Root};
 
 use crate::{
     comments::SourceComment,

@@ -1,3 +1,4 @@
+use crate::yaml_parser::ast::{FlowMapping, FlowSequence, FlowSequenceEntry};
 use oxc_formatter_core::{
     builders::{
         align, empty_line, group, hard_line_break, if_group_breaks, soft_line_break,
@@ -6,7 +7,6 @@ use oxc_formatter_core::{
     write,
 };
 use oxc_span::Span;
-use oxc_yaml_parser::ast::{FlowMapping, FlowSequence, FlowSequenceEntry};
 
 use crate::{
     comments::{

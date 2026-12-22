@@ -3434,15 +3434,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f137e7a0d5b6c4086d78375fdb706dfb437524ecb507867471696894845c3c1c"
 
 [[package]]
-name = "oxc-yaml-parser"
-version = "0.0.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bc01004cb7510c55ca63cacff6222877f1a9e57af40f2bf08a1b125f887504ee"
-dependencies = [
- "oxc_allocator",
-]
-
-[[package]]
 name = "oxc_allocator"
 version = "0.163.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4672,7 +4663,6 @@ name = "rasp-oxc-formatter-yaml"
 version = "0.1.5"
 dependencies = [
  "cow-utils",
- "oxc-yaml-parser",
  "oxc_allocator",
  "oxc_diagnostics",
  "oxc_span",

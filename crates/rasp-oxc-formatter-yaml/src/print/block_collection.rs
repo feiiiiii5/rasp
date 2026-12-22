@@ -1,8 +1,8 @@
+use crate::yaml_parser::ast::{Content, Mapping, Sequence};
 use oxc_formatter_core::{
     builders::{align, group},
     write,
 };
-use oxc_yaml_parser::ast::{Content, Mapping, Sequence};
 
 use crate::{
     comments::{

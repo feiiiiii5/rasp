@@ -1,9 +1,9 @@
+use crate::yaml_parser::ast::{Content, Node, Props};
 use oxc_formatter_core::{
     Format, Formatter,
     builders::{FormatWith, group, hard_line_break, space, text, token},
     write,
 };
-use oxc_yaml_parser::ast::{Content, Node, Props};
 
 use crate::{
     comments::{

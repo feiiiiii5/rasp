@@ -1,5 +1,6 @@
 use std::borrow::Cow;
 
+use crate::yaml_parser::ast::{BlockScalar, Chomping, Content, MappingItem, Node, Root};
 use oxc_formatter_core::{
     builders::{
         align, dedent, dedent_to_root, exact_line_breaks, hard_line_break, literal_line_break,
@@ -7,7 +8,6 @@ use oxc_formatter_core::{
     },
     write,
 };
-use oxc_yaml_parser::ast::{BlockScalar, Chomping, Content, MappingItem, Node, Root};
 
 use crate::{
     comments::FormatLineCommentSuffix,
@@ -170,7 +170,7 @@ fn block_value_line_contents<'s>(
         return Vec::new();
     }
     let source = f.context().source_text();
-    let content = source.text_for(&to_span(oxc_yaml_parser::Span {
+    let content = source.text_for(&to_span(crate::yaml_parser::Span {
         start: block.content_start,
         end: block.span.end,
     }));
