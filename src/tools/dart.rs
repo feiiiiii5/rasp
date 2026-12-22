@@ -216,6 +216,14 @@ fn finding(root: &Path, package: &Path, line: &str) -> Option<Found> {
     })
 }
 
+fn analyzed(output: &Output) -> Result<String> {
+    if !matches!(output.status.code(), Some(0..=3)) {
+        bail!("dart analyze failed: {}", super::reason(output));
+    }
+    Ok(String::from_utf8_lossy(&output.stderr).into_owned()
+        + &String::from_utf8_lossy(&output.stdout))
+}
+
 pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
     if !available() {
         return Ok(Vec::new());
@@ -232,8 +240,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
             &package,
             crate::child::Limits::per_file(files.len()),
         )?;
-        let text = String::from_utf8_lossy(&output.stderr).into_owned()
-            + &String::from_utf8_lossy(&output.stdout);
+        let text = analyzed(&output)?;
         found.extend(
             text.lines()
                 .filter_map(|line| finding(root, &package, line))

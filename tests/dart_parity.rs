@@ -200,6 +200,29 @@ fn analyze_findings(dart: &Path, root: &Path) -> BTreeSet<Key> {
         .collect()
 }
 
+#[cfg(unix)]
+#[test]
+fn lint_says_when_dart_analyze_fails() {
+    use std::os::unix::fs::PermissionsExt as _;
+
+    let (_dir, root) = project();
+    let outside = tempfile::tempdir().unwrap();
+    let dart = outside.path().join("dart");
+    std::fs::write(
+        &dart,
+        "#!/bin/sh\n[ \"$1\" = analyze ] || exit 0\necho 'the analysis server crashed' >&2\nexit 255\n",
+    )
+    .unwrap();
+    std::fs::set_permissions(&dart, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let output = rasp(&root, &dart, &["lint", "."]);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stdout.contains("incomplete") && stderr.contains("the analysis server crashed"),
+        "files dart never analyzed are not reported as clean: {stdout}{stderr}"
+    );
+}
+
 fn rasp_findings(root: &Path, dart: &Path) -> BTreeSet<Key> {
     let output = rasp(root, dart, &["lint", "--output-format", "json", "."]);
     let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
