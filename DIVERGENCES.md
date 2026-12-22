@@ -48,6 +48,26 @@ rasp prints:
 replicas: {{ .Values.replicas }}
 ```
 
+## YAML: an escaped space at the end of a line stays
+
+In a double-quoted text, `\ ` at the end of a line is a space that belongs to the value. Prettier 3.10.3 removes the space and leaves the backslash, which then joins the two lines, so the value changes.
+
+With the following source, whose value is `one  two` (`␠` stands for a space):
+
+```text
+a: "one\␠
+  two"
+```
+
+Prettier prints the following, whose value is `onetwo`:
+
+```text
+a: "one\
+  two"
+```
+
+rasp prints the source. This is also true for an escaped tab, and with `proseWrap` set to `always` no line ends at an escaped space.
+
 ## YAML: a text in front matter keeps its number of blank lines
 
 In YAML, the lines after `|+` or `>+` keep every blank line below them as part of the value. When such a text is the last entry of the front matter, or of a YAML block in a Vue file, Prettier 3.10.3 always prints exactly one blank line after it. A text without a blank line gains one, and a text with several loses all but one, so the value changes. rasp prints as many blank lines as the source has.

@@ -164,6 +164,10 @@ pub fn content_prints_as_written(multiline: bool, f: &YamlFormatter<'_, '_>) -> 
     f.options().prose_wrap == ProseWrap::Preserve && !multiline
 }
 
+fn ends_with_open_escape(text: &str) -> bool {
+    text.bytes().rev().take_while(|&b| b == b'\\').count() % 2 == 1
+}
+
 const YAML_SPACE: [char; 3] = [' ', '\t', '\r'];
 
 /// Prettier's `getFlowScalarLineContents`:
@@ -176,6 +180,13 @@ fn flow_scalar_line_contents<'s>(
 ) -> Vec<Vec<Cow<'s, str>>> {
     let raw_lines: Vec<&str> = content.split('\n').collect();
     let count = raw_lines.len();
+    let trim_end = |line: &'s str| {
+        let end = line.trim_end_matches(YAML_SPACE).len();
+        let escapes_space = kind == FlowScalarKind::QuoteDouble
+            && end < line.len()
+            && ends_with_open_escape(&line[..end]);
+        &line[..end + usize::from(escapes_space)]
+    };
     let trimmed: Vec<&str> = raw_lines
         .iter()
         .enumerate()
@@ -183,9 +194,9 @@ fn flow_scalar_line_contents<'s>(
             if count == 1 {
                 *l
             } else if i != 0 && i != count - 1 {
-                l.trim_matches(YAML_SPACE)
+                trim_end(l.trim_start_matches(YAML_SPACE))
             } else if i == 0 {
-                l.trim_end_matches(YAML_SPACE)
+                trim_end(l)
             } else {
                 l.trim_start_matches(YAML_SPACE)
             }
@@ -210,11 +221,21 @@ fn flow_scalar_line_contents<'s>(
                     .last()
                     .and_then(|prev| prev.last())
                     .is_some_and(|w| w.ends_with('\\')));
-        let words = split_with_single_space(line).map(Cow::Borrowed);
+        let mut words: Vec<Cow<'s, str>> = Vec::new();
+        for word in split_with_single_space(line) {
+            match words.last_mut() {
+                Some(last)
+                    if kind == FlowScalarKind::QuoteDouble && ends_with_open_escape(last) =>
+                {
+                    *last = Cow::Owned(format!("{last} {word}"));
+                }
+                _ => words.push(Cow::Borrowed(word)),
+            }
+        }
         if merge_into_previous {
             lines.last_mut().unwrap().extend(words);
         } else {
-            lines.push(words.collect());
+            lines.push(words);
         }
     }
 
