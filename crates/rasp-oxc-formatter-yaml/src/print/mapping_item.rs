@@ -120,7 +120,10 @@ pub fn write_mapping_item<'a>(
     // or between the key and `:` (an implicit `key:` with a comment above the value keeps the implicit form,
     // the comment becomes the value's leading comment instead).
     let explicit_comment_before_key = key.explicit
-        && f.context().comments().peek().is_some_and(|c| c.span.end <= key_node.span.start);
+        && f.context()
+            .comments()
+            .peek()
+            .is_some_and(|c| c.span.end <= key_node.content.span().start);
     if !is_inline(key_content)
         || key_starts_with_marker
         || explicit_comment_before_key
