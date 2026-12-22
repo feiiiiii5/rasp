@@ -1,9 +1,10 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Output};
 use std::sync::OnceLock;
 
 use anyhow::{Context as _, Result, bail};
+use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
 use serde::Deserialize;
 
 use super::managed::{Archive, Asset, Tool};
@@ -214,11 +215,78 @@ fn findings(root: &Path, stdout: &[u8]) -> Result<Vec<Found>> {
         .collect())
 }
 
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Scope {
+    included: Option<Paths>,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum Paths {
+    One(String),
+    Many(Vec<String>),
+}
+
+impl Paths {
+    fn matcher(self) -> Option<GlobSet> {
+        let paths = match self {
+            Self::One(path) => vec![path],
+            Self::Many(paths) => paths,
+        };
+        if paths.is_empty() || paths.iter().any(|path| path.contains("${")) {
+            return None;
+        }
+        let mut set = GlobSetBuilder::new();
+        for path in &paths {
+            let path = path.trim_start_matches("./").trim_end_matches('/');
+            if matches!(path, "" | ".") {
+                return None;
+            }
+            for pattern in [path.to_owned(), format!("{path}/**")] {
+                _ = set.add(
+                    GlobBuilder::new(&pattern)
+                        .literal_separator(true)
+                        .build()
+                        .ok()?,
+                );
+            }
+        }
+        set.build().ok()
+    }
+}
+
+fn included(root: &Path) -> Option<GlobSet> {
+    let text = crate::engine::read_text(root.join(".swiftlint.yml")).ok()?;
+    serde_yaml_ng::from_str::<Scope>(&text)
+        .ok()?
+        .included?
+        .matcher()
+}
+
+fn in_scope(root: &Path, files: &[PathBuf]) -> Vec<String> {
+    let included = included(root);
+    files
+        .iter()
+        .map(|file| crate::engine::relative(root, file))
+        .filter(|rel| included.as_ref().is_none_or(|set| set.is_match(rel)))
+        .collect()
+}
+
+fn nothing_to_lint(output: &Output) -> bool {
+    output.stdout.is_empty()
+        && String::from_utf8_lossy(&output.stderr).contains("No lintable files found")
+}
+
 pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
     let before: Vec<_> = files.iter().map(|f| std::fs::read(f).ok()).collect();
-    for chunk in files.chunks(256) {
-        let mut args = vec!["--fix".to_owned(), "--quiet".to_owned()];
-        args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
+    for chunk in in_scope(root, files).chunks(256) {
+        let mut args = vec![
+            "--fix".to_owned(),
+            "--quiet".to_owned(),
+            "--force-exclude".to_owned(),
+        ];
+        args.extend(chunk.iter().cloned());
         let output = run_tool(
             &SWIFTLINT,
             &args,
@@ -246,8 +314,16 @@ pub(crate) fn lint_with(
     files: &[PathBuf],
     config: Option<&Path>,
 ) -> Result<Vec<Found>> {
+    let scoped = if config.is_some() {
+        files
+            .iter()
+            .map(|file| crate::engine::relative(root, file))
+            .collect()
+    } else {
+        in_scope(root, files)
+    };
     let mut found = Vec::new();
-    for chunk in files.chunks(256) {
+    for chunk in scoped.chunks(256) {
         let mut args = vec![
             "lint".to_owned(),
             "--reporter".to_owned(),
@@ -257,8 +333,10 @@ pub(crate) fn lint_with(
         if let Some(config) = config {
             args.push("--config".to_owned());
             args.push(config.display().to_string());
+        } else {
+            args.push("--force-exclude".to_owned());
         }
-        args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
+        args.extend(chunk.iter().cloned());
         let output = run_tool(
             &SWIFTLINT,
             &args,
@@ -266,6 +344,9 @@ pub(crate) fn lint_with(
             Some(root),
             crate::child::Limits::per_file(chunk.len()),
         )?;
+        if nothing_to_lint(&output) {
+            continue;
+        }
         if output.stdout.is_empty() && output.status.code().is_none_or(|code| code > 2) {
             bail!("swiftlint failed: {}", failure(&output.stderr));
         }

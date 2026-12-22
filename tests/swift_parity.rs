@@ -202,6 +202,64 @@ fn lint_respects_swiftlint_config_and_rasp_rules() {
     assert_eq!(rasp_findings(&root), filtered);
 }
 
+const SCOPED: &[(&str, &str)] = &[
+    ("Sources/App.swift", "let value : Int = 1\n"),
+    ("Sources/Generated/Api.swift", "let value : Int = 1\n"),
+    ("Pods/Lib/Lib.swift", "let value : Int = 1\n"),
+    ("Tests/AppTests.swift", "let value : Int = 1\n"),
+];
+
+const SCOPES: &[(&str, &[&str])] = &[
+    (
+        "excluded:\n  - Pods\n  - Sources/Generated\n",
+        &["Sources/App.swift", "Tests/AppTests.swift"],
+    ),
+    (
+        "included:\n  - Sources\nexcluded:\n  - \"**/Generated\"\n",
+        &["Sources/App.swift"],
+    ),
+    ("included: Tests/*.swift\n", &["Tests/AppTests.swift"]),
+    ("excluded:\n  - Pods\n  - Sources\n  - Tests\n", &[]),
+];
+
+#[test]
+fn lint_leaves_out_what_the_swiftlint_config_leaves_out() {
+    let Some(swiftlint) = official() else {
+        return;
+    };
+    for (config, linted) in SCOPES {
+        let (_dir, root) = project_with(SCOPED);
+        std::fs::write(root.join(".swiftlint.yml"), config).unwrap();
+        let want: BTreeSet<Key> = if linted.is_empty() {
+            BTreeSet::new()
+        } else {
+            swiftlint_findings_in(&swiftlint, &root, &[])
+        };
+        let files: BTreeSet<&str> = want.iter().map(|key| key.0.as_str()).collect();
+        assert_eq!(files, linted.iter().copied().collect(), "{config}");
+        assert_eq!(rasp_findings(&root), want, "{config}");
+    }
+}
+
+#[test]
+fn lint_fix_does_not_write_files_the_swiftlint_config_leaves_out() {
+    if official().is_none() {
+        return;
+    }
+    for (config, linted) in SCOPES {
+        let (_dir, root) = project_with(SCOPED);
+        std::fs::write(root.join(".swiftlint.yml"), config).unwrap();
+        drop(rasp(&root, &["lint", "--fix", "."]));
+        for (rel, original) in SCOPED {
+            assert_eq!(
+                std::fs::read_to_string(root.join(rel)).unwrap() != *original,
+                linted.contains(rel),
+                "{rel} with {config}"
+            );
+        }
+    }
+}
+
 #[test]
 fn lint_fix_matches_swiftlint_fix() {
     let Some(swiftlint) = official() else {
