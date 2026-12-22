@@ -43,7 +43,15 @@ pub fn write_element<'a>(t: &'a Tree<'a>, id: NodeId, f: &mut HtmlishFormatter<'
             .then(|| content_language(t, id))
             .flatten()
             .and_then(|language| {
-                dispatch_fragment_ir(f, language, trim_preserving_indentation(content), None)
+                let body = trim_preserving_indentation(content);
+                let body = if language == "yaml" {
+                    let start = content.trim_ascii_end().len() - body.len();
+                    let kept = content[start..].trim_end_matches([' ', '\t']);
+                    kept.strip_suffix('\n').unwrap_or(kept)
+                } else {
+                    body
+                };
+                dispatch_fragment_ir(f, language, body, None)
             });
         // The opening tag prints the borrowed prefix, once
         write!(f, group(&format_with(|f| write_opening_tag(t, id, f))));

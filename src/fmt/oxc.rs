@@ -387,6 +387,7 @@ fn dispatch<'a>(
             .map_err(Into::into)
         }
         Language::Yaml => {
+            let text = session.allocator().alloc_str(&format!("{text}\n"));
             oxc_formatter_yaml::format_to_ir(session, text, settings.yaml).map_err(Into::into)
         }
         Language::Json(variant) => {

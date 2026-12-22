@@ -38,7 +38,7 @@ pub fn write_front_matter<'a, C: FormatContext>(
 ) {
     let language = fm.language();
     if f.session().formats_embedded_languages() && embeddable_languages.contains(&language) {
-        let body = fm.value.trim();
+        let body = if language == "yaml" { fm.value.trim_start() } else { fm.value.trim() };
         if body.is_empty() {
             write_frame(fm, None, f);
             return;
