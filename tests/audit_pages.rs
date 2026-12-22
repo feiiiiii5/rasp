@@ -592,24 +592,28 @@ fn a_live_site_is_found_through_its_sitemap_and_a_protected_one_with_a_header() 
     );
 }
 
+fn saved_results(site: &Site) -> usize {
+    let entries = std::fs::read_dir(site.root().join(".rasp/cache/audit"));
+    entries
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|entry| entry.path().extension().is_some_and(|e| e == "json"))
+        .count()
+}
+
 #[test]
 fn an_interrupted_live_run_continues_and_a_finished_one_starts_again() {
     let site = Site::new("[audit.web]\nruns = 1\nform-factors = [\"mobile\"]\n", &[]);
     let (base, _) = live(None);
     let run = || site.audit(&["--sitemap", "--format", "json", &base]);
-    let keep = || {
-        std::fs::read_dir(site.root().join(".rasp/cache/audit"))
-            .unwrap()
-            .filter(|entry| {
-                entry
-                    .as_ref()
-                    .is_ok_and(|entry| entry.path().extension().is_some_and(|e| e == "json"))
-            })
-            .count()
-    };
     drop(run());
     assert_eq!(site.log().len(), 2);
-    assert_eq!(keep(), 0, "a finished run keeps nothing of a live site");
+    assert_eq!(
+        saved_results(&site),
+        0,
+        "a finished run keeps nothing of a live site"
+    );
     drop(run());
     assert_eq!(site.log().len(), 4, "a live site may have changed");
 }
@@ -628,7 +632,8 @@ fn a_run_that_is_killed_keeps_its_results() {
         .spawn()
         .unwrap();
     for _ in 0..200 {
-        if site.log().iter().any(|line| line.starts_with("/hang/")) {
+        let hangs = site.log().iter().any(|line| line.starts_with("/hang/"));
+        if hangs && saved_results(&site) == 2 {
             break;
         }
         std::thread::sleep(std::time::Duration::from_millis(50));
