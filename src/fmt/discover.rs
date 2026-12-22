@@ -14,6 +14,7 @@ use super::options::{
     Parser, QuoteProps, TrailingComma, WhitespaceSensitivity,
 };
 use crate::config::FmtConfig;
+use crate::deadcode::glob::{self, Glob};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum Group {
@@ -167,9 +168,83 @@ impl Matcher {
 }
 
 #[derive(Debug)]
+struct PrettierPattern {
+    text: String,
+    negated: bool,
+    glob: Option<Glob>,
+}
+
+impl PrettierPattern {
+    fn new(pattern: String) -> Self {
+        let body = pattern
+            .strip_prefix('!')
+            .filter(|body| !body.starts_with('('));
+        let glob = body.unwrap_or(&pattern);
+        Self {
+            negated: body.is_some(),
+            glob: glob::compile(glob.strip_prefix("./").unwrap_or(glob)),
+            text: pattern,
+        }
+    }
+
+    fn matches(&self, path: &str, tested: &str) -> bool {
+        self.text == path
+            || self
+                .glob
+                .as_ref()
+                .is_some_and(|glob| glob.is_match(tested) != self.negated)
+    }
+}
+
+#[derive(Debug)]
+struct PrettierFiles {
+    dir: PathBuf,
+    files: Vec<PrettierPattern>,
+    excluded: Vec<PrettierPattern>,
+}
+
+impl PrettierFiles {
+    fn matches(&self, path: &Path) -> bool {
+        let Ok(rel) = path.strip_prefix(&self.dir) else {
+            return false;
+        };
+        let rel = rel.to_string_lossy().replace('\\', "/");
+        let name = rel.rsplit('/').next().unwrap_or(&rel);
+        let any = |patterns: &[PrettierPattern], tested: &str, with_slash: Option<bool>| {
+            patterns
+                .iter()
+                .filter(|pattern| {
+                    with_slash.is_none_or(|slash| pattern.text.contains('/') == slash)
+                })
+                .any(|pattern| pattern.matches(&rel, tested))
+        };
+        [(name, false), (rel.as_str(), true)]
+            .into_iter()
+            .any(|(tested, with_slash)| {
+                any(&self.files, tested, Some(with_slash)) && !any(&self.excluded, tested, None)
+            })
+    }
+}
+
+#[derive(Debug)]
+enum Files {
+    Rasp(Matcher),
+    Prettier(PrettierFiles),
+}
+
+impl Files {
+    fn matches(&self, path: &Path) -> bool {
+        match self {
+            Self::Rasp(matcher) => matcher.matches(path),
+            Self::Prettier(files) => files.matches(path),
+        }
+    }
+}
+
+#[derive(Debug)]
 struct Layer {
     groups: Option<Vec<Group>>,
-    matcher: Option<Matcher>,
+    matcher: Option<Files>,
     options: Options,
     enabled: Option<bool>,
 }
@@ -681,7 +756,7 @@ fn load(path: &Path, notes: &mut Vec<String>) -> Result<Option<External>> {
     let Some(value) = prettier_value(path)? else {
         return Ok(None);
     };
-    prettier(path, dir, &value, notes).map(Some)
+    Ok(Some(prettier(path, dir, &value, notes)))
 }
 
 pub(super) fn prettier_value(path: &Path) -> Result<Option<Value>> {
@@ -836,28 +911,29 @@ const fn parser_group(parser: Parser) -> Group {
     }
 }
 
-fn prettier(path: &Path, dir: &Path, value: &Value, notes: &mut Vec<String>) -> Result<External> {
+fn prettier(path: &Path, dir: &Path, value: &Value, notes: &mut Vec<String>) -> External {
     let empty = Map::new();
     let map = value.as_object().unwrap_or(&empty);
     let mut layers = Vec::new();
     if let Some(Value::Array(overrides)) = map.get("overrides") {
         for entry in overrides {
-            let patterns = strings(entry.get("files"))
-                .into_iter()
-                .map(|p| (false, p))
-                .chain(
-                    strings(entry.get("excludeFiles"))
-                        .into_iter()
-                        .map(|p| (true, p)),
-                )
-                .collect::<Vec<_>>();
+            let patterns = |key| {
+                strings(entry.get(key))
+                    .into_iter()
+                    .map(PrettierPattern::new)
+                    .collect()
+            };
             let options = entry
                 .get("options")
                 .and_then(Value::as_object)
                 .unwrap_or(&empty);
             layers.push(Layer {
                 groups: None,
-                matcher: Some(Matcher::new(dir, &patterns, false)?),
+                matcher: Some(Files::Prettier(PrettierFiles {
+                    dir: dir.to_path_buf(),
+                    files: patterns("files"),
+                    excluded: patterns("excludeFiles"),
+                })),
                 options: Options::from_json(options, notes),
                 enabled: None,
             });
@@ -880,14 +956,14 @@ fn prettier(path: &Path, dir: &Path, value: &Value, notes: &mut Vec<String>) -> 
         enabled: None,
     };
     drop(layers.splice(..0, std::iter::once(base).chain(whole_project)));
-    Ok(External {
+    External {
         origin: Origin::Prettier,
         path: path.to_path_buf(),
         base: Options::default(),
         layers,
         includes: Vec::new(),
         editorconfig: true,
-    })
+    }
 }
 
 fn read_biome(path: &Path, seen: &mut Vec<PathBuf>) -> Result<Value> {
@@ -1066,7 +1142,7 @@ fn biome_layers(
 ) -> Result<()> {
     let build = |matcher: Option<&(PathBuf, Vec<(bool, String)>)>| {
         matcher
-            .map(|(dir, patterns)| Matcher::new(dir, patterns, true))
+            .map(|(dir, patterns)| Matcher::new(dir, patterns, true).map(Files::Rasp))
             .transpose()
     };
     let (options, enabled) = biome_options(entry.get("formatter"), false, notes);

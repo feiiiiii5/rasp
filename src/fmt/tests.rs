@@ -254,7 +254,7 @@ fn prettier_overrides_and_ignore_apply() {
     let project = Project::new(&[
         (
             ".prettierrc.json",
-            r#"{"overrides":[{"files":"*.test.js","excludeFiles":"skip/**","options":{"singleQuote":true}}]}"#,
+            r#"{"overrides":[{"files":"*.test.js","excludeFiles":"skip.test.js","options":{"singleQuote":true}}]}"#,
         ),
         (".prettierignore", "ignored/\n"),
     ]);
@@ -269,7 +269,7 @@ fn prettier_overrides_and_ignore_apply() {
     );
     assert_eq!(
         project
-            .format(&resolver, "skip/a.test.js", source)
+            .format(&resolver, "src/skip.test.js", source)
             .as_deref(),
         Some(source),
         "excludeFiles wins"
@@ -389,6 +389,66 @@ fn nested_editorconfigs_layer_up_to_the_root() {
             Some(format!("function f() {{\n{indent}return 1;\n}}\n").as_str()),
             "{path}"
         );
+    }
+}
+
+#[test]
+#[cfg(feature = "js")]
+fn prettier_overrides_match_files_like_prettier() {
+    let paths = [
+        "a.css",
+        "a.b.css",
+        "sub/a.css",
+        "sub/deep/a.css",
+        "docs/a.css",
+    ];
+    let cases: &[(&str, &str, &[&str])] = &[
+        ("*.+(css|less)", "[]", &paths),
+        ("*.@(css|less)", "[]", &paths),
+        ("@(sub|docs)/*.css", "[]", &["sub/a.css", "docs/a.css"]),
+        ("!(sub)/**", "[]", &["a.css", "a.b.css", "docs/a.css"]),
+        ("*.!(b).css", "[]", &[]),
+        (
+            "!(*.b).css",
+            "[]",
+            &["a.css", "sub/a.css", "sub/deep/a.css", "docs/a.css"],
+        ),
+        ("!sub/**", "[]", &["a.css", "a.b.css", "docs/a.css"]),
+        ("!a.css", "[]", &["a.b.css"]),
+        ("./a.css", "[]", &["a.css"]),
+        (
+            "**/*.css",
+            "\"*.b.css\"",
+            &["a.css", "sub/a.css", "sub/deep/a.css", "docs/a.css"],
+        ),
+        (
+            "**/*.css",
+            "\"a.css\"",
+            &["a.b.css", "sub/a.css", "sub/deep/a.css", "docs/a.css"],
+        ),
+        (
+            "**/*.css",
+            "\"sub/**\"",
+            &["a.css", "a.b.css", "docs/a.css"],
+        ),
+        ("*.css", "\"sub/**\"", &paths),
+        ("*.css", "[\"a.css\"]", &["a.b.css"]),
+    ];
+    for (files, excluded, expected) in cases {
+        let config = format!(
+            r#"{{"overrides":[{{"files":"{files}","excludeFiles":{excluded},"options":{{"tabWidth":4}}}}]}}"#
+        );
+        let project = Project::new(&[(".prettierrc.json", &config)]);
+        let resolver = project.resolver("");
+        let hit: Vec<&str> = paths
+            .into_iter()
+            .filter(|path| {
+                project
+                    .format(&resolver, path, "a {\n  b: c;\n}\n")
+                    .is_some_and(|out| out.contains("\n    b"))
+            })
+            .collect();
+        assert_eq!(hit, *expected, "files {files}, excludeFiles {excluded}");
     }
 }
 

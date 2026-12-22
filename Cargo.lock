@@ -4499,6 +4499,7 @@ dependencies = [
  "encoding_rs",
  "etcetera",
  "faccess",
+ "fancy-regex 0.21.0",
  "filedescriptor",
  "flate2",
  "globset",

@@ -6,12 +6,22 @@
 use std::fmt::Write as _;
 use std::path::{Component, Path, PathBuf};
 
-use regex::Regex;
+use fancy_regex::Regex;
+use regex::escape;
+
+#[derive(Debug, Clone)]
+pub(crate) struct Glob(Regex);
+
+impl Glob {
+    pub(crate) fn is_match(&self, path: &str) -> bool {
+        self.0.is_match(path).unwrap_or(false)
+    }
+}
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Patterns {
-    include: Vec<Regex>,
-    exclude: Vec<Regex>,
+    include: Vec<Glob>,
+    exclude: Vec<Glob>,
 }
 
 impl Patterns {
@@ -44,11 +54,11 @@ impl Patterns {
     }
 }
 
-pub(crate) fn compile(pattern: &str) -> Option<Regex> {
+pub(crate) fn compile(pattern: &str) -> Option<Glob> {
     let chars: Vec<char> = pattern.chars().collect();
     let mut index = 0;
     let body = translate(&chars, &mut index, &[]);
-    Regex::new(&format!("^{body}$")).ok()
+    Regex::new(&format!("^{body}$")).ok().map(Glob)
 }
 
 fn at(chars: &[char], index: usize) -> Option<char> {
@@ -66,7 +76,7 @@ fn translate(chars: &[char], index: &mut usize, stops: &[char]) -> String {
         match c {
             '\\' => {
                 if let Some(escaped) = next {
-                    out.push_str(&regex::escape(&escaped.to_string()));
+                    out.push_str(&escape(&escaped.to_string()));
                     *index += 2;
                 } else {
                     *index += 1;
@@ -111,7 +121,10 @@ fn translate(chars: &[char], index: &mut usize, stops: &[char]) -> String {
                     '?' => _ = write!(out, "(?:{group})?"),
                     '+' => _ = write!(out, "(?:{group})+"),
                     '@' => _ = write!(out, "(?:{group})"),
-                    _ => out.push_str("[^/]*"),
+                    _ => {
+                        let end = extglob_end(chars, *index, &alternatives);
+                        _ = write!(out, "(?!(?:{group}){end})[^/]*");
+                    }
                 }
             }
             '*' => {
@@ -181,7 +194,7 @@ fn translate(chars: &[char], index: &mut usize, stops: &[char]) -> String {
                 }
             }
             _ => {
-                out.push_str(&regex::escape(&c.to_string()));
+                out.push_str(&escape(&c.to_string()));
                 *index += 1;
             }
         }
@@ -199,6 +212,20 @@ pub(crate) fn absolute(base: &Path, target: &str) -> String {
         }
     }
     out.to_string_lossy().into_owned()
+}
+
+fn extglob_end(chars: &[char], index: usize, alternatives: &[String]) -> String {
+    let rest = chars.get(index..).unwrap_or_default();
+    let extension = rest.first() == Some(&'.')
+        && rest.len() > 1
+        && !rest.iter().skip(1).any(|c| matches!(c, '\\' | '/' | '.'));
+    if extension && alternatives.iter().any(|a| a.contains('*')) {
+        format!("{}$", translate(rest, &mut 0, &[]))
+    } else if rest.iter().all(|c| *c == ')') {
+        "$".to_owned()
+    } else {
+        String::new()
+    }
 }
 
 pub(crate) fn base_dir(pattern: &str) -> &str {
@@ -245,6 +272,18 @@ mod tests {
         assert!(is("src/**", "src/a/b.ts"), "trailing globstar");
         assert!(is("{{a,b/},c}x", "b/x"), "nested braces");
         assert!(!is("app/**/page.ts", "apps/page.ts"), "segment boundary");
+    }
+
+    #[test]
+    fn negated_extglobs_leave_their_names_out() {
+        assert!(is("!(a.css)", "b.css"), "another name");
+        assert!(!is("!(a.css)", "a.css"), "the name");
+        assert!(is("!(*.min).css", "a.css"), "another extension");
+        assert!(!is("!(*.min).css", "a.min.css"), "the extension");
+        assert!(is("!(docs)/*.css", "src/a.css"), "another folder");
+        assert!(!is("!(docs)/*.css", "docs/a.css"), "the folder");
+        assert!(is("*.!(css|less)", "a.scss"), "another ending");
+        assert!(!is("*.!(css|less)", "a.less"), "an ending");
     }
 
     #[test]
