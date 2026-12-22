@@ -17,6 +17,7 @@ const FILL: u32 = 1 << 9;
 const BLANK_BEFORE: u32 = 1 << 10;
 const ALL_ARRAYS: u32 = 1 << 11;
 const ALL_OBJECTS: u32 = 1 << 12;
+const HAS_BLANK: u32 = 1 << 13;
 
 const LOW: u64 = 0x0101_0101_0101_0101;
 const HIGH: u64 = 0x8080_8080_8080_8080;
@@ -93,9 +94,15 @@ impl Scanner<'_> {
                 }
                 self.at += 1;
                 self.flat_width += 2;
-                if self.skip_whitespace() >= 2 && !self.always_expands {
+                let after_comma = self.skip_whitespace() >= 2;
+                let has_blank = if is_object {
+                    newlines >= 2 || (newlines == 0 && after_comma)
+                } else {
+                    after_comma
+                };
+                if has_blank && !self.always_expands {
                     flags = BLANK_BEFORE;
-                    self.flag(FORCED);
+                    self.flag(if is_object { FORCED } else { HAS_BLANK });
                 }
             }
             if is_object {
@@ -226,6 +233,8 @@ impl Scanner<'_> {
             }
             if is_object || self.always_expands {
                 container.flags &= !FILL;
+            } else if container.flags & FILL != 0 && container.flags & HAS_BLANK != 0 {
+                container.flags |= FORCED;
             }
         } else {
             container.flags &= !FILL;

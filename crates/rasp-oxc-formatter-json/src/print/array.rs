@@ -115,6 +115,7 @@ impl<'a> Format<'a, JsonFormatContext<'a>> for FmtJsonArray<'a, '_> {
                 &spans,
                 sep,
                 self.array.span.end,
+                false,
                 |i| elements[i].is_elision(),
                 |i, f| write_array_element(&elements[i], f),
             );
