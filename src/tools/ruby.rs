@@ -71,7 +71,7 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
         "--stdin".to_owned(),
         Path::new(".").join(name).display().to_string(),
     ];
-    let output = run(&args, Some(text), dir, crate::child::Limits::per_file(1))?;
+    let output = run_correction(&args, Some(text), dir, crate::child::Limits::per_file(1))?;
     if output.status.code().is_none_or(|code| code > 1) {
         bail!("{}", super::reason(&output));
     }
@@ -84,6 +84,21 @@ fn undo_text_mode(piped: String) -> String {
     } else {
         piped
     }
+}
+
+const KEEP_LITERALS: &str = include_str!("rubocop_literals.rb");
+
+fn run_correction(
+    args: &[String],
+    stdin: Option<&str>,
+    dir: &Path,
+    limits: crate::child::Limits,
+) -> Result<Output> {
+    let script = tempfile::Builder::new().suffix(".rb").tempfile()?;
+    std::fs::write(script.path(), KEEP_LITERALS)?;
+    let mut guarded = vec!["--require".to_owned(), script.path().display().to_string()];
+    guarded.extend_from_slice(args);
+    run(&guarded, stdin, dir, limits)
 }
 
 #[derive(Deserialize)]
@@ -113,6 +128,21 @@ struct Location {
     last_column: usize,
 }
 
+fn restore_line_endings(file: &Path, before: Option<&[u8]>) -> Result<()> {
+    let crlf = |bytes: &[u8]| bytes.windows(2).any(|pair| pair == b"\r\n");
+    let Some(before) = before else {
+        return Ok(());
+    };
+    let after = std::fs::read(file)?;
+    if crlf(before) || !crlf(&after) {
+        return Ok(());
+    }
+    if let Ok(text) = String::from_utf8(after) {
+        std::fs::write(file, undo_text_mode(text))?;
+    }
+    Ok(())
+}
+
 pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
     if !available() {
         return Ok(0);
@@ -125,7 +155,7 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
             "--format=quiet".to_owned(),
         ];
         args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-        let output = run(
+        let output = run_correction(
             &args,
             None,
             root,
@@ -133,6 +163,11 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
         )?;
         if output.status.code().is_none_or(|code| code > 1) {
             bail!("rubocop --autocorrect failed: {}", super::reason(&output));
+        }
+    }
+    if cfg!(windows) {
+        for (file, old) in files.iter().zip(&before) {
+            restore_line_endings(file, old.as_deref())?;
         }
     }
     Ok(files
