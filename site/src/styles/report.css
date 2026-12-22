@@ -293,6 +293,19 @@
   white-space: nowrap;
   min-width: 0;
 }
+.bench .loose-head {
+  scroll-padding-inline-start: calc(var(--head) + 8px);
+}
+.bench .loose-head :is(th:first-child, td.row-head) {
+  width: var(--head);
+  min-width: var(--head);
+}
+.bench .loose-head td {
+  min-width: 0;
+}
+.bench .loose-head td.wide {
+  min-width: 220px;
+}
 .bench .state {
   margin-left: 8px;
   padding: 1px 6px;

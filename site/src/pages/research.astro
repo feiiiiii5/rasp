@@ -11,6 +11,8 @@ import {
   highlights,
   publicCi,
   ranges,
+  stabilityIssues,
+  sweep,
   wholeRepository,
   type Range,
 } from "../data/research";
@@ -40,6 +42,15 @@ const ciBarMax = Math.max(...ciBars.map((row) => row.median_cold_s));
 const percent = (value: number, max: number) =>
   `${Math.max(1, (value / max) * 100).toFixed(1)}%`;
 const wholeSeconds = (value: number) => `${Math.round(value)} s`;
+const github = (name: string) => `https://github.com/${name}`;
+const issue = (number: number) => `${repo}/issues/${number}`;
+const shown = 12;
+const topConfigs = sweep.configs.slice(0, shown);
+const topCiTools = sweep.ciTools.slice(0, shown);
+const configMax = Math.max(...topConfigs.map((row) => row.count));
+const ciToolMax = Math.max(...topCiTools.map((row) => row.count));
+const examples = 3;
+const count = (value: number) => value.toLocaleString("en-US");
 const ratio = (value: number) => `${value.toFixed(2)}x`;
 ---
 
@@ -246,6 +257,38 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
           </div>
         ))}
       </div>
+      <h3 id="ci-inventory">
+        What CI runs in {sweep.swept} popular repositories
+      </h3>
+      <p>
+        The <a href="#stability">stability sweep</a> also read each repository's
+        GitHub Actions workflows. {sweep.ci.repos} of the {sweep.swept}{" "}
+        repositories have them, with {count(sweep.ci.steps)} steps in all:{" "}
+        {count(sweep.ci.quality)} run a format, lint or check tool, against{" "}
+        {count(sweep.ci.setup)} steps that set up a language and{" "}
+        {count(sweep.ci.install)} that install packages. The tools those steps
+        run most often, by repositories:
+      </p>
+      <div
+        class="bars"
+        role="list"
+        aria-label="Tools run in CI, by repositories"
+      >
+        {topCiTools.map((row) => (
+          <div class="bar-group" role="listitem">
+            <span class="name">{row.name}</span>
+            <span class="bar-row">
+              <span class="track">
+                <span
+                  class="fill cold"
+                  style={`width:${percent(row.count, ciToolMax)}`}
+                />
+              </span>
+              <span class="value">{row.count} repositories</span>
+            </span>
+          </div>
+        ))}
+      </div>
     </section>
 
     <section aria-labelledby="config">
@@ -262,6 +305,38 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
         that into a procedure, and every example in it is tested on each build
         of the site. In short:
       </p>
+      <p>
+        Across the {sweep.swept} popular repositories of the{" "}
+        <a href="#stability">stability sweep</a>, the tool configs found most
+        often, by repositories:
+      </p>
+      <div
+        class="bars"
+        role="list"
+        aria-label="Tool configs found, by repositories"
+      >
+        {topConfigs.map((row) => (
+          <div class="bar-group" role="listitem">
+            <span class="name">{row.name}</span>
+            <span class="bar-row">
+              <span class="track">
+                <span
+                  class="fill cold"
+                  style={`width:${percent(row.count, configMax)}`}
+                />
+              </span>
+              <span class="value">{row.count} repositories</span>
+            </span>
+          </div>
+        ))}
+      </div>
+      <p>
+        Git hooks add their own layer:{" "}
+        {sweep.hookManagers
+          .map((row) => `${row.name} in ${row.count}`)
+          .join(", ")}{" "}
+        repositories.
+      </p>
       <ul class="facts">
         <li>
           Start with no config, then migrate only what rasp does not read.
@@ -277,6 +352,136 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
           Let CI run the same command at the same version, and fail on warnings.
         </li>
       </ul>
+    </section>
+
+    <section aria-labelledby="stability">
+      <h2 id="stability">{headings.stability}</h2>
+      <p>
+        The sweep runs rasp on the most-starred public repositories of each
+        language, pinned to a commit, on GitHub runners: <code>check</code>,{" "}
+        <code>fmt --check</code>, <code>lint</code>, <code>spell</code>,{" "}
+        <code>deadcode</code>, <code>grep</code>, <code>files</code> and{" "}
+        <code>loc</code>, each under a time and memory limit. It runs{" "}
+        <code>fmt --check</code> and <code>lint</code> twice to compare their
+        output, formats a copy twice to check that the second pass changes
+        nothing, compares the result with prettier where the repository
+        configures it, and looks for processes left behind. So far{" "}
+        {sweep.groups.length === 1
+          ? "one group"
+          : `${sweep.groups.length} groups`}{" "}
+        of {sweep.repos} repositories ran. The checks that failed:
+      </p>
+      <div
+        class="table data-table wrap-cells loose-head"
+        style="--head: 9.5rem"
+        tabindex="0"
+        role="region"
+        aria-label="Failed stability checks table"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Check</th>
+              <th scope="col">Command</th>
+              <th scope="col">Repositories</th>
+              <th scope="col">For example</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sweep.stability.map((row) => (
+              <tr>
+                <td class="row-head">{row.kind}</td>
+                <td>
+                  <code>{row.command}</code>
+                </td>
+                <td>{row.repos.length}</td>
+                <td class="wide">
+                  {row.repos.slice(0, examples).map((name, index) => (
+                    <>
+                      {index > 0 && ", "}
+                      <a href={github(name)}>{name}</a>
+                    </>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Separately, {sweep.unformattable.repos} repositories hold files rasp
+        reports as failed to format, {count(sweep.unformattable.files)} in all:
+        files it cannot parse, reported with the documented exit code rather
+        than rewritten.
+        {sweep.unswept.length > 0 && (
+          <>
+            {" "}
+            {sweep.unswept.length} repositories gave no result in the run, when
+            the runner itself stopped:{" "}
+            {sweep.unswept.map((name, index) => (
+              <>
+                {index > 0 && ", "}
+                <a href={github(name)}>{name}</a>
+              </>
+            ))}
+            .
+          </>
+        )}
+      </p>
+      <h3 id="stability-issues">The issues and their fixes</h3>
+      <p>
+        Each failure was reduced to a public reproduction and filed as an issue.
+        Where it is fixed, the pull request carries the before and after.
+      </p>
+      <div
+        class="table data-table wrap-cells loose-head"
+        style="--head: 4rem"
+        tabindex="0"
+        role="region"
+        aria-label="Stability issues table"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Issue</th>
+              <th scope="col">Kind</th>
+              <th scope="col">Problem</th>
+              <th scope="col">Found on</th>
+              <th scope="col">Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            {stabilityIssues.map((entry) => (
+              <tr>
+                <td class="row-head">
+                  <a href={issue(entry.issue)}>#{entry.issue}</a>
+                </td>
+                <td>{entry.kind}</td>
+                <td class="wide">{entry.problem}</td>
+                <td>
+                  {entry.repos.length === 0
+                    ? "a synthetic reproduction"
+                    : entry.repos.map((name, index) => (
+                        <>
+                          {index > 0 && ", "}
+                          <a href={github(name)}>{name}</a>
+                        </>
+                      ))}
+                </td>
+                <td>
+                  {entry.prs.map((number, index) => (
+                    <>
+                      {index > 0 && ", "}
+                      <a href={pr(number)}>#{number}</a>
+                    </>
+                  ))}
+                  <span class="state">{entry.state}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section aria-labelledby="testing">
@@ -345,6 +550,21 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
           lower bound.
         </li>
         <li>
+          <strong>Stability sweep.</strong>{" "}
+          {sweep.groups.map((group, index) => (
+            <>
+              {index > 0 && "; "}
+              group {group.group}, {group.repos} repositories, rasp{" "}
+              <code>{group.run.commit}</code> in{" "}
+              <a href={group.run.url}>run {group.run.id}</a> on {group.run.date}
+            </>
+          ))}
+          . Repositories are chosen by stars per language, without archives,
+          forks or mostly prose, and run in groups as the workflow allows. A
+          failure counts once per repository and command, whichever group it
+          came from.
+        </li>
+        <li>
           <strong>Fixes.</strong> The numbers in the fixes table are quoted from
           each pull request's own description and evidence.
         </li>
@@ -355,6 +575,8 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
         <a href={`${repo}/blob/main/site/src/data/ci-cost.json`}>
           ci-cost.json
         </a>
+        <a href={`${repo}/blob/main/site/src/data/sweep.json`}>sweep.json</a>
+        <a href={`${repo}/blob/main/site/src/data/fixes.json`}>fixes.json</a>
       </p>
     </section>
   </article>

@@ -9,6 +9,7 @@ import {
   type Comparison,
 } from "./benchmarks";
 import fixData from "./fixes.json";
+import sweepData from "./sweep.json";
 
 export type Range = {
   id: string;
@@ -73,6 +74,104 @@ export type Fix = {
 export const fixes: Fix[] = fixData.fixes;
 export const highlights: { label: string; text: string }[] = fixData.highlights;
 
+type Counts = Record<string, number>;
+
+export type StabilityRow = { kind: string; command: string; repos: string[] };
+
+export type StabilityIssue = {
+  issue: number;
+  kind: string;
+  problem: string;
+  repos: string[];
+  prs: number[];
+  state: "merged" | "in review" | "open";
+};
+
+const groups = sweepData.groups;
+const total = (pick: (group: (typeof groups)[number]) => number) =>
+  groups.reduce((sum, group) => sum + pick(group), 0);
+
+const added = (maps: Counts[]) => {
+  const sums: Counts = {};
+  for (const map of maps)
+    for (const [key, count] of Object.entries(map))
+      sums[key] = (sums[key] ?? 0) + count;
+  return Object.entries(sums)
+    .map(([name, count]) => ({ name, count }))
+    .toSorted((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+};
+
+const stabilityRows = (): StabilityRow[] => {
+  const merged = new Map<string, StabilityRow>();
+  for (const group of groups)
+    for (const [kind, commands] of Object.entries(
+      group.stability as Record<string, Record<string, string[]>>,
+    ))
+      for (const [command, repos] of Object.entries(commands)) {
+        const key = JSON.stringify([kind, command]);
+        const row = merged.get(key) ?? { kind, command, repos: [] };
+        row.repos = [...new Set([...row.repos, ...repos])].toSorted();
+        merged.set(key, row);
+      }
+  return [...merged.values()].toSorted(
+    (a, b) =>
+      a.kind.localeCompare(b.kind) || a.command.localeCompare(b.command),
+  );
+};
+
+const unswept = stabilityRows()
+  .filter((row) => row.kind === "no sweep result")
+  .flatMap((row) => row.repos);
+
+export const sweep = {
+  groups: groups.map((group) => ({
+    group: group.group,
+    repos: group.repos,
+    run: group.run,
+  })),
+  repos: total((group) => group.repos),
+  clean: total((group) => group.clean_repos),
+  swept: total((group) => group.repos) - new Set(unswept).size,
+  stability: stabilityRows().filter((row) => row.kind !== "no sweep result"),
+  unswept: [...new Set(unswept)].toSorted(),
+  unformattable: {
+    repos: total((group) => Object.keys(group.unformattable).length),
+    files: total((group) =>
+      Object.values(group.unformattable as Counts).reduce((a, b) => a + b, 0),
+    ),
+  },
+  configs: added(groups.map((group) => group.inventory.configs)),
+  hookManagers: added(groups.map((group) => group.inventory.hook_managers)),
+  ciTools: added(groups.map((group) => group.inventory.ci_tools)),
+  ci: {
+    repos: total((group) => group.inventory.with_ci),
+    steps: total((group) => group.inventory.ci_steps),
+    quality: total((group) => group.inventory.ci_quality_steps),
+    setup: total((group) => group.inventory.ci_setup_steps),
+    install: total((group) => group.inventory.ci_install_steps),
+  },
+};
+
+export const stabilityIssues: StabilityIssue[] = fixData.stability.map(
+  (entry) => ({
+    issue: entry.issue,
+    kind: entry.kind,
+    problem: entry.problem,
+    repos: entry.repos,
+    prs: entry.prs,
+    state:
+      entry.prs.length === 0
+        ? "open"
+        : "open" in entry && entry.open
+          ? "in review"
+          : "merged",
+  }),
+);
+
+const fixedIssues = stabilityIssues.filter(
+  (issue) => issue.state === "merged",
+).length;
+
 const ratio = (value: number) => `${value.toFixed(2)}x`;
 const spread = (values: number[]) =>
   [Math.min(...values), Math.max(...values)].map(times);
@@ -85,6 +184,7 @@ export const headings = {
   ci: `The usual lint and format job took ${ratio(ciMedianRatio)} as long as rasp in real GitHub Actions runs`,
   config: "A config nothing runs drifts, so keep rasp.toml small and enforced",
   testing: "Running rasp on real repositories found bugs no synthetic test had",
+  stability: `${sweep.clean} of ${sweep.repos} popular public repositories passed every stability check, and ${fixedIssues} of the ${stabilityIssues.length} issues testing found are fixed`,
 };
 
 export const findings = [
@@ -99,5 +199,9 @@ export const findings = [
   {
     href: "#ci-simulated",
     text: `A simulated quality job, installing the tools and running format check, lint and spell check, takes a median ${seconds(summary.ci.classic.median_cold_s)} with the classic tools and ${seconds(summary.ci.rasp.median_cold_s)} with rasp, cold.`,
+  },
+  {
+    href: "#stability",
+    text: `On ${sweep.repos} of the most-starred public repositories, rasp was checked for crashes, timeouts, memory, repeatable output and stable formatting: ${sweep.clean} passed every check, and ${fixedIssues} of the ${stabilityIssues.length} issues testing found are fixed.`,
   },
 ];

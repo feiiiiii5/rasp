@@ -1,6 +1,7 @@
 eval/results/
 site/src/data/eval.json
 site/src/data/ci-cost.json
+site/src/data/sweep.json
 schema/rasp.schema.json
 Cargo.toml
 _typos.toml
