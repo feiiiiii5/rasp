@@ -22,8 +22,11 @@ pub(crate) const REPORT_LINES: usize = 10;
 
 pub(crate) fn changed_files(root: &Path) -> Result<HashSet<PathBuf>> {
     let top = git_toplevel(root)?;
-    let mut files = git_files(&top, &["diff", "--name-only", "--diff-filter=d", "HEAD"])
-        .or_else(|_| git_files(&top, &["diff", "--name-only", "--diff-filter=d"]))?;
+    let mut files = git_files(
+        &top,
+        &["diff", "--name-only", "--diff-filter=d", "HEAD", "--"],
+    )
+    .or_else(|_| git_files(&top, &["diff", "--name-only", "--diff-filter=d"]))?;
     files.extend(git_files(
         &top,
         &["ls-files", "--others", "--exclude-standard"],

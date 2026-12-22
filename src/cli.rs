@@ -612,7 +612,7 @@ fn selection(
     if let Some(base) = changed {
         files.extend(git_files(
             &top,
-            &["diff", "--name-only", "--diff-filter=d", base],
+            &["diff", "--name-only", "--diff-filter=d", base, "--"],
         )?);
         files.extend(git_files(
             &top,

@@ -146,7 +146,7 @@ impl Context<'_> {
             if *remote != ZERO_SHA && git::succeeds(self.top, &["cat-file", "-e", remote]) {
                 files.extend(git::paths(
                     self.top,
-                    &["diff", "--name-only", "-z", remote, local],
+                    &["diff", "--name-only", "-z", remote, local, "--"],
                 )?);
             } else {
                 files.extend(new_commit_files(self.top, local)?);
@@ -156,7 +156,7 @@ impl Context<'_> {
             if git::succeeds(self.top, &["rev-parse", "--verify", "-q", "@{upstream}"]) {
                 files.extend(git::paths(
                     self.top,
-                    &["diff", "--name-only", "-z", "@{upstream}...HEAD"],
+                    &["diff", "--name-only", "-z", "@{upstream}...HEAD", "--"],
                 )?);
             } else {
                 files.extend(new_commit_files(self.top, "HEAD")?);
@@ -181,8 +181,10 @@ impl Context<'_> {
                     if previous == ZERO_SHA {
                         self.all(lists)?
                     } else {
-                        let changed =
-                            git::paths(self.top, &["diff", "--name-only", "-z", previous, next])?;
+                        let changed = git::paths(
+                            self.top,
+                            &["diff", "--name-only", "-z", previous, next, "--"],
+                        )?;
                         self.existing(changed)
                     }
                 }
@@ -192,7 +194,7 @@ impl Context<'_> {
             if git::succeeds(self.top, &["rev-parse", "--verify", "-q", "ORIG_HEAD"]) {
                 let changed = git::paths(
                     self.top,
-                    &["diff", "--name-only", "-z", "ORIG_HEAD", "HEAD"],
+                    &["diff", "--name-only", "-z", "ORIG_HEAD", "HEAD", "--"],
                 )?;
                 self.existing(changed)
             } else {
@@ -217,6 +219,7 @@ fn new_commit_files(top: &Path, tip: &str) -> Result<Vec<String>> {
             tip,
             "--not",
             "--remotes",
+            "--",
         ],
     )
 }

@@ -199,7 +199,7 @@ pub(crate) struct Affected {
 }
 
 pub(crate) fn changed_since(top: &Path, base: &str) -> Result<Vec<PathBuf>> {
-    let mut files = git_files(top, &["diff", "--name-only", base])?;
+    let mut files = git_files(top, &["diff", "--name-only", base, "--"])?;
     files.extend(git_files(
         top,
         &["ls-files", "--others", "--exclude-standard"],

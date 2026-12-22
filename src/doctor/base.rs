@@ -61,7 +61,10 @@ pub(crate) fn resolve(root: &Path, explicit: Option<&str>) -> Result<Commit> {
     let name = branch.clone().unwrap_or_else(|| "base".to_owned());
     let pull_request =
         env("GITHUB_EVENT_NAME").is_some_and(|event| event.starts_with("pull_request"));
-    let parents = git(root, &["rev-list", "--parents", "--max-count=1", "HEAD"])?;
+    let parents = git(
+        root,
+        &["rev-list", "--parents", "--max-count=1", "HEAD", "--"],
+    )?;
     if pull_request && parents.split_whitespace().count() == 3 {
         return Ok(Commit {
             name,
@@ -84,7 +87,10 @@ pub(crate) struct Tree {
 }
 
 fn renames(top: &Path, sha: &str) -> Result<Vec<(String, String)>> {
-    let listing = git(top, &["diff", "-M", "--name-status", "-z", sha, "HEAD"])?;
+    let listing = git(
+        top,
+        &["diff", "-M", "--name-status", "-z", sha, "HEAD", "--"],
+    )?;
     let mut fields = listing.split('\0');
     let mut moved = Vec::new();
     while let Some(status) = fields.next() {
