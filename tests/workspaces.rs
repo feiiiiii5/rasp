@@ -396,6 +396,40 @@ fn uv_dependencies_come_from_every_place_a_project_can_name_them() {
 }
 
 #[test]
+fn a_member_that_is_named_in_full_may_be_hidden_or_ignored() {
+    let dir = repo();
+    let root = dir.path();
+    write(root, ".gitignore", "generated/\n");
+    write(
+        root,
+        "pyproject.toml",
+        "[tool.uv.workspace]\nmembers = [\".tools/skills\", \"generated/client/\", \"libs/*\", \"libs/api\", \"old\", \"gone\", \"../\"]\nexclude = [\"old\"]\n",
+    );
+    for (path, name) in [
+        (".tools/skills", "skills"),
+        (".tools/other", "other"),
+        ("generated/client", "client"),
+        ("libs/api", "api"),
+        ("libs/.cache", "cache"),
+        ("old", "old"),
+    ] {
+        write(
+            root,
+            &format!("{path}/pyproject.toml"),
+            &format!("[project]\nname = \"{name}\"\n"),
+        );
+    }
+    let graph = graph(root);
+    let found: Vec<&str> = graph["packages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|package| package["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(found, ["skills", "client", "api"], "{graph}");
+}
+
+#[test]
 fn no_workspace_is_an_error() {
     let dir = repo();
     let out = rasp(dir.path(), &["workspaces"]);

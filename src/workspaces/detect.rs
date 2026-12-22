@@ -142,6 +142,12 @@ fn depth(patterns: &[String]) -> Option<usize> {
     Some(max)
 }
 
+fn is_below_the_root(path: &str) -> bool {
+    Path::new(path)
+        .components()
+        .all(|part| matches!(part, std::path::Component::Normal(_)))
+}
+
 pub(crate) fn expand(root: &Path, patterns: &[String], manifest: &str) -> Result<Vec<String>> {
     let (include, exclude) = matcher(patterns)?;
     let mut found = Vec::new();
@@ -166,7 +172,16 @@ pub(crate) fn expand(root: &Path, patterns: &[String], manifest: &str) -> Result
             found.push(rel);
         }
     }
+    found.extend(
+        patterns
+            .iter()
+            .filter(|pattern| !pattern.contains(['*', '?', '[', '{', '!']))
+            .map(|pattern| normalize(pattern))
+            .filter(|path| is_below_the_root(path) && !exclude.is_match(path))
+            .filter(|path| root.join(path).join(manifest).is_file()),
+    );
     found.sort();
+    found.dedup();
     Ok(found)
 }
 
