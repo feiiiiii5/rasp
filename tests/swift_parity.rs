@@ -169,6 +169,65 @@ fn a_violation_without_a_line_keeps_every_other_finding() {
     assert_eq!(rasp_findings(&root), want);
 }
 
+fn rasp_report(root: &Path) -> serde_json::Value {
+    let output = rasp(root, &["lint", "--output-format", "json", "."]);
+    serde_json::from_slice(&output.stdout).unwrap_or_else(|error| {
+        panic!(
+            "rasp printed no JSON ({error}): {}",
+            String::from_utf8_lossy(&output.stderr)
+        )
+    })
+}
+
+#[test]
+fn a_file_that_crashes_swiftlint_keeps_the_other_files_findings() {
+    let Some(swiftlint) = official() else {
+        return;
+    };
+    let (_dir, root) = project();
+    let want = swiftlint_findings(&swiftlint, &root);
+    let nested = format!("let deep = {}{}\n", "[".repeat(20000), "]".repeat(20000));
+    std::fs::write(root.join("Sources/App/Deep.swift"), nested).unwrap();
+    for _ in 0..2 {
+        assert_eq!(rasp_findings(&root), want);
+        let report = rasp_report(&root);
+        assert_eq!(report["summary"]["complete"], false, "{report}");
+        let failed = report["failed"].as_array().unwrap();
+        assert_eq!(failed.len(), 1, "{report}");
+        let message = failed[0]["message"].as_str().unwrap();
+        assert!(
+            message.starts_with("swiftlint could not lint Sources/App/Deep.swift: "),
+            "{message}"
+        );
+        assert!(!message.contains("SourceKit"), "{message}");
+    }
+    let fixed = "Sources/App/main.swift";
+    let before = std::fs::read_to_string(root.join(fixed)).unwrap();
+    let output = rasp(&root, &["lint", "--fix", "."]);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_ne!(
+        std::fs::read_to_string(root.join(fixed)).unwrap(),
+        before,
+        "{stderr}"
+    );
+    assert!(stderr.contains("Deep.swift"), "{stderr}");
+}
+
+#[test]
+fn a_pinned_swiftlint_version_is_named_as_the_reason() {
+    if official().is_none() {
+        return;
+    }
+    let (_dir, root) = project();
+    std::fs::write(root.join(".swiftlint.yml"), "swiftlint_version: 0.1.0\n").unwrap();
+    let output = rasp(&root, &["lint", "."]);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("configuration specified version 0.1.0"),
+        "{stderr}"
+    );
+}
+
 #[test]
 fn lint_respects_swiftlint_config_and_rasp_rules() {
     let Some(swiftlint) = official() else {
