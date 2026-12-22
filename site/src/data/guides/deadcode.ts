@@ -617,6 +617,10 @@ const guide: CommandGuide = {
               "Add the file to `entry`, or set `includeEntryExports` per workspace. Exports of entry files are not reported by default.",
             ],
             [
+              "A script of a PHP project is missing from the report",
+              "In a project with a `composer.json` or a `.php` file at its root, pages load scripts that no other script imports. A module that a PHP file, a template or a `block.json` names is an entry file. A script without any import, export or top-level `require` is not reported, and neither are the files in `public` and `vendor`.",
+            ],
+            [
               "Python reports a function called by name or by a framework",
               "Use `--ignore-names`, `--ignore-decorators`, a `# noqa: V103` comment or a whitelist file.",
             ],

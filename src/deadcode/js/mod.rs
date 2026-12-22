@@ -6,6 +6,7 @@
 mod alias;
 pub(crate) mod config;
 pub(crate) mod fix;
+mod pages;
 mod parse;
 pub(crate) mod plugins;
 mod scripts;
@@ -1520,6 +1521,20 @@ pub(crate) fn analyze(root: &Path, options: &Options) -> Result<Analysis> {
         }
     }
 
+    let root_php = pages::served_by_php(root);
+    let php: Vec<bool> = workspaces
+        .iter()
+        .map(|ws| root_php || pages::served_by_php(&ws.dir))
+        .collect();
+    let pages = if php.contains(&true) {
+        pages::Pages::read(root)
+    } else {
+        pages::Pages::default()
+    };
+    let is_module = |path: &Path| {
+        crate::engine::read_text(path).is_ok_and(|source| parse::is_module(path, &source))
+    };
+
     let mut entries: BTreeSet<PathBuf> = BTreeSet::new();
     let mut string_files: HashSet<PathBuf> = HashSet::new();
     let mut config_texts: Vec<(usize, String)> = Vec::new();
@@ -1528,7 +1543,9 @@ pub(crate) fn analyze(root: &Path, options: &Options) -> Result<Analysis> {
     for (index, ws) in workspaces.iter().enumerate() {
         let files = owned.get(index).map_or_default(Vec::as_slice);
         for (path, rel) in files {
-            if ws.entry.iter().any(|p| p.matches(rel)) {
+            if ws.entry.iter().any(|p| p.matches(rel))
+                || (php.get(index) == Some(&true) && pages.name(rel) && is_module(path))
+            {
                 _ = entries.insert(path.clone());
             }
             if ws.project.matches(rel)
@@ -1754,6 +1771,13 @@ pub(crate) fn analyze(root: &Path, options: &Options) -> Result<Analysis> {
             let rel = rel_path(root, path);
             let ws_rel = rel_path(&ws.dir, path);
             if root_ignore.matches(&rel) || ws.ignore.matches(&ws_rel) {
+                continue;
+            }
+            if php.get(index) == Some(&true)
+                && (ws_rel.starts_with("public/")
+                    || ws_rel.starts_with("vendor/")
+                    || !is_module(path))
+            {
                 continue;
             }
             let name = path.to_string_lossy();

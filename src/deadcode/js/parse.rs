@@ -265,6 +265,51 @@ fn line_starts(source: &str) -> Vec<u32> {
     lines
 }
 
+fn starts_at_module_scope(expression: &Expression<'_>) -> bool {
+    match expression {
+        Expression::CallExpression(call) => {
+            call.callee.is_specific_id("require") || starts_at_module_scope(&call.callee)
+        }
+        Expression::StaticMemberExpression(member) => {
+            member.object.is_specific_id("module")
+                || member.object.is_specific_id("exports")
+                || starts_at_module_scope(&member.object)
+        }
+        Expression::AssignmentExpression(assignment) => {
+            assignment
+                .left
+                .as_member_expression()
+                .is_some_and(|target| {
+                    target.object().is_specific_id("module")
+                        || target.object().is_specific_id("exports")
+                        || starts_at_module_scope(target.object())
+                })
+                || starts_at_module_scope(&assignment.right)
+        }
+        _ => false,
+    }
+}
+
+pub(crate) fn is_module(path: &Path, raw: &str) -> bool {
+    if path
+        .extension()
+        .is_none_or(|ext| ext != "js" && ext != "mjs")
+    {
+        return true;
+    }
+    let allocator = Allocator::default();
+    let ret = Parser::new(&allocator, raw, source_type(path)).parse();
+    ret.program.body.iter().any(|statement| match statement {
+        Statement::VariableDeclaration(declaration) => declaration
+            .declarations
+            .iter()
+            .filter_map(|declarator| declarator.init.as_ref())
+            .any(starts_at_module_scope),
+        Statement::ExpressionStatement(statement) => starts_at_module_scope(&statement.expression),
+        statement => statement.is_module_declaration(),
+    })
+}
+
 pub(crate) fn parse(path: &Path, raw: &str, strings: bool) -> Module {
     let source = script_source(path, raw);
     let allocator = Allocator::default();
