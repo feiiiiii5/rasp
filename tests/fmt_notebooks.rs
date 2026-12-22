@@ -109,3 +109,79 @@ fn lint_fix_never_reads_notebooks_in_ignored_directories() {
         "rasp lint --fix blocked reading a notebook in an ignored directory"
     );
 }
+
+const WIDE: &str = r#"{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "metadata": {"seed/first": -9223372036854775809},
+   "outputs": [
+    {
+     "data": {
+      "application/json": {"id": 123456789012345678901234567890, "rate": 0.5, "text": "18446744073709551616"},
+      "text/plain": ["18446744073709551616"]
+     },
+     "execution_count": 1,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": ["import os\n", "x  =  123456789012345678901234567890"]
+  }
+ ],
+ "metadata": {},
+ "nbformat": 4,
+ "nbformat_minor": 4
+}
+"#;
+
+fn assert_every_digit(text: &str) {
+    for kept in [
+        "\"seed/first\": -9223372036854775809\n",
+        "\"id\": 123456789012345678901234567890,\n",
+        "\"rate\": 0.5,\n",
+        "\"text\": \"18446744073709551616\"\n",
+    ] {
+        assert!(text.contains(kept), "{kept} missing in {text}");
+    }
+}
+
+#[test]
+fn integers_of_a_notebook_keep_every_digit() {
+    for args in [&["fmt", "nb.ipynb"][..], &["lint", "--fix", "nb.ipynb"]] {
+        let dir = tempfile::tempdir().unwrap_or_else(|error| panic!("{error}"));
+        write(dir.path(), "nb.ipynb", WIDE);
+        assert!(finishes(dir.path(), args), "{args:?}");
+        let text = std::fs::read_to_string(dir.path().join("nb.ipynb"))
+            .unwrap_or_else(|error| panic!("{error}"));
+        assert_ne!(text, WIDE);
+        assert_every_digit(&text);
+    }
+}
+
+#[test]
+fn integers_of_a_notebook_on_stdin_keep_every_digit() {
+    let dir = tempfile::tempdir().unwrap_or_else(|error| panic!("{error}"));
+    let mut child = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(["fmt", "--stdin-filename", "nb.ipynb"])
+        .current_dir(dir.path())
+        .env("RASP_NO_CACHE", "1")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let mut stdin = child.stdin.take().unwrap_or_else(|| panic!("no stdin"));
+    std::io::Write::write_all(&mut stdin, WIDE.as_bytes())
+        .unwrap_or_else(|error| panic!("{error}"));
+    drop(stdin);
+    let output = child
+        .wait_with_output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        text.contains("x = 123456789012345678901234567890"),
+        "{text}"
+    );
+    assert_every_digit(&text);
+}

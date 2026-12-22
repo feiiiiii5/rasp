@@ -1,7 +1,7 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::ffi::{OsStr, OsString};
 use std::hash::{Hash, Hasher};
-use std::io::Write;
+use std::io::{Read as _, Write};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -11,6 +11,7 @@ use clap::parser::ValueSource;
 use clap::{CommandFactory, FromArgMatches};
 use ruff::args::Args;
 use serde::{Deserialize, Serialize};
+use serde_json::value::RawValue;
 
 pub(crate) use crate::ruff_excludes::Unreadable;
 use rayon::prelude::*;
@@ -821,12 +822,17 @@ pub(crate) fn run_here(invocation: Invocation) -> Result<u8> {
         Mode::Format => crate::fmt::on_large_stacks(|| ruff::run(invocation.args))??,
         Mode::Check => ruff::run(invocation.args)?,
     });
-    for (path, digest) in before {
+    for Notebook {
+        path,
+        digest,
+        integers,
+    } in before
+    {
         let Ok(bytes) = std::fs::read(&path) else {
             continue;
         };
         if hash(&bytes) != digest
-            && let Some(sorted) = sort_notebook(&bytes)
+            && let Some(sorted) = sort_notebook(&bytes, &integers)
             && sorted != bytes
         {
             crate::write::replace(&path, sorted)?;
@@ -840,14 +846,21 @@ fn relay(mode: Mode, user_args: &[OsString]) -> Result<u8> {
         Mode::Check => "lint",
         Mode::Format => "fmt",
     };
-    let output = crate::child::rasp()?
+    let mut input = Vec::new();
+    _ = std::io::stdin().lock().read_to_end(&mut input)?;
+    let mut child = crate::child::rasp()?
         .arg(command)
         .args(user_args)
         .env(CHILD, "1")
-        .stdin(std::process::Stdio::inherit())
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::inherit())
-        .output()?;
-    let stdout = sort_notebook(&output.stdout).unwrap_or(output.stdout);
+        .spawn()?;
+    if let Some(mut stdin) = child.stdin.take() {
+        drop(stdin.write_all(&input));
+    }
+    let output = child.wait_with_output()?;
+    let stdout = sort_notebook(&output.stdout, &wide_integers(&input)).unwrap_or(output.stdout);
     std::io::stdout().lock().write_all(&stdout)?;
     Ok(output
         .status
@@ -862,7 +875,13 @@ fn hash(bytes: &[u8]) -> u64 {
     hasher.finish()
 }
 
-fn notebooks(invocation: &Invocation) -> Result<Vec<(PathBuf, u64)>> {
+struct Notebook {
+    path: PathBuf,
+    digest: u64,
+    integers: Vec<WideInteger>,
+}
+
+fn notebooks(invocation: &Invocation) -> Result<Vec<Notebook>> {
     let plain_files = !invocation.files.is_empty()
         && invocation
             .files
@@ -884,7 +903,11 @@ fn notebooks(invocation: &Invocation) -> Result<Vec<(PathBuf, u64)>> {
         .into_iter()
         .filter_map(|path| {
             let bytes = std::fs::read(&path).ok()?;
-            Some((path, hash(&bytes)))
+            Some(Notebook {
+                path,
+                digest: hash(&bytes),
+                integers: wide_integers(&bytes),
+            })
         })
         .collect())
 }
@@ -908,15 +931,77 @@ fn sorted(value: serde_json::Value) -> serde_json::Value {
     }
 }
 
-fn sort_notebook(bytes: &[u8]) -> Option<Vec<u8>> {
-    let value: serde_json::Value = serde_json::from_slice(bytes).ok()?;
+struct WideInteger {
+    pointer: String,
+    digits: String,
+}
+
+fn wide_integers(notebook: &[u8]) -> Vec<WideInteger> {
+    let mut found = Vec::new();
+    let long = notebook
+        .split(|byte| !byte.is_ascii_digit())
+        .any(|digits| digits.len() > 18);
+    if long
+        && serde_json::from_slice::<serde_json::Value>(notebook).is_ok()
+        && let Ok(text) = std::str::from_utf8(notebook)
+    {
+        collect_wide_integers(text, String::new(), &mut found);
+    }
+    found
+}
+
+fn collect_wide_integers(raw: &str, pointer: String, found: &mut Vec<WideInteger>) {
+    let raw = raw.trim();
+    if raw.starts_with('{') {
+        let fields: BTreeMap<String, &RawValue> = serde_json::from_str(raw).unwrap_or_default();
+        for (key, value) in fields {
+            let key = key.replace('~', "~0").replace('/', "~1");
+            collect_wide_integers(value.get(), format!("{pointer}/{key}"), found);
+        }
+    } else if raw.starts_with('[') {
+        let items: Vec<&RawValue> = serde_json::from_str(raw).unwrap_or_default();
+        for (index, value) in items.into_iter().enumerate() {
+            collect_wide_integers(value.get(), format!("{pointer}/{index}"), found);
+        }
+    } else if raw
+        .bytes()
+        .all(|byte| byte == b'-' || byte.is_ascii_digit())
+        && raw.parse::<i64>().is_err()
+        && raw.parse::<u64>().is_err()
+    {
+        found.push(WideInteger {
+            pointer,
+            digits: raw.to_owned(),
+        });
+    }
+}
+
+fn sort_notebook(bytes: &[u8], integers: &[WideInteger]) -> Option<Vec<u8>> {
+    let mut value: serde_json::Value = serde_json::from_slice(bytes).ok()?;
     if !value.get("cells").is_some_and(serde_json::Value::is_array) {
         return None;
+    }
+    let text = std::str::from_utf8(bytes).ok()?;
+    let mark = ('\u{E000}'..='\u{F8FF}').find(|private| !text.contains(*private))?;
+    for (index, integer) in integers.iter().enumerate() {
+        if let Some(rounded) = value
+            .pointer_mut(&integer.pointer)
+            .filter(|now| now.is_f64())
+        {
+            *rounded = format!("{mark}{index}").into();
+        }
     }
     let mut out = Vec::with_capacity(bytes.len());
     let formatter = serde_json::ser::PrettyFormatter::with_indent(b" ");
     let mut serializer = serde_json::Serializer::with_formatter(&mut out, formatter);
     sorted(value).serialize(&mut serializer).ok()?;
+    if !integers.is_empty() {
+        let mut text = String::from_utf8(out).ok()?;
+        for (index, integer) in integers.iter().enumerate() {
+            text = text.replacen(&format!("\"{mark}{index}\""), &integer.digits, 1);
+        }
+        out = text.into_bytes();
+    }
     if bytes.ends_with(b"\n") {
         out.push(b'\n');
     }
