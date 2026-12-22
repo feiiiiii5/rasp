@@ -1,4 +1,4 @@
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::sync::{LazyLock, Mutex, PoisonError};
@@ -263,7 +263,20 @@ fn workspaces(files: &[PathBuf]) -> BTreeSet<PathBuf> {
 #[derive(Deserialize)]
 struct Event {
     reason: String,
+    #[serde(default)]
+    package_id: String,
     message: Option<Message>,
+}
+
+#[derive(Deserialize)]
+struct Suggested {
+    message: rustfix::diagnostics::Diagnostic,
+}
+
+#[derive(Default)]
+struct Fixes {
+    suggestions: Vec<(String, rustfix::Suggestion)>,
+    broken: BTreeSet<(String, String)>,
 }
 
 #[derive(Deserialize)]
@@ -369,12 +382,17 @@ fn stale_lockfile(root: &Path, lock: &Path) -> Found {
     }
 }
 
+fn compile_error(code: &str) -> bool {
+    code.strip_prefix('E')
+        .is_some_and(|number| number.bytes().all(|byte| byte.is_ascii_digit()))
+}
+
 fn clippy(
     cargo: &Path,
     root: &Path,
     workspace: &Path,
-    fix: bool,
     online: bool,
+    fixes: &mut Fixes,
 ) -> Result<Vec<Found>> {
     let lock = workspace.join("Cargo.lock");
     let had_lock = lock.is_file();
@@ -398,9 +416,6 @@ fn clippy(
     if let Some(target) = private_target(cargo, root, workspace) {
         _ = command.arg("--target-dir").arg(target);
     }
-    if fix {
-        _ = command.args(["--fix", "--allow-dirty", "--allow-staged", "--allow-no-vcs"]);
-    }
     let output = command
         .output()
         .with_context(|| format!("cannot run {}", cargo.display()))?;
@@ -418,6 +433,7 @@ fn clippy(
     for line in String::from_utf8_lossy(&output.stdout).lines() {
         let Ok(Event {
             reason,
+            package_id,
             message: Some(message),
         }) = serde_json::from_str::<Event>(line)
         else {
@@ -432,10 +448,23 @@ fn clippy(
         let Some(span) = message.spans.iter().find(|span| span.is_primary) else {
             continue;
         };
+        let path = crate::engine::relative(root, &workspace.join(&span.file_name));
         let code = message
             .code
             .as_ref()
             .map_or("rustc", |code| code.code.as_str());
+        if message.level == "error" && (code == "rustc" || compile_error(code)) {
+            _ = fixes.broken.insert((package_id.clone(), path.clone()));
+        }
+        if let Ok(Suggested { message }) = serde_json::from_str(line)
+            && let Some(suggestion) = rustfix::collect_suggestions(
+                &message,
+                &std::collections::HashSet::<String>::new(),
+                rustfix::Filter::MachineApplicableOnly,
+            )
+        {
+            fixes.suggestions.push((package_id, suggestion));
+        }
         let rule = code
             .strip_prefix("clippy::")
             .map_or_else(|| format!("rustc/{code}"), |lint| format!("clippy/{lint}"));
@@ -446,7 +475,7 @@ fn clippy(
             } else {
                 Severity::Warn
             },
-            path: crate::engine::relative(root, &workspace.join(&span.file_name)),
+            path,
             line: span.line_start,
             column: span.column_start,
             end_line: span.line_end,
@@ -469,19 +498,104 @@ pub(crate) fn available() -> bool {
     program("RASP_CARGO", "cargo").is_some()
 }
 
+const FIX_PASSES: usize = 4;
+
+type Edits = BTreeMap<String, (String, String)>;
+
 pub(crate) fn fix(root: &Path, files: &[PathBuf], online: bool) -> Result<usize> {
     let Some(cargo) = program("RASP_CARGO", "cargo") else {
         return Ok(0);
     };
-    let before: Vec<_> = files.iter().map(|f| std::fs::read(f).ok()).collect();
-    for workspace in workspaces(files) {
-        drop(clippy(&cargo, root, &workspace, true, online)?);
-    }
-    Ok(files
+    let mut wanted: BTreeSet<String> = files
         .iter()
-        .zip(before)
-        .filter(|(file, old)| std::fs::read(file).ok() != *old)
-        .count())
+        .map(|file| crate::engine::relative(root, file))
+        .collect();
+    let mut fixed = BTreeSet::new();
+    for workspace in workspaces(files) {
+        let mut offered = Fixes::default();
+        drop(clippy(&cargo, root, &workspace, online, &mut offered)?);
+        let known = offered.broken.clone();
+        for _ in 0..FIX_PASSES {
+            let mut edits = apply(root, &workspace, &wanted, offered)?;
+            offered = Fixes::default();
+            while !edits.is_empty() {
+                offered = Fixes::default();
+                drop(clippy(&cargo, root, &workspace, online, &mut offered)?);
+                let new = &offered.broken - &known;
+                if new.is_empty() {
+                    break;
+                }
+                for path in culprits(&edits, &new) {
+                    if let Some((_, before)) = edits.remove(&path) {
+                        std::fs::write(root.join(&path), before)?;
+                    }
+                    _ = wanted.remove(&path);
+                }
+            }
+            fixed.extend(edits.into_keys());
+        }
+    }
+    Ok(fixed.len())
+}
+
+fn culprits(edits: &Edits, broken: &BTreeSet<(String, String)>) -> Vec<String> {
+    let of = |guilty: &dyn Fn(&str, &str) -> bool| -> Vec<String> {
+        edits
+            .iter()
+            .filter(|(path, (package, _))| guilty(package, path))
+            .map(|(path, _)| path.clone())
+            .collect()
+    };
+    let by_file = of(&|_, path| broken.iter().any(|(_, at)| at == path));
+    if !by_file.is_empty() {
+        return by_file;
+    }
+    let by_package = of(&|package, _| broken.iter().any(|(at, _)| at == package));
+    if !by_package.is_empty() {
+        return by_package;
+    }
+    of(&|_, _| true)
+}
+
+fn apply(root: &Path, workspace: &Path, wanted: &BTreeSet<String>, fixes: Fixes) -> Result<Edits> {
+    let mut by_file: BTreeMap<String, (String, Vec<rustfix::Suggestion>)> = BTreeMap::new();
+    for (package, suggestion) in fixes.suggestions {
+        if fixes.broken.iter().any(|(at, _)| *at == package) {
+            continue;
+        }
+        let paths: BTreeSet<String> = suggestion
+            .solutions
+            .iter()
+            .flat_map(|solution| &solution.replacements)
+            .map(|replacement| workspace.join(&replacement.snippet.file_name))
+            .map(|path| crate::engine::relative(root, &path))
+            .collect();
+        if paths.len() > 1 {
+            continue;
+        }
+        for path in paths.into_iter().filter(|path| wanted.contains(path)) {
+            by_file
+                .entry(path)
+                .or_insert_with(|| (package.clone(), Vec::new()))
+                .1
+                .push(suggestion.clone());
+        }
+    }
+    let mut edits = Edits::new();
+    for (path, (package, suggestions)) in by_file {
+        let file = root.join(&path);
+        let text = std::fs::read_to_string(&file)?;
+        let mut code = rustfix::CodeFix::new(&text);
+        for suggestion in suggestions.iter().rev() {
+            drop(code.apply(suggestion));
+        }
+        let updated = code.finish()?;
+        if updated != text {
+            std::fs::write(&file, updated)?;
+            drop(edits.insert(path, (package, text)));
+        }
+    }
+    Ok(edits)
 }
 
 pub(crate) fn lint(root: &Path, files: &[PathBuf], online: bool) -> Result<Vec<Found>> {
@@ -495,7 +609,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf], online: bool) -> Result<Vec<F
     let mut found = Vec::new();
     for workspace in workspaces(files) {
         found.extend(
-            clippy(&cargo, root, &workspace, false, online)?
+            clippy(&cargo, root, &workspace, online, &mut Fixes::default())?
                 .into_iter()
                 .filter(|item| item.rule == "cargo/lockfile" || wanted.contains(&item.path)),
         );

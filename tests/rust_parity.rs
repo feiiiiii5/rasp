@@ -280,6 +280,68 @@ fn lint_reports_crates_checked_after_a_failing_one() {
     assert_eq!(rasp_findings(&root), want);
 }
 
+const UNTIDY: &str = "pub fn owned(name: &str) -> String {\n    return name.to_owned();\n}\n";
+
+#[test]
+fn lint_fix_writes_only_the_files_it_was_given() {
+    if cargo().is_none() {
+        return;
+    }
+    let (_dir, root) = project_with(
+        "fix-scope",
+        &[
+            (
+                "Cargo.toml",
+                "[package]\nname = \"demo\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+            ),
+            (
+                "src/lib.rs",
+                "pub mod asked;\npub mod generated;\npub mod other;\n",
+            ),
+            ("src/asked.rs", UNTIDY),
+            ("src/generated.rs", UNTIDY),
+            ("src/other.rs", UNTIDY),
+        ],
+    );
+    std::fs::write(root.join(".gitignore"), "/target\n/src/generated.rs\n").unwrap();
+    let read = |rel: &str| std::fs::read_to_string(root.join(rel)).unwrap();
+    drop(rasp(&root, &["lint", "--fix", "src/asked.rs"]));
+    assert_ne!(read("src/asked.rs"), UNTIDY);
+    assert_eq!(read("src/other.rs"), UNTIDY);
+    assert_eq!(read("src/generated.rs"), UNTIDY);
+    drop(rasp(&root, &["lint", "--fix", "."]));
+    assert_ne!(read("src/other.rs"), UNTIDY);
+    assert_eq!(read("src/generated.rs"), UNTIDY);
+}
+
+#[test]
+fn lint_fix_takes_back_a_fix_that_stops_a_target_from_compiling() {
+    if cargo().is_none() {
+        return;
+    }
+    let library = "use std::fmt::Debug;\n\npub mod asked;\n\npub fn one() -> u8 {\n    1\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    fn show<T: Debug>(value: T) -> String {\n        format!(\"{value:?}\")\n    }\n\n    #[test]\n    fn shows() {\n        assert_eq!(show(one()), \"1\");\n    }\n}\n";
+    let (_dir, root) = project_with(
+        "fix-breaks",
+        &[
+            (
+                "Cargo.toml",
+                "[package]\nname = \"demo\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+            ),
+            ("src/lib.rs", library),
+            ("src/asked.rs", UNTIDY),
+        ],
+    );
+    drop(rasp(&root, &["lint", "--fix", "."]));
+    assert_ne!(
+        std::fs::read_to_string(root.join("src/asked.rs")).unwrap(),
+        UNTIDY
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.join("src/lib.rs")).unwrap(),
+        library
+    );
+}
+
 #[test]
 fn lint_fix_matches_cargo_clippy_fix() {
     let Some(cargo) = cargo() else {

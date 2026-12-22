@@ -83,6 +83,7 @@ lscolors = { version = "0.21", default-features = false, features = ["nu-ansi-te
 etcetera = "0.11"
 bpaf = { version = "0.9.29", optional = true }
 tokio = { version = "1.54", default-features = false, features = ["rt-multi-thread"], optional = true }
+rustfix = "0.9.8"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["preserve_order", "raw_value"] }
 serde_yaml_ng = "0.10"
