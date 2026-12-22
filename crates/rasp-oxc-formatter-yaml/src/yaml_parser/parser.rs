@@ -423,7 +423,11 @@ impl<'a> Parser<'a> {
                     return Ok(Content::FlowSequence(self.alloc(FlowSequence { span, children })));
                 }
                 TokenKind::FlowEntry => {
-                    self.next()?;
+                    let span = self.peek()?.span;
+                    return Err(Error::new(
+                        ErrorKind::UnexpectedToken("comma in a flow sequence"),
+                        span,
+                    ));
                 }
                 TokenKind::Key | TokenKind::Value => {
                     // An explicit pair (`[? a: b]`), or an implicit pair for
@@ -451,13 +455,15 @@ impl<'a> Parser<'a> {
                             if let Some(item) = mapping.children.pop() {
                                 children.push(FlowSequenceEntry::Pair(self.alloc(item)));
                             }
-                            continue;
+                        } else {
+                            unreachable!("synthesized FlowMappingStart must produce a FlowMapping");
                         }
-                        unreachable!("synthesized FlowMappingStart must produce a FlowMapping");
+                    } else {
+                        children.push(FlowSequenceEntry::Item(self.alloc(node)));
                     }
-                    children.push(FlowSequenceEntry::Item(self.alloc(node)));
                 }
             }
+            self.end_flow_entry(TokenKind::FlowSequenceEnd)?;
         }
     }
 
@@ -476,9 +482,6 @@ impl<'a> Parser<'a> {
                         Span::new(start_token.span.start, end_token.span.end)
                     };
                     return Ok(Content::FlowMapping(self.alloc(FlowMapping { span, children })));
-                }
-                TokenKind::FlowEntry => {
-                    self.next()?;
                 }
                 TokenKind::Key | TokenKind::Value => {
                     children.push(self.parse_mapping_item()?);
@@ -505,7 +508,22 @@ impl<'a> Parser<'a> {
                     ));
                 }
             }
+            self.end_flow_entry(TokenKind::FlowMappingEnd)?;
         }
+    }
+
+    fn end_flow_entry(&mut self, end: TokenKind) -> ParseResult<()> {
+        let kind = self.peek_kind()?;
+        if kind == TokenKind::FlowEntry {
+            self.next()?;
+        } else if kind != end {
+            let span = self.peek()?.span;
+            return Err(Error::new(
+                ErrorKind::UnexpectedToken("entry without a comma before it"),
+                span,
+            ));
+        }
+        Ok(())
     }
 }
 
