@@ -34,7 +34,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Output};
 use std::time::Instant;
 
-use anyhow::{Context as _, Result};
+use anyhow::{Context as _, Result, bail};
 
 use crate::config::{Config, FmtConfig};
 use crate::diagnostic::{Diagnostic, Fix, LineIndex, Severity};
@@ -206,13 +206,20 @@ pub(crate) fn formatter(name: &str) -> Option<Formatter> {
     shell::is_shell(name).then_some(Formatter::Shfmt)
 }
 
+fn not_emptied(text: &str, formatted: String) -> Result<String> {
+    if formatted.trim().is_empty() && !text.trim().is_empty() {
+        bail!("the formatter printed nothing, so the file was left as it is");
+    }
+    Ok(formatted)
+}
+
 pub(crate) fn format(
     formatter: Formatter,
     path: &Path,
     text: &str,
     config: &FmtConfig,
 ) -> Result<String> {
-    match formatter {
+    let output = match formatter {
         Formatter::Shfmt => shell::format(path, text, &config.shell),
         Formatter::Gofmt => golang::format(path, text, &config.go),
         Formatter::SwiftFormat => swift::format(path, text),
@@ -227,7 +234,8 @@ pub(crate) fn format(
         Formatter::Rubocop => ruby::format(path, text),
         #[cfg(feature = "sql")]
         Formatter::Sqruff => sql::format(path, text),
-    }
+    }?;
+    not_emptied(text, output)
 }
 
 pub(crate) const BATCHED: [Formatter; 2] = [Formatter::Ktlint, Formatter::GoogleJavaFormat];
@@ -237,14 +245,19 @@ pub(crate) fn format_all(
     files: &[(&Path, &str)],
     config: &FmtConfig,
 ) -> Result<Vec<Result<String>>> {
-    match formatter {
+    let output = match formatter {
         Formatter::Ktlint => kotlin::format_all(files),
         Formatter::GoogleJavaFormat => java::format_all(files, &config.java),
         _ => Ok(files
             .iter()
             .map(|(path, text)| format(formatter, path, text, config))
             .collect()),
-    }
+    }?;
+    Ok(files
+        .iter()
+        .zip(output)
+        .map(|((_, text), result)| not_emptied(text, result?))
+        .collect())
 }
 
 pub(crate) fn linter(path: &Path) -> Option<Linter> {
