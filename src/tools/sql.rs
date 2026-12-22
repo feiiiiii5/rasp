@@ -4,7 +4,8 @@ use anyhow::{Result, anyhow};
 use sqruff_lib::core::config::{FluffConfig, Value};
 use sqruff_lib::core::linter::core::Linter;
 
-use super::Found;
+use super::lint_cache::Linted;
+use super::{FileFailure, Found};
 use crate::diagnostic::Severity;
 
 pub(crate) fn is_sql(name: &str) -> bool {
@@ -71,7 +72,9 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
     let (linter, config) = linter(root, true)?;
     let mut fixed = 0;
     for file in files {
-        let text = std::fs::read_to_string(file)?;
+        let Ok(text) = std::fs::read_to_string(file) else {
+            continue;
+        };
         let updated = fix_text(&linter, &config, file, &text)?;
         if updated != text {
             crate::write::replace(file, updated)?;
@@ -81,32 +84,45 @@ pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
     Ok(fixed)
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
+pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Linted> {
     let (linter, _) = linter(root, false)?;
-    let mut found = Vec::new();
+    let mut linted = Linted::default();
     for file in files {
-        let text = std::fs::read_to_string(file)?;
-        let linted = linter
-            .lint_string(&text, Some(file.to_string_lossy().into_owned()), false)
-            .map_err(|error| anyhow!("{}", error.value))?;
-        let rel = crate::engine::relative(root, file);
-        for violation in linted.violations() {
-            found.push(Found {
-                rule: format!("sqruff/{}", violation.rule_code()),
-                severity: if violation.warning {
-                    Severity::Warn
-                } else {
-                    Severity::Error
-                },
-                path: rel.clone(),
-                line: violation.line_no,
-                column: violation.line_pos,
-                end_line: violation.line_no,
-                end_column: violation.line_pos,
-                message: violation.description.clone(),
-                fixes: Vec::new(),
-            });
+        let path = crate::engine::relative(root, file);
+        match lint_file(&linter, file, &path) {
+            Ok(found) => linted.found.extend(found),
+            Err(error) => linted.failed.push(FileFailure {
+                tool: "sqruff",
+                path,
+                reason: format!("{error:#}"),
+            }),
         }
     }
-    Ok(found)
+    Ok(linted)
+}
+
+fn lint_file(linter: &Linter, file: &Path, rel: &str) -> Result<Vec<Found>> {
+    let text = std::fs::read_to_string(file)?;
+    let linted = linter
+        .lint_string(&text, Some(file.to_string_lossy().into_owned()), false)
+        .map_err(|error| anyhow!("{}", error.value))?;
+    Ok(linted
+        .violations()
+        .iter()
+        .map(|violation| Found {
+            rule: format!("sqruff/{}", violation.rule_code()),
+            severity: if violation.warning {
+                Severity::Warn
+            } else {
+                Severity::Error
+            },
+            path: rel.to_owned(),
+            line: violation.line_no,
+            column: violation.line_pos,
+            end_line: violation.line_no,
+            end_column: violation.line_pos,
+            message: violation.description.clone(),
+            fixes: Vec::new(),
+        })
+        .collect())
 }

@@ -588,7 +588,7 @@ fn run_linter(
         Linter::Java => java::lint(root, files, &config.lint.java),
         Linter::Tflint => terraform::lint(root, files, &config.lint.terraform),
         #[cfg(feature = "sql")]
-        Linter::Sqruff => sql::lint(root, files),
+        Linter::Sqruff => return sql::lint(root, files),
     }?;
     Ok(found.into())
 }
