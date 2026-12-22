@@ -304,6 +304,26 @@ def relative(files, path):
     ]
 
 
+LOCK_FILES = {
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "bun.lock",
+    "deno.lock",
+    "composer.lock",
+    "Pipfile.lock",
+    "flake.lock",
+    "Cargo.lock",
+    "poetry.lock",
+    "uv.lock",
+    "pdm.lock",
+}
+
+
+def without_lock_files(files):
+    return [file for file in files if Path(file).name not in LOCK_FILES]
+
+
 def python_files(path):
     out = sh(
         [str(PY_BIN / "ruff"), "check", "--show-files", "."], cwd=path, check=False
@@ -318,11 +338,13 @@ def python_files(path):
 def node_files(tool, path):
     script = TOOLS / "js" / "list-files.mjs"
     shutil.copyfile(Path(__file__).with_name("list-files.mjs"), script)
-    return relative(
-        sh(
-            ["node", str(script), tool, str(path), eslint_config()], cwd=path
-        ).stdout.splitlines(),
-        path,
+    return without_lock_files(
+        relative(
+            sh(
+                ["node", str(script), tool, str(path), eslint_config()], cwd=path
+            ).stdout.splitlines(),
+            path,
+        )
     )
 
 
