@@ -114,8 +114,7 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
         crate::child::Limits::per_file(1),
     )?;
     if !output.status.success() {
-        let message = String::from_utf8_lossy(&output.stderr)
-            .trim()
+        let message = super::message::message(&String::from_utf8_lossy(&output.stderr))
             .replace("<stdin>", &path.display().to_string());
         bail!("{message}");
     }

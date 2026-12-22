@@ -173,7 +173,7 @@ fn tidy(go: &Path, root: &Path, module: &Path, online: bool) -> Result<Option<Fo
         bail!(
             "go mod tidy failed in {}: {message}{}",
             module.display(),
-            offline_hint(online, &message)
+            offline_hint(online, &String::from_utf8_lossy(&output.stderr))
         );
     }
     Ok(Some(Found {

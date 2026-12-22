@@ -307,9 +307,7 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     if !output.status.success() {
         bail!(
             "{}",
-            stderr
-                .trim()
-                .replace("<stdin>", &path.display().to_string())
+            super::message::message(&stderr).replace("<stdin>", &path.display().to_string())
         );
     }
     let formatted = String::from_utf8(output.stdout)?;

@@ -385,8 +385,7 @@ fn format_styled(path: &Path, text: &str, options: &JavaFormat) -> Result<String
     if !output.status.success() {
         bail!(
             "{}",
-            String::from_utf8_lossy(&output.stderr)
-                .trim()
+            super::message::message(&String::from_utf8_lossy(&output.stderr))
                 .replace("<stdin>", &path.display().to_string())
         );
     }

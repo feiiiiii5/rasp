@@ -147,7 +147,7 @@ fn failure(output: &Output) -> String {
     if text.trim().is_empty() {
         super::reason(output)
     } else {
-        text
+        super::message::message(&text)
     }
 }
 

@@ -163,8 +163,9 @@ fn format_code(path: &Path, text: &str) -> Result<String> {
 }
 
 fn failure(stderr: &[u8]) -> String {
-    let message = String::from_utf8_lossy(stderr).trim().to_owned();
-    if message.contains("sourcekitdInProc") {
+    let stderr = String::from_utf8_lossy(stderr);
+    let message = super::message::message(&stderr);
+    if stderr.contains("sourcekitdInProc") {
         format!(
             "{message}\nSwiftLint needs SourceKit from a Swift toolchain; install Swift from https://www.swift.org/install so sourcekitdInProc is on PATH"
         )

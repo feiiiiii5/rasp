@@ -82,7 +82,8 @@ fn check(root: &Path, rels: &[String]) -> Result<Vec<Found>> {
     )?;
     if output.stdout.is_empty() && !output.status.success() {
         let reason = super::reason(&output);
-        if output.status.code().is_none() || reason.contains("HasCallStack") {
+        let crashed = String::from_utf8_lossy(&output.stderr).contains("HasCallStack");
+        if crashed || output.status.code().is_none() {
             let first = reason.lines().next().unwrap_or_default();
             let message = match first.split_once(": ") {
                 Some(("hadolint" | "hadolint.exe", message)) => message,
