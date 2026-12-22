@@ -8,7 +8,7 @@ use super::bytes::{contains, is_blank, span, tail, trim, trim_outer_lines, trim_
 use super::embed::{
     Capture, Captures, END_LF_BLOCK, END_MARKDOWN, END_SCRIPT, END_STYLE, END_TEMPLATE, LF_TARGET,
     START_LF_BLOCK, START_MARKDOWN, START_SCRIPT, START_STYLE, START_TEMPLATE, in_range,
-    save_captures,
+    next_start, save_captures,
 };
 use super::language::{Definition, Lang};
 use super::stats::CodeStats;
@@ -183,6 +183,21 @@ impl<'a> Cache<'a> {
             }
         }
     }
+
+    fn next_embed(&self, from: usize) -> Option<usize> {
+        let Self::Html {
+            script,
+            style,
+            template,
+        } = self
+        else {
+            return None;
+        };
+        [script, style, template]
+            .into_iter()
+            .filter_map(|captures| next_start(captures, from))
+            .min()
+    }
 }
 
 struct Syntax {
@@ -354,7 +369,8 @@ impl Syntax {
         let cache = Cache::build(self.m.family, lines, start, end);
         let mut i = start;
         while i < end {
-            let Some(next) = self.next_interesting(lines, i, end) else {
+            let next = self.next_interesting(lines, i, end);
+            let Some(next) = next.into_iter().chain(cache.next_embed(i)).min() else {
                 break;
             };
             i = next;
