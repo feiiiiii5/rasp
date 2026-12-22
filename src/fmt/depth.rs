@@ -220,7 +220,7 @@ fn yaml(text: &str) -> usize {
                 b'#' if index == 0 || bytes.get(index - 1) == Some(&b' ') => break,
                 b'"' | b'\'' if value_start || flow > 0 => {
                     let end = yaml_quote_end(bytes, index + 1, byte);
-                    if end.is_none() && value_start && flow == 0 && !continues_plain {
+                    if end.is_none() && value_start && !continues_plain {
                         open_quote = Some(byte);
                     }
                     index = end.unwrap_or(bytes.len());
@@ -242,6 +242,14 @@ fn yaml(text: &str) -> usize {
                     plain = false;
                 }
                 b' ' => {}
+                b'!' | b'&' if value_start && !continues_plain => {
+                    index += bytes
+                        .iter()
+                        .skip(index)
+                        .take_while(|c| !matches!(c, b' ' | b',' | b'[' | b']' | b'{' | b'}'))
+                        .count();
+                    continue;
+                }
                 _ => {
                     value_start = false;
                     plain = true;
