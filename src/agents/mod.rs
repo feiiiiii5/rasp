@@ -1,3 +1,4 @@
+mod audit;
 mod commands;
 pub(crate) mod context;
 pub(crate) mod hook;

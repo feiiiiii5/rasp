@@ -1,32 +1,65 @@
 pub(crate) mod budget;
 pub(crate) mod config;
+mod discover;
+mod html;
+mod judge;
 pub(crate) mod lighthouse;
+mod live;
+mod locate;
+mod markup;
+mod merge;
+pub(crate) mod pages;
+mod post;
+mod problem;
 pub(crate) mod report;
+mod run;
 pub(crate) mod runtime;
 pub(crate) mod serve;
+mod sitemap;
 pub(crate) mod static_audit;
+mod store;
+pub(crate) mod suggest;
+mod summary;
 
+use std::collections::BTreeMap;
 use std::io::Write as _;
+use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::time::Duration;
 
 use anyhow::{Context as _, Result, bail};
 use clap::{Args, Subcommand, ValueEnum};
+use url::Url;
 
-use self::budget::{Baseline, TargetResult, check_budgets, check_regressions};
-use self::config::{ChromeSource, FormFactor, WebConfig};
-use self::report::Report;
+use self::budget::Baseline;
+use self::config::{ChromeSource, FormFactor, SitemapSource, WebConfig};
+use self::discover::{Folder, Found, Kindred, Request, Target, discover, relative};
+use self::lighthouse::Options;
+use self::live::Headers;
+use self::locate::Home;
+use self::pages::Shard;
+use self::run::{Job, Settings, progress};
 use self::runtime::Runtime;
 use self::serve::StaticServer;
-use crate::diagnostic::{Diagnostic, Severity};
-use crate::style::Style;
+use self::store::Store;
+use self::summary::Report;
+use crate::diagnostic::Diagnostic;
+use crate::style::{Style, plural};
+
+const DEFAULT_JOBS: usize = 2;
+const CORES_PER_JOB: usize = 2;
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum AuditCommand {
     #[command(
-        about = "Run Lighthouse against URLs or a built static directory, check budgets and regressions, plus an offline static audit"
+        about = "Run Lighthouse against every page of a built folder or a site, check budgets and regressions, plus an offline static audit"
     )]
-    Web(WebArgs),
+    Web(Box<WebArgs>),
+    #[command(
+        about = "Join the reports of rasp audit web --shard into one, and check the budgets of groups and the whole site"
+    )]
+    Merge(MergeArgs),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
@@ -38,6 +71,55 @@ pub(crate) enum ReportFormat {
     Github,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub(crate) enum PostTarget {
+    Github,
+}
+
+#[derive(Debug, Args, Clone)]
+pub(crate) struct OutputArgs {
+    #[arg(
+        long,
+        help = "Baseline file to compare against (default .rasp/audit/baseline.json)"
+    )]
+    pub(crate) baseline: Option<PathBuf>,
+    #[arg(long, help = "Write the medians of this run as the new baseline")]
+    pub(crate) update_baseline: bool,
+    #[arg(
+        long,
+        visible_alias = "output-format",
+        value_enum,
+        help = "Output format, defaults to pretty, or github inside GitHub Actions"
+    )]
+    pub(crate) format: Option<ReportFormat>,
+    #[arg(
+        long,
+        value_name = "DIR",
+        help = "Write report.json, report.md and report.html into DIR"
+    )]
+    pub(crate) report_dir: Option<PathBuf>,
+    #[arg(
+        long,
+        value_enum,
+        help = "Also publish a check run, and a comment on the pull request, with the token in GITHUB_TOKEN"
+    )]
+    pub(crate) post: Option<PostTarget>,
+    #[arg(long, help = "Path to a rasp.toml")]
+    pub(crate) config: Option<PathBuf>,
+}
+
+#[derive(Debug, Args, Clone)]
+pub(crate) struct MergeArgs {
+    #[arg(
+        required = true,
+        value_name = "REPORT|DIR",
+        help = "report.json files of all shards, or folders that hold them"
+    )]
+    pub(crate) reports: Vec<PathBuf>,
+    #[command(flatten)]
+    pub(crate) output: OutputArgs,
+}
+
 #[derive(Debug, Args, Clone)]
 pub(crate) struct WebArgs {
     #[arg(
@@ -47,9 +129,72 @@ pub(crate) struct WebArgs {
     #[arg(
         long = "page",
         value_name = "PATH",
-        help = "Page of a served directory to audit, repeatable (default /)"
+        help = "Audit only this page of the site, repeatable (default every page of a folder)"
     )]
     pub(crate) pages: Vec<String>,
+    #[arg(
+        long,
+        num_args = 0..=1,
+        require_equals = true,
+        default_missing_value = "true",
+        value_name = "PATH|URL|false",
+        help = "Take the pages from the sitemap, found through robots.txt or given here; false takes every HTML file of a folder"
+    )]
+    pub(crate) sitemap: Option<String>,
+    #[arg(
+        long = "urls-from",
+        value_name = "FILE",
+        help = "File with more URLs or paths, one per line or as JSON, repeatable"
+    )]
+    pub(crate) urls_from: Vec<PathBuf>,
+    #[arg(
+        long,
+        value_name = "GLOB",
+        help = "Audit only pages whose path matches, repeatable"
+    )]
+    pub(crate) include: Vec<String>,
+    #[arg(
+        long,
+        value_name = "GLOB",
+        help = "Leave out pages whose path matches, repeatable"
+    )]
+    pub(crate) exclude: Vec<String>,
+    #[arg(
+        long,
+        value_name = "N",
+        help = "Audit N pages of each group of alike pages, such as /blog/*"
+    )]
+    pub(crate) sample: Option<NonZeroUsize>,
+    #[arg(
+        long,
+        value_name = "INDEX/TOTAL",
+        help = "Audit one part of the pages, such as 1/4; join the reports with rasp audit merge"
+    )]
+    pub(crate) shard: Option<Shard>,
+    #[arg(
+        long,
+        short = 'j',
+        value_name = "N",
+        help = "Pages to audit at the same time (default 2, or 1 with fewer than 4 cores, because more lower the performance score)"
+    )]
+    pub(crate) jobs: Option<NonZeroUsize>,
+    #[arg(
+        long,
+        value_name = "SECONDS",
+        help = "Give up on one Lighthouse run after this time (default 120)"
+    )]
+    pub(crate) timeout: Option<std::num::NonZeroU64>,
+    #[arg(
+        long,
+        help = "Audit pages again even when nothing they load has changed"
+    )]
+    pub(crate) no_cache: bool,
+    #[arg(
+        long = "header-env",
+        value_name = "NAME=VARIABLE",
+        help = "Send the header NAME with the value of the environment variable VARIABLE to the audited URLs and with every request their pages make, repeatable"
+    )]
+    pub(crate) header_env: Vec<String>,
     #[arg(
         long,
         help = "Lighthouse runs per page and form factor; the median counts"
@@ -75,43 +220,15 @@ pub(crate) struct WebArgs {
     pub(crate) static_only: bool,
     #[arg(long, help = "Skip the offline static audit")]
     pub(crate) no_static: bool,
-    #[arg(
-        long,
-        help = "Baseline file to compare against (default .rasp/audit/baseline.json)"
-    )]
-    pub(crate) baseline: Option<PathBuf>,
-    #[arg(long, help = "Write the medians of this run as the new baseline")]
-    pub(crate) update_baseline: bool,
-    #[arg(
-        long,
-        value_enum,
-        help = "Output format, defaults to pretty, or github inside GitHub Actions"
-    )]
-    pub(crate) format: Option<ReportFormat>,
-    #[arg(
-        long,
-        value_name = "DIR",
-        help = "Write report.json, report.md and report.html into DIR"
-    )]
-    pub(crate) report_dir: Option<PathBuf>,
-    #[arg(long, help = "Path to a rasp.toml")]
-    pub(crate) config: Option<PathBuf>,
+    #[command(flatten)]
+    pub(crate) output: OutputArgs,
 }
 
 pub(crate) fn command(command: AuditCommand) -> Result<ExitCode> {
     match command {
         AuditCommand::Web(args) => web(&args),
+        AuditCommand::Merge(args) => merged(&args),
     }
-}
-
-#[derive(Debug)]
-enum Target {
-    Url(String),
-    Dir(PathBuf),
-}
-
-fn is_url(text: &str) -> bool {
-    text.starts_with("http://") || text.starts_with("https://")
 }
 
 fn targets(args: &WebArgs, web: &WebConfig, root: &Path, cwd: &Path) -> Result<Vec<Target>> {
@@ -126,15 +243,16 @@ fn targets(args: &WebArgs, web: &WebConfig, root: &Path, cwd: &Path) -> Result<V
             .map(|t| (t, root))
             .collect()
     };
-    if raw.is_empty() {
+    if raw.is_empty() && (web.urls_from.is_empty() || !args.pages.is_empty()) {
         bail!(
             "nothing to audit; pass a URL or a built directory, or set urls or dir under [audit.web] in rasp.toml"
         );
     }
     raw.into_iter()
         .map(|(text, base)| {
-            if is_url(&text) {
-                return Ok(Target::Url(text));
+            if text.starts_with("http://") || text.starts_with("https://") {
+                let url = Url::parse(&text).with_context(|| format!("{text} is not a URL"))?;
+                return Ok(Target::Url(url));
             }
             if text.contains("://") {
                 bail!("{text} is not an http(s) URL; rasp audits http and https URLs or a built directory");
@@ -151,124 +269,247 @@ fn targets(args: &WebArgs, web: &WebConfig, root: &Path, cwd: &Path) -> Result<V
         .collect()
 }
 
-fn chrome_source(args: &WebArgs, web: &WebConfig) -> ChromeSource {
-    match args.chrome.as_deref() {
-        None => web.chrome.clone(),
-        Some("auto") => ChromeSource::Auto,
-        Some("managed") => ChromeSource::Managed,
-        Some("system") => ChromeSource::System,
-        Some(path) => ChromeSource::Path(path.to_owned()),
+fn chrome_source(text: &str) -> ChromeSource {
+    match text {
+        "auto" => ChromeSource::Auto,
+        "managed" => ChromeSource::Managed,
+        "system" => ChromeSource::System,
+        path => ChromeSource::Path(path.to_owned()),
     }
 }
 
-fn progress(text: &str) {
-    let mut err = std::io::stderr().lock();
-    drop(writeln!(err, "{text}"));
+fn sitemap_source(text: &str, cwd: &Path) -> SitemapSource {
+    match text {
+        "true" => SitemapSource::Switch(true),
+        "false" => SitemapSource::Switch(false),
+        at if cwd.join(at).is_file() => {
+            SitemapSource::At(cwd.join(at).to_string_lossy().into_owned())
+        }
+        at => SitemapSource::At(at.to_owned()),
+    }
 }
 
-fn static_pass(targets: &[Target], root: &Path, web: &WebConfig) -> Result<Vec<Diagnostic>> {
-    let mut found = Vec::new();
-    for target in targets {
-        match target {
-            Target::Dir(dir) => {
-                found.extend(static_audit::audit_dir(dir, root, &web.static_audit)?);
-            }
-            Target::Url(url) => {
-                match crate::schema::fetch::download("the page", url, 16 * 1024 * 1024) {
-                    Ok(bytes) => {
-                        let source = String::from_utf8_lossy(&bytes);
-                        found.extend(static_audit::audit_html(
-                            url,
-                            &source,
-                            &web.static_audit,
-                            &|_| None,
-                        ));
-                    }
-                    Err(error) => progress(&format!(
-                        "rasp audit: skipped the static audit of {url}: {error:#}"
-                    )),
-                }
+fn configured(args: &WebArgs, mut web: WebConfig, cwd: &Path) -> WebConfig {
+    if let Some(text) = &args.sitemap {
+        web.sitemap = Some(sitemap_source(text, cwd));
+    }
+    if !args.urls_from.is_empty() {
+        web.urls_from = args
+            .urls_from
+            .iter()
+            .map(|path| cwd.join(path).to_string_lossy().into_owned())
+            .collect();
+    }
+    if !args.include.is_empty() {
+        web.include.clone_from(&args.include);
+    }
+    if !args.exclude.is_empty() {
+        web.exclude.clone_from(&args.exclude);
+    }
+    if !args.form_factors.is_empty() {
+        web.form_factors.clone_from(&args.form_factors);
+    }
+    if let Some(chrome) = &args.chrome {
+        web.chrome = chrome_source(chrome);
+    }
+    web.sample = args.sample.or(web.sample);
+    web.jobs = args.jobs.or(web.jobs);
+    web.timeout = args.timeout.unwrap_or(web.timeout);
+    web.runs = args.runs.unwrap_or(web.runs).max(1);
+    web
+}
+
+fn static_pass(
+    found: &Found,
+    root: &Path,
+    web: &WebConfig,
+    headers: &Headers,
+    alone: bool,
+) -> Result<Vec<Diagnostic>> {
+    let config = &web.static_audit;
+    let mut all: Vec<Diagnostic> = found
+        .mismatches
+        .iter()
+        .filter_map(|mismatch| {
+            static_audit::finding(
+                config,
+                &mismatch.path,
+                mismatch.rule,
+                mismatch.line,
+                mismatch.message.clone(),
+            )
+        })
+        .collect();
+    for (index, site) in found.sites.iter().enumerate() {
+        if let Kindred::Folder(folder) = &site.place {
+            all.extend(static_audit::audit_dir(
+                &folder.dir,
+                &folder.mount,
+                root,
+                config,
+            )?);
+            continue;
+        }
+        for page in found.pages.iter().filter(|page| page.site == index) {
+            let read = Url::parse(&page.url)
+                .map_err(anyhow::Error::from)
+                .and_then(|url| live::get(&url, headers, 16 * 1024 * 1024));
+            match read {
+                Ok(bytes) => all.extend(static_audit::audit_html(
+                    &page.url,
+                    &String::from_utf8_lossy(&bytes),
+                    config,
+                    &|_| None,
+                )),
+                Err(error) if alone => return Err(error),
+                Err(error) => progress(&format!(
+                    "rasp audit: skipped the static audit of {}: {error:#}",
+                    page.url
+                )),
             }
         }
     }
-    Ok(found)
+    all.sort();
+    Ok(all)
 }
 
-fn pages(args: &WebArgs, web: &WebConfig) -> Vec<String> {
-    if !args.pages.is_empty() {
-        return args.pages.clone();
+fn site_group(found: &Found, page: &pages::Page) -> String {
+    found
+        .sites
+        .get(page.site)
+        .filter(|_| found.sites.len() > 1)
+        .map_or_else(
+            || page.group.clone(),
+            |site| format!("{}{}", site.shown, page.group),
+        )
+}
+
+fn jobs(
+    found: &Found,
+    servers: &[Option<(StaticServer, Folder)>],
+    web: &WebConfig,
+    shard: Option<Shard>,
+) -> Vec<Job> {
+    let form_factors = |page: &pages::Page| {
+        if page.form_factors.is_empty() {
+            web.form_factors.clone()
+        } else {
+            page.form_factors.clone()
+        }
+    };
+    found
+        .pages
+        .iter()
+        .enumerate()
+        .filter(|(position, _)| shard.is_none_or(|shard| shard.holds(*position)))
+        .flat_map(|(_, page)| {
+            let served = servers.get(page.site).and_then(Option::as_ref);
+            let shown = found
+                .sites
+                .get(page.site)
+                .map_or("", |site| site.shown.as_str());
+            let folder = served.map(|(_, folder)| folder.clone());
+            let mount = folder.as_ref().map_or("", |folder| folder.mount.as_str());
+            let address = format!("{shown} {mount} {}", page.path);
+            let group = site_group(found, page);
+            let url = served.map_or_else(|| page.url.clone(), |(server, _)| server.url(&page.path));
+            form_factors(page).into_iter().map(move |form_factor| Job {
+                target: page.label.clone(),
+                name: page.name.clone(),
+                path: page.path.clone(),
+                group: group.clone(),
+                url: url.clone(),
+                address: address.clone(),
+                form_factor,
+                folder: folder.clone(),
+            })
+        })
+        .collect()
+}
+
+fn plan_print(jobs: &[Job], runs: usize, runtime: &Runtime) -> String {
+    let mut text = format!("{runs} {}\n", runtime.lighthouse_label);
+    for job in jobs {
+        text.push_str(&job.target);
+        text.push(' ');
+        text.push_str(job.form_factor.name());
+        text.push('\n');
     }
-    if !web.pages.is_empty() {
-        return web.pages.clone();
-    }
-    vec!["/".to_owned()]
+    crate::output::hex(&<sha2::Sha256 as sha2::Digest>::digest(text.as_bytes()))
 }
 
 fn lighthouse_pass(
-    targets: &[Target],
+    report: &mut Report,
+    found: &Found,
     args: &WebArgs,
     web: &WebConfig,
-    runtime: &Runtime,
-) -> Result<Vec<TargetResult>> {
-    let runs = args.runs.unwrap_or(web.runs).max(1);
-    let form_factors = if args.form_factors.is_empty() {
-        web.form_factors.clone()
-    } else {
-        args.form_factors.clone()
-    };
-    let mut results = Vec::new();
-    for target in targets {
-        let (server, list): (Option<StaticServer>, Vec<(String, String)>) = match target {
-            Target::Url(url) => (None, vec![(url.clone(), url.clone())]),
-            Target::Dir(dir) => {
-                let server = StaticServer::start(dir)?;
-                let list = pages(args, web)
-                    .into_iter()
-                    .map(|page| (page.clone(), server.url(&page)))
-                    .collect();
-                (Some(server), list)
-            }
-        };
-        for (label, url) in list {
-            for &form_factor in &form_factors {
-                results.push(measure(runtime, &label, &url, form_factor, runs)?);
-            }
-        }
-        drop(server);
+    headers: &Headers,
+    root: &Path,
+) -> Result<()> {
+    let runtime = Runtime::prepare(&web.chrome, root)?;
+    let mut servers = Vec::new();
+    for site in &found.sites {
+        servers.push(match &site.place {
+            Kindred::Folder(folder) => Some((
+                StaticServer::start(&folder.dir, &folder.mount)?,
+                folder.clone(),
+            )),
+            Kindred::Live { .. } => None,
+        });
     }
-    Ok(results)
+    let store = (!args.no_cache).then(|| Store::open(root, &runtime, web.runs));
+    if args.shard.is_some() {
+        report.plan = Some(plan_print(
+            &jobs(found, &servers, web, None),
+            web.runs,
+            &runtime,
+        ));
+    }
+    let outcome = run::run(
+        &jobs(found, &servers, web, args.shard),
+        &Settings {
+            lighthouse: Options {
+                runtime: &runtime,
+                headers,
+                timeout: Duration::from_secs(web.timeout.get()),
+            },
+            runs: web.runs,
+            workers: web.jobs.map_or_else(default_jobs, NonZeroUsize::get),
+            store: store.as_ref(),
+        },
+    )?;
+    if outcome.resumed > 0 {
+        report.notes.push(format!(
+            "{} from a run that was interrupted within the last 6 hours; --no-cache starts again",
+            plural(outcome.resumed, "result")
+        ));
+    }
+    report.problems = summary::shared(&outcome.results, &outcome.audits);
+    let homes: BTreeMap<String, Home> = found
+        .pages
+        .iter()
+        .filter_map(|page| {
+            let (_, folder) = servers.get(page.site)?.as_ref()?;
+            let home = Home {
+                folder: folder.clone(),
+                page: page.file.clone(),
+            };
+            Some((page.label.clone(), home))
+        })
+        .collect();
+    locate::locate(&mut report.problems, &homes, root);
+    report.results = outcome.results;
+    report.failed = outcome.failed;
+    report.reused = outcome.reused;
+    report.lighthouse = Some(runtime.lighthouse_label);
+    report.chrome = Some(runtime.chrome_label);
+    Ok(())
 }
 
-fn measure(
-    runtime: &Runtime,
-    label: &str,
-    url: &str,
-    form_factor: FormFactor,
-    runs: usize,
-) -> Result<TargetResult> {
-    let mut measurements = Vec::new();
-    let mut warnings: Vec<String> = Vec::new();
-    for run in 1..=runs {
-        progress(&format!(
-            "rasp audit: {label} [{}] run {run}/{runs}",
-            form_factor.name()
-        ));
-        let outcome = lighthouse::run_once(runtime, url, form_factor)?;
-        measurements.push(outcome.measurement);
-        for warning in outcome.warnings {
-            if !warnings.contains(&warning) {
-                warnings.push(warning);
-            }
-        }
-    }
-    Ok(TargetResult {
-        target: label.to_owned(),
-        url: url.to_owned(),
-        form_factor,
-        runs,
-        median: lighthouse::median(&measurements),
-        warnings,
-    })
+fn default_jobs() -> usize {
+    std::thread::available_parallelism()
+        .map_or(1, |cores| cores.get().div_euclid(CORES_PER_JOB))
+        .clamp(1, DEFAULT_JOBS)
 }
 
 fn default_format() -> ReportFormat {
@@ -289,114 +530,80 @@ fn write_reports(dir: &Path, report: &Report) -> Result<()> {
     Ok(())
 }
 
-fn job_summary(report: &Report) -> Result<()> {
-    let Some(path) = std::env::var_os("GITHUB_STEP_SUMMARY") else {
-        return Ok(());
-    };
-    let mut file = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(&path)
-        .with_context(|| format!("cannot open {}", PathBuf::from(&path).display()))?;
-    writeln!(file, "{}", report::markdown(report))?;
-    Ok(())
+struct Place {
+    path: PathBuf,
+    named: Option<String>,
 }
 
-fn web(args: &WebArgs) -> Result<ExitCode> {
-    let cwd = std::env::current_dir()?;
-    let loaded = crate::config::load(&cwd, args.config.as_deref())?;
-    let root = loaded.root.canonicalize().unwrap_or(loaded.root);
-    let web = loaded.config.audit.web;
-    web.budgets.validate()?;
-    let targets = targets(args, &web, &root, &cwd)?;
-    let mut static_findings = if args.no_static || !web.static_audit.enabled {
-        Vec::new()
-    } else {
-        static_pass(&targets, &root, &web)?
+fn baseline_place(output: &OutputArgs, web: &WebConfig, root: &Path) -> Result<Place> {
+    let place = Place {
+        path: output
+            .baseline
+            .clone()
+            .or_else(|| web.baseline.as_ref().map(|b| root.join(b)))
+            .unwrap_or_else(|| root.join(".rasp").join("audit").join("baseline.json")),
+        named: output
+            .baseline
+            .as_ref()
+            .map(|path| path.display().to_string())
+            .or_else(|| web.baseline.clone()),
     };
-    static_findings.sort();
-    let baseline_path = args
-        .baseline
-        .clone()
-        .or_else(|| web.baseline.as_ref().map(|b| root.join(b)))
-        .unwrap_or_else(|| root.join(".rasp").join("audit").join("baseline.json"));
-    let named_baseline = args
-        .baseline
-        .as_ref()
-        .map(|path| path.display().to_string())
-        .or_else(|| web.baseline.clone());
-    let mut report = Report {
-        passed: true,
-        lighthouse: None,
-        chrome: None,
-        runs: args.runs.unwrap_or(web.runs).max(1),
-        results: Vec::new(),
-        findings: Vec::new(),
-        static_findings,
-        baseline: None,
-    };
-    if !args.static_only {
-        if let Some(named) = &named_baseline
-            && !args.update_baseline
-            && !baseline_path.exists()
-        {
-            bail!("baseline {named} does not exist; run with --update-baseline to create it");
-        }
-        let runtime = Runtime::prepare(&chrome_source(args, &web), &root)?;
-        report.results = lighthouse_pass(&targets, args, &web, &runtime)?;
-        report.lighthouse = Some(runtime.lighthouse_label);
-        report.chrome = Some(runtime.chrome_label);
-        let baseline = Baseline::load(&baseline_path)?;
-        for result in &report.results {
-            report.findings.extend(check_budgets(result, &web.budgets));
-            if let Some(before) = baseline.as_ref().and_then(|b| b.entries.get(&result.key())) {
-                report
-                    .findings
-                    .extend(check_regressions(result, before, web.regression));
-            }
-        }
-        if baseline.is_some() {
-            report.baseline = Some(display(&baseline_path, &root));
-        }
-        if args.update_baseline {
-            Baseline::from_results(&report.results).save(&baseline_path)?;
-            progress(&format!(
-                "rasp audit: wrote the baseline to {}",
-                display(&baseline_path, &root)
-            ));
-        }
+    if let Some(named) = &place.named
+        && !output.update_baseline
+        && !place.path.exists()
+    {
+        bail!("baseline {named} does not exist; run with --update-baseline to create it");
     }
-    report.passed = report.failures() == 0
-        && !report
-            .static_findings
-            .iter()
-            .any(|d| d.severity == Severity::Error);
+    Ok(place)
+}
+
+fn conclude(
+    mut report: Report,
+    output: &OutputArgs,
+    web: &WebConfig,
+    root: &Path,
+    baseline: Option<&Path>,
+) -> Result<ExitCode> {
+    report.finish();
     let mut out = std::io::stdout().lock();
-    let audited = format!(
-        "Audited {}",
-        crate::style::plural(report.results.len(), "page")
-    );
-    match args.format.unwrap_or_else(default_format) {
+    match output.format.unwrap_or_else(default_format) {
         ReportFormat::Pretty => {
             report::pretty(&mut out, &report, Style::stdout())?;
-            crate::footer::say(audited);
+            crate::footer::say(if report.lighthouse.is_some() {
+                format!("Audited {}", plural(report.pages(), "page"))
+            } else {
+                "Ran the static audit".to_owned()
+            });
         }
         ReportFormat::Json => report::json(&mut out, &report)?,
         ReportFormat::Markdown => write!(out, "{}", report::markdown(&report))?,
         ReportFormat::Html => write!(out, "{}", report::html(&report))?,
         ReportFormat::Github => {
             report::github(&mut out, &report)?;
-            report::pretty(&mut out, &report, Style { color: false })?;
+            let mut shown = Vec::new();
+            report::pretty(&mut shown, &report, Style { color: false })?;
+            write!(out, "{}", report::inert(&String::from_utf8_lossy(&shown)))?;
         }
     }
-    let report_dir = args
+    drop(out);
+    let report_dir = output
         .report_dir
         .clone()
         .or_else(|| web.output.as_ref().map(|o| root.join(o)));
     if let Some(dir) = report_dir {
         write_reports(&dir, &report)?;
     }
-    job_summary(&report)?;
+    crate::output::append_step_summary(&report::markdown(&report))?;
+    if output.post.is_some() {
+        post::github(&report, root);
+    }
+    if let Some(path) = baseline.filter(|_| output.update_baseline) {
+        judge::save_baseline(&report, path)?;
+        progress(&format!(
+            "rasp audit: wrote the baseline to {}",
+            relative(path, root)
+        ));
+    }
     Ok(if report.passed {
         ExitCode::SUCCESS
     } else {
@@ -404,9 +611,94 @@ fn web(args: &WebArgs) -> Result<ExitCode> {
     })
 }
 
-fn display(path: &Path, root: &Path) -> String {
-    path.strip_prefix(root)
-        .unwrap_or(path)
-        .to_string_lossy()
-        .replace('\\', "/")
+fn refuse_partial(args: &WebArgs) -> Result<()> {
+    if args.shard.is_none() {
+        return Ok(());
+    }
+    if args.output.update_baseline {
+        bail!("one shard is not a baseline; pass --update-baseline to rasp audit merge");
+    }
+    if args.output.post.is_some() {
+        bail!("one shard is not the whole report; pass --post to rasp audit merge");
+    }
+    Ok(())
+}
+
+fn web(args: &WebArgs) -> Result<ExitCode> {
+    refuse_partial(args)?;
+    let cwd = std::env::current_dir()?;
+    let loaded = crate::config::load(&cwd, args.output.config.as_deref())?;
+    let root = loaded.root.canonicalize().unwrap_or(loaded.root);
+    let web = configured(args, loaded.config.audit.web, &cwd);
+    web.validate()?;
+    let headers = Headers::from_variables(&args.header_env, &|name| std::env::var(name).ok())?;
+    let targets = targets(args, &web, &root, &cwd)?;
+    let place = if args.static_only {
+        None
+    } else {
+        Some(baseline_place(&args.output, &web, &root)?)
+    };
+    if args.static_only && !web.static_audit.enabled {
+        bail!("--static-only has nothing to do, because [audit.web.static] is not enabled");
+    }
+    let mut found = discover(&Request {
+        targets: &targets,
+        only: &args.pages,
+        web: &web,
+        headers: &headers,
+        root: &root,
+    })?;
+    let checks_folders = args.static_only
+        && found
+            .sites
+            .iter()
+            .any(|site| matches!(site.place, Kindred::Folder(_)));
+    if found.pages.is_empty() && !checks_folders {
+        bail!("no page is left to audit; check include and exclude, or whether the site is built");
+    }
+    let mut report = Report {
+        runs: web.runs,
+        sites: found.sites.iter().map(|site| site.shown.clone()).collect(),
+        sitemaps: std::mem::take(&mut found.sitemaps),
+        notes: std::mem::take(&mut found.notes),
+        shard: args.shard,
+        ..Report::default()
+    };
+    if !args.no_static
+        && web.static_audit.enabled
+        && args.shard.is_none_or(|shard| shard.index == 1)
+    {
+        report.static_findings = static_pass(&found, &root, &web, &headers, args.static_only)?;
+    }
+    report.left_out = std::mem::take(&mut found.left_out);
+    if let Some(place) = &place {
+        lighthouse_pass(&mut report, &found, args, &web, &headers, &root)?;
+        let baseline = Baseline::load(&place.path)?;
+        judge::pages(&mut report, &found.pages, &web, baseline.as_ref())?;
+        if args.shard.is_none() {
+            judge::whole(&mut report, &web, baseline.as_ref())?;
+        }
+        report.baseline = baseline.map(|_| relative(&place.path, &root));
+    }
+    conclude(
+        report,
+        &args.output,
+        &web,
+        &root,
+        place.as_ref().map(|place| place.path.as_path()),
+    )
+}
+
+fn merged(args: &MergeArgs) -> Result<ExitCode> {
+    let cwd = std::env::current_dir()?;
+    let loaded = crate::config::load(&cwd, args.output.config.as_deref())?;
+    let root = loaded.root.canonicalize().unwrap_or(loaded.root);
+    let web = loaded.config.audit.web;
+    web.validate()?;
+    let place = baseline_place(&args.output, &web, &root)?;
+    let mut report = merge::merge(merge::read(&args.reports)?)?;
+    let baseline = Baseline::load(&place.path)?;
+    judge::whole(&mut report, &web, baseline.as_ref())?;
+    report.baseline = baseline.map(|_| relative(&place.path, &root));
+    conclude(report, &args.output, &web, &root, Some(&place.path))
 }

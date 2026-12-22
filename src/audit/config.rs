@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::num::{NonZeroU64, NonZeroUsize};
 
 use anyhow::{Result, anyhow, bail};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
@@ -8,6 +9,7 @@ use serde::{Deserialize, Deserializer};
     Debug,
     Clone,
     Copy,
+    Default,
     PartialEq,
     Eq,
     PartialOrd,
@@ -19,6 +21,7 @@ use serde::{Deserialize, Deserializer};
 )]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum FormFactor {
+    #[default]
     Mobile,
     Desktop,
 }
@@ -155,32 +158,38 @@ impl Budgets {
         }
     }
 
+    pub(crate) fn overlaid(&self, over: &Self) -> Self {
+        let mut resources = self.resources.clone();
+        resources.extend(over.resources.iter().map(|(kind, b)| (kind.clone(), *b)));
+        let nested = |base: &Option<Box<Self>>, over: &Option<Box<Self>>| match (base, over) {
+            (Some(base), Some(over)) => Some(Box::new(base.overlaid(over))),
+            (base, over) => over.clone().or_else(|| base.clone()),
+        };
+        Self {
+            performance: over.performance.or(self.performance),
+            accessibility: over.accessibility.or(self.accessibility),
+            best_practices: over.best_practices.or(self.best_practices),
+            seo: over.seo.or(self.seo),
+            lcp: over.lcp.or(self.lcp),
+            cls: over.cls.or(self.cls),
+            inp: over.inp.or(self.inp),
+            tbt: over.tbt.or(self.tbt),
+            fcp: over.fcp.or(self.fcp),
+            si: over.si.or(self.si),
+            resources,
+            mobile: nested(&self.mobile, &over.mobile),
+            desktop: nested(&self.desktop, &over.desktop),
+        }
+    }
+
     pub(crate) fn for_form_factor(&self, form_factor: FormFactor) -> Self {
         let specific = match form_factor {
             FormFactor::Mobile => self.mobile.as_deref(),
             FormFactor::Desktop => self.desktop.as_deref(),
         };
-        let mut merged = Self {
-            mobile: None,
-            desktop: None,
-            ..self.clone()
-        };
-        let Some(over) = specific else {
-            return merged;
-        };
-        merged.performance = over.performance.or(merged.performance);
-        merged.accessibility = over.accessibility.or(merged.accessibility);
-        merged.best_practices = over.best_practices.or(merged.best_practices);
-        merged.seo = over.seo.or(merged.seo);
-        merged.lcp = over.lcp.or(merged.lcp);
-        merged.cls = over.cls.or(merged.cls);
-        merged.inp = over.inp.or(merged.inp);
-        merged.tbt = over.tbt.or(merged.tbt);
-        merged.fcp = over.fcp.or(merged.fcp);
-        merged.si = over.si.or(merged.si);
-        for (kind, budget) in &over.resources {
-            _ = merged.resources.insert(kind.clone(), *budget);
-        }
+        let mut merged = specific.map_or_else(|| self.clone(), |over| self.overlaid(over));
+        merged.mobile = None;
+        merged.desktop = None;
         merged
     }
 
@@ -207,13 +216,40 @@ impl Budgets {
     }
 }
 
-#[derive(Debug, Clone, Copy, Deserialize, PartialEq, JsonSchema)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    Default,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Deserialize,
+    serde::Serialize,
+    JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Scope {
+    #[default]
+    Page,
+    Group,
+    Site,
+}
+
+fn default_levels() -> Vec<Scope> {
+    vec![Scope::Page, Scope::Group, Scope::Site]
+}
+
+#[derive(Debug, Clone, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Regression {
     #[serde(default = "default_score_drop")]
     pub(crate) score: f64,
     #[serde(default = "default_metric_growth")]
     pub(crate) metric: f64,
+    #[serde(default = "default_levels")]
+    pub(crate) levels: Vec<Scope>,
 }
 
 impl Default for Regression {
@@ -221,6 +257,7 @@ impl Default for Regression {
         Self {
             score: default_score_drop(),
             metric: default_metric_growth(),
+            levels: default_levels(),
         }
     }
 }
@@ -310,6 +347,13 @@ const fn default_true() -> bool {
     true
 }
 
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq, JsonSchema)]
+#[serde(untagged)]
+pub(crate) enum SitemapSource {
+    Switch(bool),
+    At(String),
+}
+
 #[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum ChromeSource {
@@ -329,6 +373,17 @@ pub(crate) struct WebConfig {
     pub(crate) dir: Option<String>,
     #[serde(default)]
     pub(crate) pages: Vec<String>,
+    pub(crate) sitemap: Option<SitemapSource>,
+    #[serde(default)]
+    pub(crate) urls_from: Vec<String>,
+    #[serde(default)]
+    pub(crate) include: Vec<String>,
+    #[serde(default)]
+    pub(crate) exclude: Vec<String>,
+    pub(crate) sample: Option<NonZeroUsize>,
+    pub(crate) jobs: Option<NonZeroUsize>,
+    #[serde(default = "default_timeout")]
+    pub(crate) timeout: NonZeroU64,
     #[serde(default = "default_runs")]
     pub(crate) runs: usize,
     #[serde(default = "default_form_factors")]
@@ -339,6 +394,12 @@ pub(crate) struct WebConfig {
     pub(crate) output: Option<String>,
     #[serde(default)]
     pub(crate) budgets: Budgets,
+    #[serde(default)]
+    pub(crate) page_budgets: BTreeMap<String, Budgets>,
+    #[serde(default)]
+    pub(crate) group_budgets: BTreeMap<String, Budgets>,
+    #[serde(default)]
+    pub(crate) site_budgets: Budgets,
     #[serde(default)]
     pub(crate) regression: Regression,
     #[serde(default, rename = "static")]
@@ -351,15 +412,48 @@ impl Default for WebConfig {
             urls: Vec::new(),
             dir: None,
             pages: Vec::new(),
+            sitemap: None,
+            urls_from: Vec::new(),
+            include: Vec::new(),
+            exclude: Vec::new(),
+            sample: None,
+            jobs: None,
+            timeout: default_timeout(),
             runs: default_runs(),
             form_factors: default_form_factors(),
             chrome: ChromeSource::Auto,
             baseline: None,
             output: None,
             budgets: Budgets::default(),
+            page_budgets: BTreeMap::new(),
+            group_budgets: BTreeMap::new(),
+            site_budgets: Budgets::default(),
             regression: Regression::default(),
             static_audit: StaticConfig::default(),
         }
+    }
+}
+
+impl WebConfig {
+    pub(crate) fn validate(&self) -> Result<()> {
+        for budgets in std::iter::once(&self.budgets)
+            .chain(self.page_budgets.values())
+            .chain(self.group_budgets.values())
+            .chain(std::iter::once(&self.site_budgets))
+        {
+            budgets.validate()?;
+        }
+        if self.form_factors.is_empty() {
+            bail!("form-factors under [audit.web] is empty; list mobile, desktop or both");
+        }
+        Ok(())
+    }
+}
+
+const fn default_timeout() -> NonZeroU64 {
+    match NonZeroU64::new(120) {
+        Some(seconds) => seconds,
+        None => NonZeroU64::MIN,
     }
 }
 
@@ -380,7 +474,7 @@ pub(crate) struct AuditConfig {
 
 #[cfg(test)]
 mod tests {
-    use super::{AuditConfig, Bytes, ChromeSource, FormFactor, parse_size};
+    use super::{AuditConfig, Bytes, ChromeSource, FormFactor, Scope, SitemapSource, parse_size};
 
     #[test]
     fn sizes_accept_numbers_and_units() {
@@ -435,6 +529,51 @@ mod tests {
             "base"
         );
         web.budgets.validate().unwrap();
+    }
+
+    #[test]
+    fn discovery_keys_parse_and_budgets_overlay() {
+        let config: AuditConfig = toml::from_str(
+            r#"
+            [web]
+            dir = "dist"
+            sitemap = true
+            urls-from = ["urls.json"]
+            include = ["/docs/**"]
+            exclude = ["/docs/old/**"]
+            sample = 2
+            jobs = 3
+            timeout = 60
+            [web.budgets]
+            performance = 0.9
+            [web.budgets.mobile]
+            lcp = 4000
+            [web.page-budgets."/docs/**"]
+            performance = 0.8
+            [web.page-budgets."/docs/**".mobile]
+            performance = 0.7
+            [web.group-budgets."/docs/*"]
+            seo = 1
+            [web.site-budgets]
+            accessibility = 0.95
+            [web.regression]
+            levels = ["group", "site"]
+            "#,
+        )
+        .unwrap();
+        let web = config.web;
+        web.validate().unwrap();
+        assert_eq!(web.sitemap, Some(SitemapSource::Switch(true)), "sitemap");
+        assert_eq!(web.regression.levels, [Scope::Group, Scope::Site]);
+        let docs = web.budgets.overlaid(&web.page_budgets["/docs/**"]);
+        let mobile = docs.for_form_factor(FormFactor::Mobile);
+        assert_eq!(mobile.performance, Some(0.7), "both nested tables merge");
+        assert_eq!(mobile.lcp, Some(4000.0), "the base table survives");
+        assert_eq!(
+            docs.for_form_factor(FormFactor::Desktop).performance,
+            Some(0.8)
+        );
+        drop(toml::from_str::<AuditConfig>("[web]\nsample = 0\n").unwrap_err());
     }
 
     #[test]

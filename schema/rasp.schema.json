@@ -2636,6 +2636,59 @@
           },
           "default": []
         },
+        "sitemap": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SitemapSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "urls-from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "sample": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 1
+        },
+        "jobs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 1
+        },
+        "timeout": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 1,
+          "default": 120
+        },
         "runs": {
           "type": "integer",
           "format": "uint",
@@ -2670,6 +2723,21 @@
         "budgets": {
           "$ref": "#/$defs/Budgets"
         },
+        "page-budgets": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Budgets"
+          }
+        },
+        "group-budgets": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Budgets"
+          }
+        },
+        "site-budgets": {
+          "$ref": "#/$defs/Budgets"
+        },
         "regression": {
           "$ref": "#/$defs/Regression"
         },
@@ -2677,6 +2745,16 @@
           "$ref": "#/$defs/StaticConfig"
         }
       }
+    },
+    "SitemapSource": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ]
     },
     "FormFactor": {
       "type": "string",
@@ -2851,8 +2929,27 @@
           "type": "number",
           "format": "double",
           "default": 0.1
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scope"
+          },
+          "default": [
+            "page",
+            "group",
+            "site"
+          ]
         }
       }
+    },
+    "Scope": {
+      "type": "string",
+      "enum": [
+        "page",
+        "group",
+        "site"
+      ]
     },
     "StaticConfig": {
       "type": "object",

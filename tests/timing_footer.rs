@@ -26,11 +26,14 @@ const ARGUMENTS: &[(&str, &[&str])] = &[
     ("i18n translate", &["--print-prompt"]),
     ("new package", &["demo"]),
     ("audit web", &["--static-only", "dist"]),
+    ("audit merge", &["shards"]),
     ("grep", &["cart"]),
     ("files", &["cart"]),
     ("run", &["hello"]),
     ("doctor packs show", &["rasp/strict"]),
 ];
+
+const SHARD: &str = r#"{"passed":true,"lighthouse":null,"chrome":null,"runs":1,"results":[],"findings":[],"static":[],"baseline":null,"shard":{"index":1,"total":1},"plan":"a"}"#;
 
 const FIXTURE: &[(&str, &str)] = &[
     (
@@ -217,6 +220,10 @@ fn every_subcommand_ends_with_how_long_it_took() {
             args.extend_from_slice(extra);
         }
         let dir = fixture();
+        if name == "audit merge" {
+            std::fs::create_dir_all(dir.path().join("shards")).unwrap();
+            std::fs::write(dir.path().join("shards/report.json"), SHARD).unwrap();
+        }
         let output = in_terminal(dir.path(), &args);
         let last = last_line(&output);
         if !TIMING.is_match(last) {

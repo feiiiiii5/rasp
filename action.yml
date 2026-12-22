@@ -50,8 +50,16 @@ inputs:
     description: Extra arguments for `rasp doctor`, such as --min-score 80
     required: false
     default: ""
+  audit:
+    description: Run `rasp audit web --post github` after the pipeline; it needs Node.js 22.19 or newer, runs Lighthouse on every page under [audit.web], writes the job summary, and posts a check run and one pull request comment it edits on every push
+    required: false
+    default: "false"
+  audit-args:
+    description: Extra arguments for `rasp audit web`, such as --sample 2, --shard 1/4 (which posts nothing, join the reports with `rasp audit merge`) or a preview URL
+    required: false
+    default: ""
   github-token:
-    description: Token rasp doctor posts with; it needs pull-requests write and checks write
+    description: Token rasp doctor and rasp audit post with; it needs pull-requests write and checks write
     required: false
     default: ${{ github.token }}
   app-client-id:
@@ -229,9 +237,9 @@ runs:
           ${{ steps.cache-dir.outputs.ruff }}
         key: ${{ steps.cache-dir.outputs.versioned }}-${{ github.sha }}
 
-    - name: Create a GitHub App token for rasp doctor
+    - name: Create a GitHub App token for rasp doctor and rasp audit
       id: app-token
-      if: ${{ !cancelled() && inputs.doctor == 'true' && inputs.app-client-id != '' && inputs.app-private-key != '' }}
+      if: ${{ !cancelled() && (inputs.doctor == 'true' || inputs.audit == 'true') && inputs.app-client-id != '' && inputs.app-private-key != '' }}
       continue-on-error: true
       uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
       with:
@@ -251,3 +259,71 @@ runs:
         set -euo pipefail
         read -r -a extra <<< "$RASP_DOCTOR_ARGS"
         rasp doctor --post github ${extra[@]+"${extra[@]}"}
+
+    - name: Locate the rasp audit cache
+      id: audit-cache-dir
+      if: ${{ !cancelled() && inputs.cache == 'true' && inputs.audit == 'true' }}
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        RASP_CACHE_KEY: ${{ inputs.cache-key }}
+        RASP_INSTALLED: ${{ steps.install.outputs.version }}
+      run: |
+        set -euo pipefail
+        if [ -n "${RASP_AUDIT_CACHE:-}" ]; then
+          browsers="$RASP_AUDIT_CACHE"
+        elif [ "$RUNNER_OS" = Windows ]; then
+          browsers="${LOCALAPPDATA:-$USERPROFILE/AppData/Local}/rasp/audit"
+        else
+          case "${XDG_CACHE_HOME:-}" in
+            /*) browsers="$XDG_CACHE_HOME/rasp/audit" ;;
+            *) browsers="$HOME/.cache/rasp/audit" ;;
+          esac
+        fi
+        case "${RASP_CACHE_DIR:-}" in
+          "") results="$(pwd)/.rasp/cache/audit" ;;
+          /* | [A-Za-z]:*) results="$RASP_CACHE_DIR/audit" ;;
+          *) results="$(pwd)/$RASP_CACHE_DIR/audit" ;;
+        esac
+        scope="rasp-audit-$RUNNER_OS"
+        if [ -n "$RASP_CACHE_KEY" ]; then scope="$scope-$RASP_CACHE_KEY"; fi
+        {
+          echo "browsers=$browsers"
+          echo "results=$results"
+          echo "scope=$scope-$RASP_INSTALLED"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Restore the rasp audit cache
+      id: audit-cache-restore
+      if: ${{ !cancelled() && inputs.cache == 'true' && inputs.audit == 'true' }}
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ steps.audit-cache-dir.outputs.browsers }}
+          ${{ steps.audit-cache-dir.outputs.results }}
+        key: ${{ steps.audit-cache-dir.outputs.scope }}-${{ github.sha }}
+        restore-keys: ${{ steps.audit-cache-dir.outputs.scope }}-
+
+    - name: rasp audit web
+      if: ${{ !cancelled() && inputs.audit == 'true' }}
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        RASP_GITHUB_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token }}
+        RASP_AUDIT_ARGS: ${{ inputs.audit-args }}
+      run: |
+        set -euo pipefail
+        RASP_AUDIT_ARGS="${RASP_AUDIT_ARGS//$'\n'/ }"
+        read -r -a extra <<< "$RASP_AUDIT_ARGS"
+        post=(--post github)
+        case " $RASP_AUDIT_ARGS " in *" --shard"[\ =]*) post=() ;; esac
+        rasp audit web ${post[@]+"${post[@]}"} ${extra[@]+"${extra[@]}"}
+
+    - name: Save the rasp audit cache
+      if: ${{ !cancelled() && inputs.cache == 'true' && inputs.audit == 'true' && steps.audit-cache-restore.outputs.cache-hit != 'true' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ steps.audit-cache-dir.outputs.browsers }}
+          ${{ steps.audit-cache-dir.outputs.results }}
+        key: ${{ steps.audit-cache-dir.outputs.scope }}-${{ github.sha }}

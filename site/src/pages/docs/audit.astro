@@ -7,52 +7,80 @@ const S = {
   broken:
     '<!doctype html>\n<html>\n  <head>\n    <meta charset="utf-8">\n    <script src="/app.js"></script>\n  </head>\n  <body>\n    <h1>Shop</h1>\n    <img src="/hero.png">\n  </body>\n</html>',
   static1:
-    'rasp audit web dist --static-only\ndist/hero.png:1 warn  large-asset image dist/hero.png is 293.0 KB, over the 250.0 KB limit\ndist/index.html:2 error html-lang <html> has no lang attribute; add one like lang="en"\ndist/index.html:3 error document-title page has no <title> or it is empty\ndist/index.html:3 error meta-viewport no <meta name="viewport">; mobile browsers will render the desktop layout\ndist/index.html:5 warn  render-blocking-script <script src="/app.js"> in <head> blocks rendering; add defer or async\ndist/index.html:9 error image-alt <img src="/hero.png"> has no alt attribute\ndist/index.html:9 warn  image-dimensions <img src="/hero.png"> is missing width or height\n✗ 0 target(s), 0 budget or regression failure(s), 4 static error(s), 3 static warning(s)',
+    'rasp audit web dist --static-only\ndist/hero.png:1 warn  large-asset image dist/hero.png is 302.5 KB, over the 250.0 KB limit\ndist/index.html:2 error html-lang <html> has no lang attribute; add one like lang="en"\ndist/index.html:3 error document-title page has no <title> or it is empty\ndist/index.html:3 error meta-viewport no <meta name="viewport">; mobile browsers will render the desktop layout\ndist/index.html:5 warn  render-blocking-script <script src="/app.js"> in <head> blocks rendering; add defer or async\ndist/index.html:9 error image-alt <img src="/hero.png"> has no alt attribute\ndist/index.html:9 warn  image-dimensions <img src="/hero.png"> is missing width or height\n✗ 4 static error(s), 3 static warning(s)\nRan the static audit in 7ms',
   fixed:
     '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1">\n    <title>Shop</title>\n    <script src="/app.js" defer></script>\n  </head>\n  <body>\n    <h1>Shop</h1>\n    <img src="/hero.png" alt="A sunny storefront" width="1200" height="600">\n  </body>\n</html>',
   static2:
-    "rasp audit web dist --static-only\n✓ 0 target(s), 0 budget or regression failure(s), 0 static error(s), 0 static warning(s)",
-  lh: "rasp audit web dist --runs 1 --page / --page /docs/\nrasp audit: installing Lighthouse 13.9.0 into ~/.cache/rasp/audit/lighthouse-13.9.0\nrasp audit: / [mobile] run 1/1\nrasp audit: / [desktop] run 1/1\nrasp audit: /docs/ [mobile] run 1/1\nrasp audit: /docs/ [desktop] run 1/1\n/ [mobile] median of 1 run(s)\n  performance 100  accessibility 95  best practices 96  SEO 91\n  LCP 610 ms  CLS 0.000  TBT 14 ms  FCP 610 ms  Speed Index 610 ms\n  3 requests, 4.5 KB transferred\n/ [desktop] median of 1 run(s)\n  performance 100  accessibility 95  best practices 96  SEO 91\n  LCP 168 ms  CLS 0.000  TBT 0 ms  FCP 168 ms  Speed Index 168 ms\n  3 requests, 4.5 KB transferred\n/docs/ [mobile] median of 1 run(s)\n  performance 100  accessibility 94  best practices 96  SEO 90\n  LCP 601 ms  CLS 0.000  TBT 0 ms  FCP 601 ms  Speed Index 601 ms\n  1 requests, 381 B transferred\n/docs/ [desktop] median of 1 run(s)\n  performance 100  accessibility 94  best practices 96  SEO 90\n  LCP 183 ms  CLS 0.000  TBT 5 ms  FCP 183 ms  Speed Index 294 ms\n  1 requests, 381 B transferred\n✓ 4 target(s), 0 budget or regression failure(s), 0 static error(s), 0 static warning(s)",
+    "rasp audit web dist --static-only\n✓ 0 static error(s), 0 static warning(s)\nRan the static audit in 6ms",
+  lh: 'rasp audit web dist --runs 1\nrasp audit: 1/4 / [desktop] performance 100, accessibility 95, best practices 96, SEO 91\nrasp audit: 2/4 / [mobile] performance 100, accessibility 95, best practices 92, SEO 91\nrasp audit: 3/4 /docs/ [mobile] performance 100, accessibility 94, best practices 96, SEO 90\nrasp audit: 4/4 /docs/ [desktop] performance 100, accessibility 94, best practices 96, SEO 90\nPerf  A11y  BP  SEO     LCP    CLS    TBT      Size  Page, worst first\n 100    94  96   90  602 ms  0.000   0 ms     426 B  /docs/ [mobile]\n 100    94  96   90  163 ms  0.000   0 ms     426 B  /docs/ [desktop]\n 100    95  92   91  608 ms  0.000  33 ms  120.9 KB  / [mobile]\n 100    95  96   91  341 ms  0.000   0 ms  120.9 KB  / [desktop]\n\n 100    94  94   90  605 ms  0.000  16 ms   60.7 KB  all pages [mobile], median of 2 pages\n 100    94  96   90  252 ms  0.000   0 ms   60.7 KB  all pages [desktop], median of 2 pages\n\nProblems, with the points each one costs on the pages it affects\n-9.5 SEO Document does not have a meta description 2 of 2 pages\n-5.1 accessibility Document does not have a main landmark. 2 of 2 pages\n    <html lang="en"> on 2 pages dist/index.html:2\n-3.8 best practices Browser errors were logged to the console 2 of 2 pages\n    /favicon.ico on 2 pages\n-3.8 best practices Serves images with low resolution 1 of 2 pages\n    <img src="/hero.png" alt="A sunny storefront" width="1200" height="600"> /hero.png on 1 page src/index.html:11\n\n✓ 2 pages, 0 budget or regression failure(s), 0 static error(s), 0 static warning(s)\nAudited 2 pages in 12.12s',
   budgetcfg:
-    '[audit.web]\ndir = "dist"\npages = ["/"]\nform-factors = ["mobile"]\n\n[audit.web.budgets]\nperformance = 0.9\nseo = 0.95\nlcp = 2500\ninp = 200\n\n[audit.web.budgets.resources]\nimage = { size = "50 KB" }\ntotal = { count = 10 }',
+    '[audit.web]\ndir = "dist"\n\n[audit.web.budgets]\nperformance = 0.9\nseo = 0.95\nlcp = 2500\ninp = 200\n\n[audit.web.budgets.resources]\nimage = { size = "50 KB" }\ntotal = { count = 10 }',
   budgetrun:
-    "rasp audit web --runs 1\nrasp audit: / [mobile] run 1/1\n/ [mobile] median of 1 run(s)\n  performance 100  accessibility 95  best practices 96  SEO 91\n  LCP 610 ms  CLS 0.000  TBT 0 ms  FCP 610 ms  Speed Index 610 ms\n  3 requests, 98.3 KB transferred\n  ✗ SEO score 91 is below the budget 95\n  ! INP was not measured in a lab navigation; use TBT as its lab proxy\n  ✗ image transfer size 97.7 KB is over the budget 50.0 KB\n✗ 1 target(s), 2 budget or regression failure(s), 0 static error(s), 0 static warning(s)",
+    "rasp audit web --runs 1\n...\n✗ /docs/ [mobile] SEO score 90 is below the budget 95 (and 1 more page: /)\n! / [mobile] INP was not measured in a lab navigation; use TBT as its lab proxy (and 1 more page: /docs/)\n✗ / [mobile] image transfer size 120.2 KB is over the budget 50.0 KB\n✗ /docs/ [desktop] SEO score 90 is below the budget 95 (and 1 more page: /)\n! / [desktop] INP was not measured in a lab navigation; use TBT as its lab proxy (and 1 more page: /docs/)\n✗ / [desktop] image transfer size 120.2 KB is over the budget 50.0 KB\n✗ 2 pages, 6 budget or regression failure(s), 0 static error(s), 0 static warning(s), 4 unchanged since the last run\nAudited 2 pages in 39ms",
   baseline: "rasp audit web --update-baseline",
-  baselinejson:
-    '{\n  "version": 1,\n  "entries": {\n    "/ [mobile]": {\n      "scores": {\n        "accessibility": 0.95,\n        "best-practices": 0.96,\n        "performance": 1.0,\n        "seo": 0.91\n      },\n      "metrics": {\n        "cls": 0.0,\n        "fcp": 602.01575,\n        "lcp": 602.01575,\n        "si": 602.01575,\n        "tbt": 0.0\n      },\n      "resources": {\n        "image": {\n          "size": 69402.0,\n          "count": 1.0\n        }\n      }\n    }\n  }\n}',
   regress:
-    "rasp audit web --runs 1\nrasp audit: / [mobile] run 1/1\n/ [mobile] median of 1 run(s)\n  performance 96  accessibility 95  best practices 96  SEO 91\n  LCP 622 ms  CLS 0.000  TBT 245 ms  FCP 622 ms  Speed Index 622 ms\n  3 requests, 68.5 KB transferred\n  ✗ TBT regressed from 0 ms to 245 ms\n✗ 1 target(s), 1 budget or regression failure(s), 0 static error(s), 0 static warning(s)",
+    "rasp audit web\n...\n✗ / [mobile] image transfer size grew from 120.2 KB to 303.0 KB\n✗ / [mobile] total transfer size grew from 120.9 KB to 303.7 KB\n✗ / [desktop] LCP regressed from 341 ms to 501 ms\n✗ / [desktop] image transfer size grew from 120.2 KB to 303.0 KB\n✗ / [desktop] total transfer size grew from 120.9 KB to 303.7 KB\n✗ all pages [mobile] image transfer size grew from 60.1 KB to 151.5 KB\n✗ all pages [mobile] total transfer size grew from 60.7 KB to 152.1 KB\n✗ all pages [desktop] LCP regressed from 252 ms to 332 ms\n✗ all pages [desktop] image transfer size grew from 60.1 KB to 151.5 KB\n✗ all pages [desktop] total transfer size grew from 60.7 KB to 152.1 KB\ndist/hero.png:1 warn  large-asset image dist/hero.png is 302.5 KB, over the 250.0 KB limit\n✗ 2 pages, 10 budget or regression failure(s), 0 static error(s), 1 static warning(s), 2 unchanged since the last run\nAudited 2 pages in 6.78s",
   reports:
-    "rasp audit web dist --report-dir .rasp/audit\nls .rasp/audit\nreport.html\nreport.json\nreport.md",
-  summary:
-    '## rasp audit web: passed\n\n0 target(s), 0 budget or regression failure(s), 0 static error(s), 1 static warning(s)\n\n### Static audit\n\n| Level | Rule | Location | Message |\n|---|---|---|---|\n| warning | `image-dimensions` | `dist/bad.html:1` | <img src="a.png"> is missing width or height |',
+    "rasp audit web dist --report-dir audit-report\nls audit-report\nreport.html\nreport.json\nreport.md",
   annot:
-    '::warning file=dist/bad.html,line=1,title=rasp audit image-dimensions::<img src="a.png"> is missing width or height',
+    "::error title=rasp audit image.size::/ [mobile] image transfer size grew from 120.2 KB to 303.0 KB\n::warning file=dist/hero.png,line=1,title=rasp audit large-asset::image dist/hero.png is 302.5 KB, over the 250.0 KB limit",
   pipeline:
     '[tasks.build-site]\nrun = "npm run build"\noutputs = ["dist/**"]\n\n[tasks.audit]\nstep = "audit"\ndeps = ["build-site"]\n\n[pipelines.release]\ntasks = ["audit"]',
   plan: "rasp plan release\npipeline release: 2 tasks, 2 would run, 0 cached, up to 14 at once\nlevel 1\n  build-site  uncached  npm run build\nlevel 2\n  audit       uncached  rasp audit web  <- build-site",
   gha:
-    "name: site\n\non:\n  pull_request:\n\njobs:\n  audit:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - uses: actions/cache@v4\n        with:\n          path: ~/.cache/rasp/audit\n          key: rasp-audit-${{ runner.os }}\n      - uses: pulkitxm/rasp@v" +
+    "name: site\n\non:\n  pull_request:\n  push:\n    branches: [main]\n\npermissions:\n  contents: read\n  checks: write\n  pull-requests: write\n\njobs:\n  audit:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 24\n      - run: npm ci && npm run build\n      - uses: pulkitxm/rasp@v" +
     version +
     "\n        with:\n          version: v" +
     version +
-    "\n          pipeline: release",
+    "\n          run: false\n          audit: true\n          audit-args: --report-dir audit-report\n      - uses: actions/upload-artifact@v4\n        if: always()\n        with:\n          name: audit-report\n          path: audit-report",
   config:
-    '[audit.web]\ndir = "site/dist"\nurls = []\npages = ["/", "/docs/"]\nruns = 3\nform-factors = ["mobile", "desktop"]\nchrome = "auto"\nbaseline = ".rasp/audit/baseline.json"\noutput = ".rasp/audit"\n\n[audit.web.budgets]\nperformance = 0.9\naccessibility = 0.95\nbest-practices = 0.9\nseo = 0.9\nlcp = 2500\ncls = 0.1\ntbt = 200\nfcp = 1800\nsi = 3400\n\n[audit.web.budgets.resources]\nscript = { size = "150 KB", count = 10 }\nimage = { size = "500 KB" }\ntotal = { size = "1 MB", count = 40 }\n\n[audit.web.budgets.desktop]\nperformance = 0.95\n\n[audit.web.regression]\nscore = 0.05\nmetric = 0.1\n\n[audit.web.static]\nenabled = true\nexclude = ["og/**"]\n\n[audit.web.static.rules]\nimage-dimensions = "off"\nrender-blocking-script = "error"\n\n[audit.web.static.limits]\nimage = "400 KB"\nblocking-css = "80 KB"',
+    '[audit.web]\ndir = "site/dist"\nurls = []\npages = []\nsitemap = true\nurls-from = ["more-pages.json"]\ninclude = ["/docs/**"]\nexclude = ["/docs/archive/**"]\nsample = 2\nruns = 3\njobs = 2\ntimeout = 120\nform-factors = ["mobile", "desktop"]\nchrome = "auto"\nbaseline = ".rasp/audit/baseline.json"\noutput = ".rasp/audit"\n\n[audit.web.budgets]\nperformance = 0.9\naccessibility = 0.95\nbest-practices = 0.9\nseo = 0.9\nlcp = 2500\ncls = 0.1\ntbt = 200\nfcp = 1800\nsi = 3400\n\n[audit.web.budgets.resources]\nscript = { size = "150 KB", count = 10 }\nimage = { size = "500 KB" }\ntotal = { size = "1 MB", count = 40 }\n\n[audit.web.budgets.desktop]\nperformance = 0.95\n\n[audit.web.page-budgets."/docs/search/"]\nperformance = 0.8\n\n[audit.web.group-budgets."/docs/*"]\nperformance = 0.95\n\n[audit.web.site-budgets]\naccessibility = 1\n\n[audit.web.regression]\nscore = 0.05\nmetric = 0.1\nlevels = ["page", "group", "site"]\n\n[audit.web.static]\nenabled = true\nexclude = ["og/**"]\n\n[audit.web.static.rules]\nimage-dimensions = "off"\nrender-blocking-script = "error"\n\n[audit.web.static.limits]\nimage = "400 KB"\nblocking-css = "80 KB"',
+  shards:
+    "name: site\n\non:\n  pull_request:\n\npermissions:\n  contents: read\n  checks: write\n  pull-requests: write\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 24\n      - run: npm ci && npm run build\n      - uses: actions/upload-artifact@v4\n        with:\n          name: dist\n          path: dist\n\n  audit:\n    needs: build\n    runs-on: ubuntu-latest\n    strategy:\n      fail-fast: false\n      matrix:\n        shard: [1, 2, 3, 4]\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 24\n      - uses: actions/download-artifact@v4\n        with:\n          name: dist\n          path: dist\n      - uses: pulkitxm/rasp@v" +
+    version +
+    "\n        with:\n          version: v" +
+    version +
+    "\n          run: false\n          audit: true\n          audit-args: --shard ${{ matrix.shard }}/4 --report-dir audit-report\n          cache-key: shard-${{ matrix.shard }}\n      - uses: actions/upload-artifact@v4\n        if: always()\n        with:\n          name: audit-shard-${{ matrix.shard }}\n          path: audit-report\n\n  report:\n    needs: audit\n    if: ${{ !cancelled() }}\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/download-artifact@v4\n        with:\n          pattern: audit-shard-*\n          path: shards\n      - uses: pulkitxm/rasp@v" +
+    version +
+    "\n        with:\n          version: v" +
+    version +
+    "\n          run: false\n      - run: rasp audit merge shards --post github --report-dir audit-report\n        env:\n          GITHUB_TOKEN: ${{ github.token }}\n      - uses: actions/upload-artifact@v4\n        if: always()\n        with:\n          name: audit-report\n          path: audit-report",
+  preview:
+    "name: audit preview\n\non:\n  deployment_status:\n\npermissions:\n  contents: read\n  checks: write\n  pull-requests: write\n\njobs:\n  audit:\n    if: github.event.deployment_status.state == 'success' && github.event.deployment_status.environment_url != ''\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n        with:\n          ref: ${{ github.event.repository.default_branch }}\n          persist-credentials: false\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 24\n      - uses: pulkitxm/rasp@v" +
+    version +
+    "\n        with:\n          version: v" +
+    version +
+    "\n          run: false\n          audit: true\n          audit-args: >-\n            ${{ github.event.deployment_status.environment_url }}\n            --sitemap --sample 2\n            --header-env x-vercel-protection-bypass=PREVIEW_SECRET\n        env:\n          PREVIEW_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}",
+  wait:
+    'name: audit preview\n\non:\n  pull_request:\n\npermissions:\n  contents: read\n  checks: write\n  pull-requests: write\n  statuses: read\n\njobs:\n  audit:\n    runs-on: ubuntu-latest\n    env:\n      PREVIEW_CHECK: netlify/my-shop/deploy-preview\n      PREVIEW_URL: https://deploy-preview-${{ github.event.number }}--my-shop.netlify.app\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 24\n      - name: Wait until this commit is deployed\n        env:\n          GH_TOKEN: ${{ github.token }}\n          SHA: ${{ github.event.pull_request.head.sha }}\n        run: |\n          commit="repos/$GITHUB_REPOSITORY/commits/$SHA"\n          for _ in $(seq 60); do\n            state="$(\n              gh api "$commit/statuses" --jq \'[.[] | select(.context == env.PREVIEW_CHECK)][0].state // empty\'\n              gh api "$commit/check-runs" --jq \'[.check_runs[] | select(.name == env.PREVIEW_CHECK)][0].conclusion // empty\'\n            )"\n            case "$state" in\n              success) exit 0 ;;\n              failure | error) exit 1 ;;\n            esac\n            sleep 10\n          done\n          exit 1\n      - uses: pulkitxm/rasp@v' +
+    version +
+    "\n        with:\n          version: v" +
+    version +
+    "\n          run: false\n          audit: true\n          audit-args: ${{ env.PREVIEW_URL }} --sitemap --sample 2",
+  weekly:
+    'name: audit production\n\non:\n  schedule:\n    - cron: "17 5 * * 1"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\njobs:\n  audit:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 24\n      - uses: pulkitxm/rasp@v' +
+    version +
+    "\n        with:\n          version: v" +
+    version +
+    "\n          run: false\n          audit: true\n          audit-args: https://shop.example --sitemap --report-dir audit-report\n      - uses: actions/upload-artifact@v4\n        if: always()\n        with:\n          name: audit-report\n          path: audit-report",
+  urlsfrom:
+    '[\n  "/pricing/",\n  {\n    "url": "/checkout/?step=2",\n    "name": "Checkout, step 2",\n    "form-factors": ["mobile"],\n    "budgets": { "performance": 0.8 }\n  }\n]',
+  levels:
+    '[audit.web.budgets]\nperformance = 0.9\n\n[audit.web.page-budgets."/blog/**"]\nperformance = 0.8\n\n[audit.web.group-budgets."/blog/*"]\nperformance = 0.95\n\n[audit.web.site-budgets]\naccessibility = 1',
 };
 ---
 
 <Docs
   title="Web audits"
-  description="Audit a built site with an offline static pass and real Lighthouse runs, with budgets, baselines, reports and CI."
+  description="Run Lighthouse on every page of a site with one command, with problems grouped by cause, budgets, baselines, reports and CI."
 >
   <h1>Web audits</h1>
   <p class="lead">
-    <code>rasp audit web</code> checks a built site before it ships. An offline
-    static pass reads the HTML and assets with no browser, and real Lighthouse
-    runs measure scores and Core Web Vitals against budgets and a saved
-    baseline. This guide goes from a first static check to a Lighthouse gate in
-    CI.
+    <code>rasp audit web</code> checks every page of a site before it ships. It
+    finds the pages itself, runs the real Lighthouse on each of them, and joins
+    the results into one report: the scores of all pages, and the problems
+    grouped by cause. An offline static pass reads the HTML and assets with no
+    browser. This guide goes from a first static check to a gate in CI.
   </p>
 
   <h2>Before you start</h2>
@@ -73,7 +101,7 @@ const S = {
   </p>
   <pre data-title="dist/index.html"><code>{S.broken}</code></pre>
   <p>
-    Next to it sit <code>dist/app.js</code>, a 293 KB <code>dist/hero.png</code>{" "}
+    Next to it sit <code>dist/app.js</code>, a 303 KB <code>dist/hero.png</code>{" "}
     and a correct <code>dist/docs/index.html</code>. Run the static pass, which
     needs no browser:
   </p>
@@ -81,8 +109,7 @@ const S = {
   <p>
     Each line gives the file, the line, the level, the rule and what to change.
     Errors fail the run with exit code <code>1</code>. Warnings are reported but
-    do not fail it. The summary shows <code>0 target(s)</code> because no
-    Lighthouse run happened.
+    do not fail it.
   </p>
 
   <h3>2. Fix the page</h3>
@@ -94,34 +121,42 @@ const S = {
   <pre data-title="dist/index.html"><code>{S.fixed}</code></pre>
   <pre><code>{S.static2}</code></pre>
 
-  <h3>3. Run Lighthouse</h3>
+  <h3>3. Audit every page</h3>
   <p>
     Drop <code>--static-only</code>. rasp serves <code>dist</code> on{" "}
     <code>127.0.0.1</code>, installs a pinned Lighthouse on first use, and runs
-    it for each page on mobile and desktop. The default is three runs per page
-    and form factor; one is used here to keep it quick:
+    it for every page on mobile and desktop. There is no list of pages to keep
+    up to date: rasp reads the sitemap in the folder, or takes every HTML file
+    when there is none. The default is three runs per page and form factor; one
+    is used here to keep it quick:
   </p>
   <pre><code>{S.lh}</code></pre>
   <p>
-    Each block is the median of the runs for one page and form factor: the four
-    Lighthouse category scores, the lab metrics, and the request count and
-    transfer size. Progress lines start with <code>rasp audit:</code> and go to
-    stderr.
+    The table shows the median scores of each page, worst first. Below it, the
+    problems are grouped by cause and the most expensive come first: the points
+    each one costs, how many pages it affects, the element, and where the
+    element is in the built page and in your source. One mistake in a template
+    is one line, also when it is on 200 pages. Progress goes to stderr.
   </p>
 
   <h3>4. Set budgets</h3>
   <p>
     Budgets turn the numbers into a gate. Put them in <code>rasp.toml</code>,
-    along with the folder and pages so you no longer have to pass them:
+    along with the folder so you no longer have to pass it:
   </p>
   <pre><code>{S.budgetcfg}</code></pre>
   <pre><code>{S.budgetrun}</code></pre>
   <p>
-    The SEO score and the image transfer size are over budget, so the run fails
-    with exit code <code>1</code>. The INP budget shows as a warning: a lab
-    navigation has no user input, so Lighthouse cannot measure INP. Budget TBT
-    instead.
+    A missed budget fails the run with exit code <code>1</code>. The INP budget
+    shows as a warning: a lab navigation has no user input, so Lighthouse cannot
+    measure INP. Budget TBT instead.
   </p>
+  <p>
+    <code>[audit.web.budgets]</code> applies to every page. Three more tables
+    set budgets for some pages, for the median of a group of pages, and for the
+    median of the whole site:
+  </p>
+  <pre><code>{S.levels}</code></pre>
 
   <h3>5. Save a baseline and catch regressions</h3>
   <p>
@@ -131,35 +166,141 @@ const S = {
   </p>
   <pre><code>{S.baseline}</code></pre>
   <p>
-    This writes <code>.rasp/audit/baseline.json</code>, keyed by page and form
-    factor (trimmed here):
-  </p>
-  <pre data-title=".rasp/audit/baseline.json"><code>{S.baselinejson}</code></pre>
-  <p>
-    Commit it. Later runs compare against it and fail when a score drops by more
-    than <code>regression.score</code> (default <code>0.05</code>), or when a
-    metric or a resource type's transfer size grows by more than{" "}
+    This writes <code>.rasp/audit/baseline.json</code> with the medians of every
+    page, of every group and of the whole site, and with the number of pages
+    each problem affects. Commit it. Later runs compare against it, list what
+    changed, and fail when a score drops by more than{" "}
+    <code>regression.score</code> (default <code>0.05</code>), or when a metric
+    or a resource type's transfer size grows by more than{" "}
     <code>regression.metric</code> (default <code>0.1</code>, which is 10%):
   </p>
   <pre><code>{S.regress}</code></pre>
   <Alert warning>
     <p>
-      This regression came from a single run, and the TBT jump was noise. Lab
-      numbers vary, which is why rasp keeps the median of several runs. Keep{" "}
+      Lab numbers vary, which is why rasp keeps the median of several runs. Keep{" "}
       <code>runs</code> at 3 or more for a baseline you gate on. Changes under
-      50 ms, 0.01 CLS or 1 KB never count as regressions.
+      50 ms, 0.01 CLS or 1 KB never count as regressions. A run in which a page
+      could not be audited never writes a baseline.
     </p>
   </Alert>
 
   <h3>6. Write reports</h3>
   <pre><code>{S.reports}</code></pre>
   <p>
-    <code>report.json</code> holds every result, finding and static finding.{" "}
-    <code>report.md</code> is a markdown table, and <code>report.html</code> is
-    a standalone page you can open or attach as a CI artifact. Set{" "}
-    <code>output</code> under <code>[audit.web]</code> to write them on every
-    run. <code>--format</code> prints one of them to stdout instead of the
-    pretty report.
+    <code>report.json</code> holds every result, problem and finding.{" "}
+    <code>report.md</code> is markdown, and <code>report.html</code> is a single
+    file that works offline, on a phone too, so you can attach it as a CI
+    artifact. Set <code>output</code> under <code>[audit.web]</code> to write
+    them on every run. <code>--format</code> (or <code>--output-format</code>)
+    prints one of them to stdout instead of the pretty report.
+  </p>
+
+  <h2 id="pages">Which pages are audited</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>You audit</th>
+        <th>rasp takes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>a built folder</td>
+        <td>
+          The pages in the folder's sitemap. Without one, every HTML file except
+          the error pages <code>404.html</code>, <code>500.html</code>,{" "}
+          <code>200.html</code> and <code>_error.html</code>.{" "}
+          <code>sitemap = false</code> always takes the files.
+        </td>
+      </tr>
+      <tr>
+        <td>a URL</td>
+        <td>
+          Only that URL. With <code>sitemap = true</code> or{" "}
+          <code>--sitemap</code>, every page of the site's sitemap.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>--page</code>
+        </td>
+        <td>Only the pages you name.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>urls-from</code>
+        </td>
+        <td>The pages in those files too.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    <strong>Sitemaps.</strong> rasp looks at the <code>Sitemap</code> lines of{" "}
+    <code>robots.txt</code>, then tries <code>sitemap.xml</code> and{" "}
+    <code>sitemap-index.xml</code>. It reads XML, gzip and plain text sitemaps
+    and sitemap indexes. <code>sitemap</code> can also be the path or the URL of
+    one. The public address in the sitemap is mapped to the local server, so a
+    build for <code>https://shop.example</code> is audited on your machine and
+    never on the live site. In a folder, a page the sitemap lists that does not
+    exist is a <code>sitemap-missing-page</code> error, and a page the sitemap
+    leaves out is a <code>sitemap-unlisted-page</code> warning.
+  </p>
+  <p>
+    <strong>More pages.</strong> <code>urls-from</code> names files with more
+    URLs or paths, one per line, or as a JSON list with a name, form factors and
+    budgets per page. <code>rasp schema audit-urls</code> prints the JSON
+    schema, which is also at{" "}
+    <a href="/schemas/audit-urls-v1.json">/schemas/audit-urls-v1.json</a>:
+  </p>
+  <pre data-title="more-pages.json"><code>{S.urlsfrom}</code></pre>
+  <p>
+    <strong>Fewer pages.</strong> <code>include</code> and <code>exclude</code>{" "}
+    are globs on the path, such as <code>/docs/**</code>. The same page under
+    two addresses, such as <code>/docs</code>, <code>/docs/</code> and{" "}
+    <code>/docs/index.html</code>, is audited once.
+  </p>
+
+  <h2 id="large-sites">Large sites</h2>
+  <p>
+    Everything is audited by default. One Lighthouse run takes about 10 seconds,
+    and two run at a time, so 100 pages on mobile and desktop take about 15
+    minutes with one run each and 45 minutes with three. Four things make a
+    large site practical:
+  </p>
+  <ul>
+    <li>
+      <strong>Unchanged pages are skipped.</strong> rasp remembers the files
+      each page loaded. When none of them changed, and the settings, Lighthouse
+      and Chrome are the same, it uses the last result. <code>--no-cache</code>{" "}
+      audits everything again. Live URLs are always audited again.
+    </li>
+    <li>
+      <strong>Samples.</strong> <code>sample = 2</code> audits two pages of each
+      group of pages that look alike, such as <code>/blog/*</code>. The choice
+      stays the same between runs, and the report says what was left out.
+    </li>
+    <li>
+      <strong>Shards.</strong> <code>--shard 1/4</code> audits a quarter of the
+      pages. <code>rasp audit merge</code> joins the reports of all shards and
+      checks the budgets of groups and the whole site. See{" "}
+      <a href="#shards">a matrix with shards</a>.
+    </li>
+    <li>
+      <strong>Parallel runs.</strong> <code>--jobs</code> audits several pages
+      at the same time. The default is 2, or 1 on a machine with fewer than 4
+      cores. On 4 cores, 2 jobs halved the time and changed the mobile
+      performance score by less than a point on average, no more than repeated
+      runs do. 4 jobs took a third of the time, but lowered it by 3 points on
+      average and by 8 on the slowest pages.
+    </li>
+  </ul>
+  <p>
+    Results are saved as they come. Stop a run, or lose the machine, and the
+    next run continues where it stopped, except for a live site audited with{" "}
+    <code>--header-env</code>, which starts again. A page whose Lighthouse run
+    crashes or takes longer than <code>timeout</code> is tried once more. If
+    that fails too, the report names the page and the reason, the other pages
+    keep their results, and the exit code is <code>1</code>.
   </p>
 
   <h2>Run it in a pipeline</h2>
@@ -175,23 +316,120 @@ const S = {
     the audit fails. See <a href="/docs/pipelines/">Pipelines</a>.
   </p>
 
-  <h2>Run it in CI</h2>
+  <h2 id="ci">Run it in GitHub Actions</h2>
   <p>
-    Inside GitHub Actions the format switches to <code>github</code>. Every
-    budget failure, regression and static finding becomes an annotation:
+    The <a href="/docs/ci/#the-rasp-action">rasp action</a> has an{" "}
+    <code>audit</code> input. It runs <code>rasp audit web --post github</code>,
+    which writes the job summary, a check run and one pull request comment that
+    it edits on every push. With a committed baseline the comment starts with
+    what changed. The action also keeps Lighthouse, Chrome and the results of
+    unchanged pages between runs:
+  </p>
+  <pre data-title=".github/workflows/site.yml"><code>{S.gha}</code></pre>
+  <p>
+    Inside GitHub Actions the format switches to <code>github</code>, so budget
+    failures, regressions and static findings are annotations too:
   </p>
   <pre><code>{S.annot}</code></pre>
   <p>
-    When <code>GITHUB_STEP_SUMMARY</code> is set, rasp appends the markdown
-    report to the job summary:
+    A pull request from a fork gets a read-only token, so there rasp writes only
+    the job summary and the annotations.
   </p>
-  <pre data-lang="markdown"><code>{S.summary}</code></pre>
+
+  <h3 id="shards">A matrix with shards</h3>
   <p>
-    A workflow that runs the pipeline above with the rasp action. It sets up
-    Node.js for Lighthouse and caches the Lighthouse install, which lives in{" "}
-    <code>~/.cache/rasp/audit</code> on Linux:
+    Each job audits one part of the pages and uploads its report. The last job
+    joins them, checks the budgets of groups and the whole site, and posts one
+    comment. It fails when a shard is missing:
   </p>
-  <pre data-title=".github/workflows/site.yml"><code>{S.gha}</code></pre>
+  <pre data-title=".github/workflows/site.yml"><code>{S.shards}</code></pre>
+
+  <h3 id="previews">Preview deployments</h3>
+  <p>
+    Vercel sends a <code>deployment_status</code> event with the address of
+    every preview. This workflow audits it and posts to the pull request of the
+    deployed commit. It checks out the default branch, so that{" "}
+    <code>rasp.toml</code> and the baseline cannot come from the pull request
+    while the job holds a secret:
+  </p>
+  <pre data-title=".github/workflows/audit-preview.yml"><code>{S.preview}</code></pre>
+  <p>
+    Netlify and Cloudflare Pages do not reliably send that event from their own
+    Git integration. Both report a check on the pull request, so wait for it and
+    use the address of the preview. Set <code>PREVIEW_CHECK</code> to the name
+    you see in the list of checks:
+  </p>
+  <pre data-title=".github/workflows/audit-preview.yml"><code>{S.wait}</code></pre>
+  <p>
+    For Cloudflare Pages the check is usually called{" "}
+    <code>Cloudflare Pages</code>, and the address is{" "}
+    <code>https://BRANCH.PROJECT.pages.dev</code>. If your own workflow creates
+    the preview, audit the address in the next step instead.
+  </p>
+  <p>
+    <strong>Protected previews.</strong> <code>--header-env NAME=VARIABLE</code>{" "}
+    sends a header whose value comes from an environment variable. The value is
+    not printed, not saved, and removed from Lighthouse's output. Chrome sends
+    the header with every request a page makes, so scripts, fonts and images
+    from other hosts receive it too. Use a value that only opens the preview,
+    never a password or a token with other rights:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Host</th>
+        <th>Headers</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Vercel, protection bypass for automation</td>
+        <td>
+          <code>x-vercel-protection-bypass</code>
+        </td>
+      </tr>
+      <tr>
+        <td>Cloudflare Access, service token</td>
+        <td>
+          <code>CF-Access-Client-Id</code> and{" "}
+          <code>CF-Access-Client-Secret</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          Netlify, <code>Basic-Auth</code> in <code>_headers</code>
+        </td>
+        <td>
+          <code>Authorization</code>, with <code>Basic</code> and the encoded
+          user and password as the value
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <p>
+      Chrome sends the header with every request the page makes, also to other
+      sites such as a font host or an analytics script. Use a token that only
+      opens the preview, and rotate it when a page loads scripts you do not
+      trust.
+    </p>
+  </div>
+
+  <h3 id="weekly">A weekly run against production</h3>
+  <p>
+    A scheduled run sees what a build cannot: the real server, the content that
+    changed since the last deploy, and third-party scripts:
+  </p>
+  <pre data-title=".github/workflows/audit-production.yml"><code>{S.weekly}</code></pre>
+
+  <h2 id="agents">Coding agents</h2>
+  <p>
+    The <a href="/docs/commands/mcp/">MCP server</a> has an <code>audit</code>{" "}
+    tool with the same data in a compact form: each problem with its pages, the
+    element, the source file when rasp can find it, and what to change. Without
+    MCP, <code>rasp audit web --output-format json</code> prints the full
+    report.
+  </p>
 
   <h2>Chrome and Lighthouse</h2>
   <p>
@@ -330,6 +568,24 @@ const S = {
         <td>warning</td>
         <td>A file over its type's limit.</td>
       </tr>
+      <tr>
+        <td>
+          <code>sitemap-missing-page</code>
+        </td>
+        <td>error</td>
+        <td>A page in the folder's sitemap that is not in the folder.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>sitemap-unlisted-page</code>
+        </td>
+        <td>warning</td>
+        <td>
+          A page in the folder that the sitemap leaves out. Pages with a{" "}
+          <code>noindex</code> tag, redirects and error pages such as{" "}
+          <code>404.html</code> do not count.
+        </td>
+      </tr>
     </tbody>
   </table>
   <p>
@@ -357,8 +613,41 @@ const S = {
       <code>pages</code>
     </dt>
     <dd>
-      Pages of the served folder. Default: <code>["/"]</code>.{" "}
-      <code>--page</code> wins.
+      Only these pages of the folder, or these on top of the sitemap when{" "}
+      <code>sitemap</code> is set. Default: every page. <code>--page</code>{" "}
+      wins.
+    </dd>
+    <dt>
+      <code>sitemap</code>
+    </dt>
+    <dd>
+      <code>true</code>, <code>false</code>, a path or a URL. See{" "}
+      <a href="#pages">which pages are audited</a>.
+    </dd>
+    <dt>
+      <code>urls-from</code>
+    </dt>
+    <dd>Files with more URLs or paths, as text or JSON.</dd>
+    <dt>
+      <code>include</code>, <code>exclude</code>
+    </dt>
+    <dd>Globs on the path of a page.</dd>
+    <dt>
+      <code>sample</code>
+    </dt>
+    <dd>Audit this many pages of each group. Default: all of them.</dd>
+    <dt>
+      <code>jobs</code>
+    </dt>
+    <dd>
+      Pages to audit at the same time. Default: <code>2</code>, or{" "}
+      <code>1</code> with fewer than 4 cores.
+    </dd>
+    <dt>
+      <code>timeout</code>
+    </dt>
+    <dd>
+      Seconds before one Lighthouse run is stopped. Default: <code>120</code>.
     </dd>
     <dt>
       <code>runs</code>
@@ -432,6 +721,24 @@ const S = {
     </dd>
   </dl>
   <p>Budgets apply to the median of all runs.</p>
+  <h3>Budgets for some pages, groups and the site</h3>
+  <dl>
+    <dt>
+      <code>[audit.web.page-budgets."GLOB"]</code>
+    </dt>
+    <dd>
+      Override the budgets for pages whose path matches. When several match, the
+      longest glob wins.
+    </dd>
+    <dt>
+      <code>[audit.web.group-budgets."GLOB"]</code>
+    </dt>
+    <dd>Budgets for the median of all pages whose path matches.</dd>
+    <dt>
+      <code>[audit.web.site-budgets]</code>
+    </dt>
+    <dd>Budgets for the median of all pages.</dd>
+  </dl>
   <h3>[audit.web.regression]</h3>
   <dl>
     <dt>
@@ -447,6 +754,14 @@ const S = {
     <dd>
       How much a metric or a resource type's transfer size may grow, as a
       fraction. Default: <code>0.1</code>.
+    </dd>
+    <dt>
+      <code>levels</code>
+    </dt>
+    <dd>
+      What to compare with the baseline: <code>"page"</code>,{" "}
+      <code>"group"</code> and <code>"site"</code>. Default: all three. Drop{" "}
+      <code>"page"</code> when single pages are too noisy.
     </dd>
   </dl>
   <h3>[audit.web.static]</h3>
@@ -498,6 +813,10 @@ const S = {
     <li>
       <code>Lighthouse needs Node.js 22.19 or newer</code>: install a newer
       Node.js, or use <code>--static-only</code>.
+    </li>
+    <li>
+      <code>no page is left to audit</code>: <code>include</code> and{" "}
+      <code>exclude</code> leave nothing, or the folder has no HTML files.
     </li>
     <li>
       Scores swing between runs: raise <code>runs</code>, and compare baselines

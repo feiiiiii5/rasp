@@ -1,40 +1,47 @@
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::io::Write;
 
 use anyhow::Result;
-use serde::Serialize;
 
-use super::budget::{Finding, TargetResult, format_metric, format_score, metric_label};
-use super::config::{CATEGORIES, METRICS};
-use super::static_audit::{human_bytes, rule_description};
-use crate::diagnostic::{Diagnostic, Severity};
-use crate::style::Style;
+use super::budget::{Aggregate, TargetResult, format_metric, format_score, metric_label};
+use super::config::{CATEGORIES, Scope};
+pub(crate) use super::html::html;
+use super::lighthouse::Measurement;
+use super::pages::Reason;
+use super::static_audit::human_bytes;
+use super::summary::{Alike, AlikeStatic, Cause, Report, Shared, alike, alike_static};
+use crate::diagnostic::Severity;
+use crate::style::{Style, plural};
 
-#[derive(Debug, Clone, Serialize)]
-pub(crate) struct Report {
-    pub(crate) passed: bool,
-    pub(crate) lighthouse: Option<String>,
-    pub(crate) chrome: Option<String>,
-    pub(crate) runs: usize,
-    pub(crate) results: Vec<TargetResult>,
-    pub(crate) findings: Vec<Finding>,
-    #[serde(rename = "static")]
-    pub(crate) static_findings: Vec<Diagnostic>,
-    pub(crate) baseline: Option<String>,
+const SHOWN_METRICS: [&str; 3] = ["lcp", "cls", "tbt"];
+
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Caps {
+    pub(crate) rows: usize,
+    pub(crate) problems: usize,
+    pub(crate) causes: usize,
+    pub(crate) lines: usize,
 }
 
-impl Report {
-    pub(crate) fn static_errors(&self) -> usize {
-        self.static_findings
-            .iter()
-            .filter(|d| d.severity == Severity::Error)
-            .count()
-    }
-
-    pub(crate) fn failures(&self) -> usize {
-        self.findings.iter().filter(|f| f.fails()).count()
-    }
-}
+const TERMINAL: Caps = Caps {
+    rows: 40,
+    problems: 15,
+    causes: 3,
+    lines: 30,
+};
+const DOCUMENT: Caps = Caps {
+    rows: 200,
+    problems: 40,
+    causes: 5,
+    lines: 100,
+};
+pub(crate) const COMMENT: Caps = Caps {
+    rows: 10,
+    problems: 10,
+    causes: 2,
+    lines: 15,
+};
 
 #[expect(
     clippy::cast_possible_truncation,
@@ -53,85 +60,370 @@ fn metric_cell(key: &str, value: Option<f64>) -> String {
     value.map_or_else(|| "-".to_owned(), |v| format_metric(key, v))
 }
 
-fn summary_line(report: &Report) -> String {
+fn transfer_cell(median: &Measurement) -> String {
+    median
+        .resources
+        .get("total")
+        .map_or_else(|| "-".to_owned(), |total| size(total.size))
+}
+
+pub(crate) fn cells(median: &Measurement) -> Vec<String> {
+    CATEGORIES
+        .iter()
+        .map(|category| score_cell(median.scores.get(*category).copied()))
+        .chain(
+            SHOWN_METRICS
+                .iter()
+                .map(|metric| metric_cell(metric, median.metrics.get(*metric).copied())),
+        )
+        .chain(std::iter::once(transfer_cell(median)))
+        .collect()
+}
+
+pub(crate) fn summary_line(report: &Report) -> String {
     let warnings = report.static_findings.len() - report.static_errors();
+    let mut text = String::new();
+    if report.lighthouse.is_some() {
+        _ = write!(
+            text,
+            "{}, {} budget or regression failure(s), ",
+            plural(report.pages(), "page"),
+            report.failures()
+        );
+    }
+    _ = write!(
+        text,
+        "{} static error(s), {warnings} static warning(s)",
+        report.static_errors()
+    );
+    if !report.failed.is_empty() {
+        _ = write!(
+            text,
+            ", {} could not be audited",
+            plural(report.failed.len(), "result")
+        );
+    }
+    if report.reused > 0 {
+        _ = write!(text, ", {} unchanged since the last run", report.reused);
+    }
+    text
+}
+
+pub(crate) fn origin_line(report: &Report) -> Option<String> {
+    let lighthouse = report.lighthouse.as_ref()?;
+    let chrome = report.chrome.as_ref()?;
+    let mut text = format!("{lighthouse} on {chrome}, median of {} run(s)", report.runs);
+    if let Some(shard) = report.shard {
+        _ = write!(text, ", shard {shard}");
+    }
+    if let Some(baseline) = &report.baseline {
+        _ = write!(text, ", compared with {baseline}");
+    }
+    Some(text)
+}
+
+pub(crate) fn left_out(report: &Report) -> Vec<String> {
+    let mut counts: BTreeMap<Reason, (usize, BTreeMap<&str, usize>, &str)> = BTreeMap::new();
+    for page in &report.left_out {
+        let (count, groups, _) = counts
+            .entry(page.reason)
+            .or_insert_with(|| (0, BTreeMap::new(), &page.page));
+        *count += 1;
+        if !page.group.is_empty() {
+            *groups.entry(&page.group).or_default() += 1;
+        }
+    }
+    counts
+        .into_iter()
+        .map(|(reason, (count, groups, example))| {
+            let mut largest: Vec<(&str, usize)> = groups.into_iter().collect();
+            largest.sort_by_key(|(_, count)| std::cmp::Reverse(*count));
+            let more = largest.len().saturating_sub(8);
+            let mut shown: Vec<String> = largest
+                .iter()
+                .take(8)
+                .map(|(group, count)| format!("{group} ({count})"))
+                .collect();
+            if more > 0 {
+                shown.push(format!("{} more", plural(more, "group")));
+            }
+            let place = if shown.is_empty() {
+                format!("such as {example}")
+            } else {
+                shown.join(", ")
+            };
+            format!("{} {}: {place}", plural(count, "page"), reason.text())
+        })
+        .collect()
+}
+
+fn points(problem: &Shared) -> String {
+    problem
+        .points
+        .iter()
+        .map(|(category, lost)| format!("-{lost:.1} {}", metric_label(category)))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn clipped(text: &str, most: usize) -> String {
+    let flat = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    if flat.chars().count() <= most {
+        return flat;
+    }
+    let mut short: String = flat.chars().take(most.saturating_sub(3)).collect();
+    short.push_str("...");
+    short
+}
+
+fn cause_place(cause: &Cause) -> String {
+    let at = |source: &super::problem::Source| format!("{}:{}", source.file, source.line);
+    cause
+        .source
+        .as_ref()
+        .or(cause.place.built.as_ref())
+        .map_or_else(String::new, at)
+}
+
+fn cause_reach(cause: &Cause) -> String {
+    let pages = plural(cause.pages, "page");
+    if cause.elements > 1 {
+        format!("{} times on {pages}", cause.elements)
+    } else {
+        format!("on {pages}")
+    }
+}
+
+fn others(names: &[&str], what: &str) -> String {
+    if names.is_empty() {
+        return String::new();
+    }
+    let few = names.iter().take(3).copied().collect::<Vec<_>>().join(", ");
+    let such = if names.len() > 3 { "such as " } else { "" };
+    format!(" (and {}: {such}{few})", plural_more(names.len(), what))
+}
+
+fn plural_more(count: usize, what: &str) -> String {
+    if count == 1 {
+        format!("1 more {what}")
+    } else {
+        format!("{count} more {what}s")
+    }
+}
+
+const fn scope_noun(scope: Scope) -> &'static str {
+    match scope {
+        Scope::Group => "group",
+        Scope::Page | Scope::Site => "page",
+    }
+}
+
+pub(crate) fn finding_line(found: &Alike<'_>) -> String {
     format!(
-        "{} target(s), {} budget or regression failure(s), {} static error(s), {} static warning(s)",
-        report.results.len(),
-        report.failures(),
-        report.static_errors(),
-        warnings
+        "{} [{}] {}{}",
+        found.worst.target,
+        found.worst.form_factor.name(),
+        found.worst.message,
+        others(&found.others, scope_noun(found.worst.scope))
     )
 }
 
-pub(crate) fn pretty(out: &mut dyn Write, report: &Report, style: Style) -> Result<()> {
-    for result in &report.results {
-        writeln!(
-            out,
-            "{} {}",
-            style.bold(&result.target),
-            style.dim(&format!(
-                "[{}] median of {} run(s)",
-                result.form_factor.name(),
-                result.runs
-            ))
-        )?;
-        let scores: Vec<String> = CATEGORIES
-            .iter()
-            .map(|c| {
-                format!(
-                    "{} {}",
-                    metric_label(c),
-                    score_cell(result.median.scores.get(*c).copied())
-                )
-            })
-            .collect();
-        writeln!(out, "  {}", scores.join("  "))?;
-        let metrics: Vec<String> = METRICS
-            .iter()
-            .filter_map(|m| {
-                result
-                    .median
-                    .metrics
-                    .get(*m)
-                    .map(|v| format!("{} {}", metric_label(m), format_metric(m, *v)))
-            })
-            .collect();
-        writeln!(out, "  {}", metrics.join("  "))?;
-        if let Some(total) = result.median.resources.get("total") {
-            writeln!(
-                out,
-                "  {} requests, {} transferred",
-                total.count,
-                size(total.size)
-            )?;
-        }
-        for finding in report
-            .findings
-            .iter()
-            .filter(|f| f.target == result.target && f.form_factor == result.form_factor)
-        {
-            let mark = if finding.fails() {
-                style.red("✗")
-            } else {
-                style.yellow("!")
-            };
-            writeln!(out, "  {mark} {}", finding.message)?;
+pub(crate) fn static_line(found: &AlikeStatic<'_>) -> String {
+    format!("{}{}", found.first.message, others(&found.others, "page"))
+}
+
+fn result_label(result: &TargetResult) -> String {
+    let name = result
+        .name
+        .as_ref()
+        .map_or_else(String::new, |name| format!(" {name}"));
+    format!("{}{name}", result.target)
+}
+
+fn aggregate_label(level: &Aggregate) -> String {
+    format!(
+        "{} [{}], median of {} pages",
+        level.target,
+        level.form_factor.name(),
+        level.pages
+    )
+}
+
+const HEADS: [&str; 8] = ["Perf", "A11y", "BP", "SEO", "LCP", "CLS", "TBT", "Size"];
+
+fn painted(style: Style, score: Option<f64>, text: &str) -> String {
+    match score_class(score) {
+        "good" => style.green(text),
+        "average" => style.yellow(text),
+        "poor" => style.red(text),
+        _ => style.dim(text),
+    }
+}
+
+fn table_row(median: &Measurement, label: &str, widths: &[usize], style: Style) -> String {
+    let mut line = String::new();
+    for (index, (cell, width)) in cells(median).iter().zip(widths).enumerate() {
+        let padded = format!("{cell:>width$}");
+        let shown = CATEGORIES.get(index).map_or_else(
+            || padded.clone(),
+            |category| painted(style, median.scores.get(*category).copied(), &padded),
+        );
+        line.push_str(&shown);
+        line.push_str("  ");
+    }
+    line.push_str(label);
+    line
+}
+
+fn pretty_table(out: &mut dyn Write, report: &Report, style: Style) -> Result<()> {
+    if report.results.is_empty() {
+        return Ok(());
+    }
+    let shown: Vec<&TargetResult> = report.results.iter().take(TERMINAL.rows).collect();
+    let site: Vec<&Aggregate> = report.medians.iter().take(TERMINAL.rows).collect();
+    let mut widths: Vec<usize> = HEADS.iter().map(|head| head.len()).collect();
+    for median in shown
+        .iter()
+        .map(|result| &result.median)
+        .chain(site.iter().map(|level| &level.median))
+    {
+        for (width, cell) in widths.iter_mut().zip(cells(median)) {
+            *width = (*width).max(cell.len());
         }
     }
-    for diagnostic in &report.static_findings {
-        let level = match diagnostic.severity {
+    let mut head = String::new();
+    for (name, width) in HEADS.iter().zip(&widths) {
+        _ = write!(head, "{name:>width$}  ");
+    }
+    writeln!(out, "{}", style.dim(&format!("{head}Page, worst first")))?;
+    for result in &shown {
+        let label = format!(
+            "{} {}",
+            style.bold(&result_label(result)),
+            style.dim(&format!("[{}]", result.form_factor.name()))
+        );
+        writeln!(out, "{}", table_row(&result.median, &label, &widths, style))?;
+    }
+    if report.results.len() > shown.len() {
+        writeln!(
+            out,
+            "{}",
+            style.dim(&format!(
+                "and {} better results; --format json or --report-dir has all of them",
+                report.results.len() - shown.len()
+            ))
+        )?;
+    }
+    if !site.is_empty() {
+        writeln!(out)?;
+    }
+    for level in site {
+        let label = style.dim(&aggregate_label(level));
+        writeln!(out, "{}", table_row(&level.median, &label, &widths, style))?;
+    }
+    writeln!(out)?;
+    Ok(())
+}
+
+fn pretty_problems(out: &mut dyn Write, report: &Report, style: Style) -> Result<()> {
+    if report.problems.is_empty() {
+        return Ok(());
+    }
+    writeln!(
+        out,
+        "{}",
+        style.dim("Problems, with the points each one costs on the pages it affects")
+    )?;
+    let pages = report.pages();
+    for problem in report.problems.iter().take(TERMINAL.problems) {
+        writeln!(
+            out,
+            "{} {} {}",
+            style.red(&points(problem)),
+            style.bold(&problem.title),
+            style.dim(&format!("{} of {pages} pages", problem.pages.len()))
+        )?;
+        for cause in problem.causes.iter().take(TERMINAL.causes) {
+            let place = cause_place(cause);
+            writeln!(
+                out,
+                "    {} {}{}{}",
+                clipped(&cause.place.shown(), 100),
+                style.dim(&cause_reach(cause)),
+                if place.is_empty() { "" } else { " " },
+                style.cyan(&place)
+            )?;
+        }
+        let more = problem.causes.len().saturating_sub(TERMINAL.causes) + problem.more_causes;
+        if more > 0 {
+            writeln!(out, "    {}", style.dim(&format!("and {more} more")))?;
+        }
+    }
+    let more = report.problems.len().saturating_sub(TERMINAL.problems);
+    if more > 0 {
+        writeln!(
+            out,
+            "{}",
+            style.dim(&format!("and {more} smaller problems"))
+        )?;
+    }
+    writeln!(out)?;
+    Ok(())
+}
+
+fn pretty_static(out: &mut dyn Write, report: &Report, style: Style) -> Result<()> {
+    let found = alike_static(&report.static_findings);
+    for alike in found.iter().take(TERMINAL.lines) {
+        let level = match alike.first.severity {
             Severity::Error => style.red("error"),
             _ => style.yellow("warn "),
         };
         writeln!(
             out,
             "{}:{} {level} {} {}",
-            diagnostic.path,
-            diagnostic.line,
-            style.dim(&diagnostic.rule),
-            diagnostic.message
+            alike.first.path,
+            alike.first.line,
+            style.dim(&alike.first.rule),
+            static_line(alike)
         )?;
+    }
+    if found.len() > TERMINAL.lines {
+        writeln!(
+            out,
+            "{}",
+            style.dim(&format!(
+                "and {} more static findings; --format json has all of them",
+                found.len() - TERMINAL.lines
+            ))
+        )?;
+    }
+    Ok(())
+}
+
+pub(crate) fn pretty(out: &mut dyn Write, report: &Report, style: Style) -> Result<()> {
+    pretty_table(out, report, style)?;
+    pretty_problems(out, report, style)?;
+    for found in alike(&report.findings) {
+        let mark = if found.worst.fails() {
+            style.red("✗")
+        } else {
+            style.yellow("!")
+        };
+        writeln!(out, "{mark} {}", finding_line(&found))?;
+    }
+    for failure in &report.failed {
+        writeln!(
+            out,
+            "{} {} [{}] could not be audited: {}",
+            style.red("✗"),
+            failure.target,
+            failure.form_factor.name(),
+            failure.message
+        )?;
+    }
+    pretty_static(out, report, style)?;
+    for note in report.notes.iter().chain(&left_out(report)) {
+        writeln!(out, "{} {note}", style.dim("note:"))?;
     }
     let mark = if report.passed {
         style.green("✓")
@@ -149,89 +441,272 @@ pub(crate) fn json(out: &mut dyn Write, report: &Report) -> Result<()> {
 }
 
 fn escape_cell(text: &str) -> String {
-    text.replace('|', "\\|").replace('\n', " ")
+    let mut text = text.replace(['\n', '\r'], " ");
+    while text.contains("``") {
+        text = text.replace("``", "`");
+    }
+    if !text.matches('`').count().is_multiple_of(2) {
+        text = text.replace('`', "'");
+    }
+    text.split('`')
+        .enumerate()
+        .map(|(index, part)| {
+            if index.is_multiple_of(2) {
+                part.replace('\\', "\\\\")
+                    .replace('|', "\\|")
+                    .replace('<', "&lt;")
+                    .replace('[', "\\[")
+                    .replace(']', "\\]")
+                    .replace('@', "@&#8203;")
+            } else {
+                format!("`{}`", part.replace('|', "\\|"))
+            }
+        })
+        .collect()
 }
 
-pub(crate) fn markdown(report: &Report) -> String {
+fn code(text: &str) -> String {
+    format!(
+        "`{}`",
+        clipped(text, 140).replace('`', "'").replace('|', "\\|")
+    )
+}
+
+fn markdown_table(text: &mut String, report: &Report, caps: Caps) {
+    if report.results.is_empty() {
+        return;
+    }
+    _ = writeln!(
+        text,
+        "| Page | Form factor | Perf | A11y | Best practices | SEO | LCP | CLS | TBT | Transfer |"
+    );
+    _ = writeln!(text, "|---|---|---|---|---|---|---|---|---|---|");
+    for level in report.medians.iter().filter(|l| l.scope == Scope::Site) {
+        _ = writeln!(
+            text,
+            "| **{}** | {} | {} |",
+            level.target,
+            level.form_factor.name(),
+            cells(&level.median).join(" | ")
+        );
+    }
+    for result in report.results.iter().take(caps.rows) {
+        _ = writeln!(
+            text,
+            "| {} | {} | {} |",
+            escape_cell(&result_label(result)),
+            result.form_factor.name(),
+            cells(&result.median).join(" | ")
+        );
+    }
+    _ = writeln!(text);
+    let more = report.results.len().saturating_sub(caps.rows);
+    if more > 0 {
+        _ = writeln!(text, "{more} better results are in the full report.\n");
+    }
+}
+
+fn markdown_problems(text: &mut String, report: &Report, caps: Caps) {
+    if report.problems.is_empty() {
+        return;
+    }
+    _ = writeln!(text, "### Problems\n");
+    _ = writeln!(text, "| Points per page | Problem | Pages | Where |");
+    _ = writeln!(text, "|---|---|---|---|");
+    let pages = report.pages();
+    for problem in report.problems.iter().take(caps.problems) {
+        let mut places: Vec<String> = problem
+            .causes
+            .iter()
+            .take(caps.causes)
+            .map(|cause| {
+                let place = cause_place(cause);
+                let at = if place.is_empty() {
+                    place
+                } else {
+                    format!(" in {}", code(&place))
+                };
+                format!("{}{at} {}", code(&cause.place.shown()), cause_reach(cause))
+            })
+            .collect();
+        let more = problem.causes.len().saturating_sub(caps.causes) + problem.more_causes;
+        if more > 0 {
+            places.push(format!("and {more} more"));
+        }
+        let title = escape_cell(&problem.title);
+        let title = match &problem.help {
+            Some(help) if !help.contains(')') => {
+                format!(
+                    "[{}]({help})",
+                    title
+                        .replace("\\[", "")
+                        .replace("\\]", "")
+                        .replace(['[', ']'], "")
+                )
+            }
+            _ => title,
+        };
+        _ = writeln!(
+            text,
+            "| {} | {title} | {} of {pages} | {} |",
+            points(problem),
+            problem.pages.len(),
+            places.join("<br>")
+        );
+    }
+    _ = writeln!(text);
+    let more = report.problems.len().saturating_sub(caps.problems);
+    if more > 0 {
+        _ = writeln!(text, "{more} smaller problems are in the full report.\n");
+    }
+}
+
+fn changed(before: f64, now: f64) -> String {
+    format!("{} → {}", format_score(before), format_score(now))
+}
+
+fn markdown_changes(text: &mut String, report: &Report, caps: Caps) {
+    let Some(changes) = &report.changes else {
+        return;
+    };
+    _ = writeln!(text, "### Changes against the baseline\n");
+    if changes.is_empty() {
+        _ = writeln!(text, "No score and no problem changed.\n");
+        return;
+    }
+    let (better, worse): (Vec<_>, Vec<_>) = changes.scores.iter().partition(|c| c.better());
+    if !changes.scores.is_empty() {
+        _ = writeln!(
+            text,
+            "{} worse, {} better.\n",
+            plural(worse.len(), "score"),
+            plural(better.len(), "score")
+        );
+        _ = writeln!(text, "| Page | Form factor | Category | Score |");
+        _ = writeln!(text, "|---|---|---|---|");
+        let half = caps.rows.div_ceil(2);
+        for change in worse
+            .iter()
+            .take(half)
+            .chain(better.iter().rev().take(half))
+        {
+            _ = writeln!(
+                text,
+                "| {} | {} | {} | {} |",
+                escape_cell(&change.target),
+                change.form_factor.name(),
+                metric_label(&change.key),
+                changed(change.before, change.now)
+            );
+        }
+        _ = writeln!(text);
+    }
+    for problem in changes.problems.iter().take(caps.lines) {
+        let state = match (problem.before, problem.now) {
+            (0, now) => format!("**new** on {}", plural(now, "page")),
+            (before, 0) => format!("fixed on {}", plural(before, "page")),
+            (before, now) => format!("on {before} → {now} pages"),
+        };
+        _ = writeln!(text, "- {}: {state}", escape_cell(&problem.title));
+    }
+    if !changes.new_pages.is_empty() {
+        _ = writeln!(
+            text,
+            "- {} not in the baseline",
+            plural(changes.new_pages.len(), "page")
+        );
+    }
+    _ = writeln!(text);
+}
+
+fn markdown_findings(text: &mut String, report: &Report, caps: Caps) {
+    let found = alike(&report.findings);
+    if !found.is_empty() {
+        _ = writeln!(text, "### Budgets and regressions\n");
+        for alike in found.iter().take(caps.lines) {
+            let mark = if alike.worst.fails() {
+                "**fail**"
+            } else {
+                "warn"
+            };
+            _ = writeln!(
+                text,
+                "- {mark} {} [{}] {}{}",
+                code(&alike.worst.target),
+                alike.worst.form_factor.name(),
+                alike.worst.message,
+                escape_cell(&others(&alike.others, scope_noun(alike.worst.scope)))
+            );
+        }
+        _ = writeln!(text);
+    }
+    if !report.failed.is_empty() {
+        _ = writeln!(text, "### Not audited\n");
+        for failure in report.failed.iter().take(caps.lines) {
+            _ = writeln!(
+                text,
+                "- **fail** {} [{}] {}",
+                code(&failure.target),
+                failure.form_factor.name(),
+                code(&failure.message)
+            );
+        }
+        _ = writeln!(text);
+    }
+    let found = alike_static(&report.static_findings);
+    if !found.is_empty() {
+        _ = writeln!(text, "### Static audit\n");
+        _ = writeln!(text, "| Level | Rule | Location | Message |");
+        _ = writeln!(text, "|---|---|---|---|");
+        for alike in found.iter().take(caps.lines) {
+            _ = writeln!(
+                text,
+                "| {} | `{}` | {} | {} |",
+                alike.first.severity.label(),
+                alike.first.rule,
+                code(&format!("{}:{}", alike.first.path, alike.first.line)),
+                escape_cell(&static_line(alike))
+            );
+        }
+        _ = writeln!(text);
+        if found.len() > caps.lines {
+            _ = writeln!(
+                text,
+                "{} more static findings are in the full report.\n",
+                found.len() - caps.lines
+            );
+        }
+    }
+}
+
+pub(crate) fn markdown_with(report: &Report, caps: Caps) -> String {
     let mut text = String::new();
     let status = if report.passed { "passed" } else { "failed" };
     _ = writeln!(text, "## rasp audit web: {status}\n");
     _ = writeln!(text, "{}\n", summary_line(report));
-    if let (Some(lighthouse), Some(chrome)) = (&report.lighthouse, &report.chrome) {
-        _ = writeln!(
-            text,
-            "{lighthouse} on {chrome}, median of {} run(s)\n",
-            report.runs
-        );
+    if let Some(origin) = origin_line(report) {
+        _ = writeln!(text, "{origin}\n");
     }
-    if !report.results.is_empty() {
-        _ = writeln!(
-            text,
-            "| Target | Form factor | Perf | A11y | Best practices | SEO | LCP | CLS | TBT | Transfer |"
-        );
-        _ = writeln!(text, "|---|---|---|---|---|---|---|---|---|---|");
-        for result in &report.results {
-            let m = &result.median;
-            _ = writeln!(
-                text,
-                "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
-                escape_cell(&result.target),
-                result.form_factor.name(),
-                score_cell(m.scores.get("performance").copied()),
-                score_cell(m.scores.get("accessibility").copied()),
-                score_cell(m.scores.get("best-practices").copied()),
-                score_cell(m.scores.get("seo").copied()),
-                metric_cell("lcp", m.metrics.get("lcp").copied()),
-                metric_cell("cls", m.metrics.get("cls").copied()),
-                metric_cell("tbt", m.metrics.get("tbt").copied()),
-                m.resources
-                    .get("total")
-                    .map_or_else(|| "-".to_owned(), |t| size(t.size)),
-            );
+    markdown_changes(&mut text, report, caps);
+    markdown_table(&mut text, report, caps);
+    markdown_problems(&mut text, report, caps);
+    markdown_findings(&mut text, report, caps);
+    let notes = left_out(report);
+    if !report.notes.is_empty() || !notes.is_empty() {
+        _ = writeln!(text, "### Left out\n");
+        for note in report.notes.iter().chain(&notes) {
+            _ = writeln!(text, "- {}", escape_cell(note));
         }
         _ = writeln!(text);
-    }
-    if !report.findings.is_empty() {
-        _ = writeln!(text, "### Budgets and regressions\n");
-        for finding in &report.findings {
-            let mark = if finding.fails() { "**fail**" } else { "warn" };
-            _ = writeln!(
-                text,
-                "- {mark} `{}` [{}] {}",
-                escape_cell(&finding.target),
-                finding.form_factor.name(),
-                finding.message
-            );
-        }
-        _ = writeln!(text);
-    }
-    if !report.static_findings.is_empty() {
-        _ = writeln!(text, "### Static audit\n");
-        _ = writeln!(text, "| Level | Rule | Location | Message |");
-        _ = writeln!(text, "|---|---|---|---|");
-        for diagnostic in &report.static_findings {
-            _ = writeln!(
-                text,
-                "| {} | `{}` | `{}:{}` | {} |",
-                diagnostic.severity.label(),
-                diagnostic.rule,
-                diagnostic.path,
-                diagnostic.line,
-                escape_cell(&diagnostic.message)
-            );
-        }
     }
     text
 }
 
-fn html_escape(text: &str) -> String {
-    text.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
+pub(crate) fn markdown(report: &Report) -> String {
+    markdown_with(report, DOCUMENT)
 }
 
-fn score_class(score: Option<f64>) -> &'static str {
+pub(crate) fn score_class(score: Option<f64>) -> &'static str {
     match score {
         Some(s) if s >= 0.9 => "good",
         Some(s) if s >= 0.5 => "average",
@@ -240,120 +715,57 @@ fn score_class(score: Option<f64>) -> &'static str {
     }
 }
 
-pub(crate) fn html(report: &Report) -> String {
-    let mut body = String::new();
-    let status = if report.passed { "passed" } else { "failed" };
-    _ = write!(
-        body,
-        "<h1>rasp audit web <span class=\"status {status}\">{status}</span></h1><p>{}</p>",
-        html_escape(&summary_line(report))
-    );
-    if let (Some(lighthouse), Some(chrome)) = (&report.lighthouse, &report.chrome) {
-        _ = write!(
-            body,
-            "<p class=\"meta\">{} on {}, median of {} run(s)</p>",
-            html_escape(lighthouse),
-            html_escape(chrome),
-            report.runs
-        );
-    }
-    for result in &report.results {
-        _ = write!(
-            body,
-            "<section><h2>{} <small>{}</small></h2><div class=\"gauges\">",
-            html_escape(&result.target),
-            result.form_factor.name()
-        );
-        for category in CATEGORIES {
-            let score = result.median.scores.get(category).copied();
-            _ = write!(
-                body,
-                "<div class=\"gauge {}\"><b>{}</b><span>{}</span></div>",
-                score_class(score),
-                score_cell(score),
-                metric_label(category)
-            );
-        }
-        _ = write!(body, "</div><table><tr><th>Metric</th><th>Median</th></tr>");
-        for metric in METRICS {
-            if let Some(value) = result.median.metrics.get(metric) {
-                _ = write!(
-                    body,
-                    "<tr><td>{}</td><td>{}</td></tr>",
-                    metric_label(metric),
-                    format_metric(metric, *value)
-                );
-            }
-        }
-        _ = write!(
-            body,
-            "</table><table><tr><th>Resource</th><th>Requests</th><th>Transfer</th></tr>"
-        );
-        for (kind, resource) in &result.median.resources {
-            _ = write!(
-                body,
-                "<tr><td>{}</td><td>{}</td><td>{}</td></tr>",
-                html_escape(kind),
-                resource.count,
-                size(resource.size)
-            );
-        }
-        _ = write!(body, "</table><ul class=\"findings\">");
-        for finding in report
-            .findings
-            .iter()
-            .filter(|f| f.target == result.target && f.form_factor == result.form_factor)
-        {
-            let class = if finding.fails() { "fail" } else { "warn" };
-            _ = write!(
-                body,
-                "<li class=\"{class}\">{}</li>",
-                html_escape(&finding.message)
-            );
-        }
-        _ = write!(body, "</ul></section>");
-    }
-    if !report.static_findings.is_empty() {
-        _ = write!(
-            body,
-            "<section><h2>Static audit</h2><table><tr><th>Level</th><th>Rule</th><th>Location</th><th>Message</th></tr>"
-        );
-        for diagnostic in &report.static_findings {
-            _ = write!(
-                body,
-                "<tr class=\"{}\"><td>{}</td><td title=\"{}\">{}</td><td>{}:{}</td><td>{}</td></tr>",
-                diagnostic.severity.label(),
-                diagnostic.severity.label(),
-                html_escape(rule_description(&diagnostic.rule).unwrap_or_default()),
-                html_escape(&diagnostic.rule),
-                html_escape(&diagnostic.path),
-                diagnostic.line,
-                html_escape(&diagnostic.message)
-            );
-        }
-        _ = write!(body, "</table></section>");
-    }
-    format!(
-        "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>rasp audit web</title><style>{STYLE}</style></head><body><main>{body}</main></body></html>\n"
-    )
+fn command_value(text: &str) -> String {
+    text.replace('%', "%25")
+        .replace('\r', "%0D")
+        .replace('\n', "%0A")
 }
 
-const STYLE: &str = "body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}main{max-width:960px;margin:0 auto;padding:32px 20px}h1{font-size:24px}h2{font-size:18px;margin:0 0 12px}small{color:#667;font-weight:400}.meta{color:#667}section{background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:20px;margin:16px 0}.status{font-size:14px;padding:2px 10px;border-radius:99px;vertical-align:middle}.status.passed{background:#dcf5e3;color:#0b6b2c}.status.failed{background:#fde2e1;color:#a4161a}.gauges{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}.gauge{display:flex;flex-direction:column;align-items:center;min-width:110px}.gauge b{font-size:26px;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:5px solid}.gauge.good b{border-color:#0cce6b;color:#0b6b2c}.gauge.average b{border-color:#ffa400;color:#8a5a00}.gauge.poor b{border-color:#ff4e42;color:#a4161a}.gauge.none b{border-color:#ccc;color:#999}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #eef0f2}.findings li.fail,tr.error td:first-child{color:#a4161a}.findings li.warn,tr.warning td:first-child{color:#8a5a00}";
+pub(crate) fn inert(text: &str) -> String {
+    text.split_inclusive(['\n', '\r'])
+        .map(|line| {
+            let line = line.replace("##[", "# #[");
+            if line.trim_start().starts_with("::") {
+                format!("| {}", line.trim_start())
+            } else {
+                line
+            }
+        })
+        .collect()
+}
+
+fn command_property(text: &str) -> String {
+    command_value(text).replace(':', "%3A").replace(',', "%2C")
+}
 
 pub(crate) fn github(out: &mut dyn Write, report: &Report) -> Result<()> {
-    for finding in &report.findings {
-        let level = if finding.fails() { "error" } else { "warning" };
+    for found in alike(&report.findings) {
+        let level = if found.worst.fails() {
+            "error"
+        } else {
+            "warning"
+        };
         writeln!(
             out,
-            "::{level} title=rasp audit {}::{} [{}] {}",
-            finding.key,
-            finding.target,
-            finding.form_factor.name(),
-            finding.message
+            "::{level} title=rasp audit {}::{}",
+            found.worst.key,
+            command_value(&finding_line(&found))
         )?;
     }
-    for diagnostic in &report.static_findings {
-        let level = if diagnostic.severity == Severity::Error {
+    for failure in &report.failed {
+        writeln!(
+            out,
+            "::error title=rasp audit::{}",
+            command_value(&format!(
+                "{} [{}] could not be audited: {}",
+                failure.target,
+                failure.form_factor.name(),
+                failure.message
+            ))
+        )?;
+    }
+    for found in alike_static(&report.static_findings) {
+        let level = if found.first.severity == Severity::Error {
             "error"
         } else {
             "warning"
@@ -361,59 +773,131 @@ pub(crate) fn github(out: &mut dyn Write, report: &Report) -> Result<()> {
         writeln!(
             out,
             "::{level} file={},line={},title=rasp audit {}::{}",
-            diagnostic.path, diagnostic.line, diagnostic.rule, diagnostic.message
+            command_property(&found.first.path),
+            found.first.line,
+            found.first.rule,
+            command_value(&static_line(&found))
         )?;
     }
     Ok(())
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{Report, github, html, markdown};
+pub(super) mod tests {
+    use super::{COMMENT, github, html, markdown, markdown_with, pretty};
     use crate::audit::budget::{Finding, FindingKind, TargetResult};
-    use crate::audit::config::FormFactor;
+    use crate::audit::config::{FormFactor, Scope};
     use crate::audit::lighthouse::Measurement;
+    use crate::audit::pages::{LeftOut, Reason};
+    use crate::audit::problem::{Place, Source};
+    use crate::audit::summary::{Cause, Change, Changes, ProblemChange, Report, Shared};
     use crate::diagnostic::{Diagnostic, Severity};
+    use crate::style::Style;
 
-    fn sample() -> Report {
+    pub(in crate::audit) fn sample() -> Report {
         let mut median = Measurement::default();
         _ = median.scores.insert("performance".to_owned(), 0.72);
         _ = median.metrics.insert("lcp".to_owned(), 3100.0);
+        let finding = |target: &str, actual: f64| Finding {
+            kind: FindingKind::Budget,
+            scope: Scope::Page,
+            target: target.to_owned(),
+            form_factor: FormFactor::Mobile,
+            key: "performance".to_owned(),
+            actual: Some(actual),
+            limit: 0.9,
+            message: format!(
+                "performance score {:.0} is below the budget 90",
+                actual * 100.0
+            ),
+        };
+        let picture = |path: &str| Diagnostic {
+            rule: "image-alt".to_owned(),
+            severity: Severity::Error,
+            path: path.to_owned(),
+            line: 4,
+            column: 1,
+            end_line: 4,
+            end_column: 1,
+            message: "<img src=\"a.png\"> has no alt attribute".to_owned(),
+            source: None,
+            fixable: false,
+        };
         Report {
-            passed: false,
             lighthouse: Some("Lighthouse 13.9.0".to_owned()),
             chrome: Some("Chrome".to_owned()),
             runs: 3,
             results: vec![TargetResult {
                 target: "/docs/".to_owned(),
                 url: "http://127.0.0.1:1/docs/".to_owned(),
-                form_factor: FormFactor::Mobile,
                 runs: 3,
                 median,
-                warnings: Vec::new(),
+                ..TargetResult::default()
             }],
-            findings: vec![Finding {
-                kind: FindingKind::Budget,
-                target: "/docs/".to_owned(),
-                form_factor: FormFactor::Mobile,
-                key: "performance".to_owned(),
-                actual: Some(0.72),
-                limit: 0.9,
-                message: "performance score 72 is below the budget 90".to_owned(),
+            left_out: vec![LeftOut {
+                reason: Reason::Sample,
+                group: "/blog/*".to_owned(),
+                page: "/blog/x".to_owned(),
             }],
-            static_findings: vec![Diagnostic {
-                rule: "image-alt".to_owned(),
-                severity: Severity::Error,
-                path: "dist/index.html".to_owned(),
-                line: 4,
-                column: 1,
-                end_line: 4,
-                end_column: 1,
-                message: "<img src=\"a.png\"> has no alt attribute".to_owned(),
-                source: None,
-                fixable: false,
+            problems: vec![Shared {
+                audit: "image-alt".to_owned(),
+                title: "Images have no <alt>".to_owned(),
+                fix: "Describe the image.".to_owned(),
+                help: Some("https://example.test/alt".to_owned()),
+                points: [("accessibility".to_owned(), 7.25)].into(),
+                results: 1,
+                pages: vec!["/docs/".to_owned()],
+                causes: vec![Cause {
+                    place: Place {
+                        element: Some("<img src=\"a.png\">".to_owned()),
+                        ..Place::default()
+                    },
+                    pages: 1,
+                    elements: 2,
+                    examples: vec!["/docs/".to_owned()],
+                    source: Some(Source {
+                        file: "src/Logo.astro".to_owned(),
+                        line: 7,
+                    }),
+                }],
+                more_causes: 0,
             }],
-            baseline: None,
+            findings: vec![finding("/docs/a/", 0.8), finding("/docs/", 0.72)],
+            static_findings: vec![picture("dist/index.html"), picture("dist/b.html")],
+            changes: Some(Changes {
+                scores: vec![Change {
+                    target: "/docs/".to_owned(),
+                    form_factor: FormFactor::Mobile,
+                    key: "performance".to_owned(),
+                    before: 0.95,
+                    now: 0.72,
+                }],
+                problems: vec![ProblemChange {
+                    audit: "image-alt".to_owned(),
+                    title: "Images".to_owned(),
+                    before: 0,
+                    now: 1,
+                }],
+                new_pages: Vec::new(),
+            }),
+            ..Report::default()
+        }
+    }
+
+    #[test]
+    fn the_terminal_shows_pages_then_problems_then_one_line_per_finding() {
+        let mut out = Vec::new();
+        pretty(&mut out, &sample(), Style { color: false }).unwrap();
+        let text = String::from_utf8(out).unwrap();
+        for expected in [
+            "  72     -   -    -  3100 ms    -    -     -  /docs/ [mobile]",
+            "-7.2 accessibility Images have no <alt> 1 of 1 pages",
+            "<img src=\"a.png\"> 2 times on 1 page src/Logo.astro:7",
+            "✗ /docs/ [mobile] performance score 72 is below the budget 90 (and 1 more page: /docs/a/)",
+            "dist/index.html:4 error image-alt <img src=\"a.png\"> has no alt attribute (and 1 more page: dist/b.html)",
+            "1 page left out by the sample: /blog/* (1)",
+        ] {
+            assert!(text.contains(expected), "{expected}\n{text}");
         }
     }
 
@@ -421,37 +905,66 @@ mod tests {
     fn markdown_has_table_findings_and_static() {
         let text = markdown(&sample());
         assert!(text.starts_with("## rasp audit web: failed"), "{text}");
-        assert!(
-            text.contains("| /docs/ | mobile | 72 | - | - | - | 3100 ms |"),
-            "{text}"
-        );
-        assert!(
-            text.contains("**fail** `/docs/` [mobile] performance score 72"),
-            "{text}"
-        );
-        assert!(text.contains("`dist/index.html:4`"), "{text}");
+        for expected in [
+            "| /docs/ | mobile | 72 | - | - | - | 3100 ms |",
+            "**fail** `/docs/` [mobile] performance score 72",
+            "`dist/index.html:4`",
+            "| /docs/ | mobile | performance | 95 → 72 |",
+            "- Images: **new** on 1 page",
+            "[Images have no &lt;alt>](https://example.test/alt)",
+            "`<img src=\"a.png\">` in `src/Logo.astro:7` 2 times on 1 page",
+        ] {
+            assert!(text.contains(expected), "{expected}\n{text}");
+        }
+    }
+
+    #[test]
+    fn a_comment_is_capped() {
+        let mut report = sample();
+        report.results = vec![report.results[0].clone(); 500];
+        let text = markdown_with(&report, COMMENT);
+        assert!(text.contains("490 better results"), "{text}");
+        assert!(text.len() < 10_000, "{}", text.len());
     }
 
     #[test]
     fn html_escapes_and_classes() {
         let page = html(&sample());
         assert!(page.contains("&lt;img src=&quot;a.png&quot;&gt;"), "escape");
-        assert!(page.contains("gauge average"), "class");
+        assert!(page.contains("class=\"score average\""), "class");
         assert!(page.contains("status failed"), "status");
+        assert!(!page.contains("src=\"http"), "offline");
     }
 
     #[test]
     fn github_annotations() {
         let mut out = Vec::new();
-        github(&mut out, &sample()).unwrap();
+        let mut report = sample();
+        report.static_findings[0].path = "dist/a,b.html".to_owned();
+        report.findings[0].target = "/50%\n::error::x".to_owned();
+        github(&mut out, &report).unwrap();
         let text = String::from_utf8(out).unwrap();
         assert!(
             text.contains("::error title=rasp audit performance::/docs/ [mobile]"),
             "{text}"
         );
         assert!(
-            text.contains("::error file=dist/index.html,line=4,title=rasp audit image-alt::"),
+            text.contains("::error file=dist/a%2Cb.html,line=4,title=rasp audit image-alt::"),
             "{text}"
+        );
+        assert_eq!(text.lines().count(), 2, "no line comes from a page: {text}");
+    }
+
+    #[test]
+    fn text_from_a_site_cannot_leave_its_cell_or_start_a_command() {
+        assert_eq!(
+            super::escape_cell("a `b|[c]` ![t](x) @me <i>\nd"),
+            "a `b\\|[c]` !\\[t\\](x) @&#8203;me &lt;i> d"
+        );
+        assert_eq!(super::escape_cell("x``y`![a](b)```z"), "x'y'!\\[a\\](b)'z");
+        assert_eq!(
+            super::inert("ok\n  ::error::x\n##[group]y\n"),
+            "ok\n| ::error::x\n# #[group]y\n"
         );
     }
 }

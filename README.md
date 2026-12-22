@@ -14,7 +14,7 @@ rasp walks your repository in parallel and checks, formats, lints and spell chec
 - `rasp fmt` and `rasp lint` with Prettier, Biome and gofmt compatible formatting, ruff and oxlint built in, pinned official tools for shell, Docker, Java, C and more, and your own toolchain for Rust and `go vet`
 - `rasp grep`, `rasp files`, `rasp loc` and `rasp spell` with ripgrep, fd, tokei and typos behavior
 - Git hooks, monorepo workspaces and cached, parallel pipelines from one `rasp.toml`
-- Dead code, env and schema validation, translations and Lighthouse budgets
+- Dead code, env and schema validation, translations, and a Lighthouse report for every page of a site
 - Hooks and an MCP server so coding agents run rasp as they edit
 
 ## Install

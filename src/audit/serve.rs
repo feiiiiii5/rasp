@@ -1,65 +1,68 @@
+use std::io::{BufRead as _, BufReader, Read as _, Write as _};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::JoinHandle;
+use std::time::Duration;
 
-use anyhow::{Result, anyhow};
-use tiny_http::{Header, Response, Server, StatusCode};
+use anyhow::{Context as _, Result};
+
+const IDLE: Duration = Duration::from_mins(1);
+const LARGEST_HEAD: u64 = 64 * 1024;
 
 pub(crate) struct StaticServer {
-    server: Arc<Server>,
-    workers: Vec<JoinHandle<()>>,
+    address: SocketAddr,
+    stop: Arc<AtomicBool>,
+    accepting: Option<JoinHandle<()>>,
     pub(crate) base: String,
+    pub(crate) mount: String,
 }
 
-const WORKERS: usize = 8;
-
 impl StaticServer {
-    pub(crate) fn start(dir: &Path) -> Result<Self> {
-        let root = dir.canonicalize()?;
-        let server = Arc::new(
-            Server::http("127.0.0.1:0")
-                .map_err(|e| anyhow!("cannot start the static server: {e}"))?,
-        );
-        let port = server
-            .server_addr()
-            .to_ip()
-            .map(|addr| addr.port())
-            .ok_or_else(|| anyhow!("static server has no TCP address"))?;
-        let workers = (0..WORKERS)
-            .map(|_| {
-                let server = Arc::clone(&server);
-                let root = root.clone();
-                std::thread::spawn(move || {
-                    for request in server.incoming_requests() {
-                        drop(respond(&root, request));
-                    }
-                })
-            })
-            .collect();
+    pub(crate) fn start(dir: &Path, mount: &str) -> Result<Self> {
+        let root: Arc<Path> = dir.canonicalize()?.into();
+        let listener =
+            TcpListener::bind("127.0.0.1:0").context("cannot start the static server")?;
+        let address = listener.local_addr()?;
+        let stop = Arc::new(AtomicBool::new(false));
+        let stopped = Arc::clone(&stop);
+        let below: Arc<str> = mount.into();
+        let accepting = std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                if stopped.load(Ordering::Relaxed) {
+                    break;
+                }
+                let Ok(stream) = stream else {
+                    std::thread::sleep(Duration::from_millis(10));
+                    continue;
+                };
+                let (root, below) = (Arc::clone(&root), Arc::clone(&below));
+                drop(std::thread::Builder::new().spawn(move || converse(&root, &below, &stream)));
+            }
+        });
         Ok(Self {
-            server,
-            workers,
-            base: format!("http://127.0.0.1:{port}"),
+            address,
+            stop,
+            accepting: Some(accepting),
+            base: format!("http://{address}"),
+            mount: mount.to_owned(),
         })
     }
 
     pub(crate) fn url(&self, page: &str) -> String {
-        if page.starts_with('/') {
-            format!("{}{page}", self.base)
-        } else {
-            format!("{}/{page}", self.base)
-        }
+        let page = page.trim_start_matches('/');
+        format!("{}{}/{page}", self.base, self.mount)
     }
 }
 
 impl Drop for StaticServer {
     fn drop(&mut self) {
-        self.server.unblock();
-        for _ in 1..self.workers.len() {
-            self.server.unblock();
-        }
-        for worker in self.workers.drain(..) {
-            drop(worker.join());
+        self.stop.store(true, Ordering::Relaxed);
+        if TcpStream::connect(self.address).is_ok()
+            && let Some(accepting) = self.accepting.take()
+        {
+            drop(accepting.join());
         }
     }
 }
@@ -107,10 +110,12 @@ pub(crate) fn resolve(root: &Path, url_path: &str) -> Option<PathBuf> {
             other => target.push(other),
         }
     }
+    let mut with_extension = target.clone().into_os_string();
+    with_extension.push(".html");
     let candidates = [
         target.clone(),
         target.join("index.html"),
-        target.with_extension("html"),
+        PathBuf::from(with_extension),
     ];
     candidates
         .into_iter()
@@ -118,35 +123,84 @@ pub(crate) fn resolve(root: &Path, url_path: &str) -> Option<PathBuf> {
         .find(|candidate| candidate.is_file() && candidate.starts_with(root))
 }
 
-fn header(name: &str, value: &str) -> Option<Header> {
-    Header::from_bytes(name.as_bytes(), value.as_bytes()).ok()
+pub(crate) fn below<'a>(mount: &str, url_path: &'a str) -> Option<&'a str> {
+    let rest = url_path.strip_prefix(mount)?;
+    (rest.is_empty() || rest.starts_with(['/', '?', '#'])).then_some(rest)
 }
 
-fn respond(root: &Path, request: tiny_http::Request) -> Result<()> {
-    let found = resolve(root, request.url());
-    let (status, file) = match found {
-        Some(file) => (200, file),
-        None => match root.join("404.html") {
-            fallback if fallback.is_file() => (404, fallback),
-            _ => {
-                request.respond(Response::from_string("not found").with_status_code(404))?;
-                return Ok(());
-            }
-        },
+struct Request {
+    method: String,
+    path: String,
+    last: bool,
+}
+
+fn read_request(reader: &mut BufReader<&TcpStream>) -> std::io::Result<Option<Request>> {
+    let mut lines = reader.take(LARGEST_HEAD).lines();
+    let Some(first) = lines.next().transpose()? else {
+        return Ok(None);
     };
-    let body = std::fs::read(&file)?;
-    let mut response = Response::from_data(body).with_status_code(StatusCode(status));
-    for value in [
-        header("Content-Type", content_type(&file)),
-        header("Cache-Control", "no-cache"),
-    ]
-    .into_iter()
-    .flatten()
-    {
-        response.add_header(value);
+    let mut parts = first.split_whitespace();
+    let (Some(method), Some(path)) = (parts.next(), parts.next()) else {
+        return Ok(None);
+    };
+    let mut last = parts.next() != Some("HTTP/1.1") || !matches!(method, "GET" | "HEAD");
+    for line in lines {
+        let line = line?;
+        if line.is_empty() {
+            return Ok(Some(Request {
+                method: method.to_owned(),
+                path: path.to_owned(),
+                last,
+            }));
+        }
+        last |= line.eq_ignore_ascii_case("connection: close");
     }
-    request.respond(response)?;
-    Ok(())
+    Ok(None)
+}
+
+fn converse(root: &Path, mount: &str, stream: &TcpStream) {
+    let ready = stream
+        .set_nodelay(true)
+        .and_then(|()| stream.set_read_timeout(Some(IDLE)));
+    let mut reader = BufReader::new(stream);
+    while ready.is_ok()
+        && let Ok(Some(request)) = read_request(&mut reader)
+    {
+        let mut writer = stream;
+        if writer.write_all(&answer(root, mount, &request)).is_err() || request.last {
+            break;
+        }
+    }
+}
+
+fn answer(root: &Path, mount: &str, request: &Request) -> Vec<u8> {
+    let read = |file: PathBuf| {
+        std::fs::read(&file)
+            .ok()
+            .map(|body| (content_type(&file), body))
+    };
+    let found = below(mount, &request.path)
+        .and_then(|path| resolve(root, path))
+        .and_then(read);
+    let (status, (kind, body)) = if !matches!(request.method.as_str(), "GET" | "HEAD") {
+        ("405 Method Not Allowed", ("text/plain", Vec::new()))
+    } else if let Some(found) = found {
+        ("200 OK", found)
+    } else {
+        let page = read(root.join("404.html"));
+        let missing = page.unwrap_or_else(|| ("text/plain", b"not found".to_vec()));
+        ("404 Not Found", missing)
+    };
+    let mut reply = format!(
+        "HTTP/1.1 {status}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nCache-Control: no-cache\r\nConnection: {}\r\n\r\n",
+        body.len(),
+        if request.last { "close" } else { "keep-alive" }
+    )
+    .into_bytes();
+    if request.method != "HEAD" {
+        reply.extend(body);
+    }
+    reply
 }
 
 #[cfg(test)]
@@ -176,9 +230,10 @@ mod tests {
         std::fs::write(dir.path().join("site/index.html"), "<h1>home</h1>").unwrap();
         std::fs::write(dir.path().join("site/docs/index.html"), "<h1>docs</h1>").unwrap();
         std::fs::write(dir.path().join("site/about.html"), "<h1>about</h1>").unwrap();
+        std::fs::write(dir.path().join("site/v1.html"), "<h1>one</h1>").unwrap();
         std::fs::write(dir.path().join("site/404.html"), "<h1>missing</h1>").unwrap();
         std::fs::write(dir.path().join("site/app.js"), "1").unwrap();
-        let server = StaticServer::start(&dir.path().join("site")).unwrap();
+        let server = StaticServer::start(&dir.path().join("site"), "").unwrap();
         let home = get(&server.base, "/");
         assert!(home.starts_with("HTTP/1.1 200"), "{home}");
         assert!(
@@ -191,9 +246,59 @@ mod tests {
             get(&server.base, "/app.js?v=1").contains("text/javascript"),
             "js"
         );
+        assert!(
+            get(&server.base, "/v1.2").starts_with("HTTP/1.1 404"),
+            "a dot in a page name is not an extension to replace"
+        );
         let missing = get(&server.base, "/../secret.txt");
         assert!(missing.starts_with("HTTP/1.1 404"), "{missing}");
         assert!(!missing.contains("secret"), "escape");
+        let mut stream =
+            std::net::TcpStream::connect(server.base.trim_start_matches("http://")).unwrap();
+        stream
+            .write_all(b"HEAD /about HTTP/1.1\r\nHost: x\r\n\r\nPOST / HTTP/1.1\r\nConnection: Close\r\n\r\n")
+            .unwrap();
+        let mut both = String::new();
+        _ = stream.read_to_string(&mut both).unwrap();
+        assert!(both.contains("Content-Length: 14\r\n"), "{both}");
+        assert!(!both.contains("about"), "HEAD has no body: {both}");
+        assert!(both.contains("HTTP/1.1 405"), "one connection: {both}");
         drop(server);
+        let mounted = StaticServer::start(&dir.path().join("site"), "/project").unwrap();
+        assert_eq!(
+            mounted.url("/docs/"),
+            format!("{}/project/docs/", mounted.base)
+        );
+        assert!(get(&mounted.base, "/project/docs/").contains("docs"));
+        assert!(get(&mounted.base, "/docs/").starts_with("HTTP/1.1 404"));
+        assert!(get(&mounted.base, "/projects/docs/").starts_with("HTTP/1.1 404"));
+    }
+
+    #[test]
+    fn connections_that_arrive_together_and_stay_open_are_all_answered() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("index.html"), "<h1>home</h1>").unwrap();
+        for round in 0..40 {
+            let server = StaticServer::start(dir.path(), "").unwrap();
+            let address = server.base.trim_start_matches("http://");
+            let mut open: Vec<_> = (0..12)
+                .map(|_| std::net::TcpStream::connect(address).unwrap())
+                .collect();
+            for stream in &mut open {
+                stream
+                    .set_read_timeout(Some(std::time::Duration::from_secs(5)))
+                    .unwrap();
+                write!(stream, "GET / HTTP/1.1\r\nHost: x\r\n\r\n").unwrap();
+            }
+            for (index, stream) in open.iter_mut().enumerate() {
+                let mut start = [0_u8; 12];
+                let read = stream.read_exact(&mut start);
+                assert!(
+                    read.is_ok(),
+                    "round {round}: connection {index} got no answer: {read:?}"
+                );
+                assert_eq!(&start, b"HTTP/1.1 200");
+            }
+        }
     }
 }

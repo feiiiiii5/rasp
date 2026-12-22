@@ -78,6 +78,10 @@ pub(crate) enum SchemaCommand {
         about = "Validate JSON, YAML and TOML files against JSON Schema from $schema, [schema] mappings, rules or the SchemaStore catalog"
     )]
     Validate(ValidateArgs),
+    #[command(
+        about = "Print the JSON Schema for the page lists that urls-from under [audit.web] reads"
+    )]
+    AuditUrls,
 }
 
 #[derive(Debug, Args)]
@@ -129,6 +133,12 @@ pub(crate) struct ValidateArgs {
 pub(crate) fn command(command: SchemaCommand) -> Result<ExitCode> {
     match command {
         SchemaCommand::Validate(args) => validate(&args),
+        SchemaCommand::AuditUrls => {
+            let text = crate::audit::pages::listed_schema_text();
+            std::io::Write::write_all(&mut std::io::stdout().lock(), text.as_bytes())?;
+            crate::footer::say_beside_data("Printed the schema for urls-from");
+            Ok(ExitCode::SUCCESS)
+        }
     }
 }
 

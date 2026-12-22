@@ -379,8 +379,8 @@ const annotations = `::group::check failed
 
   <h2 id="the-rasp-action">The rasp action</h2>
   <p>
-    <code>pulkitxm/rasp</code> is a composite action with three steps, and a
-    fourth with <code>doctor: true</code>:
+    <code>pulkitxm/rasp</code> is a composite action with three steps, and one
+    more each with <code>doctor: true</code> and <code>audit: true</code>:
   </p>
   <ol>
     <li>
@@ -408,6 +408,12 @@ const annotations = `::group::check failed
       on a pull request compares with the base and posts a check run and one
       comment it edits on every push. See{" "}
       <a href="#doctor">Doctor on pull requests</a>.
+    </li>
+    <li>
+      Audit: <code>rasp audit web --post github &lt;audit-args&gt;</code>, which
+      runs Lighthouse on every page of a site and posts a check run and one
+      comment. It keeps Lighthouse, Chrome and the results of unchanged pages in
+      its own cache. See <a href="/docs/audit/#ci">Web audits</a>.
     </li>
   </ol>
   <table>
@@ -532,14 +538,37 @@ const annotations = `::group::check failed
       </tr>
       <tr>
         <td>
+          <code>audit</code>
+        </td>
+        <td>
+          <code>false</code>
+        </td>
+        <td>
+          Run <code>rasp audit web --post github</code> after the pipeline. It
+          needs Node.js 22.19 or newer.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>audit-args</code>
+        </td>
+        <td>empty</td>
+        <td>
+          Extra <code>rasp audit web</code> arguments, split on spaces, such as{" "}
+          <code>--sample 2</code> or a preview URL. With <code>--shard</code>{" "}
+          nothing is posted, because one shard is not the whole report.
+        </td>
+      </tr>
+      <tr>
+        <td>
           <code>github-token</code>
         </td>
         <td>
           <code>github.token</code>
         </td>
         <td>
-          Token doctor posts with. It needs <code>pull-requests: write</code>{" "}
-          and <code>checks: write</code>.
+          Token doctor and audit post with. It needs{" "}
+          <code>pull-requests: write</code> and <code>checks: write</code>.
         </td>
       </tr>
       <tr>
@@ -549,7 +578,7 @@ const annotations = `::group::check failed
         <td>empty</td>
         <td>
           Post as this GitHub App instead. When its token cannot be created,
-          doctor uses <code>github-token</code>.
+          rasp uses <code>github-token</code>.
         </td>
       </tr>
     </tbody>

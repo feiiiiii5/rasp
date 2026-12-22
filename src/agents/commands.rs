@@ -296,6 +296,6 @@ fn unused_entry(path: Option<&Value>, kind: Option<&Value>, entry: &Value) -> Va
         .into()
 }
 
-fn items(value: Option<&Value>) -> Vec<Value> {
+pub(super) fn items(value: Option<&Value>) -> Vec<Value> {
     value.and_then(Value::as_array).cloned().unwrap_or_default()
 }

@@ -1100,6 +1100,18 @@ pub(crate) fn detect(root: &Path) -> Vec<&'static str> {
     found
 }
 
+fn suggest_audit(root: &Path, out: &mut impl std::io::Write) -> Result<()> {
+    if let Ok(web) = crate::config::load(root, None).map(|loaded| loaded.config.audit.web)
+        && web.dir.is_none()
+        && web.urls.is_empty()
+        && web.urls_from.is_empty()
+        && let Some(text) = crate::audit::suggest::suggestion(root)
+    {
+        write!(out, "{text}")?;
+    }
+    Ok(())
+}
+
 pub(crate) fn init(root: &Path) -> Result<ExitCode> {
     let found = detect(root);
     let mut out = std::io::stdout().lock();
@@ -1108,6 +1120,7 @@ pub(crate) fn init(root: &Path) -> Result<ExitCode> {
             out,
             "no ecosystem here needs an external tool; run `rasp init --agents` to wire coding agents or `rasp init --ci github` to add a CI workflow"
         )?;
+        suggest_audit(root, &mut out)?;
         crate::footer::say("Looked for ecosystems");
         return Ok(ExitCode::SUCCESS);
     }
@@ -1131,6 +1144,7 @@ pub(crate) fn init(root: &Path) -> Result<ExitCode> {
             )?;
         }
     }
+    suggest_audit(root, &mut out)?;
     Ok(ExitCode::SUCCESS)
 }
 

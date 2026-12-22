@@ -254,6 +254,7 @@ fn mcp_server_speaks_json_rpc_over_stdio() {
             "format",
             "spell",
             "deadcode",
+            "audit",
             "fix",
             "explain",
             "rules",
@@ -1626,4 +1627,55 @@ fn mcp_never_touches_files_outside_the_project() {
         );
     }
     assert_eq!(std::fs::read_to_string(&file).unwrap(), "x  =  1  \n");
+}
+
+#[test]
+fn mcp_audit_reports_the_static_findings_of_a_built_site() {
+    let dir = git_repo();
+    std::fs::create_dir_all(dir.path().join("dist/docs")).unwrap();
+    for page in ["dist/index.html", "dist/docs/index.html"] {
+        std::fs::write(
+            dir.path().join(page),
+            "<!doctype html>\n<html lang=\"en\"><head><title>x</title></head></html>\n",
+        )
+        .unwrap();
+    }
+    let reply = call_tool(
+        dir.path(),
+        "audit",
+        &json!({ "target": "dist", "static_only": true }),
+    );
+    let report = &reply["structuredContent"];
+    assert_eq!(reply["isError"], false, "{reply}");
+    assert_eq!(report["passed"], false, "{report}");
+    assert_eq!(report["static"].as_array().unwrap().len(), 2, "{report}");
+    assert_eq!(report["static"][0]["rule"], "meta-viewport", "{report}");
+    let outside = call_tool(dir.path(), "audit", &json!({ "target": ".." }));
+    assert_eq!(outside["isError"], true, "{outside}");
+    let nothing = call_tool(dir.path(), "audit", &json!({ "static_only": true }));
+    assert!(
+        nothing.to_string().contains("nothing to audit"),
+        "{nothing}"
+    );
+}
+
+#[test]
+fn init_suggests_how_to_audit_a_site_until_it_is_configured() {
+    let dir = git_repo();
+    std::fs::create_dir_all(dir.path().join("site")).unwrap();
+    std::fs::write(dir.path().join("site/hugo.toml"), "").unwrap();
+    let output = rasp(dir.path(), &["init"], "");
+    let shown = String::from_utf8_lossy(&output.stdout).into_owned();
+    assert!(
+        shown.contains("\n[audit.web]\ndir = \"site/public\"\n"),
+        "{shown}"
+    );
+    assert!(!dir.path().join("rasp.toml").exists());
+    std::fs::write(
+        dir.path().join("rasp.toml"),
+        "[audit.web]\ndir = \"site/public\"\n",
+    )
+    .unwrap();
+    let output = rasp(dir.path(), &["init"], "");
+    assert!(!String::from_utf8_lossy(&output.stdout).contains("[audit.web]"));
 }

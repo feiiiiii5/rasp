@@ -2,12 +2,15 @@ use std::path::{Path, PathBuf};
 
 use anyhow::Result;
 use globset::{Glob, GlobSet, GlobSetBuilder};
+use rayon::prelude::*;
 use scraper::{ElementRef, Html};
 
 use super::config::{Bytes, StaticConfig};
+use super::markup;
+use super::serve::below;
 use crate::diagnostic::{Diagnostic, Severity};
 
-pub(crate) const RULES: [(&str, Severity, &str); 9] = [
+pub(crate) const RULES: [(&str, Severity, &str); 11] = [
     (
         "image-alt",
         Severity::Error,
@@ -52,6 +55,16 @@ pub(crate) const RULES: [(&str, Severity, &str); 9] = [
         "large-asset",
         Severity::Warn,
         "Assets above the per-type size limit slow every visit",
+    ),
+    (
+        super::discover::MISSING,
+        Severity::Error,
+        "Every page the sitemap lists must exist in the built folder",
+    ),
+    (
+        super::discover::UNLISTED,
+        Severity::Warn,
+        "Pages the sitemap leaves out are found later or never by search engines",
     ),
 ];
 
@@ -120,6 +133,41 @@ pub(crate) fn human_bytes(bytes: u64) -> String {
     }
 }
 
+pub(crate) fn printable(text: String) -> String {
+    let hidden = |c: char| c.is_control() && c != '\n' && c != '\t';
+    if text.contains(hidden) {
+        text.replace(hidden, "\u{fffd}")
+    } else {
+        text
+    }
+}
+
+pub(crate) fn finding(
+    config: &StaticConfig,
+    path: &str,
+    rule: &str,
+    line: usize,
+    message: String,
+) -> Option<Diagnostic> {
+    let default = RULES
+        .iter()
+        .find(|(id, _, _)| *id == rule)
+        .map_or(Severity::Warn, |(_, severity, _)| *severity);
+    let severity = config.rules.get(rule).copied().unwrap_or(default);
+    (severity != Severity::Off).then(|| Diagnostic {
+        rule: rule.to_owned(),
+        severity,
+        path: printable(path.to_owned()),
+        line,
+        column: 1,
+        end_line: line,
+        end_column: 1,
+        message: printable(message),
+        source: None,
+        fixable: false,
+    })
+}
+
 struct Emitter<'a> {
     config: &'a StaticConfig,
     path: &'a str,
@@ -128,26 +176,8 @@ struct Emitter<'a> {
 
 impl Emitter<'_> {
     fn emit(&mut self, rule: &str, line: usize, message: String) {
-        let default = RULES
-            .iter()
-            .find(|(id, _, _)| *id == rule)
-            .map_or(Severity::Warn, |(_, severity, _)| *severity);
-        let severity = self.config.rules.get(rule).copied().unwrap_or(default);
-        if severity == Severity::Off {
-            return;
-        }
-        self.out.push(Diagnostic {
-            rule: rule.to_owned(),
-            severity,
-            path: self.path.to_owned(),
-            line,
-            column: 1,
-            end_line: line,
-            end_column: 1,
-            message,
-            source: None,
-            fixable: false,
-        });
+        self.out
+            .extend(finding(self.config, self.path, rule, line, message));
     }
 }
 
@@ -228,7 +258,7 @@ pub(crate) fn audit_html(
     let lower = source.to_ascii_lowercase();
     let is_document =
         lower.contains("<html") || lower.contains("<head") || lower.contains("<!doctype");
-    if is_document {
+    if is_document && markup::kind(source, path) != markup::Kind::Redirect {
         document_rules(&mut emitter, &document, source);
     }
     image_rules(&mut emitter, &document, source);
@@ -399,7 +429,7 @@ fn blocking_rules(
     }
 }
 
-fn local_target(site: &Path, page: &Path, reference: &str) -> Option<PathBuf> {
+fn local_target(site: &Path, mount: &str, page: &Path, reference: &str) -> Option<PathBuf> {
     let lower = reference.to_ascii_lowercase();
     if lower.starts_with("http:")
         || lower.starts_with("https:")
@@ -410,10 +440,11 @@ fn local_target(site: &Path, page: &Path, reference: &str) -> Option<PathBuf> {
     }
     let clean = reference.split(['?', '#']).next().unwrap_or_default();
     let decoded = percent_decode(clean);
-    let target = decoded.strip_prefix('/').map_or_else(
-        || page.parent().unwrap_or(site).join(&decoded),
-        |absolute| site.join(absolute),
-    );
+    let target = if decoded.starts_with('/') {
+        site.join(below(mount, &decoded)?.trim_start_matches('/'))
+    } else {
+        page.parent().unwrap_or(site).join(&decoded)
+    };
     target.is_file().then_some(target)
 }
 
@@ -423,7 +454,7 @@ fn percent_decode(text: &str) -> String {
         .into_owned()
 }
 
-fn excludes(config: &StaticConfig) -> Result<GlobSet> {
+pub(crate) fn excludes(config: &StaticConfig) -> Result<GlobSet> {
     let mut builder = GlobSetBuilder::new();
     for pattern in &config.exclude {
         _ = builder.add(Glob::new(pattern)?);
@@ -433,6 +464,7 @@ fn excludes(config: &StaticConfig) -> Result<GlobSet> {
 
 pub(crate) fn audit_dir(
     site: &Path,
+    mount: &str,
     display_root: &Path,
     config: &StaticConfig,
 ) -> Result<Vec<Diagnostic>> {
@@ -448,54 +480,57 @@ pub(crate) fn audit_dir(
             path.strip_prefix(site)
                 .is_ok_and(|relative| !skip.is_match(relative))
         })
+        .filter(|path| path.is_file())
         .collect();
     files.sort();
-    let mut out = Vec::new();
-    for page in files {
-        let display = page
-            .strip_prefix(display_root)
-            .unwrap_or(&page)
-            .to_string_lossy()
-            .replace('\\', "/");
-        let bytes = std::fs::metadata(&page)?.len();
-        let is_html = page
-            .extension()
-            .is_some_and(|e| e.eq_ignore_ascii_case("html") || e.eq_ignore_ascii_case("htm"));
-        if is_html {
-            let source = String::from_utf8_lossy(&std::fs::read(&page)?).into_owned();
-            let resolve = |reference: &str| {
-                local_target(site, &page, reference)
-                    .and_then(|target| std::fs::metadata(target).ok())
-                    .map(|meta| meta.len())
-            };
-            out.extend(audit_html(&display, &source, config, &resolve));
-            continue;
-        }
-        let Some(kind) = AssetKind::of(&page) else {
-            continue;
+    let found: Vec<Vec<Diagnostic>> = files
+        .par_iter()
+        .map(|page| audit_file(site, mount, page, display_root, config))
+        .collect::<Result<_>>()?;
+    Ok(found.concat())
+}
+
+fn audit_file(
+    site: &Path,
+    mount: &str,
+    page: &Path,
+    display_root: &Path,
+    config: &StaticConfig,
+) -> Result<Vec<Diagnostic>> {
+    let display = page
+        .strip_prefix(display_root)
+        .unwrap_or(page)
+        .to_string_lossy()
+        .replace('\\', "/");
+    let bytes = std::fs::metadata(page)?.len();
+    let is_html = page
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("html") || e.eq_ignore_ascii_case("htm"));
+    if is_html {
+        let source = String::from_utf8_lossy(&std::fs::read(page)?).into_owned();
+        let resolve = |reference: &str| {
+            local_target(site, mount, page, reference)
+                .and_then(|target| std::fs::metadata(target).ok())
+                .map(|meta| meta.len())
         };
-        let limit = kind.limit(config);
-        if bytes > limit.0 {
-            let mut emitter = Emitter {
-                config,
-                path: &display,
-                out: Vec::new(),
-            };
-            emitter.emit(
-                "large-asset",
-                1,
-                format!(
-                    "{} {} is {}, over the {} limit",
-                    kind.name(),
-                    display,
-                    human_bytes(bytes),
-                    human_bytes(limit.0)
-                ),
-            );
-            out.extend(emitter.out);
-        }
+        return Ok(audit_html(&display, &source, config, &resolve));
     }
-    Ok(out)
+    let Some(kind) = AssetKind::of(page) else {
+        return Ok(Vec::new());
+    };
+    let limit = kind.limit(config);
+    if bytes <= limit.0 {
+        return Ok(Vec::new());
+    }
+    let message = format!(
+        "{} {display} is {}, over the {} limit",
+        kind.name(),
+        human_bytes(bytes),
+        human_bytes(limit.0)
+    );
+    Ok(finding(config, &display, "large-asset", 1, message)
+        .into_iter()
+        .collect())
 }
 
 #[cfg(test)]
@@ -511,6 +546,24 @@ mod tests {
         .into_iter()
         .map(|d| (d.rule, d.line))
         .collect()
+    }
+
+    #[test]
+    fn a_page_that_only_redirects_needs_no_language_or_viewport() {
+        let audit = |head: &str| {
+            audit_html(
+                "old/index.html",
+                &format!("<!doctype html><html><head><title>Moved</title>{head}</head></html>"),
+                &StaticConfig::default(),
+                &|_| None,
+            )
+            .len()
+        };
+        assert_eq!(audit(""), 2);
+        assert_eq!(
+            audit("<meta http-equiv=\"refresh\" content=\"0;url=/new/\">"),
+            0
+        );
     }
 
     #[test]

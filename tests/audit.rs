@@ -99,6 +99,16 @@ fn static_only_reports_broken_pages_with_lines() {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn a_link_to_nowhere_in_the_folder_is_skipped() {
+    let dir = project();
+    site(dir.path());
+    std::os::unix::fs::symlink("/no/such/file.js", dir.path().join("dist/app.js")).unwrap();
+    let output = rasp(dir.path(), &["audit", "web", "dist", "--static-only"], &[]);
+    assert_eq!(output.status.code(), Some(0), "{}", text(&output.stderr));
+}
+
 #[test]
 fn static_rules_follow_config() {
     let dir = project();
@@ -294,13 +304,28 @@ JSON
         let report: Value = serde_json::from_slice(&output.stdout).unwrap();
         let results = report["results"].as_array().unwrap();
         assert_eq!(results.len(), 4, "{report}");
-        assert_eq!(results[0]["target"], "/", "page");
-        assert_eq!(results[0]["form_factor"], "mobile", "ff");
-        assert_eq!(results[1]["form_factor"], "desktop", "ff");
-        assert_eq!(results[2]["target"], "/docs/", "page");
+        let order: Vec<(&str, &str)> = results
+            .iter()
+            .map(|result| {
+                (
+                    result["target"].as_str().unwrap(),
+                    result["form_factor"].as_str().unwrap(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            order,
+            [
+                ("/", "mobile"),
+                ("/docs/", "mobile"),
+                ("/", "desktop"),
+                ("/docs/", "desktop")
+            ],
+            "worst first"
+        );
         assert_eq!(results[0]["median"]["scores"]["performance"], 0.95, "score");
         assert_eq!(
-            results[1]["median"]["scores"]["performance"], 0.99,
+            results[2]["median"]["scores"]["performance"], 0.99,
             "desktop"
         );
         assert_eq!(
@@ -350,7 +375,9 @@ JSON
 
     #[test]
     fn baseline_then_regression() {
-        let setup = setup("[audit.web]\ndir = \"dist\"\nruns = 1\nform-factors = [\"mobile\"]\n");
+        let setup = setup(
+            "[audit.web]\ndir = \"dist\"\npages = [\"/\"]\nruns = 1\nform-factors = [\"mobile\"]\n",
+        );
         let output = audit(&setup, &["--update-baseline"], &[]);
         assert_eq!(output.status.code(), Some(0), "{}", text(&output.stderr));
         let baseline = setup.dir.path().join(".rasp/audit/baseline.json");
@@ -362,7 +389,7 @@ JSON
         );
         let output = audit(
             &setup,
-            &["--format", "json"],
+            &["--format", "json", "--no-cache"],
             &[
                 ("FAKE_SCORE", Path::new("0.80")),
                 ("FAKE_LCP", Path::new("1800")),
@@ -396,14 +423,18 @@ JSON
         assert!(setup.dir.path().join("gate/base.json").is_file());
         assert!(!setup.dir.path().join(".rasp/audit/baseline.json").exists());
         let slower = [("FAKE_SCORE", Path::new("0.80"))];
-        let gated = audit(&setup, &["--baseline", "gate/base.json"], &slower);
+        let gated = audit(
+            &setup,
+            &["--baseline", "gate/base.json", "--no-cache"],
+            &slower,
+        );
         assert_eq!(gated.status.code(), Some(1), "{}", text(&gated.stderr));
         assert!(
             text(&gated.stdout).contains("performance score dropped from 95 to 80"),
             "{}",
             text(&gated.stdout)
         );
-        let ungated = audit(&setup, &[], &slower);
+        let ungated = audit(&setup, &["--no-cache"], &slower);
         assert_eq!(ungated.status.code(), Some(0), "{}", text(&ungated.stdout));
         let created = audit(
             &setup,

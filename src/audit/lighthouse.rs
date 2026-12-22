@@ -1,12 +1,18 @@
-use std::collections::BTreeMap;
-use std::process::{Command, Stdio};
+use std::collections::{BTreeMap, BTreeSet};
+use std::io::Write as _;
+use std::process::Command;
+use std::time::Duration;
 
 use anyhow::{Context as _, Result, anyhow, bail};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::config::{CATEGORIES, FormFactor};
+use super::live::{Headers, same_site};
+use super::problem::{Audits, Problem, problems};
 use super::runtime::Runtime;
+use super::static_audit::printable;
+use crate::child::{Limits, PidFolder};
 
 pub(crate) const METRIC_AUDITS: [(&str, &str); 6] = [
     ("lcp", "largest-contentful-paint"),
@@ -34,8 +40,23 @@ pub(crate) struct Measurement {
 pub(crate) struct Run {
     pub(crate) measurement: Measurement,
     pub(crate) lighthouse_version: Option<String>,
+    pub(crate) moved: Option<String>,
     pub(crate) warnings: Vec<String>,
+    pub(crate) problems: Vec<Problem>,
+    pub(crate) audits: Audits,
+    pub(crate) requested: BTreeSet<String>,
 }
+
+#[derive(Debug)]
+pub(crate) struct Refused(String);
+
+impl std::fmt::Display for Refused {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Refused {}
 
 fn number(value: &Value) -> Option<f64> {
     value.as_f64()
@@ -96,12 +117,49 @@ fn resources_from_network(report: &Value) -> BTreeMap<String, Resource> {
     resources
 }
 
+fn requested(report: &Value, origin: &str) -> BTreeSet<String> {
+    report
+        .pointer("/audits/network-requests/details/items")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|item| item.get("url")?.as_str()?.strip_prefix(origin))
+        .filter_map(|path| path.split(['?', '#']).next())
+        .filter(|path| path.starts_with('/'))
+        .map(str::to_owned)
+        .collect()
+}
+
+fn moved(report: &Value) -> Option<String> {
+    let address = |name: &str| url::Url::parse(report.get(name)?.as_str()?).ok();
+    let asked = address("requestedUrl")?;
+    let shown = address("finalDisplayedUrl")?;
+    let page = |url: &url::Url| url.path().trim_end_matches('/').to_owned();
+    (!same_site(&asked, &shown) || page(&asked) != page(&shown)).then(|| shown.to_string())
+}
+
+fn clean(value: &mut Value) {
+    match value {
+        Value::String(text) if text.contains(char::is_control) => {
+            *text = printable(std::mem::take(text));
+        }
+        Value::Array(items) => items.iter_mut().for_each(clean),
+        Value::Object(entries) => entries.values_mut().for_each(clean),
+        _ => {}
+    }
+}
+
 pub(crate) fn parse_report(report: &Value) -> Result<Run> {
     if let Some(error) = report
         .pointer("/runtimeError/message")
         .and_then(Value::as_str)
     {
-        bail!("Lighthouse could not load the page: {error}");
+        let error = format!("Lighthouse could not load the page: {error}");
+        let code = report.pointer("/runtimeError/code").and_then(Value::as_str);
+        if code == Some("ERRORED_DOCUMENT_REQUEST") {
+            return Err(Refused(error).into());
+        }
+        bail!(error);
     }
     let mut measurement = Measurement::default();
     for category in CATEGORIES {
@@ -143,7 +201,20 @@ pub(crate) fn parse_report(report: &Value) -> Result<Run> {
         }
         _ => measurement.resources = resources_from_network(report),
     }
+    let origin = |names: [&str; 2]| {
+        names
+            .iter()
+            .find_map(|name| url::Url::parse(report.get(name)?.as_str()?).ok())
+            .map_or_else(String::new, |url| url.origin().ascii_serialization())
+    };
+    let asked = origin(["requestedUrl", "finalDisplayedUrl"]);
+    let origin = origin(["finalDisplayedUrl", "finalUrl"]);
+    let (problems, audits) = problems(report, &origin);
     Ok(Run {
+        problems,
+        audits,
+        requested: requested(report, &asked),
+        moved: moved(report),
         measurement,
         lighthouse_version: report
             .get("lighthouseVersion")
@@ -162,11 +233,58 @@ pub(crate) fn parse_report(report: &Value) -> Result<Run> {
     })
 }
 
-pub(crate) fn run_once(runtime: &Runtime, url: &str, form_factor: FormFactor) -> Result<Run> {
+fn scratch_dir() -> Result<tempfile::TempDir> {
+    tempfile::Builder::new()
+        .prefix("rasp-audit-")
+        .tempdir()
+        .context("cannot create a temporary folder for Chrome")
+}
+
+fn header_file(
+    scratch: &tempfile::TempDir,
+    headers: &Headers,
+) -> Result<Option<std::path::PathBuf>> {
+    if headers.is_empty() {
+        return Ok(None);
+    }
+    let path = scratch.path().join("headers.json");
+    let mut options = std::fs::OpenOptions::new();
+    _ = options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt as _;
+        _ = options.mode(0o600);
+    }
+    options
+        .open(&path)
+        .and_then(|mut file| file.write_all(headers.json().as_bytes()))
+        .context("cannot hand the headers to Lighthouse")?;
+    Ok(Some(path))
+}
+
+fn last_lines(text: &str) -> String {
+    let lines: Vec<&str> = text.trim().lines().collect();
+    lines
+        .get(lines.len().saturating_sub(15)..)
+        .unwrap_or_default()
+        .join("\n")
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Options<'a> {
+    pub(crate) runtime: &'a Runtime,
+    pub(crate) headers: &'a Headers,
+    pub(crate) timeout: Duration,
+}
+
+pub(crate) fn run_once(options: &Options<'_>, url: &str, form_factor: FormFactor) -> Result<Run> {
+    let runtime = options.runtime;
     let (program, prefix) = runtime
         .lighthouse
         .split_first()
         .ok_or_else(|| anyhow!("no Lighthouse command"))?;
+    let scratch = scratch_dir()?;
+    let chrome = PidFolder::watch(scratch.path());
     let mut command = Command::new(program);
     _ = command
         .args(prefix)
@@ -178,29 +296,47 @@ pub(crate) fn run_once(runtime: &Runtime, url: &str, form_factor: FormFactor) ->
             "--only-categories=performance,accessibility,best-practices,seo",
             "--chrome-flags=--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu",
         ])
-        .env("CHROME_PATH", &runtime.chrome)
-        .stdin(Stdio::null());
+        .env("CHROME_PATH", &runtime.chrome);
+    for variable in ["TMPDIR", "TEMP", "TMP"] {
+        _ = command.env(variable, scratch.path());
+    }
+    if let Some(path) = header_file(&scratch, options.headers)? {
+        _ = command.arg(format!("--extra-headers={}", path.display()));
+    }
     match form_factor {
         FormFactor::Desktop => _ = command.arg("--preset=desktop"),
         FormFactor::Mobile => _ = command.arg("--form-factor=mobile"),
     }
-    let output = command
-        .output()
-        .with_context(|| format!("cannot start Lighthouse ({})", runtime.lighthouse_label))?;
-    if !output.status.success() {
-        bail!(
-            "Lighthouse failed on {url} ({}):\n{}",
-            form_factor.name(),
-            String::from_utf8_lossy(&output.stderr).trim()
-        );
-    }
-    let report: Value = serde_json::from_slice(&output.stdout).with_context(|| {
-        format!(
-            "Lighthouse printed no JSON report for {url}:\n{}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        )
+    let output = crate::child::output(&mut command, None, Limits::time(options.timeout));
+    drop(chrome);
+    let output = output.map_err(|error| {
+        if error.downcast_ref::<std::io::Error>().is_some() {
+            error.context(format!(
+                "cannot start Lighthouse ({})",
+                runtime.lighthouse_label
+            ))
+        } else {
+            anyhow!("Lighthouse did not finish: {error}")
+        }
     })?;
-    parse_report(&report)
+    let hidden = |bytes: &[u8]| options.headers.redact(&String::from_utf8_lossy(bytes));
+    let report = serde_json::from_str::<Value>(&hidden(&output.stdout));
+    if let Ok(mut report) = report
+        && (output.status.success() || report.get("runtimeError").is_some())
+    {
+        clean(&mut report);
+        return parse_report(&report);
+    }
+    bail!(
+        "Lighthouse {} on {url} ({}):\n{}",
+        if output.status.success() {
+            "printed no JSON report"
+        } else {
+            "failed"
+        },
+        form_factor.name(),
+        last_lines(&hidden(&output.stderr))
+    )
 }
 
 pub(crate) fn median_of(values: &mut [f64]) -> Option<f64> {
@@ -291,6 +427,28 @@ mod tests {
     }
 
     #[test]
+    fn a_report_of_another_page_says_so() {
+        let moved = |asked: &str, shown: &str| {
+            let report = json!({
+                "requestedUrl": asked,
+                "finalDisplayedUrl": shown,
+                "categories": { "seo": { "score": 1 } }
+            });
+            parse_report(&report).unwrap().moved
+        };
+        for same in [
+            "https://a.test/b",
+            "https://www.a.test/b/",
+            "https://a.test/b/?x=1#y",
+        ] {
+            assert_eq!(moved("http://a.test/b/", same), None, "{same}");
+        }
+        for other in ["https://a.test/login", "https://b.test/b/"] {
+            assert_eq!(moved("https://a.test/b/", other).as_deref(), Some(other));
+        }
+    }
+
+    #[test]
     fn falls_back_to_network_requests() {
         let report = json!({
             "finalDisplayedUrl": "https://site.test/",
@@ -326,6 +484,16 @@ mod tests {
             },
             "3p"
         );
+    }
+
+    #[test]
+    fn a_page_that_is_not_there_is_refused_and_not_flaky() {
+        let report = json!({ "runtimeError": { "code": "ERRORED_DOCUMENT_REQUEST", "message": "Status code: 404" } });
+        let error = parse_report(&report).unwrap_err();
+        assert!(error.downcast_ref::<super::Refused>().is_some(), "{error}");
+        let report = json!({ "runtimeError": { "code": "NO_FCP", "message": "no paint" } });
+        let error = parse_report(&report).unwrap_err();
+        assert!(error.downcast_ref::<super::Refused>().is_none(), "{error}");
     }
 
     #[test]

@@ -103,6 +103,18 @@ jobs:
           grep -q "3 passed (3 cached)" run.log
           grep -q "<testcase" out/rasp.xml
           grep -q "hello from rasp" dist/greeting.txt
+      - name: The action audits a built site with this build
+        uses: ./
+        with:
+          binary: target/debug/rasp${{ runner.os == 'Windows' && '.exe' || '' }}
+          run: "false"
+          audit: "true"
+          audit-args: site --static-only --report-dir out/audit
+          github-token: ""
+          working-directory: tests/fixtures/action
+      - name: The audit found the image without dimensions
+        shell: bash
+        run: grep -q image-dimensions tests/fixtures/action/out/audit/report.md
 
   coverage:
     name: Coverage (end to end)
