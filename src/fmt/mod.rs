@@ -669,7 +669,7 @@ pub(crate) fn run(
         notes: resolver.notes(),
         ..Report::default()
     };
-    report.notes.extend(crate::tools::rust::take_notes());
+    report.notes.extend(crate::tools::take_notes());
     let mut broken = BTreeSet::new();
     for (outcome, trace) in outcomes.into_iter().chain(batched_outcomes) {
         report.sources.extend(trace);

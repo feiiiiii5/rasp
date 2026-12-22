@@ -340,7 +340,7 @@ const sections: Section[] = [
     title: "Swift",
     blocks: [
       "`rasp lint` runs SwiftLint 0.65.1, managed, over `.swift` files. It reads `.swiftlint.yml`, reports violations as `swiftlint/<rule>`, and `rasp lint --fix` runs `swiftlint --fix`. On Linux the static build runs without SourceKit, so the few rules that need it are skipped, as in SwiftLint's own static build. On Windows rasp uses SwiftLint's official standalone `swiftlint.exe`, so no Swift toolchain is needed to lint.",
-      "`rasp fmt` formats Swift with swift-format from your toolchain: `swift-format` on `PATH`, then `swift format`, or `RASP_SWIFT_FORMAT`. It reads `.swift-format`. Without a toolchain, Swift files are not formatted.",
+      "`rasp fmt` formats Swift with swift-format from your toolchain: `swift-format` on `PATH`, then `swift format`, or `RASP_SWIFT_FORMAT`. It reads `.swift-format`. A project that has `.swiftformat`, the config of SwiftFormat, and no `.swift-format` keeps its Swift files as they are. Without a toolchain, Swift files are not formatted.",
     ],
   },
   {

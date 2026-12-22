@@ -247,6 +247,37 @@ fn official_format() -> Option<PathBuf> {
 }
 
 #[test]
+fn fmt_leaves_a_project_that_uses_swiftformat_alone() {
+    let Some(swift_format) = official_format() else {
+        return;
+    };
+    let untidy = "func  greet(){\n    print( 1 )\n}\n";
+    let (_dir, root) = project_with(&[
+        (".swiftformat", "--indent 4\n"),
+        ("Sources/a.swift", untidy),
+        ("Tools/.swift-format", "{ \"version\": 1 }\n"),
+        ("Tools/b.swift", untidy),
+    ]);
+    let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(["fmt", "."])
+        .current_dir(&root)
+        .env("RASP_SWIFT_FORMAT", &swift_format)
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let read = |rel: &str| std::fs::read_to_string(root.join(rel)).unwrap();
+    assert_eq!(read("Sources/a.swift"), untidy, "{stderr}");
+    assert_ne!(read("Tools/b.swift"), untidy, "{stderr}");
+    assert_eq!(
+        stderr
+            .matches(".swiftformat configures SwiftFormat")
+            .count(),
+        1,
+        "{stderr}"
+    );
+}
+
+#[test]
 fn fmt_matches_swift_format() {
     let Some(swift_format) = official_format() else {
         return;

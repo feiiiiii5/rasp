@@ -377,6 +377,10 @@ fn collect(
     found
 }
 
+pub(crate) fn take_notes() -> impl Iterator<Item = String> {
+    rust::take_notes().into_iter().chain(swift::take_notes())
+}
+
 fn reason(output: &Output) -> String {
     let stderr = String::from_utf8_lossy(&output.stderr).trim().to_owned();
     if !stderr.is_empty() {

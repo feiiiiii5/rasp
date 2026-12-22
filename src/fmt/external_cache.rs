@@ -171,7 +171,7 @@ fn namespace(
         }
         Formatter::SwiftFormat => {
             tools::swift::format_identity(&mut key, root)?;
-            key.ancestors(files, &[".swift-format", ".swift-version"])?;
+            key.ancestors(files, &[".swift-format", ".swiftformat", ".swift-version"])?;
             key.env(&["TOOLCHAINS", "DEVELOPER_DIR", "SWIFTLY_", "SDKROOT"]);
         }
         Formatter::Rubocop => {
