@@ -291,6 +291,7 @@ impl Resolver {
             if path.is_file() {
                 let dir = path.parent().unwrap_or(root);
                 let mut builder = GitignoreBuilder::new(dir);
+                _ = builder.case_insensitive(true)?;
                 if let Some(error) = builder.add(&path) {
                     bail!("invalid ignore file {}: {error}", path.display());
                 }
@@ -348,8 +349,18 @@ impl Resolver {
 
     pub(crate) fn ignored(&self, path: &Path) -> bool {
         self.ignores.iter().any(|ignore| {
-            path.strip_prefix(ignore.path())
-                .is_ok_and(|_| ignore.matched_path_or_any_parents(path, false).is_ignore())
+            let Ok(rel) = path.strip_prefix(ignore.path()) else {
+                return false;
+            };
+            let mut current = ignore.path().to_path_buf();
+            let mut parts = rel.components().peekable();
+            while let Some(part) = parts.next() {
+                current.push(part);
+                if ignore.matched(&current, parts.peek().is_some()).is_ignore() {
+                    return true;
+                }
+            }
+            false
         })
     }
 
