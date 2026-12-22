@@ -38,6 +38,20 @@ use crate::{
 
 impl<'a> Format<'a, JsFormatContext<'a>> for AstNode<'_, 'a, ArenaVec<'a, Argument<'a>>> {
     fn fmt(&self, f: &mut JsFormatter<'_, 'a>) {
+        self.write_in_tailwind_context(false, f);
+    }
+}
+
+pub struct FormatChainArguments<'a, 'b>(pub AstNode<'b, 'a, ArenaVec<'a, Argument<'a>>>);
+
+impl<'a> Format<'a, JsFormatContext<'a>> for FormatChainArguments<'a, '_> {
+    fn fmt(&self, f: &mut JsFormatter<'_, 'a>) {
+        self.0.write_in_tailwind_context(true, f);
+    }
+}
+
+impl<'a> AstNode<'_, 'a, ArenaVec<'a, Argument<'a>>> {
+    fn write_in_tailwind_context(&self, in_member_chain: bool, f: &mut JsFormatter<'_, 'a>) {
         // Pushed here, so this call's context covers only its arguments, not its callee (e.g. `cn.foo["a  b"](...)`),
         // for both a call and the calls a `MemberChain` prints
         // (an outer context still covers the callee, as the plugin does)
@@ -48,15 +62,13 @@ impl<'a> Format<'a, JsFormatContext<'a>> for AstNode<'_, 'a, ArenaVec<'a, Argume
         if let Some(ctx) = tailwind_ctx {
             f.context_mut().push_tailwind_context(ctx);
         }
-        self.write_arguments(f);
+        self.write_arguments(in_member_chain, f);
         if tailwind_ctx.is_some() {
             f.context_mut().pop_tailwind_context();
         }
     }
-}
 
-impl<'a> AstNode<'_, 'a, ArenaVec<'a, Argument<'a>>> {
-    fn write_arguments(&self, f: &mut JsFormatter<'_, 'a>) {
+    fn write_arguments(&self, in_member_chain: bool, f: &mut JsFormatter<'_, 'a>) {
         let l_paren_token = "(";
         let r_paren_token = ")";
 
@@ -99,7 +111,7 @@ impl<'a> AstNode<'_, 'a, ArenaVec<'a, Argument<'a>>> {
                         ))
                         && is_test_call_expression(call, f.comments()))
             })
-            || is_verbatim_multiline_template_sole_arg(arguments, call, f)
+            || (!in_member_chain && is_verbatim_multiline_template_sole_arg(arguments, call, f))
             || is_react_hook_with_deps_array(self, f.comments())
         {
             return write!(

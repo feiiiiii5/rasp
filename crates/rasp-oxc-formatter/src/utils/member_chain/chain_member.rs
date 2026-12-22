@@ -8,6 +8,7 @@ use crate::{
         prelude::*,
         trivia::{FormatLeadingComments, format_trailing_comments},
     },
+    print::FormatChainArguments,
     utils::statement_body::write_comments_kept_by_callee,
     write,
 };
@@ -108,7 +109,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ChainMember<'a, '_> {
                         [
                             expression.optional().then_some("?."),
                             expression.type_arguments(),
-                            expression.arguments()
+                            FormatChainArguments(expression.arguments())
                         ]
                     );
                     expression.format_trailing_comments(f);
@@ -119,7 +120,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ChainMember<'a, '_> {
                         [
                             expression.optional().then_some("?."),
                             expression.type_arguments(),
-                            expression.arguments(),
+                            FormatChainArguments(expression.arguments()),
                         ]
                     );
                 }

@@ -13,6 +13,7 @@ use crate::{
     },
     write,
 };
+pub use arguments::FormatChainArguments;
 use arguments::{is_simple_module_import, is_verbatim_multiline_template_sole_arg};
 
 use super::FormatWrite;
