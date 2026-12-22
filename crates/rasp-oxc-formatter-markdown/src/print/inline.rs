@@ -6,6 +6,7 @@
 use std::borrow::Cow;
 
 use cow_utils::CowUtils;
+use unicode_general_category::{GeneralCategory, get_general_category};
 
 use oxc_formatter_core::arena_cow_str;
 use oxc_markdown_parser::{
@@ -755,7 +756,20 @@ fn has_word_neighbor<'a>(
     i: usize,
     f: &MarkdownFormatter<'_, 'a>,
 ) -> bool {
-    let is_word_char = |c: char| !unicode::is_whitespace(c) && !unicode::is_punctuation(c);
+    let is_word_char = |c: char| {
+        !unicode::is_whitespace(c)
+            && !c.is_ascii_punctuation()
+            && !matches!(
+                get_general_category(c),
+                GeneralCategory::ConnectorPunctuation
+                    | GeneralCategory::DashPunctuation
+                    | GeneralCategory::OpenPunctuation
+                    | GeneralCategory::ClosePunctuation
+                    | GeneralCategory::InitialPunctuation
+                    | GeneralCategory::FinalPunctuation
+                    | GeneralCategory::OtherPunctuation
+            )
+    };
     let before = i > 0
         && matches!(&children[i - 1], Inline::Text(t)
             if f.context().slice(t.span).chars().next_back().is_some_and(is_word_char));
