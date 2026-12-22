@@ -2723,6 +2723,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "jsonc-parser"
+version = "0.34.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "37d02357f104f0cb7ef2b2d8c18b814af0350311618e8741ffb201d834fcc3f7"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "jsonschema"
 version = "0.66.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4416,6 +4425,7 @@ dependencies = [
  "indicatif",
  "jiff",
  "json5",
+ "jsonc-parser",
  "jsonschema",
  "log",
  "lscolors",

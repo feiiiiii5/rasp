@@ -103,9 +103,16 @@ enum Command {
             value_delimiter = ',',
             num_args = 0..,
             value_name = "AGENT",
-            help = "Wire hooks, MCP and the rasp skill into coding agents: claude, codex, cursor, gemini, windsurf, cline, zed, copilot or all; without a list, Claude Code plus every agent whose config directory exists"
+            help = "Wire hooks, MCP and the rasp skill into coding agents: claude, codex, cursor, gemini, windsurf, cline, zed, copilot, opencode, qwen or all; without a list, Claude Code plus every agent whose config directory exists"
         )]
         agents: Option<Vec<agents::setup::Target>>,
+        #[arg(
+            long,
+            requires = "agents",
+            conflicts_with = "ci",
+            help = "Remove what --agents added and keep everything else in those files; without a list, for every agent"
+        )]
+        undo: bool,
         #[arg(
             long,
             value_enum,
@@ -269,10 +276,11 @@ pub(crate) fn run() -> Result<ExitCode> {
         Some(Command::Fmt { args }) => format_files(args),
         Some(Command::Rules { json }) => list_rules(json),
         Some(Command::Explain { rule }) => explain(&rule),
-        Some(Command::Mcp) => agents::mcp::serve(),
+        Some(Command::Mcp) => agents::mcp_server::serve(),
         Some(Command::Hook { agent, event }) => hook::run(agent, event),
         Some(Command::Init {
             agents,
+            undo,
             ci,
             pipeline,
             reusable,
@@ -284,7 +292,7 @@ pub(crate) fn run() -> Result<ExitCode> {
                 return tools::init(&root);
             }
             let agents_code = if let Some(targets) = &agents {
-                agents::setup::run(&root, targets)?
+                agents::setup::run(&root, targets, undo)?
             } else {
                 ExitCode::SUCCESS
             };

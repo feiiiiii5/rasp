@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::io::{ErrorKind, Read, Write as _};
 use std::path::PathBuf;
 use std::process::{Child, Command, ExitStatus, Output, Stdio};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
@@ -125,9 +125,62 @@ const LEAST: u64 = 600 * MIB;
 
 const LEAST_JAVA: u64 = 2300 * MIB;
 
+#[cfg(unix)]
+const GRACE: Duration = Duration::from_secs(2);
+
 const ADMIT_EVERY: Duration = Duration::from_millis(20);
 
 const MEMORY_EVERY: Duration = Duration::from_millis(100);
+
+pub(crate) fn run_unless(
+    command: &mut Command,
+    cancelled: &AtomicBool,
+) -> std::io::Result<Option<Finished>> {
+    let mut child = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    let stdout = drain(child.stdout.take());
+    let stderr = drain(child.stderr.take());
+    let status = loop {
+        if let Some(status) = child.try_wait()? {
+            break Some(status);
+        }
+        if cancelled.load(Ordering::Acquire) {
+            end(&mut child)?;
+            break None;
+        }
+        thread::sleep(Duration::from_millis(5));
+    };
+    let stdout = stdout.join().unwrap_or_default();
+    let stderr = stderr.join().unwrap_or_default();
+    Ok(status.map(|status| Finished {
+        status,
+        stdout,
+        stderr,
+    }))
+}
+
+fn end(child: &mut Child) -> std::io::Result<()> {
+    #[cfg(unix)]
+    if let Ok(pid) = i32::try_from(child.id()) {
+        _ = nix::sys::signal::kill(
+            nix::unistd::Pid::from_raw(pid),
+            nix::sys::signal::Signal::SIGTERM,
+        );
+        let asked = Instant::now();
+        while asked.elapsed() < GRACE {
+            if child.try_wait()?.is_some() {
+                return Ok(());
+            }
+            thread::sleep(Duration::from_millis(5));
+        }
+    }
+    kill_tree(child);
+    _ = child.wait()?;
+    Ok(())
+}
 
 #[cfg(not(target_os = "linux"))]
 const SCAN_SHARE: u32 = 20;

@@ -1,4 +1,4 @@
-use std::io::Write as _;
+use std::io::{BufRead as _, BufReader, Write as _};
 use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
@@ -1044,17 +1044,14 @@ fn mcp_exposes_i18n_tools() {
         r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"i18n_missing","arguments":{}}}"#,
         r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"i18n_apply","arguments":{"translations":{"fr":{"save":"Enregistrer <b>vite</b>","items":"{n, plural, one {#} many {#} other {#}}"}}}}}"#,
     ];
-    {
-        let mut stdin = child.stdin.take().unwrap();
-        for request in requests {
-            writeln!(stdin, "{request}").unwrap();
-        }
-    }
-    let output = child.wait_with_output().unwrap();
-    let replies: Vec<Value> = text(&output.stdout)
-        .lines()
-        .map(|l| serde_json::from_str(l).unwrap())
-        .collect();
+    let mut stdin = child.stdin.take().unwrap();
+    let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
+    let replies = requests.map(|request| -> Value {
+        writeln!(stdin, "{request}").unwrap();
+        serde_json::from_str(&lines.next().unwrap().unwrap()).unwrap()
+    });
+    drop(stdin);
+    assert!(child.wait().unwrap().success(), "clean exit");
     let check = &replies[0]["result"]["structuredContent"];
     assert_eq!(check["errors"], 2, "{check}");
     let missing = &replies[1]["result"]["structuredContent"];
