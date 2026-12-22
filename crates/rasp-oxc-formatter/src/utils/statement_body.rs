@@ -286,8 +286,16 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatStatementBody<'a, '_> {
                 AstNodes::IfStatement(if_stmt)
                     if if_stmt.consequent.span() == body_span
                         && if_stmt.alternate.as_ref().is_some_and(|alternate| {
+                            let source = f.source_text();
+                            let mut gap_start = body_span.end;
                             f.comments()
                                 .all_comments_in_range(body_span.end, alternate.span().start)
+                                .take_while(|comment| {
+                                    let before_else =
+                                        !source.bytes_contain(gap_start, comment.span.start, b'e');
+                                    gap_start = comment.span.end;
+                                    before_else
+                                })
                                 .any(|comment| comment.is_line() && !comment.preceded_by_newline())
                         })
             );
