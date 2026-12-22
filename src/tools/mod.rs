@@ -1095,6 +1095,18 @@ pub(crate) fn walk(roots: &[PathBuf]) -> impl Iterator<Item = PathBuf> {
 }
 
 pub(crate) fn walk_lintable(roots: &[PathBuf], vendored: bool) -> impl Iterator<Item = PathBuf> {
+    let workflows = paths(roots, |builder| {
+        _ = builder
+            .hidden(false)
+            .git_ignore(false)
+            .max_depth(Some(3))
+            .filter_entry(|entry| match entry.depth() {
+                1 => entry.file_name() == ".github",
+                2 => entry.file_name() == "workflows",
+                _ => true,
+            });
+    })
+    .filter(|path| actions::is_workflow(path));
     paths(roots, move |builder| {
         _ = builder.hidden(false).filter_entry(move |entry| {
             entry.file_name() != ".git"
@@ -1104,6 +1116,7 @@ pub(crate) fn walk_lintable(roots: &[PathBuf], vendored: bool) -> impl Iterator<
                     || !engine::is_vendored(entry.path()))
         });
     })
+    .chain(workflows)
 }
 
 pub(crate) fn paths(
