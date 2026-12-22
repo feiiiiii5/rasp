@@ -45,8 +45,20 @@ impl Blocks {
     }
 }
 
-pub(crate) const fn markdown_blocks(_: &[OsString], _: &[String]) -> Result<Blocks> {
-    Ok(Blocks)
+#[derive(Debug, Default)]
+pub(crate) struct Discovered {
+    pub(crate) blocks: Blocks,
+    pub(crate) others: Option<Others>,
+}
+
+#[derive(Debug)]
+pub(crate) struct Others;
+
+pub(crate) const fn discovered(_: &[OsString], _: &[String]) -> Result<Discovered> {
+    Ok(Discovered {
+        blocks: Blocks,
+        others: None,
+    })
 }
 
 pub(crate) const fn without_markdown(
@@ -56,7 +68,12 @@ pub(crate) const fn without_markdown(
     Ok(invocation)
 }
 
-pub(crate) const fn formattable(_: &Path, _: &[OsString], _: &[String]) -> Result<Formattable> {
+pub(crate) const fn formattable(
+    _: &Path,
+    _: &[OsString],
+    _: &[String],
+    _: Option<Others>,
+) -> Result<Formattable> {
     Ok(Formattable {
         files: Vec::new(),
         too_deep: Vec::new(),

@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::hash::{Hash, Hasher};
 use std::io::Write;
 use std::ops::Range;
@@ -524,15 +524,45 @@ impl Blocks {
     }
 }
 
-pub(crate) fn markdown_blocks(user_args: &[OsString], overrides: &[String]) -> Result<Blocks> {
+#[derive(Debug, Default)]
+pub(crate) struct Discovered {
+    pub(crate) blocks: Blocks,
+    pub(crate) others: Option<Others>,
+}
+
+#[derive(Debug)]
+pub(crate) struct Others {
+    user_args: Vec<OsString>,
+    paths: Vec<PathBuf>,
+}
+
+pub(crate) fn discovered(user_args: &[OsString], overrides: &[String]) -> Result<Discovered> {
     let found = candidates(user_args, overrides, |path, settings| {
         let markdown = path.extension().is_some_and(|ext| ext == "md");
-        markdown
-            .then(|| path.canonicalize().ok())
-            .flatten()
-            .map(|path| (path, settings.formatter.clone()))
+        Some((
+            path.to_path_buf(),
+            markdown.then(|| settings.formatter.clone()),
+        ))
     })?;
-    Ok(Blocks(found.into_iter().collect()))
+    let (markdown, others): (Vec<_>, Vec<_>) = found
+        .into_iter()
+        .partition(|(_, settings)| settings.is_some());
+    let below_markdown_dir = others.iter().any(|(path, _)| {
+        path.components()
+            .any(|part| Path::new(part.as_os_str()).extension() == Some(OsStr::new("md")))
+    });
+    Ok(Discovered {
+        blocks: Blocks(
+            markdown
+                .into_iter()
+                .filter_map(|(path, settings)| Some((path.canonicalize().ok()?, settings?)))
+                .collect(),
+        ),
+        others: (!below_markdown_dir).then(|| Others {
+            user_args: user_args.to_vec(),
+            paths: others.into_iter().map(|(path, _)| path).collect(),
+        }),
+    })
 }
 
 pub(crate) fn without_markdown(
@@ -542,10 +572,17 @@ pub(crate) fn without_markdown(
     if invocation.stdin {
         return Ok(invocation);
     }
-    let mut args = invocation.user_args;
-    args.push("--extend-exclude".into());
-    args.push("*.md".into());
-    parse(invocation.mode, &args, overrides)
+    parse(
+        invocation.mode,
+        &excluding_markdown(&invocation.user_args),
+        overrides,
+    )
+}
+
+fn excluding_markdown(user_args: &[OsString]) -> Vec<OsString> {
+    let mut args = user_args.to_vec();
+    args.extend(["--extend-exclude".into(), "*.md".into()]);
+    args
 }
 
 fn discover<T>(
@@ -607,12 +644,15 @@ pub(crate) fn formattable(
     root: &Path,
     user_args: &[OsString],
     overrides: &[String],
+    others: Option<Others>,
 ) -> Result<Formattable> {
-    let candidates = candidates(user_args, overrides, |path, _| {
-        path.extension()
-            .is_none_or(|ext| ext != "toml")
-            .then(|| path.to_path_buf())
-    })?;
+    let mut candidates = match others {
+        Some(others) if others.user_args == user_args => others.paths,
+        _ => candidates(&excluding_markdown(user_args), overrides, |path, _| {
+            Some(path.to_path_buf())
+        })?,
+    };
+    candidates.retain(|path| path.extension().is_none_or(|ext| ext != "toml"));
     let results = ResultCache::open(
         root,
         "python-depth",
