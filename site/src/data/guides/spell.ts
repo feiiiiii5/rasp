@@ -11,7 +11,7 @@ const guide: CommandGuide = {
     {
       title: "How it works",
       blocks: [
-        "rasp starts from the same walk as [rasp check](/docs/commands/check/): everything git would track, minus `.gitignore`, `.raspignore` and `files.exclude` in `rasp.toml`, minus binary files. It then applies typos' file policy, so hidden files such as `.github/` are skipped unless a `!` pattern in `.gitignore` brings them back, and the `ignore-*` keys in the `files` table of the typos config decide which ignore files count. Each file is split into words, and identifiers are split too, so `" +
+        "rasp starts from the same walk as [rasp check](/docs/commands/check/): everything git would track, minus `.gitignore`, `.raspignore` and `files.exclude` in `rasp.toml`, minus binary and encrypted files. It then applies typos' file policy, so hidden files such as `.github/` are skipped unless a `!` pattern in `.gitignore` brings them back, and the `ignore-*` keys in the `files` table of the typos config decide which ignore files count. Each file is split into words, and identifiers are split too, so `" +
           verb +
           "Order` is read as two words. Every word is looked up in typos' list of known misspellings for English.",
         "A word in that list is reported with its correction. When there is exactly one correction, the finding is fixable and `--fix` rewrites it in place. When there are several, rasp lists them and leaves the choice to you.",

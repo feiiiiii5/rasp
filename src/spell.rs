@@ -424,7 +424,7 @@ mod checker {
                 let cached: Vec<Diagnostic> = results
                     .get_or_compute(path, &resolved.cache_key(&rel), |bytes| {
                         let source = bytes
-                            .filter(|_| policy.check_files)
+                            .filter(|_| policy.check_files && !engine::is_encrypted(&rel))
                             .and_then(|bytes| decode(bytes, *explicit, policy));
                         Some(Computed::keep(diagnose(path, &rel, level, &resolved, source)))
                     })

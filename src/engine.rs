@@ -81,6 +81,8 @@ const BINARY_EXTENSIONS: &[&str] = &[
     "onnx", "glb", "gltf", "fbx", "blend", "heic", "mkv", "lockb", "snap", "keystore",
 ];
 
+const ENCRYPTED_EXTENSIONS: &[&str] = &["enc", "encrypted", "gpg", "pgp", "age"];
+
 #[derive(Debug)]
 pub(crate) struct Request<'a> {
     pub(crate) root: &'a Path,
@@ -695,9 +697,18 @@ pub(crate) fn skip_by_name(rel: &str) -> bool {
     {
         return true;
     }
-    lower
-        .rsplit_once('.')
-        .is_some_and(|(_, ext)| BINARY_EXTENSIONS.contains(&ext))
+    is_encrypted(&lower)
+        || lower
+            .rsplit_once('.')
+            .is_some_and(|(_, ext)| BINARY_EXTENSIONS.contains(&ext))
+}
+
+pub(crate) fn is_encrypted(rel: &str) -> bool {
+    rel.rsplit_once('.').is_some_and(|(_, ext)| {
+        ENCRYPTED_EXTENSIONS
+            .iter()
+            .any(|known| ext.eq_ignore_ascii_case(known))
+    })
 }
 
 pub(crate) fn select_files(request: &Request<'_>) -> Result<Vec<PathBuf>> {
