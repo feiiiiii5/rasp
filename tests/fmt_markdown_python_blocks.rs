@@ -201,3 +201,24 @@ fn fences_outside_html_blocks_are_still_formatted_and_directives_still_apply() {
     let expected = "<div>\n```python\nx=1\n```\n</div>\n\n```python\nx = 1\n```\n\n<div>\n\n```python\ny = 2\n```\n\n</div>\n\n<!-- fmt: off -->\n\n```python\nz=3\n```\n\n<!-- fmt: on -->\n\n```python\nz = 3\n```\n";
     assert_eq!(formatted_twice(text), expected);
 }
+
+#[test]
+fn a_fragment_that_would_become_a_tuple_stays_as_written() {
+    for text in [
+        "# Title\n\n```python\n(\"hello\", ['ui.example.hello']),\n```\n",
+        "# Title\n\n```python\ntimeout=30,\nretries=2,  # per call\n```\n",
+        "# Title\n\n```python\n    timeout=30,\n    retries=2,\n```\n",
+        "# Title\n\n```python\nname: str = 'x',\n```\n",
+        "- item\n\n  ```python\n  'a',\n  'b',\n  ```\n",
+        "# Title\n\n```python\n'#fff',\n```\n",
+    ] {
+        assert_eq!(formatted_twice(text), text);
+    }
+}
+
+#[test]
+fn whole_statements_with_commas_are_still_formatted() {
+    let text = "```python\n('hello', ['ui']),\n```\n\n```python\nx = [\n  'a',\n]\ny = (1,)\n```\n\n```python\nf(a,b)\nc,d = 1,2\n```\n";
+    let expected = "```python\n('hello', ['ui']),\n```\n\n```python\nx = [\n    \"a\",\n]\ny = (1,)\n```\n\n```python\nf(a, b)\nc, d = 1, 2\n```\n";
+    assert_eq!(formatted_twice(text), expected);
+}

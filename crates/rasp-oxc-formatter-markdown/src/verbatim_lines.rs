@@ -1,13 +1,17 @@
 use std::ops::Range;
 
-use oxc_markdown_parser::{Span, ast::Block};
+use oxc_markdown_parser::{
+    Segment, Span,
+    ast::{Block, CodeBlockKind},
+};
 
 use crate::format::ParsedMarkdown;
 
 impl ParsedMarkdown<'_> {
-    pub fn html_block_lines(&self) -> Vec<Range<usize>> {
+    pub fn verbatim_lines(&self, is_fragment: impl Fn(&str) -> bool) -> Vec<Range<usize>> {
         let mut spans = Vec::new();
-        collect(&self.root.children, &mut spans);
+        let keeps = |lines: &[Segment]| is_fragment(&Segment::join(self.source, lines));
+        collect(&self.root.children, &keeps, &mut spans);
         if spans.is_empty() {
             return Vec::new();
         }
@@ -24,18 +28,23 @@ impl ParsedMarkdown<'_> {
     }
 }
 
-fn collect(blocks: &[Block<'_>], spans: &mut Vec<Span>) {
+fn collect(blocks: &[Block<'_>], keeps: &impl Fn(&[Segment]) -> bool, spans: &mut Vec<Span>) {
     for block in blocks {
         match block {
             Block::HtmlBlock(html) => spans.push(html.span),
-            Block::Blockquote(quote) => collect(&quote.children, spans),
+            Block::CodeBlock(code)
+                if matches!(code.kind, CodeBlockKind::Fenced { .. }) && keeps(&code.lines) =>
+            {
+                spans.push(code.span);
+            }
+            Block::Blockquote(quote) => collect(&quote.children, keeps, spans),
             Block::List(list) => {
                 for item in &list.children {
-                    collect(&item.children, spans);
+                    collect(&item.children, keeps, spans);
                 }
             }
-            Block::FootnoteDefinition(footnote) => collect(&footnote.children, spans),
-            Block::ContainerDirective(directive) => collect(&directive.children, spans),
+            Block::FootnoteDefinition(footnote) => collect(&footnote.children, keeps, spans),
+            Block::ContainerDirective(directive) => collect(&directive.children, keeps, spans),
             _ => {}
         }
     }

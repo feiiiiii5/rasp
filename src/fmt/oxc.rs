@@ -131,10 +131,10 @@ impl Settings {
     }
 }
 
-pub(crate) fn html_block_lines(markdown: &str) -> Vec<Range<usize>> {
+pub(crate) fn verbatim_lines(markdown: &str, is_fragment: fn(&str) -> bool) -> Vec<Range<usize>> {
     let allocator = Allocator::default();
     oxc_formatter_markdown::parse_for_format(&allocator, markdown)
-        .map_or_default(|parsed| parsed.html_block_lines())
+        .map_or_default(|parsed| parsed.verbatim_lines(is_fragment))
 }
 
 pub(crate) fn format(options: &Options, language: Language, text: &str) -> Result<String> {
