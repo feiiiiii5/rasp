@@ -194,6 +194,9 @@ mod checker {
         }
 
         fn files(&self, request: &Request<'_>) -> Result<Vec<PathBuf>> {
+            let Some(within) = request.within() else {
+                return engine::kept_files(request.root, Vec::new(), request.config);
+            };
             let entries = self
                 .starts
                 .iter()
@@ -201,7 +204,7 @@ mod checker {
                     let from = start.file.as_ref().unwrap_or(&start.dir);
                     engine::walk_by(
                         std::slice::from_ref(from),
-                        &[],
+                        &within,
                         start.ignores,
                         true,
                         request.config.files.vendored,

@@ -56,6 +56,7 @@ mod ruff_capture;
 mod ruff_excludes;
 mod rules;
 mod schema;
+mod selection;
 mod skipped;
 mod slash;
 mod spell;

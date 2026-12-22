@@ -13,20 +13,17 @@ use std::path::{Path, PathBuf};
 
 use anyhow::Result;
 
-use crate::cli::{changed_since, git_toplevel};
+use crate::cli::real_toplevel;
 use crate::config::Config;
 use crate::diagnostic::{Diagnostic, Severity};
 use crate::engine::{self, Outcome, Request};
+use crate::selection;
 
 pub(crate) const REPORT_BUDGET: usize = 2000;
 pub(crate) const REPORT_LINES: usize = 10;
 
 pub(crate) fn changed_files(root: &Path) -> Result<HashSet<PathBuf>> {
-    let top = git_toplevel(root)?;
-    Ok(changed_since(&top, "HEAD", false)?
-        .into_iter()
-        .filter_map(|p| p.canonicalize().ok())
-        .collect())
+    selection::changed(&real_toplevel(root)?, "HEAD")
 }
 
 pub(crate) fn check(

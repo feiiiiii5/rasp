@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Output};
 
 use anyhow::{Context as _, Result, bail};
 
@@ -62,6 +62,10 @@ pub(crate) fn is_elsewhere(top: &Path, entries: &HashMap<PathBuf, Entry>) -> boo
 }
 
 pub(crate) fn output<S: AsRef<OsStr>>(dir: &Path, args: &[S]) -> Result<Vec<u8>> {
+    Ok(answer(dir, args)?.stdout)
+}
+
+pub(crate) fn answer<S: AsRef<OsStr>>(dir: &Path, args: &[S]) -> Result<Output> {
     let out = git(dir)
         .arg("--literal-pathspecs")
         .args(args)
@@ -78,7 +82,7 @@ pub(crate) fn output<S: AsRef<OsStr>>(dir: &Path, args: &[S]) -> Result<Vec<u8>>
             String::from_utf8_lossy(&out.stderr).trim()
         );
     }
-    Ok(out.stdout)
+    Ok(out)
 }
 
 pub(crate) fn merge(dir: &Path, [ours, base, theirs]: [&Path; 3]) -> Result<Vec<u8>> {

@@ -1,4 +1,5 @@
 mod path_order;
+mod walk;
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -18,6 +19,7 @@ use crate::diagnostic::{Diagnostic, Finding, Fix, LineIndex, Severity};
 use crate::jvm_package::is_jvm_package;
 use crate::lang::Lang;
 use crate::rules::{self, CATALOG, FileCtx, Options};
+use walk::Walk;
 
 pub(crate) const DEFAULT_EXCLUDES: &[&str] = &[
     "node_modules",
@@ -91,6 +93,13 @@ pub(crate) struct Request<'a> {
     pub(crate) only: Option<HashSet<PathBuf>>,
     pub(crate) fix: bool,
     pub(crate) rule_filter: Vec<String>,
+}
+
+impl Request<'_> {
+    pub(crate) fn within(&self) -> Option<Vec<PathBuf>> {
+        let within: Vec<PathBuf> = self.only.iter().flatten().cloned().collect();
+        (self.only.is_none() || !within.is_empty()).then_some(within)
+    }
 }
 
 #[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -421,12 +430,21 @@ pub(crate) fn collect_files(
     paths: &[PathBuf],
     config: &Config,
 ) -> Result<Vec<PathBuf>> {
+    collect_within(root, paths, &[], config)
+}
+
+fn collect_within(
+    root: &Path,
+    paths: &[PathBuf],
+    within: &[PathBuf],
+    config: &Config,
+) -> Result<Vec<PathBuf>> {
     let starts: Vec<PathBuf> = if paths.is_empty() {
         vec![root.to_path_buf()]
     } else {
         paths.to_vec()
     };
-    let entries = walk_with(&starts, &[], true, true, config.files.vendored);
+    let entries = walk_with(&starts, within, true, true, config.files.vendored);
     kept_files(root, entries, config)
 }
 
@@ -473,6 +491,10 @@ pub(crate) fn is_excluded_dir(start: &Path, dir: &Path) -> bool {
 }
 
 fn is_pruned_dir(start: &Path, dir: &Path, vendored: bool) -> bool {
+    is_pruned_name(start, dir, vendored) || dir.join(walk::VIRTUALENV).is_file()
+}
+
+fn is_pruned_name(start: &Path, dir: &Path, vendored: bool) -> bool {
     dir.file_name().is_some_and(|name| {
         let name = name.to_string_lossy();
         (DEFAULT_EXCLUDES.contains(&name.as_ref())
@@ -480,7 +502,7 @@ fn is_pruned_dir(start: &Path, dir: &Path, vendored: bool) -> bool {
                 && (in_source_tree(start, dir) || is_jvm_package(dir)))
             && !(matches!(name.as_ref(), "out" | "target") && holds_tracked_sources(dir)))
             || (!vendored && is_vendored(dir))
-    }) || dir.join("pyvenv.cfg").is_file()
+    })
 }
 
 pub(crate) fn may_be_ignored(top: &Path, file: &Path, vendored: bool) -> bool {
@@ -608,85 +630,57 @@ pub(crate) fn walk_by(
     raspignore: bool,
     vendored: bool,
 ) -> Vec<WalkEntry> {
-    let found = Mutex::new(Vec::new());
+    let scope = Scope::new(within);
+    let mut found = Vec::new();
     for start in starts {
-        if start.is_file() {
-            found
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .push(WalkEntry {
-                    path: start.clone(),
-                    is_dir: false,
-                });
-            continue;
-        }
-        let mut builder = ignore::WalkBuilder::new(start);
-        if raspignore {
-            _ = builder.add_custom_ignore_filename(".raspignore");
-        }
-        let walker = builder
-            .hidden(rules.hidden)
-            .ignore(rules.dot_ignore)
-            .git_ignore(rules.git)
-            .git_exclude(rules.git)
-            .parents(rules.parents)
-            .git_global(false)
-            .require_git(false)
-            .filter_entry({
-                let within = within.to_vec();
-                let start = start.clone();
-                move |entry| {
-                    let path = entry.path();
-                    let in_scope = within.is_empty()
-                        || within
-                            .iter()
-                            .any(|target| target.starts_with(path) || path.starts_with(target));
-                    in_scope
-                        && !(entry.file_type().is_some_and(|t| t.is_dir())
-                            && is_pruned_dir(&start, path, vendored || entry.depth() == 0))
-                }
-            })
-            .build_parallel();
-        walker.run(|| {
-            let mut local = Gathered {
-                entries: Vec::new(),
-                all: &found,
-            };
-            Box::new(move |entry| {
-                let entry = match entry {
-                    Ok(entry) => entry,
-                    Err(error) => {
-                        crate::skipped::walk_error(&error);
-                        return ignore::WalkState::Continue;
-                    }
-                };
-                if entry.depth() > 0
-                    && let Some(file_type) = entry.file_type()
-                    && (file_type.is_dir() || is_regular_file(file_type))
-                {
-                    local.entries.push(WalkEntry {
-                        is_dir: file_type.is_dir(),
-                        path: entry.into_path(),
+        match std::fs::metadata(start) {
+            Ok(meta) if meta.is_dir() => {}
+            Ok(meta) => {
+                if is_regular_file(meta.file_type()) {
+                    found.push(WalkEntry {
+                        path: start.clone(),
+                        is_dir: false,
                     });
                 }
-                ignore::WalkState::Continue
-            })
-        });
+                continue;
+            }
+            Err(error) => {
+                crate::skipped::report(start, &error);
+                continue;
+            }
+        }
+        let walk = Walk {
+            start,
+            rules,
+            raspignore,
+            wants: &|path| scope.holds(path),
+            enters: &|dir| !is_pruned_name(start, dir, vendored),
+        };
+        found.append(&mut walk.run());
     }
-    found.into_inner().unwrap_or_else(PoisonError::into_inner)
+    found
 }
 
-struct Gathered<'a> {
-    entries: Vec<WalkEntry>,
-    all: &'a Mutex<Vec<WalkEntry>>,
+struct Scope<'a> {
+    targets: HashSet<&'a Path>,
+    leading_there: HashSet<&'a Path>,
 }
 
-impl Drop for Gathered<'_> {
-    fn drop(&mut self) {
-        self.all
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .append(&mut self.entries);
+impl<'a> Scope<'a> {
+    fn new(within: &'a [PathBuf]) -> Self {
+        Self {
+            targets: within.iter().map(PathBuf::as_path).collect(),
+            leading_there: within
+                .iter()
+                .flat_map(|target| target.ancestors())
+                .collect(),
+        }
+    }
+
+    fn holds(&self, path: &Path) -> bool {
+        self.targets.is_empty()
+            || self.leading_there.contains(path)
+            || path.ancestors().any(|above| self.targets.contains(above))
     }
 }
 
@@ -739,7 +733,10 @@ pub(crate) fn is_encrypted(rel: &str) -> bool {
 }
 
 pub(crate) fn select_files(request: &Request<'_>) -> Result<Vec<PathBuf>> {
-    let mut files = collect_files(request.root, &request.paths, request.config)?;
+    let Some(within) = request.within() else {
+        return kept_files(request.root, Vec::new(), request.config);
+    };
+    let mut files = collect_within(request.root, &request.paths, &within, request.config)?;
     if let Some(only) = &request.only {
         files.retain(|path| only.contains(path));
     }

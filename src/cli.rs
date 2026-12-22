@@ -550,16 +550,6 @@ fn human_bytes(bytes: u64) -> String {
     }
 }
 
-pub(crate) fn git_files(root: &Path, args: &[&str]) -> Result<Vec<PathBuf>> {
-    let mut separated = args.to_vec();
-    separated.insert(1, "-z");
-    Ok(hooks::git::output(root, &separated)?
-        .split(|byte| *byte == 0)
-        .filter(|name| !name.is_empty())
-        .map(|name| root.join(hooks::git::name(name)))
-        .collect())
-}
-
 pub(crate) fn git_toplevel(dir: &Path) -> Result<PathBuf> {
     hooks::git::work_tree(dir).or_else(|error| {
         if format!("{error:#}").contains("not a git repository") {
@@ -567,37 +557,6 @@ pub(crate) fn git_toplevel(dir: &Path) -> Result<PathBuf> {
         }
         Err(error)
     })
-}
-
-pub(crate) fn changed_since(top: &Path, base: &str, deleted: bool) -> Result<Vec<PathBuf>> {
-    if base.starts_with('-') {
-        bail!("`{base}` is not a git revision to compare with");
-    }
-    let mut diff = vec!["diff", "--name-only"];
-    diff.push(if deleted {
-        "--no-renames"
-    } else {
-        "--diff-filter=d"
-    });
-    diff.extend([base, "--"]);
-    let mut files = git_files(top, &diff).or_else(|error| {
-        if matches!(base, "HEAD" | "@")
-            && !hooks::git::succeeds(top, &["rev-parse", "-q", "--verify", "HEAD"])
-        {
-            git_files(top, &["ls-files", "--cached"])
-        } else {
-            Err(error)
-        }
-    })?;
-    files.extend(git_files(
-        top,
-        &["ls-files", "--others", "--exclude-standard"],
-    )?);
-    Ok(files)
-}
-
-fn staged_files(top: &Path) -> Result<Vec<PathBuf>> {
-    git_files(top, &["diff", "--cached", "--name-only", "--diff-filter=d"])
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -646,10 +605,11 @@ fn staged_on_disk(
     let top = git_toplevel(root)?;
     let top = top.canonicalize().unwrap_or(top);
     let excluded = config::globset(&config.files.exclude)?;
-    let gone: Vec<PathBuf> = staged_files(&top)?
+    let gone: Vec<PathBuf> = crate::selection::staged_files(&top)?
         .into_iter()
         .filter(|file| {
             !is_file_of(&top, file)
+                && !crate::selection::is_out_of_reach(file)
                 && if paths.is_empty() {
                     file.starts_with(root)
                 } else {
@@ -716,22 +676,23 @@ fn selection(
     if !staged && changed.is_none() {
         return Ok(scoped);
     }
-    let top = git_toplevel(root)?;
-    let mut files = Vec::new();
+    let top = real_toplevel(root)?;
+    let mut selected = HashSet::new();
     if staged {
-        files.extend(staged_files(&top)?);
+        selected.extend(crate::selection::staged(&top)?);
     }
     if let Some(base) = changed {
-        files.extend(changed_since(&top, base, false)?);
+        selected.extend(crate::selection::changed(&top, base)?);
     }
-    let selected: HashSet<PathBuf> = files
-        .into_iter()
-        .filter_map(|p| p.canonicalize().ok())
-        .collect();
     Ok(Some(match scoped {
         Some(scoped) => selected.intersection(&scoped).cloned().collect(),
         None => selected,
     }))
+}
+
+pub(crate) fn real_toplevel(dir: &Path) -> Result<PathBuf> {
+    let top = git_toplevel(dir)?;
+    Ok(top.canonicalize().unwrap_or(top))
 }
 
 #[derive(Debug)]
@@ -1034,6 +995,7 @@ fn prepare_parsed(mode: python::Mode, setup: Setup, first: python::Invocation) -
                 .iter()
                 .filter(|file| python::is_python(file) && readable(file))
                 .filter(|file| paths.is_empty() || paths.iter().any(|p| file.starts_with(p)))
+                .filter(|file| crate::selection::can_reach(&root, file))
                 .collect();
             if picked.is_empty() {
                 None
@@ -1833,6 +1795,7 @@ fn pick_scripts(
             .iter()
             .filter(|file| oxlint::is_lintable(file))
             .filter(|file| roots.is_empty() || roots.iter().any(|p| file.starts_with(p)))
+            .filter(|file| crate::selection::can_reach(&setup.root, file))
             .cloned()
             .collect();
         let found = !picked.is_empty();
