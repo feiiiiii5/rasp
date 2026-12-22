@@ -200,6 +200,42 @@ fn eslintrc_rules_plugins_and_overrides_become_an_oxlintrc() {
 }
 
 #[test]
+fn eslint_settings_that_oxlint_cannot_read_are_named_and_left_out() {
+    let repo = Repo::new(&[
+        (
+            ".eslintrc.json",
+            r#"{ "settings": { "react": { "version": "detect" }, "next": { "rootDir": 5 }, "jsx-a11y": { "components": { "Link": "a" }, "attributes": 1 } }, "rules": { "no-var": "error" } }"#,
+        ),
+        ("src/app.js", "export const app = 1;\n"),
+    ]);
+    let out = repo.rasp(&["config", "migrate"]);
+    for lost in [
+        "settings next.rootDir: oxlint cannot read `5`",
+        "settings jsx-a11y.attributes: oxlint cannot read `1`",
+    ] {
+        assert!(out.contains(&format!("not imported {lost}")), "{out}");
+    }
+    assert!(out.contains("settings react.version"), "{out}");
+    let written: serde_json::Value = serde_json::from_str(&repo.read(".oxlintrc.json")).unwrap();
+    assert_eq!(
+        written["settings"],
+        serde_json::json!({ "jsx-a11y": { "components": { "Link": "a" } } })
+    );
+    drop(repo.rasp(&["lint", "src"]));
+}
+
+#[test]
+fn a_react_version_with_only_numbers_is_kept() {
+    let repo = Repo::new(&[(
+        ".eslintrc.json",
+        r#"{ "settings": { "react": { "version": "18.2" } } }"#,
+    )]);
+    drop(repo.rasp(&["config", "migrate"]));
+    let written: serde_json::Value = serde_json::from_str(&repo.read(".oxlintrc.json")).unwrap();
+    assert_eq!(written["settings"]["react"]["version"], "18.2");
+}
+
+#[test]
 fn a_fully_imported_package_json_config_is_removed_from_package_json() {
     let repo = Repo::new(&[(
         "package.json",
