@@ -184,6 +184,7 @@ export const ruleDocs: Record<string, RuleDoc> = {
     },
     fix: [
       "`rasp --fix` adds the missing newline or removes the extra blank lines, keeping the file's line ending style.",
+      "When a YAML file ends in a `|` or `>` block, its last line breaks are part of the value. A fix that would change the value is left for you.",
     ],
     notes: [
       "A file with blank lines at the end is reported as `extra blank lines at end of file`. In a patch (`.patch`, `.diff`) such a line belongs to the change, so it is not reported.",

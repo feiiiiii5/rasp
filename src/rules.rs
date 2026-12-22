@@ -779,13 +779,47 @@ pub(crate) fn trailing_whitespace(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     }
 }
 
+static YAML_BLOCK_HEADER: LazyLock<Option<Regex>> =
+    LazyLock::new(|| Regex::new(r"(?:^|\s)[|>][1-9]?([+-]?)[1-9]?(?:\s+#.*)?\s*$").ok());
+
+fn chomping_of_last_yaml_block<'a>(ctx: &FileCtx<'a>) -> Option<&'a str> {
+    if ctx.lang != Lang::Yaml {
+        return None;
+    }
+    let header = YAML_BLOCK_HEADER.as_ref()?;
+    let mut outermost = None;
+    let mut inner = usize::MAX;
+    for line in ctx.text.lines().rev() {
+        let indent = line.len() - line.trim_start_matches(' ').len();
+        if indent >= inner || line.trim().is_empty() {
+            continue;
+        }
+        if inner != usize::MAX
+            && let Some(found) = header.captures(line)
+        {
+            outermost = found.get(1).map(|chomping| chomping.as_str());
+        }
+        inner = indent;
+        if indent == 0 {
+            break;
+        }
+    }
+    outermost
+}
+
 pub(crate) fn final_newline(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     let text = ctx.text;
     if text.is_empty() {
         return;
     }
     if !text.ends_with('\n') {
-        out.push(Finding::new(text.len(), text.len(), "missing final newline").with_fix("\n"));
+        let finding = Finding::new(text.len(), text.len(), "missing final newline");
+        let is_value = chomping_of_last_yaml_block(ctx).is_some_and(|chomping| chomping != "-");
+        out.push(if is_value {
+            finding
+        } else {
+            finding.with_fix("\n")
+        });
         return;
     }
     if has_extension(ctx, PATCHES) {
@@ -794,14 +828,16 @@ pub(crate) fn final_newline(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     let trimmed = text.trim_end_matches(['\n', '\r']);
     let newline = if text.ends_with("\r\n") { "\r\n" } else { "\n" };
     if text.len() - trimmed.len() > newline.len() && !trimmed.is_empty() {
-        out.push(
-            Finding::new(
-                trimmed.len(),
-                text.len(),
-                "extra blank lines at end of file",
-            )
-            .with_fix(newline),
+        let finding = Finding::new(
+            trimmed.len(),
+            text.len(),
+            "extra blank lines at end of file",
         );
+        out.push(if chomping_of_last_yaml_block(ctx) == Some("+") {
+            finding
+        } else {
+            finding.with_fix(newline)
+        });
     }
 }
 
