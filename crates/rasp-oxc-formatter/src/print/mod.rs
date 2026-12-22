@@ -1876,37 +1876,44 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatTSSignature<'a, '_> {
             return write!(f, [self.signature]);
         }
 
-        write!(f, [&self.signature]);
+        write!(f, [FormatNodeWithoutTrailingComments(self.signature)]);
 
-        match f.options().semicolons {
-            Semicolons::Always => {
-                if self.next_signature.is_none() {
-                    write!(f, [if_group_breaks(&token(";"))]);
-                } else {
-                    token(";").fmt(f);
-                }
+        let untyped = match self.signature.as_ref() {
+            TSSignature::TSPropertySignature(property) if property.type_annotation.is_none() => {
+                Some(property)
             }
-            Semicolons::AsNeeded => {
-                // Needs semicolon anyway when omitting it would change how the members parse:
-                // 1. It's a property signature without type annotation named `static`, `get` or `set`,
-                //    which would otherwise parse as a modifier or accessor of the following member
-                // 2. It's a property signature without type annotation followed by
-                //    a call signature, e.g. `a` + `(): void` -> `a(): void`
-                let needs_semicolon = matches!(
-                    self.signature.as_ref(), TSSignature::TSPropertySignature(property)
-                    if property.type_annotation.is_none()
-                    && (is_keyword_property_key(&property.key)
-                        || self.next_signature.is_some_and(|next| {
-                            matches!(next.as_ref(), TSSignature::TSCallSignatureDeclaration(_))
-                        }))
-                );
+            _ => None,
+        };
+        let precedes_call_signature = self.next_signature.is_some_and(|next| {
+            matches!(next.as_ref(), TSSignature::TSCallSignatureDeclaration(_))
+        });
+        let as_needed = matches!(f.options().semicolons, Semicolons::AsNeeded);
+        let joins_next_line = as_needed
+            && untyped.is_some_and(|property| {
+                is_keyword_property_key(&property.key) || precedes_call_signature
+            });
+        let computed_joins_next_line =
+            joins_next_line && untyped.is_some_and(|property| property.key.is_computed());
 
-                if needs_semicolon {
-                    write!(f, [";"]);
-                } else if self.next_signature.is_some() {
-                    write!(f, [if_group_fits_on_line(&token(";"))]);
-                }
+        if self.next_signature.is_none() {
+            if !as_needed {
+                write!(f, [if_group_breaks(&token(";"))]);
             }
+        } else if as_needed && !computed_joins_next_line {
+            write!(f, [if_group_fits_on_line(&token(";"))]);
+        } else {
+            write!(f, [token(";")]);
+        }
+
+        format_trailing_comments(
+            self.signature.parent().span(),
+            self.signature.span(),
+            self.signature.following_span_start(),
+        )
+        .fmt(f);
+
+        if joins_next_line && !computed_joins_next_line {
+            write!(f, [if_group_breaks(&token(";"))]);
         }
     }
 }
