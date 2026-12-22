@@ -93,7 +93,13 @@ impl Invocation {
             .ignore_options
             .ignore_pattern
             .clone_from(&self.command.ignore_options.ignore_pattern);
+        json.accept_no_files();
         Ok(json)
+    }
+
+    pub(crate) fn accept_no_files(&mut self) {
+        self.command.misc_options.no_error_on_unmatched_pattern |=
+            self.command.paths.iter().all(|path| path.exists());
     }
 
     pub(crate) fn args(&self) -> &[OsString] {

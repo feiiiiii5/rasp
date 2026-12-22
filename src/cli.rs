@@ -1680,6 +1680,9 @@ fn lint_with(
     if let Some(mut script) = script
         && pick_scripts(&setup, only.as_ref(), &mut script)
     {
+        if std::env::var_os(LINT_JSON).is_some() {
+            script.accept_no_files();
+        }
         codes.push(oxlint::run(script)?);
     }
     if let Some(first) = ruff {

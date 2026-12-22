@@ -37,6 +37,13 @@ impl Invocation {
         self.paths = paths;
     }
 
+    #[expect(
+        clippy::unused_self,
+        clippy::needless_pass_by_ref_mut,
+        reason = "matches the signature of the oxlint-enabled method"
+    )]
+    pub(crate) const fn accept_no_files(&mut self) {}
+
     pub(crate) fn as_json(&self, _: &[OsString]) -> Result<Self> {
         Ok(Self {
             paths: self.paths.clone(),
