@@ -115,8 +115,10 @@ fn lint_one(root: &Path, rel: &str, shellcheck: &Path) -> Result<Vec<Found>> {
     }
     let findings: Vec<Finding> =
         serde_json::from_slice(&output.stdout).context("actionlint printed invalid JSON")?;
+    let text = crate::engine::read_text(root.join(rel)).unwrap_or_default();
     Ok(findings
         .into_iter()
+        .map(|finding| at_first_use(&text, finding))
         .map(|finding| Found {
             rule: format!("actionlint/{}", finding.kind),
             severity: Severity::Error,
@@ -129,4 +131,51 @@ fn lint_one(root: &Path, rel: &str, shellcheck: &Path) -> Result<Vec<Found>> {
             fixes: Vec::new(),
         })
         .collect())
+}
+
+fn local_use(line: &str) -> Option<(usize, &str)> {
+    let value = line
+        .trim_start_matches([' ', '-'])
+        .strip_prefix("uses:")?
+        .trim_start();
+    let column = line.len() - value.len() + 1;
+    let value = value.split(" #").next()?.trim();
+    value
+        .trim_matches(['"', '\''])
+        .starts_with("./")
+        .then_some((column, value))
+}
+
+fn is_about_one_use(message: &str) -> bool {
+    message.starts_with("missing input ")
+        || message.contains("\" is not defined in ")
+        || message.contains("\" is required by ")
+}
+
+fn at_first_use(text: &str, finding: Finding) -> Finding {
+    if !matches!(finding.kind.as_str(), "action" | "workflow-call")
+        || is_about_one_use(&finding.message)
+    {
+        return finding;
+    }
+    let Some((_, reported)) = text
+        .lines()
+        .nth(finding.line.saturating_sub(1))
+        .and_then(local_use)
+    else {
+        return finding;
+    };
+    let first = text.lines().enumerate().find_map(|(index, line)| {
+        let (column, value) = local_use(line)?;
+        (value == reported).then_some((index + 1, column))
+    });
+    let Some((line, column)) = first else {
+        return finding;
+    };
+    Finding {
+        line,
+        column,
+        end_column: column + finding.end_column.saturating_sub(finding.column),
+        ..finding
+    }
 }
