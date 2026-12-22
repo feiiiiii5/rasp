@@ -40,6 +40,13 @@ end
 
 RuboCop::ConfigLoader.singleton_class.prepend(ReadOnce)
 
+refused = Hash.new do |known, config|
+  RuboCop::ConfigLoader.configuration_from_file(config, check: true)
+  known[config] = nil
+rescue StandardError, SyntaxError, LoadError => e
+  known[config] = { 'config' => config, 'reason' => e.message.gsub(/\e\[[\d;]*m/, '') }
+end
+
 output = $stdout
 printed = File.join(__dir__, 'printed')
 seconds = request['seconds']
@@ -76,19 +83,30 @@ end
 request['files'].each do |path, text|
   turn.synchronize { started = now.call }
   $stdin = StringIO.new(text.b)
-  $stdout = File.open(printed, 'w')
+  $stdout = $stderr
+  source = File.open(printed, 'w')
   name = File.join('.', File.basename(path))
   arguments = ['--fix-layout', '--force-exclusion', '--stderr', '--format=quiet', '--stdin', name]
-  status = Dir.chdir(File.dirname(path)) do
+  directory = File.absolute_path(File.dirname(path))
+  refusal, status = Dir.chdir(directory) do
     RuboCop::PathUtil.reset_pwd if RuboCop::PathUtil.respond_to?(:reset_pwd)
     RuboCop::ConfigFinder.project_root = nil
-    included.call(name) ? RuboCop::CLI.new.run(arguments) : $stdout.write(text) && 0
+    broken = refused[RuboCop::ConfigLoader.configuration_file_for(directory)]
+    if broken
+      [broken, 2]
+    elsif included.call(name)
+      $stdout = source
+      [nil, RuboCop::CLI.new.run(arguments)]
+    else
+      source.write(text)
+      [nil, 0]
+    end
   end
-  $stdout.close
+  source.close
   text = File.binread(printed).force_encoding(Encoding::UTF_8) if status <= 1
   turn.synchronize do
     started = nil
-    answer.call('text' => status <= 1 ? text : nil)
+    answer.call(refusal ? { 'refused' => refusal } : { 'text' => status <= 1 ? text : nil })
   end
 ensure
   $stdin = input

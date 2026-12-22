@@ -313,6 +313,17 @@ pub(crate) struct ConfigError {
     message: String,
 }
 
+impl ConfigError {
+    pub(crate) fn new(path: PathBuf, reason: String) -> Self {
+        let message = format!("{}: {reason}", path.display());
+        Self {
+            path,
+            reason,
+            message,
+        }
+    }
+}
+
 impl std::fmt::Display for ConfigError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.message)
