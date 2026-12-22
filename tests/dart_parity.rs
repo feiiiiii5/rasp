@@ -120,6 +120,8 @@ fn fmt_matches_dart_format() {
     }
 }
 
+const STUB: &str = "Future<void>  wait() async {\n  List<String> aLongVariableName =\n      await anotherLongObjectName.aLongMethodNameHere();\n}\n";
+
 const OLD: &[(&str, &str)] = &[
     (
         "pubspec.yaml",
@@ -133,6 +135,8 @@ const OLD: &[(&str, &str)] = &[
         "lib/model.dart",
         "class Model {\n  const Model({required final String name, this.other})  : _name = name;\n  final String _name;\n  final int? other;\n}\n",
     ),
+    ("lib/stub/pubspec.yaml", "name: stub\n"),
+    ("lib/stub/demo.dart", STUB),
 ];
 
 #[test]
@@ -143,7 +147,7 @@ fn fmt_uses_the_language_version_of_the_pubspec_before_pub_get() {
     let project = |resolved: bool| {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().canonicalize().unwrap();
-        std::fs::create_dir_all(root.join("lib")).unwrap();
+        std::fs::create_dir_all(root.join("lib/stub")).unwrap();
         for (rel, text) in OLD {
             std::fs::write(root.join(rel), text).unwrap();
         }
@@ -166,7 +170,7 @@ fn fmt_uses_the_language_version_of_the_pubspec_before_pub_get() {
         String::from_utf8_lossy(&output.stderr)
     );
     let (_resolved_dir, resolved) = project(true);
-    for (rel, original) in OLD.iter().filter(|(rel, _)| rel.starts_with("lib/")) {
+    for (rel, original) in OLD.iter().filter(|(rel, _)| !rel.ends_with("yaml")) {
         let got = std::fs::read_to_string(fresh.join(rel)).unwrap();
         assert_ne!(got, *original, "{rel} was reformatted");
         assert_eq!(
