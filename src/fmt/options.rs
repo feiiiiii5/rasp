@@ -1,5 +1,5 @@
 use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, JsonSchema)]
@@ -149,6 +149,11 @@ pub(crate) enum Expand {
     Never,
 }
 
+fn saturating_width<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<u16>, D::Error> {
+    let width = Option::<u64>::deserialize(deserializer)?;
+    Ok(width.map(|width| u16::try_from(width).unwrap_or(u16::MAX)))
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Options {
@@ -162,6 +167,7 @@ pub(crate) struct Options {
     pub(crate) css_tailwind: Option<bool>,
     #[serde(skip)]
     pub(crate) python_markdown: bool,
+    #[serde(default, deserialize_with = "saturating_width")]
     pub(crate) print_width: Option<u16>,
     pub(crate) tab_width: Option<u8>,
     pub(crate) use_tabs: Option<bool>,
@@ -428,8 +434,11 @@ mod oxc_mapping {
                 },
                 indent_width: IndentWidth::try_from(self.tab_width_or(2).clamp(1, 24))
                     .unwrap_or_default(),
-                line_width: LineWidth::try_from(self.print_width_or(80).clamp(1, 320))
-                    .unwrap_or_default(),
+                line_width: LineWidth::try_from(
+                    self.print_width_or(80)
+                        .clamp(LineWidth::MIN, LineWidth::MAX),
+                )
+                .unwrap_or_default(),
                 line_ending: match line_ending {
                     EndOfLine::Crlf => LineEnding::Crlf,
                     EndOfLine::Cr => LineEnding::Cr,
