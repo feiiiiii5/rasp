@@ -44,3 +44,27 @@ fn emphasis_beside_punctuation_still_gets_underscores() {
         assert_eq!(formatted(source), expected, "{source:?}");
     }
 }
+
+#[test]
+fn stars_that_a_letter_keeps_literal_do_not_join_the_emphasis() {
+    for source in [
+        "a **_x_**b\n",
+        "a **_index.html_**을 만든다\n",
+        "a**_x_** b\n",
+        "a **y _x_**b\n",
+        "a**_x_ y** b\n",
+    ] {
+        assert_eq!(formatted(source), source, "{source:?}");
+    }
+}
+
+#[test]
+fn emphasis_inside_strong_beside_a_word_gets_stars() {
+    for (source, expected) in [
+        ("a**y _x_ z**b\n", "a**y *x* z**b\n"),
+        ("**y *x***b\n", "**y *x***b\n"),
+        ("a***x* y** b\n", "a***x* y** b\n"),
+    ] {
+        assert_eq!(formatted(source), expected, "{source:?}");
+    }
+}
