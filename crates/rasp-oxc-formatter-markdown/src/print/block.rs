@@ -431,6 +431,7 @@ fn write_html_block<'a>(
         write_indented_lines(value, f);
         return;
     }
+    value = value.trim_end_matches([' ', '\t']);
     // micromark keeps the closing line ending as content in a few shapes (`HtmlBlock::trailing_newline`);
     // Prettier prints it, and the block gains a line on every pass. It is not printed.
     write!(
