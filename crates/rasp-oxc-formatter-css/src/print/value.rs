@@ -81,8 +81,16 @@ fn canonical_unit(lowercased: &str) -> Option<&'static str> {
 }
 
 pub(super) fn write_number(number: &Number, f: &mut CssFormatter<'_, '_>) {
-    let printed = print_css_number(f.context().source_text().text_for(&to_span(number.span)));
+    let source = f.context().source_text();
+    let raw = source.text_for(&to_span(number.span));
+    let printed = print_css_number(raw);
     write!(f, text(arena_cow_str(&printed, f)));
+    let is_dot_division = matches!(f.options().variant, CssVariant::Less)
+        && raw.ends_with('.')
+        && source.bytes_contain(number.span.end, number.span.end + 1, b'/');
+    if is_dot_division {
+        write!(f, ".");
+    }
 }
 
 fn write_dimension<'a>(dimension: &Dimension<'a>, f: &mut CssFormatter<'_, 'a>) {
