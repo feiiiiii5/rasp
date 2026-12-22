@@ -60,6 +60,9 @@ fn write_gap(gap: &[u8], f: &mut GraphqlFormatter<'_, '_>) {
 /// once the claim points' literals stop carrying a trailing space (`": "`, `" = "`, `"implements "`).
 fn write_leading_comments(comments: &[Span], value_start: u32, f: &mut GraphqlFormatter<'_, '_>) {
     let source = f.context().source_text();
+    if !comments.is_empty() {
+        write!(f, line_suffix_boundary());
+    }
     for (i, &span) in comments.iter().enumerate() {
         write_single_comment(span, f);
         let next_pos = comments.get(i + 1).map_or(value_start, |c| c.start);
@@ -210,13 +213,14 @@ fn write_trailing_inside_comments<'a>(
     if !comments.is_empty() {
         write!(f, line_suffix_boundary());
     }
-    for &span in comments {
+    for (index, &span) in comments.iter().enumerate() {
         // Positional-cursor invariant; see `flush_overlooked_inside_comments`
         debug_assert!(prev_end.is_none_or(|pe| pe <= span.start));
         let gap_start = prev_end.map(|lower| last_token_end(source, lower, span.start));
         let content = format_with(move |f: &mut GraphqlFormatter<'_, 'a>| {
-            if let Some(gap_start) = gap_start {
-                write_gap(source.bytes_range(gap_start, span.start), f);
+            let gap = gap_start.map(|start| source.bytes_range(start, span.start));
+            if let Some(gap) = gap.filter(|gap| index == 0 || classify_gap(gap) != Gap::None) {
+                write_gap(gap, f);
             } else {
                 write!(f, hard_line_break());
             }

@@ -8,7 +8,7 @@ use cow_utils::CowUtils;
 use oxc_allocator::StringBuilder;
 use oxc_formatter_core::{
     arena_cow_str,
-    builders::{exact_line_breaks, hard_line_break, text},
+    builders::{exact_line_breaks, hard_line_break, line_suffix_boundary, text},
     write,
 };
 use oxc_graphql_parser::ast::StringValue;
@@ -59,7 +59,7 @@ fn write_block_string<'a>(body: &'a str, f: &mut GraphqlFormatter<'_, 'a>) {
         lines.clear();
     }
 
-    write!(f, "\"\"\"");
+    write!(f, [line_suffix_boundary(), "\"\"\""]);
     // Join with line breaks, preserving runs of blank lines exactly:
     // blank lines inside a block string are part of its VALUE,
     // so a run of `k` blank lines is emitted as `exact_line_breaks(k + 1)`.
