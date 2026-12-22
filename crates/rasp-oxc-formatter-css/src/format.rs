@@ -114,6 +114,8 @@ pub fn parse_for_format<'a>(
     // A document root owns front matter;
     // the session's dispatcher decides whether its body actually formats (`write_front_matter`).
     let PreparedSource { source, parse_source, front_matter } = prepare_source(allocator, stripped);
+    let masked = mask_interpolated_percentages(parse_source);
+    let parse_source = masked.map_or(parse_source, |masked| allocator.alloc_str(&masked));
     let (stylesheet, comments) =
         parse_stylesheet(allocator, parse_source, options, root).map_err(|mut err| {
             oxc_formatter_core::restore_crlf_labels(&mut err.labels, stripped);
@@ -122,6 +124,34 @@ pub fn parse_for_format<'a>(
         })?;
 
     Ok(ParsedCss { stylesheet, comments, source, has_bom, front_matter })
+}
+
+fn mask_interpolated_percentages(source: &str) -> Option<String> {
+    let mut masked = None;
+    for (at, _) in source.match_indices('%') {
+        let number = source[..at].trim_end_matches(|c: char| c.is_ascii_digit() || c == '.');
+        if !number.ends_with('}') || !ends_with_block(&source[at + 1..]) {
+            continue;
+        }
+        let line = &number[number.rfind('\n').unwrap_or(0)..];
+        if line.contains("#{") && !line.contains(':') {
+            masked
+                .get_or_insert_with(|| source.to_owned())
+                .replace_range(number.len()..=at, &"_".repeat(at + 1 - number.len()));
+        }
+    }
+    masked
+}
+
+fn ends_with_block(mut selectors: &str) -> bool {
+    while let Some(end) = selectors.find(['{', '}', ';']) {
+        if !selectors[..end].ends_with('#') {
+            return selectors[end..].starts_with('{');
+        }
+        let Some(close) = selectors[end..].find('}') else { return false };
+        selectors = &selectors[end + close + 1..];
+    }
+    false
 }
 
 /// Parse `source_text` and build the formatter IR for embedding into another
