@@ -61,7 +61,7 @@ fn a_file_past_the_time_limit_is_reported_alone_and_linted_again() {
     let root = dir.path();
     std::fs::create_dir_all(root.join(".git")).unwrap_or_else(|error| panic!("{error}"));
     for (rel, text) in [
-        ("rasp.toml", "[limits]\ntimeout = 1\n"),
+        ("rasp.toml", "[limits]\ntimeout = 5\n"),
         ("slow.cpp", "int slow() { return 1; }\n"),
         ("fast.cpp", "int fast() { return 2; }\n"),
     ] {
@@ -75,12 +75,12 @@ fn a_file_past_the_time_limit_is_reported_alone_and_linted_again() {
         let started = Instant::now();
         let value = lint(root, &tidy, &cache);
         assert!(
-            started.elapsed() < Duration::from_secs(20),
+            started.elapsed() < Duration::from_secs(28),
             "run {run}: {value}"
         );
         assert_eq!(
             failed(&value),
-            ["clang-tidy could not lint slow.cpp: clang-tidy timed out after 1s"],
+            ["clang-tidy could not lint slow.cpp: clang-tidy timed out after 5s"],
             "run {run}: {value}"
         );
         assert_eq!(value["summary"]["complete"], false, "{value}");

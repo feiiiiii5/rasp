@@ -280,7 +280,7 @@ jobs:
   layout-screenshots:
     name: Layout screenshots
     needs: layout
-    if: always() && needs.layout.result != 'skipped'
+    if: ${{ !cancelled() && needs.layout.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

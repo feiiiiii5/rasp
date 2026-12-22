@@ -67,7 +67,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/rasp-tools
           key: rasp-tools-${{ runner.os }}-${{ runner.arch }}-${{ steps.managed-tools.outputs.pins }}
-      - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint
+      - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint --no-fail-fast
       - name: The action installs a verified release
         id: release
         uses: ./
