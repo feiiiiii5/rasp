@@ -118,11 +118,13 @@ fn collect_raw_children<'a>(
 ) {
     let cx = words::TextContext { is_link: true, ..words::TextContext::default() };
     for child in children {
-        match child {
-            Inline::SoftBreak(_) => {
-                words::push_whitespace(true, &cx, parts, f);
-            }
-            _ => words::push_text(f.context().slice(child.span()), cx, parts, f),
+        if let Inline::SoftBreak(_) = child {
+            words::push_whitespace(true, &cx, parts, f);
+        } else {
+            let literal = f.context().literal_markers();
+            let outer = literal.replace(literal.get() || !matches!(child, Inline::Text(_)));
+            words::push_text(f.context().slice(child.span()), cx, parts, f);
+            literal.set(outer);
         }
     }
 }
