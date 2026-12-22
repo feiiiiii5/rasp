@@ -12,6 +12,7 @@ use clap::{CommandFactory, FromArgMatches};
 use ruff::args::Args;
 use serde::{Deserialize, Serialize};
 
+pub(crate) use crate::ruff_excludes::Unreadable;
 use rayon::prelude::*;
 use ruff_markdown::{MarkdownResult, format_code_blocks};
 use ruff_python_ast::{Expr, Stmt};
@@ -97,7 +98,12 @@ fn mapped_extensions(sub: &clap::ArgMatches) -> Vec<String> {
         .collect()
 }
 
-pub(crate) fn overrides(config: &Config, root: &Path, targets: &[PathBuf]) -> Result<Vec<String>> {
+pub(crate) fn overrides(
+    config: &Config,
+    root: &Path,
+    targets: &[PathBuf],
+    user_args: &[OsString],
+) -> Result<(Vec<String>, Vec<Unreadable>)> {
     let mut notes = Vec::new();
     let mut python = crate::fmt::Options::from_rasp(&config.fmt.options, &mut notes);
     python.layer(&crate::fmt::Options::from_rasp(
@@ -147,9 +153,15 @@ pub(crate) fn overrides(config: &Config, root: &Path, targets: &[PathBuf]) -> Re
     if !config.lint.python.is_empty() {
         values.push(ruff_sections(&config.lint.python).to_string());
     }
-    let excluded = crate::ruff_excludes::globs(root, config, targets)?;
-    if !excluded.is_empty() {
-        let globs = toml::Value::Array(excluded.into_iter().map(toml::Value::String).collect());
+    let excluded = crate::ruff_excludes::excluded(root, config, targets, !fixed_config(user_args))?;
+    if !excluded.globs.is_empty() {
+        let globs = toml::Value::Array(
+            excluded
+                .globs
+                .into_iter()
+                .map(toml::Value::String)
+                .collect(),
+        );
         values.push(toml::Table::from_iter([("extend-exclude".to_owned(), globs)]).to_string());
     }
     if std::env::var_os("RUFF_CACHE_DIR").is_none()
@@ -162,7 +174,19 @@ pub(crate) fn overrides(config: &Config, root: &Path, targets: &[PathBuf]) -> Re
                 .to_string(),
         );
     }
-    Ok(values)
+    Ok((values, excluded.unreadable))
+}
+
+fn fixed_config(user_args: &[OsString]) -> bool {
+    let after = user_args.iter().skip(1).map(Some).chain([None]);
+    user_args.iter().zip(after).any(|(arg, next)| {
+        let arg = arg.to_string_lossy();
+        arg == "--isolated"
+            || arg
+                .strip_prefix("--config=")
+                .is_some_and(|config| Path::new(config).is_file())
+            || (arg == "--config" && next.is_some_and(|config| Path::new(config).is_file()))
+    })
 }
 
 const RUFF_TOP_LEVEL: &[&str] = &[

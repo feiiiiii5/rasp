@@ -71,8 +71,29 @@ pub(crate) fn is_python(_: &Path) -> bool {
     false
 }
 
-pub(crate) fn overrides(_: &Config, _: &Path, _: &[PathBuf]) -> Result<Vec<String>> {
-    Ok(Vec::new())
+#[derive(Debug, Clone)]
+pub(crate) struct Unreadable {
+    pub(crate) holds_python: bool,
+    never: std::convert::Infallible,
+}
+
+impl Unreadable {
+    pub(crate) fn message(&self, _: &Path, _: &str) -> String {
+        match self.never {}
+    }
+
+    pub(crate) fn covers(&self, _: &Path) -> bool {
+        match self.never {}
+    }
+}
+
+pub(crate) fn overrides(
+    _: &Config,
+    _: &Path,
+    _: &[PathBuf],
+    _: &[OsString],
+) -> Result<(Vec<String>, Vec<Unreadable>)> {
+    Ok((Vec::new(), Vec::new()))
 }
 
 pub(crate) fn parse(

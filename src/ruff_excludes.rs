@@ -3,31 +3,69 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 use globset::{Glob, GlobSet, GlobSetBuilder};
+use ruff_workspace::configuration::Configuration;
+use ruff_workspace::pyproject::settings_toml;
+use ruff_workspace::resolver::{
+    ConfigurationOrigin, ConfigurationTransformer, resolve_scoped_settings,
+};
 
 use crate::config::{self, Config};
 use crate::engine::{self, WalkEntry};
 
-pub(crate) fn globs(root: &Path, config: &Config, targets: &[PathBuf]) -> Result<Vec<String>> {
-    let mut out = listed(root, config, targets)?;
+#[derive(Debug, Default)]
+pub(crate) struct Excluded {
+    pub(crate) globs: Vec<String>,
+    pub(crate) unreadable: Vec<Unreadable>,
+}
+
+pub(crate) fn excluded(
+    root: &Path,
+    config: &Config,
+    targets: &[PathBuf],
+    nested_configs: bool,
+) -> Result<Excluded> {
+    let mut excluded = listed(root, config, targets, nested_configs)?;
+    let out = &mut excluded.globs;
     if !config.files.vendored
         && (targets.is_empty() || targets.iter().any(|target| !target.is_file()))
     {
         out.extend(engine::VENDORED.iter().map(|name| (*name).to_owned()));
     }
-    Ok(out)
+    Ok(excluded)
 }
 
-fn listed(root: &Path, config: &Config, targets: &[PathBuf]) -> Result<Vec<String>> {
+fn listed(
+    root: &Path,
+    config: &Config,
+    targets: &[PathBuf],
+    nested_configs: bool,
+) -> Result<Excluded> {
     let dirs: HashSet<&Path> = root
         .ancestors()
         .chain(targets.iter().flat_map(|target| target.ancestors().skip(1)))
         .collect();
     let above = dirs.iter().any(|dir| dir.join(".raspignore").is_file());
     if config.files.exclude.is_empty() && !above && targets.iter().all(|target| target.is_file()) {
-        return Ok(Vec::new());
+        return Ok(Excluded {
+            globs: Vec::new(),
+            unreadable: if nested_configs {
+                unreadable_configs(&[], root, targets)
+            } else {
+                Vec::new()
+            },
+        });
     }
     let start = [root.to_path_buf()];
     let kept = engine::walk_with(&start, targets, true, true, config.files.vendored);
+    let unreadable = if nested_configs {
+        unreadable_configs(&kept, root, targets)
+    } else {
+        Vec::new()
+    };
+    let mut out: Vec<String> = unreadable
+        .iter()
+        .map(|config| literal(&config.dir))
+        .collect();
     let raspignore = above
         || kept.iter().any(|entry| {
             entry
@@ -36,7 +74,10 @@ fn listed(root: &Path, config: &Config, targets: &[PathBuf]) -> Result<Vec<Strin
                 .is_some_and(|name| name == ".raspignore")
         });
     if config.files.exclude.is_empty() && !raspignore {
-        return Ok(Vec::new());
+        return Ok(Excluded {
+            globs: out,
+            unreadable,
+        });
     }
     let all = if raspignore {
         engine::walk_with(&start, targets, true, false, config.files.vendored)
@@ -45,7 +86,6 @@ fn listed(root: &Path, config: &Config, targets: &[PathBuf]) -> Result<Vec<Strin
     };
     let tree = if raspignore { &all } else { &kept };
     let base = globset::escape(&dunce::simplified(root).to_string_lossy());
-    let mut out = Vec::new();
     for pattern in &config.files.exclude {
         let globs = config::exclude_globs(pattern);
         if passable(&globs, root, tree)? {
@@ -64,7 +104,99 @@ fn listed(root: &Path, config: &Config, targets: &[PathBuf]) -> Result<Vec<Strin
         let kept: HashSet<&Path> = kept.iter().map(|entry| entry.path.as_path()).collect();
         out.extend(dropped(root, &all, &kept).iter().map(|path| literal(path)));
     }
-    Ok(out)
+    Ok(Excluded {
+        globs: out,
+        unreadable,
+    })
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct Unreadable {
+    dir: PathBuf,
+    config: PathBuf,
+    reason: String,
+    pub(crate) holds_python: bool,
+}
+
+impl Unreadable {
+    pub(crate) fn covers(&self, path: &Path) -> bool {
+        path.starts_with(&self.dir)
+    }
+
+    pub(crate) fn message(&self, root: &Path, undone: &str) -> String {
+        format!(
+            "the Python files under {} were not {undone}, because ruff cannot read {}: {}",
+            engine::relative(root, &self.dir),
+            engine::relative(root, &self.config),
+            self.reason.lines().next().unwrap_or_default(),
+        )
+    }
+}
+
+struct Plain;
+
+impl ConfigurationTransformer for Plain {
+    fn transform(&self, config: Configuration) -> Configuration {
+        config
+    }
+}
+
+fn configured_dir<'a>(root: &Path, target: &'a Path) -> Option<&'a Path> {
+    if !target.starts_with(root) || (target.is_file() && !crate::python::is_python(target)) {
+        return None;
+    }
+    target
+        .ancestors()
+        .skip(usize::from(target.is_file()))
+        .take_while(|dir| *dir != root)
+        .find(|dir| !matches!(settings_toml(dir), Ok(None)))
+}
+
+fn unreadable_configs(entries: &[WalkEntry], root: &Path, targets: &[PathBuf]) -> Vec<Unreadable> {
+    let configs: HashSet<&Path> = entries
+        .iter()
+        .filter(|entry| {
+            entry.path.file_name().is_some_and(|name| {
+                name == "pyproject.toml" || name == "ruff.toml" || name == ".ruff.toml"
+            })
+        })
+        .filter_map(|entry| entry.path.parent())
+        .filter(|dir| *dir != root)
+        .chain(
+            targets
+                .iter()
+                .filter_map(|target| configured_dir(root, target)),
+        )
+        .collect();
+    let mut found: Vec<Unreadable> = configs
+        .into_iter()
+        .filter_map(|dir| {
+            let error = match settings_toml(dir) {
+                Ok(None) => return None,
+                Ok(Some(config)) => {
+                    resolve_scoped_settings(&config, &Plain, ConfigurationOrigin::Ancestor, None)
+                        .err()?
+                }
+                Err(error) => error,
+            };
+            Some(Unreadable {
+                holds_python: entries
+                    .iter()
+                    .map(|entry| &entry.path)
+                    .chain(targets)
+                    .any(|path| path.starts_with(dir) && crate::python::is_python(path)),
+                dir: dir.to_path_buf(),
+                config: ["ruff.toml", ".ruff.toml"]
+                    .iter()
+                    .map(|name| dir.join(name))
+                    .find(|path| path.is_file())
+                    .unwrap_or_else(|| dir.join("pyproject.toml")),
+                reason: error.chain().last().map_or_default(ToString::to_string),
+            })
+        })
+        .collect();
+    found.sort_by(|a, b| a.config.cmp(&b.config));
+    found
 }
 
 fn literal(path: &Path) -> String {
