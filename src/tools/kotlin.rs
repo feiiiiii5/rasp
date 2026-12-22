@@ -147,10 +147,73 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     if output.stdout.is_empty() && !output.status.success() {
         bail!("ktlint failed on {}: {}", path.display(), failure(&output));
     }
-    Ok(String::from_utf8(output.stdout)?)
+    let formatted = String::from_utf8(output.stdout)?;
+    if keeps_bars(text, &formatted) {
+        return Ok(formatted);
+    }
+    format_all(&[(path, text)])?
+        .pop()
+        .context("ktlint formatted no file")?
+}
+
+fn keeps_bars(before: &str, after: &str) -> bool {
+    before.matches('|').count() == after.matches('|').count()
 }
 
 pub(crate) fn format_all(files: &[(&Path, &str)]) -> Result<Vec<Result<String>>> {
+    let mut results = format_mirrored(files, WhenBraces::Added)?;
+    let damaged: Vec<usize> = files
+        .iter()
+        .zip(&results)
+        .enumerate()
+        .filter(|(_, ((_, text), result))| {
+            result
+                .as_ref()
+                .is_ok_and(|formatted| !keeps_bars(text, formatted))
+        })
+        .map(|(index, _)| index)
+        .collect();
+    if damaged.is_empty() {
+        return Ok(results);
+    }
+    let sources: Vec<_> = damaged
+        .iter()
+        .filter_map(|index| files.get(*index).copied())
+        .collect();
+    let unbraced = format_mirrored(&sources, WhenBraces::Unchanged)?;
+    let retried: Vec<_> = sources
+        .iter()
+        .zip(&unbraced)
+        .map(|((path, text), result)| (*path, result.as_deref().unwrap_or(text)))
+        .collect();
+    let braced = format_mirrored(&retried, WhenBraces::Added)?;
+    for (((index, (path, text)), unbraced), braced) in
+        damaged.into_iter().zip(sources).zip(unbraced).zip(braced)
+    {
+        if let Some(slot) = results.get_mut(index) {
+            *slot = unbraced.and_then(|unbraced| {
+                if !keeps_bars(text, &unbraced) {
+                    bail!("ktlint would remove text from {}", path.display());
+                }
+                Ok(braced
+                    .ok()
+                    .filter(|braced| keeps_bars(text, braced))
+                    .unwrap_or(unbraced))
+            });
+        }
+    }
+    Ok(results)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum WhenBraces {
+    Added,
+    Unchanged,
+}
+
+const KEEP_WHEN_BRACES: &str = "\n[*.{kt,kts}]\nktlint_standard_when-entry-bracing = disabled\n";
+
+fn format_mirrored(files: &[(&Path, &str)], braces: WhenBraces) -> Result<Vec<Result<String>>> {
     let mirror = Mirror::new(files)?;
     let mut configs = BTreeSet::new();
     for (path, _) in files {
@@ -163,6 +226,12 @@ pub(crate) fn format_all(files: &[(&Path, &str)]) -> Result<Vec<Result<String>>>
     }
     for config in configs.iter().filter(|config| config.is_file()) {
         mirror.copy(config)?;
+    }
+    if braces == WhenBraces::Unchanged {
+        let folders: BTreeSet<_> = mirror.targets.iter().filter_map(|t| t.parent()).collect();
+        for folder in folders {
+            mirror.append(&folder.join(".editorconfig"), KEEP_WHEN_BRACES)?;
+        }
     }
     let cwd = mirror.cwd();
     let reports = mirror
@@ -247,14 +316,13 @@ struct Error {
     rule: String,
 }
 
-fn run(root: &Path, files: &[PathBuf], fix: bool) -> Result<Vec<Report>> {
+fn run(root: &Path, files: &[PathBuf]) -> Result<Vec<Report>> {
     let mut reports = Vec::new();
     for chunk in files.chunks(256) {
-        let mut args = Vec::new();
-        if fix {
-            args.push("--format".to_owned());
-        }
-        args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
+        let args = chunk
+            .iter()
+            .map(|p| crate::engine::relative(root, p))
+            .collect();
         reports.append(&mut lint_reports(
             args,
             root,
@@ -264,17 +332,28 @@ fn run(root: &Path, files: &[PathBuf], fix: bool) -> Result<Vec<Report>> {
     Ok(reports)
 }
 
-pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
+pub(crate) fn fix(_root: &Path, files: &[PathBuf]) -> Result<usize> {
     if !available() {
         return Ok(0);
     }
-    let before: Vec<_> = files.iter().map(|f| std::fs::read(f).ok()).collect();
-    drop(run(root, files, true)?);
-    Ok(files
+    let texts: Vec<_> = files
         .iter()
-        .zip(before)
-        .filter(|(file, old)| std::fs::read(file).ok() != *old)
-        .count())
+        .filter_map(|file| Some((file.as_path(), std::fs::read_to_string(file).ok()?)))
+        .collect();
+    let sources: Vec<_> = texts
+        .iter()
+        .map(|(file, text)| (*file, text.as_str()))
+        .collect();
+    let mut fixed = 0;
+    for ((file, text), result) in sources.iter().zip(format_all(&sources)?) {
+        if let Ok(formatted) = result
+            && formatted != *text
+        {
+            std::fs::write(file, formatted)?;
+            fixed += 1;
+        }
+    }
+    Ok(fixed)
 }
 
 pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
@@ -282,7 +361,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
         return Ok(Vec::new());
     }
     let mut found = Vec::new();
-    for report in run(root, files, false)? {
+    for report in run(root, files)? {
         let path = crate::engine::relative(root, &root.join(&report.file));
         for error in report.errors {
             let rule = error.rule.replace(':', "/");

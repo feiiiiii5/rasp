@@ -346,7 +346,7 @@ const sections: Section[] = [
   {
     title: "Kotlin",
     blocks: [
-      "`.kt` and `.kts` files go through ktlint 2.0.0. rasp downloads the official ktlint jar, checks it, and runs it on your Java. `rasp fmt` gives the output of `ktlint --format`, `rasp lint` reports findings as `ktlint/standard/<rule>`, and `rasp lint --fix` applies ktlint's fixes. Configure ktlint in `.editorconfig`. Without Java, Kotlin files are not formatted.",
+      "`.kt` and `.kts` files go through ktlint 2.0.0. rasp downloads the official ktlint jar, checks it, and runs it on your Java. `rasp fmt` gives the output of `ktlint --format`, `rasp lint` reports findings as `ktlint/standard/<rule>`, and `rasp lint --fix` applies ktlint's fixes. ktlint's `when-entry-bracing` rule removes a `|` at the start of a line, as in a table inside a raw string, so rasp leaves `when` branches without new braces in such files. Configure ktlint in `.editorconfig`. Without Java, Kotlin files are not formatted.",
     ],
   },
   {
