@@ -119,7 +119,11 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
             .replace("<stdin>", &path.display().to_string());
         bail!("{message}");
     }
-    Ok(String::from_utf8(output.stdout)?)
+    let mut formatted = String::from_utf8(output.stdout)?;
+    if !text.ends_with('\n') && formatted.ends_with('\n') {
+        _ = formatted.pop();
+    }
+    Ok(formatted)
 }
 
 #[derive(Deserialize)]

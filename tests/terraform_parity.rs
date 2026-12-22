@@ -90,6 +90,50 @@ fn fmt_matches_terraform_fmt() {
 }
 
 #[test]
+fn fmt_adds_no_final_newline_that_terraform_fmt_leaves_out() {
+    let Some(terraform) = official() else {
+        return;
+    };
+    let cases = [
+        ("empty.tf", "", ""),
+        ("clean.tf", "a = 1", "a = 1"),
+        ("untidy.tf", "a=1\nbb = 2", "a  = 1\nbb = 2"),
+        ("blank.tf", "\n", "\n"),
+        ("crlf.tf", "a=1\r\nb=2", "a = 1\r\nb = 2"),
+    ];
+    let write = |root: &Path| {
+        for (rel, text, _) in cases {
+            std::fs::write(root.join(rel), text).unwrap();
+        }
+    };
+    let (_expected_dir, expected) = project();
+    write(&expected);
+    let status = Command::new(&terraform)
+        .args(["fmt", "-recursive"])
+        .current_dir(&expected)
+        .status()
+        .unwrap();
+    assert!(status.success(), "terraform fmt failed");
+    let (_dir, root) = project();
+    write(&root);
+    let output = rasp(&root, &["fmt", "."]);
+    assert!(
+        output.status.success(),
+        "rasp fmt failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    for (rel, _, want) in cases {
+        for (tool, dir) in [("terraform fmt", &expected), ("rasp fmt", &root)] {
+            assert_eq!(
+                std::fs::read_to_string(dir.join(rel)).unwrap(),
+                want,
+                "{tool} on {rel}"
+            );
+        }
+    }
+}
+
+#[test]
 fn fmt_reports_syntax_errors() {
     if official().is_none() {
         return;
