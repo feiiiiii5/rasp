@@ -504,7 +504,7 @@ fn write_at_rule_prelude<'a>(prelude: &AtRulePrelude<'a>, f: &mut CssFormatter<'
                 // Prints a raw token sequence,
                 // collapsing whitespace runs to a single breakable space and keeping tight tokens tight
                 // (mirrors how Prettier's `parseValue` + comma-group printing treats unknown at-rule params).
-                write_token_value(seq.tokens, true, f);
+                write_token_value(&join_template_strings(seq.tokens), true, f);
             }
         },
         // Sass/Less and not-yet-ported preludes: verbatim
@@ -980,7 +980,10 @@ fn write_token_run<'a>(
                 write!(f, text(arena_cow_str(&value::print_css_number(pct.value.raw), f)));
                 write!(f, "%");
             }
-            _ => write!(f, text(source.text_for(&span))),
+            _ => {
+                write!(f, text(source.text_for(&span)));
+                let _ = f.context().comments().take_before(tok.span.end);
+            }
         }
         j += 1;
     }
@@ -1796,6 +1799,27 @@ fn write_general_enclosed<'a>(seq: &TokenSeq<'a>, close: u32, f: &mut CssFormatt
     write!(f, ")");
 }
 
+fn join_template_strings<'a, 'b>(
+    tokens: impl IntoIterator<Item = &'b TokenWithSpan<'a>>,
+) -> Vec<TokenWithSpan<'a>>
+where
+    'a: 'b,
+{
+    let mut joined: Vec<TokenWithSpan<'a>> = Vec::new();
+    let mut open = 0u32;
+    for tok in tokens {
+        match joined.last_mut().filter(|_| open > 0) {
+            Some(template) => template.span.end = tok.span.end,
+            None => joined.push(*tok),
+        }
+        if let Token::StrTemplate(template) = &tok.token {
+            open += u32::from(template.head);
+            open -= u32::from(template.tail).min(open);
+        }
+    }
+    joined
+}
+
 /// The `<general-enclosed>` tokens without the surrounding parens,
 /// a comment between two of them kept there (trailing the one before a `)` / `]` / `,` / `;`).
 fn write_tokens_normalized<'a, 'b>(
@@ -1806,7 +1830,7 @@ fn write_tokens_normalized<'a, 'b>(
 {
     let source = f.context().source_text();
     let mut prev: Option<&TokenWithSpan<'a>> = None;
-    for tok in tokens {
+    for tok in &join_template_strings(tokens) {
         let closes = matches!(
             tok.token,
             Token::RParen(_) | Token::RBracket(_) | Token::Comma(_) | Token::Semicolon(_)
@@ -1822,6 +1846,7 @@ fn write_tokens_normalized<'a, 'b>(
                 write!(f, space());
             }
             value::write_text_with_leading_comments(to_span(tok.span), f);
+            let _ = f.context().comments().take_before(tok.span.end);
         }
         prev = Some(tok);
     }
