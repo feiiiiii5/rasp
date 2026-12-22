@@ -81,3 +81,71 @@ fn small_tool_children_run_side_by_side_within_the_budget() {
     }
     assert!(lint_with("[limits]\ntotal_memory = 4096\n", 1) >= 2);
 }
+
+#[cfg(target_os = "linux")]
+fn growing_formatter(dir: &Path, log: &Path, mib: u64) -> PathBuf {
+    let path = dir.join("clang-format");
+    let script = format!(
+        "#!/usr/bin/env python3\nimport os, sys, time\ntext = sys.stdin.read()\nheld = []\nfor _ in range({mib} // 20):\n    held.append(b'\\x01' * (20 * 1024 * 1024))\n    with open({log:?} + str(os.getpid()), 'w') as log:\n        log.write(str(len(held) * 20))\n    time.sleep(0.05)\nos.remove({log:?} + str(os.getpid()))\nprint(text.strip() + ' ', end='\\n')\n",
+        log = log.display().to_string(),
+    );
+    std::fs::write(&path, script).unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    path
+}
+
+#[cfg(target_os = "linux")]
+fn held_mib(dir: &Path) -> u64 {
+    std::fs::read_dir(dir)
+        .unwrap()
+        .filter_map(|entry| {
+            let name = entry.ok()?.file_name();
+            let pid = name.to_str()?.strip_prefix("held-")?.to_owned();
+            let alive = Path::new("/proc").join(&pid).exists();
+            let text = std::fs::read_to_string(dir.join(name)).ok()?;
+            text.parse::<u64>().ok().filter(|_| alive)
+        })
+        .sum()
+}
+
+#[test]
+#[cfg(target_os = "linux")]
+fn formatters_that_outgrow_the_budget_together_finish_one_after_another() {
+    if std::thread::available_parallelism().map_or(1, std::num::NonZero::get) < 3 {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    std::fs::write(root.join("rasp.toml"), "[limits]\ntotal_memory = 1850\n").unwrap();
+    for n in 0..3 {
+        std::fs::write(root.join(format!("unit{n}.c")), "int a;\n").unwrap();
+    }
+    let tools = tempfile::tempdir().unwrap();
+    let formatter = growing_formatter(tools.path(), &tools.path().join("held-"), 1200);
+    let mut child = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(["fmt", "."])
+        .current_dir(root)
+        .env("RASP_CLANG_FORMAT", &formatter)
+        .env("RASP_NO_CACHE", "1")
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .unwrap();
+    let mut most = 0;
+    let status = loop {
+        most = most.max(held_mib(tools.path()));
+        if let Some(status) = child.try_wait().unwrap() {
+            break status;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    };
+    assert!(status.success());
+    for n in 0..3 {
+        assert_eq!(
+            std::fs::read_to_string(root.join(format!("unit{n}.c"))).unwrap(),
+            "int a; \n"
+        );
+    }
+    assert!(most < 2300, "the formatters held {most} MiB together");
+}

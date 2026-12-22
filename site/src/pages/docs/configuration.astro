@@ -464,8 +464,9 @@ exclude = ["fixtures/**", "*.generated.ts", "src/gen", "**/legacy/**"]`}</code><
       one only while the memory the running ones use, or are expected to use
       from the largest process that tool has reached so far, leaves room for it
       under this budget, counting at least 600 MiB for each, or 2300 MiB for a
-      Java process. Default half of the machine's memory; <code>0</code> turns
-      the budget off.
+      Java process. When running formatters outgrow the budget together, the
+      newest one is stopped and its file is formatted later. Default half of the
+      machine's memory; <code>0</code> turns the budget off.
     </dd>
   </dl>
   <pre><code>{`[limits]
