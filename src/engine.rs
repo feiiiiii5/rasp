@@ -373,13 +373,22 @@ pub(crate) fn collect_files(
     paths: &[PathBuf],
     config: &Config,
 ) -> Result<Vec<PathBuf>> {
-    let excludes = config::globset(&config.files.exclude)?;
     let starts: Vec<PathBuf> = if paths.is_empty() {
         vec![root.to_path_buf()]
     } else {
         paths.to_vec()
     };
-    let mut files: Vec<PathBuf> = walk_with(&starts, &[], true, true, config.files.vendored)
+    let entries = walk_with(&starts, &[], true, true, config.files.vendored);
+    kept_files(root, entries, config)
+}
+
+pub(crate) fn kept_files(
+    root: &Path,
+    entries: Vec<WalkEntry>,
+    config: &Config,
+) -> Result<Vec<PathBuf>> {
+    let excludes = config::globset(&config.files.exclude)?;
+    let mut files: Vec<PathBuf> = entries
         .into_iter()
         .filter(|entry| !entry.is_dir)
         .map(|entry| entry.path)
@@ -477,10 +486,38 @@ pub(crate) fn walk(starts: &[PathBuf], include_hidden: bool) -> Vec<WalkEntry> {
     walk_with(starts, &[], include_hidden, true, false)
 }
 
+#[derive(Debug, Clone, Copy)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "typos has one independent key for each rule"
+)]
+pub(crate) struct IgnoreRules {
+    pub(crate) hidden: bool,
+    pub(crate) dot_ignore: bool,
+    pub(crate) git: bool,
+    pub(crate) parents: bool,
+}
+
 pub(crate) fn walk_with(
     starts: &[PathBuf],
     within: &[PathBuf],
     include_hidden: bool,
+    raspignore: bool,
+    vendored: bool,
+) -> Vec<WalkEntry> {
+    let rules = IgnoreRules {
+        hidden: !include_hidden,
+        dot_ignore: true,
+        git: true,
+        parents: true,
+    };
+    walk_by(starts, within, rules, raspignore, vendored)
+}
+
+pub(crate) fn walk_by(
+    starts: &[PathBuf],
+    within: &[PathBuf],
+    rules: IgnoreRules,
     raspignore: bool,
     vendored: bool,
 ) -> Vec<WalkEntry> {
@@ -500,7 +537,11 @@ pub(crate) fn walk_with(
             _ = builder.add_custom_ignore_filename(".raspignore");
         }
         let walker = builder
-            .hidden(!include_hidden)
+            .hidden(rules.hidden)
+            .ignore(rules.dot_ignore)
+            .git_ignore(rules.git)
+            .git_exclude(rules.git)
+            .parents(rules.parents)
             .git_global(false)
             .require_git(false)
             .filter_entry({

@@ -27,7 +27,7 @@ mod checker {
 
     use crate::cache::Computed;
     use crate::diagnostic::{Diagnostic, Finding, Severity};
-    use crate::engine::{self, Outcome, Plan, Request};
+    use crate::engine::{self, IgnoreRules, Outcome, Plan, Request};
 
     use super::RULE;
 
@@ -37,7 +37,7 @@ mod checker {
         dir: PathBuf,
         file: Option<PathBuf>,
         excludes: ignore::gitignore::Gitignore,
-        ignore_hidden: bool,
+        ignores: IgnoreRules,
         config: u128,
     }
 
@@ -82,12 +82,9 @@ mod checker {
             let mut current = self.dir.clone();
             parts.iter().enumerate().any(|(index, part)| {
                 current.push(part);
-                let hidden = part.as_os_str().to_string_lossy().starts_with('.');
-                (self.ignore_hidden && hidden)
-                    || self
-                        .excludes
-                        .matched(&current, index + 1 < parts.len())
-                        .is_ignore()
+                self.excludes
+                    .matched(&current, index + 1 < parts.len())
+                    .is_ignore()
             })
         }
     }
@@ -128,13 +125,40 @@ mod checker {
                 }
                 starts.push(Start {
                     excludes: excludes.build()?,
-                    ignore_hidden: walk.ignore_hidden(),
+                    ignores: IgnoreRules {
+                        hidden: walk.ignore_hidden(),
+                        dot_ignore: walk.ignore_dot(),
+                        git: walk.ignore_vcs(),
+                        parents: walk.ignore_parent(),
+                    },
                     config: config_key(&dir)?,
                     dir,
                     file,
                 });
             }
             Ok(Self { engine, starts })
+        }
+
+        fn files(&self, request: &Request<'_>) -> Result<Vec<PathBuf>> {
+            let entries = self
+                .starts
+                .iter()
+                .flat_map(|start| {
+                    let from = start.file.as_ref().unwrap_or(&start.dir);
+                    engine::walk_by(
+                        std::slice::from_ref(from),
+                        &[],
+                        start.ignores,
+                        true,
+                        request.config.files.vendored,
+                    )
+                })
+                .collect();
+            let mut files = engine::kept_files(request.root, entries, request.config)?;
+            if let Some(only) = &request.only {
+                files.retain(|path| only.contains(path));
+            }
+            Ok(files)
         }
 
         fn policy(&self, path: &Path) -> Option<Resolved<'_>> {
@@ -298,16 +322,8 @@ mod checker {
     pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> Result<Outcome> {
         let started = Instant::now();
         let storage = typos_cli::policy::ConfigStorage::new();
-        let (speller, files) = std::thread::scope(|scope| {
-            let walk = scope.spawn(|| engine::select_files(request));
-            let speller = Speller::new(&storage, request.root, &request.paths);
-            let files = walk
-                .join()
-                .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
-            (speller, files)
-        });
-        let speller = speller?;
-        let files = files?;
+        let speller = Speller::new(&storage, request.root, &request.paths)?;
+        let files = speller.files(request)?;
         let plan = Plan::new(request.config, &request.rule_filter)?;
         let results = engine::result_cache(request, "spell");
         let done = AtomicUsize::new(0);

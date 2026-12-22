@@ -205,7 +205,17 @@ fn rasp_spell_matches_typos() {
         (".github/CODEOWNERS", format!("# {the}\n")),
         ("package-lock.json", format!("{{\"{the}\": 1}}\n")),
     ]);
-    for dir in [configured(), plain] {
+    let allowlist = project(&[
+        (".gitignore", "*\n!*.*\n!*/\n.private.txt\n".to_owned()),
+        ("a.txt", format!("{the}\n")),
+        (".settings.yml", format!("a: {the}\n")),
+        (".private.txt", format!("{the}\n")),
+        (".config/notes.txt", format!("{the}\n")),
+        ("docs/.gitignore", ".*\n!.kept.md\n".to_owned()),
+        ("docs/.kept.md", format!("{the}\n")),
+        ("docs/.draft.md", format!("{the}\n")),
+    ]);
+    for dir in [configured(), plain, allowlist] {
         let expected = typos_findings(&binary, dir.path(), &[]);
         assert!(!expected.is_empty(), "the fixture has typos");
         assert_eq!(rasp_findings(dir.path(), &[]), expected);
@@ -268,4 +278,78 @@ fn rasp_spell_checks_files_whose_names_are_not_utf8() {
             .iter()
             .all(|(_, line, word)| *line == 1 && *word == the)
     );
+}
+
+fn walked(config: &str) -> tempfile::TempDir {
+    let the = misspelled(&["t", "eh"]);
+    let dir = project(&[
+        ("_typos.toml", format!("[files]\n{config}\n")),
+        (
+            ".gitignore",
+            ".*\n!.kept/\n!.kept.txt\n!.gitignore\nignored.txt\n".to_owned(),
+        ),
+        (".ignore", "dotted.txt\n".to_owned()),
+    ]);
+    for file in [
+        "plain.txt",
+        "ignored.txt",
+        "dotted.txt",
+        ".kept.txt",
+        ".kept/notes.txt",
+        ".hidden/notes.txt",
+        ".hidden.txt",
+        "sub/ignored.txt",
+        "sub/plain.txt",
+    ] {
+        let path = dir.path().join(file);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, format!("{the}\n")).unwrap();
+    }
+    dir
+}
+
+fn paths(findings: BTreeSet<(String, usize, String)>) -> BTreeSet<String> {
+    findings.into_iter().map(|(path, _, _)| path).collect()
+}
+
+#[test]
+fn rasp_spell_walks_by_the_files_table_of_typos() {
+    let default = ["plain.txt", ".kept.txt", ".kept/notes.txt", "sub/plain.txt"];
+    let hidden = [".hidden.txt", ".hidden/notes.txt"];
+    let cases: [(&str, &[&str]); 6] = [
+        ("", &[]),
+        ("ignore-hidden = false", &[]),
+        ("ignore-vcs = false", &["ignored.txt", "sub/ignored.txt"]),
+        ("ignore-dot = false", &["dotted.txt"]),
+        (
+            "ignore-files = false",
+            &["ignored.txt", "sub/ignored.txt", "dotted.txt"],
+        ),
+        (
+            "ignore-vcs = false\nignore-hidden = false",
+            &["ignored.txt", "sub/ignored.txt", hidden[0], hidden[1]],
+        ),
+    ];
+    for (config, more) in cases {
+        let dir = walked(config);
+        let mut expected: BTreeSet<String> = more.iter().map(|&path| path.to_owned()).collect();
+        let kept_by_git =
+            !config.contains("ignore-vcs = false") && !config.contains("ignore-files");
+        expected.extend(
+            default
+                .iter()
+                .filter(|path| {
+                    kept_by_git || config.contains("hidden = false") || !path.starts_with('.')
+                })
+                .map(|&path| path.to_owned()),
+        );
+        assert_eq!(paths(rasp_findings(dir.path(), &[])), expected, "{config}");
+        if let Some(binary) = official() {
+            assert_eq!(
+                paths(typos_findings(&binary, dir.path(), &[])),
+                expected,
+                "{config}"
+            );
+        }
+    }
 }
