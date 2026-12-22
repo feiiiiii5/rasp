@@ -584,9 +584,15 @@ impl Runtime {
         };
 
         if ext == "ts"
-            && [b"<?xml".as_slice(), b"<!DOCTYPE TS"]
-                .iter()
-                .any(|start| source.as_bytes().starts_with(start))
+            && [
+                b"<?xml".as_slice(),
+                b"<!DOCTYPE TS",
+                b"<TS version=",
+                b"<TS language=",
+                b"<TS sourcelanguage=",
+            ]
+            .iter()
+            .any(|start| source.as_bytes().starts_with(start))
         {
             return None;
         }

@@ -397,9 +397,15 @@ pub(crate) fn format_text(
 
 fn is_qt_translation(path: &Path, text: &str) -> bool {
     path.extension().is_some_and(|ext| ext == "ts")
-        && ["<?xml", "<!DOCTYPE TS"]
-            .iter()
-            .any(|start| text.starts_with(start))
+        && [
+            "<?xml",
+            "<!DOCTYPE TS",
+            "<TS version=",
+            "<TS language=",
+            "<TS sourcelanguage=",
+        ]
+        .iter()
+        .any(|start| text.starts_with(start))
 }
 
 #[cfg(feature = "js")]
