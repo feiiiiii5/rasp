@@ -1,10 +1,18 @@
 use std::collections::BTreeMap;
 use std::error::Error;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
 const SOURCE: &str = "data/languages.json";
+const DROP_UNWIND_TABLES: &str = "SECTIONS
+{
+  /DISCARD/ : {
+    *(EXCLUDE_FILE(*crtbegin*.o *crtend*.o) .eh_frame .gcc_except_table .gcc_except_table.*)
+  }
+}
+INSERT BEFORE .text;
+";
 
 fn strings(def: &Value, key: &str) -> Vec<String> {
     def.get(key)
@@ -107,6 +115,17 @@ fn entry(key: &str, def: &Value) -> String {
     )
 }
 
+fn drop_unwind_tables(out: &Path) -> Result<(), Box<dyn Error>> {
+    let is = |key: &str, value: &str| std::env::var(key).is_ok_and(|found| found == value);
+    if is("CARGO_CFG_TARGET_ENV", "musl") && is("PROFILE", "release") {
+        let script = out.join("drop-unwind-tables.ld");
+        std::fs::write(&script, DROP_UNWIND_TABLES)?;
+        println!("cargo:rustc-link-arg-bins=-Wl,-T,{}", script.display());
+        println!("cargo:rustc-link-arg-bins=-Wl,--no-eh-frame-hdr");
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     println!("cargo:rerun-if-changed={SOURCE}");
     let text = std::fs::read_to_string(SOURCE)?;
@@ -123,7 +142,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         out.push_str(&entry(key, def));
     }
     out.push(']');
-    let target = PathBuf::from(std::env::var("OUT_DIR")?).join("languages.rs");
-    std::fs::write(target, out)?;
-    Ok(())
+    let target = PathBuf::from(std::env::var("OUT_DIR")?);
+    std::fs::write(target.join("languages.rs"), out)?;
+    drop_unwind_tables(&target)
 }
