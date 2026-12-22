@@ -193,6 +193,8 @@ pub(crate) struct Limits {
     pub(crate) timeout: u64,
     #[serde(default = "Limits::default_memory")]
     pub(crate) memory: u64,
+    #[serde(default)]
+    pub(crate) total_memory: Option<u64>,
 }
 
 impl Limits {
@@ -210,6 +212,7 @@ impl Default for Limits {
         Self {
             timeout: Self::default_timeout(),
             memory: Self::default_memory(),
+            total_memory: None,
         }
     }
 }

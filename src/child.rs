@@ -1,8 +1,9 @@
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::io::{ErrorKind, Read, Write as _};
 use std::path::PathBuf;
 use std::process::{Child, Command, ExitStatus, Output, Stdio};
-use std::sync::{Mutex, OnceLock};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Mutex, OnceLock, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
@@ -105,9 +106,23 @@ pub(crate) struct Limits {
 
 static LIMITS: OnceLock<crate::config::Limits> = OnceLock::new();
 
-static LIVE: Mutex<BTreeSet<u32>> = Mutex::new(BTreeSet::new());
+struct Running {
+    pid: Option<u32>,
+    tool: String,
+    rss: u64,
+}
+
+static RUNNING: Mutex<BTreeMap<u64, Running>> = Mutex::new(BTreeMap::new());
+
+static PEAKS: Mutex<BTreeMap<String, u64>> = Mutex::new(BTreeMap::new());
+
+static SLOTS: AtomicU64 = AtomicU64::new(0);
 
 const MIB: u64 = 1024 * 1024;
+
+const UNMEASURED: u64 = 600 * MIB;
+
+const ADMIT_EVERY: Duration = Duration::from_millis(20);
 
 const MEMORY_EVERY: Duration = Duration::from_millis(100);
 
@@ -174,10 +189,20 @@ pub(crate) fn output(
     let tool = std::path::Path::new(command.get_program())
         .file_stem()
         .map_or_else(String::new, |stem| stem.to_string_lossy().into_owned());
-    let mut child = crate::tools::managed::spawn(command)?;
-    let id = child.id();
-    if let Ok(mut live) = LIVE.lock() {
-        _ = live.insert(id);
+    let slot = admit(&tool);
+    let mut child = match crate::tools::managed::spawn(command) {
+        Ok(child) => child,
+        Err(error) => {
+            release(slot);
+            return Err(error.into());
+        }
+    };
+    if let Some(running) = RUNNING
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get_mut(&slot)
+    {
+        running.pid = Some(child.id());
     }
     let writer = stdin.zip(child.stdin.take()).map(|(text, mut pipe)| {
         let text = text.to_owned();
@@ -185,14 +210,12 @@ pub(crate) fn output(
     });
     let stdout = drain(child.stdout.take());
     let stderr = drain(child.stderr.take());
-    let waited = supervise(&mut child, limits);
+    let waited = supervise(&mut child, limits, slot, &tool);
     if !matches!(waited, Ok(Ok(_))) {
         kill_tree(&mut child);
         drop(child.wait());
     }
-    if let Ok(mut live) = LIVE.lock() {
-        _ = live.remove(&id);
-    }
+    release(slot);
     if let Some(writer) = writer {
         drop(writer.join());
     }
@@ -208,9 +231,15 @@ pub(crate) fn output(
     }
 }
 
-fn supervise(child: &mut Child, limits: Limits) -> std::io::Result<Result<ExitStatus, Reason>> {
+fn supervise(
+    child: &mut Child,
+    limits: Limits,
+    slot: u64,
+    tool: &str,
+) -> std::io::Result<Result<ExitStatus, Reason>> {
     let started = Instant::now();
-    let mut system = limits.memory.map(|_| sysinfo::System::new());
+    let watched = limits.memory.is_some() || budget().is_some();
+    let mut system = watched.then(sysinfo::System::new);
     let pid = sysinfo::Pid::from_u32(child.id());
     let mut measured = started;
     loop {
@@ -220,7 +249,7 @@ fn supervise(child: &mut Child, limits: Limits) -> std::io::Result<Result<ExitSt
         if let Some(limit) = limits.time.filter(|limit| started.elapsed() >= *limit) {
             return Ok(Err(Reason::Time(limit)));
         }
-        if let (Some(limit), Some(system)) = (limits.memory, system.as_mut())
+        if let Some(system) = system.as_mut()
             && measured.elapsed() >= MEMORY_EVERY
         {
             measured = Instant::now();
@@ -229,15 +258,109 @@ fn supervise(child: &mut Child, limits: Limits) -> std::io::Result<Result<ExitSt
                 true,
                 sysinfo::ProcessRefreshKind::nothing().with_memory(),
             );
-            if system
-                .process(pid)
-                .is_some_and(|process| process.memory() > limit.saturating_mul(MIB))
+            let rss = system.process(pid).map_or(0, sysinfo::Process::memory);
+            record(slot, tool, rss);
+            if let Some(limit) = limits
+                .memory
+                .filter(|limit| rss > limit.saturating_mul(MIB))
             {
                 return Ok(Err(Reason::Memory(limit)));
             }
         }
         thread::sleep(Duration::from_millis(10));
     }
+}
+
+fn budget() -> Option<u64> {
+    static BUDGET: OnceLock<Option<u64>> = OnceLock::new();
+    *BUDGET.get_or_init(
+        || match LIMITS.get().and_then(|limits| limits.total_memory) {
+            Some(0) => None,
+            Some(mib) => Some(mib.saturating_mul(MIB)),
+            None => {
+                let mut system = sysinfo::System::new();
+                system.refresh_memory();
+                Some(system.total_memory().div_euclid(2)).filter(|half| *half > 0)
+            }
+        },
+    )
+}
+
+fn admit(tool: &str) -> u64 {
+    let slot = SLOTS.fetch_add(1, Ordering::Relaxed);
+    while !try_admit(slot, tool) {
+        thread::sleep(ADMIT_EVERY);
+    }
+    slot
+}
+
+fn try_admit(slot: u64, tool: &str) -> bool {
+    let mut running = RUNNING.lock().unwrap_or_else(PoisonError::into_inner);
+    let fitting = {
+        let peaks = PEAKS.lock().unwrap_or_else(PoisonError::into_inner);
+        let live: Vec<(&str, u64)> = running
+            .values()
+            .map(|running| (running.tool.as_str(), running.rss))
+            .collect();
+        fits(&live, &peaks, tool, budget())
+    };
+    if fitting {
+        drop(running.insert(
+            slot,
+            Running {
+                pid: None,
+                tool: tool.to_owned(),
+                rss: 0,
+            },
+        ));
+    }
+    drop(running);
+    fitting
+}
+
+fn fits(
+    live: &[(&str, u64)],
+    peaks: &BTreeMap<String, u64>,
+    tool: &str,
+    budget: Option<u64>,
+) -> bool {
+    let Some(budget) = budget else {
+        return true;
+    };
+    if live.is_empty() {
+        return true;
+    }
+    let estimate = |tool: &str| peaks.get(tool).copied().unwrap_or(0).max(UNMEASURED);
+    let reserved = live
+        .iter()
+        .map(|(tool, rss)| (*rss).max(estimate(tool)))
+        .fold(0_u64, u64::saturating_add);
+    reserved.saturating_add(estimate(tool)) <= budget
+}
+
+fn record(slot: u64, tool: &str, rss: u64) {
+    if let Some(running) = RUNNING
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get_mut(&slot)
+    {
+        running.rss = rss;
+    }
+    _ = PEAKS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .entry(tool.to_owned())
+        .and_modify(|peak| *peak = (*peak).max(rss))
+        .or_insert(rss);
+}
+
+fn release(slot: u64) {
+    drop(
+        RUNNING
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(&slot),
+    );
 }
 
 fn kill_tree(child: &mut Child) {
@@ -277,12 +400,71 @@ fn watch_signals() {
                 .name("rasp-signals".to_owned())
                 .spawn(move || {
                     if let Some(signal) = signals.forever().next() {
-                        if let Ok(live) = LIVE.lock() {
-                            live.iter().copied().for_each(kill_group);
+                        if let Ok(running) = RUNNING.lock() {
+                            running
+                                .values()
+                                .filter_map(|running| running.pid)
+                                .for_each(kill_group);
                         }
                         drop(signal_hook::low_level::emulate_default_handler(signal));
                     }
                 }),
         );
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use super::{MIB, fits};
+
+    #[test]
+    fn a_child_starts_only_while_the_running_ones_and_it_fit_the_budget() {
+        let mut peaks = BTreeMap::new();
+        let budget = Some(2048 * MIB);
+        assert!(fits(&[], &peaks, "clang-tidy", Some(MIB)));
+        assert!(fits(
+            &[("clang-tidy", 50 * MIB)],
+            &peaks,
+            "clang-tidy",
+            budget
+        ));
+        assert!(fits(
+            &[("clang-tidy", 50 * MIB), ("clang-tidy", 50 * MIB)],
+            &peaks,
+            "clang-tidy",
+            budget
+        ));
+        assert!(!fits(
+            &[
+                ("clang-tidy", 50 * MIB),
+                ("clang-tidy", 50 * MIB),
+                ("clang-tidy", 50 * MIB)
+            ],
+            &peaks,
+            "clang-tidy",
+            budget
+        ));
+        assert!(!fits(
+            &[("clang-tidy", 1200 * MIB), ("clang-tidy", 300 * MIB)],
+            &peaks,
+            "clang-tidy",
+            budget
+        ));
+        _ = peaks.insert("clang-tidy".to_owned(), 1500 * MIB);
+        assert!(!fits(
+            &[("clang-tidy", 100 * MIB)],
+            &peaks,
+            "clang-tidy",
+            budget
+        ));
+        assert!(fits(&[("shfmt", 10 * MIB)], &peaks, "shfmt", budget));
+        assert!(fits(
+            &[("clang-tidy", 4096 * MIB), ("clang-tidy", 4096 * MIB)],
+            &peaks,
+            "clang-tidy",
+            None
+        ));
+    }
 }

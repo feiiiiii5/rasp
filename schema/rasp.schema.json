@@ -2999,6 +2999,15 @@
           "format": "uint64",
           "minimum": 0,
           "default": 4096
+        },
+        "total_memory": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0,
+          "default": null
         }
       }
     }

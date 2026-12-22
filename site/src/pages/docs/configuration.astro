@@ -454,10 +454,21 @@ exclude = ["fixtures/**", "*.generated.ts", "src/gen", "**/legacy/**"]`}</code><
       MiB of resident memory one tool process may use. Default <code>4096</code>
       ; <code>0</code> turns the limit off.
     </dd>
+    <dt>
+      <code>total_memory</code>
+    </dt>
+    <dd>
+      MiB that all running tool processes may use together. rasp starts another
+      one only while the memory the running ones use, or are expected to use
+      from the largest process that tool has reached so far, leaves room for it
+      under this budget, counting at least 600 MiB for each. Default half of the
+      machine's memory; <code>0</code> turns the budget off.
+    </dd>
   </dl>
   <pre><code>{`[limits]
 timeout = 300
-memory = 8192`}</code></pre>
+memory = 8192
+total_memory = 6144`}</code></pre>
 
   <h2 id="rules">rules</h2>
   <p>

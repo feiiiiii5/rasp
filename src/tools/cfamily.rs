@@ -108,7 +108,6 @@ pub(crate) static CLANG_TIDY: Tool = Tool {
 };
 
 const DEFAULT_CHECKS: &str = "clang-diagnostic-*,bugprone-*,-bugprone-easily-swappable-parameters";
-const TIDY_BYTES: u64 = 600 * 1024 * 1024;
 
 #[expect(
     clippy::expect_used,
@@ -525,37 +524,10 @@ fn bounded<T: Send, R: Send>(
     work: impl Fn(T) -> Result<R> + Sync,
 ) -> Result<Vec<R>> {
     let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
-    run_bounded(items, tidy_jobs(cores, memory()), work)
+    run_bounded(items, cores, work)
         .into_iter()
         .map(|result| result.map_err(|_| anyhow::anyhow!("clang-tidy panicked"))?)
         .collect()
-}
-
-fn tidy_jobs(cores: usize, memory: Option<u64>) -> usize {
-    memory.map_or(cores, |bytes| {
-        usize::try_from(bytes.div_euclid(2 * TIDY_BYTES))
-            .unwrap_or(usize::MAX)
-            .clamp(1, cores.max(1))
-    })
-}
-
-fn memory() -> Option<u64> {
-    if cfg!(target_os = "linux") {
-        let info = std::fs::read_to_string("/proc/meminfo").ok()?;
-        let line = info
-            .lines()
-            .find(|line| line.starts_with("MemAvailable:"))?;
-        let kib: u64 = line.split_whitespace().nth(1)?.parse().ok()?;
-        return kib.checked_mul(1024);
-    }
-    if cfg!(target_os = "macos") {
-        let output = Command::new("sysctl")
-            .args(["-n", "hw.memsize"])
-            .output()
-            .ok()?;
-        return String::from_utf8(output.stdout).ok()?.trim().parse().ok();
-    }
-    None
 }
 
 fn dedupe(found: Vec<Found>) -> Vec<Found> {
@@ -609,18 +581,4 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
         bail!("{}", super::reason(&output));
     }
     Ok(String::from_utf8(output.stdout)?)
-}
-
-#[cfg(test)]
-mod tests {
-    const GIB: u64 = 1024 * 1024 * 1024;
-
-    #[test]
-    fn clang_tidy_runs_one_process_per_core_within_half_the_memory() {
-        assert_eq!(super::tidy_jobs(4, Some(16 * GIB)), 4);
-        assert_eq!(super::tidy_jobs(16, Some(8 * GIB)), 6);
-        assert_eq!(super::tidy_jobs(8, Some(GIB.div_euclid(2))), 1);
-        assert_eq!(super::tidy_jobs(8, None), 8);
-        assert_eq!(super::tidy_jobs(0, Some(16 * GIB)), 1);
-    }
 }
