@@ -191,6 +191,7 @@ fn web_language(name: &str, ext: &str) -> Option<oxc::Language> {
         "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts" => {
             Language::Js(SourceType::from_path(name).ok()?)
         }
+        "es" | "es6" | "jsm" | "wxs" => Language::Js(SourceType::from_extension("js").ok()?),
         "toml" => Language::Toml,
         "graphql" | "gql" | "graphqls" => Language::Graphql,
         _ if name == "Pipfile" => Language::Toml,
@@ -199,7 +200,8 @@ fn web_language(name: &str, ext: &str) -> Option<oxc::Language> {
         }
         "json" | "4dform" | "4dproject" | "avsc" | "geojson" | "gltf" | "har"
         | "json-tmlanguage" | "mcmeta" | "tfstate" | "topojson" | "webapp" | "webmanifest"
-        | "yyp" | "importmap" => Language::Json(JsonVariant::Json),
+        | "yyp" => Language::Json(JsonVariant::Json),
+        "importmap" => Language::Json(JsonVariant::JsonStringify),
         _ if matches!(
             name,
             ".all-contributorsrc"

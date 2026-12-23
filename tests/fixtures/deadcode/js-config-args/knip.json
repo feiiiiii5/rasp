@@ -1,0 +1,12 @@
+{
+  "ignoreBinaries": [
+    "vite",
+    "rollup",
+    "playwright"
+  ],
+  "ignoreDependencies": [
+    "vite",
+    "rollup",
+    "@playwright/test"
+  ]
+}

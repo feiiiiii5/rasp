@@ -1,0 +1,8 @@
+{
+  "ignoreBinaries": [
+    "vite"
+  ],
+  "ignoreDependencies": [
+    "vite"
+  ]
+}

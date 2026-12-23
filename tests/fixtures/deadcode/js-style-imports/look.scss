@@ -1,0 +1,6 @@
+@import url(@acme/font/600.css);
+@import url('@acme/quoted/look.css');
+@import url(https://example.com/look.css);
+@import '~@acme/icons/look';
+
+$pad: 1px;

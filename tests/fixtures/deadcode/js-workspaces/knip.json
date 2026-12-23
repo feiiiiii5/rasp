@@ -1,0 +1,15 @@
+{
+  "workspaces": {
+    "extra/widget": {
+      "entry": [
+        "start.ts"
+      ]
+    }
+  },
+  "ignoreBinaries": [
+    "nx"
+  ],
+  "ignoreDependencies": [
+    "nx"
+  ]
+}

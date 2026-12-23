@@ -1,0 +1,12 @@
+{
+  "name": "many-doors",
+  "version": "1.0.0",
+  "exports": {
+    ".": "./dist/index.js",
+    "./tools/*": "./dist/tools/*.js",
+    "./shapes/*": {
+      "types": "./src/shapes/*.d.ts",
+      "default": "./src/shapes/*.ts"
+    }
+  }
+}

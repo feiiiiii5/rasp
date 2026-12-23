@@ -35,6 +35,7 @@ pub(crate) enum Group {
 pub(crate) enum Origin {
     Defaults,
     Prettier,
+    Oxfmt,
     Biome,
 }
 
@@ -61,6 +62,13 @@ const PRETTIER_FILES: &[&str] = &[
     ".prettierrc.toml",
 ];
 
+const OXFMT_FILES: &[&str] = &[
+    ".oxfmtrc.json",
+    ".oxfmtrc.jsonc",
+    "oxfmt.config.ts",
+    "oxfmt.config.mts",
+];
+
 const BIOME_FILES: &[&str] = &["biome.json", "biome.jsonc", ".biome.json", ".biome.jsonc"];
 
 pub(crate) fn is_formatter_config(path: &Path) -> bool {
@@ -68,6 +76,7 @@ pub(crate) fn is_formatter_config(path: &Path) -> bool {
         .and_then(|name| name.to_str())
         .is_some_and(|name| {
             PRETTIER_FILES.contains(&name)
+                || OXFMT_FILES.contains(&name)
                 || BIOME_FILES.contains(&name)
                 || name.starts_with(".prettierrc")
                 || name.starts_with("prettier.config.")
@@ -263,12 +272,14 @@ pub(crate) struct External {
     base: Options,
     layers: Vec<Layer>,
     includes: Vec<Matcher>,
+    ignores: Option<Gitignore>,
     editorconfig: bool,
 }
 
 impl External {
     fn enabled_for(&self, path: &Path, group: Group) -> bool {
-        self.includes.iter().all(|m| m.matches(path))
+        !self.ignores.iter().any(|ignore| ignores(ignore, path))
+            && self.includes.iter().all(|m| m.matches(path))
             && self
                 .layers
                 .iter()
@@ -433,20 +444,7 @@ impl Resolver {
     }
 
     pub(crate) fn ignored(&self, path: &Path) -> bool {
-        self.ignores.iter().any(|ignore| {
-            let Ok(rel) = path.strip_prefix(ignore.path()) else {
-                return false;
-            };
-            let mut current = ignore.path().to_path_buf();
-            let mut parts = rel.components().peekable();
-            while let Some(part) = parts.next() {
-                current.push(part);
-                if ignore.matched(&current, parts.peek().is_some()).is_ignore() {
-                    return true;
-                }
-            }
-            false
-        })
+        self.ignores.iter().any(|ignore| ignores(ignore, path))
     }
 
     fn external_for(&self, dir: &Path) -> Found {
@@ -473,7 +471,7 @@ impl Resolver {
         let mut notes = Vec::new();
         let mut found = Ok(None);
         let biome_files: &[&str] = if with_biome { BIOME_FILES } else { &[] };
-        for name in PRETTIER_FILES.iter().chain(biome_files) {
+        for name in OXFMT_FILES.iter().chain(PRETTIER_FILES).chain(biome_files) {
             let candidate = dir.join(name);
             if !candidate.is_file() {
                 continue;
@@ -600,21 +598,18 @@ impl Resolver {
             source = Some(external.path.clone());
             options.layer(&external.base);
         }
-        let pinned = external
-            .as_ref()
-            .filter(|e| e.origin == Origin::Biome)
-            .map(|e| e.path.with_file_name(".editorconfig"));
         if editorconfig {
-            let unlimited = pinned.is_none() && group != Group::Python;
-            let configs = pinned.map_or_else(
-                || self.editorconfigs(dir),
-                |file| {
-                    EditorConfig::read(&file)
-                        .map(Arc::new)
-                        .into_iter()
-                        .collect()
-                },
-            );
+            let unlimited =
+                !matches!(origin, Origin::Biome | Origin::Oxfmt) && group != Group::Python;
+            let read = |dir: &Path| EditorConfig::read(&dir.join(".editorconfig")).map(Arc::new);
+            let mut above = external
+                .iter()
+                .flat_map(|external| external.path.ancestors().skip(1));
+            let configs = match origin {
+                Origin::Biome => above.next().and_then(read).into_iter().collect(),
+                Origin::Oxfmt => above.find_map(read).into_iter().collect(),
+                Origin::Defaults | Origin::Prettier => self.editorconfigs(dir),
+            };
             options.layer(&editorconfig_options(path, &configs, unlimited));
         }
         if let Some(external) = external.as_ref().filter(|_| group != Group::Python) {
@@ -628,6 +623,7 @@ impl Resolver {
             {
                 options.layer(&layer.options);
             }
+            skip |= group == Group::Svelte && options.svelte == Some(false);
             skip |= !external.enabled_for(path, group);
         }
         if let Some(rasp) = &self.rasp {
@@ -653,6 +649,21 @@ impl Resolver {
             source,
         })
     }
+}
+
+fn ignores(ignore: &Gitignore, path: &Path) -> bool {
+    let Ok(rel) = path.strip_prefix(ignore.path()) else {
+        return false;
+    };
+    let mut current = ignore.path().to_path_buf();
+    let mut parts = rel.components().peekable();
+    while let Some(part) = parts.next() {
+        current.push(part);
+        if ignore.matched(&current, parts.peek().is_some()).is_ignore() {
+            return true;
+        }
+    }
+    false
 }
 
 fn site_pages(dir: &Path) -> Vec<PathBuf> {
@@ -794,6 +805,9 @@ fn load(path: &Path, notes: &mut Vec<String>) -> Result<Option<External>> {
         let value = read_biome(path, &mut Vec::new())?;
         return biome(path, dir, &value, notes).map(Some);
     }
+    if OXFMT_FILES.contains(&name) {
+        return oxfmt(path, dir, &read_value(path)?, notes).map(Some);
+    }
     let Some(value) = prettier_value(path)? else {
         return Ok(None);
     };
@@ -838,8 +852,10 @@ fn read_value(path: &Path) -> Result<Value> {
     let text = crate::engine::read_text(path)
         .with_context(|| format!("cannot read {}", path.display()))?;
     let parsed = match ext {
-        "json" => serde_json::from_str(&text).map_err(anyhow::Error::from),
-        "json5" | "jsonc" => json5::from_str(&text).map_err(anyhow::Error::from),
+        "json" if !name.starts_with(".oxfmtrc") => {
+            serde_json::from_str(&text).map_err(anyhow::Error::from)
+        }
+        "json" | "json5" | "jsonc" => json5::from_str(&text).map_err(anyhow::Error::from),
         "yaml" | "yml" => serde_yaml_ng::from_str(&text).map_err(anyhow::Error::from),
         "toml" => toml::from_str(&text).map_err(anyhow::Error::from),
         _ => serde_json::from_str(&text)
@@ -952,9 +968,13 @@ const fn parser_group(parser: Parser) -> Group {
     }
 }
 
-fn prettier(path: &Path, dir: &Path, value: &Value, notes: &mut Vec<String>) -> External {
+fn override_layers(
+    dir: &Path,
+    map: &Map<String, Value>,
+    notes: &mut Vec<String>,
+    read: fn(&Map<String, Value>, &mut Vec<String>) -> Options,
+) -> Vec<Layer> {
     let empty = Map::new();
-    let map = value.as_object().unwrap_or(&empty);
     let mut layers = Vec::new();
     if let Some(Value::Array(overrides)) = map.get("overrides") {
         for entry in overrides {
@@ -975,11 +995,18 @@ fn prettier(path: &Path, dir: &Path, value: &Value, notes: &mut Vec<String>) -> 
                     files: patterns("files"),
                     excluded: patterns("excludeFiles"),
                 })),
-                options: Options::from_json(options, notes),
+                options: read(options, notes),
                 enabled: None,
             });
         }
     }
+    layers
+}
+
+fn prettier(path: &Path, dir: &Path, value: &Value, notes: &mut Vec<String>) -> External {
+    let empty = Map::new();
+    let map = value.as_object().unwrap_or(&empty);
+    let mut layers = override_layers(dir, map, notes, Options::from_json);
     let mut options = Options::from_json(map, notes);
     let whole_project = options.parser.take().map(|parser| Layer {
         groups: Some(vec![parser_group(parser)]),
@@ -1003,8 +1030,99 @@ fn prettier(path: &Path, dir: &Path, value: &Value, notes: &mut Vec<String>) -> 
         base: Options::default(),
         layers,
         includes: Vec::new(),
+        ignores: None,
         editorconfig: true,
     }
+}
+
+fn oxfmt(path: &Path, dir: &Path, value: &Value, notes: &mut Vec<String>) -> Result<External> {
+    let empty = Map::new();
+    let map = value.as_object().unwrap_or(&empty);
+    let mut ignores = GitignoreBuilder::new(dir);
+    for pattern in strings(map.get("ignorePatterns")) {
+        _ = ignores
+            .add_line(None, &pattern)
+            .with_context(|| format!("invalid config {}", path.display()))?;
+    }
+    let mut layers = vec![Layer {
+        groups: None,
+        matcher: None,
+        options: oxfmt_options(map, notes),
+        enabled: None,
+    }];
+    layers.extend(override_layers(dir, map, notes, oxfmt_options));
+    Ok(External {
+        origin: Origin::Oxfmt,
+        path: path.to_path_buf(),
+        base: Options {
+            oxfmt: Some(true),
+            svelte: Some(false),
+            print_width: Some(100),
+            ..Options::default()
+        },
+        layers,
+        includes: Vec::new(),
+        ignores: Some(ignores.build()?),
+        editorconfig: true,
+    })
+}
+
+const PRETTIER_ONLY: &[&str] = &[
+    "experimentalTernaries",
+    "insertPragma",
+    "parser",
+    "requirePragma",
+];
+
+const OXFMT_SWITCHES: &[&str] = &["sortImports", "sortPackageJson", "sortTailwindcss", "jsdoc"];
+
+fn oxfmt_options(map: &Map<String, Value>, notes: &mut Vec<String>) -> Options {
+    let mut rest = Map::new();
+    let mut svelte = None;
+    for (key, value) in map {
+        match (key.as_str(), value) {
+            ("svelte", Value::Bool(false)) => svelte = Some(false),
+            ("svelte", value) => {
+                svelte = Some(true);
+                let indent = value.get("indentScriptAndStyle");
+                if indent.is_some() || value.is_boolean() {
+                    let indent = indent.cloned().unwrap_or(Value::Bool(true));
+                    drop(rest.insert("svelteIndentScriptAndStyle".to_owned(), indent));
+                }
+                nested_notes("svelte", value, "indentScriptAndStyle", notes);
+            }
+            ("astro", Value::Bool(false))
+            | ("insertFinalNewline", Value::Bool(true))
+            | ("ignorePatterns", _) => {}
+            ("astro", value) => {
+                let compress = value.get("compressHTML");
+                if compress.is_some() || value.is_boolean() {
+                    let compress = compress.cloned().unwrap_or_else(|| "jsx".into());
+                    drop(rest.insert("astroCompressHTML".to_owned(), compress));
+                }
+                nested_notes("astro", value, "compressHTML", notes);
+            }
+            (key, Value::Bool(false)) if OXFMT_SWITCHES.contains(&key) => {}
+            (key, _) if PRETTIER_ONLY.contains(&key) => {
+                notes.push(format!(
+                    "option `{key}` is not an oxfmt option and was ignored"
+                ));
+            }
+            _ => drop(rest.insert(key.clone(), value.clone())),
+        }
+    }
+    Options {
+        svelte,
+        ..Options::from_json(&rest, notes)
+    }
+}
+
+fn nested_notes(section: &str, value: &Value, known: &str, notes: &mut Vec<String>) {
+    let keys = value.as_object().into_iter().flat_map(Map::keys);
+    notes.extend(
+        keys.filter(|key| *key != known)
+            .map(|key| format!("option `{section}.{key}` is not supported and was ignored")),
+    );
 }
 
 fn read_biome(path: &Path, seen: &mut Vec<PathBuf>) -> Result<Value> {
@@ -1275,6 +1393,7 @@ fn biome(path: &Path, dir: &Path, value: &Value, notes: &mut Vec<String>) -> Res
         },
         layers,
         includes,
+        ignores: None,
         editorconfig,
     })
 }

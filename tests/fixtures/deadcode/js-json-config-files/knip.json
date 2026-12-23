@@ -1,0 +1,10 @@
+{
+  "ignoreBinaries": [
+    "oxlint",
+    "mocha"
+  ],
+  "ignoreDependencies": [
+    "oxlint",
+    "mocha"
+  ]
+}

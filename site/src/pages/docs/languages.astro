@@ -403,7 +403,7 @@ const sections: Section[] = [
   {
     title: "Markdown links",
     blocks: [
-      "`rasp lint` checks the links in `.md`, `.markdown` and `.mdx` files with lychee 0.24.2, offline by default. Every relative link must point at a file that exists, and every `#fragment` must match a heading in its target:",
+      "`rasp lint` checks the links in `.md`, `.markdown` and `.mdx` files with lychee 0.24.2, offline by default. Every relative link must point at a file that exists, and every `#fragment` must match a heading in its target. A link that starts with `/` is only checked when `lychee.toml` sets `root_dir`, since it may be a page of a site:",
       {
         code: "README.md:3:5: error [links/missing-file] File not found. Check if file exists and path is correct: setup.md\nREADME.md:3:27: error [links/missing-fragment] Cannot find fragment: README.md#intro",
       },

@@ -1,0 +1,6 @@
+{
+  "name": "loose",
+  "dependencies": {
+    "not-a-workspace": "1.0.0"
+  }
+}

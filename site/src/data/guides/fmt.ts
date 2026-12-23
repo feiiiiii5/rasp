@@ -174,7 +174,7 @@ const guide: CommandGuide = {
           options: [
             {
               flag: "--config <FILE>",
-              text: 'With a Prettier or Biome config file, such as `.prettierrc.json` or `biome.json`, use it for every web file and skip discovery. Anything else goes to ruff: a `pyproject.toml`, a `ruff.toml`, or a single setting such as `--config "indent-width = 2"`.',
+              text: 'With a Prettier, oxfmt or Biome config file, such as `.prettierrc.json`, `.oxfmtrc.json` or `biome.json`, use it for every web file and skip discovery. Anything else goes to ruff: a `pyproject.toml`, a `ruff.toml`, or a single setting such as `--config "indent-width = 2"`.',
             },
             {
               flag: "--no-config",

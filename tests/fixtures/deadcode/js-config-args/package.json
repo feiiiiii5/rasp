@@ -1,0 +1,15 @@
+{
+  "name": "flagged",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "vite build --config configs/site.config.ts",
+    "bundle": "rollup -c configs/bundle.mjs",
+    "e2e": "playwright test --config=configs/e2e.config.ts"
+  },
+  "devDependencies": {
+    "vite": "6.0.0",
+    "rollup": "4.0.0",
+    "@playwright/test": "1.0.0"
+  }
+}

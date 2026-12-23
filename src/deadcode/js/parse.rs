@@ -3,16 +3,17 @@
     reason = "AST, glob and graph walks mirror nested node shapes"
 )]
 
+use std::cell::Cell;
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    Argument, BindingPattern, Declaration, ExportDefaultDeclarationKind, Expression,
-    ImportDeclarationSpecifier, ImportOrExportKind, JSXMemberExpression, JSXMemberExpressionObject,
-    ModuleExportName, ObjectPropertyKind, Program, PropertyKey, RegExpFlags, Statement,
-    StaticMemberExpression, TSEnumMemberName, TSModuleReference, TSQualifiedName, TSTypeName,
-    TSTypeQuery, TSTypeQueryExprName, VariableDeclarator,
+    Argument, BinaryOperator, BindingPattern, Comment, Declaration, ExportDefaultDeclarationKind,
+    Expression, ImportDeclarationSpecifier, ImportOrExportKind, JSXMemberExpression,
+    JSXMemberExpressionObject, ModuleExportName, ObjectPropertyKind, Program, PropertyKey,
+    RegExpFlags, Statement, StaticMemberExpression, TSEnumMemberName, TSModuleReference,
+    TSQualifiedName, TSTypeName, TSTypeQuery, TSTypeQueryExprName, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -107,13 +108,23 @@ pub(crate) struct ReExport {
     pub(crate) kind: ReExportKind,
 }
 
+#[derive(Debug, Clone)]
+pub(crate) struct Input {
+    pub(crate) text: String,
+    pub(crate) in_files: bool,
+}
+
 #[derive(Debug, Default)]
 pub(crate) struct Module {
     pub(crate) imports: Vec<Import>,
     pub(crate) globs: Vec<ImportGlob>,
+    pub(crate) urls: Vec<(u32, String)>,
     pub(crate) exports: Vec<Export>,
     pub(crate) reexports: Vec<ReExport>,
     pub(crate) strings: Vec<String>,
+    pub(crate) inputs: Vec<Input>,
+    pub(crate) folders: Vec<String>,
+    pub(crate) patterns: Vec<String>,
     pub(crate) local: HashMap<String, Usage>,
     pub(crate) lines: Vec<u32>,
 }
@@ -138,7 +149,8 @@ pub(crate) struct Usage {
 }
 
 pub(crate) const SCRIPT_EXTENSIONS: &[&str] = &[
-    "js", "mjs", "cjs", "jsx", "ts", "tsx", "mts", "cts", "vue", "svelte", "astro", "mdx",
+    "js", "mjs", "cjs", "jsx", "ts", "tsx", "mts", "cts", "vue", "svelte", "astro", "mdx", "gjs",
+    "gts",
 ];
 
 fn text(value: JSStr<'_>) -> String {
@@ -155,6 +167,7 @@ fn source_type(path: &Path) -> SourceType {
     let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
     match ext {
         "vue" | "svelte" | "astro" | "mdx" => SourceType::tsx(),
+        "gjs" | "gts" => SourceType::ts(),
         _ => SourceType::from_path(path).map_or_else(
             |_| SourceType::tsx(),
             |st| {
@@ -185,7 +198,7 @@ pub(crate) fn blank(source: &str, keep: &[(usize, usize)]) -> String {
     out
 }
 
-fn script_blocks(source: &str) -> Vec<(usize, usize)> {
+pub(crate) fn script_blocks(source: &str) -> Vec<(usize, usize)> {
     let mut keep = Vec::new();
     let lower = source.to_ascii_lowercase();
     let mut from = 0;
@@ -242,6 +255,84 @@ fn mdx_blocks(source: &str) -> Vec<(usize, usize)> {
     keep
 }
 
+fn template_start(source: &str) -> Option<usize> {
+    let bytes = source.as_bytes();
+    let last_close = memchr::memmem::rfind(bytes, b"*/").unwrap_or(0);
+    let mut at = 0;
+    while let Some(byte) = bytes.get(at) {
+        let rest = bytes.get(at..)?;
+        let skip =
+            |end: &[u8]| memchr::memmem::find(rest, end).map_or(1, |found| found + end.len());
+        at += match byte {
+            b'<' if rest.starts_with(b"<template") => return Some(at),
+            b'/' if rest.starts_with(b"//") => skip(b"\n"),
+            b'/' if rest.starts_with(b"/*") && at < last_close => skip(b"*/"),
+            b'/' if starts_pattern(bytes.get(..at)?) => pattern_length(rest),
+            b'"' | b'\'' | b'`' => quoted_length(rest, *byte),
+            _ => 1,
+        };
+    }
+    None
+}
+
+fn starts_pattern(before: &[u8]) -> bool {
+    let before = before.trim_ascii_end();
+    before
+        .last()
+        .is_none_or(|byte| b"(,=:[!&|?{};+-*%~^<>".contains(byte))
+        || [b"return".as_slice(), b"typeof", b"case"]
+            .iter()
+            .any(|word| before.ends_with(word))
+}
+
+fn pattern_length(bytes: &[u8]) -> usize {
+    let mut at = 1;
+    let mut class = false;
+    while let Some(byte) = bytes.get(at) {
+        at += 1;
+        match byte {
+            b'\n' => return 1,
+            b'\\' => at += 1,
+            b'[' => class = true,
+            b']' => class = false,
+            b'/' if !class => return at,
+            _ => {}
+        }
+    }
+    1
+}
+
+fn quoted_length(bytes: &[u8], quote: u8) -> usize {
+    let mut at = 1;
+    while let Some(byte) = bytes.get(at) {
+        at += match byte {
+            b'\\' => 2,
+            b'\n' if quote != b'`' => return at,
+            byte if *byte == quote => return at + 1,
+            _ => 1,
+        };
+    }
+    1
+}
+
+fn without_templates(source: &str) -> String {
+    let mut out = String::with_capacity(source.len());
+    let mut rest = source;
+    while let Some(start) = template_start(rest) {
+        let (before, template) = rest.split_at(start);
+        let end = template
+            .find("</template>")
+            .map_or(template.len(), |at| at + "</template>".len());
+        let (template, after) = template.split_at(end);
+        out.push_str(before);
+        out.push_str("null");
+        out.push_str(&blank(template.get(4..).unwrap_or(""), &[]));
+        rest = after;
+    }
+    out.push_str(rest);
+    out
+}
+
 pub(crate) fn script_source(path: &Path, source: &str) -> String {
     match path.extension().and_then(|e| e.to_str()) {
         Some("vue" | "svelte") => blank(source, &script_blocks(source)),
@@ -251,7 +342,228 @@ pub(crate) fn script_source(path: &Path, source: &str) -> String {
             blank(source, &keep)
         }
         Some("mdx") => blank(source, &mdx_blocks(source)),
+        Some("gjs" | "gts") => without_templates(source),
         _ => source.to_owned(),
+    }
+}
+
+pub(crate) fn config_aliases(path: &Path, source: &str) -> Vec<(String, String)> {
+    let allocator = Allocator::default();
+    let ret = Parser::new(&allocator, source, source_type(path)).parse();
+    let mut finder = AliasFinder::default();
+    finder.visit_program(&ret.program);
+    finder.found
+}
+
+#[derive(Default)]
+struct AliasFinder {
+    found: Vec<(String, String)>,
+    texts: Texts,
+}
+
+fn mapped_module(pattern: &str, target: &str) -> Option<(String, String)> {
+    let name = pattern.strip_prefix('^')?;
+    let target = target.strip_prefix("<rootDir>/")?;
+    if let Some(name) = name
+        .strip_suffix("(/.*)$")
+        .or_else(|| name.strip_suffix("/(.*)$"))
+        .or_else(|| name.strip_suffix("/(.*)"))
+    {
+        let folder = target.strip_suffix("$1")?.trim_end_matches('/');
+        return is_plain(name).then(|| (name.to_owned(), folder.to_owned()));
+    }
+    let name = name.strip_suffix('$')?;
+    (is_plain(name) && !target.contains('$')).then(|| (format!("{name}$"), target.to_owned()))
+}
+
+fn is_plain(name: &str) -> bool {
+    !name.is_empty() && !name.contains(['(', ')', '[', ']', '*', '+', '?', '|', '\\', '^', '$'])
+}
+
+impl AliasFinder {
+    fn target(&self, expression: &Expression<'_>) -> Option<String> {
+        named_path(expression, &self.texts)
+    }
+
+    fn read(&mut self, name: &str, value: &Expression<'_>) {
+        let mapper = name == "moduleNameMapper";
+        if !mapper && name != "alias" && name != "aliases" {
+            return;
+        }
+        match value.get_inner_expression() {
+            Expression::ObjectExpression(object) => {
+                for (key, value) in properties(object) {
+                    let targets: Vec<String> = match value.get_inner_expression() {
+                        Expression::ArrayExpression(list) => list
+                            .elements
+                            .iter()
+                            .filter_map(|item| self.target(item.as_expression()?))
+                            .collect(),
+                        value => self.target(value).into_iter().collect(),
+                    };
+                    self.found.extend(targets.into_iter().filter_map(|target| {
+                        if mapper {
+                            mapped_module(&key, &target)
+                        } else {
+                            Some((key.clone(), target))
+                        }
+                    }));
+                }
+            }
+            Expression::ArrayExpression(items) => {
+                for item in items.elements.iter().filter_map(|e| e.as_expression()) {
+                    let Expression::ObjectExpression(object) = item.get_inner_expression() else {
+                        continue;
+                    };
+                    let fields = properties(object);
+                    let field = |name: &str| {
+                        fields
+                            .iter()
+                            .find(|(key, _)| key == name)
+                            .and_then(|(_, value)| self.target(value))
+                    };
+                    let alias = field("find").zip(field("replacement"));
+                    self.found.extend(alias);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl<'a> Visit<'a> for AliasFinder {
+    fn visit_variable_declarator(&mut self, it: &VariableDeclarator<'a>) {
+        if let (BindingPattern::BindingIdentifier(id), Some(value)) = (&it.id, &it.init) {
+            self.read(id.name.as_str(), value);
+            if let Some(text) = self.target(value) {
+                drop(self.texts.insert(id.name.as_str().to_owned(), text));
+            }
+        }
+        walk::walk_variable_declarator(self, it);
+    }
+
+    fn visit_call_expression(&mut self, it: &oxc_ast::ast::CallExpression<'a>) {
+        if let Expression::StaticMemberExpression(member) = &it.callee
+            && member.object.is_specific_id("Object")
+            && member.property.name == "assign"
+            && let [Argument::Identifier(target), values @ ..] = it.arguments.as_slice()
+        {
+            for value in values.iter().filter_map(Argument::as_expression) {
+                self.read(target.name.as_str(), value);
+            }
+        }
+        walk::walk_call_expression(self, it);
+    }
+
+    fn visit_object_property(&mut self, it: &oxc_ast::ast::ObjectProperty<'a>) {
+        if let Some(name) = it.key.static_name() {
+            self.read(name.as_str().unwrap_or(""), &it.value);
+        }
+        walk::walk_object_property(self, it);
+    }
+}
+
+fn properties<'e, 'a>(
+    object: &'e oxc_ast::ast::ObjectExpression<'a>,
+) -> Vec<(String, &'e Expression<'a>)> {
+    object
+        .properties
+        .iter()
+        .filter_map(|property| match property {
+            ObjectPropertyKind::ObjectProperty(p) => {
+                Some((p.key.static_name()?.as_str()?.to_owned(), &p.value))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+type Texts = HashMap<String, String>;
+
+fn joins_paths(call: &oxc_ast::ast::CallExpression<'_>) -> bool {
+    let name = match &call.callee {
+        Expression::StaticMemberExpression(member) => {
+            let names_module = match &member.object {
+                Expression::Identifier(id) => id.name != "Promise",
+                Expression::StaticMemberExpression(_) => true,
+                Expression::CallExpression(call) => call.callee.is_specific_id("require"),
+                _ => false,
+            };
+            if !names_module {
+                return false;
+            }
+            member.property.name.as_str()
+        }
+        Expression::Identifier(id) => id.name.as_str(),
+        _ => return false,
+    };
+    matches!(name, "join" | "resolve")
+}
+
+fn is_path_part(expression: &Expression<'_>) -> bool {
+    match expression.get_inner_expression() {
+        Expression::StringLiteral(_) | Expression::TemplateLiteral(_) => true,
+        Expression::CallExpression(call) => joins_paths(call),
+        _ => false,
+    }
+}
+
+const PATH_LENGTH: usize = 4096;
+
+fn is_config_folder(expression: &Expression<'_>) -> bool {
+    match expression {
+        Expression::Identifier(id) => id.name == "__dirname",
+        Expression::StaticMemberExpression(member) => {
+            matches!(member.object, Expression::ImportMeta(_)) && member.property.name == "dirname"
+        }
+        _ => false,
+    }
+}
+
+fn below(folder: &Expression<'_>, rest: &str, texts: &Texts) -> Option<String> {
+    if is_config_folder(folder) {
+        return Some(rest.trim_start_matches('/').to_owned());
+    }
+    Some(format!("{}{rest}", named_path(folder, texts)?))
+}
+
+fn named_path(expression: &Expression<'_>, texts: &Texts) -> Option<String> {
+    path_text(expression, texts).filter(|path| path.len() <= PATH_LENGTH)
+}
+
+fn path_text(expression: &Expression<'_>, texts: &Texts) -> Option<String> {
+    let strings = |arguments: &[Argument<'_>]| {
+        arguments
+            .iter()
+            .filter_map(Argument::as_expression)
+            .filter_map(|argument| named_path(argument, texts))
+            .collect::<Vec<_>>()
+    };
+    match expression.get_inner_expression() {
+        Expression::Identifier(id) => texts.get(id.name.as_str()).cloned(),
+        Expression::CallExpression(call) => {
+            let mut parts = strings(&call.arguments);
+            if joins_paths(call) && !parts.is_empty() {
+                Some(parts.join("/"))
+            } else {
+                parts.pop()
+            }
+        }
+        Expression::NewExpression(new) => strings(&new.arguments).pop(),
+        Expression::TemplateLiteral(template) if !template.expressions.is_empty() => {
+            let [first, rest] = template.quasis.as_slice() else {
+                return None;
+            };
+            if !first.value.raw.is_empty() {
+                return None;
+            }
+            let rest = rest.value.cooked.map(text)?;
+            below(template.expressions.first()?, &rest, texts)
+        }
+        Expression::BinaryExpression(sum) if sum.operator == BinaryOperator::Addition => {
+            below(&sum.left, &named_path(&sum.right, texts)?, texts)
+        }
+        other => literal_specifier(other).map(|(value, _)| value),
     }
 }
 
@@ -321,12 +633,21 @@ pub(crate) fn parse(path: &Path, raw: &str, strings: bool) -> Module {
     let program = &ret.program;
     let mut collector = Collector {
         uses: HashMap::new(),
+        urls: Vec::new(),
         imports: Vec::new(),
         globs: Vec::new(),
         strings: Vec::new(),
+        inputs: Vec::new(),
+        folders: Vec::new(),
+        joined: false,
+        patterns: Vec::new(),
+        keys: Vec::new(),
         collect_strings: strings,
     };
     collector.visit_program(program);
+    if source != raw {
+        outside_scripts(program, raw, &source, &mut collector.uses);
+    }
     references(program, &source, &mut module);
     declarations(program, &source, &mut module, &collector.uses);
     module.imports.extend(collector.imports);
@@ -339,13 +660,17 @@ pub(crate) fn parse(path: &Path, raw: &str, strings: bool) -> Module {
             ..ImportGlob::default()
         });
     }
+    module.urls = collector.urls;
     module.strings = collector.strings;
+    module.inputs = collector.inputs;
+    module.folders = collector.folders;
     if path
         .extension()
         .is_some_and(|ext| ext == "svelte" || ext == "mdx")
     {
         module.exports.clear();
     }
+    module.patterns = collector.patterns;
     module.local = collector
         .uses
         .into_iter()
@@ -354,7 +679,258 @@ pub(crate) fn parse(path: &Path, raw: &str, strings: bool) -> Module {
     module
 }
 
+fn outside_scripts<'a>(
+    program: &Program<'a>,
+    raw: &str,
+    source: &str,
+    uses: &mut HashMap<&'a str, Usage>,
+) {
+    let part_of_name = |c: char| c.is_alphanumeric() || matches!(c, '_' | '$');
+    for statement in &program.body {
+        let Statement::ImportDeclaration(import) = statement else {
+            continue;
+        };
+        for specifier in import.specifiers.iter().flatten() {
+            let ImportDeclarationSpecifier::ImportNamespaceSpecifier(namespace) = specifier else {
+                continue;
+            };
+            let name = namespace.local.name.as_str();
+            let outside = raw.match_indices(name).any(|(at, _)| {
+                let end = at + name.len();
+                source.get(at..end) != Some(name)
+                    && !raw
+                        .get(..at)
+                        .is_some_and(|before| before.ends_with(part_of_name))
+                    && !raw
+                        .get(end..)
+                        .is_some_and(|after| after.starts_with(part_of_name))
+            });
+            if outside {
+                uses.entry(name).or_default().whole = true;
+            }
+        }
+    }
+}
+
+const TYPE_TAGS: &[&str] = &[
+    "arg",
+    "argument",
+    "augments",
+    "callback",
+    "const",
+    "constant",
+    "enum",
+    "exception",
+    "extends",
+    "implements",
+    "member",
+    "module",
+    "namespace",
+    "param",
+    "prop",
+    "property",
+    "return",
+    "returns",
+    "satisfies",
+    "template",
+    "this",
+    "throw",
+    "throws",
+    "type",
+    "typedef",
+    "var",
+    "yield",
+    "yields",
+];
+
+fn comment_imports(comment: &Comment, content: &str, leading: bool, out: &mut Vec<Import>) {
+    let pos = comment.content_span().start;
+    let mut push = |specifier: &str, names: Vec<Binding>, all: bool| {
+        out.push(Import {
+            specifier: specifier.to_owned(),
+            pos,
+            names,
+            all,
+            type_only: true,
+            namespace: None,
+        });
+    };
+    for (at, _) in content.match_indices('@') {
+        let part = content.get(at + 1..).unwrap_or("");
+        let end = part
+            .find(|c: char| !c.is_ascii_alphanumeric() && c != '-')
+            .unwrap_or(part.len());
+        let (tag, rest) = part.split_at(end);
+        let rest = rest.trim_start();
+        match tag {
+            "vitest-environment" | "jest-environment" if leading => {
+                let name = rest
+                    .split(|c: char| {
+                        !c.is_ascii_alphanumeric() && !matches!(c, '@' | '_' | '.' | '/' | '-')
+                    })
+                    .next()
+                    .unwrap_or("");
+                let package = match (tag, name) {
+                    ("jest-environment", "jsdom") => "jest-environment-jsdom",
+                    (_, "edge-runtime") => "@edge-runtime/vm",
+                    (_, "node" | "") => continue,
+                    _ => name,
+                };
+                push(package, Vec::new(), false);
+            }
+            "import" if comment.is_block() && starts_line(content.get(..at).unwrap_or("")) => {
+                if let Some((source, names)) = documented_import(rest) {
+                    push(source, names.clone(), names.is_empty());
+                }
+            }
+            _ => {}
+        }
+    }
+    if comment.is_line() {
+        return;
+    }
+    let mut from = 0;
+    let mut braces = Braces::default();
+    while let Some(at) = content.get(from..).and_then(|rest| rest.find("import(")) {
+        let start = from + at;
+        from = start + "import(".len();
+        if !braces.typed(content, start) {
+            continue;
+        }
+        let Some((inside, after)) = content.get(from..).and_then(|rest| rest.split_once(')'))
+        else {
+            break;
+        };
+        let Some(source) = first_string(inside) else {
+            continue;
+        };
+        let name: String = after
+            .strip_prefix('.')
+            .unwrap_or("")
+            .chars()
+            .take_while(|c| c.is_alphanumeric() || matches!(c, '_' | '$'))
+            .collect();
+        let names = if name.is_empty() {
+            Vec::new()
+        } else {
+            vec![Binding {
+                name,
+                members: None,
+            }]
+        };
+        push(source, names.clone(), names.is_empty());
+    }
+}
+
+fn documented_import(text: &str) -> Option<(&str, Vec<Binding>)> {
+    let (clause, source) = text.split_at_checked(text.find(['"', '\'', '@'])?)?;
+    let source = first_string(source)?;
+    let clause = clause
+        .split('\n')
+        .enumerate()
+        .map(|(at, line)| {
+            let line = line.trim_start();
+            if at == 0 {
+                line
+            } else {
+                line.strip_prefix('*').unwrap_or(line)
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    if clause.trim().is_empty() {
+        return Some((source, Vec::new()));
+    }
+    let clause = clause
+        .trim_end()
+        .strip_suffix("from")
+        .filter(|rest| rest.ends_with(|c: char| c.is_whitespace() || c == '}'))?
+        .trim();
+    let (head, listed) = match clause.split_once('{') {
+        Some((head, rest)) => (head, rest.strip_suffix('}')?),
+        None if clause.is_empty() => return None,
+        None => (clause, ""),
+    };
+    let words: Vec<&str> = head
+        .split(|c: char| c.is_whitespace() || c == ',')
+        .filter(|word| !word.is_empty())
+        .collect();
+    let is_name = |word: &str| {
+        word.chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, '_' | '$'))
+    };
+    let default = match words.as_slice() {
+        ["*", "as", name] | [_, "*", "as", name] if is_name(name) => {
+            return Some((source, Vec::new()));
+        }
+        [] | ["type"] => None,
+        [name] | ["type", name] if is_name(name) => Some("default"),
+        _ => return None,
+    };
+    let listed = listed.split(',').filter_map(|name| {
+        let mut words = name.split_whitespace();
+        match (words.next()?, words.next()) {
+            ("type", Some(name)) if name != "as" => Some(name),
+            (name, _) => Some(name),
+        }
+    });
+    let names = default
+        .into_iter()
+        .chain(listed)
+        .map(|name| Binding {
+            name: name.to_owned(),
+            members: None,
+        })
+        .collect();
+    Some((source, names))
+}
+
+fn starts_line(before: &str) -> bool {
+    before
+        .rsplit('\n')
+        .next()
+        .is_some_and(|line| line.chars().all(|c| c.is_whitespace() || c == '*'))
+}
+
+fn first_string(text: &str) -> Option<&str> {
+    let text = text.trim_start();
+    let quote = text.chars().next().filter(|c| matches!(c, '"' | '\''))?;
+    let (source, _) = text.get(1..)?.split_once(quote)?;
+    (!source.is_empty() && !source.contains('\n')).then_some(source)
+}
+
+#[derive(Default)]
+struct Braces {
+    at: usize,
+    open: Vec<bool>,
+    typed_line: bool,
+}
+
+impl Braces {
+    fn typed(&mut self, content: &str, until: usize) -> bool {
+        let part = content.get(self.at..until).unwrap_or("");
+        for (at, c) in part.char_indices() {
+            match c {
+                '\n' => self.typed_line = false,
+                '@' => {
+                    let rest = content.get(self.at + at + 1..).unwrap_or("");
+                    let tag = rest.split(|c: char| !c.is_ascii_alphanumeric()).next();
+                    self.typed_line |= tag.is_some_and(|tag| TYPE_TAGS.contains(&tag));
+                }
+                '{' => self
+                    .open
+                    .push(self.typed_line || self.open.last() == Some(&true)),
+                '}' => _ = self.open.pop(),
+                _ => {}
+            }
+        }
+        self.at = until;
+        self.open.last() == Some(&true)
+    }
+}
+
 fn references(program: &Program<'_>, source: &str, module: &mut Module) {
+    let first = program.body.first().map_or(u32::MAX, |s| s.span().start);
     for comment in &program.comments {
         let span = comment.content_span();
         let Some(content) = source.get(span.start as usize..span.end as usize) else {
@@ -380,6 +956,7 @@ fn references(program: &Program<'_>, source: &str, module: &mut Module) {
                 }
             }
         }
+        comment_imports(comment, content, span.end <= first, &mut module.imports);
         if let Some(at) = content.find("@jsxImportSource") {
             let value = content
                 .get(at + "@jsxImportSource".len()..)
@@ -387,12 +964,18 @@ fn references(program: &Program<'_>, source: &str, module: &mut Module) {
                 .split_whitespace()
                 .next()
                 .unwrap_or("");
+            let value = value.trim_end_matches("*/");
             if !value.is_empty() {
+                let specifier = if value.starts_with('.') {
+                    format!("{value}/jsx-runtime")
+                } else {
+                    value.to_owned()
+                };
                 module.imports.push(Import {
-                    specifier: value.trim_end_matches("*/").to_owned(),
+                    specifier,
                     pos: span.start,
                     names: Vec::new(),
-                    all: false,
+                    all: value.starts_with('.'),
                     type_only: false,
                     namespace: None,
                 });
@@ -908,10 +1491,83 @@ use oxc_span::GetSpan as _;
 #[derive(Debug)]
 struct Collector<'a> {
     uses: HashMap<&'a str, Usage>,
+    urls: Vec<(u32, String)>,
     imports: Vec<Import>,
     globs: Vec<ImportGlob>,
     strings: Vec<String>,
+    inputs: Vec<Input>,
+    folders: Vec<String>,
+    joined: bool,
+    patterns: Vec<String>,
+    keys: Vec<String>,
     collect_strings: bool,
+}
+
+const ENTRY_KEYS: &[&str] = &[
+    "entry",
+    "entries",
+    "entryPoints",
+    "input",
+    "specPattern",
+    "specs",
+    "stories",
+    "testMatch",
+];
+
+const ENTRY_MAPS: &[&str] = &["entry", "entries", "entryPoints", "input"];
+
+const TEST_RUNNERS: &[&str] = &["test", "benchmark", "typecheck"];
+
+const FOREIGN_KEYS: &[&str] = &[
+    "coverage",
+    "exclude",
+    "external",
+    "ignore",
+    "ignorePatterns",
+    "ignores",
+    "module",
+    "optimizeDeps",
+    "plugins",
+    "rules",
+];
+
+const EXCLUDING_KEYS: &[&str] = &[
+    "collectCoverageFrom",
+    "coverage",
+    "coveragePathIgnorePatterns",
+    "exclude",
+    "excludeFiles",
+    "excludedFiles",
+    "ignore",
+    "ignoreFiles",
+    "ignorePatterns",
+    "ignores",
+    "modulePathIgnorePatterns",
+    "paths",
+    "paths-ignore",
+    "testPathIgnorePatterns",
+    "transformIgnorePatterns",
+    "watchPathIgnorePatterns",
+];
+
+pub(crate) fn leaves_out(key: &str) -> bool {
+    EXCLUDING_KEYS.contains(&key)
+}
+
+fn names_entries(keys: &[String]) -> bool {
+    let has = |list: &[&str], key: &String| list.contains(&key.as_str());
+    if keys.iter().any(|key| has(FOREIGN_KEYS, key)) {
+        return false;
+    }
+    match keys {
+        [.., parent, last] => {
+            has(ENTRY_KEYS, last)
+                || has(ENTRY_MAPS, parent)
+                || (last == "include" && has(TEST_RUNNERS, parent))
+        }
+        [last] => has(ENTRY_KEYS, last),
+        [] => false,
+    }
 }
 
 fn import_glob(call: &oxc_ast::ast::CallExpression<'_>) -> Option<ImportGlob> {
@@ -1002,6 +1658,38 @@ impl<'a> Collector<'a> {
             type_only: false,
             namespace: None,
         });
+    }
+
+    fn input(&mut self, value: &str) {
+        if self.joined {
+            return;
+        }
+        if value.contains('*') && names_entries(&self.keys) {
+            self.patterns.push(value.to_owned());
+        }
+        if !self.keys.iter().any(|key| leaves_out(key)) {
+            self.inputs.push(Input {
+                text: value.to_owned(),
+                in_files: self.keys.iter().any(|key| key == "files"),
+            });
+        }
+    }
+
+    fn plugin_keys(&mut self, it: &oxc_ast::ast::ObjectProperty<'a>) {
+        if self.collect_strings
+            && it.key.static_name().is_some_and(|name| name == "plugins")
+            && let Expression::ObjectExpression(object) = it.value.get_inner_expression()
+        {
+            self.strings
+                .extend(object.properties.iter().filter_map(|property| {
+                    let ObjectPropertyKind::ObjectProperty(p) = property else {
+                        return None;
+                    };
+                    p.key
+                        .static_name()
+                        .and_then(|name| name.as_str().map(str::to_owned))
+                }));
+        }
     }
 }
 
@@ -1134,7 +1822,59 @@ impl<'a> Visit<'a> for Collector<'a> {
                 }
             }
         }
-        walk::walk_call_expression(self, it);
+        let path = (self.collect_strings && !self.joined && joins_paths(it))
+            .then(|| {
+                let parts = it.arguments.iter().filter_map(Argument::as_expression);
+                let parts: Vec<String> = parts
+                    .filter(|part| is_path_part(part))
+                    .filter_map(|part| named_path(part, &Texts::new()))
+                    .collect();
+                (!parts.is_empty()).then(|| parts.join("/"))
+            })
+            .flatten();
+        if let Some(path) = path {
+            self.input(&path);
+            self.visit_expression(&it.callee);
+            for argument in &it.arguments {
+                self.joined = argument.as_expression().is_some_and(is_path_part);
+                self.visit_argument(argument);
+                self.joined = false;
+            }
+        } else {
+            walk::walk_call_expression(self, it);
+        }
+    }
+
+    fn visit_object_expression(&mut self, it: &oxc_ast::ast::ObjectExpression<'a>) {
+        if self.collect_strings && self.keys.last().is_some_and(|key| key == "stories") {
+            let fields = properties(it);
+            let field = |name: &str| {
+                fields
+                    .iter()
+                    .find(|(key, _)| key == name)
+                    .and_then(|(_, value)| named_path(value, &Texts::new()))
+            };
+            if let Some(folder) = field("directory") {
+                let files = field("files")
+                    .unwrap_or_else(|| "**/*.@(mdx|stories.@(js|jsx|mjs|ts|tsx))".to_owned());
+                self.patterns
+                    .push(format!("{}/{files}", folder.trim_end_matches('/')));
+            }
+        }
+        walk::walk_object_expression(self, it);
+    }
+
+    fn visit_new_expression(&mut self, it: &oxc_ast::ast::NewExpression<'a>) {
+        if it.callee.is_specific_id("URL")
+            && let [file, base] = it.arguments.as_slice()
+            && let Some((file, pos)) = file.as_expression().and_then(literal_specifier)
+            && let Some(Expression::StaticMemberExpression(base)) = base.as_expression()
+            && matches!(base.object, Expression::ImportMeta(_))
+            && base.property.name == "url"
+        {
+            self.urls.push((pos, file));
+        }
+        walk::walk_new_expression(self, it);
     }
 
     fn visit_ts_import_type(&mut self, it: &oxc_ast::ast::TSImportType<'a>) {
@@ -1174,9 +1914,34 @@ impl<'a> Visit<'a> for Collector<'a> {
         walk::walk_ts_import_type(self, it);
     }
 
+    fn visit_object_property(&mut self, it: &oxc_ast::ast::ObjectProperty<'a>) {
+        if !self.collect_strings {
+            walk::walk_object_property(self, it);
+            return;
+        }
+        let key = it
+            .key
+            .static_name()
+            .and_then(|n| n.as_str().map(str::to_owned));
+        self.keys.push(key.unwrap_or_default());
+        self.plugin_keys(it);
+        if self.keys.len() == 1
+            && matches!(
+                self.keys.first().map(String::as_str),
+                Some("context" | "rootDir")
+            )
+        {
+            self.folders.extend(named_path(&it.value, &Texts::new()));
+        }
+        walk::walk_object_property(self, it);
+        drop(self.keys.pop());
+    }
+
     fn visit_string_literal(&mut self, it: &oxc_ast::ast::StringLiteral<'a>) {
         if self.collect_strings {
-            self.strings.push(text(it.value));
+            let value = text(it.value);
+            self.input(&value);
+            self.strings.push(value);
         }
     }
 
@@ -1184,11 +1949,22 @@ impl<'a> Visit<'a> for Collector<'a> {
         if self.collect_strings {
             for quasi in &it.quasis {
                 if let Some(cooked) = quasi.value.cooked {
-                    self.strings.push(text(cooked));
+                    let value = text(cooked);
+                    self.input(value.trim_start_matches('/'));
+                    self.strings.push(value);
                 }
             }
         }
         walk::walk_template_literal(self, it);
+    }
+}
+
+fn named_value<'e, 'a>(
+    declared: &'e VariableDeclarator<'a>,
+) -> Option<(&'e str, &'e Expression<'a>)> {
+    match (&declared.id, &declared.init) {
+        (BindingPattern::BindingIdentifier(id), Some(init)) => Some((id.name.as_str(), init)),
+        _ => None,
     }
 }
 
@@ -1201,11 +1977,7 @@ pub(crate) fn config_object(path: &Path, source: &str) -> Option<Json> {
     for statement in &program.body {
         match statement {
             Statement::VariableDeclaration(var) => {
-                for d in &var.declarations {
-                    if let (BindingPattern::BindingIdentifier(id), Some(init)) = (&d.id, &d.init) {
-                        _ = constants.insert(id.name.as_str(), init);
-                    }
-                }
+                constants.extend(var.declarations.iter().filter_map(named_value));
             }
             Statement::ExportDefaultDeclaration(export) => {
                 if let Some(expression) = export.declaration.as_expression() {
@@ -1231,26 +2003,78 @@ pub(crate) fn config_object(path: &Path, source: &str) -> Option<Json> {
     }
     let mut node = root?;
     for _ in 0..8 {
+        let body = match node.get_inner_expression() {
+            Expression::ArrowFunctionExpression(arrow) => match &arrow.body {
+                body if body.is_expression() => None,
+                body => body.as_function_body(),
+            },
+            Expression::FunctionExpression(function) => function.body.as_deref(),
+            _ => None,
+        };
+        if let Some(body) = body {
+            for statement in &body.statements {
+                if let Statement::VariableDeclaration(var) = statement {
+                    constants.extend(var.declarations.iter().filter_map(named_value));
+                }
+            }
+            node = body
+                .statements
+                .iter()
+                .rev()
+                .find_map(|statement| match statement {
+                    Statement::ReturnStatement(returned) => returned.argument.as_ref(),
+                    _ => None,
+                })?;
+            continue;
+        }
         match node.get_inner_expression() {
             Expression::CallExpression(call) => node = call.arguments.first()?.as_expression()?,
             Expression::Identifier(id) => node = constants.get(id.name.as_str())?,
             Expression::ArrowFunctionExpression(arrow) if arrow.body.is_expression() => {
                 node = arrow.body.as_expression()?;
             }
-            other => return to_json(other, &constants, 0),
+            other => {
+                let scope = Scope {
+                    constants: &constants,
+                    left: &Cell::new(CONFIG_SIZE),
+                    values: HashMap::new(),
+                };
+                return to_json(other, &scope, 0);
+            }
         }
     }
     None
 }
 
-fn to_json(
-    expression: &Expression<'_>,
-    constants: &HashMap<&str, &Expression<'_>>,
+const CONFIG_SIZE: usize = 100_000;
+
+fn size(value: &Json) -> usize {
+    match value {
+        Json::Array(items) => 1 + items.iter().map(size).sum::<usize>(),
+        Json::Object(map) => 1 + map.values().map(size).sum::<usize>(),
+        _ => 1,
+    }
+}
+
+struct Scope<'c, 'e, 'a> {
+    constants: &'c HashMap<&'e str, &'e Expression<'a>>,
+    left: &'c Cell<usize>,
+    values: HashMap<&'e str, Option<Json>>,
+}
+
+fn to_json<'e, 'a>(
+    expression: &'e Expression<'a>,
+    scope: &Scope<'_, 'e, 'a>,
     depth: u8,
 ) -> Option<Json> {
     if depth > 32 {
         return None;
     }
+    let spend = |amount: usize| {
+        scope.left.set(scope.left.get().checked_sub(amount)?);
+        Some(())
+    };
+    spend(1)?;
     match expression.get_inner_expression() {
         Expression::StringLiteral(s) => Some(Json::String(text(s.value))),
         Expression::TemplateLiteral(t) if t.expressions.is_empty() => t
@@ -1258,21 +2082,64 @@ fn to_json(
             .first()
             .and_then(|q| q.value.cooked.map(text))
             .map(Json::String),
+        Expression::TemplateLiteral(_) | Expression::BinaryExpression(_) => {
+            named_path(expression, &Texts::new()).map(Json::String)
+        }
         Expression::BooleanLiteral(b) => Some(Json::Bool(b.value)),
         Expression::NumericLiteral(n) => serde_json::Number::from_f64(n.value).map(Json::Number),
         Expression::NullLiteral(_) => Some(Json::Null),
         Expression::RegExpLiteral(r) => Some(Json::String(format!("/{}/", r.regex.pattern.text))),
-        Expression::Identifier(id) => constants
-            .get(id.name.as_str())
-            .and_then(|e| to_json(e, constants, depth + 1)),
+        Expression::Identifier(id) => {
+            if let Some(value) = scope.values.get(id.name.as_str()) {
+                spend(value.as_ref().map_or(0, size))?;
+                value.clone()
+            } else {
+                let value = scope.constants.get(id.name.as_str())?;
+                let outer = Scope {
+                    constants: scope.constants,
+                    left: scope.left,
+                    values: HashMap::new(),
+                };
+                to_json(value, &outer, depth + 1)
+            }
+        }
+        Expression::CallExpression(call) if joins_paths(call) => {
+            named_path(expression, &Texts::new()).map(Json::String)
+        }
+        Expression::CallExpression(call) => {
+            let Expression::Identifier(id) = call.callee.get_inner_expression() else {
+                return None;
+            };
+            let Expression::ArrowFunctionExpression(arrow) = scope
+                .constants
+                .get(id.name.as_str())?
+                .get_inner_expression()
+            else {
+                return None;
+            };
+            let mut inner = Scope {
+                constants: scope.constants,
+                left: scope.left,
+                values: HashMap::new(),
+            };
+            for (at, param) in arrow.params.items.iter().enumerate() {
+                if let BindingPattern::BindingIdentifier(id) = &param.pattern {
+                    let given = call.arguments.get(at).and_then(|a| a.as_expression());
+                    let value = match (given, param.initializer.as_deref()) {
+                        (Some(given), _) => to_json(given, scope, depth + 1),
+                        (None, Some(default)) => to_json(default, &inner, depth + 1),
+                        (None, None) => None,
+                    };
+                    drop(inner.values.insert(id.name.as_str(), value));
+                }
+            }
+            to_json(arrow.body.as_expression()?, &inner, depth + 1)
+        }
         Expression::ArrayExpression(array) => Some(Json::Array(
             array
                 .elements
                 .iter()
-                .filter_map(|e| {
-                    e.as_expression()
-                        .and_then(|e| to_json(e, constants, depth + 1))
-                })
+                .filter_map(|e| e.as_expression().and_then(|e| to_json(e, scope, depth + 1)))
                 .collect(),
         )),
         Expression::ObjectExpression(object) => {
@@ -1286,15 +2153,14 @@ fn to_json(
                                 .static_name()
                                 .and_then(|n| n.as_str().map(str::to_owned)),
                         };
-                        if let (Some(key), Some(value)) =
-                            (key, to_json(&p.value, constants, depth + 1))
+                        if let (Some(key), Some(value)) = (key, to_json(&p.value, scope, depth + 1))
                         {
                             drop(map.insert(key, value));
                         }
                     }
                     ObjectPropertyKind::SpreadProperty(spread) => {
                         if let Some(Json::Object(inner)) =
-                            to_json(&spread.argument, constants, depth + 1)
+                            to_json(&spread.argument, scope, depth + 1)
                         {
                             map.extend(inner);
                         }

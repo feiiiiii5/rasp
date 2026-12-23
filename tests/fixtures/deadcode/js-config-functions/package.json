@@ -1,0 +1,7 @@
+{
+  "name": "many",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ]
+}

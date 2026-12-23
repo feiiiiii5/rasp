@@ -1,0 +1,1 @@
+{ "name": "style-imports", "version": "1.0.0", "main": "index.js", "dependencies": { "@acme/font": "1.0.0", "@acme/icons": "1.0.0", "@acme/quoted": "1.0.0", "left-pad": "1.0.0", "sass": "1.0.0" } }

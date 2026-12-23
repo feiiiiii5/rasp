@@ -10,11 +10,14 @@ use fancy_regex::Regex;
 use regex::escape;
 
 #[derive(Debug, Clone)]
-pub(crate) struct Glob(Regex);
+pub(crate) struct Glob {
+    base: String,
+    regex: Regex,
+}
 
 impl Glob {
     pub(crate) fn is_match(&self, path: &str) -> bool {
-        self.0.is_match(path).unwrap_or(false)
+        path.starts_with(&self.base) && self.regex.is_match(path).unwrap_or(false)
     }
 }
 
@@ -48,6 +51,10 @@ impl Patterns {
         }
     }
 
+    pub(crate) const fn is_empty(&self) -> bool {
+        self.include.is_empty()
+    }
+
     pub(crate) fn matches(&self, path: &str) -> bool {
         self.include.iter().any(|r| r.is_match(path))
             && !self.exclude.iter().any(|r| r.is_match(path))
@@ -58,7 +65,15 @@ pub(crate) fn compile(pattern: &str) -> Option<Glob> {
     let chars: Vec<char> = pattern.chars().collect();
     let mut index = 0;
     let body = translate(&chars, &mut index, &[]);
-    Regex::new(&format!("^{body}$")).ok().map(Glob)
+    let base = if pattern.contains('\\') {
+        ""
+    } else {
+        base_dir(pattern)
+    };
+    Some(Glob {
+        base: base.to_owned(),
+        regex: Regex::new(&format!("^{body}$")).ok()?,
+    })
 }
 
 fn at(chars: &[char], index: usize) -> Option<char> {

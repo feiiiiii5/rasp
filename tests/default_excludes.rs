@@ -204,3 +204,86 @@ fn out_and_target_folders_tracked_by_git_are_checked() {
     git(&["rm", "-rq", "--cached", "target"]);
     assert_only(root, &[], &sources[1..]);
 }
+
+#[test]
+fn build_and_coverage_folders_tracked_by_git_are_checked() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let sources = [
+        "build/release.mjs",
+        "build/lib/build/steps.ts",
+        "packages/app/build/index.ts",
+        "tools/coverage/merge.py",
+    ];
+    let output = [
+        "dist/index.js",
+        "packages/app/dist/index.js",
+        "packages/ui/build/index.js",
+        "packages/ui/coverage/index.js",
+    ];
+    tree(root, &[&sources[..], &output, &["package.json"]].concat());
+    assert!(
+        Command::new("git")
+            .arg("add")
+            .args([&sources[..], &output[..2]].concat())
+            .current_dir(root)
+            .status()
+            .unwrap()
+            .success()
+    );
+    assert_only(root, &[], &sources);
+    assert_only(root, &["packages"], &["packages/app/build/index.ts"]);
+}
+
+#[test]
+fn a_build_folder_is_checked_with_every_version_of_the_git_index() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let sources = [
+        "build/steps.mjs",
+        "packages/app/build/index.ts",
+        "packages/app/index.ts",
+    ];
+    tree(
+        root,
+        &[&sources[..], &["packages/ui/build/index.js"]].concat(),
+    );
+    let git = |args: &[&str]| {
+        let status = Command::new("git").args(args).current_dir(root).status();
+        assert!(status.unwrap().success(), "{args:?}");
+    };
+    git(&["add", "-N", "build", "packages/app"]);
+    assert_only(root, &[], &sources);
+    git(&["update-index", "--index-version", "4"]);
+    assert_only(root, &[], &sources);
+    git(&["add", "build", "packages/app"]);
+    assert_only(root, &[], &sources);
+    git(&["update-index", "--index-version", "2"]);
+    assert_only(root, &[], &sources);
+}
+
+#[test]
+fn a_tracked_build_folder_that_the_package_publishes_is_output() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    tree(
+        root,
+        &["index.js", "build/bundle.js", "coverage/prettify.js"],
+    );
+    for (manifest, checked) in [
+        ("{ \"main\": \"./build/bundle.js\" }", &["index.js"][..]),
+        ("{ \"files\": [\"build\"] }", &["index.js"]),
+        (
+            "{ \"scripts\": { \"build\": \"node build/bundle.js\" } }",
+            &["index.js", "build/bundle.js"],
+        ),
+    ] {
+        std::fs::write(root.join("package.json"), manifest).unwrap();
+        let status = Command::new("git")
+            .args(["add", "."])
+            .current_dir(root)
+            .status();
+        assert!(status.unwrap().success());
+        assert_only(root, &[], checked);
+    }
+}

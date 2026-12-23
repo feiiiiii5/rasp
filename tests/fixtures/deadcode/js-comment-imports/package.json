@@ -1,0 +1,16 @@
+{
+  "name": "documented",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "dependencies": {
+    "shape-lib": "1.0.0",
+    "tag-lib": "1.0.0",
+    "idle-lib": "1.0.0",
+    "word-lib": "1.0.0"
+  },
+  "devDependencies": {
+    "vitest": "3.0.0",
+    "happy-dom": "1.0.0",
+    "jsdom": "1.0.0"
+  }
+}

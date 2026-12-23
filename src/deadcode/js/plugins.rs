@@ -1,5 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use serde::Deserialize;
@@ -14,6 +14,8 @@ const BINARIES: &str = include_str!("../../../data/knip-global-binaries.json");
 pub(crate) struct Plugin {
     #[serde(skip)]
     pub(crate) name: String,
+    #[serde(skip)]
+    pub(crate) files: Vec<PathBuf>,
     #[serde(default)]
     enablers: Vec<String>,
     #[serde(default)]

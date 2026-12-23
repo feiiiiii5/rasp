@@ -1,0 +1,1 @@
+{ "name": "ember-templates", "version": "1.0.0", "private": true, "devDependencies": { "ember-source": "6.0.0", "tone-kit": "1.0.0", "shape-kit": "1.0.0", "left-pad": "1.0.0", "render-kit": "1.0.0" } }
