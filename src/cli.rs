@@ -2691,7 +2691,7 @@ fn format_stdin(
     let absolute = std::env::current_dir()?.join(path);
     let rel = engine::relative(root, &absolute);
     let ignored = resolver.ignored(&absolute)
-        || tools::in_scope(root, vec![absolute.clone()], Some(&text))?.is_empty();
+        || tools::in_scope(root, vec![absolute.clone()], true, Some(&text))?.is_empty();
     let formatted = if ignored {
         None
     } else {

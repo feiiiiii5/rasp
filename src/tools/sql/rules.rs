@@ -1,4 +1,5 @@
 use std::cell::RefCell;
+use std::rc::Rc;
 use std::sync::LazyLock;
 
 use hashbrown::{HashMap, HashSet};
@@ -15,32 +16,140 @@ use sqruff_lib_core::dialects::syntax::{SyntaxKind, SyntaxSet};
 use sqruff_lib_core::lint_fix::LintFix;
 use sqruff_lib_core::parser::segments::{ErasedSegment, SegmentBuilder};
 
+use super::indents::{after_a_gap, indented_as_if_split};
 use super::lexer::{Kind, Lexer, Syntax, joins_operators};
 use super::literals::Kept;
 use super::names;
-use super::trail::Trail;
-use super::withheld::{WordsOfStatement, folds_names, is_called, is_join_word, withhold};
+use super::withheld::{WordsOfStatement, can_fix, folds_names, is_called, is_join_word, withhold};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Seen(u8);
+
+impl Seen {
+    const UPPER: Self = Self(1);
+    const LOWER: Self = Self(2);
+    const CAPITALISED: Self = Self(4);
+    const LETTERS: u8 = 8;
+    pub(super) const NONE: Self = Self(0);
+    pub(super) const ANY: Self = Self(7);
+
+    fn new(word: &str) -> Self {
+        let mut letters = word.chars();
+        let first = letters.find(|letter| letter.is_alphabetic());
+        let rest = letters.as_str();
+        let mut seen = 0;
+        if first.is_some() {
+            seen |= Self::LETTERS;
+        }
+        if first.is_some_and(char::is_lowercase) {
+            if !rest.contains(char::is_uppercase) {
+                seen |= Self::LOWER.0;
+            }
+        } else {
+            if !rest.contains(char::is_lowercase) {
+                seen |= Self::UPPER.0;
+            }
+            if !rest.contains(char::is_uppercase) {
+                seen |= Self::CAPITALISED.0;
+            }
+        }
+        Self(seen)
+    }
+
+    pub(super) const fn and(self, other: Self) -> Self {
+        Self(self.0 & other.0 & Self::ANY.0)
+    }
+
+    pub(super) const fn follows(self, policy: Self) -> bool {
+        self.0 & Self::LETTERS == 0 || self.0 & policy.0 == policy.0
+    }
+
+    pub(super) const fn policy(self) -> Option<&'static str> {
+        match self {
+            Self::UPPER => Some("upper"),
+            Self::LOWER => Some("lower"),
+            Self::CAPITALISED => Some("capitalise"),
+            _ => None,
+        }
+    }
+
+    pub(super) const fn or_upper(self) -> Self {
+        if self.policy().is_some() {
+            self
+        } else {
+            Self::UPPER
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub(super) struct SeenCases {
+    pub(super) passes: Vec<String>,
+    pub(super) keywords: Vec<Seen>,
+    pub(super) literals: Vec<Seen>,
+}
+
+impl SeenCases {
+    pub(super) fn add(&mut self, other: &Self) {
+        for (words, more) in [
+            (&mut self.keywords, &other.keywords),
+            (&mut self.literals, &other.literals),
+        ] {
+            for word in more {
+                if !words.contains(word) {
+                    words.push(*word);
+                }
+            }
+        }
+    }
+}
+
+pub(super) fn take_seen() -> SeenCases {
+    SEEN.take()
+}
+
+const NOT_KEYWORDS: &[SyntaxKind] = &[
+    SyntaxKind::DataType,
+    SyntaxKind::DatetimeTypeIdentifier,
+    SyntaxKind::PrimitiveType,
+    SyntaxKind::NakedIdentifier,
+];
+
+fn see(code: &str, context: &RuleContext<'_>) {
+    let skipped = context.parent_stack.last().is_some_and(|parent| {
+        NOT_KEYWORDS.iter().any(|kind| parent.is_type(*kind))
+            || (parent.is_type(SyntaxKind::FunctionName) && parent.segments().len() != 1)
+    });
+    if skipped || context.segment.raw().is_empty() {
+        return;
+    }
+    let word = Seen::new(context.segment.raw());
+    SEEN.with_borrow_mut(|seen| {
+        let words = if code == "CP01" {
+            &mut seen.keywords
+        } else {
+            &mut seen.literals
+        };
+        if !words.contains(&word) {
+            words.push(word);
+        }
+    });
+}
 
 #[derive(Default)]
 struct Recording {
-    trail: Option<Trail>,
     words: WordsOfStatement,
     names: NamesOfFile,
 }
 
 thread_local! {
+    static SEEN: RefCell<SeenCases> = RefCell::default();
     static RECORDING: RefCell<Recording> = RefCell::default();
 }
 
-pub(super) fn start_recording(trail: Option<Trail>) {
-    RECORDING.set(Recording {
-        trail,
-        ..Recording::default()
-    });
-}
-
-pub(super) fn take_recorded() -> Option<Trail> {
-    RECORDING.take().trail
+pub(super) fn forget_the_last_file() {
+    drop(SEEN.take());
+    drop(RECORDING.take());
 }
 
 #[derive(Default)]
@@ -127,6 +236,10 @@ pub(super) fn only_moves_text(code: &str) -> bool {
     code.starts_with("LT") || matches!(code, "CP01" | "CP04" | "JJ01")
 }
 
+pub(super) fn explains_its_changes(code: &str) -> bool {
+    !(only_moves_text(code) || code.starts_with("CP"))
+}
+
 pub(super) static RULES: LazyLock<RuleSet> = LazyLock::new(|| {
     sqruff_lib::rules::rules()
         .into_iter()
@@ -136,6 +249,37 @@ pub(super) static RULES: LazyLock<RuleSet> = LazyLock::new(|| {
 
 #[derive(Debug)]
 struct Guarded(ErasedRule);
+
+impl Guarded {
+    fn eval_on(&self, context: &RuleContext<'_>, segment: ErasedSegment) -> Vec<LintResult> {
+        let mut inner = RuleContext::new(context.tables, context.dialect, context.config, segment);
+        inner.parent_stack.clone_from(&context.parent_stack);
+        inner.memory = Rc::clone(&context.memory);
+        self.0.eval(&inner)
+    }
+
+    fn indents(&self, context: &RuleContext<'_>) -> Vec<LintResult> {
+        let judge = |file: &ErasedSegment| {
+            let (file, gap) = after_a_gap(file, context.tables)
+                .map_or_else(|| (file.clone(), None), |(file, gap)| (file, Some(gap)));
+            let mut inner = RuleContext::new(context.tables, context.dialect, context.config, file);
+            inner.templated_file.clone_from(&context.templated_file);
+            let mut results = self.0.eval(&inner);
+            results.retain(|result| {
+                let anchors = result.fixes.iter().map(LintFix::anchor);
+                !anchors
+                    .chain(&result.anchor)
+                    .any(|anchor| Some(anchor.id()) == gap)
+            });
+            results
+        };
+        if is_templated(context) {
+            judge(&context.segment)
+        } else {
+            indented_as_if_split(&context.segment, context.tables, judge)
+        }
+    }
+}
 
 impl Rule for Guarded {
     fn load_from_config(&self, config: &HashMap<String, Value>) -> Result<ErasedRule, String> {
@@ -183,7 +327,7 @@ impl Rule for Guarded {
     }
 
     fn is_fix_compatible(&self) -> bool {
-        self.0.is_fix_compatible()
+        self.0.is_fix_compatible() && can_fix(self.code())
     }
 
     fn targets_templated(&self) -> bool {
@@ -195,25 +339,40 @@ impl Rule for Guarded {
     }
 
     fn eval(&self, context: &RuleContext<'_>) -> Vec<LintResult> {
-        RECORDING.with_borrow_mut(|recording| {
-            if let Some(trail) = &mut recording.trail {
-                trail.arrive(self.code(), context);
-            }
-        });
+        if self.code() == "LT05" {
+            SEEN.with_borrow_mut(|seen| {
+                let text = context.segment.raw();
+                if seen.passes.last().is_none_or(|last| last != text.as_str()) {
+                    seen.passes.push(text.to_string());
+                }
+            });
+        }
         let mut results = match self.code() {
             "CP01" if is_clickhouse_name(context) => Vec::new(),
             code if code.starts_with("AL") && is_join_word(&context.segment) => Vec::new(),
-            "ST02" if context.segment.raw().contains(';') => Vec::new(),
+            "ST02"
+                if context.segment.raw().contains(';')
+                    || !has_a_whole_when_clause(&context.segment) =>
+            {
+                Vec::new()
+            }
+            "LT10" => self.eval_on(context, from_first_code(&context.segment)),
+            "ST08" => self.eval_on(context, without_blanks_in_brackets(&context.segment)),
+            "LT03" | "LT04" if starts_the_file(&context.segment) => Vec::new(),
+            "ST04" if !has_a_branch(&context.segment) => Vec::new(),
+            "CV05" if !has_a_right_side(context) => Vec::new(),
+            "CV10" if is_not_closed(context.segment.raw()) => Vec::new(),
             "LT06" if !is_plain_call(&context.segment) => Vec::new(),
             "LT07" => misplaced_brackets(context),
-            "LT08" => self.0.eval(&RuleContext::new(
-                context.tables,
-                context.dialect,
-                context.config,
-                without_main_query(&context.segment),
-            )),
+            "CP05" => self.eval_on(context, only_code(&context.segment)),
+            "LT02" => self.indents(context),
+            "LT05" => self.eval_on(context, without_blank_start(&context.segment)),
+            "LT08" => self.eval_on(context, without_main_query(&context.segment)),
             _ => self.0.eval(context),
         };
+        if matches!(self.code(), "CP01" | "CP04") && !results.is_empty() {
+            see(self.code(), context);
+        }
         match self.code() {
             "LT05" => keep_comments_in_place(&mut results),
             "LT10" if has_a_comment_before_its_modifier(&context.segment) => {
@@ -226,7 +385,13 @@ impl Rule for Guarded {
                     result.fixes.clear();
                 }
             }
+            "LT09" => keep_one_line_break(&mut results, context),
             "CV06" | "ST12" => keep_client_commands(&mut results, context),
+            "AL09" | "ST08" if is_templated(context) => {
+                for result in &mut results {
+                    result.fixes.clear();
+                }
+            }
             _ => {}
         }
         if results.is_empty() {
@@ -238,6 +403,11 @@ impl Rule for Guarded {
                 recording.names.keep(self.code(), &mut results, context);
             }
         });
+        for result in &mut results {
+            if !result.fixes.iter().all(|fix| has_a_place(fix.anchor())) {
+                result.fixes.clear();
+            }
+        }
         let verbatim = verbatim_parts(context);
         results.retain(|result| {
             let anchors = result.fixes.iter().map(LintFix::anchor);
@@ -250,22 +420,47 @@ impl Rule for Guarded {
             let spacing = Spacing::new(&context.segment, &results, postgres);
             results.retain(|result| !result.fixes.iter().any(|fix| spacing.changes_a_token(fix)));
         }
-        if self.code().starts_with("CP") {
-            RECORDING.with_borrow_mut(|recording| {
-                if let Some(trail) = &mut recording.trail {
-                    trail.read_as_keywords(&results);
-                }
-            });
-        } else if !only_moves_text(self.code()) {
+        if explains_its_changes(self.code()) {
             keep_operators_whole(&mut results, context);
             keep_texts(&mut results, context.dialect.name());
-            RECORDING.with_borrow_mut(|recording| {
-                if let Some(trail) = &mut recording.trail {
-                    trail.record(&self.0, context, &results);
-                }
-            });
         }
         results
+    }
+}
+
+fn is_templated(context: &RuleContext<'_>) -> bool {
+    context
+        .templated_file
+        .as_ref()
+        .is_some_and(|file| file.source_str != file.templated())
+}
+
+fn keep_one_line_break(results: &mut [LintResult], context: &RuleContext<'_>) {
+    let clause = &context.segment;
+    let Some(parent) = context.parent_stack.last() else {
+        return;
+    };
+    let after = parent
+        .segments()
+        .iter()
+        .skip_while(|part| part.id() != clause.id())
+        .skip(1)
+        .find(|part| !part.is_meta() && !part.is_type(SyntaxKind::Whitespace));
+    let Some(line_break) = after.filter(|part| part.is_type(SyntaxKind::Newline)) else {
+        return;
+    };
+    for result in results {
+        let is_removed = |fix: &LintFix| matches!(fix, LintFix::Delete { anchor } if anchor.id() == line_break.id());
+        if result.fixes.iter().any(is_removed) {
+            continue;
+        }
+        result.fixes.retain(|fix| match fix {
+            LintFix::CreateAfter { anchor, edit, .. } if anchor.id() == clause.id() => {
+                edit.iter().any(ErasedSegment::is_code)
+            }
+            LintFix::Delete { anchor } => !anchor.is_meta(),
+            _ => true,
+        });
     }
 }
 
@@ -581,16 +776,154 @@ fn is_plain_call(call: &ErasedSegment) -> bool {
         .all(|kind| call.segments().iter().any(|part| part.is_type(*kind)))
 }
 
-fn without_main_query(with: &ErasedSegment) -> ErasedSegment {
-    let parts = with
+fn has_a_whole_when_clause(case: &ErasedSegment) -> bool {
+    let when = case
         .segments()
         .iter()
-        .map(|part| match part.segments() {
-            [bracket, ..] if part.is_type(SyntaxKind::Bracketed) => bracket.clone(),
-            _ => part.clone(),
-        })
-        .collect();
+        .find(|part| part.is_type(SyntaxKind::WhenClause));
+    when.is_some_and(|when| {
+        let parts = when.segments().iter();
+        parts
+            .filter(|part| part.is_type(SyntaxKind::Expression))
+            .count()
+            >= 2
+    })
+}
+
+fn starts_the_file(segment: &ErasedSegment) -> bool {
+    segment
+        .get_position_marker()
+        .is_some_and(|marker| marker.templated_slice.start == 0)
+}
+
+fn has_a_branch(case: &ErasedSegment) -> bool {
+    let branches = SyntaxSet::new(&[SyntaxKind::WhenClause, SyntaxKind::ElseClause]);
+    let mut parts = case.segments().iter();
+    parts.any(|part| branches.contains(part.get_type()))
+}
+
+fn has_a_right_side(context: &RuleContext<'_>) -> bool {
+    context.parent_stack.last().is_some_and(|parent| {
+        parent
+            .segments()
+            .iter()
+            .skip_while(|part| part.id() != context.segment.id())
+            .skip(1)
+            .any(ErasedSegment::is_code)
+    })
+}
+
+fn is_not_closed(literal: &str) -> bool {
+    let text = literal.trim_start_matches(['r', 'b', 'R', 'B']);
+    ["\"\"\"", "'''"].iter().any(|quotes| {
+        text.strip_prefix(quotes)
+            .is_some_and(|rest| !rest.ends_with(quotes))
+    })
+}
+
+pub(super) fn has_a_place(segment: &ErasedSegment) -> bool {
+    segment.get_position_marker().is_some_and(|marker| {
+        marker.source_slice.start <= marker.source_slice.end
+            && marker.templated_slice.start <= marker.templated_slice.end
+    })
+}
+
+fn without_blanks_in_brackets(clause: &ErasedSegment) -> ErasedSegment {
+    let parts = clause.segments();
+    if clause.is_type(SyntaxKind::Bracketed) {
+        let has_comment = parts.iter().any(ErasedSegment::is_comment);
+        let is_blank = |part: &&ErasedSegment| {
+            part.is_meta()
+                || part.is_type(SyntaxKind::Whitespace)
+                || (part.is_type(SyntaxKind::Newline) && !has_comment)
+        };
+        let inner = parts.iter().skip(1);
+        let start = 1 + inner.clone().take_while(is_blank).count();
+        let end = inner.rev().skip(1).take_while(is_blank).count();
+        let end = parts.len().saturating_sub(1 + end);
+        let kept = parts
+            .iter()
+            .enumerate()
+            .filter(|(place, part)| !part.is_whitespace() || (start..end).contains(place));
+        return clause.new(kept.map(|(_, part)| part.clone()).collect());
+    }
+    let leads_to_brackets = |part: &ErasedSegment| {
+        [
+            SyntaxKind::SelectClauseElement,
+            SyntaxKind::Expression,
+            SyntaxKind::Bracketed,
+        ]
+        .iter()
+        .any(|kind| part.is_type(*kind))
+    };
+    if !parts.iter().any(leads_to_brackets) {
+        return clause.clone();
+    }
+    clause.new(
+        parts
+            .iter()
+            .map(|part| {
+                if leads_to_brackets(part) {
+                    without_blanks_in_brackets(part)
+                } else {
+                    part.clone()
+                }
+            })
+            .collect(),
+    )
+}
+
+fn without_blank_start(file: &ErasedSegment) -> ErasedSegment {
+    let parts = file.segments();
+    let blanks = parts
+        .iter()
+        .take_while(|part| part.is_whitespace() || part.is_meta())
+        .count();
+    parts
+        .iter()
+        .take(blanks)
+        .rposition(|part| part.is_type(SyntaxKind::Newline))
+        .and_then(|newline| parts.get(newline + 1..))
+        .map_or_else(|| file.clone(), |rest| file.new(rest.to_vec()))
+}
+
+fn from_first_code(clause: &ErasedSegment) -> ErasedSegment {
+    let parts = clause.segments();
+    match parts.iter().position(ErasedSegment::is_code) {
+        None | Some(0) => clause.clone(),
+        Some(first) => clause.new(parts.iter().skip(first).cloned().collect()),
+    }
+}
+
+fn without_main_query(with: &ErasedSegment) -> ErasedSegment {
+    let mut parts = Vec::new();
+    for part in with.segments() {
+        if !part.is_type(SyntaxKind::Bracketed) {
+            parts.push(part.clone());
+            continue;
+        }
+        for inner in part.segments() {
+            parts.push(inner.clone());
+            if inner.is_code() {
+                break;
+            }
+        }
+    }
     with.new(parts)
+}
+
+fn only_code(segment: &ErasedSegment) -> ErasedSegment {
+    let parts = segment.segments();
+    if parts.iter().all(|part| !part.is_whitespace()) {
+        return segment.clone();
+    }
+    segment.new(
+        parts
+            .iter()
+            .filter(|part| !part.is_whitespace())
+            .cloned()
+            .collect(),
+    )
 }
 
 fn misplaced_brackets(context: &RuleContext<'_>) -> Vec<LintResult> {

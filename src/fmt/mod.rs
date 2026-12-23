@@ -785,7 +785,7 @@ pub(crate) fn run(
             !std::fs::metadata(path).is_ok_and(|meta| crate::skipped::too_large(path, meta.len()))
         })
         .collect();
-    let files: Vec<_> = crate::tools::in_scope(request.root, selected, None)?
+    let files: Vec<_> = crate::tools::in_scope(request.root, selected, true, None)?
         .into_iter()
         .filter_map(|path| {
             let rel = engine::relative(request.root, &path);

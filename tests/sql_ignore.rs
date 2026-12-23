@@ -78,20 +78,25 @@ fn files_over_the_size_limit_of_sqruff_are_skipped_with_a_warning() {
         ("off/.sqruff", "[sqruff]\nlarge_file_skip_byte_limit = 0\n"),
         ("off/dump.sql", &dump),
     ]);
-    for args in [&["fmt", "--check", "."][..], &["lint", "."]] {
+    let large = "skipped dump.sql: 21019 bytes is over the large_file_skip_byte_limit of 20000";
+    let low = "skipped low/a.sql: 19 bytes is over the large_file_skip_byte_limit of 5";
+    for (args, skips_large) in [
+        (&["fmt", "--check", "."][..], false),
+        (&["lint", "."], true),
+    ] {
         for _ in 0..2 {
             let output = rasp(dir.path(), args);
             let stderr = String::from_utf8_lossy(&output.stderr).replace('\\', "/");
-            for warning in [
-                "skipped dump.sql: 21019 bytes is over the large_file_skip_byte_limit of 20000",
-                "skipped low/a.sql: 19 bytes is over the large_file_skip_byte_limit of 5",
-            ] {
-                assert!(stderr.contains(warning), "{args:?}: {stderr}");
-            }
+            assert!(stderr.contains(low), "{args:?}: {stderr}");
+            assert_eq!(stderr.contains(large), skips_large, "{args:?}: {stderr}");
         }
     }
     assert_eq!(linted(dir.path()), ["off/dump.sql"]);
-    unchanged(dir.path(), &["dump.sql", "low/a.sql"]);
+    unchanged(dir.path(), &["low/a.sql"]);
+    for name in ["dump.sql", "off/dump.sql"] {
+        let formatted = std::fs::read_to_string(dir.path().join(name)).unwrap();
+        assert_eq!(formatted, dump.replace(MESSY, "SELECT a FROM t;\n"));
+    }
 }
 
 #[test]

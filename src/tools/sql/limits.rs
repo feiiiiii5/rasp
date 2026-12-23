@@ -4,9 +4,10 @@ use anyhow::{Result, anyhow, bail};
 use sqruff_lib::core::config::Value;
 
 use super::config::{Settings, core};
+use super::fixed::Use;
 
 const BYTE_LIMIT: &str = "large_file_skip_byte_limit";
-const DEFAULT_BYTES: i32 = 20_000;
+const DEFAULT_TO_LINT: i128 = 20_000;
 const CHAR_LIMIT: &str = "large_file_skip_char_limit";
 
 #[derive(Debug, Clone, Copy)]
@@ -17,10 +18,11 @@ pub(super) struct Limits {
 }
 
 impl Limits {
-    pub(super) fn new(settings: &Settings) -> Result<Self> {
+    pub(super) fn new(settings: &Settings, used_for: Use) -> Result<Self> {
+        let default = (used_for != Use::Format).then_some(DEFAULT_TO_LINT);
         Ok(Self {
-            bytes: limit(settings, BYTE_LIMIT)?,
-            chars: limit(settings, CHAR_LIMIT)?,
+            bytes: limit(settings, BYTE_LIMIT, default)?,
+            chars: limit(settings, CHAR_LIMIT, None)?,
             fail: core(settings, "large_file_skip_fail").is_some_and(Value::to_bool),
         })
     }
@@ -59,9 +61,10 @@ fn over(size: usize, unit: &str, key: &str, limit: Option<i128>) -> Option<Strin
         .map(|limit| format!("{size} {unit} is over the {key} of {limit}"))
 }
 
-fn limit(settings: &Settings, key: &str) -> Result<Option<i128>> {
-    let default = Value::Int(if key == BYTE_LIMIT { DEFAULT_BYTES } else { 0 });
-    let value = core(settings, key).unwrap_or(&default);
+fn limit(settings: &Settings, key: &str, default: Option<i128>) -> Result<Option<i128>> {
+    let Some(value) = core(settings, key) else {
+        return Ok(default);
+    };
     if !value.to_bool() {
         return Ok(None);
     }

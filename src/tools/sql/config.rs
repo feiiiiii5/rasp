@@ -1,6 +1,7 @@
 use std::path::Path;
 use std::str::FromStr as _;
 
+use super::fixed::BYTE_ORDER_MARK;
 use anyhow::{Result, anyhow, bail};
 use hashbrown::HashMap;
 use sqruff_lib::core::config::{ConfigLoader, FluffConfig, Value};
@@ -25,6 +26,7 @@ pub(super) fn core<'a>(settings: &'a Settings, key: &str) -> Option<&'a Value> {
 const STARTS: &[&str] = &["-- sqlfluff:", "-- sqruff:"];
 
 fn directives(text: &str) -> impl Iterator<Item = &str> {
+    let text = text.strip_prefix(BYTE_ORDER_MARK).unwrap_or(text);
     text.lines().filter_map(|line| {
         STARTS
             .iter()
@@ -194,8 +196,11 @@ const LAYOUT: &[Expected] = &[
     },
     Expected {
         key: "keyword_line_position",
-        what: "a word",
-        fits: |value| value.as_string().is_some(),
+        what: "leading, trailing or alone",
+        fits: |value| {
+            let place = value.as_string().and_then(|value| value.split(':').next());
+            place.is_some_and(|place| ["leading", "trailing", "alone", "strict"].contains(&place))
+        },
     },
     Expected {
         key: "keyword_line_position_exclusions",
@@ -219,19 +224,96 @@ const LAYOUT: &[Expected] = &[
     },
 ];
 
-const SWITCHES_OF_RULES: &[&str] = &[
-    "force_enable",
-    "multiline_newline",
-    "require_final_semicolon",
-    "allow_space_in_identifier",
-    "prefer_quoted_identifiers",
-    "prefer_quoted_keywords",
-    "case_sensitive",
-];
-
 fn is_switch(value: &Value) -> bool {
     value.as_bool().is_some()
 }
+
+const fn option(key: &'static str, what: &'static str, fits: fn(&Value) -> bool) -> Expected {
+    Expected { key, what, fits }
+}
+
+const fn switch(key: &'static str) -> Expected {
+    option(key, "True or False", is_switch)
+}
+
+const fn word(key: &'static str) -> Expected {
+    option(key, "a word", |value| value.as_string().is_some())
+}
+
+fn are_patterns(value: &Value) -> bool {
+    (is_list(value) || is_switch(value))
+        && value.as_array().unwrap_or_default().iter().all(|pattern| {
+            pattern
+                .as_string()
+                .is_some_and(|pattern| regex::Regex::new(pattern).is_ok())
+        })
+}
+
+const fn word_or_none(key: &'static str) -> Expected {
+    option(key, "a word or None", |value| {
+        matches!(value, Value::None | Value::String(_))
+    })
+}
+
+const OPTIONS_OF_ALL_RULES: &[Expected] =
+    &[switch("allow_scalar"), word("single_table_references")];
+
+const OPTIONS_OF_SPECIAL_CHARS: &[Expected] = &[word("quoted_identifiers_policy")];
+
+const OPTIONS_OF_RULES: &[Expected] = &[
+    switch("allow_space_in_identifier"),
+    switch("case_sensitive"),
+    switch("force_enable"),
+    switch("ignore_comment_clauses"),
+    switch("ignore_comment_lines"),
+    switch("multiline_newline"),
+    switch("prefer_count_0"),
+    switch("prefer_count_1"),
+    switch("prefer_quoted_identifiers"),
+    switch("prefer_quoted_keywords"),
+    switch("require_final_semicolon"),
+    word("alias_case_check"),
+    word("capitalisation_policy"),
+    word("extended_capitalisation_policy"),
+    word_or_none("quoted_identifiers_policy"),
+    word("select_clause_trailing_comma"),
+    word_or_none("single_table_references"),
+    word("single_target_policy"),
+    word("unquoted_identifiers_policy"),
+    word("wildcard_policy"),
+    option("ignore_words", "a list of words", |value| {
+        is_list(value) || is_switch(value)
+    }),
+    option(
+        "ignore_words_regex",
+        "a list of regular expressions",
+        are_patterns,
+    ),
+    option("additional_allowed_characters", "characters", |value| {
+        matches!(value, Value::None | Value::String(_))
+    }),
+    option("aliasing", "explicit or implicit", |value| {
+        is_one_of(value, &["explicit", "implicit"])
+    }),
+    option("forbid_subquery_in", "join, from or both", |value| {
+        is_one_of(value, &["join", "from", "both"])
+    }),
+    option(
+        "group_by_and_order_by_style",
+        "consistent, implicit or explicit",
+        |value| is_one_of(value, &["consistent", "implicit", "explicit"]),
+    ),
+    option(
+        "preferred_quoted_literal_style",
+        "consistent, single_quotes or double_quotes",
+        |value| is_one_of(value, &["consistent", "single_quotes", "double_quotes"]),
+    ),
+    option(
+        "preferred_type_casting_style",
+        "consistent, shorthand, cast or convert",
+        |value| is_one_of(value, &["consistent", "shorthand", "cast", "convert"]),
+    ),
+];
 
 fn is_type(name: &str) -> bool {
     name.parse::<SyntaxKind>().is_ok()
@@ -306,15 +388,28 @@ pub(super) fn check(settings: &Settings) -> Result<()> {
             }
         }
     }
-    for (rule, options) in section(settings, "rules")?.into_iter().flatten() {
-        for (key, value) in options.as_map().into_iter().flatten() {
-            if key.ends_with("capitalisation_policy") && value.as_string().is_none() {
-                bail!("the config of sqruff sets {key} of {rule} to no policy");
-            }
-            if SWITCHES_OF_RULES.contains(&key.as_str()) && !is_switch(value) {
-                bail!("the config of sqruff sets {key} of {rule} to no True or False");
+    if let Some(rules) = section(settings, "rules")? {
+        check_keys("rules", rules, OPTIONS_OF_ALL_RULES)?;
+        for (rule, options) in rules {
+            let Some(options) = options.as_map().filter(|_| rule.contains('.')) else {
+                continue;
+            };
+            check_keys(rule, options, OPTIONS_OF_RULES)?;
+            if rule == "references.special_chars" {
+                check_keys(rule, options, OPTIONS_OF_SPECIAL_CHARS)?;
             }
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use sqruff_lib::core::config::FluffConfig;
+
+    #[test]
+    fn the_defaults_of_sqruff_are_accepted() {
+        let defaults = FluffConfig::from_kwargs(None, None, None);
+        super::check(&defaults.raw).unwrap();
+    }
 }

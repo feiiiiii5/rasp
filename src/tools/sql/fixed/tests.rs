@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use super::{Rewritten, Setup, Use};
+use super::{Rewritten, Setup, Use, line_ending};
 use crate::tools::sql::config::Settings;
 use sqruff_lib::core::config::Value;
 
@@ -22,7 +22,9 @@ fn written(dialect: &str, rules: &str, text: &str) -> String {
 }
 
 fn is_refused(dialect: &str, rules: &str, text: &str, damaged: &str) -> bool {
-    let fixed = setup(dialect, rules).fix_with(Path::new("a.sql"), text, |_| damaged.to_owned());
+    let fixed = setup(dialect, rules).fix_with(Path::new("a.sql"), text, line_ending(text), |_| {
+        damaged.to_owned()
+    });
     matches!(fixed.unwrap(), Rewritten::Refused(_))
 }
 

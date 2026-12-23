@@ -126,6 +126,10 @@ pub(super) fn never_changes_case(code: &str, dialect: DialectKind) -> bool {
     }
 }
 
+pub(super) fn can_fix(code: &str) -> bool {
+    code.starts_with("LT") || KEEP_RESULTS.contains(&code)
+}
+
 const AFTER_A_TABLE: &[&str] = &[
     "anti",
     "any",
@@ -205,7 +209,7 @@ pub(super) fn withhold(
     let dialect = context.dialect.name();
     let segment = &context.segment;
     let raw = segment.raw();
-    let all = !(code.starts_with("LT") || KEEP_RESULTS.contains(&code))
+    let all = !can_fix(code)
         || never_changes_case(code, dialect)
         || match code {
             "AL01" => removes_text(results) || among(raw, AFTER_A_TABLE),
@@ -229,8 +233,9 @@ pub(super) fn withhold(
                     || (dialect == DialectKind::Oracle && is_deep_reference(context))
             }
             "CP03" => {
-                dialect == DialectKind::Bigquery
-                    && !BIGQUERY_FUNCTIONS.contains(&raw.to_uppercase().as_str())
+                names_a_function_of_the_user(context)
+                    || (dialect == DialectKind::Bigquery
+                        && !BIGQUERY_FUNCTIONS.contains(&raw.to_uppercase().as_str()))
             }
             "CP05" => raw.contains('[') && dialect == DialectKind::Tsql || !is_known_type(raw),
             "AM02" => !has_union_distinct(dialect),
@@ -253,7 +258,13 @@ pub(super) fn withhold(
                         .any(is_no_plain_cast)
                     || (writes(results, "::") && !has_short_casts(dialect))
             }
-            "ST01" => raw.contains(';'),
+            "ST01" => {
+                raw.contains(';')
+                    || segment
+                        .get_raw_segments()
+                        .iter()
+                        .any(ErasedSegment::is_comment)
+            }
             "ST08" => is_a_row_or_a_query(segment),
             "ST09" => raw.contains("&<") || raw.contains("&>"),
             "CV01" => joins_operators(dialect) && touches_an_operator(context),
@@ -265,6 +276,15 @@ pub(super) fn withhold(
             result.fixes.clear();
         }
         return;
+    }
+    if code == "CV07" {
+        let mut code = segment.get_raw_segments();
+        code.retain(ErasedSegment::is_code);
+        for result in results.iter_mut() {
+            if !is_a_whole_statement(result, &code) {
+                result.fixes.clear();
+            }
+        }
     }
     if code == "AL05" {
         let elements = segment.recursive_crawl(
@@ -279,7 +299,7 @@ pub(super) fn withhold(
             let needed = output
                     || result.fixes.iter().any(|fix| among(fix.anchor().raw().trim(), AFTER_A_TABLE))
                     || result.fixes.iter().any(|fix| {
-                        matches!(fix, LintFix::Delete { anchor } if is_alias_needed(anchor, &elements, words))
+                        matches!(fix, LintFix::Delete { anchor } if follows_a_line_comment(anchor, segment) || is_alias_needed(anchor, &elements, words))
                     });
             if needed {
                 result.fixes.clear();
@@ -386,6 +406,24 @@ fn is_deep_reference(context: &RuleContext<'_>) -> bool {
         .is_some_and(|parent| parent.raw().matches('.').count() > 1)
 }
 
+fn is_a_whole_statement(result: &LintResult, code: &[ErasedSegment]) -> bool {
+    let Some(anchor) = &result.anchor else {
+        return false;
+    };
+    let inner = anchor.get_raw_segments();
+    let mut inner = inner.iter().filter(|raw| raw.is_code());
+    let Some(first) = inner.next() else {
+        return false;
+    };
+    let last = inner.next_back().unwrap_or(first);
+    let place = |segment: &ErasedSegment| code.iter().position(|raw| raw.id() == segment.id());
+    let is_end = |raw: Option<&ErasedSegment>| raw.is_none_or(|raw| raw.raw() == ";");
+    place(first).zip(place(last)).is_some_and(|(first, last)| {
+        is_end(first.checked_sub(1).and_then(|before| code.get(before)))
+            && is_end(code.get(last + 1))
+    })
+}
+
 fn is_known_type(raw: &str) -> bool {
     raw.split(|letter: char| !(letter.is_alphanumeric() || letter == '_'))
         .filter(|word| !word.is_empty() && !word.bytes().all(|byte| byte.is_ascii_digit()))
@@ -428,6 +466,37 @@ fn turns_around(results: &[LintResult]) -> bool {
             }
             _ => false,
         })
+}
+
+fn names_a_function_of_the_user(context: &RuleContext<'_>) -> bool {
+    let mut parents = context.parent_stack.iter().rev();
+    let is_named = parents
+        .next()
+        .is_some_and(|parent| parent.is_type(SyntaxKind::FunctionName));
+    let is_called = parents
+        .next()
+        .is_some_and(|parent| parent.is_type(SyntaxKind::Function));
+    is_named
+        && (!is_called
+            || (context.dialect.name() == DialectKind::Tsql
+                && parents
+                    .next()
+                    .is_some_and(|parent| parent.is_type(SyntaxKind::TableExpression))))
+}
+
+fn follows_a_line_comment(alias: &ErasedSegment, clause: &ErasedSegment) -> bool {
+    let tokens = clause.get_raw_segments();
+    let first = alias.get_raw_segments();
+    let Some(first) = first.first() else {
+        return false;
+    };
+    tokens
+        .iter()
+        .rev()
+        .skip_while(|token| token.id() != first.id())
+        .skip(1)
+        .find(|token| !token.raw().trim().is_empty())
+        .is_some_and(|token| token.is_type(SyntaxKind::InlineComment))
 }
 
 fn is_subscripted(context: &RuleContext<'_>) -> bool {

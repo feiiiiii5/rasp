@@ -1,191 +1,101 @@
 use std::borrow::Cow;
 
 use hashbrown::{HashMap, HashSet};
-use sqruff_lib::core::config::FluffConfig;
-use sqruff_lib::core::rules::context::RuleContext;
-use sqruff_lib::core::rules::noqa::IgnoreMask;
-use sqruff_lib::core::rules::{ErasedRule, LintResult};
+use sqruff_lib::core::rules::LintResult;
 use sqruff_lib_core::dialects::Dialect;
 use sqruff_lib_core::dialects::syntax::SyntaxKind;
 use sqruff_lib_core::lint_fix::LintFix;
-use sqruff_lib_core::linter::compute_anchor_edit_info;
 use sqruff_lib_core::parser::segments::ErasedSegment;
 use sqruff_lib_core::segments::AnchorEditInfo;
 
 use super::guard::{self, Allowed, Case, Difference};
 use super::lexer::Lexer;
 
-type Fixes = HashMap<u32, AnchorEditInfo>;
-pub(super) type RuleNames = HashMap<&'static str, HashSet<&'static str>>;
+pub(super) type Fixes = HashMap<u32, AnchorEditInfo>;
 
-struct Round {
-    code: &'static str,
-    root: ErasedSegment,
-    fixes: Fixes,
+pub(super) struct Round<'a> {
+    pub(super) code: &'static str,
+    pub(super) root: &'a ErasedSegment,
+    pub(super) fixes: Fixes,
 }
 
-pub(super) struct Trail {
-    source: String,
+pub(super) struct Trail<'a> {
+    source: &'a str,
+    dialect: &'a Dialect,
     case: Case,
     placeholders: bool,
-    rules: Option<RuleNames>,
     expected: Option<String>,
-    first: Option<ErasedSegment>,
-    mask: Option<IgnoreMask>,
-    round: Option<Round>,
     refused: Option<Difference>,
     keywords: HashSet<String>,
 }
 
-impl Trail {
+impl<'a> Trail<'a> {
     pub(super) fn new(
-        source: &str,
+        source: &'a str,
+        dialect: &'a Dialect,
         case: Case,
         placeholders: bool,
-        rules: Option<RuleNames>,
     ) -> Self {
         Self {
-            source: source.to_owned(),
+            source,
+            dialect,
             case,
             placeholders,
-            rules,
             expected: None,
-            first: None,
-            mask: None,
-            round: None,
             refused: None,
             keywords: HashSet::new(),
         }
     }
 
-    const fn allowed<'a>(&'a self, dialect: &'a Dialect) -> Allowed<'a> {
+    const fn allowed(&self) -> Allowed<'_> {
         Allowed {
-            dialect,
+            dialect: self.dialect,
             case: self.case,
             placeholders: self.placeholders,
             keywords: Some(&self.keywords),
         }
     }
 
-    pub(super) fn read_as_keywords(&mut self, results: &[LintResult]) {
-        for fix in results.iter().flat_map(|result| &result.fixes) {
-            let word = fix.anchor().raw().to_lowercase();
-            _ = self.keywords.insert(word);
+    pub(super) fn read_as_keywords(&mut self, result: &LintResult) {
+        for fix in &result.fixes {
+            _ = self.keywords.insert(fix.anchor().raw().to_lowercase());
         }
     }
 
-    pub(super) fn arrive(&mut self, code: &str, context: &RuleContext<'_>) {
-        let root = context.parent_stack.first().unwrap_or(&context.segment);
-        if self.first.is_none() {
-            self.first = Some(root.clone());
-        }
-        let Some(round) = &self.round else {
-            return;
-        };
-        if round.root.addr() == root.addr() {
-            if round.code != code {
-                self.round = None;
-            }
+    pub(super) fn follow(&mut self, round: Round<'_>, after: &ErasedSegment) {
+        if self.refused.is_some() {
             return;
         }
-        if let Some(round) = self.round.take()
-            && self.refused.is_none()
-            && let Err(difference) = self.settle(round, root, context.dialect)
-        {
-            self.refused = Some(difference);
+        match self.settle(round, after) {
+            Ok(expected) => self.expected = Some(expected),
+            Err(difference) => self.refused = Some(difference),
         }
-    }
-
-    pub(super) fn record(
-        &mut self,
-        rule: &ErasedRule,
-        context: &RuleContext<'_>,
-        results: &[LintResult],
-    ) {
-        for result in results {
-            if result.fixes.is_empty() || self.is_dropped(rule, context, result) {
-                continue;
-            }
-            let round = self.round.get_or_insert_with(|| Round {
-                code: rule.code(),
-                root: context
-                    .parent_stack
-                    .first()
-                    .unwrap_or(&context.segment)
-                    .clone(),
-                fixes: Fixes::default(),
-            });
-            compute_anchor_edit_info(&mut round.fixes, result.fixes.clone());
-        }
-    }
-
-    fn is_dropped(
-        &mut self,
-        rule: &ErasedRule,
-        context: &RuleContext<'_>,
-        result: &LintResult,
-    ) -> bool {
-        let conflict = context.templated_file.as_ref().is_some_and(|file| {
-            let mut fixes = result.fixes.iter();
-            fixes.any(|fix| fix.has_template_conflicts(file))
-        });
-        if conflict {
-            return true;
-        }
-        if self.mask.is_none()
-            && let (Some(rules), Some(first)) = (&self.rules, &self.first)
-        {
-            self.mask = Some(IgnoreMask::from_tree(first, rules).0);
-        }
-        self.mask
-            .as_ref()
-            .is_some_and(|mask| mask.is_masked(result, Some(rule), false))
     }
 
     fn known(&self) -> Cow<'_, str> {
         self.expected
             .as_deref()
-            .map_or_else(|| unix(&self.source), Cow::Borrowed)
+            .map_or_else(|| unix(self.source), Cow::Borrowed)
     }
 
-    fn follow(&self, root: &ErasedSegment, dialect: &Dialect) -> Result<(), Difference> {
-        guard::compare(&self.known(), &source_of(root), &self.allowed(dialect))
-    }
-
-    fn settle(
-        &mut self,
-        round: Round,
-        after: &ErasedSegment,
-        dialect: &Dialect,
-    ) -> Result<(), Difference> {
-        let allowed = self.allowed(dialect);
-        self.follow(&round.root, dialect)?;
+    fn settle(&self, round: Round<'_>, after: &ErasedSegment) -> Result<String, Difference> {
+        let allowed = self.allowed();
+        guard::compare(&self.known(), &source_of(round.root), &allowed)?;
         let expected = Expected::new(round, &allowed)?;
         guard::compare(&expected.text, &source_of(after), &allowed)?;
-        self.expected = Some(expected.text);
-        Ok(())
+        Ok(expected.text)
     }
 
-    pub(super) fn finish(mut self, fixed: &str, dialect: &Dialect) -> Result<(), Difference> {
-        if let Some(refused) = self.refused {
+    pub(super) fn finish(mut self, fixed: &str) -> Result<(), Difference> {
+        if let Some(refused) = self.refused.take() {
             return Err(refused);
         }
-        let round = self.round.take();
-        let allowed = self.allowed(dialect);
-        if round.is_none() && self.expected.is_none() {
-            return guard::compare(&self.source, fixed, &allowed);
+        let allowed = self.allowed();
+        if self.expected.is_none() {
+            return guard::compare(self.source, fixed, &allowed);
         }
-        guard::keeps_line_ends(&self.source, fixed, &allowed)?;
-        let fixed = unix(fixed);
-        let Some(round) = round else {
-            return guard::compare(&self.known(), &fixed, &allowed);
-        };
-        self.follow(&round.root, dialect)?;
-        let applied = Expected::new(round, &allowed)
-            .and_then(|expected| guard::compare(&expected.text, &fixed, &allowed));
-        applied.or_else(|difference| {
-            guard::compare(&self.known(), &fixed, &allowed).map_err(|_| difference)
-        })
+        guard::keeps_line_ends(self.source, fixed, &allowed)?;
+        guard::compare(&self.known(), &unix(fixed), &allowed)
     }
 }
 
@@ -195,16 +105,6 @@ fn unix(text: &str) -> Cow<'_, str> {
     } else {
         Cow::Borrowed(text)
     }
-}
-
-pub(super) fn known_rules(config: &FluffConfig, names: &RuleNames) -> Option<RuleNames> {
-    let flag = |key| config.get(key, "core").as_bool().unwrap_or(false);
-    let except = config
-        .get("disable_noqa_except", "core")
-        .as_string()
-        .filter(|value| !value.is_empty());
-    (!flag("disable_noqa") || except.is_some())
-        .then(|| sqruff_lib::core::linter::core::Linter::allowed_rule_ref_map(names, except))
 }
 
 fn source_of(root: &ErasedSegment) -> Cow<'_, str> {
@@ -268,6 +168,9 @@ impl View {
 
     fn write(&mut self, token: &ErasedSegment) {
         if !is_filled_in(token) {
+            if token.raw().is_empty() {
+                return;
+            }
             self.filled_in = None;
             self.text.push_str(token.raw());
             return;
@@ -301,20 +204,20 @@ struct Writer {
 }
 
 impl Expected {
-    fn new(round: Round, allowed: &Allowed<'_>) -> Result<Self, Difference> {
+    fn new(round: Round<'_>, allowed: &Allowed<'_>) -> Result<Self, Difference> {
         let mut writer = Writer {
             fixes: round.fixes,
             view: View::default(),
             joints: Vec::new(),
             cut: false,
         };
-        writer.inside(&round.root, Origin::Kept);
+        writer.inside(round.root, Origin::Kept);
         let expected = Self {
             text: writer.view.text,
             joints: writer.joints,
         };
         expected.check(allowed)?;
-        let before = source_of(&round.root);
+        let before = source_of(round.root);
         guard::keeps_operators(round.code, &before, &expected.text, allowed)?;
         Ok(expected)
     }

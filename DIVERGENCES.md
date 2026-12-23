@@ -471,7 +471,7 @@ CREATE UNIQUE INDEX groups_external_id ON groups (external_id);
 CREATE UNIQUE INDEX users_external_id ON users (external_id);
 ```
 
-rasp leaves such a comment where it is, in `rasp fmt` and in `rasp lint --fix`. The long line is still reported as `LT05`. Comments inside a statement move as in sqruff.
+rasp leaves such a comment where it is, in `rasp fmt` and in `rasp lint --fix`. The long line is still reported as `LT05`. Comments inside a statement stay as well, see "SQL: comments and hints stay where they are".
 
 ## A bracketed query after WITH does not stop LT08
 
@@ -485,13 +485,37 @@ WITH a AS (SELECT 1 AS x)
 ```
 
 rasp gives the rule only the opening bracket of that query, so the tables are
-still checked and the file is linted and formatted.
+still checked and the file is linted and formatted. Without the blank line,
+`rasp fmt` adds it.
 
 ## LT06 leaves Oracle functions alone
 
 In the Oracle dialect sqruff 0.44.0 gives function names a kind of their own,
 and LT06 crashes on every call, such as `SELECT MAX(a) FROM t`. rasp skips LT06
 for a call the rule cannot read, so the other rules still run.
+
+## SQL: a file is formatted statement by statement
+
+sqruff parses a whole file at once, skips a file larger than 20,000 bytes and
+gives up on one of a few hundred kilobytes. `rasp fmt` cuts a file at each `;`
+that ends its line, so it also formats a dump of several megabytes. It still
+formats a file as a whole, and a very large one not at all, when the file has
+
+- a `noqa` comment, a setting inside it or a templater,
+- both Windows and Unix line endings,
+- a backslash, if the dialect is ANSI, Athena or Redshift, or
+- a config that sets `maximum_empty_lines_between_statements` or
+  `maximum_empty_lines_between_batches` to 0, or
+  `minimum_empty_lines_between_statements` above 0.
+
+The result is that of the whole file, except that a statement does not suffer
+from another one:
+
+- After some statements, such as `SELECT * FROM t UNPIVOT (a FOR b IN (c));` in
+  Spark SQL, sqruff indents all statements that follow. rasp does not.
+- When sqruff cannot read back what one fix of a rule made, it drops all fixes
+  of that rule in the file. rasp drops those of that statement.
+- sqruff leaves the blanks at the end of some files. rasp removes them.
 
 ## SQL text that a space would change keeps its spacing
 
@@ -604,11 +628,18 @@ report. For the rules it does apply, it leaves out the fixes that are not safe:
   does not fold case and the function takes no such part, `CP01` does not report
   the name, and `CP03` and `CP05` report it without changing it.
 - `CP05` changes only types that rasp knows, and `CP03` in BigQuery only its own
-  functions. In ClickHouse they change nothing.
+  functions. In ClickHouse they change nothing. `CP03` also leaves the name in a
+  statement such as `DROP FUNCTION myAvg` and the table functions of T-SQL,
+  since both name a function of the user.
 - `ST08` keeps the brackets of a row and of a subquery.
 - `ST01` keeps the `ELSE NULL` of a PL/SQL `CASE` statement, which raises an
-  error without it.
+  error without it, and that of a `CASE` with a comment. `AL05` keeps an alias
+  that follows a `--` comment.
+- `AL09` and `ST08` only report in a file with a templater, where
+  `:user_id AS user_id` names the column of a value.
 - `CV02` changes functions only in queries, and keeps `NVL` in Oracle.
+- `CV07` removes brackets only around a query that is a whole statement, and
+  keeps those of `SET VAR (a, b) = (SELECT 1, 2)` in Spark SQL.
 - `CV06` and `ST12` leave MySQL files with a `DELIMITER` command alone.
 - `CV10` changes quotes only in BigQuery, Hive and Impala, and keeps those of
   `ADD FILE` and `ADD JAR`. Elsewhere double quotes mean a name, or a setting can
@@ -619,13 +650,65 @@ report. For the rules it does apply, it leaves out the fixes that are not safe:
 - `CV11` changes nothing in ClickHouse, writes `::` only where the dialect has it,
   and does not rewrite a cast that is followed by `[`, `.` or `:`, nor from or to
   `CONVERT`, nor `a::timestamp AT TIME ZONE 'UTC'` and `a::interval day`.
-- `CV07` keeps brackets that hold no query, as in Spark's
-  `SET VAR (a, b) = (SELECT 1, 2)`, and `ST09` keeps the sides of `&<` and `&>`.
+- `ST09` keeps the sides of `&<` and `&>`.
 - `CV01` leaves an operator alone that touches the next one, as in `b<>-1`, since
   Postgres reads `!=-` as one operator. `CV11` leaves `-1::text` alone, which
   casts before it negates.
 - No rule may change, split or join an operator. The only exceptions are the
   swaps of `CV01` and `ST09`, the `*` of `CV04` and the `::` of `CV11`.
+
+`rasp lint --fix` also repeats the fixes until they change nothing more, so a
+second run finds nothing left to do. sqruff 0.44.0 needs two runs for some
+files with `rules = all`.
+
+## SQL: an odd statement or option does not end the run
+
+Some rules of sqruff 0.44.0 panic, for example `ST08` on
+
+```sql
+SELECT DISTINCT
+( a) FROM t;
+```
+
+rasp hands `CP05`, `LT05`, `LT08`, `LT10` and `ST08` the statement without the
+blanks or comments they cannot handle. It does not ask a rule about code that
+the rule cannot read: `CV05` about an operator without a right side, `CV10`
+about a string that is not closed, `ST02` and `ST04` about a `CASE` without a
+whole `WHEN`, `LT03` and `LT04` about an operator or a comma that starts the file.
+`U&'a' UESCAPE x` counts as a statement that cannot be parsed. An option with a
+value on which sqruff panics, such as `aliasing = foo`, is an error that names
+the option.
+
+## SQL: a line with noqa stays one line
+
+`-- noqa` covers one line. When sqruff 0.44.0 splits such a line, the comment
+stays behind its last part, and the next run changes the parts it no longer
+covers. rasp neither splits a line with a `noqa` comment nor joins it with
+another one, and no layout rule moves code off it. `rasp lint` still reports the
+layout, and the other lines are laid out as usual.
+
+rasp also leaves out a fix that would change a line on which `noqa`, or a range
+from `noqa: disable=` to `noqa: enable=`, turns the rule off. sqruff looks only
+at the line of the finding, so it splits the lines of a protected list when the
+`SELECT` stands in front of the range.
+
+## SQL: the lines after a missing line break keep their indentation
+
+For a list that starts on the line of its keyword, such as `SELECT a,` with `b,`
+and `c` on the next lines, LT02 asks for a line break before `a`. sqruff 0.44.0
+then also reports the correctly indented `c` as "Line should not be indented",
+because it forgets the missing break after one line. sqlfluff does not report
+it. rasp judges all other lines as if the missing line break were there.
+
+With `indented_joins = True` and `indented_on_contents = False`, sqruff can ask
+for a line break without finding a place for it, and it ends the whole run. rasp
+leaves out that one line break and reports the other findings.
+
+## SQL: LT09 adds no empty line before FROM
+
+When the only column moves up to `SELECT`, sqruff 0.44.0 leaves an empty line
+before `FROM` in the dialects `sparksql` and `databricks`, and in some
+statements of other dialects. rasp leaves none.
 
 ## ClickHouse engines and types keep their case
 

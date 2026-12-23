@@ -26,7 +26,10 @@ fn command(root: &Path, args: &[&str]) -> Command {
 }
 
 fn rasp(root: &Path, args: &[&str]) -> Output {
-    command(root, args).output().unwrap()
+    let output = command(root, args).output().unwrap();
+    let code = output.status.code();
+    assert!(code.is_some_and(|code| code != 101), "{args:?}: {output:?}");
+    output
 }
 
 fn with_stdin(root: &Path, args: &[&str], text: &str) -> Output {
@@ -402,16 +405,6 @@ fn a_link_is_not_replaced_by_a_file() {
     assert!(output.status.success(), "{}", stderr(&output));
     assert!(dir.path().join("link.sql").is_symlink());
     assert_eq!(read(dir.path(), "db/a.sql"), "SELECT a FROM t;\n");
-}
-
-#[test]
-fn a_very_large_file_is_named_and_left() {
-    let large = "INSERT INTO t VALUES (1,  'a');\n".repeat(40_000);
-    let dir = project(&[("dump.sql", &large)]);
-    let output = rasp(dir.path(), &["fmt", "."]);
-    assert!(output.status.success(), "{}", stderr(&output));
-    assert!(stderr(&output).contains("dump.sql"), "{}", stderr(&output));
-    assert_eq!(read(dir.path(), "dump.sql"), large);
 }
 
 #[test]
@@ -1176,5 +1169,467 @@ fn strings_side_by_side_are_not_joined() {
     for args in [&["fmt", "."][..], &["lint", "--fix", "."]] {
         drop(rasp(dir.path(), args));
         assert!(read(dir.path(), "a.sql").contains(&format!("'{long}' '{long}'")));
+    }
+}
+
+#[test]
+fn a_very_large_file_is_named_and_left_by_lint() {
+    let large = "INSERT INTO t VALUES (1,  'a');\n".repeat(40_000);
+    let dir = project(&[("dump.sql", &large)]);
+    let output = rasp(dir.path(), &["lint", "--fix", "."]);
+    assert!(stderr(&output).contains("dump.sql"), "{}", stderr(&output));
+    assert_eq!(read(dir.path(), "dump.sql"), large);
+}
+
+#[test]
+fn a_bracketed_query_after_with_does_not_end_the_run() {
+    for (text, expected) in [
+        (
+            "WITH a AS (SELECT 1) (SELECT * FROM a);\n",
+            "WITH a AS (SELECT 1)\n\n(SELECT * FROM a);\n",
+        ),
+        (
+            "WITH a AS (SELECT 1)\n(\n    SELECT * FROM a\n)\n",
+            "WITH a AS (SELECT 1)\n\n(\n    SELECT * FROM a\n)\n",
+        ),
+        (
+            "WITH a AS (SELECT 1)\n-- note\n(SELECT * FROM a);\n",
+            "WITH a AS (SELECT 1)\n\n-- note\n(SELECT * FROM a);\n",
+        ),
+        (
+            "CREATE VIEW v AS WITH a AS (SELECT 1) (SELECT * FROM a);\n",
+            "CREATE VIEW v AS WITH a AS (SELECT 1)\n\n(SELECT * FROM a);\n",
+        ),
+    ] {
+        for dialect in ["ansi", "postgres", "mysql", "snowflake", "bigquery"] {
+            for made in formatted(dialect, "", text) {
+                assert_eq!(made, expected, "{dialect}");
+            }
+        }
+    }
+}
+
+#[test]
+fn brackets_that_belong_to_a_statement_are_not_removed() {
+    for (dialect, text) in [
+        ("sparksql", "SET VAR (a, b) = (SELECT 1, 2);\n"),
+        (
+            "postgres",
+            "ALTER TABLE t ADD PROJECTION p (SELECT a ORDER BY b);\n",
+        ),
+        ("bigquery", "CREATE TABLE a LIKE b (SELECT 1);\n"),
+    ] {
+        assert_eq!(fixed(dialect, "CV07", text), text);
+    }
+    assert_eq!(
+        fixed("postgres", "CV07", "(SELECT 1);\n(SELECT 2);\n"),
+        "SELECT 1;\nSELECT 2;\n"
+    );
+}
+
+#[test]
+fn a_line_break_does_not_count_as_a_type() {
+    let text = "DROP FUNCTION IF EXISTS some_rather_long_schema_name.contains_any_hashes(bloom1, bigint[]);\n";
+    let expected = "DROP FUNCTION IF EXISTS some_rather_long_schema_name.contains_any_hashes(\n    bloom1, bigint[]\n);\n";
+    assert_eq!(fixed("postgres", "", text), expected);
+    assert_eq!(fixed("postgres", "", expected), expected);
+}
+
+#[test]
+fn no_statement_ends_the_run() {
+    let require = "[sqruff:indentation]\nimplicit_indents = require\n";
+    for (dialect, rules, more, text) in [
+        ("postgres", "", "", "SELECT DISTINCT\n( a) FROM t\n"),
+        ("postgres", "", "", "SELECT DISTINCT  \n(\ta) FROM t\n"),
+        ("postgres", "", "", "SELECT DISTINCT\n( -- c\n a ) FROM t\n"),
+        ("postgres", "", require, "SELECT a FROM  \nt\n"),
+        (
+            "postgres",
+            "all",
+            "",
+            "SELECT cast(a AS int), b::int::text FROM t;\n",
+        ),
+        ("sparksql", "all", "", "SELECT \"a\", ''''\n"),
+        ("sparksql", "all", "", "SELECT 'a', \"\"\"\"\n"),
+        ("postgres", "all", "", "SELECT CASE ELSE 1 END\n"),
+        ("postgres", "all", "", "SELECT CASE\nEND FROM t\n"),
+    ] {
+        let config = config(dialect, rules);
+        let config = format!("{config}\n{more}");
+        for args in [["fmt", "."].as_slice(), &["lint"], &["lint", "--fix"]] {
+            let dir = project(&[(".sqruff", &config), ("a.sql", text)]);
+            let code = rasp(dir.path(), args).status.code();
+            assert!(
+                code.is_some_and(|code| code < 2),
+                "{args:?} {text}: {code:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_cast_of_a_cast_is_fixed() {
+    assert_eq!(
+        fixed(
+            "postgres",
+            "CV11,LT05",
+            "SELECT cast(a AS int), b::int::text FROM t;\n"
+        ),
+        "SELECT cast(a AS int), cast(cast(b as int) as text) FROM t;\n"
+    );
+}
+
+#[test]
+fn a_remainder_of_brackets_is_no_placeholder() {
+    for dialect in ["postgres", "mysql", "bigquery"] {
+        for end in [" FROM t;\n", "and b FROM t;\n"] {
+            assert_eq!(
+                formatted(dialect, "", &format!("SELECT 5 %(a){end}")),
+                formatted(dialect, "", &format!("SELECT 5 % (a){end}")),
+            );
+        }
+    }
+}
+
+#[test]
+fn a_wrong_value_of_an_option_is_an_error_and_no_crash() {
+    for (section, setting) in [
+        ("rules:layout.long_lines", "ignore_comment_lines = foo"),
+        ("rules:capitalisation.keywords", "ignore_words = 1"),
+        ("rules:capitalisation.keywords", "ignore_words_regex = ["),
+        (
+            "rules:references.special_chars",
+            "additional_allowed_characters = 1",
+        ),
+        (
+            "rules:convention.quoted_literals",
+            "preferred_quoted_literal_style = both",
+        ),
+        (
+            "rules:convention.casting_style",
+            "preferred_type_casting_style = foo",
+        ),
+        ("rules:convention.count_rows", "prefer_count_1 = foo"),
+        ("rules:structure.subquery", "forbid_subquery_in = foo"),
+        (
+            "rules:ambiguous.column_references",
+            "group_by_and_order_by_style = foo",
+        ),
+        ("rules:aliasing.table", "aliasing = foo"),
+        ("rules", "single_table_references = 1"),
+        ("layout:type:where_clause", "keyword_line_position = foo"),
+    ] {
+        let settings = format!("[sqruff:{section}]\n{setting}\n");
+        let config = format!("{}\n{settings}", config("postgres", "all"));
+        let dir = project(&[(".sqruff", &config), ("a.sql", "SELECT 1;\n")]);
+        for args in [["fmt", "."].as_slice(), &["lint"], &["lint", "--fix"]] {
+            let output = rasp(dir.path(), args);
+            let key = setting.split(' ').next().unwrap();
+            let name = section.rsplit(':').next().unwrap();
+            let expected = format!("the config of sqruff sets {key} in {name} to ");
+            let code = output.status.code();
+            assert_eq!(
+                code,
+                Some(if args[0] == "fmt" { 2 } else { 0 }),
+                "{setting}"
+            );
+            assert!(
+                shown(&output).contains(&expected),
+                "{expected}: {}",
+                shown(&output)
+            );
+        }
+    }
+}
+
+#[test]
+fn a_moved_comment_does_not_swallow_distinct() {
+    let text = "SELECT DISTINCT (a_long_column), another_column FROM t -- a comment\n";
+    for text in formatted("ansi", "core\nmax_line_length = 25", text) {
+        let code = text.split("--").next().unwrap();
+        assert!(code.contains("DISTINCT"), "{text}");
+        assert!(text.ends_with("-- a comment\n"), "{text}");
+    }
+}
+
+#[test]
+fn a_second_fix_changes_nothing() {
+    for (dialect, text) in [
+        ("doris", "select(SELECT\n1 fromo where'b'\n)\n"),
+        (
+            "materialize",
+            "Select V in(select 1 from s\n/*\n*/a where\tb),case when\"Q\"then(L)when(n)then m(/**/)end\n",
+        ),
+        (
+            "postgres",
+            "SELECT hasnt_schema('partman_test', 'Ensure partman_test schema has been dropped');\n",
+        ),
+        (
+            "sparksql",
+            "SELECT a FROM (SELECT\n    'some text that is about as long as a line of the file can be'\nFROM t) AS q\n",
+        ),
+    ] {
+        let once = fixed(dialect, "all", text);
+        assert_eq!(fixed(dialect, "all", &once), once);
+        assert!(!once.contains("\n\n"), "{once}");
+    }
+}
+
+#[test]
+fn a_single_column_gets_no_empty_line_behind_it() {
+    for dialect in ["sparksql", "databricks", "postgres"] {
+        for text in formatted(dialect, "all", "SELECT\n    a\nFROM t;\n") {
+            assert_eq!(text, "SELECT a\nFROM t;\n", "{dialect}");
+        }
+    }
+}
+
+#[test]
+fn brackets_of_distinct_with_a_comment_are_reported_and_stay() {
+    for text in [
+        "SELECT DISTINCT (\n    a -- c\n) FROM t;\n",
+        "SELECT DISTINCT (\n    -- c\n    a\n) FROM t;\n",
+    ] {
+        let dir = project(&[(".sqruff", &config("postgres", "ST08")), ("a.sql", text)]);
+        let output = rasp(dir.path(), &["lint", "--fix"]);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        assert!(shown(&output).contains("sqruff/ST08"), "{output:?}");
+        assert_eq!(read(dir.path(), "a.sql"), text);
+    }
+}
+
+#[test]
+fn a_function_with_a_comment_before_its_brackets_is_fixed() {
+    assert_eq!(
+        fixed("mariadb", "CP03", "SELECT sum(a), NVL -- c\n(1) FROM t;\n"),
+        "SELECT sum(a), nvl -- c\n(1) FROM t;\n"
+    );
+}
+
+#[test]
+fn brackets_are_only_removed_in_pairs() {
+    let config = config("postgres", "all\ntemplater = placeholder");
+    let config = format!("{config}\n[sqruff:templater:placeholder]\nparam_style = colon\n");
+    let text = "SELECT DISTINCT (a), :x FROM t;\n";
+    let dir = project(&[(".sqruff", &config), ("a.sql", text)]);
+    let output = rasp(dir.path(), &["lint", "--fix"]);
+    assert!(shown(&output).contains("sqruff/ST08"), "{output:?}");
+    assert_eq!(
+        read(dir.path(), "a.sql"),
+        "SELECT DISTINCT\n    (a),\n    :x\nFROM t;\n"
+    );
+}
+
+#[test]
+fn values_that_sqruff_reads_are_accepted() {
+    for (section, setting) in [
+        ("references.keywords", "quoted_identifiers_policy = none"),
+        ("references.consistent", "single_table_references = None"),
+        ("capitalisation.keywords", "ignore_words = true"),
+        ("L014", "extended_capitalisation_policy = 1"),
+    ] {
+        let config = config("postgres", "all");
+        let config = format!("{config}\n[sqruff:rules:{section}]\n{setting}\n");
+        let dir = project(&[(".sqruff", &config), ("a.sql", "SELECT  1;\n")]);
+        let output = rasp(dir.path(), &["fmt", "."]);
+        assert!(output.status.success(), "{}", shown(&output));
+        assert_eq!(read(dir.path(), "a.sql"), "SELECT 1;\n");
+    }
+}
+
+#[test]
+fn a_line_with_noqa_stays_one_line() {
+    let line = "SELECT DISTINCT MyCol, b, count(1) from t; -- noqa: CP01,CP02,CV04\n";
+    let text = format!("{line}SELECT a, b from t;\n");
+    for made in formatted("postgres", "all", &text) {
+        assert!(made.starts_with(line), "{made}");
+        assert_eq!(made.lines().count(), 5, "{made}");
+    }
+}
+
+#[test]
+fn a_text_with_a_wrong_escape_character_does_not_end_the_run() {
+    let dir = project(&[
+        (".sqruff", &config("postgres", "")),
+        ("a.sql", "SELECT U&'a' UESCAPE x;\n"),
+        ("c.sql", "SELECT U&'a' UESCAPE"),
+        ("b.sql", "SELECT  U&'a' UESCAPE '!';\n"),
+    ]);
+    let output = rasp(dir.path(), &["fmt", "."]);
+    assert!(shown(&output).contains("a.sql"), "{output:?}");
+    assert_eq!(read(dir.path(), "b.sql"), "SELECT U&'a' UESCAPE '!';\n");
+}
+
+#[test]
+fn an_operator_without_a_right_side_does_not_end_the_run() {
+    let text = "ALTER SCHEMA s1 SET RAW_SIZE_LIMIT = p1*1024;\n";
+    let dir = project(&[(".sqruff", &config("exasol", "all")), ("a.sql", text)]);
+    drop(rasp(dir.path(), &["lint"]));
+}
+
+fn with_placeholders(values: &str) -> String {
+    let config = config("postgres", "all\ntemplater = placeholder");
+    format!("{config}\n[sqruff:templater:placeholder]\nparam_style = colon\n{values}")
+}
+
+#[test]
+fn a_placeholder_keeps_the_name_of_its_column() {
+    let text = "SELECT\n    :user_id AS user_id,\n    x.b\nFROM x;\n";
+    let dir = project(&[(".sqruff", &with_placeholders("")), ("a.sql", text)]);
+    drop(rasp(dir.path(), &["lint", "--fix"]));
+    assert_eq!(read(dir.path(), "a.sql"), text);
+}
+
+#[test]
+fn a_placeholder_with_brackets_in_its_value_stops_no_fix() {
+    let text = "SELECT a\nFROM t\nWHERE b IN :ids AND a <> 1 AND c != 2;\n";
+    let config = with_placeholders("ids = (1, 2)\n");
+    let dir = project(&[(".sqruff", &config), ("a.sql", text)]);
+    let output = rasp(dir.path(), &["lint", "--fix"]);
+    assert_ne!(output.status.code(), Some(2), "{output:?}");
+    assert_eq!(read(dir.path(), "a.sql"), text.replace("!=", "<>"));
+}
+
+#[test]
+fn more_statements_that_do_not_end_the_run() {
+    for (dialect, text) in [
+        (
+            "clickhouse",
+            "SELECT count(CASE WHEN end >= start THEN 1 END) AS n FROM t;\n",
+        ),
+        ("clickhouse", "SELECT CASE END FROM t;\n"),
+        ("mysql", "SET @a = ?;\n"),
+        (
+            "snowflake",
+            "declare e exception (-20001.1);\nbegin return 1; end;\n",
+        ),
+        ("oracle", ":=\n  emp_rec2\n"),
+    ] {
+        let dir = project(&[(".sqruff", &config(dialect, "all")), ("a.sql", text)]);
+        for args in [&["lint"][..], &["fmt"], &["lint", "--fix"]] {
+            drop(rasp(dir.path(), args));
+        }
+    }
+}
+
+#[test]
+fn a_name_of_a_function_without_a_call_keeps_its_case() {
+    for dialect in ["mysql", "tsql", "sparksql", "postgres"] {
+        let text = "DROP FUNCTION IF EXISTS myAvg;\nSELECT COUNT(*), sum(a) FROM e;\n";
+        assert_eq!(
+            fixed(dialect, "CP03", text),
+            text.replace("sum", "SUM"),
+            "{dialect}"
+        );
+    }
+    let text = "SELECT COUNT(*) FROM fnSplit(@x, ',') AS s;\n";
+    assert_eq!(fixed("tsql", "CP03", text), text);
+}
+
+#[test]
+fn one_fix_beside_a_comment_does_not_stop_the_others() {
+    let text = "SELECT\n    a,\n    CASE\n        WHEN b = 1 THEN c -- first\n        ELSE NULL -- never\n    END AS x\nFROM t\nWHERE a != 1 AND b <> 1;\n";
+    let made = fixed("postgres", "ST01,CV01", text);
+    assert_eq!(made, text.replace("<>", "!="));
+    let text = "SELECT m2\nFROM\n    t1 -- c78\n    AS z4,\n    ct1 AS x\n;\n";
+    let made = fixed("postgres", "AL05", text);
+    assert_eq!(made, text.replace("ct1 AS x", "ct1"));
+}
+
+#[test]
+fn a_byte_order_mark_does_not_hide_a_setting() {
+    let text = "\u{feff}-- sqlfluff:rules:capitalisation.keywords:capitalisation_policy:upper\nselect a from t;\n";
+    for made in formatted("postgres", "", text) {
+        assert_eq!(made, text.replace("select a from", "SELECT a FROM"));
+    }
+}
+
+#[test]
+fn lines_around_noqa_keep_a_sensible_indentation() {
+    let kept = [
+        "CREATE TABLE users (id int, -- noqa: CP05\n    name text,\n    email text,\n    age int\n);\n",
+        "SELECT u.id\nFROM users AS u\nWHERE u.id = 1 -- noqa: RF01\n    AND u.name = 'x'\n    AND u.email = 'y'\n    AND u.age = 3;\n",
+        "SELECT a, -- noqa: CP02\n    b,\n    c,\n    d\nFROM t;\n",
+        "SELECT a, -- noqa: CP02\n    -- about b\n    b,\n    /* more\n    lines */\n    c,\n    d\nFROM t;\n",
+        "SELECT a, -- noqa: CP02\n    coalesce(\n        b,\n        c\n    ) AS b,\n    d\nFROM t;\n",
+        "SELECT coalesce(a, -- noqa: CP02\n        b\n    ) AS x,\n    d,\n    e\nFROM t;\n",
+        "SELECT a, -- noqa: CP02\n    CASE WHEN x THEN 1 -- noqa: CP02\n        WHEN y THEN 2\n        WHEN z THEN 3\n    END AS q,\n    d\nFROM t;\n",
+        "SELECT a\nFROM t\nWHERE a = 1 -- noqa: CP02\n    AND b IN (\n        SELECT c\n        FROM u\n    )\n    AND d = 3;\n",
+        "SELECT a, -- noqa\n    b,\n    coalesce(\n        c,\n        d\n    ) AS c,\n    -- the last\n    d\nFROM t;\n",
+        "SELECT\n    x,\n    -- noqa: disable=all\n    a,   b,   c,\n    dd,  ee, ff,\n    -- noqa: enable=all\n    y\nFROM t;\n",
+        "SELECT a\nFROM t\nWHERE\n    x = 1 and -- noqa: CP01\n    y = 2;\n",
+    ];
+    let other = "SELECT a, b FROM t;\n";
+    for text in kept {
+        for made in formatted("postgres", "all", &format!("{text}{other}")) {
+            assert_eq!(made, format!("{text}SELECT\n    a,\n    b\nFROM t;\n"));
+        }
+    }
+    let laid_out = [
+        (
+            "SELECT\n    a, -- noqa: CP02\n  b,\n    noqa_flag, c\nFROM t;\n",
+            "SELECT\n    a, -- noqa: CP02\n    b,\n    noqa_flag,\n    c\nFROM t;\n",
+        ),
+        (
+            "SELECT 1;\n    SELECT a, -- noqa: CP02\n        b,\n        c\n    FROM t;\n",
+            "SELECT 1;\nSELECT a, -- noqa: CP02\n    b,\n    c\nFROM t;\n",
+        ),
+        (
+            "SELECT a, b -- noqa: LT09\n    FROM t\n  WHERE x = 1\n        AND y = 2;\n",
+            "SELECT a, b -- noqa: LT09\nFROM t\nWHERE\n    x = 1\n    AND y = 2;\n",
+        ),
+        (
+            "SELECT\n    a, -- noqa\nb,\nc\nFROM t;\n",
+            "SELECT\n    a, -- noqa\n    b,\n    c\nFROM t;\n",
+        ),
+        (
+            "SELECT a, b -- see the noqa docs\nFROM t;\n",
+            "SELECT\n    a,\n    b -- see the noqa docs\nFROM t;\n",
+        ),
+    ];
+    for (text, expected) in laid_out {
+        for made in formatted("postgres", "all", text) {
+            assert_eq!(made, expected);
+        }
+    }
+}
+
+#[test]
+fn only_the_missing_line_break_is_reported_and_not_the_lines_after_it() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join(".sqruff"),
+        "[sqruff]\ndialect = postgres\nrules = LT02\n",
+    )
+    .unwrap();
+    for text in [
+        "SELECT a,\n    b,\n    c,\n    d\nFROM t;\n",
+        "SELECT a\nFROM t\nWHERE x = 1\n    AND y = 2\n    AND z = 3\n    AND w = 4;\n",
+        "SELECT a,\n    -- about b\n    b,\n    c\nFROM t;\n",
+        "SELECT a\nFROM t\nWHERE a = 1\n    AND b IN (\n        SELECT c\n        FROM u\n    )\n    AND d = 3;\n",
+    ] {
+        std::fs::write(dir.path().join("a.sql"), text).unwrap();
+        let output = rasp(dir.path(), &["lint", "--output-format", "concise", "a.sql"]);
+        assert_eq!(output.status.code(), Some(1));
+        let output = shown(&output);
+        assert_eq!(output.matches("LT02").count(), 1, "{output}");
+        assert!(output.contains("Expected line break"), "{output}");
+    }
+}
+
+#[test]
+fn a_line_without_a_place_for_its_break_does_not_end_the_run() {
+    let text = "WITH all_sales(SELECT(SELECT(())      FROM(((store_sales\nJOIN(\"i_item_sk\"))JOIN(\"ws_sold_date_sk\"))JOIN web_returns ON(\"wr_order_number\")AND(\"ws_item_sk\"))()))SELECT";
+    let dir = project(&[
+        (
+            ".sqruff",
+            "[sqruff]\ndialect = trino\nrules = LT02\n[sqruff:indentation]\nindented_joins = True\nindented_on_contents = False\n",
+        ),
+        ("a.sql", text),
+    ]);
+    for args in [&["lint"][..], &["fmt", "--check"], &["lint", "--fix"]] {
+        let output = rasp(dir.path(), args);
+        assert!(output.status.code().is_some_and(|code| code < 3));
+        assert!(args != ["lint"] || shown(&output).contains("LT02"));
     }
 }
