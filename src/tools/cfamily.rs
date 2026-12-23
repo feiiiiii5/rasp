@@ -230,6 +230,7 @@ pub(crate) fn tidy_args(root: &Path, options: &CppLint) -> Result<(Vec<String>, 
         args.push("-p".to_owned());
         args.push(dir.to_string_lossy().into_owned());
     }
+    args.push("--use-color=false".to_owned());
     Ok((args, database.is_some()))
 }
 
