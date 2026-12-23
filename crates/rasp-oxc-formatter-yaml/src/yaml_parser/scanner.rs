@@ -896,7 +896,8 @@ impl<'a> Scanner<'a> {
         self.bump();
         if self.peek() == b'\t' {
             let (_, has_ws) = self.skip_ws_to_eol(true)?;
-            if !has_ws && (self.peek() == b'-' || is_alpha(self.peek())) {
+            let may_hold_block = !sk.possible && self.flow_level == 0;
+            if may_hold_block && !has_ws && (self.peek() == b'-' || is_alpha(self.peek())) {
                 return Err(self.error(ErrorKind::TabAsIndent, self.pos));
             }
         }
