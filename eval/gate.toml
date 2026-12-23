@@ -373,3 +373,52 @@ class = "lost finding"
 command = "lint"
 rule = "mago/str-contains"
 issue = 484
+
+[[known]]
+repo = "impress/impress.js"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753
+
+[[known]]
+repo = "justjavac/wechat-miniapp-radar"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753
+
+[[known]]
+repo = "codicocodes/dotfyle"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753
+
+[[known]]
+repo = "midudev/preguntas-entrevista-react"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753
+
+[[known]]
+repo = "nostalgic-css/NES.css"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753
+
+[[known]]
+repo = "dwmkerr/hacker-laws"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753
+
+[[known]]
+repo = "spatie/laravel-permission"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753
