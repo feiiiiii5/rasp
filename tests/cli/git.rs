@@ -485,6 +485,7 @@ fn a_staged_file_that_is_gone_fails_the_check_only_when_it_would_be_checked() {
         repo.write(".ignore", "dot/\n");
         repo.write(".git/info/exclude", "local/\n");
         repo.write("env/pyvenv.cfg", "home = x\n");
+        repo.write("env/bin/python", "");
         repo.write(
             ".gitattributes",
             "*.csv filter=lfs\nwide.txt working-tree-encoding=UTF-16LE\n",

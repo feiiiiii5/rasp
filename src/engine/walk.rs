@@ -11,6 +11,31 @@ use rayon::prelude::*;
 use super::{IgnoreRules, WalkEntry, is_regular_file};
 
 pub(super) const VIRTUALENV: &str = "pyvenv.cfg";
+const VIRTUALENV_PARTS: &[&str] = &[
+    "bin/python",
+    "bin/python3",
+    "bin/python.exe",
+    "bin/activate",
+    "Scripts/python.exe",
+    "Scripts/activate",
+    "Lib/site-packages",
+];
+
+pub(super) fn is_virtualenv(dir: &Path) -> bool {
+    dir.join(VIRTUALENV).is_file()
+        && (VIRTUALENV_PARTS
+            .iter()
+            .any(|part| dir.join(part).symlink_metadata().is_ok())
+            || holds_site_packages(&dir.join("lib")))
+}
+
+fn holds_site_packages(lib: &Path) -> bool {
+    std::fs::read_dir(lib).is_ok_and(|entries| {
+        entries
+            .flatten()
+            .any(|entry| entry.path().join("site-packages").is_dir())
+    })
+}
 const RASPIGNORE: &str = ".raspignore";
 const DOT_IGNORE: &str = ".ignore";
 const GITIGNORE: &str = ".gitignore";
@@ -246,10 +271,10 @@ impl Inside<'_> {
 
     fn list(&self, folder: &Folder, is_start: bool) -> Option<Listed> {
         let dir = folder.path.as_path();
-        let is_virtualenv = || !is_start && dir.join(VIRTUALENV).is_file();
+        let is_environment = || !is_start && is_virtualenv(dir);
         let names = match self.names(dir) {
             Ok(names) => names,
-            Err(_) if is_virtualenv() => return None,
+            Err(_) if is_environment() => return None,
             Err(error) => {
                 crate::skipped::report(dir, &error);
                 Vec::new()
@@ -258,7 +283,7 @@ impl Inside<'_> {
         if names
             .iter()
             .any(|found| found.name.eq_ignore_ascii_case(VIRTUALENV))
-            && is_virtualenv()
+            && is_environment()
         {
             return None;
         }
@@ -436,6 +461,10 @@ mod tests {
         }
         if depth > 0 && dice.below(15) == 0 {
             std::fs::write(dir.join(VIRTUALENV), "").unwrap();
+            if dice.below(3) > 0 {
+                std::fs::create_dir_all(dir.join("bin")).unwrap();
+                std::fs::write(dir.join("bin/python"), "").unwrap();
+            }
         }
         for _ in 0..dice.below(7) {
             let path = dir.join(dice.pick(NAMES));
@@ -479,9 +508,7 @@ mod tests {
                         .any(|target| target.starts_with(path) || path.starts_with(target));
                 let is_dir = entry.file_type().is_some_and(|kind| kind.is_dir());
                 in_scope
-                    && !(is_dir
-                        && (is_pruned_name(&from, path, vendored)
-                            || path.join(VIRTUALENV).is_file()))
+                    && !(is_dir && (is_pruned_name(&from, path, vendored) || is_virtualenv(path)))
             })
             .build_parallel()
             .run(|| {
@@ -583,6 +610,11 @@ mod tests {
         }
         std::fs::write(dir.path().join("env").join(VIRTUALENV), "").unwrap();
         std::fs::write(dir.path().join("deep/env").join(VIRTUALENV), "").unwrap();
+        for part in ["env/bin/python", "deep/env/Scripts/python.exe"] {
+            let part = dir.path().join(part);
+            std::fs::create_dir_all(part.parent().unwrap()).unwrap();
+            std::fs::write(part, "").unwrap();
+        }
         std::fs::write(dir.path().join("kept.py"), "").unwrap();
         let rules = IgnoreRules {
             hidden: false,
@@ -602,6 +634,42 @@ mod tests {
             inside.contains(&(dir.path().join("env/lib/a.py"), false)),
             "a virtual environment named on the command line is walked"
         );
+    }
+
+    #[test]
+    fn each_part_of_a_virtual_environment_marks_it() {
+        const PARTS: &[&str] = &[
+            "bin/python",
+            "bin/python3",
+            "bin/python.exe",
+            "bin/activate",
+            "Scripts/python.exe",
+            "Scripts/activate",
+            "Lib/site-packages",
+            "lib/python3.13/site-packages",
+        ];
+        let dir = tempfile::tempdir().unwrap();
+        let env = |name: &str| {
+            let env = dir.path().join(name);
+            std::fs::create_dir_all(&env).unwrap();
+            std::fs::write(env.join(VIRTUALENV), "home = /usr/bin\n").unwrap();
+            env
+        };
+        assert!(!is_virtualenv(&env("bare")));
+        for (at, part) in PARTS.iter().enumerate() {
+            let env = env(&format!("env{at}"));
+            std::fs::create_dir_all(env.join(part)).unwrap();
+            assert!(is_virtualenv(&env), "{part}");
+            std::fs::remove_file(env.join(VIRTUALENV)).unwrap();
+            assert!(!is_virtualenv(&env), "{part} without {VIRTUALENV}");
+        }
+        #[cfg(unix)]
+        {
+            let env = env("moved");
+            std::fs::create_dir_all(env.join("bin")).unwrap();
+            std::os::unix::fs::symlink("/no/such/python3", env.join("bin/python")).unwrap();
+            assert!(is_virtualenv(&env), "the interpreter link leads nowhere");
+        }
     }
 
     const EVERY_RULE: IgnoreRules = IgnoreRules {

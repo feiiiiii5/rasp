@@ -498,7 +498,7 @@ pub(crate) fn is_excluded_dir(start: &Path, dir: &Path) -> bool {
 }
 
 fn is_pruned_dir(start: &Path, dir: &Path, vendored: bool) -> bool {
-    is_pruned_name(start, dir, vendored) || dir.join(walk::VIRTUALENV).is_file()
+    is_pruned_name(start, dir, vendored) || walk::is_virtualenv(dir)
 }
 
 fn is_pruned_name(start: &Path, dir: &Path, vendored: bool) -> bool {
@@ -1353,6 +1353,47 @@ mod tests {
             .map(|path| super::relative(root, path))
             .collect();
         assert_eq!(files, ["app.py", "envs/readme.md"]);
+    }
+
+    #[test]
+    fn a_source_folder_with_a_stray_pyvenv_file_is_not_a_virtualenv() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        for (path, text) in [
+            ("pkg/pyvenv.cfg", "home = /usr/bin\n"),
+            ("pkg/core/app.py", "x = 1\n"),
+            ("tools/pyvenv.cfg", "home = /usr/bin\n"),
+            ("tools/bin/tool.py", "y = 2\n"),
+            ("tools/lib/util.py", "y = 2\n"),
+            ("posix/pyvenv.cfg", "home = /usr/bin\n"),
+            ("posix/bin/python", ""),
+            ("posix/lib/tool.py", "y = 2\n"),
+            ("windows/pyvenv.cfg", "home = C:/Python\n"),
+            ("windows/Scripts/python.exe", ""),
+            ("windows/tool.py", "z = 3\n"),
+            ("committed/pyvenv.cfg", "home = /usr/bin\n"),
+            ("committed/lib/python3.13/site-packages/a.py", "a = 1\n"),
+            ("committed/share/data.json", "{}\n"),
+        ] {
+            let file = root.join(path);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, text).unwrap();
+        }
+        let files: Vec<String> = collect_files(root, &[], &Config::default())
+            .unwrap()
+            .iter()
+            .map(|path| super::relative(root, path))
+            .collect();
+        assert_eq!(
+            files,
+            [
+                "pkg/core/app.py",
+                "pkg/pyvenv.cfg",
+                "tools/bin/tool.py",
+                "tools/lib/util.py",
+                "tools/pyvenv.cfg"
+            ]
+        );
     }
 
     #[test]

@@ -424,8 +424,10 @@ exclude = ["fixtures/**", "*.generated.ts", "src/gen", "**/legacy/**"]`}</code><
     , and build and dependency folders such as <code>node_modules</code>,{" "}
     <code>target</code>, <code>dist</code>, <code>build</code>, <code>out</code>
     , <code>.next</code>, <code>coverage</code>, <code>__pycache__</code>,{" "}
-    <code>site-packages</code> and Python virtualenvs of any name. Vendored
-    folders are skipped too unless <code>vendored = true</code>.
+    <code>site-packages</code> and Python virtualenvs of any name (a folder with{" "}
+    <code>pyvenv.cfg</code> beside an interpreter, an activate script or a{" "}
+    <code>site-packages</code> folder under <code>lib</code>). Vendored folders
+    are skipped too unless <code>vendored = true</code>.
   </p>
 
   <h2 id="limits">limits</h2>

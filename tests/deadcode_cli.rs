@@ -141,6 +141,8 @@ fn loose_python_files_are_analyzed_when_no_project_is_found() {
         ],
     );
     std::fs::write(dir.path().join("env/pyvenv.cfg"), "home = /usr\n").unwrap();
+    std::fs::create_dir_all(dir.path().join("env/bin")).unwrap();
+    std::fs::write(dir.path().join("env/bin/python"), "").unwrap();
     let (stdout, stderr, code) = deadcode(dir.path(), &[]);
     assert_eq!(code, Some(1), "{stdout}{stderr}");
     assert!(
