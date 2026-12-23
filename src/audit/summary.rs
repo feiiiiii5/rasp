@@ -16,8 +16,18 @@ const NOTICEABLE: f64 = 0.01;
 pub(crate) struct Failure {
     pub(crate) target: String,
     pub(crate) url: String,
-    pub(crate) form_factor: FormFactor,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) form_factor: Option<FormFactor>,
     pub(crate) message: String,
+}
+
+impl Failure {
+    pub(crate) fn page(&self) -> String {
+        self.form_factor.map_or_else(
+            || self.target.clone(),
+            |form_factor| format!("{} [{}]", self.target, form_factor.name()),
+        )
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -110,6 +120,8 @@ pub(crate) struct Report {
     #[serde(default)]
     pub(crate) reused: usize,
     #[serde(default)]
+    pub(crate) static_pages: usize,
+    #[serde(default)]
     pub(crate) failed: Vec<Failure>,
     #[serde(default)]
     pub(crate) left_out: Vec<LeftOut>,
@@ -130,6 +142,41 @@ pub(crate) struct Report {
 }
 
 impl Report {
+    pub(crate) fn redact(&mut self, hide: &dyn Fn(&str) -> String) {
+        let hide = |text: &mut String| *text = hide(text);
+        self.sites.iter_mut().for_each(hide);
+        self.sitemaps.iter_mut().for_each(hide);
+        self.notes.iter_mut().for_each(hide);
+        for result in &mut self.results {
+            hide(&mut result.target);
+            hide(&mut result.path);
+            hide(&mut result.group);
+            hide(&mut result.url);
+            result.name.iter_mut().for_each(hide);
+            result.warnings.iter_mut().for_each(hide);
+        }
+        for failure in &mut self.failed {
+            hide(&mut failure.target);
+            hide(&mut failure.url);
+            hide(&mut failure.message);
+        }
+        for left in &mut self.left_out {
+            hide(&mut left.page);
+            hide(&mut left.group);
+        }
+        for shared in &mut self.problems {
+            shared.pages.iter_mut().for_each(hide);
+        }
+        for finding in &mut self.findings {
+            hide(&mut finding.target);
+            hide(&mut finding.message);
+        }
+        for diagnostic in &mut self.static_findings {
+            hide(&mut diagnostic.path);
+            hide(&mut diagnostic.message);
+        }
+    }
+
     pub(crate) fn static_errors(&self) -> usize {
         self.static_findings
             .iter()
@@ -161,6 +208,14 @@ impl Report {
                 problem.places.clear();
             }
         }
+        let measured: BTreeSet<String> = self
+            .failed
+            .iter()
+            .filter(|failure| failure.form_factor.is_some())
+            .map(|failure| failure.target.clone())
+            .collect();
+        self.failed
+            .retain(|failure| failure.form_factor.is_some() || !measured.contains(&failure.target));
         self.passed = self.failures() == 0 && self.failed.is_empty() && self.static_errors() == 0;
     }
 
@@ -328,9 +383,10 @@ pub(crate) fn join(lists: impl IntoIterator<Item = Vec<Shared>>) -> Vec<Shared> 
 
 pub(crate) fn changes(report: &Report, baseline: &Baseline) -> Changes {
     let mut changes = Changes::default();
+    let mut new_pages = BTreeSet::new();
     for result in &report.results {
         let Some(before) = baseline.entries.get(&result.key()) else {
-            if !changes.new_pages.contains(&result.target) {
+            if new_pages.insert(result.target.as_str()) {
                 changes.new_pages.push(result.target.clone());
             }
             continue;
@@ -462,5 +518,6 @@ pub(crate) fn alike_static(findings: &[Diagnostic]) -> Vec<AlikeStatic<'_>> {
             });
         }
     }
+    all.sort_by_key(|found| std::cmp::Reverse(found.first.severity));
     all
 }

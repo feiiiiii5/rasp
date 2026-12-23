@@ -268,6 +268,7 @@ runs:
       env:
         RASP_CACHE_KEY: ${{ inputs.cache-key }}
         RASP_INSTALLED: ${{ steps.install.outputs.version }}
+        RASP_AUDIT_ARGS: ${{ inputs.audit-args }}
       run: |
         set -euo pipefail
         if [ -n "${RASP_AUDIT_CACHE:-}" ]; then
@@ -287,20 +288,32 @@ runs:
         esac
         scope="rasp-audit-$RUNNER_OS"
         if [ -n "$RASP_CACHE_KEY" ]; then scope="$scope-$RASP_CACHE_KEY"; fi
+        shard='[[:space:]]--shard[=[:space:]]+([0-9]+)/([0-9]+)[[:space:]]'
+        if [[ " $RASP_AUDIT_ARGS " =~ $shard ]]; then
+          scope="$scope-shard-${BASH_REMATCH[1]}-of-${BASH_REMATCH[2]}"
+        fi
         {
           echo "browsers=$browsers"
           echo "results=$results"
           echo "scope=$scope-$RASP_INSTALLED"
+          echo "browsers-key=rasp-audit-browsers-$RUNNER_OS-$RUNNER_ARCH-$RASP_INSTALLED"
         } >> "$GITHUB_OUTPUT"
+
+    - name: Restore the browser of rasp audit
+      id: audit-browser-restore
+      if: ${{ !cancelled() && inputs.cache == 'true' && inputs.audit == 'true' }}
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.audit-cache-dir.outputs.browsers }}
+        key: ${{ steps.audit-cache-dir.outputs.browsers-key }}
+        restore-keys: ${{ steps.audit-cache-dir.outputs.browsers-key }}-
 
     - name: Restore the rasp audit cache
       id: audit-cache-restore
       if: ${{ !cancelled() && inputs.cache == 'true' && inputs.audit == 'true' }}
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: |
-          ${{ steps.audit-cache-dir.outputs.browsers }}
-          ${{ steps.audit-cache-dir.outputs.results }}
+        path: ${{ steps.audit-cache-dir.outputs.results }}
         key: ${{ steps.audit-cache-dir.outputs.scope }}-${{ github.sha }}
         restore-keys: ${{ steps.audit-cache-dir.outputs.scope }}-
 
@@ -319,11 +332,33 @@ runs:
         case " $RASP_AUDIT_ARGS " in *" --shard"[\ =]*) post=() ;; esac
         rasp audit web ${post[@]+"${post[@]}"} ${extra[@]+"${extra[@]}"}
 
+    - name: Name the browser of rasp audit
+      id: audit-browser-kept
+      if: ${{ !cancelled() && inputs.cache == 'true' && inputs.audit == 'true' }}
+      shell: bash
+      env:
+        RASP_AUDIT_BROWSERS: ${{ steps.audit-cache-dir.outputs.browsers }}
+        RASP_AUDIT_BROWSERS_KEY: ${{ steps.audit-cache-dir.outputs.browsers-key }}
+      run: |
+        set -euo pipefail
+        kept=""
+        for verified in "$RASP_AUDIT_BROWSERS"/*/.rasp-verified; do
+          if [ -f "$verified" ]; then kept="$kept $(basename "$(dirname "$verified")")"; fi
+        done
+        if [ -n "$kept" ]; then
+          echo "key=$RASP_AUDIT_BROWSERS_KEY-$(printf '%s' "$kept" | cksum | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Save the browser of rasp audit
+      if: ${{ !cancelled() && steps.audit-browser-kept.outputs.key != '' && steps.audit-browser-kept.outputs.key != steps.audit-browser-restore.outputs.cache-matched-key }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.audit-cache-dir.outputs.browsers }}
+        key: ${{ steps.audit-browser-kept.outputs.key }}
+
     - name: Save the rasp audit cache
       if: ${{ !cancelled() && inputs.cache == 'true' && inputs.audit == 'true' && steps.audit-cache-restore.outputs.cache-hit != 'true' }}
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: |
-          ${{ steps.audit-cache-dir.outputs.browsers }}
-          ${{ steps.audit-cache-dir.outputs.results }}
+        path: ${{ steps.audit-cache-dir.outputs.results }}
         key: ${{ steps.audit-cache-dir.outputs.scope }}-${{ github.sha }}

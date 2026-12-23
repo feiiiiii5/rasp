@@ -380,6 +380,8 @@ pub(crate) struct WebConfig {
     pub(crate) include: Vec<String>,
     #[serde(default)]
     pub(crate) exclude: Vec<String>,
+    #[serde(default)]
+    pub(crate) allow_redirects: Vec<String>,
     pub(crate) sample: Option<NonZeroUsize>,
     pub(crate) jobs: Option<NonZeroUsize>,
     #[serde(default = "default_timeout")]
@@ -416,6 +418,7 @@ impl Default for WebConfig {
             urls_from: Vec::new(),
             include: Vec::new(),
             exclude: Vec::new(),
+            allow_redirects: Vec::new(),
             sample: None,
             jobs: None,
             timeout: default_timeout(),

@@ -11,9 +11,11 @@ use super::config::FormFactor;
 use super::discover::Folder;
 use super::lighthouse::{self, Options, Refused, Run};
 use super::live::Headers;
+use super::pages::PathGlobs;
 use super::problem::Audits;
 use super::store::{Record, Store, changed_since, file_print};
 use super::summary::Failure;
+use super::worker::Worker;
 
 const ALWAYS_READ: [&str; 2] = ["/robots.txt", "/favicon.ico"];
 
@@ -41,6 +43,7 @@ pub(crate) struct Settings<'a> {
     pub(crate) runs: usize,
     pub(crate) workers: usize,
     pub(crate) store: Option<&'a Store>,
+    pub(crate) allow_redirects: &'a PathGlobs,
 }
 
 #[derive(Debug, Default)]
@@ -63,21 +66,16 @@ pub(crate) fn progress(text: &str) {
     drop(writeln!(err, "{}", super::report::inert(text)));
 }
 
-fn measure(job: &Job, settings: &Settings<'_>) -> Result<(Record, Vec<String>)> {
+fn measure(
+    job: &Job,
+    settings: &Settings<'_>,
+    worker: &mut Option<Worker>,
+) -> Result<(Record, Vec<String>)> {
     let started = SystemTime::now();
     let mut runs: Vec<Run> = Vec::new();
     let mut retried = Vec::new();
-    let none = Headers::default();
-    let options = Options {
-        headers: if job.folder.is_some() {
-            &none
-        } else {
-            settings.lighthouse.headers
-        },
-        ..settings.lighthouse
-    };
     while runs.len() < settings.runs {
-        match lighthouse::run_once(&options, &job.url, job.form_factor) {
+        match lighthouse::run_once(worker, &settings.lighthouse, &job.url, job.form_factor) {
             Ok(run) => runs.push(run),
             Err(error)
                 if retried.is_empty()
@@ -91,6 +89,7 @@ fn measure(job: &Job, settings: &Settings<'_>) -> Result<(Record, Vec<String>)> 
     }
     let mut warnings: Vec<String> = Vec::new();
     let mut requested: BTreeSet<String> = BTreeSet::new();
+    let mut elsewhere: BTreeSet<String> = BTreeSet::new();
     let moved = runs.iter().find_map(|run| run.moved.clone());
     for run in &mut runs {
         for warning in run.warnings.drain(..) {
@@ -99,6 +98,7 @@ fn measure(job: &Job, settings: &Settings<'_>) -> Result<(Record, Vec<String>)> 
             }
         }
         requested.append(&mut run.requested);
+        elsewhere.append(&mut run.elsewhere);
     }
     let measurements: Vec<_> = runs.iter().map(|run| run.measurement.clone()).collect();
     let median = lighthouse::median(&measurements);
@@ -112,12 +112,23 @@ fn measure(job: &Job, settings: &Settings<'_>) -> Result<(Record, Vec<String>)> 
             distance(a).total_cmp(&distance(b))
         })
         .unwrap_or_default();
+    let prints: Option<BTreeMap<String, String>> =
+        settings.store.filter(|_| job.folder.is_some()).map_or_else(
+            || Some(BTreeMap::new()),
+            |store| {
+                elsewhere
+                    .into_iter()
+                    .map(|url| store.print_of(&url).map(|print| (url, print)))
+                    .collect()
+            },
+        );
     let files = job.folder.as_ref().map(|folder| {
         requested.extend(ALWAYS_READ.map(|path| format!("{}{path}", folder.mount)));
         requested.extend(url::Url::parse(&job.url).map(|url| url.path().to_owned()));
-        if requested
-            .iter()
-            .any(|address| changed_since(folder, address, started))
+        if prints.is_none()
+            || requested
+                .iter()
+                .any(|address| changed_since(folder, address, started))
         {
             return BTreeMap::new();
         }
@@ -129,6 +140,7 @@ fn measure(job: &Job, settings: &Settings<'_>) -> Result<(Record, Vec<String>)> 
     let record = Record {
         saved: 0,
         files,
+        elsewhere: prints.unwrap_or_default(),
         audits: typical.audits,
         result: TargetResult {
             form_factor: job.form_factor,
@@ -143,15 +155,15 @@ fn measure(job: &Job, settings: &Settings<'_>) -> Result<(Record, Vec<String>)> 
     Ok((record, retried))
 }
 
-fn perform(job: &Job, settings: &Settings<'_>) -> Result<Done> {
+fn perform(job: &Job, settings: &Settings<'_>, worker: &mut Option<Worker>) -> Result<Done> {
     let store = settings
         .store
         .filter(|_| job.folder.is_some() || settings.lighthouse.headers.is_empty());
     let saved = store.and_then(|store| store.load(&job.key(store), job.folder.as_ref()));
     if let Some(record) = saved {
-        return Ok(Done::Reused(Box::new(record)));
+        return Ok(Done::Reused(Box::new(record.without_files())));
     }
-    match measure(job, settings) {
+    match measure(job, settings, worker) {
         Ok((record, retried)) => {
             if let Some(store) = store
                 && let Err(error) = store.save(&job.key(store), record.clone())
@@ -161,7 +173,7 @@ fn perform(job: &Job, settings: &Settings<'_>) -> Result<Done> {
                     job.target
                 ));
             }
-            Ok(Done::Measured(Box::new(record), retried))
+            Ok(Done::Measured(Box::new(record.without_files()), retried))
         }
         Err(error) if error.downcast_ref::<std::io::Error>().is_some() => Err(error),
         Err(error) => Ok(Done::Failed(format!("{error:#}"))),
@@ -188,7 +200,8 @@ fn in_short(text: &str) -> String {
         .map_or_else(|| first.to_owned(), |reason| format!("{first} {reason}"))
 }
 
-fn tell(job: &Job, done: &Done, finished: usize, total: usize) {
+fn tell(job: &Job, done: &Done, finished: usize, total: usize, headers: &Headers) {
+    let progress = |line: &str| progress(&headers.redact(line));
     let page = format!("{} [{}]", job.target, job.form_factor.name());
     let head = format!("rasp audit: {finished}/{total} {page}");
     match done {
@@ -216,28 +229,31 @@ fn failure(job: &Job, message: String) -> Failure {
     Failure {
         target: job.target.clone(),
         url: job.url.clone(),
-        form_factor: job.form_factor,
+        form_factor: Some(job.form_factor),
         message,
     }
 }
 
-fn scored_another_page(job: &Job, to: &str, alone: bool) -> Option<String> {
-    let another_site = match (url::Url::parse(&job.url), url::Url::parse(to)) {
-        (Ok(asked), Ok(shown)) => !super::live::same_site(&asked, &shown),
-        _ => true,
-    };
-    if !another_site && job.folder.is_some() {
+pub(crate) fn scored_another_page(
+    path: &str,
+    url: &str,
+    to: &str,
+    allowed: &PathGlobs,
+) -> Option<String> {
+    if allowed.matches(path) {
         return None;
     }
-    if !another_site && alone {
-        progress(&format!(
-            "rasp audit: {} redirects to {to}, and the scores are those of that page",
-            job.target
-        ));
-        return None;
+    if to.starts_with("chrome-error:") {
+        return Some("it leaves for an address that Chrome could not open".to_owned());
     }
+    let to = url::Url::parse(url)
+        .ok()
+        .map(|url| super::live::origin(&url))
+        .and_then(|origin| to.strip_prefix(&origin))
+        .filter(|path| path.starts_with('/'))
+        .unwrap_or(to);
     Some(format!(
-        "it redirects to {to}, so the scores would be those of another page; audit that address, or exclude this one"
+        "it ends on {to}, so the result would be that of another page; audit that one, exclude this one, or list it in allow-redirects under [audit.web]"
     ))
 }
 
@@ -249,15 +265,22 @@ pub(crate) fn run(jobs: &[Job], settings: &Settings<'_>) -> Result<Outcome> {
     std::thread::scope(|scope| {
         for _ in 0..settings.workers.clamp(1, jobs.len().max(1)) {
             drop(scope.spawn(|| {
+                let mut worker = None;
                 while !stop.load(Ordering::Relaxed) {
                     let index = next.fetch_add(1, Ordering::Relaxed);
                     let Some(job) = jobs.get(index) else {
                         break;
                     };
-                    match perform(job, settings) {
+                    match perform(job, settings, &mut worker) {
                         Ok(done) => {
                             let mut finished = lock(&finished);
-                            tell(job, &done, finished.len() + 1, jobs.len());
+                            tell(
+                                job,
+                                &done,
+                                finished.len() + 1,
+                                jobs.len(),
+                                settings.lighthouse.headers,
+                            );
                             finished.push((index, done));
                         }
                         Err(error) => {
@@ -277,9 +300,6 @@ pub(crate) fn run(jobs: &[Job], settings: &Settings<'_>) -> Result<Outcome> {
         .unwrap_or_else(PoisonError::into_inner);
     finished.sort_by_key(|(index, _)| *index);
     let mut outcome = Outcome::default();
-    let alone = jobs
-        .windows(2)
-        .all(|two| matches!(two, [a, b] if a.target == b.target));
     for (index, done) in finished {
         let Some(job) = jobs.get(index) else {
             continue;
@@ -303,7 +323,7 @@ pub(crate) fn run(jobs: &[Job], settings: &Settings<'_>) -> Result<Outcome> {
         if let Some(message) = result
             .moved
             .as_deref()
-            .and_then(|to| scored_another_page(job, to, alone))
+            .and_then(|to| scored_another_page(&job.path, &job.url, to, settings.allow_redirects))
         {
             outcome.failed.push(failure(job, message));
             continue;

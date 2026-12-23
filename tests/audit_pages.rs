@@ -8,24 +8,23 @@ use std::sync::{Arc, Mutex};
 use serde_json::Value;
 
 const FAKE: &str = r#"#!/bin/sh
-url="$1"
+. "$0.env"
+[ "$1" = stand-in-for-chrome ] && { sleep 30; exit; }
+while IFS= read -r line; do
+url=$(printf '%s' "$line" | sed 's/.*"url":"\([^"]*\)".*/\1/')
 ff=mobile
-headers=
-for arg in "$@"; do
-  case "$arg" in
-    --preset=desktop) ff=desktop ;;
-    --extra-headers=*) headers=$(cat "${arg#--extra-headers=}") ;;
-  esac
-done
+case "$line" in *'"desktop":true'*) ff=desktop ;; esac
+headers=$(printf '%s' "$line" | sed -n 's/.*"headers":\({[^}]*}\).*/\1/p')
 path="/${url#http://*/}"
 echo "$path $ff $headers" >> "$FAKE_LOG"
+env > "$FAKE_LOG.env"
 tries=$(grep -c "^$path $ff" "$FAKE_LOG")
 case "$path" in
   *crash-once*) [ "$tries" = 1 ] && { echo "Chrome went away $headers" >&2; exit 1; } ;;
   *rebuilt*) [ "$tries" = 1 ] && echo '<p>new</p>' >> "$(dirname "$FAKE_LOG")/dist${path}index.html" ;;
   *crash*) echo "Chrome went away $headers" >&2; exit 1 ;;
-  *hang*) sleep 30 ;;
-  *gone*) echo '{"runtimeError":{"code":"ERRORED_DOCUMENT_REQUEST","message":"Unable to load the page (Status code: 404)"}}'; exit 1 ;;
+  *hang*) "$0" stand-in-for-chrome ;;
+  *gone*) echo '{"report":{"runtimeError":{"code":"ERRORED_DOCUMENT_REQUEST","message":"Unable to load the page (Status code: 404)"}}}'; continue ;;
 esac
 final="$url"
 case "$path" in
@@ -37,8 +36,10 @@ case "$path" in *slow*) score="${FAKE_SLOW:-0.6}" ;; esac
 alt=1
 case "$path" in *blog*) alt=0 ;; esac
 warning=$(printf '%s' "$headers" | tr -d '"{}')
-cat <<JSON
-{"lighthouseVersion":"13.9.0","requestedUrl":"$url","finalDisplayedUrl":"$final","runWarnings":["seen $warning"],
+extra=
+[ -n "$FAKE_CDN" ] && extra=",{\"url\":\"$FAKE_CDN\",\"resourceType\":\"Script\",\"transferSize\":5}"
+tr -d '\n' <<JSON
+{"report":{"lighthouseVersion":"13.9.0","requestedUrl":"$url","finalDisplayedUrl":"$final","runWarnings":["seen $warning"],
 "categories":{"performance":{"score":$score,"auditRefs":[]},
 "accessibility":{"score":0.9,"auditRefs":[{"id":"image-alt","weight":10},{"id":"other","weight":10}]},
 "best-practices":{"score":1,"auditRefs":[]},"seo":{"score":1,"auditRefs":[]}},
@@ -46,8 +47,10 @@ cat <<JSON
 "details":{"type":"table","items":[{"node":{"type":"node","selector":"body > img","snippet":"<img src=\"/logo.png\" class=\"site-logo\">"}}]}},
 "other":{"id":"other","title":"Other","description":"","score":1},
 "largest-contentful-paint":{"numericValue":1200},
-"network-requests":{"details":{"items":[{"url":"$url","resourceType":"Document","transferSize":2048},{"url":"${url%"$path"}/logo.png","resourceType":"Image","transferSize":10}]}}}}
+"network-requests":{"details":{"items":[{"url":"$url","resourceType":"Document","transferSize":2048},{"url":"${url%"$path"}/logo.png","resourceType":"Image","transferSize":10}$extra]}}}}}
 JSON
+echo
+done
 "#;
 
 struct Site {
@@ -61,7 +64,7 @@ fn text(bytes: &[u8]) -> String {
 impl Site {
     fn new(config: &str, pages: &[&str]) -> Self {
         let site = Self {
-            dir: tempfile::tempdir().unwrap(),
+            dir: tempfile::tempdir_in("/tmp").unwrap(),
         };
         std::fs::create_dir_all(site.root().join(".git")).unwrap();
         site.write("rasp.toml", config);
@@ -73,6 +76,7 @@ impl Site {
             std::fs::Permissions::from_mode(0o755),
         )
         .unwrap();
+        site.tell(&[]);
         for page in pages {
             site.page(page, "");
         }
@@ -98,7 +102,18 @@ impl Site {
         );
     }
 
+    fn tell(&self, values: &[(&str, &str)]) {
+        let log = self.root().join("log").display().to_string();
+        let lines: Vec<String> = std::iter::once(&("FAKE_LOG", log.as_str()))
+            .chain(values)
+            .filter(|(name, _)| name.starts_with("FAKE_"))
+            .map(|(name, value)| format!("{name}='{value}'\n"))
+            .collect();
+        self.write("fake.env", &lines.concat());
+    }
+
     fn run_with(&self, args: &[&str], env: &[(&str, &str)]) -> Output {
+        self.tell(env);
         let mut command = Command::new(env!("CARGO_BIN_EXE_rasp"));
         for name in [
             "GITHUB_ACTIONS",
@@ -115,7 +130,6 @@ impl Site {
             .current_dir(self.root())
             .env("NO_COLOR", "1")
             .env("RASP_LIGHTHOUSE", self.root().join("fake"))
-            .env("FAKE_LOG", self.root().join("log"))
             .envs(env.iter().copied())
             .output()
             .unwrap()
@@ -281,8 +295,9 @@ fn a_crash_is_retried_once_and_never_loses_the_other_pages() {
     let update = site.audit(&["--update-baseline"]);
     assert_eq!(update.status.code(), Some(2), "{}", text(&update.stderr));
     assert!(
-        text(&update.stderr).contains("/crash/ [mobile] failed: Lighthouse failed on")
-            && text(&update.stderr).contains("(mobile): Chrome went away"),
+        text(&update.stderr).contains("/crash/ [mobile] failed: http://")
+            && text(&update.stderr)
+                .contains("/crash/ (mobile): Lighthouse stopped: Chrome went away"),
         "progress names the reason: {}",
         text(&update.stderr)
     );
@@ -500,7 +515,14 @@ fn live(protected: Option<&'static str>) -> (String, Requests) {
             log.lock()
                 .unwrap()
                 .push((request.url().to_owned(), allowed));
+            if request.url() == "/moved/" {
+                let to = tiny_http::Header::from_bytes("location", "/a/").unwrap();
+                let moved = tiny_http::Response::empty(302).with_header(to);
+                drop(request.respond(moved));
+                continue;
+            }
             let (status, body) = match (allowed, request.url()) {
+                (_, "/broken/") => (500, "no"),
                 (false, _) => (401, "no"),
                 (true, "/sitemap.xml") => (
                     200,
@@ -626,7 +648,7 @@ fn a_run_that_is_killed_keeps_its_results() {
         .current_dir(site.root())
         .env_remove("RASP_CACHE_DIR")
         .env("RASP_LIGHTHOUSE", site.root().join("fake"))
-        .env("FAKE_LOG", site.root().join("log"))
+        .env("TMPDIR", site.root())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()
@@ -685,7 +707,7 @@ fn a_page_that_leaves_or_is_rebuilt_during_its_audit_is_not_unchanged() {
         failed["message"]
             .as_str()
             .unwrap()
-            .contains("redirects to https://elsewhere.test/"),
+            .contains("ends on https://elsewhere.test/"),
         "{failed}"
     );
     let (_, report) = site.report(&[]);
@@ -802,13 +824,26 @@ fn a_page_that_redirects_to_a_login_is_not_scored_as_itself() {
     assert_eq!(code, Some(1), "{report}");
     assert_eq!(targets(&report), ["/a/"]);
     assert_eq!(report["failed"][0]["target"], "/login/", "{report}");
-    let output = site.audit(&[&format!("{base}/login/")]);
-    assert_eq!(output.status.code(), Some(0), "{}", text(&output.stderr));
     assert!(
-        text(&output.stderr).contains("the scores are those of that page"),
-        "{}",
-        text(&output.stderr)
+        report["failed"][0]["message"]
+            .as_str()
+            .unwrap()
+            .starts_with("it ends on /signin/, so"),
+        "{report}"
     );
+    let (code, report) = site.report(&[&format!("{base}/login/")]);
+    assert_eq!(code, Some(1), "also when it is the only page: {report}");
+    let folder = Site::new(ONE, &["/", "/login/"]);
+    let (code, report) = folder.report(&[]);
+    assert_eq!(code, Some(1), "also in a folder: {report}");
+    assert_eq!(report["failed"][0]["target"], "/login/", "{report}");
+    folder.write(
+        "rasp.toml",
+        &format!("{ONE}allow-redirects = [\"/login/\"]\n"),
+    );
+    let (code, report) = folder.report(&[]);
+    assert_eq!(code, Some(0), "unless the config allows it: {report}");
+    assert_eq!(targets(&report), ["/", "/login/"]);
 }
 
 #[test]
@@ -818,8 +853,225 @@ fn a_static_audit_of_a_site_that_does_not_answer_fails() {
         &["audit", "web", "--static-only", "http://127.0.0.1:9/"],
         &[],
     );
-    assert_eq!(output.status.code(), Some(2), "{}", text(&output.stdout));
-    assert!(text(&output.stderr).contains("cannot fetch"));
+    assert_eq!(output.status.code(), Some(1), "{}", text(&output.stdout));
+    assert!(text(&output.stdout).contains("could not be audited: cannot fetch"));
+}
+
+#[test]
+fn every_page_of_a_static_audit_that_answers_an_error_has_failed() {
+    let site = Site::new("", &[]);
+    let (base, _) = live(None);
+    let output = site.run_with(
+        &[
+            "audit",
+            "web",
+            "--static-only",
+            "--format",
+            "json",
+            "--page",
+            "/a/",
+            "--page",
+            "/broken/",
+            "--page",
+            "/moved/",
+            &base,
+        ],
+        &[],
+    );
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(1), "{report}");
+    assert_eq!(report["passed"], false);
+    assert_eq!(report["static_pages"], 1, "{report}");
+    let failed = |index: usize| {
+        let failed = &report["failed"][index];
+        (
+            failed["target"].as_str().unwrap(),
+            failed["message"].as_str().unwrap(),
+        )
+    };
+    assert_eq!(failed(0).0, "/broken/");
+    assert!(failed(0).1.contains("500"), "{report}");
+    assert_eq!(failed(1).0, "/moved/");
+    assert!(failed(1).1.starts_with("it ends on /a/"), "{report}");
+}
+
+#[test]
+fn a_short_header_value_does_not_damage_the_report() {
+    let site = Site::new("[audit.web]\nruns = 1\nform-factors = [\"mobile\"]\n", &[]);
+    let (base, _) = live(Some("1"));
+    let output = site.run_with(
+        &[
+            "audit",
+            "web",
+            "--chrome",
+            "fake-chrome",
+            "--sitemap",
+            "--format",
+            "json",
+            "--header-env",
+            "x-bypass=PREVIEW_SECRET",
+            &base,
+        ],
+        &[("PREVIEW_SECRET", "1")],
+    );
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(0), "{report}");
+    assert_eq!(targets(&report), ["/", "/a/"]);
+    assert_eq!(report["results"][0]["median"]["scores"]["seo"], 1.0);
+    assert_eq!(report["results"][0]["warnings"][0], "seen x-bypass:***");
+}
+
+#[test]
+fn a_header_value_like_a_word_of_the_report_keeps_scores_and_regressions() {
+    let site = Site::new("[audit.web]\nruns = 1\nform-factors = [\"mobile\"]\n", &[]);
+    let (base, _) = live(None);
+    for value in ["mobile", "performance"] {
+        let slow = format!("/slow/?for={value}");
+        let run = |more: &[&str], score: &str| {
+            let mut args = vec!["audit", "web", "--chrome", "fake-chrome", "--no-static"];
+            args.extend_from_slice(&["--format", "json", "--header-env", "x-kind=KIND"]);
+            args.extend_from_slice(&["--page", "/a/", "--page", &slow, &base]);
+            args.extend_from_slice(more);
+            let output = site.run_with(&args, &[("KIND", value), ("FAKE_SLOW", score)]);
+            let report: Value = serde_json::from_slice(&output.stdout).unwrap_or_default();
+            (output, report)
+        };
+        let (output, report) = run(&["--update-baseline"], "0.95");
+        assert_eq!(output.status.code(), Some(0), "{}", text(&output.stderr));
+        assert_eq!(targets(&report), ["/a/", "/slow/?for=***"]);
+        assert_eq!(report["results"][1]["form_factor"], "mobile");
+        assert_eq!(
+            report["results"][1]["median"]["scores"]["performance"],
+            0.95
+        );
+        let (output, report) = run(&[], "0.5");
+        assert_eq!(output.status.code(), Some(1), "{report}");
+        assert!(
+            report["findings"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|found| found["target"] == "/slow/?for=***" && found["kind"] == "regression"),
+            "{report}"
+        );
+    }
+}
+
+#[test]
+fn a_changed_file_on_another_server_starts_the_audit_again() {
+    let site = Site::new(ONE, &["/"]);
+    let version = Arc::new(Mutex::new("one"));
+    let server = tiny_http::Server::http("127.0.0.1:0").unwrap();
+    let cdn = format!("http://{}/lib.js", server.server_addr().to_ip().unwrap());
+    let shown = Arc::clone(&version);
+    drop(std::thread::spawn(move || {
+        for request in server.incoming_requests() {
+            let body = *shown.lock().unwrap();
+            drop(request.respond(tiny_http::Response::from_string(body)));
+        }
+    }));
+    let run = |cdn: &str| {
+        let args = ["audit", "web", "--chrome", "fake-chrome", "--no-static"];
+        let output = site.run_with(&args, &[("FAKE_CDN", cdn)]);
+        assert_eq!(output.status.code(), Some(0), "{}", text(&output.stderr));
+        site.log().len()
+    };
+    assert_eq!(run(&cdn), 1);
+    assert_eq!(run(&cdn), 1, "the same file");
+    *version.lock().unwrap() = "two";
+    assert_eq!(run(&cdn), 2, "another file");
+    let closed = "http://127.0.0.1:9/gone.js";
+    site.page("/", "<p>new</p>");
+    assert_eq!(run(closed), 3);
+    assert_eq!(run(closed), 4, "nobody can tell whether it changed");
+}
+
+#[test]
+fn a_page_budget_can_name_one_of_several_sites() {
+    let site = Site::new(
+        "[audit.web]\nruns = 1\nform-factors = [\"mobile\"]\n[audit.web.page-budgets.\"other/slow/\"]\nperformance = 0.9\n",
+        &["/slow/"],
+    );
+    let page = std::fs::read_to_string(site.root().join("dist/slow/index.html")).unwrap();
+    site.write("other/slow/index.html", &page);
+    let (code, report) = site.report(&["dist", "other"]);
+    assert_eq!(code, Some(1), "{report}");
+    assert_eq!(report["findings"].as_array().unwrap().len(), 1, "{report}");
+    assert_eq!(report["findings"][0]["target"], "other/slow/");
+}
+
+#[test]
+fn a_timeout_and_a_signal_end_everything_the_audit_started() {
+    let site = Site::new(ONE, &["/hang/"]);
+    let marker = site.root().join("fake").display().to_string();
+    let running = || {
+        let output = Command::new("ps")
+            .args(["-axww", "-o", "args="])
+            .output()
+            .unwrap();
+        let lines = text(&output.stdout);
+        let ours = lines.lines().filter(|line| line.contains(&marker));
+        ours.map(str::to_owned).collect::<Vec<_>>()
+    };
+    let left = || running().len();
+    let scratch = tempfile::tempdir_in("/tmp").unwrap();
+    let long = scratch.path().join("a-long-name".repeat(5));
+    std::fs::create_dir_all(&long).unwrap();
+    drop(site.audit(&["--timeout", "1"]));
+    assert_eq!(left(), 0, "after a timeout");
+    for (signal, temporary, parent) in [
+        ("-INT", scratch.path(), scratch.path()),
+        ("-TERM", scratch.path(), scratch.path()),
+        ("-INT", &long, Path::new("/tmp")),
+        ("-TERM", &long, Path::new("/tmp")),
+    ] {
+        std::fs::remove_file(site.root().join("log")).unwrap();
+        let mut child = Command::new(env!("CARGO_BIN_EXE_rasp"))
+            .args(["audit", "web", "--chrome", "fake-chrome", "--no-static"])
+            .current_dir(site.root())
+            .env("RASP_LIGHTHOUSE", site.root().join("fake"))
+            .env("TMPDIR", temporary)
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .unwrap();
+        let settles = |ready: &dyn Fn() -> bool| {
+            let mut times = 0;
+            for _ in 0..200 {
+                times = if ready() { times + 1 } else { 0 };
+                if times == 3 {
+                    return true;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+            false
+        };
+        assert!(
+            settles(&|| left() >= 2),
+            "the program and what it started run"
+        );
+        let folder = running()
+            .iter()
+            .filter_map(|line| line.split_once("fake-chrome "))
+            .map(|(_, folder)| Path::new(folder.trim()).to_path_buf())
+            .next()
+            .unwrap();
+        assert_eq!(folder.parent(), Some(parent));
+        assert!(folder.is_dir(), "it has a folder");
+        let pid = child.id().to_string();
+        assert!(
+            Command::new("kill")
+                .args([signal, &pid])
+                .status()
+                .unwrap()
+                .success()
+        );
+        drop(child.wait());
+        assert!(settles(&|| left() == 0), "after {signal}");
+        assert!(!folder.exists(), "after {signal}: {}", folder.display());
+        let kept = std::fs::read_dir(scratch.path()).unwrap().count();
+        assert_eq!(kept, 1, "only the long folder is left");
+    }
 }
 
 #[test]
@@ -835,7 +1087,7 @@ fn a_run_with_a_header_does_not_continue_one_without() {
         .current_dir(site.root())
         .env_remove("RASP_CACHE_DIR")
         .env("RASP_LIGHTHOUSE", site.root().join("fake"))
-        .env("FAKE_LOG", site.root().join("log"))
+        .env("TMPDIR", site.root())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()
@@ -858,4 +1110,67 @@ fn a_run_with_a_header_does_not_continue_one_without() {
     let before = site.log().len();
     let header = ["--header-env", "x-bypass=PREVIEW_SECRET"];
     assert_eq!(run(&header, &[("PREVIEW_SECRET", "hunter2")]), before + 1);
+}
+
+#[test]
+fn a_folder_with_a_broken_sitemap_is_audited_whole() {
+    let site = Site::new(ONE, &["/", "/one/", "/two/"]);
+    site.write(
+        "dist/sitemap.xml",
+        "<sitemapindex><sitemap><loc>https://a.test/one.xml</loc></sitemap><sitemap><loc>https://a.test/gone.xml</loc></sitemap></sitemapindex>",
+    );
+    site.write(
+        "dist/one.xml",
+        "<urlset><url><loc>https://a.test/one/</loc></url></urlset>",
+    );
+    let (_, report) = site.report(&[]);
+    assert_eq!(targets(&report), ["/", "/one/", "/two/"], "{report}");
+    assert!(report["notes"].to_string().contains("gone.xml"), "{report}");
+}
+
+#[test]
+fn the_home_page_is_audited_when_the_sitemap_forgets_it() {
+    let site = Site::new(ONE, &["/", "/a/", "/copy/"]);
+    let canonical = |path: &str, to: &str| {
+        let file = format!("dist{path}index.html");
+        let page = std::fs::read_to_string(site.root().join(&file)).unwrap();
+        let link = format!("<link rel=\"canonical\" href=\"{to}\">\n</head>");
+        site.write(&file, &page.replace("</head>", &link));
+    };
+    canonical("/", "https://a.test/");
+    canonical("/copy/", "https://a.test/a/");
+    site.write(
+        "dist/sitemap.xml",
+        "<urlset><url><loc>https://a.test/a/</loc></url></urlset>",
+    );
+    let (_, report) = site.report(&[]);
+    assert_eq!(targets(&report), ["/", "/a/"], "{report}");
+    assert!(
+        report["left_out"].to_string().contains("copy"),
+        "a page that is not audited is named: {report}"
+    );
+}
+
+#[test]
+fn lighthouse_gets_no_secret_from_the_environment() {
+    let site = Site::new(ONE, &["/"]);
+    let output = site.run_with(
+        &["audit", "web", "--chrome", "fake-chrome", "--no-static"],
+        &[
+            ("GITHUB_TOKEN", "hunter2-token"),
+            ("PREVIEW_SECRET", "hunter2-preview"),
+            ("SOMETHING_NEW", "hunter2-new"),
+            ("LC_TIME", "C"),
+            ("https_proxy", "http://127.0.0.1:9"),
+        ],
+    );
+    assert_eq!(output.status.code(), Some(0), "{}", text(&output.stderr));
+    let given = std::fs::read_to_string(site.root().join("log.env")).unwrap();
+    assert!(!given.contains("hunter2"), "{given}");
+    for kept in ["PATH=", "LC_TIME=C", "https_proxy=", "TMPDIR="] {
+        assert!(
+            given.lines().any(|line| line.starts_with(kept)),
+            "{kept}: {given}"
+        );
+    }
 }

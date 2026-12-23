@@ -79,7 +79,7 @@ const guide: CommandGuide = {
             },
             {
               flag: "--header-env <NAME=VARIABLE>",
-              text: "Send a header with the value of an environment variable to the audited URLs, for protected previews. Chrome also sends it with every other request the pages make, to other hosts too. The value never appears in output. Repeatable.",
+              text: "Send a header with the value of an environment variable to the URLs given here or in `rasp.toml`, for protected previews. No other host gets it, also not one that a `--urls-from` file, a sitemap or a page names. The value is hidden in the output. Repeatable.",
             },
             {
               flag: "--form-factor <FORM_FACTORS>",
@@ -189,6 +189,10 @@ const guide: CommandGuide = {
               "`sitemap`, `urls-from`, `include`, `exclude`, `sample`",
               "Where the pages come from and which ones to leave out, like the options above.",
             ],
+            [
+              "`allow-redirects`",
+              "Pages that may end on another page, as globs. Any other page that does has failed, because its scores would be those of the other page.",
+            ],
             ["`jobs`, `timeout`", "Like the options above."],
             ["`runs`", "Runs per page and form factor. Default `3`."],
             [
@@ -197,7 +201,7 @@ const guide: CommandGuide = {
             ],
             [
               '`[audit.web.page-budgets."GLOB"]`, `[audit.web.group-budgets."GLOB"]`, `[audit.web.site-budgets]`',
-              "Budgets for some pages, for the median of a group of pages, and for the median of the whole site.",
+              "Budgets for some pages, for the median of a group of pages, and for the median of the whole site. When you audit several sites, put the name the report uses first, such as `/a.test/**`.",
             ],
             [
               "`[audit.web.regression]`",
@@ -214,7 +218,7 @@ const guide: CommandGuide = {
         {
           code: 'Perf  A11y  BP  SEO     LCP    CLS    TBT      Size  Page, worst first\n 100    94  96   90  602 ms  0.000   0 ms     426 B  /docs/ [mobile]\n 100    94  96   90  163 ms  0.000   0 ms     426 B  /docs/ [desktop]\n 100    95  92   91  608 ms  0.000  33 ms  120.9 KB  / [mobile]\n 100    95  96   91  341 ms  0.000   0 ms  120.9 KB  / [desktop]\n\n 100    94  94   90  605 ms  0.000  16 ms   60.7 KB  all pages [mobile], median of 2 pages\n 100    94  96   90  252 ms  0.000   0 ms   60.7 KB  all pages [desktop], median of 2 pages\n\nProblems, with the points each one costs on the pages it affects\n-9.5 SEO Document does not have a meta description 2 of 2 pages\n-5.1 accessibility Document does not have a main landmark. 2 of 2 pages\n    <html lang="en"> on 2 pages dist/index.html:2\n-3.8 best practices Browser errors were logged to the console 2 of 2 pages\n    /favicon.ico on 2 pages\n-3.8 best practices Serves images with low resolution 1 of 2 pages\n    <img src="/hero.png" alt="A sunny storefront" width="1200" height="600"> /hero.png on 1 page src/index.html:11\n\n✗ /docs/ [mobile] SEO score 90 is below the budget 95 (and 1 more page: /)\n! / [mobile] INP was not measured in a lab navigation; use TBT as its lab proxy (and 1 more page: /docs/)\n✗ / [mobile] image transfer size 120.2 KB is over the budget 50.0 KB\n✗ /docs/ [desktop] SEO score 90 is below the budget 95 (and 1 more page: /)\n! / [desktop] INP was not measured in a lab navigation; use TBT as its lab proxy (and 1 more page: /docs/)\n✗ / [desktop] image transfer size 120.2 KB is over the budget 50.0 KB\n✗ 2 pages, 6 budget or regression failure(s), 0 static error(s), 0 static warning(s), 4 unchanged since the last run\nAudited 2 pages in 39ms',
         },
-        "The exit code is `0` when every budget passes, nothing regressed and the static audit found no errors. Static warnings do not fail the run. It is `1` when anything failed, also when one page could not be audited, and `2` when there is nothing to audit, a target is neither a folder nor an `http(s)` URL, or the config is invalid.",
+        "The exit code is `0` when every budget passes, nothing regressed and the static audit found no errors. Static warnings do not fail the run. It is `1` when anything failed, also when one page could not be audited, and `2` when there is nothing to audit, a part of the sitemap of a live site could not be read, a target is neither a folder nor an `http(s)` URL, or the config is invalid.",
         "With `--format github`, every failure and static finding becomes a workflow annotation, followed by the plain report. `--format json` prints `passed`, the Lighthouse and Chrome versions, `runs`, every result with its medians, `problems` with their pages, points, elements and source files, `failed`, `left_out`, `findings`, `static` findings and the `baseline` path.",
       ],
     },

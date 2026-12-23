@@ -1826,16 +1826,19 @@ fn a_static_site_audit_follows_its_asset_limits_and_exclusions() {
 
 #[cfg(unix)]
 const FAKE_LIGHTHOUSE: &str = r#"#!/bin/sh
-url="$1"
-ff=mobile
-for arg in "$@"; do case "$arg" in --preset=desktop) ff=desktop ;; esac; done
+. "$0.env"
+while IFS= read -r line; do
+url=$(printf '%s' "$line" | sed 's/.*"url":"\([^"]*\)".*/\1/')
+ff=mobile; perf=0.95
+case "$line" in *'"desktop":true'*) ff=desktop; perf=0.97 ;; esac
 echo "$url $ff" >> "$FAKE_LOG"
-perf=0.95; [ "$ff" = desktop ] && perf=0.97
-cat <<JSON
-{"lighthouseVersion":"13.9.0","finalDisplayedUrl":"$url","categories":{"performance":{"score":$perf},"accessibility":{"score":0.9},"best-practices":{"score":0.92},"seo":{"score":1}},
+tr -d '\n' <<JSON
+{"report":{"lighthouseVersion":"13.9.0","finalDisplayedUrl":"$url","categories":{"performance":{"score":$perf},"accessibility":{"score":0.9},"best-practices":{"score":0.92},"seo":{"score":1}},
 "audits":{"largest-contentful-paint":{"numericValue":${FAKE_LCP:-1200}},"cumulative-layout-shift":{"numericValue":${FAKE_CLS:-0.05}},"total-blocking-time":{"numericValue":150},"first-contentful-paint":{"numericValue":900},"speed-index":{"numericValue":1500},
-"network-requests":{"details":{"items":[{"url":"$url","resourceType":"Document","transferSize":2048}]}}}}
+"network-requests":{"details":{"items":[{"url":"$url","resourceType":"Document","transferSize":2048}]}}}}}
 JSON
+echo
+done
 "#;
 
 #[cfg(unix)]
@@ -1860,11 +1863,13 @@ fn lighthouse_budgets_per_form_factor_and_metric_regressions_gate_a_release_on_u
             &format!("{config}\n[audit.web.static]\nenabled = false\n"),
         );
         drop(std::fs::remove_file(&log));
-        let mut env = vec![
-            ("RASP_LIGHTHOUSE", fake.as_str()),
-            ("FAKE_LOG", log.as_str()),
-        ];
-        env.extend_from_slice(extra);
+        let values: String = std::iter::once(&("FAKE_LOG", log.as_str()))
+            .chain(extra)
+            .map(|(name, value)| format!("{name}='{value}'\n"))
+            .collect::<Vec<_>>()
+            .concat();
+        std::fs::write(format!("{fake}.env"), values).unwrap();
+        let env = [("RASP_LIGHTHOUSE", fake.as_str())];
         let all: Vec<&str> = [
             "audit",
             "web",

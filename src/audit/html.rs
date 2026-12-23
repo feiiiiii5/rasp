@@ -5,7 +5,8 @@ use super::config::{CATEGORIES, Scope};
 use super::lighthouse::Measurement;
 use super::problem::Source;
 use super::report::{
-    Caps, cells, finding_line, left_out, origin_line, score_class, static_line, summary_line,
+    Caps, cells, finding_line, left_out, more_failures, more_findings, origin_line, score_class,
+    static_line, summary_line,
 };
 use super::static_audit::rule_description;
 use super::summary::{Cause, Report, Shared, alike, alike_static};
@@ -98,7 +99,11 @@ fn scores(body: &mut String, report: &Report) {
         for result in report.results.iter().take(CAPS.rows) {
             row(body, &result.target, &detail(result), &result.median);
         }
-        body.push_str("</tbody></table></section>");
+        body.push_str("</tbody></table>");
+        if let Some(more) = more_findings(report.results.len(), CAPS.rows) {
+            _ = write!(body, "<p>{more}</p>");
+        }
+        body.push_str("</section>");
     }
 }
 
@@ -205,17 +210,18 @@ fn findings(body: &mut String, report: &Report) {
             (class, escaped(&finding_line(found)))
         })
         .collect();
-    found.extend(report.failed.iter().map(|failure| {
+    found.extend(report.failed.iter().take(CAPS.lines).map(|failure| {
         let text = format!(
-            "{} [{}] could not be audited: {}",
-            failure.target,
-            failure.form_factor.name(),
+            "{} could not be audited: {}",
+            failure.page(),
             failure.message
         );
         ("fail", escaped(&text))
     }));
+    found.extend(more_failures(report, CAPS.lines).map(|more| ("fail", more)));
     lines(body, "Budgets and regressions", &found);
-    let found: Vec<(&str, String)> = alike_static(&report.static_findings)
+    let statics = alike_static(&report.static_findings);
+    let mut found: Vec<(&str, String)> = statics
         .iter()
         .take(CAPS.lines)
         .map(|found| {
@@ -235,6 +241,7 @@ fn findings(body: &mut String, report: &Report) {
             (class, line)
         })
         .collect();
+    found.extend(more_findings(statics.len(), CAPS.lines).map(|more| ("note", more)));
     lines(body, "Static audit", &found);
     let notes: Vec<(&str, String)> = report
         .notes

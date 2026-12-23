@@ -99,6 +99,7 @@ pub(crate) fn merge(mut shards: Vec<Report>) -> Result<Report> {
         merged.notes = shard.notes;
         merged.left_out = shard.left_out;
         merged.reused += shard.reused;
+        merged.static_pages += shard.static_pages;
         merged.results.extend(shard.results);
         merged.failed.extend(shard.failed);
         merged.findings.extend(shard.findings);

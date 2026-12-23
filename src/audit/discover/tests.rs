@@ -65,6 +65,7 @@ fn a_folder_without_a_sitemap_gives_every_html_page() {
         ("dist/index.html", PAGE),
         ("dist/404.html", PAGE),
         ("dist/b/index.html", PAGE),
+        ("dist/b/index.htm", PAGE),
         ("dist/c.html", HIDDEN),
         ("dist/old/index.html", AWAY),
         ("dist/part.html", "<li>only a piece</li>"),
@@ -72,9 +73,20 @@ fn a_folder_without_a_sitemap_gives_every_html_page() {
     ]);
     let targets = [Target::Dir(root.join("dist"))];
     let found = look(&root, &targets, &[], "").unwrap();
-    assert_eq!(labels(&found), ["/", "/b/", "/c.html"]);
-    assert_eq!(found.left_out.len(), 1, "{:?}", found.left_out);
-    assert_eq!(found.left_out[0].reason, Reason::Redirect);
+    assert_eq!(labels(&found), ["/", "/b/", "/b/index.htm", "/c.html"]);
+    let left: Vec<(Reason, &str)> = found
+        .left_out
+        .iter()
+        .map(|left| (left.reason, left.page.as_str()))
+        .collect();
+    assert_eq!(
+        left,
+        [
+            (Reason::ErrorPage, "/404.html"),
+            (Reason::Redirect, "/old/"),
+            (Reason::Fragment, "/part.html"),
+        ]
+    );
     assert!(
         found.mismatches.is_empty(),
         "no sitemap, nothing to compare"
@@ -127,7 +139,14 @@ fn the_sitemap_of_a_folder_is_mapped_to_the_local_files() {
     let reasons: Vec<Reason> = found.left_out.iter().map(|left| left.reason).collect();
     assert_eq!(
         reasons,
-        [Reason::Missing, Reason::OtherSite, Reason::Unlisted]
+        [
+            Reason::Missing,
+            Reason::OtherSite,
+            Reason::ErrorPage,
+            Reason::Unlisted,
+            Reason::Unindexed
+        ],
+        "a page that is not audited always has its reason"
     );
 }
 
@@ -295,13 +314,105 @@ fn a_live_site_names_its_sitemaps_in_robots() {
     let find = |config: &str| look(&root, &[Target::Url(url.clone())], &[], config);
     let found = find("sitemap = true").unwrap();
     assert_eq!(labels(&found), ["/", "/a/", "/b/"]);
-    assert!(found.notes.is_empty(), "{:?}", found.notes);
+    let origin = url.as_str().trim_end_matches('/');
+    assert_eq!(
+        found.notes,
+        [format!(
+            "read 3 sitemaps of https://prod.test from {origin} instead, the audited site"
+        )]
+    );
     for (name, reason) in [("part", "none.xml"), ("cut", "it ends inside <url>")] {
         let error = find(&format!("sitemap = \"/maps/{name}.xml\"")).unwrap_err();
         let shown = error.to_string();
         assert!(shown.contains("would be left out"), "{name}: {shown}");
         assert!(shown.contains(reason), "{name}: {shown}");
     }
+}
+
+#[test]
+fn a_robots_file_that_names_no_usable_sitemap_is_not_passed_over() {
+    let (url, _seen) = live(vec![
+        (
+            "/robots.txt",
+            "Sitemap: http://[bad/x.xml\nSitemap: /one.xml\n".to_owned(),
+        ),
+        ("/one.xml", sitemap(&["https://prod.test/a/"])),
+    ]);
+    let (_dir, root) = folder(&[]);
+    let error = look(&root, &[Target::Url(url)], &[], "sitemap = true").unwrap_err();
+    assert!(error.to_string().contains("[bad/x.xml"), "{error}");
+    let (_dir, root) = folder(&[
+        (
+            "robots.txt",
+            "Sitemap: https://prod.test/gone.xml\nSitemap: https://prod.test/one.xml\n",
+        ),
+        ("one.xml", &sitemap(&["https://prod.test/a/"])),
+        ("a/index.html", PAGE),
+        ("b/index.html", PAGE),
+    ]);
+    let found = look(&root, &[Target::Dir(root.clone())], &[], "").unwrap();
+    assert_eq!(labels(&found), ["/a/"], "the other sitemap still counts");
+    assert_eq!(found.left_out[0].page, "/b/", "and what it lacks is named");
+    assert_eq!(found.mismatches[0].rule, UNLISTED);
+    assert!(
+        found.notes.iter().any(|note| note.contains("gone.xml")),
+        "{:?}",
+        found.notes
+    );
+}
+
+#[test]
+fn an_address_in_a_sitemap_that_is_no_url_is_a_finding() {
+    let map = sitemap(&["https://prod.test/a/", "http://[x/b"]);
+    let (url, _seen) = live(vec![("/sitemap.xml", map.clone())]);
+    let (_dir, root) = folder(&[("dist/sitemap.xml", &map), ("dist/a/index.html", PAGE)]);
+    for target in [Target::Url(url), Target::Dir(root.join("dist"))] {
+        let found = look(&root, &[target], &[], "sitemap = true").unwrap();
+        assert_eq!(found.mismatches.len(), 1, "{:?}", found.mismatches);
+        let mismatch = &found.mismatches[0];
+        assert_eq!(mismatch.rule, MISSING);
+        assert!(mismatch.path.ends_with("sitemap.xml"), "{mismatch:?}");
+        assert!(mismatch.message.contains("http://[x/b"), "{mismatch:?}");
+    }
+    let (_dir, root) = folder(&[
+        ("sitemap.xml", &sitemap(&["http://[x/b"])),
+        ("index.html", PAGE),
+    ]);
+    let found = look(&root, &[Target::Dir(root.clone())], &[], "").unwrap();
+    assert_eq!(found.mismatches.len(), 1, "also when no entry is good");
+}
+
+#[cfg(unix)]
+#[test]
+fn pages_behind_a_link_to_a_folder_are_named() {
+    let (_dir, root) = folder(&[
+        ("site/index.html", PAGE),
+        ("other/o.html", PAGE),
+        ("empty/a.txt", ""),
+    ]);
+    for name in ["other", "empty"] {
+        let link = root.join("site").join(name);
+        std::os::unix::fs::symlink(root.join(name), link).unwrap();
+    }
+    let found = look(&root, &[Target::Dir(root.join("site"))], &[], "").unwrap();
+    assert_eq!(labels(&found), ["/"]);
+    assert_eq!(found.left_out.len(), 1, "{:?}", found.left_out);
+    assert_eq!(found.left_out[0].reason, Reason::Linked);
+    assert_eq!(found.left_out[0].page, "/other/");
+}
+
+#[test]
+fn a_page_without_optional_tags_is_a_page() {
+    let (_dir, root) = folder(&[
+        (
+            "index.html",
+            "<!doctype html>\n<meta charset=utf-8><h1>Home",
+        ),
+        ("a/index.html", PAGE),
+        ("sitemap.xml", &sitemap(&["https://prod.test/a/"])),
+    ]);
+    let found = look(&root, &[Target::Dir(root.clone())], &[], "").unwrap();
+    assert_eq!(labels(&found), ["/a/", "/"]);
 }
 
 #[test]

@@ -14,6 +14,7 @@ use super::summary::{Alike, AlikeStatic, Cause, Report, Shared, alike, alike_sta
 use crate::diagnostic::Severity;
 use crate::style::{Style, plural};
 
+const MOST_ANNOTATIONS: usize = 100;
 const SHOWN_METRICS: [&str; 3] = ["lcp", "cls", "tbt"];
 
 #[derive(Debug, Clone, Copy)]
@@ -228,8 +229,33 @@ pub(crate) fn finding_line(found: &Alike<'_>) -> String {
     )
 }
 
+pub(crate) fn more_failures(report: &Report, shown: usize) -> Option<String> {
+    let more = report
+        .failed
+        .len()
+        .checked_sub(shown)
+        .filter(|more| *more > 0)?;
+    Some(format!(
+        "{} more could not be audited; report.json has all of them",
+        plural(more, "result")
+    ))
+}
+
+pub(crate) fn more_findings(all: usize, shown: usize) -> Option<String> {
+    let more = all.checked_sub(shown).filter(|more| *more > 0)?;
+    Some(format!("{more} more are in report.json"))
+}
+
 pub(crate) fn static_line(found: &AlikeStatic<'_>) -> String {
     format!("{}{}", found.first.message, others(&found.others, "page"))
+}
+
+fn result_cell(result: &TargetResult) -> String {
+    let name = result
+        .name
+        .as_ref()
+        .map_or_else(String::new, |name| format!(" {}", escape_cell(name)));
+    format!("{}{name}", code(&result.target))
 }
 
 fn result_label(result: &TargetResult) -> String {
@@ -411,15 +437,17 @@ pub(crate) fn pretty(out: &mut dyn Write, report: &Report, style: Style) -> Resu
         };
         writeln!(out, "{mark} {}", finding_line(&found))?;
     }
-    for failure in &report.failed {
+    for failure in report.failed.iter().take(TERMINAL.lines) {
         writeln!(
             out,
-            "{} {} [{}] could not be audited: {}",
+            "{} {} could not be audited: {}",
             style.red("✗"),
-            failure.target,
-            failure.form_factor.name(),
+            failure.page(),
             failure.message
         )?;
+    }
+    if let Some(more) = more_failures(report, TERMINAL.lines) {
+        writeln!(out, "{} {more}", style.red("✗"))?;
     }
     pretty_static(out, report, style)?;
     for note in report.notes.iter().chain(&left_out(report)) {
@@ -440,36 +468,77 @@ pub(crate) fn json(out: &mut dyn Write, report: &Report) -> Result<()> {
     Ok(())
 }
 
+fn means_more_on_github(word: &str) -> bool {
+    let lower = word.to_ascii_lowercase();
+    lower.contains(['@', '#', '['])
+        || lower.contains("://")
+        || lower.contains("www.")
+        || lower.match_indices("gh-").any(|(at, _)| {
+            let before = lower.get(..at).and_then(|text| text.chars().next_back());
+            !before.is_some_and(char::is_alphanumeric)
+        })
+        || lower
+            .split(|c: char| !c.is_ascii_alphanumeric())
+            .any(|run| run.len() >= 7 && run.bytes().all(|byte| byte.is_ascii_hexdigit()))
+}
+
+fn escaped(text: &str) -> String {
+    let mut safe = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '&' => safe.push_str("&amp;"),
+            '<' => safe.push_str("&lt;"),
+            '>' => safe.push_str("&gt;"),
+            '\\' | '|' | '[' | ']' | '*' | '_' | '~' | '$' => {
+                safe.push('\\');
+                safe.push(c);
+            }
+            c => safe.push(c),
+        }
+    }
+    safe
+}
+
+fn in_code(text: &str) -> String {
+    format!("`{}`", text.replace('`', "'").replace('|', "\\|"))
+}
+
 fn escape_cell(text: &str) -> String {
     let mut text = text.replace(['\n', '\r'], " ");
-    while text.contains("``") {
-        text = text.replace("``", "`");
-    }
-    if !text.matches('`').count().is_multiple_of(2) {
+    let outside = |part: &(usize, &str)| part.0.is_multiple_of(2);
+    let loose = text
+        .split('`')
+        .enumerate()
+        .filter(outside)
+        .any(|(_, part)| part.split(' ').any(means_more_on_github));
+    if loose || text.contains("``") || !text.matches('`').count().is_multiple_of(2) {
         text = text.replace('`', "'");
+        return text
+            .split(' ')
+            .map(|word| {
+                if means_more_on_github(word) {
+                    in_code(word)
+                } else {
+                    escaped(word)
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
     }
     text.split('`')
         .enumerate()
-        .map(|(index, part)| {
-            if index.is_multiple_of(2) {
-                part.replace('\\', "\\\\")
-                    .replace('|', "\\|")
-                    .replace('<', "&lt;")
-                    .replace('[', "\\[")
-                    .replace(']', "\\]")
-                    .replace('@', "@&#8203;")
+        .map(|part| {
+            if outside(&part) {
+                escaped(part.1)
             } else {
-                format!("`{}`", part.replace('|', "\\|"))
+                in_code(part.1)
             }
         })
         .collect()
 }
 
 fn code(text: &str) -> String {
-    format!(
-        "`{}`",
-        clipped(text, 140).replace('`', "'").replace('|', "\\|")
-    )
+    in_code(&clipped(text, 140))
 }
 
 fn markdown_table(text: &mut String, report: &Report, caps: Caps) {
@@ -494,7 +563,7 @@ fn markdown_table(text: &mut String, report: &Report, caps: Caps) {
         _ = writeln!(
             text,
             "| {} | {} | {} |",
-            escape_cell(&result_label(result)),
+            result_cell(result),
             result.form_factor.name(),
             cells(&result.median).join(" | ")
         );
@@ -504,6 +573,11 @@ fn markdown_table(text: &mut String, report: &Report, caps: Caps) {
     if more > 0 {
         _ = writeln!(text, "{more} better results are in the full report.\n");
     }
+}
+
+fn is_plain_link(link: &str) -> bool {
+    link.starts_with("https://")
+        && !link.contains(|c: char| c.is_whitespace() || matches!(c, '(' | ')' | '<' | '>' | '|'))
 }
 
 fn markdown_problems(text: &mut String, report: &Report, caps: Caps) {
@@ -535,14 +609,8 @@ fn markdown_problems(text: &mut String, report: &Report, caps: Caps) {
         }
         let title = escape_cell(&problem.title);
         let title = match &problem.help {
-            Some(help) if !help.contains(')') => {
-                format!(
-                    "[{}]({help})",
-                    title
-                        .replace("\\[", "")
-                        .replace("\\]", "")
-                        .replace(['[', ']'], "")
-                )
+            Some(help) if is_plain_link(help) => {
+                format!("[{title}]({help})")
             }
             _ => title,
         };
@@ -593,7 +661,7 @@ fn markdown_changes(text: &mut String, report: &Report, caps: Caps) {
             _ = writeln!(
                 text,
                 "| {} | {} | {} | {} |",
-                escape_cell(&change.target),
+                code(&change.target),
                 change.form_factor.name(),
                 metric_label(&change.key),
                 changed(change.before, change.now)
@@ -638,6 +706,9 @@ fn markdown_findings(text: &mut String, report: &Report, caps: Caps) {
                 escape_cell(&others(&alike.others, scope_noun(alike.worst.scope)))
             );
         }
+        if let Some(more) = more_findings(found.len(), caps.lines) {
+            _ = writeln!(text, "- {more}");
+        }
         _ = writeln!(text);
     }
     if !report.failed.is_empty() {
@@ -645,11 +716,13 @@ fn markdown_findings(text: &mut String, report: &Report, caps: Caps) {
         for failure in report.failed.iter().take(caps.lines) {
             _ = writeln!(
                 text,
-                "- **fail** {} [{}] {}",
-                code(&failure.target),
-                failure.form_factor.name(),
+                "- **fail** {} {}",
+                code(&failure.page()),
                 code(&failure.message)
             );
+        }
+        if let Some(more) = more_failures(report, caps.lines) {
+            _ = writeln!(text, "- **fail** {more}");
         }
         _ = writeln!(text);
     }
@@ -694,8 +767,12 @@ pub(crate) fn markdown_with(report: &Report, caps: Caps) -> String {
     let notes = left_out(report);
     if !report.notes.is_empty() || !notes.is_empty() {
         _ = writeln!(text, "### Left out\n");
-        for note in report.notes.iter().chain(&notes) {
+        for note in report.notes.iter().take(caps.lines).chain(&notes) {
             _ = writeln!(text, "- {}", escape_cell(note));
+        }
+        let more = report.notes.len().saturating_sub(caps.lines);
+        if more > 0 {
+            _ = writeln!(text, "- {more} more notes are in the full report");
         }
         _ = writeln!(text);
     }
@@ -752,19 +829,33 @@ pub(crate) fn github(out: &mut dyn Write, report: &Report) -> Result<()> {
             command_value(&finding_line(&found))
         )?;
     }
-    for failure in &report.failed {
+    for failure in report.failed.iter().take(MOST_ANNOTATIONS) {
         writeln!(
             out,
             "::error title=rasp audit::{}",
             command_value(&format!(
-                "{} [{}] could not be audited: {}",
-                failure.target,
-                failure.form_factor.name(),
+                "{} could not be audited: {}",
+                failure.page(),
                 failure.message
             ))
         )?;
     }
-    for found in alike_static(&report.static_findings) {
+    if let Some(more) = more_failures(report, MOST_ANNOTATIONS) {
+        writeln!(out, "::error title=rasp audit::{more}")?;
+    }
+    let found = alike_static(&report.static_findings);
+    let more = found.len().saturating_sub(MOST_ANNOTATIONS);
+    if more > 0 {
+        let level = match found.get(MOST_ANNOTATIONS) {
+            Some(first) if first.first.severity == Severity::Error => "error",
+            _ => "warning",
+        };
+        writeln!(
+            out,
+            "::{level} title=rasp audit::{more} more static findings are not annotated; report.json has all of them"
+        )?;
+    }
+    for found in found.into_iter().take(MOST_ANNOTATIONS) {
         let level = if found.first.severity == Severity::Error {
             "error"
         } else {
@@ -906,12 +997,12 @@ pub(super) mod tests {
         let text = markdown(&sample());
         assert!(text.starts_with("## rasp audit web: failed"), "{text}");
         for expected in [
-            "| /docs/ | mobile | 72 | - | - | - | 3100 ms |",
+            "| `/docs/` | mobile | 72 | - | - | - | 3100 ms |",
             "**fail** `/docs/` [mobile] performance score 72",
             "`dist/index.html:4`",
-            "| /docs/ | mobile | performance | 95 → 72 |",
+            "| `/docs/` | mobile | performance | 95 → 72 |",
             "- Images: **new** on 1 page",
-            "[Images have no &lt;alt>](https://example.test/alt)",
+            "[Images have no &lt;alt&gt;](https://example.test/alt)",
             "`<img src=\"a.png\">` in `src/Logo.astro:7` 2 times on 1 page",
         ] {
             assert!(text.contains(expected), "{expected}\n{text}");
@@ -957,11 +1048,21 @@ pub(super) mod tests {
 
     #[test]
     fn text_from_a_site_cannot_leave_its_cell_or_start_a_command() {
-        assert_eq!(
-            super::escape_cell("a `b|[c]` ![t](x) @me <i>\nd"),
-            "a `b\\|[c]` !\\[t\\](x) @&#8203;me &lt;i> d"
-        );
-        assert_eq!(super::escape_cell("x``y`![a](b)```z"), "x'y'!\\[a\\](b)'z");
+        for (given, shown) in [
+            ("a `b|[c]` <i>\nd_e_", "a `b\\|[c]` &lt;i&gt; d\\_e\\_"),
+            ("a `b` @me", "a 'b' `@me`"),
+            ("x``y`![a](b)```z", "`x''y'![a](b)'''z`"),
+            ("&#64;me", "`&#64;me`"),
+            ("see WWW.evil.test, or", "see `WWW.evil.test,` or"),
+            (
+                "acme/shop#1 GH-12 /deadbeef1/",
+                "`acme/shop#1` `GH-12` `/deadbeef1/`",
+            ),
+            ("src=\"GH-12\" high-1", "`src=\"GH-12\"` high-1"),
+            ("a&amp;b", "a&amp;amp;b"),
+        ] {
+            assert_eq!(super::escape_cell(given), shown);
+        }
         assert_eq!(
             super::inert("ok\n  ::error::x\n##[group]y\n"),
             "ok\n| ::error::x\n# #[group]y\n"

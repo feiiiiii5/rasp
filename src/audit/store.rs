@@ -1,5 +1,6 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context as _, Result};
@@ -9,10 +10,10 @@ use sha2::{Digest as _, Sha256};
 use super::budget::TargetResult;
 use super::discover::Folder;
 use super::problem::Audits;
-use super::runtime::Runtime;
+use super::runtime::{Engine, Runtime};
 use crate::output::hex;
 
-const FORMAT: u32 = 1;
+const FORMAT: u32 = 2;
 const RESUME_FOR: Duration = Duration::from_hours(6);
 const KEEP_FOR: Duration = Duration::from_hours(24 * 30);
 
@@ -20,14 +21,28 @@ const KEEP_FOR: Duration = Duration::from_hours(24 * 30);
 pub(crate) struct Record {
     pub(crate) saved: u64,
     pub(crate) files: Option<BTreeMap<String, Option<String>>>,
+    pub(crate) elsewhere: BTreeMap<String, String>,
     pub(crate) result: TargetResult,
     pub(crate) audits: Audits,
 }
 
-#[derive(Debug, Clone)]
+impl Record {
+    pub(crate) fn without_files(self) -> Self {
+        Self {
+            files: None,
+            elsewhere: BTreeMap::new(),
+            ..self
+        }
+    }
+}
+
+type Print = Arc<OnceLock<Option<String>>>;
+
+#[derive(Debug)]
 pub(crate) struct Store {
     dir: PathBuf,
     settings: String,
+    elsewhere: Mutex<HashMap<String, Print>>,
 }
 
 fn now() -> u64 {
@@ -43,6 +58,14 @@ fn digest(parts: &[&str]) -> String {
         hasher.update([0]);
     }
     hex(&hasher.finalize())
+}
+
+fn engine_print(engine: &Engine) -> String {
+    match engine {
+        Engine::Managed { .. } => super::worker::SCRIPT.to_owned(),
+        Engine::Program(program) => std::fs::read(program)
+            .map_or_else(|_| String::new(), |bytes| hex(&Sha256::digest(bytes))),
+    }
 }
 
 fn chrome_print(chrome: &Path) -> String {
@@ -90,10 +113,23 @@ impl Store {
                 &FORMAT.to_string(),
                 env!("CARGO_PKG_VERSION"),
                 &runtime.lighthouse_label,
+                &engine_print(&runtime.engine),
                 &chrome_print(&runtime.chrome),
                 &runs.to_string(),
             ]),
+            elsewhere: Mutex::default(),
         }
+    }
+
+    pub(crate) fn print_of(&self, url: &str) -> Option<String> {
+        let print = Arc::clone(
+            self.elsewhere
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .entry(url.to_owned())
+                .or_default(),
+        );
+        print.get_or_init(|| super::live::print(url)).clone()
     }
 
     pub(crate) fn key(&self, address: &str, form_factor: &str) -> String {
@@ -105,24 +141,25 @@ impl Store {
     }
 
     pub(crate) fn load(&self, key: &str, folder: Option<&Folder>) -> Option<Record> {
-        let path = self.path(key);
-        let text = std::fs::read_to_string(&path).ok()?;
+        let text = std::fs::read_to_string(self.path(key)).ok()?;
         let record: Record = serde_json::from_str(&text).ok()?;
-        match (&record.files, folder) {
-            (Some(files), Some(folder)) if !files.is_empty() => files
-                .iter()
-                .all(|(file, print)| file_print(folder, file) == *print)
-                .then(|| {
-                    drop(
-                        std::fs::File::open(&path).and_then(|f| f.set_modified(SystemTime::now())),
-                    );
-                    record
-                }),
-            (None, None) => {
-                (now().saturating_sub(record.saved) < RESUME_FOR.as_secs()).then_some(record)
+        let age = Duration::from_secs(now().saturating_sub(record.saved));
+        let usable = match (&record.files, folder) {
+            (Some(files), Some(folder)) => {
+                !files.is_empty()
+                    && age < KEEP_FOR
+                    && files
+                        .iter()
+                        .all(|(file, print)| file_print(folder, file) == *print)
+                    && record
+                        .elsewhere
+                        .iter()
+                        .all(|(url, print)| self.print_of(url).as_ref() == Some(print))
             }
-            _ => None,
-        }
+            (None, None) => age < RESUME_FOR,
+            _ => false,
+        };
+        usable.then_some(record)
     }
 
     pub(crate) fn save(&self, key: &str, mut record: Record) -> Result<()> {
@@ -160,17 +197,16 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;
-    use std::ffi::OsString;
 
-    use super::{Record, Store, file_print};
+    use super::{KEEP_FOR, Record, Store, file_print, now};
     use crate::audit::discover::Folder;
-    use crate::audit::runtime::Runtime;
+    use crate::audit::runtime::{Engine, Runtime};
 
     fn runtime() -> Runtime {
         Runtime {
             chrome: "/no/chrome".into(),
             chrome_label: "Chrome".to_owned(),
-            lighthouse: vec![OsString::from("lighthouse")],
+            engine: Engine::Program("lighthouse".into()),
             lighthouse_label: "Lighthouse 1".to_owned(),
         }
     }
@@ -215,6 +251,44 @@ mod tests {
         let more = Store::open(&root, &runtime(), 5);
         assert_ne!(more.key("dist/", "mobile"), key, "runs");
         assert_ne!(store.key("dist/", "desktop"), key, "form factor");
+    }
+
+    #[test]
+    fn using_a_result_does_not_make_it_younger() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        std::fs::write(root.join("index.html"), "one").unwrap();
+        let folder = Folder {
+            dir: root.clone(),
+            mount: String::new(),
+        };
+        let store = Store::open(&root, &runtime(), 1);
+        let record = Record {
+            files: Some(BTreeMap::from([("/".to_owned(), file_print(&folder, "/"))])),
+            ..Record::default()
+        };
+        store.save("k", record.clone()).unwrap();
+        assert!(store.load("k", Some(&folder)).is_some());
+        let old = Record {
+            saved: now() - KEEP_FOR.as_secs(),
+            ..record
+        };
+        std::fs::write(store.path("k"), serde_json::to_string(&old).unwrap()).unwrap();
+        assert!(store.load("k", Some(&folder)).is_none());
+    }
+
+    #[test]
+    fn another_lighthouse_at_the_same_place_starts_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let program = dir.path().join("lighthouse");
+        let mut runtime = runtime();
+        runtime.engine = Engine::Program(program.clone());
+        let key = |text: &str| {
+            std::fs::write(&program, text).unwrap();
+            Store::open(dir.path(), &runtime, 1).key("/", "mobile")
+        };
+        assert_ne!(key("one"), key("two"));
+        assert_eq!(key("one"), key("one"));
     }
 
     #[test]

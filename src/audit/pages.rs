@@ -36,7 +36,14 @@ pub(crate) enum Reason {
     OtherSite,
     Missing,
     Redirect,
+    Copy,
+    Unindexed,
     Unlisted,
+    Fragment,
+    ErrorPage,
+    Same,
+    Linked,
+    NotUrl,
 }
 
 impl Reason {
@@ -48,7 +55,14 @@ impl Reason {
             Self::OtherSite => "in the sitemap but on another host",
             Self::Missing => "in the sitemap but not in the folder",
             Self::Redirect => "only redirecting to another page",
+            Self::Copy => "naming another page as the canonical one",
+            Self::Unindexed => "marked noindex and not in the sitemap",
             Self::Unlisted => "in the folder but not in the sitemap",
+            Self::Fragment => "no whole HTML page, with neither a doctype nor a title",
+            Self::ErrorPage => "the error page of the site",
+            Self::Linked => "in a linked folder, which rasp does not follow",
+            Self::Same => "the same as another page, under a second name",
+            Self::NotUrl => "in the sitemap but not a URL",
         }
     }
 }
@@ -165,10 +179,7 @@ pub(crate) fn split_query(address: &str) -> (&str, Option<&str>) {
 pub(crate) fn key(address: &str) -> String {
     let (path, query) = split_query(address);
     let path = decoded(path);
-    let path = path
-        .strip_suffix("/index.html")
-        .or_else(|| path.strip_suffix("/index.htm"))
-        .unwrap_or(&path);
+    let path = path.strip_suffix("/index.html").unwrap_or(&path);
     let segments: Vec<&str> = path.split('/').filter(|part| !part.is_empty()).collect();
     let joined = format!("/{}", segments.join("/"));
     match query.filter(|query| !query.is_empty()) {
@@ -186,7 +197,6 @@ pub(crate) fn display_path(address: &str) -> String {
     };
     let path = path
         .strip_suffix("/index.html")
-        .or_else(|| path.strip_suffix("/index.htm"))
         .map_or_else(|| path.clone(), |folder| format!("{folder}/"));
     match query.filter(|query| !query.is_empty()) {
         Some(query) => format!("{path}?{query}"),
@@ -440,15 +450,38 @@ impl std::str::FromStr for Shard {
     }
 }
 
-impl Shard {
-    pub(crate) const fn holds(self, position: usize) -> bool {
-        position % self.total == self.index - 1
+pub(crate) fn shards(pages: &[Page], total: usize) -> Vec<usize> {
+    let most = pages.len().div_ceil(total);
+    let mut ranked: Vec<([u8; 32], usize)> = pages
+        .iter()
+        .enumerate()
+        .map(|(position, page)| (Sha256::digest(page.label.as_bytes()).into(), position))
+        .collect();
+    ranked.sort_unstable();
+    let mut held = vec![0_usize; total];
+    let mut chosen = vec![1; pages.len()];
+    for (rank, position) in ranked {
+        let start = rank
+            .iter()
+            .fold(0, |rest, byte| (rest * 256 + usize::from(*byte)) % total);
+        let free = (start..total)
+            .chain(0..start)
+            .find(|shard| held.get(*shard).is_some_and(|count| *count < most));
+        if let Some(shard) = free
+            && let Some((count, chosen)) = held.get_mut(shard).zip(chosen.get_mut(position))
+        {
+            *count += 1;
+            *chosen = shard + 1;
+        }
     }
+    chosen
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Choice, LeftOut, Page, PathGlobs, Reason, Shard, choose, groups, key, read_list};
+    use super::{
+        Choice, LeftOut, Page, PathGlobs, Reason, Shard, choose, groups, key, read_list, shards,
+    };
 
     fn page(path: &str) -> Page {
         Page {
@@ -664,18 +697,19 @@ mod tests {
     }
 
     #[test]
-    fn shards_split_every_page_once() {
-        let shards: Vec<Shard> = (1..=4)
-            .map(|index| format!("{index}/4").parse().unwrap())
-            .collect();
-        for position in 0..10 {
-            assert_eq!(
-                shards.iter().filter(|shard| shard.holds(position)).count(),
-                1,
-                "{position}"
-            );
+    fn shards_hold_every_page_once_and_stay_when_a_page_is_added() {
+        let pages =
+            |count: usize| -> Vec<Page> { (0..count).map(|n| page(&format!("/{n}/"))).collect() };
+        let before = shards(&pages(1000), 4);
+        for shard in 1..=4 {
+            assert_eq!(before.iter().filter(|held| **held == shard).count(), 250);
         }
-        for wrong in ["0/4", "5/4", "4", "a/b", "1/0"] {
+        let after = shards(&pages(1001), 4);
+        let moved = before.iter().zip(&after).filter(|(a, b)| a != b).count();
+        assert!(moved < 50, "{moved} pages moved");
+        assert_eq!(shards(&pages(2), 4).len(), 2, "fewer pages than shards");
+        assert_eq!(shards(&[], 4), [0_usize; 0]);
+        for wrong in ["0/4", "5/4", "1", "a/b", "1/0"] {
             assert!(wrong.parse::<Shard>().is_err(), "{wrong}");
         }
     }

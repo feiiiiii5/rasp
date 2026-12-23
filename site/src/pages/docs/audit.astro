@@ -243,7 +243,50 @@ const S = {
     build for <code>https://shop.example</code> is audited on your machine and
     never on the live site. In a folder, a page the sitemap lists that does not
     exist is a <code>sitemap-missing-page</code> error, and a page the sitemap
-    leaves out is a <code>sitemap-unlisted-page</code> warning.
+    leaves out is a <code>sitemap-unlisted-page</code> warning. The home page is
+    audited even when the sitemap leaves it out, unless it says{" "}
+    <code>noindex</code> or only redirects. Other pages outside the sitemap that
+    say <code>noindex</code>, redirect, or name another page as their canonical
+    are not audited, and the report lists them. So are error pages such as{" "}
+    <code>404.html</code> and files that hold only a piece of a page.
+  </p>
+  <p>
+    When a part of a live site's sitemap cannot be read, or it is past a limit,
+    rasp stops with exit code <code>2</code> and names that part, because it
+    cannot know which pages would be missing. The same goes for a{" "}
+    <code>robots.txt</code> that is larger than 1 MB, does not answer, answers a
+    server error or redirects to another site; pass <code>--sitemap=URL</code>{" "}
+    to go around it. Looking for the sitemaps and reading them may take 5
+    minutes in all, with a line of progress every 3 seconds. In a folder rasp
+    then audits every HTML file.
+  </p>
+  <p>
+    A sitemap can live on another host. rasp reads it there, without the{" "}
+    <code>--header-env</code> values, as for a CDN. When the audited site has a
+    sitemap at the same path, rasp reads that one too, with a note, so no page
+    of either is lost. Only when that file lists pages or sitemaps of the named
+    host, and none of the audited site itself, is it the site's own copy, as in
+    a preview, and then it is read instead, with a note. It is also read
+    instead, with the reason in the note, when the other host does not answer or
+    has no sitemap there. The sitemap of a sibling site, such as a blog on
+    another host, is left out with a note. The run stops when a sitemap arrives
+    damaged, when the audited site answers with a server error (other refusals,
+    such as 401, give a note), when a sitemap is named that only the public site
+    has, and when a file cannot be read and the one at the same path is another
+    sitemap. When the audited site has its own index, what only the index of the
+    public site names is left out with a note. The host in{" "}
+    <code>--sitemap=URL</code> is always read as you wrote it.
+  </p>
+  <p>
+    <strong>Pages that redirect.</strong> When <code>/account</code> ends on{" "}
+    <code>/login</code>, the scores would be those of the login page, so the
+    page has failed. The same goes for a page that a script leaves during the
+    audit, or a <code>refresh</code> tag within 10 seconds. Name it in{" "}
+    <code>allow-redirects</code> when that is what you want, or leave it out
+    with <code>exclude</code>. A redirect that only adds or removes a slash,{" "}
+    <code>www.</code> or <code>https</code> is fine, and so is a script that
+    only changes the query with <code>history.replaceState</code>. A redirect
+    from <code>?p=account</code> to <code>?p=login</code> is another page.
   </p>
   <p>
     <strong>More pages.</strong> <code>urls-from</code> names files with more
@@ -270,9 +313,11 @@ const S = {
   <ul>
     <li>
       <strong>Unchanged pages are skipped.</strong> rasp remembers the files
-      each page loaded. When none of them changed, and the settings, Lighthouse
-      and Chrome are the same, it uses the last result. <code>--no-cache</code>{" "}
-      audits everything again. Live URLs are always audited again.
+      each page loaded, also those from other servers, which it asks for again
+      once per run. When none of them changed, and the settings, Lighthouse and
+      Chrome are the same, it uses the last result, for up to 30 days.{" "}
+      <code>--no-cache</code> audits everything again. Live URLs are always
+      audited again.
     </li>
     <li>
       <strong>Samples.</strong> <code>sample = 2</code> audits two pages of each
@@ -369,9 +414,15 @@ const S = {
   <p>
     <strong>Protected previews.</strong> <code>--header-env NAME=VARIABLE</code>{" "}
     sends a header whose value comes from an environment variable. The value is
-    not printed, not saved, and removed from Lighthouse's output. Chrome sends
-    the header with every request a page makes, so scripts, fonts and images
-    from other hosts receive it too. Use a value that only opens the preview,
+    not printed, not saved, and removed from the report, also where Lighthouse
+    cuts it short. rasp knows it in these forms: as it is, percent-encoded, with
+    HTML entities, with backslash escapes, in lower or upper case, in base64 and
+    in hex. It also hides the part after a scheme, such as the token of{" "}
+    <code>Bearer TOKEN</code>, the user and password of <code>Basic</code>, and
+    each long value of a <code>Cookie</code>. It cannot recognize a value that a
+    page changes in another way, such as a hash or a part of it. A value of
+    fewer than six characters is only removed where it stands alone, because it
+    could be a part of any number. Use a value that only opens the preview,
     never a password or a token with other rights:
   </p>
   <table>
@@ -408,10 +459,25 @@ const S = {
   </table>
   <div class="callout warn">
     <p>
-      Chrome sends the header with every request the page makes, also to other
-      sites such as a font host or an analytics script. Use a token that only
-      opens the preview, and rotate it when a page loads scripts you do not
-      trust.
+      Only the URLs on the command line, or in <code>urls</code> in{" "}
+      <code>rasp.toml</code>, get the header: their own scheme, host and port,
+      and <code>https</code> on the same host. A server that only a{" "}
+      <code>urls-from</code> file or a sitemap names is read without it. A font
+      host or an analytics script never sees it either, also when the site
+      redirects there. A WebSocket of the page connects without it. A pull
+      request can change <code>rasp.toml</code> too, so check out the default
+      branch in a job that holds the token, as above. Scripts on the page can
+      still read what the preview answers, so use a token that only opens the
+      preview.
+    </p>
+    <p>
+      Chrome and Lighthouse start without your other environment variables. They
+      get the ones a browser needs, such as <code>PATH</code>, <code>HOME</code>
+      , the language, the proxy and the certificates, and never{" "}
+      <code>GITHUB_TOKEN</code> or the variable that holds the value. npm, which
+      fetches Lighthouse once, also gets its own settings:{" "}
+      <code>npm_config_*</code>, <code>NPM_TOKEN</code> and{" "}
+      <code>NODE_AUTH_TOKEN</code>.
     </p>
   </div>
 
@@ -573,7 +639,10 @@ const S = {
           <code>sitemap-missing-page</code>
         </td>
         <td>error</td>
-        <td>A page in the folder's sitemap that is not in the folder.</td>
+        <td>
+          A page in the folder's sitemap that is not in the folder, or an entry
+          of any sitemap that is not a URL.
+        </td>
       </tr>
       <tr>
         <td>
@@ -632,6 +701,13 @@ const S = {
       <code>include</code>, <code>exclude</code>
     </dt>
     <dd>Globs on the path of a page.</dd>
+    <dt>
+      <code>allow-redirects</code>
+    </dt>
+    <dd>
+      Globs on the path of pages that may end on another page. Any other page
+      that does has failed.
+    </dd>
     <dt>
       <code>sample</code>
     </dt>
@@ -728,7 +804,8 @@ const S = {
     </dt>
     <dd>
       Override the budgets for pages whose path matches. When several match, the
-      longest glob wins.
+      longest glob wins. When you audit several sites, a glob can start with the
+      name the report gives a site, such as <code>/a.test/**</code>.
     </dd>
     <dt>
       <code>[audit.web.group-budgets."GLOB"]</code>
@@ -817,6 +894,11 @@ const S = {
     <li>
       <code>no page is left to audit</code>: <code>include</code> and{" "}
       <code>exclude</code> leave nothing, or the folder has no HTML files.
+    </li>
+    <li>
+      <code>it ends on ..., so the result would be that of another page</code>:
+      the page redirects. Audit the other page, leave this one out with{" "}
+      <code>exclude</code>, or list it in <code>allow-redirects</code>.
     </li>
     <li>
       Scores swing between runs: raise <code>runs</code>, and compare baselines

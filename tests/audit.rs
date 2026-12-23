@@ -206,6 +206,53 @@ fn a_named_baseline_that_does_not_exist_is_an_error() {
     );
 }
 
+#[test]
+#[ignore = "needs Node.js and Chrome, and downloads Lighthouse; run with --ignored"]
+fn real_lighthouse_on_a_served_directory() {
+    let dir = project();
+    site(dir.path());
+    let output = rasp(
+        dir.path(),
+        &["audit", "web", "dist", "--runs", "1", "--format", "json"],
+        &[],
+    );
+    assert_eq!(output.status.code(), Some(0), "{}", text(&output.stderr));
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let results = report["results"].as_array().unwrap();
+    let mut audited: Vec<(&str, &str)> = results
+        .iter()
+        .map(|result| {
+            (
+                result["target"].as_str().unwrap(),
+                result["form_factor"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    audited.sort_unstable();
+    assert_eq!(
+        audited,
+        [
+            ("/", "desktop"),
+            ("/", "mobile"),
+            ("/docs/", "desktop"),
+            ("/docs/", "mobile")
+        ],
+        "{report}"
+    );
+    for result in results {
+        let performance = result["median"]["scores"]["performance"].as_f64().unwrap();
+        assert!(performance > 0.5, "{result}");
+        assert!(
+            result["median"]["metrics"]["lcp"].as_f64().unwrap() > 0.0,
+            "{result}"
+        );
+    }
+    assert!(
+        report["lighthouse"].as_str().unwrap().contains("13.9.0"),
+        "{report}"
+    );
+}
+
 #[cfg(unix)]
 mod lighthouse {
     use std::os::unix::fs::PermissionsExt as _;
@@ -216,22 +263,23 @@ mod lighthouse {
     use super::{project, rasp, site, text, write};
 
     const FAKE: &str = r#"#!/bin/sh
-url="$1"
-ff=mobile
+. "$0.env"
 chrome_ok=no
-[ -n "$CHROME_PATH" ] && [ -f "$CHROME_PATH" ] && chrome_ok=yes
-for arg in "$@"; do
-  case "$arg" in --preset=desktop) ff=desktop ;; esac
-done
-echo "$url $ff $chrome_ok" >> "$FAKE_LOG"
+[ -f "$1" ] && chrome_ok=yes
+while IFS= read -r line; do
+url=$(printf '%s' "$line" | sed 's/.*"url":"\([^"]*\)".*/\1/')
+ff=mobile
 score="${FAKE_SCORE:-0.95}"
-[ "$ff" = desktop ] && score=0.99
+case "$line" in *'"desktop":true'*) ff=desktop; score=0.99 ;; esac
+echo "$url $ff $chrome_ok" >> "$FAKE_LOG"
 lcp="${FAKE_LCP:-1200}"
-cat <<JSON
-{"lighthouseVersion":"13.9.0","finalDisplayedUrl":"$url","categories":{"performance":{"score":$score},"accessibility":{"score":1},"best-practices":{"score":1},"seo":{"score":0.9}},
+tr -d '\n' <<JSON
+{"report":{"lighthouseVersion":"13.9.0","finalDisplayedUrl":"$url","categories":{"performance":{"score":$score},"accessibility":{"score":1},"best-practices":{"score":1},"seo":{"score":0.9}},
 "audits":{"largest-contentful-paint":{"numericValue":$lcp},"cumulative-layout-shift":{"numericValue":0.01},"total-blocking-time":{"numericValue":20},
-"network-requests":{"details":{"items":[{"url":"$url","resourceType":"Document","transferSize":2048},{"url":"https://cdn.example/x.js","resourceType":"Script","transferSize":40960}]}}}}
+"network-requests":{"details":{"items":[{"url":"$url","resourceType":"Document","transferSize":2048},{"url":"http://localhost:9/x.js","resourceType":"Script","transferSize":40960}]}}}}}
 JSON
+echo
+done
 "#;
 
     struct Setup {
@@ -252,14 +300,24 @@ JSON
         Setup { dir, fake, log }
     }
 
+    fn tell(setup: &Setup, values: &[(&str, &Path)]) {
+        let lines: Vec<String> = std::iter::once(&("FAKE_LOG", setup.log.as_path()))
+            .chain(values)
+            .map(|(name, value)| format!("{name}='{}'\n", value.display()))
+            .collect();
+        std::fs::write(setup.dir.path().join("fake-lighthouse.env"), lines.concat()).unwrap();
+    }
+
     fn audit(setup: &Setup, args: &[&str], extra: &[(&str, &Path)]) -> std::process::Output {
         let mut all = vec!["audit", "web", "--chrome", "fake-chrome"];
         all.extend_from_slice(args);
-        let mut env: Vec<(&str, &Path)> = vec![
-            ("RASP_LIGHTHOUSE", setup.fake.as_path()),
-            ("FAKE_LOG", setup.log.as_path()),
-        ];
-        env.extend_from_slice(extra);
+        let (fake, more): (Vec<_>, Vec<_>) = extra
+            .iter()
+            .copied()
+            .partition(|(name, _)| name.starts_with("FAKE_"));
+        tell(setup, &fake);
+        let mut env = vec![("RASP_LIGHTHOUSE", setup.fake.as_path())];
+        env.extend(more);
         rasp(setup.dir.path(), &all, &env)
     }
 
@@ -348,7 +406,7 @@ JSON
             summary.starts_with("## rasp audit web: passed"),
             "{summary}"
         );
-        assert!(summary.contains("| /docs/ | desktop | 99 |"), "{summary}");
+        assert!(summary.contains("| `/docs/` | desktop | 99 |"), "{summary}");
     }
 
     #[test]
@@ -450,13 +508,11 @@ JSON
         let setup = setup(
             "[audit.web]\ndir = \"dist\"\nruns = 1\nform-factors = [\"desktop\"]\nchrome = \"fake-chrome\"\n[audit.web.budgets]\nseo = 0.95\n[pipelines.site]\ntasks = [\"audit\"]\n",
         );
+        tell(&setup, &[]);
         let output = rasp(
             setup.dir.path(),
             &["run", "site", "--no-cache"],
-            &[
-                ("RASP_LIGHTHOUSE", setup.fake.as_path()),
-                ("FAKE_LOG", setup.log.as_path()),
-            ],
+            &[("RASP_LIGHTHOUSE", setup.fake.as_path())],
         );
         let stdout = text(&output.stdout);
         assert_eq!(
@@ -474,34 +530,6 @@ JSON
                 .unwrap()
                 .contains(" desktop yes"),
             "ran"
-        );
-    }
-
-    #[test]
-    #[ignore = "downloads Chrome for Testing and Lighthouse; run with --ignored"]
-    fn real_lighthouse_on_a_served_directory() {
-        let dir = project();
-        site(dir.path());
-        let output = rasp(
-            dir.path(),
-            &["audit", "web", "dist", "--runs", "1", "--format", "json"],
-            &[],
-        );
-        assert_eq!(output.status.code(), Some(0), "{}", text(&output.stderr));
-        let report: Value = serde_json::from_slice(&output.stdout).unwrap();
-        let results = report["results"].as_array().unwrap();
-        assert_eq!(results.len(), 2, "{report}");
-        for result in results {
-            let performance = result["median"]["scores"]["performance"].as_f64().unwrap();
-            assert!(performance > 0.5, "{result}");
-            assert!(
-                result["median"]["metrics"]["lcp"].as_f64().unwrap() > 0.0,
-                "{result}"
-            );
-        }
-        assert!(
-            report["lighthouse"].as_str().unwrap().contains("13.9.0"),
-            "{report}"
         );
     }
 }

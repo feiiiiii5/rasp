@@ -10,6 +10,7 @@ const MOST_WORST: usize = 20;
 const MOST_PAGES: usize = 10;
 const MOST_CAUSES: usize = 3;
 const MOST_PROBLEMS: usize = 25;
+const MOST_NOTES: usize = 10;
 const TEXT_BUDGET: usize = 300;
 
 pub(super) fn tool() -> Value {
@@ -215,27 +216,40 @@ fn compact(report: &Value) -> Value {
         kept
     };
     let (findings, statics, failed) = (cut("findings"), cut("static"), cut("failed"));
+    let mut notes = first(report.get("notes"), MOST_NOTES);
+    notes.iter_mut().for_each(short);
+    omitted += items(report.get("notes")).len() - notes.len();
     let problems: Vec<Value> = first(report.get("problems"), MOST_PROBLEMS)
         .iter()
         .map(problem)
         .collect();
     omitted += items(report.get("problems")).len() - problems.len();
+    let all_failed = items(report.get("failed"));
+    let checked = report
+        .get("static_pages")
+        .and_then(Value::as_u64)
+        .and_then(|pages| usize::try_from(pages).ok())
+        .unwrap_or_default();
+    let unread = all_failed
+        .iter()
+        .filter(|failure| failure.get("form_factor").is_none_or(Value::is_null))
+        .count();
     let mut pages: Vec<&str> = results
         .iter()
-        .chain(&failed)
+        .chain(&all_failed)
         .filter_map(|result| result.get("target")?.as_str())
         .collect();
     pages.sort_unstable();
     pages.dedup();
     json!({
         "passed": report.get("passed"),
-        "pages": pages.len(),
+        "pages": pages.len().max(checked + unread),
         "problems": problems,
         "worst": results.iter().take(MOST_WORST).map(worst).collect::<Vec<_>>(),
         "findings": findings,
         "static": statics,
         "failed": failed,
-        "notes": items(report.get("notes")),
+        "notes": notes,
         "left_out": items(report.get("left_out")).len(),
         "omitted": omitted
     })
@@ -324,5 +338,24 @@ mod tests {
         assert_eq!(shown["worst"][0]["scores"]["seo"], 50.0);
         assert_eq!(shown["omitted"], 4980 + 35);
         assert_eq!(shown["left_out"], 2);
+    }
+
+    #[test]
+    fn notes_are_few_and_static_failures_count_as_pages() {
+        let notes: Vec<String> = (0..50_000)
+            .map(|n| format!("{n} {}", "y".repeat(2000)))
+            .collect();
+        let shown = compact(&json!({
+            "passed": false,
+            "results": [],
+            "static_pages": 3,
+            "failed": [{ "target": "/a/", "url": "http://a.test/a/", "form_factor": null, "message": "answered 500" }],
+            "notes": notes
+        }));
+        assert!(shown.to_string().len() < 10_000, "{shown}");
+        assert_eq!(shown["omitted"], 49_990);
+        assert_eq!(shown["passed"], false);
+        assert_eq!(shown["failed"][0]["message"], "answered 500");
+        assert_eq!(shown["pages"], 4);
     }
 }

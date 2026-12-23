@@ -1,6 +1,8 @@
 pub(crate) mod budget;
 pub(crate) mod config;
 mod discover;
+mod environment;
+mod hosts;
 mod html;
 mod judge;
 pub(crate) mod lighthouse;
@@ -14,12 +16,14 @@ mod problem;
 pub(crate) mod report;
 mod run;
 pub(crate) mod runtime;
+mod secret;
 pub(crate) mod serve;
 mod sitemap;
 pub(crate) mod static_audit;
 mod store;
 pub(crate) mod suggest;
 mod summary;
+mod worker;
 
 use std::collections::BTreeMap;
 use std::io::Write as _;
@@ -28,8 +32,9 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Duration;
 
-use anyhow::{Context as _, Result, bail};
+use anyhow::{Context as _, Result, anyhow, bail};
 use clap::{Args, Subcommand, ValueEnum};
+use rayon::prelude::*;
 use url::Url;
 
 use self::budget::Baseline;
@@ -38,12 +43,12 @@ use self::discover::{Folder, Found, Kindred, Request, Target, discover, relative
 use self::lighthouse::Options;
 use self::live::Headers;
 use self::locate::Home;
-use self::pages::Shard;
+use self::pages::{PathGlobs, Shard};
 use self::run::{Job, Settings, progress};
 use self::runtime::Runtime;
 use self::serve::StaticServer;
 use self::store::Store;
-use self::summary::Report;
+use self::summary::{Failure, Report};
 use crate::diagnostic::Diagnostic;
 use crate::style::{Style, plural};
 
@@ -192,7 +197,7 @@ pub(crate) struct WebArgs {
     #[arg(
         long = "header-env",
         value_name = "NAME=VARIABLE",
-        help = "Send the header NAME with the value of the environment variable VARIABLE to the audited URLs and with every request their pages make, repeatable"
+        help = "Send the header NAME with the value of the environment variable VARIABLE to the origins of the URLs given here or in rasp.toml, and to no other server, repeatable"
     )]
     pub(crate) header_env: Vec<String>,
     #[arg(
@@ -319,14 +324,53 @@ fn configured(args: &WebArgs, mut web: WebConfig, cwd: &Path) -> WebConfig {
     web
 }
 
+fn static_page(
+    page: &pages::Page,
+    web: &WebConfig,
+    headers: &Headers,
+    allowed: &PathGlobs,
+) -> Result<Vec<Diagnostic>> {
+    let url = Url::parse(&page.url)?;
+    let (shown, bytes) = match live::page(&url, headers, 16 * 1024 * 1024, live::REQUEST_WITHIN) {
+        Ok(read) => read,
+        Err(error) => {
+            let Some(live::AnotherSite { to, .. }) = error.downcast_ref() else {
+                return Err(error);
+            };
+            return run::scored_another_page(&page.path, &page.url, to.as_str(), allowed)
+                .map_or_else(|| Ok(Vec::new()), |reason| Err(anyhow!(reason)));
+        }
+    };
+    if (live::another_page(&url, &shown) || live::another_query(&url, &shown))
+        && let Some(reason) =
+            run::scored_another_page(&page.path, &page.url, shown.as_str(), allowed)
+    {
+        bail!(reason);
+    }
+    let source = markup::decoded(&bytes);
+    if let Some(next) = markup::redirect(&source, &shown)
+        && live::another_page(&url, &next)
+        && let Some(reason) =
+            run::scored_another_page(&page.path, &page.url, next.as_str(), allowed)
+    {
+        bail!(reason);
+    }
+    let mut found = static_audit::audit_html(&page.url, &source, &web.static_audit, &|_| None);
+    for diagnostic in &mut found {
+        diagnostic.message = headers.redact(&diagnostic.message);
+    }
+    Ok(found)
+}
+
 fn static_pass(
+    report: &mut Report,
     found: &Found,
     root: &Path,
     web: &WebConfig,
     headers: &Headers,
-    alone: bool,
-) -> Result<Vec<Diagnostic>> {
+) -> Result<()> {
     let config = &web.static_audit;
+    let allowed = PathGlobs::new(&web.allow_redirects, "allow-redirects")?;
     let mut all: Vec<Diagnostic> = found
         .mismatches
         .iter()
@@ -342,35 +386,39 @@ fn static_pass(
         .collect();
     for (index, site) in found.sites.iter().enumerate() {
         if let Kindred::Folder(folder) = &site.place {
-            all.extend(static_audit::audit_dir(
-                &folder.dir,
-                &folder.mount,
-                root,
-                config,
-            )?);
+            let (pages, diagnostics) =
+                static_audit::audit_dir(&folder.dir, &folder.mount, root, config)?;
+            report.static_pages += pages;
+            all.extend(diagnostics);
             continue;
         }
-        for page in found.pages.iter().filter(|page| page.site == index) {
-            let read = Url::parse(&page.url)
-                .map_err(anyhow::Error::from)
-                .and_then(|url| live::get(&url, headers, 16 * 1024 * 1024));
+        let pages: Vec<&pages::Page> = found
+            .pages
+            .iter()
+            .filter(|page| page.site == index)
+            .collect();
+        let read: Vec<Result<Vec<Diagnostic>>> = pages
+            .par_iter()
+            .map(|page| static_page(page, web, headers, &allowed))
+            .collect();
+        for (page, read) in pages.into_iter().zip(read) {
             match read {
-                Ok(bytes) => all.extend(static_audit::audit_html(
-                    &page.url,
-                    &String::from_utf8_lossy(&bytes),
-                    config,
-                    &|_| None,
-                )),
-                Err(error) if alone => return Err(error),
-                Err(error) => progress(&format!(
-                    "rasp audit: skipped the static audit of {}: {error:#}",
-                    page.url
-                )),
+                Ok(diagnostics) => {
+                    report.static_pages += 1;
+                    all.extend(diagnostics);
+                }
+                Err(error) => report.failed.push(Failure {
+                    target: page.label.clone(),
+                    url: page.url.clone(),
+                    form_factor: None,
+                    message: headers.redact(&format!("{error:#}")),
+                }),
             }
         }
     }
     all.sort();
-    Ok(all)
+    report.static_findings = all;
+    Ok(())
 }
 
 fn site_group(found: &Found, page: &pages::Page) -> String {
@@ -397,11 +445,15 @@ fn jobs(
             page.form_factors.clone()
         }
     };
+    let held = shard.map(|shard| (shard, pages::shards(&found.pages, shard.total)));
     found
         .pages
         .iter()
         .enumerate()
-        .filter(|(position, _)| shard.is_none_or(|shard| shard.holds(*position)))
+        .filter(|(position, _)| {
+            held.as_ref()
+                .is_none_or(|(shard, held)| held.get(*position) == Some(&shard.index))
+        })
         .flat_map(|(_, page)| {
             let served = servers.get(page.site).and_then(Option::as_ref);
             let shown = found
@@ -476,6 +528,7 @@ fn lighthouse_pass(
             runs: web.runs,
             workers: web.jobs.map_or_else(default_jobs, NonZeroUsize::get),
             store: store.as_ref(),
+            allow_redirects: &PathGlobs::new(&web.allow_redirects, "allow-redirects")?,
         },
     )?;
     if outcome.resumed > 0 {
@@ -499,7 +552,7 @@ fn lighthouse_pass(
         .collect();
     locate::locate(&mut report.problems, &homes, root);
     report.results = outcome.results;
-    report.failed = outcome.failed;
+    report.failed.extend(outcome.failed);
     report.reused = outcome.reused;
     report.lighthouse = Some(runtime.lighthouse_label);
     report.chrome = Some(runtime.chrome_label);
@@ -572,7 +625,10 @@ fn conclude(
             crate::footer::say(if report.lighthouse.is_some() {
                 format!("Audited {}", plural(report.pages(), "page"))
             } else {
-                "Ran the static audit".to_owned()
+                format!(
+                    "Ran the static audit on {}",
+                    plural(report.static_pages, "page")
+                )
             });
         }
         ReportFormat::Json => report::json(&mut out, &report)?,
@@ -633,6 +689,10 @@ fn web(args: &WebArgs) -> Result<ExitCode> {
     web.validate()?;
     let headers = Headers::from_variables(&args.header_env, &|name| std::env::var(name).ok())?;
     let targets = targets(args, &web, &root, &cwd)?;
+    let headers = headers.only_to(targets.iter().filter_map(|target| match target {
+        Target::Url(url) => Some(url),
+        Target::Dir(_) => None,
+    }));
     let place = if args.static_only {
         None
     } else {
@@ -647,7 +707,12 @@ fn web(args: &WebArgs) -> Result<ExitCode> {
         web: &web,
         headers: &headers,
         root: &root,
-    })?;
+    })
+    .map_err(|error| anyhow!(headers.redact(&format!("{error:#}"))))?;
+    for page in &mut found.pages {
+        page.label = headers.redact(&page.label);
+        page.group = headers.redact(&page.group);
+    }
     let checks_folders = args.static_only
         && found
             .sites
@@ -668,7 +733,7 @@ fn web(args: &WebArgs) -> Result<ExitCode> {
         && web.static_audit.enabled
         && args.shard.is_none_or(|shard| shard.index == 1)
     {
-        report.static_findings = static_pass(&found, &root, &web, &headers, args.static_only)?;
+        static_pass(&mut report, &found, &root, &web, &headers)?;
     }
     report.left_out = std::mem::take(&mut found.left_out);
     if let Some(place) = &place {
@@ -679,6 +744,9 @@ fn web(args: &WebArgs) -> Result<ExitCode> {
             judge::whole(&mut report, &web, baseline.as_ref())?;
         }
         report.baseline = baseline.map(|_| relative(&place.path, &root));
+    }
+    if !headers.is_empty() {
+        report.redact(&|text| headers.redact(text));
     }
     conclude(
         report,
