@@ -80,15 +80,14 @@ rescue StandardError, LoadError
   true
 end
 
-request['files'].each do |path, text|
+request['files'].each do |path, text, folder, name|
   turn.synchronize { started = now.call }
   $stdin = StringIO.new(text.b)
   $stdout = $stderr
   source = File.open(printed, 'w')
-  name = File.join('.', File.basename(path))
   arguments = ['--fix-layout', '--force-exclusion', '--stderr', '--format=quiet', '--stdin', name]
   directory = File.absolute_path(File.dirname(path))
-  refusal, status = Dir.chdir(directory) do
+  refusal, status = Dir.chdir(folder) do
     RuboCop::PathUtil.reset_pwd if RuboCop::PathUtil.respond_to?(:reset_pwd)
     RuboCop::ConfigFinder.project_root = nil
     broken = refused[RuboCop::ConfigLoader.configuration_file_for(directory)]

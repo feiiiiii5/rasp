@@ -48,6 +48,13 @@ fn rasp(root: &Path, rubocop: &Path, args: &[&str]) -> String {
 
 fn alone(root: &Path, rubocop: &Path, rel: &str) -> String {
     let path = root.join(rel);
+    let folder = path
+        .ancestors()
+        .skip(1)
+        .take_while(|dir| dir.starts_with(root))
+        .find(|dir| dir.join(".rubocop.yml").is_file())
+        .unwrap_or_else(|| path.parent().unwrap());
+    let name = path.strip_prefix(folder).unwrap();
     let output = Command::new(rubocop)
         .args([
             "--fix-layout",
@@ -56,8 +63,8 @@ fn alone(root: &Path, rubocop: &Path, rel: &str) -> String {
             "--format=quiet",
         ])
         .arg("--stdin")
-        .arg(Path::new(".").join(path.file_name().unwrap()))
-        .current_dir(path.parent().unwrap())
+        .arg(Path::new(".").join(name))
+        .current_dir(folder)
         .stdin(std::fs::File::open(&path).unwrap())
         .output()
         .unwrap();
@@ -120,7 +127,7 @@ end
 ";
 
 #[test]
-fn folders_that_a_plugin_excludes_by_default_are_formatted_in_a_batch() {
+fn folders_that_a_plugin_excludes_by_default_count_from_the_folder_of_the_project() {
     let Some(rubocop) = official() else {
         return;
     };
@@ -146,9 +153,9 @@ fn folders_that_a_plugin_excludes_by_default_are_formatted_in_a_batch() {
 }
 
 const STUCK: &str = "module Stuck
-  def run(...)
-    loop { nil } if File.exist?('stuck')
-    abort if File.exist?('crash')
+  def run(paths)
+    loop { nil } if File.exist?(File.join(File.dirname(paths.first), 'stuck'))
+    abort if File.exist?(File.join(File.dirname(paths.first), 'crash'))
     super
   end
 end

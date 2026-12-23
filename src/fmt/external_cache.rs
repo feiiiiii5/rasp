@@ -84,6 +84,7 @@ fn name(formatter: Formatter) -> String {
 }
 
 const RUBOCOP_FILES: &[&str] = &[
+    ".rubocop",
     ".rubocop.yml",
     ".rubocop_todo.yml",
     ".config/.rubocop.yml",

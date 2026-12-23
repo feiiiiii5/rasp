@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Output};
-use std::sync::OnceLock;
+use std::sync::{LazyLock, OnceLock};
 
 use anyhow::{Context as _, Result, anyhow, bail};
 use rayon::prelude::*;
@@ -71,7 +71,7 @@ fn rubocop() -> Option<&'static PathBuf> {
     FOUND
         .get_or_init(|| {
             if let Some(path) = std::env::var_os("RASP_RUBOCOP") {
-                return Some(PathBuf::from(path));
+                return Some(anywhere(PathBuf::from(path)));
             }
             let names: &[&str] = if cfg!(windows) {
                 &["rubocop.bat", "rubocop.cmd", "rubocop.exe"]
@@ -83,9 +83,17 @@ fn rubocop() -> Option<&'static PathBuf> {
                     .iter()
                     .map(|name| dir.join(name))
                     .find(|path| path.is_file())
+                    .map(anywhere)
             })
         })
         .as_ref()
+}
+
+fn anywhere(program: PathBuf) -> PathBuf {
+    if program.components().count() < 2 {
+        return program;
+    }
+    std::path::absolute(&program).unwrap_or(program)
 }
 
 pub(crate) fn format_identity(key: &mut Key, root: &Path) -> Option<()> {
@@ -118,19 +126,73 @@ fn asks_for_a_server(dir: &Path) -> bool {
     options.contains("--server")
 }
 
+const CONFIGS: [&str; 3] = [CONFIG, ".config/.rubocop.yml", ".config/rubocop/config.yml"];
+
+static HOMES: LazyLock<Vec<PathBuf>> = LazyLock::new(|| {
+    let home = std::env::home_dir();
+    let resolved = home.as_deref().and_then(|home| home.canonicalize().ok());
+    home.into_iter().chain(resolved).collect()
+});
+
+fn nearest_folder(path: &Path, wanted: impl Fn(&Path) -> bool) -> Option<&Path> {
+    if path.components().any(|part| part == Component::ParentDir) {
+        return None;
+    }
+    for dir in path.ancestors().skip(1) {
+        if dir.as_os_str().is_empty() || HOMES.iter().any(|home| home == dir) {
+            break;
+        }
+        if wanted(dir) {
+            return Some(dir);
+        }
+        if dir.join(".git").exists() {
+            break;
+        }
+    }
+    None
+}
+
+fn holds(dir: &Path, names: &[&str]) -> bool {
+    names.iter().any(|name| dir.join(name).is_file())
+}
+
+fn run_folder(path: &Path) -> (&Path, String) {
+    let parent = path.parent().unwrap_or_else(|| Path::new("."));
+    let globbed = path
+        .file_name()
+        .is_some_and(|name| name.to_string_lossy().contains('*'));
+    let dir = nearest_folder(path, |dir| holds(dir, &CONFIGS))
+        .filter(|_| !globbed)
+        .unwrap_or(parent);
+    (dir, format!("./{}", crate::engine::relative(dir, path)))
+}
+
+fn by_project<'a>(root: &'a Path, files: &'a [PathBuf]) -> BTreeMap<&'a Path, Vec<PathBuf>> {
+    let mut projects: BTreeMap<&Path, Vec<PathBuf>> = BTreeMap::new();
+    for file in files {
+        let project = nearest_folder(file, |dir| {
+            holds(dir, &CONFIGS) && holds(dir, &["Gemfile", "gems.rb"])
+        });
+        projects
+            .entry(project.unwrap_or(root))
+            .or_default()
+            .push(file.clone());
+    }
+    projects
+}
+
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     if other_encoding(text.as_bytes()).is_some() {
         return Ok(text.to_owned());
     }
-    let dir = path.parent().unwrap_or_else(|| Path::new("."));
-    let name = path.file_name().unwrap_or(path.as_os_str());
+    let (dir, name) = run_folder(path);
     let args = [
         "--fix-layout".to_owned(),
         "--force-exclusion".to_owned(),
         "--stderr".to_owned(),
         "--format=quiet".to_owned(),
         "--stdin".to_owned(),
-        Path::new(".").join(name).display().to_string(),
+        name,
     ];
     let output = run_correction(&args, Some(text), dir, crate::child::Limits::per_file(1))?;
     if output.status.code().is_none_or(|code| code > 1) {
@@ -415,9 +477,12 @@ fn together(files: &[Source<'_>]) -> Vec<Answer> {
 
 fn ask(files: &[Source<'_>], dir: &Path) -> Option<()> {
     let (first, _) = files.first()?;
-    let sources: Vec<(&str, &str)> = files
+    let sources: Vec<(&str, &str, &str, String)> = files
         .iter()
-        .map(|(path, text)| Some((path.to_str()?, *text)))
+        .map(|(path, text)| {
+            let (dir, name) = run_folder(path);
+            Some((path.to_str()?, *text, dir.to_str()?, name))
+        })
         .collect::<Option<_>>()?;
     let seconds = crate::child::Limits::per_file(1).seconds();
     let request = serde_json::json!({ "seconds": seconds, "files": sources }).to_string();
@@ -432,7 +497,7 @@ fn ask(files: &[Source<'_>], dir: &Path) -> Option<()> {
     drop(run_correction(
         &args,
         Some(&request),
-        first.parent()?,
+        run_folder(first).0,
         limits,
     ));
     Some(())
@@ -552,7 +617,7 @@ fn corrected(report: &Path, texts: &mut Texts) -> Result<Corrected> {
 
 const CORRECTIONS: &str = include_str!("rubocop_corrections.rb");
 
-fn autocorrect(root: &Path, files: &[PathBuf], fixed: &mut Fixed) -> Result<()> {
+fn autocorrect(root: &Path, folder: &Path, files: &[PathBuf], fixed: &mut Fixed) -> Result<()> {
     let dir = tempfile::tempdir()?;
     let script = dir.path().join("corrections.rb");
     let reports = dir.path().join("corrected");
@@ -565,7 +630,7 @@ fn autocorrect(root: &Path, files: &[PathBuf], fixed: &mut Fixed) -> Result<()> 
         "--force-exclusion".to_owned(),
         "--format=quiet".to_owned(),
     ];
-    args.extend(files.iter().map(|p| argument(root, p)));
+    args.extend(files.iter().map(|p| argument(folder, p)));
     let limits = crate::child::Limits::per_file(files.len());
     let mut texts: Texts = files
         .iter()
@@ -574,7 +639,7 @@ fn autocorrect(root: &Path, files: &[PathBuf], fixed: &mut Fixed) -> Result<()> 
             Some((std::fs::canonicalize(file).ok()?, (file.clone(), text)))
         })
         .collect();
-    let output = run_correction(&args, None, root, limits)?;
+    let output = run_correction(&args, None, folder, limits)?;
     for report in std::fs::read_dir(&reports)? {
         let report = report?.path();
         if report.extension().is_none() {
@@ -599,7 +664,7 @@ fn autocorrect(root: &Path, files: &[PathBuf], fixed: &mut Fixed) -> Result<()> 
         }
     }
     if output.status.code().is_none_or(|code| code > 1) {
-        bail!("rubocop --autocorrect {}", failure(root, &output));
+        bail!("rubocop --autocorrect {}", failure(folder, &output));
     }
     Ok(())
 }
@@ -607,9 +672,11 @@ fn autocorrect(root: &Path, files: &[PathBuf], fixed: &mut Fixed) -> Result<()> 
 pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Fixed {
     let mut fixed = Fixed::default();
     if available() {
-        for chunk in files.chunks(256) {
-            if let Err(error) = autocorrect(root, chunk, &mut fixed) {
-                fixed.fail(error);
+        for (dir, files) in by_project(root, files) {
+            for chunk in files.chunks(256) {
+                if let Err(error) = autocorrect(root, dir, chunk, &mut fixed) {
+                    fixed.fail(error);
+                }
             }
         }
     }
@@ -620,45 +687,55 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
     if !available() {
         return Ok(Vec::new());
     }
+    let projects = by_project(root, files);
+    let chunks: Vec<(&Path, &[PathBuf])> = projects
+        .iter()
+        .flat_map(|(dir, files)| files.chunks(256).map(|chunk| (*dir, chunk)))
+        .collect();
+    let found: Vec<Vec<Found>> = chunks
+        .par_iter()
+        .map(|(dir, chunk)| lint_chunk(root, dir, chunk))
+        .collect::<Result<_>>()?;
+    Ok(found.into_iter().flatten().collect())
+}
+
+fn lint_chunk(root: &Path, dir: &Path, chunk: &[PathBuf]) -> Result<Vec<Found>> {
     let mut found = Vec::new();
-    for chunk in files.chunks(256) {
-        let report = tempfile::NamedTempFile::new()?.into_temp_path();
-        let mut args = vec![
-            "--format=json".to_owned(),
-            format!("--out={}", report.display()),
-            "--force-exclusion".to_owned(),
-        ];
-        args.extend(chunk.iter().map(|p| argument(root, p)));
-        let output = run(
-            &args,
-            None,
-            root,
-            None,
-            crate::child::Limits::per_file(chunk.len()),
-        )?;
-        let Ok(report) = serde_json::from_slice::<Report>(&std::fs::read(&report)?) else {
-            bail!("rubocop {}", failure(root, &output));
-        };
-        for file in report.files {
-            let path = crate::engine::relative(root, &root.join(&file.path));
-            for offense in file.offenses {
-                found.push(Found {
-                    rule: format!("rubocop/{}", offense.cop_name),
-                    severity: if matches!(offense.severity.as_str(), "fatal" | "error" | "warning")
-                    {
-                        Severity::Error
-                    } else {
-                        Severity::Warn
-                    },
-                    path: path.clone(),
-                    line: offense.location.start_line,
-                    column: offense.location.start_column,
-                    end_line: offense.location.last_line,
-                    end_column: offense.location.last_column,
-                    message: offense.message,
-                    fixes: Vec::new(),
-                });
-            }
+    let report = tempfile::NamedTempFile::new()?.into_temp_path();
+    let mut args = vec![
+        "--format=json".to_owned(),
+        format!("--out={}", report.display()),
+        "--force-exclusion".to_owned(),
+    ];
+    args.extend(chunk.iter().map(|p| argument(dir, p)));
+    let output = run(
+        &args,
+        None,
+        dir,
+        None,
+        crate::child::Limits::per_file(chunk.len()),
+    )?;
+    let Ok(report) = serde_json::from_slice::<Report>(&std::fs::read(&report)?) else {
+        bail!("rubocop {}", failure(dir, &output));
+    };
+    for file in report.files {
+        let path = crate::engine::relative(root, &dir.join(&file.path));
+        for offense in file.offenses {
+            found.push(Found {
+                rule: format!("rubocop/{}", offense.cop_name),
+                severity: if matches!(offense.severity.as_str(), "fatal" | "error" | "warning") {
+                    Severity::Error
+                } else {
+                    Severity::Warn
+                },
+                path: path.clone(),
+                line: offense.location.start_line,
+                column: offense.location.start_column,
+                end_line: offense.location.last_line,
+                end_column: offense.location.last_column,
+                message: offense.message,
+                fixes: Vec::new(),
+            });
         }
     }
     Ok(found)
