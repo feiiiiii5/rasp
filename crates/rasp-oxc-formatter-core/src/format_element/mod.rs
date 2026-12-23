@@ -242,7 +242,13 @@ impl FormatElements for FormatElement<'_> {
     }
 
     fn may_directly_break(&self) -> bool {
-        matches!(self, FormatElement::Line(_))
+        match self {
+            FormatElement::Line(_) => true,
+            FormatElement::BestFitting(best_fitting) => {
+                best_fitting.most_flat().may_directly_break()
+            }
+            _ => false,
+        }
     }
 
     fn has_label(&self, label_id: LabelId) -> bool {

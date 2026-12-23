@@ -78,6 +78,18 @@ impl<'a, 'b> BinaryLikeExpression<'a, 'b> {
         }
     }
 
+    fn format_trailing_comments_of_left(&self, f: &mut JsFormatter<'_, 'a>) {
+        let left = self.left();
+        if f.comments().printed_line_comment_after(left.span().end).is_some() {
+            return;
+        }
+        match left.as_kind() {
+            AstNodeKind::LogicalExpression(logical) => logical.format_trailing_comments(f),
+            AstNodeKind::BinaryExpression(binary) => binary.format_trailing_comments(f),
+            _ => {}
+        }
+    }
+
     pub fn parent(&self) -> &AstNodes<'b, 'a> {
         match self {
             Self::LogicalExpression(expr) => expr.parent(),
@@ -483,6 +495,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for BinaryLeftOrRightSide<'a, '_> {
                         // A type cast keeps its parens: `a && /** @type {T} */ (b && c)`
                         && !is_cast_target(right_logical.span(), f)
                     {
+                        binary_like_expression.format_trailing_comments_of_left(f);
                         format_operator_and_break(operator.into(), right_logical.left().span(), f);
 
                         // If the left side of the right logical expression is still a logical expression with the same operator,
@@ -554,15 +567,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for BinaryLeftOrRightSide<'a, '_> {
                         || same_kind(right_ast_nodes)
                         || (*inside_parenthesis && logical_operator.is_some()));
 
-                match left_kind {
-                    AstNodeKind::LogicalExpression(logical) => {
-                        logical.format_trailing_comments(f);
-                    }
-                    AstNodeKind::BinaryExpression(binary) => {
-                        binary.format_trailing_comments(f);
-                    }
-                    _ => {}
-                }
+                binary_like_expression.format_trailing_comments_of_left(f);
 
                 if should_group {
                     // `left` side has printed before `right` side, so that trailing comments of `left` side has been printed,

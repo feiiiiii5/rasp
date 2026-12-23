@@ -1,0 +1,14 @@
+type G<T> = T extends (x: any, ...args: any[]) => x is infer T ? T : never;
+type H<T> = T extends (x: any) => asserts x is infer T ? T : never;
+type I<T> = T extends ((x: any) => x is infer U extends string) ? U : never;
+type J<T> = T extends ((x: any) => infer U extends string) ? U : never;
+type K<T> = T extends (x: any) => x is string ? 1 : never;
+type L<T> = T extends (x: any) => asserts x ? 1 : never;
+type M<T> = T extends new (x: any) => infer U ? 1 : never;
+type A = B extends (x: unknown) => x is infer U ? U : never;
+type C = B extends (x: unknown) => asserts x is infer U ? U : never;
+type D = B extends (x: unknown) => x is string ? U : never;
+type E = B extends (x: unknown) => asserts x ? U : never;
+type F = B extends ((x: unknown) => x is infer U extends string) ? U : never;
+type G = B extends ((x: unknown) => infer U extends string) ? U : never;
+type H = ((x: unknown) => x is string) extends B ? U : never;

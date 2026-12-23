@@ -20,7 +20,7 @@ use crate::{
         array_element_list::can_concisely_print_array_list,
         arrow_function_expression::{
             FunctionCacheMode, GroupedCallArgumentLayout,
-            is_multiline_template_starting_on_same_line,
+            is_multiline_template_starting_on_same_line, keeps_type_parameter_lines,
         },
         embed_hug,
         function::FormatFunction,
@@ -415,6 +415,7 @@ fn should_group_last_argument_impl(
                 | (Expression::ArrayExpression(_), Expression::ArrayExpression(_))
                 | (Expression::TSAsExpression(_), Expression::TSAsExpression(_))
                 | (Expression::TSSatisfiesExpression(_), Expression::TSSatisfiesExpression(_))
+                | (Expression::TSTypeAssertion(_), Expression::TSTypeAssertion(_))
                 | (Expression::ArrowFunctionExpression(_), Expression::ArrowFunctionExpression(_))
                 | (Expression::FunctionExpression(_), Expression::FunctionExpression(_))
         )
@@ -674,8 +675,11 @@ fn write_grouped_arguments<'a>(
                     match &argument.as_kind() {
                         AstNodeKind::Function(function)
                             if !group_layout.is_grouped_first()
-                                && (!only_one_argument
-                                    || function_has_only_simple_parameters(function)) =>
+                                && keeps_parameters_on_one_line(
+                                    &argument,
+                                    function,
+                                    only_one_argument,
+                                ) =>
                         {
                             has_cached = true;
                             return write!(f, [FormatFunction::new_cached(function), comma]);
@@ -740,8 +744,16 @@ fn write_grouped_arguments<'a>(
             }
         };
 
+        let return_type_breaks = matches!(
+            argument.as_ref(),
+            Argument::ArrowFunctionExpression(arrow) if has_breaking_return_type(arrow, f)
+        );
         let function_params = match argument.as_ref() {
-            Argument::ArrowFunctionExpression(arrow) => Some(&arrow.params),
+            Argument::ArrowFunctionExpression(arrow)
+                if return_type_breaks || !keeps_type_parameter_lines(arrow, f.comments()) =>
+            {
+                Some(&arrow.params)
+            }
             Argument::FunctionExpression(function) => Some(&function.params),
             _ => None,
         };
@@ -774,7 +786,7 @@ fn write_grouped_arguments<'a>(
             }));
 
             if let Some(interned) = interned {
-                if interned.will_break() && !is_decorated {
+                if return_type_breaks || (interned.will_break() && !is_decorated) {
                     return format_all_elements_broken_out(node, grouped.into_iter(), true, f);
                 }
 
@@ -919,7 +931,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatGroupedLastArgument<'a, '_> {
         // to remove any soft line breaks.
         match &self.argument.as_kind() {
             AstNodeKind::Function(function)
-                if !self.is_only || function_has_only_simple_parameters(function) =>
+                if keeps_parameters_on_one_line(self.argument, function, self.is_only) =>
             {
                 FormatFunction::new_cached(function).fmt(f);
             }
@@ -939,8 +951,14 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatGroupedLastArgument<'a, '_> {
     }
 }
 
-fn function_has_only_simple_parameters(function: &Function<'_>) -> bool {
-    has_only_simple_parameters(&function.params, function.this_param.as_deref(), false)
+fn keeps_parameters_on_one_line(
+    argument: &AstNode<'_, '_, Argument<'_>>,
+    function: &Function<'_>,
+    is_only: bool,
+) -> bool {
+    matches!(argument.parent(), AstNodes::CallExpression(_))
+        && (!is_only
+            || has_only_simple_parameters(&function.params, function.this_param.as_deref(), false))
 }
 
 /// Tests if this a simple module import like `import("module-name")` or `require("module-name")`.
@@ -1116,6 +1134,22 @@ fn is_react_hook_with_deps_array(
         }
         _ => false,
     }
+}
+
+fn has_breaking_return_type<'a>(
+    arrow: &ArrowFunctionExpression<'a>,
+    f: &JsFormatter<'_, 'a>,
+) -> bool {
+    std::iter::successors(Some(arrow), |arrow| match arrow.get_expression()? {
+        Expression::ArrowFunctionExpression(next) => Some(next),
+        _ => None,
+    })
+    .filter_map(|arrow| arrow.return_type.as_ref())
+    .any(|return_type| {
+        f.context()
+            .get_cached_element(return_type.as_ref())
+            .is_some_and(|element| element.will_break())
+    })
 }
 
 /// The "decorated function" pattern.

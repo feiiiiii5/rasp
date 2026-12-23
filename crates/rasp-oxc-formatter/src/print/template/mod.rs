@@ -466,11 +466,28 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatTemplateExpression<'a, '_> {
 }
 
 impl<'a> TemplateExpression<'a, '_> {
+    #[expect(clippy::cast_possible_truncation)]
     fn has_new_line_in_range(&self, f: &JsFormatter<'_, 'a>) -> bool {
-        let span = self.span();
-        f.source_text().has_line_terminator_before(span.start)
-            || f.source_text().has_line_terminator_after(span.end)
-            || f.source_text().contains_newline(span)
+        let Span { mut start, mut end, .. } = self.span();
+        let source = f.source_text();
+        let source_end = source.len() as u32;
+        let is_skipped = |c: char| matches!(c, '(' | ')') || c.is_whitespace();
+        loop {
+            start = source.slice_range(0, start).trim_end_matches(is_skipped).len() as u32;
+            match f.comments().all_comments_before(start).last() {
+                Some(comment) if comment.span.end == start => start = comment.span.start,
+                _ => break,
+            }
+        }
+        loop {
+            let rest = source.slice_range(end, source_end).trim_start_matches(is_skipped);
+            end = source_end - rest.len() as u32;
+            match f.comments().all_comments_in_range(end, source_end).next() {
+                Some(comment) if comment.span.start == end => end = comment.span.end,
+                _ => break,
+            }
+        }
+        source.contains_newline_between(start, end)
     }
 }
 

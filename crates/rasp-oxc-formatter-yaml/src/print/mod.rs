@@ -1,14 +1,14 @@
 use crate::yaml_parser::ast::{Content, Node, Props};
 use oxc_formatter_core::{
     Format, Formatter,
-    builders::{FormatWith, group, hard_line_break, space, text, token},
+    builders::{FormatWith, empty_line, group, hard_line_break, space, text, token},
     write,
 };
 
 use crate::{
     comments::{
-        FormatCommentBeforeContent, flush_leading_comments, is_suppressed_last_before,
-        suppression_flush_bound, write_suppressed_node,
+        FormatCommentBeforeContent, Gap, classify_gap, flush_leading_comments,
+        is_suppressed_last_before, suppression_flush_bound, write_suppressed_node,
     },
     context::YamlFormatContext,
 };
@@ -164,8 +164,13 @@ pub fn write_node<'a>(node: &'a Node<'a>, f: &mut YamlFormatter<'_, 'a>) {
     if middles.len() > 1 {
         write!(f, hard_line_break());
     }
-    for comment in middles {
+    for (i, comment) in middles.iter().enumerate() {
         write!(f, FormatCommentBeforeContent::new(comment.span));
+        let next = middles.get(i + 1).map_or(middles_bound, |next| next.span.start);
+        let gap = f.context().source_text().bytes_range(comment.span.end, next);
+        if classify_gap(gap) == Gap::Blank {
+            write!(f, empty_line());
+        }
     }
 
     match content {

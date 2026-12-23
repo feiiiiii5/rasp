@@ -1,3 +1,4 @@
+use oxc_ast::Comment;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
@@ -25,15 +26,27 @@ where
     AstNode<'parent, 'a, T>: FormatWrite<'a>,
 {
     let span = node.span();
-    let has_arguments = match node.parent() {
-        AstNodes::CallExpression(call) if call.is_callee_span(span) => !call.arguments.is_empty(),
-        AstNodes::TaggedTemplateExpression(tagged) if tagged.tag.span() == span => false,
+    let parent_end = node.parent().span().end;
+    let (has_following, comments_end) = match node.parent() {
+        AstNodes::CallExpression(call) if call.is_callee_span(span) => {
+            let start = call.arguments.first().map(|argument| argument.span().start);
+            let end = start.map_or(parent_end, |start| {
+                start_with_leading_comments(start, f, |comment| {
+                    !comment.preceded_by_newline() && !comment.followed_by_newline()
+                })
+            });
+            (start.is_some(), end)
+        }
+        AstNodes::TaggedTemplateExpression(tagged) if tagged.tag.span() == span => {
+            let start = tagged.quasi.span.start;
+            (true, start_with_leading_comments(start, f, |_| true))
+        }
         _ => return false,
     };
     if !matches!(classify_type_cast(span, f), TypeCast::None) {
         return false;
     }
-    let trailing_end = trailing_comments_end(span, node.parent().span().end, has_arguments, f);
+    let trailing_end = trailing_comments_end(span, comments_end, has_following, f);
     if trailing_end.is_none() && f.comments().comments_before(span.start).is_empty() {
         return false;
     }
@@ -62,22 +75,39 @@ where
 
 fn trailing_comments_end(
     span: Span,
-    parent_end: u32,
-    has_arguments: bool,
+    comments_end: u32,
+    has_following: bool,
     f: &JsFormatter<'_, '_>,
 ) -> Option<u32> {
     let mut end = span.end;
-    for comment in f.comments().all_comments_in_range(span.end, parent_end) {
+    for comment in f.comments().all_comments_in_range(span.end, comments_end) {
         let after_function = f.source_text().all_bytes_match(end, comment.span.start, |byte| {
             byte.is_ascii_whitespace() || matches!(byte, b')' | b'?' | b'.')
         });
         if !after_function {
             break;
         }
-        if has_arguments && comment.preceded_by_newline() {
-            return None;
+        if has_following && comment.preceded_by_newline() {
+            break;
         }
         end = comment.span.end;
     }
     (end > span.end).then_some(end)
+}
+
+fn start_with_leading_comments(
+    mut start: u32,
+    f: &JsFormatter<'_, '_>,
+    may_lead: impl Fn(&Comment) -> bool,
+) -> u32 {
+    for comment in f.comments().all_comments_before(start).iter().rev() {
+        let is_next_to_start = f.source_text().all_bytes_match(comment.span.end, start, |byte| {
+            byte.is_ascii_whitespace() || byte == b'('
+        });
+        if !is_next_to_start || !may_lead(comment) {
+            break;
+        }
+        start = comment.span.start;
+    }
+    start
 }

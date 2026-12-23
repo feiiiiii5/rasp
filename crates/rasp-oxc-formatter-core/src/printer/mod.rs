@@ -233,6 +233,7 @@ impl<'a> Printer<'a> {
                         }
                     }
                 } else {
+                    self.state.measured_group_fits = true;
                     PrintMode::Expanded
                 };
 

@@ -12,7 +12,9 @@ use crate::{
         trivia::{FormatLeadingComments, FormatTrailingComments},
     },
     print::host_pipe,
-    utils::format_node_without_trailing_comments::FormatNodeWithoutTrailingComments,
+    utils::format_node_without_trailing_comments::{
+        FormatBeforeSameLineToken, FormatNodeWithoutTrailingComments,
+    },
     write,
 };
 
@@ -347,7 +349,11 @@ impl<'a> FormatConditionalLike<'a, '_> {
                     write!(
                         f,
                         [
-                            conditional.check_type(),
+                            FormatBeforeSameLineToken {
+                                node: &conditional.check_type(),
+                                next_start: conditional.extends_type.span().start,
+                                keeps_comments_in_parentheses: false,
+                            },
                             space(),
                             "extends",
                             space(),

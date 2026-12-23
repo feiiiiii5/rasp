@@ -8,7 +8,7 @@ pub mod opening_element;
 use child_list::{FormatChildrenResult, FormatJsxChildList, JsxChildListLayout};
 use element::AnyJsxTagWithChildren;
 use opening_element::FormatOpeningElement;
-use oxc_span::GetSpan;
+use oxc_span::{GetSpan, Span};
 
 use crate::{
     Format,
@@ -57,10 +57,26 @@ fn has_line_comment_before(name: &JSXElementName<'_>, f: &JsFormatter<'_, '_>) -
     f.comments().comments_before(name.span().start).iter().any(Comment::is_line)
 }
 
+fn has_comment_with_line_break(tag: Span, f: &JsFormatter<'_, '_>) -> bool {
+    f.comments().all_comments_in_range(tag.start, tag.end).any(|comment| {
+        comment.is_line() || comment.is_multiline_block() || comment.preceded_by_newline()
+    })
+}
+
 impl<'a> FormatWrite<'a> for AstNode<'_, 'a, JSXClosingElement<'a>> {
     fn write(&self, f: &mut JsFormatter<'_, 'a>) {
         let name = self.name();
-        let line_break = has_line_comment_before(&name, f).then_some(hard_line_break());
+        let is_nested = matches!(
+            self.parent(),
+            AstNodes::JSXElement(element)
+                if matches!(element.parent(), AstNodes::JSXElement(_) | AstNodes::JSXFragment(_))
+        );
+        let has_line_comment = has_line_comment_before(&name, f)
+            || (is_nested
+                && f.comments()
+                    .all_comments_in_range(name.span().end, self.span.end)
+                    .any(|comment| comment.is_line() || comment.preceded_by_newline()));
+        let line_break = has_line_comment.then_some(hard_line_break());
         write!(f, ["</", FormatTagName(&name), line_break, ">"]);
     }
 }

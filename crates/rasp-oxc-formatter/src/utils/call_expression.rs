@@ -241,17 +241,27 @@ pub fn comments_kept_by_callee<'a>(
     let Some(argument) = call.arguments.first().filter(|_| call.type_arguments.is_none()) else {
         return before_opener;
     };
+    comments_kept_before_argument(before_opener, argument.span().start, call.optional, f)
+}
+
+pub fn comments_kept_before_argument<'a>(
+    before_opener: &'a [Comment],
+    argument_start: u32,
+    is_optional: bool,
+    f: &JsFormatter<'_, 'a>,
+) -> &'a [Comment] {
+    let comments = f.context().comments();
     if before_opener.iter().any(|comment| comments.is_type_cast_comment(comment)) {
         return before_opener;
     }
     let same_line_count =
         before_opener.iter().take_while(|comment| !comment.preceded_by_newline()).count();
     let same_line = &before_opener[..same_line_count];
-    if call.optional || same_line.last().is_none_or(Comment::is_line) {
+    if is_optional || same_line.last().is_none_or(Comment::is_line) {
         return same_line;
     }
     let breaks_before_argument =
-        comments.comments_before(argument.span().start)[same_line_count..].iter().any(|comment| {
+        comments.comments_before(argument_start)[same_line_count..].iter().any(|comment| {
             comment.is_line() || (comment.preceded_by_newline() && comment.followed_by_newline())
         });
     if breaks_before_argument { same_line } else { &[] }

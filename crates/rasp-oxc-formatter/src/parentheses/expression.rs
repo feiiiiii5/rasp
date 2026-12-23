@@ -117,14 +117,19 @@ impl NeedsParentheses<'_> for AstNode<'_, '_, IdentifierReference<'_>> {
                         if m.object.span() == self.span() && !m.optional
                 );
 
-                match leftmost_container(self.span, self.parent(), f) {
-                    Some((node, _)) if starts_statement(node, f) => is_computed_member_object,
-                    Some((AstNodes::ForStatement(s), child_span)) => {
+                let Some(LeftmostContainer { node, child_span, .. }) =
+                    leftmost_container(self.span, self.parent(), f)
+                else {
+                    return false;
+                };
+                match node {
+                    node if starts_statement(node, f) => is_computed_member_object,
+                    AstNodes::ForStatement(s) => {
                         is_computed_member_object
                             && matches!(&s.init, Some(init) if init.span() == child_span)
                     }
-                    Some((AstNodes::ForOfStatement(s), child_span)) => s.left.span() == child_span,
-                    Some((AstNodes::ForInStatement(s), child_span)) => s.left.span() == child_span,
+                    AstNodes::ForOfStatement(s) => s.left.span() == child_span,
+                    AstNodes::ForInStatement(s) => s.left.span() == child_span,
                     _ => false,
                 }
             }
@@ -387,7 +392,33 @@ impl NeedsParentheses<'_> for AstNode<'_, '_, NewExpression<'_>> {
             return false;
         }
 
-        is_class_extends(self.span, self.parent())
+        is_class_extends(self.span, self.parent()) || self.is_ignored_without_arguments_as_head(f)
+    }
+}
+
+impl AstNode<'_, '_, NewExpression<'_>> {
+    fn is_ignored_without_arguments_as_head(&self, f: &JsFormatter<'_, '_>) -> bool {
+        if !self.arguments.is_empty() {
+            return false;
+        }
+        let is_head = match self.parent() {
+            AstNodes::TSNonNullExpression(_)
+            | AstNodes::TSInstantiationExpression(_)
+            | AstNodes::TaggedTemplateExpression(_)
+            | AstNodes::StaticMemberExpression(_)
+            | AstNodes::PrivateFieldExpression(_) => true,
+            AstNodes::NewExpression(new) => new.is_callee_span(self.span),
+            AstNodes::CallExpression(call) => call.is_callee_span(self.span),
+            AstNodes::ComputedMemberExpression(member) => member.object.span() == self.span,
+            _ => false,
+        };
+        let head_end = self
+            .type_arguments
+            .as_ref()
+            .map_or_else(|| self.callee.span().end, |arguments| arguments.span.end);
+        is_head
+            && !f.source_text().bytes_contain(head_end, self.span.end, b'(')
+            && f.comments().is_span_suppressed(self.span)
     }
 }
 
@@ -430,7 +461,12 @@ impl NeedsParentheses<'_> for AstNode<'_, '_, UnaryExpression<'_>> {
             // so format to `(!foo) instance Bar` to what is really happening
             // A user typing `!foo in bar` probably intended `!(foo instanceof Bar)`,
             // so format to `(!foo) in bar` to what is really happening
-            AstNodes::BinaryExpression(e) if e.operator().is_relational() => true,
+            AstNodes::BinaryExpression(e)
+                if e.operator().is_relational() || ends_with_instantiation(&self.argument) =>
+            {
+                true
+            }
+            AstNodes::PrivateInExpression(_) => ends_with_instantiation(&self.argument),
             _ => unary_like_expression_needs_parens(UnaryLike::UnaryExpression(self)),
         }
     }
@@ -898,9 +934,10 @@ impl NeedsParentheses<'_> for AstNode<'_, '_, TSTypeAssertion<'_>> {
                 // The base of `**` must be an `UpdateExpression`; a type assertion `<T>x` is a
                 // unary-like expression, so as the left operand it must be parenthesized
                 // (`<T>x ** 2` is a syntax error, same restriction as `-2 ** 2`).
-                matches!(binary.operator, BinaryOperator::ShiftLeft)
+                binary.operator.is_bitwise()
                     || (binary.operator == BinaryOperator::Exponential
                         && binary.left.span() == self.span())
+                    || ends_with_instantiation(&self.expression)
             }
             _ => type_cast_like_needs_parens(self.span(), self.parent(), f),
         }
@@ -984,7 +1021,7 @@ fn class_extends_needs_parens_through_non_null(expression: &Expression<'_>) -> b
 }
 
 impl NeedsParentheses<'_> for AstNode<'_, '_, TSInstantiationExpression<'_>> {
-    fn needs_parentheses(&self, f: &JsFormatter<'_, '_>) -> bool {
+    fn needs_parentheses(&self, _f: &JsFormatter<'_, '_>) -> bool {
         let object = match self.parent() {
             parent if parent.is_member_object_span(self.span) => return true,
             // `(f<T>)!`, `(f<T>)<U>` and `(f<T>)<U>()`, since `f<T>!`, `f<T><U>` and `f<T><U>()` do not parse
@@ -997,52 +1034,27 @@ impl NeedsParentheses<'_> for AstNode<'_, '_, TSInstantiationExpression<'_>> {
             AstNodes::NewExpression(expr) => &expr.callee,
             AstNodes::TaggedTemplateExpression(expr) => &expr.tag,
             parent if is_class_extends(self.span, parent) => return true,
-            _ => return is_followed_by_comparison_or_sign(self, f),
+            AstNodes::BinaryExpression(binary) => {
+                return binary.left.span() == self.span
+                    || !matches!(binary.operator, BinaryOperator::Instanceof | BinaryOperator::In);
+            }
+            _ => return false,
         };
 
         self.span == object.span()
     }
 }
 
-/// Whether the instantiation expression ends the left operand of `+`, `-`, `<` or `>`-led operators:
-/// TypeScript reads `f<T> + x` as `f < T > +x` and rejects `f<T> < x`,
-/// also when `f<T>` only ends that operand without parentheses (`(a + f<T>) - x`, `(<A>await f<T>) + x`).
-fn is_followed_by_comparison_or_sign(
-    node: &AstNode<'_, '_, TSInstantiationExpression<'_>>,
-    f: &JsFormatter<'_, '_>,
-) -> bool {
-    let mut span = node.span;
-    for ancestor in node.ancestors() {
-        if let AstNodes::BinaryExpression(expr) = ancestor
-            && expr.left.span() == span
-        {
-            return matches!(
-                expr.operator,
-                BinaryOperator::Addition
-                    | BinaryOperator::Subtraction
-                    | BinaryOperator::LessThan
-                    | BinaryOperator::GreaterThan
-                    | BinaryOperator::GreaterEqualThan
-                    | BinaryOperator::ShiftRight
-                    | BinaryOperator::ShiftRightZeroFill
-            );
-        }
-        // `f<T>` still ends these as the right or only operand, unless their own parentheses close it.
-        // Looser ones (`a && f<T>`, `yield f<T>`, ...) always print them before a binary operator.
-        if !matches!(
-            ancestor,
-            AstNodes::BinaryExpression(_)
-                | AstNodes::PrivateInExpression(_)
-                | AstNodes::UnaryExpression(_)
-                | AstNodes::AwaitExpression(_)
-                | AstNodes::TSTypeAssertion(_)
-        ) || prints_own_parens(ancestor, f)
-        {
-            return false;
-        }
-        span = ancestor.span();
+fn ends_with_instantiation(mut expression: &Expression<'_>) -> bool {
+    loop {
+        expression = match expression {
+            Expression::UnaryExpression(it) => &it.argument,
+            Expression::AwaitExpression(it) => &it.argument,
+            Expression::TSTypeAssertion(it) => &it.expression,
+            Expression::YieldExpression(it) if let Some(argument) = &it.argument => argument,
+            _ => return matches!(expression, Expression::TSInstantiationExpression(_)),
+        };
     }
-    false
 }
 
 fn binary_like_needs_parens(
@@ -1193,13 +1205,23 @@ fn is_first_in_statement(
     mode: FirstInStatementMode,
     f: &JsFormatter<'_, '_>,
 ) -> bool {
-    match leftmost_container(span, parent, f) {
-        Some((node, _)) if starts_statement(node, f) => true,
-        Some((AstNodes::ArrowFunctionExpression(_), _)) => {
+    let Some(LeftmostContainer { node, is_parenthesized, .. }) =
+        leftmost_container(span, parent, f)
+    else {
+        return false;
+    };
+    match node {
+        node if starts_statement(node, f) => true,
+        AstNodes::ArrowFunctionExpression(arrow) => {
             mode == FirstInStatementMode::ExpressionStatementOrArrow
+                && !matches!(
+                    arrow.get_expression(),
+                    Some(Expression::SequenceExpression(_) | Expression::AssignmentExpression(_))
+                )
         }
-        Some((AstNodes::ExportDefaultDeclaration(export), _)) => {
+        AstNodes::ExportDefaultDeclaration(export) => {
             mode == FirstInStatementMode::ExpressionOrExportDefault
+                && !is_parenthesized
                 && (export.declaration.span() == span
                     || !export
                         .declaration
@@ -1225,37 +1247,35 @@ fn starts_statement(node: &AstNodes<'_, '_>, f: &JsFormatter<'_, '_>) -> bool {
 
 /// Walks up from the node at `span` while it stays the leftmost one,
 /// and returns the first ancestor not led by it, with the span of the child that starts it.
-/// Returns [None] when an ancestor led by the node prints its own parentheses,
-/// since the node then starts nothing outside them.
+/// Returns [None] when an ancestor led by the node is a type cast target.
 fn leftmost_container<'b, 'a>(
     mut span: Span,
     parent: &'b AstNodes<'b, 'a>,
     f: &JsFormatter<'_, '_>,
-) -> Option<(&'b AstNodes<'b, 'a>, Span)> {
+) -> Option<LeftmostContainer<'b, 'a>> {
+    let mut is_parenthesized = false;
     for ancestor in parent.ancestors() {
         // The chain and its element share a span, `left_of` would skip the element
         let is_led = matches!(ancestor, AstNodes::ChainExpression(_))
             || ExpressionLeftSide::left_span_of(ancestor) == Some(span);
         if !is_led {
-            return Some((ancestor, span));
+            return Some(LeftmostContainer { node: ancestor, child_span: span, is_parenthesized });
         }
-        if prints_own_parens(ancestor, f) {
+        if is_cast_target(ancestor.span(), f) {
             return None;
         }
+        is_parenthesized |= ancestor.needs_parentheses(f)
+            || (matches!(ancestor, AstNodes::SequenceExpression(_))
+                && matches!(ancestor.parent(), AstNodes::ArrowFunctionExpression(_)));
         span = ancestor.span();
     }
     None
 }
 
-/// Whether `node` is printed inside parentheses,
-/// including the ones `needs_parentheses` does not report.
-fn prints_own_parens(node: &AstNodes<'_, '_>, f: &JsFormatter<'_, '_>) -> bool {
-    node.needs_parentheses(f)
-        // A type cast target prints them itself, see `utils/typecast.rs`
-        || is_cast_target(node.span(), f)
-        // The arrow prints them around a sequence body
-        || (matches!(node, AstNodes::SequenceExpression(_))
-            && matches!(node.parent(), AstNodes::ArrowFunctionExpression(_)))
+struct LeftmostContainer<'b, 'a> {
+    node: &'b AstNodes<'b, 'a>,
+    child_span: Span,
+    is_parenthesized: bool,
 }
 
 fn await_or_yield_needs_parens(span: Span, node: &AstNodes<'_, '_>) -> bool {
@@ -1305,17 +1325,38 @@ fn jsx_element_or_fragment_needs_paren(span: Span, parent: &AstNodes<'_, '_>) ->
             let is_left = binary.left.span() == span;
             binary.operator == BinaryOperator::LessThan && is_left
         }
-        AstNodes::TSAsExpression(_)
-        | AstNodes::TSSatisfiesExpression(_)
-        | AstNodes::AwaitExpression(_)
-        | AstNodes::SequenceExpression(_)
-        | AstNodes::UnaryExpression(_)
-        | AstNodes::TSNonNullExpression(_)
-        | AstNodes::SpreadElement(_)
-        | AstNodes::TaggedTemplateExpression(_)
-        | AstNodes::JSXSpreadAttribute(_)
-        | AstNodes::JSXSpreadChild(_) => true,
-        _ => parent.is_member_expression() || parent.is_call_like_callee_span(span),
+        AstNodes::CallExpression(_) | AstNodes::NewExpression(_) => {
+            parent.is_call_like_callee_span(span)
+        }
+        _ => !matches!(
+            parent,
+            AstNodes::ArrayExpression(_)
+                | AstNodes::ArrowFunctionExpression(_)
+                | AstNodes::AssignmentExpression(_)
+                | AstNodes::AssignmentPattern(_)
+                | AstNodes::AssignmentTargetWithDefault(_)
+                | AstNodes::AssignmentTargetPropertyIdentifier(_)
+                | AstNodes::AssignmentTargetPropertyProperty(_)
+                | AstNodes::BindingProperty(_)
+                | AstNodes::ConditionalExpression(_)
+                | AstNodes::Decorator(_)
+                | AstNodes::Program(_)
+                | AstNodes::ExportDefaultDeclaration(_)
+                | AstNodes::ExpressionStatement(_)
+                | AstNodes::FormalParameter(_)
+                | AstNodes::FunctionBody(_)
+                | AstNodes::JSXAttribute(_)
+                | AstNodes::JSXElement(_)
+                | AstNodes::JSXExpressionContainer(_)
+                | AstNodes::JSXFragment(_)
+                | AstNodes::LogicalExpression(_)
+                | AstNodes::ObjectProperty(_)
+                | AstNodes::PrivateInExpression(_)
+                | AstNodes::ReturnStatement(_)
+                | AstNodes::ThrowStatement(_)
+                | AstNodes::VariableDeclarator(_)
+                | AstNodes::YieldExpression(_)
+        ),
     }
 }
 

@@ -669,6 +669,25 @@ fn require_pragma_skips_unmarked_files() {
 
 #[test]
 #[cfg(feature = "js")]
+fn yaml_keeps_the_blank_lines_around_comments_after_an_anchor_or_a_tag() {
+    for text in [
+        "a: &a\n  # one\n\n  # two\n\n  b: 1\n",
+        "a: &a\n  # one\n  # two\n\n  b: 1\n",
+        "a: !!map\n  # one\n\n  # two\n  b: 1\n",
+        "a: &a\n  # one\n\n  # two\n\n  - 1\n",
+        "a: &a # one\n\n  b: 1\n",
+        "a: &a # one\n  b: 1\n",
+    ] {
+        assert_eq!(format_default("a.yaml", text), text);
+    }
+    assert_eq!(
+        format_default("a.yaml", "a: &a\n  # one\n\n\n\n  # two\n  b: 1\n"),
+        "a: &a\n  # one\n\n  # two\n  b: 1\n"
+    );
+}
+
+#[test]
+#[cfg(feature = "js")]
 fn rc_files_prettier_reads_as_yaml_are_formatted_like_prettier() {
     let options = Options::default();
     let format = |name: &str, text: &str| {

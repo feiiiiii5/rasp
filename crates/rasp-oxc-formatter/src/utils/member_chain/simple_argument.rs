@@ -118,8 +118,24 @@ impl<'a, 'b> SimpleArgument<'a, 'b> {
                 }
                 _ => false,
             },
-            Self::Assignment(SimpleAssignmentTarget::AssignmentTargetIdentifier(_)) => true,
-            _ => false,
+            Self::Assignment(target) => match target {
+                SimpleAssignmentTarget::AssignmentTargetIdentifier(_) => true,
+                SimpleAssignmentTarget::StaticMemberExpression(member) => {
+                    Self::from(&member.object).is_simple_impl(depth)
+                }
+                SimpleAssignmentTarget::ComputedMemberExpression(member) => {
+                    Self::from(&member.expression).is_simple_impl(depth)
+                        && Self::from(&member.object).is_simple_impl(depth)
+                }
+                SimpleAssignmentTarget::PrivateFieldExpression(member) => {
+                    Self::from(&member.object).is_simple_impl(depth)
+                }
+                SimpleAssignmentTarget::TSNonNullExpression(assertion) => {
+                    Self::from(&assertion.expression).is_simple_impl(depth)
+                }
+                _ => false,
+            },
+            Self::Spread => false,
         }
     }
 

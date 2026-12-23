@@ -1379,3 +1379,122 @@ Berlin
 ```
 
 Prettier prints the lines without the spaces. rasp prints them as they are.
+
+## JavaScript: a line comment behind the `(` of a named function stays there
+
+```text
+function sum( // both must be numbers
+  first, second) {
+  return first + second;
+}
+```
+
+Prettier 3.10.3 moves the comment behind the `{`, and a second run moves it into the body:
+
+```js
+function sum(first, second) {
+  // both must be numbers
+  return first + second;
+}
+```
+
+rasp leaves it with the parameters:
+
+```js
+function sum( // both must be numbers
+  first,
+  second,
+) {
+  return first + second;
+}
+```
+
+## TypeScript: two line comments around a `;` stay two comments
+
+```text
+type Id = string // from the API
+; // eslint-disable-line
+```
+
+Prettier 3.10.3 joins them for type aliases and the members of interfaces, so the second one no longer works: `type Id = string; // from the API // eslint-disable-line`. rasp starts a new line for the second one, as Prettier does after other statements:
+
+```ts
+type Id = string; // from the API
+// eslint-disable-line
+```
+
+## TypeScript: a line comment before the `=` of a type alias gets its own line
+
+```text
+type Id // from the API
+  = Brand<string>;
+```
+
+Prettier 3.10.3 needs two runs. The first one prints `type Id = // from the API` with the type below it, and the second one moves the comment to a line of its own. rasp prints that at once:
+
+```ts
+type Id =
+  // from the API
+  Brand<string>;
+```
+
+## JSX: a comment at the end of a nested closing tag stays in the tag
+
+```jsx
+page = (
+  <Card>
+    <Title>Offers</Title // from the shop
+    >
+  </Card>
+);
+```
+
+Prettier 3.10.3 moves the comment behind the tag, where it is text that the page shows:
+
+```text
+page = (
+  <Card>
+    <Title>Offers</Title> // from the shop
+  </Card>
+);
+```
+
+The same happens to a block comment on its own line. rasp leaves both in the tag.
+
+## JavaScript and TypeScript: a comment that ends a line does not move in front of a token that needs its line
+
+```ts
+class Shop {
+  static // from the API
+  async load() {}
+}
+
+type Id = Shop[/*
+ */
+"id"];
+```
+
+Prettier 3.10.3 prints `static async // from the API` with `load() {}` on the next line, which is a property `async` and a method `load`. The same happens behind `static` with `override`, `readonly`, `accessor` and `abstract`. A comment behind `async *` or `async [` stays there, as in Prettier.
+
+Prettier prints the comment of the type in front of the `[`. The code is then a type `Shop` and a separate array. In front of `extends` in a conditional type and `is` in a type predicate without `asserts`, the result does not parse.
+
+The same happens to a multi-line comment in the brackets of an array type, as in `Shop[/* ... */][]`.
+
+rasp leaves these comments where they are, also where Prettier's result would be valid.
+
+A comment on its own line behind the last type of `(A | B)["id"]` stays in the parentheses. Prettier moves it into the brackets.
+
+## JavaScript and TypeScript: an ignored expression that needs its parentheses keeps the comment inside them
+
+```js
+if (
+  (a  ,  b // prettier-ignore
+  )
+)
+  c();
+
+(new   Shop // prettier-ignore
+)(1);
+```
+
+Prettier 3.10.3 prints the comment behind the `)` in the first statement. In the second one it leaves out the parentheses, so `Shop` takes the `(1)` as its own arguments. rasp keeps the parentheses with the comment inside, so that the next run still finds the ignored code.
