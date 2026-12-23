@@ -23,5 +23,5 @@ jobs:
     uses: ./.github/workflows/gate-job.yml
     with:
       manifest: eval/repos.toml
-      shards: 32
+      shards: 64
       minutes: 150
