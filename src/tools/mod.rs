@@ -434,6 +434,7 @@ pub(crate) fn format_all(
     let output = match formatter {
         Formatter::Ktlint => kotlin::format_all(files),
         Formatter::GoogleJavaFormat => java::format_all(files, &config.java),
+        Formatter::ClangFormat => Ok(cfamily::format_all(files)),
         Formatter::Rubocop => Ok(ruby::format_all(files)),
         Formatter::Terraform => Ok(terraform::format_all(files)),
         Formatter::Buf => Ok(proto::format_all(files)),

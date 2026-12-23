@@ -669,6 +669,96 @@ pub(crate) fn is_c_family(name: &str) -> bool {
     })
 }
 
+pub(crate) fn format_all(files: &[(&Path, &str)]) -> Vec<Result<String>> {
+    match files {
+        [_, _, ..] => format_together(files),
+        _ => None,
+    }
+    .unwrap_or_else(|| {
+        files
+            .iter()
+            .map(|(path, text)| format(path, text))
+            .collect()
+    })
+}
+
+fn format_together(files: &[(&Path, &str)]) -> Option<Vec<Result<String>>> {
+    let on_disk =
+        |path: &Path, text: &str| std::fs::read(path).is_ok_and(|disk| disk == text.as_bytes());
+    if !files.iter().all(|(path, text)| on_disk(path, text)) {
+        return None;
+    }
+    let mut args = vec![
+        "--output-replacements-xml".to_owned(),
+        "--verbose".to_owned(),
+    ];
+    for (path, _) in files.iter().filter(|(_, text)| !text.is_empty()) {
+        let name = path.to_str().filter(|name| !name.contains('\n'))?;
+        args.push(name.to_owned());
+    }
+    if args.len() == 2 {
+        return None;
+    }
+    let limits = crate::child::Limits::per_file(1);
+    let output = run_tool(&CLANG_FORMAT, &args, None, None, limits).ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let notes = String::from_utf8(output.stderr).ok()?;
+    let listed: Vec<&str> = notes
+        .lines()
+        .filter_map(|line| line.strip_prefix("Formatting [")?.split_once("] "))
+        .map(|(_, path)| path)
+        .collect();
+    let edits = String::from_utf8(output.stdout).ok()?;
+    let mut edits = edits.split("<?xml version='1.0'?>").skip(1);
+    if edits.clone().count() != listed.len() {
+        return None;
+    }
+    let mut listed = listed.into_iter().peekable();
+    let formatted: Option<Vec<Result<String>>> = files
+        .iter()
+        .map(|(path, text)| {
+            if !on_disk(path, text) {
+                return None;
+            }
+            if listed.next_if(|name| path.to_str() == Some(name)).is_some() {
+                return apply_edits(text, edits.next()?).map(Ok);
+            }
+            Some(if text.is_empty() {
+                Ok(String::new())
+            } else {
+                format(path, text)
+            })
+        })
+        .collect();
+    formatted.filter(|_| listed.next().is_none())
+}
+
+fn apply_edits(text: &str, edits: &str) -> Option<String> {
+    let mut out = String::with_capacity(text.len());
+    let mut done = 0;
+    for edit in edits.split("<replacement ").skip(1) {
+        let (place, rest) = edit.split_once('>')?;
+        let (raw, _) = rest.split_once("</replacement>")?;
+        let (offset, length) = place.split_once(' ')?;
+        let number = |field: &str, name: &str| -> Option<usize> {
+            field
+                .strip_prefix(name)?
+                .strip_prefix("='")?
+                .strip_suffix('\'')?
+                .parse()
+                .ok()
+        };
+        let start = number(offset, "offset")?;
+        out.push_str(text.get(done..start)?);
+        out.push_str(&quick_xml::escape::unescape(raw).ok()?);
+        done = start + number(length, "length")?;
+    }
+    out.push_str(text.get(done..)?);
+    Some(out)
+}
+
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     let args = [format!("--assume-filename={}", path.display())];
     let output = run_tool(
