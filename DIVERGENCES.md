@@ -1347,6 +1347,37 @@ See [a\_b] and [c\d].
 
 rasp prints the source.
 
+## Markdown: the section name of an Internet-Draft stays on its line
+
+Drafts of internet standards are often written in Markdown for kramdown-rfc. Their front matter has no closing line of its own: it ends where the line `--- abstract` starts the first section. Prettier 3.10.3 takes the dashes for the end of the front matter and prints the name of the section as a code block, so the draft no longer builds.
+
+With the source:
+
+```text
+---
+title: A
+
+--- abstract
+
+Text.
+```
+
+Prettier prints:
+
+````text
+---
+title: A
+---
+
+```
+abstract
+```
+
+Text.
+````
+
+rasp keeps `--- abstract` as it is.
+
 ## Markdown: a long rule on the first line is no front matter
 
 Front matter opens with exactly three dashes. Prettier 3.10.3 also takes a first line of four or more dashes for its start. The end is then the first three dashes of the next such line, and the rest of that line becomes a list item without text.
