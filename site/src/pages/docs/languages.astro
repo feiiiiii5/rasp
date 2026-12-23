@@ -254,7 +254,7 @@ const sections: Section[] = [
   {
     title: "Web languages",
     blocks: [
-      "JavaScript, TypeScript, JSX, TSX, CSS, SCSS, Less, JSON, Markdown, YAML, TOML, GraphQL, HTML, Vue and Astro are formatted by the oxc formatters compiled into rasp, and Svelte by markup_fmt. They follow Prettier's output and read Prettier configs, `.editorconfig` and `[fmt]` in `rasp.toml`. In a project with a `biome.json`, JavaScript, TypeScript, JSON, CSS and GraphQL go through Biome's own formatter crates instead. A file Biome does not format takes the nearest Prettier config, as a project that runs both tools does; without one, SCSS and Less are formatted with Biome's settings, HTML, Vue and Svelte too when `html.formatter.enabled` is true, and the rest are left alone. Measured parity with Prettier is on the [rasp fmt](/docs/commands/fmt/) page.",
+      "JavaScript, TypeScript, JSX, TSX, CSS, SCSS, Less, JSON, Markdown, YAML, TOML, GraphQL, HTML, Vue and Astro are formatted by the oxc formatters compiled into rasp, and Svelte by markup_fmt. They follow Prettier's output and read Prettier configs, `.editorconfig` and `[fmt]` in `rasp.toml`. In a project with a `biome.json`, JavaScript, TypeScript, JSON, CSS and GraphQL go through Biome's own formatter crates instead. A file Biome does not format takes the nearest Prettier config, as a project that runs both tools does; without one, SCSS and Less are formatted with Biome's settings, HTML, Vue and Svelte too when `html.formatter.enabled` is true, and the rest are left alone. The files in the `templates` folder of a Helm chart are Go templates, so all of them except Python files stay as written. Measured parity with Prettier is on the [rasp fmt](/docs/commands/fmt/) page.",
       "oxlint 1.98.0 lints JavaScript, TypeScript, JSX, TSX and the scripts in Vue, Svelte and Astro files, with every rule and plugin, `eslint-disable` directives and the same config discovery as oxlint: `.oxlintrc.json`, `.oxlintrc.jsonc`, `oxlint.config.ts` and `oxlint.config.mts`. A TypeScript config is run with the Node.js 22.18 or newer, Bun or Deno on your `PATH`; [rasp lint](/docs/commands/lint/#how-it-works) explains when its result is reused and when to run `rasp cache clean`.",
     ],
   },
@@ -281,7 +281,7 @@ const sections: Section[] = [
   {
     title: "Shell",
     blocks: [
-      "`.sh`, `.bash`, `.ksh`, `.mksh` and `.bats` files are formatted with shfmt 3.15.0 and linted with ShellCheck 0.12.0. With no options, shfmt reads `.editorconfig` as it does on its own. Options in `[fmt.shell]` map to shfmt flags and replace EditorConfig, as passing flags to shfmt does:",
+      "`.sh`, `.bash`, `.ksh`, `.mksh` and `.bats` files are formatted with shfmt 3.15.0 and linted with ShellCheck 0.12.0. With no options, shfmt reads `.editorconfig` as it does on its own. Options in `[fmt.shell]` map to shfmt flags and replace EditorConfig, as passing flags to shfmt does. A script in a section with `ignore = true` stays as it is in both cases:",
       {
         code: '[fmt.shell]\nindent = 4\nbinary_next_line = true\nswitch_case_indent = true\nspace_redirects = true\nfunc_next_line = true\nkeep_padding = true\nsimplify = true\nminify = false\nlanguage_dialect = "bash"',
       },
@@ -314,7 +314,7 @@ const sections: Section[] = [
     title: "Dockerfiles and GitHub Actions",
     blocks: [
       "hadolint 2.16.1 lints `Dockerfile`, `Containerfile`, `Dockerfile.*` and `*.dockerfile`. It reads `.hadolint.yaml` and `# hadolint ignore=` comments. Findings are named `hadolint/DL3008`, and `error` and `warning` are rasp errors.",
-      "actionlint 1.7.12 lints every `.yml` and `.yaml` file in `.github/workflows`, and checks each `run:` script with the managed ShellCheck. It reads `.github/actionlint.yaml`. Findings are always errors, named after actionlint's check kind:",
+      "actionlint 1.7.12 lints every `.yml` and `.yaml` file in `.github/workflows`, and checks each `run:` script with the managed ShellCheck. actionlint stops for good when a shell script is longer than about 64 KiB, so rasp lints a workflow with such a script without ShellCheck and says so. It reads `.github/actionlint.yaml`. Findings are always errors, named after actionlint's check kind:",
       {
         code: 'Dockerfile:1:1: error [hadolint/DL3006] Always tag the version of an image explicitly\n.github/workflows/ci.yml:6:23: error [actionlint/expression] "github.event.head_commit.message" is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable. see https://docs.github.com/en/actions/reference/security/secure-use#good-practices-for-mitigating-script-injection-attacks for more details',
       },
@@ -324,7 +324,7 @@ const sections: Section[] = [
     title: "Go",
     blocks: [
       "`rasp fmt` formats `.go` files in process with a Rust port of gofmt from Go 1.27.5. Nothing is downloaded and no Go toolchain is needed. On 75,539 files of 55 public repositories and Go itself the output is byte for byte gofmt's, except for 21 files where a second run of gofmt changes its own output: there rasp writes the text gofmt settles on, so a second run of `rasp fmt` changes nothing. `[fmt.go]` takes `simplify = true`, the same as `gofmt -s`.",
-      "When a Go toolchain is on `PATH`, or named by `RASP_GO`, `rasp lint` runs `go vet` in every module that holds a linted file and reports findings as `govet/printf`, `govet/assign` and so on. It also runs `go mod tidy -diff` and reports an untidy module as `gomod/tidy`. Vet needs the module to build, so it uses your toolchain and module cache:",
+      "When a Go toolchain is on `PATH`, or named by `RASP_GO`, `rasp lint` runs `go vet` in every module that holds a linted file and reports findings as `govet/printf`, `govet/assign` and so on, and code that does not compile as `govet/compile`. It also runs `go mod tidy -diff` and reports an untidy module as `gomod/tidy`. Vet needs the module to build, so it uses your toolchain and module cache:",
       {
         code: 'svc/main.go:4:13: error [govet/printf] fmt.Printf format %d has arg "x" of wrong type string',
       },
@@ -360,7 +360,7 @@ const sections: Section[] = [
   {
     title: "Terraform",
     blocks: [
-      "`rasp fmt` formats `.tf`, `.tfvars` and `.tftest.hcl` files with `terraform fmt` from Terraform 1.17.3. `rasp lint` runs tflint 0.66.0 over every module (`tflint --recursive`) and reports findings as `tflint/<rule>`. It reads `.tflint.hcl` from the project root, or the file in `[lint.terraform]`. When that file declares `plugin` blocks, rasp runs `tflint --init` first:",
+      "`rasp fmt` formats `.tf`, `.tfvars`, `.tftest.hcl`, `.tfmock.hcl` and `.tfquery.hcl` files with `terraform fmt` from Terraform 1.17.3. `rasp lint` runs tflint 0.66.0 over every module (`tflint --recursive`) and reports findings as `tflint/<rule>`. A module with its own `.tflint.hcl` is linted with that file, and the others with the one in the project root. A file set in `[lint.terraform]` applies to every module. When a config declares `plugin` blocks, rasp runs `tflint --init` first:",
       { code: '[lint.terraform]\nconfig = "ci/tflint.hcl"' },
       {
         code: 'main.tf:1:1: warning [tflint/terraform_required_providers] Missing version constraint for provider "null" in `required_providers`\nmain.tf:1:1: warning [tflint/terraform_required_version] terraform "required_version" attribute is required',

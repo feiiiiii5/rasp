@@ -95,7 +95,7 @@ fn a_stopped_batch_keeps_its_other_files_and_names_the_one_at_fault() {
         let alone = std::fs::read_to_string(&log)
             .unwrap_or_default()
             .lines()
-            .filter(|line| *line == "--format=json1 big.sh")
+            .filter(|line| *line == "--format=json1 -- big.sh")
             .count();
         assert_eq!(alone, run, "big.sh was not rerun alone on run {run}");
     }

@@ -63,7 +63,7 @@ const guide: CommandGuide = {
               ],
               [
                 "Terraform",
-                "`.tf`, `.tfvars`, `.tftest.hcl`",
+                "`.tf`, `.tfvars`, `.tftest.hcl`, `.tfmock.hcl`, `.tfquery.hcl`",
                 "terraform fmt 1.17.3",
                 "managed",
               ],
@@ -310,7 +310,7 @@ const guide: CommandGuide = {
               ],
               [
                 "`2`",
-                "A file could not be formatted, for example because it does not parse, a Prettier config could not be loaded, or a usage error such as `--range` with more than one file. Prettier exits `2` in the same cases.",
+                "A file could not be formatted, for example because it does not parse, a Prettier or Ruff config could not be loaded, or a usage error such as `--range` with more than one file. Prettier exits `2` in the same cases.",
               ],
             ],
           },

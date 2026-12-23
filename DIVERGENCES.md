@@ -141,6 +141,37 @@ text: |+
 
 rasp prints the source as it is.
 
+## YAML: a block text that ends the file gains no line break
+
+The value of a `|` or `>` block ends with a line break only when the file does. In a file that ends with
+
+```text
+token: |
+  abc
+```
+
+and no line break after `abc`, the token is `abc`. Prettier 3.10.3 ends every file with a line break, which makes the token `abc` and a line break. rasp leaves the end of such a file as it is. Every other YAML file ends with a line break.
+
+## Helm: chart templates are left alone
+
+Files in the `templates` folder of a chart, next to its `Chart.yaml`, are Go templates that become YAML when Helm renders them. Prettier 3.10.3 formats the ones that happen to parse as YAML and reports the others as syntax errors. Its changes reach the rendered chart. With the source:
+
+```text
+password: '{{ .Values.password }}'
+text: |
+        {{ .Values.text | nindent 8 }}
+```
+
+Prettier prints:
+
+```text
+password: "{{ .Values.password }}"
+text: |
+  {{ .Values.text | nindent 8 }}
+```
+
+YAML reads a backslash in the first password as it is, and in the second as the start of an escape sequence. rasp formats `Chart.yaml` and the values files and leaves the templates as written. This holds for every file in that folder, whatever its extension, except Python files.
+
 ## Swift: the line after a shebang stays on its own line
 
 swift-format 6.4.4 moves a comment that follows a `#!` line onto the `#!` line, and another one on every further run. The script then no longer starts, because the comment becomes part of the interpreter's name or arguments. It also misses a `// swift-format-ignore-file` there. rasp formats the code below the shebang on its own and puts the shebang back as written, with one blank line after it where the source had any.
@@ -272,6 +303,20 @@ event.type.startsWith("touch");
 ```
 
 rasp reports the finding and leaves the code as it is, unless the value is a string or a template literal. The ESLint plugin does not fix such a value on its own either.
+
+## JavaScript: a template tag that is a statement stays on its line
+
+A site generator such as Jekyll fills in `{{ content }}` in a script. JavaScript reads the tag as a block inside a block, and Prettier 3.10.3 writes it over five lines:
+
+```text
+{
+  {
+    content;
+  }
+}
+```
+
+The generator no longer finds the tag then. rasp leaves a block that starts with `{{` and ends with `}}` on one line as it is written when it holds one expression and no semicolon at its end.
 
 ## PHP: the project's oldest PHP version decides the syntax
 

@@ -345,6 +345,21 @@ impl std::error::Error for ConfigError {}
 
 type Found = Result<Option<Arc<External>>, ConfigError>;
 
+fn in_helm_templates(path: &Path) -> bool {
+    if path
+        .to_str()
+        .is_some_and(|path| !path.contains("templates"))
+    {
+        return false;
+    }
+    path.ancestors().skip(1).any(|dir| {
+        dir.ends_with("templates")
+            && dir
+                .parent()
+                .is_some_and(|chart| chart.join("Chart.yaml").is_file())
+    })
+}
+
 #[derive(Debug)]
 pub(crate) struct Resolver {
     discovery: Discovery,
@@ -444,7 +459,7 @@ impl Resolver {
     }
 
     pub(crate) fn ignored(&self, path: &Path) -> bool {
-        self.ignores.iter().any(|ignore| ignores(ignore, path))
+        self.ignores.iter().any(|ignore| ignores(ignore, path)) || in_helm_templates(path)
     }
 
     fn external_for(&self, dir: &Path) -> Found {

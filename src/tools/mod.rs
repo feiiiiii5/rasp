@@ -189,7 +189,12 @@ fn run_tool_with(
 ) -> Result<Output> {
     let binary = tool.binary()?;
     let mut command = Command::new(&binary);
-    _ = command.args(args).envs(settings.iter().copied());
+    _ = command
+        .args(args)
+        .env("CHECKPOINT_DISABLE", "1")
+        .env_remove("TF_CLI_ARGS")
+        .env_remove("TF_CLI_ARGS_fmt")
+        .envs(settings.iter().copied());
     if let Some(dir) = cwd.filter(|dir| !dir.as_os_str().is_empty()) {
         _ = command.current_dir(dir);
     }
@@ -342,10 +347,12 @@ fn format_halves(
     Ok(results)
 }
 
-pub(crate) const BATCHED: [Formatter; 3] = [
+pub(crate) const BATCHED: [Formatter; 5] = [
     Formatter::Ktlint,
     Formatter::GoogleJavaFormat,
     Formatter::Rubocop,
+    Formatter::Terraform,
+    Formatter::Buf,
 ];
 
 pub(crate) fn format_all(
@@ -357,6 +364,8 @@ pub(crate) fn format_all(
         Formatter::Ktlint => kotlin::format_all(files),
         Formatter::GoogleJavaFormat => java::format_all(files, &config.java),
         Formatter::Rubocop => Ok(ruby::format_all(files)),
+        Formatter::Terraform => Ok(terraform::format_all(files)),
+        Formatter::Buf => Ok(proto::format_all(files)),
         _ => Ok(files
             .iter()
             .map(|(path, text)| format(formatter, path, text, config))
@@ -716,7 +725,8 @@ fn run_linter(
         Linter::Shellcheck => return shell::lint(root, files),
         Linter::Hadolint => return docker::lint(root, files),
         Linter::Actionlint => return actions::lint(root, files),
-        Linter::Govet => golang::lint(root, files, options.online),
+        Linter::Govet => return golang::lint(root, files, options.online),
+        Linter::Tflint => return terraform::lint(root, files, &config.lint.terraform),
         Linter::Swiftlint => return swift::lint(root, files),
         Linter::Ktlint => kotlin::lint(root, files),
         Linter::Dart => dart::lint(root, files),
@@ -729,7 +739,6 @@ fn run_linter(
             return cfamily::lint(root, files, &config.lint.cpp, !options.fix);
         }
         Linter::Java => return java::lint(root, files, &config.lint.java),
-        Linter::Tflint => terraform::lint(root, files, &config.lint.terraform),
         #[cfg(feature = "sql")]
         Linter::Sqruff => return sql::lint(root, files),
     }?;
@@ -852,7 +861,9 @@ fn write_fixes(
     }
     for (path, fixes) in edits.into_iter().filter(|(_, f)| !f.is_empty()) {
         let absolute = root.join(&path);
-        let text = std::fs::read_to_string(&absolute)?;
+        let Ok(text) = std::fs::read_to_string(&absolute) else {
+            continue;
+        };
         let now = XxHash3_128::oneshot(text.as_bytes());
         if before.get(&absolute).is_some_and(|digest| *digest != now) {
             continue;

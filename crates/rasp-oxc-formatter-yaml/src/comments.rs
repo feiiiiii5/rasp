@@ -10,7 +10,7 @@ use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::YamlFormatContext,
-    print::{YamlFormatter, format_with},
+    print::{YamlFormatter, column_of, format_with},
 };
 
 /// A comment bridged from the parser: its span in the normalized source,
@@ -155,7 +155,7 @@ pub fn write_end_comments(
         });
         if blank {
             write!(f, empty_line());
-        } else {
+        } else if prev_end.is_some() {
             write!(f, hard_line_break());
         }
         write_comment_text(span, f);
@@ -174,7 +174,7 @@ fn write_gap(gap: &[u8], f: &mut YamlFormatter<'_, '_>) {
 
 /// Emit comments that precede a node,
 /// preserving the source's vertical spacing (0/1/blank) between each comment and the next position.
-fn write_leading_comments(
+pub fn write_leading_comments(
     comments: &[SourceComment],
     value_start: u32,
     f: &mut YamlFormatter<'_, '_>,
@@ -298,6 +298,26 @@ pub fn write_suppressed_node(span: Span, f: &mut YamlFormatter<'_, '_>) {
     // The verbatim text already includes inside-span comments;
     // advance the cursor so they aren't re-emitted later.
     let _ = f.context().comments().take_before(span.end);
+}
+
+pub fn has_container_end_comment(
+    item_start: u32,
+    prev_end: u32,
+    f: &YamlFormatter<'_, '_>,
+) -> bool {
+    let mut comments = f
+        .context()
+        .comments()
+        .iter_remaining()
+        .skip_while(|comment| comment.span.start < prev_end)
+        .peekable();
+    comments.next_if(|comment| comment.own_line_column.is_none());
+    comments.next().is_some_and(|comment| {
+        let source = f.context().source_text();
+        comment.own_line_column.is_some_and(|column| column > 0)
+            && gap_is_trivia_only(&source, prev_end, comment.span.start)
+            && comment.own_line_column > Some(column_of(&source, item_start))
+    })
 }
 
 /// Claims pending comments indented strictly deeper than `item_column` as the preceding item's end comments,

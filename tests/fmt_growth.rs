@@ -82,3 +82,9 @@ fn long_go_formats_in_linear_time() {
     let runs = repeated(40_000, |at| format!("\t\"m{at}b\" // c\n\t\"m{at}a\"\n\n"));
     assert_formats_in_time("imports.go", &format!("package a\n\nimport (\n{runs})\n"));
 }
+
+#[test]
+fn long_yaml_with_a_comment_on_every_line_formats_in_linear_time() {
+    let lines = repeated(200_000, |at| format!("k{at}: 1 # x\n"));
+    assert_formats_in_time("comments.yaml", &lines);
+}

@@ -1,11 +1,12 @@
-use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::collections::{BTreeSet, HashSet};
+use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
 use anyhow::{Context as _, Result, anyhow, bail};
 use rayon::prelude::*;
 
-use super::Found;
+use super::lint_cache::Linted;
+use super::{FileFailure, Found, Linter};
 use crate::diagnostic::Severity;
 
 #[derive(Debug, Clone, Default, serde::Deserialize, schemars::JsonSchema)]
@@ -67,7 +68,15 @@ fn position(root: &Path, module: &Path, posn: &str) -> Option<(String, usize, us
     let file = if file.is_absolute() {
         file
     } else {
-        module.join(file)
+        let mut path = module.to_path_buf();
+        for part in file.components() {
+            match part {
+                Component::ParentDir => _ = path.pop(),
+                Component::CurDir => {}
+                part => path.push(part),
+            }
+        }
+        path
     };
     Some((crate::engine::relative(root, &file), line, column))
 }
@@ -81,49 +90,152 @@ fn go_command(go: &Path, module: &Path, online: bool) -> Command {
     command
 }
 
-fn vet_json(stdout: &str, stderr: &str) -> (String, Vec<String>) {
-    let mut json = String::new();
-    let mut other = Vec::new();
+const COMPILE: &str = "govet/compile";
+
+#[derive(Default)]
+struct VetOutput {
+    json: String,
+    compile: Vec<String>,
+    other: Vec<String>,
+}
+
+fn vet_output(stdout: &str, stderr: &str) -> VetOutput {
+    let mut output = VetOutput::default();
     let mut inside = false;
-    for line in stdout.lines().chain(stderr.lines()) {
+    let mut package = false;
+    for line in stdout
+        .lines()
+        .chain(stderr.lines())
+        .filter(|line| *line != "{}")
+    {
         if !inside && line.starts_with('{') {
             inside = true;
+            package = false;
         }
         if inside {
-            json.push_str(line);
-            json.push('\n');
+            output.json.push_str(line);
+            output.json.push('\n');
             if line.starts_with('}') {
                 inside = false;
             }
-        } else if !line.starts_with('#')
-            && !line.starts_with("go: downloading ")
-            && !line.trim().is_empty()
-        {
-            other.push(line.to_owned());
+        } else if line.starts_with('#') {
+            package = true;
+            output.compile.push(line.to_owned());
+        } else if line.starts_with("go: downloading ") || line.trim().is_empty() {
+        } else if package {
+            output.compile.push(line.to_owned());
+        } else {
+            output.other.push(line.to_owned());
         }
     }
-    (json, other)
+    output
 }
 
-fn vet(go: &Path, root: &Path, module: &Path, online: bool) -> Result<Vec<Found>> {
+fn is_inside(rel: &str) -> bool {
+    Path::new(rel)
+        .components()
+        .all(|part| matches!(part, Component::Normal(_)))
+}
+
+fn compile_error(root: &Path, module: &Path, line: &str) -> Option<Found> {
+    let error = line.strip_prefix("vet: ").unwrap_or(line);
+    let (posn, message) = error.split_once(": ")?;
+    let (path, line, column) = position(root, module, posn)?;
+    is_inside(&path).then(|| Found {
+        rule: COMPILE.to_owned(),
+        severity: Severity::Error,
+        path,
+        line,
+        column,
+        end_line: line,
+        end_column: column,
+        message: message.to_owned(),
+        fixes: Vec::new(),
+    })
+}
+
+fn is_excerpt(line: &str) -> bool {
+    line.trim_start_matches(|c: char| c.is_whitespace() || c.is_ascii_digit())
+        .starts_with('|')
+        || line.trim_start().starts_with("from ")
+}
+
+fn is_remark(line: &str) -> bool {
+    line.split_once(": ").is_some_and(|(_, message)| {
+        message.starts_with("warning: ") || message.starts_with("note: ")
+    })
+}
+
+fn compile_errors(root: &Path, module: &Path, lines: &[String]) -> (Vec<Found>, Option<String>) {
+    let mut found: Vec<Found> = Vec::new();
+    let mut unread = None;
+    let mut heading = None;
+    let mut remark = false;
+    for line in lines {
+        if line.starts_with(char::is_whitespace) && remark {
+            continue;
+        }
+        remark = is_remark(line);
+        if remark {
+            heading = None;
+        } else if line.starts_with('#') {
+            unread = unread.or_else(|| heading.take());
+        } else if let Some(error) = compile_error(root, module, line) {
+            heading = None;
+            found.push(error);
+        } else if line.starts_with(char::is_whitespace) {
+            if let Some(last) = found.last_mut()
+                && !is_excerpt(line)
+            {
+                last.message.push_str("; ");
+                last.message.push_str(line.trim());
+            }
+        } else if line.starts_with("In file included from ") || line.ends_with(':') {
+            heading = heading.or_else(|| Some(line.clone()));
+        } else if line != "too many errors"
+            && line != "compilation terminated."
+            && !line.ends_with(" generated.")
+        {
+            unread = unread.or_else(|| Some(line.clone()));
+        }
+    }
+    (found, unread.or(heading))
+}
+
+struct Vetted {
+    found: Vec<Found>,
+    broken: Option<anyhow::Error>,
+}
+
+fn vet(go: &Path, root: &Path, module: &Path, online: bool) -> Result<Vetted> {
     let output = go_command(go, module, online)
         .args(["vet", "-json", "./..."])
         .output()
         .with_context(|| format!("cannot run {}", go.display()))?;
     let stderr = String::from_utf8_lossy(&output.stderr);
     let stdout = String::from_utf8_lossy(&output.stdout);
-    let (json, other) = vet_json(&stdout, &stderr);
-    if !output.status.success() && json.is_empty() {
-        let message = other
-            .first()
-            .map_or_else(|| super::reason(&output), Clone::clone);
-        bail!(
+    let VetOutput {
+        json,
+        compile,
+        other,
+    } = vet_output(&stdout, &stderr);
+    let (mut found, unread) = compile_errors(root, module, &compile);
+    let failed = |message: String| {
+        anyhow!(
             "go vet failed in {}: {message}{}",
             module.display(),
             offline_hint(online, &stderr)
-        );
+        )
+    };
+    let nothing_read = json.is_empty() && found.is_empty();
+    if !output.status.success() && nothing_read {
+        let message = other
+            .first()
+            .or(unread.as_ref())
+            .map_or_else(|| super::reason(&output), Clone::clone);
+        return Err(failed(message));
     }
-    let mut found = Vec::new();
+    let broken = unread.filter(|_| !output.status.success()).map(failed);
     let stream = serde_json::Deserializer::from_str(&json).into_iter::<serde_json::Value>();
     for value in stream {
         let Ok(value) = value else {
@@ -160,7 +272,7 @@ fn vet(go: &Path, root: &Path, module: &Path, online: bool) -> Result<Vec<Found>
             }
         }
     }
-    Ok(found)
+    Ok(Vetted { found, broken })
 }
 
 fn tidy(go: &Path, root: &Path, module: &Path, online: bool) -> Result<Option<Found>> {
@@ -265,14 +377,46 @@ fn vet_without_go(root: &Path, files: &[PathBuf]) -> Vec<Found> {
         .collect()
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf], online: bool) -> Result<Vec<Found>> {
+pub(crate) fn lint(root: &Path, files: &[PathBuf], online: bool) -> Result<Linted> {
     let Some(go) = go_binary() else {
-        return Ok(vet_without_go(root, files));
+        return Ok(vet_without_go(root, files).into());
     };
     let mut found = Vec::new();
+    let mut failures = Vec::new();
+    let mut vetted = false;
     for module in module_roots(files) {
-        found.extend(vet(&go, root, &module, online)?);
-        found.extend(tidy(&go, root, &module, online)?);
+        let checked = vet(&go, root, &module, online).and_then(|vet| {
+            found.extend(vet.found);
+            failures.extend(vet.broken.map(|error| (module.clone(), error)));
+            vetted = true;
+            tidy(&go, root, &module, online)
+        });
+        match checked {
+            Ok(untidy) => found.extend(untidy),
+            Err(error) => failures.push((module, error)),
+        }
     }
-    Ok(found)
+    if !vetted && !failures.is_empty() {
+        return Err(failures.swap_remove(0).1);
+    }
+    let mut seen = HashSet::new();
+    found.retain(|found| {
+        found.rule != COMPILE
+            || seen.insert((
+                found.path.clone(),
+                found.line,
+                found.column,
+                found.message.clone(),
+            ))
+    });
+    let mut linted = Linted::from(found);
+    linted.failed = failures
+        .into_iter()
+        .map(|(module, error)| FileFailure {
+            tool: Linter::Govet.tool(),
+            path: crate::engine::relative(root, &module.join("go.mod")),
+            reason: format!("{error:#}"),
+        })
+        .collect();
+    Ok(linted)
 }

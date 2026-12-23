@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use anyhow::{Context as _, Result, anyhow, bail};
+use rayon::prelude::*;
 use regex::Regex;
 use serde::Deserialize;
 
@@ -74,7 +75,72 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     if !output.status.success() {
         bail!("{}", super::reason(&output));
     }
-    let formatted = String::from_utf8(output.stdout)?;
+    complete(text, String::from_utf8(output.stdout)?)
+}
+
+const BATCH: usize = 256;
+const ROUNDS: usize = 4;
+
+pub(crate) fn format_all(files: &[(&Path, &str)]) -> Vec<Result<String>> {
+    files.par_chunks(BATCH).flat_map(format_batch).collect()
+}
+
+fn format_batch(files: &[(&Path, &str)]) -> Vec<Result<String>> {
+    let formatted = format_together(files).unwrap_or_default();
+    files
+        .par_iter()
+        .enumerate()
+        .map(|(index, (path, text))| {
+            formatted
+                .get(&index)
+                .map_or_else(|| format(path, text), |after| complete(text, after.clone()))
+        })
+        .collect()
+}
+
+fn format_together(files: &[(&Path, &str)]) -> Result<HashMap<usize, String>> {
+    let dir = tempfile::tempdir()?;
+    let target = |index: usize| dir.path().join(format!("{index}.proto"));
+    let mut left: BTreeSet<usize> = (0..files.len()).collect();
+    for (index, (_, text)) in files.iter().enumerate() {
+        std::fs::write(target(index), text)?;
+    }
+    for _ in 0..ROUNDS {
+        if left.len() < 2 {
+            break;
+        }
+        let output = run_tool(
+            &BUF,
+            &["format", "--write", "."].map(str::to_owned),
+            None,
+            Some(dir.path()),
+            crate::child::Limits::per_batch(left.len()),
+        )?;
+        if output.status.success() {
+            return left
+                .into_iter()
+                .map(|index| Ok((index, std::fs::read_to_string(target(index))?)))
+                .collect();
+        }
+        let reason = String::from_utf8_lossy(&output.stderr);
+        let broken: BTreeSet<usize> = reason.lines().filter_map(broken_file).collect();
+        if broken.is_disjoint(&left) {
+            bail!("{}", super::reason(&output));
+        }
+        for index in broken {
+            _ = left.remove(&index);
+            std::fs::remove_file(target(index))?;
+        }
+    }
+    Ok(HashMap::new())
+}
+
+fn broken_file(line: &str) -> Option<usize> {
+    let (name, _) = line.trim_start_matches("Failure: ").split_once(".proto:")?;
+    name.parse().ok()
+}
+
+fn complete(text: &str, formatted: String) -> Result<String> {
     if let Some(word) = lost_word(text, &formatted) {
         bail!("buf format would drop `{word}`");
     }

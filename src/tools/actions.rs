@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
+use serde_yaml_ng::Value;
 
 use super::lint_cache::Linted;
 use super::managed::{Archive, Asset, Tool};
@@ -76,10 +77,19 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Linted> {
         .iter()
         .map(|file| crate::engine::relative(root, file))
         .collect();
-    let runs = run_bounded(rels.iter().collect(), cores, |rel| {
-        lint_one(root, rel, &shellcheck)
+    let long: Vec<bool> = files.iter().map(|file| has_long_script(file)).collect();
+    let runs = run_bounded(rels.iter().zip(&long).collect(), cores, |(rel, long)| {
+        lint_one(root, rel, (!long).then_some(shellcheck.as_path()))
     });
     let mut linted = Linted::from(Vec::new());
+    for (rel, _) in rels.iter().zip(&long).filter(|(_, long)| **long) {
+        linted.failed.push(FileFailure {
+            tool: ACTIONLINT.name,
+            path: rel.clone(),
+            reason: "a script of about 64 KiB or more is too long for ShellCheck, so the file was linted without it"
+                .to_owned(),
+        });
+    }
     for (rel, run) in rels.iter().zip(runs) {
         match run.map_err(|_| anyhow::anyhow!("actionlint panicked"))? {
             Ok(found) => linted.found.extend(found),
@@ -96,11 +106,49 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Linted> {
     Ok(linted)
 }
 
-fn lint_one(root: &Path, rel: &str, shellcheck: &Path) -> Result<Vec<Found>> {
+const LONGEST_SCRIPT: usize = 65_000;
+
+fn has_long_script(file: &Path) -> bool {
+    let Ok(text) = std::fs::read_to_string(file) else {
+        return false;
+    };
+    if text.len() <= LONGEST_SCRIPT {
+        return false;
+    }
+    let text = text.trim_start_matches('\u{feff}');
+    let Ok(workflow) = serde_yaml_ng::from_str::<Value>(text) else {
+        return true;
+    };
+    let shell = default_shell(&workflow);
+    let jobs = workflow.get("jobs").and_then(Value::as_mapping);
+    jobs.into_iter().flat_map(|jobs| jobs.values()).any(|job| {
+        let shell = default_shell(job).or(shell);
+        let steps = job.get("steps").and_then(Value::as_sequence);
+        steps.into_iter().flatten().any(|step| {
+            let own = step.get("shell").and_then(Value::as_str);
+            let script = step.get("run").and_then(Value::as_str);
+            script.is_some_and(|script| script.len() > LONGEST_SCRIPT)
+                && own.or(shell).is_none_or(is_checked_shell)
+        })
+    })
+}
+
+fn default_shell(level: &Value) -> Option<&str> {
+    level.get("defaults")?.get("run")?.get("shell")?.as_str()
+}
+
+fn is_checked_shell(shell: &str) -> bool {
+    matches!(shell.split(' ').next(), Some("sh" | "bash"))
+}
+
+fn lint_one(root: &Path, rel: &str, shellcheck: Option<&Path>) -> Result<Vec<Found>> {
     let args = vec![
         "-format={{json .}}".to_owned(),
         "-no-color".to_owned(),
-        format!("-shellcheck={}", shellcheck.display()),
+        shellcheck.map_or_else(
+            || "-shellcheck=".to_owned(),
+            |shellcheck| format!("-shellcheck={}", shellcheck.display()),
+        ),
         rel.to_owned(),
     ];
     let output = run_tool(

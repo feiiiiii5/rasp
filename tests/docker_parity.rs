@@ -175,3 +175,15 @@ fn a_dockerfile_that_crashes_hadolint_keeps_the_other_files_findings() {
         );
     }
 }
+
+#[test]
+fn a_dockerfile_named_like_a_flag_is_linted_with_the_rest() {
+    if official().is_none() {
+        return;
+    }
+    let (_dir, root) = project();
+    std::fs::write(root.join("-x.dockerfile"), "FROM ubuntu\n").unwrap();
+    let paths: BTreeSet<String> = rasp_findings(&root).into_iter().map(|key| key.0).collect();
+    assert!(paths.contains("-x.dockerfile"), "{paths:?}");
+    assert!(paths.contains("Dockerfile"), "{paths:?}");
+}

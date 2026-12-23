@@ -182,11 +182,19 @@ fn format_with(
             Err(OxcDiagnostic::error("Flow is not supported").with_label(Span::new(at, at)))
         }
         Language::Js(source_type) => {
-            let session = session();
-            let source = Source::from_str(text, source_type, &allocator);
-            oxc_formatter::format_with_session(&session, source, settings.js.clone())
-                .result
-                .and_then(|formatted| print_from(formatted, column))
+            let format = |source_type| {
+                let source = Source::from_str(text, source_type, &allocator);
+                oxc_formatter::format_with_session(&session(), source, settings.js.clone())
+                    .result
+                    .and_then(|formatted| print_from(formatted, column))
+            };
+            format(source_type).or_else(|error| {
+                if source_type.is_commonjs() {
+                    format(source_type.with_module(true)).map_err(|_| error)
+                } else {
+                    Err(error)
+                }
+            })
         }
         Language::Json(variant) => {
             oxc_formatter_json::format(&allocator, text, settings.json_options(variant))

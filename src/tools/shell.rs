@@ -201,7 +201,29 @@ pub(crate) fn format(path: &Path, text: &str, options: &ShellFormat) -> Result<S
     if is_shader(text) {
         return Ok(text.to_owned());
     }
+    let formatted = run_shfmt(path, text, options, true)?;
+    if !formatted.is_empty() || text.trim().is_empty() {
+        return Ok(formatted);
+    }
+    match run_shfmt(path, text, options, false) {
+        Ok(again) if again.is_empty() => Ok(formatted),
+        Err(error) if !is_syntax_error(path, &error) => Err(error),
+        _ => Ok(text.to_owned()),
+    }
+}
+
+fn is_syntax_error(path: &Path, error: &anyhow::Error) -> bool {
+    error
+        .to_string()
+        .strip_prefix(&format!("{}:", path.display()))
+        .is_some_and(|place| place.starts_with(|c: char| c.is_ascii_digit()))
+}
+
+fn run_shfmt(path: &Path, text: &str, options: &ShellFormat, apply_ignore: bool) -> Result<String> {
     let mut args = shfmt_args(options);
+    if apply_ignore {
+        args.push("--apply-ignore".to_owned());
+    }
     args.push(format!("--filename={}", path.display()));
     let output = run_tool(
         &SHFMT,
@@ -285,7 +307,7 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Linted> {
 }
 
 fn check(root: &Path, rels: &[String]) -> Result<Vec<Found>> {
-    let mut args = vec!["--format=json1".to_owned()];
+    let mut args = vec!["--format=json1".to_owned(), "--".to_owned()];
     args.extend_from_slice(rels);
     let output = run_tool(
         &SHELLCHECK,
