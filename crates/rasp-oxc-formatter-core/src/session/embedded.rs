@@ -72,6 +72,7 @@ pub struct Preformatted<'a> {
     /// (`builders::host_part`).
     pub parts: &'a [(u32, &'a [FormatElement<'a>])],
     pub comments: &'a [u32],
+    pub unparenthesized: &'a [u32],
 }
 
 /// `len` bytes at `at` in a child's text are at `src` in the parent's source ([`Preformatted::runs`]).

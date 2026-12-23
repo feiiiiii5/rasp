@@ -23,6 +23,9 @@ pub struct JsFormatOptions {
     pub line_ending: LineEnding,
     /// What's the max width of a line. Defaults to 100.
     pub line_width: LineWidth,
+    /// The columns the text around embedded code takes from `line_width`.
+    /// Prettier measures what counts as a short argument against the whole line.
+    pub outer_width: u16,
 
     /// Prettier's `singleQuote`: the preferred quote for strings. Defaults to double.
     pub quote_style: QuoteStyle,
@@ -66,7 +69,7 @@ pub struct JsFormatOptions {
     /// When enabled, JSDoc comments will be normalized and reformatted.
     /// Defaults to None (disabled).
     pub jsdoc: Option<JsdocOptions>,
-    pub mark_verbatim_lines: bool,
+    pub arrow_type_parameter_comma: bool,
     /// Whether a union that leaves the line of its `=` or `:` gets a line for each member, as oxfmt prints it.
     /// By default its members share the next line when they fit there, as in Prettier 3.10.
     pub expand_broken_unions: bool,

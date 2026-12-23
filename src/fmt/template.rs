@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::ops::Range;
 use std::sync::LazyLock;
 
@@ -11,25 +12,119 @@ static FLUID: LazyLock<Option<Regex>> =
 static FLUID_IN_CODE: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(r"^\{\s*(?:[\w.-]+\s*(?:\}|->)|[A-Za-z][\w.]*:[A-Za-z][\w.]*\()").ok()
 });
+#[expect(
+    clippy::expect_used,
+    reason = "the patterns are constants exercised by the tests"
+)]
+fn pattern(text: &str) -> Regex {
+    Regex::new(text).expect("valid template pattern")
+}
+
+static JVM_TEMPLATE: LazyLock<Regex> = LazyLock::new(|| {
+    pattern(concat!(
+        r"(?m)</?[#@][A-Za-z]|<#--|\[#--",
+        r"|\[/?#(?:assign|ftl|global|if|import|include|list|local|macro)(?-u:\b)",
+        r"|^[\s\u{FEFF}]*#\{?(?:define|evaluate|foreach|if|include|macro|parse|set)\}?\s*\(",
+        r"|[^&{]#\{?(?:define|evaluate|foreach|if|include|macro|parse|set)\}?\s*\([\s!(]*\$",
+        r#"|[^\w.&{]#\{?(?:define|evaluate|foreach|if|include|parse|set)\}?\s*\([\s!(]*["']"#,
+    ))
+});
+static JVM_BLOCK: LazyLock<Regex> = LazyLock::new(|| {
+    pattern(r"[^&{]#\{?(?:define|evaluate|foreach|if|include|macro|parse|set)\}?\s*\(")
+});
+static JVM_REST: LazyLock<Regex> = LazyLock::new(|| pattern(r"##|#\{?end(?-u:\b)"));
+static KEPT_OPENING: LazyLock<Regex> =
+    LazyLock::new(|| pattern(r"<!--|\{\{|<(?:script|pre|textarea)(?-u:\b)"));
+
+const KEPT_TEXT: [(&str, &str); 5] = [
+    ("<!--", "-->"),
+    ("{{", "}}"),
+    ("<script", "</script"),
+    ("<pre", "</pre"),
+    ("<textarea", "</textarea"),
+];
+
+fn has_jvm_code(text: &str) -> bool {
+    let has = |text: &str| {
+        JVM_TEMPLATE.is_match(text) || JVM_BLOCK.is_match(text) && JVM_REST.is_match(text)
+    };
+    has(text) && has(&without_kept_text(text))
+}
+
+fn without_kept_text(text: &str) -> String {
+    let lower = text.to_ascii_lowercase();
+    let mut absent = Vec::new();
+    let mut find = |mark: &'static str, from: usize| {
+        if absent.contains(&mark) {
+            return None;
+        }
+        let found = lower.get(from..).and_then(|rest| rest.find(mark));
+        if found.is_none() {
+            absent.push(mark);
+        }
+        found.map(|at| from + at)
+    };
+    let mut out = String::with_capacity(text.len());
+    let mut copied = 0;
+    let mut at = 0;
+    while let Some(opening) = KEPT_OPENING.find_at(&lower, at) {
+        at = opening.end();
+        let rest = lower.get(at..).unwrap_or_default();
+        let opens = match opening.as_str() {
+            "<!--" => !["[if", ">", "->"].iter().any(|mark| rest.starts_with(mark)),
+            "{{" => true,
+            _ => rest
+                .chars()
+                .next()
+                .is_none_or(|c| c.is_ascii_whitespace() || matches!(c, '>' | '/')),
+        };
+        if !opens {
+            continue;
+        }
+        let Some((_, closing)) = KEPT_TEXT
+            .iter()
+            .find(|(start, _)| *start == opening.as_str())
+        else {
+            continue;
+        };
+        if closing.starts_with("</") {
+            let Some(end) = find(">", at) else { continue };
+            at = end + 1;
+            let tag = lower.get(opening.start()..at).unwrap_or_default();
+            if tag.contains("text/html") {
+                continue;
+            }
+        }
+        if let Some(end) = find(closing, at) {
+            out.push_str(text.get(copied..at).unwrap_or_default());
+            out.push_str("<!---->");
+            copied = end;
+            at = end;
+        }
+    }
+    out.push_str(text.get(copied..).unwrap_or_default());
+    out
+}
 
 pub(super) fn format_html<E>(
     name: &str,
     text: &str,
     format: impl Fn(&str) -> Result<String, E>,
-) -> Result<String, E> {
+) -> Result<Option<String>, E> {
+    if has_jvm_code(text) {
+        return Ok(None);
+    }
     let fluid = is_fluid(name, text);
     if !has_html_tags(text, fluid) {
-        return format(text);
+        return format(text).map(Some);
     }
     let Some(hidden) =
         Marks::unused_in(text).and_then(|marks| Html::new(text, marks, fluid).hide())
     else {
-        return Ok(text.to_owned());
+        return Ok(None);
     };
     let formatted = hidden.format(text, format)?;
-    Ok(hidden
-        .restore(&formatted)
-        .unwrap_or_else(|| text.to_owned()))
+    Ok(hidden.restore(&formatted))
 }
 
 fn is_fluid(name: &str, text: &str) -> bool {
@@ -38,17 +133,20 @@ fn is_fluid(name: &str, text: &str) -> bool {
 
 fn has_html_tags(text: &str, fluid: bool) -> bool {
     let braces = if fluid { Braces::Fluid } else { Braces::Double };
+    let mut tags = Tags::default();
     text.match_indices('{')
-        .any(|(at, _)| tag_end(text, at, braces).is_some())
+        .any(|(at, _)| tags.end(text, at, braces).is_some())
 }
 
 pub(super) fn breaks_html<E>(text: &str, format: impl Fn(&str) -> Result<String, E>) -> bool {
-    has_html_tags(text, is_fluid("", text))
-        && format(text).is_ok_and(|plain| {
-            format_html("", text, format)
-                .ok()
-                .is_none_or(|kept| kept != plain)
-        })
+    has_jvm_code(text)
+        || has_html_tags(text, is_fluid("", text))
+            && format(text).is_ok_and(|plain| {
+                format_html("", text, format)
+                    .ok()
+                    .flatten()
+                    .is_none_or(|kept| kept != plain)
+            })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -59,43 +157,94 @@ enum Braces {
     FluidInCode,
 }
 
-fn tag_end(text: &str, start: usize, braces: Braces) -> Option<usize> {
-    let rest = text.get(start..)?;
-    let close = if rest.starts_with("{%") {
-        "%}"
-    } else if rest.starts_with("{#") {
-        "#}"
-    } else if braces != Braces::None && rest.starts_with("{{{") {
-        "}}}"
-    } else if braces != Braces::None && rest.starts_with("{{") {
-        "}}"
-    } else if braces == Braces::Fluid
-        || braces == Braces::FluidInCode
-            && FLUID_IN_CODE
-                .as_ref()
-                .is_some_and(|code| code.is_match(rest))
-    {
-        return Some(start + balanced(rest)?);
-    } else {
-        return None;
-    };
-    let inside = rest.get(close.len()..)?;
-    Some(start + close.len() + inside.find(close)? + close.len())
+const CLOSINGS: [&str; 7] = ["%}", "#}", "}}}", "}}", "*/", "--}}", "--~}}"];
+const DOUBLE: usize = 3;
+const BLOCK_COMMENT_END: usize = 4;
+const RAW_COMMENT_ENDS: [usize; 2] = [5, 6];
+
+#[derive(Debug, Default)]
+struct Tags {
+    next: [Option<(usize, Option<usize>)>; CLOSINGS.len()],
+    pairs: Option<HashMap<usize, usize>>,
 }
 
-fn balanced(text: &str) -> Option<usize> {
-    let mut open = 0_usize;
-    for (at, next) in text.char_indices() {
-        match next {
-            '{' => open += 1,
-            '}' => open = open.checked_sub(1)?,
-            _ => {}
+impl Tags {
+    fn end(&mut self, text: &str, start: usize, braces: Braces) -> Option<usize> {
+        let rest = text.get(start..)?;
+        let kind = if rest.starts_with("{%") {
+            0
+        } else if rest.starts_with("{#") {
+            1
+        } else if braces != Braces::None && rest.starts_with("{{{") {
+            2
+        } else if braces != Braces::None && rest.starts_with("{{") {
+            3
+        } else if braces == Braces::Fluid
+            || braces == Braces::FluidInCode
+                && FLUID_IN_CODE
+                    .as_ref()
+                    .is_some_and(|code| code.is_match(rest))
+        {
+            let pairs = self.pairs.get_or_insert_with(|| brace_pairs(text));
+            return pairs.get(&start).copied();
+        } else {
+            return None;
+        };
+        let closing = CLOSINGS.get(kind)?;
+        let mut from = start + closing.len();
+        if kind == DOUBLE {
+            from = self.comment_end(text, from).unwrap_or(from);
         }
-        if open == 0 {
-            return (at > 0).then_some(at + 1);
+        Some(self.closing(text, kind, from)? + closing.len())
+    }
+
+    fn comment_end(&mut self, text: &str, from: usize) -> Option<usize> {
+        let opened = text
+            .get(from..)?
+            .trim_start_matches(['-', '~'])
+            .trim_start();
+        let at = text.len() - opened.len();
+        if opened.starts_with("/*") {
+            self.closing(text, BLOCK_COMMENT_END, at)
+        } else if opened.starts_with("!--") {
+            RAW_COMMENT_ENDS
+                .into_iter()
+                .filter_map(|kind| self.closing(text, kind, at))
+                .min()
+        } else {
+            None
         }
     }
-    None
+
+    fn closing(&mut self, text: &str, kind: usize, from: usize) -> Option<usize> {
+        let next = self.next.get_mut(kind)?;
+        if let Some((searched, found)) = *next
+            && searched <= from
+            && found.is_none_or(|at| from <= at)
+        {
+            return found;
+        }
+        let rest = text.get(from..)?;
+        let found = CLOSINGS
+            .get(kind)
+            .and_then(|closing| rest.find(closing))
+            .map(|at| from + at);
+        *next = Some((from, found));
+        found
+    }
+}
+
+fn brace_pairs(text: &str) -> HashMap<usize, usize> {
+    let mut open = Vec::new();
+    let mut pairs = HashMap::new();
+    for (at, brace) in text.match_indices(['{', '}']) {
+        if brace == "{" {
+            open.push(at);
+        } else if let Some(start) = open.pop() {
+            _ = pairs.insert(start, at + 1);
+        }
+    }
+    pairs
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -189,6 +338,8 @@ struct Html<'a> {
     script_quote: Option<char>,
     raw_end: usize,
     fluid: bool,
+    tags: Tags,
+    backslashes: usize,
 }
 
 impl<'a> Html<'a> {
@@ -203,6 +354,8 @@ impl<'a> Html<'a> {
             script_quote: None,
             raw_end: source.len(),
             fluid,
+            tags: Tags::default(),
+            backslashes: 0,
         }
     }
 
@@ -210,13 +363,20 @@ impl<'a> Html<'a> {
         let mut at = 0;
         while let Some(next) = self.source.get(at..)?.chars().next() {
             let braces = self.braces();
-            if let Some(end) = tag_end(self.source.get(..self.raw_end)?, at, braces) {
+            let end = self.tags.end(self.source, at, braces);
+            if let Some(end) = end.filter(|end| *end <= self.raw_end) {
                 self.tag(at..end)?;
                 at = end;
+                self.backslashes = 0;
                 continue;
             }
             let quoted = matches!(self.state, State::Quoted { .. });
             self.step(at, next);
+            self.backslashes = if next == '\\' {
+                self.backslashes + 1
+            } else {
+                0
+            };
             self.hidden.text.push(next);
             at += next.len_utf8();
             if !quoted && let Some(value) = self.templated_style(at) {
@@ -269,7 +429,7 @@ impl<'a> Html<'a> {
         Some(())
     }
 
-    fn templated_style(&self, start: usize) -> Option<Range<usize>> {
+    fn templated_style(&mut self, start: usize) -> Option<Range<usize>> {
         let State::Quoted { single } = self.state else {
             return None;
         };
@@ -280,7 +440,8 @@ impl<'a> Html<'a> {
         let mut at = start;
         let mut templated = false;
         while let Some(next) = self.source.get(at..)?.chars().next() {
-            if let Some(end) = tag_end(self.source, at, self.braces()) {
+            let braces = self.braces();
+            if let Some(end) = self.tags.end(self.source, at, braces) {
                 templated = true;
                 at = end;
             } else if next == quote {
@@ -335,7 +496,7 @@ impl<'a> Html<'a> {
                 State::Name
             }
             State::Raw => {
-                self.script_quote = quote_after(self.script_quote, next, self.escaped(at));
+                self.script_quote = quote_after(self.script_quote, next, self.backslashes % 2 == 1);
                 State::Raw
             }
             state => state,
@@ -381,17 +542,6 @@ impl<'a> Html<'a> {
                 .source
                 .get(self.opening.clone())
                 .is_some_and(|tag| JSX_TYPES.iter().any(|kind| tag.contains(kind)))
-    }
-
-    fn escaped(&self, at: usize) -> bool {
-        let before = self.source.as_bytes().get(..at).unwrap_or_default();
-        before
-            .iter()
-            .rev()
-            .take_while(|byte| **byte == b'\\')
-            .count()
-            % 2
-            == 1
     }
 }
 

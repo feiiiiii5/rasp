@@ -128,7 +128,9 @@ fn between(t: &Tree<'_>, prev: NodeId, next: NodeId) -> Between {
         // >.
         || (n.borrows.prev_closing_end
             && p.last_child.is_some_and(|last| {
-                t[last].borrows.parent_closing_start && closing_start_borrowed(t, last)
+                t[last].borrows.parent_closing_start
+                    && (closing_start_borrowed(t, last)
+                        || matches!(t.kind(last), NodeKind::Interpolation(_)))
             }))
     {
         return Between::Hard;
@@ -168,9 +170,7 @@ pub fn write_siblings<'a>(
             {
                 write_between(between(t, prev, child), force_next_empty_line(t, prev), f);
             }
-            // Its own group, or the parent's breaks put `{{ }}`'s expression on its own line
-            // (`apps/oxfmt/DIVERGENCES.md#interpolation-in-broken-parent`)
-            if t.is_interpolation(child) {
+            if matches!(t.kind(child), NodeKind::AstroExpression(_)) {
                 write!(f, group(&format_with(|f| write_child(t, child, f))));
             } else {
                 write_child(t, child, f);
@@ -285,7 +285,9 @@ fn prefer_hard_line_as_leading(t: &Tree<'_>, id: NodeId) -> bool {
 }
 
 fn prefer_hard_line_as_trailing(t: &Tree<'_>, id: NodeId) -> bool {
-    prefer_hard_line_as_surrounding(t, id) || t.tag(id) == "br" || has_surrounding_line_break(t, id)
+    prefer_hard_line_as_surrounding(t, id)
+        || (t.tag(id) == "br" && !t.is_astro_html())
+        || has_surrounding_line_break(t, id)
 }
 
 fn prefer_hard_line_as_surrounding(t: &Tree<'_>, id: NodeId) -> bool {
@@ -299,7 +301,9 @@ fn prefer_hard_line_as_surrounding(t: &Tree<'_>, id: NodeId) -> bool {
 }
 
 fn has_surrounding_line_break(t: &Tree<'_>, id: NodeId) -> bool {
-    has_leading_line_break(t, id) && has_trailing_line_break(t, id)
+    !(t.is_astro_html() && t.is_text(id))
+        && has_leading_line_break(t, id)
+        && has_trailing_line_break(t, id)
 }
 
 pub fn has_leading_line_break(t: &Tree<'_>, id: NodeId) -> bool {

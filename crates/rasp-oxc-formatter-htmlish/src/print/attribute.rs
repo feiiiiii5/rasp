@@ -31,6 +31,7 @@ use super::{
     vue,
 };
 use crate::{
+    HtmlishVariant,
     rules::TemplateExpressions,
     tree::{Tree, collapse_whitespace},
 };
@@ -79,11 +80,7 @@ pub fn write_attributes<'a>(t: &'a Tree<'a>, id: NodeId, f: &mut HtmlishFormatte
                 && item.first_child.is_none())
                 // Astro's `jsx`: a tag JS cannot lay out (a hole's, `<pre class="…">`) breaks as JSX's,
                 // not with one string attribute of one line
-                || (t.rules().jsx_template
-                    && only.value.is_some_and(|value| {
-                        matches!(value.quote, Quote::Double | Quote::Single)
-                            && t.line_breaks(value.span.start, value.span.end) == 0
-                    }))
+                || (t.rules().jsx_template && is_one_line_string(t, only))
         }
         _ => false,
     };
@@ -128,11 +125,14 @@ pub fn write_attributes<'a>(t: &'a Tree<'a>, id: NodeId, f: &mut HtmlishFormatte
         }))
     );
 
+    let slash_on_own_line = slash
+        && t.rules().template_expressions == TemplateExpressions::Astro
+        && !matches!(el.attributes.as_slice(), [only] if is_one_line_string(t, only));
     // Nothing follows a `//` comment on its line, the tag's end neither (DIVERGENCES.md#angular-start-tag-line-comment-end)
     let hug_end = (opening_end_borrowed(t, id)
         || (item.self_closing && t[t.parent(id)].borrows.last_child_closing_end)
         || force_not_to_break
-        || bracket_same_line)
+        || (bracket_same_line && !slash_on_own_line))
         && !el.attributes.last().is_some_and(|last| is_line_comment(last));
     if hug_end {
         if slash {
@@ -145,6 +145,13 @@ pub fn write_attributes<'a>(t: &'a Tree<'a>, id: NodeId, f: &mut HtmlishFormatte
     }
 }
 
+fn is_one_line_string(t: &Tree<'_>, attribute: &Attribute<'_>) -> bool {
+    attribute.value.is_some_and(|value| {
+        matches!(value.quote, Quote::Double | Quote::Single)
+            && t.line_breaks(value.span.start, value.span.end) == 0
+    })
+}
+
 /// A start-tag comment `//` (Angular), which runs to the line's end.
 fn is_line_comment(attribute: &Attribute<'_>) -> bool {
     matches!(attribute.kind, AttributeKind::StartTagComment(StartTagComment::Line))
@@ -154,6 +161,23 @@ fn is_line_comment(attribute: &Attribute<'_>) -> bool {
 /// `None` for one that collapses to nothing, which prints as written.
 pub(super) fn class_names<'a>(allocator: &'a Allocator, value: &'a str) -> Option<&'a str> {
     (!value.trim_ascii().is_empty()).then(|| collapse_whitespace(allocator, value))
+}
+
+pub(super) fn class_names_by_line<'a>(allocator: &'a Allocator, value: &'a str) -> Option<&'a str> {
+    let names = value.trim_ascii();
+    if !names.contains(['\n', '\r']) {
+        return class_names(allocator, value);
+    }
+    let mut printed = String::with_capacity(names.len());
+    for line in names.split(['\n', '\r']).filter(|line| !line.is_empty()) {
+        if !printed.is_empty() {
+            printed.push('\n');
+        }
+        let words = line.trim_ascii_start();
+        printed.push_str(&line[..line.len() - words.len()]);
+        printed.push_str(collapse_whitespace(allocator, words));
+    }
+    Some(allocator.alloc_str(&printed))
 }
 
 pub(super) fn write_attribute<'a>(
@@ -251,11 +275,13 @@ pub(super) fn write_attribute<'a>(
     // `{{` may be a template's interpolation: those values print as written.
     // Prettier formats the values below only in a document of its own.
     let reformat = embedded_in.is_none() && !value.contains("{{");
+    let is_astro = t.rules().template_expressions == TemplateExpressions::Astro;
+    let is_jsx = t.rules().jsx_template;
     let embedded = if !reformat {
         None
-    } else if is("style") {
+    } else if is("style") && !is_jsx {
         Some(("css", &CssInHtmlStyleAttribute as &dyn Any))
-    } else if is_event_handler(name) {
+    } else if is_event_handler(name) && !is_astro {
         Some(("js", &JsInHtmlEventHandler as &dyn Any))
     } else {
         None
@@ -268,21 +294,25 @@ pub(super) fn write_attribute<'a>(
     let tag = t.tag(element);
     // A class list that collapses to nothing prints as written;
     // the names are split at ASCII whitespace only (DIVERGENCES.md#class-ascii-whitespace).
+    let class_names = if is_astro { class_names_by_line } else { class_names };
     if class
         && reformat
         && let Some(names) = class_names(f.allocator(), raw)
     {
-        if let Some(written) = written(names) {
+        if is_astro {
+            write_quoted_value(names, written(names), f);
+        } else if let Some(written) = written(names) {
             write!(f, text(written));
         } else {
             write!(f, ["\"", text(quoted_piece(names, f)), "\""]);
         }
     } else if is("srcset")
+        && !is_jsx
         && matches!(tag, "img" | "source")
         && let Some(candidates) = parse_srcset(raw, f.allocator())
     {
         write_srcset(&candidates, f);
-    } else if is("allow") && tag == "iframe" && reformat {
+    } else if is("allow") && tag == "iframe" && reformat && !is_astro {
         write_permissions_policy(raw, f);
     } else {
         write_quoted_value(raw, written(raw), f);
@@ -319,6 +349,11 @@ pub(super) fn sorts_classes(value: &str) -> bool {
     !value.contains("{{") && !value.trim_ascii().is_empty()
 }
 
+pub(super) fn preferred_quote(f: &HtmlishFormatter<'_, '_>) -> u8 {
+    let options = f.options();
+    if options.variant == HtmlishVariant::Astro && options.jsx_single_quote { b'\'' } else { b'"' }
+}
+
 /// A quoted attribute value, its quote entities read back (`raw`), so the choice does not depend on how the source quoted:
 /// `"` unless the value holds more `"` than `'`, the chosen quote escaped;
 /// `written`, the value with its quotes as written, when it prints so.
@@ -327,12 +362,13 @@ fn write_quoted_value<'a>(
     written: Option<&'a str>,
     f: &mut HtmlishFormatter<'_, 'a>,
 ) {
-    if let Some(written) = written {
+    let default_quote = preferred_quote(f);
+    if let Some(written) = written.filter(|_| default_quote == b'"') {
         write!(f, text(written));
         return;
     }
     // A `char` pattern: a 1-char `&str` would build a substring searcher per call
-    let (quote, pattern, escaped) = if spec::preferred_quote(raw, b'"') == b'\'' {
+    let (quote, pattern, escaped) = if spec::preferred_quote(raw, default_quote) == b'\'' {
         ("'", '\'', "&apos;")
     } else {
         ("\"", '"', "&quot;")

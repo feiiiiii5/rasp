@@ -435,6 +435,18 @@
             }
           ]
         },
+        "astro_allow_shorthand": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "astro_skip_frontmatter": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "vue_indent_script_and_style": {
           "type": [
             "boolean",
@@ -442,6 +454,18 @@
           ]
         },
         "svelte_indent_script_and_style": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "svelte_sort_order": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "svelte_allow_shorthand": {
           "type": [
             "boolean",
             "null"
@@ -631,6 +655,18 @@
             }
           ]
         },
+        "astro_allow_shorthand": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "astro_skip_frontmatter": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "vue_indent_script_and_style": {
           "type": [
             "boolean",
@@ -638,6 +674,18 @@
           ]
         },
         "svelte_indent_script_and_style": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "svelte_sort_order": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "svelte_allow_shorthand": {
           "type": [
             "boolean",
             "null"

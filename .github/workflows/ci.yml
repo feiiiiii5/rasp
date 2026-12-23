@@ -140,7 +140,7 @@ jobs:
         run: cargo llvm-cov --no-report --locked --package rasp-cli --test '*'
       - name: Write the lcov, HTML and JSON reports
         env:
-          IGNORE: crates/(rasp-oxc-|rasp-oxlint|rasp-markup-fmt|rasp-ruff)
+          IGNORE: crates/(rasp-oxc-|rasp-oxlint|rasp-ruff)
         run: |
           mkdir -p coverage
           cargo llvm-cov report --ignore-filename-regex "$IGNORE" --lcov --output-path coverage/lcov.info

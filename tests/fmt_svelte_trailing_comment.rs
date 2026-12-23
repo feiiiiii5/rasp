@@ -64,7 +64,7 @@ fn a_comment_at_the_end_of_an_expression_stays_inside_the_braces() {
 {#each h /* why */ as i}{i}{/each}
 {#await j /* why */ then k}{k}{/await}
 {@html l /* why */}
-{@html (m  /* why */)}
+{@html m /* why */}
 ",
         );
     }
@@ -112,12 +112,13 @@ fn a_line_comment_at_the_end_of_an_expression_does_not_swallow_the_brace() {
     }
   ></p>
   {#if d // why
-}
+  }
     <p>x</p>
   {:else if e // why
-}
-    {@const f = g // why
-      }
+  }
+    {@const f =
+      g // why
+    }
   {/if}
 </div>
 {#each h // why
@@ -125,9 +126,9 @@ fn a_line_comment_at_the_end_of_an_expression_does_not_swallow_the_brace() {
 {#await j // why
  then k}{k}{/await}
 {@html l // why
-  }
-{@html (m  // why
-)}
+}
+{@html m // why
+}
 ",
         );
     }

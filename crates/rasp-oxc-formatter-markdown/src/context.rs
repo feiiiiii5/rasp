@@ -1,9 +1,18 @@
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 
 use oxc_formatter_core::{FormatContext, SourceText};
 use oxc_markdown_parser::Span;
 
 use crate::options::MarkdownFormatOptions;
+
+/// What a line that ends one of the directives around a block looks like.
+#[derive(Clone, Copy, Debug)]
+pub struct DirectiveAround {
+    pub column: usize,
+    pub quotes: usize,
+    /// Those of the shortest opening line.
+    pub colons: usize,
+}
 
 /// Formatting context for Markdown.
 pub struct MarkdownFormatContext<'a> {
@@ -45,6 +54,11 @@ pub struct MarkdownFormatContext<'a> {
     containers: RefCell<Vec<(usize, Container)>>,
     child_offset: Cell<usize>,
     outside_lines: &'a [(usize, usize)],
+    behind_checkbox: Cell<bool>,
+    reference_escapes: Cell<bool>,
+    in_directive: Cell<Option<DirectiveAround>>,
+    in_tight_item: Cell<bool>,
+    directive_ends: OnceCell<Vec<u32>>,
 }
 
 #[derive(Clone, Copy)]
@@ -98,6 +112,11 @@ impl<'a> MarkdownFormatContext<'a> {
             containers: RefCell::new(Vec::new()),
             child_offset: Cell::new(0),
             outside_lines: &[],
+            behind_checkbox: Cell::new(false),
+            reference_escapes: Cell::new(false),
+            in_directive: Cell::new(None),
+            in_tight_item: Cell::new(false),
+            directive_ends: OnceCell::new(),
         }
     }
 
@@ -214,6 +233,46 @@ impl<'a> MarkdownFormatContext<'a> {
 
     pub fn child_offset(&self) -> &Cell<usize> {
         &self.child_offset
+    }
+
+    pub fn behind_checkbox(&self) -> &Cell<bool> {
+        &self.behind_checkbox
+    }
+
+    pub fn reference_escapes(&self) -> &Cell<bool> {
+        &self.reference_escapes
+    }
+
+    /// The directive around this block, `None` in a list in it.
+    pub fn in_directive(&self) -> &Cell<Option<DirectiveAround>> {
+        &self.in_directive
+    }
+
+    /// The directive stands in a list item without empty lines.
+    pub fn in_tight_item(&self) -> &Cell<bool> {
+        &self.in_tight_item
+    }
+
+    pub fn quotes(&self) -> usize {
+        let containers = self.containers.borrow();
+        containers.iter().filter(|(_, container)| matches!(container, Container::Quote)).count()
+    }
+
+    /// Where the source holds a line of only `:::` behind spaces and quote markers, sorted.
+    pub fn directive_ends(&self) -> &[u32] {
+        self.directive_ends.get_or_init(|| {
+            let to_u32 = |at: usize| u32::try_from(at).unwrap_or(u32::MAX);
+            let mut ends = Vec::new();
+            let mut start = 0;
+            for line in self.source_text.as_str().split_inclusive('\n') {
+                let colons = line.trim_start_matches([' ', '\t', '>']);
+                if colons.starts_with(":::") && colons.trim_end().bytes().all(|b| b == b':') {
+                    ends.push(start + to_u32(line.len() - colons.len()));
+                }
+                start += to_u32(line.len());
+            }
+            ends
+        })
     }
 }
 

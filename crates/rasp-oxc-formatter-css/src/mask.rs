@@ -47,7 +47,7 @@ pub fn mask_unread_words(original: &str, variant: CssVariant) -> Option<String> 
             .match_indices(['[', '%', '~'])
             .filter_map(|(at, found)| match found {
                 "[" => numbered_lookup(source, at),
-                "%" => interpolated_step(source, at),
+                "%" => interpolated_step(source, at).or_else(|| signed_percentage(source, at)),
                 _ => escaped_query(source, at),
             })
             .collect(),
@@ -161,6 +161,16 @@ fn interpolated_step(source: &str, percent: usize) -> Option<Range<usize>> {
     let before = source[..percent].strip_suffix('}')?;
     let name = before.trim_end_matches(|c: char| c.is_ascii_alphanumeric() || "-_".contains(c));
     (name.ends_with("@{") && ends_step(source, percent)).then_some(percent..percent + 1)
+}
+
+fn signed_percentage(source: &str, percent: usize) -> Option<Range<usize>> {
+    let number = number_start(source, percent);
+    let operand = source[..number].strip_suffix(['+', '-'])?;
+    let is_glued = operand.ends_with(|c: char| ")]%_\"'".contains(c) || c.is_ascii_alphanumeric());
+    let is_exponent = operand
+        .strip_suffix(['e', 'E'])
+        .is_some_and(|base| base.ends_with(|c: char| c.is_ascii_digit() || c == '.'));
+    (number < percent && is_glued && !is_exponent).then_some(percent..percent + 1)
 }
 
 fn numbered_lookup(source: &str, open: usize) -> Option<Range<usize>> {

@@ -1,0 +1,5 @@
+@forward "src/list" hide list-reset, $horizontal-list-gap;
+@forward "src/list" as list-*;
+@forward "library-with-a-very-long-name-for-this-line" as library-* show button-mixin, card-mixin, $primary-color, $secondary-color;
+@use "sass:map" as very-long-namespace-name-for-the-map-module with ($first: 1, $second: 2);
+@use "library" as *;

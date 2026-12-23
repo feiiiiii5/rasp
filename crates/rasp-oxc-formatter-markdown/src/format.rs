@@ -6,7 +6,10 @@ use oxc_formatter_core::{
     spec::{FrontMatter, blank_front_matter, parse_page_front_matter},
     write, write_front_matter,
 };
-use oxc_markdown_parser::{Parser, Span, ast::Root};
+use oxc_markdown_parser::{
+    Parser, Span,
+    ast::{Block, Root},
+};
 
 use crate::{
     context::MarkdownFormatContext,
@@ -171,6 +174,30 @@ fn with_nested_python_blocks(
 /// Parse the source into the AST, bailing out on any diagnostic.
 ///
 /// Entries own the BOM strip; this layer assumes BOM-free input (see [`oxc_formatter_core::spec::split_bom`]).
+/// The printer recurses into each level.
+const MAX_NESTED_DIRECTIVES: usize = 2000;
+
+fn directives_fit(blocks: &[Block<'_>]) -> bool {
+    let mut open = vec![(blocks, 0)];
+    while let Some((blocks, depth)) = open.pop() {
+        if depth > MAX_NESTED_DIRECTIVES {
+            return false;
+        }
+        for block in blocks {
+            match block {
+                Block::ContainerDirective(directive) => open.push((&directive.children, depth + 1)),
+                Block::Blockquote(quote) => open.push((&quote.children, depth)),
+                Block::List(list) => {
+                    open.extend(list.children.iter().map(|item| (&item.children[..], depth)));
+                }
+                Block::FootnoteDefinition(note) => open.push((&note.children, depth)),
+                _ => {}
+            }
+        }
+    }
+    true
+}
+
 fn parse_root<'a>(
     allocator: &'a Allocator,
     source_text: &'a str,
@@ -198,6 +225,11 @@ fn parse_root<'a>(
     };
 
     let mut ret = Parser::new(allocator, source).parse();
+    if !directives_fit(&ret.root.children) {
+        return Err(OxcDiagnostic::error(format!(
+            "Directives are nested more than {MAX_NESTED_DIRECTIVES} levels deep, too deep to format"
+        )));
+    }
     if parts_python_blocks && let Some(parted) = part_python_blocks(&ret.root, source) {
         source = allocator.alloc_str(&parted);
         ret = Parser::new(allocator, source).parse();
@@ -263,7 +295,14 @@ fn write_document<'a>(parsed: &ParsedMarkdown<'a>, f: &mut MarkdownFormatter<'_,
         } else {
             write_front_matter(fm, &["yaml", "toml"], f);
         }
-        if !parsed.root.children.is_empty() {
+        let direct_liquid = parsed.root.children.first().is_some_and(|first| {
+            matches!(first, Block::Liquid(_))
+                && parsed.source[fm.raw.len()..first.span().start as usize].matches('\n').count()
+                    < 2
+        });
+        if direct_liquid {
+            write!(f, hard_line_break());
+        } else if !parsed.root.children.is_empty() {
             write!(f, empty_line());
         }
     }

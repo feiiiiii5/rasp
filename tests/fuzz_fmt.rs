@@ -263,9 +263,11 @@ fn fmt(directory: &Path, names: &[String]) -> Result<Run, String> {
         .iter()
         .enumerate()
         .filter(|(_, name)| {
-            report
-                .lines()
-                .any(|line| line.contains(name.as_str()) && !line.starts_with("formatted"))
+            report.lines().any(|line| {
+                line.contains(name.as_str())
+                    && !line.starts_with("formatted")
+                    && !line.ends_with("so that code stays as written")
+            })
         })
         .map(|(index, _)| index)
         .collect();

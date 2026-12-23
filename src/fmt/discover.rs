@@ -10,8 +10,8 @@ use serde_json::{Map, Value};
 use super::editorconfig::{self, EditorConfig};
 use super::node_config::NodeError;
 use super::options::{
-    ArrowParens, EmbeddedFormatting, EndOfLine, Expand, ObjectWrap, OperatorPosition, Options,
-    Parser, QuoteProps, TrailingComma, WhitespaceSensitivity,
+    ArrowParens, AstroCompressHtml, EmbeddedFormatting, EndOfLine, Expand, ObjectWrap,
+    OperatorPosition, Options, Parser, QuoteProps, TrailingComma, WhitespaceSensitivity,
 };
 use crate::config::FmtConfig;
 use crate::deadcode::glob::{self, Glob};
@@ -368,6 +368,8 @@ pub(crate) struct Resolver {
     prettier_cache: Mutex<HashMap<PathBuf, Found>>,
     python_sites: Mutex<HashMap<PathBuf, Arc<[PathBuf]>>>,
     editorconfigs: Mutex<HashMap<PathBuf, Arc<[Arc<EditorConfig>]>>>,
+    #[cfg(feature = "js")]
+    astro_projects: Mutex<HashMap<PathBuf, Option<AstroCompressHtml>>>,
     ignores: Vec<Gitignore>,
     notes: Mutex<BTreeSet<String>>,
     left: Mutex<Option<String>>,
@@ -417,6 +419,8 @@ impl Resolver {
             prettier_cache: Mutex::new(HashMap::new()),
             python_sites: Mutex::new(HashMap::new()),
             editorconfigs: Mutex::new(HashMap::new()),
+            #[cfg(feature = "js")]
+            astro_projects: Mutex::new(HashMap::new()),
             ignores,
             notes: Mutex::new(notes.into_iter().collect()),
             left: Mutex::new(None),
@@ -593,6 +597,26 @@ impl Resolver {
         found
     }
 
+    #[cfg(feature = "js")]
+    fn astro_compress_html(&self, dir: &Path) -> Option<AstroCompressHtml> {
+        if let Some(&found) = self
+            .astro_projects
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(dir)
+        {
+            return found;
+        }
+        let found =
+            super::astro::compress_html(dir).or_else(|| self.astro_compress_html(dir.parent()?));
+        _ = self
+            .astro_projects
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(dir.to_path_buf(), found);
+        found
+    }
+
     pub(crate) const fn external(&self) -> &FmtConfig {
         &self.external
     }
@@ -604,6 +628,10 @@ impl Resolver {
             options.tab_width = Some(4);
         }
         let dir = path.parent().unwrap_or(path);
+        #[cfg(feature = "js")]
+        if path.extension().is_some_and(|ext| ext == "astro") {
+            options.astro_compress_html = self.astro_compress_html(dir);
+        }
         let external = match &self.discovery {
             Discovery::Off => None,
             Discovery::Fixed(external) => Some(Arc::clone(external)),

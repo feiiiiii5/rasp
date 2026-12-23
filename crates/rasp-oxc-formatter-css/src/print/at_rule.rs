@@ -26,6 +26,7 @@ use oxc_formatter_core::{
 };
 
 use crate::{
+    CssVariant,
     comments::{self, BlockCommentAfter, FormatCommentBeforeContent, FormatLineCommentSuffix},
     context::CssFormatContext,
     format::to_span,
@@ -61,9 +62,14 @@ fn sets_variable(rest: &str) -> bool {
 
 /// Mirrors Prettier's `css-atrule`.
 pub(super) fn write_at_rule<'a>(at_rule: &AtRule<'a>, f: &mut CssFormatter<'_, 'a>) {
+    let name = f.context().source_text().text_for(&to_span(at_rule.name.span()));
+    let is_control = matches!(f.options().variant, crate::options::CssVariant::Scss)
+        && matches!(name, "if" | "else" | "for" | "each" | "while");
+    let was_control = f.context().in_control_directive().replace(is_control);
     let was = f.context().in_at_rule().replace(true);
     write_at_rule_contents(at_rule, f);
     f.context().in_at_rule().set(was);
+    f.context().in_control_directive().set(was_control);
 }
 
 fn write_at_rule_contents<'a>(at_rule: &AtRule<'a>, f: &mut CssFormatter<'_, 'a>) {
@@ -398,7 +404,16 @@ fn write_at_rule_prelude<'a>(prelude: &AtRulePrelude<'a>, f: &mut CssFormatter<'
         write_leading_comments(prelude.span().start, f);
     }
     match prelude {
-        AtRulePrelude::Media(media) => write_media_query_list(media, f),
+        AtRulePrelude::Media(media) => {
+            let span = to_span(media.span());
+            if matches!(f.options().variant, crate::CssVariant::Scss)
+                && f.context().source_text().text_for(&span).contains("#{")
+            {
+                value::write_verbatim(span, f);
+            } else {
+                write_media_query_list(media, f);
+            }
+        }
         AtRulePrelude::CustomMedia(custom) => {
             value::write_verbatim(to_span(custom.name.span()), f);
             write!(f, space());
@@ -1955,27 +1970,22 @@ fn write_media_feature_name<'a>(name: &MediaFeatureName<'a>, f: &mut CssFormatte
     value::claim_comments_in(span, f);
 }
 
-/// `<=` between two range operands, each side spaced or glued as in the source,
-/// the comments around it in place (`next` starts the operand after it)
+/// `<=` between two range operands with the spaces of the source, and one space beside a comment
+/// (`start` ends the operand before it, `next` starts the operand after it)
 fn write_media_comparison(
+    start: u32,
     comparison: &oxc_css_parser::ast::MediaFeatureComparison,
     next: u32,
     f: &mut CssFormatter<'_, '_>,
 ) {
-    let source = f.context().source_text();
-    let is_space_or_comment = |at: u32| {
-        source.bytes_range(at, at + 1).iter().any(|b| b.is_ascii_whitespace() || *b == b'/')
-    };
-    let (before, after) = (
-        is_space_or_comment(comparison.span.start.saturating_sub(1)),
-        is_space_or_comment(comparison.span.end),
-    );
+    let has_before = start < comparison.span.start;
+    let has_after = to_span(comparison.span).end < next;
     value::flush_trailing_value_comments(comparison.span.start, f);
-    if before {
+    if has_before {
         write!(f, space());
     }
     write_comparison(&comparison.kind, f);
-    if after {
+    if has_after {
         write!(f, space());
     }
     value::flush_value_comments(next, f);
@@ -2011,14 +2021,29 @@ fn write_media_feature<'a>(feature: &MediaFeature<'a>, f: &mut CssFormatter<'_, 
         }
         MediaFeature::Range(range) => {
             write_media_feature_value(&range.left, f);
-            write_media_comparison(&range.comparison, range.right.span().start, f);
+            write_media_comparison(
+                to_span(range.left.span()).end,
+                &range.comparison,
+                range.right.span().start,
+                f,
+            );
             write_media_feature_value(&range.right, f);
         }
         MediaFeature::RangeInterval(interval) => {
             write_media_feature_value(&interval.left, f);
-            write_media_comparison(&interval.left_comparison, interval.name.span().start, f);
+            write_media_comparison(
+                to_span(interval.left.span()).end,
+                &interval.left_comparison,
+                interval.name.span().start,
+                f,
+            );
             write_media_feature_name(&interval.name, f);
-            write_media_comparison(&interval.right_comparison, interval.right.span().start, f);
+            write_media_comparison(
+                to_span(interval.name.span()).end,
+                &interval.right_comparison,
+                interval.right.span().start,
+                f,
+            );
             write_media_feature_value(&interval.right, f);
         }
     }
@@ -2121,7 +2146,12 @@ fn write_supports_in_parens<'a>(in_parens: &SupportsInParens<'a>, f: &mut CssFor
                 write_supports_condition(condition, f);
                 value::flush_trailing_value_comments(close, f);
             });
-            write!(f, group(&format_args!("(", soft_block_indent(&content), ")")));
+            let is_negated = matches!(condition.conditions, [.., SupportsConditionKind::Not(_)]);
+            if is_negated && matches!(f.options().variant, CssVariant::Scss) {
+                write!(f, ["(", content, ")"]);
+            } else {
+                write!(f, group(&format_args!("(", soft_block_indent(&content), ")")));
+            }
         }
         SupportsInParensKind::Feature(feature) => {
             let content = format_with(|f| write_supports_declaration(&feature.decl, close, f));

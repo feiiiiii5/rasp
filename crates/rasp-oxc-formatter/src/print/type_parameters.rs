@@ -86,15 +86,12 @@ impl<'a> Format<'a, JsFormatContext<'a>> for AstNode<'_, 'a, ArenaVec<'a, TSType
 
 /// The trailing comma of a lone, constraint-less type parameter
 /// on an arrow function is load-bearing in exactly two grammars,
-/// so it is forced there and removable everywhere else:
+/// so it is forced there, and where the host asks for it:
 /// - JSX sources parse a bare `<T>` as a JSX element opener
 /// - `.mts`/`.cts` reserve the constraint-less form at the grammar level (TS7060)
 ///
-/// Prettier's `shouldForceTrailingComma` instead sniffs the file path
-/// and keeps the comma in every non-`.ts` host file, plain-TS code embedded in it included
-/// (`apps/oxfmt/DIVERGENCES.md#ts-in-vue-generic-trailing-comma`).
-/// This is a deliberate divergence: removal is keyed on the grammar the source is consumed as,
-/// not on the host file's path, so plain-TS sources behave identically wherever they live.
+/// Prettier's `shouldForceTrailingComma` sniffs the file path
+/// and keeps the comma in every non-`.ts` host file, plain-TS code embedded in it included.
 fn should_force_trailing_comma_for_arrow_function(
     params: &AstNode<'_, '_, ArenaVec<'_, TSTypeParameter<'_>>>,
     f: &JsFormatter<'_, '_>,
@@ -116,6 +113,7 @@ fn should_force_trailing_comma_for_arrow_function(
 
     let source_type = f.context().source_type();
     source_type.is_jsx()
+        || f.options().arrow_type_parameter_comma && source_type.is_typescript()
         || matches!(source_type.extension(), Some(FileExtension::Mts | FileExtension::Cts))
 }
 

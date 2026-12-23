@@ -11,7 +11,7 @@ export const engines = [
   { files: "HTML, Vue, Astro", engine: "oxc_formatter_htmlish" },
   { files: "TOML", engine: "oxc_formatter_toml" },
   { files: "GraphQL", engine: "oxc_formatter_graphql" },
-  { files: "Svelte", engine: "markup_fmt" },
+  { files: "Svelte", engine: "port of prettier-plugin-svelte" },
   {
     files:
       "JS, TS, JSON, CSS and GraphQL in a project configured by biome.json",
@@ -62,13 +62,32 @@ export const prettierOptions: { option: string; support: string }[] = [
   {
     option: "astroCompressHTML",
     support:
-      "Astro, as prettier-plugin-astro: jsx (default), html or none, matching the compressHTML of astro.config",
+      "Astro, as prettier-plugin-astro: jsx, html (or true) or none (or false). The default follows the project: compressHTML of astro.config, else the astro version in package.json (jsx from 7, html from 3, none before)",
+  },
+  {
+    option: "astroAllowShorthand",
+    support:
+      "Astro: true writes a={a} as {a}, false writes {a} as a={a}, unset keeps what is written",
+  },
+  {
+    option: "astroSkipFrontmatter",
+    support: "Astro, leaves the frontmatter as written",
   },
   { option: "vueIndentScriptAndStyle", support: "Vue script and style blocks" },
   {
     option: "svelteIndentScriptAndStyle",
     support:
       "Svelte script and style blocks, on by default as in prettier-plugin-svelte",
+  },
+  {
+    option: "svelteSortOrder",
+    support:
+      "Svelte, any order of options, scripts, markup and styles, or none to keep the order of the file",
+  },
+  {
+    option: "svelteAllowShorthand",
+    support:
+      "Svelte: {src} for src={src}, on by default as in prettier-plugin-svelte; false writes {src} as src={src}",
   },
   {
     option: "embeddedLanguageFormatting",

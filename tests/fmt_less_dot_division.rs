@@ -48,3 +48,9 @@ fn a_dot_division_after_a_whole_number_stays() {
         "a {\n  line-height: 2;\n}\n"
     );
 }
+
+#[test]
+fn a_number_with_a_dot_at_the_very_end_of_a_file_is_read() {
+    assert_eq!(formatted("input.less", "@size: 0."), "@size: 0;\n");
+    assert_eq!(formatted("input.less", "size: 0."), "size: 0;\n");
+}

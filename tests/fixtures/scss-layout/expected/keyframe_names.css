@@ -1,0 +1,15 @@
+@keyframes 'ab' {
+  0% {
+    a: b;
+  }
+}
+@-webkit-keyframes 'a b' {
+  0% {
+    a: b;
+  }
+}
+@keyframes Ab {
+  0% {
+    a: b;
+  }
+}

@@ -1,0 +1,23 @@
+[package]
+name = "rasp-svelte-fmt"
+version.workspace = true
+edition = "2024"
+description = "The Svelte formatter of rasp, a port of prettier-plugin-svelte"
+repository = "https://github.com/pulkitxm/rasp"
+license = "MIT"
+keywords = ["svelte", "formatter", "prettier"]
+categories = ["development-tools"]
+
+[lib]
+name = "rasp_svelte_fmt"
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[dependencies]
+memchr = "2.8"
+oxc_allocator = { version = "=0.163.0" }
+oxc_formatter_core = { package = "rasp-oxc-formatter-core", path = "../rasp-oxc-formatter-core", version = "=0.1.6" }
+
+[lints.rust]
+unsafe_code = "forbid"

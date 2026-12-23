@@ -84,6 +84,30 @@ impl<'a> Format<'a, CssFormatContext<'a>> for FormatCommentBeforeContent {
     }
 }
 
+/// Prettier's `isNextLineEmpty`: whether an empty line follows the line on which the item ending at `end` ends,
+/// with the comma and the comments after it on that line.
+pub fn is_next_line_empty(source: SourceText<'_>, end: u32) -> bool {
+    let mut rest = source.as_str().get(end as usize..).unwrap_or_default();
+    loop {
+        rest = rest.trim_start_matches([',', ';', ' ', '\t']);
+        let Some((comment, after)) = rest.strip_prefix("/*").and_then(|rest| rest.split_once("*/"))
+        else {
+            break;
+        };
+        if comment.contains(['\n', '\r']) {
+            break;
+        }
+        rest = after;
+    }
+    if rest.starts_with("//") {
+        rest = rest.trim_start_matches(|c| !matches!(c, '\n' | '\r'));
+    }
+    let Some(next) = rest.strip_prefix("\r\n").or_else(|| rest.strip_prefix(['\n', '\r'])) else {
+        return false;
+    };
+    next.trim_start_matches([' ', '\t']).starts_with(['\n', '\r'])
+}
+
 /// `true` when only whitespace including a newline precedes the comment (own-line).
 pub fn comment_is_own_line(comment: CssComment, source: SourceText<'_>) -> bool {
     source

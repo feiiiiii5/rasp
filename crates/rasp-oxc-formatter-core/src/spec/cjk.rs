@@ -20,6 +20,14 @@ pub fn between_cj(prev: &str, next: &str) -> bool {
     is_cj(last) && next.chars().next().is_some_and(is_cj)
 }
 
+pub fn is_cjk_letter(c: char) -> bool {
+    is_cjk(c) && !is_punctuation(c)
+}
+
+pub fn is_cjk_punctuation(c: char) -> bool {
+    is_cjk(c) && is_punctuation(c)
+}
+
 /// A Chinese / Japanese letter or a CJK punctuation; a Korean letter is no CJ (its words are space-separated).
 fn is_cj(c: char) -> bool {
     is_cjk(c) && (is_punctuation(c) || !is_hangul(c))

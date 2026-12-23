@@ -37,7 +37,7 @@ pub fn write_list<'a>(
     let git_diff_friendly = has_git_diff_friendly_ordered_list(list, f);
     let next = siblings.get(index + 1);
     let aligned = is_aligned(list, next, f);
-    let min_indent = required_indent(next, f);
+    let min_indent = required_indent(next, f).max(fence_indent(list, f));
     let indent_width = f.options().list_indent_width();
     let ordered = is_ordered(list);
     let start = list.children.first().map_or(1, |item| marker_number(item, f));
@@ -87,10 +87,12 @@ pub fn write_list<'a>(
         write!(f, text(prefix));
 
         f.context().enter_container(Container::Indent(prefix.len()));
+        let directive = f.context().in_directive().take();
         let body = format_with(|f| write_list_item(item, checkbox, prefix.len(), loose, f));
         // The item's content column is the root that verbatim continuation lines return to.
         // Its columns are syntax, spaces under `useTabs` too (see `space_align`).
         write!(f, space_align(prefix.len(), &mark_as_root(&body)));
+        f.context().in_directive().set(directive);
         f.context().leave_container();
     }
 
@@ -261,7 +263,7 @@ fn item_makes_rule(item: &ListItem<'_>, marker: u8, f: &MarkdownFormatter<'_, '_
 }
 
 /// The item's number, leading zeros dropped.
-fn marker_number(item: &ListItem<'_>, f: &MarkdownFormatter<'_, '_>) -> u64 {
+pub fn marker_number(item: &ListItem<'_>, f: &MarkdownFormatter<'_, '_>) -> u64 {
     lexical::ordered_number(f.context().slice(item.marker)).map_or(0, u64::from)
 }
 
@@ -310,8 +312,15 @@ fn is_aligned(list: &List<'_>, next: Option<&Block<'_>>, f: &MarkdownFormatter<'
     };
     let indent_width = f.options().list_indent_width();
 
+    let wide = |item: &ListItem<'_>| {
+        let after = source.as_bytes().get(item.marker.end as usize..).unwrap_or_default();
+        item.padding > 1
+            && !(after.first() == Some(&b'\t')
+                && after.get(1).is_some_and(|next| !next.is_ascii_whitespace()))
+    };
+
     let first = &list.children[0];
-    if first.padding > 1 {
+    if wide(first) {
         return true;
     }
     let Some(first_start) = item_start(first) else { return false };
@@ -326,7 +335,7 @@ fn is_aligned(list: &List<'_>, next: Option<&Block<'_>>, f: &MarkdownFormatter<'
     if at_tab_stop(first_start) {
         return true;
     }
-    second.padding > 1
+    wide(second)
 }
 
 /// Pads the prefix so the content starts at a tab stop
@@ -357,6 +366,38 @@ fn required_indent(next: Option<&Block<'_>>, f: &MarkdownFormatter<'_, '_>) -> u
         .map(|b| if b == b'\t' { 4 } else { 1 })
         .sum();
     4 + usize::from(first.padding) + leading + 1
+}
+
+/// In a directive, a `:::` line four columns deep in a list stays that deep, whatever it is part of:
+/// in fewer columns it would close the directive around the list. A list in a list is that deep anyway.
+fn fence_indent(list: &List<'_>, f: &MarkdownFormatter<'_, '_>) -> usize {
+    let Some(around) = f.context().in_directive().get() else { return 0 };
+    let source = f.context().source_text().as_str();
+    let ends = f.context().directive_ends();
+    let is_deep = |end: u32| {
+        let start = source[..end as usize].rfind('\n').map_or(0, |at| at + 1);
+        let (column, text) = python_block::indent_after_quotes(&source[start..], around.quotes);
+        column >= around.column + 4
+            && text.bytes().take_while(|&b| b == b':').count() >= around.colons
+    };
+    let holds_deep = |block: &Block<'_>| {
+        let span = block.span();
+        !matches!(block, Block::List(_))
+            && ends[ends.partition_point(|&end| end < span.start)..]
+                .iter()
+                .take_while(|&&end| end < span.end)
+                .any(|&end| is_deep(end))
+    };
+    // Moved, indented code would be read from another column the next time
+    let starts_with_code =
+        |item: &ListItem<'_>| item.children.first().is_some_and(is_indented_code);
+    if list.children.iter().any(|item| item.children.iter().any(holds_deep))
+        && !list.children.iter().any(starts_with_code)
+    {
+        4
+    } else {
+        0
+    }
 }
 
 /// Pads the prefix to `min_indent`:

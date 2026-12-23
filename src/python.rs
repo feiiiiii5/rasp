@@ -644,9 +644,10 @@ fn too_deep(bytes: Option<Vec<u8>>) -> Computed<TooDeep> {
     let Some(bytes) = bytes else {
         return Computed::skip(TooDeep(false));
     };
-    Computed::keep(TooDeep(std::str::from_utf8(&bytes).is_ok_and(|text| {
-        depth::nesting(text, depth::Syntax::Python) > depth::MAX_NESTING
-    })))
+    Computed::keep(TooDeep(
+        std::str::from_utf8(&bytes)
+            .is_ok_and(|text| depth::is_too_deep(text, depth::Syntax::Python)),
+    ))
 }
 
 pub(crate) fn formattable(

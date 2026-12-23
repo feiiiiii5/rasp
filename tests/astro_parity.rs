@@ -152,3 +152,23 @@ fn every_compress_html_mode_matches_from_prettierrc_and_rasp_toml() {
         assert_matches(&prettier, &files, ("rasp.toml", &rasp_toml), &prettierrc);
     }
 }
+
+#[test]
+fn shorthand_and_frontmatter_options_match_from_prettierrc_and_rasp_toml() {
+    let Some(prettier) = prettier() else {
+        return;
+    };
+    let files = fixtures("astro-every-mode");
+    for mode in ["jsx", "html"] {
+        for (option, key, value) in [
+            ("astroAllowShorthand", "astro_allow_shorthand", true),
+            ("astroAllowShorthand", "astro_allow_shorthand", false),
+            ("astroSkipFrontmatter", "astro_skip_frontmatter", true),
+        ] {
+            let prettierrc = format!("{{\"astroCompressHTML\":\"{mode}\",\"{option}\":{value}}}");
+            let rasp_toml = format!("[fmt]\nastro_compress_html = \"{mode}\"\n{key} = {value}\n");
+            assert_matches(&prettier, &files, (".prettierrc", &prettierrc), &prettierrc);
+            assert_matches(&prettier, &files, ("rasp.toml", &rasp_toml), &prettierrc);
+        }
+    }
+}

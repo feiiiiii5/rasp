@@ -29,7 +29,7 @@ const overview: string[][] = [
   ],
   [
     "Svelte",
-    "markup_fmt",
+    "port of prettier-plugin-svelte",
     "oxlint",
     "compiled in",
     "Prettier config, `biome.json`, `.editorconfig`, `[fmt.html]`",
@@ -198,7 +198,7 @@ const sections: Section[] = [
         defs: [
           [
             "Compiled in",
-            "The engine is part of the rasp binary: ruff, oxc, oxlint, Biome's formatter crates, markup_fmt, sqruff, typos and a port of gofmt. Nothing is installed and nothing runs as a separate process.",
+            "The engine is part of the rasp binary: ruff, oxc, oxlint, Biome's formatter crates, sqruff, typos and ports of prettier-plugin-svelte and gofmt. Nothing is installed and nothing runs as a separate process.",
           ],
           [
             "Managed",
@@ -254,7 +254,7 @@ const sections: Section[] = [
   {
     title: "Web languages",
     blocks: [
-      "JavaScript, TypeScript, JSX, TSX, CSS, SCSS, Less, JSON, Markdown, YAML, TOML, GraphQL, HTML, Vue and Astro are formatted by the oxc formatters compiled into rasp, and Svelte by markup_fmt. They follow Prettier's output and read Prettier configs, `.editorconfig` and `[fmt]` in `rasp.toml`. In a project with a `biome.json`, JavaScript, TypeScript, JSON, CSS and GraphQL go through Biome's own formatter crates instead. A file Biome does not format takes the nearest Prettier config, as a project that runs both tools does; without one, SCSS and Less are formatted with Biome's settings, HTML, Vue and Svelte too when `html.formatter.enabled` is true, and the rest are left alone. The files in the `templates` folder of a Helm chart are Go templates, so all of them except Python files stay as written. Measured parity with Prettier is on the [rasp fmt](/docs/commands/fmt/) page.",
+      "JavaScript, TypeScript, JSX, TSX, CSS, SCSS, Less, JSON, Markdown, YAML, TOML, GraphQL, HTML, Vue and Astro are formatted by the oxc formatters compiled into rasp, and Svelte by a port of prettier-plugin-svelte. They follow Prettier's output and read Prettier configs, `.editorconfig` and `[fmt]` in `rasp.toml`. In a project with a `biome.json`, JavaScript, TypeScript, JSON, CSS and GraphQL go through Biome's own formatter crates instead. A file Biome does not format takes the nearest Prettier config, as a project that runs both tools does; without one, SCSS and Less are formatted with Biome's settings, HTML, Vue and Svelte too when `html.formatter.enabled` is true, and the rest are left alone. The files in the `templates` folder of a Helm chart are Go templates, so all of them except Python files stay as written. Measured parity with Prettier is on the [rasp fmt](/docs/commands/fmt/) page.",
       "oxlint 1.98.0 lints JavaScript, TypeScript, JSX, TSX and the scripts in Vue, Svelte and Astro files, with every rule and plugin, `eslint-disable` directives and the same config discovery as oxlint: `.oxlintrc.json`, `.oxlintrc.jsonc`, `oxlint.config.ts` and `oxlint.config.mts`. A TypeScript config is run with the Node.js 22.18 or newer, Bun or Deno on your `PATH`; [rasp lint](/docs/commands/lint/#how-it-works) explains when its result is reused and when to run `rasp cache clean`.",
     ],
   },

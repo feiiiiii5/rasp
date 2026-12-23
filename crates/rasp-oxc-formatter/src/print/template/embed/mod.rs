@@ -23,14 +23,64 @@ enum EmbedLanguage {
 }
 
 fn tagged_template_language(tagged: &TaggedTemplateExpression<'_>) -> Option<EmbedLanguage> {
-    match get_tag_name(&tagged.tag)? {
-        "css" | "styled" => Some(EmbedLanguage::Css),
-        "gql" | "graphql" => Some(EmbedLanguage::Graphql),
-        "html" => Some(EmbedLanguage::Html),
-        // Markdown never supports `${}` (Prettier doesn't either)
-        "md" | "markdown" if tagged.quasi.is_no_substitution_template() => {
-            Some(EmbedLanguage::Markdown)
+    let tag = tagged.tag.without_parentheses();
+    if is_styled_components_tag(tag) {
+        return Some(EmbedLanguage::Css);
+    }
+    match tag {
+        Expression::Identifier(ident) => match ident.name.as_str() {
+            "css" => Some(EmbedLanguage::Css),
+            "gql" | "graphql" => Some(EmbedLanguage::Graphql),
+            "html" => Some(EmbedLanguage::Html),
+            // Markdown never supports `${}` (Prettier doesn't either)
+            "md" | "markdown" if tagged.quasi.is_no_substitution_template() => {
+                Some(EmbedLanguage::Markdown)
+            }
+            _ => None,
+        },
+        Expression::StaticMemberExpression(member) => {
+            match (identifier_name(&member.object)?, member.property.name.as_str()) {
+                ("css", "global" | "resolve") => Some(EmbedLanguage::Css),
+                ("graphql", "experimental") => Some(EmbedLanguage::Graphql),
+                _ => None,
+            }
         }
+        _ => None,
+    }
+}
+
+/// `styled.a`, `styled(A)`, `styled.a.attrs({})`, `styled(A).attrs({})`, `A.extend` and `A.extend.attrs({})`.
+fn is_styled_components_tag(tag: &Expression<'_>) -> bool {
+    match tag {
+        Expression::CallExpression(call) => match call.callee.without_parentheses() {
+            Expression::Identifier(ident) => ident.name == "styled",
+            callee => callee.as_member_expression().is_some_and(|member| {
+                match member.object().without_parentheses() {
+                    Expression::CallExpression(call) => is_styled(&call.callee),
+                    object => is_styled_member(object),
+                }
+            }),
+        },
+        _ => is_styled_member(tag),
+    }
+}
+
+fn is_styled_member(expr: &Expression<'_>) -> bool {
+    expr.as_member_expression().is_some_and(|member| {
+        is_styled(member.object())
+            || member.static_property_name().is_some_and(|name| name == "extend")
+                && identifier_name(member.object())
+                    .is_some_and(|name| name.starts_with(|c: char| c.is_ascii_uppercase()))
+    })
+}
+
+fn is_styled(expr: &Expression<'_>) -> bool {
+    identifier_name(expr) == Some("styled")
+}
+
+fn identifier_name<'a>(expr: &'a Expression<'_>) -> Option<&'a str> {
+    match expr.without_parentheses() {
+        Expression::Identifier(ident) => Some(ident.name.as_str()),
         _ => None,
     }
 }
@@ -95,17 +145,6 @@ pub(super) fn try_format_embedded_template<'a>(
         Some(EmbedLanguage::Html) => html::format_html_doc(&tagged.quasi(), f, false),
         Some(EmbedLanguage::Markdown) => markdown::try_embed_markdown(tagged, f),
         None => false,
-    }
-}
-
-fn get_tag_name<'a>(expr: &'a Expression<'a>) -> Option<&'a str> {
-    let expr = expr.get_inner_expression();
-    match expr {
-        Expression::Identifier(ident) => Some(ident.name.as_str()),
-        Expression::StaticMemberExpression(member) => get_tag_name(&member.object),
-        Expression::ComputedMemberExpression(exp) => get_tag_name(&exp.object),
-        Expression::CallExpression(call) => get_tag_name(&call.callee),
-        _ => None,
     }
 }
 

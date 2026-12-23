@@ -9,10 +9,15 @@ pub(crate) enum Syntax {
     Graphql,
     Markdown,
     Markup { expressions: bool },
+    Astro,
     Python,
 }
 
-pub(crate) fn nesting(text: &str, syntax: Syntax) -> usize {
+pub(crate) fn is_too_deep(text: &str, syntax: Syntax) -> bool {
+    text.len() > MAX_NESTING && nesting(text, syntax) > MAX_NESTING
+}
+
+fn nesting(text: &str, syntax: Syntax) -> usize {
     let bytes = text.as_bytes();
     match syntax {
         Syntax::Script { jsx } => Script::new(bytes, 0, jsx).run(false).0,
@@ -21,6 +26,7 @@ pub(crate) fn nesting(text: &str, syntax: Syntax) -> usize {
         Syntax::Yaml => yaml(text),
         Syntax::Markdown => markdown(text),
         Syntax::Markup { expressions } => Markup::new(expressions).scan(bytes, 0),
+        Syntax::Astro => Markup::new(true).scan(bytes, after_front_matter(bytes)),
         Syntax::Python => python(bytes),
     }
 }
@@ -40,8 +46,9 @@ fn for_language(info: &str) -> Option<Syntax> {
         "toml" => Syntax::Toml,
         "graphql" | "gql" => Syntax::Graphql,
         "md" | "markdown" => Syntax::Markdown,
-        "py" | "python" => Syntax::Python,
-        "html" | "htm" | "vue" | "svelte" | "astro" => Syntax::Markup {
+        "py" | "python" | "py3" | "python3" | "pyi" | "pycon" => Syntax::Python,
+        "astro" => Syntax::Astro,
+        "html" | "htm" | "vue" | "svelte" => Syntax::Markup {
             expressions: !matches!(name.as_str(), "html" | "htm"),
         },
         _ => return None,
@@ -75,7 +82,12 @@ fn skip_quoted(bytes: &[u8], start: usize) -> usize {
 }
 
 fn find(bytes: &[u8], from: usize, needle: &[u8]) -> Option<usize> {
-    memchr::memmem::find(bytes.get(from..)?, needle).map(|at| from + at)
+    let rest = bytes.get(from..)?;
+    let at = match needle {
+        [byte] => memchr::memchr(*byte, rest),
+        _ => memchr::memmem::find(rest, needle),
+    };
+    at.map(|at| from + at)
 }
 
 fn line_end(bytes: &[u8], from: usize) -> usize {
@@ -680,7 +692,7 @@ impl Markup {
                     deepest = deepest.max(inner);
                     end
                 }
-                b'{' if self.expressions && next == Some(b'/') => {
+                b'{' if self.expressions && ends_svelte_block(bytes, index) => {
                     if let Some(at) = self.open.iter().rposition(|name| name == "{#") {
                         self.open.truncate(at);
                     }
@@ -695,7 +707,16 @@ impl Markup {
                     }
                     end
                 }
-                _ => index + 1,
+                b'<' => index + 1,
+                _ => {
+                    let rest = bytes.get(index..).unwrap_or_default();
+                    let at = if self.expressions {
+                        memchr::memchr2(b'<', b'{', rest)
+                    } else {
+                        memchr::memchr(b'<', rest)
+                    };
+                    at.map_or(bytes.len(), |at| index + at)
+                }
             };
             deepest = deepest.max(self.open.len());
             if deepest > MAX_NESTING {
@@ -791,9 +812,10 @@ impl Markup {
         if self_closing || VOID_ELEMENTS.contains(&name.as_str()) {
             return (index, deepest.max(self.open.len() + 1));
         }
-        if matches!(name.as_str(), "script" | "style" | "textarea" | "title") {
+        let is_text = !self.expressions && matches!(name.as_str(), "textarea" | "title");
+        if is_text || matches!(name.as_str(), "script" | "style") {
             let close = format!("</{name}");
-            let end = find_ignore_case(bytes, index, close.as_bytes()).unwrap_or(bytes.len());
+            let end = find_closing_tag(bytes, index, close.as_bytes()).unwrap_or(bytes.len());
             let body = bytes.get(index..end).unwrap_or_default();
             let syntax = if name == "style" {
                 Some(Syntax::Css)
@@ -811,12 +833,31 @@ impl Markup {
     }
 }
 
-fn find_ignore_case(bytes: &[u8], from: usize, needle: &[u8]) -> Option<usize> {
-    bytes
-        .get(from..)?
-        .windows(needle.len())
-        .position(|window| window.eq_ignore_ascii_case(needle))
+fn ends_svelte_block(bytes: &[u8], index: usize) -> bool {
+    let rest = bytes.get(index..).unwrap_or_default();
+    [&b"{/if"[..], b"{/each", b"{/await", b"{/key", b"{/snippet"]
+        .iter()
+        .filter_map(|start| rest.strip_prefix(*start))
+        .any(|rest| rest.trim_ascii_start().starts_with(b"}"))
+}
+
+fn after_front_matter(bytes: &[u8]) -> usize {
+    let start = bytes.len() - bytes.trim_ascii_start().len();
+    if bytes.get(start..start + 3) != Some(b"---") {
+        return 0;
+    }
+    find(bytes, start + 3, b"---").map_or(0, |at| at + 3)
+}
+
+fn find_closing_tag(bytes: &[u8], from: usize, needle: &[u8]) -> Option<usize> {
+    let first = *needle.first()?;
+    memchr::memchr_iter(first, bytes.get(from..)?)
         .map(|at| from + at)
+        .find(|&at| {
+            bytes
+                .get(at..at + needle.len())
+                .is_some_and(|window| window.eq_ignore_ascii_case(needle))
+        })
 }
 
 const STATEMENT: usize = 0;
@@ -859,23 +900,35 @@ struct Script<'b> {
     pending_head: bool,
 }
 
-const UNARY_KEYWORDS: &[&[u8]] = &[b"typeof", b"void", b"delete", b"await", b"new", b"yield"];
-const OPERATOR_KEYWORDS: &[&[u8]] = &[
-    b"return",
-    b"throw",
-    b"case",
-    b"in",
-    b"of",
-    b"instanceof",
-    b"else",
-    b"extends",
-    b"export",
-    b"default",
-    b"do",
-    b"satisfies",
-    b"as",
-];
-const HEAD_KEYWORDS: &[&[u8]] = &[b"for", b"while", b"if", b"with"];
+const fn is_unary_keyword(word: &[u8]) -> bool {
+    matches!(
+        word,
+        b"typeof" | b"void" | b"delete" | b"await" | b"new" | b"yield"
+    )
+}
+
+const fn is_operator_keyword(word: &[u8]) -> bool {
+    matches!(
+        word,
+        b"return"
+            | b"throw"
+            | b"case"
+            | b"in"
+            | b"of"
+            | b"instanceof"
+            | b"else"
+            | b"extends"
+            | b"export"
+            | b"default"
+            | b"do"
+            | b"satisfies"
+            | b"as"
+    )
+}
+
+const fn is_head_keyword(word: &[u8]) -> bool {
+    matches!(word, b"for" | b"while" | b"if" | b"with")
+}
 
 impl<'b> Script<'b> {
     fn new(bytes: &'b [u8], index: usize, jsx: bool) -> Self {
@@ -917,6 +970,7 @@ impl<'b> Script<'b> {
     }
 
     fn clear(&mut self, which: &[usize]) {
+        let has_chains = self.total >= self.frames.len();
         if let Some(Frame::Code {
             chains,
             saved_statement,
@@ -926,6 +980,9 @@ impl<'b> Script<'b> {
         {
             if which.contains(&ASSIGN) {
                 *assigned = false;
+            }
+            if !has_chains {
+                return;
             }
             for &chain in which {
                 if let Some(count) = chains.get_mut(chain) {
@@ -1012,6 +1069,14 @@ impl<'b> Script<'b> {
         (self.deepest, self.index)
     }
 
+    fn skip_to(&mut self, find: impl Fn(&[u8]) -> Option<usize>) {
+        self.index = self
+            .bytes
+            .get(self.index..)
+            .and_then(find)
+            .map_or(self.bytes.len(), |at| self.index + at);
+    }
+
     fn template(&mut self) {
         match self.peek(0) {
             Some(b'\\') => self.index += 2,
@@ -1025,7 +1090,8 @@ impl<'b> Script<'b> {
                 self.push(Self::code(b'}', false));
                 self.operator();
             }
-            _ => self.index += 1,
+            Some(b'$') => self.index += 1,
+            _ => self.skip_to(|rest| memchr::memchr3(b'\\', b'`', b'$', rest)),
         }
     }
 
@@ -1048,7 +1114,11 @@ impl<'b> Script<'b> {
                 self.push(Self::code(b'}', false));
                 self.operator();
             }
-            _ => self.index += 1,
+            Some(b'/') => self.index += 1,
+            _ => self.skip_to(|rest| {
+                rest.iter()
+                    .position(|c| matches!(c, b'/' | b'>' | b'"' | b'\'' | b'{'))
+            }),
         }
     }
 
@@ -1073,7 +1143,8 @@ impl<'b> Script<'b> {
                 self.push(Self::code(b'}', false));
                 self.operator();
             }
-            _ => self.index += 1,
+            Some(b'<') => self.index += 1,
+            _ => self.skip_to(|rest| memchr::memchr2(b'<', b'{', rest)),
         }
     }
 
@@ -1123,13 +1194,13 @@ impl<'b> Script<'b> {
         } else if word == b"do" {
             self.bump(STATEMENT);
             self.operator();
-        } else if HEAD_KEYWORDS.contains(&word) {
+        } else if is_head_keyword(word) {
             self.pending_head = true;
             self.operator();
-        } else if UNARY_KEYWORDS.contains(&word) && self.expect_operand {
+        } else if self.expect_operand && is_unary_keyword(word) {
             self.bump(UNARY);
             self.operator();
-        } else if OPERATOR_KEYWORDS.contains(&word) {
+        } else if is_operator_keyword(word) {
             if word == b"case" || word == b"default" {
                 self.clear(&[LABEL]);
             }
@@ -1219,10 +1290,13 @@ impl<'b> Script<'b> {
         };
         let next = self.peek(1);
         if byte.is_ascii_whitespace() {
-            if byte == b'\n' {
-                self.newline = true;
-            }
-            self.index += 1;
+            let rest = self.bytes.get(self.index..).unwrap_or_default();
+            let blank = rest
+                .iter()
+                .take_while(|c| c.is_ascii_whitespace())
+                .inspect(|c| self.newline |= **c == b'\n')
+                .count();
+            self.index += blank;
             return;
         }
         let newline = std::mem::take(&mut self.newline);

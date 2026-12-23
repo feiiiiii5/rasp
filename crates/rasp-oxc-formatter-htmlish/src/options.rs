@@ -46,6 +46,7 @@ pub struct HtmlishFormatOptions {
     pub bracket_same_line: bool,
     /// Mirrors Prettier's `singleAttributePerLine`.
     pub single_attribute_per_line: bool,
+    pub jsx_single_quote: bool,
     /// Indent the content of a Vue file's `<script>` and `<style>` blocks. Mirrors Prettier's `vueIndentScriptAndStyle`.
     pub vue_indent_script_and_style: bool,
     /// Astro: which whitespace its compiler drops, mirroring its `compressHTML` (`prettier-plugin-astro`'s `astroCompressHTML`).

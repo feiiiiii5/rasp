@@ -21,7 +21,7 @@
 a| {| color|:| red|;| }|
 a| {| color|:| red| !important¦;| }|
 a| {| margin|:| 1px| 2px| 3px|;| }|
-a| {| font|:| 12px¦/¦1.5| "A"|,| serif|;| }|
+a| {| font|:| 12px|/¦1.5| "A"|,| serif|;| }|
 a| {| width|:| calc(|1px| +| 2px| *| 3|)|;| }|
 a| {| color|:| rgb(|1|,| 2|,| 3|)|;| }|
 a| {| color|:| rgb(|1| 2| 3| /| 50%|)|;| }|

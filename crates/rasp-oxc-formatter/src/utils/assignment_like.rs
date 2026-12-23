@@ -1272,7 +1272,7 @@ fn is_poorly_breakable_member_or_call_chain<'a>(
     expression: &'a Expression<'a>,
     f: &mut JsFormatter<'_, 'a>,
 ) -> bool {
-    let threshold = f.options().line_width.value() / 4;
+    let threshold = f.options().line_width.value().saturating_add(f.options().outer_width) / 4;
 
     // Only call and member chains are poorly breakable
     // - `obj.member.prop`

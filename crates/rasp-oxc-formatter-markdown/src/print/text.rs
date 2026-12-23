@@ -20,8 +20,8 @@ use crate::options::ProseWrap;
 use super::{
     MarkdownFormatter,
     escape::{
-        ends_with_unescaped_backslash, is_fake_setext_underline, leading_run_escaped,
-        print_delimited_word,
+        ends_with_unescaped_backslash, escape_as_reference, is_fake_setext_underline,
+        leading_run_escaped, print_delimited_word,
     },
     is_split_whitespace,
     line_shape::{is_line_shape_start, line_opens_block, may_open_block},
@@ -157,6 +157,10 @@ fn push_words<'a>(
     let mut rest = raw;
     let mut is_first = true;
     let leading_ws = raw.starts_with(is_split_whitespace);
+    let trailing_ws = raw.ends_with(is_split_whitespace);
+    let reference = f.context().reference_escapes().get();
+    let edge_prev = if reference && leading_ws { Some(' ') } else { cx.edge_prev };
+    let edge_next = if reference && trailing_ws { Some(' ') } else { cx.edge_next };
     let mut prev_word: Option<&'a str> = None;
     loop {
         // Whitespace before the next word (leading, or the run after the previous word).
@@ -171,9 +175,9 @@ fn push_words<'a>(
                 cx.next_word
             } else {
                 let escaped = in_delimiter && {
-                    let prev = if is_first { cx.edge_prev } else { Some(' ') };
-                    let next = if is_last { cx.edge_next } else { Some(' ') };
-                    leading_run_escaped(word, prev, next)
+                    let prev = if is_first { edge_prev } else { Some(' ') };
+                    let next = if is_last { edge_next } else { Some(' ') };
+                    leading_run_escaped(word, prev, next, reference)
                 };
                 let word = match cx.glued_last_word {
                     Some(glued) if is_last => glued,
@@ -200,13 +204,17 @@ fn push_words<'a>(
         }
         prev_word = Some(word);
         let printed: Cow<'a, str> = if in_delimiter {
-            let prev = if is_first { cx.edge_prev } else { Some(' ') };
-            let next = if is_last { cx.edge_next } else { Some(' ') };
+            let prev = if is_first { edge_prev } else { Some(' ') };
+            let next = if is_last { edge_next } else { Some(' ') };
             // A leading marker character would merge with the opening marker (`**foo*`)
             let escape_leading =
                 is_first && !leading_ws && cx.first_of_delimiter == Some(word.as_bytes()[0]);
             let autolink_stretch = if is_first { cx.autolink_stretch } else { 0 };
-            print_delimited_word(word, escape_leading, autolink_stretch, prev, next)
+            if reference {
+                escape_as_reference(word, escape_leading, autolink_stretch, prev, next)
+            } else {
+                print_delimited_word(word, escape_leading, autolink_stretch, prev, next)
+            }
         } else if is_first
             && is_last
             && !leading_ws
@@ -246,7 +254,7 @@ pub fn push_whitespace<'a>(
     // A space only matters where it may become a break (`always`)
     let prose_wrap = if !cx.is_link
         && (newline || options.prose_wrap == ProseWrap::Always)
-        && prevents_break(newline, cx.next_word, options.prose_wrap)
+        && prevents_break(newline, cx.next_word, options.prose_wrap, f)
     {
         ProseWrap::Never
     } else {
@@ -280,19 +288,38 @@ pub fn push_whitespace<'a>(
 }
 
 /// Never break before a word that would start a block.
-fn prevents_break(newline: bool, next: Option<NextWord<'_>>, prose_wrap: ProseWrap) -> bool {
+fn prevents_break(
+    newline: bool,
+    next: Option<NextWord<'_>>,
+    prose_wrap: ProseWrap,
+    f: &MarkdownFormatter<'_, '_>,
+) -> bool {
     let Some(next) = next else { return false };
     if next.escaped {
         return false;
     }
     // Under `preserve` lines stay where they are, so whether the word stands alone is known
-    if !looks_like_block_start(next, prose_wrap == ProseWrap::Preserve) {
+    let opens_block = if f.context().behind_checkbox().get() {
+        (next.in_sentence && is_block_marker(next.word))
+            || (prose_wrap != ProseWrap::Preserve && next.word.starts_with(":::"))
+    } else {
+        looks_like_block_start(next, prose_wrap == ProseWrap::Preserve)
+    };
+    if !opens_block {
         return false;
     }
     // A lone `---` / `===` after a newline is going to be escaped as a fake setext underline instead
     !(prose_wrap == ProseWrap::Preserve
         && newline
         && is_fake_setext_underline(next.line.trim_end_matches(is_split_whitespace)))
+}
+
+fn is_block_marker(word: &str) -> bool {
+    let digits = word.trim_start_matches(|c: char| c.is_ascii_digit());
+    word.starts_with('>')
+        || matches!(word, "*" | "+" | "-")
+        || (word.len() <= 6 && !word.is_empty() && word.bytes().all(|b| b == b'#'))
+        || (digits.len() < word.len() && matches!(digits, ")" | "."))
 }
 
 /// The parser's line-start classification (`lexical::line_start`), asked about the word alone:

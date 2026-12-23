@@ -278,3 +278,36 @@ fn a_file_named_as_a_fluid_template_keeps_its_expressions() {
         [page, "<p>{a b}</p>\n"]
     );
 }
+
+#[test]
+fn a_tag_never_closes_beyond_the_end_of_a_script() {
+    let source = "<script>\n  var a = \"{{ \";\n</script>\n<p>}} {{ b }}</p>\n";
+    assert_eq!(html(source), source);
+}
+
+#[test]
+fn many_unclosed_tags_and_backslashes_are_read_once() {
+    let unclosed = format!("<p   >\n  {}\n</p>\n{{# a #}}\n", "{% a ".repeat(40_000));
+    assert!(html(&unclosed).starts_with("<p>\n  {% a {% a"));
+    let backslashes = format!(
+        "<script>a='{}'</script>\n{{# a #}}\n",
+        "\\\\".repeat(40_000)
+    );
+    assert!(html(&backslashes).starts_with("<script>\n  a =\n    \"\\\\"));
+}
+
+#[test]
+fn a_comment_ends_at_its_own_end() {
+    for comment in [
+        "{{/* <li {{ if .A }}class=\"x\"{{ end }}><b>a</li> */}}",
+        "{{- /* {{ .A }}</li> */ -}}",
+        "{{!-- {{ a }}</li> --}}",
+        "{{!-- {{ a }}</li> --~}} {{!-- {{ b }}</li> --}}",
+        "{{/* a  \"b */}}",
+    ] {
+        assert_eq!(
+            html(&format!("<ul>\n    <li>c</li>\n    {comment}\n</ul>\n")),
+            format!("<ul>\n  <li>c</li>\n  {comment}\n</ul>\n")
+        );
+    }
+}

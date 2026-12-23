@@ -482,10 +482,8 @@ pub(super) fn write_declaration_until<'a>(
             // Escaped parens break postcss's value parser:
             // the whole value is a `value-unknown`, printed verbatim.
             value::write_verbatim_value(Span::new(value_start, value_end), f);
-        } else if (value_text.starts_with('"') || value_text.starts_with('\''))
-            && value_text.ends_with(value_text.as_bytes()[0] as char)
-            && value_text[1..value_text.len() - 1].contains("#{")
-            && decl.value.len() > 1
+        } else if decl.value.len() > 1
+            && value::is_one_interpolated_string(value_text)
             // Only when oxc-css-parser split ONE string apart (no gaps between parts).
             && decl.value.windows(2).all(|w| {
                 is_glued(w[0].span(), w[1].span())
@@ -517,7 +515,10 @@ pub(super) fn write_declaration_until<'a>(
         } else if decl.value_is_raw && is_custom_property {
             // Text the typed grammar could not read (`--z: */;`, `--x: 1px !foo;`, // Scss `--x: // (\n);`):
             // verbatim in every variant (DIVERGENCES.md#custom-property-raw-verbatim).
-            if value_text.contains('{') && !value_text.contains("/*") {
+            // A `//` comment needs its line break
+            let holds_comment =
+                value_text.contains("/*") || value_text.contains('\n') && value_text.contains("//");
+            if value_text.contains('{') && !holds_comment {
                 value::flush_value_comments(value_start, f);
                 let normalized = normalize_custom_property_braces(value_text);
                 write!(f, text(f.allocator().alloc_str(&normalized)));

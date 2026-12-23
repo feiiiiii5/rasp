@@ -1,0 +1,66 @@
+.a {
+  font: var(--a)/1.5 x;
+  font: var(--a)/var(--b) x;
+  font: calc(1px + 2px)/1.5 x;
+  --x: var(--a)/var(--b);
+  --y: calc(1px)/2;
+  font: $a/1.5 x;
+  font: 12px/$b x;
+  font: f($a) / 1.5 x;
+  font: $a/$b "x";
+  font: normal 1em/f($a) x;
+  font: 1em / 2 x;
+  font: 1em/2 x;
+  font: 1em /2 x;
+  font: ($a)/2 x;
+  --y: $a/2;
+  --y: 1/2;
+  --y: 1 / 2;
+  --z: f($a) / 2;
+  font-size: var(--a) / 2;
+  font-size: calc(1px) / 2;
+  $font: var(--a) / 1.5 x;
+  font: #{$a}/ 1.5 x;
+  font: min(1px, 2px)/1.5 x;
+  font: map.get($a, b) / 1.5 x;
+}
+.b {
+  a: ($a)+50%;
+  a: (1 + 2)+50%;
+  a: $a * 2+50%;
+  a: f($a) + 50%;
+  a: map.$a + 50%;
+  a: map.f($a) + 50%;
+  a: "a"+50%;
+  a: 5px+50%;
+  a: a + 50%;
+  a: $a + 50%;
+  a: 5px +50%;
+  a: f($a) + 50%;
+  a: #{$a}+ 50%;
+  a: $a + $b + 50%;
+  a: 1+50%;
+  a: $a + f($b) + 50%;
+  a: ($a) +50%;
+}
+a {
+  b: fn(
+    $a: $c -f($a),
+    $b: (
+      k: 1px,
+    )
+  );
+}
+.a {
+  background-position: left + 50%;
+  a: a + 50%;
+  a: a + 5px;
+  a: f(1) + 50%;
+  a: f(1) + 5px;
+  a: 0 +50%;
+  a: var(--a) + 50%;
+  a: $a + 50%;
+  a: (1) +50%;
+  a: a + $b;
+  a: #fff + 50%;
+}

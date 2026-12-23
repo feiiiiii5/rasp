@@ -837,6 +837,41 @@ fn svelte_empty_elements_close_right_after_broken_attributes() {
     );
 }
 
+#[test]
+#[cfg(all(feature = "markup", feature = "js"))]
+fn svelte_expressions_hold_quotes_and_braces_in_regexes_and_comments() {
+    for text in [
+        "<a\n  class={cn(\n    // the page's own style\n    \"one\",\n  )}\n></a>\n",
+        "<a class={cn(/* it's } */ \"one\")}></a>\n",
+        "<p>{text.replace(/['}]/g, \"\")}</p>\n",
+        "<p>{one / 2} and {two / 3}, it's {(three + 1) / 4}</p>\n",
+        "<p>{one /2} / {two}, it's</p>\n",
+        "<p>{one /two}</p>\n",
+        "<p>{one! / 2} and {two! / 3}, it's {items[0]! / 4} or {load()! / 5}</p>\n",
+        "<p>{one++ / 2} and {two-- / 3}, it's</p>\n",
+        "<p>{`${one ? \"}\" : `'${two}`}`}</p>\n",
+        "{#each text.split(/ as '/) as part}\n  <p>{part}</p>\n{/each}\n",
+        "{#each items.filter((item) => item !== \"}\") as item}\n  <p>{item}</p>\n{/each}\n",
+        "{#await load(\"} then {\") then text}\n  <p>{text}</p>\n{/await}\n",
+    ] {
+        let once = format_default("a.svelte", text);
+        for part in [
+            "the page's own style",
+            "it's",
+            "/['}]/g",
+            "/ as '/",
+            "\"} then {\"",
+        ] {
+            assert_eq!(
+                once.matches(part).count(),
+                text.matches(part).count(),
+                "{once}"
+            );
+        }
+        assert_eq!(format_default("a.svelte", &once), once);
+    }
+}
+
 #[cfg(feature = "js")]
 struct Shape {
     name: &'static str,

@@ -25,8 +25,9 @@ use crate::{
     comments::{self, BlockCommentAfter, FormatCommentBeforeContent},
     format::to_span,
     print::{
-        CssFormatter, format_with, less, normalize_whitespace, split_verbatim, value,
-        write_maybe_lowercase,
+        CssFormatter, format_with, less, normalize_whitespace,
+        selector_interpolation::{gaps_inside, write_selector_interpolation},
+        split_verbatim, value, write_maybe_lowercase,
     },
 };
 
@@ -199,7 +200,11 @@ fn write_relative_selector<'a>(
     let mut flat_len = usize::from(leading.is_some());
     for child in complex.children {
         flat_len += match child {
-            ComplexSelectorChild::CompoundSelector(compound) => compound.children.len(),
+            ComplexSelectorChild::CompoundSelector(compound) => {
+                let gaps: usize =
+                    compound.children.iter().map(|simple| gaps_inside(simple, source)).sum();
+                compound.children.len() + gaps
+            }
             ComplexSelectorChild::Combinator(_) => 1,
         };
     }
@@ -358,18 +363,8 @@ pub(super) fn write_interpolable_ident<'a>(
         return;
     }
 
-    // Sass interpolation reprints structurally (same as value position) so the output is internally consistent:
-    // inner spaces collapse (`#{ $b }` → `#{$b}`) and quoted string literals re-quote (`#{'x'}` → `#{"x"}`).
-    // Plain idents and Less `@{}` stay verbatim.
-    //
-    // NOTE: Prettier keeps SELECTOR interpolation verbatim (it only normalizes VALUE-position interpolation),
-    // so `#{ $b }` stays `#{ $b }` there.
-    // We normalize both positions for consistency.
     if let InterpolableIdent::SassInterpolated(interp) = ident {
-        let was = f.context().in_control_directive().replace(false);
-        let ctx = value::ValueContext { no_break: true, ..value::ValueContext::default() };
-        value::write_sass_interpolated_ident(interp, ctx, f);
-        f.context().in_control_directive().set(was);
+        write_selector_interpolation(interp, f);
         return;
     }
 
@@ -629,8 +624,12 @@ fn write_pseudo_class<'a>(pseudo: &PseudoClassSelector<'a>, f: &mut CssFormatter
     let name_span = to_span(pseudo.name.span());
     write_maybe_lowercase(source.text_for(&name_span), f);
     if let Some(arg) = &pseudo.arg {
+        let is_nth = source
+            .text_for(&name_span)
+            .get(..4)
+            .is_some_and(|start| start.eq_ignore_ascii_case("nth-"));
         write_pseudo_args_group(
-            |f| write_pseudo_class_arg(&arg.kind, to_span(arg.r_paren).start, f),
+            |f| write_pseudo_class_arg(&arg.kind, is_nth, to_span(arg.r_paren).start, f),
             f,
         );
     }
@@ -661,6 +660,7 @@ pub(super) fn write_pseudo_args_group<'a>(
 
 fn write_pseudo_class_arg<'a>(
     kind: &PseudoClassSelectorArgKind<'a>,
+    is_nth: bool,
     r_paren: u32,
     f: &mut CssFormatter<'_, 'a>,
 ) {
@@ -702,10 +702,48 @@ fn write_pseudo_class_arg<'a>(
             let span = to_span(kind.span());
             let raw = source.text_for(&span);
             if !raw.trim().is_empty() {
-                write!(f, text(raw));
+                let spaced = if is_nth { space_plus_signs(raw) } else { Cow::Borrowed(raw) };
+                write!(f, text(arena_cow_str(&spaced, f)));
             }
         }
     }
+}
+
+fn space_plus_signs(raw: &str) -> Cow<'_, str> {
+    let mut out = String::with_capacity(raw.len() + 4);
+    let mut rest = raw;
+    while let Some(c) = rest.chars().next() {
+        if rest.starts_with("#{") {
+            let Some(end) = rest.find('}') else {
+                return Cow::Borrowed(raw);
+            };
+            let (interpolation, after) = rest.split_at(end + 1);
+            if interpolation[2..].contains(['{', '"', '\'', '\\', '/']) {
+                return Cow::Borrowed(raw);
+            }
+            out.push_str(interpolation);
+            rest = after;
+            continue;
+        }
+        let after = &rest[c.len_utf8()..];
+        let follows_a_term = out.trim_ascii_end().ends_with(|c: char| c.is_ascii_alphanumeric());
+        if c == '+' && follows_a_term && !after.trim_ascii().is_empty() {
+            out.truncate(out.trim_ascii_end().len());
+            out.push_str(" + ");
+            rest = after.trim_ascii_start();
+            continue;
+        }
+        if c.is_ascii_whitespace() && after.trim_ascii_start().starts_with("of ") {
+            break;
+        }
+        if !(c.is_ascii_alphanumeric() || c.is_ascii_whitespace() || matches!(c, '+' | '-')) {
+            return Cow::Borrowed(raw);
+        }
+        out.push(c);
+        rest = after;
+    }
+    out.push_str(rest);
+    if out == raw { Cow::Borrowed(raw) } else { Cow::Owned(out) }
 }
 
 /// `:nth-child()` argument.
@@ -857,8 +895,10 @@ pub(super) fn write_keyframe_selector<'a>(
             // Interpolations reprint structurally:
             // idents/variables keep their case, dimensions/strings get value normalization.
             InterpolableIdent::SassInterpolated(interp) => {
-                let ctx = value::ValueContext { no_break: true, ..value::ValueContext::default() };
-                value::write_sass_interpolated_ident(interp, ctx, f);
+                let selector = format_with(move |f: &mut CssFormatter<'_, 'a>| {
+                    write_selector_interpolation(interp, f);
+                });
+                write!(f, group(&selector));
             }
             InterpolableIdent::LessInterpolated(_) => {
                 let span = to_span(ident.span());

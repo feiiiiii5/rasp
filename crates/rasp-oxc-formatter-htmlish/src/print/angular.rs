@@ -18,9 +18,9 @@ use oxc_formatter_core::{
 use oxc_htmlish_parser::{
     Span,
     ast::{
-        AngularAction, AngularBlock, AngularBlockKind, AngularBlockParameterKind, AngularCode,
-        AngularExpression, AngularLetDeclaration, AngularNestedPipe, AngularTemplateBinding,
-        AngularValueInterpolation, Attribute,
+        AngularAction, AngularBlock, AngularBlockKind, AngularBlockParameter,
+        AngularBlockParameterKind, AngularCode, AngularExpression, AngularLetDeclaration,
+        AngularNestedPipe, AngularTemplateBinding, AngularValueInterpolation, Attribute,
     },
 };
 
@@ -48,17 +48,30 @@ pub enum JsInAngularTemplate {
     ValueInterpolation,
     /// A piece of code in a block's parameters or `@let`'s value, which this module lays out:
     /// no attribute's value, its strings in the configured quote.
-    BlockPiece,
+    /// `sole`: the block's or `@let`'s only code.
+    BlockPiece { sole: bool },
     /// A piece of code in an attribute's value, which this module lays out:
-    /// a binding's with a pipe or a comment, a statement of `(a)`, an expression of `*a` among others.
-    /// `tailwind_classes`: as [`Binding`](Self::Binding)'s.
-    AttributePiece { tailwind_classes: bool },
+    /// a binding's with a pipe or a comment, an expression of `*a` among others.
+    /// `tailwind_classes`: as [`Binding`](Self::Binding)'s. `sole`: the value's only code.
+    AttributePiece { tailwind_classes: bool, sole: bool },
+    /// A statement of `(a)`.
+    Statement,
 }
 
 impl JsInAngularTemplate {
     /// In a `"`-quoted attribute value: its quote entities read back and `"` escaped.
     pub const fn in_html_attribute(self) -> bool {
-        !matches!(self, Self::Interpolation | Self::BlockPiece)
+        !matches!(self, Self::Interpolation | Self::BlockPiece { .. })
+    }
+
+    /// Whether the lines after the first of a broken `a || b` are indented:
+    /// not in code that is all its host holds, which prints aligned.
+    pub const fn indents_operators(self) -> bool {
+        match self {
+            Self::Interpolation | Self::ValueInterpolation | Self::Statement => true,
+            Self::Binding { .. } => false,
+            Self::BlockPiece { sole } | Self::AttributePiece { sole, .. } => !sole,
+        }
     }
 
     /// The length of the alias text the code ends in, as `dispatch_piece` joins it (JS's `ExpressionRoot::host_suffix`).
@@ -163,7 +176,7 @@ pub fn write_action(action: Option<&AngularAction<'_>>, f: &mut HtmlishFormatter
         .statements
         .iter()
         .map(|statement| {
-            let part = JsInAngularTemplate::AttributePiece { tailwind_classes: false };
+            let part = JsInAngularTemplate::Statement;
             dispatch_piece(part, statement.span.slice(source), f)
         })
         .collect::<Option<Vec<_>>>()
@@ -282,7 +295,13 @@ pub fn write_template_bindings<'a>(
             AngularTemplateBinding::Expression { expression: Some(_), angular, .. } => {
                 let parts = Parts::dispatch(
                     angular.as_deref()?,
-                    JsInAngularTemplate::AttributePiece { tailwind_classes: false },
+                    JsInAngularTemplate::AttributePiece {
+                        tailwind_classes: false,
+                        sole: matches!(
+                            bindings,
+                            [AngularTemplateBinding::Expression { key: None, .. }]
+                        ),
+                    },
                     f,
                 )?;
                 Some(Some(parts))
@@ -358,8 +377,12 @@ pub fn format_block_parameters<'a>(
         return None;
     }
     let source = f.context().tree().source();
+    let sole = matches!(
+        block.parameters.as_slice(),
+        [AngularBlockParameter { kind: AngularBlockParameterKind::Plain(_), .. }]
+    );
     let dispatch = |angular: &AngularExpression<'_>| {
-        Parts::dispatch(angular, JsInAngularTemplate::BlockPiece, f)
+        Parts::dispatch(angular, JsInAngularTemplate::BlockPiece { sole }, f)
     };
     // Each parameter's expressions, in order: `on`'s are its `viewport` options
     let parts = block
@@ -484,7 +507,7 @@ pub fn write_let(
     let name = declaration.name.slice(source);
     // A formatted comment would print after the `;`, in the text (apps/oxfmt/DIVERGENCES.md#js-in-angular-let-comment-as-written)
     let parts = if angular.comment.is_none() {
-        Parts::dispatch(angular, JsInAngularTemplate::BlockPiece, f)
+        Parts::dispatch(angular, JsInAngularTemplate::BlockPiece { sole: true }, f)
     } else {
         None
     };
@@ -548,7 +571,7 @@ impl<'a> Parts<'a> {
                 if alias.is_some() {
                     return None;
                 }
-                JsInAngularTemplate::AttributePiece { tailwind_classes }
+                JsInAngularTemplate::AttributePiece { tailwind_classes, sole: true }
             }
             part => part,
         };

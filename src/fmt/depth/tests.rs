@@ -4,6 +4,7 @@ const JS: Syntax = Syntax::Script { jsx: true };
 const TS: Syntax = Syntax::Script { jsx: false };
 const HTML: Syntax = Syntax::Markup { expressions: false };
 const VUE: Syntax = Syntax::Markup { expressions: true };
+const SVELTE: Syntax = VUE;
 
 fn lines(count: usize, line: &str) -> String {
     format!("{line}\n").repeat(count)
@@ -305,6 +306,22 @@ fn hidden_depth_is_still_counted() {
                 "]".repeat(n)
             ),
             VUE,
+        ),
+        (
+            format!("<p>{{/* a */ {}{}}}</p>\n", "[".repeat(n), "]".repeat(n)),
+            Syntax::Astro,
+        ),
+        (
+            format!(
+                "---\nconst a = 1;\n---\n<p>{{/a/.test(b) && {}{}}}</p>\n",
+                "[".repeat(n),
+                "]".repeat(n)
+            ),
+            Syntax::Astro,
+        ),
+        (
+            format!("<title>{{{}{}}}</title>\n", "[".repeat(n), "]".repeat(n)),
+            SVELTE,
         ),
         (
             format!(

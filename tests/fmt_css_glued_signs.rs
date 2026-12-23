@@ -7,6 +7,7 @@ use std::process::{Command, Output, Stdio};
 const CSS: &str = "a {
   background: url(a.png)-10px 0;
   margin: var(--size)-10px;
+  aspect-ratio: 16./ 9;
 }
 ";
 
@@ -18,6 +19,9 @@ const SCSS: &str = r#"a {
   margin: (abs($size)-50%) auto;
   margin: 2-50%*$size;
   margin: abs($size)-50%*2px;
+  margin: abs($size)--$gap;
+  margin: ($size)--2 "a"--$gap;
+  margin: $size-"a";
 }
 "#;
 
@@ -31,6 +35,8 @@ const LESS: &str = r#"a {
   margin: 50%-abs(@size);
   margin: (@size)-50%*2;
   background: url("a.png")-10px 0;
+  margin: @size-@gap;
+  margin: @size--@gap;
 }
 "#;
 

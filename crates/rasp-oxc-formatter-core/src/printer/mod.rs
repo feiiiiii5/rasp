@@ -79,8 +79,7 @@ impl<'a> Printer<'a> {
             }
         };
         let buffer = CodeBuffer::with_capacity_and_indent(capacity, indent_char, indent_width);
-        let mut state = PrinterState::new(buffer, sorted_tailwind_classes);
-        state.line_width = options.start_column as usize;
+        let state = PrinterState::new(buffer, sorted_tailwind_classes);
         Self { options, state }
     }
 
@@ -1983,7 +1982,6 @@ mod tests {
             indent_style: IndentStyle::Space,
             indent_width: 2.try_into().unwrap(),
             line_ending: LineEnding::Lf,
-            start_column: 0,
         };
         // 14 columns fit alone, not behind a 4-column prefix
         let plain = format_simple_with_options(&allocator, &content, options.clone());

@@ -1,0 +1,68 @@
+.a {
+  content: string.unquote('"#{ $var }"');
+  content: "a#{ $var+1 }";
+  content: 'a#{ f("x") }';
+  content: 'a#{ f("x") } "b"';
+  content: 'a#{ f("x", $c+1)} \'b';
+  content: '"#{$a}"';
+  content: "'#{$a}'";
+  content: "'#{$a}\"";
+  content: '"#{$a}"' "b" "c";
+}
+$a: '"#{$a}"';
+$a: (
+  "a": '"#{$a}"',
+  "b": f('"#{$a}"'),
+);
+@include f('"#{$a}"');
+@media (#{$rfs-mq-property-width}: #{$rfs-mq-value}),
+  (#{$rfs-mq-property-height}:#{$rfs-mq-value}) and (min-width:100px),PRINT and   (Min-width:$a+1) {
+  a {
+    b: c;
+  }
+}
+@media #{$a} {
+  a {
+    b: c;
+  }
+}
+@media #{$a}   and #{ $b },   #{$c+1} {
+  a {
+    b: c;
+  }
+}
+@media screen and #{ $b }, #{f($c,1)} {
+  a {
+    b: c;
+  }
+}
+@media screen and (min-width: #{$a+1}) {
+  a {
+    b: c;
+  }
+}
+@media screen and (min-width: #{ $a + 1 }) and (max-width:#{$b}) {
+  a {
+    b: c;
+  }
+}
+@media screen and (min-width: $a) and (max-width: $b) {
+  a {
+    b: c;
+  }
+}
+@media #{"screen"} and (MIN-width: #{ $a + 1 }) and (max-width:#{$b}) {
+  a {
+    b: c;
+  }
+}
+
+.strings {
+  grid-area: "#{$a}"/"#{$b}";
+  font: "A", "#{$b}";
+  content: "#{$i}"/"alt";
+  quotes: "#{$a}" "#{$b}";
+  g: "#{$a}"/"#{$b}";
+  h: "#{"a" + "b"}x#{$c}";
+  i: "#{f("a")}"+"#{f("b")}";
+}

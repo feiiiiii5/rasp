@@ -5,8 +5,8 @@
 @use| "lib"|;|
 @use| "lib"| as| l|;|
 @use| "lib"| with¦ (|$a¦:| 1px|,| $b¦:| red|)¦;|
-@forward¦ "src/list"¦ hide¦ mixin-a|,¦ $var|;|
-@forward¦ "src/list"¦ show¦ a|,¦ b|;|
+@forward¦ "src/list"¦ hide¦ mixin-a|,| $var|;|
+@forward¦ "src/list"¦ show¦ a|,| b|;|
 @forward| "src/list"| as¦ list-*|;|
 @forward| "lib"| with¦ (|$a¦:| 1px| !default|,| $b¦:| 2px|)¦;|
 a| {| @include| foo|;| }|
@@ -59,13 +59,13 @@ a| {| b|:| if(|$c|,| 1px|,| 2px|)| solid| rgba(|0|,| 0|,| 0|,| 0.5|)|;| }|
 .a| {| &__b| {| c|:| d|;| }| >| .e| {| f|:| g|;| }| +| h| {| i|:| j|;| }| }|
 a| {| b|:| not| $c|;| d|:| $e| and| $f|;| }|
 $m|:| map-merge(|(|a¦:| 1|)¦,| $n|)¦;|
-$m|:| (|"a"¦:| 1px¦ 2px|,| "b"¦:| #{$c}|)¦;|
+$m|:| (|"a"¦:| 1px| 2px|,| "b"¦:| #{$c}|)¦;|
 $l|:| a| b|,| c| d| !default¦;|
 $l¦:¦ [¦a¦ b¦,¦ c¦]¦;¦
 a| {| b|:| url($c)|;| d|:| url(¦"#{$c}/e.png"¦)|;| }|
 a| {| b|:| calc(|100%¦ -¦ #{$c}|)|;| }|
 a| {| b|:| $c¦ !important¦;| }|
-a| {| font|:| #{$a}¦/¦#{$b}| $c|;| }|
+a| {| font|:| #{$a}|/|#{$b}| $c|;| }|
 @include| foo|;|
 @include| m.foo(|$a|,| $b...|)| using| (|$c|)¦ {| d|:| e|;| }|
 @each¦ $a¦,¦ $b¦ in¦ (|c¦:| d|,| e¦:| f|)¦ {| g| {| h|:| $a|;| }| }|

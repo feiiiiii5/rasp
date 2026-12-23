@@ -82,9 +82,7 @@ const fileWide = ["max-file-size", "lockfile-conflict"];
         <>
           <h2>Options</h2>
           <Fragment set:html={blocks([{ options: doc.options }])} />
-          {doc.optionExample && (
-            <pre data-title="rasp.toml"><code>{doc.optionExample}</code></pre>
-          )}
+          {doc.optionExample && <pre data-title="rasp.toml"><code>{doc.optionExample}</code></pre>}
         </>
       )}
     </>

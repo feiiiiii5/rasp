@@ -112,17 +112,3 @@ pub fn needs_parens(
 pub fn is_left_of_pipe(span: Span, parent: &AstNodes<'_, '_>, f: &JsFormatter<'_, '_>) -> bool {
     matches!(parent, AstNodes::BinaryExpression(binary) if is_pipe(binary, f) && binary.left.span() == span)
 }
-
-/// The node a pipe chain whose left side `parent` is (a flattened `a | p | q` included) stands in:
-/// a chain on a pipe's left lays out as the same code without the pipe
-/// (apps/oxfmt/DIVERGENCES.md#js-in-angular-pipe-operand-as-root).
-pub fn outside_pipe_chain<'b, 'a>(
-    parent: &'b AstNodes<'b, 'a>,
-    f: &JsFormatter<'_, '_>,
-) -> &'b AstNodes<'b, 'a> {
-    let mut node = parent;
-    while is_pipe_node(node, f) {
-        node = node.parent();
-    }
-    node
-}

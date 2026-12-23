@@ -204,3 +204,41 @@ fn a_comparison_with_a_string_is_spaced_from_it() {
 fn signs_next_to_parentheses_match_prettier() {
     assert_matches_prettier("input.scss", PARENTHESES);
 }
+
+#[test]
+fn a_plus_before_an_interpolation_is_spaced_on_both_sides() {
+    let source = "a{b:$a+#{$k};c:\"(\"+#{$k}+\")\";d:f(1px+#{$k});e:#{$a}+#{$k};f:$a-#{$k};}\n";
+    let expected = "a {\n  b: $a + #{$k};\n  c: \"(\" + #{$k}+ \")\";\n  d: f(1px + #{$k});\n  e: #{$a}+#{$k};\n  f: $a-#{$k};\n}\n";
+    let rasp = PathBuf::from(env!("CARGO_BIN_EXE_rasp"));
+    for text in [source, expected] {
+        let output = format_stdin(&rasp, &["fmt"], "input.scss", text);
+        assert_eq!(output.status.code(), Some(0));
+        assert_eq!(String::from_utf8_lossy(&output.stdout), expected);
+    }
+}
+
+#[test]
+fn a_negated_supports_condition_keeps_its_closing_parentheses_together() {
+    let source = "@supports (not ((grid-template-columns: subgrid) and (grid-template-rows: subgrid) and (gap: 1px))) {\n  a {\n    b: c;\n  }\n}\n";
+    let expected = "@supports (not (\n  (grid-template-columns: subgrid) and (grid-template-rows: subgrid) and\n    (gap: 1px)\n)) {\n  a {\n    b: c;\n  }\n}\n";
+    let rasp = PathBuf::from(env!("CARGO_BIN_EXE_rasp"));
+    for text in [source, expected] {
+        let output = format_stdin(&rasp, &["fmt"], "input.scss", text);
+        assert_eq!(output.status.code(), Some(0));
+        assert_eq!(String::from_utf8_lossy(&output.stdout), expected);
+    }
+}
+
+#[test]
+fn a_plus_in_an_address_stays_as_written() {
+    let source = "a {\n  b: url(a+#{$b});\n  c: url(img/a+#{$b}.png);\n  d: url(a + #{$b});\n  e: url(https://a.b/css?family=Open+Sans:#{$b});\n  f: url(/a/#{$b}/c+d.png);\n}\n";
+    assert_matches_prettier("input.scss", source);
+}
+
+#[test]
+fn a_plus_after_an_interpolation_that_can_be_empty_stays_glued() {
+    let source = "a:nth-child(#{$b}+3) {\n  b: c;\n}\na:nth-child(#{$b}+3n) {\n  b: c;\n}\n";
+    let rasp = PathBuf::from(env!("CARGO_BIN_EXE_rasp"));
+    let output = format_stdin(&rasp, &["fmt"], "input.scss", source);
+    assert_eq!(String::from_utf8_lossy(&output.stdout), source);
+}

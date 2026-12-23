@@ -1,0 +1,6 @@
+@forward 'x' with ($a: (a: b, c: d) !default, $b: 1 !default, $c: map.get($foooooooooooooooooooooooooooooooooo, baaaaaaaaaaaaaaaaaaaar) !default, $d: 1 2 !default);
+@forward 'x' with ($a: (a, b) !default, $c: map.get($foooooooooooooooooooooooooooooooooooooo, baaaaaaaaaaaaaaaaaaaar, $foooooooooooooooooooooooooooooooooooooo));
+@use 'x' with ($a: $fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo, $b: ());
+$a: (a: (b: c), d: f(1), g: map.get($foooooooooooooooooooooooooooooooooooooo, baaaaaaaaaaaaaaaaaaaar, $foooooooooooooooooooooooooooooooooooooo));
+@mixin a($b: $fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo, $b: (), $c: (a: b), $d: map.get($foooooooooooooooooooooooooooooooooooooo, baaaaaaaaaaaaaaaaaaaar, $foooooooooooooooooooooooooooooooooooooo), $f: 1 + 2) {}
+@function a($b: $fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo, $b: (), $c: (a: b), $d: map.get($foooooooooooooooooooooooooooooooooooooo, baaaaaaaaaaaaaaaaaaaar, $foooooooooooooooooooooooooooooooooooooo), $f: 1 + 2) {}
