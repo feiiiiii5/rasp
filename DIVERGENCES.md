@@ -172,6 +172,38 @@ text: |
 
 YAML reads a backslash in the first password as it is, and in the second as the start of an escape sequence. rasp formats `Chart.yaml` and the values files and leaves the templates as written. This holds for every file in that folder, whatever its extension, except Python files.
 
+## YAML: a file that only ERB makes valid stays as written
+
+Rails reads `config/database.yml`, `config/storage.yml` and test fixtures through ERB first, so they may hold whole lines of Ruby, or Ruby values such as `<%= { a: 1 }.to_json %>`. Such a file is only YAML after ERB ran, and Prettier 3.10.3 stops with a syntax error. When a YAML file does not parse, rasp takes out the ERB tags: a line that holds only tags goes, a `<%= %>` beside other text becomes a plain value, and every other tag goes. When the rest parses, rasp leaves the file as it is. When it does not parse either, rasp reports the error. A file that does parse also stays as written when formatting would change the Ruby inside a tag, or move or indent a line that holds only ERB tags or the line that opens a longer one, or indent a line whose tag writes line breaks of its own, such as `- <%= hosts.join("\n  - ") %>`, or when it has a line of `<% %>` statements and formatting would change anything, because that can change what ERB makes of the file. Prettier moves such a tag onto the line of the key above it. Prettier also turns `'<%= password %>'` into `"<%= password %>"`, where a backslash in the password starts an escape sequence; rasp keeps the quotes around a `<%= %>`. `rasp fmt` names every YAML file that it leaves for ERB, and `rasp fmt --check` reports it as not checked and fails; list it in `.prettierignore` to skip it.
+
+With the source:
+
+```text
+production:
+<% if ENV["DATABASE_URL"] %>
+  url:   <%= ENV["DATABASE_URL"] %>
+<% else %>
+  database:   app
+<% end %>
+```
+
+Prettier prints:
+
+```text
+[error] SyntaxError: Implicit keys need to be on a single line (2:1)
+```
+
+rasp prints:
+
+```text
+production:
+<% if ENV["DATABASE_URL"] %>
+  url:   <%= ENV["DATABASE_URL"] %>
+<% else %>
+  database:   app
+<% end %>
+```
+
 ## Swift: the line after a shebang stays on its own line
 
 swift-format 6.4.4 moves a comment that follows a `#!` line onto the `#!` line, and another one on every further run. The script then no longer starts, because the comment becomes part of the interpreter's name or arguments. It also misses a `// swift-format-ignore-file` there. rasp formats the code below the shebang on its own and puts the shebang back as written, with one blank line after it where the source had any.

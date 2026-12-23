@@ -39,6 +39,8 @@ pub fn write_quoted(
     // Inner content between the quotes
     let raw = source.text_for(&Span::new(span.start + 1, span.end - 1));
 
+    // The text that ERB writes may hold a backslash or a quote, which each quote style reads differently
+    let holds_erb_output = raw.contains("<%=");
     let has_unreencodable_escape = match kind {
         // quoteSingle cannot represent backslash escapes; keep as-is when any appear
         FlowScalarKind::QuoteSingle => raw.contains('\\'),
@@ -51,7 +53,7 @@ pub fn write_quoted(
 
     let source_quote = if kind == FlowScalarKind::QuoteDouble { "\"" } else { "'" };
     // The quote, and whether the content is re-encoded for it (only when it holds the other quote)
-    let (quote, reencode) = if has_unreencodable_escape {
+    let (quote, reencode) = if has_unreencodable_escape || holds_erb_output {
         (source_quote, false)
     } else if raw.contains('"') {
         ("'", kind == FlowScalarKind::QuoteDouble)
