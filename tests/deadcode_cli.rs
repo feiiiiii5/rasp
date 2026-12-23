@@ -414,12 +414,44 @@ fn fix_reads_tool_names_from_the_lock_file() {
             "{\n  \"lockfileVersion\": 1,\n  \"packages\": {\n    \"@acme/tools\": [\"@acme/tools@1.0.0\", \"\", { \"bin\": { \"stylish-check\": \"cli.js\" } }, \"a\"],\n    \"left-pad\": [\"left-pad@1.0.0\", \"\", {}, \"b\"],\n  }\n}\n",
         ),
     ] {
-        assert_eq!(
-            dependencies_after_fix(Some(lock), &[], "stylish-check .", &names),
-            ["@acme/tools"],
-            "{}",
-            lock.0
+        let windows = lock.1.replace('\n', "\r\n");
+        for text in [lock.1, &windows] {
+            assert_eq!(
+                dependencies_after_fix(Some((lock.0, text)), &[], "stylish-check .", &names),
+                ["@acme/tools"],
+                "{} {}",
+                lock.0,
+                text.contains('\r')
+            );
+        }
+    }
+}
+
+#[test]
+fn fix_keeps_a_tool_whose_script_has_the_same_name() {
+    let lock = "lockfileVersion: '9.0'\n\npackages:\n\n  '@acme/tools@1.0.0':\n    resolution: {integrity: a}\n    hasBin: true\n\n  left-pad@1.0.0:\n    resolution: {integrity: b}\n\nsnapshots:\n\n  '@acme/tools@1.0.0': {}\n";
+    for script in [
+        "npx stylish-check .",
+        "stylish-check .",
+        "pnpm exec stylish-check .",
+        "NODE_ENV=x bunx stylish-check .",
+    ] {
+        let folder = tempfile::tempdir().unwrap();
+        let manifest = format!(
+            "{{\"name\":\"shop\",\"main\":\"index.js\",\"scripts\":{{\"stylish-check\":\"{script}\"}},\"devDependencies\":{{\"@acme/tools\":\"1.0.0\",\"left-pad\":\"1.0.0\"}}}}"
         );
+        write(
+            folder.path(),
+            &[
+                ("package.json", &manifest),
+                ("index.js", "console.log(1);\n"),
+                ("pnpm-lock.yaml", lock),
+            ],
+        );
+        drop(deadcode(folder.path(), &["--fix"]));
+        let fixed = std::fs::read_to_string(folder.path().join("package.json")).unwrap();
+        assert!(fixed.contains("@acme/tools"), "{script}");
+        assert!(!fixed.contains("left-pad"), "{script}");
     }
 }
 

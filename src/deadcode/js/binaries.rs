@@ -108,7 +108,11 @@ pub(crate) type Lock = HashMap<String, Package>;
 pub(crate) fn load(root: &Path) -> Lock {
     let read = |name: &str| {
         let text = crate::engine::read_text(root.join(name)).ok()?;
-        Some(text.replace("\r\n", "\n"))
+        Some(if text.contains('\r') {
+            text.replace("\r\n", "\n")
+        } else {
+            text
+        })
     };
     if let Some(text) = read("package-lock.json").or_else(|| read("npm-shrinkwrap.json")) {
         return npm(&text);

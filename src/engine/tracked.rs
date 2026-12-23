@@ -39,20 +39,93 @@ fn tracked_folders(path: &Path) -> Option<Folders> {
     if let Some((_, _, folders)) = last.filter(|(known, at, _)| known == path && *at == changed) {
         return Some(folders);
     }
-    let folders = Arc::new(output_folders(&std::fs::read(path).ok()?));
+    let bytes = std::fs::read(path).ok()?;
+    let mut folders = None;
+    for index in output_folders(&bytes) {
+        let Some(shared) = index.shared else {
+            folders = Some(index.folders);
+            break;
+        };
+        let name: Vec<String> = shared
+            .hash
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        let file = path.with_file_name(format!("sharedindex.{}", name.concat()));
+        let base = std::fs::read(file).ok().and_then(|bytes| {
+            folders_with(&bytes, TIMES_AND_OWNER + shared.hash.len(), &shared.deleted)
+        });
+        if let Some(base) = base {
+            folders = Some(index.folders.into_iter().chain(base.folders).collect());
+            break;
+        }
+        folders = folders.or(Some(index.folders));
+    }
+    let folders = folders?;
+    let folders = Arc::new(folders);
     let read = (path.to_path_buf(), changed, Arc::clone(&folders));
     *LAST.lock().unwrap_or_else(PoisonError::into_inner) = Some(read);
     Some(folders)
 }
 
-fn output_folders(index: &[u8]) -> HashSet<Vec<u8>> {
-    [20, 32]
-        .into_iter()
-        .find_map(|hash| folders_with(index, TIMES_AND_OWNER + hash))
-        .unwrap_or_default()
+struct Shared {
+    hash: Vec<u8>,
+    deleted: HashSet<usize>,
 }
 
-fn folders_with(index: &[u8], flags: usize) -> Option<HashSet<Vec<u8>>> {
+struct Index {
+    folders: HashSet<Vec<u8>>,
+    shared: Option<Shared>,
+}
+
+fn output_folders(index: &[u8]) -> impl Iterator<Item = Index> {
+    [20, 32]
+        .into_iter()
+        .filter_map(|hash| folders_with(index, TIMES_AND_OWNER + hash, &HashSet::new()))
+}
+
+const ENTRY_LIMIT: usize = 5_000_000;
+
+fn set_bits(bitmap: &[u8]) -> Option<HashSet<usize>> {
+    let mut words = bitmap
+        .get(8..)?
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .map(|word| u64::from_be_bytes(*word));
+    let count = u32::from_be_bytes(bitmap.get(4..8)?.try_into().ok()?);
+    let mut left = usize::try_from(count).ok()?;
+    let limit = usize::try_from(u32::from_be_bytes(bitmap.get(..4)?.try_into().ok()?)).ok()?;
+    if limit > ENTRY_LIMIT {
+        return None;
+    }
+    let mut bits = HashSet::new();
+    let mut at = 0;
+    while left > 0 && at < limit {
+        let marker = words.next()?;
+        let run = usize::try_from((marker >> 1) & 0xffff_ffff)
+            .ok()?
+            .checked_mul(64)?;
+        let literals = usize::try_from(marker >> 33).ok()?;
+        if marker & 1 == 1 {
+            bits.extend(at..at.checked_add(run)?.min(limit));
+        }
+        at = at.checked_add(run)?;
+        for _ in 0..literals {
+            let word = words.next()?;
+            bits.extend(
+                (0..64)
+                    .filter(|bit| word >> bit & 1 == 1)
+                    .map(|bit| at + bit),
+            );
+            at += 64;
+        }
+        left = left.checked_sub(literals + 1)?;
+    }
+    Some(bits)
+}
+
+fn folders_with(index: &[u8], flags: usize, deleted: &HashSet<usize>) -> Option<Index> {
     let number = |at: usize| {
         let bytes = index.get(at..at + 4)?.try_into().ok()?;
         Some(u32::from_be_bytes(bytes))
@@ -61,7 +134,7 @@ fn folders_with(index: &[u8], flags: usize) -> Option<HashSet<Vec<u8>>> {
     let mut folders = HashSet::new();
     let mut name: Vec<u8> = Vec::new();
     let mut at = 12;
-    for _ in 0..number(8)? {
+    for entry in 0..usize::try_from(number(8)?).ok()? {
         let start = at;
         let bits = u16::from_be_bytes(index.get(at + flags..at + flags + 2)?.try_into().ok()?);
         at += flags + if bits & 0x4000 == 0 { 2 } else { 4 };
@@ -84,9 +157,30 @@ fn folders_with(index: &[u8], flags: usize) -> Option<HashSet<Vec<u8>>> {
         } else {
             start + (at + end - start + 1).next_multiple_of(8)
         };
-        add_folders(&name, &mut folders);
+        if !deleted.contains(&entry) {
+            add_folders(&name, &mut folders);
+        }
     }
-    Some(folders)
+    let hash = flags - TIMES_AND_OWNER;
+    let mut shared = None;
+    while index.len().saturating_sub(at) > hash
+        && let (Some(name), Some(length)) = (index.get(at..at + 4), number(at + 4))
+    {
+        let start = at + 8;
+        let end = start.checked_add(usize::try_from(length).ok()?)?;
+        if name == b"link" {
+            let link = index.get(start..end);
+            shared = link
+                .and_then(|link| link.split_at_checked(hash))
+                .map(|(hash, bitmaps)| Shared {
+                    hash: hash.to_vec(),
+                    deleted: set_bits(bitmaps).unwrap_or_default(),
+                });
+            break;
+        }
+        at = end;
+    }
+    Some(Index { folders, shared })
 }
 
 fn dropped_bytes(bytes: &[u8]) -> Option<(usize, usize)> {
@@ -119,7 +213,15 @@ fn add_folders(name: &[u8], folders: &mut HashSet<Vec<u8>>) {
 
 #[cfg(test)]
 mod tests {
-    use super::output_folders;
+    use std::collections::HashSet;
+
+    use super::{output_folders, set_bits};
+
+    fn folders(index: &[u8]) -> HashSet<Vec<u8>> {
+        output_folders(index)
+            .next()
+            .map_or_default(|index| index.folders)
+    }
 
     fn index(version: u32, hash: usize, names: &[&str]) -> Vec<u8> {
         let mut out = b"DIRC".to_vec();
@@ -164,7 +266,7 @@ mod tests {
         ];
         for version in [2, 3, 4] {
             for hash in [20, 32] {
-                let mut found: Vec<String> = output_folders(&index(version, hash, &names))
+                let mut found: Vec<String> = folders(&index(version, hash, &names))
                     .into_iter()
                     .map(|name| String::from_utf8(name).unwrap())
                     .collect();
@@ -182,8 +284,25 @@ mod tests {
     fn a_broken_index_names_no_folder() {
         let whole = index(2, 20, &["a/build/x.js", "b/build/x.js"]);
         for end in 0..whole.len() - 8 {
-            let found = output_folders(&whole[..end]);
+            let found = folders(&whole[..end]);
             assert!(found.is_empty(), "{end}: {found:?}");
+        }
+    }
+
+    #[test]
+    fn a_compressed_bitmap_names_the_deleted_entries() {
+        let mut bitmap = 200_u32.to_be_bytes().to_vec();
+        bitmap.extend(3_u32.to_be_bytes());
+        for word in [1 << 1 | 1 << 33, 0b101, 1 | 1 << 1] {
+            bitmap.extend(u64::to_be_bytes(word));
+        }
+        bitmap.extend(2_u32.to_be_bytes());
+        let mut found: Vec<usize> = set_bits(&bitmap).unwrap().into_iter().collect();
+        found.sort_unstable();
+        let want: Vec<usize> = [64, 66].into_iter().chain(128..192).collect();
+        assert_eq!(found, want);
+        for end in 0..bitmap.len() - 4 {
+            assert!(set_bits(&bitmap[..end]).is_none(), "{end}");
         }
     }
 }

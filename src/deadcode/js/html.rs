@@ -16,6 +16,27 @@ fn attribute<'t>(tag: &'t str, name: &str) -> Option<&'t str> {
     })
 }
 
+fn tag_length(tag: &str) -> Option<usize> {
+    let bytes = tag.as_bytes();
+    let mut at = 1;
+    let mut before = b'<';
+    while let Some(byte) = bytes.get(at) {
+        match byte {
+            b'>' => return Some(at + 1),
+            b'"' | b'\'' if before == b'=' => {
+                let value = bytes.get(at + 1..).unwrap_or_default();
+                at += memchr::memchr(*byte, value)? + 1;
+            }
+            _ => {}
+        }
+        if !byte.is_ascii_whitespace() {
+            before = *byte;
+        }
+        at += 1;
+    }
+    None
+}
+
 fn without_comments(source: &str) -> String {
     let lower = source.to_ascii_lowercase();
     let find = |from: usize, end: &str| {
@@ -27,6 +48,7 @@ fn without_comments(source: &str) -> String {
     let mut out = String::with_capacity(source.len());
     let mut from = 0;
     let mut kept = 0;
+    let mut closed = true;
     while let Some(at) = lower.get(from..).and_then(|rest| rest.find('<')) {
         let at = from + at;
         let rest = lower.get(at..).unwrap_or("");
@@ -39,6 +61,10 @@ fn without_comments(source: &str) -> String {
             .is_some_and(|tag| tag.starts_with(|c: char| c.is_whitespace() || c == '>'))
         {
             from = find(at, "</script");
+        } else if closed && rest.as_bytes().get(1).is_some_and(u8::is_ascii_alphabetic) {
+            let length = tag_length(rest);
+            closed = length.is_some();
+            from = at + length.unwrap_or(1);
         } else {
             from = at + 1;
         }

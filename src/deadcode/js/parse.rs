@@ -1535,9 +1535,11 @@ const EXCLUDING_KEYS: &[&str] = &[
     "collectCoverageFrom",
     "coverage",
     "coveragePathIgnorePatterns",
+    "coverageThreshold",
     "exclude",
     "excludeFiles",
     "excludedFiles",
+    "forceCoverageMatch",
     "ignore",
     "ignoreFiles",
     "ignorePatterns",
@@ -2023,6 +2025,15 @@ pub(crate) fn config_object(path: &Path, source: &str) -> Option<Json> {
                 .rev()
                 .find_map(|statement| match statement {
                     Statement::ReturnStatement(returned) => returned.argument.as_ref(),
+                    Statement::ExpressionStatement(stmt) => match &stmt.expression {
+                        Expression::CallExpression(call)
+                            if matches!(&call.callee, Expression::StaticMemberExpression(member)
+                                if member.property.name == "set") =>
+                        {
+                            Some(&stmt.expression)
+                        }
+                        _ => None,
+                    },
                     _ => None,
                 })?;
             continue;
