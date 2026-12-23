@@ -161,8 +161,6 @@ pub enum Command {
     GenerateShellCompletion { shell: clap_complete_command::Shell },
     /// Run the Ruff formatter on the given files or directories.
     Format(FormatCommand),
-    /// Run the language server.
-    Server(ServerCommand),
     /// Run analysis over Python source code.
     #[clap(subcommand)]
     Analyze(AnalyzeCommand),
@@ -611,36 +609,6 @@ pub struct FormatCommand {
     /// The default serialization format is "full".
     #[arg(long, value_enum, env = "RUFF_OUTPUT_FORMAT")]
     output_format: Option<OutputFormat>,
-}
-
-#[derive(Copy, Clone, Debug, clap::Parser)]
-pub struct ServerCommand {
-    /// Treat all workspaces as untrusted, disabling the uv formatter backend.
-    #[arg(long)]
-    untrusted_workspace: bool,
-
-    /// Enable preview mode. Use `--no-preview` to disable.
-    ///
-    /// This enables unstable server features and turns on the preview mode for the linter
-    /// and the formatter.
-    #[arg(long, overrides_with("no_preview"))]
-    preview: bool,
-    #[clap(long, overrides_with("preview"), hide = true)]
-    no_preview: bool,
-}
-
-impl ServerCommand {
-    pub(crate) fn resolve_workspace_trust(self) -> ruff_server::WorkspaceTrust {
-        if self.untrusted_workspace {
-            ruff_server::WorkspaceTrust::Untrusted
-        } else {
-            ruff_server::WorkspaceTrust::Trusted
-        }
-    }
-
-    pub(crate) fn resolve_preview(self) -> Option<bool> {
-        resolve_bool_arg(self.preview, self.no_preview)
-    }
 }
 
 #[derive(Debug, Clone, Copy, clap::ValueEnum)]
