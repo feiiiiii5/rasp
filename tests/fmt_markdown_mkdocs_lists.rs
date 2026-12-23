@@ -152,6 +152,51 @@ fn markdown_outside_the_site_nests_lists_as_prettier_does() {
 }
 
 #[test]
+fn a_block_of_python_markdown_in_a_list_needs_no_site_config() {
+    let page = "1. first:\n\n    === \"Linux\"\n\n        ```sh\n        ls\n        ```\n\n    text\n\n2. second\n    - inner\n\n    !!! note\n\n        Text of the note.\n";
+    assert_eq!(format(&[("docs/page.md", page)], "docs/page.md"), page);
+    for ending in ["\r\n", "\n"] {
+        let page = format!("\u{feff}{}", page.replace('\n', ending).trim_end());
+        let printed = format(&[("docs/page.md", &page)], "docs/page.md");
+        assert!(printed.contains("\n    === \"Linux\""), "{printed:?}");
+        assert!(
+            printed.contains("\n        Text of the note."),
+            "{printed:?}"
+        );
+    }
+}
+
+#[test]
+fn a_block_in_a_quoted_list_or_under_its_item_line_needs_no_site_config() {
+    for page in [
+        "> - step\n>\n>     !!! note\n>         text\n>\n>     - inner\n",
+        "- step\n    !!! note\n        text\n\n    - inner\n",
+    ] {
+        let printed = format(&[("docs/page.md", page)], "docs/page.md");
+        assert!(printed.contains("    - inner"), "{printed:?}");
+        assert!(printed.contains("        text"), "{printed:?}");
+    }
+    let fence = "```md\n- step\n\n    !!! note\n        text\n```\n";
+    assert_eq!(format(&[("README.md", fence)], "README.md"), fence);
+}
+
+#[test]
+fn a_block_shown_as_code_does_not_change_the_lists_of_the_page() {
+    for code in [
+        "```text\n- step\n\n    !!! note\n        text\n```\n",
+        "- step\n\n  ````text\n      !!! note\n          text\n  ```\n      ??? tip\n          text\n  ````\n",
+        "Text:\n\n    !!! note\n        text\n",
+        "- step\n\nText:\n\n    !!! note\n        text\n",
+        "<!--\n- step\n\n    !!! note\n        text\n-->\n",
+        "<div>\n- step\n    !!! note\n        text\n</div>\n",
+        "- step\n\n          !!! note\n              text\n",
+    ] {
+        let page = format!("- one\n  - two\n\n# Title\n\n{code}");
+        assert_eq!(format(&[("README.md", &page)], "README.md"), page);
+    }
+}
+
+#[test]
 fn code_blocks_of_a_site_page_keep_the_width_of_their_language() {
     let page = "- one
 

@@ -12,7 +12,7 @@ use crate::{
     context::MarkdownFormatContext,
     options::MarkdownFormatOptions,
     print::{self, MarkdownFormatter},
-    python_blocks::part_python_blocks,
+    python_blocks::{nests_python_block, part_python_blocks},
     tag_lines::{join_tag_lines, outside_lines},
 };
 
@@ -55,6 +55,7 @@ pub fn format_with_session<'a>(
         "format_with_session is the physical-root entry; embedded inputs go through format_to_ir"
     );
     let parsed = parse_physical(session.allocator(), source_text, true)?;
+    let options = with_nested_python_blocks(options, &parsed);
 
     let context = MarkdownFormatContext::new(options, parsed.source, parsed.blanks, false)
         .with_front_matter(parsed.front_matter.is_some())
@@ -146,6 +147,7 @@ pub fn format_to_ir<'a>(
         ));
     }
 
+    let options = with_nested_python_blocks(options, &parsed);
     let context = MarkdownFormatContext::new(options, parsed.source, parsed.blanks, in_js_template)
         .with_front_matter(parsed.front_matter.is_some())
         .with_outside_lines(parsed.outside_lines);
@@ -155,6 +157,15 @@ pub fn format_to_ir<'a>(
     write!(&mut buffer, FormatMarkdownEmbedded { parsed: &parsed });
 
     Ok(EmbeddedIr { ir: buffer.into_vec() })
+}
+
+fn with_nested_python_blocks(
+    mut options: MarkdownFormatOptions,
+    parsed: &ParsedMarkdown<'_>,
+) -> MarkdownFormatOptions {
+    options.python_markdown =
+        options.python_markdown || nests_python_block(parsed.root, parsed.source);
+    options
 }
 
 /// Parse the source into the AST, bailing out on any diagnostic.

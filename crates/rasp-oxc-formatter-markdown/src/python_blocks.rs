@@ -5,8 +5,48 @@ use crate::{
         column_of,
         python_block::{CONTENT_INDENT, indent_after_quotes, opens_block},
     },
-    tag_lines::visit,
+    tag_lines::{Container, visit},
 };
+
+pub fn nests_python_block(root: &Root<'_>, source: &str) -> bool {
+    let mut found = false;
+    visit(&root.children, source, &mut Vec::new(), &mut |block, containers| {
+        let Block::Paragraph(paragraph) = block else { return };
+        found = found
+            || containers.iter().any(|container| matches!(container, Container::Item(_)))
+                && titles_indented_content(
+                    source,
+                    paragraph.span.start as usize,
+                    paragraph.span.end as usize,
+                );
+    });
+    found
+}
+
+fn titles_indented_content(source: &str, start: usize, end: usize) -> bool {
+    let first = source[..start].rfind('\n').map_or(0, |at| at + 1);
+    std::iter::once(first)
+        .chain(source[first..end].match_indices('\n').map(|(at, _)| first + at + 1))
+        .any(|line| {
+            titled(&source[line..])
+                .is_some_and(|(quotes, indent, _)| indent >= quotes * 2 + CONTENT_INDENT)
+        })
+}
+
+fn titled(source: &str) -> Option<(usize, usize, &str)> {
+    let mut lines = source.split('\n');
+    let line = lines.next()?;
+    let quotes = leading_quotes(line);
+    let (indent, title) = indent_after_quotes(line, quotes);
+    if !opens_block(title) {
+        return None;
+    }
+    let (inner, _) = lines
+        .take_while(|line| leading_quotes(line) == quotes)
+        .map(|line| indent_after_quotes(line, quotes))
+        .find(|(_, text)| !text.is_empty())?;
+    (inner >= indent + CONTENT_INDENT).then_some((quotes, indent, title))
+}
 
 pub fn part_python_blocks(root: &Root<'_>, source: &str) -> Option<String> {
     let mut titles = Vec::new();
@@ -46,23 +86,13 @@ pub fn part_python_blocks(root: &Root<'_>, source: &str) -> Option<String> {
 }
 
 fn outer_title(source: &str, start: usize, column: usize, quotes: usize) -> Option<&str> {
-    let mut lines = source[start..].split('\n');
-    let line = lines.next()?;
-    let own_quotes = leading_quotes(line);
-    let (indent, title) = indent_after_quotes(line, own_quotes);
-    if !opens_block(title) || (own_quotes >= quotes && indent >= column) {
-        return None;
-    }
+    let (own_quotes, indent, title) = titled(&source[start..])?;
     let nested = indent.saturating_sub(own_quotes * 2);
-    if !nested.is_multiple_of(CONTENT_INDENT) {
+    if (own_quotes >= quotes && indent >= column) || !nested.is_multiple_of(CONTENT_INDENT) {
         return None;
     }
-    let (inner, _) = lines
-        .take_while(|line| leading_quotes(line) == own_quotes)
-        .map(|line| indent_after_quotes(line, own_quotes))
-        .find(|(_, text)| !text.is_empty())?;
-    let prefix = line[..line.len() - title.len()].trim_end();
-    (inner >= indent + CONTENT_INDENT).then_some(prefix)
+    let line = source[start..].split('\n').next()?;
+    Some(line[..line.len() - title.len()].trim_end())
 }
 
 fn leading_quotes(line: &str) -> usize {

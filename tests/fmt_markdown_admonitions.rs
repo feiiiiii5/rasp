@@ -70,13 +70,17 @@ fn a_list_or_fence_right_under_the_title_stays_a_list_or_fence() {
 }
 
 #[test]
-fn an_admonition_in_a_list_item_moves_with_the_item() {
+fn an_admonition_stays_inside_its_list_item() {
     assert_eq!(
         format(
             "* step\n\n    !!! note\n        text\n        more\n\n        last\n",
             "{}"
         ),
-        "- step\n\n  !!! note\n      text\n      more\n\n      last\n"
+        "- step\n\n    !!! note\n        text\n        more\n\n        last\n"
+    );
+    assert_eq!(
+        format("*  step\n\n   !!! note\n       text\n", "{}"),
+        "- step\n\n  !!! note\n      text\n"
     );
     let wide = "- step\n\n    !!! note\n        text\n\n        more\n";
     assert_eq!(format(wide, "tabWidth: 4"), wide);
