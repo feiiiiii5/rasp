@@ -169,6 +169,17 @@
   .report .axis .minor {
     display: none;
   }
+  .report .data-table th {
+    white-space: nowrap;
+  }
+}
+.report .data-table.wide th {
+  white-space: nowrap;
+}
+@media (scripting: none) {
+  .report .filter {
+    display: none;
+  }
 }
 @media (min-width: 1280px) {
   .report-page {

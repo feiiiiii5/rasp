@@ -288,10 +288,9 @@ export const table = repos
   })
   .sort((a, b) => a.name.localeCompare(b.name));
 
-export const scale = (() => {
-  const all = comparisons.flatMap((row) => row.points.map((p) => p.speedup));
-  const low = Math.floor(Math.log10(Math.min(...all)));
-  const high = Math.ceil(Math.log10(Math.max(...all)));
+export function scaleOf(values: number[]) {
+  const low = Math.floor(Math.log10(Math.min(...values)));
+  const high = Math.ceil(Math.log10(Math.max(...values)));
   return {
     low,
     high,
@@ -302,7 +301,11 @@ export const scale = (() => {
       (_, index) => 10 ** (low + index),
     ),
   };
-})();
+}
+
+export const scale = scaleOf(
+  comparisons.flatMap((row) => row.points.map((point) => point.speedup)),
+);
 
 export function tick(value: number) {
   return value >= 1 ? `${value}x` : `${Number(value.toPrecision(1))}x`;

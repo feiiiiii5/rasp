@@ -205,6 +205,14 @@
 .data-table td {
   white-space: nowrap;
 }
+@media (max-width: 639px) {
+  .data-table.wide.tall td.row-head:not(.short) {
+    min-width: 40vw;
+    max-width: 46vw;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 .data-table tbody tr:hover td {
   background: color-mix(in srgb, var(--muted) 60%, var(--background));
 }
@@ -213,9 +221,6 @@
   left: 0;
   z-index: 1;
   background: var(--background);
-}
-.data-table thead th:first-child {
-  z-index: 2;
 }
 .data-table.tall {
   max-height: 75dvh;
@@ -242,6 +247,9 @@
     top: var(--header);
     z-index: 1;
   }
+}
+.data-table thead th:first-child {
+  z-index: 2;
 }
 
 .stack-table :is(table, tbody),

@@ -95,8 +95,9 @@ function describeTable(table, room) {
   const kind = table.getAttribute("data-kind");
   if (kind === "data" || (!kind && values > 0 && measured * 2 >= values)) {
     const classes = ["data-table"];
-    if (textWidth(columns) > room) classes.push("wide");
-    if (rows.length > tallTable) classes.push("tall");
+    const filledLater = !table.querySelector("td");
+    if (filledLater || textWidth(columns) > room) classes.push("wide");
+    if (filledLater || rows.length > tallTable) classes.push("tall");
     return classes;
   }
   const classes = ["prose-table"];

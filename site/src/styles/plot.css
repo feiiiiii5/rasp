@@ -1,0 +1,70 @@
+.plot {
+  margin: 20px 0 28px;
+  font-size: 14px;
+}
+.plot figcaption {
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.plot .rows {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plot .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px;
+  grid-template-areas:
+    "name value"
+    "plot plot";
+  align-items: center;
+  column-gap: 16px;
+  margin: 0;
+  padding: 6px 0 2px;
+}
+.plot .name {
+  grid-area: name;
+}
+.plot .row svg,
+.plot .axis {
+  grid-area: plot;
+  display: block;
+  overflow: visible;
+}
+.plot .value {
+  grid-area: value;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  text-align: right;
+}
+.plot .grid {
+  stroke: var(--border);
+}
+.plot .even {
+  stroke: var(--muted-foreground);
+  stroke-dasharray: 3 3;
+}
+.plot .axis {
+  position: relative;
+  height: 20px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.plot .axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.plot .axis span:first-child {
+  transform: none;
+}
+.plot .axis span:last-child {
+  transform: translateX(-100%);
+}
+@media (min-width: 640px) {
+  .plot .row {
+    grid-template-columns: var(--plot-name, 190px) minmax(0, 1fr) 56px;
+    grid-template-areas: "name plot value";
+    padding: 2px 0;
+  }
+}

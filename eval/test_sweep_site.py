@@ -15,7 +15,35 @@ SUMMARY = {
 }
 
 
+def stored(name, exit_code, classes, differing):
+    return {
+        "name": name,
+        "stability": {
+            "commands": {"fmt --check": {"exit": exit_code, "classes": classes}},
+            "idempotence": {"idempotent": True},
+            "parity": {
+                "prettier": {
+                    "differ": len(differing),
+                    "differ_examples": differing[:20],
+                }
+            },
+        },
+    }
+
+
 class SweepSiteTest(unittest.TestCase):
+    def test_recounting_drops_lock_files_and_panics_of_other_tools(self):
+        cases = (
+            (2, ["panic"], ["pnpm-lock.yaml"], []),
+            (101, ["panic"], [], [("panic", "fmt --check")]),
+            (0, [], ["pnpm-lock.yaml", "a.ts"], [("parity diff", "prettier")]),
+            (0, [], ["yarn.lock"] * 21, [("parity diff", "prettier")]),
+        )
+        for exit_code, classes, differing, expected in cases:
+            result = stored("example/one", exit_code, list(classes), differing)
+            failures = sweep_site.recounted(result)["failures"]
+            self.assertEqual([(f["class"], f["command"]) for f in failures], expected)
+
     def test_entry_keeps_counts_and_links_the_run(self):
         made = sweep_site.entry(SUMMARY, 1, 123, "2026-12-21", "abc1234")
         self.assertEqual(made["run"]["url"], f"{sweep_site.REPO}/actions/runs/123")

@@ -1,0 +1,208 @@
+{
+ "repos": 6421,
+ "sweeps": [
+  {
+   "sweep": "cfamily",
+   "title": "C and C++",
+   "source": "a779f939f31c614942ece3f82d93d208fbae35b2",
+   "repos": 342,
+   "unread": [],
+   "files": 488056,
+   "clean": 70,
+   "second": {
+    "recorded": 335,
+    "repos": 126,
+    "files": 5039
+   },
+   "refused": {
+    "recorded": 335,
+    "repos": 153,
+    "files": 7117
+   },
+   "differ": {
+    "recorded": 335,
+    "repos": 3,
+    "files": 6
+   },
+   "limit": 6,
+   "crash": 2
+  },
+  {
+   "sweep": "docs-css",
+   "title": "Documentation, styles and data",
+   "source": "a791949976f84d772e5f8af8caf83287aae79176",
+   "repos": 1213,
+   "unread": [
+    "open-props/open-props",
+    "reactjs/th.react.dev"
+   ],
+   "files": 1475838,
+   "clean": 556,
+   "second": {
+    "recorded": 1213,
+    "repos": 22,
+    "files": 74
+   },
+   "refused": {
+    "recorded": 1213,
+    "repos": 282,
+    "files": 5392
+   },
+   "differ": {
+    "recorded": 1213,
+    "repos": 544,
+    "files": 10070
+   },
+   "limit": 4,
+   "crash": 2
+  },
+  {
+   "sweep": "infra",
+   "title": "Go and infrastructure",
+   "source": "e27d78ebc0a23ae4e2550b7ed4303de2acaa9724",
+   "repos": 1010,
+   "unread": [],
+   "files": 2551347,
+   "clean": 496,
+   "second": {
+    "recorded": 1007,
+    "repos": 17,
+    "files": 312
+   },
+   "refused": {
+    "recorded": 1007,
+    "repos": 347,
+    "files": 23551
+   },
+   "differ": null,
+   "limit": 26,
+   "crash": 0
+  },
+  {
+   "sweep": "js",
+   "title": "JavaScript frameworks",
+   "source": "a1cc1f5f4461cb5daebc9d411e490ff31f01c11f",
+   "repos": 603,
+   "unread": [],
+   "files": 1835036,
+   "clean": 261,
+   "second": {
+    "recorded": 603,
+    "repos": 34,
+    "files": 1121
+   },
+   "refused": {
+    "recorded": 603,
+    "repos": 140,
+    "files": 1890
+   },
+   "differ": {
+    "recorded": 603,
+    "repos": 261,
+    "files": 3737
+   },
+   "limit": 4,
+   "crash": 0
+  },
+  {
+   "sweep": "jvm",
+   "title": "Java and Kotlin",
+   "source": "71340cf21001ed3ebaa8997b3a3ed921e307729f",
+   "repos": 266,
+   "unread": [],
+   "files": 839008,
+   "clean": 123,
+   "second": {
+    "recorded": 258,
+    "repos": 56,
+    "files": 1068
+   },
+   "refused": {
+    "recorded": 258,
+    "repos": 104,
+    "files": 1955
+   },
+   "differ": {
+    "recorded": 258,
+    "repos": 50,
+    "files": 58797
+   },
+   "limit": 25,
+   "crash": 0
+  },
+  {
+   "sweep": "native",
+   "title": "Rust, Swift and Dart",
+   "source": "e93bc0e4055f0a27c4b4cd0db06b19389373a164",
+   "repos": 311,
+   "unread": [],
+   "files": 1263963,
+   "clean": 176,
+   "second": {
+    "recorded": 306,
+    "repos": 60,
+    "files": 487
+   },
+   "refused": {
+    "recorded": 306,
+    "repos": 116,
+    "files": 18252
+   },
+   "differ": {
+    "recorded": 306,
+    "repos": 66,
+    "files": 22526
+   },
+   "limit": 5,
+   "crash": 1
+  },
+  {
+   "sweep": "python",
+   "title": "Python",
+   "source": "5e6961da6a9a286e8b5e6422875559bcde11b84b",
+   "repos": 2318,
+   "unread": [],
+   "files": 2659005,
+   "clean": 1802,
+   "second": {
+    "recorded": 2317,
+    "repos": 67,
+    "files": 414
+   },
+   "refused": null,
+   "differ": {
+    "recorded": 2317,
+    "repos": 27,
+    "files": 543
+   },
+   "limit": 2,
+   "crash": 1
+  },
+  {
+   "sweep": "ruby-php",
+   "title": "Ruby and PHP",
+   "source": "1ae7733bf97ca80624b36a727c5d768328c172e1",
+   "repos": 524,
+   "unread": [],
+   "files": 1029202,
+   "clean": 116,
+   "second": {
+    "recorded": 521,
+    "repos": 30,
+    "files": 104
+   },
+   "refused": {
+    "recorded": 521,
+    "repos": 169,
+    "files": 3264
+   },
+   "differ": {
+    "recorded": 521,
+    "repos": 150,
+    "files": 11010
+   },
+   "limit": 12,
+   "crash": 0
+  }
+ ]
+}

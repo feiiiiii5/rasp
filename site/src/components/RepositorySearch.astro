@@ -1,0 +1,121 @@
+---
+import { results } from "../data/sweeps";
+
+const headings = [
+  ["Repository", "text"],
+  ["Files", "number"],
+  ["fmt --check (s)", "number"],
+  ["lint (s)", "number"],
+  ["spell (s)", "number"],
+  ["Changed by a second fmt", "number"],
+  ["Refused files", "number"],
+  ["Differing files", "number"],
+  ["Stopped or crashed", "text"],
+  ["Called clean", "text"],
+];
+---
+
+<div class="search" data-repositories>
+  <form role="search" aria-label="Find a repository in the sweeps">
+    <label>
+      Sweep
+      <select name="sweep">
+        {results.map((row) => (
+          <option value={row.id}>{row.title}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Repository
+      <input name="query" type="search" autocomplete="off" spellcheck="false" />
+    </label>
+    <button class="button" type="submit">
+      Show
+    </button>
+  </form>
+  <p class="status" role="status"></p>
+  <div class="found" hidden>
+    <table data-kind="data">
+      <thead>
+        <tr>
+          {headings.map(([label, kind], index) => (
+            <th scope="col" class={kind === "number" ? "num" : undefined}>
+              <button type="button" data-column={index} data-kind={kind}>
+                {label}
+              </button>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <button class="button more" type="button" hidden>
+    Show more
+  </button>
+  <noscript>
+    <p>
+      The table needs JavaScript. The same rows are plain files:{" "}
+      {results.map((row) => (
+        <>
+          <a href={`/research/${row.id}.json`}>{row.title}</a>{" "}
+        </>
+      ))}
+    </p>
+  </noscript>
+</div>
+
+<script>
+  import "../scripts/repositories";
+</script>
+
+<style>
+  .search {
+    margin: 16px 0 28px;
+  }
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  select,
+  input {
+    height: 40px;
+    min-width: 0;
+    width: 100%;
+    padding: 0 10px;
+    border: 1px solid var(--input);
+    border-radius: 8px;
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    font-weight: 400;
+  }
+  .status {
+    min-height: 26px;
+    margin: 12px 0 4px;
+    color: var(--muted-foreground);
+    font-size: 14px;
+  }
+  @media (scripting: none) {
+    form {
+      display: none;
+    }
+  }
+  @media (max-width: 639px) {
+    label {
+      width: 100%;
+    }
+    select,
+    input {
+      scroll-margin-block: 160px;
+    }
+  }
+</style>

@@ -2,6 +2,7 @@ import {
   byId,
   ciTime,
   comparisons,
+  environment,
   median,
   seconds,
   summary,
@@ -9,6 +10,8 @@ import {
   type Comparison,
 } from "./benchmarks";
 import fixData from "./fixes.json";
+import { kinds, measured, rasp, settled } from "./release-times";
+import { repos as sweepRepos, results as sweepResults, totals } from "./sweeps";
 import sweepData from "./sweep.json";
 
 export type Range = {
@@ -179,8 +182,13 @@ const spread = (values: number[]) =>
 const [nodeLow, nodeHigh] = spread(nodeAndPython.map((row) => row.median));
 const [rustLow, rustHigh] = spread(rustNative.map((row) => row.median));
 
+const [inside, outside] = kinds;
+const count = (value: number) => value.toLocaleString("en-US");
+
 export const headings = {
-  time: `Against Node and Python tools rasp is ${nodeLow} to ${nodeHigh} faster; against Rust tools it lands between ${rustLow} and ${rustHigh}`,
+  code: `In the sweeps a second rasp fmt changed files in ${count(totals.second.repos)} of ${count(totals.second.recorded)} runs; with rasp ${rasp} it did in ${settled.unstable.length || "none"} of ${settled.repos} repositories`,
+  time: `${environment.rasp} is ${nodeLow} to ${nodeHigh} faster than four Node and Python tools and ${rustLow} to ${rustHigh} as fast as four Rust tools`,
+  languages: `By language and size: rasp ${rasp} was slower than the official tool in ${inside.slower + outside.slower} of ${inside.points + outside.points} comparisons`,
   ci: `The usual lint and format job took ${ratio(ciMedianRatio)} as long as rasp in real GitHub Actions runs`,
   config: "A config nothing runs drifts, so keep rasp.toml small and enforced",
   testing: "Running rasp on real repositories found bugs no synthetic test had",
@@ -194,11 +202,19 @@ export const findings = [
   },
   {
     href: "#time",
-    text: `On the same files, rasp fmt is ${times(byId("prettier").median)} faster than prettier and rasp lint ${times(byId("eslint").median)} faster than ESLint.`,
+    text: `On the same files, rasp fmt is ${times(byId("prettier").median)} faster than prettier and rasp lint ${times(byId("eslint").median)} faster than ESLint, measured with ${environment.rasp}.`,
   },
   {
     href: "#ci-simulated",
     text: `A simulated quality job, installing the tools and running format check, lint and spell check, takes a median ${seconds(summary.ci.classic.median_cold_s)} with the classic tools and ${seconds(summary.ci.rasp.median_cold_s)} with rasp, cold.`,
+  },
+  {
+    href: "#time-languages",
+    text: `On ${measured.length} more repositories, small, medium and large, rasp ${rasp} was slower than the official tool in ${inside.slower} of ${inside.points} comparisons where the formatter or linter is compiled in, and in ${outside.slower} of ${outside.points} where rasp starts the official tool.`,
+  },
+  {
+    href: "#code",
+    text: `${sweepResults.length} sweeps over ${count(sweepRepos)} public repositories count, for each repository, the files that a second rasp fmt changed, that rasp refused and that differ from the official tool, where the sweep recorded it.`,
   },
   {
     href: "#stability",

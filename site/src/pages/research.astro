@@ -1,6 +1,8 @@
 ---
 import BarList from "../components/BarList.astro";
 import RangePlot from "../components/RangePlot.astro";
+import RepositorySearch from "../components/RepositorySearch.astro";
+import SpeedDots from "../components/SpeedDots.astro";
 import Report from "../layouts/Report.astro";
 import { environment, seconds, summary, times } from "../data/benchmarks";
 import {
@@ -16,6 +18,9 @@ import {
   wholeRepository,
 } from "../data/research";
 
+import * as release from "../data/release-times";
+import * as sweeps from "../data/sweeps";
+
 const repo = "https://github.com/pulkitxm/rasp";
 const run = environment.run;
 const pr = (number: number) => `${repo}/pull/${number}`;
@@ -25,6 +30,7 @@ const ciBars = Object.entries(publicCi)
   .map(([name, row]) => ({ name, ...row }));
 const github = (name: string) => `https://github.com/${name}`;
 const issue = (number: number) => `${repo}/issues/${number}`;
+const count = (value: number) => value.toLocaleString("en-US");
 const shown = 12;
 const topConfigs = sweep.configs.slice(0, shown);
 const topCiTools = sweep.ciTools.slice(0, shown);
@@ -34,7 +40,32 @@ const repositoryRows = (rows: { name: string; count: number }[]) =>
     bars: [{ value: row.count, text: `${row.count} repositories` }],
   }));
 const examples = 3;
-const count = (value: number) => value.toLocaleString("en-US");
+const lostKotlin = `${sweeps.results.find((row) => row.id === "jvm")!.source}/cases/kotlin-code-in-comments`;
+const pairColumns = [
+  ["Repository", "text"],
+  ["Comparison", "text"],
+  ["Files", "number"],
+  ["Tool, first run (s)", "number"],
+  ["rasp, first run (s)", "number"],
+  ["Speedup (x)", "number"],
+  ["Tool, second run (s)", "number"],
+  ["rasp, second run (s)", "number"],
+  ["rasp, one file changed (s)", "number"],
+];
+const tools = Object.entries(release.versions)
+  .map(([name, version]) => `${name} ${version}`)
+  .join(", ");
+const sizes = Object.entries(release.sizes)
+  .map(
+    ([name, [low, high]]) => `${name} is ${count(low)} to ${count(high)} files`,
+  )
+  .join(", ");
+const figure = (value: number) =>
+  Number.isInteger(value)
+    ? value.toLocaleString("en-US")
+    : value.toFixed(value < 1 ? 3 : 1);
+const milliseconds = (value: number) =>
+  Number.isNaN(value) ? "n/a" : count(Math.round(value * 1000));
 const ratio = (value: number) => `${value.toFixed(2)}x`;
 ---
 
@@ -47,8 +78,11 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
     What measuring rasp found: on the {summary.repo_count} pinned public
     repositories of the <a href="/benchmarks/">benchmarks</a>, in real GitHub
     Actions jobs on {ciRuns.repos.length} of them, and in the fixes that testing
-    on real repositories led to. Every number on this page is read from the
-    public data files at build time or quoted from a public pull request.
+    on real repositories led to. It also measures rasp {release.rasp} on{" "}
+    {release.measured.length} more repositories in {release.groups} language
+    groups and sums up sweeps over {count(sweeps.repos)} repositories. Every
+    number on this page is read from the public data files at build time or
+    quoted from a public pull request.
   </p>
 
   <section aria-labelledby="findings">
@@ -67,9 +101,8 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
     <p>
       On the same files each tool checks, measured on GitHub runners, the gap to
       tools that run on Node or CPython is one to two orders of magnitude.
-      Against tools already written in Rust it closes, and against ruff rasp is
-      behind: rasp embeds ruff, so the work per file is the same, and the gap is
-      rasp's fixed cost around it.
+      Against tools already written in Rust it closes, and against ruff, whose
+      formatter and linter rasp has compiled in, rasp is behind.
     </p>
     <p class="muted">
       Each row shows the median speedup as a line and the middle half of the
@@ -79,7 +112,7 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
     </p>
     <RangePlot
       label="Speedup on the same files, public repositories"
-      caption={`Same files, ${summary.repo_count} public repositories`}
+      caption={`Same files, ${summary.repo_count} public repositories, ${environment.rasp}`}
     />
     <p>
       On a whole repository, covering every language in it, a cold{" "}
@@ -89,6 +122,193 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
       {wholeRepository.fmt.repos} repositories. The{" "}
       <a href="/benchmarks/#results">benchmarks</a> show every repository as a
       dot.
+    </p>
+    <h3 id="time-languages">{headings.languages}</h3>
+    <p>
+      The comparison above covers web languages and Python with{" "}
+      {environment.rasp}. This one covers {release.measured.length} repositories
+      in {release.groups} language groups, measured with the published rasp{" "}
+      {release.rasp} on one {release.machine.cores}-core{" "}
+      {release.machine.system} machine ({release.machine.cpu}) on {release.date}
+      . Each group has a small, a medium and a large repository: {sizes}. That
+      is the count of the sweep: the files of the language for Python, C and
+      C++, Java, Kotlin, PHP and Ruby, and the files of the whole project for
+      the others. The table below gives the number of files compared, which can
+      be much smaller. A fixed rule chose the repositories: the middle one, by
+      number of files, of each size in the <a href="#code">sweeps</a>, or the
+      next one if it has no file of that language. Both sides check the same
+      files and start without a cache.
+    </p>
+    {release.kinds.map((kind) => (
+      <>
+        <p>
+          {kind.compiledIn
+            ? "Where the formatter or linter is compiled into rasp, "
+            : "Where rasp starts the official tool as a program, "}
+          the median is {times(kind.median)}, the best case{" "}
+          {times(kind.best.speedup)} ({kind.best.tool} on {kind.best.repo}) and
+          the worst {times(kind.worst.speedup)} ({kind.worst.tool} on{" "}
+          {kind.worst.repo}). rasp was slower in {kind.slower} of {kind.points}{" "}
+          comparisons
+          {kind.stopped > 0 &&
+            `, counting ${kind.stopped} that rasp did not finish within ${release.limit} s while the tool did; the median leaves them out`}
+          .
+        </p>
+        <SpeedDots
+          label={
+            kind.compiledIn
+              ? "Compiled into rasp: time of the tool divided by time of rasp"
+              : "Run by rasp as a program: time of the tool divided by time of rasp"
+          }
+          lines={kind.lines}
+        />
+      </>
+    ))}
+    <p>
+      Three things cost time in the second group. rasp starts terraform, buf,
+      shfmt, clang-format and mago once for each file, several at once, where
+      the tool alone takes all files in one start. It gives RuboCop's layout
+      rules one file at a time. And rasp formats a file it changed again until
+      nothing changes, or leaves it alone if that never happens, so such a file
+      takes at least two passes where the tool alone makes one. The second run
+      of <code>rasp fmt</code> does not pay this again, because its results are
+      stored. None of this explains the gap to mago lint, whose cause is not
+      measured here.
+    </p>
+    {release.leftOut.length > 0 && (
+      <>
+        <p>These comparisons gave no speedup and are in no median:</p>
+        <ul>
+          {release.leftOut.map((row) => (
+            <li>
+              {row.task} against {row.tool} on {row.repo}: {row.why}
+              {row.tool_s !== null &&
+                `, while ${row.tool} took ${seconds(row.tool_s)}`}
+            </li>
+          ))}
+        </ul>
+        <p>
+          The times of the stopped comparisons come from one run. On
+          rubocop/rubocop the time of RuboCop changed by more than half from run
+          to run, so rasp is slower there by an unknown amount.
+        </p>
+      </>
+    )}
+    <details class="repos">
+      <summary>All {release.pairs.length} comparisons in seconds</summary>
+      <label class="filter">
+        Language
+        <select data-filter>
+          <option value="">All</option>
+          {[...new Set(release.pairs.map((pair) => pair.group))].map(
+            (group) => (
+              <option value={group}>{group}</option>
+            ),
+          )}
+        </select>
+      </label>
+      <table data-sortable data-kind="data">
+        <thead>
+          <tr>
+            {pairColumns.map(([label, kind], index) => (
+              <th scope="col">
+                <button type="button" data-column={index} data-kind={kind}>
+                  {label}
+                </button>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {release.pairs.map((pair) => (
+            <tr data-category={pair.group}>
+              <td data-value={pair.repo}>
+                <a href={`${github(pair.repo)}/tree/${pair.commit}`}>
+                  {pair.repo}
+                </a>
+              </td>
+              <td data-value={`${pair.task} vs ${pair.tool}`}>
+                {pair.task} vs {pair.tool}
+              </td>
+              {[
+                pair.files,
+                pair.tool_s,
+                pair.rasp_s,
+                pair.speedup,
+                pair.tool_second_s,
+                pair.rasp_second_s,
+                pair.rasp_changed_s,
+              ].map((value) => (
+                <td data-value={value ?? ""}>
+                  {value === null ? "n/a" : figure(value)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+    <h3 id="time-commands">First run, second run and one changed file</h3>
+    <p>
+      The same repositories, now whole: every command as a person types it, over
+      every language in the project. The second run finds the results of the
+      first. For the third column of times one file gets a new line before each
+      run. <code>rasp lint</code> stores the findings of some of the tools it
+      starts. <code>deadcode</code>, <code>files</code> and <code>loc</code>{" "}
+      store nothing, so a second run is not faster. A first run over the limit
+      of {release.limit} s counts as the slowest in the median. The second and
+      third time cover only the repositories where the first run finished.
+    </p>
+    <table data-kind="data">
+      <caption>Median of whole repositories, rasp {release.rasp}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Command</th>
+          <th scope="col">First run (ms)</th>
+          <th scope="col">Second run (ms)</th>
+          <th scope="col">One file changed (ms)</th>
+          <th scope="col">Slowest first run (s)</th>
+          <th scope="col">Over the limit (repos)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {release.commands.map((row) => (
+          <tr>
+            <td>
+              <code>rasp {row.name}</code>
+            </td>
+            <td>{milliseconds(row.first)}</td>
+            <td>{milliseconds(row.second)}</td>
+            <td>{milliseconds(row.changed)}</td>
+            <td>{figure(row.worst.s)}</td>
+            <td>{row.stopped}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p>
+      The slowest first runs that finished were{" "}
+      {release.commands
+        .filter((row) => row.worst.s > 1)
+        .map((row) => `${row.name} on ${row.worst.repo}`)
+        .join(", ")}
+      . The last column counts the runs over the limit.{" "}
+      {release.commands
+        .filter((row) => row.tool)
+        .map(
+          (row) =>
+            `Against ${row.tool}, rasp ${row.name} is at ${times(row.speedup!)} at the median and slower on ${row.slower} of ${row.repos}.`,
+        )
+        .join(" ")}
+    </p>
+    <p class="muted">
+      Measured with <code>python3 eval/release_times.py</code> and its steps{" "}
+      <code>plan</code>, <code>clone</code>, <code>measure</code> and{" "}
+      <code>collect</code>; <code>--help</code> says what has to be installed.
+      Each time is the median of five runs for a command under one second, of
+      three under ten seconds, and one run above that. The runs have no network,
+      so go vet stops early where a project needs modules it does not carry. No
+      Clippy runs, because it would run the build scripts of the projects.
     </p>
   </section>
 
@@ -187,6 +407,123 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
     />
   </section>
 
+  <section aria-labelledby="code">
+    <h2 id="code">{headings.code}</h2>
+    <p>
+      Eight sweeps ran rasp on {count(sweeps.repos)} public repositories at
+      pinned commits and compared the result with the official tools:{" "}
+      {count(sweeps.totals.runs)} runs, because some repositories are in more
+      than one sweep, over {count(sweeps.totals.files)} files; for C and C++
+      only files of these languages count. The sweeps were made to find faults,
+      and they ran while rasp was being fixed: most runs used builds between two
+      releases, named in the results or the README of each sweep. So read this
+      table as a list of what was wrong on the way, not as the state of today.{" "}
+      {sweeps.unread.join(" and ")} could not be read and are in no number here.
+    </p>
+    <table data-kind="data">
+      <caption>What the sweeps found, by repositories</caption>
+      <thead>
+        <tr>
+          <th scope="col">Sweep</th>
+          <th scope="col">Repositories</th>
+          <th scope="col">Called clean</th>
+          <th scope="col">Second fmt changed files</th>
+          <th scope="col">Files refused or skipped</th>
+          <th scope="col">Differs from the reference</th>
+          <th scope="col">Hit a limit</th>
+          <th scope="col">Crashed</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sweeps.results.map((row) => (
+          <tr>
+            <td>
+              <a href={row.source}>{row.title}</a>
+            </td>
+            <td>{count(row.repos)}</td>
+            <td>{count(row.clean)}</td>
+            <td>{row.second ? count(row.second.repos) : "n/a"}</td>
+            <td>{row.refused ? count(row.refused.repos) : "n/a"}</td>
+            <td>{row.differ ? count(row.differ.repos) : "n/a"}</td>
+            <td>{row.limit}</td>
+            <td>{row.crash}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <ul>
+      <li>
+        <strong>Called clean</strong> is the verdict of the sweep, by its own
+        rules, which are in its README. Some sweeps also count wrong findings,
+        slow runs or skipped folders, which have no column here. Some call a
+        repository clean although a file was refused or changed again by a
+        second run. n/a means that the sweep did not count this for every
+        repository.
+      </li>
+      <li>
+        <strong>Second fmt changed files.</strong> A second{" "}
+        <code>rasp fmt</code> has to change nothing. In the sweeps it changed{" "}
+        {count(sweeps.totals.second.files)} files in{" "}
+        {sweeps.totals.second.repos} runs. <a href={pr(359)}>The fix</a> formats
+        until nothing changes.
+      </li>
+      <li>
+        <strong>Differs from the reference</strong> also counts Java projects
+        whose build names another formatter: rasp leaves their files alone, and
+        the reference reformats them.
+      </li>
+      <li>
+        <strong>Hit a limit</strong> means that a command was stopped because it
+        passed the time or memory limit of the sweep. A repository where{" "}
+        <code>rasp fmt</code> was stopped or crashed has no number in the three
+        columns before, because half a run says nothing about them.
+      </li>
+      <li>
+        <strong>Changed or lost content</strong> is the worst kind of finding,
+        and it has no column, because the sweeps describe it in words. Builds of
+        that time emptied a <code>.proto</code> file that buf could not read,
+        and changed the value of a YAML list; rasp {release.rasp} leaves the
+        first alone and writes the second correctly. Other cases are still in{" "}
+        {release.rasp}. When a comment stands between the head of a Kotlin
+        function and its body on the next line, ktlint moves the body into the
+        comment, and rasp writes that; <a href={lostKotlin}>this case</a> is not
+        fixed yet. Markdown front matter without its closing line is formatted
+        as text, and a few literal stars in Markdown become bold italic; both
+        are fixed since, but not released. The README of each sweep lists all
+        cases and the state of their fixes.
+      </li>
+      <li>
+        <strong>Crashed</strong> counts the crashes that the results record. The
+        README of a sweep can name more, found with other checks.
+      </li>
+    </ul>
+    <h3 id="code-release">The same question for rasp {release.rasp}</h3>
+    <p>
+      rasp {release.rasp} formatted {release.settled.repos} of the{" "}
+      {release.measured.length} repositories of the{" "}
+      <a href="#time-languages">speed measurement</a> twice. The first run
+      changed {count(release.settled.rewritten)} files and refused{" "}
+      {count(release.settled.refused)}. The second run changed{" "}
+      {count(release.settled.second)}
+      {release.settled.unstable.length > 0 &&
+        `, in ${release.settled.unstable.map((row) => row.repo).join(", ")}`}
+      .
+      {release.settled.stopped > 0 &&
+        ` In ${release.settled.stopped} more, a run passed the limit of ${release.limit} s and was stopped.`}
+    </p>
+    <h3 id="repositories">Look up a repository</h3>
+    <p>
+      Every repository of the sweeps with its times and the number of files
+      behind the columns of the table above. The rows load when you ask for
+      them. The times come from machines that did other work at the same time
+      and from builds that were not always optimized. The C and C++ sweep linted
+      only a sample of the files of each repository and formatted only some
+      folders of the largest. So use the times to find slow projects, and not to
+      compare languages.
+    </p>
+    <RepositorySearch />
+  </section>
+
   <section aria-labelledby="config">
     <h2 id="config">{headings.config}</h2>
     <p>
@@ -240,11 +577,8 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
       <code>fmt --check</code> and <code>lint</code> twice to compare their
       output, formats a copy twice to check that the second pass changes
       nothing, compares the result with prettier where the repository configures
-      it, and looks for processes left behind. So far{" "}
-      {sweep.groups.length === 1
-        ? "one group"
-        : `${sweep.groups.length} groups`}{" "}
-      of {sweep.repos} repositories ran. The checks that failed:
+      it, and looks for processes left behind. It covered {sweep.repos}{" "}
+      repositories. The checks that failed:
     </p>
     <table data-kind="prose">
       <thead>
@@ -283,8 +617,9 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
       {sweep.unswept.length > 0 && (
         <>
           {" "}
-          {sweep.unswept.length} repositories gave no result in the run, when
-          the runner itself stopped:{" "}
+          {sweep.unswept.length} repositories gave no result in their group's
+          first run, when the runner itself stopped, and count as not passed.
+          Each failed a check when run again:{" "}
           {sweep.unswept.map((name, index) => (
             <>
               {index > 0 && ", "}
@@ -402,6 +737,29 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
         lower bound.
       </li>
       <li>
+        <strong>Languages and sizes.</strong> {release.measured.length}{" "}
+        repositories, rasp {release.rasp} and the published version of each
+        tool: {tools}. Every file is named on the command line, except for buf,
+        which takes the whole folder; both sides check the same files. rasp's
+        managed tools were downloaded before. The caches that the tools keep in
+        the home folder are emptied before each first run, on both sides. The
+        first run of rasp has its own cache switched off, so it does not include
+        writing it, while the first run of Black and RuboCop does: RuboCop
+        without its cache also stops working in parallel. The tools print their
+        short report where they have one, as rasp does. ESLint runs with one
+        shared config, because the configs of the projects need their installed
+        packages. The machine has {release.machine.memory_gb} GB of memory. It
+        has no Dart and no Swift, so those languages are missing here, as is
+        Rust.
+      </li>
+      <li>
+        <strong>Language sweeps.</strong> <code>eval/public_sweeps.py</code>{" "}
+        reads the raw results, one file for each sweep, linked in the{" "}
+        <a href="#code">table</a>. It keeps the last run of each repository in a
+        sweep, and a value that a sweep did not record stays empty instead of
+        zero.
+      </li>
+      <li>
         <strong>Stability sweep.</strong>{" "}
         {sweep.groups.map((group, index) => (
           <>
@@ -413,7 +771,11 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
         ))}
         . Repositories are chosen by stars per language, without archives, forks
         or mostly prose, and run in groups as the workflow allows. A failure
-        counts once per repository and command, whichever group it came from.
+        counts once per repository and command, whichever group it came from. A
+        repository passed when none of the checks in the table failed in its
+        group's first full run. Files rasp cannot parse are listed separately
+        and do not count as a failure, and neither do lock files, which rasp
+        never formats, or a crash inside another tool.
       </li>
       <li>
         <strong>Fixes.</strong> The numbers in the fixes table are quoted from
@@ -424,8 +786,18 @@ const ratio = (value: number) => `${value.toFixed(2)}x`;
       <a href="/benchmarks/">Benchmarks</a>
       <a href={`${repo}/blob/main/site/src/data/eval.json`}>eval.json</a>
       <a href={`${repo}/blob/main/site/src/data/ci-cost.json`}>ci-cost.json</a>
+      <a href={`${repo}/blob/main/site/src/data/release-times.json`}>
+        release-times.json
+      </a>
+      <a href={`${repo}/blob/main/site/src/data/public-sweeps.json`}>
+        public-sweeps.json
+      </a>
       <a href={`${repo}/blob/main/site/src/data/sweep.json`}>sweep.json</a>
       <a href={`${repo}/blob/main/site/src/data/fixes.json`}>fixes.json</a>
     </p>
   </section>
 </Report>
+
+<script>
+  import "../scripts/sortable";
+</script>
