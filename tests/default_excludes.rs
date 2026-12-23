@@ -293,3 +293,25 @@ fn a_tracked_build_folder_that_the_package_publishes_is_output() {
         assert_only(root, &[], checked);
     }
 }
+
+#[test]
+fn python_packages_named_like_output_folders_are_checked() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut sources = Vec::new();
+    let mut output = Vec::new();
+    for name in ["build", "coverage", "dist", "out", "target"] {
+        sources.push(format!("tool/{name}/__init__.py"));
+        sources.push(format!("tool/{name}/steps/run.py"));
+        output.push(format!("{name}/generated.py"));
+        output.push(format!("{name}/lib/tool/__init__.py"));
+        output.push(format!("tool/{name}/node_modules/pkg/index.js"));
+    }
+    let sources: Vec<&str> = sources.iter().map(String::as_str).collect();
+    let output: Vec<&str> = output.iter().map(String::as_str).collect();
+    tree(
+        dir.path(),
+        &[&sources[..], &output, &["tool/package.json"]].concat(),
+    );
+    assert_only(dir.path(), &[], &sources);
+    assert_only(dir.path(), &["tool"], &sources);
+}
