@@ -121,3 +121,54 @@ class ManifestTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RunTest(unittest.TestCase):
+    def test_a_repo_that_breaks_the_gate_is_a_failure_and_the_shard_goes_on(self):
+        import json
+        import subprocess
+        import tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest import mock
+
+        repos = [
+            {"name": "a/broken", "url": "u", "commit": "1"},
+            {"name": "b/fine", "url": "u", "commit": "2"},
+        ]
+
+        def check(repo, baseline):
+            if repo["name"] == "a/broken":
+                raise subprocess.TimeoutExpired(["rasp", "lint"], 600)
+            return []
+
+        with tempfile.TemporaryDirectory() as out:
+            args = SimpleNamespace(
+                manifest="any.toml", shard="1/1", only=None, out=out, baseline="old"
+            )
+            with (
+                mock.patch.object(gate, "load", return_value=(repos, [])) as load,
+                mock.patch.object(gate, "check", side_effect=check),
+            ):
+                gate.cmd_run(args)
+            load.assert_called_once_with(Path("any.toml"))
+            broken = json.loads(
+                (Path(out) / f"{gate.run.slug('a/broken')}.json").read_text()
+            )
+            fine = json.loads(
+                (Path(out) / f"{gate.run.slug('b/fine')}.json").read_text()
+            )
+        self.assertEqual(
+            [failure["class"] for failure in broken["failures"]], ["gate error"]
+        )
+        self.assertIn("TimeoutExpired", broken["failures"][0]["detail"])
+        self.assertEqual(fine["failures"], [])
+
+    def test_the_wide_manifest_has_every_repo_pinned(self):
+        from pathlib import Path
+
+        repos, known = gate.load(Path(gate.__file__).with_name("repos.toml"))
+        self.assertGreater(len(repos), 500)
+        self.assertEqual(known, [])
+        self.assertTrue(all(len(repo["commit"]) == 40 for repo in repos))
+        self.assertEqual(len({repo["name"] for repo in repos}), len(repos))

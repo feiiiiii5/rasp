@@ -2,19 +2,40 @@ name: Stability gate job
 
 on:
   workflow_call:
+    inputs:
+      manifest:
+        type: string
+        default: eval/gate.toml
+      shards:
+        type: number
+        default: 4
+      minutes:
+        type: number
+        default: 40
 
 permissions:
   contents: read
 
 jobs:
-  check:
-    name: Shard ${{ matrix.shard }} of 4
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    outputs:
+      shards: ${{ steps.shards.outputs.shards }}
+    steps:
+      - id: shards
+        env:
+          SHARDS: ${{ inputs.shards }}
+        run: echo "shards=$(seq -s, 1 "$SHARDS" | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Shard ${{ matrix.shard }} of ${{ inputs.shards }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.minutes }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     env:
       DART_VERSION: 3.14.4
       RUBOCOP_VERSION: 1.93.0
@@ -43,7 +64,9 @@ jobs:
         env:
           RASP_BIN: ${{ runner.temp }}/candidate/rasp
           SHARD: ${{ matrix.shard }}
-        run: python3 eval/gate.py run --baseline "$RUNNER_TEMP/baseline/rasp" --shard "$SHARD/4" --out "$RUNNER_TEMP/results"
+          SHARDS: ${{ inputs.shards }}
+          MANIFEST: ${{ inputs.manifest }}
+        run: python3 eval/gate.py --manifest "$MANIFEST" run --baseline "$RUNNER_TEMP/baseline/rasp" --shard "$SHARD/$SHARDS" --out "$RUNNER_TEMP/results"
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -68,6 +91,8 @@ jobs:
           merge-multiple: true
       - name: Fail on a failure that is not in the known list
         shell: bash
+        env:
+          MANIFEST: ${{ inputs.manifest }}
         run: |
           mkdir -p "$RUNNER_TEMP/results"
-          python3 eval/gate.py report --results "$RUNNER_TEMP/results" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 eval/gate.py --manifest "$MANIFEST" report --results "$RUNNER_TEMP/results" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,27 @@
+name: Wide sweep
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 6"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wide-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      target: x86_64-unknown-linux-musl
+
+  sweep:
+    needs: build
+    uses: ./.github/workflows/gate-job.yml
+    with:
+      manifest: eval/repos.toml
+      shards: 32
+      minutes: 150

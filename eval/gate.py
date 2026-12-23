@@ -180,30 +180,45 @@ def detail(result, failure):
     return command.get("stderr_tail", "")[-300:]
 
 
+def check(repo, baseline):
+    path = run.clone(repo)
+    try:
+        result = sweep.sweep_repo(repo["name"], path, {"commit": repo["commit"]})
+        failures = [
+            {**failure, "detail": detail(result, failure)}
+            for failure in result["failures"]
+        ]
+        return failures + compare(path, baseline, run.rasp_binary())
+    finally:
+        shutil.rmtree(path, ignore_errors=True)
+
+
 def cmd_run(args):
-    repos, _ = load()
+    repos, _ = load(Path(args.manifest))
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     index, count = (int(part) for part in args.shard.split("/"))
     for repo in shard(repos, index, count):
         if args.only and repo["name"] not in args.only:
             continue
-        path = run.clone(repo)
-        result = sweep.sweep_repo(repo["name"], path, {"commit": repo["commit"]})
-        failures = [
-            {**failure, "detail": detail(result, failure)}
-            for failure in result["failures"]
-        ]
-        failures += compare(path, args.baseline, run.rasp_binary())
+        try:
+            failures = check(repo, args.baseline)
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError) as error:
+            failures = [
+                {
+                    "class": "gate error",
+                    "command": "gate",
+                    "detail": f"{type(error).__name__}: {error}"[:300],
+                }
+            ]
         (out / f"{run.slug(repo['name'])}.json").write_text(
             json.dumps({"name": repo["name"], "failures": failures}, indent=1) + "\n"
         )
-        shutil.rmtree(path, ignore_errors=True)
         print(f"{repo['name']}: {len(failures)} failures", flush=True)
 
 
 def cmd_report(args):
-    repos, known = load()
+    repos, known = load(Path(args.manifest))
     verdict = judge(
         sweep.load_results(args.results), known, [repo["name"] for repo in repos]
     )
@@ -214,6 +229,11 @@ def cmd_report(args):
 def main():
     parser = argparse.ArgumentParser(
         description="Check a rasp build on the pinned repos in eval/gate.toml and compare it with the last release"
+    )
+    parser.add_argument(
+        "--manifest",
+        default=str(GATE),
+        help="the repos to check, eval/gate.toml by default",
     )
     sub = parser.add_subparsers(dest="command", required=True)
     each = sub.add_parser("run", help="check one shard of the repos with RASP_BIN")
