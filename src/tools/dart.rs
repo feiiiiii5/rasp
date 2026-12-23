@@ -14,7 +14,7 @@ pub(crate) fn is_dart(name: &str) -> bool {
     name.rsplit_once('.').is_some_and(|(_, ext)| ext == "dart")
 }
 
-fn dart() -> Option<&'static PathBuf> {
+pub(super) fn dart() -> Option<&'static PathBuf> {
     static FOUND: OnceLock<Option<PathBuf>> = OnceLock::new();
     FOUND
         .get_or_init(|| {
@@ -144,7 +144,7 @@ struct Analyzer {
     exclude: Option<Vec<String>>,
 }
 
-fn runs(targets: BTreeMap<PathBuf, usize>) -> Vec<Vec<PathBuf>> {
+pub(super) fn runs(targets: BTreeMap<PathBuf, usize>) -> Vec<Vec<PathBuf>> {
     let mut runs: Vec<Vec<PathBuf>> = Vec::new();
     let mut size = 0;
     for (target, files) in targets {
@@ -188,7 +188,7 @@ fn excluded_by(dir: &Path) -> Option<globset::GlobSet> {
     set.build().ok()
 }
 
-fn in_scope(root: &Path, files: &[PathBuf]) -> Vec<PathBuf> {
+pub(super) fn in_scope(root: &Path, files: &[PathBuf]) -> Vec<PathBuf> {
     let mut options: std::collections::HashMap<PathBuf, Option<globset::GlobSet>> =
         std::collections::HashMap::new();
     files
@@ -215,40 +215,11 @@ fn in_scope(root: &Path, files: &[PathBuf]) -> Vec<PathBuf> {
         .collect()
 }
 
-fn package(file: &Path) -> Option<PathBuf> {
+pub(super) fn package(file: &Path) -> Option<PathBuf> {
     file.ancestors()
         .skip(1)
         .find(|dir| dir.join("pubspec.yaml").is_file())
         .map(Path::to_path_buf)
-}
-
-pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
-    if !available() {
-        return Ok(0);
-    }
-    let files = in_scope(root, files);
-    let before: Vec<_> = files.iter().map(|f| std::fs::read(f).ok()).collect();
-    let packages: BTreeSet<PathBuf> = files.iter().filter_map(|file| package(file)).collect();
-    for package in packages {
-        let output = run(
-            &["fix", "--apply"],
-            None,
-            &package,
-            crate::child::Limits::per_file(files.len()),
-        )?;
-        if !output.status.success() {
-            bail!(
-                "dart fix failed in {}: {}",
-                package.display(),
-                super::reason(&output)
-            );
-        }
-    }
-    Ok(files
-        .iter()
-        .zip(before)
-        .filter(|(file, old)| std::fs::read(file).ok() != *old)
-        .count())
 }
 
 fn fields(line: &str) -> Vec<String> {

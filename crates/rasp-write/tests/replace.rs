@@ -41,15 +41,13 @@ fn a_missing_file_is_created() {
 }
 
 #[test]
-fn a_file_with_hard_links_is_left_alone() {
+fn a_second_hard_link_keeps_the_old_text() {
     let (directory, path) = file("a.txt");
     let link = directory.path().join("b.txt");
     fs::hard_link(&path, &link).unwrap();
-    let error = rasp_write::replace(&path, "new").unwrap_err();
-    assert!(error.to_string().contains("hard link"), "{error}");
-    for name in [&path, &link] {
-        assert_eq!(fs::read_to_string(name).unwrap(), "a long original text");
-    }
+    rasp_write::replace(&path, "new").unwrap();
+    assert_eq!(fs::read_to_string(&path).unwrap(), "new");
+    assert_eq!(fs::read_to_string(&link).unwrap(), "a long original text");
     assert_eq!(names(directory.path()), ["a.txt", "b.txt"]);
 }
 

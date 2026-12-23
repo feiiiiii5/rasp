@@ -25,11 +25,6 @@ pub fn replace(path: &Path, contents: impl AsRef<[u8]>) -> io::Result<()> {
     if !metadata.is_file() {
         return (&file).write_all(contents);
     }
-    if platform::links(&file, &metadata)? > 1 {
-        return Err(io::Error::other(
-            "it has more than one hard link, so it cannot be replaced in one step",
-        ));
-    }
     drop(file);
     swap(&target, &metadata, contents).map_err(|error| {
         if error.kind() == ErrorKind::PermissionDenied {
@@ -110,10 +105,6 @@ mod platform {
     use std::os::unix::fs::{MetadataExt as _, fchown};
 
     use super::{File, Metadata, OpenOptions, Path, TempPath, io, permit};
-
-    pub(super) fn links(_: &File, metadata: &Metadata) -> io::Result<u64> {
-        Ok(metadata.nlink())
-    }
 
     pub(super) fn carry_attributes(options: &mut OpenOptions, _: &Metadata) {
         permit(options, 0o600);
@@ -212,10 +203,6 @@ mod platform {
     const SYSTEM: u32 = 0x4;
     const ARCHIVE: u32 = 0x20;
     const NOT_CONTENT_INDEXED: u32 = 0x2000;
-
-    pub(super) fn links(file: &File, _: &Metadata) -> io::Result<u64> {
-        winapi_util::file::information(file).map(|found| found.number_of_links())
-    }
 
     pub(super) fn carry_attributes(options: &mut OpenOptions, metadata: &Metadata) {
         options.attributes(

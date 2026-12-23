@@ -122,6 +122,7 @@ pub(crate) enum Problem {
     NotInstalled,
     Failed,
     FileFailed,
+    FixFailed,
     Unsaved,
 }
 
@@ -164,6 +165,8 @@ impl ToolFailure {
                 Problem::NotInstalled
             } else if error.downcast_ref::<crate::tools::FileFailure>().is_some() {
                 Problem::FileFailed
+            } else if error.downcast_ref::<crate::tools::FixFailure>().is_some() {
+                Problem::FixFailed
             } else if error.downcast_ref::<Unsaved>().is_some() {
                 Problem::Unsaved
             } else {
@@ -180,6 +183,7 @@ pub(crate) fn describe(failures: &[ToolFailure]) -> String {
         (Problem::NotInstalled, "could not be installed"),
         (Problem::Failed, "could not run"),
         (Problem::FileFailed, "could not lint every file"),
+        (Problem::FixFailed, "could not fix every file"),
         (Problem::Unsaved, "could not save every fix"),
     ] {
         let mut tools: Vec<&str> = failures

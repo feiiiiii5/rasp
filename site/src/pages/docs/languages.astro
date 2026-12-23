@@ -354,7 +354,7 @@ const sections: Section[] = [
   {
     title: "Dart and Flutter",
     blocks: [
-      "With the Dart SDK on `PATH`, or `RASP_DART`, `rasp fmt` formats `.dart` files as `dart format` does. `rasp lint` runs `dart analyze` in every package (a folder with `pubspec.yaml`) that holds a linted file, honors `analysis_options.yaml`, and reports findings as `dart/<code>`. `rasp lint --fix` runs `dart fix --apply`. Without the SDK, Dart files are not formatted.",
+      "With the Dart SDK on `PATH`, or `RASP_DART`, `rasp fmt` formats `.dart` files as `dart format` does. `rasp lint` runs `dart analyze` in every package (a folder with `pubspec.yaml`) that holds a linted file, honors `analysis_options.yaml`, and reports findings as `dart/<code>`. `rasp lint --fix` applies the fixes of `dart fix` to the linted files and never changes `pubspec.yaml`. A package with dependencies needs `dart pub get` or `flutter pub get` first, and rasp says so when it is missing. Without the SDK, Dart files are not formatted.",
     ],
   },
   {

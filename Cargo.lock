@@ -4959,7 +4959,6 @@ version = "0.1.6"
 dependencies = [
  "nix 0.32.0",
  "tempfile",
- "winapi-util",
  "winsafe",
  "xattr",
 ]

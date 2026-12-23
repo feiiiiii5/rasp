@@ -6,10 +6,10 @@ use std::sync::OnceLock;
 use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
 
-use super::Found;
 use super::kotlin_tokens::{accessor_semicolons, empty_else_branches};
 use super::managed::{Archive, Asset, Tool};
 use super::mirror::Mirror;
+use super::{Corrected, Fixed, Found};
 use crate::diagnostic::Severity;
 
 const KTLINT_URL: &str = "https://github.com/pinterest/ktlint/releases/download/2.0.0/ktlint";
@@ -424,9 +424,14 @@ fn run(root: &Path, files: &[PathBuf]) -> Result<Vec<Report>> {
     Ok(reports)
 }
 
-pub(crate) fn fix(_root: &Path, files: &[PathBuf]) -> Result<usize> {
+pub(crate) fn fix(_root: &Path, files: &[PathBuf]) -> Fixed {
+    corrected(files).unwrap_or_else(|error| Err(error).into())
+}
+
+fn corrected(files: &[PathBuf]) -> Result<Fixed> {
+    let mut fixed = Fixed::default();
     if !available() {
-        return Ok(0);
+        return Ok(fixed);
     }
     let texts: Vec<_> = files
         .iter()
@@ -440,18 +445,21 @@ pub(crate) fn fix(_root: &Path, files: &[PathBuf]) -> Result<usize> {
         .iter()
         .zip(format_all(&sources)?)
         .filter_map(|((file, text), result)| {
-            Some((*file, result.ok().filter(|formatted| formatted != text)?))
+            let formatted = result.ok().filter(|formatted| formatted != text)?;
+            Some((*file, *text, formatted))
         })
         .collect();
     let written: Vec<_> = changed
         .iter()
-        .map(|(file, text)| (*file, text.as_str()))
+        .map(|(file, _, after)| (*file, after.as_str()))
         .collect();
-    let mut fixed = 0;
-    for ((file, text), again) in written.iter().zip(format_all(&written)?) {
+    for ((file, before, after), again) in changed.iter().zip(format_all(&written)?) {
         if again.is_ok() {
-            crate::write::replace(file, text)?;
-            fixed += 1;
+            fixed.save([Corrected {
+                path: file.to_path_buf(),
+                before: before.as_bytes().to_vec(),
+                after: after.as_bytes().to_vec(),
+            }]);
         }
     }
     Ok(fixed)

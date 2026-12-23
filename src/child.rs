@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::{ErrorKind, Read, Write as _};
+use std::io::{BufReader, ErrorKind, Read, Write as _};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, ExitStatus, Output, Stdio};
+use std::process::{Child, ChildStdin, ChildStdout, Command, ExitStatus, Output, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock, PoisonError};
 use std::thread::{self, JoinHandle};
@@ -131,7 +131,6 @@ const LEAST: u64 = 600 * MIB;
 
 const LEAST_JAVA: u64 = 2300 * MIB;
 
-#[cfg(unix)]
 const GRACE: Duration = Duration::from_secs(2);
 
 const ADMIT_EVERY: Duration = Duration::from_millis(20);
@@ -256,6 +255,12 @@ enum Reason {
     Memory(u64),
 }
 
+impl Stopped {
+    pub(crate) const fn ran_out_of_time(&self) -> bool {
+        matches!(self.reason, Reason::Time(_))
+    }
+}
+
 impl std::fmt::Display for Stopped {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self.reason {
@@ -296,20 +301,56 @@ pub(crate) fn output(
     }
 }
 
-fn attempt(
+pub(crate) fn converse<T: Send>(
     command: &mut Command,
-    stdin: Option<&str>,
     limits: Limits,
-    slot: u64,
-    tool: &str,
-) -> std::io::Result<Result<Output, End>> {
-    let mut child = match crate::tools::managed::spawn(command) {
-        Ok(child) => child,
-        Err(error) => {
-            release(slot);
-            return Err(error);
-        }
+    talk: impl FnOnce(ChildStdin, BufReader<ChildStdout>) -> anyhow::Result<T> + Send,
+) -> anyhow::Result<T> {
+    _ = command
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    #[cfg(unix)]
+    watch_signals();
+    let tool = tool_name(Path::new(command.get_program()));
+    let slot = admit(&tool, false, 0);
+    let mut child = start(command, slot)?;
+    let pipes = child.take_stdin().zip(child.take_stdout());
+    let stderr = drain(child.take_stderr());
+    let answered = AtomicBool::new(false);
+    let (waited, talked) = thread::scope(|scope| {
+        let talking = scope.spawn(|| {
+            let talked = pipes.map(|(input, output)| talk(input, BufReader::new(output)));
+            answered.store(true, Ordering::Release);
+            talked
+        });
+        let waited = supervise(&mut child, limits, slot, &tool, Some(&answered));
+        child.kill();
+        (waited, talking.join().ok().flatten())
+    });
+    release(slot);
+    let ended = Instant::now();
+    while !stderr.is_finished() && ended.elapsed() < GRACE {
+        thread::sleep(pause(ended.elapsed()));
+    }
+    let stderr = if stderr.is_finished() {
+        stderr.join().unwrap_or_default()
+    } else {
+        Vec::new()
     };
+    match (talked, waited?) {
+        (Some(Ok(answer)), _) => Ok(answer),
+        (_, Err(End::Stopped(reason))) => Err(Stopped { tool, reason }.into()),
+        (Some(Err(error)), _) => match String::from_utf8_lossy(&stderr).trim() {
+            "" => Err(error),
+            said => Err(anyhow::anyhow!("{error:#}: {said}")),
+        },
+        (None, _) => Err(anyhow::anyhow!("{tool} stopped before it answered")),
+    }
+}
+
+fn start(command: &mut Command, slot: u64) -> std::io::Result<ProcessTree> {
+    let child = crate::tools::managed::spawn(command).inspect_err(|_| release(slot))?;
     if let Some(running) = RUNNING
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
@@ -317,13 +358,24 @@ fn attempt(
     {
         running.pid = Some(child.id());
     }
+    Ok(child)
+}
+
+fn attempt(
+    command: &mut Command,
+    stdin: Option<&str>,
+    limits: Limits,
+    slot: u64,
+    tool: &str,
+) -> std::io::Result<Result<Output, End>> {
+    let mut child = start(command, slot)?;
     let writer = stdin.zip(child.take_stdin()).map(|(text, mut pipe)| {
         let text = text.to_owned();
         thread::spawn(move || pipe.write_all(text.as_bytes()))
     });
     let stdout = drain(child.take_stdout());
     let stderr = drain(child.take_stderr());
-    let waited = supervise(&mut child, limits, slot, tool);
+    let waited = supervise(&mut child, limits, slot, tool, None);
     if !matches!(waited, Ok(Ok(_))) {
         child.kill();
     }
@@ -356,13 +408,20 @@ fn supervise(
     limits: Limits,
     slot: u64,
     tool: &str,
+    answered: Option<&AtomicBool>,
 ) -> std::io::Result<Result<ExitStatus, End>> {
     let started = Instant::now();
+    let mut silent = None;
     let watched = limits.memory.is_some() || budget().is_some();
     let mut measured = started;
     loop {
         if let Some(status) = child.try_wait()? {
             return Ok(Ok(status));
+        }
+        if answered.is_some_and(|answered| answered.load(Ordering::Acquire))
+            && silent.get_or_insert_with(Instant::now).elapsed() >= GRACE
+        {
+            child.kill();
         }
         if let Some(limit) = limits.time.filter(|limit| started.elapsed() >= *limit) {
             return Ok(Err(End::Stopped(Reason::Time(limit))));

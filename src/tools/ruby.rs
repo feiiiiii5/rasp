@@ -7,8 +7,8 @@ use anyhow::{Context as _, Result, anyhow, bail};
 use rayon::prelude::*;
 use serde::Deserialize;
 
-use super::Found;
 use super::tool_key::Key;
+use super::{Corrected, Fixed, Found};
 use crate::diagnostic::Severity;
 use crate::fmt::discover::ConfigError;
 
@@ -102,16 +102,26 @@ fn run(
     args: &[String],
     stdin: Option<&str>,
     dir: &Path,
+    settings: Option<(&str, &Path)>,
     limits: crate::child::Limits,
 ) -> Result<Output> {
     let rubocop = rubocop().context("RuboCop is not installed; run `gem install rubocop`")?;
     let mut command = Command::new(rubocop);
-    _ = command.args(args).current_dir(dir);
+    _ = command.args(args).envs(settings).current_dir(dir);
     crate::child::output(&mut command, stdin, limits)
         .with_context(|| format!("cannot run {}", rubocop.display()))
 }
 
+fn asks_for_a_server(dir: &Path) -> bool {
+    let options = std::env::var("RUBOCOP_OPTS").unwrap_or_default();
+    let options = options + &std::fs::read_to_string(dir.join(".rubocop")).unwrap_or_default();
+    options.contains("--server")
+}
+
 pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
+    if other_encoding(text.as_bytes()).is_some() {
+        return Ok(text.to_owned());
+    }
     let dir = path.parent().unwrap_or_else(|| Path::new("."));
     let name = path.file_name().unwrap_or(path.as_os_str());
     let args = [
@@ -436,11 +446,16 @@ fn run_correction(
     dir: &Path,
     limits: crate::child::Limits,
 ) -> Result<Output> {
-    let script = tempfile::Builder::new().suffix(".rb").tempfile()?;
-    std::fs::write(script.path(), KEEP_LITERALS)?;
-    let mut guarded = vec!["--require".to_owned(), script.path().display().to_string()];
+    let own = tempfile::tempdir()?;
+    let script = own.path().join("literals.rb");
+    std::fs::write(&script, KEEP_LITERALS)?;
+    let mut guarded = vec!["--require".to_owned(), script.display().to_string()];
+    if asks_for_a_server(dir) {
+        guarded.push("--no-server".to_owned());
+    }
     guarded.extend_from_slice(args);
-    run(&guarded, stdin, dir, limits)
+    let no_server = Some(("RUBOCOP_CACHE_ROOT", own.path()));
+    run(&guarded, stdin, dir, no_server, limits)
 }
 
 #[derive(Deserialize)]
@@ -470,53 +485,135 @@ struct Location {
     last_column: usize,
 }
 
-fn restore_line_endings(file: &Path, before: Option<&[u8]>) -> Result<()> {
-    let crlf = |bytes: &[u8]| bytes.windows(2).any(|pair| pair == b"\r\n");
-    let Some(before) = before else {
-        return Ok(());
+fn argument(root: &Path, file: &Path) -> String {
+    let path = crate::engine::relative(root, file);
+    let path = if path.starts_with('-') {
+        format!("./{path}")
+    } else {
+        path
     };
-    let after = std::fs::read(file)?;
-    if crlf(before) || !crlf(&after) {
-        return Ok(());
+    if !path.contains('*') {
+        return path;
     }
-    if let Ok(text) = String::from_utf8(after) {
-        crate::write::replace(file, undo_text_mode(text))?;
+    let special = |c: &char| r"*?[]{}\".contains(*c);
+    path.chars()
+        .flat_map(|c| special(&c).then_some('\\').into_iter().chain([c]))
+        .collect()
+}
+
+pub(crate) fn other_encoding(text: &[u8]) -> Option<String> {
+    if text.is_ascii() {
+        return None;
+    }
+    text.split(|byte| *byte == b'\n').take(2).find_map(|line| {
+        let line = String::from_utf8_lossy(line).to_ascii_lowercase();
+        let comment = line.trim_start_matches('\u{feff}').trim_start();
+        let named = comment.strip_prefix('#')?.split("coding").skip(1);
+        named
+            .filter_map(|named| named.trim_start().strip_prefix([':', '=']))
+            .map(|named| {
+                let end = |c: char| !(c.is_ascii_alphanumeric() || "-_.".contains(c));
+                named.trim_start().split(end).next().unwrap_or_default()
+            })
+            .find(|name| {
+                !(name.is_empty() || name.starts_with("utf-8") || name.starts_with("utf8"))
+            })
+            .map(str::to_owned)
+    })
+}
+
+fn like_before(before: &[u8], after: &[u8]) -> Vec<u8> {
+    let crlf = |bytes: &[u8]| bytes.windows(2).any(|pair| pair == b"\r\n");
+    match std::str::from_utf8(after) {
+        Ok(text) if cfg!(windows) && !crlf(before) => undo_text_mode(text.to_owned()).into_bytes(),
+        _ => after.to_vec(),
+    }
+}
+
+type Texts = HashMap<PathBuf, (PathBuf, Vec<u8>)>;
+
+fn corrected(report: &Path, texts: &mut Texts) -> Result<Corrected> {
+    let report = std::fs::read(report)?;
+    let (path, text) = memchr::memchr(b'\n', &report)
+        .and_then(|end| report.split_at_checked(end))
+        .context("RuboCop kept a correction without its path")?;
+    let path: PathBuf = serde_json::from_slice(path)?;
+    let (path, before) = std::fs::canonicalize(&path)
+        .ok()
+        .and_then(|found| texts.remove(&found))
+        .with_context(|| format!("RuboCop corrected another file: {}", path.display()))?;
+    let after = like_before(&before, text.get(1..).unwrap_or_default());
+    Ok(Corrected {
+        path,
+        before,
+        after,
+    })
+}
+
+const CORRECTIONS: &str = include_str!("rubocop_corrections.rb");
+
+fn autocorrect(root: &Path, files: &[PathBuf], fixed: &mut Fixed) -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let script = dir.path().join("corrections.rb");
+    let reports = dir.path().join("corrected");
+    std::fs::write(&script, CORRECTIONS)?;
+    std::fs::create_dir_all(&reports)?;
+    let mut args = vec![
+        "--require".to_owned(),
+        script.display().to_string(),
+        "--autocorrect".to_owned(),
+        "--force-exclusion".to_owned(),
+        "--format=quiet".to_owned(),
+    ];
+    args.extend(files.iter().map(|p| argument(root, p)));
+    let limits = crate::child::Limits::per_file(files.len());
+    let mut texts: Texts = files
+        .iter()
+        .filter_map(|file| {
+            let text = std::fs::read(file).ok()?;
+            Some((std::fs::canonicalize(file).ok()?, (file.clone(), text)))
+        })
+        .collect();
+    let output = run_correction(&args, None, root, limits)?;
+    for report in std::fs::read_dir(&reports)? {
+        let report = report?.path();
+        if report.extension().is_none() {
+            match corrected(&report, &mut texts) {
+                Ok(correction) => match other_encoding(&correction.before) {
+                    Some(encoding) => fixed.note(format!(
+                        "{} was not fixed, because it is written in {encoding} and RuboCop would save it as UTF-8",
+                        crate::engine::relative(root, &correction.path)
+                    )),
+                    None => fixed.save([correction]),
+                },
+                Err(error) => fixed.fail(error),
+            }
+        }
+    }
+    for (path, before) in texts.into_values() {
+        if std::fs::read(&path).is_ok_and(|now| now != before) {
+            fixed.fail(anyhow::anyhow!(
+                "RuboCop wrote {} itself instead of handing its fix to rasp, so it was not saved in one step; update RuboCop",
+                crate::engine::relative(root, &path)
+            ));
+        }
+    }
+    if output.status.code().is_none_or(|code| code > 1) {
+        bail!("rubocop --autocorrect {}", failure(root, &output));
     }
     Ok(())
 }
 
-pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Result<usize> {
-    if !available() {
-        return Ok(0);
-    }
-    let before: Vec<_> = files.iter().map(|f| std::fs::read(f).ok()).collect();
-    for chunk in files.chunks(256) {
-        let mut args = vec![
-            "--autocorrect".to_owned(),
-            "--force-exclusion".to_owned(),
-            "--format=quiet".to_owned(),
-        ];
-        args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-        let output = run_correction(
-            &args,
-            None,
-            root,
-            crate::child::Limits::per_file(chunk.len()),
-        )?;
-        if output.status.code().is_none_or(|code| code > 1) {
-            bail!("rubocop --autocorrect {}", failure(root, &output));
+pub(crate) fn fix(root: &Path, files: &[PathBuf]) -> Fixed {
+    let mut fixed = Fixed::default();
+    if available() {
+        for chunk in files.chunks(256) {
+            if let Err(error) = autocorrect(root, chunk, &mut fixed) {
+                fixed.fail(error);
+            }
         }
     }
-    if cfg!(windows) {
-        for (file, old) in files.iter().zip(&before) {
-            restore_line_endings(file, old.as_deref())?;
-        }
-    }
-    Ok(files
-        .iter()
-        .zip(before)
-        .filter(|(file, old)| std::fs::read(file).ok() != *old)
-        .count())
+    fixed
 }
 
 pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
@@ -531,11 +628,12 @@ pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
             format!("--out={}", report.display()),
             "--force-exclusion".to_owned(),
         ];
-        args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
+        args.extend(chunk.iter().map(|p| argument(root, p)));
         let output = run(
             &args,
             None,
             root,
+            None,
             crate::child::Limits::per_file(chunk.len()),
         )?;
         let Ok(report) = serde_json::from_slice::<Report>(&std::fs::read(&report)?) else {
@@ -572,7 +670,7 @@ mod tests {
 
     use rayon::prelude::*;
 
-    use super::{Answer, available, format, format_all, together};
+    use super::{Answer, argument, available, format, format_all, other_encoding, together};
 
     const GOOD: &str = "def  f\nx   = 1\n  x\nend\n";
 
@@ -580,6 +678,50 @@ mod tests {
         let path = root.join(name);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, text).unwrap();
+    }
+
+    #[test]
+    fn a_comment_can_name_another_encoding() {
+        for (text, wanted) in [
+            (
+                &b"# encoding: iso-8859-1\nputs '\xe9'\n"[..],
+                Some("iso-8859-1"),
+            ),
+            (
+                b"#!/usr/bin/ruby\n# -*- coding: EUC-JP -*-\n'\xe9'",
+                Some("euc-jp"),
+            ),
+            (b"\xef\xbb\xbf# coding=sjis\r\n'\xe9'", Some("sjis")),
+            (b"# encoding: iso-8859-1\nputs 'e'\n", None),
+            (b"# -*- coding: utf-8 -*-\n'\xc3\xa9'", None),
+            (b"# Encoding: UTF-8-MAC\n'\xc3\xa9'", None),
+            (
+                b"# encoding: iso-8859-1 (M\xfcller)\n'\xe9'",
+                Some("iso-8859-1"),
+            ),
+            (
+                b"# file coding here, coding: iso-8859-1\n'\xe9'",
+                Some("iso-8859-1"),
+            ),
+            (b"a\nb\n# coding: sjis\n'\xe9'", None),
+            (b"'\xe9'", None),
+        ] {
+            assert_eq!(other_encoding(text).as_deref(), wanted, "{text:?}");
+        }
+    }
+
+    #[test]
+    fn a_name_is_passed_so_that_rubocop_does_not_read_it_as_an_option_or_a_pattern() {
+        let root = Path::new("/project");
+        for (name, wanted) in [
+            ("lib/a.rb", "lib/a.rb"),
+            ("-dash.rb", "./-dash.rb"),
+            ("lib/-dash.rb", "lib/-dash.rb"),
+            ("[id].rb", "[id].rb"),
+            ("[g]lob*.rb", r"\[g\]lob\*.rb"),
+        ] {
+            assert_eq!(argument(root, &root.join(name)), wanted);
+        }
     }
 
     #[test]

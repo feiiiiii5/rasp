@@ -131,7 +131,7 @@ fn a_kill_in_the_middle_of_a_write_keeps_the_original() {
 }
 
 #[test]
-fn a_file_with_a_second_name_is_left_alone() {
+fn a_file_with_a_second_name_is_fixed_and_the_other_name_keeps_the_old_text() {
     for case in CASES {
         let shown = format!("{:?} {}", case.args, case.name);
         let project = project(case, 3);
@@ -145,10 +145,9 @@ fn a_file_with_a_second_name_is_left_alone() {
             .output()
             .unwrap();
         let log = String::from_utf8_lossy(&output.stdout) + String::from_utf8_lossy(&output.stderr);
-        assert_eq!(fs::read_to_string(&path).unwrap(), before, "{shown}");
+        assert_ne!(fs::read_to_string(&path).unwrap(), before, "{shown}: {log}");
         assert_eq!(fs::read_to_string(&link).unwrap(), before, "{shown}");
-        assert!(!output.status.success(), "{shown}: {log}");
-        assert!(log.contains("more than one hard link"), "{shown}: {log}");
+        assert!(!log.contains("hard link"), "{shown}: {log}");
     }
 }
 

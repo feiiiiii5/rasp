@@ -19,7 +19,6 @@ xattr = "1.7"
 nix = { version = "0.32", default-features = false, features = ["fs"] }
 
 [target.'cfg(windows)'.dependencies]
-winapi-util = "0.1"
 winsafe = { version = "0.0.29", features = ["kernel"] }
 
 [lints.rust]
