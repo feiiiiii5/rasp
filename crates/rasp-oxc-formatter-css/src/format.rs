@@ -1,4 +1,5 @@
 use cow_utils::CowUtils;
+use memchr::memmem;
 use oxc_css_parser::{
     ParserBuilder, ParserOptions, TemplatePlaceholder,
     ast::{AtRulePrelude, Statement, Stylesheet, UnknownAtRulePrelude},
@@ -20,6 +21,7 @@ use oxc_span::Span;
 use crate::{
     comments::CssComment,
     context::CssFormatContext,
+    mask::mask_unread_words,
     options::{CssFormatOptions, CssVariant},
     print::{self, CssFormatter},
 };
@@ -120,21 +122,44 @@ pub fn parse_for_format<'a>(
     // A document root owns front matter;
     // the session's dispatcher decides whether its body actually formats (`write_front_matter`).
     let PreparedSource { source, parse_source, front_matter } = prepare_source(allocator, stripped);
-    let masked = mask_interpolated_percentages(parse_source);
-    let parse_source = masked.map_or(parse_source, |masked| allocator.alloc_str(&masked));
-    let (stylesheet, comments) =
-        parse_stylesheet(allocator, parse_source, options, root).map_err(|mut err| {
+    let unmasked = parse_source;
+    let masked = mask_interpolated_percentages(unmasked, options.variant == CssVariant::Scss);
+    let parse_source = masked.map_or(unmasked, |masked| allocator.alloc_str(&masked));
+    let (stylesheet, comments) = parse_stylesheet(allocator, parse_source, options, root)
+        .or_else(|err| {
+            let masked =
+                mask_unread_words(parse_source, options.variant).ok_or_else(|| err.clone())?;
+            parse_stylesheet(allocator, allocator.alloc_str(&masked), options, root)
+                .map_err(|_| err)
+        })
+        .or_else(|err| {
+            if parse_source == unmasked {
+                return Err(err);
+            }
+            parse_stylesheet(allocator, unmasked, options, root).map_err(|_| err)
+        })
+        .map_err(|mut err| {
             oxc_formatter_core::restore_crlf_labels(&mut err.labels, stripped);
             oxc_formatter_core::rebase_labels(&mut err.labels, source_text, stripped);
             err
         })?;
 
+    if root == CssRoot::Fragment
+        && let Some(span) = selector_without_block(&stylesheet, source)
+    {
+        return Err(OxcDiagnostic::error("selector has no block").with_label(span));
+    }
+
     Ok(ParsedCss { stylesheet, comments, source, has_bom, front_matter })
 }
 
-fn mask_interpolated_percentages(source: &str) -> Option<String> {
+fn mask_interpolated_percentages(source: &str, is_scss: bool) -> Option<String> {
     let mut masked = None;
     for (at, _) in source.match_indices('%') {
+        if is_scss && ends_value(source, at) {
+            masked.get_or_insert_with(|| source.to_owned()).replace_range(at..=at, "_");
+            continue;
+        }
         let number = source[..at].trim_end_matches(|c: char| c.is_ascii_digit() || c == '.');
         if !number.ends_with('}') || !ends_with_block(&source[at + 1..]) {
             continue;
@@ -150,7 +175,25 @@ fn mask_interpolated_percentages(source: &str) -> Option<String> {
     masked
 }
 
-fn statement_start(source: &str) -> usize {
+fn ends_value(source: &str, percent: usize) -> bool {
+    let before = &source[..percent];
+    let after = &source[percent + 1..];
+    let is_at_end = after.trim_ascii_start().starts_with([',', ')', ';', '}', '!']);
+    if before.ends_with(|c: char| c.is_ascii_whitespace()) {
+        return is_at_end;
+    }
+    if is_at_end && (before.ends_with('}') || ends_name(before)) {
+        return true;
+    }
+    let is_word_end = is_at_end || after.starts_with([' ', '\t', '\n', '/', '*', '=']);
+    is_word_end
+        && before
+            .strip_suffix('}')
+            .and_then(matching_brace)
+            .is_some_and(|open| source[..open].ends_with('#'))
+}
+
+pub fn statement_start(source: &str) -> usize {
     let mut end = source.len();
     while let Some(at) = source[..end].rfind(['{', '}', ';']) {
         let interpolation = source[at..]
@@ -166,9 +209,17 @@ fn statement_start(source: &str) -> usize {
     0
 }
 
+fn ends_name(before: &str) -> bool {
+    let is_name = |c: char| c.is_alphanumeric() || !c.is_ascii() || "-_$".contains(c);
+    let word = &before[before.trim_end_matches(is_name).len()..];
+    word.trim_start_matches('-').starts_with(|c: char| !c.is_ascii_digit())
+}
+
+const DEEPEST_INTERPOLATION: usize = 200;
+
 fn matching_brace(source: &str) -> Option<usize> {
     let mut depth = 0_usize;
-    source.rmatch_indices(['{', '}']).find_map(|(at, brace)| {
+    source.rmatch_indices(['{', '}']).take(DEEPEST_INTERPOLATION).find_map(|(at, brace)| {
         if brace == "}" {
             depth += 1;
             return None;
@@ -188,6 +239,22 @@ fn ends_with_block(mut selectors: &str) -> bool {
         selectors = &selectors[end + close + 1..];
     }
     false
+}
+
+fn selector_without_block(stylesheet: &Stylesheet<'_>, source: &str) -> Option<Span> {
+    stylesheet.statements.iter().find_map(|statement| {
+        let Statement::Declaration(declaration) = statement else { return None };
+        let start = declaration.span.start as usize;
+        let colon = declaration.colon_span;
+        let name = &source[start..colon.start as usize];
+        let value = source[colon.end as usize..declaration.span.end as usize].trim_start();
+        let is_selector_name = name.contains(':') && !name.contains("#{");
+        let is_selector_value = declaration.value_is_raw
+            && !name.starts_with("--")
+            && !value.starts_with("progid:")
+            && value.contains(':');
+        (is_selector_name || is_selector_value).then(|| to_span(declaration.span))
+    })
 }
 
 /// Parse `source_text` and build the formatter IR for embedding into another
@@ -293,7 +360,7 @@ fn prepare_source<'a>(allocator: &'a Allocator, source_text: &'a str) -> Prepare
 }
 
 fn mask_urls<'a>(allocator: &'a Allocator, source: &'a str) -> &'a str {
-    if !source.contains("//") {
+    if memmem::find(source.as_bytes(), b"//").is_none() {
         return source;
     }
     let mut masked = String::with_capacity(source.len());
@@ -343,7 +410,10 @@ fn ends_with_url(before: &str) -> bool {
 }
 
 fn mask_selectors(source: &str) -> Option<String> {
-    if ![">>>", "/deep/", "()", "( "].iter().any(|text| source.contains(text)) {
+    if ![">>>", "/deep/", "()", "( "]
+        .iter()
+        .any(|text| memmem::find(source.as_bytes(), text.as_bytes()).is_some())
+    {
         return None;
     }
     let mut masked = source.to_owned();
@@ -457,7 +527,7 @@ fn end_calls_with_mixins<'a>(
 
 fn mask_moz_pref<'a>(allocator: &'a Allocator, source: &'a str) -> &'a str {
     let mut masked = None;
-    for (call, _) in source.match_indices("-moz-pref(") {
+    for call in memmem::find_iter(source.as_bytes(), "-moz-pref(") {
         let before = &source[..call];
         let prelude = &before[before.rfind(['{', '}', ';']).map_or(0, |end| end + 1)..];
         let len = source[call..].find(')').map(|end| end + 1);
@@ -530,14 +600,19 @@ fn parse_stylesheet<'a>(
         return Err(OxcDiagnostic::error("Syntax error: unterminated string").with_label(span));
     }
 
-    let comments: &'a [CssComment] = ArenaVec::from_iter_in(
+    let mut comments = ArenaVec::from_iter_in(
         parser.comments().iter().map(|c| CssComment {
             span: to_span(c.span),
             inline: matches!(c.kind, oxc_css_parser::token::CommentKind::Line),
         }),
         &allocator,
-    )
-    .into_arena_slice();
+    );
+    let is_read_once = comments.is_sorted_by(|a, b| a.span.start < b.span.start);
+    if !is_read_once {
+        comments.sort_unstable_by_key(|c| c.span.start);
+        comments.dedup_by_key(|c| c.span.start);
+    }
+    let comments: &'a [CssComment] = comments.into_arena_slice();
 
     Ok((stylesheet, comments))
 }
@@ -639,7 +714,7 @@ pub fn to_span(span: oxc_css_parser::Span) -> Span {
 
 fn mask_container_queries<'a>(allocator: &'a Allocator, source: &'a str) -> &'a str {
     let mut masked = None;
-    for (rule, _) in source.match_indices("@container") {
+    for rule in memmem::find_iter(source.as_bytes(), "@container") {
         let end = source[rule..].find('{').map_or(source.len(), |block| rule + block);
         let prelude = &source[rule..end];
         for (at, _) in prelude.match_indices('(') {

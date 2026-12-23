@@ -649,6 +649,162 @@ rasp prints:
 | [a\|b](/types/a\|b.html "c\|d") | yes      |
 ```
 
+## CSS: a comma at the end of a value stays where it has a meaning
+
+Prettier 3.10.3 removes a comma at the end of a value. rasp keeps it where the result differs without it:
+
+- A custom property can hold the first part of a list, comma included. Without the comma, the values that `var()` joins are no longer a list.
+- In SCSS, `$list: a,` is a list of one item, and `append()` joins the next item with a comma only then.
+- In a CSS or Less property, the browser rejects a declaration such as `font-family: Inter,` as a whole. Without the comma it would start to apply.
+
+In an SCSS property, in an SCSS variable with two or more items and in a Less variable the comma changes nothing, so rasp removes it too.
+
+With the source:
+
+```scss
+$fonts: "Inter",;
+
+a {
+  --shadow: 0 0 1px red,;
+  box-shadow: var(--shadow) 0 0 2px blue;
+}
+```
+
+Prettier prints:
+
+```scss
+$fonts: "Inter";
+
+a {
+  --shadow: 0 0 1px red;
+  box-shadow: var(--shadow) 0 0 2px blue;
+}
+```
+
+rasp prints the source.
+
+## CSS, SCSS and Less: a slash has the same space on both sides
+
+Prettier 3.10.3 keeps, adds or removes the space on one side of a `/` only, depending on the kinds of the two values. Some of these results change again on the next run: `.5/$a` becomes `0.5/$a` first and `0.5 / $a` after that. rasp prints a `/` with one space on both sides or with none, and prints the final form at once.
+
+With the source:
+
+```text
+a {
+  margin: $a/ 2;
+  padding: #{$a}/2;
+  width: 2/#{$a};
+  font: 12px/ 1.5 b;
+}
+```
+
+Prettier prints:
+
+```text
+a {
+  margin: $a/ 2;
+  padding: #{$a}/ 2;
+  width: 2 /#{$a};
+  font: 12px/1.5 b;
+}
+```
+
+rasp prints:
+
+```scss
+a {
+  margin: $a / 2;
+  padding: #{$a}/2;
+  width: 2/#{$a};
+  font: 12px / 1.5 b;
+}
+```
+
+## SCSS: a map key with several parts stays on one line
+
+When a key of an SCSS map has several parts and its value is a map or a list in parentheses, Prettier 3.10.3 breaks the line inside the key, however short it is. rasp breaks only the value.
+
+With the source:
+
+```text
+$map: (
+  "a" "b": (c: d)
+);
+```
+
+Prettier prints:
+
+```text
+$map: (
+  "a"
+    "b": (
+      c: d,
+    )
+);
+```
+
+rasp prints:
+
+```scss
+$map: (
+  "a" "b": (
+      c: d,
+    )
+);
+```
+
+## CSS, SCSS and Less: two spaces after an escape stay
+
+The first space after a hex escape belongs to the escape, and only the second one separates two values. Prettier 3.10.3 prints one space, which joins the two values into one word. rasp keeps both.
+
+With the source:
+
+```css
+a {
+  b: a\31  b;
+}
+```
+
+Prettier prints:
+
+```text
+a {
+  b: a\31 b;
+}
+```
+
+rasp keeps the source as it is.
+
+## SCSS: an operation in parentheses is no list
+
+When the value of a map key or of a named argument is an operation in parentheses, or has parentheses inside an operation, Prettier 3.10.3 prints the parentheses like a list: one item per line, with a comma at the end. In Sass `(a + b,)` is a list and `(a + b)` is a number. rasp keeps the operation on one line and adds no comma.
+
+With the source:
+
+```text
+$map: (
+  "a": (b + c)
+);
+```
+
+Prettier prints:
+
+```text
+$map: (
+  "a": (
+    b + c,
+  ),
+);
+```
+
+rasp prints:
+
+```scss
+$map: (
+  "a": (b + c),
+);
+```
+
 ## Markdown: a tag line directly below a list item or a quote continues its text
 
 Prettier 3.10.3 reads a line that holds only a tag as an HTML block when it follows the text of a list item or a quote. CommonMark does not let such a line end a paragraph, so with Hugo and markdown-it it is part of the text. GitHub ends the list or the quote there. rasp reads the line as text, so the lines after it stay in the item, and keeps a tag that starts left of the text of its item at the column of the outer list or quote it reaches, so that both show the page as before.

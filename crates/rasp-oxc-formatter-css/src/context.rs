@@ -18,6 +18,7 @@ pub struct CssFormatContext<'a> {
     /// their case (Prettier's `insideIcssRuleNode`).
     in_icss_rule: std::cell::Cell<bool>,
     in_at_rule: std::cell::Cell<bool>,
+    in_control_directive: std::cell::Cell<bool>,
     /// What the part is embedded in (embedded entry point only);
     /// css-in-js gates the printer's placeholder handling.
     embedded_in: Option<CssEmbeddedIn>,
@@ -37,6 +38,7 @@ impl<'a> CssFormatContext<'a> {
             in_less_detached: std::cell::Cell::new(false),
             in_icss_rule: std::cell::Cell::new(false),
             in_at_rule: std::cell::Cell::new(false),
+            in_control_directive: std::cell::Cell::new(false),
             embedded_in,
         }
     }
@@ -64,6 +66,10 @@ impl<'a> CssFormatContext<'a> {
 
     pub fn in_at_rule(&self) -> &std::cell::Cell<bool> {
         &self.in_at_rule
+    }
+
+    pub fn in_control_directive(&self) -> &std::cell::Cell<bool> {
+        &self.in_control_directive
     }
 
     /// Returns the source text with the arena lifetime (vs the trait's borrow-elided `&str`).
