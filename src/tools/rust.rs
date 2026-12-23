@@ -314,7 +314,33 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
     if drops_a_comment(text, &formatted) {
         bail!("rustfmt drops a comment from this file, so it was left as it was");
     }
+    let body = text.strip_prefix('\u{feff}').unwrap_or(text);
+    if formatted != text
+        && formatted == body.replace("\r\n", "\n")
+        && keeps_line_endings(&rustfmt, &dir)
+    {
+        return Ok(text.to_owned());
+    }
     Ok(formatted)
+}
+
+fn keeps_line_endings(rustfmt: &Path, dir: &Path) -> bool {
+    static KEEPS: LazyLock<Mutex<HashMap<PathBuf, bool>>> = LazyLock::new(Mutex::default);
+    *KEEPS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .entry(dir.to_path_buf())
+        .or_insert_with(|| {
+            Command::new(rustfmt)
+                .args(["--print-config", "current"])
+                .arg(dir.join("lib.rs"))
+                .env("RUSTUP_AUTO_INSTALL", "0")
+                .current_dir(dir)
+                .output()
+                .is_ok_and(|output| {
+                    String::from_utf8_lossy(&output.stdout).contains("newline_style = \"Auto\"")
+                })
+        })
 }
 
 fn drops_a_comment(before: &str, after: &str) -> bool {

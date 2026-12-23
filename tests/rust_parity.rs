@@ -288,6 +288,79 @@ fn rasp_findings(root: &Path) -> BTreeSet<Key> {
 }
 
 #[test]
+fn fmt_treats_windows_line_endings_as_cargo_fmt_does() {
+    let Some(cargo) = cargo() else {
+        return;
+    };
+    let clean = "pub fn one() -> u8 {\r\n    1\r\n}\r\n";
+    let untidy = "pub fn  two() -> u8 {\r\n    2\r\n}\r\n";
+    let manifest = "[package]\nname = \"demo\"\nversion = \"0.1.0\"\nedition = \"2024\"\n";
+    let marked = "\u{feff}pub fn three() -> u8 {\r\n    3\r\n}\r\n";
+    let untidy_marked = "\u{feff}pub fn  four() -> u8 {\n    4\n}\n";
+    for style in ["Auto", "Unix", "Windows"] {
+        let config = format!("newline_style = \"{style}\"\n");
+        let files = [
+            ("Cargo.toml", manifest),
+            ("rustfmt.toml", config.as_str()),
+            (
+                "src/lib.rs",
+                "pub mod clean;\npub mod marked;\npub mod untidy;\npub mod untidy_marked;\n",
+            ),
+            ("src/clean.rs", clean),
+            ("src/untidy.rs", untidy),
+            ("src/marked.rs", marked),
+            ("src/untidy_marked.rs", untidy_marked),
+        ];
+        let (_expected_dir, expected) = project_with("crlf-expected", &files);
+        assert!(official(&cargo, &expected, &["fmt"]).status.success());
+        let (_dir, root) = project_with("crlf", &files);
+        let output = rasp(&root, &["fmt", "src"]);
+        assert!(output.status.success(), "{output:?}");
+        for (rel, _) in &files[2..] {
+            assert_eq!(
+                std::fs::read_to_string(root.join(rel)).unwrap(),
+                std::fs::read_to_string(expected.join(rel)).unwrap(),
+                "{style}: {rel} differs from cargo fmt"
+            );
+        }
+    }
+}
+
+#[test]
+fn fmt_reads_newline_style_from_the_directory_of_the_file() {
+    let Some(cargo) = cargo() else {
+        return;
+    };
+    let script = "fn main() {\r\n    println!(\"hi\");\r\n}\r\n";
+    let manifest = "[package]\nname = \"demo\"\nversion = \"0.1.0\"\nedition = \"2024\"\n";
+    for (outer, inner) in [("Auto", "Unix"), ("Unix", "Auto")] {
+        let above = format!("newline_style = \"{outer}\"\n");
+        let beside = format!("newline_style = \"{inner}\"\n");
+        let files = [
+            ("rustfmt.toml", above.as_str()),
+            ("demo/rustfmt.toml", beside.as_str()),
+            ("demo/Cargo.toml", manifest),
+            ("demo/src/lib.rs", "pub fn one() {}\n"),
+            ("demo/build.rs", script),
+        ];
+        let (_expected_dir, expected) = project_with("crlf-beside-expected", &files);
+        assert!(
+            official(&cargo, &expected.join("demo"), &["fmt"])
+                .status
+                .success()
+        );
+        let (_dir, root) = project_with("crlf-beside", &files);
+        let output = rasp(&root, &["fmt", "demo/build.rs"]);
+        assert!(output.status.success(), "{output:?}");
+        assert_eq!(
+            std::fs::read_to_string(root.join("demo/build.rs")).unwrap(),
+            std::fs::read_to_string(expected.join("demo/build.rs")).unwrap(),
+            "{inner} beside the file, {outer} above it"
+        );
+    }
+}
+
+#[test]
 fn lint_matches_cargo_clippy() {
     let Some(cargo) = cargo() else {
         return;
