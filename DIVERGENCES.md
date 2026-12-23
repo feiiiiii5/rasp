@@ -430,9 +430,117 @@ sqruff writes `s3a: / / bucket / path - to / data`, `'a' @ 'localhost'`,
 setting, an account name some servers refuse, a syntax error, another operator,
 a column with an alias, an unknown word and a command without its argument.
 rasp neither reports nor fixes a space where the fix would join two words, take
-a word apart from the number or the quote it belongs to, or change such an `@`
-or two operator characters. The same goes for everything inside the `SET`
-statements of Spark and Databricks and the script bodies of Exasol.
+a word apart from the number or the quote it belongs to, take the `:` off a
+parameter such as `:name`, or change such an `@` or two operator characters. The same goes for everything inside the `SET`
+statements of Spark, Databricks, Hive and Impala, the script bodies of Exasol
+and the operator names of Postgres, as in `OPERATOR(public.<%)`.
+
+## SQL: a fix that would change the code is not written
+
+sqruff 0.44.0 writes the result of its fixes without comparing it with the
+source, and some fixes lose code. With `rules = all` it turns
+
+```sql
+SELECT -- first
+    a
+FROM t;
+```
+
+into a query without its column:
+
+```sql
+SELECT -- first a
+FROM t;
+```
+
+rasp keeps such a column on its own line. It also reads every SQL file before
+and after a fix with a reader of its own. It follows each fix that adds, removes
+or changes code from rule to rule, and expects exactly that change at exactly
+that place. When a word, a string, an operator or a comment is lost, added,
+moved or changed anywhere else, the file stays as it was, rasp names it with the
+line, and the run ends with exit code 2. `rasp fmt --check` also ends with exit
+code 2 for a file that could not be parsed or checked. sqruff also turns
+all line breaks of a file with Windows line endings into `\n`, those inside
+strings too; rasp changes only the parts that a rule fixed.
+
+## SQL: comments and hints stay where they are
+
+sqruff 0.44.0 moves a comment at the end of a line that is too long above that
+line, and `DISTINCT` in front of a comment that follows `SELECT`. In BigQuery
+this can put `#legacySQL` in front of a query, where it chooses another
+language. rasp leaves the comment behind its word, so `LT05` and `LT10` still
+report the line. Only a comma or an operator may move past a comment, as `LT03`
+and `LT04` do. A hint such as `/*+ BROADCAST(t) */` keeps every byte, also in
+Spark and Databricks, where sqruff changes its spaces and its case.
+
+## SQL: a fix that can change the result of a query is only reported
+
+With `ST06` on, sqruff 0.44.0 sorts simple columns before calculations, also
+where the place of a column decides its meaning:
+
+```sql
+INSERT INTO x (p, q) SELECT b + 1, a FROM t;
+```
+
+sqruff writes this, which swaps `p` and `q`:
+
+```sql
+INSERT INTO x (p, q) SELECT a, b + 1 FROM t;
+```
+
+`rasp lint --fix` reports the finding and leaves the code. It applies the fixes
+of the layout and capitalisation rules and of `AL01`, `AL02`, `AL05`, `AL09`,
+`AM02`, `AM03`, `AM05`, `CV01`, `CV02`, `CV03`, `CV04`, `CV06`, `CV07`, `CV10`,
+`CV11`, `ST01`, `ST08`, `ST09`, `ST12`, `TQ03` and `TQ04`. All other rules only
+report. For the rules it does apply, it leaves out the fixes that are not safe:
+
+- `AL01` and `AL02` never remove an `AS`, and `AL02` adds none before a string,
+  which some dialects join with the string before it, nor after a word such as
+  `BINARY`, which sqruff reads as a column.
+- A word such as `FINAL` or `SEMI` after a table is no alias, so `AL01`, `AL05`
+  and `AM05` leave it alone. This matters most without a `dialect`.
+- `AM02` adds `DISTINCT` to `UNION` only where the dialect knows it, and `AM05`
+  changes no join in ClickHouse, where `SEMI INNER JOIN` is an error.
+- `AL05` keeps every alias in ClickHouse and in a file with hints. Elsewhere it
+  keeps an alias that is used in another place of the statement, the alias of a
+  subquery, a function or a column list, and the alias of a table whose name
+  stands in another place of the statement.
+- `AL09`, `AL05` and `CP02` keep the names of a T-SQL query with `FOR JSON` or
+  `FOR XML`. `AL09` works only in dialects that fold the case of names, since
+  the others name the result after the table without the alias.
+- `CP02` changes names only in dialects that fold their case, and never a name
+  with letters outside ASCII or the JSON path of an Oracle column. Without a
+  `dialect` rasp cannot know whether case counts, so `CP02` and `AL09` only
+  report then. The same goes for Redshift, since rasp cannot see whether
+  `enable_case_sensitive_identifier` is on, and for Trino and Athena, which name
+  a column of the result as the query spells it.
+- In BigQuery sqruff reads a word such as `day` in the brackets of any call as a
+  part of a date, so the column in `f(a, day)` becomes `DAY`. Where the dialect
+  does not fold case and the function takes no such part, `CP01` does not report
+  the name, and `CP03` and `CP05` report it without changing it.
+- `CP05` changes only types that rasp knows, and `CP03` in BigQuery only its own
+  functions. In ClickHouse they change nothing.
+- `ST08` keeps the brackets of a row and of a subquery.
+- `ST01` keeps the `ELSE NULL` of a PL/SQL `CASE` statement, which raises an
+  error without it.
+- `CV02` changes functions only in queries, and keeps `NVL` in Oracle.
+- `CV06` and `ST12` leave MySQL files with a `DELIMITER` command alone.
+- `CV10` changes quotes only in BigQuery, Hive and Impala, and keeps those of
+  `ADD FILE` and `ADD JAR`. Elsewhere double quotes mean a name, or a setting can
+  make them mean one, such as `ANSI_QUOTES` in MySQL and
+  `spark.sql.ansi.doubleQuotedIdentifiers` in Spark.
+- A fix that would change the value of a string, or whose text holds a comment, is
+  never applied. So `CV07` only reports the brackets of `(/* c */ SELECT 1)`.
+- `CV11` changes nothing in ClickHouse, writes `::` only where the dialect has it,
+  and does not rewrite a cast that is followed by `[`, `.` or `:`, nor from or to
+  `CONVERT`, nor `a::timestamp AT TIME ZONE 'UTC'` and `a::interval day`.
+- `CV07` keeps brackets that hold no query, as in Spark's
+  `SET VAR (a, b) = (SELECT 1, 2)`, and `ST09` keeps the sides of `&<` and `&>`.
+- `CV01` leaves an operator alone that touches the next one, as in `b<>-1`, since
+  Postgres reads `!=-` as one operator. `CV11` leaves `-1::text` alone, which
+  casts before it negates.
+- No rule may change, split or join an operator. The only exceptions are the
+  swaps of `CV01` and `ST09`, the `*` of `CV04` and the `::` of `CV11`.
 
 ## ClickHouse engines and types keep their case
 

@@ -162,7 +162,7 @@ const guide: CommandGuide = {
           options: [
             {
               flag: "--fix",
-              text: "Apply safe fixes in every part: ruff's and oxlint's fixes, and the fixes of ShellCheck, sqruff, SwiftLint, ktlint, `dart fix`, `cargo clippy --fix`, mago and RuboCop. mago fixes that can change what a program does are only reported.",
+              text: "Apply safe fixes in every part: ruff's and oxlint's fixes, and the fixes of ShellCheck, sqruff, SwiftLint, ktlint, `dart fix`, `cargo clippy --fix`, mago and RuboCop. mago fixes that can change what a program does are only reported. A SQL file is left alone when the fixes would change more of it than their rules intend; rasp names the line and ends with exit code 2. SQL fixes that can change the result of a query are only reported, such as those of `sqruff/ST06`, which moves columns, and `sqruff/RF06`, which removes quotes.",
             },
             { flag: "--unsafe-fixes", text: "Also apply ruff's unsafe fixes." },
             {

@@ -276,6 +276,7 @@ const sections: Section[] = [
         lang: "ini",
         code: "[sqruff]\ndialect = postgres\nexclude_rules = LT05",
       },
+      "rasp compares every SQL file before and after a fix and `rasp fmt` never writes one in which a name, a value, an operator or a comment would be lost or changed. `rasp lint --fix` never writes one that changed more than its rules intend, and only reports what a rule would fix by changing the result of a query, such as the order of columns. rasp names each file it leaves alone, and why. `rasp fmt --check` ends with exit code 2 for a file it could not parse or check, and so does `rasp lint --fix` when it refuses a fix.",
     ],
   },
   {
