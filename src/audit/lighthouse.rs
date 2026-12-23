@@ -43,6 +43,7 @@ pub(crate) struct Run {
     pub(crate) problems: Vec<Problem>,
     pub(crate) audits: Audits,
     pub(crate) requested: BTreeSet<String>,
+    pub(crate) served: BTreeSet<String>,
     pub(crate) elsewhere: BTreeSet<String>,
 }
 
@@ -116,12 +117,19 @@ fn resources_from_network(report: &Value) -> BTreeMap<String, Resource> {
     resources
 }
 
-fn requested(report: &Value, origin: &str) -> BTreeSet<String> {
+fn served(item: &Value) -> bool {
+    item.get("statusCode")
+        .and_then(Value::as_u64)
+        .is_some_and(|status| (200..300).contains(&status))
+}
+
+fn requested(report: &Value, origin: &str, counts: fn(&Value) -> bool) -> BTreeSet<String> {
     report
         .pointer("/audits/network-requests/details/items")
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
+        .filter(|item| counts(item))
         .filter_map(|item| item.get("url")?.as_str()?.strip_prefix(origin))
         .filter_map(|path| path.split(['?', '#']).next())
         .filter(|path| path.starts_with('/'))
@@ -235,7 +243,8 @@ pub(crate) fn parse_report(report: &Value) -> Result<Run> {
     Ok(Run {
         problems,
         audits,
-        requested: requested(report, &asked),
+        requested: requested(report, &asked, |_| true),
+        served: requested(report, &asked, served),
         elsewhere: elsewhere(report, &asked),
         moved: moved(report),
         measurement,

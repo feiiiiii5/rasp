@@ -9,20 +9,25 @@ use sha2::{Digest as _, Sha256};
 
 use super::budget::TargetResult;
 use super::discover::Folder;
+use super::lighthouse::Measurement;
 use super::problem::Audits;
 use super::runtime::{Engine, Runtime};
 use crate::output::hex;
 
-const FORMAT: u32 = 2;
+const FORMAT: u32 = 3;
 const RESUME_FOR: Duration = Duration::from_hours(6);
+const FILE_CLOCK_LAG: Duration = Duration::from_millis(20);
 const KEEP_FOR: Duration = Duration::from_hours(24 * 30);
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub(crate) struct Record {
     pub(crate) saved: u64,
+    #[serde(skip)]
+    pub(crate) touched: bool,
     pub(crate) files: Option<BTreeMap<String, Option<String>>>,
-    pub(crate) elsewhere: BTreeMap<String, String>,
+    pub(crate) elsewhere: Option<BTreeMap<String, String>>,
     pub(crate) result: TargetResult,
+    pub(crate) samples: Vec<Measurement>,
     pub(crate) audits: Audits,
 }
 
@@ -30,7 +35,7 @@ impl Record {
     pub(crate) fn without_files(self) -> Self {
         Self {
             files: None,
-            elsewhere: BTreeMap::new(),
+            elsewhere: None,
             ..self
         }
     }
@@ -99,7 +104,7 @@ pub(crate) fn changed_since(folder: &Folder, address: &str, moment: SystemTime) 
     folder
         .file(address)
         .and_then(|file| std::fs::metadata(file).ok()?.modified().ok())
-        .is_some_and(|changed| changed >= moment)
+        .is_some_and(|changed| changed >= moment - FILE_CLOCK_LAG)
 }
 
 impl Store {
@@ -146,14 +151,14 @@ impl Store {
         let age = Duration::from_secs(now().saturating_sub(record.saved));
         let usable = match (&record.files, folder) {
             (Some(files), Some(folder)) => {
-                !files.is_empty()
-                    && age < KEEP_FOR
+                age < KEEP_FOR
                     && files
                         .iter()
                         .all(|(file, print)| file_print(folder, file) == *print)
                     && record
                         .elsewhere
                         .iter()
+                        .flatten()
                         .all(|(url, print)| self.print_of(url).as_ref() == Some(print))
             }
             (None, None) => age < RESUME_FOR,
@@ -197,8 +202,9 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;
+    use std::time::{Duration, SystemTime};
 
-    use super::{KEEP_FOR, Record, Store, file_print, now};
+    use super::{KEEP_FOR, Record, Store, changed_since, file_print, now};
     use crate::audit::discover::Folder;
     use crate::audit::runtime::{Engine, Runtime};
 
@@ -251,6 +257,25 @@ mod tests {
         let more = Store::open(&root, &runtime(), 5);
         assert_ne!(more.key("dist/", "mobile"), key, "runs");
         assert_ne!(store.key("dist/", "desktop"), key, "form factor");
+    }
+
+    #[test]
+    fn a_file_stamped_by_a_clock_that_lags_counts_as_changed() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = Folder {
+            dir: dir.path().canonicalize().unwrap(),
+            mount: String::new(),
+        };
+        let file = std::fs::File::create(dir.path().join("index.html")).unwrap();
+        let start = SystemTime::now();
+        let written = |before: u64| {
+            file.set_modified(start - Duration::from_millis(before))
+                .unwrap();
+            changed_since(&folder, "/", start)
+        };
+        assert!(written(0), "at the start");
+        assert!(written(4), "one tick of the file clock behind");
+        assert!(!written(1000), "before the start");
     }
 
     #[test]

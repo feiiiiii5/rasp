@@ -31,7 +31,7 @@ pub(crate) struct Aggregate {
 
 impl Aggregate {
     pub(crate) fn key(&self) -> String {
-        format!("{} [{}]", self.target, self.form_factor.name())
+        result_key(&self.target, self.form_factor)
     }
 
     pub(crate) fn subject(&self) -> Subject<'_> {
@@ -63,6 +63,18 @@ pub(crate) struct TargetResult {
     pub(crate) warnings: Vec<String>,
     #[serde(default)]
     pub(crate) problems: Vec<Problem>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) measured_again: Option<MeasuredAgain>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub(crate) struct MeasuredAgain {
+    pub(crate) because: Vec<String>,
+    pub(crate) measurements: [Measurement; 2],
+}
+
+pub(crate) fn result_key(target: &str, form_factor: FormFactor) -> String {
+    format!("{target} [{}]", form_factor.name())
 }
 
 impl TargetResult {
@@ -85,7 +97,7 @@ impl TargetResult {
     }
 
     pub(crate) fn key(&self) -> String {
-        format!("{} [{}]", self.target, self.form_factor.name())
+        result_key(&self.target, self.form_factor)
     }
 }
 
@@ -200,7 +212,18 @@ pub(crate) fn format_metric(key: &str, value: f64) -> String {
 }
 
 pub(crate) fn format_score(value: f64) -> String {
-    format!("{:.0}", value * 100.0)
+    let points = format!("{:.1}", value * 100.0);
+    points
+        .strip_suffix(".0")
+        .map_or_else(|| points.clone(), str::to_owned)
+}
+
+pub(crate) fn format_value(measurement: &Measurement, key: &str) -> String {
+    let score = measurement.scores.get(key).copied().map(format_score);
+    let metric = || Some(format_metric(key, *measurement.metrics.get(key)?));
+    score
+        .or_else(metric)
+        .unwrap_or_else(|| "no value".to_owned())
 }
 
 #[expect(
@@ -497,7 +520,7 @@ mod tests {
 
     use super::{
         Aggregate, Baseline, FindingKind, TargetResult, aggregates, check_budgets,
-        check_regressions,
+        check_regressions, format_score, format_value,
     };
     use crate::audit::config::{AuditConfig, FormFactor, Regression, Scope};
     use crate::audit::lighthouse::{Measurement, Resource};
@@ -578,6 +601,23 @@ mod tests {
             check_regressions(noise.subject(), &before, &Regression::default()).is_empty(),
             "noise"
         );
+    }
+
+    #[test]
+    fn a_score_between_two_points_is_not_rounded_onto_its_budget() {
+        for (score, shown) in [
+            (0.955, "95.5"),
+            (0.57, "57"),
+            (1.0, "100"),
+            (0.0, "0"),
+            (0.29, "29"),
+        ] {
+            assert_eq!(format_score(score), shown);
+        }
+        let median = result(0.955, 1000.0, 1.0).median;
+        assert_eq!(format_value(&median, "performance"), "95.5");
+        assert_eq!(format_value(&median, "lcp"), "1000 ms");
+        assert_eq!(format_value(&median, "tbt"), "no value");
     }
 
     #[test]

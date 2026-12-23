@@ -1904,7 +1904,11 @@ fn lighthouse_budgets_per_form_factor_and_metric_regressions_gate_a_release_on_u
 
     let budgets = "[audit.web]\ndir = \"dist\"\n\n[audit.web.budgets]\naccessibility = 0.95\nbest-practices = 0.95\ncls = 0.1\ntbt = 100\nfcp = 800\nsi = 1400\n\n[audit.web.budgets.desktop]\nperformance = 0.96\n";
     let (out, runs) = lighthouse(budgets, &["--format", "github"], &[("FAKE_CLS", "0.2")], 1);
-    assert_eq!(runs.lines().count(), 2, "{runs}");
+    assert_eq!(
+        runs.lines().count(),
+        4,
+        "each failure is measured once more: {runs}"
+    );
     for form_factor in ["mobile", "desktop"] {
         for failure in [
             "accessibility score 90 is below the budget 95",

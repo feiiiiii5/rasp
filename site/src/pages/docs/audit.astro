@@ -12,18 +12,20 @@ const S = {
     '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1">\n    <title>Shop</title>\n    <script src="/app.js" defer></script>\n  </head>\n  <body>\n    <h1>Shop</h1>\n    <img src="/hero.png" alt="A sunny storefront" width="1200" height="600">\n  </body>\n</html>',
   static2:
     "rasp audit web dist --static-only\n✓ 0 static error(s), 0 static warning(s)\nRan the static audit in 6ms",
-  lh: 'rasp audit web dist --runs 1\nrasp audit: 1/4 / [desktop] performance 100, accessibility 95, best practices 96, SEO 91\nrasp audit: 2/4 / [mobile] performance 100, accessibility 95, best practices 92, SEO 91\nrasp audit: 3/4 /docs/ [mobile] performance 100, accessibility 94, best practices 96, SEO 90\nrasp audit: 4/4 /docs/ [desktop] performance 100, accessibility 94, best practices 96, SEO 90\nPerf  A11y  BP  SEO     LCP    CLS    TBT      Size  Page, worst first\n 100    94  96   90  602 ms  0.000   0 ms     426 B  /docs/ [mobile]\n 100    94  96   90  163 ms  0.000   0 ms     426 B  /docs/ [desktop]\n 100    95  92   91  608 ms  0.000  33 ms  120.9 KB  / [mobile]\n 100    95  96   91  341 ms  0.000   0 ms  120.9 KB  / [desktop]\n\n 100    94  94   90  605 ms  0.000  16 ms   60.7 KB  all pages [mobile], median of 2 pages\n 100    94  96   90  252 ms  0.000   0 ms   60.7 KB  all pages [desktop], median of 2 pages\n\nProblems, with the points each one costs on the pages it affects\n-9.5 SEO Document does not have a meta description 2 of 2 pages\n-5.1 accessibility Document does not have a main landmark. 2 of 2 pages\n    <html lang="en"> on 2 pages dist/index.html:2\n-3.8 best practices Browser errors were logged to the console 2 of 2 pages\n    /favicon.ico on 2 pages\n-3.8 best practices Serves images with low resolution 1 of 2 pages\n    <img src="/hero.png" alt="A sunny storefront" width="1200" height="600"> /hero.png on 1 page src/index.html:11\n\n✓ 2 pages, 0 budget or regression failure(s), 0 static error(s), 0 static warning(s)\nAudited 2 pages in 12.12s',
+  lh: 'rasp audit web dist --runs 1\nrasp audit: 1/4 / [desktop] performance 100, accessibility 95, best practices 96, SEO 91\nrasp audit: 2/4 / [mobile] performance 98, accessibility 95, best practices 92, SEO 91\nrasp audit: 3/4 /docs/ [mobile] performance 100, accessibility 94, best practices 96, SEO 90\nrasp audit: 4/4 /docs/ [desktop] performance 100, accessibility 94, best practices 96, SEO 90\nPerf  A11y  BP   SEO     LCP    CLS     TBT      Size  Page, worst first\n 100    94  96    90  604 ms  0.000   48 ms     382 B  /docs/ [mobile]\n 100    94  96    90  163 ms  0.000    0 ms     382 B  /docs/ [desktop]\n  98    95  92    91  609 ms  0.000  162 ms  120.8 KB  / [mobile]\n 100    95  96    91  342 ms  0.000    0 ms  120.8 KB  / [desktop]\n\n  99  94.5  94  90.5  607 ms  0.000  105 ms   60.6 KB  all pages [mobile], median of 2 pages\n 100  94.5  96  90.5  253 ms  0.000    0 ms   60.6 KB  all pages [desktop], median of 2 pages\n\nProblems, with the points each one costs on the pages it affects\n-9.5 SEO Document does not have a meta description 2 of 2 pages\n-5.1 accessibility Document does not have a main landmark. 2 of 2 pages\n    <html lang="en"> on 2 pages src/index.html:2\n-3.8 best practices Browser errors were logged to the console 2 of 2 pages\n    /favicon.ico on 2 pages\n-3.8 best practices Serves images with low resolution 1 of 2 pages\n    <img src="/hero.png" alt="A sunny storefront" width="1200" height="600"> /hero.png on 1 page src/index.html:11\n-1.9 performance Total Blocking Time 1 of 2 pages\n\n✓ 2 pages, 0 budget or regression failure(s), 0 static error(s), 0 static warning(s)\nAudited 2 pages in 12.41s',
   budgetcfg:
     '[audit.web]\ndir = "dist"\n\n[audit.web.budgets]\nperformance = 0.9\nseo = 0.95\nlcp = 2500\ninp = 200\n\n[audit.web.budgets.resources]\nimage = { size = "50 KB" }\ntotal = { count = 10 }',
   budgetrun:
-    "rasp audit web --runs 1\n...\n✗ /docs/ [mobile] SEO score 90 is below the budget 95 (and 1 more page: /)\n! / [mobile] INP was not measured in a lab navigation; use TBT as its lab proxy (and 1 more page: /docs/)\n✗ / [mobile] image transfer size 120.2 KB is over the budget 50.0 KB\n✗ /docs/ [desktop] SEO score 90 is below the budget 95 (and 1 more page: /)\n! / [desktop] INP was not measured in a lab navigation; use TBT as its lab proxy (and 1 more page: /docs/)\n✗ / [desktop] image transfer size 120.2 KB is over the budget 50.0 KB\n✗ 2 pages, 6 budget or regression failure(s), 0 static error(s), 0 static warning(s), 4 unchanged since the last run\nAudited 2 pages in 39ms",
+    "rasp audit web --runs 1\n...\n✗ /docs/ [mobile] SEO score 90 is below the budget 95 (and 1 more page: /)\n! / [mobile] INP was not measured in a lab navigation; use TBT as its lab proxy (and 1 more page: /docs/)\n✗ / [mobile] image transfer size 120.2 KB is over the budget 50.0 KB\n✗ /docs/ [desktop] SEO score 90 is below the budget 95 (and 1 more page: /)\n! / [desktop] INP was not measured in a lab navigation; use TBT as its lab proxy (and 1 more page: /docs/)\n✗ / [desktop] image transfer size 120.2 KB is over the budget 50.0 KB\n✗ 2 pages, 6 budget or regression failure(s), 0 static error(s), 0 static warning(s), 4 unchanged since the last run\nAudited 2 pages in 113ms",
+  again:
+    "rasp audit web --runs 1 --no-cache\nrasp audit: / [mobile] is measured again, because its first result failed: performance score 81 is below the budget 95\nrasp audit: 1/1 / [mobile] performance 89.5, accessibility 100, best practices 96, SEO 100\n...\n✗ / [mobile] performance score 89.5 is below the budget 95\nnote: / [mobile] was measured again: performance 81, then 98, so 89.5 counts\n✗ 1 page, 1 budget or regression failure(s), 0 static error(s), 0 static warning(s)\nAudited 1 page in 26.57s",
   baseline: "rasp audit web --update-baseline",
   regress:
-    "rasp audit web\n...\n✗ / [mobile] image transfer size grew from 120.2 KB to 303.0 KB\n✗ / [mobile] total transfer size grew from 120.9 KB to 303.7 KB\n✗ / [desktop] LCP regressed from 341 ms to 501 ms\n✗ / [desktop] image transfer size grew from 120.2 KB to 303.0 KB\n✗ / [desktop] total transfer size grew from 120.9 KB to 303.7 KB\n✗ all pages [mobile] image transfer size grew from 60.1 KB to 151.5 KB\n✗ all pages [mobile] total transfer size grew from 60.7 KB to 152.1 KB\n✗ all pages [desktop] LCP regressed from 252 ms to 332 ms\n✗ all pages [desktop] image transfer size grew from 60.1 KB to 151.5 KB\n✗ all pages [desktop] total transfer size grew from 60.7 KB to 152.1 KB\ndist/hero.png:1 warn  large-asset image dist/hero.png is 302.5 KB, over the 250.0 KB limit\n✗ 2 pages, 10 budget or regression failure(s), 0 static error(s), 1 static warning(s), 2 unchanged since the last run\nAudited 2 pages in 6.78s",
+    "rasp audit web\n...\n✗ / [mobile] image transfer size grew from 120.2 KB to 302.6 KB\n✗ / [mobile] total transfer size grew from 120.8 KB to 303.2 KB\n✗ / [desktop] LCP regressed from 341 ms to 501 ms\n✗ / [desktop] image transfer size grew from 120.2 KB to 302.6 KB\n✗ / [desktop] total transfer size grew from 120.8 KB to 303.2 KB\n✗ all pages [mobile] image transfer size grew from 60.1 KB to 151.3 KB\n✗ all pages [mobile] total transfer size grew from 60.6 KB to 151.8 KB\n✗ all pages [desktop] LCP regressed from 252 ms to 332 ms\n✗ all pages [desktop] image transfer size grew from 60.1 KB to 151.3 KB\n✗ all pages [desktop] total transfer size grew from 60.6 KB to 151.8 KB\ndist/hero.png:1 warn  large-asset image dist/hero.png is 302.4 KB, over the 250.0 KB limit\nnote: / [desktop] was measured again: LCP 501 ms both times\n✗ 2 pages, 10 budget or regression failure(s), 0 static error(s), 1 static warning(s), 2 unchanged since the last run\nAudited 2 pages in 28.60s",
   reports:
     "rasp audit web dist --report-dir audit-report\nls audit-report\nreport.html\nreport.json\nreport.md",
   annot:
-    "::error title=rasp audit image.size::/ [mobile] image transfer size grew from 120.2 KB to 303.0 KB\n::warning file=dist/hero.png,line=1,title=rasp audit large-asset::image dist/hero.png is 302.5 KB, over the 250.0 KB limit",
+    "::error title=rasp audit image.size::/ [mobile] image transfer size grew from 120.2 KB to 302.6 KB\n::warning file=dist/hero.png,line=1,title=rasp audit large-asset::image dist/hero.png is 302.4 KB, over the 250.0 KB limit",
   pipeline:
     '[tasks.build-site]\nrun = "npm run build"\noutputs = ["dist/**"]\n\n[tasks.audit]\nstep = "audit"\ndeps = ["build-site"]\n\n[pipelines.release]\ntasks = ["audit"]',
   plan: "rasp plan release\npipeline release: 2 tasks, 2 would run, 0 cached, up to 14 at once\nlevel 1\n  build-site  uncached  npm run build\nlevel 2\n  audit       uncached  rasp audit web  <- build-site",
@@ -307,17 +309,19 @@ const S = {
   <p>
     Everything is audited by default. One Lighthouse run takes about 10 seconds,
     and two run at a time, so 100 pages on mobile and desktop take about 15
-    minutes with one run each and 45 minutes with three. Four things make a
-    large site practical:
+    minutes with one run each and 45 minutes with three. A page that{" "}
+    <a href="#measured-again">fails on timing</a> takes twice as long. Four
+    things make a large site practical:
   </p>
   <ul>
     <li>
       <strong>Unchanged pages are skipped.</strong> rasp remembers the files
       each page loaded, also those from other servers, which it asks for again
       once per run. When none of them changed, and the settings, Lighthouse and
-      Chrome are the same, it uses the last result, for up to 30 days.{" "}
-      <code>--no-cache</code> audits everything again. Live URLs are always
-      audited again.
+      Chrome are the same, it uses the last result, for up to 30 days. A page
+      with a file that rasp cannot read again is audited every time.{" "}
+      <code>--no-cache</code> audits everything again and keeps the new results.
+      Live URLs are always audited again.
     </li>
     <li>
       <strong>Samples.</strong> <code>sample = 2</code> audits two pages of each
@@ -346,6 +350,44 @@ const S = {
     crashes or takes longer than <code>timeout</code> is tried once more. If
     that fails too, the report names the page and the reason, the other pages
     keep their results, and the exit code is <code>1</code>.
+  </p>
+
+  <h2 id="measured-again">A page that fails is measured again</h2>
+  <p>
+    A busy machine can cost a page a few points. So before a page fails a limit
+    on its performance score, LCP, TBT, FCP, CLS or Speed Index, rasp measures
+    it once more, with another <code>runs</code> Lighthouse runs. The median of
+    all runs of both measurements counts, and the report shows both. Here
+    another program kept the machine busy during the only run of the first
+    measurement, so half of the difference stays:
+  </p>
+  <pre><code>{S.again}</code></pre>
+  <p>
+    The second measurement does not replace the first one: a page that was far
+    below its budget needs more than one fast try to pass.{" "}
+    <code>--update-baseline</code> stores the same median.
+  </p>
+  <p>
+    Accessibility, best practices, SEO and the size and number of files do not
+    depend on how busy the machine is. A page that fails only there is measured
+    once, and a second measurement does not change these values.
+  </p>
+  <p>
+    For a page of a folder the result of both measurements is{" "}
+    <a href="#large-sites">kept like any other</a>. While the page is unchanged,
+    the failure costs nothing in the next run and gives the same answer. When
+    you think the machine was busy both times, <code>--no-cache</code> measures
+    again and replaces the kept result. A kept result with only one measurement
+    that fails now, for example because you raised the budget, gets its second
+    one.
+  </p>
+  <p>
+    When the second measurement crashes, ends on another page or lacks a value
+    that failed in the first one, the failure stays, the progress output says
+    why, and the next run tries again. The same goes for a page whose files
+    change while it is measured, because one result cannot stand for two builds.
+    Budgets and baselines of a group or of the whole site are checked after all
+    pages and do not measure a page again.
   </p>
 
   <h2>Run it in a pipeline</h2>
@@ -729,7 +771,8 @@ const S = {
       <code>runs</code>
     </dt>
     <dd>
-      Lighthouse runs per page and form factor. Default: <code>3</code>.
+      Lighthouse runs per page and form factor. Default: <code>3</code>. A page
+      that fails on timing gets <a href="#measured-again">as many again</a>.
     </dd>
     <dt>
       <code>form-factors</code>
@@ -796,7 +839,11 @@ const S = {
       factor.
     </dd>
   </dl>
-  <p>Budgets apply to the median of all runs.</p>
+  <p>
+    Budgets apply to the median of all runs. A page that misses one on
+    performance, LCP, TBT, FCP, CLS or Speed Index is{" "}
+    <a href="#measured-again">measured again</a> before it fails.
+  </p>
   <h3>Budgets for some pages, groups and the site</h3>
   <dl>
     <dt>

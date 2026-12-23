@@ -111,12 +111,16 @@ impl Project {
 
     fn started_by(&self, rasp: u32) -> BTreeSet<Process> {
         let all = processes();
+        let born = all
+            .iter()
+            .find(|process| process.pid == rasp)
+            .map_or(0, |process| process.started);
         let mut family = BTreeSet::from([rasp]);
         loop {
             let known = family.len();
             let children: BTreeSet<u32> = all
                 .iter()
-                .filter(|process| family.contains(&process.parent))
+                .filter(|process| family.contains(&process.parent) && process.started >= born)
                 .map(|process| process.pid)
                 .collect();
             family.extend(children);

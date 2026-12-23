@@ -14,6 +14,7 @@ const guide: CommandGuide = {
             "The static pass reads every HTML file and asset in the folder, or the HTML of each URL, and reports problems with file and line.",
             "Unless you pass `--static-only`, rasp prepares Chrome and Lighthouse, then runs Lighthouse for every page and form factor, `runs` times each. Pages of a folder whose files did not change since the last run keep their result. A run that crashes or takes too long is tried once more; if it fails again, the page is reported as failed and the others go on.",
             "For each page and form factor it keeps the median of every score, metric and resource total, then checks the medians against `[audit.web.budgets]` and, when a baseline exists, against the baseline.",
+            "A page whose performance score, LCP, TBT, FCP, CLS or Speed Index fails there is measured once more, with `runs` more Lighthouse runs. The median of all runs counts, and the report shows both measurements. Values that do not depend on how busy the machine is, such as SEO or the size of files, are not measured again. For a page of a folder, a failure that was measured twice is kept like any other result while the page is unchanged.",
             "It joins the problems of all pages, so one template mistake is one line with the number of pages it affects and the points it costs. It prints the report, writes report files when asked, appends a markdown summary to the GitHub job summary when `GITHUB_STEP_SUMMARY` is set, and exits `1` if anything failed.",
           ],
         },
@@ -88,7 +89,7 @@ const guide: CommandGuide = {
             },
             {
               flag: "--runs <RUNS>",
-              text: "Lighthouse runs per page and form factor. The median counts.",
+              text: "Lighthouse runs per page and form factor. The median counts. A page that fails a limit on a value that depends on timing gets this many runs once more.",
               default: "`3`",
             },
             {
@@ -113,7 +114,7 @@ const guide: CommandGuide = {
             },
             {
               flag: "--no-cache",
-              text: "Audit pages again even when nothing they load has changed.",
+              text: "Audit pages again even when nothing they load has changed, and keep the new results. Use it when a failure of an unchanged page came from a busy machine.",
             },
           ],
         },
@@ -216,10 +217,10 @@ const guide: CommandGuide = {
       blocks: [
         "The pretty report prints the scores of every page, worst first, then the problems with the pages and points each one costs, then each failure. This is a real run with an SEO budget of `0.95` and an image budget of `50 KB`:",
         {
-          code: 'Perf  A11y  BP  SEO     LCP    CLS    TBT      Size  Page, worst first\n 100    94  96   90  602 ms  0.000   0 ms     426 B  /docs/ [mobile]\n 100    94  96   90  163 ms  0.000   0 ms     426 B  /docs/ [desktop]\n 100    95  92   91  608 ms  0.000  33 ms  120.9 KB  / [mobile]\n 100    95  96   91  341 ms  0.000   0 ms  120.9 KB  / [desktop]\n\n 100    94  94   90  605 ms  0.000  16 ms   60.7 KB  all pages [mobile], median of 2 pages\n 100    94  96   90  252 ms  0.000   0 ms   60.7 KB  all pages [desktop], median of 2 pages\n\nProblems, with the points each one costs on the pages it affects\n-9.5 SEO Document does not have a meta description 2 of 2 pages\n-5.1 accessibility Document does not have a main landmark. 2 of 2 pages\n    <html lang="en"> on 2 pages dist/index.html:2\n-3.8 best practices Browser errors were logged to the console 2 of 2 pages\n    /favicon.ico on 2 pages\n-3.8 best practices Serves images with low resolution 1 of 2 pages\n    <img src="/hero.png" alt="A sunny storefront" width="1200" height="600"> /hero.png on 1 page src/index.html:11\n\n✗ /docs/ [mobile] SEO score 90 is below the budget 95 (and 1 more page: /)\n! / [mobile] INP was not measured in a lab navigation; use TBT as its lab proxy (and 1 more page: /docs/)\n✗ / [mobile] image transfer size 120.2 KB is over the budget 50.0 KB\n✗ /docs/ [desktop] SEO score 90 is below the budget 95 (and 1 more page: /)\n! / [desktop] INP was not measured in a lab navigation; use TBT as its lab proxy (and 1 more page: /docs/)\n✗ / [desktop] image transfer size 120.2 KB is over the budget 50.0 KB\n✗ 2 pages, 6 budget or regression failure(s), 0 static error(s), 0 static warning(s), 4 unchanged since the last run\nAudited 2 pages in 39ms',
+          code: 'Perf  A11y  BP   SEO     LCP    CLS     TBT      Size  Page, worst first\n 100    94  96    90  604 ms  0.000   48 ms     382 B  /docs/ [mobile]\n 100    94  96    90  163 ms  0.000    0 ms     382 B  /docs/ [desktop]\n  98    95  92    91  609 ms  0.000  162 ms  120.8 KB  / [mobile]\n 100    95  96    91  342 ms  0.000    0 ms  120.8 KB  / [desktop]\n\n  99  94.5  94  90.5  607 ms  0.000  105 ms   60.6 KB  all pages [mobile], median of 2 pages\n 100  94.5  96  90.5  253 ms  0.000    0 ms   60.6 KB  all pages [desktop], median of 2 pages\n\nProblems, with the points each one costs on the pages it affects\n-9.5 SEO Document does not have a meta description 2 of 2 pages\n-5.1 accessibility Document does not have a main landmark. 2 of 2 pages\n    <html lang="en"> on 2 pages src/index.html:2\n-3.8 best practices Browser errors were logged to the console 2 of 2 pages\n    /favicon.ico on 2 pages\n-3.8 best practices Serves images with low resolution 1 of 2 pages\n    <img src="/hero.png" alt="A sunny storefront" width="1200" height="600"> /hero.png on 1 page src/index.html:11\n-1.9 performance Total Blocking Time 1 of 2 pages\n\n✗ /docs/ [mobile] SEO score 90 is below the budget 95 (and 1 more page: /)\n! / [mobile] INP was not measured in a lab navigation; use TBT as its lab proxy (and 1 more page: /docs/)\n✗ / [mobile] image transfer size 120.2 KB is over the budget 50.0 KB\n✗ /docs/ [desktop] SEO score 90 is below the budget 95 (and 1 more page: /)\n! / [desktop] INP was not measured in a lab navigation; use TBT as its lab proxy (and 1 more page: /docs/)\n✗ / [desktop] image transfer size 120.2 KB is over the budget 50.0 KB\n✗ 2 pages, 6 budget or regression failure(s), 0 static error(s), 0 static warning(s), 4 unchanged since the last run\nAudited 2 pages in 113ms',
         },
         "The exit code is `0` when every budget passes, nothing regressed and the static audit found no errors. Static warnings do not fail the run. It is `1` when anything failed, also when one page could not be audited, and `2` when there is nothing to audit, a part of the sitemap of a live site could not be read, a target is neither a folder nor an `http(s)` URL, or the config is invalid.",
-        "With `--format github`, every failure and static finding becomes a workflow annotation, followed by the plain report. `--format json` prints `passed`, the Lighthouse and Chrome versions, `runs`, every result with its medians, `problems` with their pages, points, elements and source files, `failed`, `left_out`, `findings`, `static` findings and the `baseline` path.",
+        "With `--format github`, every failure and static finding becomes a workflow annotation, followed by the plain report. `--format json` prints `passed`, the Lighthouse and Chrome versions, `runs`, every result with its medians and, in `measured_again`, both measurements of a page that was measured again and `because` of which values, `problems` with their pages, points, elements and source files, `failed`, `left_out`, `findings`, `static` findings and the `baseline` path.",
       ],
     },
     {
@@ -280,7 +281,8 @@ const guide: CommandGuide = {
         {
           list: [
             "A lab navigation has no user input, so Lighthouse reports no INP. An INP budget prints a warning that it was not measured. Budget TBT instead.",
-            "Lab numbers vary between runs. Keep `runs` at 3 or more and compare on the same kind of runner. A single run can flag a TBT jump that is only noise. Changes under 50 ms, 0.01 CLS or 1 KB never count as regressions.",
+            "Budgets and baselines of groups and of the whole site are checked after all pages, so they do not measure a page again.",
+            "Lab numbers vary between runs. Keep `runs` at 3 or more and compare on the same kind of runner. A single run can flag a TBT jump that is only noise, which is why such a failure is measured once more and the median of all runs counts. Changes under 50 ms, 0.01 CLS or 1 KB never count as regressions.",
             '`no system Chrome found` comes from `chrome = "system"`. Install Chrome or Chromium, set `CHROME_PATH`, or use `auto` or `managed`.',
             "`Lighthouse needs Node.js 22.19 or newer` means Node.js is missing or too old on `PATH`. `--static-only` does not need it.",
             "The first Lighthouse run downloads Lighthouse and its npm dependencies, and possibly Chrome. Cache the `RASP_AUDIT_CACHE` folder in CI to skip that.",

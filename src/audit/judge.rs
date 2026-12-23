@@ -3,8 +3,11 @@ use std::path::Path;
 
 use anyhow::{Result, bail};
 
-use super::budget::{Baseline, aggregates, check_budgets, check_regressions};
-use super::config::{Budgets, Scope, WebConfig};
+use super::budget::{
+    Baseline, Finding, TargetResult, aggregates, check_budgets, check_regressions, result_key,
+};
+use super::config::{Budgets, FormFactor, METRICS, Regression, Scope, WebConfig};
+use super::lighthouse::Measurement;
 use super::pages::{Page, PathGlobs};
 use super::summary::{Report, changes};
 
@@ -16,17 +19,50 @@ fn site_path(page: &Page) -> Option<String> {
     (page.label != page.path).then(|| format!("/{label}"))
 }
 
-pub(crate) struct PageBudgets<'a> {
-    base: &'a Budgets,
+fn depends_on_timing(key: &str) -> bool {
+    key == "performance" || METRICS.contains(&key)
+}
+
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Limits {
+    pub(crate) budgets: Budgets,
+    pub(crate) before: Option<Measurement>,
+    pub(crate) regression: Regression,
+}
+
+impl Limits {
+    pub(crate) fn findings(&self, result: &TargetResult) -> Vec<Finding> {
+        let mut found = check_budgets(result.subject(), &self.budgets);
+        if let Some(before) = &self.before {
+            found.extend(check_regressions(
+                result.subject(),
+                before,
+                &self.regression,
+            ));
+        }
+        found
+    }
+
+    pub(crate) fn timing_failures(&self, result: &TargetResult) -> Vec<Finding> {
+        let mut found = self.findings(result);
+        found.retain(|finding| finding.fails() && depends_on_timing(&finding.key));
+        found
+    }
+}
+
+pub(crate) struct PageLimits<'a> {
+    pub(crate) web: &'a WebConfig,
+    baseline: Option<&'a Baseline>,
     patterns: Vec<(PathGlobs, &'a Budgets)>,
 }
 
-impl<'a> PageBudgets<'a> {
-    pub(crate) fn new(web: &'a WebConfig) -> Result<Self> {
+impl<'a> PageLimits<'a> {
+    pub(crate) fn new(web: &'a WebConfig, baseline: Option<&'a Baseline>) -> Result<Self> {
         let mut named: Vec<(&String, &Budgets)> = web.page_budgets.iter().collect();
         named.sort_by_key(|(pattern, _)| (pattern.len(), *pattern));
         Ok(Self {
-            base: &web.budgets,
+            web,
+            baseline,
             patterns: named
                 .into_iter()
                 .map(|(pattern, budgets)| Ok((PathGlobs::new([pattern], "page-budgets")?, budgets)))
@@ -34,48 +70,46 @@ impl<'a> PageBudgets<'a> {
         })
     }
 
-    pub(crate) fn of(&self, page: &Page) -> Budgets {
-        let mut all = self
+    pub(crate) fn of(&self, page: &Page, form_factor: FormFactor) -> Limits {
+        let mut budgets = self
             .patterns
             .iter()
             .filter(|(globs, _)| {
                 globs.matches(&page.path)
                     || site_path(page).is_some_and(|path| globs.matches(&path))
             })
-            .fold(self.base.clone(), |all, (_, over)| all.overlaid(over));
+            .fold(self.web.budgets.clone(), |all, (_, over)| {
+                all.overlaid(over)
+            });
         if let Some(own) = &page.budgets {
-            all = all.overlaid(own);
+            budgets = budgets.overlaid(own);
         }
-        all
+        let key = result_key(&page.label, form_factor);
+        Limits {
+            budgets,
+            before: self
+                .baseline
+                .filter(|_| self.web.regression.levels.contains(&Scope::Page))
+                .and_then(|baseline| baseline.before(Scope::Page, &key))
+                .cloned(),
+            regression: self.web.regression.clone(),
+        }
     }
 }
 
-pub(crate) fn pages(
-    report: &mut Report,
-    planned: &[Page],
-    web: &WebConfig,
-    baseline: Option<&Baseline>,
-) -> Result<()> {
-    let budgets = PageBudgets::new(web)?;
-    let planned: HashMap<&str, &Page> = planned
+pub(crate) fn pages(report: &mut Report, planned: &[Page], limits: &PageLimits<'_>) {
+    let planned: HashMap<(&str, &str), &Page> = planned
         .iter()
-        .map(|page| (page.label.as_str(), page))
+        .map(|page| ((page.label.as_str(), page.path.as_str()), page))
         .collect();
     for result in &report.results {
-        if let Some(page) = planned.get(result.target.as_str()) {
+        let place = (result.target.as_str(), result.path.as_str());
+        if let Some(page) = planned.get(&place) {
             report
                 .findings
-                .extend(check_budgets(result.subject(), &budgets.of(page)));
-        }
-        if web.regression.levels.contains(&Scope::Page)
-            && let Some(before) = baseline.and_then(|b| b.before(Scope::Page, &result.key()))
-        {
-            report
-                .findings
-                .extend(check_regressions(result.subject(), before, &web.regression));
+                .extend(limits.of(page, result.form_factor).findings(result));
         }
     }
-    Ok(())
 }
 
 pub(crate) fn whole(
@@ -118,8 +152,8 @@ pub(crate) fn save_baseline(report: &Report, path: &Path) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::PageBudgets;
-    use crate::audit::config::WebConfig;
+    use super::PageLimits;
+    use crate::audit::config::{FormFactor, WebConfig};
     use crate::audit::pages::Page;
 
     fn page(label: &str, path: &str) -> Page {
@@ -141,7 +175,8 @@ mod tests {
         let matches = |glob: &str, page: &Page| {
             let toml = format!("[page-budgets.\"{glob}\"]\nperformance = 0.5\n");
             let web: WebConfig = toml::from_str(&toml).unwrap();
-            PageBudgets::new(&web).unwrap().of(page) != web.budgets
+            let limits = PageLimits::new(&web, None).unwrap();
+            limits.of(page, FormFactor::Mobile).budgets != web.budgets
         };
         let alone = page("/pricing", "/pricing");
         assert!(matches("/pricing", &alone));

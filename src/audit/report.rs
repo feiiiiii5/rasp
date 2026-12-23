@@ -4,7 +4,9 @@ use std::io::Write;
 
 use anyhow::Result;
 
-use super::budget::{Aggregate, TargetResult, format_metric, format_score, metric_label};
+use super::budget::{
+    Aggregate, TargetResult, format_metric, format_score, format_value, metric_label,
+};
 use super::config::{CATEGORIES, Scope};
 pub(crate) use super::html::html;
 use super::lighthouse::Measurement;
@@ -114,6 +116,9 @@ pub(crate) fn origin_line(report: &Report) -> Option<String> {
     let lighthouse = report.lighthouse.as_ref()?;
     let chrome = report.chrome.as_ref()?;
     let mut text = format!("{lighthouse} on {chrome}, median of {} run(s)", report.runs);
+    if report.results.iter().any(|r| r.measured_again.is_some()) {
+        _ = write!(text, " ({} for a page measured again)", 2 * report.runs);
+    }
     if let Some(shard) = report.shard {
         _ = write!(text, ", shard {shard}");
     }
@@ -156,6 +161,44 @@ pub(crate) fn left_out(report: &Report) -> Vec<String> {
             format!("{} {}: {place}", plural(count, "page"), reason.text())
         })
         .collect()
+}
+
+pub(crate) fn measured_again(report: &Report, caps: Caps) -> Vec<String> {
+    let mut lines: Vec<String> = report
+        .results
+        .iter()
+        .filter_map(|result| {
+            let again = result.measured_again.as_ref()?;
+            let [first, second] = &again.measurements;
+            let compared: Vec<String> = again
+                .because
+                .iter()
+                .map(|key| {
+                    let label = metric_label(key);
+                    let [first, second, both] =
+                        [first, second, &result.median].map(|one| format_value(one, key));
+                    if first == both && second == both {
+                        format!("{label} {both} both times")
+                    } else {
+                        format!("{label} {first}, then {second}, so {both} counts")
+                    }
+                })
+                .collect();
+            Some(format!(
+                "{} was measured again: {}",
+                result.key(),
+                compared.join("; ")
+            ))
+        })
+        .collect();
+    let more = lines.len().saturating_sub(caps.lines);
+    if more > 0 {
+        lines.truncate(caps.lines);
+        lines.push(format!(
+            "{more} more measured again; the JSON report has all of them"
+        ));
+    }
+    lines
 }
 
 fn points(problem: &Shared) -> String {
@@ -450,7 +493,8 @@ pub(crate) fn pretty(out: &mut dyn Write, report: &Report, style: Style) -> Resu
         writeln!(out, "{} {more}", style.red("✗"))?;
     }
     pretty_static(out, report, style)?;
-    for note in report.notes.iter().chain(&left_out(report)) {
+    let again = measured_again(report, TERMINAL);
+    for note in again.iter().chain(&report.notes).chain(&left_out(report)) {
         writeln!(out, "{} {note}", style.dim("note:"))?;
     }
     let mark = if report.passed {
@@ -764,6 +808,14 @@ pub(crate) fn markdown_with(report: &Report, caps: Caps) -> String {
     markdown_table(&mut text, report, caps);
     markdown_problems(&mut text, report, caps);
     markdown_findings(&mut text, report, caps);
+    let again = measured_again(report, caps);
+    if !again.is_empty() {
+        _ = writeln!(text, "### Measured again\n");
+        for line in &again {
+            _ = writeln!(text, "- {}", escape_cell(line));
+        }
+        _ = writeln!(text);
+    }
     let notes = left_out(report);
     if !report.notes.is_empty() || !notes.is_empty() {
         _ = writeln!(text, "### Left out\n");
