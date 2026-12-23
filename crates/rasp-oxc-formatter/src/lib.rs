@@ -268,9 +268,18 @@ pub fn parse_for_format(mut source: Source<'_>) -> ParserReturn<'_> {
 ///
 /// Returns the source text, and the `Program` or the first parse error.
 /// The source text is returned in both cases, because parsing consumes the `Source`.
-fn parse(source: Source<'_>) -> (&str, Result<&Program<'_>, OxcDiagnostic>) {
+fn parse(mut source: Source<'_>) -> (&str, Result<&Program<'_>, OxcDiagnostic>) {
     let allocator = source.allocator();
-    let ret = parse_for_format(source);
+    let source_type = source.source_type();
+    let module_first =
+        source_type.is_unambiguous() && source.as_str().is_ok_and(|text| text.contains("await"));
+    if module_first {
+        source.set_source_type(source_type.with_module(true));
+    }
+    let mut ret = parse_for_format(source);
+    if module_first && !ret.diagnostics.is_empty() {
+        ret = parse_for_format(Source::from_str(ret.program.source_text, source_type, allocator));
+    }
     let source_text = ret.program.source_text;
     let accepted = ret.diagnostics.is_empty()
         || (!ret.fatal_error && ambient::prettier_formats(&ret.program, &ret.diagnostics));

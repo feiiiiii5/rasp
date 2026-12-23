@@ -17,7 +17,11 @@ pub(crate) fn run(
 }
 
 #[cfg(feature = "spell")]
+mod dictionary;
+
+#[cfg(feature = "spell")]
 mod checker {
+    use std::collections::HashMap;
     use std::path::{Path, PathBuf};
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::time::Instant;
@@ -27,9 +31,12 @@ mod checker {
 
     use crate::cache::Computed;
     use crate::diagnostic::{Diagnostic, Finding, Severity};
-    use crate::engine::{self, Outcome, Plan, Request};
+    use crate::engine::{self, IgnoreRules, Outcome, Plan, Request};
 
     use super::RULE;
+    use super::dictionary::Spelling;
+
+    use typos_cli::config::Locale;
 
     type Policy<'a> = typos_cli::policy::Policy<'a, 'a, 'a>;
 
@@ -37,17 +44,48 @@ mod checker {
         dir: PathBuf,
         file: Option<PathBuf>,
         excludes: ignore::gitignore::Gitignore,
-        ignore_hidden: bool,
+        ignores: IgnoreRules,
         config: u128,
+    }
+
+    #[derive(Default)]
+    struct Locales {
+        default: Locale,
+        by_type: HashMap<String, Locale>,
+    }
+
+    impl Locales {
+        fn new(config: &typos_cli::config::Config) -> Self {
+            Self {
+                default: config.default.dict.locale(),
+                by_type: config
+                    .type_
+                    .patterns()
+                    .map(|(name, options)| (name.to_string(), options.engine.dict.locale()))
+                    .collect(),
+            }
+        }
+
+        fn of(&self, file_type: Option<&str>) -> Locale {
+            file_type
+                .and_then(|name| self.by_type.get(name))
+                .copied()
+                .unwrap_or(self.default)
+        }
     }
 
     struct Resolved<'a> {
         policy: Policy<'a>,
+        locale: Locale,
         explicit: bool,
         config: u128,
     }
 
     impl Resolved<'_> {
+        fn spelling(&self) -> Spelling<'_> {
+            Spelling::new(self.policy.dict, self.locale)
+        }
+
         fn cache_key(&self, rel: &str) -> String {
             format!(
                 "{rel}\0{:032x}{}{}{}",
@@ -82,18 +120,16 @@ mod checker {
             let mut current = self.dir.clone();
             parts.iter().enumerate().any(|(index, part)| {
                 current.push(part);
-                let hidden = part.as_os_str().to_string_lossy().starts_with('.');
-                (self.ignore_hidden && hidden)
-                    || self
-                        .excludes
-                        .matched(&current, index + 1 < parts.len())
-                        .is_ignore()
+                self.excludes
+                    .matched(&current, index + 1 < parts.len())
+                    .is_ignore()
             })
         }
     }
 
     struct Speller<'s> {
         engine: typos_cli::policy::ConfigEngine<'s>,
+        locales: HashMap<PathBuf, Locales>,
         starts: Vec<Start>,
     }
 
@@ -109,6 +145,7 @@ mod checker {
             } else {
                 paths.to_vec()
             };
+            let mut locales = HashMap::new();
             let mut starts = Vec::with_capacity(explicit.len());
             for path in explicit {
                 let (dir, file) = if path.is_file() {
@@ -120,6 +157,7 @@ mod checker {
                     (path, None)
                 };
                 engine.init_dir(&dir)?;
+                locales.extend([(dir.clone(), Locales::new(&engine.load_config(&dir)?))]);
                 let walk = engine.walk(&dir);
                 let anchor = if dir.starts_with(root) { root } else { &dir };
                 let mut excludes = ignore::gitignore::GitignoreBuilder::new(anchor);
@@ -128,13 +166,56 @@ mod checker {
                 }
                 starts.push(Start {
                     excludes: excludes.build()?,
-                    ignore_hidden: walk.ignore_hidden(),
+                    ignores: IgnoreRules {
+                        hidden: walk.ignore_hidden(),
+                        dot_ignore: walk.ignore_dot(),
+                        git: walk.ignore_vcs(),
+                        parents: walk.ignore_parent(),
+                    },
                     config: config_key(&dir)?,
                     dir,
                     file,
                 });
             }
-            Ok(Self { engine, starts })
+            Ok(Self {
+                engine,
+                locales,
+                starts,
+            })
+        }
+
+        fn configured(&self, path: &Path) -> (Policy<'_>, Locale) {
+            let policy = self.engine.policy(path);
+            let locale = path
+                .ancestors()
+                .find_map(|dir| self.locales.get(dir))
+                .map_or_default(|locales| locales.of(policy.file_type));
+            (policy, locale)
+        }
+
+        fn files(&self, request: &Request<'_>) -> Result<Vec<PathBuf>> {
+            let Some(within) = request.within() else {
+                return engine::kept_files(request.root, Vec::new(), request.config);
+            };
+            let entries = self
+                .starts
+                .iter()
+                .flat_map(|start| {
+                    let from = start.file.as_ref().unwrap_or(&start.dir);
+                    engine::walk_by(
+                        std::slice::from_ref(from),
+                        &within,
+                        start.ignores,
+                        true,
+                        request.config.files.vendored,
+                    )
+                })
+                .collect();
+            let mut files = engine::kept_files(request.root, entries, request.config)?;
+            if let Some(only) = &request.only {
+                files.retain(|path| only.contains(path));
+            }
+            Ok(files)
         }
 
         fn policy(&self, path: &Path) -> Option<Resolved<'_>> {
@@ -150,8 +231,10 @@ mod checker {
                 .iter()
                 .find(|start| start.file.as_deref() == Some(path))
             {
+                let (policy, locale) = self.configured(path);
                 return Some(Resolved {
-                    policy: self.engine.policy(path),
+                    policy,
+                    locale,
                     explicit: true,
                     config: start.config,
                 });
@@ -164,20 +247,26 @@ mod checker {
             else {
                 return Some(Resolved {
                     policy: Policy::new(),
+                    locale: Locale::default(),
                     explicit: false,
                     config: 0,
                 });
             };
-            (!start.skips(path)).then(|| Resolved {
-                policy: self.engine.policy(path),
-                explicit: false,
-                config: start.config,
+            (!start.skips(path)).then(|| {
+                let (policy, locale) = self.configured(path);
+                Resolved {
+                    policy,
+                    locale,
+                    explicit: false,
+                    config: start.config,
+                }
             })
         }
     }
 
     struct Source {
         text: String,
+        raw: Option<Vec<u8>>,
         lossless: bool,
     }
 
@@ -202,6 +291,7 @@ mod checker {
         match String::from_utf8(bytes) {
             Ok(text) => Source {
                 text,
+                raw: None,
                 lossless: true,
             },
             Err(error) => {
@@ -213,6 +303,7 @@ mod checker {
                 }
                 Source {
                     text,
+                    raw: Some(bytes),
                     lossless: false,
                 }
             }
@@ -223,17 +314,23 @@ mod checker {
         let (text, had_errors) = encoding.decode_with_bom_removal(bytes);
         (!had_errors).then(|| Source {
             text: text.into_owned(),
+            raw: None,
             lossless: false,
         })
     }
 
-    fn find(text: &str, policy: &Policy<'_>) -> Vec<Finding> {
+    fn find(text: &str, resolved: &Resolved<'_>) -> Vec<Finding> {
+        find_in(text, text.as_bytes(), resolved)
+    }
+
+    fn find_in(text: &str, raw: &[u8], resolved: &Resolved<'_>) -> Vec<Finding> {
+        let policy = &resolved.policy;
         let ignored: Vec<std::ops::Range<usize>> = policy
             .ignore
             .iter()
             .flat_map(|pattern| pattern.find_iter(text).map(|found| found.range()))
             .collect();
-        typos::check_str(text, policy.tokenizer, policy.dict)
+        typos::check_bytes(raw, policy.tokenizer, &resolved.spelling())
             .filter(|typo| {
                 let first = typo.byte_offset;
                 let last = (first + typo.typo.len()).saturating_sub(1);
@@ -274,14 +371,14 @@ mod checker {
         }
     }
 
-    fn file_name_typos(path: &Path, policy: &Policy<'_>) -> Vec<String> {
-        if !policy.check_filenames {
+    fn file_name_typos(path: &Path, resolved: &Resolved<'_>) -> Vec<String> {
+        if !resolved.policy.check_filenames {
             return Vec::new();
         }
         let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
             return Vec::new();
         };
-        find(name, policy)
+        find(name, resolved)
             .into_iter()
             .map(|finding| format!("file name {}", finding.message))
             .collect()
@@ -290,22 +387,15 @@ mod checker {
     pub(crate) fn run(request: &Request<'_>, progress: &(dyn Fn(usize) + Sync)) -> Result<Outcome> {
         let started = Instant::now();
         let storage = typos_cli::policy::ConfigStorage::new();
-        let (speller, files) = std::thread::scope(|scope| {
-            let walk = scope.spawn(|| engine::select_files(request));
-            let speller = Speller::new(&storage, request.root, &request.paths);
-            let files = walk
-                .join()
-                .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
-            (speller, files)
-        });
-        let speller = speller?;
-        let files = files?;
+        let speller = Speller::new(&storage, request.root, &request.paths)?;
+        let files = speller.files(request)?;
         let plan = Plan::new(request.config, &request.rule_filter)?;
         let results = engine::result_cache(request, "spell");
         let done = AtomicUsize::new(0);
         let fixed_files = AtomicUsize::new(0);
         let fixes_applied = AtomicUsize::new(0);
         let too_big = std::sync::Mutex::new(Vec::new());
+        let unsaved = std::sync::Mutex::new(Vec::new());
         let mut diagnostics: Vec<Diagnostic> = files
             .par_iter()
             .flat_map_iter(|path| {
@@ -337,25 +427,36 @@ mod checker {
                 let cached: Vec<Diagnostic> = results
                     .get_or_compute(path, &resolved.cache_key(&rel), |bytes| {
                         let source = bytes
-                            .filter(|_| policy.check_files)
+                            .filter(|_| policy.check_files && !engine::is_encrypted(&rel))
                             .and_then(|bytes| decode(bytes, *explicit, policy));
-                        Some(Computed::keep(diagnose(path, &rel, level, policy, source)))
+                        Some(Computed::keep(diagnose(path, &rel, level, &resolved, source)))
                     })
                     .unwrap_or_default();
                 if !request.fix || !cached.iter().any(|d| d.fixable) {
                     return cached;
                 }
-                let Some(Source { text, lossless }) = read(path, *explicit, policy) else {
+                let Some(Source { text, lossless, .. }) = read(path, *explicit, policy) else {
                     return cached;
                 };
-                let edits: Vec<_> = find(&text, policy)
+                let edits: Vec<_> = find(&text, &resolved)
                     .into_iter()
                     .filter_map(|f| f.fix)
                     .collect();
                 let count = edits.len();
                 let Some(updated) = engine::apply_fixes(&text, edits)
                     .filter(|_| lossless)
-                    .filter(|updated| std::fs::write(path, updated).is_ok())
+                    .filter(|updated| {
+                        let saved = engine::overwrite(path, &text, updated)
+                            .map_err(|error| engine::Unsaved::new(path, error));
+                        saved
+                            .map_err(|error| {
+                                unsaved
+                                    .lock()
+                                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                                    .push(engine::ToolFailure::new("spell", &error.into()));
+                            })
+                            .is_ok()
+                    })
                 else {
                     return cached;
                 };
@@ -365,9 +466,10 @@ mod checker {
                     path,
                     &rel,
                     level,
-                    policy,
+                    &resolved,
                     Some(Source {
                         text: updated,
+                        raw: None,
                         lossless,
                     }),
                 )
@@ -381,7 +483,9 @@ mod checker {
         notes.sort();
         Ok(Outcome {
             notes,
-            failed: Vec::new(),
+            failed: unsaved
+                .into_inner()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
             diagnostics,
             files_checked: files.len(),
             files_fixed: fixed_files.into_inner(),
@@ -394,10 +498,10 @@ mod checker {
         path: &Path,
         rel: &str,
         level: Severity,
-        policy: &Policy<'_>,
+        resolved: &Resolved<'_>,
         source: Option<Source>,
     ) -> Vec<Diagnostic> {
-        let mut diagnostics: Vec<Diagnostic> = file_name_typos(path, policy)
+        let mut diagnostics: Vec<Diagnostic> = file_name_typos(path, resolved)
             .into_iter()
             .map(|message| Diagnostic {
                 rule: RULE.to_owned(),
@@ -412,10 +516,15 @@ mod checker {
                 fixable: false,
             })
             .collect();
-        let Some(Source { text, lossless }) = source else {
+        let Some(Source {
+            text,
+            raw,
+            lossless,
+        }) = source
+        else {
             return diagnostics;
         };
-        let mut found = find(&text, policy);
+        let mut found = find_in(&text, raw.as_deref().unwrap_or(text.as_bytes()), resolved);
         if !lossless {
             for finding in &mut found {
                 finding.fix = None;
@@ -431,13 +540,21 @@ mod checker {
 
     #[cfg(test)]
     mod tests {
-        use super::find;
+        use super::{Locale, Policy, Resolved, find};
 
         #[test]
         fn finds_and_fixes_typos() {
             let word = ["t", "eh"].concat();
-            let policy = typos_cli::policy::Policy::new();
-            let found = find(&format!("let {word} = 1;\nfn calculate() {{}}\n"), &policy);
+            let resolved = Resolved {
+                policy: Policy::new(),
+                locale: Locale::default(),
+                explicit: false,
+                config: 0,
+            };
+            let found = find(
+                &format!("let {word} = 1;\nfn calculate() {{}}\n"),
+                &resolved,
+            );
             assert_eq!(found.len(), 1, "one typo");
             let fix = found.first().and_then(|f| f.fix.as_ref());
             assert_eq!(fix.map(|f| f.replacement.as_str()), Some("the"), "fix");

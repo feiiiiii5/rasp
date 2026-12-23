@@ -1,20 +1,22 @@
 {
   "fixes": [
     {
+      "prs": [335],
+      "before": "an unquoted attribute selector value holding an escaped quote, such as gatsby's input[type=\\\"submit\\\"], was wrapped in quotes, and a second rasp fmt re-quoted it again",
+      "after": "the value stays as written, as Prettier's quoteAttributeValue leaves it, and the file is stable on the first pass"
+    },
+    {
       "prs": [295],
-      "open": true,
       "before": "rasp lint ran actionlint once over all workflows, and actionlint reports a broken local action at only one of the workflows that use it, a different one from run to run",
       "after": "each workflow is linted on its own, so the report names every workflow that uses the action and is the same on every run"
     },
     {
       "prs": [303],
-      "open": true,
       "before": "in a Markdown list item or blockquote, a blank line inside an HTML block that is not a whole comment came out empty, where Prettier indents it, and kubernetes' CHANGELOG-1.23.md changed again on a second rasp fmt",
       "after": "the blank line takes the container's indentation as in Prettier, and the changelog matches Prettier 3.10.3 byte for byte on the first pass"
     },
     {
       "prs": [293],
-      "open": true,
       "before": "with no .clang-tidy file, rasp lint ran bugprone-easily-swappable-parameters, which spent 546 s on one apple/swift-nio C file full of macro expansions",
       "after": "the check is opt-in: clang-tidy with the default checks takes 6 s on that file"
     },
@@ -83,6 +85,208 @@
       "open": true,
       "before": "in a monorepo, a package's rasp.toml applied only when rasp ran inside that package",
       "after": "each file uses its nearest rasp.toml, so results are the same from the root, the package or a path"
+    }
+  ],
+  "stability": [
+    {
+      "issue": 283,
+      "kind": "nondeterministic",
+      "problem": "lint diagnostics at the same position came out in a different order from run to run",
+      "repos": ["denoland/deno", "flutter/flutter", "microsoft/terminal"],
+      "prs": [294]
+    },
+    {
+      "issue": 284,
+      "kind": "wrong output",
+      "problem": "lint --output-format json printed oxlint's own JSON, in thread order, when only oxlint had findings",
+      "repos": [],
+      "prs": [302]
+    },
+    {
+      "issue": 285,
+      "kind": "lost findings",
+      "problem": "one file clang-tidy could not process dropped every clang-tidy finding while the result cache was on, which made lint look nondeterministic",
+      "repos": ["FFmpeg/FFmpeg", "facebookresearch/faiss", "ollama/ollama"],
+      "prs": [301]
+    },
+    {
+      "issue": 286,
+      "kind": "lost findings",
+      "problem": "a file name with [ or ] stopped lychee for the whole repository",
+      "repos": ["nlohmann/json"],
+      "prs": [309]
+    },
+    {
+      "issue": 287,
+      "kind": "high memory",
+      "problem": "shellcheck stopped at its memory limit dropped its whole batch while the report still said complete",
+      "repos": ["acmesh-official/acme.sh", "233boy/v2ray", "tw93/Mole"],
+      "prs": [308]
+    },
+    {
+      "issue": 291,
+      "kind": "parity diff",
+      "problem": ".prettierrc and .lintstagedrc were left unformatted, where prettier formats them by name",
+      "repos": [
+        "axios/axios",
+        "hiddify/hiddify-app",
+        "stemrollerapp/stemroller"
+      ],
+      "prs": [307]
+    },
+    {
+      "issue": 296,
+      "kind": "high memory",
+      "problem": "clang-tidy, oxlint and shellcheck still linted vendored folders that check and fmt skip",
+      "repos": ["ggml-org/llama.cpp"],
+      "prs": [311]
+    },
+    {
+      "issue": 297,
+      "kind": "lost findings",
+      "problem": "a swiftlint violation without a line dropped every swiftlint finding",
+      "repos": ["swiftlang/swift"],
+      "prs": [300]
+    },
+    {
+      "issue": 298,
+      "kind": "timeout",
+      "problem": "the Java linters ran their file batches one at a time while the other cores sat idle",
+      "repos": [
+        "NationalSecurityAgency/ghidra",
+        "dbeaver/dbeaver",
+        "apache/dubbo"
+      ],
+      "prs": [310]
+    },
+    {
+      "issue": 304,
+      "kind": "wrong output",
+      "problem": "lint printed its raw merged JSON when the project's oxlint.config.ts could not load",
+      "repos": ["microsoft/vscode"],
+      "prs": []
+    },
+    {
+      "issue": 305,
+      "kind": "parity diff",
+      "problem": "a member chain with an optional call broke differently from Prettier",
+      "repos": ["microsoft/vscode"],
+      "prs": [373]
+    },
+    {
+      "issue": 314,
+      "kind": "lost findings",
+      "problem": "a nested .clang-tidy file either failed clang-tidy or was overridden by the root one",
+      "repos": ["WerWolv/ImHex"],
+      "prs": [362]
+    },
+    {
+      "issue": 315,
+      "kind": "lost findings",
+      "problem": "format: tty in .hadolint.yaml made hadolint's JSON unreadable, so no Dockerfile was linted",
+      "repos": ["Mintplex-Labs/anything-llm"],
+      "prs": [320],
+      "open": true
+    },
+    {
+      "issue": 316,
+      "kind": "lost findings",
+      "problem": "a checkstyle config that uses ${config_loc} stopped Java lint",
+      "repos": ["ReactiveX/RxJava"],
+      "prs": []
+    },
+    {
+      "issue": 317,
+      "kind": "nondeterministic",
+      "problem": "actionlint reported a broken local action on a different set of workflows each run",
+      "repos": ["ruby/ruby", "php/php-src"],
+      "prs": [295]
+    },
+    {
+      "issue": 318,
+      "kind": "nondeterministic",
+      "problem": "fmt and lint failure messages carried the tool's whole stderr, which changes between runs",
+      "repos": ["open-ani/animeko", "moby/moby"],
+      "prs": [364]
+    },
+    {
+      "issue": 321,
+      "kind": "lost findings",
+      "problem": "one Dockerfile that crashed hadolint dropped every hadolint finding",
+      "repos": ["dani-garcia/vaultwarden"],
+      "prs": [349]
+    },
+    {
+      "issue": 322,
+      "kind": "lost findings",
+      "problem": "a Go module with no packages failed go vet for the whole repository",
+      "repos": ["ItalyPaleAle/svelte-spa-router"],
+      "prs": [333],
+      "open": true
+    },
+    {
+      "issue": 323,
+      "kind": "nondeterministic",
+      "problem": "sqruff LT07 reported a different CTE bracket on each run",
+      "repos": ["apache/spark", "duckdb/duckdb"],
+      "prs": [391]
+    },
+    {
+      "issue": 324,
+      "kind": "parity diff",
+      "problem": "the Arabic lam-alef pair counted as one column, so tables and line breaks differed from prettier",
+      "repos": [
+        "open-webui/open-webui",
+        "Mintplex-Labs/anything-llm",
+        "infinitered/ignite"
+      ],
+      "prs": [350]
+    },
+    {
+      "issue": 325,
+      "kind": "parity diff",
+      "problem": "svelte attribute expressions a few columns over the print width were not broken",
+      "repos": ["threlte/threlte", "chroxify/haptic", "matt8707/ha-fusion"],
+      "prs": []
+    },
+    {
+      "issue": 326,
+      "kind": "parity diff",
+      "problem": ".mdx files were skipped, where prettier formats them",
+      "repos": ["zio/zio", "reduxjs/redux-toolkit", "excalidraw/excalidraw"],
+      "prs": []
+    },
+    {
+      "issue": 327,
+      "kind": "parity diff",
+      "problem": "a TypeScript member's semicolon moved after a trailing block comment",
+      "repos": ["openai/codex", "openinterpreter/openinterpreter"],
+      "prs": [344]
+    },
+    {
+      "issue": 328,
+      "kind": "parity diff",
+      "problem": "fenced Python code in Markdown was reformatted, where prettier leaves it",
+      "repos": ["ente/ente", "ruvnet/RuView", "matt8707/ha-fusion"],
+      "prs": [356]
+    },
+    {
+      "issue": 329,
+      "kind": "high memory",
+      "problem": "the memory limit did not cover processes a tool starts, such as actionlint's shellcheck",
+      "repos": ["nvm-sh/nvm"],
+      "prs": [342]
+    },
+    {
+      "issue": 331,
+      "kind": "high memory",
+      "problem": "rasp's memory grew with every finding, and clang-tidy header findings were held once per translation unit",
+      "repos": [
+        "apache/kafka",
+        "keycloak/keycloak",
+        "spring-projects/spring-framework"
+      ],
+      "prs": []
     }
   ],
   "highlights": [

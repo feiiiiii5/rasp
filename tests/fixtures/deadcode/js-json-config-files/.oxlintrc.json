@@ -1,0 +1,9 @@
+{
+  "jsPlugins": [
+    "./rules/plugin.ts",
+    {
+      "name": "more",
+      "specifier": "./rules/more.ts"
+    }
+  ]
+}

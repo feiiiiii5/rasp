@@ -1,3 +1,4 @@
+use crate::yaml_parser::{Parser, ast::Root};
 use oxc_allocator::{Allocator, ArenaVec};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_formatter_core::{
@@ -5,7 +6,6 @@ use oxc_formatter_core::{
     builders::{hard_line_break, text},
     write,
 };
-use oxc_yaml_parser::{Parser, ast::Root};
 
 use crate::{
     comments::SourceComment,
@@ -159,7 +159,7 @@ impl<'a> Format<'a, YamlFormatContext<'a>> for FormatYamlRoot<'a> {
         // The scalar side of this handoff is `consumed_trailing_newlines` (print/block.rs):
         // a last-descendant block scalar emits NO trailing newlines of its own,
         // deferring the file tail to this write.
-        if !keep_chomped_tail {
+        if !keep_chomped_tail && !print::ends_in_unterminated_block(self.root, f) {
             write!(f, hard_line_break());
         }
     }

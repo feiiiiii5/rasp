@@ -336,3 +336,34 @@ fn a_file_mapped_with_extension_is_linted_and_formatted_when_named() {
     assert!(formatted.contains("cell.ipy"), "{formatted}");
     assert_eq!(code, Some(1), "{formatted}");
 }
+
+#[test]
+fn a_ruff_config_named_on_the_command_line_is_checked() {
+    let dir = project();
+    std::fs::write(
+        dir.path().join("pyproject.toml"),
+        "[project]\nname = \"x\"\nversion = \"1\"\nlicense = { file = 3 }\n\n[tool.ruff.lint]\nselect = [\"RUF\"]\n",
+    )
+    .unwrap();
+    let (text, code) = run(dir.path(), "lint", &["pyproject.toml"]);
+    assert!(text.contains("ruff/RUF200"), "{text}");
+    assert_eq!(code, Some(1), "{text}");
+    let (text, code) = run(dir.path(), "fmt", &["--check", "pyproject.toml"]);
+    assert_eq!(code, Some(0), "{text}");
+}
+
+#[test]
+fn a_pyw_file_named_on_the_command_line_is_python() {
+    let dir = project();
+    let script = dir.path().join("window.pyw");
+    std::fs::write(&script, "import os\nx  =  1\n").unwrap();
+    let (text, code) = run(dir.path(), "lint", &["window.pyw"]);
+    assert!(text.contains("ruff/F401"), "{text}");
+    assert_eq!(code, Some(1), "{text}");
+    let (text, code) = run(dir.path(), "fmt", &["window.pyw"]);
+    assert_eq!(code, Some(0), "{text}");
+    assert_eq!(
+        std::fs::read_to_string(script).unwrap(),
+        "import os\n\nx = 1\n"
+    );
+}

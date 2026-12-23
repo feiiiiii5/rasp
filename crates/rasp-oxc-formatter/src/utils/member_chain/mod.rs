@@ -4,7 +4,7 @@ pub mod simple_argument;
 
 use std::iter;
 
-use unicode_width::UnicodeWidthStr;
+use oxc_formatter_core::string_width;
 
 use oxc_ast::ast::*;
 use oxc_formatter_core::Format;
@@ -17,6 +17,7 @@ use crate::{
     formatter::{Comments, JsFormatter, prelude::*},
     parentheses::NeedsParentheses,
     utils::{
+        call_expression::comments_kept_by_callee,
         is_long_curried_call,
         member_chain::{
             chain_member::{CallExpressionPosition, ChainMember},
@@ -107,12 +108,12 @@ impl<'a, 'b> MemberChain<'a, 'b> {
                 Expression::ThisExpression(_) => true,
                 _ => false,
             }
-        } else if let Some((_, _, name)) =
-            self.head.members().last().and_then(ChainMember::as_non_computed_member)
-        {
-            has_computed_property || is_factory(name)
         } else {
-            false
+            self.head
+                .members()
+                .last()
+                .and_then(ChainMember::identifier_property)
+                .is_some_and(|name| has_computed_property || is_factory(name))
         }
     }
 
@@ -216,7 +217,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for MemberChain<'a, '_> {
         self.inspect_member_chain_groups(f);
 
         let has_new_line_or_comment_between =
-            self.tail.iter().any(MemberChainGroup::needs_empty_line);
+            self.tail.iter().any(|group| group.needs_empty_line() && group.follows_call());
 
         // If `tail` is empty (merged into `head`), early-return; any comment lives in `head`
         if self.tail.is_empty()
@@ -314,11 +315,17 @@ fn compute_remaining_groups<'a, 'b>(
     let mut has_seen_call_expression = false;
     let mut groups_builder = MemberChainGroupsBuilder::default();
 
-    for member in members {
+    let mut members = members.into_iter().peekable();
+    while let Some(member) = members.next() {
         let span = member.span();
         let has_trailing_comment =
             f.comments().comments_after(span.end).first().is_some_and(|comment| {
                 f.source_text().bytes_range(span.end, comment.span.start).trim_ascii().is_empty()
+            }) && members.peek().is_none_or(|next| match next {
+                ChainMember::CallExpression { expression, .. } => {
+                    !comments_kept_by_callee(expression, f).is_empty()
+                }
+                _ => true,
             });
 
         match member {
@@ -406,7 +413,7 @@ pub fn is_member_call_chain<'a>(
 }
 
 fn has_short_name(name: &str, tab_width: u8) -> bool {
-    name.width() <= tab_width as usize
+    string_width(name) <= tab_width as usize
 }
 
 fn chain_members_iter<'a, 'b>(

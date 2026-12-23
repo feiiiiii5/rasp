@@ -1,0 +1,87 @@
+---
+import "../styles/plot.css";
+import { ranges, type Range } from "../data/research";
+import { percent, tick, times } from "../data/benchmarks";
+
+interface Props {
+  label: string;
+  caption?: string;
+}
+
+const all = ranges.flatMap((row) => [row.p25, row.p75, row.median]);
+const low = Math.floor(Math.log10(Math.min(...all)));
+const high = Math.ceil(Math.log10(Math.max(...all)));
+const position = (value: number) =>
+  percent(((Math.log10(value) - low) / (high - low)) * 100);
+const ticks = Array.from(
+  { length: high - low + 1 },
+  (_, index) => 10 ** (low + index),
+);
+const describe = (row: Range) =>
+  `${row.command} against ${row.tool}: median ${times(row.median)}, middle half from ${times(row.p25)} to ${times(row.p75)}, ${row.n} repositories.`;
+---
+
+<figure class="plot ranges" aria-label={Astro.props.label}>
+  {Astro.props.caption && <figcaption>{Astro.props.caption}</figcaption>}
+  <ul class="rows">
+    {ranges.map((row) => (
+      <li class="row" title={describe(row)}>
+        <span class="name">
+          <code>{row.command}</code> vs {row.tool}
+        </span>
+        <svg
+          class={row.median >= 1 ? "faster" : "slower"}
+          role="img"
+          aria-label={describe(row)}
+          height="24"
+          width="100%"
+        >
+          {ticks.map((value) => (
+            <line
+              class={value === 1 ? "even" : "grid"}
+              x1={`${position(value)}%`}
+              x2={`${position(value)}%`}
+              y1="0"
+              y2="24"
+            />
+          ))}
+          <rect
+            x={`${position(row.p25)}%`}
+            width={`${percent(Math.max(0.5, position(row.p75) - position(row.p25)))}%`}
+            y="8"
+            height="8"
+            rx="2"
+          />
+          <line
+            class="median"
+            x1={`${position(row.median)}%`}
+            x2={`${position(row.median)}%`}
+            y1="4"
+            y2="20"
+          />
+        </svg>
+        <span class="value">{times(row.median)}</span>
+      </li>
+    ))}
+    <li class="row" aria-hidden="true">
+      <span class="axis">
+        {ticks.map((value) => (
+          <span style={`left:${position(value)}%`}>{tick(value)}</span>
+        ))}
+      </span>
+    </li>
+  </ul>
+</figure>
+
+<style>
+  .median {
+    stroke: var(--foreground);
+    stroke-width: 2;
+  }
+  .faster rect {
+    fill: var(--chart-1);
+  }
+  .slower rect {
+    fill: var(--chart-2);
+  }
+</style>

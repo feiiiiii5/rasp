@@ -91,8 +91,9 @@ pub fn push_text<'a>(
     f: &MarkdownFormatter<'_, 'a>,
 ) {
     // Markers printed as written need no escapes: the text pairs as the source did
-    let in_delimiter =
-        f.context().delimiter_depth().get() > 0 && !f.context().literal_markers().get();
+    let in_delimiter = f.context().delimiter_depth().get() > 0
+        && !f.context().literal_markers().get()
+        && !cx.is_link;
     if !in_delimiter && prints_as_written(raw, &cx, f.options().prose_wrap) {
         // A decision `push_words` adds outside emphasis has to be excluded in `prints_as_written` too
         #[cfg(debug_assertions)]

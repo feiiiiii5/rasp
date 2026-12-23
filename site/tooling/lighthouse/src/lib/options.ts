@@ -2,6 +2,7 @@ import { availableParallelism } from "node:os";
 import { parseArgs } from "node:util";
 import type { FormFactor } from "./audit.ts";
 import { isFormFactor } from "./audit.ts";
+import type { Shard } from "./sites.ts";
 
 export interface LighthouseOptions {
   formFactors: FormFactor[];
@@ -11,6 +12,8 @@ export interface LighthouseOptions {
   concurrency: number;
   reportsDirectory: string;
   minimumScores: Record<string, number>;
+  maximumMetrics: Record<string, number>;
+  shard: Shard;
 }
 
 export function readOptions(): LighthouseOptions {
@@ -29,6 +32,10 @@ export function readOptions(): LighthouseOptions {
       output: { type: "string", default: "reports/lighthouse" },
       "min-score": { type: "string", default: "0" },
       "min-performance": { type: "string" },
+      "max-lcp": { type: "string" },
+      "max-tbt": { type: "string" },
+      "max-cls": { type: "string" },
+      shard: { type: "string", default: "1/1" },
     },
   });
   const requested =
@@ -53,8 +60,34 @@ export function readOptions(): LighthouseOptions {
     "best-practices": minimumScore,
     seo: minimumScore,
   };
+  const maximumMetrics = Object.fromEntries(
+    (
+      [
+        ["largest-contentful-paint", "max-lcp"],
+        ["total-blocking-time", "max-tbt"],
+        ["cumulative-layout-shift", "max-cls"],
+      ] as const
+    ).flatMap(([metric, name]) => {
+      const value = values[name];
+      if (value === undefined) return [];
+      const maximum = Number(value);
+      if (!(maximum > 0))
+        throw new Error(`--${name} must be a positive number`);
+      return [[metric, maximum]];
+    }),
+  );
+  const [index = 0, count = 0] = values.shard.split("/").map(Number);
+  if (!(
+    Number.isInteger(index) &&
+    Number.isInteger(count) &&
+    index >= 1 &&
+    index <= count
+  ))
+    throw new Error(`--shard takes k/n with 1 <= k <= n, not ${values.shard}`);
   return {
     minimumScores,
+    maximumMetrics,
+    shard: { index, count },
     formFactors,
     production: values.prod,
     sites: values.site,

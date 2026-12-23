@@ -60,6 +60,9 @@ fn write_gap(gap: &[u8], f: &mut GraphqlFormatter<'_, '_>) {
 /// once the claim points' literals stop carrying a trailing space (`": "`, `" = "`, `"implements "`).
 fn write_leading_comments(comments: &[Span], value_start: u32, f: &mut GraphqlFormatter<'_, '_>) {
     let source = f.context().source_text();
+    if !comments.is_empty() {
+        write!(f, line_suffix_boundary());
+    }
     for (i, &span) in comments.iter().enumerate() {
         write_single_comment(span, f);
         let next_pos = comments.get(i + 1).map_or(value_start, |c| c.start);
@@ -195,10 +198,11 @@ pub fn flush_trailing_comment_before_break(upper: u32, f: &mut GraphqlFormatter<
 /// `None` when the source gap is not measurable (the printed output has already moved past the comment's position),
 /// the comment then goes on its own line.
 ///
-/// Each `line_suffix` follows a `line_suffix_boundary`: a comment still pending from an earlier claim
+/// The first `line_suffix` follows a `line_suffix_boundary`: a comment still pending from an earlier claim
 /// (one moved past tokens, `h: String` + `# a` + `! # b`) ends its line first,
 /// or a same-line one would join it and the two merge into one comment (lossless).
 /// Nothing is pending otherwise, and the boundary is a no-op.
+/// The next ones start on their own line, and a boundary there would break the group before them.
 fn write_trailing_inside_comments<'a>(
     comments: &[Span],
     lower_bound: Option<u32>,
@@ -206,19 +210,23 @@ fn write_trailing_inside_comments<'a>(
 ) {
     let source = f.context().source_text();
     let mut prev_end = lower_bound;
-    for &span in comments {
+    if !comments.is_empty() {
+        write!(f, line_suffix_boundary());
+    }
+    for (index, &span) in comments.iter().enumerate() {
         // Positional-cursor invariant; see `flush_overlooked_inside_comments`
         debug_assert!(prev_end.is_none_or(|pe| pe <= span.start));
         let gap_start = prev_end.map(|lower| last_token_end(source, lower, span.start));
         let content = format_with(move |f: &mut GraphqlFormatter<'_, 'a>| {
-            if let Some(gap_start) = gap_start {
-                write_gap(source.bytes_range(gap_start, span.start), f);
+            let gap = gap_start.map(|start| source.bytes_range(start, span.start));
+            if let Some(gap) = gap.filter(|gap| index == 0 || classify_gap(gap) != Gap::None) {
+                write_gap(gap, f);
             } else {
                 write!(f, hard_line_break());
             }
             write_single_comment(span, f);
         });
-        write!(f, [line_suffix_boundary(), line_suffix(&content), expand_parent()]);
+        write!(f, [line_suffix(&content), expand_parent()]);
         prev_end = Some(span.end);
     }
 }

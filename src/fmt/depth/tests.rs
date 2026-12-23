@@ -245,6 +245,23 @@ fn inputs_from_the_review_stay_shallow() {
             Syntax::Python,
         ),
     ];
+    let deltas = generate(2000, |i| format!("    event{i}: [{{ it's (\n"));
+    for start in [
+        "body: '",
+        "- '",
+        "- request:\n    name: plain text\n    body: '",
+        "body:\n  '",
+    ] {
+        let text = format!(
+            "{start}first\n{}    last'\nafter: 1\n",
+            deltas.replace('\'', "''")
+        );
+        let found = nesting(&text, Syntax::Yaml);
+        assert!(found < 10, "{start} found {found} levels");
+    }
+    let text = format!("body: \"first \\\"\n{deltas}    last\"\nafter: 1\n");
+    let found = nesting(&text, Syntax::Yaml);
+    assert!(found < 10, "double quotes found {found} levels");
     for header in ["|-", "|+", ">-", ">+", "|2", ">2-", "| # comment"] {
         let script = generate(1001, |i| format!("  {}- step{i}\n", " ".repeat(i)));
         let text = format!("script: {header}\n{script}after: 1\n");
@@ -300,6 +317,18 @@ fn hidden_depth_is_still_counted() {
         (
             format!("```js\nx = {}1{};\n```\n", "[".repeat(n), "]".repeat(n)),
             Syntax::Markdown,
+        ),
+        (
+            format!("a: plain\n  'tis\nb: {}1{}\n", "[".repeat(n), "]".repeat(n)),
+            Syntax::Yaml,
+        ),
+        (
+            format!("a: 'one\n  two'\nb: {}1{}\n", "[".repeat(n), "]".repeat(n)),
+            Syntax::Yaml,
+        ),
+        (
+            format!("a: \"one\n---\nb: {}1{}\n", "[".repeat(n), "]".repeat(n)),
+            Syntax::Yaml,
         ),
         (
             format!(

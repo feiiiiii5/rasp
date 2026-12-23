@@ -1,5 +1,5 @@
 mod discover;
-mod glob;
+pub(crate) mod glob;
 #[cfg(feature = "js")]
 mod js;
 #[cfg(feature = "python")]
@@ -305,6 +305,13 @@ pub(crate) fn run(args: &DeadcodeArgs) -> Result<ExitCode> {
                             "rasp deadcode: removed {} exports, {} dependencies and {} files",
                             applied.exports, applied.dependencies, applied.files
                         )?;
+                        if applied.kept > 0 {
+                            writeln!(
+                                err,
+                                "rasp deadcode: kept {} dependencies because their packages are not installed; install them and run again",
+                                applied.kept
+                            )?;
+                        }
                     }
                     if args.stats {
                         writeln!(

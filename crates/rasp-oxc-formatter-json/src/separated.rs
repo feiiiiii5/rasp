@@ -36,10 +36,19 @@ impl TrailingSeparator {
     }
 }
 
+/// What a blank line between two entries does.
+#[derive(Copy, Clone, Eq, PartialEq)]
+enum Blank {
+    Breaks,
+    WhenBroken,
+    Dropped,
+}
+
 /// Writes entries with `, ` (or a soft line break) between them.
 /// If the source between consecutive entries contains a blank line,
 /// that blank line is preserved in the output.
 /// This matches Prettier's behavior of keeping user-authored grouping.
+/// In an object the blank line breaks the group, in an array it only prints when the group breaks anyway.
 ///
 /// `emit_entry(index, f)` is invoked once per entry; the first call receives no leading separator.
 /// `spans` provides per-entry source spans used for the blank-line detection.
@@ -49,6 +58,7 @@ pub fn write_separated<'a>(
     spans: &[Span],
     trailing: TrailingSeparator,
     upper_bound: u32,
+    is_object: bool,
     is_hole: impl Fn(usize) -> bool,
     mut emit_entry: impl FnMut(usize, &mut JsonFormatter<'_, 'a>),
 ) {
@@ -56,7 +66,15 @@ pub fn write_separated<'a>(
     for i in 0..count {
         emit_entry(i, f);
         if i + 1 < count {
-            write_inter_entry_separator(spans[i], spans[i + 1], is_hole(i), is_hole(i + 1), f);
+            // Prettier drops blank lines around holes (`[1,\n\n,]` -> `[1, ,]`).
+            let blank = if is_object {
+                Blank::Breaks
+            } else if is_hole(i) || is_hole(i + 1) {
+                Blank::Dropped
+            } else {
+                Blank::WhenBroken
+            };
+            write_inter_entry_separator(spans[i], spans[i + 1], is_hole(i), blank, f);
         }
     }
 
@@ -124,15 +142,12 @@ fn write_inter_entry_separator(
     prev: Span,
     curr: Span,
     prev_is_hole: bool,
-    curr_is_hole: bool,
+    blank: Blank,
     f: &mut JsonFormatter<'_, '_>,
 ) {
-    // Prettier drops blank lines around holes (`[1,\n\n,]` -> `[1, ,]`).
-    let keep_blank = !prev_is_hole && !curr_is_hole;
-
     let Some(trailing_end) = trailing_comments_end(curr.start, f) else {
         write!(f, ",");
-        write_break_after(prev.end, curr.start, keep_blank, f);
+        write_break_after(prev.end, curr.start, blank, f);
         return;
     };
 
@@ -164,13 +179,13 @@ fn write_inter_entry_separator(
         write!(f, FormatLineCommentSuffix::new(lc).with_leading_space());
         // Promote to `empty_line` when the source preserves a blank line after the trailing comment;
         // otherwise a hard break (also flushes the line_suffix).
-        if keep_blank && has_blank_line(lc.span.end, curr.start, f) {
+        if blank != Blank::Dropped && has_blank_line(lc.span.end, curr.start, blank, f) {
             write!(f, empty_line());
         } else {
             write!(f, hard_line_break());
         }
     } else {
-        write_break_after(trailing_end, curr.start, keep_blank, f);
+        write_break_after(trailing_end, curr.start, blank, f);
     }
 }
 
@@ -201,11 +216,15 @@ fn trailing_comments_end(curr_start: u32, f: &JsonFormatter<'_, '_>) -> Option<u
 /// `start` is `prev.end` in the no-trailing-comments path (gap still contains the source `,`)
 /// and `trailing_end` after trailing blocks (gap is past the source `,`).
 /// The blank-line policy differs between those two cases, but the bounding logic is shared.
-fn write_break_after(start: u32, curr_start: u32, keep_blank: bool, f: &mut JsonFormatter<'_, '_>) {
-    if keep_blank && has_blank_line(start, curr_start, f) {
+fn write_break_after(start: u32, curr_start: u32, blank: Blank, f: &mut JsonFormatter<'_, '_>) {
+    let has_blank = blank != Blank::Dropped && has_blank_line(start, curr_start, blank, f);
+    if has_blank && blank == Blank::Breaks {
         write!(f, empty_line());
-    } else {
-        write!(f, soft_line_break_or_space());
+        return;
+    }
+    write!(f, soft_line_break_or_space());
+    if has_blank {
+        write!(f, if_group_breaks(&empty_line().without_expand_parent()));
     }
 }
 
@@ -213,11 +232,19 @@ fn write_break_after(start: u32, curr_start: u32, keep_blank: bool, f: &mut Json
 /// (first pending leading comment of `curr` or `curr_start`) contains a blank line.
 ///
 /// When the gap still includes the source `,` (no-trailing-comments path),
-/// newlines before that comma are ignored (`1\n,2` is layout style, not grouping).
+/// newlines before that comma are ignored in an array (`1\n,2` is layout style, not grouping),
+/// while a blank line right after the value of an object counts (Prettier's `isNextLineEmpty`).
 /// After the comma the slice doesn't contain it and we count raw newlines.
-fn has_blank_line(start: u32, curr_start: u32, f: &JsonFormatter<'_, '_>) -> bool {
+fn has_blank_line(start: u32, curr_start: u32, blank: Blank, f: &JsonFormatter<'_, '_>) -> bool {
     let Some(slice) = gap_slice(start, curr_start, f) else { return false };
-    if slice.contains(&b',') { blank_line_after_comma(slice) } else { count_newlines(slice) >= 2 }
+    let Some(comma) = slice.iter().position(|&b| b == b',') else {
+        return count_newlines(slice) >= 2;
+    };
+    if blank == Blank::Breaks {
+        let before = count_newlines(&slice[..comma]);
+        return before >= 2 || (before == 0 && blank_line_after_comma(slice));
+    }
+    blank_line_after_comma(slice)
 }
 
 /// Returns the source byte slice from `start` to the first pending leading comment of `curr`

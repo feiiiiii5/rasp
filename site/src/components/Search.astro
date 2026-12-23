@@ -1,0 +1,28 @@
+---
+import Icon from "./ui/Icon.astro";
+---
+
+<dialog class="command-dialog" data-search aria-label="Search the docs">
+  <div class="command-input">
+    <Icon name="search" />
+    <input
+      type="text"
+      placeholder="Search the docs"
+      aria-label="Search the docs"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="go"
+    />
+  </div>
+  <div class="command-list" data-search-list></div>
+  <p class="command-foot">
+    <span>
+      <kbd>&uarr;</kbd> <kbd>&darr;</kbd> to move
+    </span>
+    <span>
+      <kbd>Esc</kbd> to close
+    </span>
+    <span role="status" data-search-status></span>
+  </p>
+</dialog>

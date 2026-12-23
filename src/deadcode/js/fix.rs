@@ -22,6 +22,7 @@ pub(crate) struct Plan {
     pub(crate) files: Vec<PathBuf>,
     pub(crate) exports: Vec<Removal>,
     pub(crate) dependencies: Vec<(PathBuf, String, String)>,
+    pub(crate) kept: Vec<&'static str>,
 }
 
 #[derive(Debug, Default)]
@@ -29,6 +30,7 @@ pub(crate) struct Applied {
     pub(crate) exports: usize,
     pub(crate) dependencies: usize,
     pub(crate) files: usize,
+    pub(crate) kept: usize,
 }
 
 impl Plan {
@@ -38,15 +40,20 @@ impl Plan {
             self.files.clear();
         }
         self.exports.retain(|r| kinds.contains(&r.kind));
-        self.dependencies.retain(|(_, section, _)| {
+        let shown = |section: &str| {
             (section == "dependencies" && kinds.contains(&Kind::Dependencies))
                 || (section == "devDependencies" && kinds.contains(&Kind::DevDependencies))
-        });
+        };
+        self.dependencies.retain(|(_, section, _)| shown(section));
+        self.kept.retain(|section| shown(section));
     }
 
     pub(crate) fn apply(&self, types: &BTreeSet<String>, remove_files: bool) -> Result<Applied> {
         let wants = |key: &str| types.is_empty() || types.contains(key);
-        let mut applied = Applied::default();
+        let mut applied = Applied {
+            kept: self.kept.iter().filter(|section| wants(section)).count(),
+            ..Applied::default()
+        };
         if wants("exports") || wants("types") {
             let mut by_file: BTreeMap<&PathBuf, Vec<(u32, u32)>> = BTreeMap::new();
             for removal in &self.exports {
@@ -91,7 +98,7 @@ impl Plan {
                 let out = empty.replace_all(&out, "").into_owned();
                 let out = dangling.replace_all(&out, "$1$2}").into_owned();
                 if out != source {
-                    std::fs::write(path, out)
+                    crate::write::replace(path, out)
                         .with_context(|| format!("cannot write {}", path.display()))?;
                 }
             }
@@ -134,7 +141,7 @@ impl Plan {
                 let mut serializer = serde_json::Serializer::with_formatter(&mut buffer, formatter);
                 serde::Serialize::serialize(&value, &mut serializer)?;
                 buffer.push(b'\n');
-                std::fs::write(path, buffer)
+                crate::write::replace(path, buffer)
                     .with_context(|| format!("cannot write {}", path.display()))?;
             }
         }

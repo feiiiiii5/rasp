@@ -326,7 +326,7 @@ fn missing_go_and_cargo_skip_their_files_with_one_warning_each() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
         stderr.contains(
-            "warning: Go is not installed, so Go files were not linted; install Go or set RASP_GO"
+            "warning: Go is not installed, so Go files were only checked for what vet finds without types; install Go or set RASP_GO"
         ),
         "{stderr}"
     );

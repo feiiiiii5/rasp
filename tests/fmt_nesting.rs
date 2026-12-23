@@ -403,6 +403,22 @@ fn ordinary_files_from_the_review_still_format() {
 }
 
 #[test]
+fn brackets_in_a_recorded_yaml_body_are_no_nesting() {
+    let single = "  {[(''\n".repeat(1001);
+    let double = "    {[(\\\"\\n\\\n".repeat(1001);
+    let (_dir, root) = project(&[
+        ("tag.yaml", format!("a: !!python/unicode '{single}  '\n")),
+        ("anchor.yaml", format!("a: &b !c '{single}  '\nd: *b\n")),
+        ("map.yaml", format!("a: {{ b: \"{double}    \" }}\n")),
+        ("list.yaml", format!("a: [!c \"{double}    \"]\n")),
+    ]);
+    let output = rasp(&root, &["fmt", "."]);
+    let text = printed(&output);
+    assert!(output.status.success(), "{text}");
+    assert!(!text.contains(TOO_DEEP), "{text}");
+}
+
+#[test]
 fn chains_that_overflowed_before_are_reported_without_aborting() {
     let labels = generate(70_000, |i| format!("l{i}: "));
     let files = vec![

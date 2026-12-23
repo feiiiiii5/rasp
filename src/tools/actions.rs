@@ -2,9 +2,11 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
+use serde_yaml_ng::Value;
 
+use super::lint_cache::Linted;
 use super::managed::{Archive, Asset, Tool};
-use super::{Found, run_bounded, run_tool, shell};
+use super::{FileFailure, Found, run_bounded, run_tool, shell};
 use crate::diagnostic::Severity;
 
 pub(crate) static ACTIONLINT: Tool = Tool {
@@ -68,25 +70,86 @@ struct Finding {
     end_column: usize,
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
+pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Linted> {
     let shellcheck = shell::SHELLCHECK.binary()?;
     let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
-    let runs = run_bounded(files.iter().collect(), cores, |file| {
-        lint_one(root, file, &shellcheck)
+    let rels: Vec<String> = files
+        .iter()
+        .map(|file| crate::engine::relative(root, file))
+        .collect();
+    let long: Vec<bool> = files.iter().map(|file| has_long_script(file)).collect();
+    let runs = run_bounded(rels.iter().zip(&long).collect(), cores, |(rel, long)| {
+        lint_one(root, rel, (!long).then_some(shellcheck.as_path()))
     });
-    let mut found = Vec::new();
-    for run in runs {
-        found.extend(run.map_err(|_| anyhow::anyhow!("actionlint panicked"))??);
+    let mut linted = Linted::from(Vec::new());
+    for (rel, _) in rels.iter().zip(&long).filter(|(_, long)| **long) {
+        linted.failed.push(FileFailure {
+            tool: ACTIONLINT.name,
+            path: rel.clone(),
+            reason: "a script of about 64 KiB or more is too long for ShellCheck, so the file was linted without it"
+                .to_owned(),
+        });
     }
-    Ok(found)
+    for (rel, run) in rels.iter().zip(runs) {
+        match run.map_err(|_| anyhow::anyhow!("actionlint panicked"))? {
+            Ok(found) => linted.found.extend(found),
+            Err(error) => {
+                let stopped = error.downcast::<crate::child::Stopped>()?;
+                linted.failed.push(FileFailure {
+                    tool: ACTIONLINT.name,
+                    path: rel.clone(),
+                    reason: stopped.to_string(),
+                });
+            }
+        }
+    }
+    Ok(linted)
 }
 
-fn lint_one(root: &Path, file: &Path, shellcheck: &Path) -> Result<Vec<Found>> {
+const LONGEST_SCRIPT: usize = 65_000;
+
+fn has_long_script(file: &Path) -> bool {
+    let Ok(text) = std::fs::read_to_string(file) else {
+        return false;
+    };
+    if text.len() <= LONGEST_SCRIPT {
+        return false;
+    }
+    let text = text.trim_start_matches('\u{feff}');
+    let Ok(workflow) = serde_yaml_ng::from_str::<Value>(text) else {
+        return true;
+    };
+    let shell = default_shell(&workflow);
+    let jobs = workflow.get("jobs").and_then(Value::as_mapping);
+    jobs.into_iter().flat_map(|jobs| jobs.values()).any(|job| {
+        let shell = default_shell(job).or(shell);
+        let steps = job.get("steps").and_then(Value::as_sequence);
+        steps.into_iter().flatten().any(|step| {
+            let own = step.get("shell").and_then(Value::as_str);
+            let script = step.get("run").and_then(Value::as_str);
+            script.is_some_and(|script| script.len() > LONGEST_SCRIPT)
+                && own.or(shell).is_none_or(is_checked_shell)
+        })
+    })
+}
+
+fn default_shell(level: &Value) -> Option<&str> {
+    level.get("defaults")?.get("run")?.get("shell")?.as_str()
+}
+
+fn is_checked_shell(shell: &str) -> bool {
+    matches!(shell.split(' ').next(), Some("sh" | "bash"))
+}
+
+fn lint_one(root: &Path, rel: &str, shellcheck: Option<&Path>) -> Result<Vec<Found>> {
     let args = vec![
         "-format={{json .}}".to_owned(),
         "-no-color".to_owned(),
-        format!("-shellcheck={}", shellcheck.display()),
-        crate::engine::relative(root, file),
+        shellcheck.map_or_else(
+            || "-shellcheck=".to_owned(),
+            |shellcheck| format!("-shellcheck={}", shellcheck.display()),
+        ),
+        rel.to_owned(),
     ];
     let output = run_tool(
         &ACTIONLINT,
@@ -100,8 +163,10 @@ fn lint_one(root: &Path, file: &Path, shellcheck: &Path) -> Result<Vec<Found>> {
     }
     let findings: Vec<Finding> =
         serde_json::from_slice(&output.stdout).context("actionlint printed invalid JSON")?;
+    let text = crate::engine::read_text(root.join(rel)).unwrap_or_default();
     Ok(findings
         .into_iter()
+        .map(|finding| at_first_use(&text, finding))
         .map(|finding| Found {
             rule: format!("actionlint/{}", finding.kind),
             severity: Severity::Error,
@@ -114,4 +179,51 @@ fn lint_one(root: &Path, file: &Path, shellcheck: &Path) -> Result<Vec<Found>> {
             fixes: Vec::new(),
         })
         .collect())
+}
+
+fn local_use(line: &str) -> Option<(usize, &str)> {
+    let value = line
+        .trim_start_matches([' ', '-'])
+        .strip_prefix("uses:")?
+        .trim_start();
+    let column = line.len() - value.len() + 1;
+    let value = value.split(" #").next()?.trim();
+    value
+        .trim_matches(['"', '\''])
+        .starts_with("./")
+        .then_some((column, value))
+}
+
+fn is_about_one_use(message: &str) -> bool {
+    message.starts_with("missing input ")
+        || message.contains("\" is not defined in ")
+        || message.contains("\" is required by ")
+}
+
+fn at_first_use(text: &str, finding: Finding) -> Finding {
+    if !matches!(finding.kind.as_str(), "action" | "workflow-call")
+        || is_about_one_use(&finding.message)
+    {
+        return finding;
+    }
+    let Some((_, reported)) = text
+        .lines()
+        .nth(finding.line.saturating_sub(1))
+        .and_then(local_use)
+    else {
+        return finding;
+    };
+    let first = text.lines().enumerate().find_map(|(index, line)| {
+        let (column, value) = local_use(line)?;
+        (value == reported).then_some((index + 1, column))
+    });
+    let Some((line, column)) = first else {
+        return finding;
+    };
+    Finding {
+        line,
+        column,
+        end_column: column + finding.end_column.saturating_sub(finding.column),
+        ..finding
+    }
 }

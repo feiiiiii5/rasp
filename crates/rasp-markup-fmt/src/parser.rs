@@ -30,6 +30,8 @@ pub enum Language {
     Xml,
 }
 
+type SvelteEachTail<'s> = (Option<&'s str>, Option<(&'s str, usize)>);
+
 pub struct Parser<'s> {
     source: &'s str,
     language: Language,
@@ -1066,10 +1068,9 @@ impl<'s> Parser<'s> {
 
         let mut children = vec![];
         let should_parse_raw = self.language != Language::Xml
-            && (tag_name.eq_ignore_ascii_case("script")
-                || tag_name.eq_ignore_ascii_case("style")
-                || tag_name.eq_ignore_ascii_case("pre")
-                || tag_name.eq_ignore_ascii_case("textarea"));
+            && ["script", "style", "pre", "textarea"]
+                .iter()
+                .any(|name| helpers::is_tag(tag_name, name, self.language));
         if should_parse_raw {
             let text_node = self.parse_raw_text_node(tag_name)?;
             let raw = text_node.raw;
@@ -1433,6 +1434,10 @@ impl<'s> Parser<'s> {
         let Some((start, first_char)) = self.chars.next_if(|(_, c)| matches!(c, '/' | '*')) else {
             return Err(self.emit_error(SyntaxErrorKind::ExpectChar('/')));
         };
+        let starts_line = self
+            .source
+            .get(..start - 1)
+            .is_some_and(|before| before.trim_end_matches([' ', '\t', '\r']).ends_with('\n'));
         let start = start + 1;
         if first_char == '/' {
             let mut end = start;
@@ -1444,6 +1449,7 @@ impl<'s> Parser<'s> {
             }
             Ok(JsComment {
                 block: false,
+                starts_line,
                 raw: unsafe { self.source.get_unchecked(start..=end) },
             })
         } else {
@@ -1462,6 +1468,7 @@ impl<'s> Parser<'s> {
             }
             Ok(JsComment {
                 block: true,
+                starts_line,
                 raw: unsafe { self.source.get_unchecked(start..end) },
             })
         }
@@ -2031,90 +2038,20 @@ impl<'s> Parser<'s> {
         Ok(children)
     }
 
-    fn parse_svelte_each_block(&mut self) -> PResult<SvelteEachBlock<'s>> {
-        if self
-            .try_consume_block("#each")
-            .and_then(|_| self.chars.next_if(|(_, c)| c.is_ascii_whitespace()))
-            .is_none()
+    fn parse_svelte_each_binding(&mut self) -> PResult<((&'s str, usize), SvelteEachTail<'s>)> {
+        if self.try_consume_str("as").is_none()
+            || self
+                .chars
+                .next_if(|(_, c)| c.is_ascii_whitespace())
+                .is_none()
         {
-            return Err(self.emit_error(SyntaxErrorKind::ExpectSvelteIfBlock));
-        };
+            return Err(self.emit_error(SyntaxErrorKind::ExpectSvelteEachBlock));
+        }
         self.eat_ws();
+        Ok((self.parse_svelte_binding()?, self.parse_svelte_each_tail()?))
+    }
 
-        let mut binding = None;
-        let expr = {
-            let start = self.peek_pos();
-            let mut end = start;
-            let mut pair_stack = vec![];
-            loop {
-                match self.chars.peek() {
-                    Some((i, c)) if c.is_ascii_whitespace() => {
-                        end = *i;
-                        self.eat_ws();
-                        let rest = self.rest();
-                        if rest
-                            .strip_prefix("as")
-                            .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_whitespace()))
-                        {
-                            self.try_consume_str("as");
-                            self.eat_ws();
-                            binding = Some(self.parse_svelte_binding()?);
-
-                            // fix for #127
-                            if self.rest().trim_ascii_start().starts_with(['}', '(', ',']) {
-                                break;
-                            }
-                        }
-                    }
-                    Some((_, '(')) => {
-                        pair_stack.push('(');
-                        self.chars.next();
-                    }
-                    Some((i, ')')) if matches!(pair_stack.last(), Some('(')) => {
-                        pair_stack.pop();
-                        end = *i;
-                        self.chars.next();
-                    }
-                    Some((_, '[')) => {
-                        pair_stack.push('[');
-                        self.chars.next();
-                    }
-                    Some((i, ']')) if matches!(pair_stack.last(), Some('[')) => {
-                        pair_stack.pop();
-                        end = *i;
-                        self.chars.next();
-                    }
-                    Some((_, '{')) => {
-                        pair_stack.push('{');
-                        self.chars.next();
-                    }
-                    Some((i, '}')) => {
-                        end = *i;
-                        if matches!(pair_stack.last(), Some('{')) {
-                            pair_stack.pop();
-                            self.chars.next();
-                        } else {
-                            break;
-                        }
-                    }
-                    Some((i, ',')) => {
-                        end = *i;
-                        if pair_stack.is_empty() {
-                            break;
-                        } else {
-                            self.chars.next();
-                        }
-                    }
-                    Some((i, _)) => {
-                        end = *i;
-                        self.chars.next();
-                    }
-                    None => break,
-                }
-            }
-            (unsafe { self.source.get_unchecked(start..end) }, start)
-        };
-
+    fn parse_svelte_each_tail(&mut self) -> PResult<SvelteEachTail<'s>> {
         self.eat_ws();
         let index = if self.chars.next_if(|(_, c)| *c == ',').is_some() {
             self.eat_ws();
@@ -2135,6 +2072,69 @@ impl<'s> Parser<'s> {
         if self.chars.next_if(|(_, c)| *c == '}').is_none() {
             return Err(self.emit_error(SyntaxErrorKind::ExpectSvelteEachBlock));
         }
+        Ok((index, key))
+    }
+
+    fn parse_svelte_each_block(&mut self) -> PResult<SvelteEachBlock<'s>> {
+        if self
+            .try_consume_block("#each")
+            .and_then(|_| self.chars.next_if(|(_, c)| c.is_ascii_whitespace()))
+            .is_none()
+        {
+            return Err(self.emit_error(SyntaxErrorKind::ExpectSvelteIfBlock));
+        };
+        self.eat_ws();
+
+        let start = self.peek_pos();
+        let mut end = start;
+        let mut pair_stack = vec![];
+        let mut binding = None;
+        loop {
+            match self.chars.peek() {
+                Some((i, c)) if c.is_ascii_whitespace() => {
+                    end = *i;
+                    self.eat_ws();
+                    if !pair_stack.contains(&'{')
+                        && let Ok(found) = self.try_parse(Self::parse_svelte_each_binding)
+                    {
+                        binding = Some(found);
+                        break;
+                    }
+                }
+                Some((_, quote @ ('\'' | '"' | '`'))) => {
+                    let quote = *quote;
+                    self.chars.next();
+                    while let Some((_, c)) = self.chars.next() {
+                        if c == '\\' {
+                            self.chars.next();
+                        } else if c == quote {
+                            break;
+                        }
+                    }
+                }
+                Some((_, c @ ('(' | '[' | '{'))) => {
+                    pair_stack.push(*c);
+                    self.chars.next();
+                }
+                Some((i, '}' | ',')) if pair_stack.is_empty() => {
+                    end = *i;
+                    break;
+                }
+                Some((_, ')' | ']' | '}')) => {
+                    pair_stack.pop();
+                    self.chars.next();
+                }
+                Some(_) => {
+                    self.chars.next();
+                }
+                None => break,
+            }
+        }
+        let expr = (unsafe { self.source.get_unchecked(start..end) }, start);
+        let (binding, (index, key)) = match binding {
+            Some((binding, tail)) => (Some(binding), tail),
+            None => (None, self.parse_svelte_each_tail()?),
+        };
 
         let children = self.parse_svelte_block_children()?;
 

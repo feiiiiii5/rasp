@@ -141,6 +141,110 @@ fn fmt_matches_shfmt_with_editorconfig() {
     );
 }
 
+#[test]
+fn fmt_leaves_files_editorconfig_tells_shfmt_to_ignore() {
+    let Some(shfmt) = official("RASP_PARITY_SHFMT", "shfmt") else {
+        return;
+    };
+    let text = "if true; then\n      echo a\nfi\n";
+    for (config, flags) in [("", &[][..]), ("[fmt.shell]\nindent = 4\n", &["-i=4"][..])] {
+        let dir = project();
+        let root = dir.path().canonicalize().unwrap();
+        std::fs::write(root.join("rasp.toml"), config).unwrap();
+        std::fs::write(
+            root.join(".editorconfig"),
+            "root = true\n[*.sh]\nindent_style = space\nindent_size = 2\n[generated/**]\nignore = true\n",
+        )
+        .unwrap();
+        std::fs::create_dir_all(root.join("generated")).unwrap();
+        for rel in ["run.sh", "generated/run.sh"] {
+            std::fs::write(root.join(rel), text).unwrap();
+        }
+        let listed = Command::new(&shfmt)
+            .args(flags)
+            .args(["-l", "."])
+            .current_dir(&root)
+            .output()
+            .unwrap();
+        assert_eq!(
+            String::from_utf8_lossy(&listed.stdout).trim(),
+            "run.sh",
+            "shfmt skips the ignored script"
+        );
+        for target in [".", "generated/run.sh"] {
+            let output = rasp(&root, &["fmt", target]);
+            assert!(
+                output.status.success(),
+                "rasp fmt failed: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            assert_eq!(
+                std::fs::read_to_string(root.join("generated/run.sh")).unwrap(),
+                text,
+                "the ignored script is left as it was"
+            );
+        }
+        assert_eq!(
+            std::fs::read_to_string(root.join("run.sh")).unwrap(),
+            shfmt_output(&shfmt, &root, "run.sh", text, flags),
+            "the other script is formatted"
+        );
+    }
+}
+
+#[test]
+fn an_ignored_script_that_shfmt_cannot_parse_stays_as_it_is() {
+    if official("RASP_PARITY_SHFMT", "shfmt").is_none() {
+        return;
+    }
+    let dir = project();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::write(
+        root.join(".editorconfig"),
+        "root = true\n[generated/**]\nignore = true\n",
+    )
+    .unwrap();
+    std::fs::create_dir_all(root.join("generated")).unwrap();
+    for rel in ["generated/half.sh", "half.sh"] {
+        std::fs::write(root.join(rel), "if true; then\n").unwrap();
+    }
+    let ignored = rasp(&root, &["fmt", "generated"]);
+    assert_eq!(
+        ignored.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&ignored.stdout)
+    );
+    let read = std::fs::read_to_string(root.join("generated/half.sh")).unwrap();
+    assert_eq!(read, "if true; then\n");
+    assert_eq!(rasp(&root, &["fmt", "half.sh"]).status.code(), Some(2));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_shfmt_that_stops_on_the_second_try_is_a_failure() {
+    use std::os::unix::fs::PermissionsExt as _;
+
+    let dir = tempfile::tempdir().unwrap();
+    let shfmt = dir.path().join("shfmt");
+    for end in ["kill -SEGV $$", "echo boom >&2; exit 3", "printf '\\377'"] {
+        std::fs::write(
+            &shfmt,
+            format!("#!/bin/sh\ncase \"$*\" in *--apply-ignore*) exit 0;; esac\n{end}\n"),
+        )
+        .unwrap();
+        std::fs::set_permissions(&shfmt, std::fs::Permissions::from_mode(0o755)).unwrap();
+        std::fs::write(dir.path().join("a.sh"), "echo   a\n").unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+            .args(["fmt", "--no-cache", "a.sh"])
+            .current_dir(dir.path())
+            .env("RASP_SHFMT", &shfmt)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(2), "{end}: {output:?}");
+    }
+}
+
 type Key = (String, u64, u64, u64, u64, String);
 
 fn shellcheck_findings(shellcheck: &Path, root: &Path) -> BTreeSet<Key> {
@@ -248,17 +352,61 @@ fn lint_respects_shellcheckrc_and_rasp_rules() {
     assert_eq!(rasp_findings(&root), filtered);
 }
 
+fn lint_fix(script: &str) -> Option<String> {
+    drop(official("RASP_PARITY_SHELLCHECK", "shellcheck")?);
+    let dir = project();
+    let path = dir.path().join("fixed.sh");
+    std::fs::write(&path, script).unwrap();
+    drop(rasp(dir.path(), &["lint", "--fix", "fixed.sh"]));
+    Some(std::fs::read_to_string(path).unwrap())
+}
+
 #[test]
 fn lint_fix_applies_shellcheck_fixes() {
+    let Some(fixed) = lint_fix("#!/bin/sh\necho \"today: `date +%d`\"\n") else {
+        return;
+    };
+    assert_eq!(fixed, "#!/bin/sh\necho \"today: $(date +%d)\"\n");
+}
+
+#[cfg(unix)]
+#[test]
+fn lint_fix_keeps_what_a_script_does() {
+    let script = r#"#!/bin/sh
+files="a b"
+name="My File.xib"
+printf '%s\n' $files
+echo "`basename \"$name\" .xib`.nib"
+echo `(echo one; echo two)`
+echo `echo three # four
+`
+cd "$1"
+echo five
+"#;
+    let Some(fixed) = lint_fix(script) else {
+        return;
+    };
+    let run = |text: &str| {
+        let output = Command::new("sh")
+            .args(["-c", text, "sh", "/missing"])
+            .output()
+            .unwrap();
+        String::from_utf8(output.stdout).unwrap()
+    };
+    assert_eq!(run(script), "a\nb\nMy File.nib\none two\nthree\nfive\n");
+    assert_eq!(run(&fixed), run(script), "{fixed}");
+}
+
+#[test]
+fn a_script_named_like_a_flag_is_linted_with_the_rest() {
     if official("RASP_PARITY_SHELLCHECK", "shellcheck").is_none() {
         return;
     }
-    let dir = lint_project();
+    let dir = project();
     let root = dir.path().canonicalize().unwrap();
-    drop(rasp(&root, &["lint", "--fix", "."]));
-    let fixed = std::fs::read_to_string(root.join("deploy.sh")).unwrap();
-    assert!(
-        fixed.contains("[ \"$1\" = prod ]"),
-        "SC2086 fix applied: {fixed}"
-    );
+    for rel in ["-x.sh", "run.sh"] {
+        std::fs::write(root.join(rel), "#!/bin/sh\necho $1\n").unwrap();
+    }
+    let paths: BTreeSet<String> = rasp_findings(&root).into_iter().map(|key| key.0).collect();
+    assert_eq!(paths, ["-x.sh", "run.sh"].map(str::to_owned).into());
 }

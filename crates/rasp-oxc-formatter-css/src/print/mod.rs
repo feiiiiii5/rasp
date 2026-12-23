@@ -10,6 +10,7 @@ use oxc_formatter_core::{
 use crate::{
     comments::{classify_gap, write_comments, write_statement_separator},
     context::CssFormatContext,
+    format::to_span,
 };
 
 pub mod at_rule;
@@ -49,8 +50,10 @@ where
 /// (`@placeholder-0-idpx` -> marker + `px`), so `${x}px` reads as one value.
 fn write_placeholder<'a>(placeholder: &Placeholder<'a>, f: &mut CssFormatter<'_, 'a>) {
     f.write_element(FormatElement::EmbedPlaceholder(placeholder.index));
-    if !placeholder.suffix.is_empty() {
-        write!(f, text(placeholder.suffix));
+    let written = f.context().source_text().text_for(&to_span(placeholder.span));
+    let suffix = &written[written.len() - placeholder.suffix.len()..];
+    if !suffix.is_empty() {
+        write!(f, text(suffix));
     }
 }
 

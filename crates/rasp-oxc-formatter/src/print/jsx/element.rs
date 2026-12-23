@@ -18,7 +18,7 @@ use crate::{
     write,
 };
 
-use super::{FormatJsxChildList, JsxChildListLayout};
+use super::{FormatJsxChildList, JsxChildListLayout, has_comment_with_line_break};
 
 /// Union type for JSX elements and fragments that have children
 #[derive(Debug, Clone)]
@@ -189,7 +189,15 @@ impl<'a> Format<'a, JsFormatContext<'a>> for AnyJsxTagWithChildren<'a, '_> {
 
                     match format_children {
                         FormatChildrenResult::SingleChild(child) => {
-                            write!(f, group(&format_args!(format_opening, child, format_closing)));
+                            if self.has_line_break_in_closing_tag(f) {
+                                write!(f, group(&format_args!(format_opening, child)));
+                                write!(f, format_closing);
+                            } else {
+                                write!(
+                                    f,
+                                    group(&format_args!(format_opening, child, format_closing))
+                                );
+                            }
                         }
                         FormatChildrenResult::ForceMultiline(multiline) => {
                             write!(f, [format_opening, multiline, format_closing]);
@@ -313,6 +321,14 @@ impl<'a, 'b> AnyJsxTagWithChildren<'a, 'b> {
             Self::Element(element) => element.children(),
             Self::Fragment(fragment) => fragment.children(),
         }
+    }
+
+    fn has_line_break_in_closing_tag(&self, f: &JsFormatter<'_, 'a>) -> bool {
+        let closing = match self {
+            Self::Element(element) => element.closing_element.as_ref().map(|tag| tag.span),
+            Self::Fragment(fragment) => Some(fragment.closing_fragment.span),
+        };
+        closing.is_some_and(|span| has_comment_with_line_break(span, f))
     }
 
     fn parent(&self) -> &'b AstNodes<'b, 'a> {

@@ -38,7 +38,7 @@ const guide: CommandGuide = {
       title: "How it works",
       blocks: [
         "rasp walks the paths you give it, or the project root, and picks a formatter for each file from its extension or name. The walk skips what `.gitignore`, `.raspignore`, `[files] exclude` and `.prettierignore` exclude, plus the files listed with `--ignore-path`. ruff finds the Python files itself, and rasp passes it the paths that `.raspignore` and `[files] exclude` skip, so one exclude list covers every language; `.prettierignore` and `--ignore-path` do not apply to Python. Files no formatter handles are left alone.",
-        "One run has two parts. Python files (`.py`, `.pyi`, `.ipynb`) go to ruff's formatter, which runs inside rasp with ruff's own command line parser, so every `ruff format` flag works and the output is what ruff prints. Every other file goes to the engine in the tables below. Python code blocks in a `.md` file, fenced as `python`, `py`, `python3`, `py3`, `pyi` or `pycon`, are formatted by ruff with the settings it would use for that file, as `ruff format` does, and the file still counts once. ruff prints its report for each Python file first, then rasp prints one line per other changed file and one total that counts the files of both parts, so the ✓ or ✗ matches the exit code. The exit code is the higher of the two parts. When a run has only Python files, the output is exactly ruff's, summary included. With `--diff`, or a ruff `--output-format` that is not text, ruff prints its own summary and rasp's total counts only the other files. With `--check --output-format json` or `json-lines`, the whole output is one JSON array, or one object per line, in ruff's shape: ruff's entries for Python files, an `unformatted` entry for each other file that would change and a `failed-to-format` entry for each file rasp could not format, with no text summary.",
+        "One run has two parts. Python files (`.py`, `.pyi`, `.ipynb`) go to ruff's formatter, which runs inside rasp with ruff's own command line parser, so every `ruff format` flag works and the output is what ruff prints. Every other file goes to the engine in the tables below. Python code blocks in a `.md` file, fenced as `python`, `py`, `python3`, `py3`, `pyi` or `pycon`, are formatted by ruff with the settings it would use for that file, as `ruff format` does, and the file still counts once. A fence inside an HTML block, such as one right under a `<div>` with no blank line between them, is raw HTML in Markdown, so rasp leaves it as written. So is a fence that holds a piece copied out of a list or a call, such as `timeout=30,`, because on its own the comma would turn it into a tuple. ruff prints its report for each Python file first, then rasp prints one line per other changed file and one total that counts the files of both parts, so the ✓ or ✗ matches the exit code. The exit code is the higher of the two parts. When a run has only Python files, the output is exactly ruff's, summary included. With `--diff`, or a ruff `--output-format` that is not text, ruff prints its own summary and rasp's total counts only the other files. With `--check --output-format json` or `json-lines`, the whole output is one JSON array, or one object per line, in ruff's shape: ruff's entries for Python files, an `unformatted` entry for each other file that would change and a `failed-to-format` entry for each file rasp could not format, with no text summary.",
         "`rasp fmt --help` lists ruff format's flags, which pass straight through for Python, together with the flags rasp adds for the other languages, such as `--staged`, `--changed`, `-l` and `--stdin-filepath`. Every option is described under Options on this page.",
         { h3: "Engines compiled into rasp" },
         {
@@ -47,7 +47,9 @@ const guide: CommandGuide = {
             rows: engines.map((row) => [row.files, row.engine]),
           },
         },
-        "SQL is also compiled in: `.sql` files are rewritten with sqruff 0.44.0, the same as `sqruff fix`.",
+        "SQL is also compiled in: `.sql` files are rewritten with the layout and keyword case rules of sqruff 0.44.0 that your config enables. Its other fixes can change what a query does, so only `rasp lint --fix` applies them. `rasp fmt` and `rasp lint` leave out what `.sqruffignore` and `.sqlfluffignore` name. Like sqruff, they skip a file larger than `large_file_skip_byte_limit`, 20,000 bytes unless your config sets it, and print a warning; `0` turns the limit off. With `large_file_skip_fail = True` such a file fails the run.",
+        "Before rasp writes a SQL file, it reads the old and the new text with a second reader that sqruff has no part in, and compares them word by word: names, values, strings, operators and comments. White space and the case of keywords may differ, and a comma or an operator may move past a comment. When anything else differs, the file stays as it was, rasp names it with the line, and `rasp fmt` ends with exit code 2. A file that sqruff cannot parse also stays as it was and is named in a warning, so check that `dialect` in `.sqruff` is right when you see one. With `--range`, a SQL file stays as it was when formatting only those lines would change the code. In both cases `rasp fmt --check` ends with exit code 2, because it could not check the file.",
+        "Go is compiled in too: `.go` files are formatted by a port of gofmt from Go 1.27.5 that gives the same bytes as gofmt, so no Go toolchain is needed.",
         { h3: "Official tools" },
         "For the languages below, rasp runs the official formatter so the bytes match that tool. Tools marked managed are downloaded the first time a matching file is formatted, checked against a SHA-256 built into rasp and cached under your user cache directory, in `~/.cache/rasp/tools` on macOS and Linux. Tools marked toolchain come from your own install, and files of that language are skipped when the tool is not found. Each file's result is kept in rasp's [result cache](/docs/commands/cache/), so a repeat run skips the tool for files that have not changed, until the tool's version, a config file it reads, such as `.editorconfig`, `rustfmt.toml` or `.clang-format`, or an environment variable it reads changes. `RASP_NO_CACHE=1` runs every tool again.",
         {
@@ -60,10 +62,9 @@ const guide: CommandGuide = {
                 "shfmt 3.15.0",
                 "managed",
               ],
-              ["Go", "`.go`", "gofmt from Go 1.27.5", "managed"],
               [
                 "Terraform",
-                "`.tf`, `.tfvars`, `.tftest.hcl`",
+                "`.tf`, `.tfvars`, `.tftest.hcl`, `.tfmock.hcl`, `.tfquery.hcl`",
                 "terraform fmt 1.17.3",
                 "managed",
               ],
@@ -97,7 +98,7 @@ const guide: CommandGuide = {
               ["Dart", "`.dart`", "dart format", "toolchain"],
               [
                 "Ruby",
-                "`.rb`, `.rake`, `.gemspec`, `.ru`, `Gemfile`, `Rakefile`",
+                "`.rb`, `.rake`, `.gemspec`, `.jbuilder`, `Gemfile`, `Rakefile`, `Podfile` and the other names RuboCop reads, except `.spec`, `.schema` and `.arb`",
                 "RuboCop, layout cops only",
                 "toolchain",
               ],
@@ -149,7 +150,10 @@ const guide: CommandGuide = {
               text: "Files or directories to format. `-` reads Python from stdin.",
               default: "the current directory",
             },
-            { flag: "--staged", text: "Only format files staged in git." },
+            {
+              flag: "--staged",
+              text: "Only format files staged in git. One that is missing from the disk is named in a warning.",
+            },
             {
               flag: "--changed [<REF>]",
               text: "Only format files changed since `REF`, plus untracked files. Write `--changed main` or `--changed=main`.",
@@ -171,7 +175,7 @@ const guide: CommandGuide = {
           options: [
             {
               flag: "--config <FILE>",
-              text: 'With a Prettier or Biome config file, such as `.prettierrc.json` or `biome.json`, use it for every web file and skip discovery. Anything else goes to ruff: a `pyproject.toml`, a `ruff.toml`, or a single setting such as `--config "indent-width = 2"`.',
+              text: 'With a Prettier, oxfmt or Biome config file, such as `.prettierrc.json`, `.oxfmtrc.json` or `biome.json`, use it for every web file and skip discovery. Anything else goes to ruff: a `pyproject.toml`, a `ruff.toml`, or a single setting such as `--config "indent-width = 2"`.',
             },
             {
               flag: "--no-config",
@@ -252,7 +256,7 @@ const guide: CommandGuide = {
             ["`[fmt.go]`", "`simplify = true` runs `gofmt -s`."],
             [
               "`[fmt.java]`",
-              '`style` is `google` or `aosp`. `sort_imports`, `remove_unused_imports`, `reflow_long_strings` and `format_javadoc` default to `true`; set one to `false` to skip that step. `runtime = "jvm"` runs the jar on your JDK instead of the native build.',
+              '`style` is `google` or `aosp`; without it, rasp follows the google-java-format setup in your Maven or Gradle build. `sort_imports`, `remove_unused_imports`, `reflow_long_strings` and `format_javadoc` default to `true`; set one to `false` to skip that step. `runtime = "jvm"` runs the jar on your JDK instead of the native build.',
             ],
           ],
         },
@@ -267,7 +271,7 @@ const guide: CommandGuide = {
             ]),
           },
         },
-        "A `parser` in the config, or in one of its `overrides`, picks the formatter as it does in Prettier. Here `lerna.json` is formatted the way `json-stringify` prints it, a `.css` file as SCSS, and a Lightning Web Components template is left alone:",
+        "A `parser` in the config, or in one of its `overrides`, picks the formatter as it does in Prettier. A `parser` for the whole config only reaches files of its own language: with `typescript`, YAML, JSON and Markdown files keep their own formatter, where Prettier would write TypeScript into them. Here `lerna.json` is formatted the way `json-stringify` prints it, a `.css` file as SCSS, and a Lightning Web Components template is left alone:",
         {
           code: fmtParser,
         },
@@ -307,7 +311,7 @@ const guide: CommandGuide = {
               ],
               [
                 "`2`",
-                "A file could not be formatted, for example because it does not parse, a Prettier config could not be loaded, or a usage error such as `--range` with more than one file. Prettier exits `2` in the same cases.",
+                "A file could not be formatted, for example because it does not parse, a Prettier or Ruff config could not be loaded, or a usage error such as `--range` with more than one file. Prettier exits `2` in the same cases.",
               ],
             ],
           },
@@ -376,7 +380,7 @@ const guide: CommandGuide = {
       title: "What it replaces",
       blocks: [
         "`rasp fmt` replaces Prettier, Biome's formatter, ruff format and Black, shfmt, gofmt, terraform fmt, clang-format, google-java-format, buf format, mago, ktlint's formatter, rustfmt, swift-format, dart format and sqruff fix, all behind one command.",
-        "Python and the official tools match their originals exactly, because they are the originals: ruff 0.17.7 runs in process, and the managed tools are the official release binaries. CI checks each of them against the real tool on Linux, macOS and Windows.",
+        "Python and the official tools match their originals exactly, because they are the originals: ruff 0.17.7 runs in process, and the managed tools are the official release binaries. Go files are formatted by a port of gofmt. CI checks each of them against the real tool on Linux, macOS and Windows.",
         `The web engines are compiled reimplementations, so parity is measured. ${"`scripts/fmt-parity.mjs`"} formats ${parity.corpus} and counts a file as matching when rasp's output is byte for byte what Prettier ${parity.prettier} prints with default options.`,
         {
           table: {
@@ -402,10 +406,15 @@ const guide: CommandGuide = {
       blocks: [
         {
           list: [
-            "One `rasp fmt` gives each file what one run of its reference formatter gives, byte for byte, so where that formatter changes its own output when run again, rasp does too: `rasp fmt` then `rasp fmt --check` reports the file as `would reformat`. Running `rasp fmt` again settles it. Known cases: Prettier 3.10.3 puts some member chains and parameter lists it broke one item per line back together on its second pass (331 TypeScript files in microsoft/vscode), google-java-format 2.0.0 re-indents the continuation of a long string it split (3 files in spring-projects/spring-boot, such as `NoSuchMethodFailureAnalyzer.java`), and clang-format 23.1.8 moves comments inside multi-line macros (`atomic-counter.c` and `hooked-functions-unix.c` in apple/swift-nio). Each is stable from the second pass on.",
-            "A formatter that runs past [`[limits]`](/docs/configuration/#limits), 120 seconds or 4096 MiB per file by default, is stopped and its file is reported as `skipped` without failing the run. Vendored folders (`vendor`, `Vendor`, `third_party`, `third-party`, `external`) are not formatted unless `[files] vendored = true`.",
+            "A second `rasp fmt` changes nothing. When a file changes, rasp formats the result again until the text settles and writes the settled text, so `rasp fmt --check` passes right after `rasp fmt`. A file that is already formatted takes one pass. Python files and notebooks always take one pass, written by Ruff's own formatter. This matters where the reference formatter changes its own output when run again: rasp then gives what repeated runs of that formatter end at, not what its first run gives. Known cases: Prettier 3.10.3 puts some member chains and parameter lists it broke one item per line back together on its second pass, google-java-format 2.0.0 re-indents the continuation of a long string it split, and clang-format 23.1.8 moves comments inside multi-line macros.",
+            "When a formatter alternates between several texts, rasp always writes the same one, the shortest. A file that still changes after 16 passes, or whose formatted text its own formatter rejects, is left as it was and reported.",
+            "A formatter that runs past [`[limits]`](/docs/configuration/#limits), 120 seconds or 4096 MiB per file by default, is stopped and its file is reported as `skipped` without failing the run. Vendored folders (`vendor`, `Vendor`, `third_party`, `third-party`, `external`) are not formatted unless `[files] vendored = true` or they are a Java or Kotlin package.",
+            "Django and Jinja tags and the expressions of TYPO3 Fluid templates in HTML files are written back exactly as they were, where Prettier splits or joins them. A page whose tags cannot be kept stays as written.",
             "`experimentalTernaries`, `insertPragma` and `plugins` from a Prettier config are not supported. rasp prints a warning and ignores them. A `parser` that rasp has no formatter for (`lwc`, `glimmer`, or `svelte` on a file that is not `.svelte`) leaves the file as written, with a warning.",
+            "An HTML page with server code, such as `<% %>` in ERB and EJS or the `% if` lines of Mako, stays as written. So does a page of October CMS or Winter CMS, whose settings above the `==` line are no HTML.",
             'Prettier configs written in JavaScript are read without running them when they are built from object and array literals, local constants, `require()` and `import` of other config files or of a shared config package in `node_modules`, spreads, destructuring (`const { plugins, ...config } = require("../.prettierrc.js")`), `export default` of a constant, `export { default } from`, member access, `??` and `||`, `String.raw`, and TypeScript `satisfies` and `as`. Plugins given as objects are noted and ignored, like plugin names.',
+            'In Markdown, MkDocs admonitions, collapsible blocks and content tabs (`!!! note`, `??? tip`, `=== "Tab"`) keep their indented text as written. Pages under the `docs_dir` of a `mkdocs.yml` or `zensical.toml` indent the content of list items by four spaces, which is what MkDocs and Zensical need to nest it.',
+            "Markdown code between the Liquid tags `{% highlight %}` and `{% endhighlight %}`, or between `{{< highlight >}}` and `{{< /highlight >}}` in Hugo, stays as written.",
             "A config that computes its options, such as one that calls a function, is evaluated with `node` the way Prettier loads it, once per config file per run. Without `node` on `PATH`, rasp reports that config once, with a hint, and exits 2.",
             "rasp points ruff's own cache at the `ruff` folder of its cache directory, so nothing is written to `.ruff_cache` in the project. `rasp cache stats` shows its size and `rasp cache clean` removes it.",
             "The first run that meets a managed language downloads its formatter, so it is slower. Downloads are retried, and files whose tool cannot be downloaded fail with exit `2` while the rest are formatted; [Downloads and offline use](/docs/languages/#how-tools-are-installed) explains both, and `RASP_OFFLINE=1`. Set `RASP_TOOLS_DIR` to cache tools somewhere you can save between CI runs.",

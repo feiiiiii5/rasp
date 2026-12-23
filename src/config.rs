@@ -193,6 +193,8 @@ pub(crate) struct Limits {
     pub(crate) timeout: u64,
     #[serde(default = "Limits::default_memory")]
     pub(crate) memory: u64,
+    #[serde(default)]
+    pub(crate) total_memory: Option<u64>,
 }
 
 impl Limits {
@@ -210,6 +212,7 @@ impl Default for Limits {
         Self {
             timeout: Self::default_timeout(),
             memory: Self::default_memory(),
+            total_memory: None,
         }
     }
 }
@@ -489,10 +492,10 @@ pub(crate) fn schema_text() -> String {
 
 #[cfg(debug_assertions)]
 fn schema_agrees(table: &toml::Value, origin: &Path) -> Result<()> {
-    use crate::schema::toml_json::{TomlJson, TomlNode};
-    static VALIDATOR: std::sync::LazyLock<Result<jsonschema::Validator<TomlJson>, String>> =
+    use crate::schema::document::{DocumentJson, DocumentNode};
+    static VALIDATOR: std::sync::LazyLock<Result<jsonschema::Validator<DocumentJson>, String>> =
         std::sync::LazyLock::new(|| {
-            jsonschema::ValidationOptions::<_, TomlJson>::default()
+            jsonschema::ValidationOptions::<_, DocumentJson>::default()
                 .build(&schema())
                 .map_err(|e| e.to_string())
         });
@@ -500,7 +503,10 @@ fn schema_agrees(table: &toml::Value, origin: &Path) -> Result<()> {
         .as_ref()
         .map_err(|e| anyhow::anyhow!("invalid rasp.toml schema: {e}"))?;
     let instance = crate::schema::zod::toml_to_json(table);
-    if let Some(error) = validator.iter_errors(TomlNode(&instance)).next() {
+    if let Some(error) = validator
+        .iter_errors(DocumentNode::new(&instance, true))
+        .next()
+    {
         bail!(
             "{} is accepted by the config parser but rejected by `rasp schema` at {}: {error}",
             origin.display(),

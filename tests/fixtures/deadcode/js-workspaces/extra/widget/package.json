@@ -1,0 +1,7 @@
+{
+  "name": "widget",
+  "version": "1.0.0",
+  "dependencies": {
+    "unused-two": "1.0.0"
+  }
+}

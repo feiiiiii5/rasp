@@ -1,14 +1,14 @@
+use crate::yaml_parser::ast::{Content, Node, Props};
 use oxc_formatter_core::{
     Format, Formatter,
     builders::{FormatWith, group, hard_line_break, space, text, token},
     write,
 };
-use oxc_yaml_parser::ast::{Content, Node, Props};
 
 use crate::{
     comments::{
-        FormatCommentBeforeContent, flush_leading_comments, is_suppressed_last_before,
-        suppression_flush_bound, write_suppressed_node,
+        flush_leading_comments, is_suppressed_last_before, suppression_flush_bound,
+        write_leading_comments, write_suppressed_node,
     },
     context::YamlFormatContext,
 };
@@ -21,7 +21,7 @@ mod mapping_item;
 mod scalar;
 mod span;
 
-pub use block::last_descendant_end;
+pub use block::{ends_in_unterminated_block, last_descendant_end};
 pub use document::write_root;
 pub use span::to_span;
 
@@ -157,12 +157,15 @@ pub fn write_node<'a>(node: &'a Node<'a>, f: &mut YamlFormatter<'_, 'a>) {
     // A block collection's trailing suppression marker is NOT a middle comment:
     // it stays pending so the first item's check can claim it.
     let middles_bound = suppression_flush_bound(is_block_collection, content_start, f);
-    let middles = f.context().comments().take_before(middles_bound);
-    if middles.len() > 1 {
-        write!(f, hard_line_break());
-    }
-    for comment in middles {
-        write!(f, FormatCommentBeforeContent::new(comment.span));
+    if node.props.anchor.is_none() && node.props.tag.is_none() {
+        flush_leading_comments(middles_bound, f);
+    } else {
+        let middles = f.context().comments().take_before(middles_bound);
+        if middles.len() > 1 {
+            write!(f, hard_line_break());
+        }
+        let pending = f.context().comments().peek().map_or(content_start, |c| c.span.start);
+        write_leading_comments(middles, pending.min(content_start), f);
     }
 
     match content {

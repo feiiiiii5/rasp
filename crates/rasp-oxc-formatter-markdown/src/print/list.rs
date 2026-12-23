@@ -12,9 +12,9 @@ use oxc_markdown_parser::{
     lexical,
 };
 
-use crate::context::ListFrame;
+use crate::context::{Container, ListFrame};
 
-use super::{MarkdownFormatter, block, column_of, format_with, write_gap};
+use super::{MarkdownFormatter, block, column_of, format_with, python_block, write_gap};
 
 fn is_ordered(list: &List<'_>) -> bool {
     matches!(list.marker, ListMarker::Ordered { .. })
@@ -38,7 +38,7 @@ pub fn write_list<'a>(
     let next = siblings.get(index + 1);
     let aligned = is_aligned(list, next, f);
     let min_indent = required_indent(next, f);
-    let indent_width = usize::from(f.options().indent_width.value());
+    let indent_width = f.options().list_indent_width();
     let ordered = is_ordered(list);
     let start = list.children.first().map_or(1, |item| marker_number(item, f));
 
@@ -86,10 +86,12 @@ pub fn write_list<'a>(
         let prefix: &'a str = f.allocator().alloc_str(&prefix);
         write!(f, text(prefix));
 
+        f.context().enter_container(Container::Indent(prefix.len()));
         let body = format_with(|f| write_list_item(item, checkbox, prefix.len(), loose, f));
         // The item's content column is the root that verbatim continuation lines return to.
         // Its columns are syntax, spaces under `useTabs` too (see `space_align`).
         write!(f, space_align(prefix.len(), &mark_as_root(&body)));
+        f.context().leave_container();
     }
 
     f.context().lists().borrow_mut().pop();
@@ -106,11 +108,15 @@ fn write_list_item<'a>(
 
     // Non-first children (and a first child that is a list) sit `tabWidth - prefix` further in,
     // capped at 3 (4+ would read as indented code).
-    let indent_width = usize::from(f.options().indent_width.value());
+    let indent_width = f.options().list_indent_width();
     let alignment = indent_width.saturating_sub(list_prefix_len).min(3);
     let parent = block::Parent::ListItem { loose, after_checkbox: false };
 
+    let mut next = 0;
     for (i, child) in item.children.iter().enumerate() {
+        if i < next {
+            continue;
+        }
         if i > 0 {
             let blank = block::double_gap(&item.children, i, parent, f);
             // A type 7 HTML block right after a paragraph starts on a lazy line
@@ -122,17 +128,42 @@ fn write_list_item<'a>(
             );
             if lazy_html && !blank {
                 write!(f, dedent(&hard_line_break()));
-            } else {
+            } else if !python_block::write_inner_gap(&item.children, i, f)
+                && !block::write_hard_break_beside_tag(&item.children, i, f)
+            {
                 write_gap(blank, f);
             }
         }
+        let kept = block::definition_end(&item.children, i, f);
+        next = kept.unwrap_or(i) + 1;
         // The first block follows the checkbox on its line: its first line is not a line start
         let child_parent = if i == 0 && !checkbox.is_empty() {
             block::Parent::ListItem { loose, after_checkbox: true }
         } else {
             parent
         };
-        let body = format_with(|f| block::write_block(child, &item.children, i, child_parent, f));
+        let body = format_with(|f| match kept {
+            Some(end) => {
+                let source = f.context().source_text().as_str();
+                let column = if i == 0 && !checkbox.is_empty() {
+                    column_of(source, item.marker.end) + usize::from(item.padding)
+                } else {
+                    column_of(source, child.span().start)
+                };
+                block::write_kept_blocks(&item.children[i..=end], column, f);
+            }
+            None => block::write_block(child, &item.children, i, child_parent, f),
+        });
+        if i > 0
+            && let Some(code) = python_block::inner_code(&item.children, i, f)
+        {
+            let source = f.context().source_text().as_str();
+            let column = |index: usize| column_of(source, item.children[index].span().start);
+            let before = column(i - 1).saturating_sub(column(0));
+            let after = if i == 1 { 0 } else { alignment };
+            python_block::write_inner_code(code, before, after, f);
+            continue;
+        }
         // An indented code block's content is whatever follows the item's content column + 4:
         // any extra alignment lands inside the code on the next parse.
         // See DIVERGENCES.md#list-html-block-alignment.
@@ -145,9 +176,12 @@ fn write_list_item<'a>(
         // other children get the tab-width alignment.
         // `checkbox` is `[x] ` / `[ ] ` / empty, `alignment` is at most 3.
         if i == 0 && !matches!(child, Block::List(_)) {
-            write!(f, space_align(checkbox.len(), &body));
+            let width = if kept.is_some() { 0 } else { checkbox.len() };
+            write!(f, space_align(width, &body));
         } else {
+            f.context().child_offset().set(alignment);
             write!(f, [token(&"   "[..alignment]), space_align(alignment, &body)]);
+            f.context().child_offset().set(0);
         }
     }
     let last_paragraph_offset = if item.children.len() == 1 { checkbox.len() } else { alignment };
@@ -197,9 +231,33 @@ fn uses_alternate_marker(
             ListMarker::Bullet { marker } => marker == b'*',
             ListMarker::Ordered { delimiter } => delimiter == b')',
         },
-        _ => false,
+        _ => {
+            !ordered
+                && run_makes_rule(&siblings[start..], *b"-*", f)
+                && !run_makes_rule(&siblings[start..], *b"*-", f)
+        }
     };
     first_alternate ^ ((index - start) % 2 == 1)
+}
+
+fn run_makes_rule(run: &[Block<'_>], markers: [u8; 2], f: &MarkdownFormatter<'_, '_>) -> bool {
+    run.iter()
+        .map_while(|block| match block {
+            Block::List(list) if !is_ordered(list) => Some(list),
+            _ => None,
+        })
+        .zip(markers.iter().cycle())
+        .any(|(list, marker)| list.children.iter().any(|item| item_makes_rule(item, *marker, f)))
+}
+
+fn item_makes_rule(item: &ListItem<'_>, marker: u8, f: &MarkdownFormatter<'_, '_>) -> bool {
+    let Some(Block::Paragraph(paragraph)) = item.children.first() else {
+        return false;
+    };
+    let line = f.context().slice(paragraph.span).lines().next().unwrap_or_default();
+    item.checkbox.is_none()
+        && line.bytes().filter(|byte| *byte == marker).count() >= 2
+        && line.bytes().all(|byte| byte == marker || matches!(byte, b' ' | b'\t'))
 }
 
 /// The item's number, leading zeros dropped.
@@ -250,7 +308,7 @@ fn is_aligned(list: &List<'_>, next: Option<&Block<'_>>, f: &MarkdownFormatter<'
     let item_start = |item: &ListItem<'_>| -> Option<usize> {
         item.children.first().map(|child| column_of(source, child.span().start))
     };
-    let indent_width = usize::from(f.options().indent_width.value());
+    let indent_width = f.options().list_indent_width();
 
     let first = &list.children[0];
     if first.padding > 1 {

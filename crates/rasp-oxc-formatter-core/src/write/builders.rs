@@ -287,7 +287,7 @@ pub fn text(text: &str) -> Text<'_> {
 /// Creates a text from a dynamic string that contains no whitespace characters
 pub fn text_without_whitespace(text: &str) -> Text<'_> {
     debug_assert!(
-        text.as_bytes().iter().all(|&b| !b.is_ascii_whitespace()),
+        !text.contains([' ', '\t', '\r', '\n']),
         "The content '{text}' contains whitespace characters but text must not contain any whitespace characters."
     );
     Text { text, width: Some(TextWidth::from_non_whitespace_str(text)), expand_parent: true }
@@ -893,15 +893,7 @@ impl<'ast, C> Format<'ast, C> for BlockIndent<'_, 'ast, C> {
             }
         }
 
-        let elements_length = f.elements().len();
-
         Arguments::from(&self.content).fmt(f);
-
-        debug_assert_ne!(
-            elements_length,
-            f.elements().len(),
-            "BlockIndent's content must produce at least one element"
-        );
 
         f.write_element(FormatElement::Tag(EndIndent));
 

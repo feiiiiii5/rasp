@@ -11,13 +11,13 @@ fn part(node: &Node) -> Option<Part> {
     let NodeKind::Element(element) = &node.kind else {
         return None;
     };
-    if element.tag_name.eq_ignore_ascii_case("svelte:options") {
+    if element.tag_name == "svelte:options" {
         return Some(Part::Options);
     }
-    if element.tag_name.eq_ignore_ascii_case("style") {
+    if element.tag_name == "style" {
         return Some(Part::Style);
     }
-    if !element.tag_name.eq_ignore_ascii_case("script") {
+    if element.tag_name != "script" {
         return None;
     }
     let module = element.attrs.iter().any(|attr| match attr {

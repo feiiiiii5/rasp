@@ -38,6 +38,10 @@ impl<'a> Document<'a> {
         Self { elements: elements.into_arena_slice(), sorted_tailwind_classes }
     }
 
+    pub(super) fn empty() -> Self {
+        Self { elements: &[], sorted_tailwind_classes: Vec::new() }
+    }
+
     /// Consumes the document and returns its elements and sorted Tailwind CSS classes.
     pub fn into_elements_and_tailwind_classes(self) -> (&'a [FormatElement<'a>], Vec<String>) {
         (self.elements, self.sorted_tailwind_classes)

@@ -1,6 +1,7 @@
 pub mod array;
 pub mod assignment_like;
 pub mod call_expression;
+pub mod called_function;
 pub mod conditional;
 pub mod expression;
 pub mod format_node_without_trailing_comments;

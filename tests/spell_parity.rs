@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -121,6 +121,8 @@ fn edge_cases() -> tempfile::TempDir {
         .chain(format!("{the}\n").into_bytes())
         .collect();
     std::fs::write(dir.path().join("latin1.txt"), latin1).unwrap();
+    let beside: Vec<u8> = [the.as_bytes(), b"\xe9@host\n"].concat();
+    std::fs::write(dir.path().join("latin1_at.txt"), beside).unwrap();
     let blob: Vec<u8> = [0, 0, 0]
         .into_iter()
         .chain(format!("{the}\n").into_bytes())
@@ -203,7 +205,17 @@ fn rasp_spell_matches_typos() {
         (".github/CODEOWNERS", format!("# {the}\n")),
         ("package-lock.json", format!("{{\"{the}\": 1}}\n")),
     ]);
-    for dir in [configured(), plain] {
+    let allowlist = project(&[
+        (".gitignore", "*\n!*.*\n!*/\n.private.txt\n".to_owned()),
+        ("a.txt", format!("{the}\n")),
+        (".settings.yml", format!("a: {the}\n")),
+        (".private.txt", format!("{the}\n")),
+        (".config/notes.txt", format!("{the}\n")),
+        ("docs/.gitignore", ".*\n!.kept.md\n".to_owned()),
+        ("docs/.kept.md", format!("{the}\n")),
+        ("docs/.draft.md", format!("{the}\n")),
+    ]);
+    for dir in [configured(), plain, allowlist] {
         let expected = typos_findings(&binary, dir.path(), &[]);
         assert!(!expected.is_empty(), "the fixture has typos");
         assert_eq!(rasp_findings(dir.path(), &[]), expected);
@@ -227,6 +239,7 @@ fn rasp_spell_follows_typos_for_paths_encodings_and_binaries() {
         found("app.min.js"),
         ("latin1.txt".to_owned(), 1, misspelled(&["ca", "f"])),
         found("latin1.txt"),
+        found("latin1_at.txt"),
         found("pkg/a.txt"),
         found("ui/__snapshots__/view.snap"),
         found("utf16.txt"),
@@ -265,4 +278,190 @@ fn rasp_spell_checks_files_whose_names_are_not_utf8() {
             .iter()
             .all(|(_, line, word)| *line == 1 && *word == the)
     );
+}
+
+fn title(word: &str) -> String {
+    let mut chars = word.chars();
+    chars
+        .next()
+        .map_or_default(|first| first.to_uppercase().chain(chars).collect::<String>())
+}
+
+fn every_known_word() -> Vec<String> {
+    let mut words = BTreeSet::new();
+    for (typo, corrections) in typos_dict::WORD.map.entries() {
+        _ = words.insert(typo.into_inner());
+        words.extend(corrections.iter().copied());
+    }
+    words
+        .into_iter()
+        .enumerate()
+        .map(|(number, word)| match number % 4 {
+            0 => title(word),
+            1 => word.to_uppercase(),
+            2 => word.replace('k', "\u{212a}"),
+            _ => word.to_owned(),
+        } + "\n")
+        .collect()
+}
+
+fn rasp_corrections(dir: &Path) -> BTreeMap<(String, u64), String> {
+    let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(["spell", "--format", "json"])
+        .current_dir(dir)
+        .env_remove("GITHUB_ACTIONS")
+        .output()
+        .unwrap();
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    report["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|diagnostic| {
+            let path = diagnostic["path"].as_str().unwrap().to_owned();
+            let message = diagnostic["message"].as_str().unwrap().to_owned();
+            ((path, diagnostic["line"].as_u64().unwrap()), message)
+        })
+        .collect()
+}
+
+fn typos_corrections(binary: &Path, dir: &Path) -> BTreeMap<(String, u64), String> {
+    let output = Command::new(binary)
+        .args(["--format", "json"])
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    String::from_utf8(output.stdout)
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str::<serde_json::Value>(line).unwrap())
+        .filter(|message| message["type"] == "typo")
+        .map(|message| {
+            let path = message["path"].as_str().unwrap().replace('\\', "/");
+            let path = path.strip_prefix("./").unwrap_or(&path).to_owned();
+            let corrections: Vec<String> = message["corrections"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|word| format!("`{}`", word.as_str().unwrap()))
+                .collect();
+            (
+                (path, message["line_num"].as_u64().unwrap()),
+                format!(
+                    "`{}` should be {}",
+                    message["typo"].as_str().unwrap(),
+                    corrections.join(", ")
+                ),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn every_word_of_the_dictionary_gets_the_corrections_typos_gives() {
+    let Some(binary) = official() else {
+        return;
+    };
+    let words = every_known_word();
+    let locales = ["en-us", "en-gb", "en-ca", "en-au"];
+    let mut config = "[default.extend-words]\ncolor = \"hue\"\n".to_owned();
+    let mut files = vec![("words.txt".to_owned(), words.concat())];
+    for (number, locale) in locales.into_iter().enumerate() {
+        config.extend([format!(
+            "\n[type.{locale}]\nextend-glob = [\"*.{locale}\"]\nlocale = \"{locale}\"\n\n[type.{locale}.extend-words]\ncenter = \"middle\"\n"
+        )]);
+        let share = words.iter().skip(number).step_by(locales.len());
+        files.push((format!("notes/words.{locale}"), share.cloned().collect()));
+    }
+    files.push(("_typos.toml".to_owned(), config));
+    let files: Vec<_> = files
+        .iter()
+        .map(|(path, text)| (path.as_str(), text.clone()))
+        .collect();
+    let dir = project(&files);
+    let expected = typos_corrections(&binary, dir.path());
+    assert!(expected.len() > 180_000, "typos reads every word");
+    let found = rasp_corrections(dir.path());
+    let differing: Vec<_> = expected
+        .iter()
+        .map(|(place, message)| (place, message, found.get(place)))
+        .filter(|(_, message, found)| *found != Some(*message))
+        .take(5)
+        .collect();
+    assert_eq!(differing, Vec::new());
+    assert_eq!(found.len(), expected.len());
+}
+
+fn walked(config: &str) -> tempfile::TempDir {
+    let the = misspelled(&["t", "eh"]);
+    let dir = project(&[
+        ("_typos.toml", format!("[files]\n{config}\n")),
+        (
+            ".gitignore",
+            ".*\n!.kept/\n!.kept.txt\n!.gitignore\nignored.txt\n".to_owned(),
+        ),
+        (".ignore", "dotted.txt\n".to_owned()),
+    ]);
+    for file in [
+        "plain.txt",
+        "ignored.txt",
+        "dotted.txt",
+        ".kept.txt",
+        ".kept/notes.txt",
+        ".hidden/notes.txt",
+        ".hidden.txt",
+        "sub/ignored.txt",
+        "sub/plain.txt",
+    ] {
+        let path = dir.path().join(file);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, format!("{the}\n")).unwrap();
+    }
+    dir
+}
+
+fn paths(findings: BTreeSet<(String, usize, String)>) -> BTreeSet<String> {
+    findings.into_iter().map(|(path, _, _)| path).collect()
+}
+
+#[test]
+fn rasp_spell_walks_by_the_files_table_of_typos() {
+    let default = ["plain.txt", ".kept.txt", ".kept/notes.txt", "sub/plain.txt"];
+    let hidden = [".hidden.txt", ".hidden/notes.txt"];
+    let cases: [(&str, &[&str]); 6] = [
+        ("", &[]),
+        ("ignore-hidden = false", &[]),
+        ("ignore-vcs = false", &["ignored.txt", "sub/ignored.txt"]),
+        ("ignore-dot = false", &["dotted.txt"]),
+        (
+            "ignore-files = false",
+            &["ignored.txt", "sub/ignored.txt", "dotted.txt"],
+        ),
+        (
+            "ignore-vcs = false\nignore-hidden = false",
+            &["ignored.txt", "sub/ignored.txt", hidden[0], hidden[1]],
+        ),
+    ];
+    for (config, more) in cases {
+        let dir = walked(config);
+        let mut expected: BTreeSet<String> = more.iter().map(|&path| path.to_owned()).collect();
+        let kept_by_git =
+            !config.contains("ignore-vcs = false") && !config.contains("ignore-files");
+        expected.extend(
+            default
+                .iter()
+                .filter(|path| {
+                    kept_by_git || config.contains("hidden = false") || !path.starts_with('.')
+                })
+                .map(|&path| path.to_owned()),
+        );
+        assert_eq!(paths(rasp_findings(dir.path(), &[])), expected, "{config}");
+        if let Some(binary) = official() {
+            assert_eq!(
+                paths(typos_findings(&binary, dir.path(), &[])),
+                expected,
+                "{config}"
+            );
+        }
+    }
 }

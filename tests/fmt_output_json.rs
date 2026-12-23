@@ -168,3 +168,27 @@ fn dunce_root(path: &Path) -> std::path::PathBuf {
     text.strip_prefix(r"\\?\")
         .map_or_else(|| canonical.clone(), std::path::PathBuf::from)
 }
+
+#[test]
+fn check_json_warns_about_a_skipped_file_on_stderr() {
+    let dir = project(&[("app.ts", "const a = {b:1,\n  c:2}\n")]);
+    std::fs::write(dir.path().join("latin.ts"), b"const a = '\xe9'\n").unwrap();
+    let warning = "warning: latin.ts could not be read as UTF-8 text, so it was left unformatted";
+    for (format, quiet, shown) in [
+        ("json", false, 1),
+        ("json-lines", false, 1),
+        ("json", true, 0),
+    ] {
+        let mut args = vec!["--check", "--output-format", format];
+        if quiet {
+            args.push("--quiet");
+        }
+        let output = fmt(dir.path(), &args);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.code(), Some(1), "{stderr}");
+        assert_eq!(stderr.matches(warning).count(), shown, "{format}: {stderr}");
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(!stdout.contains("latin.ts"), "{stdout}");
+        assert!(stdout.contains("app.ts"), "{stdout}");
+    }
+}

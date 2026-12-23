@@ -14,8 +14,8 @@ const guide: CommandGuide = {
         "rasp looks for `rasp.toml` or `.rasp.toml` in the current directory and then in each parent, stopping at the directory that holds `.git`. Every file it finds on the way is merged, the nearest one winning, unless one of them sets `root = true`. The directory of the nearest config becomes the project root, and all paths in the output and in globs are relative to it. With no config at all, the root is the git repository root and the recommended preset applies.",
         "`--config path/to/rasp.toml` skips the search, reads only that file and makes its directory the root.",
         { h3: "Choosing files" },
-        "rasp walks the root, or the paths you pass, in parallel. It honors `.gitignore`, `.ignore`, `.git/info/exclude` and [`.raspignore`](/docs/raspignore/) files, even outside a git repository, plus `files.exclude` from `rasp.toml`. It always skips dependency folders such as `node_modules` and `.venv`, and build output folders such as `target`, `dist`, `build`, `out` and `.next`. A `build`, `dist`, `out`, `target` or `coverage` folder inside a `src` tree is source, like the Java package `src/main/java/org/acme/build`, so rasp checks it. Vendored folders (`vendor`, `Vendor`, `third_party`, `third-party`, `external`) are skipped too unless `[files] vendored = true`. Hidden files like `.github/workflows/ci.yml` are checked; `.git` is not.",
-        "Some files are never read: lockfiles (`package-lock.json`, `Cargo.lock`, `go.sum` and the like), minified files (`*.min.*`), source maps, snapshots, binary formats by extension, files with a NUL byte in the first 8 KiB and files that are not valid UTF-8.",
+        "rasp walks the root, or the paths you pass, in parallel. It honors `.gitignore`, `.ignore`, `.git/info/exclude` and [`.raspignore`](/docs/raspignore/) files, even outside a git repository, plus `files.exclude` from `rasp.toml`. It always skips dependency folders such as `node_modules` and `.venv`, and build output folders such as `target`, `dist`, `build`, `out` and `.next`. A `build`, `dist`, `out`, `target` or `coverage` folder inside a `src` tree is source, like the Java package `src/main/java/org/acme/build`, so rasp checks it. So is an `out`, `target` or `coverage` folder with files git tracks, such as `video/out` in a C project, unless it sits next to a `package.json`, and a `build` folder with files git tracks, unless the `package.json` beside it publishes it. Vendored folders (`vendor`, `Vendor`, `third_party`, `third-party`, `external`) are skipped too unless `[files] vendored = true`. A folder whose Java or Kotlin files declare it as their package, like `org/acme/external`, is source and is checked. Hidden files like `.github/workflows/ci.yml` are checked; `.git` is not.",
+        "Some files are never read: lockfiles (`package-lock.json`, `Cargo.lock`, `go.sum` and the like), minified files (`*.min.*`), source maps, snapshots, encrypted files (`.enc`, `.encrypted`, `.gpg`, `.pgp`, `.age`), binary formats by extension, files with a NUL byte in the first 8 KiB and files that are not valid UTF-8.",
         { h3: "Running the rules" },
         "Each file is read once, matched to a language by its name, and every enabled rule runs on it. Some rules only apply to some files: `json-syntax` to JSON, `toml-syntax` to TOML, `debug-leftovers` to JavaScript, TypeScript, Vue, Svelte, Astro, Python, Rust and Ruby, and `no-smart-quotes` to code. A file larger than the `max-file-size` budget is reported once and skipped by the other rules. `lockfile-conflict` looks at the whole file list once.",
         "With `--fix`, rasp applies every safe fix to the file, writes it, runs the rules again and reports only what is left. Fixes never overlap: when two fixes touch the same text, the first one wins and the other is reported.",
@@ -56,7 +56,7 @@ const guide: CommandGuide = {
             },
             {
               flag: "--staged",
-              text: "Only check files staged in git. This is the flag for pre-commit hooks. It checks the files as they are on disk, so stage your changes before you run it.",
+              text: "Only check files staged in git. This is the flag for pre-commit hooks. It checks the files as they are on disk, so stage your changes before you run it. A staged file that is missing from the disk is named in a warning, and rasp exits with code 2 when it would have checked that file.",
             },
             {
               flag: "--affected [<REF>]",
@@ -205,7 +205,7 @@ const guide: CommandGuide = {
               ],
               [
                 "`2`",
-                "rasp could not run: an invalid `rasp.toml`, a path that does not exist, `--changed` or `--staged` outside git, or `--affected` outside a workspace. The reason is printed on stderr after `rasp:`.",
+                "rasp could not run: an invalid `rasp.toml`, a path that does not exist, `--changed` or `--staged` outside git, a staged file that is missing from the disk, or `--affected` outside a workspace. The reason is printed on stderr after `rasp:`.",
               ],
             ],
           },
@@ -256,7 +256,7 @@ const guide: CommandGuide = {
             },
             {
               command: "rasp --fix",
-              text: "Fix trailing whitespace, final newlines, invisible characters and em-dashes in place. Line endings and curly quotes are fixed too once you turn on `no-crlf` and `no-smart-quotes`.",
+              text: "Fix trailing whitespace, final newlines, and invisible characters and em-dashes outside of values in place. Line endings and curly quotes are fixed too once you turn on `no-crlf` and `no-smart-quotes`.",
             },
             {
               command: "rasp --changed main",

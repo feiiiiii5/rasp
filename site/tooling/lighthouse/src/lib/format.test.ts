@@ -6,6 +6,7 @@ import {
   diagnosticAudits,
   failingAudits,
   linkUrl,
+  metricsAbove,
   scoresBelow,
 } from "./format.ts";
 
@@ -161,4 +162,29 @@ test("each category is held to its own minimum", () => {
       accessibility: 100,
     }),
   ).toEqual(["Accessibility: 96 < 100"]);
+});
+
+test("a metric fails at its limit and when it is missing", () => {
+  const measured = {
+    audits: {
+      "largest-contentful-paint": {
+        title: "Largest Contentful Paint",
+        numericValue: 1500,
+      },
+      "cumulative-layout-shift": {
+        title: "Cumulative Layout Shift",
+        numericValue: 0,
+      },
+    },
+  } as unknown as Result;
+  expect(
+    metricsAbove(measured, {
+      "largest-contentful-paint": 1500,
+      "cumulative-layout-shift": 0.01,
+      "total-blocking-time": 50,
+    }),
+  ).toEqual([
+    "Largest Contentful Paint: 1500 is not under 1500",
+    "total-blocking-time: n/a is not under 50",
+  ]);
 });

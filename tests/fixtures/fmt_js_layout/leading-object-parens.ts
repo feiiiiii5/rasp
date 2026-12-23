@@ -1,0 +1,12 @@
+const a = (k) => (({ [a]: 1 }) as R)[k] as T;
+({ a: 1 } as X).foo();
+({ a: 1 }.b as X).foo();
+(function () {} as X).foo();
+(class {} as X).foo();
+const b = () => ({ a: 1 }.b, 2);
+const c = () => ({ a: 1 }.b = 2);
+const d = () => ({ a: 1 }.b || 2)();
+export default ({ a: 1 } as X).foo();
+(let[0] as any).foo();
+(({ a }).c, d);
+({}.toString.call(foo) && a) || (b && c);

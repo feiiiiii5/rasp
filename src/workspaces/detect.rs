@@ -142,6 +142,12 @@ fn depth(patterns: &[String]) -> Option<usize> {
     Some(max)
 }
 
+fn is_below_the_root(path: &str) -> bool {
+    Path::new(path)
+        .components()
+        .all(|part| matches!(part, std::path::Component::Normal(_)))
+}
+
 pub(crate) fn expand(root: &Path, patterns: &[String], manifest: &str) -> Result<Vec<String>> {
     let (include, exclude) = matcher(patterns)?;
     let mut found = Vec::new();
@@ -166,7 +172,16 @@ pub(crate) fn expand(root: &Path, patterns: &[String], manifest: &str) -> Result
             found.push(rel);
         }
     }
+    found.extend(
+        patterns
+            .iter()
+            .filter(|pattern| !pattern.contains(['*', '?', '[', '{', '!']))
+            .map(|pattern| normalize(pattern))
+            .filter(|path| is_below_the_root(path) && !exclude.is_match(path))
+            .filter(|path| root.join(path).join(manifest).is_file()),
+    );
     found.sort();
+    found.dedup();
     Ok(found)
 }
 
@@ -434,35 +449,78 @@ fn str_array(value: Option<&toml::Value>) -> Vec<&str> {
         .map_or_default(|items| items.iter().filter_map(toml::Value::as_str).collect())
 }
 
-fn python_deps(project: &toml::Table, manifest: &toml::Table) -> Vec<String> {
-    let mut specs: Vec<&str> = Vec::new();
-    let array = str_array;
-    specs.extend(array(project.get("dependencies")));
-    for table_key in ["optional-dependencies"] {
-        if let Some(groups) = project.get(table_key).and_then(toml::Value::as_table) {
-            for value in groups.values() {
-                specs.extend(array(Some(value)));
-            }
-        }
-    }
-    if let Some(groups) = manifest
-        .get("dependency-groups")
+fn grouped_specs(groups: Option<&toml::Value>) -> impl Iterator<Item = &str> {
+    groups
         .and_then(toml::Value::as_table)
-    {
-        for value in groups.values() {
-            specs.extend(array(Some(value)));
-        }
-    }
+        .into_iter()
+        .flat_map(toml::Table::values)
+        .flat_map(|group| str_array(Some(group)))
+}
+
+fn python_deps(
+    project: &toml::Table,
+    manifest: &toml::Table,
+    lock: Option<&toml::Table>,
+) -> Vec<String> {
+    let uv = manifest.get("tool").and_then(|tool| tool.get("uv"));
+    let mut specs = str_array(project.get("dependencies"));
+    specs.extend(grouped_specs(project.get("optional-dependencies")));
+    specs.extend(grouped_specs(manifest.get("dependency-groups")));
+    specs.extend(str_array(uv.and_then(|uv| uv.get("dev-dependencies"))));
+    specs.extend(str_array(
+        manifest
+            .get("build-system")
+            .and_then(|build| build.get("requires")),
+    ));
     let mut deps: Vec<String> = specs.into_iter().filter_map(requirement_name).collect();
-    if let Some(sources) = manifest
-        .get("tool")
-        .and_then(|t| t.get("uv"))
-        .and_then(|u| u.get("sources"))
-        .and_then(toml::Value::as_table)
-    {
-        deps.extend(sources.keys().map(|k| pep503(k)));
+    if has_built_dependencies(project) {
+        let sources = uv
+            .and_then(|uv| uv.get("sources"))
+            .and_then(toml::Value::as_table);
+        deps.extend(
+            project
+                .get("name")
+                .and_then(toml::Value::as_str)
+                .and_then(|name| locked_deps(lock?, &pep503(name)))
+                .unwrap_or_else(|| {
+                    sources
+                        .into_iter()
+                        .flat_map(toml::Table::keys)
+                        .map(|name| pep503(name))
+                        .collect()
+                }),
+        );
     }
     deps
+}
+
+fn has_built_dependencies(project: &toml::Table) -> bool {
+    str_array(project.get("dynamic"))
+        .iter()
+        .any(|field| matches!(*field, "dependencies" | "optional-dependencies"))
+}
+
+fn locked_deps(lock: &toml::Table, member: &str) -> Option<Vec<String>> {
+    let package = lock.get("package")?.as_array()?.iter().find(|package| {
+        package.get("name").and_then(toml::Value::as_str) == Some(member)
+            && package
+                .get("source")
+                .is_some_and(|source| source.get("registry").is_none())
+    })?;
+    let extras = package
+        .get("optional-dependencies")
+        .and_then(toml::Value::as_table);
+    Some(
+        package
+            .get("dependencies")
+            .into_iter()
+            .chain(extras.into_iter().flat_map(toml::Table::values))
+            .filter_map(toml::Value::as_array)
+            .flatten()
+            .filter_map(|dep| dep.get("name")?.as_str())
+            .map(str::to_owned)
+            .collect(),
+    )
 }
 
 fn uv(root: &Path, found: &mut Found) -> Result<()> {
@@ -496,6 +554,12 @@ fn uv(root: &Path, found: &mut Found) -> Result<()> {
     if manifest.contains_key("project") && !paths.iter().any(String::is_empty) {
         paths.insert(0, String::new());
     }
+    let lock = std::cell::LazyCell::new(|| {
+        read(&root.join("uv.lock"))
+            .ok()??
+            .parse::<toml::Table>()
+            .ok()
+    });
     for path in paths {
         let Some(member) = toml_file(&root.join(&path).join("pyproject.toml"))? else {
             continue;
@@ -510,7 +574,13 @@ fn uv(root: &Path, found: &mut Found) -> Result<()> {
             path,
             name: pep503(name),
             kind: Kind::Uv,
-            deps: python_deps(project, &member),
+            deps: python_deps(
+                project,
+                &member,
+                has_built_dependencies(project)
+                    .then(|| lock.as_ref())
+                    .flatten(),
+            ),
         });
     }
     drop(found.patterns.insert(Kind::Uv, patterns));

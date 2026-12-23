@@ -31,6 +31,11 @@ const guide: CommandGuide = {
                 "`paths` (array of strings), `dry_run` (boolean, default `false`: preview the diffs without writing)",
               ],
               [
+                "`audit`",
+                "Runs Lighthouse on every page of a built site or of live URLs, as [`rasp audit web`](/docs/commands/audit/) does. Returns the problems grouped by cause with their pages, points, element, source file when known and what to change, and the pages with the lowest scores. A second call continues where a cancelled one stopped.",
+                "`target` (a folder in the project or a URL, default `[audit.web]`), `pages`, `include`, `exclude` (arrays), `sitemap`, `static_only` (booleans), `sample`, `runs` (integers), `form_factor` (`mobile` or `desktop`)",
+              ],
+              [
                 "`explain`",
                 "Describes one rule: what it flags, its levels in each preset and whether it autofixes.",
                 "`rule` (required, a rule id such as `no-em-dash`)",

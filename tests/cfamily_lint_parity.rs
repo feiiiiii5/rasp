@@ -106,8 +106,8 @@ fn parse_tidy(root: &Path, stdout: &[u8]) -> BTreeSet<Key> {
         .filter_map(|line| pattern.captures(line))
         .map(|caps| {
             let path = root.join(&caps[1]);
-            let rel = path
-                .strip_prefix(root)
+            let rel = dunce::simplified(&path)
+                .strip_prefix(dunce::simplified(root))
                 .unwrap_or(&path)
                 .to_string_lossy()
                 .replace('\\', "/");
@@ -203,6 +203,41 @@ fn lint_matches_clang_tidy_without_a_compile_database() {
 }
 
 #[test]
+fn a_config_with_the_removed_temporary_dtors_key_still_applies() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(
+        root.join(".clang-tidy"),
+        "---\nChecks: '-*,bugprone-sizeof-expression'\nAnalyzeTemporaryDtors: false\nCheckOptions:\n  - key: bugprone-sizeof-expression.WarnOnSizeOfPointer\n    value: true\n...\n",
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("src/size.c"),
+        "int size(int *p) {\n  int unused = 1 / 2;\n  return sizeof(p);\n}\n",
+    )
+    .unwrap();
+    for cached in [true, true, false] {
+        let value = lint_json(&root, &tidy, cached);
+        assert_eq!(value["summary"]["complete"], true, "{value}");
+        let found: Vec<(u64, &str)> = value["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|d| (d["line"].as_u64().unwrap(), d["rule"].as_str().unwrap()))
+            .collect();
+        assert_eq!(
+            found,
+            [(3, "clang-tidy/bugprone-sizeof-expression")],
+            "{value}"
+        );
+    }
+}
+
+#[test]
 fn clang_tidy_file_replaces_the_default_checks() {
     let Some(tidy) = official() else {
         return;
@@ -232,6 +267,62 @@ fn clang_tidy_file_replaces_the_default_checks() {
         "{want:?}"
     );
     assert_eq!(rasp_findings(&root), want);
+}
+
+fn alias_project(rules: &str) -> (tempfile::TempDir, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    let files = [
+        ("a.c", "int scale(int x) { return x * 1234; }\n"),
+        (
+            ".clang-tidy",
+            "Checks: '-*,readability-magic-numbers,cppcoreguidelines-avoid-magic-numbers'\nWarningsAsErrors: '*'\n",
+        ),
+        ("rasp.toml", rules),
+    ];
+    for (rel, text) in files {
+        std::fs::write(root.join(rel), text).unwrap();
+    }
+    (dir, root)
+}
+
+#[test]
+fn warnings_as_errors_and_aliases_keep_the_check_name() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let reported = |rules: &str| -> Vec<(String, String)> {
+        let (_dir, root) = alias_project(rules);
+        lint_json(&root, &tidy, false)["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|d| {
+                (
+                    d["rule"].as_str().unwrap().to_owned(),
+                    d["severity"].as_str().unwrap().to_owned(),
+                )
+            })
+            .collect()
+    };
+    let found = |rule: &str, severity: &str| vec![(rule.to_owned(), severity.to_owned())];
+    assert_eq!(
+        reported(""),
+        found("clang-tidy/cppcoreguidelines-avoid-magic-numbers", "error")
+    );
+    assert_eq!(
+        reported("[rules]\n\"clang-tidy/readability-magic-numbers\" = \"warn\"\n"),
+        found("clang-tidy/readability-magic-numbers", "warn")
+    );
+    for rule in [
+        "readability-magic-numbers",
+        "cppcoreguidelines-avoid-magic-numbers",
+    ] {
+        assert_eq!(
+            reported(&format!("[rules]\n\"clang-tidy/{rule}\" = \"off\"\n")),
+            []
+        );
+    }
 }
 
 #[test]
@@ -278,6 +369,49 @@ fn every_chunk_of_a_large_project_is_reported() {
 }
 
 #[test]
+fn headers_missing_without_a_compile_database_get_one_hint() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::create_dir_all(root.join("include")).unwrap();
+    std::fs::write(root.join("include/size.h"), "int size(void);\n").unwrap();
+    for name in ["a.c", "b.c"] {
+        std::fs::write(root.join(name), "#include \"size.h\"\n").unwrap();
+    }
+    let stderr = || {
+        let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+            .arg("lint")
+            .current_dir(&root)
+            .env("RASP_CLANG_TIDY", &tidy)
+            .env("RASP_NO_CACHE", "1")
+            .env_remove("GITHUB_ACTIONS")
+            .output()
+            .unwrap();
+        String::from_utf8(output.stderr).unwrap()
+    };
+    let hint = "warning: clang-tidy could not find headers included in 2 files, because there is no compile_commands.json";
+    assert_eq!(stderr().matches(hint).count(), 1, "{}", stderr());
+    let commands: Vec<serde_json::Value> = ["a.c", "b.c"]
+        .iter()
+        .map(|name| {
+            serde_json::json!({
+                "directory": root,
+                "file": name,
+                "arguments": ["clang", "-I", "include", "-c", name],
+            })
+        })
+        .collect();
+    std::fs::write(
+        root.join("compile_commands.json"),
+        serde_json::to_string(&commands).unwrap(),
+    )
+    .unwrap();
+    assert!(!stderr().contains("compile_commands.json"), "{}", stderr());
+}
+
+#[test]
 fn clang_tidy_and_oxlint_both_report_in_one_run() {
     let Some(tidy) = official() else {
         return;
@@ -319,4 +453,177 @@ fn clang_tidy_and_oxlint_both_report_in_one_run() {
         engines.contains("clang-tidy") && engines.contains("oxlint"),
         "{engines:?} {stderr}"
     );
+}
+
+fn lint_json(root: &Path, tidy: &Path, cached: bool) -> serde_json::Value {
+    let cache = root.join(".rasp-test-cache");
+    let mut command = Command::new(env!("CARGO_BIN_EXE_rasp"));
+    _ = command
+        .args(["lint", "--output-format", "json", "."])
+        .current_dir(root)
+        .env("RASP_CLANG_TIDY", tidy)
+        .env("RASP_CACHE_DIR", &cache)
+        .env_remove("RASP_NO_CACHE")
+        .env_remove("GITHUB_ACTIONS");
+    if !cached {
+        _ = command.env("RASP_NO_CACHE", "1");
+    }
+    let output = command.output().unwrap();
+    serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
+        panic!(
+            "rasp lint printed invalid JSON ({e}): {}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )
+    })
+}
+
+#[test]
+fn a_header_finding_shared_by_several_files_is_reported_once_cold_warm_and_uncached() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    let write = |rel: &str, text: &str| {
+        let path = root.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    };
+    let header = "#pragma once\ninline int size(int *p) { return sizeof(p) / sizeof(int *); }\n";
+    write("src/size.hpp", header);
+    write(
+        ".clang-tidy",
+        "Checks: '-*,bugprone-sizeof-expression'\nHeaderFilterRegex: '.*\\.hpp'\n",
+    );
+    let sources: Vec<String> = (0..6).map(|n| format!("src/u{n}.cpp")).collect();
+    for (n, rel) in sources.iter().enumerate() {
+        write(
+            rel,
+            &format!("#include \"size.hpp\"\nint u{n}(int *p) {{ return size(p); }}\n"),
+        );
+    }
+    let official = Command::new(&tidy)
+        .arg("--quiet")
+        .args(&sources)
+        .arg("--")
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    let want: Vec<Key> = parse_tidy(&root, &official.stdout).into_iter().collect();
+    assert_eq!(want.len(), 1, "{want:?}");
+    let findings = |cached: bool| -> Vec<Key> {
+        lint_json(&root, &tidy, cached)["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|d| {
+                (
+                    d["path"].as_str().unwrap().to_owned(),
+                    d["line"].as_u64().unwrap(),
+                    d["column"].as_u64().unwrap(),
+                    d["rule"].as_str().unwrap().to_owned(),
+                )
+            })
+            .collect()
+    };
+    for cached in [true, true, false] {
+        assert_eq!(findings(cached), want, "cached {cached}");
+    }
+    write("src/size.hpp", &header.replace("/ sizeof(int *)", "/ 2"));
+    for cached in [true, false] {
+        assert_eq!(findings(cached), [], "cached {cached}");
+    }
+}
+
+#[test]
+fn a_file_clang_tidy_cannot_process_keeps_the_other_files_findings() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(
+        root.join("src/ok.c"),
+        "int size(int *p) {\n  return sizeof(p) / sizeof(int *);\n}\n",
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("src/table.inl"),
+        "static const int table[] = {1, 2, 3};\n",
+    )
+    .unwrap();
+    for cached in [true, true, false] {
+        let value = lint_json(&root, &tidy, cached);
+        let rules: Vec<(&str, &str)> = value["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|d| (d["path"].as_str().unwrap(), d["rule"].as_str().unwrap()))
+            .collect();
+        assert_eq!(
+            rules,
+            [("src/ok.c", "clang-tidy/bugprone-sizeof-expression")],
+            "cached {cached}: {value}"
+        );
+        assert_eq!(value["summary"]["complete"], false, "{value}");
+        let failed = value["failed"].as_array().unwrap();
+        assert_eq!(failed.len(), 1, "{value}");
+        assert_eq!(
+            failed[0]["message"],
+            "clang-tidy could not lint src/table.inl: unable to handle compilation, expected exactly one compiler job in ''",
+            "{value}"
+        );
+    }
+}
+
+#[test]
+fn a_nested_clang_tidy_file_that_disables_every_check_silences_only_its_folder() {
+    let Some(tidy) = official() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    _ = Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    let source = "int size(int *p) {\n  return sizeof(p) / sizeof(int *);\n}\n";
+    for rel in ["src/a.c", "gen/b.c"] {
+        std::fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
+        std::fs::write(root.join(rel), source).unwrap();
+    }
+    std::fs::write(root.join("gen/.clang-tidy"), "Checks: '-*'\n").unwrap();
+    for root_config in [None, Some("Checks: '-*,bugprone-*'\n")] {
+        if let Some(config) = root_config {
+            std::fs::write(root.join(".clang-tidy"), config).unwrap();
+        }
+        for cached in [true, true, false] {
+            let value = lint_json(&root, &tidy, cached);
+            let rules: Vec<(&str, &str)> = value["diagnostics"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|d| (d["path"].as_str().unwrap(), d["rule"].as_str().unwrap()))
+                .collect();
+            assert_eq!(
+                rules,
+                [("src/a.c", "clang-tidy/bugprone-sizeof-expression")],
+                "root config {root_config:?}, cached {cached}: {value}"
+            );
+            assert_eq!(
+                value["failed"].as_array().map_or(0, Vec::len),
+                0,
+                "root config {root_config:?}, cached {cached}: {value}"
+            );
+        }
+    }
 }

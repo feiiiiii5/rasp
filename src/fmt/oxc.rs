@@ -1,3 +1,4 @@
+use std::ops::Range;
 use std::sync::Arc;
 
 use anyhow::{Result, anyhow};
@@ -22,10 +23,11 @@ use oxc_formatter_htmlish::{
 use oxc_formatter_json::{JsonFormatOptions, JsonVariant};
 use oxc_formatter_markdown::{MarkdownFormatOptions, XxxInMarkdownCodeBlock};
 use oxc_formatter_toml::TomlFormatOptions;
-use oxc_formatter_yaml::YamlFormatOptions;
+use oxc_formatter_yaml::{YamlFormatContext, YamlFormatOptions};
 use oxc_span::Span;
 
 use super::options::Options;
+use super::template;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Language {
@@ -43,20 +45,21 @@ impl Language {
     pub(crate) fn embedded(name: &str) -> Option<Self> {
         let js = |ext| SourceType::from_extension(ext).ok().map(Self::Js);
         Some(match name {
-            "javascript" | "js" => return js("js"),
+            "javascript" | "js" | "node" | "es" | "es6" | "jsm" | "wxs" => return js("js"),
             "jsx" => return js("jsx"),
             "typescript" | "ts" | "angular-ts" => return js("ts"),
-            "tsx" => return js("tsx"),
-            "json" => Self::Json(JsonVariant::Json),
+            "tsx" | "typescriptreact" => return js("tsx"),
+            "json" | "webmanifest" => Self::Json(JsonVariant::Json),
+            "geojson" | "importmap" | "topojson" => Self::Json(JsonVariant::JsonStringify),
             "jsonc" => Self::Json(JsonVariant::Jsonc),
             "json5" => Self::Json(JsonVariant::Json5),
-            "css" | "postcss" => Self::Css(CssVariant::Css),
+            "css" | "pcss" | "postcss" | "wxss" => Self::Css(CssVariant::Css),
             "scss" => Self::Css(CssVariant::Scss),
             "less" => Self::Css(CssVariant::Less),
             "yaml" | "yml" => Self::Yaml,
             "markdown" | "md" => Self::Markdown,
-            "graphql" | "gql" => Self::Graphql,
-            "html" => Self::Html(HtmlishVariant::Html),
+            "graphql" | "gql" | "graphqls" => Self::Graphql,
+            "html" | "htm" => Self::Html(HtmlishVariant::Html),
             "angular-html" | "angular" => Self::Html(HtmlishVariant::Angular),
             "vue" => Self::Html(HtmlishVariant::Vue),
             "astro" => Self::Html(HtmlishVariant::Astro),
@@ -129,8 +132,34 @@ impl Settings {
     }
 }
 
+pub(crate) fn verbatim_lines(markdown: &str, is_fragment: fn(&str) -> bool) -> Vec<Range<usize>> {
+    let allocator = Allocator::default();
+    oxc_formatter_markdown::parse_for_format(&allocator, markdown)
+        .map_or_default(|parsed| parsed.verbatim_lines(is_fragment))
+}
+
 pub(crate) fn format(options: &Options, language: Language, text: &str) -> Result<String> {
-    let settings = &Arc::new(Settings::new(options, text));
+    format_with(&Arc::new(Settings::new(options, text)), language, text, 0)
+}
+
+#[cfg(feature = "markup")]
+pub(crate) fn format_marking_verbatim_lines(
+    options: &Options,
+    language: Language,
+    text: &str,
+    column: u32,
+) -> Result<String> {
+    let mut settings = Settings::new(options, text);
+    settings.js.mark_verbatim_lines = !text.contains('\0');
+    format_with(&Arc::new(settings), language, text, column)
+}
+
+fn format_with(
+    settings: &Arc<Settings>,
+    language: Language,
+    text: &str,
+    column: u32,
+) -> Result<String> {
     if text.trim().is_empty() {
         return Ok(String::new());
     }
@@ -153,11 +182,19 @@ pub(crate) fn format(options: &Options, language: Language, text: &str) -> Resul
             Err(OxcDiagnostic::error("Flow is not supported").with_label(Span::new(at, at)))
         }
         Language::Js(source_type) => {
-            let session = session();
-            let source = Source::from_str(text, source_type, &allocator);
-            oxc_formatter::format_with_session(&session, source, settings.js.clone())
-                .result
-                .and_then(print)
+            let format = |source_type| {
+                let source = Source::from_str(text, source_type, &allocator);
+                oxc_formatter::format_with_session(&session(), source, settings.js.clone())
+                    .result
+                    .and_then(|formatted| print_from(formatted, column))
+            };
+            format(source_type).or_else(|error| {
+                if source_type.is_commonjs() {
+                    format(source_type.with_module(true)).map_err(|_| error)
+                } else {
+                    Err(error)
+                }
+            })
         }
         Language::Json(variant) => {
             oxc_formatter_json::format(&allocator, text, settings.json_options(variant))
@@ -167,9 +204,7 @@ pub(crate) fn format(options: &Options, language: Language, text: &str) -> Resul
             oxc_formatter_css::format_with_session(&session(), text, settings.css_options(variant))
                 .and_then(print)
         }
-        Language::Yaml => {
-            oxc_formatter_yaml::format(&allocator, text, settings.yaml).and_then(print)
-        }
+        Language::Yaml => format_yaml(&allocator, text, settings.yaml).and_then(print),
         Language::Markdown => {
             oxc_formatter_markdown::format_with_session(&session(), text, settings.markdown)
                 .and_then(print)
@@ -234,6 +269,34 @@ fn has_flow_pragma(text: &str) -> bool {
     })
 }
 
+fn format_yaml<'a>(
+    allocator: &'a Allocator,
+    text: &'a str,
+    options: YamlFormatOptions,
+) -> Result<Formatted<'a, YamlFormatContext<'a>>, OxcDiagnostic> {
+    let first = match oxc_formatter_yaml::format(allocator, text, options) {
+        Err(error) if unterminated_quote(&error).is_some() => error,
+        result => return result,
+    };
+    let mut quote = unterminated_quote(&first);
+    let mut source = text;
+    while let Some(indented) = quote.and_then(|at| super::yaml_quotes::indented(source, at)) {
+        source = allocator.alloc_str(&indented);
+        match oxc_formatter_yaml::format(allocator, source, options) {
+            Ok(formatted) => return Ok(formatted),
+            Err(error) => quote = unterminated_quote(&error),
+        }
+    }
+    Err(first)
+}
+
+fn unterminated_quote(error: &OxcDiagnostic) -> Option<usize> {
+    if error.message != "Syntax error: unterminated quoted scalar" {
+        return None;
+    }
+    usize::try_from(error.labels.iter().next()?.offset()).ok()
+}
+
 fn describe(error: &OxcDiagnostic, text: &str) -> String {
     let message = error.message.to_string();
     let Some(offset) = error
@@ -254,8 +317,15 @@ fn describe(error: &OxcDiagnostic, text: &str) -> String {
 }
 
 fn print<C: FormatContext>(formatted: Formatted<'_, C>) -> Result<String, OxcDiagnostic> {
+    print_from(formatted, 0)
+}
+
+fn print_from<C: FormatContext>(
+    formatted: Formatted<'_, C>,
+    column: u32,
+) -> Result<String, OxcDiagnostic> {
     formatted
-        .print()
+        .print_from_column(column)
         .map(Printed::into_code)
         .map_err(|error| OxcDiagnostic::error(format!("failed to print: {error}")))
 }
@@ -265,14 +335,19 @@ fn dispatcher(settings: Arc<Settings>) -> FormatDispatcher {
 }
 
 fn dispatch<'a>(
-    settings: &Settings,
+    settings: &Arc<Settings>,
     session: &FormatSession<'a>,
     request: &DispatchRequest<'a, '_>,
 ) -> DispatchResponse<'a> {
-    let Some(language) = Language::embedded(request.language) else {
+    let Some(language) = Language::embedded(request.language).filter(|language| {
+        !(matches!(language, Language::Html(_)) && super::server_tags::has(request.text))
+    }) else {
         return DispatchResponse::PreserveOriginal;
     };
     let text = request.text;
+    if breaks_template_tags(settings, request, language) {
+        return DispatchResponse::PreserveOriginal;
+    }
     let ir: Result<EmbeddedIr<'a>, EmbeddedError> = match language {
         Language::Js(source_type) => {
             let (root, embedded_in) = js_root_of(request);
@@ -321,6 +396,7 @@ fn dispatch<'a>(
             .map_err(Into::into)
         }
         Language::Yaml => {
+            let text = session.allocator().alloc_str(&format!("{text}\n"));
             oxc_formatter_yaml::format_to_ir(session, text, settings.yaml).map_err(Into::into)
         }
         Language::Json(variant) => {
@@ -374,6 +450,22 @@ fn dispatch<'a>(
         Err(EmbeddedError::Syntax(error)) => DispatchResponse::SyntaxError(error),
         Err(EmbeddedError::Unformattable(_)) => DispatchResponse::PreserveOriginal,
     }
+}
+
+fn breaks_template_tags(
+    settings: &Arc<Settings>,
+    request: &DispatchRequest<'_, '_>,
+    language: Language,
+) -> bool {
+    matches!(
+        language,
+        Language::Html(HtmlishVariant::Html | HtmlishVariant::Xhtml)
+    ) && request
+        .parent_context_as::<XxxInMarkdownCodeBlock>()
+        .is_some()
+        && template::breaks_html(request.text, |text| {
+            format_with(settings, language, text, 0)
+        })
 }
 
 const fn expression(layout: ExpressionLayout) -> ExpressionRoot {

@@ -1,3 +1,4 @@
+use crate::yaml_parser::ast::{FlowMapping, FlowSequence, FlowSequenceEntry};
 use oxc_formatter_core::{
     builders::{
         align, empty_line, group, hard_line_break, if_group_breaks, soft_line_break,
@@ -6,7 +7,6 @@ use oxc_formatter_core::{
     write,
 };
 use oxc_span::Span;
-use oxc_yaml_parser::ast::{FlowMapping, FlowSequence, FlowSequenceEntry};
 
 use crate::{
     comments::{
@@ -19,6 +19,12 @@ use crate::{
 /// Ports Prettier's `printFlowMapping` / `printFlowSequence`.
 /// The caller wraps the result in a group.
 pub fn write_flow_mapping<'a>(flow: &'a FlowMapping<'a>, f: &mut YamlFormatter<'_, 'a>) {
+    let span = Span::new(flow.span.start, flow.span.end);
+    let raw = f.context().source_text().text_for(&span);
+    if flow.children.len() == 1 && raw.starts_with("{{") && raw.ends_with("}}") {
+        write_suppressed_node(span, f);
+        return;
+    }
     let is_empty_last_item = flow
         .children
         .last()
@@ -54,7 +60,7 @@ pub fn write_flow_mapping<'a>(flow: &'a FlowMapping<'a>, f: &mut YamlFormatter<'
                 write_entry_separator(item.span.end, flow.children[i + 1].span.start, f);
             }
         }
-        write_trailing_comma_and_end_comments(flow.span.end, f);
+        write_trailing_comma_and_end_comments(!flow.children.is_empty(), flow.span.end, f);
     });
     write!(f, align(f.options().indent_width.value(), &inner));
     if !is_empty_last_item {
@@ -95,7 +101,7 @@ pub fn write_flow_sequence<'a>(flow: &'a FlowSequence<'a>, f: &mut YamlFormatter
                 write_entry_separator(end, flow_entry_bounds(&flow.children[i + 1]).0, f);
             }
         }
-        write_trailing_comma_and_end_comments(flow.span.end, f);
+        write_trailing_comma_and_end_comments(!flow.children.is_empty(), flow.span.end, f);
     });
     write!(f, align(f.options().indent_width.value(), &inner));
     write!(f, soft_line_break());
@@ -133,13 +139,17 @@ fn write_entry_separator(prev_end: u32, next_start: u32, f: &mut YamlFormatter<'
     write!(f, soft_line_break_or_space());
 }
 
-/// Trailing comma when broken, then any comments left before the closing bracket as own-line end comments.
+/// Trailing comma when broken and there are entries, then any comments left before the closing bracket as own-line end comments.
 ///
 /// The unconditional take is the FINAL recovery point for comments inside the collection:
 /// whatever the entry-level flushes (leading / same-line trailing) left pending is emitted here,
 /// so nothing inside the brackets can leak past them.
-fn write_trailing_comma_and_end_comments(close_end: u32, f: &mut YamlFormatter<'_, '_>) {
-    if f.options().allow_trailing_comma() {
+fn write_trailing_comma_and_end_comments(
+    has_entries: bool,
+    close_end: u32,
+    f: &mut YamlFormatter<'_, '_>,
+) {
+    if has_entries && f.options().allow_trailing_comma() {
         write!(f, if_group_breaks(&","));
     }
     // Comments inside the brackets after the last entry

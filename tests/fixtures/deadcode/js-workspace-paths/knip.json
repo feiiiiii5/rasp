@@ -1,0 +1,21 @@
+{
+  "workspaces": {
+    ".": {
+      "entry": [
+        "main.ts"
+      ],
+      "paths": {
+        "~root/*": [
+          "./shared/*"
+        ]
+      }
+    },
+    "app": {
+      "paths": {
+        "#kit/*": [
+          "./kit/*"
+        ]
+      }
+    }
+  }
+}

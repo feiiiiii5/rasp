@@ -62,6 +62,14 @@ pub(crate) fn save_captures<'a>(
     (!found.is_empty()).then_some(found)
 }
 
+pub(crate) fn next_start(captures: &Captures<'_>, from: usize) -> Option<usize> {
+    captures
+        .iter()
+        .flatten()
+        .map(|cap| cap.start)
+        .find(|start| *start >= from)
+}
+
 pub(crate) fn in_range<'s, 'a>(
     dataset: &'s [Capture<'a>],
     start: usize,

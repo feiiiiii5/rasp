@@ -20,7 +20,7 @@ pub(super) fn write_value<'a>(value: &'a Value<'a>, f: &mut GraphqlFormatter<'_,
     flush_leading_comments(value.span().start, f);
     match value {
         Value::Variable(variable) => common::write_variable(variable, f),
-        Value::String(sv) => string::write_string_value(sv, f),
+        Value::String(sv) => string::write_argument_string(sv, f),
         Value::Float(v) => write!(f, text(v.raw)),
         Value::Int(v) => write!(f, text(v.raw)),
         Value::Boolean(v) => write!(f, text(if v.value { "true" } else { "false" })),

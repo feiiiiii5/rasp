@@ -211,6 +211,7 @@ pub enum JinjaTagOrChildren<'s, T> {
 #[derive(Debug)]
 pub struct JsComment<'s> {
     pub block: bool,
+    pub starts_line: bool,
     pub raw: &'s str,
 }
 

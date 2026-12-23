@@ -15,13 +15,16 @@ use oxc_formatter_core::{
 };
 
 use crate::{
-    comments::{BlockCommentAfter, FormatCommentBeforeContent},
+    comments::{BlockCommentAfter, FormatCommentBeforeContent, last_line_has_inline_comment},
     format::to_span,
     print::{
         CssFormatter, format_with, has_comments_between, is_glued,
-        scss::write_top_level_list_element,
+        scss::{top_level_value_breaks_hard, write_top_level_list_element},
         selector,
-        statement::{write_block, write_terminator_tail_comments, write_verbatim_prelude_rule},
+        statement::{
+            end_with_semicolon, write_block, write_terminator_tail_comments,
+            write_verbatim_prelude_rule,
+        },
         value::{self, ValueContext},
     },
 };
@@ -54,15 +57,19 @@ pub(super) fn write_less_variable_declaration<'a>(
         write!(f, text(raw.trim_end()));
         if let ComponentValue::LessDetachedRuleset(ruleset) = &decl.value {
             // Plain at-rule semantics: props are lowercased, no `;`
-            if raw.trim_end().ends_with(':') {
-                write!(f, space());
-            } else {
+            if last_line_has_inline_comment(raw.trim_end()) {
                 write!(f, hard_line_break());
+            } else {
+                write!(f, space());
             }
             write_block(&ruleset.block, f);
             return false;
         }
-        write!(f, space());
+        if last_line_has_inline_comment(raw.trim_end()) {
+            write!(f, hard_line_break());
+        } else {
+            write!(f, space());
+        }
         false
     } else if inline_after_colon {
         // Inline comment AFTER the colon only: still a variable;
@@ -72,6 +79,7 @@ pub(super) fn write_less_variable_declaration<'a>(
         value::write_colon(decl.colon_span.start, f);
         write!(f, space());
         !matches!(&decl.value, ComponentValue::LessDetachedRuleset(_))
+            && !top_level_value_breaks_hard(&decl.value, value_ctx, f)
     } else {
         value::write_colon(decl.colon_span.start, f);
         write!(f, space());
@@ -190,11 +198,20 @@ pub(super) fn write_less_mixin_call_statement<'a>(
 ) {
     let source = f.context().source_text();
     let span = call.span;
-    let end = call.important.as_ref().map_or(span.end, |imp| imp.span.start);
+    let tail_end = end_with_semicolon(span.end, f);
+    let end = match &call.important {
+        Some(important) => important.span.start,
+        None if tail_end > span.end => tail_end - 1,
+        None => span.end,
+    };
     let raw = source.slice_range(span.start, end).trim_end();
-    let _ = f.context().comments().take_before(end);
+    let ends_with_line_comment =
+        f.context().comments().take_before(end).last().is_some_and(|comment| comment.inline);
     value::write_adjusted_verbatim(raw, f);
     if let Some(important) = &call.important {
+        if ends_with_line_comment {
+            write!(f, hard_line_break());
+        }
         value::write_trailing_important(important, f);
     }
     // A comment before the `;` is outside the call's span: unclaimed, the statement would drop it
@@ -205,6 +222,10 @@ pub(super) fn write_less_mixin_call_statement<'a>(
 /// (statement position goes through `write_less_mixin_call_statement`).
 fn write_less_mixin_call<'a>(call: &LessMixinCall<'a>, f: &mut CssFormatter<'_, 'a>) {
     let source = f.context().source_text();
+    if has_comments_between(call.span.start, call.span.end, f) {
+        value::write_verbatim(to_span(call.span), f);
+        return;
+    }
     for child in call.callee.children {
         if let Some(combinator) = &child.combinator {
             let span = to_span(combinator.span);
@@ -265,7 +286,7 @@ fn write_less_condition<'a>(condition: &LessCondition<'a>, f: &mut CssFormatter<
             write!(f, ")");
         }
         LessCondition::Value(value) => {
-            value::write_component_value(value, ValueContext::default(), f);
+            value::write_list_element(value, ValueContext::default(), f);
         }
     }
 }
@@ -276,6 +297,10 @@ fn write_less_namespace_value<'a>(
     f: &mut CssFormatter<'_, 'a>,
 ) {
     let source = f.context().source_text();
+    if has_comments_between(namespace.span.start, namespace.span.end, f) {
+        value::write_verbatim(to_span(namespace.span), f);
+        return;
+    }
     match &namespace.callee {
         LessNamespaceValueCallee::LessMixinCall(call) => {
             write_less_mixin_call(call, f);

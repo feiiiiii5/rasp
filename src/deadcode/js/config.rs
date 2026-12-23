@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result};
 use serde_json::Value as Json;
@@ -46,6 +46,7 @@ pub(crate) struct Scope {
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct KnipConfig {
+    pub(crate) file: Option<PathBuf>,
     pub(crate) root: Scope,
     pub(crate) workspaces: Vec<(String, Scope)>,
     pub(crate) ignore_workspaces: Vec<String>,
@@ -195,11 +196,12 @@ pub(crate) fn load(root: &Path, explicit: Option<&Path>) -> Result<KnipConfig> {
             }
         }
     }
-    let Some((_, value)) = found else {
+    let Some((file, value)) = found else {
         return Ok(KnipConfig::default());
     };
     let value = value.unwrap_or(Json::Null);
     let mut config = KnipConfig {
+        file: Some(file),
         root: scope(&value),
         ignore_workspaces: strings(value.get("ignoreWorkspaces")).unwrap_or_default(),
         include: strings(value.get("include")).unwrap_or_default(),
@@ -285,7 +287,6 @@ impl KnipConfig {
             ignore_members: self.root.ignore_members.clone(),
             ignore_exports_used_in_file: self.root.ignore_exports_used_in_file,
             include_entry_exports: self.root.include_entry_exports,
-            paths: self.root.paths.clone(),
             plugins: self
                 .root
                 .plugins

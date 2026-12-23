@@ -1,0 +1,15 @@
+---
+interface Props {
+  warning?: boolean;
+}
+
+const { warning = false } = Astro.props;
+---
+
+<div
+  class:list={["alert", { warning }]}
+  role="note"
+  aria-label={warning ? "Warning" : "Note"}
+>
+  <slot />
+</div>

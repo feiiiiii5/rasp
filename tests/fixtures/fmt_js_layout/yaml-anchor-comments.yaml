@@ -1,0 +1,32 @@
+a: &a
+  # one
+
+  # two
+
+  b: 1
+b: &b
+  # one
+  # two
+
+  b: 1
+c: !!map
+  # one
+
+  # two
+  b: 1
+d: &d
+  # one
+
+  # two
+
+  - 1
+e: &e # one
+
+  b: 1
+f: &f
+  # one
+
+
+
+  # two
+  b: 1

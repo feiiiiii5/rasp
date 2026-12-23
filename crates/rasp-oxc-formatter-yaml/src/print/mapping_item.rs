@@ -1,3 +1,4 @@
+use crate::yaml_parser::ast::{Content, MappingItem, Node};
 use oxc_formatter_core::{
     Format, GroupId, MemoizeFormat, best_fitting,
     builders::{
@@ -6,12 +7,12 @@ use oxc_formatter_core::{
     },
     format_args, write,
 };
-use oxc_yaml_parser::ast::{Content, MappingItem, Node};
 
 use crate::{
     comments::{
         FormatCommentBeforeContent, FormatLineCommentSuffix, Gap, classify_gap,
-        flush_leading_comments, pending_same_line_comment, write_trailing_same_line_comment,
+        flush_leading_comments, has_container_end_comment, pending_same_line_comment,
+        write_leading_comments, write_trailing_same_line_comment,
     },
     context::YamlFormatContext,
     options::ProseWrap,
@@ -120,7 +121,10 @@ pub fn write_mapping_item<'a>(
     // or between the key and `:` (an implicit `key:` with a comment above the value keeps the implicit form,
     // the comment becomes the value's leading comment instead).
     let explicit_comment_before_key = key.explicit
-        && f.context().comments().peek().is_some_and(|c| c.span.end <= key_node.span.start);
+        && f.context()
+            .comments()
+            .peek()
+            .is_some_and(|c| c.span.end <= key_node.content.span().start);
     if !is_inline(key_content)
         || key_starts_with_marker
         || explicit_comment_before_key
@@ -151,9 +155,7 @@ pub fn write_mapping_item<'a>(
         write!(f, align(2, &key_and_comments));
         write!(f, hard_line_break());
         let comments = f.context().comments().take_before(colon);
-        for comment in comments {
-            write!(f, FormatCommentBeforeContent::new(comment.span));
-        }
+        write_leading_comments(comments, colon, f);
         write!(f, ": ");
         write!(f, align(2, &format_with(|f| write_value(item, f))));
         return;
@@ -174,8 +176,20 @@ pub fn write_mapping_item<'a>(
     // (a pending comment before the value body is the key's trailing comment or the value's leading/middle comment,
     // all of them break the single line).
     let value_body_start = value_node.content.span().start;
+    let value_owns_end_comment = in_flow == FlowParent::No
+        && match &value_node.content {
+            Content::FlowMapping(flow) => !flow.children.is_empty(),
+            Content::FlowSequence(flow) => !flow.children.is_empty(),
+            Content::Mapping(_)
+            | Content::Sequence(_)
+            | Content::BlockLiteral(_)
+            | Content::BlockFolded(_) => false,
+            _ => true,
+        }
+        && has_container_end_comment(item.span.start, value_node.span.end, f);
     if key_single_line
         && !key_trailing_same_line
+        && !value_owns_end_comment
         && !has_pending_comment_before(value_body_start, f)
         && key_absolutely_single_line
         && is_absolutely_single_line(value_content, f)
@@ -231,8 +245,9 @@ pub fn write_mapping_item<'a>(
             && value_node.props.anchor.is_none()
             && value_node.props.tag.is_none();
     let colon = if space_before_colon { " :" } else { ":" };
-    let hardline_separator =
-        block_collection_without_props || has_pending_comment_before(value_start, f);
+    let hardline_separator = block_collection_without_props
+        || value_owns_end_comment
+        || has_pending_comment_before(value_start, f);
 
     if hardline_separator {
         // The separator is pinned to a hardline (block collection / comments).
@@ -284,7 +299,7 @@ pub fn write_mapping_item<'a>(
     //   measured flat with early-exit at hardlines:
     //   variant 1 fits = `: ` + the value's FIRST line fit after the key
     //   (a multiline value's own hardlines don't re-flow the key line, Prettier's `conditionalGroup` boundary;
-    //   for a block scalar that first line is just the `| ` / `>` header, sans any line-suffix trailing comment)
+    //   for a block scalar that first line is just the `| ` / `>` header with its comment)
     let key = format_with(|f: &mut YamlFormatter<'_, 'a>| write_key(item, f)).memoized();
     // The group wrapper mirrors Prettier's `genericPrint` (`group(printNode())`)
     // and is what decides variant 1 for a multi-paragraph value:
@@ -294,7 +309,16 @@ pub fn write_mapping_item<'a>(
     // A value with no forced break keeps the group flat and is measured in full.
     let value_content_fmt = format_with(move |f: &mut YamlFormatter<'_, 'a>| {
         flush_leading_comments(value_start, f);
-        write!(f, group(&format_with(|f| write_node(value_node, f))));
+        let opens_beside_key = in_flow == FlowParent::No
+            && matches!(value_node.content, Content::FlowMapping(_) | Content::FlowSequence(_))
+            && pending_same_line_comment(value_node.span.end, f).is_some();
+        write!(
+            f,
+            group(&format_with(|f| {
+                write!(f, opens_beside_key.then_some(expand_parent()));
+                write_node(value_node, f);
+            }))
+        );
     })
     .memoized();
 

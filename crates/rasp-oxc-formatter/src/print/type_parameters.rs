@@ -188,6 +188,15 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSTypeParameterInstantiation<'a>> {
                 (matches!(first_type.as_ref(), TSType::TSNullKeyword(_))
                     || should_hug_single_type(&first_type, f))
                     && !f.comments().has_comment_in_range(first_type.span().end, self.span.end)
+                    && !f
+                        .comments()
+                        .comments_in_range(self.span.start, first_type.span().start)
+                        .iter()
+                        .rev()
+                        .enumerate()
+                        .any(|(index, comment)| {
+                            comment.is_line() || (index == 0 && comment.followed_by_newline())
+                        })
             });
 
         let format_params = format_with(|f| {

@@ -720,7 +720,7 @@ fn run_merge(args: &MergeArgs) -> Result<ExitCode> {
         crate::footer::say_beside_data("Merged the catalog");
     } else {
         crate::footer::say("Merged the catalog");
-        std::fs::write(&out_path, text)?;
+        crate::write::replace(&out_path, text)?;
         writeln!(
             out,
             "{} merged into {}",
@@ -786,6 +786,7 @@ fn run_translate(args: &TranslateArgs) -> Result<ExitCode> {
             keys.is_match(format!("/{}", i.key)) || keys.is_match(format!("/{}", i.id))
         });
     }
+    translate::separate_shared_ids(&mut items);
     if items.is_empty() {
         writeln!(out, "{} nothing to translate", style.green("✓"))?;
         return Ok(ExitCode::SUCCESS);

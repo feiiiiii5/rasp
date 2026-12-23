@@ -1,0 +1,8 @@
+{
+  "name": "one",
+  "version": "1.0.0",
+  "dependencies": {
+    "alpha-lib": "1.0.0",
+    "idle-lib": "1.0.0"
+  }
+}

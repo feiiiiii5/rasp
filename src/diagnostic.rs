@@ -141,6 +141,16 @@ impl LineIndex {
         (line + 1, column)
     }
 
+    pub(crate) const fn positions<'text>(&'text self, text: &'text str) -> Positions<'text> {
+        Positions {
+            index: self,
+            text,
+            offset: 0,
+            line: 0,
+            column: 1,
+        }
+    }
+
     pub(crate) fn line_text<'text>(&self, text: &'text str, line: usize) -> &'text str {
         let start = self
             .starts
@@ -152,6 +162,31 @@ impl LineIndex {
             .get(line)
             .map_or(text.len(), |next| next.saturating_sub(1));
         text.get(start..end).unwrap_or("").trim_end_matches('\r')
+    }
+}
+
+pub(crate) struct Positions<'text> {
+    index: &'text LineIndex,
+    text: &'text str,
+    offset: usize,
+    line: usize,
+    column: usize,
+}
+
+impl Positions<'_> {
+    pub(crate) fn at(&mut self, offset: usize) -> (usize, usize) {
+        let line = self.index.line_of(offset);
+        if line != self.line || offset < self.offset {
+            self.offset = self.index.starts.get(line).copied().unwrap_or(0);
+            self.line = line;
+            self.column = 1;
+        }
+        let Some(passed) = self.text.get(self.offset..offset) else {
+            return (line + 1, 1);
+        };
+        self.column += passed.chars().count();
+        self.offset = offset;
+        (line + 1, self.column)
     }
 }
 
@@ -216,5 +251,20 @@ mod tests {
         assert_eq!(index.position(text, 0), (1, 1), "start");
         assert_eq!(index.position(text, 4), (2, 2), "second line");
         assert_eq!(index.line_text(text, 2), "cd", "line text");
+    }
+
+    #[test]
+    fn positions_in_any_order_equal_single_positions() {
+        let text = "ab\u{e9}cd\u{4e2d}ef\n\ngh\r\nij";
+        let index = LineIndex::new(text);
+        let mut positions = index.positions(text);
+        let forwards = 0..=text.len();
+        for offset in forwards.clone().chain(forwards.rev()).chain([3, 9, 5, 4]) {
+            assert_eq!(
+                positions.at(offset),
+                index.position(text, offset),
+                "{offset}"
+            );
+        }
     }
 }

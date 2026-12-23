@@ -26,6 +26,7 @@ const repo = fileURLToPath(new URL("../..", import.meta.url));
 const packsDir = resolve(repo, "data/doctor/packs");
 const keysDir = resolve(repo, "data/doctor/keys");
 const schema = resolve(repo, "schema/doctor-pack-v1.json");
+const auditUrls = resolve(repo, "schema/audit-urls-v1.json");
 const publicDir = fileURLToPath(new URL("../public", import.meta.url));
 
 function publish() {
@@ -56,6 +57,7 @@ function publish() {
   writeFileSync(join(out, "index.json"), unsignedEnvelope(buildIndex(packs)));
   mkdirSync(join(publicDir, "schemas"), { recursive: true });
   copyFileSync(schema, join(publicDir, "schemas/doctor-pack-v1.json"));
+  copyFileSync(auditUrls, join(publicDir, "schemas/audit-urls-v1.json"));
   say(`published ${packs.length} pack versions`);
 }
 

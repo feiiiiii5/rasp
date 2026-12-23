@@ -1,7 +1,8 @@
-use std::collections::HashMap;
-use std::ffi::OsString;
+use std::collections::{BTreeMap, HashMap};
+use std::ffi::{OsStr, OsString};
 use std::hash::{Hash, Hasher};
-use std::io::Write;
+use std::io::{Read as _, Write};
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -10,9 +11,13 @@ use clap::parser::ValueSource;
 use clap::{CommandFactory, FromArgMatches};
 use ruff::args::Args;
 use serde::{Deserialize, Serialize};
+use serde_json::value::RawValue;
 
+pub(crate) use crate::ruff_excludes::Unreadable;
 use rayon::prelude::*;
 use ruff_markdown::{MarkdownResult, format_code_blocks};
+use ruff_python_ast::{Expr, Stmt};
+use ruff_text_size::Ranged;
 use ruff_workspace::resolver::{ResolvedFile, Resolver, match_exclusion, project_files_in_path};
 use ruff_workspace::{FormatterSettings, Settings};
 
@@ -79,6 +84,14 @@ pub(crate) fn is_python(path: &Path) -> bool {
         })
 }
 
+pub(crate) fn is_named(path: &Path, mode: Mode) -> bool {
+    path.extension().is_some_and(|ext| ext == "pyw")
+        || (matches!(mode, Mode::Check)
+            && path.file_name().is_some_and(|name| {
+                name == "pyproject.toml" || name == "ruff.toml" || name == ".ruff.toml"
+            }))
+}
+
 fn mapped_extensions(sub: &clap::ArgMatches) -> Vec<String> {
     sub.get_raw("extension")
         .into_iter()
@@ -94,7 +107,12 @@ fn mapped_extensions(sub: &clap::ArgMatches) -> Vec<String> {
         .collect()
 }
 
-pub(crate) fn overrides(config: &Config, root: &Path, targets: &[PathBuf]) -> Result<Vec<String>> {
+pub(crate) fn overrides(
+    config: &Config,
+    root: &Path,
+    targets: &[PathBuf],
+    user_args: &[OsString],
+) -> Result<(Vec<String>, Vec<Unreadable>)> {
     let mut notes = Vec::new();
     let mut python = crate::fmt::Options::from_rasp(&config.fmt.options, &mut notes);
     python.layer(&crate::fmt::Options::from_rasp(
@@ -144,9 +162,15 @@ pub(crate) fn overrides(config: &Config, root: &Path, targets: &[PathBuf]) -> Re
     if !config.lint.python.is_empty() {
         values.push(ruff_sections(&config.lint.python).to_string());
     }
-    let excluded = crate::ruff_excludes::globs(root, config, targets)?;
-    if !excluded.is_empty() {
-        let globs = toml::Value::Array(excluded.into_iter().map(toml::Value::String).collect());
+    let excluded = crate::ruff_excludes::excluded(root, config, targets, !fixed_config(user_args))?;
+    if !excluded.globs.is_empty() {
+        let globs = toml::Value::Array(
+            excluded
+                .globs
+                .into_iter()
+                .map(toml::Value::String)
+                .collect(),
+        );
         values.push(toml::Table::from_iter([("extend-exclude".to_owned(), globs)]).to_string());
     }
     if std::env::var_os("RUFF_CACHE_DIR").is_none()
@@ -159,7 +183,19 @@ pub(crate) fn overrides(config: &Config, root: &Path, targets: &[PathBuf]) -> Re
                 .to_string(),
         );
     }
-    Ok(values)
+    Ok((values, excluded.unreadable))
+}
+
+fn fixed_config(user_args: &[OsString]) -> bool {
+    let after = user_args.iter().skip(1).map(Some).chain([None]);
+    user_args.iter().zip(after).any(|(arg, next)| {
+        let arg = arg.to_string_lossy();
+        arg == "--isolated"
+            || arg
+                .strip_prefix("--config=")
+                .is_some_and(|config| Path::new(config).is_file())
+            || (arg == "--config" && next.is_some_and(|config| Path::new(config).is_file()))
+    })
 }
 
 const RUFF_TOP_LEVEL: &[&str] = &[
@@ -390,6 +426,76 @@ pub(crate) struct Formattable {
     pub(crate) too_deep: Vec<PathBuf>,
 }
 
+fn is_fragment(code: &str) -> bool {
+    if !code.contains(',') {
+        return false;
+    }
+    let code = &*ruff_python_trivia::textwrap::dedent(code);
+    ruff_python_parser::parse_module(code).is_ok_and(|parsed| {
+        parsed.syntax().body.iter().any(|statement| {
+            let value = match statement {
+                Stmt::Expr(expression) => Some(&expression.value),
+                Stmt::Assign(assign) => Some(&assign.value),
+                Stmt::AnnAssign(assign) => assign.value.as_ref(),
+                _ => None,
+            };
+            value.is_some_and(|value| {
+                matches!(&**value, Expr::Tuple(tuple) if !tuple.parenthesized)
+                    && code
+                        .get(Range::<usize>::from(value.range()))
+                        .is_some_and(|tuple| tuple.ends_with(','))
+            })
+        })
+    })
+}
+
+struct HiddenFences {
+    backtick: char,
+    tilde: char,
+}
+
+impl HiddenFences {
+    fn unused_in(text: &str) -> Option<Self> {
+        let mut unused = ('\u{E000}'..='\u{F8FF}').filter(|private| !text.contains(*private));
+        Some(Self {
+            backtick: unused.next()?,
+            tilde: unused.next()?,
+        })
+    }
+
+    fn hide(&self, text: &str, lines: &[Range<usize>]) -> String {
+        let mut hidden = String::with_capacity(text.len());
+        let mut line = 0;
+        let mut after_carriage_return = false;
+        for piece in text.split_inclusive(['\r', '\n']) {
+            if lines.iter().any(|range| range.contains(&line)) {
+                hidden.extend(piece.chars().map(|character| match character {
+                    '`' => self.backtick,
+                    '~' => self.tilde,
+                    other => other,
+                }));
+            } else {
+                hidden.push_str(piece);
+            }
+            if !(after_carriage_return && piece == "\n") {
+                line += 1;
+            }
+            after_carriage_return = piece.ends_with('\r');
+        }
+        hidden
+    }
+
+    fn restore(&self, text: &str) -> String {
+        text.chars()
+            .map(|character| match character {
+                hidden if hidden == self.backtick => '`',
+                hidden if hidden == self.tilde => '~',
+                other => other,
+            })
+            .collect()
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Blocks(HashMap<PathBuf, FormatterSettings>);
 
@@ -401,11 +507,24 @@ impl Blocks {
         self.0.get(&path.canonicalize().ok()?)
     }
 
-    pub(crate) fn format(&self, path: &Path, text: &str) -> Option<String> {
-        match format_code_blocks(text, Some(path), self.settings(path)?) {
+    pub(crate) fn format(
+        &self,
+        path: &Path,
+        text: &str,
+        verbatim_lines: impl FnOnce(&str, fn(&str) -> bool) -> Vec<Range<usize>>,
+    ) -> Option<String> {
+        let settings = self.settings(path)?;
+        let format = |text: &str| match format_code_blocks(text, Some(path), settings) {
             MarkdownResult::Formatted(formatted) => Some(formatted),
             MarkdownResult::Unchanged => None,
+        };
+        let formatted = format(text)?;
+        let verbatim = verbatim_lines(text, is_fragment);
+        if verbatim.is_empty() {
+            return Some(formatted);
         }
+        let hidden = HiddenFences::unused_in(text)?;
+        format(&hidden.hide(text, &verbatim)).map(|formatted| hidden.restore(&formatted))
     }
 
     pub(crate) fn key(&self, path: &Path) -> String {
@@ -414,15 +533,45 @@ impl Blocks {
     }
 }
 
-pub(crate) fn markdown_blocks(user_args: &[OsString], overrides: &[String]) -> Result<Blocks> {
+#[derive(Debug, Default)]
+pub(crate) struct Discovered {
+    pub(crate) blocks: Blocks,
+    pub(crate) others: Option<Others>,
+}
+
+#[derive(Debug)]
+pub(crate) struct Others {
+    user_args: Vec<OsString>,
+    paths: Vec<PathBuf>,
+}
+
+pub(crate) fn discovered(user_args: &[OsString], overrides: &[String]) -> Result<Discovered> {
     let found = candidates(user_args, overrides, |path, settings| {
         let markdown = path.extension().is_some_and(|ext| ext == "md");
-        markdown
-            .then(|| path.canonicalize().ok())
-            .flatten()
-            .map(|path| (path, settings.formatter.clone()))
+        Some((
+            path.to_path_buf(),
+            markdown.then(|| settings.formatter.clone()),
+        ))
     })?;
-    Ok(Blocks(found.into_iter().collect()))
+    let (markdown, others): (Vec<_>, Vec<_>) = found
+        .into_iter()
+        .partition(|(_, settings)| settings.is_some());
+    let below_markdown_dir = others.iter().any(|(path, _)| {
+        path.components()
+            .any(|part| Path::new(part.as_os_str()).extension() == Some(OsStr::new("md")))
+    });
+    Ok(Discovered {
+        blocks: Blocks(
+            markdown
+                .into_iter()
+                .filter_map(|(path, settings)| Some((path.canonicalize().ok()?, settings?)))
+                .collect(),
+        ),
+        others: (!below_markdown_dir).then(|| Others {
+            user_args: user_args.to_vec(),
+            paths: others.into_iter().map(|(path, _)| path).collect(),
+        }),
+    })
 }
 
 pub(crate) fn without_markdown(
@@ -432,10 +581,17 @@ pub(crate) fn without_markdown(
     if invocation.stdin {
         return Ok(invocation);
     }
-    let mut args = invocation.user_args;
-    args.push("--extend-exclude".into());
-    args.push("*.md".into());
-    parse(invocation.mode, &args, overrides)
+    parse(
+        invocation.mode,
+        &excluding_markdown(&invocation.user_args),
+        overrides,
+    )
+}
+
+fn excluding_markdown(user_args: &[OsString]) -> Vec<OsString> {
+    let mut args = user_args.to_vec();
+    args.extend(["--extend-exclude".into(), "*.md".into()]);
+    args
 }
 
 fn discover<T>(
@@ -497,12 +653,15 @@ pub(crate) fn formattable(
     root: &Path,
     user_args: &[OsString],
     overrides: &[String],
+    others: Option<Others>,
 ) -> Result<Formattable> {
-    let candidates = candidates(user_args, overrides, |path, _| {
-        path.extension()
-            .is_none_or(|ext| ext != "toml")
-            .then(|| path.to_path_buf())
-    })?;
+    let mut candidates = match others {
+        Some(others) if others.user_args == user_args => others.paths,
+        _ => candidates(&excluding_markdown(user_args), overrides, |path, _| {
+            Some(path.to_path_buf())
+        })?,
+    };
+    candidates.retain(|path| path.extension().is_none_or(|ext| ext != "toml"));
     let results = ResultCache::open(
         root,
         "python-depth",
@@ -658,20 +817,26 @@ pub(crate) fn run(invocation: Invocation) -> Result<u8> {
 }
 
 pub(crate) fn run_here(invocation: Invocation) -> Result<u8> {
+    crate::child::watch_signals();
     let before = notebooks(&invocation)?;
     let status = code(match invocation.mode {
         Mode::Format => crate::fmt::on_large_stacks(|| ruff::run(invocation.args))??,
         Mode::Check => ruff::run(invocation.args)?,
     });
-    for (path, digest) in before {
+    for Notebook {
+        path,
+        digest,
+        integers,
+    } in before
+    {
         let Ok(bytes) = std::fs::read(&path) else {
             continue;
         };
         if hash(&bytes) != digest
-            && let Some(sorted) = sort_notebook(&bytes)
+            && let Some(sorted) = sort_notebook(&bytes, &integers)
             && sorted != bytes
         {
-            std::fs::write(&path, sorted)?;
+            crate::write::replace(&path, sorted)?;
         }
     }
     Ok(status)
@@ -682,14 +847,21 @@ fn relay(mode: Mode, user_args: &[OsString]) -> Result<u8> {
         Mode::Check => "lint",
         Mode::Format => "fmt",
     };
-    let output = crate::child::rasp()?
+    let mut input = Vec::new();
+    _ = std::io::stdin().lock().read_to_end(&mut input)?;
+    let mut child = crate::child::rasp()?
         .arg(command)
         .args(user_args)
         .env(CHILD, "1")
-        .stdin(std::process::Stdio::inherit())
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::inherit())
-        .output()?;
-    let stdout = sort_notebook(&output.stdout).unwrap_or(output.stdout);
+        .spawn()?;
+    if let Some(mut stdin) = child.stdin.take() {
+        drop(stdin.write_all(&input));
+    }
+    let output = child.wait_with_output()?;
+    let stdout = sort_notebook(&output.stdout, &wide_integers(&input)).unwrap_or(output.stdout);
     std::io::stdout().lock().write_all(&stdout)?;
     Ok(output
         .status
@@ -704,7 +876,13 @@ fn hash(bytes: &[u8]) -> u64 {
     hasher.finish()
 }
 
-fn notebooks(invocation: &Invocation) -> Result<Vec<(PathBuf, u64)>> {
+struct Notebook {
+    path: PathBuf,
+    digest: u64,
+    integers: Vec<WideInteger>,
+}
+
+fn notebooks(invocation: &Invocation) -> Result<Vec<Notebook>> {
     let plain_files = !invocation.files.is_empty()
         && invocation
             .files
@@ -726,7 +904,11 @@ fn notebooks(invocation: &Invocation) -> Result<Vec<(PathBuf, u64)>> {
         .into_iter()
         .filter_map(|path| {
             let bytes = std::fs::read(&path).ok()?;
-            Some((path, hash(&bytes)))
+            Some(Notebook {
+                path,
+                digest: hash(&bytes),
+                integers: wide_integers(&bytes),
+            })
         })
         .collect())
 }
@@ -750,15 +932,82 @@ fn sorted(value: serde_json::Value) -> serde_json::Value {
     }
 }
 
-fn sort_notebook(bytes: &[u8]) -> Option<Vec<u8>> {
-    let value: serde_json::Value = serde_json::from_slice(bytes).ok()?;
+struct WideInteger {
+    pointer: String,
+    digits: String,
+}
+
+fn wide_integers(notebook: &[u8]) -> Vec<WideInteger> {
+    let mut found = Vec::new();
+    let long = notebook
+        .split(|byte| !byte.is_ascii_digit())
+        .any(|digits| digits.len() > 18);
+    if long
+        && serde_json::from_slice::<serde_json::Value>(notebook).is_ok()
+        && let Ok(text) = std::str::from_utf8(notebook)
+    {
+        collect_wide_integers(text, String::new(), &mut found);
+    }
+    found
+}
+
+fn collect_wide_integers(raw: &str, pointer: String, found: &mut Vec<WideInteger>) {
+    let raw = raw.trim();
+    if raw.starts_with('{') {
+        let fields: BTreeMap<String, &RawValue> = serde_json::from_str(raw).unwrap_or_default();
+        for (key, value) in fields {
+            let key = key.replace('~', "~0").replace('/', "~1");
+            collect_wide_integers(value.get(), format!("{pointer}/{key}"), found);
+        }
+    } else if raw.starts_with('[') {
+        let items: Vec<&RawValue> = serde_json::from_str(raw).unwrap_or_default();
+        for (index, value) in items.into_iter().enumerate() {
+            collect_wide_integers(value.get(), format!("{pointer}/{index}"), found);
+        }
+    } else if raw
+        .bytes()
+        .all(|byte| byte == b'-' || byte.is_ascii_digit())
+        && raw.parse::<i64>().is_err()
+        && raw.parse::<u64>().is_err()
+    {
+        found.push(WideInteger {
+            pointer,
+            digits: raw.to_owned(),
+        });
+    }
+}
+
+fn sort_notebook(bytes: &[u8], integers: &[WideInteger]) -> Option<Vec<u8>> {
+    let mut value: serde_json::Value = serde_json::from_slice(bytes).ok()?;
     if !value.get("cells").is_some_and(serde_json::Value::is_array) {
         return None;
+    }
+    let text = std::str::from_utf8(bytes).ok()?;
+    let mark = ('\u{E000}'..='\u{F8FF}').find(|private| !text.contains(*private))?;
+    for (index, integer) in integers.iter().enumerate() {
+        if let Some(rounded) = value
+            .pointer_mut(&integer.pointer)
+            .filter(|now| now.is_f64())
+        {
+            *rounded = format!("{mark}{index}").into();
+        }
     }
     let mut out = Vec::with_capacity(bytes.len());
     let formatter = serde_json::ser::PrettyFormatter::with_indent(b" ");
     let mut serializer = serde_json::Serializer::with_formatter(&mut out, formatter);
     sorted(value).serialize(&mut serializer).ok()?;
+    if !integers.is_empty() {
+        let text = String::from_utf8(out).ok()?;
+        let quoted = format!("\"{mark}");
+        let mut parts = text.split(&quoted);
+        let mut exact = parts.next()?.to_owned();
+        for part in parts {
+            let (index, rest) = part.split_once('"')?;
+            exact.push_str(&integers.get(index.parse::<usize>().ok()?)?.digits);
+            exact.push_str(rest);
+        }
+        out = exact.into_bytes();
+    }
     if bytes.ends_with(b"\n") {
         out.push(b'\n');
     }

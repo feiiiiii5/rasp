@@ -28,12 +28,12 @@ const guide: CommandGuide = {
               [
                 "Holds",
                 "Each run's log, findings and output files, under its cache key",
-                "One folder per tool, such as `check`, with the results for each file rasp has seen split into up to 256 shard files",
+                "One folder per tool, such as `check`, with a `results.bin` that holds the result for each file rasp has seen and a small `recent.bin` for the few that changed since",
               ],
               [
                 "Pruned",
                 "Never; clean it yourself",
-                "Results unused for 30 days are dropped when the tool next saves, and once an hour the projects used least recently are removed while all of them together take more than 1 GiB",
+                "Results unused for 30 days are dropped when `results.bin` is next rewritten, and once an hour the projects used least recently are removed while all of them together take more than 1 GiB",
               ],
               ["Turned off by", "`rasp run --no-cache`", "`RASP_NO_CACHE=1`"],
             ],

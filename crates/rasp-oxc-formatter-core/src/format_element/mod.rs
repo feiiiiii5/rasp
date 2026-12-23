@@ -11,11 +11,9 @@ use std::hash::{Hash, Hasher};
 use std::ops::Deref;
 use std::ptr;
 
-use unicode_width::UnicodeWidthStr;
-
 use oxc_allocator::ArenaVec;
 
-use crate::{IndentWidth, LineWidth};
+use crate::{IndentWidth, LineWidth, string_width};
 
 use self::tag::{LabelId, Tag, TagKind};
 use self::thin::ThinSlice;
@@ -244,7 +242,13 @@ impl FormatElements for FormatElement<'_> {
     }
 
     fn may_directly_break(&self) -> bool {
-        matches!(self, FormatElement::Line(_))
+        match self {
+            FormatElement::Line(_) => true,
+            FormatElement::BestFitting(best_fitting) => {
+                best_fitting.most_flat().may_directly_break()
+            }
+            _ => false,
+        }
     }
 
     fn has_label(&self, label_id: LabelId) -> bool {
@@ -441,16 +445,6 @@ impl TextWidth {
     }
 
     /// Calculates width from text, handling tabs, newlines, and Unicode.
-    ///
-    /// NOTE: Uses `UnicodeWidthStr::width()` for accurate emoji sequence handling.
-    /// Counting by `char` can lead to incorrect widths for complex Unicode sequences.
-    /// e.g. "🗑️" (U+1F5D1 U+FE0F) is a single emoji with width 2, but counting chars gives width 1.
-    ///
-    /// NOTE: Zero-width format characters (U+200B..U+200F, U+FEFF, ...) count as 0 here, Prettier counts them as 1
-    /// (see FORMATTER_POLICY.md "Text width").
-    /// Editors often render them visibly (e.g. VS Code highlights invisible characters),
-    /// so counting them as 1 is a possible alignment.
-    /// It needs a table of them, since `unicode-width` exposes no general category.
     pub(crate) fn from_text(text: &str, indent_width: IndentWidth) -> TextWidth {
         let (width, multiline) = Self::measure_text(text, indent_width);
         Self::encode(width, multiline)
@@ -475,18 +469,18 @@ impl TextWidth {
         for (i, c) in text.char_indices() {
             match c {
                 '\t' => {
-                    width += text[segment_start..i].width() as u32;
+                    width += string_width(&text[segment_start..i]) as u32;
                     width += u32::from(indent_width.value());
                     segment_start = i + 1; // Skip the tab character
                 }
                 '\n' => {
-                    width += text[segment_start..i].width() as u32;
+                    width += string_width(&text[segment_start..i]) as u32;
                     return (width, true);
                 }
                 _ => {}
             }
         }
-        width += text[segment_start..].width() as u32;
+        width += string_width(&text[segment_start..]) as u32;
 
         (width, false)
     }
@@ -498,7 +492,7 @@ impl TextWidth {
         if is_all_printable_ascii(name) {
             return Self::single(name.len() as u32);
         }
-        Self::single(name.width() as u32)
+        Self::single(string_width(name) as u32)
     }
 
     /// Returns true if the text contains newlines.
@@ -660,8 +654,6 @@ mod tests {
 
     #[test]
     fn ascii_fast_path_is_byte_identical_to_slow_path() {
-        use unicode_width::UnicodeWidthStr;
-
         // Reference: the original `from_text` scan, without the ASCII fast path.
         #[expect(clippy::cast_possible_truncation)]
         fn from_text_slow(text: &str, indent_width: IndentWidth) -> TextWidth {
@@ -673,18 +665,18 @@ mod tests {
             for (i, c) in text.char_indices() {
                 match c {
                     '\t' => {
-                        width += text[segment_start..i].width() as u32;
+                        width += string_width(&text[segment_start..i]) as u32;
                         width += u32::from(indent_width.value());
                         segment_start = i + 1;
                     }
                     '\n' => {
-                        width += text[segment_start..i].width() as u32;
+                        width += string_width(&text[segment_start..i]) as u32;
                         return TextWidth::encode(width, true);
                     }
                     _ => {}
                 }
             }
-            width += text[segment_start..].width() as u32;
+            width += string_width(&text[segment_start..]) as u32;
             TextWidth::single(width)
         }
 
@@ -721,7 +713,7 @@ mod tests {
             );
         }
 
-        // `from_non_whitespace_str` must equal an unconditional `UnicodeWidthStr::width`.
+        // `from_non_whitespace_str` must equal an unconditional `string_width`.
         let names = [
             "",
             "x",
@@ -737,7 +729,7 @@ mod tests {
         ];
         for &n in &names {
             #[expect(clippy::cast_possible_truncation)]
-            let expected = TextWidth::single(n.width() as u32);
+            let expected = TextWidth::single(string_width(n) as u32);
             debug_assert_eq!(
                 TextWidth::from_non_whitespace_str(n),
                 expected,

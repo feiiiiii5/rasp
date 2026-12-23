@@ -78,6 +78,7 @@ pub struct JoinNodesBuilder<'fmt, 'buf, 'ast, Separator> {
     separator: Separator,
     fmt: &'fmt mut JsFormatter<'buf, 'ast>,
     has_elements: bool,
+    fits_with_blank_lines: bool,
 }
 
 impl<'fmt, 'buf, 'ast, Separator> JoinNodesBuilder<'fmt, 'buf, 'ast, Separator>
@@ -85,7 +86,13 @@ where
     Separator: Format<'ast, JsFormatContext<'ast>>,
 {
     pub(super) fn new(separator: Separator, fmt: &'fmt mut JsFormatter<'buf, 'ast>) -> Self {
-        Self { separator, fmt, has_elements: false }
+        Self { separator, fmt, has_elements: false, fits_with_blank_lines: false }
+    }
+
+    /// A blank line between two nodes prints only when the enclosing group breaks, and does not break it.
+    pub fn fits_with_blank_lines(mut self) -> Self {
+        self.fits_with_blank_lines = true;
+        self
     }
 
     /// Returns a reference to the formatter.
@@ -116,7 +123,12 @@ where
     pub fn separator_no_entry(&mut self, span: Span) {
         if self.has_elements {
             if self.has_lines_before(span) {
-                write!(self.fmt, empty_line());
+                if self.fits_with_blank_lines {
+                    self.separator.fmt(self.fmt);
+                    write!(self.fmt, if_group_breaks(&empty_line().without_expand_parent()));
+                } else {
+                    write!(self.fmt, empty_line());
+                }
             } else {
                 self.separator.fmt(self.fmt);
             }

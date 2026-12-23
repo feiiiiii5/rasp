@@ -1,0 +1,14 @@
+import '../made/one.js';
+import './made2/two';
+import './local.js';
+import './gone.js';
+import './styles.css';
+import './icon.svg';
+import './data.json';
+import './notes.txt';
+import url from 'icon-lib/file.wasm?url';
+import text from '!!raw-loader!./gone.txt';
+import kit from '@kit.screen';
+import { a } from '@/lib/a';
+import 'virtual:pages';
+export const all = [url, text, kit, a];

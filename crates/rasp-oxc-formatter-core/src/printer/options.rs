@@ -15,6 +15,8 @@ pub struct PrinterOptions {
 
     /// Whether the printer should use tabs or spaces to indent code and if spaces, by how many.
     pub indent_style: IndentStyle,
+
+    pub start_column: u32,
 }
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
@@ -66,6 +68,12 @@ impl PrinterOptions {
     }
 
     #[must_use]
+    pub fn with_start_column(mut self, column: u32) -> Self {
+        self.start_column = column;
+        self
+    }
+
+    #[must_use]
     pub fn with_line_ending(mut self, line_ending: LineEnding) -> Self {
         self.line_ending = line_ending;
 
@@ -94,6 +102,7 @@ impl Default for PrinterOptions {
             print_width: PrintWidth::default(),
             indent_style: IndentStyle::default(),
             line_ending: LineEnding::Lf,
+            start_column: 0,
         }
     }
 }

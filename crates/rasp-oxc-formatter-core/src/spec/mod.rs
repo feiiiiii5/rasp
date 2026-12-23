@@ -22,7 +22,9 @@ pub mod string;
 mod suppression;
 
 pub use bom::split_bom;
-pub use front_matter::{FrontMatter, blank_front_matter, parse_front_matter};
+pub use front_matter::{
+    FrontMatter, blank_front_matter, parse_front_matter, parse_page_front_matter,
+};
 pub use gap::{Gap, classify_gap};
 pub use number::{format_trimmed_number, is_simple_number};
 pub use string::{normalize_string, preferred_quote};

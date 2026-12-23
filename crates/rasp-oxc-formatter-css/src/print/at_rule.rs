@@ -4,9 +4,9 @@
 use cow_utils::CowUtils;
 use oxc_css_parser::{
     ast::{
-        AtRule, AtRulePrelude, ComponentValue, CustomMediaValue, Ident, ImportPrelude,
+        AtRule, AtRulePrelude, ComponentValue, CustomMediaValue, Function, Ident, ImportPrelude,
         ImportPreludeHref, ImportPreludeSupports, ImportPreludeSupportsKind, InterpolableIdent,
-        InterpolableStr, KeyframesName, LessImportOptions, LessImportPrelude, MediaCondition,
+        InterpolableStr, LessImportOptions, LessImportPrelude, MediaCondition,
         MediaConditionAfterMediaType, MediaConditionKind, MediaFeature, MediaFeatureComparisonKind,
         MediaFeatureName, MediaInParens, MediaInParensKind, MediaQuery, MediaQueryList,
         NamespacePreludeUri, SassAtRootKind, SimpleBlock, SupportsAnd, SupportsCondition,
@@ -38,17 +38,35 @@ use crate::{
 
 /// `@` and an at-rule name, lowercased except in SCSS (DIVERGENCES.md#scss-at-rule-name-case).
 pub(super) fn write_at_rule_name(span: oxc_span::Span, f: &mut CssFormatter<'_, '_>) {
-    let name = f.context().source_text().text_for(&span);
+    let source = f.context().source_text();
+    let name = source.text_for(&span);
+    let rest = &source.as_str()[span.end as usize..];
     write!(f, "@");
-    if matches!(f.options().variant, crate::options::CssVariant::Scss) {
+    if (sets_variable(rest) && !name.eq_ignore_ascii_case("page"))
+        || rest.strip_prefix('(').is_some_and(|args| args.trim_ascii_start().starts_with(')'))
+        || matches!(f.options().variant, crate::options::CssVariant::Scss)
+    {
         write!(f, text(name));
     } else {
         write_maybe_lowercase(name, f);
     }
 }
 
+fn sets_variable(rest: &str) -> bool {
+    let is_glued = rest.starts_with(':');
+    rest.trim_ascii_start()
+        .strip_prefix(':')
+        .is_some_and(|value| is_glued || value.starts_with(|c: char| c.is_ascii_whitespace()))
+}
+
 /// Mirrors Prettier's `css-atrule`.
 pub(super) fn write_at_rule<'a>(at_rule: &AtRule<'a>, f: &mut CssFormatter<'_, 'a>) {
+    let was = f.context().in_at_rule().replace(true);
+    write_at_rule_contents(at_rule, f);
+    f.context().in_at_rule().set(was);
+}
+
+fn write_at_rule_contents<'a>(at_rule: &AtRule<'a>, f: &mut CssFormatter<'_, 'a>) {
     let source = f.context().source_text();
     let name_span = to_span(at_rule.name.span());
     let name_raw = source.text_for(&name_span);
@@ -108,27 +126,28 @@ pub(super) fn write_at_rule<'a>(at_rule: &AtRule<'a>, f: &mut CssFormatter<'_, '
         }
     }
 
-    // String params with a comment: as written (Prettier's raw `node.params`),
-    // kept for Prettier alignment only: unlike `@keyframes`, they hold no string to re-quote.
-    // A `//` leaves them to the structured printers below, which place it.
+    // String params with a comment: as written (Prettier's raw `node.params`).
+    // A `//` right before the `;` would swallow it, the structured printers below place it.
     if has_params_comments
-        && matches!(
-            &*name_raw.cow_to_ascii_lowercase(),
-            "page" | "font-feature-values" | "counter-style" | "property"
-        )
-        && !f
-            .context()
-            .comments()
-            .iter_before(region_end)
-            .any(|c| c.inline && c.span.start >= name_span.end)
+        && (name_raw == "extend"
+            || !is_value_parsed_at_rule(
+                name_raw,
+                matches!(f.options().variant, crate::options::CssVariant::Scss),
+            ))
+        && (at_rule.block.is_some()
+            || !comments::last_line_has_inline_comment(
+                source.slice_range(name_span.end, region_end).trim_end(),
+            ))
     {
-        let raw = source.slice_range(name_span.end, region_end).trim();
-        let _ = f.context().comments().take_before(region_end);
-        if !raw.is_empty() {
-            write!(f, space());
-            write!(f, text(raw));
-        }
-        write_block_or_semicolon(at_rule, f);
+        let prelude_start =
+            at_rule.prelude.as_ref().map_or(region_end, |prelude| prelude.span().start);
+        write_verbatim_at_rule_tail(
+            name_span.end,
+            prelude_start,
+            at_rule.block.as_ref(),
+            region_end,
+            f,
+        );
         return;
     }
 
@@ -138,14 +157,17 @@ pub(super) fn write_at_rule<'a>(at_rule: &AtRule<'a>, f: &mut CssFormatter<'_, '
         && matches!(at_rule.prelude, Some(AtRulePrelude::SassEach(_) | AtRulePrelude::SassFor(_)))
         || (matches!(at_rule.prelude, Some(AtRulePrelude::SassExpr(_)))
             && matches!(name_raw, "if" | "else" | "while"));
+    if is_control_directive {
+        f.context().in_control_directive().set(true);
+    }
 
     if let Some(prelude) = &at_rule.prelude {
-        // postcss folds a no-gap, non-paren prelude into the at-rule NAME
+        // postcss folds a no-gap prelude other than a paren or a string into the at-rule NAME
         // (`@page:first` stays tight); reproduce by checking the source gap.
         let name_end = at_rule.name.span().end;
         let prelude_span = to_span(prelude.span());
         let fused =
-            name_end == prelude_span.start && !source.text_for(&prelude_span).starts_with('(');
+            name_end == prelude_span.start && !ends_at_rule_name(source.text_for(&prelude_span));
         if fused {
             value::write_verbatim(prelude_span, f);
         } else if is_control_directive {
@@ -153,19 +175,28 @@ pub(super) fn write_at_rule<'a>(at_rule: &AtRule<'a>, f: &mut CssFormatter<'_, '
                 // `@while cond` / `@else cond`: `@if`'s condition layout
                 // (operator chain break, `{` placement, comments leading their operand).
                 write!(f, space());
-                scss::write_control_condition(value, f);
+                scss::write_control_condition(value, region_end, f);
             } else {
                 // `@each` / `@for`: the prelude and the gap before `{` share one group.
                 let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
                     write!(f, space());
                     write_at_rule_prelude(prelude, f);
+                    value::write_comments_before_block(prelude_span.end, region_end, f);
                     write!(f, soft_line_break_or_space());
                 });
                 write!(f, group(&body));
             }
         } else {
             write!(f, space());
-            write_at_rule_prelude(prelude, f);
+            match prelude {
+                AtRulePrelude::Unknown(unknown)
+                    if name_raw == "extend"
+                        && let UnknownAtRulePrelude::TokenSeq(seq) = &**unknown =>
+                {
+                    write_selector_tokens(seq.tokens, f);
+                }
+                _ => write_at_rule_prelude(prelude, f),
+            }
         }
     }
 
@@ -314,10 +345,15 @@ pub(super) fn write_verbatim_at_rule_tail<'a>(
     let source = f.context().source_text();
     let raw = source.slice_range(name_end, region_end).trim();
     let _ = f.context().comments().take_before(region_end);
-    if !raw.is_empty() {
+    if let Some(value) = raw.strip_prefix(':')
+        && name_end == prelude_start
+        && value.starts_with(|c: char| c.is_ascii_whitespace() || "\"#'()/[\\]".contains(c))
+    {
+        write!(f, [":", space(), text(value.trim_start())]);
+    } else if !raw.is_empty() {
         // postcss keeps a no-gap prelude fused to the NAME (`@a:b` stays tight),
-        // but a leading `(` still gets the printer's space.
-        if name_end != prelude_start || raw.starts_with('(') {
+        // but a leading `(` or quote still gets the printer's space.
+        if name_end != prelude_start || ends_at_rule_name(raw) && !raw.starts_with("()") {
             write!(f, space());
         }
         write!(f, text(raw));
@@ -325,7 +361,7 @@ pub(super) fn write_verbatim_at_rule_tail<'a>(
     if let Some(block) = block {
         // Prettier's `lastLineHasInlineComment`:
         // a trailing `//` line pushes `{` to the next line (it would be swallowed by the comment).
-        if raw.split('\n').next_back().is_some_and(|line| line.contains("//")) {
+        if comments::last_line_has_inline_comment(raw) {
             write!(f, hard_line_break());
         } else {
             write!(f, space());
@@ -336,14 +372,15 @@ pub(super) fn write_verbatim_at_rule_tail<'a>(
     }
 }
 
-/// ` {...}` when the at-rule has a block, `;` otherwise.
-fn write_block_or_semicolon<'a>(at_rule: &AtRule<'a>, f: &mut CssFormatter<'_, 'a>) {
-    if let Some(block) = &at_rule.block {
-        write!(f, space());
-        statement::write_block(block, f);
-    } else {
-        write!(f, ";");
-    }
+fn interpolates_a_string(selector: &str) -> bool {
+    selector
+        .split("#{")
+        .skip(1)
+        .any(|rest| rest.split('}').next().is_some_and(|inner| inner.contains(['"', '\''])))
+}
+
+fn ends_at_rule_name(prelude: &str) -> bool {
+    prelude.starts_with(['(', '"', '\''])
 }
 
 /// The comments before `start` lead what follows; after a `//`, it continues one level in.
@@ -374,7 +411,7 @@ fn write_at_rule_prelude<'a>(prelude: &AtRulePrelude<'a>, f: &mut CssFormatter<'
                 }
             }
         }
-        AtRulePrelude::Keyframes(name) => write_keyframes_name(name, f),
+        AtRulePrelude::Keyframes(name) => value::write_verbatim(to_span(name.span()), f),
         AtRulePrelude::CustomSelector(custom) => {
             let custom_span = to_span(custom.custom_selector.span());
             let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
@@ -438,7 +475,13 @@ fn write_at_rule_prelude<'a>(prelude: &AtRulePrelude<'a>, f: &mut CssFormatter<'
                     if i > 0 {
                         let comma = layers.comma_spans.get(i - 1).map(|sp| sp.start);
                         value::write_group_comma(comma, f);
-                        write!(f, space());
+                        let is_glued = comma.is_some_and(|start| {
+                            layers.names[i - 1].span().end == start
+                                && start + 1 == layer.span().start
+                        });
+                        if !is_glued {
+                            write!(f, space());
+                        }
                     }
                     let span = to_span(layer.span());
                     value::flush_value_comments(span.start, f);
@@ -454,16 +497,44 @@ fn write_at_rule_prelude<'a>(prelude: &AtRulePrelude<'a>, f: &mut CssFormatter<'
         | AtRulePrelude::PositionTry(ident)
         | AtRulePrelude::ScrollTimeline(ident) => value::write_verbatim(to_span(ident.span()), f),
         AtRulePrelude::Nest(list) => {
-            selector::write_selector_list(list, selector::SelectorListStyle::Line, f);
+            let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
+                selector::write_selector_list(list, selector::SelectorListStyle::Line, f);
+            });
+            write!(f, indent(&body));
         }
         AtRulePrelude::SassAtRoot(at_root) => match &at_root.kind {
             SassAtRootKind::Selector(list) => {
-                selector::write_selector_list(list, selector::SelectorListStyle::Line, f);
+                let body = format_with(|f: &mut CssFormatter<'_, 'a>| {
+                    selector::write_selector_list(list, selector::SelectorListStyle::Hard, f);
+                });
+                let holds_line_comment =
+                    f.context().comments().iter_before(list.span.end).any(|c| c.inline);
+                if holds_line_comment {
+                    write!(f, body);
+                } else {
+                    write!(f, indent(&body));
+                }
             }
             SassAtRootKind::Query(query) => value::write_verbatim(to_span(query.span()), f),
         },
+        AtRulePrelude::SassExtend(extend)
+            if f.context().comments().iter_before(extend.span.end).next().is_none()
+                && !interpolates_a_string(source.text_for(&to_span(extend.span))) =>
+        {
+            let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
+                selector::write_compound_selector_list(&extend.selectors, f);
+            });
+            write!(f, group(&indent(&body)));
+            if let Some(optional) = &extend.optional {
+                let start = optional.span.start;
+                if source.bytes_range(start - 1, start)[0].is_ascii_whitespace() {
+                    write!(f, space());
+                }
+                write!(f, text(source.text_for(&to_span(optional.span))));
+            }
+        }
         AtRulePrelude::SassExpr(value) => {
-            value::write_component_value(value, ValueContext::default(), f);
+            scss::write_leading_expression(value, f);
         }
         AtRulePrelude::SassEach(each) => scss::write_sass_each(each, f),
         AtRulePrelude::SassFor(sass_for) => scss::write_sass_for(sass_for, f),
@@ -498,12 +569,43 @@ fn write_at_rule_prelude<'a>(prelude: &AtRulePrelude<'a>, f: &mut CssFormatter<'
                 // Prints a raw token sequence,
                 // collapsing whitespace runs to a single breakable space and keeping tight tokens tight
                 // (mirrors how Prettier's `parseValue` + comma-group printing treats unknown at-rule params).
-                write_token_value(seq.tokens, true, f);
+                write_token_value(&join_template_strings(seq.tokens), true, f);
             }
         },
         // Sass/Less and not-yet-ported preludes: verbatim
         _ => value::write_verbatim(to_span(prelude.span()), f),
     }
+}
+
+fn write_selector_tokens<'a>(tokens: &[TokenWithSpan<'a>], f: &mut CssFormatter<'_, 'a>) {
+    let source = f.context().source_text();
+    let is_combinator = |token: &Token<'_>| {
+        matches!(token, Token::GreaterThan(_) | Token::Plus(_) | Token::Tilde(_))
+    };
+    let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
+        let mut in_brackets = false;
+        for (i, tok) in tokens.iter().enumerate() {
+            let prev = i.checked_sub(1).map(|prev| &tokens[prev]);
+            in_brackets &= !matches!(tok.token, Token::RBracket(_));
+            if let Some(prev) = prev {
+                if matches!(prev.token, Token::Comma(_)) {
+                    write!(f, soft_line_break_or_space());
+                } else if !matches!(prev.token, Token::LParen(_) | Token::LBracket(_))
+                    && !matches!(tok.token, Token::Comma(_) | Token::RParen(_) | Token::RBracket(_))
+                    && (!is_glued(prev.span, tok.span)
+                        || !in_brackets
+                            && (is_combinator(&prev.token) || is_combinator(&tok.token)))
+                {
+                    write!(f, space());
+                }
+            }
+            in_brackets |= matches!(tok.token, Token::LBracket(_));
+            if !matches!(tok.token, Token::Comma(_)) || i + 1 < tokens.len() {
+                write!(f, text(source.text_for(&to_span(tok.span))));
+            }
+        }
+    });
+    write!(f, group(&indent(&body)));
 }
 
 /// One `@import` path with the start of its trailing comma (see [`value::write_group_comma`]'s pairing).
@@ -529,28 +631,17 @@ fn write_import_path_list<'a>(paths: &[ImportPath], last_end: u32, f: &mut CssFo
         let all: Vec<comments::CssComment> =
             f.context().comments().iter_before(last_end).copied().collect();
         let n = paths.len();
-        // A `//` on a path's comma line stays there (`"a", // c`, `value::flush_line_comment_after_comma`):
-        // `trailing[i]` is that comma, `leads[i + 1]` starts past the run.
-        let mut trailing: Vec<Option<u32>> = vec![None; n];
         let mut leads: Vec<Vec<comments::CssComment>> = Vec::with_capacity(n);
         for (i, path) in paths.iter().enumerate() {
-            let path_start = path.span.start;
-            let prev = (i > 0).then(|| &paths[i - 1]);
-            let prev_end = prev.map(|prev| prev.span.end);
-            let mut lead: Vec<comments::CssComment> = all
-                .iter()
-                .filter(|c| c.span.end <= path_start)
-                .filter(|c| prev_end.is_none_or(|prev_end| c.span.start >= prev_end))
-                .copied()
-                .collect();
-            if let Some(comma) = prev.and_then(|prev| prev.comma_start)
-                && let Some(run_end) =
-                    value::line_comment_run_end(comma + 1, lead.iter().copied(), source)
-            {
-                lead.retain(|c| c.span.end > run_end);
-                trailing[i - 1] = Some(comma);
-            }
-            leads.push(lead);
+            let prev_end = i.checked_sub(1).map_or(0, |prev| paths[prev].span.end);
+            let prev_comma = i.checked_sub(1).and_then(|prev| paths[prev].comma_start).unwrap_or(0);
+            leads.push(
+                all.iter()
+                    .filter(|c| c.span.start >= prev_end && c.span.end <= path.span.start)
+                    .skip_while(|c| !c.inline && c.span.end <= prev_comma)
+                    .copied()
+                    .collect(),
+            );
         }
         // Prettier fill: separator stays flat only when
         // [chunk, ", ", next chunk] fits and neither chunk has a comment (hardline).
@@ -559,7 +650,10 @@ fn write_import_path_list<'a>(paths: &[ImportPath], last_end: u32, f: &mut CssFo
         let chunk_w: Vec<u32> = paths
             .iter()
             .enumerate()
-            .map(|(i, p)| p.span.end - p.span.start + u32::from(i + 1 < n))
+            .map(|(i, p)| {
+                let end = p.comma_start.unwrap_or(p.span.end);
+                end - p.span.start + u32::from(i + 1 < n)
+            })
             .collect();
         let mut breaks_before = vec![false; n];
         let mut x = 8; // after `@import `
@@ -567,7 +661,7 @@ fn write_import_path_list<'a>(paths: &[ImportPath], last_end: u32, f: &mut CssFo
             if i + 1 == n {
                 break;
             }
-            let hard = leads[i].iter().any(|c| c.inline) || trailing[i].is_some();
+            let hard = leads[i].iter().any(|c| c.inline);
             let next_hard = leads[i + 1].iter().any(|c| c.inline);
             let fits2 = !hard && !next_hard && x + chunk_w[i] + 1 + chunk_w[i + 1] <= width;
             if fits2 {
@@ -592,10 +686,7 @@ fn write_import_path_list<'a>(paths: &[ImportPath], last_end: u32, f: &mut CssFo
                 }
                 value::write_str_raw(source.text_for(&to_span(path.span)), f);
                 if i + 1 < n {
-                    write!(f, ",");
-                    if let Some(comma) = trailing[i] {
-                        value::flush_line_comment_after_comma(comma, f);
-                    }
+                    value::write_group_comma(path.comma_start, f);
                 }
             }
         });
@@ -641,12 +732,14 @@ fn write_token_value<'a>(
     let source = f.context().source_text();
     // Split at top-level commas
     let mut groups: Vec<&[TokenWithSpan<'a>]> = vec![];
+    let mut commas = vec![];
     let mut depth = 0i32;
     let mut start = 0;
     for (i, tok) in tokens.iter().enumerate() {
         depth += value::token_depth_delta(&tok.token);
         if depth == 0 && matches!(&tok.token, Token::Comma(_)) {
             groups.push(&tokens[start..i]);
+            commas.push(tok.span.start);
             start = i + 1;
         }
     }
@@ -672,6 +765,7 @@ fn write_token_value<'a>(
         return;
     }
     let groups_ref = &groups;
+    let commas_ref = &commas;
     if top_level {
         // Top level: fill (as many groups per line as fit)
         let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
@@ -681,7 +775,7 @@ fn write_token_value<'a>(
                 let content = format_with(move |f: &mut CssFormatter<'_, 'a>| {
                     write_token_comma_group_grouped(group_tokens, i == 0, f);
                     if !is_last {
-                        write!(f, ",");
+                        value::write_group_comma(commas_ref.get(i).copied(), f);
                     }
                 });
                 filler.entry(&soft_line_break_or_space(), &content);
@@ -695,7 +789,7 @@ fn write_token_value<'a>(
         // blank lines are preserved after key-value-ish groups.
         for (i, group_tokens) in groups_ref.iter().enumerate() {
             if i > 0 {
-                write!(f, ",");
+                value::write_group_comma(commas.get(i - 1).copied(), f);
                 let sep_blank =
                     groups_ref[i - 1].iter().any(|t| matches!(&t.token, Token::Colon(_))) && {
                         let prev_end = groups_ref[i - 1].last().map_or(0, |t| t.span.end);
@@ -741,7 +835,9 @@ fn write_token_comma_group_after<'a>(
         && tokens.len() > 1
         && matches!(&tokens[1].token, Token::LParen(_))
         && matches!(&tokens[0].token, Token::Ident(_))
-        && !source.text_for(&to_span(tokens[0].span)).eq_ignore_ascii_case("if");
+        && !["if", "and", "or", "not"]
+            .iter()
+            .any(|word| source.text_for(&to_span(tokens[0].span)).eq_ignore_ascii_case(word));
 
     let mut filler = f.fill();
     if let Some(head) = head {
@@ -892,6 +988,9 @@ fn write_token_run<'a>(
     let mut j = 0;
     while j < run.len() {
         let tok = &run[j];
+        if j > 0 {
+            value::flush_trailing_value_comments(tok.span.start, f);
+        }
         // A paren region: recurse
         if matches!(&tok.token, Token::LParen(_) | Token::LBracket(_) | Token::LBrace(_)) {
             let mut depth = 0i32;
@@ -926,12 +1025,7 @@ fn write_token_run<'a>(
             let close_start = run[k - 1].span.start;
             if inner.is_empty() {
                 write!(f, text(open));
-                value::flush_paren_tail_comments(
-                    close_start,
-                    /* body_hard_broken */ false,
-                    /* after_content */ false,
-                    f,
-                );
+                value::flush_paren_tail_comments(close_start, /* after_content */ false, f);
                 write!(f, text(close));
             } else {
                 let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
@@ -974,7 +1068,10 @@ fn write_token_run<'a>(
                 write!(f, text(arena_cow_str(&value::print_css_number(pct.value.raw), f)));
                 write!(f, "%");
             }
-            _ => write!(f, text(source.text_for(&span))),
+            _ => {
+                write!(f, text(source.text_for(&span)));
+                let _ = f.context().comments().take_before(tok.span.end);
+            }
         }
         j += 1;
     }
@@ -1006,12 +1103,13 @@ fn write_token_pair_space<'a>(
             | Token::Comma(_)
             | Token::Colon(_)
             | Token::Semicolon(_)
-            | Token::Equal(_)
             | Token::DotDotDot(_)
             | Token::Dot(_),
         ) => false,
-        (Token::Equal(_) | Token::Dot(_), _) => false,
+        (Token::Dot(_), _) => false,
+        (_, Token::Equal(_)) | (Token::Equal(_), _) => gap,
         (_, Token::LParen(_)) if j == 1 && hug_lparen => false,
+        (Token::Colon(_), _) if j == 1 => gap,
         (Token::Colon(_) | Token::Comma(_), _) => true,
         (Token::Ident(_), Token::Asterisk(_))
             if !gap && source.text_for(&to_span(prev.span)).ends_with('-') =>
@@ -1057,14 +1155,6 @@ fn write_raw_str<'a>(raw: &'a str, f: &mut CssFormatter<'_, 'a>) {
         write!(f, text(raw));
     } else {
         write!(f, text(value::quoted(enclosing, content, f.allocator())));
-    }
-}
-
-fn write_keyframes_name<'a>(name: &KeyframesName<'a>, f: &mut CssFormatter<'_, 'a>) {
-    match name {
-        KeyframesName::Str(InterpolableStr::Literal(str)) => value::write_str(str, f),
-        KeyframesName::LessEscapedStr(escaped) => value::write_less_escaped_str(escaped, f),
-        _ => value::write_verbatim(to_span(name.span()), f),
     }
 }
 
@@ -1135,6 +1225,7 @@ enum ImportWord<'b, 'a> {
     GluedCall(&'b Ident<'a>, &'b MediaInParens<'a>),
     /// `layer(...)`, or a whole query the media printer has no structure for
     Verbatim(oxc_span::Span),
+    Function(&'b Function<'a>),
     /// A block comment
     Comment(comments::CssComment),
 }
@@ -1144,6 +1235,7 @@ impl ImportWord<'_, '_> {
         match self {
             Self::LessOptions(options) => to_span(options.span),
             Self::Href(href) => to_span(href.span()),
+            Self::Function(function) => to_span(function.span),
             Self::Supports(supports) => to_span(supports.span()),
             Self::Keyword(span) | Self::Verbatim(span) => *span,
             Self::MediaType(media_type) => to_span(media_type.span()),
@@ -1203,6 +1295,9 @@ fn write_import_words<'a>(comma_groups: &[Vec<ImportWord<'_, 'a>>], f: &mut CssF
                 ImportWord::GluedCall(keyword, in_parens) => {
                     write_maybe_lowercase(source.text_for(&to_span(keyword.span())), f);
                     write_media_in_parens(in_parens, f);
+                }
+                ImportWord::Function(function) => {
+                    value::write_function(function, ValueContext::default(), f);
                 }
                 // Its comments are in its text
                 ImportWord::Verbatim(span) => {
@@ -1311,6 +1406,7 @@ fn push_media_query_list_words<'b, 'a>(
                     }
                 }
             }
+            MediaQuery::Function(function) => words.push(ImportWord::Function(function)),
             _ => words.push(ImportWord::Verbatim(to_span(query.span()))),
         }
     }
@@ -1593,16 +1689,11 @@ fn write_media_query_list<'a>(list: &MediaQueryList<'a>, f: &mut CssFormatter<'_
     let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
         write_media_query_list_inner(list, f);
     });
-    // The indent governs the inter-query `,`-breaks and a comment's break inside a query
-    // (a `//`, or a block comment ending its line, see `BlockCommentAfter::Space`);
+    // The indent governs the inter-query `,`-breaks and a `//`'s break inside a query;
     // without either a single query never breaks, and dropping the indent avoids
     // leaking a level into an embedded `${}` placeholder break (a media value is flat text, like Prettier).
-    let source = f.context().source_text();
-    let breaks_inside = f
-        .context()
-        .comments()
-        .iter_before(list.span().end)
-        .any(|&c| comments::breaks_after(c, source));
+    let breaks_inside =
+        f.context().comments().iter_before(list.span().end).any(|comment| comment.inline);
     if list.queries.len() > 1 || breaks_inside {
         write!(f, group(&indent(&body)));
     } else {
@@ -1658,6 +1749,9 @@ fn write_media_query<'a>(query: &MediaQuery<'a>, f: &mut CssFormatter<'_, 'a>) {
                     write_media_condition(&condition.condition, f);
                 }
             }
+        }
+        _ if source.text_for(&to_span(query.span())).starts_with('~') => {
+            write_glued_word(to_span(query.span()), f);
         }
         _ => value::write_verbatim(to_span(query.span()), f),
     }
@@ -1748,6 +1842,11 @@ fn write_media_in_parens<'a>(in_parens: &MediaInParens<'a>, f: &mut CssFormatter
             value::flush_trailing_value_comments(in_parens.span.end, f);
             write!(f, ")");
         };
+    let written = f.context().source_text().text_for(&to_span(in_parens.span));
+    if written.starts_with("-moz-pref(") || written.starts_with('~') {
+        value::write_adjusted_verbatim(written, f);
+        return;
+    }
     match &in_parens.kind {
         MediaInParensKind::MediaCondition(condition) => {
             in_parens_of(condition.span.start, &|f| write_media_condition(condition, f), f);
@@ -1790,6 +1889,27 @@ fn write_general_enclosed<'a>(seq: &TokenSeq<'a>, close: u32, f: &mut CssFormatt
     write!(f, ")");
 }
 
+fn join_template_strings<'a, 'b>(
+    tokens: impl IntoIterator<Item = &'b TokenWithSpan<'a>>,
+) -> Vec<TokenWithSpan<'a>>
+where
+    'a: 'b,
+{
+    let mut joined: Vec<TokenWithSpan<'a>> = Vec::new();
+    let mut open = 0u32;
+    for tok in tokens {
+        match joined.last_mut().filter(|_| open > 0) {
+            Some(template) => template.span.end = tok.span.end,
+            None => joined.push(*tok),
+        }
+        if let Token::StrTemplate(template) = &tok.token {
+            open += u32::from(template.head);
+            open -= u32::from(template.tail).min(open);
+        }
+    }
+    joined
+}
+
 /// The `<general-enclosed>` tokens without the surrounding parens,
 /// a comment between two of them kept there (trailing the one before a `)` / `]` / `,` / `;`).
 fn write_tokens_normalized<'a, 'b>(
@@ -1800,7 +1920,7 @@ fn write_tokens_normalized<'a, 'b>(
 {
     let source = f.context().source_text();
     let mut prev: Option<&TokenWithSpan<'a>> = None;
-    for tok in tokens {
+    for tok in &join_template_strings(tokens) {
         let closes = matches!(
             tok.token,
             Token::RParen(_) | Token::RBracket(_) | Token::Comma(_) | Token::Semicolon(_)
@@ -1816,6 +1936,7 @@ fn write_tokens_normalized<'a, 'b>(
                 write!(f, space());
             }
             value::write_text_with_leading_comments(to_span(tok.span), f);
+            let _ = f.context().comments().take_before(tok.span.end);
         }
         prev = Some(tok);
     }
@@ -1834,16 +1955,29 @@ fn write_media_feature_name<'a>(name: &MediaFeatureName<'a>, f: &mut CssFormatte
     value::claim_comments_in(span, f);
 }
 
-/// ` <= ` between two range operands, the comments around it in place (`next` starts the operand after it)
+/// `<=` between two range operands, each side spaced or glued as in the source,
+/// the comments around it in place (`next` starts the operand after it)
 fn write_media_comparison(
     comparison: &oxc_css_parser::ast::MediaFeatureComparison,
     next: u32,
     f: &mut CssFormatter<'_, '_>,
 ) {
+    let source = f.context().source_text();
+    let is_space_or_comment = |at: u32| {
+        source.bytes_range(at, at + 1).iter().any(|b| b.is_ascii_whitespace() || *b == b'/')
+    };
+    let (before, after) = (
+        is_space_or_comment(comparison.span.start.saturating_sub(1)),
+        is_space_or_comment(comparison.span.end),
+    );
     value::flush_trailing_value_comments(comparison.span.start, f);
-    write!(f, space());
+    if before {
+        write!(f, space());
+    }
     write_comparison(&comparison.kind, f);
-    write!(f, space());
+    if after {
+        write!(f, space());
+    }
     value::flush_value_comments(next, f);
 }
 

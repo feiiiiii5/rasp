@@ -235,6 +235,24 @@ pub(crate) fn collect(
     items
 }
 
+pub(crate) fn separate_shared_ids(items: &mut [Item]) {
+    let mut texts: BTreeMap<(String, String), BTreeSet<Message>> = BTreeMap::new();
+    for item in &*items {
+        _ = texts
+            .entry((item.locale.clone(), item.id.clone()))
+            .or_default()
+            .insert(item.source.clone());
+    }
+    for item in items {
+        if texts
+            .get(&(item.locale.clone(), item.id.clone()))
+            .is_some_and(|sources| sources.len() > 1)
+        {
+            item.id = format!("{}:{}", item.file, item.key);
+        }
+    }
+}
+
 pub(crate) fn glossary(config: &I18nConfig, root: &Path) -> Result<BTreeMap<String, String>> {
     let mut terms = config.translate.glossary.clone();
     if let Some(file) = &config.translate.glossary_file {

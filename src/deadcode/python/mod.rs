@@ -1,10 +1,14 @@
+mod declared;
 mod deps;
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
+use anyhow::{Context as _, Result};
 use rayon::prelude::*;
 use regex::Regex;
+use ruff_python_ast::token::TokenKind;
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
     BoolOp, ElifElseClause, ExceptHandler, Expr, ExprContext, Number, Operator, Parameter,
@@ -199,9 +203,14 @@ struct Scanner<'s> {
     no_fall_through: BTreeSet<usize>,
 }
 
+static PERCENT_NAME: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"%\((\w+)\)").ok());
+
 fn noqa_lines(source: &str) -> HashMap<String, BTreeSet<usize>> {
+    static NOQA: LazyLock<Option<Regex>> = LazyLock::new(|| {
+        Regex::new(r"(?i)# noqa(?::\s?(?P<codes>([A-Z]+[0-9]+(?:[,\s]+)?)+))?").ok()
+    });
     let mut map: HashMap<String, BTreeSet<usize>> = HashMap::new();
-    let Ok(regex) = Regex::new(r"(?i)# noqa(?::\s?(?P<codes>([A-Z]+[0-9]+(?:[,\s]+)?)+))?") else {
+    let Some(regex) = &*NOQA else {
         return map;
     };
     for (index, line) in source.lines().enumerate() {
@@ -611,14 +620,39 @@ impl Scanner<'_> {
         }
     }
 
+    fn type_comment(&mut self, comment: &str) {
+        let Some(text) = comment
+            .strip_prefix('#')
+            .and_then(|text| text.trim_start().strip_prefix("type:"))
+            .map(str::trim_start)
+        else {
+            return;
+        };
+        if text
+            .strip_prefix("ignore")
+            .is_some_and(|rest| !rest.starts_with(|c: char| c.is_ascii_alphanumeric()))
+        {
+            return;
+        }
+        let parts = match text.split_once("->") {
+            Some((parameters, returned)) if parameters.starts_with('(') => {
+                vec![format!("self{parameters}"), returned.to_owned()]
+            }
+            _ => vec![text.to_owned()],
+        };
+        for part in parts {
+            if let Ok(parsed) = ruff_python_parser::parse_expression(part.trim()) {
+                self.visit_expr(parsed.expr());
+            }
+        }
+    }
+
     fn format_names(&mut self, text: &str) {
-        let Ok(field) = Regex::new(r"\{([^{}!:]*)") else {
-            return;
-        };
-        let Ok(brackets) = Regex::new(r"\[\w*\]") else {
-            return;
-        };
-        let Ok(ident) = Regex::new("^[a-zA-Z_][a-zA-Z0-9_]*") else {
+        static FIELD: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\{([^{}!:]*)").ok());
+        static BRACKETS: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\[\w*\]").ok());
+        static IDENTIFIER: LazyLock<Option<Regex>> =
+            LazyLock::new(|| Regex::new("^[a-zA-Z_][a-zA-Z0-9_]*").ok());
+        let (Some(field), Some(brackets), Some(ident)) = (&*FIELD, &*BRACKETS, &*IDENTIFIER) else {
             return;
         };
         let cleaned = text.replace("{{", "").replace("}}", "");
@@ -792,7 +826,7 @@ impl<'a> Visitor<'a> for Scanner<'_> {
                 if let Expr::StringLiteral(s) = b.left.as_ref()
                     && b.op == Operator::Mod
                     && is_locals_call(&b.right)
-                    && let Ok(regex) = Regex::new(r"%\((\w+)\)")
+                    && let Some(regex) = &*PERCENT_NAME
                 {
                     for capture in regex.captures_iter(s.value.to_str()) {
                         if let Some(m) = capture.get(1) {
@@ -868,8 +902,8 @@ fn scan(
     ignore_names: &[Regex],
     ignore_decorators: &[Regex],
     is_test: bool,
-) -> Option<FileResult> {
-    let parsed = ruff_python_parser::parse_module(source).ok()?;
+) -> Result<FileResult> {
+    let parsed = ruff_python_parser::parse_module(source)?;
     let module = parsed.syntax();
     let mut scanner = Scanner {
         file,
@@ -887,8 +921,47 @@ fn scan(
         scanner.visit_stmt(stmt);
     }
     _ = scanner.statements(&module.body);
+    for token in parsed.tokens() {
+        if token.kind() == TokenKind::Comment
+            && let Some(comment) = source.get(token.range().to_std_range())
+        {
+            scanner.type_comment(comment);
+        }
+    }
     let _ = scanner.path;
-    Some(scanner.result)
+    Ok(scanner.result)
+}
+
+fn read_source(path: &Path) -> Option<String> {
+    decode(&crate::engine::read_bytes(path)?)
+        .map_err(|error| crate::skipped::report(path, &error))
+        .ok()
+}
+
+fn decode(bytes: &[u8]) -> Result<String> {
+    static DECLARED: LazyLock<Option<Regex>> = LazyLock::new(|| {
+        Regex::new(r"^(?:[ \t\f]*(?:#.*)?\r?\n)?[ \t\f]*#.*?coding[:=][ \t]*([-\w.]+)").ok()
+    });
+    let start = String::from_utf8_lossy(bytes.get(..bytes.len().min(1024)).unwrap_or(bytes));
+    let name = DECLARED
+        .as_ref()
+        .and_then(|declared| declared.captures(&start)?.get(1))
+        .map_or("utf-8", |name| name.as_str());
+    let label = name.to_lowercase().replace('_', "-");
+    let encoding = match label.strip_suffix("-unix").unwrap_or(&label) {
+        "latin-1" | "iso-latin-1" => Some(encoding_rs::WINDOWS_1252),
+        "cp932" | "ms932" => Some(encoding_rs::SHIFT_JIS),
+        "cp949" => Some(encoding_rs::EUC_KR),
+        "cp936" => Some(encoding_rs::GBK),
+        label => encoding_rs::Encoding::for_label(label.as_bytes()),
+    };
+    [encoding, Some(encoding_rs::UTF_8)]
+        .into_iter()
+        .flatten()
+        .map(|encoding| encoding.decode(bytes))
+        .find(|(_, _, invalid)| !invalid)
+        .map(|(text, _, _)| text.into_owned())
+        .with_context(|| format!("it is not valid {name}"))
 }
 
 fn is_test_file(path: &Path) -> bool {
@@ -985,10 +1058,6 @@ fn vulture_config(root: &Path) -> VultureConfig {
     }
 }
 
-#[expect(
-    clippy::too_many_lines,
-    reason = "vulture's report pipeline in one place"
-)]
 pub(crate) fn analyze(root: &Path, cwd: &Path, options: &PythonOptions) -> Vec<Finding> {
     let config = vulture_config(root);
     let pick = |cli: &[String], file: Vec<String>| if cli.is_empty() { file } else { cli.to_vec() };
@@ -1022,34 +1091,32 @@ pub(crate) fn analyze(root: &Path, cwd: &Path, options: &PythonOptions) -> Vec<F
         targets = config.paths.iter().map(|p| root.join(p)).collect();
     }
     let files = collect(&targets, &exclude);
-    let results: Vec<(usize, Option<FileResult>)> = files
+    let results: Vec<FileResult> = files
         .par_iter()
         .enumerate()
-        .map(|(index, path)| {
-            let source = std::fs::read_to_string(path).unwrap_or_default();
-            (
+        .filter_map(|(index, path)| {
+            let result = scan(
                 index,
-                scan(
-                    index,
-                    path,
-                    &source,
-                    &ignore_names,
-                    &ignore_decorators,
-                    is_test_file(path),
-                ),
-            )
+                path,
+                &read_source(path)?,
+                &ignore_names,
+                &ignore_decorators,
+                is_test_file(path),
+            );
+            if let Err(error) = &result {
+                crate::skipped::report(path, error);
+            }
+            result.ok()
         })
         .collect();
     let mut names: Vec<String> = files.iter().map(|p| display(p, cwd)).collect();
     let mut items: Vec<Item> = Vec::new();
     let mut used: BTreeSet<String> = BTreeSet::new();
     let mut imports: BTreeSet<String> = BTreeSet::new();
-    for (_, result) in results {
-        if let Some(result) = result {
-            items.extend(result.items);
-            used.extend(result.used);
-            imports.extend(result.imports);
-        }
+    for result in results {
+        items.extend(result.items);
+        used.extend(result.used);
+        imports.extend(result.imports);
     }
     for (module, source) in WHITELISTS {
         if !imports.contains(*module) {
@@ -1061,7 +1128,7 @@ pub(crate) fn analyze(root: &Path, cwd: &Path, options: &PythonOptions) -> Vec<F
         }
         let index = names.len();
         names.push(virtual_path.to_string_lossy().into_owned());
-        if let Some(result) = scan(
+        if let Ok(result) = scan(
             index,
             &virtual_path,
             source,
@@ -1157,6 +1224,23 @@ mod tests {
     }
 
     #[test]
+    fn names_in_type_comments_are_used() {
+        let found = run(concat!(
+            "from typing import Any, Dict, List, Optional, Text\n",
+            "import socket\n",
+            "import unused\n",
+            "def f(x, *a, **k):\n",
+            "    # type: (Any, *List[int], **Dict[str, socket.socket]) -> Optional[int]\n",
+            "    y = []  #type: Text\n",
+            "    z = 1  # type: ignore[unused]\n",
+            "    return x, a, k, y, z\n",
+            "f(1)\n",
+        ));
+        let messages: Vec<&str> = found.iter().map(|f| f.0.as_str()).collect();
+        assert_eq!(messages, ["unused import 'unused'"]);
+    }
+
+    #[test]
     fn fnmatch_patterns() {
         assert!(
             fnmatch("*/tests/*", false).is_some_and(|r| r.is_match("/a/TESTS/b.py")),
@@ -1166,5 +1250,29 @@ mod tests {
             fnmatch("visit_*", true).is_some_and(|r| r.is_match("visit_Name")),
             "prefix"
         );
+    }
+
+    #[test]
+    fn sources_are_read_in_their_declared_encoding() {
+        let latin = b"#!/usr/bin/env python\n# -*- coding: latin-1 -*-\nx = '\xe9'\n";
+        assert!(decode(latin).unwrap().ends_with("x = 'é'\n"));
+        let japanese = b"# coding: shift_jis\nx = '\x95\x5c'\n";
+        assert!(decode(japanese).unwrap().ends_with("x = '表'\n"));
+        assert_eq!(decode(b"\xef\xbb\xbfx = 1\n").unwrap(), "x = 1\n");
+        let late = b"x = 1\ny = 2\n# coding: latin-1\nz = '\xe9'\n";
+        assert_eq!(
+            decode(late).unwrap_err().to_string(),
+            "it is not valid utf-8"
+        );
+        assert_eq!(
+            decode(b"# coding: nothing\nx = '\xe9'\n")
+                .unwrap_err()
+                .to_string(),
+            "it is not valid nothing"
+        );
+        for name in ["utf-8-", "utf-8-unix", "nothing"] {
+            let source = format!("# -*- coding: {name}*-\nx = 'é'\n");
+            assert_eq!(decode(source.as_bytes()).unwrap(), source);
+        }
     }
 }

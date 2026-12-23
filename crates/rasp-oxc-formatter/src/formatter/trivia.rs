@@ -259,12 +259,12 @@ pub enum FormatTrailingComments<'a> {
 
 impl<'a> Format<'a, JsFormatContext<'a>> for FormatTrailingComments<'a> {
     fn fmt(&self, f: &mut JsFormatter<'_, 'a>) {
-        fn format_trailing_comments_impl<'a>(
-            comments: impl IntoIterator<Item = &'a Comment>,
-            f: &mut JsFormatter<'_, 'a>,
-        ) {
+        fn format_trailing_comments_impl<'a>(comments: &'a [Comment], f: &mut JsFormatter<'_, 'a>) {
             let mut total_lines_before = 0;
-            let mut previous_comment: Option<&Comment> = None;
+            let mut previous_comment = comments
+                .first()
+                .and_then(|first| line_comment_before_semicolon(first.span.start, f));
+            let starts_on_new_line = previous_comment.is_some();
 
             for comment in comments {
                 f.context_mut().comments_mut().increment_printed_count(comment);
@@ -285,7 +285,10 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatTrailingComments<'a> {
                 // has no next sibling inside the block to defer to,
                 // so the last node's trailing pass RENDERS it (own-line style, detected by its lines-before)
                 // instead of letting it escape the block.
-                if total_lines_before > 0 || previous_comment.is_some_and(Comment::is_line) {
+                if total_lines_before > 0
+                    || starts_on_new_line
+                    || previous_comment.is_some_and(Comment::is_line)
+                {
                     write!(
                         f,
                         [line_suffix(&format_with(|f| {
@@ -348,10 +351,23 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatTrailingComments<'a> {
                     return;
                 }
 
-                format_trailing_comments_impl(*comments, f);
+                format_trailing_comments_impl(comments, f);
             }
         }
     }
+}
+
+fn line_comment_before_semicolon<'a>(
+    position: u32,
+    f: &JsFormatter<'_, 'a>,
+) -> Option<&'a Comment> {
+    let comment = f.context().comments().printed_comments().last()?;
+    (comment.is_line()
+        && !comment.preceded_by_newline()
+        && comment.span.end < position
+        && !f.comments().has_semicolon_in_place_between(comment.span.end, position)
+        && f.source_text().slice_range(comment.span.end, position).trim() == ";")
+        .then_some(comment)
 }
 
 /// Formats the dangling comments of `node`.
@@ -555,7 +571,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatCommentText<'_> {
         };
 
         if let Some(formatted) = formatted_jsdoc {
-            write!(f, [formatted]);
+            write!(f, [line_suffix_boundary(), formatted]);
         } else {
             let content = f.source_text().text_for(&comment.span);
             // `-->` is a comment only at the start of a line, but it may be printed after code (`const --> c`).
@@ -569,7 +585,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatCommentText<'_> {
                     let mut lines = LineTerminatorSplitter::new(content);
                     // `unwrap` is safe because `content` contains at least one line.
                     let first_line = lines.next().unwrap();
-                    write!(f, [text(first_line.trim_end())]);
+                    write!(f, [line_suffix_boundary(), text(first_line.trim_end())]);
 
                     let is_jsdoc = is_jsdoc_comment(comment);
 

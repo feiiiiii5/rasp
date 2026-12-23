@@ -1,11 +1,15 @@
+use std::collections::BTreeMap;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, OnceLock};
-use std::time::Duration;
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, anyhow, bail};
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD;
 use serde_json::Value;
 use sha2::{Digest as _, Sha256};
+use url::Position;
 
 use crate::output::hex;
 
@@ -32,6 +36,10 @@ const DOWNLOAD: Timeouts = Timeouts {
     backoff: &[Duration::from_secs(1), Duration::from_secs(3)],
 };
 
+const SILENT_FOR: Duration = Duration::from_mins(1);
+
+pub(crate) type Silent = Mutex<BTreeMap<String, Instant>>;
+
 pub(crate) fn tls() -> ureq::tls::TlsConfig {
     #[expect(
         deprecated,
@@ -41,9 +49,66 @@ pub(crate) fn tls() -> ureq::tls::TlsConfig {
     let crypto = Arc::new(provider);
     ureq::tls::TlsConfig::builder()
         .provider(ureq::tls::TlsProvider::Rustls)
-        .root_certs(ureq::tls::RootCerts::PlatformVerifier)
+        .root_certs(roots())
         .unversioned_rustls_crypto_provider(crypto)
         .build()
+}
+
+#[cfg(all(unix, not(target_vendor = "apple")))]
+fn missing_roots() -> &'static [rustls::pki_types::CertificateDer<'static>] {
+    static MISSING: OnceLock<bool> = OnceLock::new();
+    let missing = *MISSING.get_or_init(|| {
+        let configured = ["SSL_CERT_FILE", "SSL_CERT_DIR"]
+            .iter()
+            .any(|name| std::env::var_os(name).is_some());
+        !configured && rustls_native_certs::load_native_certs().certs.is_empty()
+    });
+    if missing {
+        webpki_root_certs::TLS_SERVER_ROOT_CERTS
+    } else {
+        &[]
+    }
+}
+
+#[cfg(not(all(unix, not(target_vendor = "apple"))))]
+const fn missing_roots() -> &'static [rustls::pki_types::CertificateDer<'static>] {
+    &[]
+}
+
+fn roots() -> ureq::tls::RootCerts {
+    let missing = missing_roots();
+    if missing.is_empty() {
+        return ureq::tls::RootCerts::PlatformVerifier;
+    }
+    missing
+        .iter()
+        .map(|root| ureq::tls::Certificate::from_der(root))
+        .into()
+}
+
+pub(crate) fn root_file() -> Result<Option<tempfile::NamedTempFile>> {
+    let missing = missing_roots();
+    if missing.is_empty() {
+        return Ok(None);
+    }
+    let mut file = tempfile::NamedTempFile::new()?;
+    file.write_all(pem(missing).as_bytes())?;
+    Ok(Some(file))
+}
+
+fn pem(roots: &[rustls::pki_types::CertificateDer<'_>]) -> String {
+    let mut text = String::new();
+    for root in roots {
+        text.push_str("-----BEGIN CERTIFICATE-----\n");
+        for (index, char) in STANDARD.encode(root).chars().enumerate() {
+            if index > 0 && index % 64 == 0 {
+                text.push('\n');
+            }
+            text.push(char);
+        }
+        text.push_str("\n-----END CERTIFICATE-----\n");
+    }
+    text
 }
 
 fn agent() -> &'static ureq::Agent {
@@ -72,34 +137,47 @@ pub(crate) fn download_agent(timeouts: &Timeouts) -> ureq::Agent {
 
 pub(crate) fn download(what: &str, url: &str, limit: u64) -> Result<Vec<u8>> {
     static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
+    static SILENT: Silent = Mutex::new(BTreeMap::new());
     let agent = AGENT.get_or_init(|| download_agent(&DOWNLOAD));
-    download_with(agent, &DOWNLOAD, what, url, limit)
+    download_with(agent, &DOWNLOAD, &SILENT, what, url, limit)
 }
 
 pub(crate) fn download_with(
     agent: &ureq::Agent,
     timeouts: &Timeouts,
+    silent: &Silent,
     what: &str,
     url: &str,
     limit: u64,
 ) -> Result<Vec<u8>> {
-    let attempts = timeouts.backoff.len() + 1;
+    let host = url::Url::parse(url)?[Position::BeforeHost..Position::AfterPort].to_owned();
+    let silent = || silent.lock().unwrap_or_else(PoisonError::into_inner);
+    silent().retain(|_, since| since.elapsed() < SILENT_FOR);
+    if silent().contains_key(&host) {
+        bail!("cannot download {what} from {url}: {host} did not answer a moment ago");
+    }
+    let backoff = if silent().is_empty() {
+        timeouts.backoff
+    } else {
+        &[]
+    };
+    let attempts = backoff.len() + 1;
     let mut attempt = 1;
     loop {
         let error = match fetch(agent, url, limit) {
             Ok(bytes) => return Ok(bytes),
             Err(error) => error,
         };
-        let pause = timeouts
-            .backoff
-            .get(attempt - 1)
-            .filter(|_| transient(&error));
+        let pause = backoff.get(attempt - 1).filter(|_| transient(&error));
         let Some(pause) = pause else {
             let tries = if attempt > 1 {
                 format!(" after {attempt} attempts")
             } else {
                 String::new()
             };
+            if transient(&error) && !matches!(error, ureq::Error::StatusCode(_)) {
+                _ = silent().insert(host, Instant::now());
+            }
             return Err(anyhow::Error::new(error)
                 .context(format!("cannot download {what} from {url}{tries}")));
         };

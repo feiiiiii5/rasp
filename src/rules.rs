@@ -1,5 +1,7 @@
+use std::cell::LazyCell;
 use std::sync::LazyLock;
 
+use aho_corasick::{AhoCorasick, MatchKind};
 use regex::Regex;
 
 use crate::comments;
@@ -326,29 +328,168 @@ pub(crate) fn no_comments(ctx: &FileCtx<'_>, options: &Options, out: &mut Vec<Fi
 
 const EM_DASH: &str = "\u{2014}";
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Place {
+    Comment,
+    Prose,
+    Code,
+    Value,
+}
+
+struct Places {
+    lexed: comments::Lexed,
+    yaml_blocks: Vec<std::ops::Range<usize>>,
+    outside: Place,
+}
+
+impl Places {
+    fn new(ctx: &FileCtx<'_>) -> Self {
+        let extension = std::path::Path::new(ctx.path).extension();
+        let outside = match ctx.lang {
+            Lang::Markdown => Place::Prose,
+            Lang::Text
+                if extension.is_some_and(|ext| {
+                    ["txt", "rst", "adoc"]
+                        .iter()
+                        .any(|prose| ext.eq_ignore_ascii_case(prose))
+                }) =>
+            {
+                Place::Prose
+            }
+            lang if lang.is_code() => Place::Code,
+            _ => Place::Value,
+        };
+        Self {
+            lexed: comments::lex(ctx.text, ctx.lang),
+            yaml_blocks: if ctx.lang == Lang::Yaml {
+                yaml_blocks(ctx.text)
+            } else {
+                Vec::new()
+            },
+            outside,
+        }
+    }
+
+    fn at(&self, at: usize) -> Place {
+        let after = self.yaml_blocks.partition_point(|block| block.start <= at);
+        let in_block = self
+            .yaml_blocks
+            .get(..after)
+            .and_then(<[_]>::last)
+            .is_some_and(|block| block.contains(&at));
+        if in_block || self.lexed.in_string(at) {
+            Place::Value
+        } else if self.lexed.comment_at(at).is_some() {
+            Place::Comment
+        } else {
+            self.outside
+        }
+    }
+}
+
+fn opens_yaml_block(line: &str) -> bool {
+    let code = line.split(" #").next().unwrap_or(line);
+    let last = code.split_whitespace().next_back().unwrap_or("");
+    !code.trim_start().starts_with('#')
+        && last.starts_with(['|', '>'])
+        && last
+            .chars()
+            .skip(1)
+            .all(|c| c.is_ascii_digit() || matches!(c, '+' | '-'))
+}
+
+fn yaml_blocks(text: &str) -> Vec<std::ops::Range<usize>> {
+    let mut blocks = Vec::new();
+    let mut open: Option<(usize, usize)> = None;
+    let mut offset = 0;
+    for line in text.split_inclusive('\n') {
+        let mut rest = line.trim_start_matches(' ');
+        let indent = line.len() - rest.len();
+        if let Some((start, parent)) = open
+            && !line.trim().is_empty()
+            && indent <= parent
+        {
+            blocks.push(start..offset);
+            open = None;
+        }
+        offset += line.len();
+        if open.is_none() && opens_yaml_block(line) {
+            let mut parent = indent;
+            while let Some(item) = rest.strip_prefix("- ").map(str::trim_start)
+                && !item.starts_with(['|', '>'])
+            {
+                parent += rest.len() - item.len();
+                rest = item;
+            }
+            open = Some((offset, parent));
+        }
+    }
+    blocks.extend(open.map(|(start, _)| start..text.len()));
+    blocks
+}
+
+static KEPT_IN_PROSE: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    Regex::new(
+        r"(?ms)^[ \t>]*```.*?(?:^[ \t>]*```|\z)|^[ \t>]*~~~.*?(?:^[ \t>]*~~~|\z)|(?-s:``.+?``|`[^`\n]+`|\]\([^)\n]*\)|\[\[[^\]\n]*\]\]|https?://\S+)",
+    )
+    .ok()
+});
+
+fn between_words(text: &str, from: usize, start: usize, end: usize) -> bool {
+    const QUOTES: [char; 5] = ['"', '\'', '`', '(', ')'];
+    let before = text.get(from..start).unwrap_or("");
+    let before = before.rsplit(['\n', '|']).next().unwrap_or("");
+    let after = text.get(end..).unwrap_or("");
+    let after = after.split(['\n', '|']).next().unwrap_or("");
+    let quoted = before.ends_with(QUOTES) && after.starts_with(QUOTES);
+    !quoted && before.contains(char::is_alphanumeric) && after.contains(char::is_alphanumeric)
+}
+
 pub(crate) fn no_em_dash(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     let bytes = ctx.text.as_bytes();
-    for at in memchr::memmem::find_iter(bytes, EM_DASH.as_bytes()) {
-        let mut start = at;
-        let mut end = at + EM_DASH.len();
-        while start > 0 && bytes.get(start - 1) == Some(&b' ') {
-            start -= 1;
-        }
-        while bytes.get(end) == Some(&b' ') {
-            end += 1;
-        }
-        let spaced = start < at || end > at + EM_DASH.len();
-        let replacement = ", ";
-        let fix_start = if spaced { start } else { at };
-        out.push(
-            Finding {
-                start: at,
-                end: at + EM_DASH.len(),
-                message: "em-dash found; use a comma, colon or separate sentence".to_owned(),
-                fix: None,
+    let mut found = memchr::memmem::find_iter(bytes, EM_DASH.as_bytes()).peekable();
+    if found.peek().is_none() {
+        return;
+    }
+    let places = Places::new(ctx);
+    let mut kept = KEPT_IN_PROSE
+        .iter()
+        .filter(|_| places.outside == Place::Prose)
+        .flat_map(|re| re.find_iter(ctx.text))
+        .peekable();
+    for at in found {
+        let end = at + EM_DASH.len();
+        while kept.next_if(|span| span.end() <= at).is_some() {}
+        let fixable = match places.at(at) {
+            Place::Comment => {
+                let from = places
+                    .lexed
+                    .comment_at(at)
+                    .map_or(0, |comment| comment.start);
+                between_words(ctx.text, from, at, end)
             }
-            .with_span_fix(fix_start, end, replacement),
+            Place::Prose => {
+                kept.peek().is_none_or(|span| at < span.start())
+                    && between_words(ctx.text, 0, at, end)
+            }
+            Place::Code | Place::Value => false,
+        };
+        let finding = Finding::new(
+            at,
+            end,
+            "em-dash found; use a comma, colon or separate sentence",
         );
+        if !fixable {
+            out.push(finding);
+            continue;
+        }
+        let spaces = |side: &[u8]| side.iter().take_while(|byte| **byte == b' ').count();
+        let before = bytes.get(..at).unwrap_or(&[]);
+        let start = before
+            .iter()
+            .rposition(|byte| *byte != b' ')
+            .map_or(0, |last| last + 1);
+        out.push(finding.with_span_fix(start, end + spaces(bytes.get(end..).unwrap_or(&[])), ", "));
     }
 }
 
@@ -387,17 +528,74 @@ static SECRET_PATTERNS: LazyLock<Vec<(&'static str, Regex)>> = LazyLock::new(|| 
         ),
         ("Google API key", r"\bAIza[0-9A-Za-z_-]{35}\b"),
         ("npm token", r"\bnpm_[A-Za-z0-9]{36}\b"),
-        (
-            "private key",
-            "-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----",
-        ),
     ]
     .into_iter()
     .filter_map(|(name, pattern)| Regex::new(pattern).ok().map(|re| (name, re)))
     .collect()
 });
 
+const SECRET_LITERALS: &[&str] = &[
+    "AKIA",
+    "ASIA",
+    "ghp_",
+    "gho_",
+    "ghu_",
+    "ghs_",
+    "ghr_",
+    "github_pat_",
+    "glpat-",
+    "xox",
+    "_live_",
+    "sk-ant-",
+    "sk-proj-",
+    "sk-svcacct-",
+    "sk-admin-",
+    "AIza",
+    "npm_",
+    "PRIVATE KEY",
+];
+
+static SECRET_HINT: LazyLock<Option<AhoCorasick>> = LazyLock::new(|| {
+    AhoCorasick::builder()
+        .match_kind(MatchKind::LeftmostFirst)
+        .build(SECRET_LITERALS)
+        .ok()
+});
+
+fn may_hold_a_secret(text: &str) -> bool {
+    SECRET_HINT.as_ref().is_none_or(|hint| hint.is_match(text))
+}
+
+static KEY_HEADER: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    Regex::new("-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----")
+        .ok()
+});
+static KEY_BODY: LazyLock<Option<Regex>> =
+    LazyLock::new(|| Regex::new("^(?s:.{0,300}?)[A-Za-z0-9+/]{40}").ok());
+
+struct PrivateKey {
+    header: std::ops::Range<usize>,
+    end: usize,
+}
+
+fn private_keys(text: &str) -> impl Iterator<Item = PrivateKey> {
+    KEY_HEADER
+        .iter()
+        .flat_map(|re| re.find_iter(text))
+        .filter_map(|header| {
+            let after = text.get(header.end()..)?;
+            let body = after.split("-----").next().unwrap_or(after);
+            KEY_BODY.as_ref()?.is_match(body).then(|| PrivateKey {
+                header: header.range(),
+                end: header.end() + body.len(),
+            })
+        })
+}
+
 pub(crate) fn secrets(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
+    if !may_hold_a_secret(ctx.text) {
+        return;
+    }
     for (name, re) in SECRET_PATTERNS.iter() {
         for found in re.find_iter(ctx.text) {
             out.push(Finding::new(
@@ -407,14 +605,25 @@ pub(crate) fn secrets(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
             ));
         }
     }
+    out.extend(private_keys(ctx.text).map(|key| {
+        Finding::new(
+            key.header.start,
+            key.header.end,
+            "possible private key committed",
+        )
+    }));
 }
 
 const SECRET_SHOWN_CHARS: usize = 4;
 
 pub(crate) fn mask_secrets(line: &str) -> std::borrow::Cow<'_, str> {
+    if !may_hold_a_secret(line) {
+        return std::borrow::Cow::Borrowed(line);
+    }
     let spans: Vec<(usize, usize)> = SECRET_PATTERNS
         .iter()
         .flat_map(|(_, re)| re.find_iter(line).map(|m| (m.start(), m.end())))
+        .chain(private_keys(line).map(|key| (key.header.start, key.end)))
         .collect();
     if spans.is_empty() {
         return std::borrow::Cow::Borrowed(line);
@@ -434,7 +643,16 @@ pub(crate) fn mask_secrets(line: &str) -> std::borrow::Cow<'_, str> {
     )
 }
 
+fn holds(text: &str, literals: &[&str]) -> bool {
+    literals
+        .iter()
+        .any(|literal| memchr::memmem::find(text.as_bytes(), literal.as_bytes()).is_some())
+}
+
 pub(crate) fn conflict_markers(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
+    if !holds(ctx.text, &["<<<<<<<", ">>>>>>>", "|||||||"]) {
+        return;
+    }
     let mut offset = 0;
     for line in ctx.text.split_inclusive('\n') {
         let trimmed = line.trim_end_matches(['\n', '\r']);
@@ -456,24 +674,87 @@ const fn is_invisible(c: char) -> bool {
     matches!(c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{200B}'..='\u{200D}' | '\u{2060}' | '\u{FEFF}' | '\u{00AD}')
 }
 
+const fn is_joined_script(c: char) -> bool {
+    matches!(
+        c,
+        '\u{0600}'..='\u{109F}'
+            | '\u{1780}'..='\u{18AF}'
+            | '\u{1900}'..='\u{1C7F}'
+            | '\u{1CD0}'..='\u{1CFF}'
+            | '\u{A800}'..='\u{AAFF}'
+            | '\u{ABC0}'..='\u{ABFF}'
+            | '\u{FB50}'..='\u{FDFF}'
+            | '\u{FE70}'..='\u{FEFC}'
+            | '\u{10A00}'..='\u{11FFF}'
+            | '\u{1E900}'..='\u{1E95F}'
+    )
+}
+
+const fn is_unspaced_script(c: char) -> bool {
+    matches!(
+        c,
+        '\u{0E00}'..='\u{0EFF}'
+            | '\u{1000}'..='\u{109F}'
+            | '\u{1780}'..='\u{17FF}'
+            | '\u{1950}'..='\u{19DF}'
+            | '\u{1A20}'..='\u{1AAF}'
+            | '\u{A9E0}'..='\u{A9FF}'
+            | '\u{AA60}'..='\u{AADF}'
+    )
+}
+
+const fn is_pictograph(c: char) -> bool {
+    matches!(
+        c,
+        '\u{00A9}' | '\u{00AE}' | '\u{3030}' | '\u{303D}' | '\u{3297}' | '\u{3299}'
+            | '\u{2190}'..='\u{2BFF}'
+            | '\u{1F000}'..='\u{1FAFF}'
+    )
+}
+
+const fn ends_pictograph(c: char) -> bool {
+    is_pictograph(c) || matches!(c, '\u{FE0F}' | '\u{E0020}'..='\u{E007F}')
+}
+
+fn shapes_text(c: char, before: Option<char>, after: Option<char>) -> bool {
+    let beside =
+        |in_script: fn(char) -> bool| before.is_some_and(in_script) || after.is_some_and(in_script);
+    match c {
+        '\u{200B}' => beside(is_unspaced_script),
+        '\u{200C}' => beside(is_joined_script),
+        '\u{200D}' => {
+            beside(is_joined_script)
+                || (before.is_some_and(ends_pictograph) && after.is_some_and(is_pictograph))
+        }
+        _ => false,
+    }
+}
+
 pub(crate) fn invisible_unicode(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     if ctx.text.is_ascii() {
         return;
     }
-    for (at, c) in ctx.text.char_indices() {
-        if at == 0 && c == '\u{FEFF}' {
+    let places = LazyCell::new(|| Places::new(ctx));
+    let mut chars = ctx.text.char_indices().peekable();
+    let mut last = None;
+    while let Some((at, c)) = chars.next() {
+        let before = last.replace(c);
+        if !is_invisible(c) || (at == 0 && c == '\u{FEFF}') {
             continue;
         }
-        if is_invisible(c) {
-            out.push(
-                Finding::new(
-                    at,
-                    at + c.len_utf8(),
-                    format!("invisible character U+{:04X}", u32::from(c)),
-                )
-                .with_fix(""),
-            );
+        if shapes_text(c, before, chars.peek().map(|&(_, after)| after)) {
+            continue;
         }
+        let finding = Finding::new(
+            at,
+            at + c.len_utf8(),
+            format!("invisible character U+{:04X}", u32::from(c)),
+        );
+        out.push(if places.at(at) == Place::Value {
+            finding
+        } else {
+            finding.with_fix("")
+        });
     }
 }
 
@@ -481,13 +762,19 @@ pub(crate) fn no_smart_quotes(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
     if ctx.text.is_ascii() || !ctx.lang.is_code() {
         return;
     }
+    let places = LazyCell::new(|| Places::new(ctx));
     for (at, c) in ctx.text.char_indices() {
         let replacement = match c {
             '\u{2018}' | '\u{2019}' => "'",
             '\u{201C}' | '\u{201D}' => "\"",
             _ => continue,
         };
-        out.push(Finding::new(at, at + c.len_utf8(), "curly quote in code").with_fix(replacement));
+        let finding = Finding::new(at, at + c.len_utf8(), "curly quote in code");
+        out.push(if places.at(at) == Place::Value {
+            finding
+        } else {
+            finding.with_fix(replacement)
+        });
     }
 }
 
@@ -508,15 +795,18 @@ pub(crate) fn debug_leftovers(ctx: &FileCtx<'_>, options: &Options, out: &mut Ve
     {
         return;
     }
-    let re = match ctx.lang {
-        lang if lang.is_js_family() => DEBUG_JS.as_ref(),
-        Lang::Python => DEBUG_PY.as_ref(),
-        Lang::Rust => DEBUG_RS.as_ref(),
-        Lang::Ruby => DEBUG_RB.as_ref(),
-        _ => None,
+    let (literals, re): (&[&str], _) = match ctx.lang {
+        lang if lang.is_js_family() => (&["console.", "debugger"], &DEBUG_JS),
+        Lang::Python => (&["breakpoint()", "pdb"], &DEBUG_PY),
+        Lang::Rust => (&["dbg!"], &DEBUG_RS),
+        Lang::Ruby => (&["binding.", "byebug"], &DEBUG_RB),
+        _ => return,
     };
-    let Some(re) = re else { return };
-    let lexed = comments::lex(ctx.text, ctx.lang);
+    if !holds(ctx.text, literals) {
+        return;
+    }
+    let Some(re) = re.as_ref() else { return };
+    let lexed = LazyCell::new(|| comments::lex(ctx.text, ctx.lang));
     let mut offset = 0;
     for line in ctx.text.split_inclusive('\n') {
         for found in re.find_iter(line) {
@@ -535,26 +825,71 @@ pub(crate) fn debug_leftovers(ctx: &FileCtx<'_>, options: &Options, out: &mut Ve
     }
 }
 
+fn has_extension(ctx: &FileCtx<'_>, extensions: &[&str]) -> bool {
+    std::path::Path::new(ctx.path)
+        .extension()
+        .is_some_and(|ext| {
+            extensions
+                .iter()
+                .any(|known| ext.eq_ignore_ascii_case(known))
+        })
+}
+
+const PATCHES: &[&str] = &["patch", "diff"];
+const TABLES: &[&str] = &["csv", "tsv", "tab"];
+
 pub(crate) fn trailing_whitespace(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
-    if ctx.lang == Lang::Markdown {
+    if ctx.lang == Lang::Markdown || has_extension(ctx, PATCHES) || has_extension(ctx, TABLES) {
         return;
     }
-    let mut offset = 0;
-    for line in ctx.text.split_inclusive('\n') {
-        let content = line.trim_end_matches(['\n', '\r']);
-        let kept = content.trim_end_matches([' ', '\t']);
-        if kept.len() < content.len() {
-            out.push(
-                Finding::new(
-                    offset + kept.len(),
-                    offset + content.len(),
-                    "trailing whitespace",
-                )
-                .with_fix(""),
-            );
+    let bytes = ctx.text.as_bytes();
+    let mut start = 0;
+    for end in memchr::memchr_iter(b'\n', bytes).chain([bytes.len()]) {
+        let line = ctx.text.get(start..end).unwrap_or("");
+        if matches!(line.as_bytes().last(), Some(b' ' | b'\t' | b'\r')) {
+            let content = line.trim_end_matches('\r');
+            let kept = content.trim_end_matches([' ', '\t']);
+            if kept.len() < content.len() {
+                out.push(
+                    Finding::new(
+                        start + kept.len(),
+                        start + content.len(),
+                        "trailing whitespace",
+                    )
+                    .with_fix(""),
+                );
+            }
         }
-        offset += line.len();
+        start = end + 1;
     }
+}
+
+static YAML_BLOCK_HEADER: LazyLock<Option<Regex>> =
+    LazyLock::new(|| Regex::new(r"(?:^|\s)[|>][1-9]?([+-]?)[1-9]?(?:\s+#.*)?\s*$").ok());
+
+fn chomping_of_last_yaml_block<'a>(ctx: &FileCtx<'a>) -> Option<&'a str> {
+    if ctx.lang != Lang::Yaml {
+        return None;
+    }
+    let header = YAML_BLOCK_HEADER.as_ref()?;
+    let mut outermost = None;
+    let mut inner = usize::MAX;
+    for line in ctx.text.lines().rev() {
+        let indent = line.len() - line.trim_start_matches(' ').len();
+        if indent >= inner || line.trim().is_empty() {
+            continue;
+        }
+        if inner != usize::MAX
+            && let Some(found) = header.captures(line)
+        {
+            outermost = found.get(1).map(|chomping| chomping.as_str());
+        }
+        inner = indent;
+        if indent == 0 {
+            break;
+        }
+    }
+    outermost
 }
 
 pub(crate) fn final_newline(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
@@ -563,24 +898,38 @@ pub(crate) fn final_newline(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
         return;
     }
     if !text.ends_with('\n') {
-        out.push(Finding::new(text.len(), text.len(), "missing final newline").with_fix("\n"));
+        let finding = Finding::new(text.len(), text.len(), "missing final newline");
+        let is_value = chomping_of_last_yaml_block(ctx).is_some_and(|chomping| chomping != "-");
+        out.push(if is_value {
+            finding
+        } else {
+            finding.with_fix("\n")
+        });
+        return;
+    }
+    if has_extension(ctx, PATCHES) {
         return;
     }
     let trimmed = text.trim_end_matches(['\n', '\r']);
     let newline = if text.ends_with("\r\n") { "\r\n" } else { "\n" };
     if text.len() - trimmed.len() > newline.len() && !trimmed.is_empty() {
-        out.push(
-            Finding::new(
-                trimmed.len(),
-                text.len(),
-                "extra blank lines at end of file",
-            )
-            .with_fix(newline),
+        let finding = Finding::new(
+            trimmed.len(),
+            text.len(),
+            "extra blank lines at end of file",
         );
+        out.push(if chomping_of_last_yaml_block(ctx) == Some("+") {
+            finding
+        } else {
+            finding.with_fix(newline)
+        });
     }
 }
 
 pub(crate) fn no_crlf(ctx: &FileCtx<'_>, out: &mut Vec<Finding>) {
+    if has_extension(ctx, PATCHES) {
+        return;
+    }
     for at in memchr::memmem::find_iter(ctx.text.as_bytes(), b"\r\n") {
         out.push(Finding::new(at, at + 2, "CRLF line ending").with_fix("\n"));
     }
@@ -767,6 +1116,94 @@ mod tests {
             1,
             "dbg"
         );
+    }
+
+    #[test]
+    fn every_kind_of_secret_marker_and_debug_call_is_found() {
+        let long = "a1B2".repeat(20);
+        let upper = "ABCD".repeat(4);
+        let exact = |length: usize| long.get(..length).unwrap().to_owned();
+        let samples = [
+            ["AKIA", &upper].concat(),
+            ["ASIA", &upper].concat(),
+            ["ghp_", &exact(36)].concat(),
+            ["gho_", &exact(36)].concat(),
+            ["ghu_", &exact(36)].concat(),
+            ["ghs_", &exact(36)].concat(),
+            ["ghr_", &exact(36)].concat(),
+            ["github_pat_", &long].concat(),
+            ["glpat-", &exact(20)].concat(),
+            ["xoxb-", &exact(12)].concat(),
+            ["sk_live_", &exact(24)].concat(),
+            ["rk_live_", &exact(24)].concat(),
+            ["sk-ant-api03-", &exact(44)].concat(),
+            ["sk-ant-admin01-", &exact(44)].concat(),
+            ["sk-proj-", &exact(44)].concat(),
+            ["sk-svcacct-", &exact(44)].concat(),
+            ["sk-admin-", &exact(44)].concat(),
+            ["AIza", &exact(35)].concat(),
+            ["npm_", &exact(36)].concat(),
+            ["-----BEGIN ", "PRIVATE KEY-----", &long].concat(),
+            ["-----BEGIN RSA ", "PRIVATE KEY-----", &long].concat(),
+            ["-----BEGIN PGP ", "PRIVATE KEY BLOCK-----", &long].concat(),
+        ];
+        for sample in &samples {
+            let line = format!("key = {sample} end");
+            assert_eq!(run("a.txt", &line, secrets).len(), 1, "{sample}");
+            assert_ne!(super::mask_secrets(&line), line, "{sample}");
+        }
+        for (_, pattern) in super::SECRET_PATTERNS.iter() {
+            assert!(
+                samples.iter().any(|sample| pattern.is_match(sample)),
+                "{pattern} has no sample"
+            );
+        }
+        for marker in ["<<<<<<<", "<<<<<<< a", ">>>>>>> b", "||||||| c"] {
+            let text = format!("x\r\n{marker}\r\ny");
+            assert_eq!(run("a.txt", &text, conflict_markers).len(), 1, "{marker}");
+        }
+        for (path, call) in [
+            ("a.js", "console.log(1)"),
+            ("a.js", "console.debug (1)"),
+            ("a.tsx", "console.trace(1)"),
+            ("a.ts", "console.dir(1)"),
+            ("a.js", "  debugger;"),
+            ("a.py", "breakpoint()"),
+            ("a.py", "pdb.set_trace()"),
+            ("a.py", "import pdb"),
+            ("a.py", "import ipdb"),
+            ("a.rs", "dbg!(1)"),
+            ("a.rb", "binding.pry"),
+            ("a.rb", "binding.irb"),
+            ("a.rb", "byebug"),
+        ] {
+            assert_eq!(debug_columns(path, call).len(), 1, "{call}");
+        }
+    }
+
+    #[test]
+    fn trailing_whitespace_is_found_on_every_kind_of_line() {
+        let parts = ["a", " ", "\t", "\r", "\n", "\r\n", "\u{e4}", "\u{a0}"];
+        for number in 0..8_usize.pow(5) {
+            let text: String = (0..5)
+                .map(|at| parts[number.wrapping_shr(3 * at) & 7])
+                .collect();
+            let mut wanted = Vec::new();
+            let mut offset = 0;
+            for line in text.split_inclusive('\n') {
+                let content = line.trim_end_matches(['\n', '\r']);
+                let kept = content.trim_end_matches([' ', '\t']);
+                if kept.len() < content.len() {
+                    wanted.push((offset + kept.len(), offset + content.len()));
+                }
+                offset += line.len();
+            }
+            let found: Vec<(usize, usize)> = run("a.txt", &text, trailing_whitespace)
+                .iter()
+                .map(|found| (found.start, found.end))
+                .collect();
+            assert_eq!(found, wanted, "{text:?}");
+        }
     }
 
     fn debug_columns(path: &str, text: &str) -> Vec<usize> {

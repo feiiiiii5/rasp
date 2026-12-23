@@ -41,6 +41,10 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
     title={rule.id}
     seoTitle={`rasp doctor ${rule.id} rule`}
     description={`${rule.hint ?? rule.message ?? `The ${rule.id} rule`}. Which rasp doctor packs turn on ${rule.id}, at what level and with which options.`}
+    parents={[
+      { label: "Project health", href: "/docs/doctor/" },
+      { label: "Doctor rules", href: "/docs/doctor/rules/" },
+    ]}
   >
     <h1 class="rule-id">{rule.id}</h1>
     <p class="lead">
@@ -48,56 +52,63 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
         rule.message ??
         `${article(engineLabels[rule.engine])} ${engineLabels[rule.engine]} that rasp doctor runs.`}
     </p>
-    <ul>
-      <li>
-        Category:{" "}
-        {categoryLabels[rule.category ?? "uncategorized"] ?? rule.category}
-      </li>
-      <li>Engine: {engineLabels[rule.engine]}</li>
-      {rule.message && rule.hint && <li>Message: {rule.message}</li>}
-      {rule.files && (
-        <li>
-          Files: <code>{rule.files.join(", ")}</code>
-        </li>
+    <dl class="facts" data-pagefind-ignore>
+      <div>
+        <dt>Category</dt>
+        <dd>
+          {categoryLabels[rule.category ?? "uncategorized"] ?? rule.category}
+        </dd>
+      </div>
+      <div>
+        <dt>Engine</dt>
+        <dd>{engineLabels[rule.engine]}</dd>
+      </div>
+      {rule.message && rule.hint && (
+        <div class="row">
+          <dt>Message</dt>
+          <dd>{rule.message}</dd>
+        </div>
       )}
-    </ul>
+      {rule.files && (
+        <div class="row">
+          <dt>Files</dt>
+          <dd>
+            <code>{rule.files.join(", ")}</code>
+          </dd>
+        </div>
+      )}
+    </dl>
     <h2 id="packs">Packs that set it</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
+    <table>
+      <thead>
+        <tr>
+          <th>Pack</th>
+          <th>Version</th>
+          <th>Level</th>
+          <th>Files</th>
+          <th>Options</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rule.settings.map((setting) => (
           <tr>
-            <th>Pack</th>
-            <th>Version</th>
-            <th>Level</th>
-            <th>Files</th>
-            <th>Options</th>
+            <td>{setting.pack}</td>
+            <td>{setting.version}</td>
+            <td>{setting.level}</td>
+            <td>
+              {setting.files ? <code>{setting.files.join(", ")}</code> : "all"}
+            </td>
+            <td>
+              {setting.options ? (
+                <pre tabindex="0"><code>{json(setting.options)}</code></pre>
+              ) : (
+                "none"
+              )}
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          {rule.settings.map((setting) => (
-            <tr>
-              <td>{setting.pack}</td>
-              <td>{setting.version}</td>
-              <td>{setting.level}</td>
-              <td>
-                {setting.files ? (
-                  <code>{setting.files.join(", ")}</code>
-                ) : (
-                  "all"
-                )}
-              </td>
-              <td>
-                {setting.options ? (
-                  <pre tabindex="0"><code>{json(setting.options)}</code></pre>
-                ) : (
-                  "none"
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+        ))}
+      </tbody>
+    </table>
     <h2 id="related">Related</h2>
     <ul>
       {nativeRule && (
@@ -124,6 +135,7 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
   <Docs
     title="Doctor rules"
     description={`The ${doctor.rules.length} rules the rasp doctor packs turn on, by category, with the level each pack sets.`}
+    parents={[{ label: "Project health", href: "/docs/doctor/" }]}
   >
     <h1>Doctor rules</h1>
     <p class="lead">
@@ -143,36 +155,34 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
         <h2 id={group.category}>
           {categoryLabels[group.category] ?? group.category}
         </h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
+        <table>
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Engine</th>
+              <th>Level</th>
+              {group.rules.some((entry) => entry.hint ?? entry.message) && (
+                <th>Why</th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {group.rules.map((entry) => (
               <tr>
-                <th>Rule</th>
-                <th>Engine</th>
-                <th>Level</th>
-                {group.rules.some((entry) => entry.hint ?? entry.message) && (
-                  <th>Why</th>
+                <td>
+                  <a href={`/docs/doctor/rules/${entry.slug}/`}>
+                    <code>{entry.id}</code>
+                  </a>
+                </td>
+                <td>{engineLabels[entry.engine]}</td>
+                <td>{levels(entry)}</td>
+                {group.rules.some((other) => other.hint ?? other.message) && (
+                  <td>{entry.hint ?? entry.message ?? ""}</td>
                 )}
               </tr>
-            </thead>
-            <tbody>
-              {group.rules.map((entry) => (
-                <tr>
-                  <td>
-                    <a href={`/docs/doctor/rules/${entry.slug}/`}>
-                      <code>{entry.id}</code>
-                    </a>
-                  </td>
-                  <td>{engineLabels[entry.engine]}</td>
-                  <td>{levels(entry)}</td>
-                  {group.rules.some((other) => other.hint ?? other.message) && (
-                    <td>{entry.hint ?? entry.message ?? ""}</td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </>
     ))}
   </Docs>
@@ -180,7 +190,6 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
 
 <style>
   .rule-id {
-    font-family: var(--mono);
     overflow-wrap: anywhere;
   }
 </style>

@@ -1,0 +1,210 @@
+{
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/Listed"
+  },
+  "title": "Audit URLs",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Listed": {
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "An http(s) URL, or a path of the audited site such as /pricing/"
+        },
+        {
+          "$ref": "#/$defs/ListedPage",
+          "description": "A page with its own settings"
+        }
+      ]
+    },
+    "ListedPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "An http(s) URL, or a path of the audited site such as /pricing/"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The name reports show next to the page"
+        },
+        "form-factors": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/FormFactor"
+          },
+          "description": "Form factors for this page instead of the configured ones"
+        },
+        "budgets": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Budgets"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Budgets that override [audit.web.budgets] for this page"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "FormFactor": {
+      "type": "string",
+      "enum": [
+        "mobile",
+        "desktop"
+      ]
+    },
+    "Budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "performance": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "accessibility": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "best-practices": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "seo": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "lcp": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "cls": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "inp": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "tbt": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "fcp": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "si": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ResourceBudget"
+          }
+        },
+        "mobile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Budgets"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "desktop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Budgets"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ResourceBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Bytes"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      }
+    },
+    "Bytes": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*([0-9]+\\.?[0-9]*|\\.[0-9]+)\\s*([bB]|[kKmMgG]([iI]?[bB])?)?\\s*$"
+        }
+      ]
+    }
+  },
+  "$id": "https://rasp.pulkit.page/schemas/audit-urls-v1.json",
+  "description": "A file for urls-from under [audit.web]: more pages for rasp audit web, as a list of URLs, paths and objects"
+}

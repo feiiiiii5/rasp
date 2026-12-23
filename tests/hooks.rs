@@ -277,7 +277,7 @@ run = "echo from-two; touch two.start; i=0; while [ ! -f one.start ] && [ $i -lt
     let out = commit(dir.path(), "feat: b");
     assert!(!out.status.success(), "blocked");
     assert!(
-        cfg!(windows) || started.elapsed().as_secs() < 4,
+        started.elapsed().as_secs() < 4,
         "fail fast killed the slow job"
     );
     assert!(
@@ -286,6 +286,62 @@ run = "echo from-two; touch two.start; i=0; while [ ! -f one.start ] && [ $i -lt
         text(&out.stderr)
     );
     assert!(!dir.path().join("slow.log").exists(), "slow job killed");
+}
+
+#[cfg(windows)]
+#[test]
+fn a_killed_rasp_takes_its_commands_down() {
+    for parallel in [true, false] {
+        let dir = repo(&format!(
+            "[hooks.pre-commit]\nparallel = {parallel}\ncommands = [{{ name = \"slow\", run = \"touch began.log; sleep 4; touch slow.log\" }}]\n",
+        ));
+        write(dir.path(), "a.txt", "a\n");
+        drop(git(dir.path(), &["add", "a.txt"]));
+        let mut child = Command::new(bin())
+            .args(["hooks", "run", "pre-commit"])
+            .current_dir(dir.path())
+            .env_remove("RASP_SKIP_HOOKS")
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .unwrap();
+        let started = std::time::Instant::now();
+        while !dir.path().join("began.log").exists() {
+            assert!(
+                started.elapsed().as_secs() < 30,
+                "the command never started"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        child.kill().unwrap();
+        drop(child.wait());
+        std::thread::sleep(std::time::Duration::from_secs(6));
+        assert!(
+            !dir.path().join("slow.log").exists(),
+            "the command outlived rasp, parallel = {parallel}"
+        );
+    }
+}
+
+#[test]
+fn a_background_process_outlives_the_command_that_started_it() {
+    for parallel in [true, false] {
+        let dir = repo(&format!(
+            "[hooks.pre-commit]\nparallel = {parallel}\ncommands = [{{ name = \"start\", run = \"(sleep 2; touch late.log) > /dev/null 2>&1 &\" }}]\n",
+        ));
+        write(dir.path(), "a.txt", "a\n");
+        drop(git(dir.path(), &["add", "a.txt"]));
+        let out = rasp(dir.path(), &["hooks", "run", "pre-commit"]);
+        assert!(out.status.success(), "{}", text(&out.stderr));
+        let ended = std::time::Instant::now();
+        while !dir.path().join("late.log").exists() {
+            assert!(
+                ended.elapsed().as_secs() < 15,
+                "the background process was stopped, parallel = {parallel}"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+    }
 }
 
 #[test]
@@ -397,8 +453,8 @@ fn partial_staging_keeps_unstaged_hunks() {
         "unstaged hunk restored: {now}"
     );
     assert!(
-        !dir.path().join(".git/rasp-unstaged.patch").exists(),
-        "patch cleaned"
+        !dir.path().join(".git/rasp-unstaged").exists(),
+        "folder cleaned"
     );
     let diff = git(dir.path(), &["diff", "--name-only"]);
     assert_eq!(diff.trim(), "notes.txt", "still unstaged");
@@ -1148,7 +1204,7 @@ fn hook_commands_find_rasp_when_it_is_not_on_path() {
 }
 
 #[test]
-fn unstaged_edits_next_to_fixed_lines_are_saved_with_a_three_way_hint() {
+fn unstaged_edits_next_to_fixed_lines_stay_and_the_next_commit_passes() {
     let dir = repo(
         "[hooks.pre-commit]\ncommands = [{ name = \"fmt\", run = \"rasp fmt {staged_files}\", glob = \"*.json\" }]\n",
     );
@@ -1158,32 +1214,33 @@ fn unstaged_edits_next_to_fixed_lines_are_saved_with_a_three_way_hint() {
     install(dir.path());
     write(dir.path(), "a.json", "{\"a\":1,\n\"b\":2}\n");
     drop(git(dir.path(), &["add", "a.json"]));
-    write(
-        dir.path(),
-        "a.json",
-        "{\"a\":1,\n\"b\":2}\n// unstaged note\n",
-    );
+    let mine = "{\"a\":1,\n\"b\":2}\n// unstaged note\n";
+    write(dir.path(), "a.json", mine);
     let out = commit(dir.path(), "feat: b");
     let stderr = text(&out.stderr);
     assert!(!out.status.success(), "{stderr}");
     assert!(
-        stderr.contains("changed lines on or right next to them"),
+        stderr.contains(
+            "changed lines on or right next to your unstaged edits; a.json is as you left it"
+        ),
         "{stderr}"
     );
-    assert!(stderr.contains("git apply --3way"), "{stderr}");
-    let patch = read(dir.path(), ".git/rasp-unstaged.patch");
-    assert!(patch.contains("+// unstaged note"), "edit kept: {patch}");
+    assert_eq!(read(dir.path(), "a.json"), mine);
     let again = commit(dir.path(), "feat: b");
-    let stderr = text(&again.stderr);
-    assert!(!again.status.success(), "{stderr}");
-    assert!(
-        stderr.contains("a previous hook run left unstaged changes"),
-        "{stderr}"
-    );
-    assert!(
-        stderr.contains("apply them with `git apply --3way "),
-        "{stderr}"
-    );
+    assert!(again.status.success(), "{}", text(&again.stderr));
+    assert_eq!(committed(dir.path(), "a.json"), "{ \"a\": 1, \"b\": 2 }\n");
+    assert_eq!(read(dir.path(), "a.json"), mine);
+}
+
+#[test]
+fn files_left_by_a_stopped_hook_run_are_named_and_kept() {
+    let dir = repo("[hooks.pre-commit]\ncommands = [{ run = \"true\" }]\n");
+    write(dir.path(), ".git/rasp-unstaged/a.txt", "mine\n");
+    let out = rasp(dir.path(), &["hooks", "run", "pre-commit"]);
+    let stderr = text(&out.stderr);
+    assert!(!out.status.success(), "{stderr}");
+    assert!(stderr.contains("rasp-unstaged"), "{stderr}");
+    assert_eq!(read(dir.path(), ".git/rasp-unstaged/a.txt"), "mine\n");
 }
 
 #[test]

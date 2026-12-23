@@ -218,3 +218,20 @@ fn config_flag_accepts_any_prettier_config_path() {
         "let x = 'a'\n"
     );
 }
+
+#[test]
+fn an_infinite_print_width_keeps_long_lines_on_one_line() {
+    if !node_available() {
+        return;
+    }
+    let names = vec!["argument"; 40].join(", ");
+    let source = format!("call({names});\n");
+    for config in [
+        "module.exports = { printWidth: Infinity };\n",
+        "module.exports = (() => ({ printWidth: Infinity }))();\n",
+    ] {
+        let (_dir, root) = project(&[(".prettierrc.js", config), ("a.js", &source)]);
+        let output = rasp(&root, &["fmt", "--check", "a.js"], None);
+        assert!(output.status.success(), "{config}{}", printed(&output));
+    }
+}

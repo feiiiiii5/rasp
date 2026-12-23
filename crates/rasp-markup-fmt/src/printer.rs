@@ -2,7 +2,7 @@ use crate::{
     Language,
     ast::*,
     config::{Quotes, ScriptFormatter, VSlotStyle, VueComponentCase, WhitespaceSensitivity},
-    ctx::{Ctx, Hints},
+    ctx::{AttrExpr, Ctx, Hints},
     helpers,
     parser::parse_as_interpolated,
     state::State,
@@ -577,7 +577,37 @@ impl<'s> DocGen<'s> for Element<'s> {
                 } else {
                     Doc::line_or_space()
                 };
-                let attrs = if let Some(max) = ctx.options.max_attrs_per_line {
+                let has_line_comment = self.attrs.iter().any(is_line_comment);
+                let before_bracket = if has_line_comment {
+                    Doc::hard_line()
+                } else {
+                    Doc::line_or_nil()
+                };
+                let attrs = if has_line_comment {
+                    let trailing_comments = self
+                        .attrs
+                        .iter()
+                        .rposition(|attr| !matches!(attr, Attribute::JsComment(..)))
+                        .map_or(self.attrs.len(), |last| last + 1);
+                    Doc::list(
+                        self.attrs
+                            .iter()
+                            .enumerate()
+                            .flat_map(|(i, attr)| {
+                                let separator = match attr {
+                                    Attribute::JsComment(comment)
+                                        if i >= trailing_comments && !comment.starts_line =>
+                                    {
+                                        Doc::space()
+                                    }
+                                    _ => Doc::hard_line(),
+                                };
+                                [separator, attr.doc(ctx, &state)]
+                            })
+                            .collect(),
+                    )
+                    .nest(ctx.indent_width)
+                } else if let Some(max) = ctx.options.max_attrs_per_line {
                     Doc::line_or_space()
                         .concat(itertools::intersperse(
                             self.attrs.chunks(max.into()).map(|chunk| {
@@ -603,6 +633,9 @@ impl<'s> DocGen<'s> for Element<'s> {
                     .nest(ctx.indent_width)
                 };
 
+                let bracket_same_line = ctx.options.closing_bracket_same_line
+                    && !self.attrs.last().is_some_and(is_line_comment);
+
                 if self_closing && (self.void_element || is_empty) {
                     docs.push(attrs);
                     docs.push(Doc::line_or_space());
@@ -611,13 +644,13 @@ impl<'s> DocGen<'s> for Element<'s> {
                 }
                 if self.void_element {
                     docs.push(attrs);
-                    if !ctx.options.closing_bracket_same_line {
-                        docs.push(Doc::line_or_nil());
+                    if !bracket_same_line {
+                        docs.push(before_bracket);
                     }
                     docs.push(Doc::char('>'));
                     return Doc::list(docs).group();
                 }
-                if ctx.options.closing_bracket_same_line {
+                if bracket_same_line {
                     docs.push(attrs.append(Doc::char('>')).group());
                 } else {
                     // for #16
@@ -637,19 +670,9 @@ impl<'s> DocGen<'s> for Element<'s> {
                             }
                         })
                     {
-                        docs.push(
-                            attrs
-                                .group()
-                                .append(Doc::line_or_nil())
-                                .append(Doc::char('>')),
-                        );
+                        docs.push(attrs.group().append(before_bracket).append(Doc::char('>')));
                     } else {
-                        docs.push(
-                            attrs
-                                .append(Doc::line_or_nil())
-                                .append(Doc::char('>'))
-                                .group(),
-                        );
+                        docs.push(attrs.append(before_bracket).append(Doc::char('>')).group());
                     }
                 }
             }
@@ -687,7 +710,7 @@ impl<'s> DocGen<'s> for Element<'s> {
             )
         };
 
-        if tag_name.eq_ignore_ascii_case("script") && ctx.language != Language::Xml {
+        if helpers::is_tag(tag_name, "script", ctx.language) && ctx.language != Language::Xml {
             if let [
                 Node {
                     kind: NodeKind::Text(text_node),
@@ -764,15 +787,19 @@ impl<'s> DocGen<'s> for Element<'s> {
                             } else {
                                 ctx.format_script(text_node.raw, lang, text_node.start, &state)
                             };
+                            let is_svelte = ctx.language == Language::Svelte;
                             let doc = if matches!(
                                 ctx.options.script_formatter,
                                 Some(ScriptFormatter::Dprint)
                             ) {
                                 Doc::hard_line().concat(reflow_owned(formatted.trim()))
                             } else {
-                                Doc::hard_line().concat(reflow_with_indent(formatted.trim(), true))
+                                Doc::hard_line()
+                                    .concat(reflow_with_indent(formatted.trim(), !is_svelte))
                             };
-                            if is_script_indent {
+                            if is_svelte && matches!(formatted, Cow::Borrowed(..)) {
+                                docs.extend(reflow_raw(text_node.raw.trim_ascii_end()));
+                            } else if is_script_indent {
                                 docs.push(doc.nest(ctx.indent_width));
                             } else {
                                 docs.push(doc);
@@ -801,7 +828,8 @@ impl<'s> DocGen<'s> for Element<'s> {
                     docs.push(Doc::hard_line());
                 }
             }
-        } else if tag_name.eq_ignore_ascii_case("style") && ctx.language != Language::Xml {
+        } else if helpers::is_tag(tag_name, "style", ctx.language) && ctx.language != Language::Xml
+        {
             if let [
                 Node {
                     kind: NodeKind::Text(text_node),
@@ -865,7 +893,8 @@ impl<'s> DocGen<'s> for Element<'s> {
                     );
                 }
             }
-        } else if tag_name.eq_ignore_ascii_case("pre") || tag_name.eq_ignore_ascii_case("textarea")
+        } else if helpers::is_tag(tag_name, "pre", ctx.language)
+            || helpers::is_tag(tag_name, "textarea", ctx.language)
         {
             if let [
                 Node {
@@ -1203,7 +1232,10 @@ impl<'s> DocGen<'s> for NativeAttribute<'s> {
                         .and_then(|s| s.strip_suffix('}'))
                         .filter(|s| !s.contains('{'))
                     {
-                        let formatted_expr = ctx.format_expr(expr, false, value_start);
+                        let AttrExpr {
+                            code: formatted_expr,
+                            keeps_source_indent,
+                        } = ctx.format_attr_expr(expr, value_start, Some(self.name), state);
                         return match self.name.split_once(':') {
                             Some((_, name))
                                 if matches!(ctx.options.svelte_directive_shorthand, Some(true))
@@ -1215,12 +1247,15 @@ impl<'s> DocGen<'s> for NativeAttribute<'s> {
                                 && self.name == formatted_expr =>
                             {
                                 Doc::char('{')
-                                    .concat(reflow_with_indent(&formatted_expr, true))
+                                    .concat(reflow_with_indent(
+                                        &formatted_expr,
+                                        keeps_source_indent,
+                                    ))
                                     .append(Doc::char('}'))
                             }
                             _ => Doc::text(self.name.to_owned())
                                 .append(Doc::text("={"))
-                                .concat(reflow_with_indent(&formatted_expr, true))
+                                .concat(reflow_with_indent(&formatted_expr, keeps_source_indent))
                                 .append(Doc::char('}')),
                         };
                     } else {
@@ -1247,7 +1282,18 @@ impl<'s> DocGen<'s> for NativeAttribute<'s> {
             let mut docs = Vec::with_capacity(5);
             docs.push(name);
             docs.push(Doc::char('='));
-            if helpers::should_be_space_separated(self.name, state.current_tag_name) {
+            if ctx.language == Language::Svelte && !self.name.eq_ignore_ascii_case("style") {
+                quote = compute_attr_value_quote(&value, self.quote, ctx);
+                let is_element_class = self.name == "class"
+                    && state
+                        .current_tag_name
+                        .is_some_and(helpers::is_svelte_regular_element);
+                docs.extend(reflow_owned(&if is_element_class {
+                    Cow::from(collapse_svelte_class(&value))
+                } else {
+                    value
+                }));
+            } else if helpers::should_be_space_separated(self.name, state.current_tag_name) {
                 quote = compute_attr_value_quote(&value, self.quote, ctx);
                 let value = value.trim();
                 let maybe_line_break = if value.contains('\n') {
@@ -1273,8 +1319,12 @@ impl<'s> DocGen<'s> for NativeAttribute<'s> {
                 let (statics, dynamics) =
                     parse_as_interpolated(&value, value_start, ctx.language, true);
                 const PLACEHOLDER: &str = "_mnk0430_";
-                let formatted =
-                    ctx.format_style_attr(&statics.join(PLACEHOLDER), value_start, state);
+                let joined = statics.join(PLACEHOLDER);
+                let formatted = if ctx.language == Language::Svelte {
+                    joined
+                } else {
+                    ctx.format_style_attr(&joined, value_start, state)
+                };
                 quote = compute_attr_value_quote(&formatted, self.quote, ctx);
                 docs.push(Doc::text(
                     formatted
@@ -1460,13 +1510,16 @@ impl<'s> DocGen<'s> for SvelteAtTag<'s> {
 }
 
 impl<'s> DocGen<'s> for SvelteAttribute<'s> {
-    fn doc<F>(&self, ctx: &mut Ctx<'s, F>, _: &State<'s>) -> Doc<'s>
+    fn doc<F>(&self, ctx: &mut Ctx<'s, F>, state: &State<'s>) -> Doc<'s>
     where
         F: for<'a> FnMut(&'a str, Hints) -> Result<Cow<'a, str>, Error>,
     {
-        let expr_code = ctx.format_expr(self.expr.0, false, self.expr.1);
+        let AttrExpr {
+            code: expr_code,
+            keeps_source_indent,
+        } = ctx.format_attr_expr(self.expr.0, self.expr.1, self.name, state);
         let expr = Doc::char('{')
-            .concat(reflow_with_indent(&expr_code, true))
+            .concat(reflow_with_indent(&expr_code, keeps_source_indent))
             .append(Doc::char('}'));
         if let Some(name) = self.name {
             match name.split_once(':') {
@@ -2257,24 +2310,38 @@ fn reflow_lines<'i, 'o: 'i>(
     };
     let mut pair_stack = vec![];
     let mut raw_comment = false;
+    let mut continued = false;
+    let mut quasi_start = 0;
+    let mut rooted = None;
     let mut line_start = 0;
     text.split('\n').enumerate().flat_map(move |(i, line)| {
-        let start = line_start;
+        let verbatim = line.starts_with('\0');
+        let start = line_start + usize::from(verbatim);
         line_start += line.len() + 1;
+        let is_last = line_start > text.len();
+        let line = line.strip_prefix('\0').unwrap_or(line);
         let s = line.strip_suffix('\r').unwrap_or(line);
         let trimmed = if s.starts_with([' ', '\t']) {
             s.get(indent..).unwrap_or(s)
         } else {
             s
         };
-        let should_keep_raw = match pair_stack.last() {
-            Some('`') => true,
-            Some('*') => raw_comment,
-            _ => false,
-        };
+        let should_keep_raw = rooted.is_some()
+            || match pair_stack.last() {
+                Some('`') => true,
+                Some('\'' | '"') => continued,
+                Some('*') => raw_comment,
+                _ => false,
+            };
 
         let mut chars = s.char_indices().peekable();
         while let Some((at, c)) = chars.next() {
+            if matches!(pair_stack.last(), Some('*')) {
+                if c == '*' && chars.next_if(|(_, next)| *next == '/').is_some() {
+                    pair_stack.pop();
+                }
+                continue;
+            }
             match c {
                 '`' | '\'' | '"' => {
                     let last = pair_stack.last();
@@ -2282,18 +2349,31 @@ fn reflow_lines<'i, 'o: 'i>(
                         pair_stack.pop();
                     } else if matches!(last, Some('$' | '{') | None) {
                         pair_stack.push(c);
+                        quasi_start = start + at + 1;
                     }
                 }
                 '$' if matches!(pair_stack.last(), Some('`'))
                     && chars.next_if(|(_, next)| *next == '{').is_some() =>
                 {
                     pair_stack.push('$');
+                    if rooted.is_none()
+                        && text
+                            .get(quasi_start..start + at)
+                            .and_then(|quasi| quasi.rsplit_once('\n'))
+                            .is_some_and(|(_, last)| {
+                                last.is_empty() || last.starts_with([' ', '\t'])
+                            })
+                    {
+                        rooted = Some(pair_stack.len());
+                    }
                 }
                 '{' if !matches!(pair_stack.last(), Some('`' | '\'' | '"' | '/')) => {
                     pair_stack.push('{');
                 }
                 '}' if matches!(pair_stack.last(), Some('$' | '{')) => {
                     pair_stack.pop();
+                    rooted = rooted.filter(|depth| *depth <= pair_stack.len());
+                    quasi_start = start + at + 1;
                 }
                 '/' if !matches!(pair_stack.last(), Some('\'' | '"' | '`')) => {
                     if chars.next_if(|(_, next)| *next == '*').is_some() {
@@ -2304,10 +2384,15 @@ fn reflow_lines<'i, 'o: 'i>(
                                 .is_some_and(helpers::is_indentable_block_comment);
                     } else if chars.next_if(|(_, next)| *next == '/').is_some() {
                         break;
+                    } else if text.get(..start + at).is_some_and(|before| {
+                        helpers::allows_regex(
+                            before,
+                            text.get(start + at + 1..).unwrap_or_default(),
+                        )
+                    }) && let Some(end) = s.get(at..).and_then(helpers::regex_len)
+                    {
+                        while chars.next_if(|(next, _)| *next < at + end).is_some() {}
                     }
-                }
-                '*' if chars.next_if(|(_, next)| *next == '/').is_some() => {
-                    pair_stack.pop();
                 }
                 '\\' if matches!(pair_stack.last(), Some('\'' | '"' | '`')) => {
                     chars.next();
@@ -2315,16 +2400,20 @@ fn reflow_lines<'i, 'o: 'i>(
                 _ => {}
             }
         }
+        continued = s.ends_with('\\');
+        if matches!(pair_stack.last(), Some('\'')) && !continued {
+            pair_stack.pop();
+        }
 
         [
             if i == 0 {
                 Doc::nil()
-            } else if trimmed.trim().is_empty() || should_keep_raw {
+            } else if (trimmed.trim().is_empty() && !is_last) || should_keep_raw || verbatim {
                 Doc::empty_line()
             } else {
                 Doc::hard_line()
             },
-            if should_keep_raw {
+            if should_keep_raw || verbatim {
                 Doc::text(s.to_owned())
             } else {
                 Doc::text(trimmed.to_owned())
@@ -2354,6 +2443,10 @@ fn is_empty_element(children: &[Node], is_whitespace_sensitive: bool) -> bool {
 }
 fn is_all_ascii_whitespace(s: &str) -> bool {
     !s.is_empty() && s.as_bytes().iter().all(|byte| byte.is_ascii_whitespace())
+}
+
+fn is_line_comment(attr: &Attribute) -> bool {
+    matches!(attr, Attribute::JsComment(comment) if !comment.block)
 }
 
 fn is_multi_line_attr(attr: &Attribute) -> bool {
@@ -2899,6 +2992,41 @@ where
             &ctx.format_stmt_header(fake_keyword, code),
             true,
         ))
+}
+
+fn collapse_svelte_class(value: &str) -> String {
+    let (statics, dynamics) = parse_as_interpolated(value, 0, Language::Svelte, true);
+    statics
+        .iter()
+        .enumerate()
+        .map(|(i, text)| collapse_class_spaces(text, i == dynamics.len()))
+        .interleave(dynamics.iter().map(|(expr, _)| format!("{{{expr}}}")))
+        .collect()
+}
+
+fn collapse_class_spaces(text: &str, is_last: bool) -> String {
+    let lines = text.split('\n').count();
+    text.split('\n')
+        .enumerate()
+        .map(|(i, line)| {
+            let (line, ending) = line
+                .strip_suffix('\r')
+                .map_or((line, ""), |line| (line, "\r"));
+            let content = line.trim_start_matches([' ', '\t']);
+            let indent = line.strip_suffix(content).unwrap_or_default();
+            let words = content
+                .split([' ', '\t'])
+                .filter(|word| !word.is_empty())
+                .join(" ");
+            let ends_text = i + 1 == lines;
+            let trailing = if ends_text && !is_last && content.ends_with([' ', '\t']) {
+                " "
+            } else {
+                ""
+            };
+            format!("{indent}{words}{trailing}{ending}")
+        })
+        .join("\n")
 }
 
 /// Computes the appropriate quote character (single or double) to use for an attribute value.

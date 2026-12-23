@@ -83,6 +83,25 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, FormalParameters<'a>> {
             write!(f, "(");
         }
 
+        if let AstNodes::Function(function) = self.parent()
+            && let Some(id) = &function.id
+            && let Some(first_start) = this_param
+                .map(|param| param.span.start)
+                .or_else(|| self.items.first().map(|param| param.span.start))
+                .or_else(|| self.rest.as_ref().map(|rest| rest.span.start))
+        {
+            let comments = f.context().comments();
+            if comments.printed_line_comment_after(id.span.end).is_none()
+                && let Some(first) = comments.comments_before(first_start).first()
+                && first.is_line()
+                && first.span.start >= self.span.start
+                && !first.preceded_by_newline()
+                && !comments.is_suppression_comment(first)
+            {
+                write!(f, FormatTrailingComments::Comments(std::slice::from_ref(first)));
+            }
+        }
+
         match layout {
             ParameterLayout::NoParameters => {
                 write!(f, format_dangling_comments(self.span()).with_soft_block_indent());
@@ -163,7 +182,7 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, FormalParameter<'a>> {
         } else if decorators.is_empty() {
             write!(f, [group(&content)]);
         } else {
-            write!(f, [group(&decorators), group(&content)]);
+            write!(f, [group(&format_args!(decorators, group(&content)))]);
         }
     }
 }

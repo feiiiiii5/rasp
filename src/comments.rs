@@ -39,6 +39,14 @@ impl Lexed {
             .is_some_and(|&(_, end)| at < end)
     }
 
+    pub(crate) fn comment_at(&self, at: usize) -> Option<&Comment> {
+        let after = self.comments.partition_point(|comment| comment.start <= at);
+        after
+            .checked_sub(1)
+            .and_then(|index| self.comments.get(index))
+            .filter(|comment| at < comment.end)
+    }
+
     fn shifted(self, by: usize) -> Self {
         Self {
             comments: self
@@ -156,6 +164,7 @@ pub(crate) fn lex(text: &str, lang: Lang) -> Lexed {
                     found.strings.extend(lexed.strings);
                 }
             }
+            found.comments.sort_by_key(|comment| comment.start);
             found
         }
         CommentStyle::None => Lexed::default(),

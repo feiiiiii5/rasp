@@ -31,18 +31,18 @@ fn for_language(info: &str) -> Option<Syntax> {
         .next()?
         .to_ascii_lowercase();
     Some(match name.as_str() {
-        "js" | "javascript" | "jsx" | "mjs" | "cjs" | "tsx" => Syntax::Script { jsx: true },
-        "ts" | "typescript" | "mts" | "cts" | "json" | "jsonc" | "json5" => {
-            Syntax::Script { jsx: false }
-        }
+        "js" | "javascript" | "node" | "jsx" | "mjs" | "cjs" | "tsx" | "es" | "es6" | "jsm"
+        | "wxs" | "typescriptreact" => Syntax::Script { jsx: true },
+        "ts" | "typescript" | "mts" | "cts" | "json" | "jsonc" | "json5" | "geojson"
+        | "importmap" | "topojson" | "webmanifest" => Syntax::Script { jsx: false },
         "css" | "scss" | "less" => Syntax::Css,
         "yaml" | "yml" => Syntax::Yaml,
         "toml" => Syntax::Toml,
         "graphql" | "gql" => Syntax::Graphql,
         "md" | "markdown" => Syntax::Markdown,
         "py" | "python" => Syntax::Python,
-        "html" | "vue" | "svelte" | "astro" => Syntax::Markup {
-            expressions: name != "html",
+        "html" | "htm" | "vue" | "svelte" | "astro" => Syntax::Markup {
+            expressions: !matches!(name.as_str(), "html" | "htm"),
         },
         _ => return None,
     })
@@ -150,12 +150,43 @@ fn block_scalar_header(body: &str) -> bool {
             .all(|c| matches!(c, b'+' | b'-' | b'1'..=b'9'))
 }
 
+fn yaml_quote_end(bytes: &[u8], mut index: usize, quote: u8) -> Option<usize> {
+    while let Some(&byte) = bytes.get(index) {
+        let escape = if quote == b'"' {
+            byte == b'\\'
+        } else {
+            byte == quote && bytes.get(index + 1) == Some(&quote)
+        };
+        if escape {
+            index += 2;
+        } else if byte == quote {
+            return Some(index + 1);
+        } else {
+            index += 1;
+        }
+    }
+    None
+}
+
 fn yaml(text: &str) -> usize {
     let mut indents = Indents(vec![0]);
     let mut flow = 0_usize;
     let mut deepest = 0_usize;
     let mut block_scalar: Option<usize> = None;
+    let mut open_quote: Option<u8> = None;
+    let mut open_plain: Option<usize> = None;
     for line in text.lines() {
+        let mut line = line;
+        if let Some(quote) = open_quote
+            && !line.starts_with("---")
+            && !line.starts_with("...")
+        {
+            let Some(end) = yaml_quote_end(line.as_bytes(), 0, quote) else {
+                continue;
+            };
+            line = line.get(end..).unwrap_or_default();
+        }
+        open_quote = None;
         let (width, rest) = indentation(line);
         if rest.is_empty() || rest.starts_with('#') {
             continue;
@@ -177,6 +208,9 @@ fn yaml(text: &str) -> usize {
             markers += 1;
             body = after.trim_start_matches(' ');
         }
+        let column = width + rest.len() - body.len();
+        let continues_plain = open_plain.is_some_and(|parent| column > parent);
+        let mut plain = false;
         let bytes = body.as_bytes();
         let mut index = 0;
         let mut value_start = true;
@@ -185,7 +219,11 @@ fn yaml(text: &str) -> usize {
             match byte {
                 b'#' if index == 0 || bytes.get(index - 1) == Some(&b' ') => break,
                 b'"' | b'\'' if value_start || flow > 0 => {
-                    index = skip_quoted(bytes, index);
+                    let end = yaml_quote_end(bytes, index + 1, byte);
+                    if end.is_none() && value_start && !continues_plain {
+                        open_quote = Some(byte);
+                    }
+                    index = end.unwrap_or(bytes.len());
                     value_start = false;
                     continue;
                 }
@@ -201,11 +239,26 @@ fn yaml(text: &str) -> usize {
                 b',' if flow > 0 => value_start = true,
                 b':' if bytes.get(index + 1).is_none_or(|next| *next == b' ') => {
                     value_start = true;
+                    plain = false;
                 }
                 b' ' => {}
-                _ => value_start = false,
+                b'!' | b'&' if value_start && !continues_plain => {
+                    index += bytes
+                        .iter()
+                        .skip(index)
+                        .take_while(|c| !matches!(c, b' ' | b',' | b'[' | b']' | b'{' | b'}'))
+                        .count();
+                    continue;
+                }
+                _ => {
+                    value_start = false;
+                    plain = true;
+                }
             }
             index += 1;
+        }
+        if !continues_plain {
+            open_plain = plain.then_some(column);
         }
         if flow == 0 && block_scalar_header(body) {
             block_scalar = Some(width);

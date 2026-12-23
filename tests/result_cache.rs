@@ -598,7 +598,7 @@ fn fmt_reports_a_broken_config_once_with_and_without_the_cache() {
 }
 
 #[test]
-fn concurrent_runs_share_the_sharded_store() {
+fn concurrent_runs_share_the_store() {
     let project = Project::new();
     for i in 0..300 {
         project.write(&format!("f{i}.txt"), &format!("line {i} {DASH} here\n"));
@@ -738,4 +738,125 @@ fn the_cache_drops_the_project_used_least_recently_when_over_the_limit() {
     );
     let first: Value = serde_json::from_slice(&first.stdout).unwrap();
     assert_eq!(first["entries"], 0, "{first}");
+}
+
+fn stores(dir: &Path) -> Vec<std::path::PathBuf> {
+    let mut found = Vec::new();
+    let mut folders = vec![dir.to_path_buf()];
+    while let Some(folder) = folders.pop() {
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                folders.push(path);
+            } else if path.extension().is_some_and(|ext| ext == "bin") {
+                found.push(path);
+            }
+        }
+    }
+    found.sort();
+    found
+}
+
+fn lines_with_dashes(project: &Project, count: usize) {
+    for number in 0..count {
+        std::fs::create_dir_all(project.path().join(format!("part {}", number % 9))).unwrap();
+        project.write(
+            &format!("part {}/f{number}.txt", number % 9),
+            &format!("line {number} {DASH} here\n"),
+        );
+    }
+}
+
+#[test]
+fn a_run_on_one_file_leaves_the_results_of_the_project_alone() {
+    let project = Project::new();
+    lines_with_dashes(&project, 400);
+    let all = project.rules(&["check"]);
+    assert_eq!(all.len(), 400);
+    let whole = stores(project.cache.path());
+    assert_eq!(whole.len(), 1, "{whole:?}");
+    let before = std::fs::read(&whole[0]).unwrap();
+    project.write("part 3/f3.txt", "one \u{2014} two \u{2014} three\n");
+    for _ in 0..3 {
+        assert_eq!(project.rules(&["check", "part 3/f3.txt"]).len(), 2);
+    }
+    let now = stores(project.cache.path());
+    assert_eq!(now.len(), 2, "{now:?}");
+    assert_eq!(std::fs::read(&whole[0]).unwrap(), before);
+    assert!(
+        std::fs::metadata(&now[0]).unwrap().len() < 1000,
+        "only the changed file is stored apart: {now:?}"
+    );
+    assert_eq!(project.rules(&["check"]).len(), 401);
+    assert_eq!(project.cached("check"), 401, "every file and rasp.toml");
+}
+
+#[test]
+fn a_damaged_store_never_hides_a_finding() {
+    let project = Project::new();
+    lines_with_dashes(&project, 40);
+    let expected = project.rules(&["check"]);
+    assert_eq!(expected.len(), 40);
+    let store = stores(project.cache.path()).remove(0);
+    let whole = std::fs::read(&store).unwrap();
+    for at in (0..whole.len()).step_by(499) {
+        let mut damaged = whole.clone();
+        damaged[at] ^= 0x01;
+        std::fs::write(&store, damaged).unwrap();
+        assert_eq!(project.rules(&["check"]), expected, "byte {at} flipped");
+        std::fs::write(&store, &whole[..at]).unwrap();
+        assert_eq!(project.rules(&["check"]), expected, "cut at {at}");
+    }
+}
+
+#[test]
+fn findings_stay_the_same_while_files_change_between_runs() {
+    let project = Project::new();
+    lines_with_dashes(&project, 200);
+    for round in 0..4 {
+        for number in (round..200).step_by(17) {
+            let text = "a \u{2014} b\n".repeat(round + 1);
+            project.write(&format!("part {}/f{number}.txt", number % 9), &text);
+        }
+        std::fs::remove_file(project.path().join(format!("part {round}/f{round}.txt"))).unwrap();
+        let cached = project.rasp(&["check", "--format", "github"]);
+        let fresh = Command::new(env!("CARGO_BIN_EXE_rasp"))
+            .args(["check", "--format", "github"])
+            .current_dir(project.path())
+            .env("RASP_NO_CACHE", "1")
+            .output()
+            .unwrap();
+        let findings = |run: &Output| -> Vec<String> {
+            String::from_utf8_lossy(&run.stdout)
+                .lines()
+                .filter(|line| line.starts_with("::warning"))
+                .map(str::to_owned)
+                .collect()
+        };
+        assert!(findings(&fresh).len() >= 200 - 4);
+        assert_eq!(findings(&cached), findings(&fresh), "round {round}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn no_file_is_skipped_when_only_few_files_may_be_open() {
+    let project = Project::new();
+    for number in 0..3000 {
+        std::fs::create_dir_all(project.path().join(format!("d{}", number % 900))).unwrap();
+        project.write(&format!("d{}/f{number}.txt", number % 900), "text\n");
+    }
+    project.write("d7/z.txt", &format!("a {DASH} b\n"));
+    for _ in 0..5 {
+        let run = Command::new("sh")
+            .args(["-c", "ulimit -n 24; exec \"$0\" check --quiet"])
+            .arg(env!("CARGO_BIN_EXE_rasp"))
+            .current_dir(project.path())
+            .env("RASP_NO_CACHE", "1")
+            .env("RAYON_NUM_THREADS", "16")
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&run.stderr);
+        assert!(!said.contains("skipped"), "{said}");
+    }
 }

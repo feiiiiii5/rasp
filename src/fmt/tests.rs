@@ -86,7 +86,8 @@ impl Project {
 
     fn format(&self, resolver: &Resolver, rel: &str, text: &str) -> Option<String> {
         let path = self.root().join(rel);
-        format_file(resolver, &path, rel, text, None).unwrap_or_else(|e| panic!("{rel}: {e:#}"))
+        format_file(&self.root(), resolver, &path, rel, text, None)
+            .unwrap_or_else(|e| panic!("{rel}: {e:#}"))
     }
 }
 
@@ -253,7 +254,7 @@ fn prettier_overrides_and_ignore_apply() {
     let project = Project::new(&[
         (
             ".prettierrc.json",
-            r#"{"overrides":[{"files":"*.test.js","excludeFiles":"skip/**","options":{"singleQuote":true}}]}"#,
+            r#"{"overrides":[{"files":"*.test.js","excludeFiles":"skip.test.js","options":{"singleQuote":true}}]}"#,
         ),
         (".prettierignore", "ignored/\n"),
     ]);
@@ -268,7 +269,7 @@ fn prettier_overrides_and_ignore_apply() {
     );
     assert_eq!(
         project
-            .format(&resolver, "skip/a.test.js", source)
+            .format(&resolver, "src/skip.test.js", source)
             .as_deref(),
         Some(source),
         "excludeFiles wins"
@@ -277,6 +278,178 @@ fn prettier_overrides_and_ignore_apply() {
         resolver.ignored(&project.root().join("ignored/a.js")),
         ".prettierignore is honoured"
     );
+}
+
+#[test]
+#[cfg(feature = "js")]
+fn editorconfig_sections_match_as_in_prettier() {
+    let source = "function f(){return 1}\n";
+    for (pattern, matching, other) in [
+        ("{js/**,docs/**}", &["js/a.js", "docs/a.js"][..], "a.js"),
+        ("{js/*.js,a.js}", &["js/b.js", "a.js"], "docs/a.js"),
+        ("[jd]*/**", &["js/a.js", "docs/a.js"], "a.js"),
+        ("js/**.js", &["js/a.js", "js/deep/a.js"], "docs/a.js"),
+        ("*.{js,ts}", &["a.js", "js/a.js"], "a.cjs"),
+        ("js/**/a.js", &["js/a.js", "js/deep/er/a.js"], "js/b.js"),
+        ("/js/*.js", &["js/a.js"], "docs/js/a.js"),
+        ("js/", &[], "js/a.js"),
+    ] {
+        let config = format!("root = true\n[*]\nindent_size = 2\n[{pattern}]\nindent_size = 7\n");
+        let project = Project::new(&[(".editorconfig", &config)]);
+        let resolver = project.resolver("");
+        for path in matching {
+            assert_eq!(
+                project.format(&resolver, path, source).as_deref(),
+                Some("function f() {\n       return 1;\n}\n"),
+                "[{pattern}] matches {path}"
+            );
+        }
+        assert_eq!(
+            project.format(&resolver, other, source).as_deref(),
+            Some("function f() {\n  return 1;\n}\n"),
+            "[{pattern}] does not match {other}"
+        );
+    }
+}
+
+#[test]
+#[cfg(feature = "js")]
+fn editorconfig_lines_read_as_before() {
+    let source = "function f(){return 1}\n";
+    for (config, indent) in [
+        (
+            "root = true\n[*.js] # docs\nindent_size = 5\nindent_style = space\n",
+            "     ",
+        ),
+        (
+            "root = true\n[*.js] ; docs\nindent_size = 5\nindent_style = space\n",
+            "     ",
+        ),
+        (
+            "Root = True\n[*]\nIndent_Size = 4\nINDENT_STYLE = Space\n",
+            "    ",
+        ),
+        (
+            "root = true\n[*]\nindent_size = 4\n[*.js]\nindent_size = tab\n",
+            "\t",
+        ),
+        (
+            "root = true\n[*]\nindent_size = 4\nindent_style = space\n[*.js]\nindent_size = tab\n",
+            "  ",
+        ),
+        ("root = true\n[a{1..3}.js]\nindent_size = 6\n", "      "),
+        (
+            "root = true\n[*]\nindent_size = 4\ntab_width = 8\n",
+            "        ",
+        ),
+        (
+            "root = true\n[*]\nindent_size = 4\nnot a property\n",
+            "       ",
+        ),
+    ] {
+        let project = Project::new(&[
+            (".editorconfig", "root = true\n[*]\nindent_size = 7\n"),
+            ("in/.editorconfig", config),
+        ]);
+        let resolver = project.resolver("");
+        assert_eq!(
+            project.format(&resolver, "in/a2.js", source).as_deref(),
+            Some(format!("function f() {{\n{indent}return 1;\n}}\n").as_str()),
+            "{config}"
+        );
+    }
+}
+
+#[test]
+#[cfg(feature = "js")]
+fn nested_editorconfigs_layer_up_to_the_root() {
+    let project = Project::new(&[
+        (
+            ".editorconfig",
+            "root = true\n[*]\nindent_style = tab\nindent_size = 3\n",
+        ),
+        ("spaces/.editorconfig", "[*.js]\nindent_style = space\n"),
+        (
+            "plain/.editorconfig",
+            "[*]\nindent_style = unset\nindent_size = unset\n",
+        ),
+        ("own/.editorconfig", "root = true\n[*]\nindent_size = 5\n"),
+    ]);
+    let resolver = project.resolver("");
+    let source = "function f(){return 1}\n";
+    for (path, indent) in [
+        ("a.js", "\t"),
+        ("spaces/a.js", "   "),
+        ("spaces/deep/a.js", "   "),
+        ("plain/a.js", "  "),
+        ("own/a.js", "     "),
+    ] {
+        assert_eq!(
+            project.format(&resolver, path, source).as_deref(),
+            Some(format!("function f() {{\n{indent}return 1;\n}}\n").as_str()),
+            "{path}"
+        );
+    }
+}
+
+#[test]
+#[cfg(feature = "js")]
+fn prettier_overrides_match_files_like_prettier() {
+    let paths = [
+        "a.css",
+        "a.b.css",
+        "sub/a.css",
+        "sub/deep/a.css",
+        "docs/a.css",
+    ];
+    let cases: &[(&str, &str, &[&str])] = &[
+        ("*.+(css|less)", "[]", &paths),
+        ("*.@(css|less)", "[]", &paths),
+        ("@(sub|docs)/*.css", "[]", &["sub/a.css", "docs/a.css"]),
+        ("!(sub)/**", "[]", &["a.css", "a.b.css", "docs/a.css"]),
+        ("*.!(b).css", "[]", &[]),
+        (
+            "!(*.b).css",
+            "[]",
+            &["a.css", "sub/a.css", "sub/deep/a.css", "docs/a.css"],
+        ),
+        ("!sub/**", "[]", &["a.css", "a.b.css", "docs/a.css"]),
+        ("!a.css", "[]", &["a.b.css"]),
+        ("./a.css", "[]", &["a.css"]),
+        (
+            "**/*.css",
+            "\"*.b.css\"",
+            &["a.css", "sub/a.css", "sub/deep/a.css", "docs/a.css"],
+        ),
+        (
+            "**/*.css",
+            "\"a.css\"",
+            &["a.b.css", "sub/a.css", "sub/deep/a.css", "docs/a.css"],
+        ),
+        (
+            "**/*.css",
+            "\"sub/**\"",
+            &["a.css", "a.b.css", "docs/a.css"],
+        ),
+        ("*.css", "\"sub/**\"", &paths),
+        ("*.css", "[\"a.css\"]", &["a.b.css"]),
+    ];
+    for (files, excluded, expected) in cases {
+        let config = format!(
+            r#"{{"overrides":[{{"files":"{files}","excludeFiles":{excluded},"options":{{"tabWidth":4}}}}]}}"#
+        );
+        let project = Project::new(&[(".prettierrc.json", &config)]);
+        let resolver = project.resolver("");
+        let hit: Vec<&str> = paths
+            .into_iter()
+            .filter(|path| {
+                project
+                    .format(&resolver, path, "a {\n  b: c;\n}\n")
+                    .is_some_and(|out| out.contains("\n    b"))
+            })
+            .collect();
+        assert_eq!(hit, *expected, "files {files}, excludeFiles {excluded}");
+    }
 }
 
 #[test]
@@ -310,6 +483,30 @@ fn rasp_toml_takes_precedence_over_prettier() {
     let resolver = project.resolver("[fmt]\nsemi = true\n");
     let out = project.format(&resolver, "a.js", "let a = \"x\"\n");
     assert_eq!(out.as_deref(), Some("let a = 'x';\n"), "rasp semi wins");
+}
+
+#[test]
+#[cfg(feature = "js")]
+fn biome_parser_options_accept_what_biome_accepts() {
+    let project = Project::new(&[(
+        "biome.json",
+        r#"{
+          "javascript": { "parser": { "unsafeParameterDecoratorsEnabled": true } },
+          "json": { "parser": { "allowComments": true, "allowTrailingCommas": true } }
+        }"#,
+    )]);
+    let resolver = project.resolver("");
+    let class = "class A { constructor(@inject(B) private readonly b: B) {} }\n";
+    assert_eq!(
+        project.format(&resolver, "a.ts", class).as_deref(),
+        Some("class A {\n\tconstructor(@inject(B) private readonly b: B) {}\n}\n")
+    );
+    assert_eq!(
+        project
+            .format(&resolver, "a.json", "{\n// c\n\"a\":1,}\n")
+            .as_deref(),
+        Some("{\n\t// c\n\t\"a\": 1\n}\n")
+    );
 }
 
 #[test]
@@ -472,6 +669,25 @@ fn require_pragma_skips_unmarked_files() {
 
 #[test]
 #[cfg(feature = "js")]
+fn yaml_keeps_the_blank_lines_around_comments_after_an_anchor_or_a_tag() {
+    for text in [
+        "a: &a\n  # one\n\n  # two\n\n  b: 1\n",
+        "a: &a\n  # one\n  # two\n\n  b: 1\n",
+        "a: !!map\n  # one\n\n  # two\n  b: 1\n",
+        "a: &a\n  # one\n\n  # two\n\n  - 1\n",
+        "a: &a # one\n\n  b: 1\n",
+        "a: &a # one\n  b: 1\n",
+    ] {
+        assert_eq!(format_default("a.yaml", text), text);
+    }
+    assert_eq!(
+        format_default("a.yaml", "a: &a\n  # one\n\n\n\n  # two\n  b: 1\n"),
+        "a: &a\n  # one\n\n  # two\n  b: 1\n"
+    );
+}
+
+#[test]
+#[cfg(feature = "js")]
 fn rc_files_prettier_reads_as_yaml_are_formatted_like_prettier() {
     let options = Options::default();
     let format = |name: &str, text: &str| {
@@ -564,6 +780,61 @@ fn svelte_keeps_identifiers_attributes_and_comments_that_end_in_multibyte_charac
     assert!(out.contains("class=\"\u{3b1}\u{3b2}\""), "{out}");
     assert!(out.contains("// \u{65e5}\u{672c}"), "{out}");
     assert_eq!(format_default("multibyte.svelte", &out), out);
+}
+
+#[test]
+#[cfg(all(feature = "markup", feature = "js"))]
+fn svelte_attribute_expressions_break_when_the_attribute_passes_the_print_width() {
+    let flat = include_str!("../../tests/fixtures/svelte-attribute-width/input.svelte");
+    let expected = include_str!("../../tests/fixtures/svelte-attribute-width/prettier.svelte");
+    for semi in [true, false] {
+        let options = Options {
+            semi: Some(semi),
+            single_quote: Some(true),
+            ..Options::default()
+        };
+        let formatted = format_text(Path::new("a.svelte"), Kind::Svelte, flat, &options)
+            .unwrap_or_else(|e| panic!("{e:#}"));
+        let expected = if semi {
+            expected.to_owned()
+        } else {
+            expected
+                .replace("let a = 1;", "let a = 1")
+                .replace("submitEverything(event);", "submitEverything(event)")
+        };
+        assert_eq!(formatted, expected, "semi {semi}");
+        let again = format_text(Path::new("a.svelte"), Kind::Svelte, &formatted, &options)
+            .unwrap_or_else(|e| panic!("{e:#}"));
+        assert_eq!(again, expected, "second pass, semi {semi}");
+    }
+}
+
+#[test]
+#[cfg(all(feature = "markup", feature = "js"))]
+fn svelte_template_literals_keep_the_column_their_text_sets() {
+    let input = include_str!("../../tests/fixtures/svelte-attribute-width/template-input.svelte");
+    let expected =
+        include_str!("../../tests/fixtures/svelte-attribute-width/template-prettier.svelte");
+    let options = Options {
+        use_tabs: Some(true),
+        single_quote: Some(true),
+        ..Options::default()
+    };
+    for text in [input, expected] {
+        let formatted = format_text(Path::new("a.svelte"), Kind::Svelte, text, &options)
+            .unwrap_or_else(|e| panic!("{e:#}"));
+        assert_eq!(formatted, expected);
+    }
+}
+
+#[test]
+#[cfg(feature = "markup")]
+fn svelte_empty_elements_close_right_after_broken_attributes() {
+    let text = "<div class=\"aaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbb\" id=\"cccccccccccccccccccccc\" title=\"ddd\"></div>\n<div class=\"a\"></div>\n";
+    assert_eq!(
+        format_default("a.svelte", text),
+        "<div\n  class=\"aaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbb\"\n  id=\"cccccccccccccccccccccc\"\n  title=\"ddd\"\n></div>\n<div class=\"a\"></div>\n"
+    );
 }
 
 #[cfg(feature = "js")]

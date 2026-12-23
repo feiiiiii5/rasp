@@ -1,0 +1,424 @@
+[[repo]]
+name = "typicode/json-server"
+url = "https://github.com/typicode/json-server"
+commit = "7c75c9f8b7ddcb96049149f2c96547330d550538"
+
+[[repo]]
+name = "iamkun/dayjs"
+url = "https://github.com/iamkun/dayjs"
+commit = "eafca5bdac745f320844a546011db445d2458af8"
+
+[[repo]]
+name = "impress/impress.js"
+url = "https://github.com/impress/impress.js"
+commit = "b44b9694b41fd2c076c3d1ad7a0c3e0cea9eb262"
+
+[[repo]]
+name = "denysdovhan/wtfjs"
+url = "https://github.com/denysdovhan/wtfjs"
+commit = "a2c83226a15890004758971264211f116fff367a"
+
+[[repo]]
+name = "justjavac/wechat-miniapp-radar"
+url = "https://github.com/justjavac/wechat-miniapp-radar"
+commit = "c2242c99e8bfb77f28875e0e08794c86e6f421ac"
+
+[[repo]]
+name = "type-challenges/type-challenges"
+url = "https://github.com/type-challenges/type-challenges"
+commit = "91220864b0cbb84106c3b97e8d116316db2856e7"
+
+[[repo]]
+name = "DataV-Team/DataV"
+url = "https://github.com/DataV-Team/DataV"
+commit = "417ade755ceba9a30031e6d5fddac5e6bcbcd44a"
+
+[[repo]]
+name = "codicocodes/dotfyle"
+url = "https://github.com/codicocodes/dotfyle"
+commit = "fc2795aeb7c02254492cc67947fa35a8b92e4afc"
+
+[[repo]]
+name = "midudev/preguntas-entrevista-react"
+url = "https://github.com/midudev/preguntas-entrevista-react"
+commit = "c69afbc6aa6837d851789f8174a4a0eeaee3a0ce"
+
+[[repo]]
+name = "surjithctly/astroship"
+url = "https://github.com/surjithctly/astroship"
+commit = "da1272bb141abf42a3435d81774df92f0427ad57"
+
+[[repo]]
+name = "animate-css/animate.css"
+url = "https://github.com/animate-css/animate.css"
+commit = "3f8ab233dbbd9d2fe577528d2296382954be3d1a"
+
+[[repo]]
+name = "nostalgic-css/NES.css"
+url = "https://github.com/nostalgic-css/NES.css"
+commit = "b1cc9944aae3274461c747d7ad1cab31df45e78c"
+
+[[repo]]
+name = "uidotdev/usehooks"
+url = "https://github.com/uidotdev/usehooks"
+commit = "945436df0037bc21133379a5e13f1bd73f1ffc36"
+
+[[repo]]
+name = "yeun/open-color"
+url = "https://github.com/yeun/open-color"
+commit = "3a716ee1f5ff5456db33cb8a6e964afdca1e7bc3"
+
+[[repo]]
+name = "dwmkerr/hacker-laws"
+url = "https://github.com/dwmkerr/hacker-laws"
+commit = "5be2502b04b42ea9cc5b5cc9f0415d8f03214bcd"
+
+[[repo]]
+name = "nvbn/thefuck"
+url = "https://github.com/nvbn/thefuck"
+commit = "c7e7e1d884d3bb241ea6448f72a989434c2a35ec"
+
+[[repo]]
+name = "karpathy/nanoGPT"
+url = "https://github.com/karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+
+[[repo]]
+name = "deepseek-ai/DeepSeek-V3"
+url = "https://github.com/deepseek-ai/DeepSeek-V3"
+commit = "9b4e9788e4a3a731f7567338ed15d3ec549ce03b"
+
+[[repo]]
+name = "SergioBenitez/version_check"
+url = "https://github.com/SergioBenitez/version_check"
+commit = "d77ef9f27cc336719b2d839d09ee6635dd22f758"
+
+[[repo]]
+name = "spf13/pflag"
+url = "https://github.com/spf13/pflag"
+commit = "a75183c4bdebb166416098454b53f6abe504960a"
+
+[[repo]]
+name = "gorilla/mux"
+url = "https://github.com/gorilla/mux"
+commit = "db9d1d0073d27a0a2d9a8c1bc52aa0af4374d265"
+
+[[repo]]
+name = "julienschmidt/httprouter"
+url = "https://github.com/julienschmidt/httprouter"
+commit = "484018016424d215c0b87c42f4c9b57d980fbd00"
+
+[[repo]]
+name = "crossoverJie/JCSprout"
+url = "https://github.com/crossoverJie/JCSprout"
+commit = "fc4c6e5f6d1772c2aec4c0f94cb3c8e7eb04018f"
+
+[[repo]]
+name = "JakeWharton/timber"
+url = "https://github.com/JakeWharton/timber"
+commit = "e0a02b2a92ffbe7547ef8954c26051b82780632e"
+
+[[repo]]
+name = "ggreer/the_silver_searcher"
+url = "https://github.com/ggreer/the_silver_searcher"
+commit = "dbe48914bf3a478c7c6f55bc6ba904b5af5072c7"
+
+[[repo]]
+name = "pgvector/pgvector"
+url = "https://github.com/pgvector/pgvector"
+commit = "b41c7f8fb9498f80f468526dbc0d5f102d62fba7"
+
+[[repo]]
+name = "google/snappy"
+url = "https://github.com/google/snappy"
+commit = "946606459314e55d029c85f9a8c46f8809467f0f"
+
+[[repo]]
+name = "SnapKit/SnapKit"
+url = "https://github.com/SnapKit/SnapKit"
+commit = "250529bec615066185ff328984855101820fcbee"
+
+[[repo]]
+name = "greatghoul/remote-working"
+url = "https://github.com/greatghoul/remote-working"
+commit = "33a0c74f13832222fb063b05a26b1b641a32ed04"
+
+[[repo]]
+name = "filp/whoops"
+url = "https://github.com/filp/whoops"
+commit = "02574d08703aa9999b33dd91e847804fd149167a"
+
+[[repo]]
+name = "spatie/laravel-permission"
+url = "https://github.com/spatie/laravel-permission"
+commit = "8a9e07ecce700015a95380a1563685576d67a9bb"
+
+[[repo]]
+name = "phpdotenv/phpdotenv"
+url = "https://github.com/phpdotenv/phpdotenv"
+commit = "ba37876e98122ca15151247ce1187d20ee8bf4e0"
+
+[[repo]]
+name = "tj/git-extras"
+url = "https://github.com/tj/git-extras"
+commit = "44285d2ecc0919ee59790e715257fb1771731ba5"
+
+[[repo]]
+name = "Nyr/openvpn-install"
+url = "https://github.com/Nyr/openvpn-install"
+commit = "7ff931a00c37a6806bd1fa8cb61bf3369d963e94"
+
+[[repo]]
+name = "deviantony/docker-elk"
+url = "https://github.com/deviantony/docker-elk"
+commit = "ef7a24a3c3edab4306f5f7b591e208dc8902476b"
+
+[[repo]]
+name = "ComicSparks/jasmine"
+url = "https://github.com/ComicSparks/jasmine"
+commit = "b593809b0058ff7f774fdedcfd95db74ffe3ad7a"
+
+[[repo]]
+name = "terraform-aws-modules/terraform-aws-vpc"
+url = "https://github.com/terraform-aws-modules/terraform-aws-vpc"
+commit = "de96717ffa9ef9315ea14687055c0d53f85db5c6"
+
+[[repo]]
+name = "iam-veeramalla/Azure-zero-to-hero"
+url = "https://github.com/iam-veeramalla/Azure-zero-to-hero"
+commit = "5b2d93306eb0a623923fa3dd00c9761a2da4e5df"
+
+[[repo]]
+name = "googleapis/api-common-protos"
+url = "https://github.com/googleapis/api-common-protos"
+commit = "3332dec527759859840a3a2ff108c67a54708130"
+
+[[repo]]
+name = "grpc/grpc-proto"
+url = "https://github.com/grpc/grpc-proto"
+commit = "a0515b76877ff1298b0f430198043705a216541d"
+
+[[repo]]
+name = "chinnonsantos/sql-paises-estados-cidades"
+url = "https://github.com/chinnonsantos/sql-paises-estados-cidades"
+commit = "a705674ebf1efff420714918fffabb8ba04279f6"
+
+[[repo]]
+name = "softwaremill/elasticmq"
+url = "https://github.com/softwaremill/elasticmq"
+commit = "e7d4d661a4188bc31b2fe2319a5710e037963278"
+
+[[repo]]
+name = "nodejs/docker-node"
+url = "https://github.com/nodejs/docker-node"
+commit = "b88a487c8c7dc48b1990f1321fec1b15074b6387"
+
+[[known]]
+repo = "chinnonsantos/sql-paises-estados-cidades"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/????"
+issue = 629
+
+[[known]]
+repo = "chinnonsantos/sql-paises-estados-cidades"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/LT02"
+issue = 629
+
+[[known]]
+repo = "chinnonsantos/sql-paises-estados-cidades"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/LT05"
+issue = 629
+
+[[known]]
+repo = "chinnonsantos/sql-paises-estados-cidades"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/LXR"
+issue = 629
+
+[[known]]
+repo = "denysdovhan/wtfjs"
+class = "lost finding"
+command = "check"
+rule = "invisible-unicode"
+issue = 466
+
+[[known]]
+repo = "filp/whoops"
+class = "lost finding"
+command = "lint"
+rule = "mago/literal-named-argument"
+issue = 484
+
+[[known]]
+repo = "filp/whoops"
+class = "lost finding"
+command = "lint"
+rule = "mago/prefer-arrow-function"
+issue = 484
+
+[[known]]
+repo = "filp/whoops"
+class = "lost finding"
+command = "lint"
+rule = "mago/prefer-first-class-callable"
+issue = 484
+
+[[known]]
+repo = "filp/whoops"
+class = "lost finding"
+command = "lint"
+rule = "mago/readable-literal"
+issue = 484
+
+[[known]]
+repo = "filp/whoops"
+class = "lost finding"
+command = "lint"
+rule = "mago/str-contains"
+issue = 484
+
+[[known]]
+repo = "filp/whoops"
+class = "lost finding"
+command = "lint"
+rule = "mago/str-starts-with"
+issue = 484
+
+[[known]]
+repo = "google/snappy"
+class = "lost finding"
+command = "spell"
+rule = "typos"
+issue = 486
+
+[[known]]
+repo = "iamkun/dayjs"
+class = "lost finding"
+command = "check"
+rule = "invisible-unicode"
+issue = 466
+
+[[known]]
+repo = "iamkun/dayjs"
+class = "lost finding"
+command = "check"
+rule = "trailing-whitespace"
+issue = 587
+
+[[known]]
+repo = "nvbn/thefuck"
+class = "lost finding"
+command = "check"
+rule = "invisible-unicode"
+issue = 466
+
+[[known]]
+repo = "pgvector/pgvector"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/LT02"
+issue = 629
+
+[[known]]
+repo = "pgvector/pgvector"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/LT05"
+issue = 629
+
+[[known]]
+repo = "pgvector/pgvector"
+class = "lost finding"
+command = "lint"
+rule = "sqruff/LXR"
+issue = 629
+
+[[known]]
+repo = "phpdotenv/phpdotenv"
+class = "lost finding"
+command = "lint"
+rule = "mago/literal-named-argument"
+issue = 484
+
+[[known]]
+repo = "phpdotenv/phpdotenv"
+class = "lost finding"
+command = "lint"
+rule = "mago/prefer-arrow-function"
+issue = 484
+
+[[known]]
+repo = "phpdotenv/phpdotenv"
+class = "lost finding"
+command = "lint"
+rule = "mago/readable-literal"
+issue = 484
+
+[[known]]
+repo = "phpdotenv/phpdotenv"
+class = "lost finding"
+command = "lint"
+rule = "mago/sensitive-parameter"
+issue = 484
+
+[[known]]
+repo = "phpdotenv/phpdotenv"
+class = "lost finding"
+command = "lint"
+rule = "mago/str-contains"
+issue = 484
+
+[[known]]
+repo = "impress/impress.js"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753
+
+[[known]]
+repo = "justjavac/wechat-miniapp-radar"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753
+
+[[known]]
+repo = "codicocodes/dotfyle"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753
+
+[[known]]
+repo = "midudev/preguntas-entrevista-react"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753
+
+[[known]]
+repo = "nostalgic-css/NES.css"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753
+
+[[known]]
+repo = "dwmkerr/hacker-laws"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753
+
+[[known]]
+repo = "spatie/laravel-permission"
+class = "lost finding"
+command = "lint"
+rule = "links/broken"
+issue = 753

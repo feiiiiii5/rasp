@@ -1,0 +1,1 @@
+{"session_id":"s1","transcript_path":"/tmp/t.jsonl","cwd":"__CWD__","hook_event_name":"PostToolUse","timestamp":"2026-12-22T00:00:00.000Z","permission_mode":"default","tool_name":"write_file","tool_input":{"file_path":"data.json","content":"{\"a\": \n"},"tool_response":{"llmContent":"ok","returnDisplay":""},"tool_use_id":"toolu_1"}

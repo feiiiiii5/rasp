@@ -45,8 +45,38 @@ impl Builder<'_> {
         match self.sensitivity {
             WhitespaceSensitivity::Strict => Display::Inline,
             WhitespaceSensitivity::Ignore => Display::Block,
-            WhitespaceSensitivity::Css => ua_display(el.key),
+            WhitespaceSensitivity::Css => match ua_display(el.key) {
+                default @ (Display::Block
+                | Display::ListItem
+                | Display::Table
+                | Display::TableCell) => self.styled_display(id).unwrap_or(default),
+                default => default,
+            },
         }
+    }
+
+    fn styled_display(&self, id: NodeId) -> Option<Display> {
+        let value = self.style_value(id, "display")?;
+        if value.eq_ignore_ascii_case("inline") {
+            Some(Display::Inline)
+        } else {
+            ["inline-block", "inline-flex", "inline-grid", "inline-table"]
+                .iter()
+                .any(|keyword| value.eq_ignore_ascii_case(keyword))
+                .then_some(Display::InlineBlock)
+        }
+    }
+
+    fn style_value(&self, id: NodeId, property: &str) -> Option<&str> {
+        if !self.tree.rules.reads_styles {
+            return None;
+        }
+        self.tree
+            .attribute_value(id, "style")?
+            .split(';')
+            .filter_map(|declaration| declaration.split_once(':'))
+            .rfind(|(name, _)| name.trim().eq_ignore_ascii_case(property))
+            .map(|(_, value)| value.split('!').next().unwrap_or_default().trim())
     }
 
     /// A node's display, also for one in a block whose children are not built yet.
@@ -67,6 +97,15 @@ impl Builder<'_> {
                             .value
                             .is_some_and(|value| value.span.slice(source) == "preserve")
                 })
+            })
+    }
+
+    pub(super) fn styled_white_space(&self, id: NodeId, el: &Element<'_>) -> bool {
+        el.namespace == Namespace::Html
+            && self.style_value(id, "white-space").is_some_and(|value| {
+                ["pre", "pre-wrap", "pre-line", "break-spaces"]
+                    .iter()
+                    .any(|keyword| value.eq_ignore_ascii_case(keyword))
             })
     }
 

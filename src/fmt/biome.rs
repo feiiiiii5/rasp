@@ -89,7 +89,10 @@ fn script(path: &Utf8Path, options: &Options, text: &str) -> Result<String> {
     if source.variant() == LanguageVariant::Standard && !source.is_typescript() {
         source = source.with_variant(LanguageVariant::Jsx);
     }
-    let parsed = biome_js_parser::parse(text, source, JsParserOptions::default());
+    let parser = JsParserOptions {
+        parse_class_parameter_decorators: options.parameter_decorators == Some(true),
+    };
+    let parsed = biome_js_parser::parse(text, source, parser);
     if parsed.has_errors() {
         bail!("biome could not parse {path}");
     }
@@ -143,8 +146,9 @@ fn json(path: &Utf8Path, options: &Options, text: &str) -> Result<String> {
 
     let source = JsonFileSource::try_from(path).unwrap_or_else(|_| JsonFileSource::json());
     let parser = JsonParserOptions {
-        allow_comments: source.allow_comments(),
-        allow_trailing_commas: source.allow_trailing_commas(),
+        allow_comments: options.json_comments == Some(true) || source.allow_comments(),
+        allow_trailing_commas: options.json_trailing_commas == Some(true)
+            || source.allow_trailing_commas(),
     };
     let parsed = biome_json_parser::parse_json(text, parser);
     if parsed.has_errors() {

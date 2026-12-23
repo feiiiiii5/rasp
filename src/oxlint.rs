@@ -4,7 +4,10 @@ use std::path::{Path, PathBuf};
 use std::process::{ExitCode, Termination};
 
 use anyhow::Result;
-use oxlint::cli::{CliRunner, LintCommand, init_tracing, lint_command, skip_files_with};
+use oxlint::cli::{
+    CliRunResult, CliRunner, LintCommand, init_tracing, lint_command, skip_files_with,
+    skip_folders_with,
+};
 
 mod config;
 
@@ -12,6 +15,12 @@ mod config;
 pub(crate) struct Invocation {
     command: LintCommand,
     args: Vec<OsString>,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Finished {
+    Linted(u8),
+    Broken,
 }
 
 #[derive(Debug)]
@@ -64,22 +73,6 @@ impl Invocation {
             || command.basic_options.init
     }
 
-    pub(crate) fn ignore_dirs(&mut self, targets: &[PathBuf], names: &[&str]) {
-        let targeted = |dir: &&str| {
-            targets.iter().any(|target| {
-                target
-                    .components()
-                    .any(|part| part.as_os_str() == std::ffi::OsStr::new(*dir))
-            })
-        };
-        self.command.ignore_options.ignore_pattern.extend(
-            names
-                .iter()
-                .filter(|dir| !targeted(dir))
-                .map(|dir| format!("{dir}/")),
-        );
-    }
-
     pub(crate) fn replace_paths(&mut self, paths: Vec<PathBuf>) {
         self.command.paths = paths;
     }
@@ -93,7 +86,13 @@ impl Invocation {
             .ignore_options
             .ignore_pattern
             .clone_from(&self.command.ignore_options.ignore_pattern);
+        json.accept_no_files();
         Ok(json)
+    }
+
+    pub(crate) fn accept_no_files(&mut self) {
+        self.command.misc_options.no_error_on_unmatched_pattern |=
+            self.command.paths.iter().all(|path| path.exists());
     }
 
     pub(crate) fn args(&self) -> &[OsString] {
@@ -107,12 +106,12 @@ pub(crate) fn is_lintable(path: &Path) -> bool {
         .is_some_and(|ext| oxc_linter::loader::LINTABLE_EXTENSIONS.contains(&ext))
 }
 
-pub(crate) fn run(invocation: Invocation) -> Result<u8> {
+pub(crate) fn run(invocation: Invocation) -> Result<Finished> {
     let command = invocation.command;
     init_tracing();
     if command.lsp {
         tokio::runtime::Runtime::new()?.block_on(oxlint::lsp::run_lsp(None));
-        return Ok(0);
+        return Ok(Finished::Linted(0));
     }
     command.handle_threads();
     let mut stdout = BufWriter::new(std::io::stdout());
@@ -122,24 +121,60 @@ pub(crate) fn run(invocation: Invocation) -> Result<u8> {
         .run(&mut stdout, &mut stderr);
     stdout.flush()?;
     stderr.flush()?;
-    Ok(u8::from(result.report() != ExitCode::SUCCESS))
+    Ok(finished(result))
+}
+
+const fn could_not_run(result: &CliRunResult) -> bool {
+    matches!(
+        result,
+        CliRunResult::JsPluginWorkspaceSetupFailed
+            | CliRunResult::InvalidOptionConfig
+            | CliRunResult::InvalidOptionTsConfig
+            | CliRunResult::InvalidOptionTypeCheckWithoutTypeAware
+            | CliRunResult::InvalidOptionTypeCheckOnlyWithFix
+            | CliRunResult::InvalidOptionTypeCheckOnlyWithSuppressionUpdate
+            | CliRunResult::InvalidOptionSeverityWithoutFilter
+            | CliRunResult::InvalidOptionSeverityWithoutPluginName
+            | CliRunResult::InvalidOptionSeverityWithoutRuleName
+            | CliRunResult::ConfigFileInitFailed
+            | CliRunResult::TsGoLintError
+    )
+}
+
+fn finished(result: CliRunResult) -> Finished {
+    if could_not_run(&result) {
+        _ = result.report();
+        Finished::Broken
+    } else {
+        Finished::Linted(u8::from(result.report() != ExitCode::SUCCESS))
+    }
 }
 
 pub(crate) fn run_into(invocation: Invocation, out: &mut Vec<u8>) -> Result<u8> {
     let command = invocation.command;
     init_tracing();
+    crate::child::watch_signals();
     command.handle_threads();
+    let mut stdout = Vec::new();
     let mut stderr = BufWriter::new(std::io::stderr());
     let result = runner(command)
         .with_config_loader(Some(config::loader()))
-        .run(out, &mut stderr);
+        .run(&mut stdout, &mut stderr);
     stderr.flush()?;
+    if could_not_run(&result) {
+        anyhow::bail!("oxlint failed: {}", String::from_utf8_lossy(&stdout).trim());
+    }
+    out.append(&mut stdout);
     Ok(u8::from(result.report() != ExitCode::SUCCESS))
 }
 
 fn runner(command: LintCommand) -> CliRunner {
     skip_files_with(crate::skipped::too_large);
     CliRunner::new(command, None)
+}
+
+pub(crate) fn skip_vendored() {
+    skip_folders_with(crate::engine::is_vendored);
 }
 
 pub(crate) const VERSION: &str = oxlint::cli::VERSION;
@@ -189,6 +224,12 @@ pub(crate) fn capture(root: &Path, args: &[OsString]) -> Result<Vec<u8>> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_running_thread_pool_is_reused() {
+        rayon::join(|| (), || ());
+        super::parse(&[]).unwrap().command.handle_threads();
+    }
+
     #[test]
     fn maps_eslint_names_to_oxlint() {
         assert_eq!(super::plugin("@typescript-eslint"), Some("typescript"));

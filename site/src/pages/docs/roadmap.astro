@@ -55,7 +55,7 @@ const shipped = [
   },
   {
     title: "Speed",
-    body: "A sharded per-file result cache for rasp check, rasp spell, rasp fmt and the i18n usage scan, lint engines that run in parallel, a task cache for rasp run, and published benchmarks on pinned corpora.",
+    body: "A per-file result cache for rasp check, rasp spell, rasp fmt and the i18n usage scan, lint engines that run in parallel, a task cache for rasp run, and published benchmarks on pinned corpora.",
     href: "/docs/performance/",
   },
   {
@@ -93,9 +93,9 @@ const coming = [
   </p>
 
   <h2>Shipped</h2>
-  <div class="cards">
+  <div class="items">
     {shipped.map((item) => (
-      <a class="card" href={item.href}>
+      <a class="item" href={item.href}>
         <h3>{item.title}</h3>
         <p>{item.body}</p>
       </a>

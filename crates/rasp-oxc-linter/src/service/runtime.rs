@@ -2,7 +2,6 @@ use std::{
     borrow::Cow,
     ffi::OsStr,
     fmt::Display,
-    fs,
     hash::{BuildHasherDefault, Hash, Hasher},
     mem::take,
     path::{Path, PathBuf},
@@ -441,7 +440,7 @@ impl RuntimeFileSystem for OsFileSystem {
     }
 
     fn write_file(&self, path: &Path, content: &str) -> Result<(), std::io::Error> {
-        fs::write(path, content)
+        rasp_write::replace(path, content)
     }
 }
 
@@ -583,6 +582,17 @@ impl Runtime {
             Ok(source) => source,
             Err(e) => return Some(Err(Self::open_file_error(path, e))),
         };
+
+        let xml: &[&str] = match ext {
+            "ts" => {
+                &["<?xml", "<!DOCTYPE TS", "<TS version=", "<TS language=", "<TS sourcelanguage="]
+            }
+            "tsx" => &["<?xml"],
+            _ => &[],
+        };
+        if xml.iter().any(|start| source.as_bytes().starts_with(start.as_bytes())) {
+            return None;
+        }
 
         // Offsets of sections and of diagnostics within a file are `u32`s,
         // so the file must be no longer than `u32::MAX` bytes

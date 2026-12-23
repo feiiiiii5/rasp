@@ -3,7 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
+  workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -37,12 +39,13 @@ jobs:
 
   test:
     name: Test (${{ matrix.os }})
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(github.event_name != 'pull_request' && '["ubuntu-latest", "macos-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,12 +69,17 @@ jobs:
         with:
           path: ${{ runner.temp }}/rasp-tools
           key: rasp-tools-${{ runner.os }}-${{ runner.arch }}-${{ steps.managed-tools.outputs.pins }}
-      - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint
+      - run: cargo test --workspace --locked --exclude 'rasp-oxc-*' --exclude rasp-oxlint --no-fail-fast
+      - name: Fuzz the formatters
+        if: runner.os == 'Linux'
+        env:
+          PROPTEST_CASES: 400
+        run: cargo test --locked --test fuzz_fmt
       - name: The action installs a verified release
         id: release
         uses: ./
         with:
-          version: v0.1.4
+          version: v0.1.6
           run: "false"
       - name: The released binary is on PATH
         shell: bash
@@ -79,7 +87,7 @@ jobs:
           INSTALLED: ${{ steps.release.outputs.version }}
         run: |
           rasp --version
-          test "$INSTALLED" = 0.1.4
+          test "$INSTALLED" = 0.1.6
       - name: The action runs a pipeline with this build
         uses: ./
         with:
@@ -95,9 +103,22 @@ jobs:
           grep -q "3 passed (3 cached)" run.log
           grep -q "<testcase" out/rasp.xml
           grep -q "hello from rasp" dist/greeting.txt
+      - name: The action audits a built site with this build
+        uses: ./
+        with:
+          binary: target/debug/rasp${{ runner.os == 'Windows' && '.exe' || '' }}
+          run: "false"
+          audit: "true"
+          audit-args: site --static-only --report-dir out/audit
+          github-token: ""
+          working-directory: tests/fixtures/action
+      - name: The audit found the image without dimensions
+        shell: bash
+        run: grep -q image-dimensions tests/fixtures/action/out/audit/report.md
 
   coverage:
     name: Coverage (end to end)
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -119,7 +140,7 @@ jobs:
         run: cargo llvm-cov --no-report --locked --package rasp-cli --test '*'
       - name: Write the lcov, HTML and JSON reports
         env:
-          IGNORE: crates/(rasp-oxc-|rasp-oxlint|rasp-markup-fmt)
+          IGNORE: crates/(rasp-oxc-|rasp-oxlint|rasp-markup-fmt|rasp-ruff)
         run: |
           mkdir -p coverage
           cargo llvm-cov report --ignore-filename-regex "$IGNORE" --lcov --output-path coverage/lcov.info
@@ -185,6 +206,41 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token || github.token }}
 
+  speed:
+    name: No command gets slower
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
+      ONE_UNIT: profile.release.package.rasp-cli.codegen-units=1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: rustfmt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: speed
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: sudo apt-get update && sudo apt-get install -y valgrind
+      - name: Build rasp before and after this change
+        env:
+          BEFORE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+        run: |
+          after=$(git rev-parse HEAD)
+          if [ "$BEFORE" != "HEAD^1" ]; then git fetch --depth=1 origin "$BEFORE"; fi
+          git checkout "$BEFORE"
+          cargo build --release --locked --bin rasp --config "$ONE_UNIT"
+          cp target/release/rasp "$RUNNER_TEMP/rasp-base"
+          git checkout "$after"
+          cargo build --release --locked --bin rasp --config "$ONE_UNIT"
+      - run: python3 scripts/bench.py count --base "$RUNNER_TEMP/rasp-base" --head target/release/rasp --limit 3
+
   versions:
     name: Versions match
     runs-on: ubuntu-latest
@@ -197,6 +253,7 @@ jobs:
 
   crates:
     name: Crates package for crates.io
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -226,45 +283,49 @@ jobs:
 
   install-sh:
     name: install.sh (${{ matrix.name }})
-    runs-on: ${{ matrix.os }}
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: Debian
-            os: ubuntu-latest
             image: debian:stable-slim
             setup: >-
               apt-get update -qq && apt-get install -y -qq bash ca-certificates curl fish xz-utils zsh >/dev/null &&
               useradd -m -s /bin/bash tester
             new-shell: bash -ic 'rasp --version'
           - name: Alpine
-            os: ubuntu-latest
             image: alpine:latest
             setup: apk add -q bash curl fish zsh && adduser -D tester
             new-shell: rasp --version
-          - name: macOS
-            os: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Test in a container as a regular user
-        if: matrix.image
         env:
           IMAGE: ${{ matrix.image }}
           SETUP: ${{ matrix.setup }}
         run: docker run --rm -v "$PWD:/src:ro" "$IMAGE" sh -euc "$SETUP && su tester -c 'cd /src && scripts/test-install-sh.sh'"
       - name: Install as a new user, then run rasp from a new login shell
-        if: matrix.image
         env:
           IMAGE: ${{ matrix.image }}
           SETUP: ${{ matrix.setup }}
           NEW_SHELL: ${{ matrix.new-shell }}
         run: docker run --rm -v "$PWD:/src:ro" -e NEW_SHELL "$IMAGE" sh -euc "$SETUP && su - tester -c 'sh /src/install.sh' && echo '$ rasp --version' && su - tester -c \"\$NEW_SHELL\" 2>/dev/null"
-      - name: Test on macOS
-        if: ${{ !matrix.image }}
+
+  install-sh-macos:
+    name: install.sh (macOS)
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test
         run: |
           brew install --quiet fish
           scripts/test-install-sh.sh

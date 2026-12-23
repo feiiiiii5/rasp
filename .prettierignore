@@ -1,6 +1,11 @@
 eval/results/
 site/src/data/eval.json
 site/src/data/ci-cost.json
+site/src/data/sweep.json
+site/src/data/public-sweeps.json
+site/src/data/release-times.json
+site/public/research/*.json
+schema/audit-urls-v1.json
 schema/rasp.schema.json
 Cargo.toml
 _typos.toml

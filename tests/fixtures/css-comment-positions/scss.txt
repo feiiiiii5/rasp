@@ -1,0 +1,75 @@
+@import| "one"|,| "two"|;|
+@import| "one"|;|
+@import¦ url(¦"one.css"|)| screen|;|
+@import| "a"|,| "b"|,| "c"|;|
+@use| "lib"|;|
+@use| "lib"| as| l|;|
+@use| "lib"| with¦ (|$a¦:| 1px|,| $b¦:| red|)¦;|
+@forward¦ "src/list"¦ hide¦ mixin-a|,¦ $var|;|
+@forward¦ "src/list"¦ show¦ a|,¦ b|;|
+@forward| "src/list"| as¦ list-*|;|
+@forward| "lib"| with¦ (|$a¦:| 1px| !default|,| $b¦:| 2px|)¦;|
+a| {| @include| foo|;| }|
+a| {| @include| foo(|)|;| }|
+a| {| @include| foo(|$a|,| $b|)|;| }|
+a| {| @include| foo(|$a¦:| 1px|,| $b¦:| red|)|;| }|
+a| {| @include| foo(|$args...|)|;| }|
+a| {| @include| l.foo(|$a|)¦ {| color|:| red|;| }| }|
+a| {| @include| foo| using| (|$x|,| $y|)¦ {| color|:| red|;| }| }|
+$map|:| (|a¦:| 1|,| b¦:| 2|)¦;|
+$map|:| (|a¦:¦ (|b¦:| 1|)¦,| c¦:¦ (|d|,| e|)¦)¦;|
+$map|:| (|a¦:| 1|,| b¦:| 2|)¦ !default¦;|
+$list|:| 1px| 2px|,| 3px| 4px|;|
+$list|:| (|1px|,| 2px|)|;|
+$v|:| $a| +| $b|;|
+$v|:| fn(|$a|,| $b|)| *| 2|;|
+$v|:| math.div(|$a|,| 2|)| !global¦;|
+a| {| color|:| map-get(|$map|,| key|)|;| }|
+@mixin| foo(|$a|,| $b¦:| 1px|)¦ {| color|:| $a|;| }|
+@function| foo(|$a|,| $rest...|)¦ {| @return| $a| +| 1|;| }|
+@each¦ $k¦,¦ $v¦ in¦ $map¦ {| a| {| b|:| $v|;| }| }|
+@each¦ $k¦ in¦ a¦,¦ b¦ {| a| {| b|:| $k|;| }| }|
+@for¦ $i¦ from¦ 1¦ through¦ 3¦ {| a| {| b|:| $i|;| }| }|
+@while| $i¦ >| 0| {| a| {| b|:| c|;| }| }|
+@if| $a¦ ==| 1| {| a| {| b|:| c|;| }| }| @else¦ if| $a| {| d| {| e|:| f|;| }| }| @else| {| g| {| h|:| i|;| }| }|
+a| {| @extend| .b¦;| }|
+a| {| @extend| %c| !optional¦;| }|
+a| {| &|:hover| {| b|:| c|;| }| }|
+a| {| b¦:¦ {| c|:| d|;| e|:| f|;| }| }|
+a| {| width|:| calc(|1px¦ +¦ $b|)|;| }|
+a| {| #{$p}-b|:| c|;| }|
+@warn| "a #{$b}"¦;|
+@debug| $a| +| 1|;|
+@error| "x"¦;|
+@function| f(|$a|)¦ {| @if| $a¦ ==| 1| {| @return| (|$a|,| 2|)|;| }| @return| -$a|;| }|
+a| {| @at-root¦ .b¦ {| c|:| d|;| }| }|
+@media| #{$q}| and| (|min-width|:| $w|)| {| a| {| b|:| c|;| }| }|
+@media¦ screen¦ and¦ (¦$f¦:¦ 1px¦)¦ {| a| {| b|:| c|;| }| }|
+a| {| @include¦ foo(¦(|a¦:| 1|,| b¦:| 2|)¦)¦;| }|
+a| {| @include¦ foo(¦$m¦:¦ (|a¦:| 1|,| b¦:¦ (|c|,| d|)¦)¦,| $n¦:| 2px| 3px|)¦;| }|
+a| {| @include| foo¦ {| color|:| red|;| }| }|
+a| {| @include| foo(|"a"|,| 1px| 2px|)|;| }|
+a| {| b|:| -$c|;| d|:| -| $e|;| }|
+a| {| b|:| $c| /| 2| *| -1|;| }|
+a| {| b|:| "x"| +| $c| +| "y"|;| }|
+a| {| b|:| map.get(|$m|,| "a"|,| "b"|)|;| }|
+a| {| filter|:| progid|:|DXImageTransform.Microsoft.gradient(|a|=|1|)|;| }|
+a| {| b|:| if(|$c|,| 1px|,| 2px|)| solid| rgba(|0|,| 0|,| 0|,| 0.5|)|;| }|
+%p| {| c|:| d|;| }|
+.a| {| &__b| {| c|:| d|;| }| >| .e| {| f|:| g|;| }| +| h| {| i|:| j|;| }| }|
+a| {| b|:| not| $c|;| d|:| $e| and| $f|;| }|
+$m|:| map-merge(|(|a¦:| 1|)¦,| $n|)¦;|
+$m|:| (|"a"¦:| 1px¦ 2px|,| "b"¦:| #{$c}|)¦;|
+$l|:| a| b|,| c| d| !default¦;|
+$l¦:¦ [¦a¦ b¦,¦ c¦]¦;¦
+a| {| b|:| url($c)|;| d|:| url(¦"#{$c}/e.png"¦)|;| }|
+a| {| b|:| calc(|100%¦ -¦ #{$c}|)|;| }|
+a| {| b|:| $c¦ !important¦;| }|
+a| {| font|:| #{$a}¦/¦#{$b}| $c|;| }|
+@include| foo|;|
+@include| m.foo(|$a|,| $b...|)| using| (|$c|)¦ {| d|:| e|;| }|
+@each¦ $a¦,¦ $b¦ in¦ (|c¦:| d|,| e¦:| f|)¦ {| g| {| h|:| $a|;| }| }|
+@if| not| $a| {| b| {| c|:| d|;| }| }| @else¦ if| (¦$a¦ and¦ $b¦)¦ or| $c| {| e| {| f|:| g|;| }| }|
+a| {| --x|:¦ #{$b}¦;| }|
+.a-|#{$b}| .c| {| d|:| e|;| }|
+a| {| transition|:| color| 0.3s| ease|,| width| 0.3s|;| }|

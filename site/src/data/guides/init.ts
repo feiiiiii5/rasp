@@ -103,6 +103,10 @@ const guide: CommandGuide = {
         {
           code: "no ecosystem here needs an external tool; run `rasp init --agents` to wire coding agents or `rasp init --ci github` to add a CI workflow",
         },
+        "When it finds a site and `rasp.toml` has no `[audit.web]` yet, plain init also suggests how to audit every page. It knows Astro, Next.js, Nuxt, SvelteKit, Hugo, Eleventy, Docusaurus, VitePress, Jekyll and folders that are already built. It only prints the lines and changes no file:",
+        {
+          code: 'Astro site in site: to audit every page with Lighthouse, add this to rasp.toml, build the site and run `rasp audit web`\n\n[audit.web]\ndir = "site/dist"',
+        },
         "`--agents` prints one line per change. In a fresh repository with a `.cursor` directory:",
         {
           code: ".claude/settings.json: added PostToolUse hook `rasp hook claude post-tool`\n.claude/settings.json: added Stop hook `rasp hook claude stop`\n.claude/settings.json: added SessionStart hook `rasp hook claude session-start`\n.mcp.json: added mcpServers.rasp\n.claude/skills/rasp/SKILL.md: created\n.cursor/hooks.json: added afterFileEdit hook `rasp hook cursor post-tool`\n.cursor/hooks.json: added stop hook `rasp hook cursor stop`\n.cursor/hooks.json: added sessionStart hook `rasp hook cursor session-start`\n.cursor/mcp.json: added mcpServers.rasp",

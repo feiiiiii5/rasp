@@ -1,11 +1,11 @@
-mod cache;
+pub(crate) mod cache;
 pub(crate) mod config;
 mod exec;
 mod graph;
 pub(crate) mod init;
 mod report;
 
-pub(crate) use exec::parse_lint;
+pub(crate) use exec::{parse_lint, resolve_links};
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -648,7 +648,8 @@ fn write_reports(
             std::fs::create_dir_all(parent)?;
         }
         let text = report::render(*kind, graph, outcomes, elapsed)?;
-        std::fs::write(&path, text).with_context(|| format!("cannot write {}", path.display()))?;
+        crate::write::replace(&path, text)
+            .with_context(|| format!("cannot write {}", path.display()))?;
     }
     Ok(())
 }

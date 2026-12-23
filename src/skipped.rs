@@ -62,7 +62,7 @@ fn reason(error: &ignore::Error) -> String {
     }
 }
 
-fn shown(path: &Path) -> String {
+pub(crate) fn shown(path: &Path) -> String {
     let relative = std::env::current_dir().ok().and_then(|cwd| {
         let canonical = cwd.canonicalize().ok();
         [Some(cwd), canonical]

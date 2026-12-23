@@ -43,7 +43,15 @@ pub fn write_element<'a>(t: &'a Tree<'a>, id: NodeId, f: &mut HtmlishFormatter<'
             .then(|| content_language(t, id))
             .flatten()
             .and_then(|language| {
-                dispatch_fragment_ir(f, language, trim_preserving_indentation(content), None)
+                let body = trim_preserving_indentation(content);
+                let body = if language == "yaml" {
+                    let start = content.trim_ascii_end().len() - body.len();
+                    let kept = content[start..].trim_end_matches([' ', '\t']);
+                    kept.strip_suffix('\n').unwrap_or(kept)
+                } else {
+                    body
+                };
+                dispatch_fragment_ir(f, language, body, None)
             });
         // The opening tag prints the borrowed prefix, once
         write!(f, group(&format_with(|f| write_opening_tag(t, id, f))));
@@ -140,7 +148,9 @@ pub fn write_element<'a>(t: &'a Tree<'a>, id: NodeId, f: &mut HtmlishFormatter<'
         } else if t[first].has_leading_spaces && t[first].leading_sensitive {
             write!(f, soft_line_break_or_space());
         } else if t.is_text(first) && item.pre_like {
-            write!(f, dedent_to_root(&soft_line_break()));
+            if !opening_end_borrowed(t, id) {
+                write!(f, dedent_to_root(&soft_line_break()));
+            }
         } else {
             write!(f, soft_line_break());
         }
@@ -286,7 +296,11 @@ fn node_content<'a>(t: &'a Tree<'a>, id: NodeId) -> &'a str {
         end += closing_start_marker(t, id).len();
     } else if t[id].borrows.last_child_closing_end {
         let last = item.last_child.expect("borrowed by the last child");
-        end -= closing_end_marker(t, last).len();
+        end -= if t[last].self_closing && !t.source()[..end].ends_with("/>") {
+            ">".len()
+        } else {
+            closing_end_marker(t, last).len()
+        };
         if !t.is_unclosed(last) {
             // The whitespace before the marker is inside the last child's tag (`</a⏎>`, `<x />`), not content:
             // the line before the marker prints it, and kept as written, that line would add to it every pass

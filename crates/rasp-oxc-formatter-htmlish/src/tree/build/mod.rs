@@ -357,7 +357,9 @@ impl Builder<'_> {
             }
             NodeKind::Element(el) => {
                 self_closing = closes_at_start_tag(node) || self.astro_closes_when_empty(id, el);
-                pre_like = is_pre_like(el) || self.preserves_svg_text(id, el);
+                pre_like = is_pre_like(el)
+                    || self.preserves_svg_text(id, el)
+                    || self.styled_white_space(id, el);
                 script_like = matches!(el.key, "script" | "style");
                 raw = (el.content == Content::Raw || self.astro_raw_text(id, el)) && !script_like;
             }

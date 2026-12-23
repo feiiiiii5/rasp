@@ -66,6 +66,10 @@ pub struct JsFormatOptions {
     /// When enabled, JSDoc comments will be normalized and reformatted.
     /// Defaults to None (disabled).
     pub jsdoc: Option<JsdocOptions>,
+    pub mark_verbatim_lines: bool,
+    /// Whether a union that leaves the line of its `=` or `:` gets a line for each member, as oxfmt prints it.
+    /// By default its members share the next line when they fit there, as in Prettier 3.10.
+    pub expand_broken_unions: bool,
 }
 
 /// How to format JSDoc comment blocks: single-line, multi-line, or preserve original.

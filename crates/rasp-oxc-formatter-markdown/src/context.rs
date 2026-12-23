@@ -40,7 +40,17 @@ pub struct MarkdownFormatContext<'a> {
     literal_markers: Cell<bool>,
     /// Embedded in a JS template literal: code fences use `~`.
     in_js_template: bool,
+    has_front_matter: bool,
     lazy_closing_fence: Cell<Option<(u32, Span)>>,
+    containers: RefCell<Vec<(usize, Container)>>,
+    child_offset: Cell<usize>,
+    outside_lines: &'a [(usize, usize)],
+}
+
+#[derive(Clone, Copy)]
+pub enum Container {
+    Quote,
+    Indent(usize),
 }
 
 /// Whether text is printed as written, newlines included.
@@ -83,8 +93,43 @@ impl<'a> MarkdownFormatContext<'a> {
             opaque_spans: RefCell::new(Vec::new()),
             literal_markers: Cell::new(false),
             in_js_template,
+            has_front_matter: false,
             lazy_closing_fence: Cell::new(None),
+            containers: RefCell::new(Vec::new()),
+            child_offset: Cell::new(0),
+            outside_lines: &[],
         }
+    }
+
+    #[must_use]
+    pub fn with_outside_lines(mut self, outside_lines: &'a [(usize, usize)]) -> Self {
+        self.outside_lines = outside_lines;
+        self
+    }
+
+    pub fn outside_prefix(&self, start: u32) -> Option<String> {
+        let line =
+            self.outside_lines.binary_search_by_key(&(start as usize), |line| line.0).ok()?;
+        let (_, depth) = self.outside_lines[line];
+        let mut prefix = String::new();
+        for (offset, container) in self.containers.borrow().iter().take(depth) {
+            prefix.extend(std::iter::repeat_n(' ', *offset));
+            match container {
+                Container::Quote => prefix.push_str("> "),
+                Container::Indent(width) => prefix.extend(std::iter::repeat_n(' ', *width)),
+            }
+        }
+        Some(prefix)
+    }
+
+    #[must_use]
+    pub fn with_front_matter(mut self, has_front_matter: bool) -> Self {
+        self.has_front_matter = has_front_matter;
+        self
+    }
+
+    pub fn has_front_matter(&self) -> bool {
+        self.has_front_matter
     }
 
     /// Returns the source text with the arena lifetime (vs the trait's borrow-elided `&str`).
@@ -148,6 +193,27 @@ impl<'a> MarkdownFormatContext<'a> {
 
     pub fn lazy_closing_fence(&self) -> &Cell<Option<(u32, Span)>> {
         &self.lazy_closing_fence
+    }
+
+    pub fn outer_indent(&self) -> Option<usize> {
+        self.containers.borrow().first().map(|(_, container)| match container {
+            Container::Quote => 0,
+            Container::Indent(width) => *width,
+        })
+    }
+
+    pub fn enter_container(&self, container: Container) {
+        self.containers.borrow_mut().push((self.child_offset.replace(0), container));
+    }
+
+    pub fn leave_container(&self) {
+        if let Some((offset, _)) = self.containers.borrow_mut().pop() {
+            self.child_offset.set(offset);
+        }
+    }
+
+    pub fn child_offset(&self) -> &Cell<usize> {
+        &self.child_offset
     }
 }
 

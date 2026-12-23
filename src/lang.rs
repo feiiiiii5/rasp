@@ -52,11 +52,12 @@ impl Lang {
     pub(crate) fn detect(path: &str) -> Self {
         let name = path.rsplit('/').next().unwrap_or(path);
         let lower = name.to_ascii_lowercase();
-        if let Some(lang) = Self::from_name(&lower) {
-            return lang;
-        }
         let ext = lower.rsplit_once('.').map_or("", |(_, ext)| ext);
-        Self::from_extension(ext)
+        let by_extension = Self::from_extension(ext);
+        if name.starts_with("dockerfile.") && by_extension != Self::Text {
+            return by_extension;
+        }
+        Self::from_name(&lower).unwrap_or(by_extension)
     }
 
     fn from_name(lower: &str) -> Option<Self> {
@@ -187,7 +188,28 @@ mod tests {
             Lang::Dockerfile,
             "dockerfile"
         );
+        assert_eq!(
+            Lang::detect("dockerfile.prod"),
+            Lang::Dockerfile,
+            "lowercase"
+        );
+        assert_eq!(Lang::detect("Dockerfile.go"), Lang::Dockerfile, "variant");
         assert_eq!(Lang::detect("a/b/x.tsx"), Lang::TypeScript, "tsx");
         assert_eq!(Lang::detect("package.json"), Lang::Json, "json");
+    }
+
+    #[test]
+    fn a_module_named_dockerfile_is_source_code() {
+        assert_eq!(
+            Lang::detect("templates/dockerfile.py"),
+            Lang::Python,
+            "python"
+        );
+        assert_eq!(Lang::detect("pkg/dockerfile.go"), Lang::Go, "go");
+        assert_eq!(
+            Lang::detect("src/dockerfile.ts"),
+            Lang::TypeScript,
+            "typescript"
+        );
     }
 }

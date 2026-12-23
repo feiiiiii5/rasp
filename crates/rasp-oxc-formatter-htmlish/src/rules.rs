@@ -25,6 +25,7 @@ pub struct DialectRules {
     /// so an element of those and no whitespace keeps its edges glued (DIVERGENCES.md#comment-only-element-edges);
     /// `jsx` drops the line breaks printed there.
     pub empty_slot_counts_as_comment: bool,
+    pub reads_styles: bool,
 
     // Names: how they match and print
     /// Known attribute names match case-insensitively (Prettier's HTML parser lowercases them;
@@ -97,6 +98,7 @@ impl DialectRules {
                 || (variant == HtmlishVariant::Vue && !sfc),
             empty_slot_counts_as_comment: variant == HtmlishVariant::Astro
                 && compress_html != AstroCompressHtml::Jsx,
+            reads_styles: matches!(variant, HtmlishVariant::Html | HtmlishVariant::Xhtml),
             expression_markup_as_html: variant == HtmlishVariant::Astro
                 && compress_html != AstroCompressHtml::Jsx,
             component_props_as_written: variant == HtmlishVariant::Astro,

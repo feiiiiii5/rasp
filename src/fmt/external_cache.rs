@@ -1,17 +1,17 @@
 use std::path::{Path, PathBuf};
 
+use super::stable::Settled;
 use crate::cache::{Lookup, Pending, ResultCache};
 use crate::config::FmtConfig;
 use crate::tools::tool_key::Key;
-use crate::tools::{self, Formatter};
+use crate::tools::{self, Formatter, project_formatter};
 
 pub(super) struct Caches {
     open: Vec<(Formatter, ResultCache)>,
 }
 
 pub(super) enum Cached {
-    Clean,
-    Formatted(String),
+    Known(Settled),
     Miss(Option<Pending>),
 }
 
@@ -53,33 +53,50 @@ impl Caches {
         let Some(results) = self.get(tool) else {
             return Cached::Miss(None);
         };
-        match results.lookup(path, rel, |_: &Option<String>| true) {
-            Lookup::Hit(None) => Cached::Clean,
-            Lookup::Hit(Some(output)) => Cached::Formatted(output),
-            Lookup::Miss(pending) => Cached::Miss(pending.map(|mut pending| {
-                pending.release_bytes();
-                pending
-            })),
-        }
+        cached(results.lookup_covering(path, rel, &Settled::covers))
     }
 
-    pub(super) fn store(
-        &self,
-        tool: Formatter,
-        pending: Option<Pending>,
-        text: &str,
-        output: &str,
-    ) {
+    pub(super) fn lookup_text(&self, tool: Formatter, rel: &str, text: &str) -> Cached {
+        self.get(tool).map_or(Cached::Miss(None), |results| {
+            cached(results.lookup_text(rel, text, &Settled::covers))
+        })
+    }
+
+    pub(super) fn store(&self, tool: Formatter, pending: Option<Pending>, settled: &Settled) {
         if let (Some(results), Some(pending)) = (self.get(tool), pending) {
-            let value = (output != text).then(|| output.to_owned());
-            results.store(pending, &value);
+            results.store(pending, settled);
         }
+    }
+}
+
+fn cached(found: Lookup<(Settled, u128)>) -> Cached {
+    match found {
+        Lookup::Hit((settled, content)) => Cached::Known(settled.known_for(content)),
+        Lookup::Miss(pending) => Cached::Miss(pending.map(|mut pending| {
+            pending.release_bytes();
+            pending
+        })),
     }
 }
 
 fn name(formatter: Formatter) -> String {
     format!("fmt-{formatter:?}").to_ascii_lowercase()
 }
+
+const RUBOCOP_FILES: &[&str] = &[
+    ".rubocop.yml",
+    ".rubocop_todo.yml",
+    ".config/.rubocop.yml",
+    ".config/rubocop/config.yml",
+    ".ruby-version",
+    ".tool-versions",
+    "mise.toml",
+    ".mise.toml",
+    "Gemfile",
+    "Gemfile.lock",
+    "gems.rb",
+    "gems.locked",
+];
 
 fn namespace(
     formatter: Formatter,
@@ -93,7 +110,7 @@ fn namespace(
             key.tool(&tools::shell::SHFMT)?;
             key.ancestors(files, &[".editorconfig"])?;
         }
-        Formatter::Gofmt => key.tool(&tools::golang::GOFMT)?,
+        Formatter::Gofmt => return None,
         Formatter::Terraform => key.tool(&tools::terraform::TERRAFORM)?,
         Formatter::ClangFormat => {
             key.tool(&tools::cfamily::CLANG_FORMAT)?;
@@ -108,7 +125,8 @@ fn namespace(
         }
         Formatter::Mago => {
             key.tool(&tools::php::MAGO)?;
-            key.ancestors(files, &["mago.toml", "composer.json"])?;
+            key.ancestors(files, &tools::php::CONFIG_NAMES)?;
+            key.ancestors(files, &["composer.json"])?;
             key.file(root.join("mago.toml"));
             key.file(root.join("composer.json"));
             key.env(&["MAGO_"]);
@@ -117,6 +135,9 @@ fn namespace(
             key.tool(&tools::kotlin::KTLINT)?;
             key.binary(tools::kotlin::java()?)?;
             key.ancestors(files, &[".editorconfig"])?;
+            key.part(Some(project_formatter::identity(files, |path| {
+                project_formatter::formats_kotlin(path).to_string()
+            })))?;
             key.env(&[
                 "KTLINT_",
                 "JAVA_TOOL_OPTIONS",
@@ -124,7 +145,9 @@ fn namespace(
                 "_JAVA_OPTIONS",
             ]);
         }
-        Formatter::GoogleJavaFormat => tools::java::format_identity(&mut key, &config.java)?,
+        Formatter::GoogleJavaFormat => {
+            tools::java::format_identity(&mut key, files, &config.java)?;
+        }
         Formatter::Dart => {
             tools::dart::format_identity(&mut key)?;
             key.ancestors(
@@ -171,24 +194,13 @@ fn namespace(
         }
         Formatter::SwiftFormat => {
             tools::swift::format_identity(&mut key, root)?;
-            key.ancestors(files, &[".swift-format", ".swift-version"])?;
+            key.ancestors(files, &[".swift-format", ".swiftformat", ".swift-version"])?;
             key.env(&["TOOLCHAINS", "DEVELOPER_DIR", "SWIFTLY_", "SDKROOT"]);
         }
         Formatter::Rubocop => {
             tools::ruby::format_identity(&mut key, root)?;
-            key.ancestors(
-                files,
-                &[
-                    ".rubocop.yml",
-                    ".rubocop_todo.yml",
-                    ".ruby-version",
-                    ".tool-versions",
-                    "Gemfile",
-                    "Gemfile.lock",
-                    "gems.rb",
-                    "gems.locked",
-                ],
-            )?;
+            key.ancestors(files, RUBOCOP_FILES)?;
+            key.files(tools::ruby::gemspecs_above(files));
             key.home(&[".rubocop.yml", ".config/rubocop/config.yml"]);
             key.follow_yaml(&["inherit_from", "require", "plugins"])?;
             key.env(&["RUBOCOP_", "BUNDLE_", "GEM_", "RUBY", "RBENV_", "ASDF_"]);

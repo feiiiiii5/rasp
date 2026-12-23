@@ -84,3 +84,63 @@ fn a_vendored_path_given_on_the_command_line_is_checked() {
     assert!(text.contains("third_party/zlib/data.json"), "{text}");
     assert!(text.contains("third_party/tool/gen.py"), "{text}");
 }
+
+#[test]
+fn a_java_or_kotlin_package_with_a_vendored_name_is_source() {
+    let dir = project(None);
+    let sources = [
+        (
+            "plugins/sql/src/org/acme/format/external/Formatter.java",
+            "/*\n * Licensed to you\n */\npackage org.acme.format.external;\n",
+        ),
+        (
+            "lib/java/org/acme/orm/vendor/dialect/Oracle.java",
+            "package org.acme.orm.vendor.dialect;\n",
+        ),
+        (
+            "app/kotlin/orm/external/Remote.kt",
+            "@file:JvmName(\"Remote\")\npackage org.acme.orm.external\n",
+        ),
+        (
+            "app/java/org/acme/build/Task.java",
+            "\u{feff}package org.acme.build;\n",
+        ),
+        ("libs/vendor/org/zip/Zip.java", "package org.zip;\n"),
+        ("libs/build/gen/org/zip/R.java", "package org.zip;\n"),
+    ];
+    for (rel, text) in sources {
+        let path = dir.path().join(rel);
+        let folder = path.parent().unwrap_or_else(|| panic!("{rel}"));
+        std::fs::create_dir_all(folder).unwrap_or_else(|error| panic!("{error}"));
+        std::fs::write(&path, text).unwrap_or_else(|error| panic!("{error}"));
+        std::fs::write(folder.join("data.json"), UNFORMATTED_JSON)
+            .unwrap_or_else(|error| panic!("{error}"));
+        std::fs::write(folder.join("app.py"), UNFORMATTED_PY)
+            .unwrap_or_else(|error| panic!("{error}"));
+    }
+    std::fs::write(
+        dir.path()
+            .join("lib/java/org/acme/orm/vendor/dialect/Oracle.java"),
+        b"// \xe9\npackage org.acme.orm.vendor.dialect;\n",
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    let text = check(dir.path(), &["."]);
+    for rel in [
+        "plugins/sql/src/org/acme/format/external/data.json",
+        "lib/java/org/acme/orm/vendor/dialect/data.json",
+        "app/kotlin/orm/external/data.json",
+        "app/java/org/acme/build/data.json",
+        "plugins/sql/src/org/acme/format/external/app.py",
+        "lib/java/org/acme/orm/vendor/dialect/app.py",
+    ] {
+        assert!(text.contains(rel), "{rel}:\n{text}");
+    }
+    for rel in [
+        "libs/vendor/org/zip/data.json",
+        "libs/build/gen/org/zip/data.json",
+        "libs/vendor/org/zip/app.py",
+        "third_party/tool/gen.py",
+    ] {
+        assert!(!text.contains(rel), "{rel}:\n{text}");
+    }
+}

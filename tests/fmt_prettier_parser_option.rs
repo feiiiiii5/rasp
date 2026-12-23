@@ -131,3 +131,32 @@ fn the_parser_option_picks_the_language_as_in_prettier() {
     );
     assert!(!stderr.contains("option `parser`"), "{stderr}");
 }
+
+#[test]
+fn a_parser_for_the_whole_project_only_reaches_files_of_its_language() {
+    let kept = [
+        (".prettierrc.yml", "parser: typescript\nsemi: true\n"),
+        ("list.json", "[\"a\", \"b\"]\n"),
+        ("workflow.yaml", "on: push\nname: build\n"),
+        ("note.md", "hello\n"),
+        ("page.html", "<p>hi</p>\n"),
+        ("page.css", "a {\n  color: red;\n}\n"),
+    ];
+    let dir = tempfile::tempdir().unwrap_or_else(|error| panic!("{error}"));
+    std::fs::create_dir_all(dir.path().join(".git")).unwrap_or_else(|error| panic!("{error}"));
+    for (rel, text) in kept.into_iter().chain([("code.ts", "let a = 1\n")]) {
+        std::fs::write(dir.path().join(rel), text).unwrap_or_else(|error| panic!("{error}"));
+    }
+    let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .arg("fmt")
+        .current_dir(dir.path())
+        .env("NO_COLOR", "1")
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    for (rel, text) in kept {
+        assert_eq!(read(dir.path(), rel), text, "{rel}: {stderr}");
+    }
+    assert_eq!(read(dir.path(), "code.ts"), "let a = 1;\n");
+    assert!(output.status.success(), "{stderr}");
+}

@@ -362,6 +362,45 @@ fn committed_schema_matches_the_generated_one() {
 }
 
 #[test]
+fn committed_page_list_schema_matches_the_generated_one() {
+    let out = rasp(&repo(), &["schema", "audit-urls"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let committed = std::fs::read_to_string(repo().join("schema/audit-urls-v1.json")).unwrap();
+    assert!(
+        text(&out.stdout) == committed,
+        "schema/audit-urls-v1.json is stale; regenerate it with `cargo run -- schema audit-urls > schema/audit-urls-v1.json`"
+    );
+}
+
+#[test]
+fn page_lists_are_checked_against_their_schema() {
+    let dir = project(&[
+        (
+            "good.json",
+            r#"["/a/", {"url": "/b/", "name": "B", "form-factors": ["mobile"], "budgets": {"seo": 1, "mobile": {"lcp": 2500}}}]"#,
+        ),
+        ("bad.json", r#"[{"link": "/b/"}]"#),
+    ]);
+    let schema = repo().join("schema/audit-urls-v1.json");
+    let check = |file: &str| {
+        rasp(
+            dir.path(),
+            &[
+                "schema",
+                "validate",
+                "--schema",
+                schema.to_str().unwrap(),
+                file,
+            ],
+        )
+    };
+    let good = check("good.json");
+    assert_eq!(good.status.code(), Some(0), "{}", text(&good.stdout));
+    let bad = check("bad.json");
+    assert_eq!(bad.status.code(), Some(1), "{}", text(&bad.stdout));
+}
+
+#[test]
 fn repository_configs_validate_cleanly() {
     for file in ["rasp.toml", "tests/fixtures/action/rasp.toml"] {
         assert_clean(&repo(), file, file);

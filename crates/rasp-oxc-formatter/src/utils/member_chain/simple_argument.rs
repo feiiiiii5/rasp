@@ -1,4 +1,4 @@
-use unicode_width::UnicodeWidthStr;
+use oxc_formatter_core::string_width;
 
 use oxc_ast::{ast::*, match_expression};
 
@@ -70,7 +70,7 @@ impl<'a, 'b> SimpleArgument<'a, 'b> {
                 | Expression::ThisExpression(_)
                 | Expression::Identifier(_)
                 | Expression::Super(_) => true,
-                Expression::RegExpLiteral(regex) => regex.regex.pattern.text.width() <= 5,
+                Expression::RegExpLiteral(regex) => string_width(&regex.regex.pattern.text) <= 5,
                 Expression::TemplateLiteral(template) => {
                     is_simple_template_literal(template, depth + 1)
                 }
@@ -118,8 +118,24 @@ impl<'a, 'b> SimpleArgument<'a, 'b> {
                 }
                 _ => false,
             },
-            Self::Assignment(SimpleAssignmentTarget::AssignmentTargetIdentifier(_)) => true,
-            _ => false,
+            Self::Assignment(target) => match target {
+                SimpleAssignmentTarget::AssignmentTargetIdentifier(_) => true,
+                SimpleAssignmentTarget::StaticMemberExpression(member) => {
+                    Self::from(&member.object).is_simple_impl(depth)
+                }
+                SimpleAssignmentTarget::ComputedMemberExpression(member) => {
+                    Self::from(&member.expression).is_simple_impl(depth)
+                        && Self::from(&member.object).is_simple_impl(depth)
+                }
+                SimpleAssignmentTarget::PrivateFieldExpression(member) => {
+                    Self::from(&member.object).is_simple_impl(depth)
+                }
+                SimpleAssignmentTarget::TSNonNullExpression(assertion) => {
+                    Self::from(&assertion.expression).is_simple_impl(depth)
+                }
+                _ => false,
+            },
+            Self::Spread => false,
         }
     }
 

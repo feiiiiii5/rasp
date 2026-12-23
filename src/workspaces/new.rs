@@ -106,7 +106,8 @@ fn write(root: &Path, relative: &str, content: &str, created: &mut Vec<String>) 
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
     }
-    std::fs::write(&path, content).with_context(|| format!("cannot write {}", path.display()))?;
+    crate::write::replace(&path, content)
+        .with_context(|| format!("cannot write {}", path.display()))?;
     created.push(relative.to_owned());
     Ok(())
 }
@@ -599,7 +600,7 @@ pub(crate) fn package(
         Template::Py => scaffold_py(&workspace.root, &dir, &full_name, &mut created)?,
     }
     if let Some(registration) = &registration {
-        std::fs::write(&registration.path, &registration.text)?;
+        crate::write::replace(&registration.path, &registration.text)?;
     }
     let mut out = std::io::stdout().lock();
     writeln!(out, "created {full_name} in {dir}")?;

@@ -316,7 +316,7 @@ pub(crate) fn fix(findings: &[Finding], cwd: &Path) -> Result<usize> {
                 removed += 1;
             }
         }
-        std::fs::write(&path, doc.to_string())?;
+        crate::write::replace(&path, doc.to_string())?;
     }
     Ok(removed)
 }

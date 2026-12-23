@@ -1,8 +1,7 @@
-use std::cell::RefCell;
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock, PoisonError};
 use std::time::UNIX_EPOCH;
 
 use anyhow::{Result, bail};
@@ -19,7 +18,7 @@ pub(crate) struct CppLint {
     compile_commands: Option<String>,
     checks: Option<String>,
 }
-use crate::diagnostic::Severity;
+use crate::diagnostic::{Diagnostic, Severity};
 
 pub(crate) static CLANG_FORMAT: Tool = Tool {
     name: "clang-format",
@@ -27,17 +26,37 @@ pub(crate) static CLANG_FORMAT: Tool = Tool {
     env: "RASP_CLANG_FORMAT",
     assets: &[
         Asset {
-            target: "linux-x86_64",
+            target: "linux-gnu-x86_64",
             url: "https://files.pythonhosted.org/packages/1f/59/7b2f54f5ea4a46f6b89d9d514070202b5b75a7f7ca4c3da29376c1545bc3/clang_format-23.1.8-py2.py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
             sha256: "c19d177badee30701cdfc7d943102a806bf8455bd5061efda2082f68752ef843",
             archive: Archive::Zip,
             member: "clang_format/data/bin/clang-format",
         },
         Asset {
-            target: "linux-aarch64",
+            target: "linux-gnu-aarch64",
             url: "https://files.pythonhosted.org/packages/d5/c0/7d76834f44f2fbad0f71be3a8e97ce18b6b21b98878397b064d167721658/clang_format-23.1.8-py2.py3-none-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
             sha256: "295ee5bbfbf2b6f7746656a424d78fbe9131bcd66939c686b4c0fdf790d618f5",
             archive: Archive::Zip,
+            member: "clang_format/data/bin/clang-format",
+        },
+        Asset {
+            target: "linux-musl-x86_64",
+            url: "https://files.pythonhosted.org/packages/e1/7e/4fd2d3003dba589b3319aadeda80eec399bc87d15260fcc9a8f2d307890e/clang_format-23.1.8-py2.py3-none-musllinux_1_2_x86_64.whl",
+            sha256: "83605a6511a2ff222ef54b08b9fc685727397c62acb3d81dd9cfaeed1acfb693",
+            archive: Archive::ZipTree(&[
+                "clang_format/data/bin/clang-format",
+                "clang_format.libs/",
+            ]),
+            member: "clang_format/data/bin/clang-format",
+        },
+        Asset {
+            target: "linux-musl-aarch64",
+            url: "https://files.pythonhosted.org/packages/25/11/5e67782d31672123e4797c466a40916f706e34a2f5820af09243b0a3bbdb/clang_format-23.1.8-py2.py3-none-musllinux_1_2_aarch64.whl",
+            sha256: "bbac8afb5fa4fcbda3cac625143fb45d0af3288c0c8b88412797a34f1da9aad7",
+            archive: Archive::ZipTree(&[
+                "clang_format/data/bin/clang-format",
+                "clang_format.libs/",
+            ]),
             member: "clang_format/data/bin/clang-format",
         },
         Asset {
@@ -70,17 +89,28 @@ pub(crate) static CLANG_TIDY: Tool = Tool {
     env: "RASP_CLANG_TIDY",
     assets: &[
         Asset {
-            target: "linux-x86_64",
+            target: "linux-gnu-x86_64",
             url: "https://files.pythonhosted.org/packages/9e/16/8a93d3254168e76815c67fa55a8ac5d6273ed679a47a2d9405d915bb06af/clang_tidy-23.1.7-py2.py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
             sha256: "214aa1dc4a7ddb08b526b12019dea94735b1ed965663b05919f2ad73da1a67ed",
             archive: Archive::ZipTree(&["clang_tidy/data/bin/clang-tidy", "clang_tidy/data/lib/"]),
             member: "clang_tidy/data/bin/clang-tidy",
         },
         Asset {
-            target: "linux-aarch64",
+            target: "linux-gnu-aarch64",
             url: "https://files.pythonhosted.org/packages/65/92/16d78c4be8cb8ae0c4a36df1cfc12cee2adaa2edb2da3613a5a4fff48f7a/clang_tidy-23.1.7-py2.py3-none-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
             sha256: "70648c5a8a452bceb6f063d8a5f14bff2dd03ab79b13bbb331909ece9044ec3c",
             archive: Archive::ZipTree(&["clang_tidy/data/bin/clang-tidy", "clang_tidy/data/lib/"]),
+            member: "clang_tidy/data/bin/clang-tidy",
+        },
+        Asset {
+            target: "linux-musl-x86_64",
+            url: "https://files.pythonhosted.org/packages/d5/65/d9e4c0ca4ea4930a84e6bc7e6188550a817de721ad302871f8d3b74f3b49/clang_tidy-23.1.7-py2.py3-none-musllinux_1_2_x86_64.whl",
+            sha256: "c51d5edae9c4656e0620846f019f927fbc83fce8bafb4d25a1b6dee4609e553c",
+            archive: Archive::ZipTree(&[
+                "clang_tidy/data/bin/clang-tidy",
+                "clang_tidy/data/lib/",
+                "clang_tidy.libs/",
+            ]),
             member: "clang_tidy/data/bin/clang-tidy",
         },
         Asset {
@@ -108,15 +138,16 @@ pub(crate) static CLANG_TIDY: Tool = Tool {
 };
 
 const DEFAULT_CHECKS: &str = "clang-diagnostic-*,bugprone-*,-bugprone-easily-swappable-parameters";
-const TIDY_BYTES: u64 = 600 * 1024 * 1024;
 
 #[expect(
     clippy::expect_used,
     reason = "the pattern is a constant exercised by the tests"
 )]
 static DIAGNOSTIC: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-    regex::Regex::new(r"^(.+?):(\d+):(\d+): (warning|error): (.*) \[([^\]]+)\]$")
-        .expect("valid clang-tidy pattern")
+    regex::Regex::new(
+        r"^(.+?):(\d+):(\d+): (warning|error): (.*) \[([^\]]+?)(?:,-warnings-as-errors)?\]$",
+    )
+    .expect("valid clang-tidy pattern")
 });
 
 fn compile_commands(root: &Path, options: &CppLint) -> Result<Option<PathBuf>> {
@@ -144,17 +175,55 @@ fn compile_commands(root: &Path, options: &CppLint) -> Result<Option<PathBuf>> {
     Ok(builds.into_iter().next())
 }
 
-fn has_config(root: &Path) -> bool {
-    root.ancestors()
+pub(crate) fn missing_headers(
+    root: &Path,
+    config: &crate::config::Config,
+    found: &[Diagnostic],
+) -> Option<String> {
+    let files: BTreeSet<&str> = found
+        .iter()
+        .filter(|item| {
+            item.rule == "clang-tidy/clang-diagnostic-error"
+                && item.message.ends_with("file not found")
+        })
+        .map(|item| item.path.as_str())
+        .collect();
+    if files.is_empty() || !matches!(compile_commands(root, &config.lint.cpp), Ok(None)) {
+        return None;
+    }
+    let files = crate::style::plural(files.len(), "file");
+    Some(format!(
+        "clang-tidy could not find headers included in {files}, because there is no compile_commands.json with the include folders; CMake writes one with -DCMAKE_EXPORT_COMPILE_COMMANDS=ON and Meson always does"
+    ))
+}
+
+fn has_config(folder: &Path) -> bool {
+    folder
+        .ancestors()
         .any(|dir| dir.join(".clang-tidy").is_file() || dir.join("_clang-tidy").is_file())
 }
 
+fn config_without_removed_key(folder: &Path) -> Option<String> {
+    let config = folder
+        .ancestors()
+        .map(|dir| dir.join(".clang-tidy"))
+        .find(|config| config.is_file())?;
+    let text = std::fs::read_to_string(config).ok()?;
+    let kept: String = text
+        .split_inclusive('\n')
+        .filter(|line| !line.starts_with("AnalyzeTemporaryDtors:"))
+        .collect();
+    let inherits = kept
+        .lines()
+        .filter_map(|line| line.strip_prefix("InheritParentConfig:"))
+        .any(|value| value.trim_start().starts_with("true"));
+    (kept.len() < text.len() && !kept.trim().is_empty() && !inherits).then_some(kept)
+}
+
 pub(crate) fn tidy_args(root: &Path, options: &CppLint) -> Result<(Vec<String>, bool)> {
-    let mut args = vec!["--quiet".to_owned()];
+    let mut args = vec!["--quiet".to_owned(), "--allow-no-checks".to_owned()];
     if let Some(checks) = &options.checks {
         args.push(format!("--checks={checks}"));
-    } else if !has_config(root) {
-        args.push(format!("--checks={DEFAULT_CHECKS}"));
     }
     let database = compile_commands(root, options)?;
     if let Some(dir) = &database {
@@ -182,7 +251,7 @@ pub(crate) fn lint(
     files: &[PathBuf],
     options: &CppLint,
     cache: bool,
-) -> Result<Vec<Found>> {
+) -> Result<super::lint_cache::Linted> {
     let (base, database) = tidy_args(root, options)?;
     let mut tail = Vec::new();
     if !database {
@@ -196,26 +265,32 @@ pub(crate) fn lint(
     } else {
         ResultCache::off()
     };
-    let found = if results.enabled() {
-        lint_cached(root, files, &base, &tail, &results)?
+    let merged = Merged::default();
+    let failures = if results.enabled() {
+        lint_cached(root, files, &base, &tail, &results, &merged)?
     } else {
-        let mut found = Vec::new();
-        for run in bounded(files.chunks(64).collect(), |chunk| {
-            let rels: Vec<String> = chunk
-                .iter()
-                .map(|path| crate::engine::relative(root, path))
-                .collect();
-            tidy(root, &rels, &base, &tail, &[])
-        })? {
-            found.extend(run.found);
-        }
-        found
+        bounded(files.iter().enumerate().collect(), |(at, file)| {
+            let rel = crate::engine::relative(root, file);
+            let run = tidy(root, &rel, &base, &tail, &[])?;
+            merged.add(at, run.found);
+            Ok(run.failure.map(|reason| (rel, reason)))
+        })?
     };
-    Ok(dedupe(found))
+    let mut linted = super::lint_cache::Linted::from(merged.into_found());
+    linted.failed = failures
+        .into_iter()
+        .flatten()
+        .map(|(path, reason)| super::FileFailure {
+            tool: CLANG_TIDY.name,
+            path,
+            reason,
+        })
+        .collect();
+    Ok(linted)
 }
 
 fn open_cache(root: &Path, files: &[PathBuf], options: &CppLint, base: &[String]) -> ResultCache {
-    let mut key = Key::new(format!("{base:?}{:?}", sysroot()));
+    let mut key = Key::new(format!("{base:?}{DEFAULT_CHECKS}{:?}", sysroot()));
     if key.tool(&CLANG_TIDY).is_none()
         || key
             .ancestors(files, &[".clang-tidy", "_clang-tidy"])
@@ -254,17 +329,18 @@ fn lint_cached(
     base: &[String],
     tail: &[String],
     results: &ResultCache,
-) -> Result<Vec<Found>> {
+    merged: &Merged,
+) -> Result<Vec<Option<(String, String)>>> {
     let stamps = Stamps::default();
-    let mut found = Vec::new();
     let mut misses = Vec::new();
-    for file in files {
+    for (at, file) in files.iter().enumerate() {
         let rel = crate::engine::relative(root, file);
         match results.lookup(file, &rel, |cached: &Cached| {
             stamps.digest(&cached.deps, &cached.bases, &cached.missing) == cached.digest
         }) {
-            Lookup::Hit(cached) => found.extend(cached.found),
+            Lookup::Hit(cached) => merged.add(at, cached.found),
             Lookup::Miss(pending) => misses.push((
+                at,
                 rel,
                 pending.map(|mut pending| {
                     pending.release_bytes();
@@ -274,15 +350,16 @@ fn lint_cached(
         }
     }
     let extra = ["--extra-arg=-H".to_owned(), "--extra-arg=-v".to_owned()];
-    let runs = bounded(misses.iter().collect(), |(rel, _)| {
-        let run = tidy(root, std::slice::from_ref(rel), base, tail, &extra)?;
-        let watched = watched(&run.stderr, &root.join(rel));
-        Ok((run.found, watched))
-    })?;
-    for ((_, pending), (fresh, watched)) in misses.into_iter().zip(runs) {
-        match (pending, watched) {
+    let failures = bounded(misses, |(at, rel, pending)| {
+        let run = tidy(root, &rel, base, tail, &extra)?;
+        if let Some(reason) = run.failure {
+            merged.add(at, run.found);
+            return Ok(Some((rel, reason)));
+        }
+        let found = match (pending, watched(&run.stderr, &root.join(&rel))) {
             (Some(pending), Some((deps, bases))) => {
-                let missing: Vec<String> = fresh
+                let missing: Vec<String> = run
+                    .found
                     .iter()
                     .filter(|item| item.rule == "clang-tidy/clang-diagnostic-error")
                     .filter_map(|item| NOT_FOUND.captures(&item.message)?.get(1))
@@ -290,20 +367,22 @@ fn lint_cached(
                     .collect();
                 let digest = stamps.digest(&deps, &bases, &missing);
                 let cached = Cached {
-                    found: fresh,
+                    found: run.found,
                     deps,
                     bases,
                     missing,
                     digest,
                 };
                 results.store(pending, &cached);
-                found.extend(cached.found);
+                cached.found
             }
-            _ => found.extend(fresh),
-        }
-    }
+            _ => run.found,
+        };
+        merged.add(at, found);
+        Ok(None)
+    })?;
     drop(results.save());
-    Ok(found)
+    Ok(failures)
 }
 
 #[expect(
@@ -362,11 +441,11 @@ fn watched(stderr: &str, main: &Path) -> Option<(Vec<PathBuf>, Vec<PathBuf>)> {
 }
 
 #[derive(Default)]
-struct Stamps(RefCell<HashMap<PathBuf, Option<(u64, u128)>>>);
+struct Stamps(Mutex<HashMap<PathBuf, Option<(u64, u128)>>>);
 
 impl Stamps {
     fn digest(&self, deps: &[PathBuf], bases: &[PathBuf], missing: &[String]) -> String {
-        let mut memo = self.0.borrow_mut();
+        let mut memo = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         let mut hasher = XxHash3_128::new();
         let mut visit = |path: &Path| {
             let stamp = memo.get(path).copied().unwrap_or_else(|| {
@@ -411,26 +490,39 @@ impl Stamps {
 struct Run {
     found: Vec<Found>,
     stderr: String,
+    failure: Option<String>,
 }
 
-fn tidy(
-    root: &Path,
-    rels: &[String],
-    base: &[String],
-    tail: &[String],
-    extra: &[String],
-) -> Result<Run> {
+fn tidy(root: &Path, rel: &str, base: &[String], tail: &[String], extra: &[String]) -> Result<Run> {
     let mut args = base.to_vec();
+    if let Some(config) = root.join(rel).parent().and_then(config_without_removed_key) {
+        args.push(format!("--config={config}"));
+    }
+    let has_checks = args.iter().any(|arg| arg.starts_with("--checks="))
+        || root.join(rel).parent().is_some_and(has_config);
+    if !has_checks {
+        args.push(format!("--checks={DEFAULT_CHECKS}"));
+    }
     args.extend_from_slice(extra);
-    args.extend_from_slice(rels);
+    args.push(rel.to_owned());
     args.extend_from_slice(tail);
-    let output = run_tool(
+    let output = match run_tool(
         &CLANG_TIDY,
         &args,
         None,
         Some(root),
-        crate::child::Limits::per_file(rels.len()),
-    )?;
+        crate::child::Limits::per_file(1),
+    ) {
+        Ok(output) => output,
+        Err(error) => {
+            let stopped = error.downcast::<crate::child::Stopped>()?;
+            return Ok(Run {
+                found: Vec::new(),
+                stderr: String::new(),
+                failure: Some(stopped.to_string()),
+            });
+        }
+    };
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
     let mut found = Vec::new();
@@ -471,13 +563,25 @@ fn tidy(
             fixes: Vec::new(),
         });
     }
-    if found.is_empty()
-        && !output.status.success()
-        && let Some(error) = stderr.lines().find(|l| l.starts_with("Error"))
-    {
-        bail!("clang-tidy failed: {error}");
-    }
-    Ok(Run { found, stderr })
+    let failure = (found.is_empty() && !output.status.success()).then(|| {
+        stdout
+            .lines()
+            .chain(stderr.lines())
+            .find_map(|line| line.strip_prefix("error: "))
+            .map_or_else(
+                || super::reason(&output),
+                |error| {
+                    error
+                        .trim_end_matches(" [clang-diagnostic-error]")
+                        .to_owned()
+                },
+            )
+    });
+    Ok(Run {
+        found,
+        stderr,
+        failure,
+    })
 }
 
 fn bounded<T: Send, R: Send>(
@@ -485,53 +589,61 @@ fn bounded<T: Send, R: Send>(
     work: impl Fn(T) -> Result<R> + Sync,
 ) -> Result<Vec<R>> {
     let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
-    run_bounded(items, tidy_jobs(cores, memory()), work)
+    run_bounded(items, cores, work)
         .into_iter()
         .map(|result| result.map_err(|_| anyhow::anyhow!("clang-tidy panicked"))?)
         .collect()
 }
 
-fn tidy_jobs(cores: usize, memory: Option<u64>) -> usize {
-    memory.map_or(cores, |bytes| {
-        usize::try_from(bytes.div_euclid(2 * TIDY_BYTES))
-            .unwrap_or(usize::MAX)
-            .clamp(1, cores.max(1))
-    })
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+struct Spot {
+    path: String,
+    line: usize,
+    column: usize,
+    rule: String,
+    message: String,
 }
 
-fn memory() -> Option<u64> {
-    if cfg!(target_os = "linux") {
-        let info = std::fs::read_to_string("/proc/meminfo").ok()?;
-        let line = info
-            .lines()
-            .find(|line| line.starts_with("MemAvailable:"))?;
-        let kib: u64 = line.split_whitespace().nth(1)?.parse().ok()?;
-        return kib.checked_mul(1024);
-    }
-    if cfg!(target_os = "macos") {
-        let output = Command::new("sysctl")
-            .args(["-n", "hw.memsize"])
-            .output()
-            .ok()?;
-        return String::from_utf8(output.stdout).ok()?.trim().parse().ok();
-    }
-    None
-}
+#[derive(Default)]
+struct Merged(Mutex<BTreeMap<Spot, (usize, Severity)>>);
 
-fn dedupe(found: Vec<Found>) -> Vec<Found> {
-    let mut seen = HashSet::new();
-    found
-        .into_iter()
-        .filter(|item| {
-            seen.insert((
-                item.path.clone(),
-                item.line,
-                item.column,
-                item.rule.clone(),
-                item.message.clone(),
-            ))
-        })
-        .collect()
+impl Merged {
+    fn add(&self, at: usize, found: Vec<Found>) {
+        let mut spots = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        for item in found {
+            let spot = Spot {
+                path: item.path,
+                line: item.line,
+                column: item.column,
+                rule: item.rule,
+                message: item.message,
+            };
+            let first = spots.entry(spot).or_insert((at, item.severity));
+            if at < first.0 {
+                *first = (at, item.severity);
+            }
+        }
+        drop(spots);
+    }
+
+    fn into_found(self) -> Vec<Found> {
+        self.0
+            .into_inner()
+            .unwrap_or_else(PoisonError::into_inner)
+            .into_iter()
+            .map(|(spot, (_, severity))| Found {
+                rule: spot.rule,
+                severity,
+                path: spot.path,
+                line: spot.line,
+                column: spot.column,
+                end_line: spot.line,
+                end_column: spot.column,
+                message: spot.message,
+                fixes: Vec::new(),
+            })
+            .collect()
+    }
 }
 
 pub(crate) fn is_c_family(name: &str) -> bool {
@@ -573,14 +685,33 @@ pub(crate) fn format(path: &Path, text: &str) -> Result<String> {
 
 #[cfg(test)]
 mod tests {
-    const GIB: u64 = 1024 * 1024 * 1024;
+    use super::{Found, Merged, Severity};
+
+    fn found(line: usize, severity: Severity) -> Found {
+        Found {
+            rule: "clang-tidy/bugprone-sizeof-expression".to_owned(),
+            severity,
+            path: "include/size.hpp".to_owned(),
+            line,
+            column: 1,
+            end_line: line,
+            end_column: 1,
+            message: "suspicious".to_owned(),
+            fixes: Vec::new(),
+        }
+    }
 
     #[test]
-    fn clang_tidy_runs_one_process_per_core_within_half_the_memory() {
-        assert_eq!(super::tidy_jobs(4, Some(16 * GIB)), 4);
-        assert_eq!(super::tidy_jobs(16, Some(8 * GIB)), 6);
-        assert_eq!(super::tidy_jobs(8, Some(GIB.div_euclid(2))), 1);
-        assert_eq!(super::tidy_jobs(8, None), 8);
-        assert_eq!(super::tidy_jobs(0, Some(16 * GIB)), 1);
+    fn a_shared_finding_is_held_once_with_the_severity_of_the_first_file() {
+        let merged = Merged::default();
+        merged.add(2, vec![found(7, Severity::Warn), found(3, Severity::Warn)]);
+        merged.add(1, vec![found(7, Severity::Error)]);
+        merged.add(3, vec![found(7, Severity::Warn)]);
+        let kept: Vec<(usize, Severity)> = merged
+            .into_found()
+            .into_iter()
+            .map(|item| (item.line, item.severity))
+            .collect();
+        assert_eq!(kept, [(3, Severity::Warn), (7, Severity::Error)]);
     }
 }

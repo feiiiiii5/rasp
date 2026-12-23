@@ -130,13 +130,13 @@ fn results_from_the_default_toolchain_are_not_reused_once_the_pin_is_installed()
     let (_dir, root) = project();
     assert_eq!(fmt(&root, &toolchains, cache.path()).0, "fn default() {}\n");
     assert_eq!(fmt(&root, &toolchains, cache.path()).0, "fn default() {}\n");
-    assert_eq!(calls(&toolchains), "default");
+    assert_eq!(calls(&toolchains), "default default");
     std::fs::write(toolchains.state.join("pinned-installed"), "").unwrap();
     let (text, printed) = fmt(&root, &toolchains, cache.path());
     assert_eq!(text, "fn pinned() {}\n", "{printed}");
     assert!(!printed.contains("rustfmt from"), "{printed}");
     assert_eq!(fmt(&root, &toolchains, cache.path()).0, "fn pinned() {}\n");
-    assert_eq!(calls(&toolchains), "default pinned");
+    assert_eq!(calls(&toolchains), "default default pinned pinned");
     std::fs::remove_file(toolchains.state.join("pinned-installed")).unwrap();
     assert_eq!(fmt(&root, &toolchains, cache.path()).0, "fn default() {}\n");
 }

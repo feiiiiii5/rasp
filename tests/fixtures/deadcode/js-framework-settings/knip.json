@@ -1,0 +1,11 @@
+{
+  "nuxt": {
+    "entry": [
+      "extra/*.ts",
+      "!extra/skip.ts"
+    ]
+  },
+  "ignoreDependencies": [
+    "nuxt"
+  ]
+}

@@ -3,7 +3,7 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_formatter_core::{
     Document, EmbeddedIr, Format, FormatSession, FormatState, Formatted, Formatter, InputKind,
     builders::{empty_line, hard_line_break, text},
-    spec::{FrontMatter, blank_front_matter, parse_front_matter},
+    spec::{FrontMatter, blank_front_matter, parse_page_front_matter},
     write, write_front_matter,
 };
 use oxc_markdown_parser::{Parser, Span, ast::Root};
@@ -12,6 +12,8 @@ use crate::{
     context::MarkdownFormatContext,
     options::MarkdownFormatOptions,
     print::{self, MarkdownFormatter},
+    python_blocks::part_python_blocks,
+    tag_lines::{join_tag_lines, outside_lines},
 };
 
 /// Parse `source_text` as a Markdown document and build its formatter IR.
@@ -52,9 +54,11 @@ pub fn format_with_session<'a>(
         session.input_kind() == InputKind::PhysicalFile,
         "format_with_session is the physical-root entry; embedded inputs go through format_to_ir"
     );
-    let parsed = parse_for_format(session.allocator(), source_text)?;
+    let parsed = parse_physical(session.allocator(), source_text, true)?;
 
-    let context = MarkdownFormatContext::new(options, parsed.source, parsed.blanks, false);
+    let context = MarkdownFormatContext::new(options, parsed.source, parsed.blanks, false)
+        .with_front_matter(parsed.front_matter.is_some())
+        .with_outside_lines(parsed.outside_lines);
     // A root `Document` owns a fresh Tailwind class scope (a fenced code block's classes join it)
     let session = session.with_new_tailwind_scope();
     let mut state = FormatState::new_with_session(context, session.clone());
@@ -81,6 +85,7 @@ pub struct ParsedMarkdown<'a> {
     /// Normalized source every span indexes into, the front matter blanked
     /// (what the parser saw; a verbatim slice overlapping it prints the blanks, as Prettier's does).
     pub source: &'a str,
+    pub outside_lines: &'a [(usize, usize)],
     /// The leading `---` / `+++` block (it is not markdown), sliced from the unblanked source.
     pub front_matter: Option<FrontMatter<'a>>,
     has_bom: bool,
@@ -98,8 +103,16 @@ pub fn parse_for_format<'a>(
     allocator: &'a Allocator,
     source_text: &'a str,
 ) -> Result<ParsedMarkdown<'a>, OxcDiagnostic> {
+    parse_physical(allocator, source_text, false)
+}
+
+fn parse_physical<'a>(
+    allocator: &'a Allocator,
+    source_text: &'a str,
+    parts_python_blocks: bool,
+) -> Result<ParsedMarkdown<'a>, OxcDiagnostic> {
     let (has_bom, stripped) = oxc_formatter_core::spec::split_bom(source_text);
-    parse_root(allocator, stripped, has_bom).map_err(|mut err| {
+    parse_root(allocator, stripped, has_bom, parts_python_blocks).map_err(|mut err| {
         oxc_formatter_core::rebase_labels(&mut err.labels, source_text, stripped);
         err
     })
@@ -124,7 +137,7 @@ pub fn format_to_ir<'a>(
 ) -> Result<EmbeddedIr<'a>, OxcDiagnostic> {
     let allocator = session.allocator();
     // `FormatSession::dispatch` never hands a BOM-headed input to an embedded part
-    let parsed = parse_root(allocator, source_text, false)?;
+    let parsed = parse_root(allocator, source_text, false, true)?;
     if parsed.front_matter.is_some() && !session.input_kind().owns_front_matter() {
         // A fragment (a JSDoc fence) never acquires file envelope semantics:
         // refuse the whole child instead of partially treating its head as front matter.
@@ -133,7 +146,9 @@ pub fn format_to_ir<'a>(
         ));
     }
 
-    let context = MarkdownFormatContext::new(options, parsed.source, parsed.blanks, in_js_template);
+    let context = MarkdownFormatContext::new(options, parsed.source, parsed.blanks, in_js_template)
+        .with_front_matter(parsed.front_matter.is_some())
+        .with_outside_lines(parsed.outside_lines);
     let mut state = FormatState::new_with_session(context, session.clone());
     let mut buffer = Formatter::new(&mut state);
 
@@ -149,6 +164,7 @@ fn parse_root<'a>(
     allocator: &'a Allocator,
     source_text: &'a str,
     has_bom: bool,
+    parts_python_blocks: bool,
 ) -> Result<ParsedMarkdown<'a>, OxcDiagnostic> {
     // Normalize line endings BEFORE parsing:
     // the printer slices verbatim text from the source in many places (html, code, liquid, math),
@@ -162,13 +178,23 @@ fn parse_root<'a>(
     // and because every span, `blanks` and `fm.raw` then share one offset space.
     // The printer slices the blanked copy too, so that such a body line prints as the parser read it (`   <div>`),
     // not as the delimiter again.
-    let front_matter = parse_front_matter(unblanked);
-    let source: &'a str = match &front_matter {
+    let front_matter = parse_page_front_matter(unblanked).or_else(|| open_front_matter(unblanked));
+    let mut source: &'a str = match &front_matter {
         Some(fm) => allocator.alloc_str(&blank_front_matter(unblanked, fm.raw.len())),
         None => unblanked,
     };
 
-    let ret = Parser::new(allocator, source).parse();
+    let mut ret = Parser::new(allocator, source).parse();
+    if parts_python_blocks && let Some(parted) = part_python_blocks(&ret.root, source) {
+        source = allocator.alloc_str(&parted);
+        ret = Parser::new(allocator, source).parse();
+    }
+    let mut outside_tags = Vec::new();
+    while let Some((joined, tags)) = join_tag_lines(&ret.root, source, &outside_tags) {
+        outside_tags = tags;
+        source = allocator.alloc_str(&joined);
+        ret = Parser::new(allocator, source).parse();
+    }
     if let Some(diagnostic) = ret.diagnostics.first() {
         return Err(OxcDiagnostic::error(format!("Syntax error: {diagnostic}"))
             .with_label(oxc_span::Span::new(diagnostic.span.start, diagnostic.span.end)));
@@ -177,7 +203,10 @@ fn parse_root<'a>(
     let root = allocator.alloc(ret.root);
     let blanks: &'a [Span] = allocator.alloc_slice_copy(&ret.blanks);
 
-    Ok(ParsedMarkdown { root, blanks, source, front_matter, has_bom })
+    let outside_lines = outside_lines(root, source, &outside_tags);
+    let outside_lines: &'a [(usize, usize)] = allocator.alloc_slice_copy(&outside_lines);
+
+    Ok(ParsedMarkdown { root, blanks, source, outside_lines, front_matter, has_bom })
 }
 
 /// Emits the front matter and the blocks with the final newline.
@@ -216,10 +245,45 @@ impl<'a> Format<'a, MarkdownFormatContext<'a>> for FormatMarkdownEmbedded<'_, 'a
 /// The front matter (a blank line after it when a body follows) and the blocks.
 fn write_document<'a>(parsed: &ParsedMarkdown<'a>, f: &mut MarkdownFormatter<'_, 'a>) {
     if let Some(fm) = &parsed.front_matter {
-        write_front_matter(fm, &["yaml", "toml"], f);
+        if fm.end_delimiter.is_empty() {
+            write!(f, text(fm.raw));
+        } else {
+            write_front_matter(fm, &["yaml", "toml"], f);
+        }
         if !parsed.root.children.is_empty() {
             write!(f, empty_line());
         }
     }
     print::write_root(parsed.root, f);
+}
+
+fn open_front_matter(source: &str) -> Option<FrontMatter<'_>> {
+    let value = source.strip_prefix("---\n")?.trim_end();
+    if !value.lines().next().is_some_and(starts_with_key) || !value.lines().all(is_data_line) {
+        return None;
+    }
+    Some(FrontMatter {
+        raw: source.strip_suffix('\n').unwrap_or(source),
+        value,
+        start_delimiter: "---",
+        end_delimiter: "",
+        explicit_language: None,
+    })
+}
+
+fn is_data_line(line: &str) -> bool {
+    line.trim().is_empty()
+        || line.starts_with([' ', '\t', '#'])
+        || line == "-"
+        || line.starts_with("- ")
+        || starts_with_key(line)
+}
+
+fn starts_with_key(line: &str) -> bool {
+    let name = |c: char| c.is_alphanumeric() || matches!(c, '_' | '-' | '.');
+    line.split_once(':').is_some_and(|(key, value)| {
+        !key.is_empty()
+            && key.chars().all(name)
+            && (value.is_empty() || value.starts_with([' ', '\t']))
+    })
 }

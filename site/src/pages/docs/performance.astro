@@ -1,4 +1,5 @@
 ---
+import Alert from "../../components/ui/Alert.astro";
 import Docs from "../../layouts/Docs.astro";
 import data from "../../data/eval.json";
 
@@ -144,9 +145,9 @@ rasp check src/payments`}</code></pre>
     <li>
       <code>rasp fmt</code>: whether each file is already formatted, for the
       languages rasp formats in process, and for files formatted by a downloaded
-      or toolchain tool such as shfmt, rustfmt or gofmt, their formatted text
-      too, keyed by the tool's version, its config files and the environment
-      variables it reads. Python and SQL files and runs with{" "}
+      or toolchain tool such as shfmt or rustfmt, their formatted text too,
+      keyed by the tool's version, its config files and the environment
+      variables it reads. Python, SQL and Go files and runs with{" "}
       <code>--range</code> are not cached yet.
     </li>
     <li>
@@ -196,12 +197,12 @@ rasp check src/payments`}</code></pre>
   </ol>
   <p>
     A result that no run has used for 30 days is dropped the next time that
-    command saves its shard, so the cache stays bounded on long-lived machines.
-    Scoped runs such as <code>--staged</code> never drop the results of files
-    they did not touch. All projects together are also capped at 1 GiB: at most
-    once an hour, the projects used least recently are removed until the rest
-    fit, never the one being linted. Set <code>RASP_CACHE_MAX_SIZE</code> to
-    change the cap, as{" "}
+    command rewrites its <code>results.bin</code>, so the cache stays bounded on
+    long-lived machines. Scoped runs such as <code>--staged</code> never drop
+    the results of files they did not touch. All projects together are also
+    capped at 1 GiB: at most once an hour, the projects used least recently are
+    removed until the rest fit, never the one being linted. Set{" "}
+    <code>RASP_CACHE_MAX_SIZE</code> to change the cap, as{" "}
     <a href="/docs/commands/cache/#environment">rasp cache</a> describes.
   </p>
 
@@ -213,10 +214,14 @@ rasp check src/payments`}</code></pre>
     path, with one folder per command, <code>check</code>, <code>spell</code>,{" "}
     <code>fmt</code> and <code>i18n</code>, one per cached linter, such as{" "}
     <code>lint-shellcheck</code>, and a <code>root</code> file naming the
-    project. Each command's results are split into up to 256 shard files by a
-    hash of the file path, so a run on a few files reads and rewrites only their
-    shards, not the results for the whole project. Nothing is written into your
-    project. This is the ripgrep repository after one run of each command:
+    project. Each command keeps its results in one file,{" "}
+    <code>results.bin</code>, sorted by a hash of the file path and with a
+    checksum on every entry. A run on the whole project reads that file once; a
+    run on a few files reads only a few kilobytes of it, except on Windows,
+    where it reads the whole file. Results that changed since go to a small{" "}
+    <code>recent.bin</code> next to it, which is folded in once it holds at
+    least a sixteenth of the project. Nothing is written into your project. This
+    is the ripgrep repository after one run of each command:
   </p>
   <pre><code>{stats}</code></pre>
   <p>
@@ -249,7 +254,7 @@ rasp check src/payments`}</code></pre>
     If the cache directory cannot be written, rasp runs normally and only loses
     the speedup.
   </p>
-  <div class="callout">
+  <Alert>
     <p>
       In CI, the <a href="/docs/ci/#the-rasp-action">rasp action</a> saves the
       result cache with the task cache, also after a failing run, and installs
@@ -258,7 +263,7 @@ rasp check src/payments`}</code></pre>
       keep its path and modification time the same between jobs, or every stored
       result counts as from another build and is ignored.
     </p>
-  </div>
+  </Alert>
 
   <h3 id="measurements">What to expect</h3>
   <p>
@@ -271,7 +276,7 @@ rasp check src/payments`}</code></pre>
     median of hyperfine runs after a warmup; commands that take 10 s or more are
     timed once.
   </p>
-  <table class="timings">
+  <table>
     <thead>
       <tr>
         <th>Command</th>
@@ -295,7 +300,7 @@ rasp check src/payments`}</code></pre>
       ))}
     </tbody>
   </table>
-  <table class="timings">
+  <table>
     <thead>
       <tr>
         <th>Repository</th>
@@ -329,7 +334,7 @@ rasp check src/payments`}</code></pre>
     more than finding its stored result. <code>rasp check</code> is already
     fast, so the cache mostly saves reading files. The <code>rasp fmt</code> and{" "}
     <code>rasp lint</code> numbers were measured before rasp cached the results
-    of external formatters such as rustfmt and gofmt and of linters such as
+    of external formatters such as rustfmt and shfmt and of linters such as
     shellcheck and hadolint, as{" "}
     <a href="/docs/commands/cache/#what-rasp-lint-caches">rasp cache</a>{" "}
     explains; a repeat run now skips those too. oxlint, ruff and clippy still
@@ -339,9 +344,9 @@ rasp check src/payments`}</code></pre>
     columns.
   </p>
   <p>
-    Results are split into shards so that a hook or an editor checking the file
-    you just changed reads and rewrites only that file's shard, not the results
-    of the whole project.
+    A hook or an editor checking the file you just changed looks up only that
+    file's entry and usually rewrites only <code>recent.bin</code>, not the
+    results of the whole project.
   </p>
 
   <h2 id="the-task-cache">The task cache</h2>
@@ -405,9 +410,3 @@ rasp check src/payments`}</code></pre>
     </li>
   </ul>
 </Docs>
-
-<style>
-  .timings :is(th, td) {
-    white-space: nowrap;
-  }
-</style>

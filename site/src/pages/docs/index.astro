@@ -1,4 +1,5 @@
 ---
+import Alert from "../../components/ui/Alert.astro";
 import Docs from "../../layouts/Docs.astro";
 import Install from "../../components/Install.astro";
 import { reference } from "../../data/site";
@@ -260,7 +261,7 @@ rasp ${reference.version}`}</code></pre>
     as the leftover <code>console.log</code> here, is yours to resolve. Delete
     that line and run <code>rasp</code> again to get <code>✓ no problems</code>.
   </p>
-  <div class="callout">
+  <Alert>
     <p>
       To check only part of the project, pass paths (<code>rasp src docs</code>
       ), limit the run to git changes (<code>rasp --changed main</code> or{" "}
@@ -268,7 +269,7 @@ rasp ${reference.version}`}</code></pre>
       <code>rasp --rule secrets</code>). See{" "}
       <a href="/docs/commands/check/">rasp check</a> for every option.
     </p>
-  </div>
+  </Alert>
 
   <h2 id="format-and-lint">4. Format and lint</h2>
   <p>
@@ -378,33 +379,33 @@ Installed 1 hook in 9ms</code></pre>
   </p>
 
   <h2 id="next">Next steps</h2>
-  <div class="cards">
-    <a class="card" href="/docs/configuration/">
+  <div class="items">
+    <a class="item" href="/docs/configuration/">
       <h3>Configuration</h3>
       <p>
         Presets, rule levels, overrides, custom rules and every rasp.toml table.
       </p>
     </a>
-    <a class="card" href="/docs/rules/">
+    <a class="item" href="/docs/rules/">
       <h3>Rules</h3>
       <p>
         What each of the {reference.rules.length} native rules flags and how to
         fix it.
       </p>
     </a>
-    <a class="card" href="/docs/agents/">
+    <a class="item" href="/docs/agents/">
       <h3>Coding agents</h3>
       <p>Give coding agents rasp findings after every edit with one command.</p>
     </a>
-    <a class="card" href="/docs/monorepos/">
+    <a class="item" href="/docs/monorepos/">
       <h3>Monorepos</h3>
       <p>Check only the packages a change affects.</p>
     </a>
-    <a class="card" href="/docs/commands/">
+    <a class="item" href="/docs/commands/">
       <h3>Commands</h3>
       <p>Every command with its options and recipes.</p>
     </a>
-    <a class="card" href="/docs/languages/">
+    <a class="item" href="/docs/languages/">
       <h3>Languages</h3>
       <p>Which formatter and linter runs for each language.</p>
     </a>

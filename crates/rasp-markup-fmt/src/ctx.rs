@@ -142,9 +142,89 @@ where
         attr: bool,
         start: usize,
     ) -> Result<String, Error> {
+        self.try_format_expr_within(code, attr, start, self.print_width, None)
+            .map(|expr| expr.code)
+    }
+
+    pub(crate) fn format_attr_expr(
+        &mut self,
+        code: &str,
+        start: usize,
+        name: Option<&str>,
+        state: &State,
+    ) -> AttrExpr {
+        let indent = (state.indent_level as usize + 1) * self.indent_width;
+        let print_width = self.print_width.saturating_sub(indent);
+        let prefix = name.map_or(0, |name| name.chars().count() + "=".len()) + "{".len();
+        if let Some(object) = self.format_attr_object(code, start, print_width, prefix) {
+            return AttrExpr {
+                code: object,
+                keeps_source_indent: false,
+            };
+        }
+        match self.try_format_expr_within(code, false, start, print_width, Some(prefix)) {
+            Ok(formatted) => formatted,
+            Err(e) => {
+                self.external_formatter_errors.push(e);
+                AttrExpr {
+                    code: code.to_owned(),
+                    keeps_source_indent: true,
+                }
+            }
+        }
+    }
+
+    fn format_attr_object(
+        &mut self,
+        code: &str,
+        start: usize,
+        print_width: usize,
+        prefix: usize,
+    ) -> Option<String> {
+        let code = code.trim_ascii();
+        if !(code.starts_with('{') && code.ends_with('}')) {
+            return None;
+        }
+        let wrapped = format!("({code})");
+        let Ok(Cow::Owned(formatted)) = self.try_format_with_external_formatter(
+            &wrapped,
+            Hints {
+                start_column: Some(prefix.saturating_sub("()".len())),
+                print_width,
+                indent_level: 0,
+                attr: false,
+                ext: "tsx",
+            },
+            start,
+        ) else {
+            return None;
+        };
+        let object = formatted
+            .trim_matches(|c: char| c.is_ascii_whitespace() || c == ';')
+            .strip_prefix('(')?
+            .strip_suffix(')')?;
+        (object.starts_with('{') && object.ends_with('}')).then(|| object.to_owned())
+    }
+
+    fn try_format_expr_within(
+        &mut self,
+        code: &str,
+        attr: bool,
+        start: usize,
+        print_width: usize,
+        start_column: Option<usize>,
+    ) -> Result<AttrExpr, Error> {
         let code = code.trim_ascii();
         if code.is_empty() {
-            Ok(String::new())
+            Ok(AttrExpr {
+                code: String::new(),
+                keeps_source_indent: false,
+            })
+        } else if let Some(code) = self.with_trailing_comment(code, &format!("[{code}]")) {
+            Ok(AttrExpr {
+                code,
+                keeps_source_indent: true,
+            })
         } else {
             // Trim original code before sending it to the external formatter.
             // This makes sure the code will be trimmed
@@ -158,22 +238,67 @@ where
             let formatted = self.try_format_with_external_formatter(
                 wrapped,
                 Hints {
-                    print_width: self.print_width,
+                    start_column: start_column.map(|column| {
+                        column.saturating_sub(if will_add_brackets { "[]".len() } else { 0 })
+                    }),
+                    print_width,
                     indent_level: 0,
                     attr,
                     ext: "tsx",
                 },
                 start,
             )?;
+            let keeps_source_indent = will_add_brackets || matches!(formatted, Cow::Borrowed(_));
             let mut formatted =
                 formatted.trim_matches(|c: char| c.is_ascii_whitespace() || c == ';');
-            formatted = trim_delim(code, formatted, '[', ']');
-            formatted = trim_delim(code, formatted, '(', ')');
-            if will_add_brackets {
-                formatted = formatted.trim_ascii_end().trim_end_matches(',');
+            if self
+                .with_trailing_comment(formatted, &format!("[{formatted}]"))
+                .is_some()
+            {
+                return Ok(AttrExpr {
+                    code: code.to_owned(),
+                    keeps_source_indent: true,
+                });
             }
-            Ok(formatted.trim_ascii().to_owned())
+            if will_add_brackets {
+                formatted = formatted
+                    .strip_prefix('[')
+                    .and_then(|s| s.strip_suffix(']'))
+                    .unwrap_or(formatted)
+                    .trim_ascii_end()
+                    .trim_end_matches(',');
+            }
+            formatted = trim_delim(code, formatted, '(', ')');
+            Ok(AttrExpr {
+                code: formatted.trim_ascii().to_owned(),
+                keeps_source_indent,
+            })
         }
+    }
+
+    fn with_trailing_comment(&mut self, code: &str, enclosed: &str) -> Option<String> {
+        if code.ends_with("*/") {
+            return Some(code.to_owned());
+        }
+        let ends_with_line_comment = code
+            .lines()
+            .next_back()
+            .is_some_and(|line| line.contains("//"))
+            && !matches!(
+                self.try_format_with_external_formatter(
+                    enclosed,
+                    Hints {
+                        start_column: None,
+                        print_width: self.print_width,
+                        indent_level: 0,
+                        attr: false,
+                        ext: "tsx",
+                    },
+                    0,
+                ),
+                Ok(Cow::Owned(_))
+            );
+        ends_with_line_comment.then(|| format!("{code}\n"))
     }
 
     pub(crate) fn format_binding(&mut self, code: &str, start: usize, state: &State) -> String {
@@ -187,9 +312,13 @@ where
             } else {
                 format!("let {code} = 0")
             };
+            if let Some(code) = self.with_trailing_comment(code, &format!("{{ {wrapped} }}")) {
+                return code;
+            }
             let formatted = self.format_with_external_formatter(
                 &wrapped,
                 Hints {
+                    start_column: None,
                     print_width: self.print_width,
                     indent_level: state.indent_level,
                     attr: false,
@@ -198,16 +327,25 @@ where
                 start,
             );
             let formatted = formatted.trim_matches(|c: char| c.is_ascii_whitespace() || c == ';');
+            if self
+                .with_trailing_comment(formatted, &format!("{{ {formatted} }}"))
+                .is_some()
+            {
+                return code.to_owned();
+            }
             formatted
                 .strip_prefix("let ")
                 .and_then(|s| {
                     if has_initializer {
                         Some(s)
                     } else {
-                        s.strip_suffix(" = 0")
+                        s.strip_suffix('0')?
+                            .trim_ascii_end()
+                            .strip_suffix('=')
+                            .map(str::trim_ascii_end)
                     }
                 })
-                .unwrap_or(formatted)
+                .unwrap_or(code)
                 .to_owned()
         }
     }
@@ -221,6 +359,7 @@ where
             let formatted = self.format_with_external_formatter(
                 &wrapped,
                 Hints {
+                    start_column: None,
                     print_width: self.print_width,
                     indent_level: 0,
                     attr: true,
@@ -234,7 +373,7 @@ where
                 .and_then(|s| s.strip_suffix("> = 0"))
                 .map(|s| s.trim())
                 .map(|s| s.strip_suffix(',').unwrap_or(s))
-                .unwrap_or(formatted)
+                .unwrap_or(code)
                 .to_owned()
         }
     }
@@ -248,6 +387,7 @@ where
             let formatted = self.format_with_external_formatter(
                 &wrapped,
                 Hints {
+                    start_column: None,
                     print_width: self.print_width,
                     indent_level: 0,
                     attr: false,
@@ -293,6 +433,7 @@ where
         self.try_format_with_external_formatter(
             code,
             Hints {
+                start_column: None,
                 print_width: self.print_width,
                 indent_level: state.indent_level,
                 attr: false,
@@ -312,6 +453,7 @@ where
         self.format_with_external_formatter(
             code,
             Hints {
+                start_column: None,
                 print_width: self
                     .print_width
                     .saturating_sub((state.indent_level as usize) * self.indent_width)
@@ -332,6 +474,7 @@ where
         self.format_with_external_formatter(
             code,
             Hints {
+                start_column: None,
                 print_width: u16::MAX as usize,
                 indent_level: state.indent_level,
                 attr: true,
@@ -352,6 +495,7 @@ where
         self.format_with_external_formatter(
             code,
             Hints {
+                start_column: None,
                 print_width: self
                     .print_width
                     .saturating_sub((state.indent_level as usize) * self.indent_width)
@@ -378,6 +522,7 @@ where
         self.format_with_external_formatter(
             code,
             Hints {
+                start_column: None,
                 print_width: self
                     .print_width
                     .saturating_sub((state.indent_level as usize) * self.indent_width),
@@ -464,6 +609,12 @@ pub struct Hints<'s> {
     pub attr: bool,
     /// Fake file extension.
     pub ext: &'s str,
+    pub start_column: Option<usize>,
+}
+
+pub(crate) struct AttrExpr {
+    pub(crate) code: String,
+    pub(crate) keeps_source_indent: bool,
 }
 
 fn trim_delim<'a>(user_input: &str, formatted: &'a str, start: char, end: char) -> &'a str {

@@ -13,6 +13,7 @@ use super::lock::{self, LOCAL_SIGNER, Lock, Locked};
 use super::remote;
 use super::store::{Store, sha256_hex};
 use crate::diagnostic::Severity;
+use crate::schema::document::{DocumentJson, DocumentNode};
 
 const SCHEMA: &str = include_str!("../../schema/doctor-pack-v1.json");
 
@@ -227,10 +228,13 @@ pub(crate) struct Loaded {
     pub(crate) source: Source,
 }
 
-static VALIDATOR: LazyLock<Result<jsonschema::Validator, String>> = LazyLock::new(|| {
-    let schema: Value = serde_json::from_str(SCHEMA).map_err(|error| error.to_string())?;
-    jsonschema::validator_for(&schema).map_err(|error| error.to_string())
-});
+static VALIDATOR: LazyLock<Result<jsonschema::Validator<DocumentJson>, String>> =
+    LazyLock::new(|| {
+        let schema: Value = serde_json::from_str(SCHEMA).map_err(|error| error.to_string())?;
+        jsonschema::ValidationOptions::<_, DocumentJson>::default()
+            .build(&schema)
+            .map_err(|error| error.to_string())
+    });
 
 pub(crate) fn parse(text: &str, origin: &str) -> Result<Pack> {
     let value: Value = if Path::new(origin)
@@ -245,7 +249,7 @@ pub(crate) fn parse(text: &str, origin: &str) -> Result<Pack> {
         .as_ref()
         .map_err(|error| anyhow::anyhow!("the doctor pack schema is invalid: {error}"))?;
     let problems: Vec<String> = validator
-        .iter_errors(&value)
+        .iter_errors(DocumentNode::json(&value))
         .take(5)
         .map(|error| format!("{} at {}", error, error.instance_path()))
         .collect();

@@ -3,6 +3,7 @@ use oxc_span::GetSpan;
 
 use crate::{
     ast_nodes::AstNode,
+    format_args,
     formatter::{
         JsFormatter,
         prelude::*,
@@ -101,15 +102,23 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, CatchClause<'a>> {
             write!(f, space());
         }
 
+        let param = format_with(|f| {
+            let param = self.param();
+            if param.as_ref().is_some_and(|param| f.comments().is_span_suppressed(param.span())) {
+                write!(f, group(&format_args!("(", soft_block_indent(&param), ")")));
+            } else {
+                write!(f, param);
+            }
+        });
         if kept_len < leading_comments.len() {
             let snapshot = f.context().comments().snapshot();
             f.context_mut().comments_mut().skip_comments_before(self.span.start);
-            write!(f, ["catch", space(), self.param()]);
+            write!(f, ["catch", space(), param]);
             f.context_mut().comments_mut().restore(snapshot);
             write!(f, space());
             write_block_with_first_comments(&block, f);
         } else {
-            write!(f, ["catch", space(), self.param()]);
+            write!(f, ["catch", space(), param]);
             write_head_body_separator(block.span.start, f);
             write!(f, block);
         }

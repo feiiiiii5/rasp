@@ -21,7 +21,10 @@ contents:
       mode: 0644
 archlinux:
   packager: Pulkit <pulkitxm@users.noreply.github.com>
+deb:
+  compression: xz
 rpm:
+  compression: xz
   signature:
     key_file: ${RASP_GPG_KEY_FILE}
 apk:
