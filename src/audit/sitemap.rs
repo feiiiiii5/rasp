@@ -683,23 +683,29 @@ mod tests {
             let bytes = if url.path() == "/sitemap.xml" {
                 index.as_bytes().to_vec()
             } else {
-                std::thread::sleep(Duration::from_millis(60));
+                let last = url.path() == "/2.xml";
+                let rest = if last { left } else { Duration::ZERO };
+                std::thread::sleep(rest + Duration::from_millis(50));
                 urlset(&["/a/"]).into_bytes()
             };
             Ok(vec![(url.clone(), bytes)])
         };
         let start = [Url::parse("https://a.test/sitemap.xml").unwrap()];
         let limits = Limits {
-            time: Duration::from_millis(100),
+            time: Duration::from_millis(500),
             ..LIMITS
         };
+        let begun = std::time::Instant::now();
         let found = crawl(&start, limits, &Watch::start(), &fetch);
+        assert!(begun.elapsed() >= limits.time, "it stopped early");
         assert_eq!(found.missing.len(), 1, "{found:#?}");
         assert!(found.missing[0].contains("stopped reading sitemaps"));
-        assert!(found.missing[0].ends_with("1 left unread"), "{found:#?}");
         let lefts = lefts.into_inner();
+        let known = if lefts.is_empty() { 1 } else { 4 };
+        let unread = format!("; {} left unread", known - lefts.len());
+        assert!(found.missing[0].ends_with(&unread), "{found:#?}");
         assert!(lefts.iter().all(|left| *left <= limits.time), "{lefts:?}");
-        assert!(lefts.is_sorted_by(|a, b| a >= b), "{lefts:?}");
+        assert!(lefts.is_sorted_by(|a, b| a > b), "{lefts:?}");
     }
 
     #[test]

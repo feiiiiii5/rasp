@@ -27,7 +27,7 @@ fn serve(routes: BTreeMap<String, (u16, String)>) -> (String, Seen) {
                 .map(|header| header.value.to_string());
             log.lock().unwrap().push((request.url().to_owned(), secret));
             let wait = match request.url() {
-                url if url.contains("slowest") => 3500,
+                url if url.contains("slowest") => 7000,
                 url if url.contains("slow") => 900,
                 _ => 0,
             };

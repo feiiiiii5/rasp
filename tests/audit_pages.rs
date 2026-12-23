@@ -9,7 +9,7 @@ use serde_json::Value;
 
 const FAKE: &str = r#"#!/bin/sh
 . "$0.env"
-[ "$1" = stand-in-for-chrome ] && { sleep 30; exit; }
+[ "$1" = stand-in-for-chrome ] && { sleep 120; exit; }
 while IFS= read -r line; do
 url=$(printf '%s' "$line" | sed 's/.*"url":"\([^"]*\)".*/\1/')
 ff=mobile
@@ -59,6 +59,18 @@ struct Site {
 
 fn text(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()
+}
+
+fn settles(ready: &dyn Fn() -> bool) -> bool {
+    let mut times = 0;
+    for _ in 0..400 {
+        times = if ready() { times + 1 } else { 0 };
+        if times == 3 {
+            return true;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    false
 }
 
 impl Site {
@@ -313,14 +325,14 @@ fn a_crash_is_retried_once_and_never_loses_the_other_pages() {
 fn a_run_that_hangs_is_stopped() {
     let site = Site::new(ONE, &["/", "/hang/"]);
     let started = std::time::Instant::now();
-    let (code, report) = site.report(&["--timeout", "1"]);
+    let (code, report) = site.report(&["--timeout", "3"]);
     assert_eq!(code, Some(1), "{report}");
     assert_eq!(targets(&report), ["/"]);
     assert!(
         report["failed"][0]["message"]
             .as_str()
             .unwrap()
-            .contains("timed out after 1s"),
+            .contains("timed out after 3s"),
         "{report}"
     );
     assert!(started.elapsed().as_secs() < 20, "{:?}", started.elapsed());
@@ -653,13 +665,8 @@ fn a_run_that_is_killed_keeps_its_results() {
         .stderr(std::process::Stdio::null())
         .spawn()
         .unwrap();
-    for _ in 0..200 {
-        let hangs = site.log().iter().any(|line| line.starts_with("/hang/"));
-        if hangs && saved_results(&site) == 2 {
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(50));
-    }
+    let hangs = || site.log().iter().any(|line| line.starts_with("/hang/"));
+    assert!(settles(&|| hangs() && saved_results(&site) == 2));
     child.kill().unwrap();
     drop(child.wait());
     let before = site.log().len();
@@ -1017,8 +1024,8 @@ fn a_timeout_and_a_signal_end_everything_the_audit_started() {
     let scratch = tempfile::tempdir_in("/tmp").unwrap();
     let long = scratch.path().join("a-long-name".repeat(5));
     std::fs::create_dir_all(&long).unwrap();
-    drop(site.audit(&["--timeout", "1"]));
-    assert_eq!(left(), 0, "after a timeout");
+    drop(site.audit(&["--timeout", "3"]));
+    assert!(settles(&|| left() == 0), "after a timeout");
     for (signal, temporary, parent) in [
         ("-INT", scratch.path(), scratch.path()),
         ("-TERM", scratch.path(), scratch.path()),
@@ -1035,17 +1042,6 @@ fn a_timeout_and_a_signal_end_everything_the_audit_started() {
             .stderr(std::process::Stdio::null())
             .spawn()
             .unwrap();
-        let settles = |ready: &dyn Fn() -> bool| {
-            let mut times = 0;
-            for _ in 0..200 {
-                times = if ready() { times + 1 } else { 0 };
-                if times == 3 {
-                    return true;
-                }
-                std::thread::sleep(std::time::Duration::from_millis(50));
-            }
-            false
-        };
         assert!(
             settles(&|| left() >= 2),
             "the program and what it started run"
@@ -1092,12 +1088,8 @@ fn a_run_with_a_header_does_not_continue_one_without() {
         .stderr(std::process::Stdio::null())
         .spawn()
         .unwrap();
-    for _ in 0..200 {
-        if site.log().iter().any(|line| line.starts_with("/hang/")) {
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(50));
-    }
+    let hangs = || site.log().iter().any(|line| line.starts_with("/hang/"));
+    assert!(settles(&hangs));
     child.kill().unwrap();
     drop(child.wait());
     let run = |more: &[&str], env: &[(&str, &str)]| {
