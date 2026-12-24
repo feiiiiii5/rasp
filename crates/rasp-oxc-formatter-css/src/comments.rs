@@ -38,7 +38,7 @@ pub use oxc_formatter_core::spec::{Gap, classify_gap};
 
 /// Emit raw comment text, trimming trailing whitespace from `//`.
 /// Private because it does not emit the line boundary `//` requires.
-fn write_comment_text(comment: CssComment, f: &mut CssFormatter<'_, '_>) {
+pub fn write_comment_text(comment: CssComment, f: &mut CssFormatter<'_, '_>) {
     let content = f.context().source_text().text_for(&comment.span);
     if comment.inline {
         write!(f, text(content.trim_end()));
@@ -51,8 +51,6 @@ fn write_comment_text(comment: CssComment, f: &mut CssFormatter<'_, '_>) {
 #[derive(Clone, Copy, Debug)]
 pub enum BlockCommentAfter {
     None,
-    /// Content follows: a space, or the source line breaks the policy keeps
-    /// (FORMATTER_POLICY "Comment placement": after one ending its line, before one alone on its line too)
     Space,
     HardLine,
 }
@@ -73,13 +71,6 @@ impl FormatCommentBeforeContent {
 
 impl<'a> Format<'a, CssFormatContext<'a>> for FormatCommentBeforeContent {
     fn fmt(&self, f: &mut CssFormatter<'_, 'a>) {
-        let source = f.context().source_text();
-        let space_or_breaks =
-            matches!(self.block_after, BlockCommentAfter::Space) && !self.comment.inline;
-        let ends_line = space_or_breaks && ends_source_line(self.comment, source);
-        if ends_line && comment_is_own_line(self.comment, source) {
-            write!(f, hard_line_break());
-        }
         write_comment_text(self.comment, f);
         if self.comment.inline {
             write!(f, hard_line_break());
@@ -87,10 +78,34 @@ impl<'a> Format<'a, CssFormatContext<'a>> for FormatCommentBeforeContent {
         }
         match self.block_after {
             BlockCommentAfter::None => {}
-            BlockCommentAfter::Space if !ends_line => write!(f, space()),
-            BlockCommentAfter::Space | BlockCommentAfter::HardLine => write!(f, hard_line_break()),
+            BlockCommentAfter::Space => write!(f, space()),
+            BlockCommentAfter::HardLine => write!(f, hard_line_break()),
         }
     }
+}
+
+/// Prettier's `isNextLineEmpty`: whether an empty line follows the line on which the item ending at `end` ends,
+/// with the comma and the comments after it on that line.
+pub fn is_next_line_empty(source: SourceText<'_>, end: u32) -> bool {
+    let mut rest = source.as_str().get(end as usize..).unwrap_or_default();
+    loop {
+        rest = rest.trim_start_matches([',', ';', ' ', '\t']);
+        let Some((comment, after)) = rest.strip_prefix("/*").and_then(|rest| rest.split_once("*/"))
+        else {
+            break;
+        };
+        if comment.contains(['\n', '\r']) {
+            break;
+        }
+        rest = after;
+    }
+    if rest.starts_with("//") {
+        rest = rest.trim_start_matches(|c| !matches!(c, '\n' | '\r'));
+    }
+    let Some(next) = rest.strip_prefix("\r\n").or_else(|| rest.strip_prefix(['\n', '\r'])) else {
+        return false;
+    };
+    next.trim_start_matches([' ', '\t']).starts_with(['\n', '\r'])
 }
 
 /// `true` when only whitespace including a newline precedes the comment (own-line).
@@ -99,25 +114,6 @@ pub fn comment_is_own_line(comment: CssComment, source: SourceText<'_>) -> bool 
         .bytes_to(comment.span.start)
         .find(|b| !matches!(b, b' ' | b'\t'))
         .is_none_or(|b| matches!(b, b'\n' | b'\r'))
-}
-
-/// `true` when a comment keeps the break after it as written (FORMATTER_POLICY "Comment placement"):
-/// a `//` always, a block comment ending its line unless a closer, terminator or separator follows (E1).
-pub fn breaks_after(comment: CssComment, source: SourceText<'_>) -> bool {
-    comment.inline
-        || (ends_source_line(comment, source)
-            && !matches!(
-                source.next_non_whitespace_byte(comment.span.end),
-                Some(b';' | b',' | b')' | b']' | b'}') | None
-            ))
-}
-
-/// `true` when only spaces or tabs, then a line break, follow the comment.
-pub fn ends_source_line(comment: CssComment, source: SourceText<'_>) -> bool {
-    matches!(
-        source.next_byte_skipping(comment.span.end, |b| matches!(b, b' ' | b'\t')),
-        Some(b'\n' | b'\r')
-    )
 }
 
 /// A `//` comment deferred through `line_suffix`: cannot swallow later tokens, not measured.

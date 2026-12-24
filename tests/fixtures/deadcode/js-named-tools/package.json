@@ -1,0 +1,15 @@
+{
+  "name": "named-tools",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "graph": "npx @acme/graph-cli dev",
+    "chart": "npx --yes @acme/chart@2 draw"
+  },
+  "devDependencies": {
+    "@acme/chart": "2.0.0",
+    "@acme/graph-cli": "1.0.0",
+    "@acme/unused-cli": "1.0.0",
+    "eslint": "8.0.0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "ignoreBinaries": [
+    "vite"
+  ],
+  "ignoreDependencies": [
+    "@sveltejs/kit",
+    "svelte",
+    "vite"
+  ]
+}

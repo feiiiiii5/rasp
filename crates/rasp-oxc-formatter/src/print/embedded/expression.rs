@@ -4,6 +4,7 @@ use std::ops::Range;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::*;
+use oxc_ast_visit::Visit;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_span::GetSpan;
 use oxc_syntax::{
@@ -78,16 +79,21 @@ pub(super) fn check(
 
 /// The host reads the code as statements, holding a `;` ([`ExpressionRoot::reads_as_statements`]),
 /// and its leftmost node starts a declaration or a block there (`function`, `class`, `{`, `let [`),
-/// which the expression is not (`function () { a(); }`).
+/// which the expression is not (`{ a() { b(); } }`).
+///
+/// A leading function is the handler itself to Vue, which reads no other form of it that way in every version:
+/// Vue 2 never calls one in parens and does not compile one on a line of its own, Vue 3 reads one that holds a `;` as statements.
 fn starts_declaration_as_statements(
     program: &Program<'_>,
     expression: &Expression<'_>,
     source: Range<usize>,
 ) -> bool {
-    if !program.source_text[source.clone()].contains(';') {
+    let leftmost = ExpressionLeftSide::leftmost(expression);
+    let is_function =
+        matches!(leftmost, Expression::FunctionExpression(function) if !function.generator);
+    if !is_function && !program.source_text[source.clone()].contains(';') {
         return false;
     }
-    let leftmost = ExpressionLeftSide::leftmost(expression);
     // In parens in the source (`(function () {})()`), it starts no statement
     if skip_trivia(program, &source, source.start) != leftmost.span().start as usize {
         return false;
@@ -199,9 +205,42 @@ pub(super) fn write_expression<'a>(
         }
         _ => false,
     };
-    write_in_layout(&expression, suffix, root.layout, hugs, ends_in_line_comment, f);
+    let layout = match root.layout {
+        ExpressionLayout::AngularStatement if AngularEffect::any(&expression) => {
+            ExpressionLayout::Bare
+        }
+        layout => layout,
+    };
+    write_in_layout(&expression, suffix, layout, hugs, ends_in_line_comment, f);
     if tailwind.is_some() {
         f.context_mut().pop_tailwind_context();
+    }
+}
+
+#[derive(Default)]
+struct AngularEffect {
+    found: bool,
+}
+
+impl AngularEffect {
+    fn any(expression: &Expression<'_>) -> bool {
+        let mut visitor = Self::default();
+        visitor.visit_expression(expression);
+        visitor.found
+    }
+}
+
+impl<'a> Visit<'a> for AngularEffect {
+    fn visit_call_expression(&mut self, _: &CallExpression<'a>) {
+        self.found = true;
+    }
+
+    fn visit_assignment_expression(&mut self, _: &AssignmentExpression<'a>) {
+        self.found = true;
+    }
+
+    fn visit_update_expression(&mut self, _: &UpdateExpression<'a>) {
+        self.found = true;
     }
 }
 
@@ -222,7 +261,8 @@ fn write_in_layout<'a>(
         }
     });
     match layout {
-        ExpressionLayout::Bare => write!(f, expression),
+        ExpressionLayout::Bare | ExpressionLayout::Inline => write!(f, expression),
+        ExpressionLayout::AngularStatement => write!(f, ["(", expression, ")"]),
         _ if ends_in_line_comment => write!(f, soft_block_indent(expression)),
         ExpressionLayout::Group | ExpressionLayout::JsxSpread => write!(f, group(expression)),
         ExpressionLayout::Hug { .. } | ExpressionLayout::JsxContainer { .. } if hugs => {

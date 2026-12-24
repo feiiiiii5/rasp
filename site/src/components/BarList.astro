@@ -1,0 +1,88 @@
+---
+interface Props {
+  label: string;
+  rows: {
+    name: string;
+    code?: boolean;
+    bars: { value: number; text: string; note?: string }[];
+  }[];
+}
+
+const { label, rows } = Astro.props;
+const max = Math.max(
+  ...rows.flatMap((row) => row.bars.map((bar) => bar.value)),
+);
+const width = (value: number) =>
+  `width:${Math.max(0.5, (value / max) * 100).toFixed(1)}%`;
+---
+
+<ul class="bars" aria-label={label}>
+  {rows.map((row) => (
+    <li>
+      <span class="name">{row.code ? <code>{row.name}</code> : row.name}</span>
+      {row.bars.map((bar, index) => (
+        <span class="bar">
+          <span class="track">
+            <span
+              class:list={["fill", { second: index > 0 }]}
+              style={width(bar.value)}
+            />
+          </span>
+          <span class="value">
+            {bar.note && <span class="note">{bar.note} </span>}
+            {bar.text}
+          </span>
+        </span>
+      ))}
+    </li>
+  ))}
+</ul>
+
+<style>
+  :global(.prose) .bars {
+    max-width: none;
+    margin: 20px 0 28px;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+  :global(.prose) .bars li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 6px 0;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 116px;
+    gap: 16px;
+    align-items: center;
+  }
+  .fill {
+    display: block;
+    height: 10px;
+    border-radius: 0 3px 3px 0;
+    background: var(--chart-1);
+  }
+  .fill.second {
+    background: color-mix(in srgb, var(--chart-1) 45%, var(--background));
+  }
+  .value {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .note {
+    color: var(--muted-foreground);
+  }
+  @media (min-width: 640px) {
+    :global(.prose) .bars li {
+      grid-template-columns: 190px minmax(0, 1fr);
+    }
+    .name {
+      grid-row: span 2;
+    }
+    .bar {
+      grid-column: 2;
+    }
+  }
+</style>

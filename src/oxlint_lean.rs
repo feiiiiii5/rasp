@@ -10,6 +10,16 @@ pub(crate) struct Invocation {
 }
 
 #[derive(Debug, Clone, Copy)]
+pub(crate) enum Finished {
+    Linted(u8),
+    #[expect(
+        dead_code,
+        reason = "matches the variants of the oxlint-enabled module"
+    )]
+    Broken,
+}
+
+#[derive(Debug, Clone, Copy)]
 pub(crate) struct Rejected;
 
 impl Rejected {
@@ -31,11 +41,16 @@ impl Invocation {
         false
     }
 
-    pub(crate) const fn ignore_dirs(&mut self, _: &[PathBuf], _: &[&str]) {}
-
     pub(crate) fn replace_paths(&mut self, paths: Vec<PathBuf>) {
         self.paths = paths;
     }
+
+    #[expect(
+        clippy::unused_self,
+        clippy::needless_pass_by_ref_mut,
+        reason = "matches the signature of the oxlint-enabled method"
+    )]
+    pub(crate) const fn accept_no_files(&mut self) {}
 
     pub(crate) fn as_json(&self, _: &[OsString]) -> Result<Self> {
         Ok(Self {
@@ -48,6 +63,8 @@ impl Invocation {
     }
 }
 
+pub(crate) const fn skip_vendored() {}
+
 pub(crate) const fn flag_takes_value(_: &str) -> Option<bool> {
     None
 }
@@ -56,8 +73,8 @@ pub(crate) fn is_lintable(_: &Path) -> bool {
     false
 }
 
-pub(crate) fn run(_: Invocation) -> Result<u8> {
-    Ok(0)
+pub(crate) fn run(_: Invocation) -> Result<Finished> {
+    Ok(Finished::Linted(0))
 }
 
 pub(crate) fn run_into(_: Invocation, _: &mut Vec<u8>) -> Result<u8> {

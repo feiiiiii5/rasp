@@ -3,25 +3,26 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_syntax::scope::ScopeFlags;
 
-const CONTEXT_CHECKS: [&str; 14] = [
-    "1036", "1038", "1039", "1040", "1063", "1147", "1183", "1194", "1221", "1222", "1316", "1319",
-    "1545", "1546",
+const MEANING_CHECKS: [&str; 31] = [
+    "1015", "1016", "1029", "1036", "1038", "1039", "1040", "1047", "1049", "1051", "1063", "1092",
+    "1093", "1094", "1095", "1147", "1183", "1194", "1221", "1222", "1248", "1257", "1316", "1319",
+    "1354", "1545", "1546", "18010", "18019", "2206", "2207",
 ];
 
 const MODIFIER_PAIR: &str = "1243";
 const ACCESSOR_PAIR: &str = "'accessor' modifier";
 
 pub fn prettier_formats(program: &Program<'_>, diagnostics: &[OxcDiagnostic]) -> bool {
-    diagnostics.iter().all(is_context_check) && !EstreeRejects::any(program)
+    diagnostics.iter().all(is_meaning_check) && !EstreeRejects::any(program)
 }
 
-fn is_context_check(diagnostic: &OxcDiagnostic) -> bool {
+fn is_meaning_check(diagnostic: &OxcDiagnostic) -> bool {
     if diagnostic.code.scope.as_deref() != Some("TS") {
         return false;
     }
     match diagnostic.code.number.as_deref() {
         Some(MODIFIER_PAIR) => !diagnostic.message.starts_with(ACCESSOR_PAIR),
-        Some(code) => CONTEXT_CHECKS.contains(&code),
+        Some(code) => MEANING_CHECKS.contains(&code),
         None => false,
     }
 }

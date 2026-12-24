@@ -17,6 +17,7 @@ mod options;
 mod parse;
 mod print;
 mod separated;
+mod strict;
 
 pub use crate::{
     context::JsonFormatContext,

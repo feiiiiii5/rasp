@@ -1,0 +1,36 @@
+@media screen and (width>=768px) {
+  a {
+    b: c;
+  }
+}
+@media (width<=768px) {
+  a {
+    b: c;
+  }
+}
+@media (400px<=width<=768px) {
+  a {
+    b: c;
+  }
+}
+@media (width>$a) {
+  a {
+    b: c;
+  }
+}
+@container (width<=768px) {
+  a {
+    b: c;
+  }
+}
+@container name (width>=$a) {
+  a {
+    b: c;
+  }
+}
+@container (width<768px) {
+  a {
+    b: c;
+  }
+}
+@include x(width>=9px);

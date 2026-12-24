@@ -8,11 +8,20 @@ import {
   fixes,
   headings,
   ranges,
+  stabilityIssues,
+  sweep,
 } from "../src/data/research.ts";
+import fixData from "../src/data/fixes.json";
+import sweepData from "../src/data/sweep.json";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const page = read("../src/pages/research.astro");
 const module = read("../src/data/research.ts");
+const pinned = new Set(
+  [...read("../../eval/repos.toml").matchAll(/^name = "([^"]+)"$/gm)].map(
+    (match) => match[1],
+  ),
+);
 
 describe("research page", () => {
   test("reads only the public data files", () => {
@@ -71,5 +80,50 @@ describe("research page", () => {
       expect(fix.after.length).toBeGreaterThan(0);
     }
     expect(page).toContain("`${repo}/pull/${number}`");
+  });
+
+  test("sweeps only pinned public repositories", () => {
+    for (const group of sweepData.groups) {
+      for (const commands of Object.values(group.stability))
+        for (const repos of Object.values(commands))
+          for (const name of repos) expect(pinned).toContain(name);
+      for (const name of Object.keys(group.unformattable))
+        expect(pinned).toContain(name);
+      expect(group.run.url).toBe(
+        `https://github.com/pulkitxm/rasp/actions/runs/${group.run.id}`,
+      );
+    }
+  });
+
+  test("merges every group's failed checks without losing a repository", () => {
+    expect(sweep.repos).toBe(
+      sweepData.groups.reduce((sum, group) => sum + group.repos, 0),
+    );
+    for (const group of sweepData.groups)
+      for (const [kind, commands] of Object.entries(group.stability))
+        for (const [command, repos] of Object.entries(commands)) {
+          const listed =
+            kind === "no sweep result"
+              ? sweep.unswept
+              : sweep.stability.find(
+                  (row) => row.kind === kind && row.command === command,
+                )?.repos;
+          for (const name of repos) expect(listed).toContain(name);
+        }
+    expect(headings.stability).toContain(`${sweep.clean} of ${sweep.repos}`);
+    expect(page).toContain('id="stability"');
+  });
+
+  test("gives every stability issue a problem, a public repository and a state from fixes.json", () => {
+    expect(stabilityIssues.length).toBe(fixData.stability.length);
+    for (const entry of stabilityIssues) {
+      expect(entry.problem.length).toBeGreaterThan(0);
+      for (const name of entry.repos)
+        expect(name).toMatch(/^[\w.-]+\/[\w.-]+$/);
+      const source = fixData.stability.find((row) => row.issue === entry.issue);
+      if (entry.state === "merged") expect(source.open).toBeUndefined();
+      expect(entry.state === "open").toBe(entry.prs.length === 0);
+    }
+    expect(page).toContain("`${repo}/issues/${number}`");
   });
 });

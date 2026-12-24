@@ -78,6 +78,18 @@ impl<'a, 'b> BinaryLikeExpression<'a, 'b> {
         }
     }
 
+    fn format_trailing_comments_of_left(&self, f: &mut JsFormatter<'_, 'a>) {
+        let left = self.left();
+        if f.comments().printed_line_comment_after(left.span().end).is_some() {
+            return;
+        }
+        match left.as_kind() {
+            AstNodeKind::LogicalExpression(logical) => logical.format_trailing_comments(f),
+            AstNodeKind::BinaryExpression(binary) => binary.format_trailing_comments(f),
+            _ => {}
+        }
+    }
+
     pub fn parent(&self) -> &AstNodes<'b, 'a> {
         match self {
             Self::LogicalExpression(expr) => expr.parent(),
@@ -192,15 +204,14 @@ impl<'a, 'b> BinaryLikeExpression<'a, 'b> {
         match parent {
             // A JSX container (one, or an embedded expression's root laid out as one): an attribute's indents it
             parent if let Some(child) = f.context().reads_as_jsx_container(parent) => !child,
+            parent if f.context().is_inline_root(parent) => false,
             // An embedded expression's root, which the host's delimiters indent (apps/oxfmt/DIVERGENCES.md#js-in-vue-bitwise-or),
             // but for a pipe chain, which indents its pipes as Prettier does
             parent if f.context().is_embedded_root(parent) => {
-                !self.is_pipe(f)
+                !f.context().indents_operators()
+                    && !self.is_pipe(f)
                     && !matches!(self, Self::BinaryExpression(binary) if binary.operator == BinaryOperator::BitwiseOR)
             }
-            // A pipe's left side, laid out as the same code without the pipe
-            parent if host_pipe::is_left_of_pipe(self.span(), parent, f) => self
-                .should_not_indent_if_parent_indents(host_pipe::outside_pipe_chain(parent, f), f),
             // The parent already indents a broken expression
             AstNodes::ReturnStatement(_)
             | AstNodes::ThrowStatement(_)
@@ -261,7 +272,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for BinaryLikeExpression<'a, '_> {
         }
 
         // Add a group with a soft block indent in cases where it is necessary to parenthesize the binary expression.
-        // For example, `(a+b)(call)`, `!(a + b)`, `(a + b).test`, `(a + b)[test]`.
+        // For example, `(a+b)(call)`, `!(a + b)`, `(a + b).test`.
         let is_inside_parenthesis = match parent {
             // The unary's own comment parens already provide the group and indent
             AstNodes::UnaryExpression(unary) if unary_argument_takes_comment_parens(unary, f) => {
@@ -269,7 +280,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for BinaryLikeExpression<'a, '_> {
             }
             AstNodes::UnaryExpression(_) => true,
             _ => {
-                parent.is_member_object_span(self.span())
+                parent.is_non_computed_member_object_span(self.span())
                     || parent.is_call_like_callee_span(self.span())
             }
         };
@@ -483,6 +494,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for BinaryLeftOrRightSide<'a, '_> {
                         // A type cast keeps its parens: `a && /** @type {T} */ (b && c)`
                         && !is_cast_target(right_logical.span(), f)
                     {
+                        binary_like_expression.format_trailing_comments_of_left(f);
                         format_operator_and_break(operator.into(), right_logical.left().span(), f);
 
                         // If the left side of the right logical expression is still a logical expression with the same operator,
@@ -554,15 +566,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for BinaryLeftOrRightSide<'a, '_> {
                         || same_kind(right_ast_nodes)
                         || (*inside_parenthesis && logical_operator.is_some()));
 
-                match left_kind {
-                    AstNodeKind::LogicalExpression(logical) => {
-                        logical.format_trailing_comments(f);
-                    }
-                    AstNodeKind::BinaryExpression(binary) => {
-                        binary.format_trailing_comments(f);
-                    }
-                    _ => {}
-                }
+                binary_like_expression.format_trailing_comments_of_left(f);
 
                 if should_group {
                     // `left` side has printed before `right` side, so that trailing comments of `left` side has been printed,

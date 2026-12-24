@@ -21,8 +21,10 @@ use oxc_htmlish_parser::ast::{
 pub(super) mod jsx;
 
 use super::{
-    HtmlishFormatter, attribute::write_tailwind_classes, children::write_children, format_ir,
-    format_with, write_child,
+    HtmlishFormatter,
+    attribute::{preferred_quote, write_tailwind_classes},
+    children::write_children,
+    format_ir, format_with, write_child,
 };
 use crate::tree::Tree;
 
@@ -34,8 +36,6 @@ use crate::tree::Tree;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct JsInAstroExpression {
     pub position: AstroExpressionPosition,
-    /// Its markup prints as HTML, not as JSX (`DialectRules::expression_markup_as_html`).
-    pub markup_as_html: bool,
     /// Its strings are Tailwind classes (`class={…}`, `class:list={…}`; `TailwindAttributes::binds`).
     pub tailwind_classes: bool,
 }
@@ -139,7 +139,8 @@ pub fn write_attribute<'a>(
             write!(f, text(attribute.span().slice(source)));
             return true;
         };
-        let quote = if double { "'" } else { "\"" };
+        let single = double || (preferred_quote(f) == b'\'' && !value.contains('\''));
+        let quote = if single { "'" } else { "\"" };
         write!(f, [text(name), "="]);
         if !(prop_sorts_classes(t, name, value) && write_tailwind_classes(value, quote, f)) {
             write!(f, [text(quote), text(value), text(quote)]);
@@ -227,6 +228,7 @@ pub struct JsText<'a> {
     /// The markup's IR, by the offset of its hole in [`Self::code`].
     parts: ArenaVec<'a, (u32, &'a [FormatElement<'a>])>,
     comments: ArenaVec<'a, u32>,
+    unparenthesized: ArenaVec<'a, u32>,
 }
 
 impl<'a> JsText<'a> {
@@ -238,6 +240,7 @@ impl<'a> JsText<'a> {
             masked: ArenaVec::new_in(&allocator),
             parts: ArenaVec::new_in(&allocator),
             comments: ArenaVec::new_in(&allocator),
+            unparenthesized: ArenaVec::new_in(&allocator),
         }
     }
 
@@ -293,10 +296,21 @@ impl<'a> JsText<'a> {
         self.anchor(span.end);
     }
 
+    pub fn unparenthesized_hole(
+        &mut self,
+        ir: ArenaVec<'a, FormatElement<'a>>,
+        span: Span,
+        closed: bool,
+    ) {
+        let at = self.offset();
+        self.unparenthesized.push(at);
+        self.hole(ir, span, closed);
+    }
+
     pub fn comment_hole(&mut self, ir: ArenaVec<'a, FormatElement<'a>>, span: Span) {
         let at = self.offset();
         self.comments.push(at);
-        self.hole(ir, span, true);
+        self.unparenthesized_hole(ir, span, true);
     }
 
     /// Writes attribute hole `ir` (`host_part`), `span` of the source, as a valueless attribute (`x`).
@@ -322,7 +336,7 @@ impl<'a> JsText<'a> {
         part: JsInAstroExpression,
         f: &HtmlishFormatter<'_, 'a>,
     ) -> Result<Option<ArenaVec<'a, FormatElement<'a>>>, OxcDiagnostic> {
-        let Self { source, code, runs, masked, parts, comments } = self;
+        let Self { source, code, runs, masked, parts, comments, unparenthesized } = self;
         let runs = runs.into_arena_slice();
         let preformatted = Preformatted {
             source,
@@ -330,6 +344,7 @@ impl<'a> JsText<'a> {
             masked: masked.into_arena_slice(),
             parts: parts.into_arena_slice(),
             comments: comments.into_arena_slice(),
+            unparenthesized: unparenthesized.into_arena_slice(),
         };
         dispatch_js(code.into_str(), Some(&part), Some(preformatted), runs, f)
     }
@@ -399,11 +414,7 @@ pub fn write_expression<'a>(
         position
     };
     let code = expression.code;
-    let part = JsInAstroExpression {
-        position,
-        markup_as_html: t.rules().expression_markup_as_html,
-        tailwind_classes,
-    };
+    let part = JsInAstroExpression { position, tailwind_classes };
     match format_expression(t, id, code, part, f) {
         // The JS holds this host's markup at its holes (`host_part`);
         // a line comment it defers to the end of its line ends before the `}`, as in a JSX container
@@ -467,11 +478,24 @@ fn format_expression<'a>(
     for chunk in chunks {
         js.copy(Span::new(at, t[chunk].span.start));
         let ir = markup_ir(f, |f| write_chunk(t, chunk, f));
-        js.hole(ir, t[chunk].span, false);
+        if prints_as_jsx(t, chunk) {
+            js.hole(ir, t[chunk].span, false);
+        } else {
+            js.unparenthesized_hole(ir, t[chunk].span, false);
+        }
         at = t[chunk].span.end;
     }
     js.copy(Span::new(at, code.end));
     js.dispatch(part, f)
+}
+
+fn prints_as_jsx(t: &Tree<'_>, chunk: NodeId) -> bool {
+    let Some(only) = t[chunk].first_child.filter(|&first| t[first].next.is_none()) else {
+        return false;
+    };
+    t.element(only).is_some_and(|el| {
+        el.name.is_empty() || el.end_tag.is_none() || t[only].first_child.is_none()
+    })
 }
 
 /// Writes markup chunk `chunk` of an Astro expression, and the space its text ends in where that renders (`{<b/> hello }world`):

@@ -1,0 +1,9 @@
+type A<T> = T extends { a: infer U | null } ? U : never;
+type B<T> = T extends { a: (infer U) | null } ? U : never;
+type C<T> = T extends { a: (infer U) & X } ? U : never;
+type D<T> = T extends { a: (infer U extends X) | null } ? U : never;
+type E<T> = T extends { a: (infer U extends X) & Y } ? U : never;
+type F<T> = T extends (infer U)[] | null ? U : never;
+type G<T> = T extends (infer U)["a"] ? U : never;
+type H<T> = T extends [...(infer U)[], (infer V)?] ? U : never;
+type I<T> = T extends keyof (infer U) ? U : never;

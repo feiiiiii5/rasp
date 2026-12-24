@@ -6,6 +6,7 @@
 use std::borrow::Cow;
 
 use cow_utils::CowUtils;
+use unicode_general_category::{GeneralCategory, get_general_category};
 
 use oxc_formatter_core::arena_cow_str;
 use oxc_markdown_parser::{
@@ -17,7 +18,7 @@ use oxc_markdown_parser::{
 use crate::{
     context::{MarkdownFormatContext, Raw},
     options::ProseWrap,
-    print::{Mark, pairing},
+    print::{Mark, pairing, pairing::Rules},
 };
 
 use super::{
@@ -85,7 +86,7 @@ pub fn collect_phrasing<'a>(
         f.context().raw_text().set(Raw::No);
         parts
     };
-    let consistent = |parts: &Parts<'a>, f: &MarkdownFormatter<'_, 'a>| {
+    let consistent = |parts: &Parts<'a>, rules: &[Rules], f: &MarkdownFormatter<'_, 'a>| {
         if !parts.marks.iter().any(|m| matches!(m, Mark::Delimiter { .. })) {
             return true;
         }
@@ -95,16 +96,26 @@ pub fn collect_phrasing<'a>(
                 f.context().source_text().slice_range(first.span().start, last.span().end),
             )
         });
-        as_written || pairing::consistent(parts.flat(f.allocator()), &parts.marks)
+        as_written || {
+            let flat = parts.flat(f.allocator());
+            rules.iter().all(|&rules| pairing::consistent(flat, &parts.marks, rules))
+        }
     };
     let initial = if raw { Raw::Text } else { Raw::No };
+    f.context().reference_escapes().set(true);
     let mut parts = collect(initial, f);
+    f.context().reference_escapes().set(false);
+    // Prettier's escapes are fewer: they only stay where every reader still finds the same nodes
+    if consistent(&parts, &[Rules::Parser, Rules::CommonMark], f) {
+        return parts;
+    }
+    parts = collect(initial, f);
     // Normalized markers must pair as the source's did; otherwise the markers are printed as written,
     // and if joined lines still pair differently, the text as written too
-    if !consistent(&parts, f) {
+    if !consistent(&parts, &[Rules::Parser], f) {
         f.context().literal_markers().set(true);
         parts = collect(initial, f);
-        if !consistent(&parts, f) {
+        if !consistent(&parts, &[Rules::Parser], f) {
             parts = collect(Raw::Text, f);
         }
         f.context().literal_markers().set(false);
@@ -291,6 +302,7 @@ pub fn collect_inlines<'a>(
         // After a kept line break, a line that would open a block at column 0 stays paragraph text
         // behind four spaces (indented code cannot interrupt a paragraph)
         if after_kept_break
+            && !f.context().behind_checkbox().get()
             && matches!(
                 child,
                 Inline::Text(_) | Inline::HtmlInline(_) | Inline::Liquid(_) | Inline::MathSpan(_)
@@ -298,6 +310,14 @@ pub fn collect_inlines<'a>(
             && printed_line_opens_block(children, i, &break_kept, f)
         {
             parts.push_str("    ");
+        }
+        let outside = children
+            .get(i + 1)
+            .filter(|_| matches!(child, Inline::SoftBreak(_) | Inline::HardBreak(_)))
+            .and_then(|next| f.context().outside_prefix(next.span().start));
+        let breaks_outside = outside.is_some();
+        if let Some(prefix) = outside {
+            parts.break_with(f.allocator().alloc_concat_strs_array(["\n", &prefix]));
         }
         match child {
             Inline::Text(t) => {
@@ -393,7 +413,9 @@ pub fn collect_inlines<'a>(
             Inline::SoftBreak(_) if parent.paragraph && (i == 0 || i == last) => {}
             Inline::SoftBreak(_) => {
                 let next_raw = raw_line(i + 1, f);
-                let keep = f.context().raw_text().get() != Raw::No || next_raw != Raw::No;
+                let keep = breaks_outside
+                    || f.context().raw_text().get() != Raw::No
+                    || next_raw != Raw::No;
                 f.context().raw_text().set(next_raw);
                 last_break_kept = keep;
                 if keep {
@@ -454,7 +476,9 @@ pub fn collect_inlines<'a>(
                 parts.push_str(style);
                 let inner = InlineParent {
                     delimiter: Some(style.as_bytes()[0]),
-                    strong_neighbor: Some(has_word_neighbor(children, i, f)),
+                    strong_neighbor: Some(
+                        has_word_neighbor(children, i, f) && !is_literal_strong(s, children, i, f),
+                    ),
                     ..InlineParent::default()
                 };
                 with_depth(f, MarkdownFormatContext::delimiter_depth, |f| {
@@ -497,7 +521,7 @@ pub fn collect_inlines<'a>(
                         code_span_joined = !printed.contains('\n');
                         code_span_tail = printed.rsplit('\n').next();
                         if f.options().prose_wrap == ProseWrap::Preserve {
-                            parts.push_raw_lines(printed);
+                            push_code_span_lines(printed, parts, f);
                         } else {
                             parts.push_lines(printed);
                         }
@@ -651,6 +675,7 @@ fn next_word_of<'a>(
             word,
             Some(' '),
             edge_char(children, i + 1, delimiter, false, f),
+            f.context().reference_escapes().get(),
         );
     // A delimiter row makes a table only under a matching header: the line above, under `preserve`
     let header = if f.options().prose_wrap == ProseWrap::Preserve
@@ -681,10 +706,13 @@ fn edge_char<'a>(
     before: bool,
     f: &MarkdownFormatter<'_, 'a>,
 ) -> Option<char> {
+    let reference = f.context().reference_escapes().get();
     let neighbor =
         if before { i.checked_sub(1).map(|j| &children[j]) } else { children.get(i + 1) };
     match neighbor {
-        Some(Inline::SoftBreak(_) | Inline::HardBreak(_)) => Some(' '),
+        Some(Inline::SoftBreak(_)) => Some(' '),
+        _ if reference => None,
+        Some(Inline::HardBreak(_)) => Some(' '),
         // An autolink's extent depends on what follows it: escaping there changes the URL
         Some(Inline::Autolink(_) | Inline::AutolinkLiteral(_)) => None,
         Some(node) => {
@@ -749,19 +777,76 @@ fn sentence_has_cjk_at(children: &[Inline<'_>], i: usize) -> bool {
     children[start..=end].iter().any(|c| matches!(c, Inline::Text(t) if t.contains_cjk))
 }
 
+fn is_word_char(c: char) -> bool {
+    !unicode::is_whitespace(c)
+        && !c.is_ascii_punctuation()
+        && !matches!(
+            get_general_category(c),
+            GeneralCategory::ConnectorPunctuation
+                | GeneralCategory::DashPunctuation
+                | GeneralCategory::OpenPunctuation
+                | GeneralCategory::ClosePunctuation
+                | GeneralCategory::InitialPunctuation
+                | GeneralCategory::FinalPunctuation
+                | GeneralCategory::OtherPunctuation
+        )
+}
+
 /// A word character directly before or after node `i`.
 fn has_word_neighbor<'a>(
     children: &'a [Inline<'a>],
     i: usize,
     f: &MarkdownFormatter<'_, 'a>,
 ) -> bool {
-    let is_word_char = |c: char| !unicode::is_whitespace(c) && !unicode::is_punctuation(c);
-    let before = i > 0
+    has_word_before(children, i, f) || has_word_after(children, i, f)
+}
+
+fn has_word_before<'a>(
+    children: &'a [Inline<'a>],
+    i: usize,
+    f: &MarkdownFormatter<'_, 'a>,
+) -> bool {
+    i > 0
         && matches!(&children[i - 1], Inline::Text(t)
-            if f.context().slice(t.span).chars().next_back().is_some_and(is_word_char));
-    let after = matches!(children.get(i + 1), Some(Inline::Text(t))
-        if f.context().slice(t.span).chars().next().is_some_and(is_word_char));
-    before || after
+            if f.context().slice(t.span).chars().next_back().is_some_and(is_word_char))
+}
+
+fn has_word_after<'a>(children: &'a [Inline<'a>], i: usize, f: &MarkdownFormatter<'_, 'a>) -> bool {
+    matches!(children.get(i + 1), Some(Inline::Text(t))
+        if f.context().slice(t.span).chars().next().is_some_and(is_word_char))
+}
+
+fn is_literal_strong<'a>(
+    s: &'a Strong<'a>,
+    children: &'a [Inline<'a>],
+    i: usize,
+    f: &MarkdownFormatter<'_, 'a>,
+) -> bool {
+    let source = f.context().slice(s.span);
+    source.starts_with("**_") && has_word_before(children, i, f)
+        || source.ends_with("_**") && has_word_after(children, i, f)
+}
+
+fn push_code_span_lines<'a>(
+    printed: &'a str,
+    parts: &mut Parts<'a>,
+    f: &MarkdownFormatter<'_, 'a>,
+) {
+    let outer = f.context().outer_indent();
+    for (i, line) in printed.split('\n').enumerate() {
+        if i == 0 {
+            parts.push_str(line);
+            continue;
+        }
+        let text = line.trim_start_matches(HTML_WHITESPACE);
+        if outer.is_some() && (line_opens_block(text, true) || line_opens_block(text, false)) {
+            parts.push_verbatim_line(line);
+            continue;
+        }
+        let indent = line.len() - text.len();
+        let settled = outer.and_then(|outer| indent.checked_rem(outer)).unwrap_or(indent);
+        parts.push_raw_line(&line[indent - settled..]);
+    }
 }
 
 /// Backtick fence of the shortest length the content permits that no literal backtick run of the

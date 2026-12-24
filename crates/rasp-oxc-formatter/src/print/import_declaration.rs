@@ -168,13 +168,16 @@ impl<'a> Format<'a, JsFormatContext<'a>>
                                 FormatTrailingCommas::ES5.trailing_separator(f.options());
                             let iter = FormatSeparatedIter::new(specifiers_iter, ",")
                                 .with_trailing_separator(trailing_separator)
-                                .map(|specifier| {
+                                .enumerate()
+                                .map(|(index, specifier)| {
                                     format_with(move |f| {
-                                        // Should add empty line before the specifier if there are comments before it.
+                                        // Should add empty line before the specifier if there are comments on their own line before it.
                                         let specifier_span = specifier.span();
-                                        if f.context()
-                                            .comments()
-                                            .has_comment_before(specifier_span.start)
+                                        if index > 0
+                                            && f.comments()
+                                                .comments_before_iter(specifier_span.start)
+                                                .next()
+                                                .is_some_and(Comment::followed_by_newline)
                                             && f.lines_before(specifier_span) > 1
                                         {
                                             write!(f, [empty_line()]);

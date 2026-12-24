@@ -2,6 +2,7 @@ use oxc_allocator::ArenaStringBuilder;
 use oxc_ast::ast::*;
 use oxc_formatter_core::{FormatElement, PlaceholderPiece, dispatch_fragment_ir};
 
+use super::css_statement::StatementScanner;
 use crate::{
     ast_nodes::AstNode,
     embed_context::CssInJsTemplate,
@@ -23,6 +24,36 @@ fn write_expression<'a>(expr: AstNode<'_, 'a, Expression<'a>>, f: &mut JsFormatt
     );
 }
 
+struct StatementTail<'a> {
+    source: &'a str,
+    follows_name: bool,
+}
+
+fn write_statement_tail<'a>(tail: &StatementTail<'a>, f: &mut JsFormatter<'_, 'a>) {
+    let source = tail.source.trim_ascii_end();
+    if !tail.follows_name {
+        write!(f, text(source));
+        return;
+    }
+    let (suffix, rest) =
+        source.split_at(source.find(|c: char| c.is_ascii_whitespace()).unwrap_or(source.len()));
+    write!(f, text(suffix));
+    if !rest.is_empty() {
+        write!(f, [space(), text(rest.trim_ascii_start())]);
+    }
+}
+
+fn has_space_after_escaped_escape(source: &str) -> bool {
+    source.match_indices(r"\\").any(|(at, _)| {
+        let digits = &source[at + 2..];
+        let name = digits.trim_start_matches(|c: char| c.is_ascii_hexdigit());
+        let after = name.trim_ascii_start();
+        name.len() < digits.len()
+            && name.len() - after.len() > 1
+            && !after.starts_with([';', ',', '{', '}', ')'])
+    })
+}
+
 /// Format a CSS-in-JS template literal via the Doc→IR path with placeholder replacement.
 ///
 /// Joins quasis with special placeholder markers, formats as SCSS,
@@ -40,9 +71,12 @@ pub(super) fn format_css_doc<'a>(
         // Use `.raw` (not `.cooked`), CSS/SCSS needs the original escape sequences
         let raw = quasis[0].value.raw.as_str();
 
-        if raw.trim().is_empty() {
+        if raw.trim_ascii().is_empty() {
             write!(f, ["``"]);
             return true;
+        }
+        if has_space_after_escaped_escape(raw) {
+            return false;
         }
 
         let Some(ir) = dispatch_fragment_ir(f, "css", raw, Some(&CssInJsTemplate)) else {
@@ -56,17 +90,34 @@ pub(super) fn format_css_doc<'a>(
     // Phase 1: Build joined text
     // quasis[0].raw + "`oxfmt_css_0`" + quasis[1].raw + ...
     let allocator = f.allocator();
+    let mut statement_tails = Vec::with_capacity(expressions.len());
     let joined = {
         let mut sb = ArenaStringBuilder::new_in(allocator);
+        let mut scanner = StatementScanner::new();
+        let mut follows_name = true;
         for (idx, quasi_elem) in quasis.iter().enumerate() {
+            // Use `.raw` (not `.cooked`), CSS/SCSS needs the original escape sequences
+            let mut raw = quasi_elem.value.raw.as_str();
             if idx > 0 {
                 CssInJsTemplate::PLACEHOLDER.write(&mut sb, idx - 1);
+                let source = scanner.statement_tail(raw);
+                scanner.advance(raw);
+                raw = &raw[source.len()..];
+                statement_tails.push(StatementTail { source, follows_name });
+                if !raw.is_empty() {
+                    follows_name = !raw.trim_ascii().is_empty();
+                }
+            } else {
+                scanner.advance(raw);
             }
-            // Use `.raw` (not `.cooked`), CSS/SCSS needs the original escape sequences
-            sb.push_str(quasi_elem.value.raw.as_str());
+            sb.push_str(raw);
         }
         sb.into_str()
     };
+
+    if has_space_after_escaped_escape(joined) {
+        return false;
+    }
 
     // Phase 2: Format via the dispatcher (IR path)
     let Some(ir) = dispatch_fragment_ir(f, "css", joined, Some(&CssInJsTemplate)) else {
@@ -112,6 +163,9 @@ pub(super) fn format_css_doc<'a>(
                 FormatElement::EmbedPlaceholder(index) => {
                     if let Some(&expr) = expressions.get(index as usize) {
                         write_expression(expr, f);
+                        if let Some(tail) = statement_tails.get(index as usize) {
+                            write_statement_tail(tail, f);
+                        }
                     }
                 }
                 FormatElement::Text { text: run, width }
@@ -134,6 +188,9 @@ pub(super) fn format_css_doc<'a>(
                             PlaceholderPiece::Index(index) => {
                                 if let Some(&expr) = expressions.get(index) {
                                     write_expression(expr, f);
+                                    if let Some(tail) = statement_tails.get(index) {
+                                        write!(f, text(tail.source));
+                                    }
                                 }
                             }
                         }

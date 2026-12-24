@@ -52,6 +52,7 @@ fn write_non_computed_member<'b, 'a, P: GetSpan>(
         let start = f.elements().len();
         write!(f, [object]);
         f.elements()[start..].has_label(LabelId::of(JsLabels::MemberChain))
+            && !has_non_null_assertion(&object)
     };
     let property_start = property.span().start;
     // The member expression itself
@@ -87,6 +88,18 @@ fn write_non_computed_member<'b, 'a, P: GetSpan>(
             );
         }
     }
+}
+
+fn has_non_null_assertion(object: &Expression<'_>) -> bool {
+    let member = match object {
+        Expression::TSNonNullExpression(_) => return true,
+        Expression::ChainExpression(chain) => match &chain.expression {
+            ChainElement::TSNonNullExpression(_) => return true,
+            element => element.as_member_expression(),
+        },
+        _ => object.as_member_expression(),
+    };
+    member.is_some_and(|member| has_non_null_assertion(member.object()))
 }
 
 #[derive(Debug, Copy, Clone)]
@@ -136,30 +149,25 @@ fn layout<'a>(
 
             false
         }
-        _ => parent.is_member_expression(),
+        _ => parent.is_member_expression() && !is_cast_target(member.span(), f),
     };
 
-    // A single-level member is not split when its object is a single word (an identifier, `this` or `super`):
-    // the break would leave the word alone on its line for a single property.
-    // A longer path (`a.b.c`) can break into a list of properties instead.
-    // NOTE: `import.meta` and `new.target` cannot break inside either, so the same reasoning applies to them.
-    // They are not included yet, and break like Prettier (`import.meta` + break + `.resolve(...)`).
     if !is_nested
         && !object_is_cast_target
-        && matches!(
-            object,
-            Expression::Identifier(_) | Expression::ThisExpression(_) | Expression::Super(_)
-        )
+        && matches!(object, Expression::Identifier(_))
+        && matches!(member, AstNodes::StaticMemberExpression(_))
     {
         return StaticMemberLayout::NoBreak;
     }
 
-    let mut first_non_static_member_ancestor = parent;
+    let chain_is_a_node = f.context().source_type().is_typescript();
+    let mut first_non_static_member_ancestor = member.parent();
     while first_non_static_member_ancestor.is_member_expression()
-        || matches!(
-            first_non_static_member_ancestor,
-            AstNodes::ChainExpression(_) | AstNodes::TSNonNullExpression(_)
-        )
+        || match first_non_static_member_ancestor {
+            AstNodes::ChainExpression(_) => !chain_is_a_node,
+            AstNodes::TSNonNullExpression(_) => true,
+            _ => false,
+        }
     {
         first_non_static_member_ancestor = first_non_static_member_ancestor.parent();
     }

@@ -1,0 +1,7 @@
+{
+  "name": "suite",
+  "private": true,
+  "workspaces": [
+    "app"
+  ]
+}

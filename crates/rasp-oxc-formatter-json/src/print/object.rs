@@ -54,7 +54,7 @@ impl<'a> Format<'a, JsonFormatContext<'a>> for FmtJsonObject<'a, '_> {
 
         let properties = format_with(|f| {
             let no_holes = |_| false;
-            write_separated(f, &spans, trailing, self.object.span.end, no_holes, |i, f| {
+            write_separated(f, &spans, trailing, self.object.span.end, true, no_holes, |i, f| {
                 let property = &self.object.properties[i];
                 match property {
                     ObjectPropertyKind::ObjectProperty(prop) => {

@@ -34,14 +34,14 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, SequenceExpression<'a>> {
         let format_inner = format_with(|f| {
             let mut expressions = self.expressions().iter();
             let separator = format_with(|f| {
-                write!(f, [",", line_suffix_boundary(), soft_line_break_or_space()]);
+                write!(f, [",", soft_line_break_or_space()]);
             })
             .memoized();
 
             write!(f, [expressions.next()]);
 
             if self.expressions.len() > 1 {
-                write!(f, [",", line_suffix_boundary()]);
+                write!(f, ",");
             }
 
             let rest = format_once(|f| {

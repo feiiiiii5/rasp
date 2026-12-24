@@ -108,7 +108,7 @@ pub(crate) fn apply(
         std::fs::create_dir_all(parent)
             .with_context(|| format!("cannot create {}", parent.display()))?;
     }
-    std::fs::write(path, updated).with_context(|| format!("cannot write {}", path.display()))
+    crate::write::replace(path, updated).with_context(|| format!("cannot write {}", path.display()))
 }
 
 fn json(

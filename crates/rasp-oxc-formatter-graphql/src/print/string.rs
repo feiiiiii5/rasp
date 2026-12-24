@@ -8,8 +8,8 @@ use cow_utils::CowUtils;
 use oxc_allocator::StringBuilder;
 use oxc_formatter_core::{
     arena_cow_str,
-    builders::{exact_line_breaks, hard_line_break, text},
-    write,
+    builders::{exact_line_breaks, hard_line_break, line_suffix_boundary, text},
+    normalize_newlines_in, write,
 };
 use oxc_graphql_parser::ast::StringValue;
 
@@ -25,6 +25,21 @@ pub(super) fn write_string_value<'a>(sv: &StringValue<'a>, f: &mut GraphqlFormat
     } else {
         write_escaped_string(sv.value, f);
     }
+}
+
+pub(super) fn write_argument_string<'a>(sv: &StringValue<'a>, f: &mut GraphqlFormatter<'_, 'a>) {
+    if sv.block && has_outer_spaces(sv.value) {
+        write!(f, text(normalize_newlines_in(sv.raw, f.allocator())));
+    } else {
+        write_string_value(sv, f);
+    }
+}
+
+fn has_outer_spaces(body: &str) -> bool {
+    let lines = cook_block_string_lines(body);
+    let ends_in_space = |line: &&str| line.trim_end_matches('\r').ends_with([' ', '\t']);
+    lines.iter().any(ends_in_space)
+        || matches!(lines.as_slice(), [line] if line.starts_with([' ', '\t']))
 }
 
 /// Whether [write_string_value] prints `sv` as its raw source text.
@@ -59,7 +74,7 @@ fn write_block_string<'a>(body: &'a str, f: &mut GraphqlFormatter<'_, 'a>) {
         lines.clear();
     }
 
-    write!(f, "\"\"\"");
+    write!(f, [line_suffix_boundary(), "\"\"\""]);
     // Join with line breaks, preserving runs of blank lines exactly:
     // blank lines inside a block string are part of its VALUE,
     // so a run of `k` blank lines is emitted as `exact_line_breaks(k + 1)`.

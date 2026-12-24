@@ -111,6 +111,83 @@ fn clang_tidy_and_shellcheck_are_not_handed_vendored_files() {
 }
 
 #[test]
+fn shellcheck_is_handed_scripts_in_a_java_package_named_external() {
+    let dir = project(None);
+    let package = dir.path().join("src/org/acme/external");
+    std::fs::create_dir_all(&package).unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(package.join("run.sh"), SHELL).unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(
+        package.join("package-info.java"),
+        "package org.acme.external;\n",
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    let tools = fakes();
+    let run = lint(dir.path(), &["src"], tools.path());
+    assert_eq!(
+        run.handed,
+        ["src/a.c", "src/org/acme/external/run.sh", "src/x.sh"]
+    );
+}
+
+fn with_package_named_external(files: &[(&str, &str)]) -> tempfile::TempDir {
+    let dir = project(None);
+    let package = (
+        "src/org/acme/external/Remote.java",
+        "package org.acme.external;\n",
+    );
+    for (rel, text) in files.iter().chain([&package]) {
+        let path = dir.path().join(rel);
+        std::fs::create_dir_all(path.parent().unwrap_or(&path))
+            .unwrap_or_else(|error| panic!("{error}"));
+        std::fs::write(path, text).unwrap_or_else(|error| panic!("{error}"));
+    }
+    dir
+}
+
+#[test]
+fn oxlint_and_ruff_lint_a_java_package_named_external() {
+    let python = "import os\n";
+    let dir = with_package_named_external(&[
+        ("src/org/acme/external/app.js", SCRIPT),
+        ("src/org/acme/external/app.py", python),
+        ("src/org/acme/external/deep/app.js", SCRIPT),
+        ("src/org/acme/external/deep/app.py", python),
+        ("src/org/acme/external/deep/vendor/app.js", SCRIPT),
+        ("src/org/acme/external/deep/vendor/app.py", python),
+        ("libs/external/app.js", SCRIPT),
+        ("libs/external/app.py", python),
+        ("vendor/lib/app.py", python),
+    ]);
+    let kept = [
+        "src/org/acme/external/app.js",
+        "src/org/acme/external/app.py",
+        "src/org/acme/external/deep/app.js",
+        "src/org/acme/external/deep/app.py",
+    ];
+    let all: Vec<&str> = kept.into_iter().chain(["src/x.js"]).collect();
+    for (paths, found) in [
+        (&[][..], &all[..]),
+        (&["src"], &all[..]),
+        (&["src/org/acme/external"], &kept[..]),
+        (
+            &["libs/external", "src/org"],
+            &[
+                &["libs/external/app.js", "libs/external/app.py"][..],
+                &kept[..],
+            ]
+            .concat(),
+        ),
+    ] {
+        let tools = fakes();
+        assert_eq!(
+            lint(dir.path(), paths, tools.path()).found,
+            found,
+            "{paths:?}"
+        );
+    }
+}
+
+#[test]
 fn oxlint_skips_vendored_folders() {
     let dir = project(None);
     let tools = fakes();

@@ -16,6 +16,7 @@
 mod comments;
 mod context;
 mod format;
+mod mask;
 mod options;
 mod print;
 

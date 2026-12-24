@@ -2,7 +2,8 @@
 
 use std::borrow::Cow;
 
-use oxc_markdown_parser::attention;
+use oxc_formatter_core::spec::cjk;
+use oxc_markdown_parser::{attention, unicode};
 
 /// An odd run of `\` ends the word.
 pub fn ends_with_unescaped_backslash(word: &str) -> bool {
@@ -31,6 +32,95 @@ pub fn print_delimited_word<'a>(
     let text: Cow<'a, str> =
         if escape_leading { Cow::Owned(format!("\\{word}")) } else { Cow::Borrowed(word) };
     escape_delimiter_runs(text, autolink_stretch, prev, next)
+}
+
+pub fn escape_as_reference<'a>(
+    word: &'a str,
+    escape_leading: bool,
+    autolink_stretch: usize,
+    prev: Option<char>,
+    next: Option<char>,
+) -> Cow<'a, str> {
+    if !word.contains(['*', '_']) {
+        return Cow::Borrowed(word);
+    }
+    let text: Cow<'a, str> =
+        if escape_leading { Cow::Owned(format!("\\{word}")) } else { Cow::Borrowed(word) };
+    let neighbor = |c: char| (!cjk::is_cjk_letter(c)).then_some(c);
+    let mut out = String::with_capacity(text.len() + 2);
+    let mut start = 0;
+    let mut before = prev;
+    for (at, c) in text.char_indices() {
+        if cjk::is_cjk_letter(c) || cjk::is_cjk_punctuation(c) {
+            escape_segment(
+                &text[start..at],
+                start,
+                autolink_stretch,
+                before,
+                neighbor(c),
+                &mut out,
+            );
+            out.push(c);
+            start = at + c.len_utf8();
+            before = neighbor(c);
+        }
+    }
+    escape_segment(&text[start..], start, autolink_stretch, before, next, &mut out);
+    if out == *text { text } else { Cow::Owned(out) }
+}
+
+fn escape_segment(
+    segment: &str,
+    offset: usize,
+    autolink_stretch: usize,
+    prev: Option<char>,
+    next: Option<char>,
+    out: &mut String,
+) {
+    let mut at = 0;
+    while let Some(first) = segment[at..].chars().next() {
+        let backslashes = segment[at..].bytes().take_while(|&b| b == b'\\').count();
+        let run_len = |from: usize| {
+            let marker = segment.as_bytes().get(from).filter(|b| matches!(b, b'*' | b'_'));
+            marker.map_or(0, |m| segment[from..].bytes().take_while(|b| b == m).count())
+        };
+        let lead =
+            [Some(backslashes).filter(|&n| n > 0), (at == 0).then_some(0), Some(first.len_utf8())]
+                .into_iter()
+                .flatten()
+                .find(|&lead| run_len(at + lead) > 0);
+        let Some(lead) = lead else {
+            out.push(first);
+            at += first.len_utf8();
+            continue;
+        };
+        let run = at + lead;
+        let run_end = run + run_len(run);
+        let following = segment[run_end..].chars().next();
+        let end = run_end + following.map_or(0, char::len_utf8);
+        let preceding = segment[at..run].chars().next_back();
+        let is_escaped = backslashes % 2 == 1 && lead == backslashes;
+        out.push_str(&segment[at..run]);
+        if !is_escaped
+            && offset + run >= autolink_stretch
+            && let (Some(preceding), Some(following)) = (preceding.or(prev), following.or(next))
+            && reference_opens_or_closes(preceding, segment.as_bytes()[run], following)
+        {
+            out.push('\\');
+        }
+        out.push_str(&segment[run..end]);
+        at = end;
+    }
+}
+
+fn reference_opens_or_closes(preceding: char, marker: u8, following: char) -> bool {
+    let space = unicode::is_whitespace;
+    let punctuation = unicode::is_punctuation;
+    let left = !space(following)
+        && (!punctuation(following) || space(preceding) || punctuation(preceding));
+    let right = !space(preceding)
+        && (!punctuation(preceding) || space(following) || punctuation(following));
+    if marker == b'*' || !(left && right) { left || right } else { punctuation(preceding) }
 }
 
 /// Escapes every `*` / `_` run that could open or close emphasis where it stands, character by character
@@ -89,10 +179,18 @@ fn escape_delimiter_runs(
 
 /// Whether the `*` / `_` run a word starts with is escaped where it stands (`escape_delimiter_runs`),
 /// so that the printed word starts with a backslash. `prev` / `next` as for the run's neighbors.
-pub fn leading_run_escaped(word: &str, prev: Option<char>, next: Option<char>) -> bool {
+pub fn leading_run_escaped(
+    word: &str,
+    prev: Option<char>,
+    next: Option<char>,
+    reference: bool,
+) -> bool {
     let Some(&marker) = word.as_bytes().first().filter(|b| matches!(b, b'*' | b'_')) else {
         return false;
     };
+    if reference {
+        return escape_as_reference(word, false, 0, prev, next).starts_with('\\');
+    }
     let run = word.bytes().take_while(|&b| b == marker).count();
     let following = word[run..].chars().next().or(next);
     can_open_or_close(prev, marker as char, following) == Some(true)

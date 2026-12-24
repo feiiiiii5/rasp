@@ -1,12 +1,14 @@
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use anyhow::{Result, bail};
+use regex::Regex;
 use serde::Deserialize;
 
 use super::lint_cache::{Dependency, Linted};
 use super::managed::{Archive, Asset, Tool};
-use super::{Found, run_tool};
+use super::{Found, run_tool_with};
 #[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
 #[serde(untagged)]
 pub(crate) enum Setting {
@@ -52,17 +54,17 @@ pub(crate) static LYCHEE: Tool = Tool {
     assets: &[
         Asset {
             target: "linux-x86_64",
-            url: "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz",
-            sha256: "1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a",
+            url: "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz",
+            sha256: "73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5",
             archive: Archive::TarGz,
-            member: "lychee-x86_64-unknown-linux-gnu/lychee",
+            member: "lychee-x86_64-unknown-linux-musl/lychee",
         },
         Asset {
             target: "linux-aarch64",
-            url: "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-aarch64-unknown-linux-gnu.tar.gz",
-            sha256: "91a7bd65685da41b90ccb9bc867a3d649a7818042dae04ff405e55a25bddee4c",
+            url: "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-aarch64-unknown-linux-musl.tar.gz",
+            sha256: "5d0b0e3aeab240f41920c633a6eaf97599be6eedda034b36e858ede7dba5e535",
             archive: Archive::TarGz,
-            member: "lychee-aarch64-unknown-linux-gnu/lychee",
+            member: "lychee-aarch64-unknown-linux-musl/lychee",
         },
         Asset {
             target: "macos-x86_64",
@@ -124,6 +126,8 @@ struct Span {
     column: usize,
 }
 
+const NO_ROOT_DIR: &str = "Cannot resolve root-relative link";
+
 fn rule(status: &str) -> &'static str {
     if status.starts_with("File not found") {
         "links/missing-file"
@@ -169,6 +173,83 @@ fn target(root: &Path, url: &str) -> String {
     )
 }
 
+static NAMED_IN_COMMENT: LazyLock<Option<Regex>> =
+    LazyLock::new(|| Regex::new(r"\{\s*/\*\s*#?([^\s*]+)\s*\*/\s*\}").ok());
+
+static MARKUP: LazyLock<Option<Regex>> =
+    LazyLock::new(|| Regex::new(r"\[([^\]]*)\]\([^)]*\)|<[^>]*>|\{[^}]*\}").ok());
+
+fn heading_ids(text: &str, mdx: bool) -> HashSet<String> {
+    let mut ids = HashSet::new();
+    let mut slugs = HashMap::new();
+    let mut fence: Option<&str> = None;
+    for line in text.lines() {
+        let line = line.trim_start();
+        let ticks = line.len() - line.trim_start_matches(['`', '~']).len();
+        if let Some(open) = fence {
+            if line.starts_with(open) {
+                fence = None;
+            }
+            continue;
+        }
+        if ticks >= 3 {
+            fence = line.get(..ticks);
+            continue;
+        }
+        let title = line.trim_start_matches('#');
+        if title.len() == line.len() || !title.starts_with([' ', '\t']) {
+            continue;
+        }
+        if let Some(named) = NAMED_IN_COMMENT
+            .as_ref()
+            .and_then(|regex| regex.captures(title))
+            .and_then(|found| found.get(1))
+        {
+            _ = ids.insert(named.as_str().to_lowercase());
+        } else if mdx && let Some(markup) = MARKUP.as_ref() {
+            let slug: String = markup
+                .replace_all(title, "$1")
+                .trim()
+                .trim_end_matches('#')
+                .trim_end()
+                .to_lowercase()
+                .chars()
+                .filter_map(|c| match c {
+                    ' ' => Some('-'),
+                    '-' | '_' => Some(c),
+                    _ => c.is_alphanumeric().then_some(c),
+                })
+                .collect();
+            let count = slugs.entry(slug.clone()).or_insert(0_usize);
+            _ = ids.insert(if *count == 0 {
+                slug
+            } else {
+                format!("{slug}-{count}")
+            });
+            *count += 1;
+        }
+    }
+    ids
+}
+
+fn is_heading(url: &str, known: &mut HashMap<PathBuf, HashSet<String>>) -> bool {
+    let Some((path, fragment)) = url::Url::parse(url).ok().and_then(|url| {
+        Some((
+            url.to_file_path().ok()?,
+            decode(url.fragment()?).to_lowercase(),
+        ))
+    }) else {
+        return false;
+    };
+    known
+        .entry(path)
+        .or_insert_with_key(|path| {
+            let mdx = path.extension().is_some_and(|ext| ext == "mdx");
+            std::fs::read_to_string(path).map_or_default(|text| heading_ids(&text, mdx))
+        })
+        .contains(&fragment)
+}
+
 pub(crate) fn lychee_args(options: &LinksLint, online: bool) -> Vec<String> {
     let mut args = Vec::new();
     if online || options.online {
@@ -209,8 +290,17 @@ pub(crate) fn lint(
     if track {
         base.push("--verbose".to_owned());
     }
+    let roots = crate::schema::fetch::root_file()?;
+    let settings: Vec<_> = roots
+        .iter()
+        .map(|file| ("SSL_CERT_FILE", file.path()))
+        .collect();
     let mut found = Vec::new();
+    let mut headings = HashMap::new();
     let mut targets: BTreeMap<String, BTreeSet<(PathBuf, bool)>> = BTreeMap::new();
+    let reports = tempfile::tempdir()?;
+    let written = reports.path().join("report.json");
+    base.push(format!("--output={}", written.display()));
     for chunk in files.chunks(256) {
         let mut args = base.clone();
         args.extend(
@@ -218,16 +308,21 @@ pub(crate) fn lint(
                 .iter()
                 .map(|p| globset::escape(&crate::engine::relative(root, p))),
         );
-        let output = run_tool(
+        let output = run_tool_with(
             &LYCHEE,
             &args,
+            &settings,
             None,
             Some(root),
             crate::child::Limits::per_file(chunk.len()),
         )?;
-        let Ok(report) = serde_json::from_slice::<Report>(&output.stdout) else {
+        let report = std::fs::read(&written)
+            .ok()
+            .and_then(|json| serde_json::from_slice::<Report>(&json).ok());
+        let Some(report) = report else {
             bail!("lychee failed: {}", super::reason(&output));
         };
+        std::fs::remove_file(&written)?;
         for (input, entries) in report.success_map.iter().chain(&report.error_map) {
             let checked = targets
                 .entry(crate::engine::relative(root, &root.join(input)))
@@ -241,12 +336,18 @@ pub(crate) fn lint(
         for (input, entries) in report.error_map.into_iter().chain(report.timeout_map) {
             let path = crate::engine::relative(root, &root.join(&input));
             for entry in entries {
+                let rule = rule(&entry.status.text);
+                if entry.status.text.contains(NO_ROOT_DIR)
+                    || rule == "links/missing-fragment" && is_heading(&entry.url, &mut headings)
+                {
+                    continue;
+                }
                 let (line, column) = entry
                     .span
                     .as_ref()
                     .map_or((1, 1), |span| (span.line, span.column));
                 found.push(Found {
-                    rule: rule(&entry.status.text).to_owned(),
+                    rule: rule.to_owned(),
                     severity: Severity::Error,
                     path: path.clone(),
                     line,
@@ -280,5 +381,9 @@ pub(crate) fn lint(
             (input, observed)
         })
         .collect();
-    Ok(Linted { found, deps })
+    Ok(Linted {
+        found,
+        deps,
+        failed: Vec::new(),
+    })
 }

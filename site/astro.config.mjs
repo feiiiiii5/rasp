@@ -7,6 +7,7 @@ export default defineConfig({
   trailingSlash: "always",
   redirects: { "/report/": "/benchmarks/" },
   build: { format: "directory", inlineStylesheets: "always" },
+  vite: { build: { assetsInlineLimit: 8192 } },
   integrations: [
     sitemap({ filter: (page) => !page.includes("/404") }),
     enhance(),

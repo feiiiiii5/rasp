@@ -31,6 +31,7 @@ async function load() {
 const plain = (key, value) =>
   key === "plugins" && Array.isArray(value)
     ? value.map((plugin) => (typeof plugin === "string" ? plugin : "[plugin object]"))
+    : value === Infinity ? Number.MAX_SAFE_INTEGER
     : typeof value === "bigint" ? String(value) : value;
 load().then(
   (config) => process.stdout.write(MARK + JSON.stringify(config ?? null, plain), () => process.exit(0)),

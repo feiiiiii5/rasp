@@ -410,7 +410,7 @@ fn swiftlint(
     let dir = tempfile::tempdir()?;
     let file = dir.path().join("swiftlint.yml");
     std::fs::write(&file, swiftlint_yaml(config)?)?;
-    Ok(crate::tools::swift::lint_with(root, files, Some(&file))?
+    Ok(crate::tools::swift::lint_with(root, files, &file)?
         .into_iter()
         .map(|found| Diagnostic {
             rule: found.rule,

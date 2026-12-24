@@ -24,7 +24,7 @@ use oxc_htmlish_parser::{
 
 pub use tailwind::{ASTRO_CLASS_LIST, TailwindAttributes};
 
-use crate::rules::{DialectRules, LoneWhitespace};
+use crate::rules::{DialectRules, LoneWhitespace, TemplateExpressions};
 
 pub use display::Display;
 
@@ -237,6 +237,21 @@ impl<'a> Tree<'a> {
         self.is_block(id)
             || self.element(id).is_some_and(|el| el.key.is_empty())
             || matches!(self.kind(id), NodeKind::AstroChunk)
+    }
+
+    pub fn is_astro_html(&self) -> bool {
+        self.rules.template_expressions == TemplateExpressions::Astro && !self.rules.jsx_template
+    }
+
+    pub fn keeps_glued_edge(&self, id: NodeId) -> bool {
+        let item = &self[id];
+        self.is_astro_html()
+            && self.element(id).is_some()
+            && !item.pre_like
+            && item
+                .first_child
+                .zip(item.last_child)
+                .is_some_and(|(first, last)| self[first].glued_before() != self[last].glued_after())
     }
 
     /// An Angular ICU expression: printed as written (DIVERGENCES.md#angular-i18n-content-as-written),

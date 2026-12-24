@@ -1,4 +1,5 @@
 ---
+import Alert from "../../components/ui/Alert.astro";
 import Docs from "../../layouts/Docs.astro";
 import { version } from "../../data/site";
 
@@ -181,13 +182,13 @@ const S = {
     And <code>messages/en.json</code> gained a <code>login</code> section:
   </p>
   <pre data-title="messages/en.json"><code>{S.endiff}</code></pre>
-  <div class="callout">
+  <Alert>
     <p>
       <code>extract</code> does not add imports or hooks. Add{" "}
       <code>const t = useTranslations();</code> (or your framework's equivalent)
       to each component it rewrites.
     </p>
-  </div>
+  </Alert>
   <p>German now lacks four keys, and the check says so:</p>
   <pre><code>{S.missing}</code></pre>
 

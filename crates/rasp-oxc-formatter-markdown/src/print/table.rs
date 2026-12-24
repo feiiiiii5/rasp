@@ -9,7 +9,10 @@ use oxc_formatter_core::{
     builders::{group, hard_line_break, if_group_breaks, if_group_fits_on_line},
     format_args, text_width, write,
 };
-use oxc_markdown_parser::ast::{Table, TableAlign};
+use oxc_markdown_parser::{
+    Span,
+    ast::{Table, TableAlign},
+};
 
 use crate::options::ProseWrap;
 
@@ -24,16 +27,43 @@ struct Cell<'a> {
     width: usize,
 }
 
+fn escape_pipes<'a>(text: &'a str, allocator: &'a Allocator) -> &'a str {
+    let is_bare = |at: usize| !text[..at].ends_with('\\');
+    if !text.match_indices('|').any(|(at, _)| is_bare(at)) {
+        return text;
+    }
+    let mut out = String::with_capacity(text.len() + 4);
+    for (at, c) in text.char_indices() {
+        if c == '|' && is_bare(at) {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    allocator.alloc_str(&out)
+}
+
 pub fn write_table<'a>(table: &'a Table<'a>, f: &mut MarkdownFormatter<'_, 'a>) {
     let allocator = f.allocator();
+    let source = f.context().source_text().as_str();
     let columns = table.children.iter().map(|row| row.children.len()).max().unwrap_or(0);
     let mut widths = ArenaVec::from_iter_in(std::iter::repeat_n(3, columns), &allocator);
     let mut rows = ArenaVec::with_capacity_in(table.children.len(), &allocator);
     for row in &table.children {
         let mut cells = ArenaVec::with_capacity_in(row.children.len(), &allocator);
-        for (i, cell) in row.children.iter().enumerate() {
-            let text =
-                collect_phrasing(&cell.children, InlineParent::default(), f).into_str(allocator);
+        let mut children = row.children.iter();
+        while let Some(cell) = children.next() {
+            let mut end = cell.span.end;
+            while source[..end as usize].ends_with('\\') && source[end as usize..].starts_with('|')
+            {
+                end = children.next().map_or(end + 1, |next| next.span.end);
+            }
+            let text = if end == cell.span.end {
+                collect_phrasing(&cell.children, InlineParent::default(), f).into_str(allocator)
+            } else {
+                f.context().slice(Span::new(cell.span.start, end)).trim_end()
+            };
+            let text = escape_pipes(text, allocator);
+            let i = cells.len();
             let width = text_width(text, f.options().indent_width) as usize;
             widths[i] = widths[i].max(width);
             cells.push(Cell { text, width });

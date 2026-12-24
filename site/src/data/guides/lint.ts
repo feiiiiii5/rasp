@@ -141,7 +141,10 @@ const guide: CommandGuide = {
               text: "Files or directories to lint.",
               default: "the current directory",
             },
-            { flag: "--staged", text: "Only lint files staged in git." },
+            {
+              flag: "--staged",
+              text: "Only lint files staged in git. One that is missing from the disk is named in a warning.",
+            },
             {
               flag: "--changed [<REF>]",
               text: "Only lint files changed since `REF`, plus untracked files. Write `--changed main` or `--changed=main`.",
@@ -159,7 +162,7 @@ const guide: CommandGuide = {
           options: [
             {
               flag: "--fix",
-              text: "Apply safe fixes in every part: ruff's and oxlint's fixes, and the fixes of ShellCheck, sqruff, SwiftLint, ktlint, `dart fix`, `cargo clippy --fix`, mago and RuboCop.",
+              text: "Apply safe fixes in every part: ruff's and oxlint's fixes, and the fixes of ShellCheck, sqruff, SwiftLint, ktlint, `dart fix`, `cargo clippy --fix`, mago and RuboCop. mago fixes that can change what a program does are only reported. A SQL file is left alone when the fixes would change more of it than their rules intend; rasp names the line and ends with exit code 2. SQL fixes that can change the result of a query are only reported, such as those of `sqruff/ST06`, which moves columns, and `sqruff/RF06`, which removes quotes.",
             },
             { flag: "--unsafe-fixes", text: "Also apply ruff's unsafe fixes." },
             {
@@ -187,7 +190,7 @@ const guide: CommandGuide = {
             },
             {
               flag: "--exit-zero",
-              text: "Exit `0` even when ruff or an official tool finds problems. Runs ruff alone among the compiled linters.",
+              text: "Exit `0` even when a linter finds problems. It never hides a wrong config or a path that does not exist: those still exit `2`.",
             },
             {
               flag: "--deny-warnings",
@@ -259,11 +262,11 @@ const guide: CommandGuide = {
             ],
             [
               "`[lint.cpp]`",
-              "`compile_commands` names the folder that holds `compile_commands.json`. `checks` sets clang-tidy's checks. Without a `.clang-tidy` file, rasp enables `clang-diagnostic-*,bugprone-*` except `bugprone-easily-swappable-parameters`, which can spend minutes on one macro-heavy file; add `clang-analyzer-*` to `checks` for the static analyzer, which takes several times longer on large files.",
+              "`compile_commands` names the folder that holds `compile_commands.json`. `checks` sets clang-tidy's checks. For a file with no `.clang-tidy` in its folder or above, rasp enables `clang-diagnostic-*,bugprone-*` except `bugprone-easily-swappable-parameters`, which can spend minutes on one macro-heavy file; add `clang-analyzer-*` to `checks` for the static analyzer, which takes several times longer on large files.",
             ],
             [
               "`[lint.java]`",
-              "`engine` is `checkstyle` (the default) or `pmd`. `config` names the rules file. Without it, rasp looks for `checkstyle.xml` or `config/checkstyle/checkstyle.xml`, or for PMD `pmd.xml`, `pmd-ruleset.xml` or `config/pmd/pmd.xml`, and falls back to Google style or PMD's quickstart rules.",
+              "`engine` is `checkstyle` (the default) or `pmd`. `config` names the rules file. Without it, rasp uses the Checkstyle file named in `pom.xml` or a Gradle file, then looks for `checkstyle.xml` or `config/checkstyle/checkstyle.xml`, or for PMD `pmd.xml`, `pmd-ruleset.xml` or `config/pmd/pmd.xml`, and falls back to Google style or PMD's quickstart rules.",
             ],
             [
               "`[lint.terraform]`",
@@ -308,7 +311,7 @@ const guide: CommandGuide = {
               ],
               [
                 "`2`",
-                "A usage error, a managed tool that could not be installed, or a tool that could not run on a file named on the command line. A tool that cannot run on files lint found by itself, for example `go vet` without the module downloads or `cargo clippy` when a native dependency does not build, is a warning naming the tool and its first error line, and the other tools' findings decide the exit code. A missing Java, Dart SDK, RuboCop, `go` or `cargo` only skips those files with a warning.",
+                "A usage error, a managed tool that could not be installed, an oxlint config that could not be loaded, or a tool that could not run on a file named on the command line. A tool that cannot run on files lint found by itself, for example `go vet` without the module downloads or `cargo clippy` when a native dependency does not build, is a warning naming the tool and its first error line, and the other tools' findings decide the exit code. With `--fix` the other tools still fix their files. A missing Java, Dart SDK, RuboCop or `cargo` only skips those files with a warning. Without `go`, rasp runs the checks of go vet that need no types and says so in a warning.",
               ],
             ],
           },

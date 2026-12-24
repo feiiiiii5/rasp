@@ -142,10 +142,6 @@ fn can_replace(call_expr: &CallExpression) -> Option<Span> {
     match expr.without_parentheses() {
         Expression::StringLiteral(s) => Some(s.span),
         Expression::TemplateLiteral(s) => Some(s.span),
-        Expression::Identifier(ident) => Some(ident.span),
-        Expression::StaticMemberExpression(m) => Some(m.span),
-        Expression::ComputedMemberExpression(m) => Some(m.span),
-        Expression::CallExpression(c) => Some(c.span),
         _ => None,
     }
 }
@@ -298,28 +294,23 @@ fn test() {
     ];
 
     let fix = vec![
-        ("/^foo/.test(x)", r"x.startsWith('foo')"),
-        ("((/^foo/)).test(x)", r"x.startsWith('foo')"),
-        ("(/^foo/.test)(x)", r"x.startsWith('foo')"),
-        ("(/^foo/?.test)(x)", r"x.startsWith('foo')"),
-        ("(/^foo/.test as Function)(x)", r"x.startsWith('foo')"),
-        ("/foo$/.test(x)", r"x.endsWith('foo')"),
-        ("/^foo/.test(x.y)", r"x.y.startsWith('foo')"),
-        ("/foo$/.test(x.y)", r"x.y.endsWith('foo')"),
         ("/^foo/.test('x')", r"'x'.startsWith('foo')"),
+        ("((/^foo/)).test('x')", r"'x'.startsWith('foo')"),
+        ("(/^foo/.test)('x')", r"'x'.startsWith('foo')"),
+        ("(/^foo/?.test)('x')", r"'x'.startsWith('foo')"),
+        ("(/^foo/.test as Function)('x')", r"'x'.startsWith('foo')"),
         ("/foo$/.test('x')", r"'x'.endsWith('foo')"),
         ("/^foo/.test(`x${y}`)", r"`x${y}`.startsWith('foo')"),
         ("/foo$/.test(`x${y}`)", r"`x${y}`.endsWith('foo')"),
-        ("/^foo/.test(String(x))", r"String(x).startsWith('foo')"),
-        ("/foo$/.test(String(x))", r"String(x).endsWith('foo')"),
         // https://github.com/oxc-project/oxc/issues/10523
-        (
-            r"const makePosix = str => /^\\\\\?\\/.test(str)",
-            r"const makePosix = str => str.startsWith('\\\\?\\')",
-        ),
+        (r"/^\\\\\?\\/.test('foo')", r"'foo'.startsWith('\\\\?\\')"),
         ("/^'/.test('foo')", r"'foo'.startsWith('\'')"),
         (r#"/^"/.test('foo')"#, r#"'foo'.startsWith('"')"#),
         // should not get fixed
+        ("/^foo/.test(x)", "/^foo/.test(x)"),
+        ("/^foo/.test(x.y)", "/^foo/.test(x.y)"),
+        ("/^foo/.test(x[y])", "/^foo/.test(x[y])"),
+        ("/^foo/.test(x())", "/^foo/.test(x())"),
         ("/^foo/.test(new String('bar'))", "/^foo/.test(new String('bar'))"),
         ("/^foo/.test(x as string)", "/^foo/.test(x as string)"),
         ("/^foo/.test(5)", "/^foo/.test(5)"),

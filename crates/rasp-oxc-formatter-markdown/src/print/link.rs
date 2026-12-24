@@ -54,7 +54,9 @@ pub fn collect_link<'a>(
         }
         LinkKind::Reference { kind, .. } => {
             // Kept as written, re-split into words for wrapping
+            let start = parts.len();
             collect_raw_children(&link.children, parts, f);
+            parts.mark(Mark::Opaque { start, end: parts.len() });
             parts.push_str("]");
             if *kind == ReferenceKind::Collapsed {
                 parts.push_str("[]");
@@ -116,11 +118,13 @@ fn collect_raw_children<'a>(
 ) {
     let cx = words::TextContext { is_link: true, ..words::TextContext::default() };
     for child in children {
-        match child {
-            Inline::SoftBreak(_) => {
-                words::push_whitespace(true, &cx, parts, f);
-            }
-            _ => words::push_text(f.context().slice(child.span()), cx, parts, f),
+        if let Inline::SoftBreak(_) = child {
+            words::push_whitespace(true, &cx, parts, f);
+        } else {
+            let literal = f.context().literal_markers();
+            let outer = literal.replace(literal.get() || !matches!(child, Inline::Text(_)));
+            words::push_text(f.context().slice(child.span()), cx, parts, f);
+            literal.set(outer);
         }
     }
 }
@@ -169,16 +173,13 @@ pub fn write_definition<'a>(definition: &'a Definition<'a>, f: &mut MarkdownForm
     );
 }
 
-/// `[label]`: the cooked label with whitespace collapsed and `\`,
-/// `[`, `]` escaped (escaping the raw text would double its escapes on every run).
+/// `[label]` as written, with whitespace collapsed: a reference finds its definition by the raw label.
 fn print_label<'a>(pieces: &[Segment], f: &MarkdownFormatter<'_, 'a>) -> &'a str {
     let raw = join_pieces(pieces, f);
-    let joined = decode::decode(raw, true);
-    // Decoding frees at least the byte each re-added escape costs, so the raw length bounds the output
     let mut out = StringBuilder::with_capacity_in(raw.len() + 2, f.allocator());
     out.push('[');
     let mut in_ws = false;
-    for c in joined.chars() {
+    for c in raw.chars() {
         if super::is_split_whitespace(c) {
             if !in_ws {
                 out.push(' ');
@@ -187,9 +188,6 @@ fn print_label<'a>(pieces: &[Segment], f: &MarkdownFormatter<'_, 'a>) -> &'a str
             continue;
         }
         in_ws = false;
-        if matches!(c, '\\' | '[' | ']') {
-            out.push('\\');
-        }
         out.push(c);
     }
     out.push(']');

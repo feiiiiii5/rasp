@@ -12,7 +12,9 @@ use crate::{
         trivia::{FormatLeadingComments, FormatTrailingComments},
     },
     print::host_pipe,
-    utils::format_node_without_trailing_comments::FormatNodeWithoutTrailingComments,
+    utils::format_node_without_trailing_comments::{
+        FormatBeforeSameLineToken, FormatNodeWithoutTrailingComments,
+    },
     write,
 };
 
@@ -347,7 +349,11 @@ impl<'a> FormatConditionalLike<'a, '_> {
                     write!(
                         f,
                         [
-                            conditional.check_type(),
+                            FormatBeforeSameLineToken {
+                                node: &conditional.check_type(),
+                                next_start: conditional.extends_type.span().start,
+                                keeps_comments_in_parentheses: false,
+                            },
                             space(),
                             "extends",
                             space(),
@@ -543,12 +549,12 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatConditionalLike<'a, '_> {
             // (veryLongCondition
             //      ? a
             //      : b // <- enforce line break here if the conditional breaks
-            // ).more // or `)[more]`
+            // ).more
             // ```
             // A pipe's left side, too (`(a⏎  ? b⏎  : c⏎) | p`, prettier#5389)
             if !should_extra_indent
                 && !is_jsx_chain
-                && (self.parent().is_member_object_span(self.span())
+                && (self.parent().is_non_computed_member_object_span(self.span())
                     || host_pipe::is_left_of_pipe(self.span(), self.parent(), f))
             {
                 write!(f, [soft_line_break()]);

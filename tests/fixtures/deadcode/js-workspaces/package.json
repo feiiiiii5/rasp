@@ -1,0 +1,14 @@
+{
+  "name": "suite",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    ".tools/*"
+  ],
+  "devDependencies": {
+    "nx": "20.0.0"
+  },
+  "scripts": {
+    "build": "nx run-many -t build"
+  }
+}

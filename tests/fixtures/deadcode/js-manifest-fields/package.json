@@ -1,0 +1,20 @@
+{
+  "name": "manifest-fields",
+  "version": "1.0.0",
+  "main": "index.js",
+  "imports": {
+    "#base/*": "@acme/base/*"
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "npx @acme/unlisted-check"
+    }
+  },
+  "dependencies": {
+    "@acme/base": "1.0.0",
+    "@acme/spare": "1.0.0"
+  },
+  "devDependencies": {
+    "husky": "4.0.0"
+  }
+}

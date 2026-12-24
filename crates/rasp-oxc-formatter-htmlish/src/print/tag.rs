@@ -80,10 +80,12 @@ pub fn closing_start_borrowed(t: &Tree<'_>, id: NodeId) -> bool {
 pub fn opening_start_marker<'a>(t: &'a Tree<'a>, id: NodeId) -> Marker<'a> {
     match t.kind(id) {
         NodeKind::ConditionalComment(comment) => {
-            Marker::two("<!--[if ", t.collapsed(comment.condition))
+            Marker(["<!--[if ", t.collapsed(comment.condition), "]>", ""])
         }
-        NodeKind::ConditionalStart(start) => Marker::two("<!--[if ", t.collapsed(start.condition)),
-        NodeKind::ConditionalEnd => Marker::one("<!--<!"),
+        NodeKind::ConditionalStart(start) => {
+            Marker(["<!--[if ", t.collapsed(start.condition), "]>", ""])
+        }
+        NodeKind::ConditionalEnd => Marker::one("<!--"),
         NodeKind::Interpolation(_) => Marker::one("{{"),
         NodeKind::AngularIcu(_) | NodeKind::AstroExpression(_) => Marker::one("{"),
         // `<!doctype html>` where `DialectRules::lowercase_doctype`, otherwise as written
@@ -116,7 +118,7 @@ pub fn opening_start_marker<'a>(t: &'a Tree<'a>, id: NodeId) -> Marker<'a> {
 
 pub fn opening_end_marker<'a>(t: &'a Tree<'a>, id: NodeId) -> Marker<'a> {
     match t.kind(id) {
-        NodeKind::ConditionalComment(_) => Marker::one("]>"),
+        NodeKind::ConditionalComment(_) => Marker::default(),
         NodeKind::Element(_) if t[id].condition.is_some() => Marker::one("><!--<![endif]-->"),
         NodeKind::Element(el) if el.self_closing => Marker::one("/>"),
         _ => Marker::one(">"),
@@ -125,7 +127,7 @@ pub fn opening_end_marker<'a>(t: &'a Tree<'a>, id: NodeId) -> Marker<'a> {
 
 pub fn closing_start_marker<'a>(t: &'a Tree<'a>, id: NodeId) -> Marker<'a> {
     match t.kind(id) {
-        NodeKind::ConditionalComment(_) => Marker::one("<!"),
+        NodeKind::ConditionalComment(_) => Marker::default(),
         // The end tag as written, its name lowercase with the start tag's (DIVERGENCES.md#tag-name-case);
         // an omitted one is never added (DIVERGENCES.md#omitted-end-tag).
         // What HTML ignores after the name (`</div foo>`) is kept too, and so is htm's `<//>`.
@@ -148,8 +150,8 @@ pub fn closing_start_marker<'a>(t: &'a Tree<'a>, id: NodeId) -> Marker<'a> {
 pub fn closing_end_marker<'a>(t: &'a Tree<'a>, id: NodeId) -> Marker<'a> {
     let item = &t[id];
     match t.kind(id) {
-        NodeKind::ConditionalComment(_) | NodeKind::ConditionalEnd => Marker::one("[endif]-->"),
-        NodeKind::ConditionalStart(_) => Marker::one("]><!-->"),
+        NodeKind::ConditionalComment(_) | NodeKind::ConditionalEnd => Marker::one("<![endif]-->"),
+        NodeKind::ConditionalStart(_) => Marker::one("<!-->"),
         NodeKind::Interpolation(_) => Marker::one("}}"),
         NodeKind::AstroExpression(_) => Marker::one("}"),
         // A void element prints `/>` too

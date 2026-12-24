@@ -94,13 +94,13 @@ impl fmt::Debug for IndentWidth {
 
 /// Validated value for the `line_width` formatter options
 ///
-/// The allowed range of values is 1..=320
+/// The allowed range of values is 1..=65534
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub struct LineWidth(u16);
 
 impl LineWidth {
     /// Maximum allowed value for a valid [LineWidth]
-    pub const MAX: u16 = 320;
+    pub const MAX: u16 = u16::MAX - 1;
     /// Minimum allowed value for a valid [LineWidth]
     pub const MIN: u16 = 1;
 

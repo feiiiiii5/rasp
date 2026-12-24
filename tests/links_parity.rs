@@ -134,6 +134,32 @@ fn links_match_lychee() {
     );
 }
 
+#[test]
+fn links_from_the_site_root_are_only_checked_with_a_root_dir() {
+    if official().is_none() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    std::fs::write(
+        root.join("README.md"),
+        "[a](/docs/start)\n\n![b](/README.md)\n\n[c](missing.md)\n",
+    )
+    .unwrap();
+    let found = |line: u64| {
+        (
+            "README.md".to_owned(),
+            line,
+            1,
+            "links/missing-file".to_owned(),
+        )
+    };
+    assert_eq!(rasp_findings(&root).0, BTreeSet::from([found(5)]));
+    std::fs::write(root.join("lychee.toml"), "root_dir = \".\"\n").unwrap();
+    assert_eq!(rasp_findings(&root).0, BTreeSet::from([found(1), found(5)]));
+}
+
 fn serve() -> String {
     use std::io::{BufRead as _, BufReader, Write as _};
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -162,6 +188,39 @@ fn serve() -> String {
         }
     }));
     format!("http://{address}")
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn the_installed_lychee_starts_on_any_linux() {
+    let (_dir, root) = project();
+    let tools = tempfile::tempdir().unwrap();
+    let earlier = tools.path().join("lychee-0.24.2");
+    std::fs::create_dir_all(&earlier).unwrap();
+    std::fs::write(earlier.join("lychee"), "a build that needs /lib64/ld-linux").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(["lint", "--output-format", "json", "."])
+        .current_dir(&root)
+        .env_remove("RASP_LYCHEE")
+        .env("RASP_NO_CACHE", "1")
+        .env("RASP_TOOLS_DIR", tools.path())
+        .output()
+        .unwrap();
+    let installed = std::fs::read_dir(tools.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|dir| *dir != earlier)
+        .map(|dir| dir.join("lychee"))
+        .find(|path| path.is_file())
+        .unwrap_or_else(|| panic!("{}", String::from_utf8_lossy(&output.stderr)));
+    let loader = b"/ld-linux";
+    assert!(
+        !std::fs::read(installed)
+            .unwrap()
+            .windows(loader.len())
+            .any(|window| window == loader),
+        "lychee needs the system's glibc"
+    );
 }
 
 #[test]
@@ -297,4 +356,67 @@ fn file_names_with_glob_characters_are_checked_like_lychee_walks_them() {
     let (got, _) = rasp_findings(&root);
     let got: BTreeSet<String> = got.into_iter().map(|(path, ..)| path).collect();
     assert_eq!(got, want);
+}
+
+#[test]
+fn links_to_headings_of_mdx_are_not_reported() {
+    if official().is_none() {
+        return;
+    }
+    let (_dir, root) = project();
+    let write = |rel: &str, text: &str| std::fs::write(root.join(rel), text).unwrap();
+    write(
+        "docs/ids.md",
+        "[a](#state) [b](page.mdx#set-up) [c](page.mdx#set-up-1) [d](page.mdx#rasp-fmt) [e](page.mdx#t%C3%A9) [f](page.mdx#gone) [g](#code) [h](#gone)\n\n## The state of it {/*state*/}\n\n```md\n## Code {/*code*/}\n```\n",
+    );
+    write(
+        "docs/page.mdx",
+        "<Steps>\n## Set up\n</Steps>\n\n<Steps>\n## Set up\n</Steps>\n\n<Box>\n### `rasp fmt`\n### T\u{e9}\n</Box>\n",
+    );
+    let (_, messages) = rasp_findings(&root);
+    let mut missing: Vec<&str> = messages
+        .iter()
+        .filter_map(|message| message.strip_prefix("Cannot find fragment: "))
+        .filter(|target| !target.starts_with("README.md") && !target.contains("guide.md"))
+        .collect();
+    missing.sort_unstable();
+    assert_eq!(
+        missing,
+        ["docs/ids.md#code", "docs/ids.md#gone", "docs/page.mdx#gone"]
+    );
+}
+
+#[test]
+fn a_report_file_in_the_config_is_not_written() {
+    if official().is_none() {
+        return;
+    }
+    let (_dir, root) = project();
+    std::fs::write(root.join("lychee.toml"), "output = \"report.txt\"\n").unwrap();
+    std::fs::write(root.join("report.txt"), "mine\n").unwrap();
+    let run = Command::new(env!("CARGO_BIN_EXE_rasp"))
+        .args(["lint", "--output-format", "json", "."])
+        .current_dir(&root)
+        .env_remove("RASP_LYCHEE")
+        .env_remove("GITHUB_ACTIONS")
+        .output()
+        .unwrap();
+    let value: serde_json::Value = serde_json::from_slice(&run.stdout).unwrap();
+    let broken = value["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|d| d["rule"].as_str().unwrap().starts_with("links/"))
+        .count();
+    assert_eq!(
+        broken,
+        5,
+        "{}{}",
+        String::from_utf8_lossy(&run.stdout),
+        String::from_utf8_lossy(&run.stderr)
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.join("report.txt")).unwrap(),
+        "mine\n"
+    );
 }

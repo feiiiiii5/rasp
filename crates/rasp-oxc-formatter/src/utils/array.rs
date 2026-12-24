@@ -33,7 +33,7 @@ pub fn write_array_node<'b, 'a, T>(
     // Specifically do not use `format_separated` as arrays need separators inserted after holes
     // regardless of the formatting since this makes a semantic difference.
 
-    let mut join = f.join_nodes_with_soft_line();
+    let mut join = f.join_nodes_with_soft_line().fits_with_blank_lines();
     let mut has_seen_elision = false;
     let mut array_iter = array.into_iter().peekable();
 

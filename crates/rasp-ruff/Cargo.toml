@@ -1,0 +1,77 @@
+[package]
+name = "rasp-ruff"
+version.workspace = true
+edition = "2024"
+description = "The ruff command line app behind rasp fmt and rasp lint, vendored from ruff 0.17.7 for rasp"
+repository = "https://github.com/pulkitxm/rasp"
+license = "MIT"
+rust-version = "1.98"
+authors = ["Charlie Marsh <charlie.r.marsh@gmail.com>", "Astral Software Inc. <hey@astral.sh>"]
+keywords = ["python", "linter", "formatter", "ruff"]
+categories = ["development-tools"]
+
+[lib]
+name = "ruff"
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[dependencies]
+rasp-write = { version = "=0.1.6", path = "../rasp-write" }
+anyhow = { version = "1.0.80", default-features = false, features = ["std"] }
+bitflags = { version = "2.5.0", default-features = false }
+cachedir = { version = "0.3.1", default-features = false }
+clap = { version = "4.5.3", default-features = false, features = ["color", "derive", "error-context", "help", "std", "suggestions", "usage", "env", "wrap_help"] }
+clap_complete_command = { version = "0.6.0", default-features = false, features = ["nushell"] }
+clearscreen = { version = "5.0.0", default-features = false }
+colored = { version = "3.0.0", default-features = false }
+filetime = { version = "0.2.23", default-features = false }
+globwalk = { version = "0.9.1", default-features = false }
+ignore = { version = "0.4.30", default-features = false }
+indexmap = { version = "2.6.0", default-features = false, features = ["std"] }
+is-macro = { version = "0.3.5", default-features = false }
+itertools = { version = "0.15.0", default-features = false, features = ["use_std"] }
+jiff = { version = "0.2.0", default-features = false, features = ["std"] }
+log = { version = "0.4.17", default-features = false }
+notify = { version = "8.0.0", default-features = false, features = ["macos_fsevent"] }
+path-absolutize = { version = "4.0.0", default-features = false, features = ["fixed_workdir"] }
+rayon = { version = "1.10.0", default-features = false }
+regex = { version = "1.10.2", default-features = false, features = ["perf", "std", "unicode"] }
+rkyv = { version = "0.8.16", default-features = false, features = ["bytecheck", "std"] }
+ruff_cache = { version = "0.0.24" }
+ruff_command_line = { version = "0.0.24" }
+ruff_db = { version = "0.0.24", default-features = false, features = ["os"] }
+ruff_diagnostics = { version = "0.0.24" }
+ruff_graph = { version = "0.0.24", features = ["serde", "clap"] }
+ruff_linter = { version = "=0.17.7", features = ["clap"] }
+ruff_macros = { version = "0.0.24" }
+ruff_markdown = { version = "0.0.24" }
+ruff_notebook = { version = "0.0.24" }
+ruff_options_metadata = { version = "0.0.24", features = ["serde"] }
+ruff_python_ast = { version = "0.0.24" }
+ruff_python_codegen = { version = "0.0.24" }
+ruff_python_formatter = { version = "0.0.24" }
+ruff_python_index = { version = "0.0.24" }
+ruff_python_parser = { version = "0.0.24", features = ["stacker"] }
+ruff_ranged_value = { version = "0.0.24" }
+ruff_source_file = { version = "0.0.24" }
+ruff_text_size = { version = "0.0.24" }
+ruff_workspace = { version = "0.0.24" }
+rustc-hash = { version = "2.0.0", default-features = false, features = ["std"] }
+serde = { version = "1.0.197", default-features = false, features = ["derive", "std"] }
+serde_json = { version = "1.0.113", default-features = false, features = ["std"] }
+shellexpand = { version = "3.0.0", default-features = false, features = ["base-0", "tilde"] }
+strum = { version = "0.28.0", default-features = false, features = ["std", "strum_macros"] }
+tempfile = { version = "3.9.0", default-features = false, features = ["getrandom"] }
+thiserror = { version = "2.0.0", default-features = false, features = ["std"] }
+toml = { version = "1.0.0", default-features = false, features = ["display", "parse", "serde", "std"] }
+tracing = { version = "0.1.40", default-features = false, features = ["attributes", "std", "log"] }
+walkdir = { version = "2.3.2", default-features = false }
+
+[lints.clippy]
+excessive_nesting = "allow"
+too_many_arguments = "allow"
+disallowed_macros = "allow"
+collapsible_else_if = "allow"
+collapsible_if = "allow"
+collapsible_match = "allow"

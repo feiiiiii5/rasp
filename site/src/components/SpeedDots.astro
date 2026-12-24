@@ -1,0 +1,133 @@
+---
+import "../styles/plot.css";
+import { seconds, tick, times } from "../data/benchmarks";
+import { scale, type Pair } from "../data/release-times";
+
+interface Props {
+  label: string;
+  lines: {
+    group: string;
+    task: string;
+    tool: string;
+    median: number;
+    points: Pair[];
+  }[];
+}
+
+const { label, lines } = Astro.props;
+const radius: Record<string, number> = { small: 3.5, medium: 5, large: 7 };
+const point = (pair: Pair) =>
+  `${pair.repo}, ${pair.files} ${pair.files === 1 ? "file" : "files"}: ${times(pair.speedup)}, ${pair.tool} ${seconds(pair.tool_s)}, rasp ${seconds(pair.rasp_s)}`;
+const describe = (line: Props["lines"][number]) =>
+  `rasp ${line.task} against ${line.tool} on ${line.group}: median ${times(line.median)}. ${line.points.map(point).join(". ")}.`;
+---
+
+<figure class="plot dots" aria-label={label}>
+  <figcaption>
+    <span>{label}</span>
+    <span class="key" aria-hidden="true">
+      {Object.entries(radius).map(([size, r]) => (
+        <span>
+          <svg width="16" height="16">
+            <circle class="faster" cx="8" cy="8" r={r} />
+          </svg>
+          {size}
+        </span>
+      ))}
+      <span>
+        <svg width="16" height="16">
+          <circle class="slower" cx="8" cy="8" r="5" />
+        </svg>
+        rasp slower
+      </span>
+    </span>
+  </figcaption>
+  <ul class="rows">
+    {lines.map((line) => (
+      <li class="row">
+        <span class="name">
+          {line.group}
+          <span class="versus">
+            {line.task} vs {line.tool}
+          </span>
+        </span>
+        <svg role="img" aria-label={describe(line)} height="28" width="100%">
+          {scale.ticks.map((value) => (
+            <line
+              class={value === 1 ? "even" : "grid"}
+              x1={`${scale.position(value)}%`}
+              x2={`${scale.position(value)}%`}
+              y1="0"
+              y2="28"
+            />
+          ))}
+          {line.points.toReversed().map((pair) => (
+            <circle
+              class={pair.speedup >= 1 ? "faster" : "slower"}
+              cx={`${scale.position(pair.speedup)}%`}
+              cy="14"
+              r={radius[pair.size]}
+            >
+              <title>{point(pair)}</title>
+            </circle>
+          ))}
+        </svg>
+        <span class="value">{times(line.median)}</span>
+      </li>
+    ))}
+    <li class="row" aria-hidden="true">
+      <span class="axis">
+        {scale.ticks.map((value) => (
+          <span style={`left:${scale.position(value)}%`}>{tick(value)}</span>
+        ))}
+      </span>
+    </li>
+  </ul>
+</figure>
+
+<style>
+  .dots {
+    --plot-name: 210px;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 24px;
+  }
+  .key,
+  .key > span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 400;
+  }
+  .key {
+    gap: 4px 16px;
+  }
+  .versus {
+    margin-left: 6px;
+    color: var(--muted-foreground);
+  }
+  .faster {
+    fill: var(--chart-1);
+    stroke: var(--background);
+    stroke-width: 2;
+  }
+  .slower {
+    fill: var(--background);
+    stroke: var(--chart-2);
+    stroke-width: 2;
+  }
+  @media (min-width: 640px) {
+    .versus {
+      display: block;
+      margin-left: 0;
+      line-height: 1.3;
+      font-size: 13px;
+    }
+  }
+</style>

@@ -7,7 +7,7 @@
 //!
 //! Based on [prettier-plugin-tailwindcss](https://github.com/tailwindlabs/prettier-plugin-tailwindcss).
 
-use unicode_width::UnicodeWidthStr;
+use oxc_formatter_core::string_width;
 
 use oxc_ast::ast::*;
 use oxc_formatter_core::FormatElement;
@@ -163,7 +163,7 @@ pub fn collapsed_class_list_width(content: &str) -> usize {
         return usize::from(!content.is_empty());
     }
     // Each class plus its separator, minus the last separator
-    trimmed.split_ascii_whitespace().map(|class| class.width() + 1).sum::<usize>() - 1
+    trimmed.split_ascii_whitespace().map(|class| string_width(class) + 1).sum::<usize>() - 1
 }
 
 // ============================================================================
@@ -319,7 +319,7 @@ pub fn write_tailwind_string_literal<'a>(
         let index = f.session().add_tailwind_class(content.to_string());
         f.write_element(FormatElement::TailwindClass(index));
         write!(f, quote);
-        return normalized_string.width();
+        return string_width(&normalized_string);
     }
 
     let trimmed = content.trim();

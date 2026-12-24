@@ -80,6 +80,12 @@ impl<T: GetSpan + Copy> SpanCursor<'_, T> {
     pub fn last_consumed(&self) -> Option<T> {
         self.cursor.get().checked_sub(1).map(|i| self.inner[i])
     }
+
+    /// Returns the last item that starts before `position`, consumed or not.
+    pub fn last_starting_before(&self, position: u32) -> Option<T> {
+        let end = self.inner.partition_point(|item| item.span().start < position);
+        end.checked_sub(1).map(|i| self.inner[i])
+    }
 }
 
 #[cfg(test)]
@@ -132,6 +138,16 @@ mod tests {
         assert_eq!(cursor.iter_before(6).count(), 2);
         assert_eq!(cursor.take_before(2).len(), 1);
         assert!(std::ptr::eq(cursor.iter_before(6).next().unwrap(), &raw const items[1]));
+    }
+
+    #[test]
+    fn last_starting_before_sees_consumed_items() {
+        let items = spans();
+        let cursor = SpanCursor::new(&items);
+        cursor.take_remaining();
+        assert_eq!(cursor.last_starting_before(0), None);
+        assert_eq!(cursor.last_starting_before(4).map(|s| s.start), Some(0));
+        assert_eq!(cursor.last_starting_before(5).map(|s| s.start), Some(4));
     }
 
     #[test]

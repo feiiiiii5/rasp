@@ -42,13 +42,22 @@ impl<'a> FrontMatter<'a> {
 /// Detects a [`FrontMatter`] block at byte 0 of `text`.
 ///
 /// Rules (Prettier `front-matter/parse.js` parity):
-/// - only `---` / `+++` at byte 0 open a candidate, and the opening line must end in a newline
+/// - only `---` / `+++` at byte 0 open a candidate, and the opening line must end in a newline;
+///   a longer run (`----`) is a thematic break
 /// - the closing delimiter is `\n` + the SAME delimiter (`---` never closes `+++`)
 /// - `\n...` closes only as a fallback: opening `---`, resolved language `yaml`,
 ///   and no `\n---` found ANYWHERE (a later `\n---` beats an earlier `\n...`)
 /// - no constraint on what follows the closing delimiter on its line
 ///   (parse.js's `/\s?/` check is an always-true no-op; stricter would diverge)
 pub fn parse_front_matter(text: &str) -> Option<FrontMatter<'_>> {
+    parse_closed_by(text, |_| true)
+}
+
+pub fn parse_page_front_matter(text: &str) -> Option<FrontMatter<'_>> {
+    parse_closed_by(text, |rest| rest.lines().next().is_none_or(|line| line.trim().is_empty()))
+}
+
+fn parse_closed_by(text: &str, closes: impl Fn(&str) -> bool) -> Option<FrontMatter<'_>> {
     let (start_delimiter, close_pattern) = if text.starts_with("---") {
         ("---", "\n---")
     } else if text.starts_with("+++") {
@@ -61,16 +70,25 @@ pub fn parse_front_matter(text: &str) -> Option<FrontMatter<'_>> {
     // (`trim` also drops a CRLF's `\r` so it never leaks into the language tag).
     let opening_newline = text.find('\n')?;
     let explicit = text[start_delimiter.len()..opening_newline].trim();
+    if explicit.starts_with(['-', '+']) {
+        return None;
+    }
     let explicit_language = (!explicit.is_empty()).then_some(explicit);
     let resolved_yaml = explicit_language.is_none_or(|language| language == "yaml");
 
     // Search from the opening line's own newline,
     // so `---\n---` closes immediately with an empty value.
     let search = &text[opening_newline..];
-    let (close_offset, end_delimiter) = if let Some(offset) = search.find(close_pattern) {
+    let find = |pattern: &str| {
+        search
+            .match_indices(pattern)
+            .map(|(offset, _)| offset)
+            .find(|offset| closes(&search[offset + pattern.len()..]))
+    };
+    let (close_offset, end_delimiter) = if let Some(offset) = find(close_pattern) {
         (offset, start_delimiter)
     } else if start_delimiter == "---" && resolved_yaml {
-        (search.find("\n...")?, "...")
+        (find("\n...")?, "...")
     } else {
         return None;
     };

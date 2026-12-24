@@ -22,13 +22,14 @@ oxc_ast = { version = "=0.163.0" }
 oxc_ast_visit = { version = "=0.163.0", features = ["serialize"] }
 oxc_cfg = { version = "=0.163.0" }
 oxc_codegen = { version = "=0.163.0", default-features = false }
-oxc_config = { package = "rasp-oxc-config", version = "=0.1.4", path = "../rasp-oxc-config" }
+rasp-write = { version = "=0.1.6", path = "../rasp-write" }
+oxc_config = { package = "rasp-oxc-config", version = "=0.1.6", path = "../rasp-oxc-config" }
 oxc_data_structures = { version = "=0.163.0", features = ["box_macros"] }
 oxc_diagnostics = { version = "=0.163.0" }
 oxc_estree_tokens = { version = "=0.163.0" }
 oxc_ecmascript = { version = "=0.163.0", features = ["side_effects"] }
 oxc_index = { version = "5.0.0", features = ["nonmax", "serde"] }
-oxc_macros = { package = "rasp-oxc-macros", version = "=0.1.4", path = "../rasp-oxc-macros", features = ["ruledocs"] }
+oxc_macros = { package = "rasp-oxc-macros", version = "=0.1.6", path = "../rasp-oxc-macros", features = ["ruledocs"] }
 oxc_parser = { version = "=0.163.0", features = ["regular_expression"] }
 oxc_react_compiler = { version = "=0.163.0" }
 oxc_regular_expression = { version = "=0.163.0" }

@@ -131,7 +131,7 @@ const faq = [
   {
     question: "Do I need Node.js or Python installed?",
     answer:
-      "No, not for the languages whose engines are compiled in: JavaScript, TypeScript, JSX, Vue, Astro, Svelte, HTML, CSS, JSON, YAML, TOML, GraphQL, Markdown, Python and SQL. Some languages run on the official tool at a pinned version, which rasp downloads once and verifies. A few use the toolchain you already have, such as cargo clippy for Rust and go vet for Go.",
+      "No, not for the languages whose engines are compiled in: JavaScript, TypeScript, JSX, Vue, Astro, Svelte, HTML, CSS, JSON, YAML, TOML, GraphQL, Markdown, Python and SQL. Some languages run on the official tool at a pinned version, which rasp downloads once and verifies. A few use the toolchain you already have, such as cargo clippy for Rust and go vet for Go. Without Go, rasp still runs the vet checks that need no types.",
   },
   {
     question: "Do my existing configs keep working?",
@@ -295,12 +295,12 @@ const faq = [
       <p>
         <strong>Walk the files.</strong> <code>rasp check</code>,{" "}
         <code>rasp fmt</code> and <code>rasp spell</code> walk the project on
-        every CPU core with ripgrep's walker, honoring <code>.gitignore</code>,{" "}
-        <code>.ignore</code>, <code>.raspignore</code> and{" "}
-        <code>files.exclude</code>. It skips build and dependency folders,
-        lockfiles, minified files, binary files and files that are not UTF-8.{" "}
-        <code>--staged</code> and <code>--changed</code> limit the walk to your
-        diff. <code>rasp grep</code>, <code>rasp files</code> and{" "}
+        every CPU core, honoring <code>.gitignore</code>, <code>.ignore</code>,{" "}
+        <code>.raspignore</code> and <code>files.exclude</code>. It skips build
+        and dependency folders, lockfiles, minified files, binary files and
+        files that are not UTF-8. <code>--staged</code> and{" "}
+        <code>--changed</code> limit the walk to your diff.{" "}
+        <code>rasp grep</code>, <code>rasp files</code> and{" "}
         <code>rasp loc</code> keep ripgrep's, fd's and tokei's own ignore rules,
         plus <code>.raspignore</code>.
       </p>
@@ -347,6 +347,16 @@ const faq = [
       <code>--fix</code> rewrites only what a rule owns and is always safe, such
       as whitespace, line endings and invisible characters. Anything that needs
       judgment is reported and left to you.
+    </dd>
+    <dt>Never leaves half a file</dt>
+    <dd>
+      Formatters and fixers write the new content beside the file and then swap
+      it in, so a crash, a full disk or Ctrl-C leaves either the old content or
+      the new. Permissions and symlinks stay as they were. A second hard link to
+      the file keeps the old content, as with <code>git checkout</code>. A file
+      that cannot be swapped, because its folder takes no new files or you
+      cannot keep its owner or the rights of its group, is left as it was and
+      reported with exit code <code>2</code>.
     </dd>
     <dt>Loud about mistakes</dt>
     <dd>
@@ -456,20 +466,20 @@ const faq = [
   ))}
 
   <h2 id="next">Next steps</h2>
-  <div class="cards">
-    <a class="card" href="/docs/">
+  <div class="items">
+    <a class="item" href="/docs/">
       <h3>Getting started</h3>
       <p>Install rasp and go from a messy project to a passing CI run.</p>
     </a>
-    <a class="card" href="/docs/commands/">
+    <a class="item" href="/docs/commands/">
       <h3>Commands</h3>
       <p>Every command, what it does and every option.</p>
     </a>
-    <a class="card" href="/docs/configuration/">
+    <a class="item" href="/docs/configuration/">
       <h3>Configuration</h3>
       <p>Every key in rasp.toml, presets and overrides.</p>
     </a>
-    <a class="card" href="/docs/languages/">
+    <a class="item" href="/docs/languages/">
       <h3>Languages</h3>
       <p>The formatter and linter behind each language.</p>
     </a>

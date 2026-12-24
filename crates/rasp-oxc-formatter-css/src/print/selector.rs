@@ -8,13 +8,16 @@ use cow_utils::CowUtils;
 use oxc_css_parser::ast::{
     AttributeSelector, AttributeSelectorMatcherKind, AttributeSelectorValue, Combinator,
     CombinatorKind, ComplexSelector, ComplexSelectorChild, CompoundSelector, CompoundSelectorList,
-    InterpolableIdent, InterpolableStr, KeyframeSelector, NsPrefixKind, Nth, NthIndex,
-    PseudoClassSelector, PseudoClassSelectorArgKind, PseudoElementSelector,
-    PseudoElementSelectorArgKind, SelectorList, SimpleSelector, TypeSelector, WqName,
+    InterpolableIdent, InterpolableStr, KeyframeSelector, LessInterpolatedIdentElement,
+    NsPrefixKind, Nth, NthIndex, PseudoClassSelector, PseudoClassSelectorArgKind,
+    PseudoElementSelector, PseudoElementSelectorArgKind, SelectorList, SimpleSelector,
+    TypeSelector, WqName,
 };
 use oxc_formatter_core::{
-    FormatElement, Placeholder, PlaceholderPiece, arena_cow_str,
-    builders::{group, hard_line_break, indent, soft_line_break, soft_line_break_or_space, text},
+    FormatElement, Placeholder, PlaceholderPiece, SourceText, arena_cow_str,
+    builders::{
+        empty_line, group, hard_line_break, indent, soft_line_break, soft_line_break_or_space, text,
+    },
     write,
 };
 
@@ -22,8 +25,9 @@ use crate::{
     comments::{self, BlockCommentAfter, FormatCommentBeforeContent},
     format::to_span,
     print::{
-        CssFormatter, format_with, less, normalize_whitespace, split_verbatim, value,
-        write_maybe_lowercase,
+        CssFormatter, format_with, less, normalize_whitespace,
+        selector_interpolation::{gaps_inside, write_selector_interpolation},
+        split_verbatim, value, write_maybe_lowercase,
     },
 };
 
@@ -84,6 +88,22 @@ pub(super) fn write_selector_list<'a>(
         Some((index, placeholder))
     });
 
+    if let Some(placeholder) = f.context().template_placeholder()
+        && let (Some(first), Some(last)) = (list.selectors.first(), list.selectors.last())
+    {
+        let source = f.context().source_text();
+        let start = first.span().start;
+        let last_word = source.slice_range(0, start).split_ascii_whitespace().next_back();
+        if last_word.is_some_and(|word| {
+            word.starts_with(placeholder.prefix) && !word.ends_with([';', '{', '}', ','])
+        }) {
+            let end = last.span().end;
+            let _ = f.context().comments().take_before(end);
+            write_text_with_placeholders(source.slice_range(start, end), placeholder, f);
+            return;
+        }
+    }
+
     let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
         for (i, complex) in list.selectors.iter().enumerate() {
             if i > 0 {
@@ -127,6 +147,14 @@ pub(super) fn write_selector_list<'a>(
                 let raw = source.slice_range(start, end);
                 // Comments inside the chunk are part of the verbatim text
                 let _ = f.context().comments().take_before(end);
+                if index == 0 && raw.starts_with(placeholder.prefix) {
+                    write_placeholder_rule_head(raw, placeholder, f);
+                    return;
+                }
+                if let Some(selectors) = degraded_selectors(raw, placeholder) {
+                    write_degraded_selectors(&selectors, placeholder, f);
+                    return;
+                }
                 // Emit each source line as a collapsed run of placeholders + text,
                 // joined by `hard_line_break()`.
                 // The degraded chunk is printed verbatim,
@@ -160,17 +188,32 @@ pub(super) fn write_complex_selector<'a>(
     complex: &ComplexSelector<'a>,
     f: &mut CssFormatter<'_, 'a>,
 ) {
-    let flat_len: usize = complex
-        .children
-        .iter()
-        .map(|child| match child {
-            ComplexSelectorChild::CompoundSelector(compound) => compound.children.len(),
+    write_relative_selector(None, complex, f);
+}
+
+fn write_relative_selector<'a>(
+    leading: Option<&Combinator>,
+    complex: &ComplexSelector<'a>,
+    f: &mut CssFormatter<'_, 'a>,
+) {
+    let source = f.context().source_text();
+    let mut flat_len = usize::from(leading.is_some());
+    for child in complex.children {
+        flat_len += match child {
+            ComplexSelectorChild::CompoundSelector(compound) => {
+                let gaps: usize =
+                    compound.children.iter().map(|simple| gaps_inside(simple, source)).sum();
+                compound.children.len() + gaps
+            }
             ComplexSelectorChild::Combinator(_) => 1,
-        })
-        .sum();
-    let should_indent = flat_len > 2;
+        };
+    }
+    let should_indent = flat_len + extra_selector_parts(complex, source) > 2;
 
     let body = format_with(move |f: &mut CssFormatter<'_, 'a>| {
+        if let Some(combinator) = leading {
+            write_combinator(combinator, true, false, f);
+        }
         for (i, child) in complex.children.iter().enumerate() {
             match child {
                 ComplexSelectorChild::CompoundSelector(compound) => {
@@ -190,6 +233,32 @@ pub(super) fn write_complex_selector<'a>(
     }
 }
 
+fn extra_selector_parts(complex: &ComplexSelector<'_>, source: SourceText<'_>) -> usize {
+    let compounds = complex.children.iter().filter_map(|child| match child {
+        ComplexSelectorChild::CompoundSelector(compound) => Some(compound),
+        ComplexSelectorChild::Combinator(_) => None,
+    });
+    compounds.flat_map(|compound| compound.children).map(|simple| extra_parts(simple, source)).sum()
+}
+
+fn extra_parts(simple: &SimpleSelector<'_>, source: SourceText<'_>) -> usize {
+    let (name, has_marker) = match simple {
+        SimpleSelector::Class(class) => (Some(&class.name), true),
+        SimpleSelector::Id(id) => (Some(&id.name), true),
+        SimpleSelector::Nesting(nesting) => (nesting.suffix.as_ref(), true),
+        SimpleSelector::Type(TypeSelector::TagName(tag)) => (Some(&tag.name.name), false),
+        _ => return 0,
+    };
+    let Some(name) = name else { return 0 };
+    let raw = source.text_for(&to_span(name.span())).as_bytes();
+    let escaped = raw.windows(2).filter(|pair| matches!(*pair, b"\\." | b"\\#")).count();
+    let InterpolableIdent::LessInterpolated(name) = name else { return escaped };
+    let is_static = |part: &_| matches!(part, LessInterpolatedIdentElement::Static(_));
+    let interpolated = name.elements.iter().filter(|part| !is_static(part)).count();
+    let has_first = has_marker || name.elements.first().is_some_and(is_static);
+    (escaped + interpolated).saturating_sub(usize::from(!has_first))
+}
+
 /// Mirrors Prettier's `selector-combinator`.
 /// Breakable line BEFORE the combinator, space after.
 fn write_combinator(
@@ -207,6 +276,7 @@ fn write_combinator(
                 write!(f, soft_line_break_or_space());
             }
             match kind {
+                CombinatorKind::Child if is_deep_combinator(combinator, f) => write!(f, ">>>"),
                 CombinatorKind::Child => write!(f, ">"),
                 CombinatorKind::NextSibling => write!(f, "+"),
                 CombinatorKind::LaterSibling => write!(f, "~"),
@@ -228,6 +298,10 @@ fn write_combinator(
     }
 }
 
+fn is_deep_combinator(combinator: &Combinator, f: &CssFormatter<'_, '_>) -> bool {
+    f.context().source_text()[combinator.span.start as usize..].starts_with(">>>")
+}
+
 fn write_compound_selector<'a>(compound: &CompoundSelector<'a>, f: &mut CssFormatter<'_, 'a>) {
     for child in compound.children {
         write_simple_selector(child, f);
@@ -235,7 +309,10 @@ fn write_compound_selector<'a>(compound: &CompoundSelector<'a>, f: &mut CssForma
 }
 
 /// `, `-joined compound selectors inside a pseudo-class/-element arg.
-fn write_compound_selector_list<'a>(list: &CompoundSelectorList<'a>, f: &mut CssFormatter<'_, 'a>) {
+pub(super) fn write_compound_selector_list<'a>(
+    list: &CompoundSelectorList<'a>,
+    f: &mut CssFormatter<'_, 'a>,
+) {
     for (i, compound) in list.selectors.iter().enumerate() {
         if i > 0 {
             write!(f, [",", soft_line_break_or_space()]);
@@ -248,7 +325,10 @@ fn write_simple_selector<'a>(selector: &SimpleSelector<'a>, f: &mut CssFormatter
     let source = f.context().source_text();
     match selector {
         SimpleSelector::Class(class) => {
-            write!(f, ".");
+            write!(
+                f,
+                if source.text_for(&to_span(class.span)).starts_with('/') { "/" } else { "." }
+            );
             write_interpolable_ident(&class.name, f);
         }
         SimpleSelector::Id(id) => {
@@ -283,15 +363,8 @@ pub(super) fn write_interpolable_ident<'a>(
         return;
     }
 
-    // Sass interpolation reprints structurally (same as value position) so the output is internally consistent:
-    // inner spaces collapse (`#{ $b }` → `#{$b}`) and quoted string literals re-quote (`#{'x'}` → `#{"x"}`).
-    // Plain idents and Less `@{}` stay verbatim.
-    //
-    // NOTE: Prettier keeps SELECTOR interpolation verbatim (it only normalizes VALUE-position interpolation),
-    // so `#{ $b }` stays `#{ $b }` there.
-    // We normalize both positions for consistency.
     if let InterpolableIdent::SassInterpolated(interp) = ident {
-        value::write_sass_interpolated_ident(interp, value::ValueContext::default(), f);
+        write_selector_interpolation(interp, f);
         return;
     }
 
@@ -304,6 +377,103 @@ pub(super) fn write_interpolable_ident<'a>(
         write!(f, text(f.allocator().alloc_str(&joined)));
     } else {
         write!(f, text(raw));
+    }
+}
+
+fn write_placeholder_rule_head<'a>(
+    raw: &'a str,
+    placeholder: Placeholder<'_>,
+    f: &mut CssFormatter<'_, 'a>,
+) {
+    let is_name_end = |c: char| c.is_ascii_whitespace() || "(){}\"'\\;/[".contains(c);
+    let (name, after_name) = raw.split_at(raw.find(is_name_end).unwrap_or(raw.len()));
+    let params = after_name.trim_ascii_start();
+    let gap = &after_name[..after_name.len() - params.len()];
+    write_text_with_placeholders(name, placeholder, f);
+    if !gap.is_empty() {
+        match gap.matches('\n').count() {
+            0 => write!(f, " "),
+            1 => write!(f, hard_line_break()),
+            _ => write!(f, empty_line()),
+        }
+    }
+    write_text_with_placeholders(params, placeholder, f);
+}
+
+fn degraded_selectors<'a>(raw: &'a str, placeholder: Placeholder<'_>) -> Option<Vec<Vec<&'a str>>> {
+    const VERBATIM: &[char] = &['{', '}', '\'', '\\', '/', ';'];
+    const SEPARATORS: &[char] = &[',', '>', '+', '~'];
+    if raw.contains(VERBATIM) {
+        return None;
+    }
+    let mut selectors = vec![Vec::new()];
+    for word in raw.split_ascii_whitespace() {
+        let structured = word.find(placeholder.prefix).map_or(word, |at| &word[..at]);
+        let is_plain = structured.len() == word.len();
+        let ends_selector = is_plain && word.ends_with(',');
+        let name = if ends_selector { &word[..word.len() - 1] } else { structured };
+        if !has_simple_arguments(structured)
+            || word[structured.len()..].contains(['(', ')', '[', ']', '"'])
+            || (ends_selector && name.is_empty())
+            || (name.contains(SEPARATORS) && !is_combinator_word(word))
+        {
+            return None;
+        }
+        selectors.last_mut()?.push(if ends_selector { name } else { word });
+        if ends_selector {
+            selectors.push(Vec::new());
+        }
+    }
+    Some(selectors)
+}
+
+fn has_simple_arguments(word: &str) -> bool {
+    let mut rest = word;
+    while let Some(start) = rest.find(['(', ')', '[', ']', '"']) {
+        let after = &rest[start + 1..];
+        let argument = match rest.as_bytes()[start] {
+            b'(' => after.split_once(')').filter(|(argument, _)| {
+                argument.chars().all(|c| c.is_ascii_alphabetic() || ":.#-_".contains(c))
+            }),
+            b'[' => after.split_once(']').filter(|(argument, _)| {
+                argument.split_once("=\"").map_or(!argument.contains(['=', '"']), |(_, value)| {
+                    value.strip_suffix('"').is_some_and(|value| !value.contains('"'))
+                })
+            }),
+            _ => None,
+        };
+        let Some((_, after)) = argument else { return false };
+        rest = after;
+    }
+    true
+}
+
+fn is_combinator_word(word: &str) -> bool {
+    matches!(word, ">" | "+" | "~")
+}
+
+fn write_degraded_selectors<'a>(
+    selectors: &[Vec<&'a str>],
+    placeholder: Placeholder<'_>,
+    f: &mut CssFormatter<'_, 'a>,
+) {
+    for (i, words) in selectors.iter().enumerate() {
+        if i > 0 {
+            write!(f, [",", hard_line_break()]);
+        }
+        let body = format_with(|f: &mut CssFormatter<'_, 'a>| {
+            let mut after_combinator = false;
+            for (i, word) in words.iter().enumerate() {
+                if after_combinator {
+                    write!(f, " ");
+                } else if i > 0 {
+                    write!(f, soft_line_break_or_space());
+                }
+                write_text_with_placeholders(word, placeholder, f);
+                after_combinator = is_combinator_word(word);
+            }
+        });
+        write!(f, group(&indent(&body)));
     }
 }
 
@@ -407,9 +577,13 @@ fn write_attribute_selector<'a>(attribute: &AttributeSelector<'a>, f: &mut CssFo
         match value {
             // Unquoted values get quoted (Prettier's `quoteAttributeValue`).
             AttributeSelectorValue::Ident(ident) => {
-                let quote = f.options().quote_style.as_str();
-                let span = to_span(ident.span());
-                write!(f, [text(quote), text(source.text_for(&span)), text(quote)]);
+                let raw = source.text_for(&to_span(ident.span()));
+                if raw.contains(['"', '\'']) {
+                    write!(f, text(raw));
+                } else {
+                    let quote = f.options().quote_style.as_str();
+                    write!(f, [text(quote), text(raw), text(quote)]);
+                }
             }
             AttributeSelectorValue::Str(InterpolableStr::Literal(str)) => {
                 value::write_attribute_str(str, f);
@@ -450,8 +624,12 @@ fn write_pseudo_class<'a>(pseudo: &PseudoClassSelector<'a>, f: &mut CssFormatter
     let name_span = to_span(pseudo.name.span());
     write_maybe_lowercase(source.text_for(&name_span), f);
     if let Some(arg) = &pseudo.arg {
+        let is_nth = source
+            .text_for(&name_span)
+            .get(..4)
+            .is_some_and(|start| start.eq_ignore_ascii_case("nth-"));
         write_pseudo_args_group(
-            |f| write_pseudo_class_arg(&arg.kind, to_span(arg.r_paren).start, f),
+            |f| write_pseudo_class_arg(&arg.kind, is_nth, to_span(arg.r_paren).start, f),
             f,
         );
     }
@@ -482,6 +660,7 @@ pub(super) fn write_pseudo_args_group<'a>(
 
 fn write_pseudo_class_arg<'a>(
     kind: &PseudoClassSelectorArgKind<'a>,
+    is_nth: bool,
     r_paren: u32,
     f: &mut CssFormatter<'_, 'a>,
 ) {
@@ -496,11 +675,11 @@ fn write_pseudo_class_arg<'a>(
                     write!(f, ",");
                     write!(f, soft_line_break_or_space());
                 }
-                if let Some(combinator) = &selector.combinator {
-                    // `is_last: false` already appends the space after `>`
-                    write_combinator(combinator, true, false, f);
-                }
-                write_complex_selector(&selector.complex_selector, f);
+                write_relative_selector(
+                    selector.combinator.as_ref(),
+                    &selector.complex_selector,
+                    f,
+                );
             }
         }
         PseudoClassSelectorArgKind::CompoundSelectorList(list) => {
@@ -521,9 +700,50 @@ fn write_pseudo_class_arg<'a>(
         // and normalizes them (`:lang('de')` -> `:lang("de")`, `:foo(.a [x='y'])` -> `[x="y"]`).
         _ => {
             let span = to_span(kind.span());
-            write!(f, text(source.text_for(&span)));
+            let raw = source.text_for(&span);
+            if !raw.trim().is_empty() {
+                let spaced = if is_nth { space_plus_signs(raw) } else { Cow::Borrowed(raw) };
+                write!(f, text(arena_cow_str(&spaced, f)));
+            }
         }
     }
+}
+
+fn space_plus_signs(raw: &str) -> Cow<'_, str> {
+    let mut out = String::with_capacity(raw.len() + 4);
+    let mut rest = raw;
+    while let Some(c) = rest.chars().next() {
+        if rest.starts_with("#{") {
+            let Some(end) = rest.find('}') else {
+                return Cow::Borrowed(raw);
+            };
+            let (interpolation, after) = rest.split_at(end + 1);
+            if interpolation[2..].contains(['{', '"', '\'', '\\', '/']) {
+                return Cow::Borrowed(raw);
+            }
+            out.push_str(interpolation);
+            rest = after;
+            continue;
+        }
+        let after = &rest[c.len_utf8()..];
+        let follows_a_term = out.trim_ascii_end().ends_with(|c: char| c.is_ascii_alphanumeric());
+        if c == '+' && follows_a_term && !after.trim_ascii().is_empty() {
+            out.truncate(out.trim_ascii_end().len());
+            out.push_str(" + ");
+            rest = after.trim_ascii_start();
+            continue;
+        }
+        if c.is_ascii_whitespace() && after.trim_ascii_start().starts_with("of ") {
+            break;
+        }
+        if !(c.is_ascii_alphanumeric() || c.is_ascii_whitespace() || matches!(c, '+' | '-')) {
+            return Cow::Borrowed(raw);
+        }
+        out.push(c);
+        rest = after;
+    }
+    out.push_str(rest);
+    if out == raw { Cow::Borrowed(raw) } else { Cow::Owned(out) }
 }
 
 /// `:nth-child()` argument.
@@ -562,12 +782,12 @@ fn write_nth<'a>(nth: &Nth<'a>, f: &mut CssFormatter<'_, 'a>) {
 
 /// Normalize an `An+B` expression:
 /// exactly one space around each `+` between terms,
-/// digit-led segments lowercased, all other whitespace kept as-is (a glued `-` stays glued).
+/// digit-led segments lowercased, other whitespace printed as one space (a glued `-` stays glued).
 ///
 /// A leading sign stays glued, since the An+B grammar forbids whitespace after it.
 fn normalize_an_plus_b(raw: &str) -> Cow<'_, str> {
     let bytes = raw.as_bytes();
-    if !bytes.iter().any(|&b| b == b'+' || b.is_ascii_uppercase()) {
+    if !bytes.iter().any(|&b| b == b'+' || b.is_ascii_uppercase() || b.is_ascii_whitespace()) {
         return Cow::Borrowed(raw);
     }
 
@@ -592,7 +812,9 @@ fn normalize_an_plus_b(raw: &str) -> Cow<'_, str> {
                 out.push(' ');
             }
         } else if b.is_ascii_whitespace() {
-            out.push(b as char);
+            if !out.ends_with(' ') {
+                out.push(' ');
+            }
             i += 1;
         } else {
             seen_term = true;
@@ -673,7 +895,10 @@ pub(super) fn write_keyframe_selector<'a>(
             // Interpolations reprint structurally:
             // idents/variables keep their case, dimensions/strings get value normalization.
             InterpolableIdent::SassInterpolated(interp) => {
-                value::write_sass_interpolated_ident(interp, value::ValueContext::default(), f);
+                let selector = format_with(move |f: &mut CssFormatter<'_, 'a>| {
+                    write_selector_interpolation(interp, f);
+                });
+                write!(f, group(&selector));
             }
             InterpolableIdent::LessInterpolated(_) => {
                 let span = to_span(ident.span());
@@ -686,16 +911,14 @@ pub(super) fn write_keyframe_selector<'a>(
             }
         },
         KeyframeSelector::Percentage(percentage) => {
-            value::write_number(&percentage.value, f);
-            write!(f, "%");
+            write!(f, text(source.text_for(&to_span(percentage.span))));
         }
         // Scroll-driven animations: `entry 0%` etc.
         // The range name keeps its case: from/to lowercasing applies only to the bare-`Ident` arm above.
         KeyframeSelector::TimelineRange(range) => {
             write_interpolable_ident(&range.name, f);
             write!(f, " ");
-            value::write_number(&range.percentage.value, f);
-            write!(f, "%");
+            write!(f, text(source.text_for(&to_span(range.percentage.span))));
         }
     }
 }

@@ -1,4 +1,6 @@
 import os
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -27,6 +29,22 @@ jobs:
       - run: pip install -e .
       - run: ruff check . && mypy src
 """
+
+
+@unittest.skipUnless(sys.platform == "linux", "reads /proc")
+class OrphanTest(unittest.TestCase):
+    def test_a_child_that_already_exited_is_not_running(self):
+        finished = subprocess.Popen([sys.executable, "-c", ""])
+        lingering = subprocess.Popen(
+            [sys.executable, "-c", "import time; time.sleep(30)"]
+        )
+        os.waitid(os.P_PID, finished.pid, os.WEXITED | os.WNOWAIT)
+        found = {pid: command for pid, command in sweep.adopted()}
+        self.assertIsNone(found[finished.pid])
+        self.assertIn("time.sleep", found[lingering.pid])
+        lingering.kill()
+        lingering.wait()
+        finished.wait()
 
 
 class InventoryTest(unittest.TestCase):
@@ -111,6 +129,10 @@ class OutcomeTest(unittest.TestCase):
                 self.result(exit=101, stderr="thread 'main' panicked at src/x.rs"),
                 ["panic"],
             ),
+            (
+                self.result(exit=-6, stderr="thread 'main' panicked at src/x.rs"),
+                ["panic"],
+            ),
             (self.result(timed_out=True, exit=-9), ["timeout"]),
             (self.result(exit=2, stderr="rasp: boom"), ["error exit"]),
             (self.result(exit=1), ["exit 1"]),
@@ -119,6 +141,21 @@ class OutcomeTest(unittest.TestCase):
         ]
         for result, classes in cases:
             self.assertEqual(sweep.outcome("files", result)["classes"], classes)
+
+    def test_a_child_tool_panic_is_recorded_without_calling_rasp_crashed(self):
+        result = self.result(
+            exit=2,
+            stdout="failed tests/ui/x.rs  rustfmt failed\n"
+            "✗ formatted 0 files, 1 file could not be formatted\n",
+            stderr="thread 'main' panicked at src/tools/rustfmt/src/lib.rs:1:1:\nboom\n",
+        )
+        record = sweep.outcome("fmt", result)
+        self.assertNotIn("classes", record)
+        self.assertEqual(record["unformattable"], ["tests/ui/x.rs"])
+        self.assertEqual(
+            record["tool_panic"],
+            "thread 'main' panicked at src/tools/rustfmt/src/lib.rs:1:1:",
+        )
 
     def test_a_file_rasp_cannot_parse_is_not_an_error_exit(self):
         text = self.result(

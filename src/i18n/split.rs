@@ -202,12 +202,12 @@ pub(crate) fn write_plan(plan: &SplitPlan, indent: &str) -> Result<()> {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        std::fs::write(path, json_string(value, indent)?)
+        crate::write::replace(path, json_string(value, indent)?)
             .with_context(|| format!("cannot write {}", path.display()))?;
     }
     std::fs::create_dir_all(&plan.dir)?;
     let order = serde_json::json!({ "order": plan.order });
-    std::fs::write(plan.dir.join(ORDER_FILE), json_string(&order, indent)?)
+    crate::write::replace(&plan.dir.join(ORDER_FILE), json_string(&order, indent)?)
         .with_context(|| format!("cannot write {}", plan.dir.join(ORDER_FILE).display()))?;
     Ok(())
 }

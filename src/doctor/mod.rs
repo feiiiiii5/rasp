@@ -606,7 +606,7 @@ pub(crate) fn run(args: &DoctorArgs) -> Result<ExitCode> {
     if let Some(path) = &args.json_out {
         let mut buffer = Vec::new();
         report::json(&mut buffer, &report)?;
-        std::fs::write(cwd.join(path), buffer)
+        crate::write::replace(&cwd.join(path), buffer)
             .with_context(|| format!("cannot write {}", path.display()))?;
     }
     let format = args.format.unwrap_or_else(|| {

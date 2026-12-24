@@ -183,6 +183,72 @@ fn java_matches_google_java_format() {
 }
 
 #[test]
+fn java_follows_the_google_java_format_style_of_the_build() {
+    let Some(gjf) = official("RASP_PARITY_GOOGLE_JAVA_FORMAT", "google-java-format") else {
+        return;
+    };
+    let source = "package demo;\npublic class App{void go( ){int x=1;}}\n";
+    let formatted = |flags: &[&str], root: &Path| {
+        let mut args: Vec<String> = flags.iter().map(|flag| (*flag).to_owned()).collect();
+        args.push("-".to_owned());
+        piped(&gjf, &args, root, source)
+    };
+    let palantir = "spotless { java { palantirJavaFormat() } }\n";
+    let files = [
+        (
+            "gradle/build.gradle",
+            "spotless {\n  java {\n    googleJavaFormat('1.22.0')\n      .aosp()\n  }\n}\n",
+            true,
+        ),
+        (
+            "maven/pom.xml",
+            "<project><artifactId>spotless-maven-plugin</artifactId><googleJavaFormat>\n<version>1.7</version>\n<style>AOSP</style>\n</googleJavaFormat></project>\n",
+            true,
+        ),
+        (
+            "custom/build.gradle.kts",
+            "spotless {\n  java {\n    custom(\"google-java-format\") { Formatter(JavaFormatterOptions.builder().style(JavaFormatterOptions.Style.AOSP).build()) }\n  }\n}\n",
+            true,
+        ),
+        (
+            "google/build.gradle",
+            "spotless {\n  java {\n    googleJavaFormat()\n  }\n}\n",
+            false,
+        ),
+        (
+            "mentions/build.gradle",
+            "apply plugin: 'eclipse'\neclipse {\n  project { name = 'demo' }\n}\n// spotless { java { palantirJavaFormat() } }\ndependencies {\n  implementation(libs.palantirJavaFormat)\n  checkstyle 'io.spring.javaformat:spring-javaformat-checkstyle:0.0.47'\n}\n",
+            false,
+        ),
+        ("set/build.gradle", palantir, false),
+    ];
+    let (_dir, root) = project(&[("plain/App.java", source)]);
+    for (build, text, _) in files {
+        let build = root.join(build);
+        std::fs::create_dir_all(build.parent().unwrap()).unwrap();
+        std::fs::write(&build, text).unwrap();
+        std::fs::write(build.with_file_name("App.java"), source).unwrap();
+    }
+    std::fs::write(
+        root.join("set/rasp.toml"),
+        "[fmt.java]\nstyle = \"google\"\n",
+    )
+    .unwrap();
+    let output = rasp(&root, &["fmt", "."]);
+    let set = rasp(&root.join("set"), &["fmt", "."]);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(output.status.success() && set.status.success(), "{stderr}");
+    for (build, _, aosp) in files.iter().copied().chain([("plain/pom.xml", "", false)]) {
+        let flags: &[&str] = if aosp { &["--aosp"] } else { &[] };
+        assert_eq!(
+            std::fs::read_to_string(root.join(build).with_file_name("App.java")).unwrap(),
+            formatted(flags, &root),
+            "{build}\n{stderr}"
+        );
+    }
+}
+
+#[test]
 fn java_in_many_batches_matches_google_java_format_file_by_file() {
     let Some(gjf) = official("RASP_PARITY_GOOGLE_JAVA_FORMAT", "google-java-format") else {
         return;
@@ -288,6 +354,87 @@ fn proto_matches_buf_format() {
     });
 }
 
+type ProtoFinding = (String, u64, u64, String);
+
+fn buf_lint(buf: &Path, dir: &Path) -> Vec<ProtoFinding> {
+    let output = Command::new(buf)
+        .args(["lint", "--error-format=json"])
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .map(|line| {
+            let v: serde_json::Value = serde_json::from_str(line).unwrap();
+            (
+                v["path"].as_str().unwrap().replace('\\', "/"),
+                v["start_line"].as_u64().unwrap().max(1),
+                v["start_column"].as_u64().unwrap().max(1),
+                format!("buf/{}", v["type"].as_str().unwrap()),
+            )
+        })
+        .collect()
+}
+
+fn proto_findings(root: &Path) -> Vec<ProtoFinding> {
+    let output = rasp(root, &["lint", "--output-format", "json", "."]);
+    assert!(
+        output.status.code().is_some_and(|code| code < 2),
+        "rasp lint failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
+        panic!(
+            "rasp lint printed invalid JSON ({e}): {}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )
+    });
+    let mut got: Vec<ProtoFinding> = value["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| {
+            (
+                d["path"].as_str().unwrap().to_owned(),
+                d["line"].as_u64().unwrap(),
+                d["column"].as_u64().unwrap(),
+                d["rule"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect();
+    got.sort();
+    got
+}
+
+#[test]
+fn a_failing_buf_module_leaves_the_findings_of_the_others() {
+    let Some(buf) = official("RASP_PARITY_BUF", "buf") else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let message = "syntax = \"proto3\";\npackage demo.v1;\nmessage bad_name {}\n";
+    for (module, rule) in [("broken", "NO_SUCH_RULE"), ("good", "MESSAGE_PASCAL_CASE")] {
+        let module = dir.path().join(module);
+        std::fs::create_dir_all(&module).unwrap();
+        std::fs::write(module.join("a.proto"), message).unwrap();
+        std::fs::write(
+            module.join("buf.yaml"),
+            format!("version: v2\nlint:\n  use:\n    - {rule}\n"),
+        )
+        .unwrap();
+    }
+    let expected: Vec<ProtoFinding> = buf_lint(&buf, &dir.path().join("good"))
+        .into_iter()
+        .map(|(path, line, column, rule)| (format!("good/{path}"), line, column, rule))
+        .collect();
+    assert_eq!(expected.len(), 1);
+    assert_eq!(proto_findings(dir.path()), expected);
+    let output = rasp(dir.path(), &["lint", "."]);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("buf could not lint broken: "), "{stderr}");
+}
+
 #[test]
 fn proto_lint_matches_buf_lint() {
     let Some(buf) = official("RASP_PARITY_BUF", "buf") else {
@@ -308,51 +455,133 @@ fn proto_lint_matches_buf_lint() {
         ),
     ];
     let (_dir, root) = project(&files);
-    let output = Command::new(&buf)
-        .args(["lint", "--error-format=json"])
-        .current_dir(&root)
-        .output()
-        .unwrap();
-    let mut want: Vec<(String, u64, u64, String)> = String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .map(|line| {
-            let v: serde_json::Value = serde_json::from_str(line).unwrap();
-            (
-                v["path"].as_str().unwrap().replace('\\', "/"),
-                v["start_line"].as_u64().unwrap().max(1),
-                v["start_column"].as_u64().unwrap().max(1),
-                format!("buf/{}", v["type"].as_str().unwrap()),
-            )
-        })
-        .collect();
+    let mut want = buf_lint(&buf, &root);
     want.sort();
     assert!(want.len() >= 3, "{want:?}");
-    let output = rasp(&root, &["lint", "--output-format", "json", "."]);
-    assert!(
-        output.status.code().is_some_and(|code| code < 2),
-        "rasp lint failed: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
-        panic!(
-            "rasp lint printed invalid JSON ({e}): {}{}",
-            String::from_utf8_lossy(&output.stdout),
-            String::from_utf8_lossy(&output.stderr)
-        )
-    });
-    let mut got: Vec<(String, u64, u64, String)> = value["diagnostics"]
-        .as_array()
-        .unwrap()
+    assert_eq!(proto_findings(&root), want);
+}
+
+#[test]
+fn proto_files_of_a_maven_or_gradle_module_match_buf_lint_in_their_source_folder() {
+    let Some(buf) = official("RASP_PARITY_BUF", "buf") else {
+        return;
+    };
+    let address =
+        "syntax = \"proto3\";\n\npackage demo;\n\nmessage Address {\n  string streetName = 1;\n}\n";
+    let person = "syntax = \"proto3\";\n\npackage demo;\n\nimport \"demo/address.proto\";\nimport \"google/protobuf/timestamp.proto\";\n\nmessage Person {\n  Address homeAddress = 1;\n  google.protobuf.Timestamp born = 2;\n}\n";
+    let flat = "syntax = \"proto3\";\n\npackage com.acme.orders;\n\nimport \"item.proto\";\n\nmessage Order {\n  Item firstItem = 1;\n}\n";
+    let item = "syntax = \"proto3\";\n\npackage com.acme.orders;\n\nmessage Item {\n  string itemName = 1;\n}\n";
+    let rooted = "syntax = \"proto3\";\n\npackage acme.v1;\n\nimport \"protos/acme/v1/kind.proto\";\n\nmessage Shape {\n  Kind shapeKind = 1;\n}\n";
+    let kind =
+        "syntax = \"proto3\";\n\npackage acme.v1;\n\nmessage Kind {\n  string kindName = 1;\n}\n";
+    let folders: &[(&str, &[(&str, &str)])] = &[
+        (
+            "api/src/main/proto",
+            &[
+                ("demo/address.proto", address),
+                ("demo/person.proto", person),
+            ],
+        ),
+        (
+            "store/src/main/proto",
+            &[
+                ("demo/address.proto", address),
+                ("demo/person.proto", person),
+            ],
+        ),
+        (
+            "orders/src/test/protobuf",
+            &[("item.proto", item), ("order.proto", flat)],
+        ),
+        (
+            "definitions",
+            &[
+                ("demo/address.proto", address),
+                ("demo/person.proto", person),
+            ],
+        ),
+    ];
+    let files: Vec<(String, &str)> = folders
         .iter()
-        .map(|d| {
-            (
-                d["path"].as_str().unwrap().to_owned(),
-                d["line"].as_u64().unwrap(),
-                d["column"].as_u64().unwrap(),
-                d["rule"].as_str().unwrap().to_owned(),
-            )
+        .flat_map(|(folder, files)| {
+            files
+                .iter()
+                .map(move |(rel, text)| (format!("{folder}/{rel}"), *text))
         })
         .collect();
-    got.sort();
-    assert_eq!(got, want);
+    let files: Vec<(&str, &str)> = files
+        .iter()
+        .map(|(rel, text)| (rel.as_str(), *text))
+        .collect();
+    let (_dir, root) = project(&files);
+    let mut want = Vec::new();
+    for (folder, _) in folders {
+        want.extend(
+            buf_lint(&buf, &root.join(folder))
+                .into_iter()
+                .map(|(path, line, column, rule)| (format!("{folder}/{path}"), line, column, rule)),
+        );
+    }
+    want.sort();
+    assert!(want.iter().all(|(_, _, _, rule)| rule != "buf/COMPILE"));
+    assert_eq!(proto_findings(&root), want);
+
+    let (_dir, root) = project(&[
+        ("protos/acme/v1/kind.proto", kind),
+        ("protos/acme/v1/shape.proto", rooted),
+    ]);
+    let found = proto_findings(&root);
+    assert!(
+        found.iter().all(|(_, _, _, rule)| rule != "buf/COMPILE"),
+        "{found:?}"
+    );
+}
+
+#[test]
+fn a_proto_import_that_only_the_build_provides_is_a_warning() {
+    if official("RASP_PARITY_BUF", "buf").is_none() {
+        return;
+    }
+    let broken = "syntax = \"proto3\";\n\npackage demo;\n\nimport \"validate/validate.proto\";\n\nmessage Person {\n  validate.Rules rules = 1;\n}\n";
+    let (_dir, root) = project(&[
+        ("pom.xml", "<project></project>\n"),
+        ("src/main/proto/demo/person.proto", broken),
+    ]);
+    let output = rasp(&root, &["lint", "."]);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(proto_findings(&root), []);
+    assert_eq!(output.status.code(), Some(0), "{stderr}");
+    assert!(
+        stderr.contains(
+            "buf could not lint src/main/proto/demo/person.proto: line 5 imports a file that is not in src/main/proto"
+        ),
+        "{stderr}"
+    );
+    std::fs::write(
+        root.join("buf.yaml"),
+        "version: v2\nmodules:\n  - path: src/main/proto\n",
+    )
+    .unwrap();
+    assert!(
+        proto_findings(&root)
+            .iter()
+            .any(|(_, line, _, rule)| *line == 5 && rule == "buf/COMPILE")
+    );
+}
+
+#[test]
+fn a_missing_proto_import_is_an_error_without_a_build_that_provides_it() {
+    let Some(buf) = official("RASP_PARITY_BUF", "buf") else {
+        return;
+    };
+    let broken = "syntax = \"proto3\";\n\npackage demo;\n\nimport \"demo/missing.proto\";\n\nmessage Person {\n  demo.Gone gone = 1;\n}\n";
+    let (_dir, root) = project(&[("demo/person.proto", broken)]);
+    let mut want = buf_lint(&buf, &root);
+    want.sort();
+    assert!(
+        want.iter()
+            .any(|(_, line, _, rule)| *line == 5 && rule == "buf/COMPILE"),
+        "{want:?}"
+    );
+    assert_eq!(proto_findings(&root), want);
 }

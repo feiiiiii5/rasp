@@ -36,7 +36,7 @@ const guide: CommandGuide = {
         "When the directory has none of those files, rasp looks in its subfolders, skipping what `.gitignore`, `.raspignore` and the default excludes (`node_modules`, virtualenvs, build output) leave out. Each language's shallowest folders with a manifest, such as `web/package.json` or `api/pyproject.toml`, are analyzed as separate projects, and rasp never looks inside a project it found, so a nested `package.json` stays with its parent or its workspaces. Paths stay relative to where you ran rasp. With no manifest anywhere, loose `.py` files are analyzed as one Python project.",
         "A `.py` file you pass is analyzed as Python even without a manifest. If nothing is found, rasp prints `nothing to analyze` with the files it looked for on stderr, reports no issues and exits `0`, so a shared pipeline still passes on a docs-only repository.",
         { h3: "JavaScript and TypeScript" },
-        "Every workspace in the repository is analyzed together. rasp parses each file, resolves its imports, and walks the graph from the entry files. Entry files come from `package.json` (`main`, `bin`, `exports` and the scripts), from common names such as `index` and `main`, and from 225 built-in plugins for frameworks and tools. A plugin turns on when a workspace lists its package, so Next.js, Vite or Vitest entry files count only when those packages are dependencies.",
+        "Every workspace in the repository is analyzed together. rasp parses each file, resolves its imports, and walks the graph from the entry files. Entry files come from `package.json` (`main`, `bin`, `exports` and the scripts), from common names such as `index` and `main`, and from more than 220 built-in plugins for frameworks and tools. A plugin turns on when a workspace lists its package, so Next.js, Vite or Vitest entry files count only when those packages are dependencies.",
         "Anything the walk does not reach is reported. These are the issue types, the same keys knip uses:",
         {
           table: {
@@ -115,6 +115,10 @@ const guide: CommandGuide = {
             ],
           },
         },
+        "Files that a used file loads with `import.meta.glob(...)`, `require.context(...)` or an import such as `./*_controller.js` are used.",
+        "Scripts are read command by command, in `package.json`, git hooks and GitHub workflows. rasp follows `cd` and `working-directory`, looks behind `npx`, yarn, pnpm, `c8` and `nyc`, reads `$( )` and quoted commands, and knows which files `node --test`, `bun test`, `tsx --test`, Mocha and Karma load. When a script branches, a file counts as used in every folder that it may run in.",
+        "Path aliases come from `tsconfig.json`, from the `alias` setting of a bundler config, from `moduleNameMapper` in a Jest config, and from `paths` in the knip config. rasp also reads them from the files those configs import.",
+        "rasp needs no `node_modules`. Without it, the lockfile and a built-in list say which package a command comes from. `--fix` then keeps a dependency that the lockfile does not describe, and says so.",
         "Exports of entry files are not reported by default, since other packages or tools use them. `--include-entry-exports` reports them too.",
         { h3: "Python" },
         "rasp parses every Python file under the paths you pass, or the project root, and applies vulture's rules. Each finding has a vulture code and a confidence: 100% for code after `return`, `raise`, `break` or `continue`, 90% for unused imports, and 60% for functions, classes, methods, attributes, properties and variables, which other code might reach in ways a static scan cannot see. The standard library whitelists that vulture ships are built in.",
@@ -134,7 +138,7 @@ const guide: CommandGuide = {
           },
         },
         "A `# noqa` comment on the line silences every finding there, and `# noqa: V103` silences one code. `F401` and `F841` work as aliases for `V104` and `V107`, as in vulture.",
-        "Then the dependency checks run, like deptry. rasp reads the dependencies declared in `pyproject.toml` (PEP 621 dependencies and optional dependencies, dependency groups, and the Poetry, uv and PDM tables) or, when there are none, in `requirements.txt`, `requirements.in` and the dev requirements files, and compares them with the imports in your code:",
+        "Then the dependency checks run, like deptry. rasp reads the dependencies declared in `pyproject.toml` (PEP 621 dependencies and optional dependencies, dependency groups, the Poetry, uv and PDM tables, and the files named by `[tool.setuptools.dynamic]`) or, when there are none, in `requirements.in` or `requirements.txt` and the dev requirements files, and compares them with the imports in your code:",
         {
           defs: [
             [
@@ -147,6 +151,10 @@ const guide: CommandGuide = {
               "A module is imported that only arrives as a dependency of another package.",
             ],
             ["`DEP004`", "A dev dependency is imported by regular code."],
+            [
+              "`DEP005`",
+              "A dependency is declared that is part of the Python standard library.",
+            ],
           ],
         },
         { h3: "Rust" },
@@ -354,7 +362,7 @@ const guide: CommandGuide = {
         { h3: "pyproject.toml for Python" },
         {
           title: "pyproject.toml",
-          code: '[tool.vulture]\nmin_confidence = 70\nignore_names = ["legacy_*"]\nignore_decorators = ["@app.route"]\nexclude = ["migrations"]\npaths = ["app"]\n\n[tool.deptry]\nknown_first_party = ["app"]\nignore = ["click"]\nextend_exclude = ["scripts"]\n\n[tool.deptry.per_rule_ignores]\nDEP001 = ["yaml"]\n\n[tool.deptry.package_module_name_map]\npyyaml = "yaml"',
+          code: '[tool.vulture]\nmin_confidence = 70\nignore_names = ["legacy_*"]\nignore_decorators = ["@app.route"]\nexclude = ["migrations"]\npaths = ["app"]\n\n[tool.deptry]\nknown_first_party = ["app"]\nignore = ["DEP003"]\nextend_exclude = ["scripts"]\n\n[tool.deptry.per_rule_ignores]\nDEP001 = ["yaml"]\n\n[tool.deptry.package_module_name_map]\npyyaml = "yaml"',
         },
         {
           defs: [
@@ -366,15 +374,24 @@ const guide: CommandGuide = {
               "`[tool.deptry]` `known_first_party`",
               "Your own modules, so importing them is never `DEP001`.",
             ],
-            [
-              "`ignore`",
-              "Package names to leave out of every dependency check.",
-            ],
+            ["`ignore`", "Rules to turn off, such as `DEP003`."],
             [
               "`exclude`, `extend_exclude`",
               "Paths to skip in the dependency checks. `exclude` replaces the defaults, `extend_exclude` adds to them.",
             ],
             ["`per_rule_ignores`", "Package names to leave out of one rule."],
+            [
+              "`optional_dependencies_dev_groups`, `non_dev_dependency_groups`",
+              "Optional dependency groups that hold dev dependencies, and dependency groups that hold regular ones.",
+            ],
+            [
+              "`requirements_files`, `requirements_files_dev`",
+              "The requirements files to read instead of the default ones.",
+            ],
+            [
+              "`ignore_notebooks`, `experimental_namespace_package`",
+              "Leave notebooks out, and count a folder as your own when Python files are only in its subfolders.",
+            ],
             [
               "`package_module_name_map`",
               "Maps a distribution to the modules it provides, for packages whose import name differs.",
@@ -564,7 +581,7 @@ const guide: CommandGuide = {
               [
                 "deptry",
                 "the Python dependency checks",
-                "Tested on fixtures for `DEP001` and `DEP002`, and matched against deptry on a real project during development.",
+                "Tested on fixtures for every rule except `DEP003`, and compared with deptry 0.25.1 on real projects. There is no automated comparison in CI.",
               ],
               [
                 "cargo-machete",
@@ -574,7 +591,7 @@ const guide: CommandGuide = {
             ],
           },
         },
-        "Two differences from the original tools: rasp exits `1` when vulture would exit `3`, and `[tool.deptry] ignore` takes package names, not rule codes. Use `per_rule_ignores` to skip one rule for a package.",
+        "One difference from the original tools: rasp exits `1` when vulture would exit `3`. A comment `# deptry: ignore` or `# deptry: ignore[DEP001]` on the line of an import turns the dependency checks off for it.",
       ],
     },
     {
@@ -587,12 +604,24 @@ const guide: CommandGuide = {
               "rasp finds the binaries a package provides in `node_modules`. Install dependencies before you run it, as you would for knip.",
             ],
             [
+              "Files of a nested package are not checked",
+              "A folder with its own `package.json` that lists dependencies or scripts is a separate project unless the root names it in `workspaces`. knip reports all its files as unused there. Run `rasp deadcode` in that folder, or add it to `workspaces`.",
+            ],
+            [
               "A test or config file is reported as unused",
               "Its plugin is off because the workspace does not list the package, or the file does not match the plugin's globs. Add the file to `entry` in your knip config.",
             ],
             [
+              "A script of a Rails app is reported as unused",
+              "In a folder with `config/application.rb` or `bin/rails`, the files directly in `app/javascript`, its `packs` and `entrypoints` folders, Stimulus controllers and the scripts of the asset pipeline are entry files. With `config/importmap.rb` every file in `app/javascript` is one. Add any other script that a view loads to `entry`.",
+            ],
+            [
               "An export that a framework uses is reported",
               "Add the file to `entry`, or set `includeEntryExports` per workspace. Exports of entry files are not reported by default.",
+            ],
+            [
+              "A script of a PHP project is missing from the report",
+              "In a project with a `composer.json` or a `.php` file at its root, pages load scripts that no other script imports. A module that a PHP file, a template or a `block.json` names is an entry file. A script without any import, export or top-level `require` is not reported, and neither are the files in `public` and `vendor`.",
             ],
             [
               "Python reports a function called by name or by a framework",

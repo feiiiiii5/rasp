@@ -22,6 +22,7 @@ mod pairing;
 pub use code::XxxInMarkdownCodeBlock;
 pub use pairing::Mark;
 mod parts;
+pub mod python_block;
 mod table;
 mod text;
 

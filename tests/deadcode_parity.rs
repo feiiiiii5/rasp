@@ -74,9 +74,19 @@ fn issues(value: &Value) -> BTreeSet<String> {
 }
 
 fn knip_parity(name: &str) {
+    knip_parity_with(name, &[]);
+}
+
+fn knip_parity_with(name: &str, installed: &[(&str, &str)]) {
     let knip = tool("RASP_PARITY_KNIP", &["knip", "knip.cmd"]);
     let dir = fixture(name);
-    let theirs = run(&knip, &["--no-progress", "--reporter", "json"], dir.path());
+    let full = fixture(name);
+    for (package, manifest) in installed {
+        let target = full.path().join("node_modules").join(package);
+        std::fs::create_dir_all(&target).unwrap();
+        std::fs::write(target.join("package.json"), manifest).unwrap();
+    }
+    let theirs = run(&knip, &["--no-progress", "--reporter", "json"], full.path());
     let ours = run(
         &rasp(),
         &["deadcode", "--lang", "js", "--reporter", "json"],
@@ -106,7 +116,26 @@ fn matches_knip_on_a_single_package() {
 
 #[test]
 fn matches_knip_on_a_monorepo() {
-    knip_parity("js-mono");
+    knip_parity_with(
+        "js-mono",
+        &[
+            (
+                "next",
+                r#"{"name":"next","bin":{"next":"cli.js"},"peerDependencies":{"react":"*"}}"#,
+            ),
+            ("turbo", r#"{"name":"turbo","bin":{"turbo":"cli.js"}}"#),
+        ],
+    );
+}
+
+#[test]
+fn matches_knip_on_framework_files() {
+    knip_parity("js-framework-routes");
+}
+
+#[test]
+fn matches_knip_on_framework_settings() {
+    knip_parity("js-framework-settings");
 }
 
 fn lines(output: &Output) -> BTreeSet<String> {
@@ -115,6 +144,11 @@ fn lines(output: &Output) -> BTreeSet<String> {
         .map(|line| line.replace('\\', "/"))
         .filter(|line| !line.trim().is_empty())
         .collect()
+}
+
+#[test]
+fn matches_knip_on_tools_used_without_an_import() {
+    knip_parity("js-implied-tools");
 }
 
 #[test]
@@ -185,8 +219,16 @@ fn reports_and_fixes_unused_rust_dependencies() {
 }
 
 #[test]
+fn matches_knip_on_component_props() {
+    knip_parity("js-svelte-props");
+}
+
+#[test]
 fn fixes_unused_js_exports_and_dependencies() {
     let dir = fixture("js-basic");
+    let package = dir.path().join("node_modules/left-pad");
+    std::fs::create_dir_all(&package).unwrap();
+    std::fs::write(package.join("package.json"), r#"{"name":"left-pad"}"#).unwrap();
     let fixed = run(
         &rasp(),
         &["deadcode", "--lang", "js", "--fix", "--allow-remove-files"],

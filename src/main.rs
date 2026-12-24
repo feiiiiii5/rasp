@@ -33,6 +33,7 @@ mod footer;
 mod github;
 mod hooks;
 mod i18n;
+mod jvm_package;
 mod lang;
 mod loc;
 mod migrate;
@@ -43,6 +44,7 @@ mod oxlint;
 #[path = "oxlint_lean.rs"]
 mod oxlint;
 mod pipeline;
+mod process_tree;
 mod progress;
 #[cfg(feature = "python")]
 mod python;
@@ -54,12 +56,14 @@ mod ruff_capture;
 mod ruff_excludes;
 mod rules;
 mod schema;
+mod selection;
 mod skipped;
 mod slash;
 mod spell;
 mod style;
 mod tools;
 mod workspaces;
+mod write;
 
 use std::io::Write;
 use std::process::ExitCode;
@@ -79,6 +83,9 @@ fn main() -> ExitCode {
     if args.nth(1).is_some_and(|command| command == "grep") {
         return cli::grep(args.collect());
     }
+    if cfg!(windows) {
+        enter_real_folder();
+    }
     match cli::run() {
         Ok(code) => {
             footer::finish();
@@ -90,6 +97,18 @@ fn main() -> ExitCode {
             drop(writeln!(err, "rasp: {error:#}"));
             ExitCode::from(2)
         }
+    }
+}
+
+fn enter_real_folder() {
+    let Ok(cwd) = std::env::current_dir() else {
+        return;
+    };
+    if let Ok(real) = dunce::canonicalize(&cwd)
+        && real != cwd
+        && !real.to_string_lossy().starts_with(r"\\")
+    {
+        drop(std::env::set_current_dir(real));
     }
 }
 

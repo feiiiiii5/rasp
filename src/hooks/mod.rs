@@ -1,9 +1,10 @@
 mod commit_msg;
 pub(crate) mod config;
-mod git;
+pub(crate) mod git;
 mod install;
 mod migrate;
 pub(crate) mod run;
+mod unstaged;
 
 pub(crate) use git::toplevel;
 

@@ -384,6 +384,10 @@ impl Modules {
                 };
                 return self.eval(branch, scope, next);
             }
+            Expression::CallExpression(call) if defines_config(call, scope) => {
+                let config = call.arguments.first().and_then(Argument::as_expression);
+                return config.map_or(Ok(None), |config| self.eval(config, scope, next));
+            }
             Expression::CallExpression(call) => {
                 return self.require(scope, &required(call, scope)?);
             }
@@ -655,6 +659,16 @@ fn has_effects(init: &Expression<'_>) -> bool {
         | Expression::SequenceExpression(_) => true,
         _ => false,
     }
+}
+
+fn defines_config(call: &CallExpression<'_>, scope: &Scope<'_, '_>) -> bool {
+    let Expression::Identifier(callee) = &call.callee else {
+        return false;
+    };
+    matches!(
+        scope.bindings.get(callee.name.as_str()),
+        Some(Binding::Import(spec, Want::Named(name))) if spec == "oxfmt" && name == "defineConfig"
+    )
 }
 
 fn is_commonjs(target: &AssignmentTarget<'_>) -> bool {

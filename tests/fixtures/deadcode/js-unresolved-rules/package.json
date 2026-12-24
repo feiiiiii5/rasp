@@ -1,0 +1,9 @@
+{
+  "name": "missing",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "dependencies": {
+    "icon-lib": "1.0.0",
+    "raw-loader": "1.0.0"
+  }
+}

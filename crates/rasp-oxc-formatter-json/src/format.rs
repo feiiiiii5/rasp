@@ -14,6 +14,7 @@ use crate::{
     options::{JsonFormatOptions, JsonVariant},
     parse::parse_json,
     print::{FmtJsonStringifyValue, FmtJsonValue, JsonFormatter},
+    strict::format_strict,
 };
 
 /// Parse `source_text` as JSON and build its formatter IR.
@@ -21,6 +22,17 @@ use crate::{
 /// # Errors
 /// Returns an [`OxcDiagnostic`] when the parser rejects `source_text`.
 pub fn format<'a>(
+    allocator: &'a Allocator,
+    source_text: &str,
+    options: JsonFormatOptions,
+) -> Result<Formatted<'a, JsonFormatContext<'a>>, OxcDiagnostic> {
+    if let Some(code) = format_strict(source_text, &options) {
+        return Ok(Formatted::printed(code, JsonFormatContext::new(options, "", &[], 0)));
+    }
+    format_document(allocator, source_text, options)
+}
+
+fn format_document<'a>(
     allocator: &'a Allocator,
     source_text: &str,
     options: JsonFormatOptions,

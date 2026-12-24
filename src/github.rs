@@ -59,7 +59,10 @@ impl PullRequest {
     pub(crate) fn from_env() -> Option<Self> {
         let path = std::env::var_os("GITHUB_EVENT_PATH")?;
         let event: Value = serde_json::from_slice(&std::fs::read(path).ok()?).ok()?;
-        let pull = event.get("pull_request")?;
+        Self::read(event.get("pull_request")?)
+    }
+
+    fn read(pull: &Value) -> Option<Self> {
         let name = |pointer: &str| pull.pointer(pointer).and_then(Value::as_str);
         let head = name("/head/repo/full_name");
         Some(Self {
@@ -263,6 +266,20 @@ fn list(repo: &Repo, path: &str) -> Result<Vec<Value>> {
         url = next;
     }
     Ok(items)
+}
+
+pub(crate) fn pull_of_commit(repo: &Repo) -> Result<Option<PullRequest>> {
+    let pulls = list(
+        repo,
+        &format!(
+            "/repos/{}/commits/{}/pulls?per_page=100",
+            repo.repository, repo.head_sha
+        ),
+    )?;
+    Ok(pulls
+        .iter()
+        .filter(|pull| pull.get("state").and_then(Value::as_str) == Some("open"))
+        .find_map(PullRequest::read))
 }
 
 fn refused(error: &anyhow::Error) -> bool {

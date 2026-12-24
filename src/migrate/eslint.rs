@@ -318,10 +318,10 @@ fn convert(config: &Map<String, Json>, source: &mut Source) -> Converted {
             "settings" => {
                 let mut kept = Map::new();
                 for (name, setting) in value.as_object().into_iter().flatten() {
-                    if SETTINGS.contains(&name.as_str()) {
-                        drop(kept.insert(name.clone(), setting.clone()));
-                    } else {
+                    if !SETTINGS.contains(&name.as_str()) {
                         source.lost(format!("settings {name}"), "oxlint reads no such setting");
+                    } else if let Some(readable) = readable_setting(name, setting, source) {
+                        drop(kept.insert(name.clone(), readable));
                     }
                 }
                 if !kept.is_empty() {
@@ -445,6 +445,38 @@ fn parse_legacy(name: &str, text: &str) -> Result<Json> {
         ".eslintrc" => json5::from_str(text).or_else(|_| yaml()),
         _ => json5::from_str(text).with_context(|| format!("invalid {name}")),
     }
+}
+
+fn readable_setting(name: &str, setting: &Json, source: &mut Source) -> Option<Json> {
+    let readable = |setting: Json| {
+        let settings = Map::from_iter([(name.to_owned(), setting)]);
+        crate::oxlint::validate(&serde_json::json!({ "settings": settings })).is_ok()
+    };
+    let Some(options) = setting.as_object() else {
+        source.lost(
+            format!("settings {name}"),
+            format!("oxlint cannot read `{setting}`"),
+        );
+        return None;
+    };
+    let mut kept = Map::new();
+    for (key, value) in options {
+        let option = Map::from_iter([(key.clone(), value.clone())]);
+        if readable(Json::Object(option)) {
+            drop(kept.insert(key.clone(), value.clone()));
+        } else if name == "react" && key == "version" && value == "detect" {
+            source.dropped(
+                "settings react.version",
+                "oxlint does not look up the installed version",
+            );
+        } else {
+            source.lost(
+                format!("settings {name}.{key}"),
+                format!("oxlint cannot read `{value}`"),
+            );
+        }
+    }
+    (!kept.is_empty() || options.is_empty()).then_some(Json::Object(kept))
 }
 
 fn existing_target(files: &Files) -> Result<Map<String, Json>> {

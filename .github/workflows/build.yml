@@ -2,6 +2,11 @@ name: Build release binaries
 
 on:
   workflow_call:
+    inputs:
+      target:
+        description: Build one target instead of all five
+        type: string
+        default: all
   workflow_dispatch:
     inputs:
       target:

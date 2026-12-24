@@ -25,6 +25,7 @@ use super::{
 use crate::{
     HtmlishFormatOptions,
     context::HtmlishFormatContext,
+    rules::TemplateExpressions,
     tree::{Display, Tree},
 };
 
@@ -43,7 +44,15 @@ pub fn write_element<'a>(t: &'a Tree<'a>, id: NodeId, f: &mut HtmlishFormatter<'
             .then(|| content_language(t, id))
             .flatten()
             .and_then(|language| {
-                dispatch_fragment_ir(f, language, trim_preserving_indentation(content), None)
+                let body = trim_preserving_indentation(content);
+                let body = if language == "yaml" {
+                    let start = content.trim_ascii_end().len() - body.len();
+                    let kept = content[start..].trim_end_matches([' ', '\t']);
+                    kept.strip_suffix('\n').unwrap_or(kept)
+                } else {
+                    body
+                };
+                dispatch_fragment_ir(f, language, body, None)
             });
         // The opening tag prints the borrowed prefix, once
         write!(f, group(&format_with(|f| write_opening_tag(t, id, f))));
@@ -116,22 +125,31 @@ pub fn write_element<'a>(t: &'a Tree<'a>, id: NodeId, f: &mut HtmlishFormatter<'
                     soft_line_break()
                 },
             );
+        let hugs = item.only_child().is_some_and(|only| {
+            (t.is_icu(only) || t.is_interpolation(only))
+                && t[only].glued_before()
+                && t[only].glued_after()
+        });
+        let breaks_tag = content.contains('\n') && !hugs;
         print_tag(
             f,
             &format_args!(
                 indent(&format_args!(opening, text(content).without_expand_parent())),
-                closing
+                closing,
+                breaks_tag.then_some(expand_parent())
             ),
         );
-        // Its line breaks are content: they break the ancestors, as a `<pre>`'s do,
-        // but not its own tag, which breaks by its first line only
         if content.contains('\n') {
             write!(f, expand_parent());
         }
         return;
     }
 
+    let keeps_glued_edge = t.keeps_glued_edge(id);
     let line_before = format_with(|f| {
+        if keeps_glued_edge && t[first].glued_before() {
+            return;
+        }
         if t[first].has_leading_spaces && item.pre_like {
             // Astro's `<pre>⏎{x}`, the one whitespace a `pre`'s first child has (the tree's `children`): as written
             write!(f, dedent_to_root(&hard_line_break()));
@@ -140,13 +158,18 @@ pub fn write_element<'a>(t: &'a Tree<'a>, id: NodeId, f: &mut HtmlishFormatter<'
         } else if t[first].has_leading_spaces && t[first].leading_sensitive {
             write!(f, soft_line_break_or_space());
         } else if t.is_text(first) && item.pre_like {
-            write!(f, dedent_to_root(&soft_line_break()));
+            if !opening_end_borrowed(t, id) {
+                write!(f, dedent_to_root(&soft_line_break()));
+            }
         } else {
             write!(f, soft_line_break());
         }
     });
 
     let line_after = format_with(|f| {
+        if keeps_glued_edge && t[last].glued_after() {
+            return;
+        }
         if closing_end_borrowed(t, id) {
             if item.script_like {
                 // The body renders nothing, so its end tag takes its own line (DIVERGENCES.md#script-display-none)
@@ -286,7 +309,11 @@ fn node_content<'a>(t: &'a Tree<'a>, id: NodeId) -> &'a str {
         end += closing_start_marker(t, id).len();
     } else if t[id].borrows.last_child_closing_end {
         let last = item.last_child.expect("borrowed by the last child");
-        end -= closing_end_marker(t, last).len();
+        end -= if t[last].self_closing && !t.source()[..end].ends_with("/>") {
+            ">".len()
+        } else {
+            closing_end_marker(t, last).len()
+        };
         if !t.is_unclosed(last) {
             // The whitespace before the marker is inside the last child's tag (`</a⏎>`, `<x />`), not content:
             // the line before the marker prints it, and kept as written, that line would add to it every pass
@@ -305,6 +332,14 @@ fn force_break_children(t: &Tree<'_>, id: NodeId) -> bool {
             || item.display == Display::Table)
 }
 
+fn forces_break(t: &Tree<'_>, grandchild: NodeId) -> bool {
+    if t.rules().template_expressions == TemplateExpressions::Astro {
+        t.element(grandchild).is_some_and(|el| !el.name.is_empty())
+    } else {
+        !t.is_text(grandchild)
+    }
+}
+
 fn force_break_content(t: &Tree<'_>, id: NodeId) -> bool {
     let item = &t[id];
     if t.element(id).is_some()
@@ -312,7 +347,7 @@ fn force_break_content(t: &Tree<'_>, id: NodeId) -> bool {
             || t.tag(id) == "body"
             || t.children(id)
                 .filter(|&child| !t.is_icu(child))
-                .any(|child| t.children(child).any(|grandchild| !t.is_text(grandchild))))
+                .any(|child| t.children(child).any(|grandchild| forces_break(t, grandchild))))
     {
         return true;
     }

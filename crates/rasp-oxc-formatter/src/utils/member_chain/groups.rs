@@ -7,6 +7,7 @@ use oxc_span::GetSpan;
 
 use super::chain_member::ChainMember;
 use crate::formatter::{JsFormatter, prelude::*};
+use oxc_syntax::line_terminator::is_line_terminator;
 
 /// Sized for the common cases: `a.b()` (3 members) and `a.b.c()` (4).
 /// Longer chains spill to the heap, same as `Vec` did before.
@@ -205,39 +206,44 @@ impl<'a, 'b> MemberChainGroup<'a, 'b> {
             return false;
         }
 
-        let source = f.source_text();
+        next_line_is_empty(f.source_text().slice_range(object.span().end, property_span.start))
+    }
 
-        // `A \n\n/* comment . */ . / comment . */ B`
-        //    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        // Check whether has more than 1 continuous new lines before the operator (`.`)
-        let start = object.span().end;
-        let mut end = property_span.start;
+    pub(super) fn follows_call(&self) -> bool {
+        self.members
+            .first()
+            .and_then(ChainMember::as_non_computed_member)
+            .is_some_and(|(object, ..)| object.is_call_expression())
+    }
+}
 
-        // We should found the real `end` position that is before comments and it is not after the operator `.`
-        if let Some(printed_comment) = f
-            .comments()
-            .printed_comments()
-            .iter()
-            .rev()
-            .take_while(|c| start <= c.span.start && c.span.end < end)
-            .last()
-        {
-            end = printed_comment.span.start;
-        } else if let Some(first_comment) =
-            f.comments().comments_before_character(start, b'.').first()
-        {
-            end = first_comment.span.start;
+fn next_line_is_empty(gap: &str) -> bool {
+    let mut rest = gap;
+    if let Some(after_paren) = skip_inline(rest.trim_start()).strip_prefix(')') {
+        rest = after_paren;
+    }
+    rest = skip_inline(rest);
+    if rest.starts_with("//") {
+        rest = rest.find(is_line_terminator).map_or("", |end| &rest[end..]);
+    }
+    let mut lines = rest.lines();
+    lines.next().is_some_and(|line| line.trim().is_empty())
+        && lines.next().is_some_and(|line| line.trim().is_empty())
+}
+
+fn skip_inline(gap: &str) -> &str {
+    let mut rest = gap;
+    loop {
+        rest = rest.trim_start_matches([' ', '\t']);
+        let Some((comment, after)) =
+            rest.strip_prefix("/*").and_then(|comment| comment.split_once("*/"))
+        else {
+            return rest;
+        };
+        if comment.contains(is_line_terminator) {
+            return rest;
         }
-
-        // Count the number of continuous new lines
-        for (idx, &b) in source.bytes_range(start, end).iter().enumerate() {
-            #[expect(clippy::cast_possible_truncation)]
-            if matches!(b, b'\n' | b'\r') && source.lines_after(start + idx as u32) > 1 {
-                return true;
-            }
-        }
-
-        false
+        rest = after;
     }
 }
 

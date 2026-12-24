@@ -16,6 +16,7 @@ pub struct MarkdownFormatOptions {
     pub prose_wrap: ProseWrap,
     /// Preferred quote for re-quotable titles. Mirrors Prettier's `singleQuote`.
     pub quote_style: QuoteStyle,
+    pub python_markdown: bool,
 }
 
 /// How paragraph text is re-flowed.
@@ -54,6 +55,11 @@ impl MarkdownFormatOptions {
     /// per [`oxc_formatter_core::spec::preferred_quote`].
     pub fn preferred_quote(self, inner: &str) -> u8 {
         oxc_formatter_core::spec::preferred_quote(inner, self.quote_style.as_byte())
+    }
+
+    pub(crate) fn list_indent_width(self) -> usize {
+        let width = usize::from(self.indent_width.value());
+        if self.python_markdown { width.max(4) } else { width }
     }
 }
 

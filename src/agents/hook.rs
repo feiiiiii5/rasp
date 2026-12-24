@@ -18,6 +18,7 @@ pub(crate) enum Agent {
     Windsurf,
     Cline,
     Copilot,
+    Qwen,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
@@ -233,19 +234,19 @@ pub(crate) fn respond(agent: Agent, event: Event, findings: Option<&str>) -> Rep
             code: 2,
             ..Reply::default()
         },
-        (Agent::Claude | Agent::Codex | Agent::Copilot, Event::Stop) => {
+        (Agent::Claude | Agent::Codex | Agent::Copilot | Agent::Qwen, Event::Stop) => {
             ok(json_line(&json!({ "decision": "block", "reason": text })))
         }
         (Agent::Claude | Agent::Windsurf, Event::SessionStart)
         | (Agent::Windsurf, Event::PostTool | Event::Stop) => ok(text.to_owned()),
-        (Agent::Codex, Event::PostTool) => ok(json_line(&json!({
-            "decision": "block",
-            "reason": text,
+        (Agent::Codex | Agent::Qwen, Event::PostTool) => ok(json_line(&json!({
             "hookSpecificOutput": { "hookEventName": "PostToolUse", "additionalContext": text }
         }))),
-        (Agent::Codex | Agent::Gemini, Event::SessionStart) => ok(json_line(&json!({
-            "hookSpecificOutput": { "hookEventName": "SessionStart", "additionalContext": text }
-        }))),
+        (Agent::Codex | Agent::Gemini | Agent::Qwen, Event::SessionStart) => {
+            ok(json_line(&json!({
+                "hookSpecificOutput": { "hookEventName": "SessionStart", "additionalContext": text }
+            })))
+        }
         (Agent::Cursor, Event::PostTool | Event::SessionStart) => {
             ok(json_line(&json!({ "additional_context": text })))
         }

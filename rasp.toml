@@ -1,5 +1,5 @@
 [files]
-exclude = ["tests/fixtures/**", "data/vulture-whitelists/**", "data/knip-*.json", "data/LICENSE-*", "crates/rasp-oxc-*/**", "crates/rasp-oxlint/**", "crates/rasp-markup-fmt/**"]
+exclude = ["tests/fixtures/**", "data/vulture-whitelists/**", "data/knip-*.json", "data/LICENSE-*", "crates/rasp-oxc-*/**", "crates/rasp-oxlint/**", "crates/rasp-ruff/**"]
 
 [[schema.mappings]]
 files = ["data/doctor/packs/**/*.json"]
@@ -7,21 +7,24 @@ schema = "schema/doctor-pack-v1.json"
 
 [audit.web]
 dir = "site/dist"
-pages = ["/", "/docs/", "/docs/audit/"]
 
 [audit.web.budgets]
-accessibility = 0.95
-best-practices = 0.95
-seo = 0.95
+performance = 0.95
+accessibility = 1
+best-practices = 1
+seo = 1
+lcp = 2500
 cls = 0.1
 
 [audit.web.budgets.desktop]
-performance = 0.9
-lcp = 2500
+performance = 0.99
 
 [audit.web.budgets.resources]
 total = { size = "500 KB", count = 30 }
 script = { size = "100 KB" }
+
+[audit.web.site-budgets]
+performance = 0.99
 
 [fmt.shell]
 indent = 2

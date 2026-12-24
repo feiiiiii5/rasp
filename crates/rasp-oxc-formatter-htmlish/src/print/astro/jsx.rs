@@ -51,11 +51,8 @@ pub fn write_template<'a>(t: &'a Tree<'a>, skip: usize, f: &mut HtmlishFormatter
     let from = t[first].prev.map_or(0, |id| t[id].span.end);
     #[expect(clippy::cast_possible_truncation, reason = "the source's offsets are `u32`")]
     let to = source.len() as u32;
-    let part = JsInAstroExpression {
-        position: AstroExpressionPosition::Markup,
-        markup_as_html: false,
-        tailwind_classes: false,
-    };
+    let part =
+        JsInAstroExpression { position: AstroExpressionPosition::Markup, tailwind_classes: false };
     let mut s = JsText::new(source, f.allocator());
     children(&mut s, |s| list(t, None, kids(), from, to, s, f));
     match s.dispatch(part, f) {
@@ -83,8 +80,10 @@ fn hole<'a>(t: &'a Tree<'a>, id: NodeId, s: &mut JsText<'a>, f: &mut HtmlishForm
     let ir = markup_ir(f, |f| write_child(t, id, f));
     if matches!(t.kind(id), NodeKind::Comment(_)) {
         s.comment_hole(ir, written(t, id));
+    } else if has_end_tag(t, id) {
+        s.unparenthesized_hole(ir, written(t, id), true);
     } else {
-        s.hole(ir, written(t, id), has_end_tag(t, id));
+        s.hole(ir, written(t, id), false);
     }
 }
 
@@ -175,7 +174,8 @@ fn node<'a>(t: &'a Tree<'a>, id: NodeId, s: &mut JsText<'a>, f: &mut HtmlishForm
                         let value = if attribute_name == "class"
                             && t.astro_element(id) != AstroElement::Component
                             && !js_sorts
-                            && let Some(names) = attribute::class_names(f.allocator(), value)
+                            && let Some(names) =
+                                attribute::class_names_by_line(f.allocator(), value)
                         {
                             names
                         } else {

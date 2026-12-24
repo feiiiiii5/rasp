@@ -1,0 +1,13 @@
+{
+  "name": "page-app",
+  "private": true,
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {
+    "idle-lib": "1.0.0"
+  },
+  "devDependencies": {
+    "vite": "6.0.0"
+  }
+}

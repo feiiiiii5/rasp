@@ -1,6 +1,6 @@
 //! YAML formatter built on top of `oxc_formatter_core`.
 //!
-//! Parses with [oxc-yaml-parser](https://docs.rs/oxc-yaml-parser)
+//! Parses with a vendored [oxc-yaml-parser](https://docs.rs/oxc-yaml-parser)
 //! (a YAML 1.2 parser whose AST mirrors `yaml-unist-parser`'s node shapes)
 //! and prints Prettier-compatible output.
 //!
@@ -19,6 +19,8 @@ mod context;
 mod format;
 mod options;
 mod print;
+#[expect(clippy::error_impl_error, reason = "vendored code keeps its type names")]
+mod yaml_parser;
 
 pub use crate::{
     comments::SourceComment,

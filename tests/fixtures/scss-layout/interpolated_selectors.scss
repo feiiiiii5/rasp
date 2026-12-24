@@ -1,0 +1,29 @@
+.a { @media (#{$rfs-mq-property-width}: #{$rfs-mq-value}), (#{$rfs-mq-property-height}: #{$rfs-mq-value}) { b: c } }
+.a { @media (min-width: $rfs-mq-property-width), (min-width: $rfs-mq-property-height) and (min-width: $rfs-mq-value) { b: c } }
+.a { @media screen and (min-width: 1000000000px), print and (min-width: 111111111111111px), print and (min-width: 111111111111111px) { b: c } }
+.a { @media screen and (min-width: #{$a}), print and (min-width: 111111111111111px), print and (min-width: 111111111111111px) { b: c } }
+.a { .#{$property-class + $infix + $property-class-modifier}-#{$pseudo-pseudo-pseudo}:#{$pseudo} { b: c } }
+.a { .#{$property-class + $infix} .#{ $a }b .#{ $a + $b} { b: c } #{ $a }__b { b: c } #{ $a } { b: c }  .a#{ $a } { b: c } &#{ $a } { b: c }  > #{ $a } b #{ $a } { b: c }}
+.a { .b, #{ $a }__b { b: c } #{ $a }__b, .b { b: c } #{ $a }: b; #{ $a }-c: b; }
+.a { #{$a}>.b { b: c } .c>#{ $a}>.b { b: c } #{$a +$b}>.b,.c>.d { b: c } .c   .d#{$a+$b}{b:c} .x#{$a}  .y{b:c} .x#{f($a,$b)}  .y{b:c} .x#{f($a,   $b)}  .y,.z{b:c} }
+.x#{f($a,"b")}  .y,.z:NOT(.a){b:c}
+.x#{ $a }  .y,.z:NOT(.a){b:c}
+.x#{ $a  }  .y,.z:NOT(.a){b:c}
+.x#{  $a }  .y,.z:NOT(.a),A{b:c}
+.x-#{  $a }-b  .y,.z:NOT(.a),A{b:c}
+@at-root #{  $a }  .y,.z{b:c}
+A#{  $a }-b   .y>.z,#AbC,#{  $a }>B::BEFORE{b:c}
+@at-root .a, .b { c: d }
+@at-root .a, .b,.dddddddddddddddddddddddddddddd,.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee { c: d }
+.a { @at-root #{&}.a, .b & { c: d } @at-root .a { c: d } 
+.x#{'a'} { b: c } .x#{ 'a' + "b"} { b: c } .#{map.get($a,b)}-#{$a*$b} { b: c} .#{$a - 1} .#{$a-1} .#{$a/1} .#{$a / 1} .#{1+$a} { b: c}
+.x#{-$a} { b: c} .#{math.div(1,2)}{b:c} .#{a.$b}{b:c} .#{a.$b + a.$c}{b:c} :not(.#{ $a }) {b:c} :not(.#{ $a + $b},.b) {b:c}
+ .#{if($a==1,'a','b')} {b:c} .#{if($a, 'a',   'b')} {b:c} .a-#{$i * 10 + 5} { b: c } .#{$a==1} {b:c} .#{$a+'b'} {b:c} .#{$a+"-b"} {b:c}
+.#{$a
+ + $b} {b: c} .#{f($a,
+ $b)} {b: c}
+.#{"" + $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa + $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb} { b: c}
+#{ $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa }-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb { b: c}
+}
+.a { &:nth-child(n+#{$num + 1}) {b:c} &:nth-child(#{$a + 1}n+1) , &:nth-last-child( 2n + #{$b} ){b:c} &:nth-child(+#{$a}):nth-of-type(-n+#{$b} of .b) {b:c} &:nth-child(n-#{$a}) {b:c} }
+.a { &:nth-child(n+#{$x} of [x="a+b"], .c\+d) {b:c} &:nth-child(#{$x}n+ 1 of .b + .c) {b:c} }

@@ -1,5 +1,5 @@
 use cow_utils::CowUtils;
-use std::{ffi::OsStr, fs, path::Path, sync::Arc};
+use std::{ffi::OsStr, path::Path, sync::Arc};
 
 use oxc_diagnostics::OxcDiagnostic;
 use rustc_hash::FxHashMap;
@@ -115,7 +115,7 @@ impl SuppressionTracking {
             OxcDiagnostic::error(format!("Failed to serialize suppression file: {err}"))
         })?;
 
-        fs::write(path, content).map_err(|err| {
+        rasp_write::replace(path, content).map_err(|err| {
             OxcDiagnostic::error(format!("Failed to write suppression file: {err}"))
         })?;
 

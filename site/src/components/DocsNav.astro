@@ -1,0 +1,84 @@
+---
+import { docsNav } from "../lib/nav";
+
+interface Props {
+  current?: string;
+}
+
+const { current } = Astro.props;
+const collapsedFrom = 15;
+---
+
+<nav class="docs-nav" aria-label="Documentation">
+  {docsNav.map((group) => (
+    <details
+      open={
+        group.items.length < collapsedFrom ||
+        group.items.some((item) => item.href === current)
+      }
+    >
+      <summary class="chevron">{group.title}</summary>
+      <ul>
+        {group.items.map((item, position) => (
+          <>
+            {item.section &&
+              item.section !== group.items[position - 1]?.section && (
+                <li class="section" aria-hidden="true">
+                  {item.section}
+                </li>
+              )}
+            <li>
+              <a
+                href={item.href}
+                aria-current={
+                  item.href === Astro.url.pathname
+                    ? "page"
+                    : item.href === current
+                      ? "true"
+                      : undefined
+                }
+              >
+                {item.label}
+              </a>
+            </li>
+          </>
+        ))}
+      </ul>
+    </details>
+  ))}
+</nav>
+
+<style is:global>
+  .docs-nav summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .docs-nav summary::-webkit-details-marker {
+    display: none;
+  }
+  .docs-nav .chevron::after {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+    width: 14px;
+    height: 14px;
+    color: var(--muted-foreground);
+  }
+  .docs-nav [open] > .chevron::after {
+    rotate: 90deg;
+  }
+  .docs-nav details + details {
+    margin-top: 16px;
+  }
+  .docs-nav .section {
+    padding: 12px 8px 4px;
+    color: var(--foreground);
+    font-size: 13px;
+  }
+</style>

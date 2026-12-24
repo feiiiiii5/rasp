@@ -1,0 +1,95 @@
+$a: (
+  "k": (
+    a: f("input-hover-border-l-delta-and-more", 1),
+  ),
+  "input-border-l-delta": #{cv.getVar(
+      "input-hover-border-l-delta-and-something-longer"
+    )},
+);
+.a {
+  margin: #{f(
+      $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+      $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    )};
+  margin: x#{f(
+      $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+      $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    )}y;
+  --a: #{f(
+      $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+      $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    )};
+  margin: -#{f(
+      $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+      $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    )}#{$c};
+  @include m(
+    $a,
+    $k: #{f(
+        $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+        $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      )}
+  );
+}
+$x: #{f(
+    $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+    $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  )} !default; // c
+.a {
+  margin: foo(
+    #{fffffffff(
+        $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+        $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      )}
+  );
+  margin: foo(
+    $a,
+    #{fffffffff(
+        $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+        $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      )}
+  );
+  margin:
+    $a,
+    #{fffffffff(
+        $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+        $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      )};
+  margin: $a
+    #{fffffffff(
+      $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+      $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    )};
+  $x: #{fffffffff(
+      $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+      $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    )};
+  $x: a
+    #{fffffffff(
+      $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+      $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    )};
+  $x: (
+    #{fffffffff(
+        $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+        $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      )},
+    2
+  );
+  $x: foo(
+    #{fffffffff(
+        $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+        $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      )},
+    2
+  );
+  $x: #{fffffffff(
+      $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+      $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    )} +
+    1;
+  $x: #{fffffffff(
+      $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+      $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    )}px;
+}

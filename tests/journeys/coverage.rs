@@ -762,8 +762,8 @@ fn answer_slowly(request: tiny_http::Request, visits: &Visits) {
     let path = request.url().to_owned();
     let pause = if path.starts_with("/slow") { 3000 } else { 300 };
     std::thread::sleep(Duration::from_millis(pause));
-    drop(request.respond(tiny_http::Response::empty(200)));
     visits.lock().unwrap().push((path, started, Instant::now()));
+    drop(request.respond(tiny_http::Response::empty(200)));
 }
 
 struct SlowSite {
@@ -1394,7 +1394,8 @@ fn per_language_fmt_sections_and_pragmas_match_prettier_overrides() {
     );
 }
 
-const SCRIPT: &str = "foo() {\necho   \"a\"     # keep\n}\nif [ -n \"$x\" ]; then\n  echo hi\nfi\n";
+const SCRIPT: &str =
+    "foo() {\necho   \"a\"\n}\nif [ -n \"$x\" ]; then\n  echo hi\nfi\ny=1     # keep\n";
 
 const JAVA: &str = "package a;\n\n/**\n * Doc   with   spaces.\n *   indented\n */\nclass A {\n  String s = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\";\n}\n";
 
@@ -1407,20 +1408,20 @@ fn shell_and_java_formatter_settings_reach_shfmt_and_google_java_format() {
     }
     assert_eq!(
         repo.read("run.sh"),
-        "foo() {\n\techo \"a\" # keep\n}\nif [ -n \"$x\" ]; then\n\techo hi\nfi\n"
+        "foo() {\n\techo \"a\"\n}\nif [ -n \"$x\" ]; then\n\techo hi\nfi\ny=1 # keep\n"
     );
     for (key, want) in [
         (
             "keep_padding",
-            "foo() {\n\techo \"a\"    # keep\n}\nif [ -n \"$x\" ]; then\n\techo hi\nfi\n",
+            "foo() {\n\techo \"a\"\n}\nif [ -n \"$x\" ]; then\n\techo hi\nfi\ny=1     # keep\n",
         ),
         (
             "func_next_line",
-            "foo()\n{\n\techo \"a\" # keep\n}\nif [ -n \"$x\" ]; then\n\techo hi\nfi\n",
+            "foo()\n{\n\techo \"a\"\n}\nif [ -n \"$x\" ]; then\n\techo hi\nfi\ny=1 # keep\n",
         ),
         (
             "minify",
-            "foo(){\necho \"a\"\n}\nif [ -n \"$x\" ];then\necho hi\nfi\n",
+            "foo(){\necho \"a\"\n}\nif [ -n \"$x\" ];then\necho hi\nfi\ny=1\n",
         ),
     ] {
         repo.write("rasp.toml", &format!("[fmt.shell]\n{key} = true\n"));
@@ -1818,25 +1819,26 @@ fn a_static_site_audit_follows_its_asset_limits_and_exclusions() {
         !excluded.contains("og/card.png") && excluded.contains("dist/hero.png"),
         "{excluded}"
     );
-    let off = audit(&format!("[audit.web.static]\nenabled = false\n\n{strict}"));
-    assert!(
-        off.contains("0 static error(s), 0 static warning(s)"),
-        "{off}"
-    );
+    shop.write("rasp.toml", "[audit.web.static]\nenabled = false\n");
+    let off = shop.rasp(&["audit", "web", "dist", "--static-only"], 2);
+    assert!(off.contains("--static-only has nothing to do"), "{off}");
 }
 
 #[cfg(unix)]
 const FAKE_LIGHTHOUSE: &str = r#"#!/bin/sh
-url="$1"
-ff=mobile
-for arg in "$@"; do case "$arg" in --preset=desktop) ff=desktop ;; esac; done
+. "$0.env"
+while IFS= read -r line; do
+url=$(printf '%s' "$line" | sed 's/.*"url":"\([^"]*\)".*/\1/')
+ff=mobile; perf=0.95
+case "$line" in *'"desktop":true'*) ff=desktop; perf=0.97 ;; esac
 echo "$url $ff" >> "$FAKE_LOG"
-perf=0.95; [ "$ff" = desktop ] && perf=0.97
-cat <<JSON
-{"lighthouseVersion":"13.9.0","finalDisplayedUrl":"$url","categories":{"performance":{"score":$perf},"accessibility":{"score":0.9},"best-practices":{"score":0.92},"seo":{"score":1}},
+tr -d '\n' <<JSON
+{"report":{"lighthouseVersion":"13.9.0","finalDisplayedUrl":"$url","categories":{"performance":{"score":$perf},"accessibility":{"score":0.9},"best-practices":{"score":0.92},"seo":{"score":1}},
 "audits":{"largest-contentful-paint":{"numericValue":${FAKE_LCP:-1200}},"cumulative-layout-shift":{"numericValue":${FAKE_CLS:-0.05}},"total-blocking-time":{"numericValue":150},"first-contentful-paint":{"numericValue":900},"speed-index":{"numericValue":1500},
-"network-requests":{"details":{"items":[{"url":"$url","resourceType":"Document","transferSize":2048}]}}}}
+"network-requests":{"details":{"items":[{"url":"$url","resourceType":"Document","transferSize":2048}]}}}}}
 JSON
+echo
+done
 "#;
 
 #[cfg(unix)]
@@ -1861,22 +1863,32 @@ fn lighthouse_budgets_per_form_factor_and_metric_regressions_gate_a_release_on_u
             &format!("{config}\n[audit.web.static]\nenabled = false\n"),
         );
         drop(std::fs::remove_file(&log));
-        let mut env = vec![
-            ("RASP_LIGHTHOUSE", fake.as_str()),
-            ("FAKE_LOG", log.as_str()),
-        ];
-        env.extend_from_slice(extra);
-        let all: Vec<&str> = ["audit", "web", "--chrome", "fake-chrome", "--runs", "1"]
-            .iter()
-            .chain(args)
-            .copied()
-            .collect();
+        let values: String = std::iter::once(&("FAKE_LOG", log.as_str()))
+            .chain(extra)
+            .map(|(name, value)| format!("{name}='{value}'\n"))
+            .collect::<Vec<_>>()
+            .concat();
+        std::fs::write(format!("{fake}.env"), values).unwrap();
+        let env = [("RASP_LIGHTHOUSE", fake.as_str())];
+        let all: Vec<&str> = [
+            "audit",
+            "web",
+            "--no-cache",
+            "--chrome",
+            "fake-chrome",
+            "--runs",
+            "1",
+        ]
+        .iter()
+        .chain(args)
+        .copied()
+        .collect();
         let out = shop.rasp_with(&all, &env, code);
         (out, std::fs::read_to_string(&log).unwrap_or_default())
     };
 
     let (out, runs) = lighthouse(
-        "[audit.web]\nurls = [\"https://shop.example/\", \"https://shop.example/cart\"]\nform-factors = [\"mobile\"]\n",
+        "[audit.web]\njobs = 1\nurls = [\"https://shop.example/\", \"https://shop.example/cart\"]\nform-factors = [\"mobile\"]\n",
         &[],
         &[],
         0,
@@ -1886,13 +1898,17 @@ fn lighthouse_budgets_per_form_factor_and_metric_regressions_gate_a_release_on_u
         "https://shop.example/ mobile\nhttps://shop.example/cart mobile\n"
     );
     assert!(
-        out.contains("✓ 2 target(s), 0 budget or regression failure(s)"),
+        out.contains("✓ 2 pages, 0 budget or regression failure(s)"),
         "{out}"
     );
 
     let budgets = "[audit.web]\ndir = \"dist\"\n\n[audit.web.budgets]\naccessibility = 0.95\nbest-practices = 0.95\ncls = 0.1\ntbt = 100\nfcp = 800\nsi = 1400\n\n[audit.web.budgets.desktop]\nperformance = 0.96\n";
     let (out, runs) = lighthouse(budgets, &["--format", "github"], &[("FAKE_CLS", "0.2")], 1);
-    assert_eq!(runs.lines().count(), 2, "{runs}");
+    assert_eq!(
+        runs.lines().count(),
+        4,
+        "each failure is measured once more: {runs}"
+    );
     for form_factor in ["mobile", "desktop"] {
         for failure in [
             "accessibility score 90 is below the budget 95",

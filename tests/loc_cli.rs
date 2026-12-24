@@ -257,3 +257,22 @@ fn a_closed_stdout_ends_quietly_with_success() {
         assert_eq!(String::from_utf8_lossy(&output.stderr), "", "rasp {args:?}");
     }
 }
+
+#[test]
+fn a_script_after_an_odd_quote_counts_as_a_script() {
+    let dir = tempfile::tempdir().unwrap();
+    write(
+        dir.path(),
+        &[(
+            "page.html",
+            "5\" wide\n<script type=\"text/javascript\">\nvar a = 1;\n\n// note\nvar b = 2;\n</script>\n",
+        )],
+    );
+    let table = stdout(&loc(dir.path(), &[]));
+    let script = table
+        .lines()
+        .find(|line| line.contains("JavaScript"))
+        .unwrap_or_else(|| panic!("{table}"));
+    let counts: Vec<&str> = script.split_whitespace().rev().take(5).collect();
+    assert_eq!(counts, ["1", "1", "3", "5", "1"], "{table}");
+}

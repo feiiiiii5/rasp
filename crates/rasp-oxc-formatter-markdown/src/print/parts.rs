@@ -68,6 +68,7 @@ pub struct Parts<'a> {
     items: ArenaVec<'a, Item<'a>>,
     /// The source the texts are sliced from: adjacent slices of it join into one atom.
     source: &'a str,
+    raw_break: Option<&'a str>,
     /// Bytes of `flat` pushed so far: the printed offset of what comes next.
     len: u32,
     /// The delimiter nodes, opaque text and link texts pushed, by printed offset (`pairing`).
@@ -87,7 +88,13 @@ impl<'a> Item<'a> {
 
 impl<'a> Parts<'a> {
     pub fn new(allocator: &'a Allocator, source: &'a str) -> Self {
-        Self { items: ArenaVec::new_in(&allocator), source, len: 0, marks: Vec::new() }
+        Self {
+            items: ArenaVec::new_in(&allocator),
+            source,
+            raw_break: None,
+            len: 0,
+            marks: Vec::new(),
+        }
     }
 
     pub fn len(&self) -> u32 {
@@ -108,11 +115,35 @@ impl<'a> Parts<'a> {
 
     /// Adjacent separators collapse to the strongest (a text edge next to a soft break).
     pub fn push_sep(&mut self, sep: Sep) {
+        if let Some(line_break) = self.raw_break {
+            self.push_raw_sep(sep, line_break);
+            return;
+        }
         if let Some(Item::Sep(existing)) = self.items.last_mut() {
             *existing = (*existing).max(sep);
         } else {
             self.push(Item::Sep(sep));
         }
+    }
+
+    fn push_raw_sep(&mut self, sep: Sep, line_break: &'a str) {
+        let after_break = self.items.last().is_some_and(|item| item.flat().starts_with('\n'));
+        if after_break {
+            return;
+        }
+        if sep == Sep::Line {
+            self.push_str(" ");
+            return;
+        }
+        if let Some(Item::Sep(_) | Item::Atom(Atom::Str(" "))) = self.items.last() {
+            self.items.pop();
+            self.len -= 1;
+        }
+        self.push_atom(Atom::Str(line_break));
+    }
+
+    pub fn break_with(&mut self, line_break: &'a str) {
+        self.raw_break = Some(line_break);
     }
 
     fn push(&mut self, item: Item<'a>) {
@@ -171,16 +202,21 @@ impl<'a> Parts<'a> {
     pub fn push_lines(&mut self, value: &'a str) {
         for (i, line) in value.split('\n').enumerate() {
             if i > 0 {
-                self.push_atom(Atom::VerbatimLine);
+                self.push_verbatim_line(line);
+            } else {
+                self.push_str(line);
             }
-            self.push_str(line);
         }
     }
 
-    pub fn push_raw_lines(&mut self, value: &'a str) {
-        if !value.is_empty() {
-            self.push_atom(Atom::Str(value));
-        }
+    pub fn push_verbatim_line(&mut self, line: &'a str) {
+        self.push_atom(self.raw_break.map_or(Atom::VerbatimLine, Atom::Str));
+        self.push_str(line);
+    }
+
+    pub fn push_raw_line(&mut self, line: &'a str) {
+        self.push_atom(Atom::Str("\n"));
+        self.push_str(line);
     }
 
     /// The content on one line (table cells): every separator is a space.

@@ -141,6 +141,8 @@ fn loose_python_files_are_analyzed_when_no_project_is_found() {
         ],
     );
     std::fs::write(dir.path().join("env/pyvenv.cfg"), "home = /usr\n").unwrap();
+    std::fs::create_dir_all(dir.path().join("env/bin")).unwrap();
+    std::fs::write(dir.path().join("env/bin/python"), "").unwrap();
     let (stdout, stderr, code) = deadcode(dir.path(), &[]);
     assert_eq!(code, Some(1), "{stdout}{stderr}");
     assert!(
@@ -282,4 +284,253 @@ fn whitelist_reporter_and_make_whitelist_print_vulture_whitelists() {
     std::fs::write(dir.path().join("whitelist.py"), expected).unwrap();
     let (stdout, stderr, code) = deadcode(dir.path(), &[]);
     assert_eq!(code, Some(0), "{stdout}{stderr}");
+}
+
+#[test]
+fn python_names_used_in_a_file_with_another_encoding_are_used() {
+    let dir = tempfile::tempdir().unwrap();
+    write(
+        dir.path(),
+        &[
+            (
+                "a.py",
+                "def helper(x):\n    return x\n\n\ndef other(x):\n    return x\n",
+            ),
+            ("bad.py", "from a import other\nprint \"x\"\nother(1)\n"),
+        ],
+    );
+    std::fs::write(
+        dir.path().join("latin.py"),
+        b"# -*- coding: latin-1 -*-\nfrom a import helper\nX = \"\xe9\"\nhelper(X)\n",
+    )
+    .unwrap();
+    let (stdout, stderr, code) = deadcode(dir.path(), &["--lang", "python"]);
+    assert_eq!(stdout, "a.py:5: unused function 'other' (60% confidence)\n");
+    assert!(stderr.contains("skipped bad.py: "), "{stderr}");
+    assert_eq!(code, Some(1));
+}
+
+fn dependencies_after_fix(
+    lock: Option<(&str, &str)>,
+    files: &[(&str, &str)],
+    script: &str,
+    names: &[&str],
+) -> Vec<String> {
+    let dir = tempfile::tempdir().unwrap();
+    let dependencies: serde_json::Map<String, serde_json::Value> = names
+        .iter()
+        .map(|name| ((*name).to_owned(), "1.0.0".into()))
+        .collect();
+    let manifest = serde_json::json!({
+        "name": "shop",
+        "version": "1.0.0",
+        "main": "index.js",
+        "scripts": { "build": script },
+        "devDependencies": dependencies,
+    });
+    write(
+        dir.path(),
+        &[
+            ("package.json", &manifest.to_string()),
+            ("index.js", "export const total = 1;\n"),
+        ],
+    );
+    write(dir.path(), files);
+    if let Some(lock) = lock {
+        write(dir.path(), &[lock]);
+    }
+    for _ in 0..2 {
+        drop(deadcode(dir.path(), &["--fix"]));
+    }
+    let text = std::fs::read_to_string(dir.path().join("package.json")).unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(&text).unwrap();
+    manifest["devDependencies"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .cloned()
+        .collect()
+}
+
+#[test]
+fn fix_keeps_a_tool_that_a_script_runs_when_nothing_is_installed() {
+    for (script, name) in [
+        ("next build", "next"),
+        ("vite", "vite"),
+        ("eslint .", "eslint"),
+        ("prettier --check .", "prettier"),
+        ("tsc && biome check", "@biomejs/biome"),
+        ("ng build", "@angular/cli"),
+        ("nest build", "@nestjs/cli"),
+        ("react-scripts build", "react-scripts"),
+        ("playwright test", "@playwright/test"),
+        ("prisma generate", "prisma"),
+        ("electron-builder", "electron-builder"),
+        ("cross-env MODE=a webpack", "webpack-cli"),
+        ("stylish-check .", "@acme/tools"),
+        ("npx stylish-check .", "@acme/tools"),
+        ("node index.js", "@acme/tools"),
+    ] {
+        assert_eq!(
+            dependencies_after_fix(None, &[], script, &[name]),
+            [name],
+            "{script}"
+        );
+    }
+}
+
+#[test]
+fn fix_removes_an_unused_package_that_the_lock_file_describes() {
+    let lock = Some((
+        "pnpm-lock.yaml",
+        "lockfileVersion: '9.0'\n\npackages:\n\n  '@acme/vite@1.0.0':\n    hasBin: true\n\n  '@types/eslint@1.0.0':\n    resolution: {integrity: a}\n\n  eslint@1.0.0:\n    hasBin: true\n\n  left-pad@1.0.0:\n    resolution: {integrity: b}\n\n  vite@1.0.0:\n    hasBin: true\n\nsnapshots:\n",
+    ));
+    assert_eq!(
+        dependencies_after_fix(lock, &[], "vite build", &["@acme/vite", "left-pad", "vite"]),
+        ["vite"]
+    );
+    assert_eq!(
+        dependencies_after_fix(lock, &[], "eslint .", &["@types/eslint", "eslint"]),
+        ["eslint"]
+    );
+}
+
+#[test]
+fn fix_reads_tool_names_from_the_lock_file() {
+    let names = ["@acme/tools", "left-pad"];
+    for lock in [
+        (
+            "package-lock.json",
+            r#"{"lockfileVersion":3,"packages":{"":{"name":"shop"},"node_modules/@acme/tools":{"version":"1.0.0","bin":{"stylish-check":"cli.js"}},"node_modules/left-pad":{"version":"1.0.0"}}}"#,
+        ),
+        (
+            "pnpm-lock.yaml",
+            "lockfileVersion: '9.0'\n\nimporters:\n\n  .:\n    devDependencies: {}\n\npackages:\n\n  '@acme/tools@1.0.0':\n    resolution: {integrity: a}\n    hasBin: true\n\n  left-pad@1.0.0:\n    resolution: {integrity: b}\n\nsnapshots:\n\n  '@acme/tools@1.0.0': {}\n",
+        ),
+        (
+            "yarn.lock",
+            "# lock\n\n__metadata:\n  version: 8\n\n\"@acme/tools@npm:1.0.0\":\n  version: 1.0.0\n  bin:\n    stylish-check: cli.js\n  languageName: node\n\n\"left-pad@npm:1.0.0\":\n  version: 1.0.0\n  languageName: node\n",
+        ),
+        (
+            "bun.lock",
+            "{\n  \"lockfileVersion\": 1,\n  \"packages\": {\n    \"@acme/tools\": [\"@acme/tools@1.0.0\", \"\", { \"bin\": { \"stylish-check\": \"cli.js\" } }, \"a\"],\n    \"left-pad\": [\"left-pad@1.0.0\", \"\", {}, \"b\"],\n  }\n}\n",
+        ),
+    ] {
+        let windows = lock.1.replace('\n', "\r\n");
+        for text in [lock.1, &windows] {
+            assert_eq!(
+                dependencies_after_fix(Some((lock.0, text)), &[], "stylish-check .", &names),
+                ["@acme/tools"],
+                "{} {}",
+                lock.0,
+                text.contains('\r')
+            );
+        }
+    }
+}
+
+#[test]
+fn fix_keeps_a_tool_whose_script_has_the_same_name() {
+    let lock = "lockfileVersion: '9.0'\n\npackages:\n\n  '@acme/tools@1.0.0':\n    resolution: {integrity: a}\n    hasBin: true\n\n  left-pad@1.0.0:\n    resolution: {integrity: b}\n\nsnapshots:\n\n  '@acme/tools@1.0.0': {}\n";
+    for script in [
+        "npx stylish-check .",
+        "stylish-check .",
+        "pnpm exec stylish-check .",
+        "NODE_ENV=x bunx stylish-check .",
+    ] {
+        let folder = tempfile::tempdir().unwrap();
+        let manifest = format!(
+            "{{\"name\":\"shop\",\"main\":\"index.js\",\"scripts\":{{\"stylish-check\":\"{script}\"}},\"devDependencies\":{{\"@acme/tools\":\"1.0.0\",\"left-pad\":\"1.0.0\"}}}}"
+        );
+        write(
+            folder.path(),
+            &[
+                ("package.json", &manifest),
+                ("index.js", "console.log(1);\n"),
+                ("pnpm-lock.yaml", lock),
+            ],
+        );
+        drop(deadcode(folder.path(), &["--fix"]));
+        let fixed = std::fs::read_to_string(folder.path().join("package.json")).unwrap();
+        assert!(fixed.contains("@acme/tools"), "{script}");
+        assert!(!fixed.contains("left-pad"), "{script}");
+    }
+}
+
+const LEFT_PAD: (&str, &str) = (
+    "package-lock.json",
+    r#"{"lockfileVersion":3,"packages":{"node_modules/left-pad":{"version":"1.0.0"},"node_modules/next":{"version":"1.0.0","bin":{"next":"next"}},"node_modules/nuxt":{"version":"1.0.0","bin":{"nuxt":"nuxt"}},"node_modules/react":{"version":"1.0.0"},"node_modules/react-dom":{"version":"1.0.0"},"node_modules/svelte":{"version":"1.0.0"},"node_modules/vue":{"version":"1.0.0"}}}"#,
+);
+
+#[test]
+fn fix_keeps_a_framework_and_what_it_needs() {
+    for (files, script, names) in [
+        (&[][..], "next build", &["next", "react", "react-dom"][..]),
+        (&[], "nuxt build", &["nuxt", "vue"]),
+        (
+            &[("nuxt.config.ts", "export default defineNuxtConfig({});\n")],
+            "node index.js",
+            &["nuxt", "vue"],
+        ),
+        (
+            &[("next.config.js", "module.exports = {};\n")],
+            "node index.js",
+            &["next", "react", "react-dom"],
+        ),
+        (
+            &[("src/a.vue", "<template><b /></template>\n")],
+            "node index.js",
+            &["vue"],
+        ),
+        (&[("src/a.svelte", "<b />\n")], "node index.js", &["svelte"]),
+        (
+            &[("src/a.jsx", "export const a = <b />;\n")],
+            "node index.js",
+            &["react"],
+        ),
+    ] {
+        for (lock, spare) in [(Some(LEFT_PAD), false), (None, true)] {
+            let mut all = names.to_vec();
+            all.insert(0, "left-pad");
+            let mut wanted = names.to_vec();
+            if spare {
+                wanted.insert(0, "left-pad");
+            }
+            assert_eq!(
+                dependencies_after_fix(lock, files, script, &all),
+                wanted,
+                "{script} {files:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn fix_says_how_many_dependencies_it_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    write(
+        dir.path(),
+        &[
+            (
+                "package.json",
+                "{\"name\":\"shop\",\"main\":\"index.js\",\"dependencies\":{\"left-pad\":\"1.0.0\"}}\n",
+            ),
+            ("index.js", "export const total = 1;\n"),
+        ],
+    );
+    let (out, err, _) = deadcode(dir.path(), &["--fix"]);
+    assert!(out.contains("left-pad"), "{out}{err}");
+    assert!(err.contains("kept 1 dependencies"), "{err}");
+    write(
+        dir.path(),
+        &[(
+            "node_modules/left-pad/package.json",
+            "{\"name\":\"left-pad\"}\n",
+        )],
+    );
+    let (_, err, _) = deadcode(dir.path(), &["--fix"]);
+    assert!(err.contains("1 dependencies"), "{err}");
+    assert!(!err.contains("kept"), "{err}");
+    let manifest = std::fs::read_to_string(dir.path().join("package.json")).unwrap();
+    assert!(!manifest.contains("left-pad"), "{manifest}");
 }

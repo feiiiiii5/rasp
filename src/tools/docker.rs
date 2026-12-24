@@ -3,8 +3,9 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context as _, Result, bail};
 use serde::Deserialize;
 
+use super::lint_cache::Linted;
 use super::managed::{Archive, Asset, Tool};
-use super::{Found, run_tool};
+use super::{Crashed, Found, run_tool};
 use crate::diagnostic::Severity;
 use crate::lang::Lang;
 
@@ -55,6 +56,27 @@ pub(crate) fn is_dockerfile(name: &str) -> bool {
     Lang::detect(name) == Lang::Dockerfile
 }
 
+pub(crate) fn may_be_image(name: &str) -> bool {
+    name.starts_with("Dockerfile.") || name.starts_with("Containerfile.")
+}
+
+pub(crate) fn is_image(path: &Path, text: &str) -> bool {
+    let name = path.file_name().and_then(|name| name.to_str());
+    name.is_some_and(may_be_image)
+        && text
+            .lines()
+            .find(|line| !line.trim().is_empty() && !line.starts_with('#'))
+            .is_some_and(|line| {
+                let mut words = line.split_whitespace();
+                let starts = words.next().is_some_and(|word| {
+                    ["FROM", "ARG"]
+                        .iter()
+                        .any(|start| word.eq_ignore_ascii_case(start))
+                });
+                starts && words.nth(1) != Some("import")
+            })
+}
+
 #[derive(Debug, Deserialize)]
 struct Finding {
     code: String,
@@ -65,41 +87,53 @@ struct Finding {
     message: String,
 }
 
-pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Vec<Found>> {
-    let mut found = Vec::new();
-    for chunk in files.chunks(256) {
-        let mut args = vec!["--format=json".to_owned(), "--no-color".to_owned()];
-        args.extend(chunk.iter().map(|p| crate::engine::relative(root, p)));
-        let output = run_tool(
-            &HADOLINT,
-            &args,
-            None,
-            Some(root),
-            crate::child::Limits::per_file(chunk.len()),
-        )?;
-        if output.stdout.is_empty() && !output.status.success() {
-            bail!("hadolint failed: {}", super::reason(&output));
+pub(crate) fn lint(root: &Path, files: &[PathBuf]) -> Result<Linted> {
+    super::lint_batches(HADOLINT.name, root, files, |rels| check(root, rels))
+}
+
+fn check(root: &Path, rels: &[String]) -> Result<Vec<Found>> {
+    let mut args = ["--format=json", "--no-color", "--"]
+        .map(str::to_owned)
+        .to_vec();
+    args.extend_from_slice(rels);
+    let output = run_tool(
+        &HADOLINT,
+        &args,
+        None,
+        Some(root),
+        crate::child::Limits::per_file(rels.len()),
+    )?;
+    if output.stdout.is_empty() && !output.status.success() {
+        let reason = super::reason(&output);
+        let crashed = String::from_utf8_lossy(&output.stderr).contains("HasCallStack");
+        if crashed || output.status.code().is_none() {
+            let first = reason.lines().next().unwrap_or_default();
+            let message = match first.split_once(": ") {
+                Some(("hadolint" | "hadolint.exe", message)) => message,
+                _ => first,
+            };
+            return Err(Crashed(message.to_owned()).into());
         }
-        let findings = parse_findings(&output.stdout).context("hadolint printed invalid JSON")?;
-        for finding in findings {
-            let severity = match finding.level.as_str() {
+        bail!("hadolint failed: {reason}");
+    }
+    let findings = parse_findings(&output.stdout).context("hadolint printed invalid JSON")?;
+    Ok(findings
+        .into_iter()
+        .map(|finding| Found {
+            rule: format!("hadolint/{}", finding.code),
+            severity: match finding.level.as_str() {
                 "error" | "warning" => Severity::Error,
                 _ => Severity::Warn,
-            };
-            found.push(Found {
-                rule: format!("hadolint/{}", finding.code),
-                severity,
-                path: finding.file,
-                line: finding.line,
-                column: finding.column,
-                end_line: finding.line,
-                end_column: finding.column,
-                message: finding.message,
-                fixes: Vec::new(),
-            });
-        }
-    }
-    Ok(found)
+            },
+            path: finding.file,
+            line: finding.line,
+            column: finding.column,
+            end_line: finding.line,
+            end_column: finding.column,
+            message: finding.message,
+            fixes: Vec::new(),
+        })
+        .collect())
 }
 
 fn parse_findings(stdout: &[u8]) -> serde_json::Result<Vec<Finding>> {

@@ -1,0 +1,19 @@
+{
+  "name": "rasp-markup-comparison",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@astrojs/compiler": "4.0.0",
+    "@vue/compiler-sfc": "3.5.48",
+    "less": "4.9.1",
+    "parse5": "8.1.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "prettier-plugin-svelte": "4.2.0",
+    "sass": "2.3.0",
+    "svelte": "5.61.1",
+    "svelte4": "npm:svelte@4.2.20",
+    "terser": "5.51.4",
+    "typescript": "5.9.3"
+  }
+}

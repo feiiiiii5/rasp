@@ -38,7 +38,7 @@ pub fn write_front_matter<'a, C: FormatContext>(
 ) {
     let language = fm.language();
     if f.session().formats_embedded_languages() && embeddable_languages.contains(&language) {
-        let body = fm.value.trim();
+        let body = if language == "yaml" { fm.value.trim_start() } else { fm.value.trim() };
         if body.is_empty() {
             write_frame(fm, None, f);
             return;
@@ -50,10 +50,10 @@ pub fn write_front_matter<'a, C: FormatContext>(
         // The body is a Fragment:
         // front matter inside front matter must never acquire envelope semantics
         // (generic FM recursion).
-        if !body.starts_with(fm.start_delimiter)
-            && !body.starts_with(fm.end_delimiter)
-            && let Some(ir) = dispatch_fragment_ir(f, language, body, None)
-        {
+        let stays_as_written = body.starts_with(fm.start_delimiter)
+            || body.starts_with(fm.end_delimiter)
+            || (language == "yaml" && is_indented(fm.value));
+        if !stays_as_written && let Some(ir) = dispatch_fragment_ir(f, language, body, None) {
             write_frame(fm, Some(ir), f);
             return;
         }
@@ -61,6 +61,12 @@ pub fn write_front_matter<'a, C: FormatContext>(
         // fall through to the verbatim block below.
     }
     write!(f, text(fm.raw));
+}
+
+fn is_indented(value: &str) -> bool {
+    let mut lines = value.lines().skip_while(|line| line.trim().is_empty());
+    lines.next().is_some_and(|first| first.starts_with([' ', '\t']))
+        && lines.any(|line| !line.trim().is_empty())
 }
 
 fn write_frame<'a, C: FormatContext>(

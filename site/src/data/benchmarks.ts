@@ -192,6 +192,8 @@ export function byId(id: string) {
   return row;
 }
 
+export const percent = (value: number) => Number(value.toFixed(2));
+
 export function times(value: number) {
   if (value >= 1) return `${value.toFixed(1)}x`;
   if (value >= 0.1) return `${value.toFixed(2)}x`;
@@ -286,21 +288,24 @@ export const table = repos
   })
   .sort((a, b) => a.name.localeCompare(b.name));
 
-export const scale = (() => {
-  const all = comparisons.flatMap((row) => row.points.map((p) => p.speedup));
-  const low = Math.floor(Math.log10(Math.min(...all)));
-  const high = Math.ceil(Math.log10(Math.max(...all)));
+export function scaleOf(values: number[]) {
+  const low = Math.floor(Math.log10(Math.min(...values)));
+  const high = Math.ceil(Math.log10(Math.max(...values)));
   return {
     low,
     high,
     position: (value: number) =>
-      ((Math.log10(value) - low) / (high - low)) * 100,
+      percent(((Math.log10(value) - low) / (high - low)) * 100),
     ticks: Array.from(
       { length: high - low + 1 },
       (_, index) => 10 ** (low + index),
     ),
   };
-})();
+}
+
+export const scale = scaleOf(
+  comparisons.flatMap((row) => row.points.map((point) => point.speedup)),
+);
 
 export function tick(value: number) {
   return value >= 1 ? `${value}x` : `${Number(value.toPrecision(1))}x`;

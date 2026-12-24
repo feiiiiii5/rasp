@@ -24,5 +24,11 @@ class SetupErrorTest(unittest.TestCase):
         )
 
 
+class FileListTest(unittest.TestCase):
+    def test_lock_files_rasp_never_formats_are_left_out(self):
+        files = ["pnpm-lock.yaml", "web/package-lock.json", "a.yaml", "lock.json"]
+        self.assertEqual(run.without_lock_files(files), ["a.yaml", "lock.json"])
+
+
 if __name__ == "__main__":
     unittest.main()

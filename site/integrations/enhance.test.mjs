@@ -143,6 +143,19 @@ describe("enhance", () => {
     expect(wrap.getAttribute("aria-label")).toBe("Timings table");
   });
 
+  test("lets a data table scroll when a script fills it later", () => {
+    const root = parse(
+      enhance(
+        page(
+          '<table data-kind="data"><thead><tr><th>Name</th><th>Files</th></tr></thead><tbody></tbody></table>',
+        ),
+      ),
+    );
+    const { classList } = root.querySelector(".table-wrap");
+    for (const name of ["data-table", "wide", "tall"])
+      expect(classList.contains(name)).toBe(true);
+  });
+
   test("stacks a prose table at every width when it cannot fit the desktop column", () => {
     const token = (name) =>
       `<code>${name}.hookSpecificOutput.additionalContext</code>`;

@@ -1,0 +1,42 @@
+@forward "a" hide $prefix, $flex-grid-columns with ($prefix: $prefix, $b: $c);
+@forward "a" as b-* show m, n, o with ($prefix: $prefix);
+@forward "a" show m, n /* c */ with ($prefix: $prefix);
+@forward "a" show m with ($prefix: $prefix);
+@mixin a(
+  $a: null,
+  // for a button
+  $b: 1px,
+  /* block */ $c: a b,
+  // two
+  // lines
+  $d: 1 + 2, $e /* x */: 3, $f: /* y */ 4) { a: b }
+@include a(
+  $a: null,
+  // for a button
+  $b: 1px,
+  /* block */ $c: a b,
+  // two
+  // lines
+  $d: 1 + 2, $e: 3, $f: /* y */ 4);
+@use "a" with (
+  // for a button
+  $b: 1px,
+  /* block */ $c: a b,
+  $d: 1 + 2);
+$x: f(
+  // for a button
+  $b: 1px,
+  /* block */ $c: a b);
+$a: (
+  /* A comment */ "k": (1rem),
+  /* A comment that is quite long and goes on for a while, more than eighty columns wide */ "k2": (1rem),
+  /* c */ "k3": 1rem,
+  /* c */
+  "k4": 1rem,
+  /* A comment that is quite long and goes on for a while, more than eighty columns wide */ "k5": 1rem,
+  /* c */ "k6": (a: b),
+  /* c */ "k7": (rgba(0, 0, 0, 0.1)),
+  /* A comment that is quite long and goes on for a while */ "k8": (rgba(0, 0, 0, 0.1)),
+  // line
+  "k9": (1rem),
+);

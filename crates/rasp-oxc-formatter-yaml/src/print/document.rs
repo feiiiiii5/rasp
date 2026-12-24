@@ -1,9 +1,9 @@
+use crate::yaml_parser::ast::{Content, Directive, Document, Node, Root};
 use oxc_formatter_core::{
     builders::{hard_line_break, space, text},
     write,
 };
 use oxc_span::Span;
-use oxc_yaml_parser::ast::{Content, Directive, Document, Node, Root};
 
 use crate::{
     comments::{

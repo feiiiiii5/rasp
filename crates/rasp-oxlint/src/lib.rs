@@ -20,6 +20,7 @@ mod tester;
 pub mod cli {
     pub use super::{
         command::*, init::*, lint::CliRunner, result::CliRunResult, walk::skip_files_with,
+        walk::skip_folders_with,
     };
 }
 

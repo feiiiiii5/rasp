@@ -1,8 +1,6 @@
 //! Code blocks: fences are recomputed (the shortest backtick or tilde run the content permits, at least 3),
 //! indented blocks stay indented.
 
-use cow_utils::CowUtils;
-
 use oxc_allocator::ArenaVec;
 use oxc_formatter_core::{
     DispatchRequest, Document, FormatElement, FormatOptions, InputKind, PrintWidth, any_text_in_ir,
@@ -20,6 +18,7 @@ use oxc_markdown_parser::{
 use super::{
     MarkdownFormatter, fence_run, format_with, join_pieces, max_run, write_indented_lines,
 };
+use crate::snippets::has_snippet_line;
 
 pub fn write_code_block<'a>(code: &'a CodeBlock<'a>, f: &mut MarkdownFormatter<'_, 'a>) {
     let value: &'a str = join_pieces(&code.lines, f);
@@ -58,12 +57,13 @@ pub fn write_code_block<'a>(code: &'a CodeBlock<'a>, f: &mut MarkdownFormatter<'
             // Single-use, so the child IR moves into the buffer instead of being cloned
             let fenced = FormatOnce::new(|f: &mut MarkdownFormatter<'_, 'a>| {
                 write!(f, text(fence));
-                // `lang` + one space + `meta`, decoded, the whitespace between them normalized
+                // `lang` + one space + `meta`, the whitespace between them normalized
                 for (i, part) in [lang, meta].into_iter().flatten().enumerate() {
-                    if i > 0 {
+                    // `~~~ ~a`: joined, the fence would take in the `~`
+                    if i > 0 || part.as_bytes().first() == Some(&fence_char) {
                         write!(f, token(" "));
                     }
-                    write!(f, text(cooked_info(part, f)));
+                    write!(f, text(part));
                 }
                 write!(f, hard_line_break());
                 if let Some((ir, _)) = embedded {
@@ -107,7 +107,10 @@ fn format_embedded<'a>(
     fence_char: u8,
     f: &MarkdownFormatter<'_, 'a>,
 ) -> Option<(ArenaVec<'a, FormatElement<'a>>, usize)> {
-    if !f.session().formats_embedded_languages() || meta.is_some_and(has_line_ranges) {
+    if !f.session().formats_embedded_languages()
+        || meta.is_some_and(has_line_ranges)
+        || has_snippet_line(value)
+    {
         return None;
     }
     let language = decode::decode(lang, true);
@@ -147,10 +150,4 @@ fn has_line_ranges(meta: &str) -> bool {
         ranges.bytes().any(|b| b.is_ascii_digit())
             && ranges.bytes().all(|b| b.is_ascii_digit() || matches!(b, b',' | b'-' | b' '))
     })
-}
-
-/// An info string part decoded; a backslash left by decoding is escaped again,
-/// or the next parse would apply it to what it protected (`\\[` printed as `\[` decodes to `[`).
-fn cooked_info<'a>(part: &'a str, f: &MarkdownFormatter<'_, 'a>) -> &'a str {
-    f.allocator().alloc_str(&decode::decode(part, true).cow_replace('\\', "\\\\"))
 }

@@ -45,7 +45,7 @@ pub(crate) fn run(
             }
             std::fs::create_dir_all(&dir)
                 .with_context(|| format!("cannot create {}", dir.display()))?;
-            std::fs::write(&path, workflow(pipeline, reusable))
+            crate::write::replace(&path, workflow(pipeline, reusable))
                 .with_context(|| format!("cannot write {}", path.display()))?;
             let mut out = std::io::stdout().lock();
             crate::footer::say("Wrote .github/workflows/rasp.yml");
@@ -71,7 +71,7 @@ pub(crate) fn run(
                     text.push('\n');
                 }
                 text.push_str(".rasp/cache/\n");
-                std::fs::write(&gitignore, text)?;
+                crate::write::replace(&gitignore, text)?;
                 writeln!(out, ".gitignore: added .rasp/cache/")?;
             }
         }

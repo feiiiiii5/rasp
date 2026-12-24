@@ -1,28 +1,130 @@
 ---
 import { reference } from "../data/site";
-
-type Row =
-  | { kind: "prompt"; command: string }
-  | { kind: "output"; segments: { text: string; classes: string[] }[] };
-
-const rows: Row[] = reference.demo.flatMap((step, index) => [
-  ...(index > 0 ? [{ kind: "output" as const, segments: [] }] : []),
-  { kind: "prompt" as const, command: step.command },
-  ...step.lines.map((segments) => ({ kind: "output" as const, segments })),
-]);
 ---
 
-<figure class="term" aria-label="A recorded rasp run on a sample project">
-  <div class="term-bar">
-    <i></i>
-    <i></i>
-    <i></i>
+<figure
+  class="terminal"
+  id="demo-title"
+  aria-label="A recorded rasp run on a sample project"
+>
+  <div class="terminal-bar" role="radiogroup" aria-label="Recorded command">
+    {reference.demo.map((step, index) => (
+      <label>
+        <input
+          type="radio"
+          name="recorded-run"
+          value={String(index)}
+          checked={index === 0}
+        />
+        <code>{step.command}</code>
+      </label>
+    ))}
     <span>~/shop</span>
   </div>
-  <pre tabindex="0"><code>{rows.map((row) =>
-    row.kind === "prompt" ? (
-      <span class="line"><span class="prompt">$ </span>{row.command}</span>
-    ) : (
-      <span class="line">{row.segments.map((segment) => <span class={segment.classes.join(" ") || undefined} data-timing={/^\d+(?:\.\d+)?(?:µs|ms|s)$/.test(segment.text) ? "" : undefined}>{segment.text}</span>)}</span>
-    ))}</code></pre>
+  {reference.demo.map((step, index) => <pre
+    tabindex="0"
+    data-step={index}
+  ><code><span class="line"><span class="prompt">$ </span>{step.command}</span>{step.lines.map((segments) => <span class="line">{segments.map((segment) => <span class={segment.classes.join(" ") || undefined} data-timing={/^\d+(?:\.\d+)?(?:µs|ms|s)$/.test(segment.text) ? "" : undefined}>{segment.text}</span>)}</span>)}</code></pre>)}
+  <figcaption>
+    Recorded from the rasp {reference.version} binary on a sample project when
+    this site was built.
+  </figcaption>
 </figure>
+
+<style>
+  .terminal {
+    margin: 0;
+    min-width: 0;
+  }
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 44px;
+    padding: 0 16px 0 6px;
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    background: var(--muted);
+  }
+  label {
+    position: relative;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: var(--muted-foreground);
+    line-height: 20px;
+    cursor: pointer;
+  }
+  label code {
+    padding: 0;
+    background: none;
+  }
+  label:hover,
+  label:has(:checked) {
+    color: var(--foreground);
+  }
+  label:has(:checked) {
+    background: var(--background);
+  }
+  input {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    margin: 0;
+    cursor: pointer;
+  }
+  .terminal-bar span {
+    margin-left: auto;
+    color: var(--muted-foreground);
+    font: 12px var(--mono);
+  }
+  pre {
+    display: none;
+    padding: 16px 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: 0 0 12px 12px;
+    background: var(--code);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .terminal:has([value="0"]:checked) [data-step="0"],
+  .terminal:has([value="1"]:checked) [data-step="1"] {
+    display: block;
+  }
+  pre code {
+    font-size: inherit;
+  }
+  .line {
+    display: block;
+    min-height: 1.6em;
+    white-space: pre;
+  }
+  .prompt,
+  .d {
+    color: var(--muted-foreground);
+  }
+  .b {
+    font-weight: 700;
+  }
+  .u {
+    text-decoration: underline;
+  }
+  .red {
+    color: var(--destructive);
+  }
+  .yellow {
+    color: var(--warning);
+  }
+  .green {
+    color: var(--success);
+  }
+  .cyan {
+    color: var(--info);
+  }
+  figcaption {
+    margin-top: 10px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+  }
+</style>

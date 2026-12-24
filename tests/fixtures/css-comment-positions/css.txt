@@ -1,0 +1,96 @@
+@import| "one"|;|
+@import| url(one.css)| screen|;|
+@import| "one"| layer(¦a¦)| supports(|display|:| grid|)| screen| and| (|min-width|:| 1px|)|;|
+@charset| "utf-8"|;|
+@media| screen| and| (¦min-width¦:¦ 100px¦)| {| a| {| b|:| c|;| }| }|
+@media| (¦100px¦ <=¦ width¦ <=¦ 200px¦)|,| print| {| a| {| b|:| c|;| }| }|
+@media| not| all| and| (¦color¦)| {| a| {| b|:| c|;| }| }|
+@supports| (|display|:| grid|)| and| (|not| (|color|:| red|)|)| {| a| {| b|:| c|;| }| }|
+@container| name| (|min-width|:| 400px|)| {| a| {| b|:| c|;| }| }|
+@layer| a|,| b|;|
+@layer| a.b| {| a| {| b|:| c|;| }| }|
+@keyframes| foo| {| from| {| a|:| b|;| }| 50%|,| to| {| a|:| b|;| }| }|
+@font-face| {| font-family|:| "A"|;| src|:| url(¦"a.woff"|)| format(|"woff"|)|,| url(b.ttf)|;| }|
+@page| :first| {| margin|:| 1cm|;| }|
+@custom-media| --a| (¦min-width¦:¦ 1px¦)|;|
+@property| --x| {| syntax|:| "<length>"|;| inherits|:| false|;| }|
+@counter-style| foo| {| system|:| cyclic|;| }|
+@scope| (|.a|)| to| (|.b|)| {| c| {| d|:| e|;| }| }|
+@apply| foo| bar|;|
+@foo| bar(|baz|)| qux|;|
+a| {| color|:| red|;| }|
+a| {| color|:| red| !important¦;| }|
+a| {| margin|:| 1px| 2px| 3px|;| }|
+a| {| font|:| 12px|/¦1.5| "A"|,| serif|;| }|
+a| {| width|:| calc(|1px| +| 2px| *| 3|)|;| }|
+a| {| color|:| rgb(|1|,| 2|,| 3|)|;| }|
+a| {| color|:| rgb(|1| 2| 3| /| 50%|)|;| }|
+a| {| color|:| var(|--a|,| red|)|;| }|
+a| {| background|:| url(¦"a.png"|)| no-repeat|,| red|;| }|
+a| {| background|:| url(a.png)| no-repeat|;| }|
+a| {| grid-template-areas|:| "a b"| "c d"|;| }|
+a| {| grid-template-columns|:| [¦a¦]| 1fr| [¦b¦]| 2fr|;| }|
+a| {| transition|:| color| 1s|,| width| 2s|;| }|
+a| {| --x|:| 1px| 2px|;| }|
+a| {| --x|:| {| a¦:¦ b¦;| }¦;| }|
+a|,| b| {| c|:| d|;| }|
+a| >| b| +| c| ~| d| e| {| f|:| g|;| }|
+a.b| #c| [|d|=|"e"|]| {| f|:| g|;| }|
+a|:not(|.b|,| .c|)|:hover| {| f|:| g|;| }|
+a|:nth-child(|2n| +| 1| of| .b|)| {| f|:| g|;| }|
+a|::before| {| content|:| "x"|;| }|
+a| {| &| b| {| c|:| d|;| }| }|
+a| {| b|:| c|;| d|:| e| }|
+@tailwind| base|;|
+@layer| base|;|
+@import| url(foo.css)|;|
+@media| only| screen| and| (¦-webkit-min-device-pixel-ratio¦:¦ 1.5¦)|,| only| screen| and| (¦min-resolution¦:¦ 144dpi¦)| {| a| {| b|:| c|;| }| }|
+@media| print| {| a| {| b|:| c|;| }| }|
+@supports| not| (|display|:| grid|)| {| a| {| b|:| c|;| }| }|
+@supports| (|a|:| b|)| or| (|c|:| d|)| {| a| {| b|:| c|;| }| }|
+@container| style(|--x|:| a|)| {| a| {| b|:| c|;| }| }|
+@font-feature-values| Font| One| {| @styleset| {| nice-style|:| 12|;| }| }|
+@page| {| @top-left| {| content|:| "a"|;| }| }|
+a| {| --x|:| ;| }|
+a| {| --x|:| {|}¦;| }|
+a| {| --x|:| a|,| b| c|;| }|
+a| {| --x|:| [¦1|,| 2|]|;| }|
+a| {| b|:| #FFF|;| c|:| 1E3px|;| }|
+a| {| unicode-range|:| U|+¦0025-00FF|,| u|+¦4|?|?¦;| }|
+a| {| filter|:| progid|:|DXImageTransform.Microsoft.gradient(|a|=|1|)|;| }|
+a| {| background|:| url(data:image/png;base64,AA//BB==)| no-repeat|;| }|
+a| {| b|:| var(|--c|)|;| d|:| env(|e|,| 1px|)|;| }|
+a| {| width|:| min(|1px|,| max(|2px|,| 3px|)|)|;| }|
+a| {| grid-area|:| 1| /| 2| /| 3| /| 4|;| }|
+a| {| grid-template|:| "a a"| 40px| "b c"| 1fr| /| 1fr| 2fr|;| }|
+a| {| mask|:| linear-gradient(¦to¦ right¦,¦ red¦ 0%¦,¦ blue¦ 100%¦)|,| url(a.png)¦;| }|
+a| {| transition|:| opacity| 0.3s| ease|,| transform| 0.3s| cubic-bezier(|0.1|,| 0.2|,| 0.3|,| 1|)|;| }|
+a|[|b|=|"c"| i|]|,| a|[|d|]| {| e|:| f|;| }|
+a|:is(|b|,| c| >| d|)| >| e|::after| {| f|:| g|;| }|
+:root| {| --a|:| 1px|;| --b|:| 2px|;| }|
+a| {| >| b| {| c|:| d|;| }| +| e| {| f|:| g|;| }| }|
+*| +| *| {| a|:| b|;| }|
+a| {| composes|:| b| c| from| "./d.css"|;| }|
+a| {| b|:| c|;| ;| d|:| e|;| }|
+a| {| color|:| RED|;| }|
+a| {|}|
+@media| print| {|}|
+.a|:not(|:first-child|)| {| b|:| c|;| }|
+a| {| margin|:| -1px| auto| 0| -2px|;| }|
+@include| foo(|$a|:| 1px|,| b| /| 2|)| {| c|:| d|;| }|
+@define-mixin| icon| $name|,| $color|:| blue| {| a| {| b|:| c|;| }| }|
+@add-mixin| m| $a|,| 2px|;|
+@mixin| foo(|$a|,| $b|:| 1px|)| {| c|:| d|;| }|
+@if| $a| ==| 1| {| a| {| b|:| c|;| }| }|
+@each| $i| in| a|,| b| {| c| {| d|:| e|;| }| }|
+@for| $i| from| 1| to| 3| {| c| {| d|:| e|;| }| }|
+@include| foo(|a|,| (|b|:| c|,| d|:| [¦e| f|]|)|)|;|
+@return| $a| +| 1|;|
+@extend| .a|;|
+@media| (¦$a¦)| and| (¦b¦:¦ c¦)| {| d| {| e|:| f|;| }| }|
+@custom-media| --a| (¦width¦ >=¦ 1px¦)|,| print|;|
+@if| $a| =| 1| {| a| {| b|:| c|;| }| }|
+@include| foo(|$a| =| 1|,| b|:| (|c| =| d|)|)| {| c|:| d|;| }|
+@else| if| $a| !=| 1| {| c|:| d|;| }|
+@while| $i|=|1| {| c|:| d|;| }|
+a| {| @extend| .b| .c|,| .d|:|hover|;| }|

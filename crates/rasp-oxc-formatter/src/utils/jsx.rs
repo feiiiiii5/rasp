@@ -211,12 +211,7 @@ impl<'a> JsxWord<'a> {
     }
 
     pub(crate) fn is_single_character(&self) -> bool {
-        self.text.chars().count() == 1
-    }
-
-    pub(crate) fn is_single_alphabetic_character(&self) -> bool {
-        let mut chars = self.text.chars();
-        matches!(chars.next(), Some(c) if c.is_alphabetic()) && chars.next().is_none()
+        self.text.encode_utf16().count() == 1
     }
 }
 
@@ -410,84 +405,5 @@ impl<'a, 'b> JsxSplitChildrenBuilder<'a, 'b> {
 
     fn finish(self) -> Vec<JsxChild<'a, 'b>> {
         self.buffer
-    }
-}
-
-/// An iterator adaptor that allows a lookahead of three tokens
-///
-/// # Examples
-/// ```text
-/// use oxc_formatter::utils::jsx::JsxChildrenIterator;
-///
-/// let buffer = vec![1, 2, 3, 4];
-///
-/// let mut iter = JsxChildrenIterator::new(buffer.iter());
-///
-/// assert_eq!(iter.peek(), Some(&&1));
-/// assert_eq!(iter.peek_next(), Some(&&2));
-/// assert_eq!(iter.peek_next_next(), Some(&&3));
-/// assert_eq!(iter.next(), Some(&1));
-/// assert_eq!(iter.next(), Some(&2));
-/// assert_eq!(iter.next(), Some(&3));
-/// ```
-#[derive(Clone, Debug)]
-#[expect(clippy::option_option)]
-pub struct JsxChildrenIterator<I: Iterator> {
-    iter: I,
-
-    peeked: Option<Option<I::Item>>,
-    peeked_next: Option<Option<I::Item>>,
-    peeked_next_next: Option<Option<I::Item>>,
-}
-
-impl<I: Iterator> JsxChildrenIterator<I> {
-    pub fn new(iter: I) -> Self {
-        Self { iter, peeked: None, peeked_next: None, peeked_next_next: None }
-    }
-
-    pub fn peek(&mut self) -> Option<&I::Item> {
-        let iter = &mut self.iter;
-        self.peeked.get_or_insert_with(|| iter.next()).as_ref()
-    }
-
-    pub fn peek_next(&mut self) -> Option<&I::Item> {
-        let iter = &mut self.iter;
-        let peeked = &mut self.peeked;
-
-        self.peeked_next
-            .get_or_insert_with(|| {
-                peeked.get_or_insert_with(|| iter.next());
-                iter.next()
-            })
-            .as_ref()
-    }
-
-    pub fn peek_next_next(&mut self) -> Option<&I::Item> {
-        let iter = &mut self.iter;
-        let peeked = &mut self.peeked;
-        let peeked_next = &mut self.peeked_next;
-
-        self.peeked_next_next
-            .get_or_insert_with(|| {
-                peeked.get_or_insert_with(|| iter.next());
-                peeked_next.get_or_insert_with(|| iter.next());
-                iter.next()
-            })
-            .as_ref()
-    }
-}
-
-impl<I: Iterator> Iterator for JsxChildrenIterator<I> {
-    type Item = I::Item;
-
-    fn next(&mut self) -> Option<Self::Item> {
-        match self.peeked.take() {
-            Some(peeked) => {
-                self.peeked = self.peeked_next.take();
-                self.peeked_next = self.peeked_next_next.take();
-                peeked
-            }
-            None => self.iter.next(),
-        }
     }
 }

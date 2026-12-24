@@ -3,9 +3,12 @@ use oxc_formatter_core::Format;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
-    ast_nodes::{AstNode, AstNodeKind},
+    ast_nodes::{AstNode, AstNodeKind, AstNodes},
     format_args,
-    formatter::{JsFormatContext, JsFormatter, prelude::*, trivia::FormatTrailingComments},
+    formatter::{
+        JsFormatContext, JsFormatter, comments::Comments, prelude::*,
+        trivia::FormatTrailingComments,
+    },
     options::FormatTrailingCommas,
     print::{embed_hug, function::FormatContentWithCacheMode},
     utils::{
@@ -157,7 +160,7 @@ impl<'a, 'b> FormatJsArrowFunctionExpression<'a, 'b> {
 
                 write!(f, formatted_signature);
 
-                let body_has_soft_line_break = arrow_expression.is_none_or(|expression| {
+                let body_has_soft_line_break = if let Some(expression) = arrow_expression {
                     let body_kind_hugs = match expression {
                         Expression::ArrowFunctionExpression(_)
                         | Expression::ArrayExpression(_)
@@ -170,30 +173,14 @@ impl<'a, 'b> FormatJsArrowFunctionExpression<'a, 'b> {
                         }),
                     };
                     // A cast-wrapped body has no kind (see `is_cast_target`)
-                    // Prettier also keeps a parens-adding conditional on the same line (its hug layout);
-                    // we don't, see DIVERGENCES.md#arrow-exact-fill-signature
                     body_kind_hugs && !is_cast_target(expression.span(), f)
-                });
+                } else {
+                    block_body_comments(arrow, f) != BlockBodyComments::OnOwnLine
+                };
 
                 if body_has_soft_line_break {
-                    // A block body pushed down by its head-side comments is indented under the arrow:
-                    // ```js
-                    // g = () =>
-                    //   // c
-                    //   {};
-                    // ```
-                    // Without comments no break exists and the indent would be inert,
-                    // but it must not wrap the block's own inner breaks.
-                    if arrow.get_expression().is_none()
-                        && f.comments().has_comment_before(body.span().start)
-                    {
-                        write!(f, [space(), indent(&format_body)]);
-                    } else {
-                        write!(f, [space(), format_body]);
-                    }
+                    write!(f, [space(), format_body]);
                 } else {
-                    let should_add_parens = body.as_expression().is_some_and(should_add_parens);
-
                     let is_last_call_arg = matches!(
                         self.options.call_argument_layout,
                         Some(GroupedCallArgumentLayout::GroupedLastArgument)
@@ -204,18 +191,27 @@ impl<'a, 'b> FormatJsArrowFunctionExpression<'a, 'b> {
                         || (f.context().reads_as_jsx_container(self.arrow.parent()).is_some()
                             && !f.context().comments().has_comment_in_range(arrow.span.end, self.arrow.parent().span().end));
 
-                    write!(
-                        f,
-                        group(&format_args!(
-                            soft_line_indent_or_space(&format_args!(
-                                should_add_parens.then_some(if_group_fits_on_line(&token("("))),
-                                format_body,
-                                should_add_parens.then_some(if_group_fits_on_line(&token(")")))
-                            )),
-                            is_last_call_arg.then_some(&FormatTrailingCommas::All),
-                            should_add_soft_line.then_some(soft_line_break())
-                        ))
-                    );
+                    let format_end = format_with(|f| {
+                        write!(
+                            f,
+                            [
+                                is_last_call_arg.then_some(&FormatTrailingCommas::All),
+                                should_add_soft_line.then_some(soft_line_break())
+                            ]
+                        );
+                    });
+
+                    if hugs_conditional_body(arrow, f) {
+                        write_hugged_conditional_body(&format_body, &format_end, f);
+                    } else {
+                        write!(
+                            f,
+                            group(&format_args!(
+                                soft_line_indent_or_space(&format_body),
+                                format_end
+                            ))
+                        );
+                    }
                 }
             }
         }
@@ -435,8 +431,6 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ArrowChain<'a, '_> {
         // soft line break before the body so that it prints on a separate line
         // in its entirety.
         // A cast-wrapped body has no kind (see `is_cast_target`).
-        // Prettier also keeps a parens-adding conditional on the same line (its hug layout) unless the chain breaks;
-        // we don't, see DIVERGENCES.md#arrow-exact-fill-signature.
         let body_on_separate_line = !tail.get_expression().is_none_or(|expression| {
             matches!(
                 expression,
@@ -452,10 +446,13 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ArrowChain<'a, '_> {
         // matching Prettier's `shouldPutBodyOnSameLine`.
         // Sequence expressions are excluded:
         // their body formatting already places the leading comment (see `format_sequence_with_leading_comment`).
-        let tail_body_has_leading_own_line_comment =
-            !matches!(tail.get_expression(), Some(Expression::SequenceExpression(_)))
-                && has_own_line_comment_before_body(tail, f);
+        let tail_body_has_leading_own_line_comment = match tail.get_expression() {
+            Some(Expression::SequenceExpression(_)) => false,
+            Some(_) => has_own_line_comment_before_body(tail, f),
+            None => block_body_comments(tail, f) == BlockBodyComments::OnOwnLine,
+        };
         let body_on_separate_line = body_on_separate_line || tail_body_has_leading_own_line_comment;
+        let hugs_conditional = !expand_signatures && hugs_conditional_body(tail, f);
 
         // Each non-tail arrow's "body" is the next arrow in the chain,
         // so this covers own-line comments before any chain link as well as before the tail body.
@@ -468,7 +465,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ArrowChain<'a, '_> {
         // If the arrow chain will break onto multiple lines, either because
         // it's a callee or because the body is printed on its own line, then
         // the signatures should be expanded first.
-        let break_signatures = (is_callee && body_on_separate_line)
+        let break_signatures = (is_callee && body_on_separate_line && !hugs_conditional)
             || matches!(
                 self.options.assignment_layout,
                 Some(AssignmentLikeLayout::ChainTailArrowFunction)
@@ -490,6 +487,15 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ArrowChain<'a, '_> {
                 .options
                 .assignment_layout
                 .is_some_and(|layout| layout != AssignmentLikeLayout::BreakAfterOperator);
+        let indents_first_signature = !has_initial_indent
+            && !matches!(
+                self.head.parent(),
+                AstNodes::CallExpression(_)
+                    | AstNodes::NewExpression(_)
+                    | AstNodes::ImportExpression(_)
+                    | AstNodes::BinaryExpression(_)
+                    | AstNodes::LogicalExpression(_)
+            );
 
         let format_arrow_signatures = format_with(|f| {
             let join_signatures = format_with(|f| {
@@ -552,14 +558,14 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ArrowChain<'a, '_> {
                     //     (c) =>
                     //       0
                     // Because the chain is printed as a flat list, each entry needs to set
-                    // its own indention. This ensures that the first item keeps the same
-                    // level as the surrounding content, and then each subsequent item has
-                    // one additional level, as shown above.
-                    if is_first_in_chain || has_initial_indent {
-                        is_first_in_chain = false;
-                        write!(f, [formatted_signature]);
-                    } else {
+                    // its own indention. The first item keeps the level of the surrounding content
+                    // unless `indents_first_signature`.
+                    let is_indented = !has_initial_indent && (!is_first || indents_first_signature);
+                    is_first_in_chain = false;
+                    if is_indented {
                         write!(f, [indent(&formatted_signature)]);
+                    } else {
+                        write!(f, [formatted_signature]);
                     }
 
                     // The arrow of the tail is formatted outside of the group to ensure it never
@@ -591,15 +597,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ArrowChain<'a, '_> {
                     write!(f, [token("("), format_tail_body, token(")")]);
                 }
             } else {
-                let should_add_parens = tail_body.as_expression().is_some_and(should_add_parens);
-                write!(
-                    f,
-                    [
-                        should_add_parens.then_some(if_group_fits_on_line(&token("("))),
-                        format_tail_body,
-                        should_add_parens.then_some(if_group_fits_on_line(&token(")")))
-                    ]
-                );
+                write!(f, [format_tail_body]);
             }
         });
 
@@ -608,7 +606,10 @@ impl<'a> Format<'a, JsFormatContext<'a>> for ArrowChain<'a, '_> {
             let should_add_soft_line =
                 f.context().reads_as_jsx_container(self.head.parent()).is_some();
 
-            if body_on_separate_line {
+            if hugs_conditional {
+                let format_end = should_add_soft_line.then_some(soft_line_break());
+                write_hugged_conditional_body(&format_tail_body_inner, &format_end, f);
+            } else if body_on_separate_line {
                 write!(
                     f,
                     [
@@ -688,6 +689,40 @@ fn has_own_line_comment_before_body<'a>(
     f.comments().has_own_line_comment_in_range(signature_end, arrow.body().span().start)
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum BlockBodyComments {
+    BesideBrace,
+    OnOwnLine,
+    InsideBody,
+}
+
+pub fn block_body_comments<'a>(
+    arrow: &AstNode<'_, 'a, ArrowFunctionExpression<'a>>,
+    f: &JsFormatter<'_, 'a>,
+) -> BlockBodyComments {
+    let params = arrow.params();
+    let return_type = arrow.return_type();
+    let signature_end = return_type.as_ref().map_or(params.span().end, |it| it.span().end);
+    let body = arrow.body();
+    let body_start = body.span().start;
+    if !f.comments().has_own_line_comment_in_range(signature_end, body_start) {
+        return BlockBodyComments::BesideBrace;
+    }
+    let arrow_end = f.comments().position_after_character(signature_end, b'>');
+    let mut comments = f.comments().all_comments_in_range(arrow_end, body_start).peekable();
+    let has_signature_node =
+        params.has_parameter() || return_type.is_some() || arrow.type_parameters().is_some();
+    if has_signature_node && comments.peek().is_some_and(|comment| !comment.preceded_by_newline()) {
+        BlockBodyComments::InsideBody
+    } else if comments.all(|comment| comment.is_block() && !comment.preceded_by_newline())
+        && f.source_text().slice_range(body_start, body.span().end).split_whitespace().eq(["{}"])
+    {
+        BlockBodyComments::BesideBrace
+    } else {
+        BlockBodyComments::OnOwnLine
+    }
+}
+
 fn should_add_parens(expression: AstNode<'_, '_, Expression<'_>>) -> bool {
     // Add parentheses to avoid confusion between `a => b ? c : d` and `a <= b ? c : d`,
     // unless the body starts with an object, which always brings one (its own or an ancestor's).
@@ -695,9 +730,52 @@ fn should_add_parens(expression: AstNode<'_, '_, Expression<'_>>) -> bool {
         && !matches!(ExpressionLeftSide::leftmost(&expression), Expression::ObjectExpression(_))
 }
 
+fn hugs_conditional_body<'a>(
+    arrow: &AstNode<'_, 'a, ArrowFunctionExpression<'a>>,
+    f: &JsFormatter<'_, 'a>,
+) -> bool {
+    arrow.body().as_expression().is_some_and(should_add_parens)
+        && !has_own_line_comment_before_body(arrow, f)
+}
+
+fn write_hugged_conditional_body<'a>(
+    body: &impl Format<'a, JsFormatContext<'a>>,
+    end: &impl Format<'a, JsFormatContext<'a>>,
+    f: &mut JsFormatter<'_, 'a>,
+) {
+    write!(
+        f,
+        [
+            space(),
+            group(&format_args!(
+                if_group_fits_on_line(&token("(")),
+                indent(&format_args!(soft_line_break(), body)),
+                if_group_fits_on_line(&token(")")),
+                end
+            ))
+        ]
+    );
+}
+
 fn has_rest_object_or_array_parameter(params: &FormalParameters) -> bool {
     params.rest.is_some()
         || params.items.iter().any(|param| param.pattern.is_destructuring_pattern())
+}
+
+pub fn keeps_type_parameter_lines(
+    arrow: &ArrowFunctionExpression<'_>,
+    comments: &Comments<'_>,
+) -> bool {
+    let Some(type_parameters) = arrow.type_parameters.as_deref() else {
+        return false;
+    };
+    let signature_end = arrow
+        .return_type
+        .as_ref()
+        .map_or(arrow.params.span.end, |return_type| return_type.span.start);
+    !arrow.params.has_parameter()
+        && !matches!(arrow.get_expression(), Some(Expression::ArrowFunctionExpression(_)))
+        && !comments.has_any_comment_in_range(type_parameters.span.end, signature_end)
 }
 
 /// Writes the arrow function type parameters, parameters, and return type annotation.
@@ -711,12 +789,21 @@ fn format_signature<'a, 'b>(
     cache_mode: FunctionCacheMode,
 ) -> impl Format<'a, JsFormatContext<'a>> + 'b {
     format_with(move |f| {
+        let format_type_parameters = arrow.type_parameters().map(|type_parameters| {
+            FormatContentWithCacheMode::new(type_parameters.span(), type_parameters, cache_mode)
+        });
+        let format_return_type = format_with(|f| {
+            if let Some(return_type) = arrow.return_type() {
+                let content = FormatNodeWithoutTrailingComments(&return_type);
+                FormatContentWithCacheMode::new(return_type.span, content, cache_mode).fmt(f);
+            }
+        });
         let content = format_with(|f| {
             group(&format_args!(
                 arrow.r#async().then_some("async "),
-                arrow.type_parameters(),
+                &format_type_parameters,
                 arrow.params(),
-                arrow.return_type().as_ref().map(FormatNodeWithoutTrailingComments),
+                &format_return_type,
             ))
             .fmt(f);
         });
@@ -724,7 +811,17 @@ fn format_signature<'a, 'b>(
 
         if is_grouped_call_argument {
             // The first arrow's soft lines have already been removed in the CallArguments.
-            if is_first_in_chain {
+            if is_first_in_chain && keeps_type_parameter_lines(arrow, f.comments()) {
+                write!(
+                    f,
+                    group(&format_args!(
+                        arrow.r#async().then_some("async "),
+                        &format_type_parameters,
+                        "()",
+                        format_with(|f| f.remove_soft_lines(|f| format_return_type.fmt(f)))
+                    ))
+                );
+            } else if is_first_in_chain {
                 write!(f, format_head);
             } else {
                 write!(f, [space()]);

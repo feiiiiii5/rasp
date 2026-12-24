@@ -193,7 +193,7 @@ fn check_prints_github_annotations_on_request_and_inside_actions() {
 
 #[test]
 fn check_fix_repairs_every_fixable_rule() {
-    let source = "one \u{2014} two\nzero\u{200B}width\ncurly \u{201C}q\u{201D}\r\nno newline";
+    let source = "// one \u{2014} two\nzero\u{200B}width\ncurly \u{201C}q\u{201D}\r\nno newline";
     let dir = project(&[
         ("f.ts", source),
         (
@@ -231,10 +231,29 @@ fn check_fix_repairs_every_fixable_rule() {
     );
     assert_eq!(
         read(dir.path(), "f.ts"),
-        "one, two\nzerowidth\ncurly \"q\"\nno newline\n"
+        "// one, two\nzerowidth\ncurly \"q\"\nno newline\n"
     );
     let again = rasp(dir.path(), &["check", "f.ts"]);
     assert_eq!(again.code, Some(0), "{}", again.both());
+}
+
+#[test]
+fn check_fix_keeps_the_joiners_that_words_and_emoji_need() {
+    let source = "می\u{200C}خواهم وب\u{200C} و Hook\u{200C}ها\n\
+        অর\u{200D}্যাক ক্\u{200C}ষ स्\u{200D}टोर\n\
+        ภาษา\u{200B}ไทย ភាសា\u{200B}ខ្មែរ\n\
+        👩\u{200D}👩\u{200D}👧 🧑🏼\u{200D}🏭 🏳️\u{200D}🌈 🤷\u{200D}♂️ 🐈\u{200D}⬛\n";
+    let dir = project(&[
+        ("words.md", source),
+        (
+            "stray.md",
+            "is\u{200C}Admin is\u{200D}Admin 👩\u{200D} is\u{200B}Admin\n",
+        ),
+    ]);
+    let fixed = rasp(dir.path(), &["check", "--fix"]);
+    assert_eq!(fixed.code, Some(0), "{}", fixed.both());
+    assert_eq!(read(dir.path(), "words.md"), source);
+    assert_eq!(read(dir.path(), "stray.md"), "isAdmin isAdmin 👩 isAdmin\n");
 }
 
 #[test]

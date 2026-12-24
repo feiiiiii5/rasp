@@ -1,0 +1,84 @@
+.a {
+  b: (1 + 2)-50%;
+  b: f($a)-5%;
+  b: $a + 10%-5%;
+  b: $a + 2-5%;
+  b: $a-5%;
+  b: 10%-5%;
+  b: (1 + 2)-5px;
+  b: 10px-5px;
+  c: f($a) -5%;
+  c: (1) - 5%;
+  c: $a + 50%;
+  c: $a + 50%;
+}
+@if (1 + 2)-5% == 1 {
+  a {
+    b: c;
+  }
+}
+$x: (100% / 3)-1%;
+$x: f((100% / 3)-1%, 100% / $cols, 1 / $i);
+.a {
+  width: 100% / $cols;
+  width: 1 / $i;
+  width: 100% / $cols 1px;
+  width: (100% / $cols);
+  width: $a/$b;
+  width: 100px / $cols;
+}
+@if (1 + 2)-5% {
+  a {
+    b: c;
+  }
+}
+@if 1 == (1 + 2)-5% {
+  a {
+    b: c;
+  }
+}
+@if f($a)-5% == 1 {
+  a {
+    b: c;
+  }
+}
+@if f($a)-5px == 1 {
+  a {
+    b: c;
+  }
+}
+.a {
+  b: (1 + 2)-5% == 1;
+  b: if((1 + 2)-5% == 1, 1, 2);
+}
+.a {
+  margin: 1px +50%;
+  margin: 1px +5px;
+  margin: $a + 5px;
+  grid-area: 1/ 2 /3;
+  aspect-ratio: 16/ 9;
+  font: 12px/1.5 "a";
+  font: a/ "b";
+  x: var(--a) / 2;
+  x: var(--a) / 2;
+  x: a/b;
+  x: a / b;
+  x: 1 / b;
+  x: 2 / b;
+  x: var(--a) / var(--b);
+  x: 1px / var(--b);
+  x: f(1) / 2;
+}
+
+@mixin a(
+  $b: $foooooooooooooooooooooooooooooooooooooooo,
+  $c,
+  $d: null,
+
+  $e: null,
+  $f: (
+    a: b,
+  )
+) {
+  a: b;
+}

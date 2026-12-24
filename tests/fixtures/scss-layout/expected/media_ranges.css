@@ -1,0 +1,60 @@
+@media (width>=1px) {
+  a {
+    b: c;
+  }
+}
+@media (width >=1px) {
+  a {
+    b: c;
+  }
+}
+@media (width>= 1px) {
+  a {
+    b: c;
+  }
+}
+@media (width >= 1px) {
+  a {
+    b: c;
+  }
+}
+@media (1px<width<= 3px) {
+  a {
+    b: c;
+  }
+}
+@media (width=3px) {
+  a {
+    b: c;
+  }
+}
+@media (width =3px) {
+  a {
+    b: c;
+  }
+}
+@media (width = 3px) {
+  a {
+    b: c;
+  }
+}
+@media (1px <width < 3px) {
+  a {
+    b: c;
+  }
+}
+@media (width>calc(1px+2px)) {
+  a {
+    b: c;
+  }
+}
+@media (width>=1px) {
+  a {
+    b: c;
+  }
+}
+@media (width >= 1px) and (height>1px) {
+  a {
+    b: c;
+  }
+}

@@ -231,6 +231,11 @@ fn ruby_matches_rubocop() {
             &root,
             original,
         );
+        let want = if cfg!(windows) {
+            want.replace("\r\n", "\n")
+        } else {
+            want
+        };
         assert_eq!(
             std::fs::read_to_string(root.join(rel)).unwrap(),
             want,
@@ -252,9 +257,15 @@ fn ruby_matches_rubocop() {
         .status()
         .unwrap();
     for (rel, _) in RUBY {
+        let want = std::fs::read_to_string(expected.join(rel)).unwrap();
+        let want = if cfg!(windows) {
+            want.replace("\r\n", "\n")
+        } else {
+            want
+        };
         assert_eq!(
             std::fs::read_to_string(fixed.join(rel)).unwrap(),
-            std::fs::read_to_string(expected.join(rel)).unwrap(),
+            want,
             "{rel} differs from rubocop --autocorrect"
         );
     }

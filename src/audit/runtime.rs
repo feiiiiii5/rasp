@@ -1,4 +1,3 @@
-use std::ffi::OsString;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -9,6 +8,7 @@ use etcetera::BaseStrategy as _;
 use sha2::{Digest as _, Sha256, Sha512};
 
 use super::config::ChromeSource;
+use super::environment;
 use crate::output::hex;
 use crate::schema::fetch::download;
 
@@ -45,22 +45,28 @@ const CHROME_SHA256: [(&str, &str); 6] = [
 const VERIFIED: &str = ".rasp-verified";
 const DOWNLOAD_LIMIT: u64 = 512 * 1024 * 1024;
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Engine {
+    Managed { home: PathBuf, node: PathBuf },
+    Program(PathBuf),
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct Runtime {
     pub(crate) chrome: PathBuf,
     pub(crate) chrome_label: String,
-    pub(crate) lighthouse: Vec<OsString>,
+    pub(crate) engine: Engine,
     pub(crate) lighthouse_label: String,
 }
 
 impl Runtime {
     pub(crate) fn prepare(source: &ChromeSource, root: &Path) -> Result<Self> {
         let (chrome, chrome_label) = chrome(source, root)?;
-        let (lighthouse, lighthouse_label) = lighthouse()?;
+        let (engine, lighthouse_label) = lighthouse()?;
         Ok(Self {
             chrome,
             chrome_label,
-            lighthouse,
+            engine,
             lighthouse_label,
         })
     }
@@ -260,35 +266,46 @@ const fn npm() -> &'static str {
     if cfg!(windows) { "npm.cmd" } else { "npm" }
 }
 
-fn lighthouse() -> Result<(Vec<OsString>, String)> {
+fn lighthouse() -> Result<(Engine, String)> {
     if let Some(custom) = std::env::var_os("RASP_LIGHTHOUSE") {
-        let label = format!("Lighthouse from {}", PathBuf::from(&custom).display());
-        return Ok((vec![custom], label));
+        let program = PathBuf::from(custom);
+        let label = format!("Lighthouse from {}", program.display());
+        return Ok((Engine::Program(program), label));
     }
-    let output = Command::new("node")
-        .arg("--version")
-        .output()
-        .map_err(|_| anyhow!("Lighthouse needs Node.js {}.{} or newer on PATH; install it from https://nodejs.org", NODE_MINIMUM.0, NODE_MINIMUM.1))?;
-    let version = String::from_utf8_lossy(&output.stdout).trim().to_owned();
-    match parse_node_version(&version) {
-        Some(found) if found >= NODE_MINIMUM => {}
-        _ => bail!(
+    let mut command = Command::new("node");
+    _ = command.args(["--print", "process.version + '\\n' + process.execPath"]);
+    environment::clean(&mut command);
+    let output = command.output().map_err(|_| {
+        anyhow!(
+            "Lighthouse needs Node.js {}.{} or newer on PATH; install it from https://nodejs.org",
+            NODE_MINIMUM.0,
+            NODE_MINIMUM.1
+        )
+    })?;
+    let said = String::from_utf8_lossy(&output.stdout);
+    let (version, node) = said
+        .trim()
+        .split_once('\n')
+        .unwrap_or_else(|| (said.trim(), "node"));
+    if parse_node_version(version).is_none_or(|found| found < NODE_MINIMUM) {
+        bail!(
             "Lighthouse {LIGHTHOUSE_VERSION} needs Node.js {}.{} or newer, found {version}",
             NODE_MINIMUM.0,
             NODE_MINIMUM.1
-        ),
+        );
     }
     let dir = cache_root()?.join(format!("lighthouse-{LIGHTHOUSE_VERSION}"));
-    let cli = dir
+    let entry = dir
         .join("node_modules")
         .join("lighthouse")
-        .join("cli")
+        .join("core")
         .join("index.js");
     let label = format!("Lighthouse {LIGHTHOUSE_VERSION} (managed)");
-    if !(dir.join(VERIFIED).is_file() && cli.is_file()) {
+    if !(dir.join(VERIFIED).is_file() && entry.is_file()) {
         install_lighthouse(&dir)?;
     }
-    Ok((vec![OsString::from("node"), cli.into_os_string()], label))
+    let node = PathBuf::from(node.trim());
+    Ok((Engine::Managed { home: dir, node }, label))
 }
 
 fn install_lighthouse(dir: &Path) -> Result<()> {
@@ -311,9 +328,12 @@ fn install_lighthouse(dir: &Path) -> Result<()> {
         dir.join("package.json"),
         "{\"name\":\"rasp-lighthouse\",\"private\":true}\n",
     )?;
-    let output = Command::new(npm())
+    let mut command = Command::new(npm());
+    environment::clean_for_npm(&mut command);
+    let output = command
         .args([
             "install",
+            "--ignore-scripts",
             "--no-audit",
             "--no-fund",
             "--omit=dev",

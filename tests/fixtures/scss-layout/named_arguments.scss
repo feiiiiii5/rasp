@@ -1,0 +1,30 @@
+$dark: palette($primary: #adb5bd, $secondary: #adb5bd, $surface: #212529, $info: #0dcaf0, $success: #198754);
+@if $mode == "dark" {
+  $badge-bg: extcolor.adjust-if-not-achromatic($color: $base-accent, $hue: 358.4deg, $saturation: -8.6%, $lightness: -26.7%) !default;
+  $b: f($color: $base-accent, $hue: g($x: 1, $y: 2));
+  .a { color: f($color: $base-accent, $hue: 358.4deg, $saturation: -8.6%, $lightness: -26.7%, $lightness: -26.7%); }
+}
+@function a() { $dark: palette($primary: #adb5bd, $secondary: #adb5bd, $surface: #212529, $info: #0dcaf0, $success: #198754);
+  @return (base: (), typography: (a: map.get($system, body-large), b: map.get($system, body-medium)), c: f(1, 2), d: g((a: b)), e: h($x: 1));
+}
+@include x((a: b, c: (d: e)), $y: (a: b), $tokens: token-utils.get-overrides(m3-pseudo-checkbox.get-tokens($theme), pseudo-checkbox, $foo));
+$x: map-merge((a: b), (c: d)) !default;
+$x: map-merge((a: 1px + 2px, c: $a * 2, d: (e: f) , j: (k, l)), $y);
+@function zz() { @return (a: b, tokens: f(a, b)); }
+.a { b: map-get((a: b), a); --x: (a: b); c: (a: b); }
+$y: (a, b, (c: d));
+$y: (a: b) !default;
+@include x($values: map-collect(get-palettes($background-color-palettes), $background-color-manual-values, $z));
+@include x($values: -$a, $b...);
+@include x($values: ($a, $b), $b: ($a, $b));
+@include x($tokens: token-utils.get-overrides(m3-pseudo-checkbox.get-tokens($theme), pseudo-checkbox, $foo), $b: 1);
+@include x($tokens: get-overrides(m3-pseudo-checkbox.get-tokens($theme), pseudo-checkbox, $foo, abcdefghi), $b: 1);
+@include x(1, $tokens: token-utils.get-overrides(m3-pseudo-checkbox.get-tokens($theme), pseudo-checkbox, $foo));
+.a { color: f($tokens: token-utils.get-overrides(m3-pseudo-checkbox.get-tokens($theme), pseudo-checkbox, $foo)); }
+$m: (tokens: token-utils.get-overrides(m3-pseudo-checkbox.get-tokens($theme), pseudo-checkbox, $foo, abcdefgh));
+$m: f($tokens: token-utils.get-overrides(m3-pseudo-checkbox.get-tokens($theme), pseudo-checkbox, $foo, abcdefgh));
+$m: (tokens: 1111111111111111 11111111111111111111111 22222222222222222222222222222 3333333333333333333333 4444444444);
+$m: (tokens: $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-1111111111111111-11111111111111111111111);
+@include x($tokens: $aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-1111111111111111-11111111111111111111111);
+@include x($tokens: aaaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaaaaaaaaaaa aaaaa-1111111111111111 11111111111111111111111);
+@include x($tokens: -aaaaaaaaaaaaaaaaaaaa-aaaaaaaaaaaaaaaaaaaaaaaaaaaa-aaaaa-1111111111111111-11111111111111111111111(1, 2));

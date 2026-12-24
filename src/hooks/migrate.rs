@@ -1024,7 +1024,7 @@ fn cleanup(top: &Path, sources: &[Source], out: &mut impl std::io::Write) -> Res
     }
     let mut text = serde_json::to_string_pretty(&package)?;
     text.push('\n');
-    std::fs::write(&path, text)?;
+    crate::write::replace(&path, text)?;
     Ok(())
 }
 
@@ -1088,7 +1088,7 @@ pub(crate) fn run(dry_run: bool, remove_sources: bool) -> Result<ExitCode> {
             text.push('\n');
         }
         text.push_str(&rendered);
-        std::fs::write(&target, text)?;
+        crate::write::replace(&target, text)?;
         writeln!(
             out,
             "imported {} into {}",

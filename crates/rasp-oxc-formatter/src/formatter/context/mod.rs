@@ -141,7 +141,7 @@ impl<'ast> JsFormatContext<'ast> {
             options,
             source_text,
             source_type,
-            comments: Comments::new(source_text, comments),
+            comments: Comments::new(source_text, source_type, comments),
             cached_elements: FxHashMap::default(),
             arrow_assignment_layout: None,
             quote_needed_stack: Vec::new(),

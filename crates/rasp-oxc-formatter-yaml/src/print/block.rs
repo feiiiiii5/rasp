@@ -1,16 +1,16 @@
 use std::borrow::Cow;
 
+use crate::yaml_parser::ast::{BlockScalar, Chomping, Content, MappingItem, Node, Root};
 use oxc_formatter_core::{
     builders::{
         align, dedent, dedent_to_root, exact_line_breaks, hard_line_break, literal_line_break,
-        mark_as_root, soft_line_break_or_space, text,
+        mark_as_root, soft_line_break_or_space, space, text,
     },
     write,
 };
-use oxc_yaml_parser::ast::{BlockScalar, Chomping, Content, MappingItem, Node, Root};
 
 use crate::{
-    comments::FormatLineCommentSuffix,
+    comments::write_comment_text,
     options::ProseWrap,
     print::{
         YamlFormatter, format_with,
@@ -89,7 +89,8 @@ pub fn write_block_scalar<'a>(
         && comment.own_line_column.is_none()
     {
         f.context().comments().take_before(comment.span.end);
-        write!(f, FormatLineCommentSuffix::new(comment.span).with_leading_space());
+        write!(f, space());
+        write_comment_text(comment.span, f);
     }
 
     let line_groups: Vec<Vec<&'a str>> =
@@ -97,6 +98,7 @@ pub fn write_block_scalar<'a>(
 
     // Blank runs are the scalar's VALUE
     let chomping_keep = block.chomping == Chomping::Keep;
+    let unterminated = ends_at_file_end(block, f);
     let contents = format_with(move |f: &mut YamlFormatter<'_, 'a>| {
         let mut blanks = 0usize;
         let mut wrote_any = false;
@@ -131,7 +133,7 @@ pub fn write_block_scalar<'a>(
             // Raw text keeps them exempt from EVERY layout normalization,
             // including the state effects a line element would have on the following separator.
             // `ends_with_keep_chomped_block` mirrors this guard for the root's final newline.
-            if blanks > 0 || (is_last_descendant && wrote_any) {
+            if blanks > 0 || (is_last_descendant && wrote_any && !unterminated) {
                 write!(f, dedent_to_root(&text(arena_newlines(blanks + 1, f))));
             }
         } else if blanks > 0 {
@@ -170,7 +172,7 @@ fn block_value_line_contents<'s>(
         return Vec::new();
     }
     let source = f.context().source_text();
-    let content = source.text_for(&to_span(oxc_yaml_parser::Span {
+    let content = source.text_for(&to_span(crate::yaml_parser::Span {
         start: block.content_start,
         end: block.span.end,
     }));
@@ -306,6 +308,19 @@ pub fn ends_with_keep_chomped_block(root: &Root<'_>) -> bool {
         .is_some_and(|block| {
             block.chomping == Chomping::Keep && block.span.end > block.content_start
         })
+}
+
+pub fn ends_in_unterminated_block(root: &Root<'_>, f: &YamlFormatter<'_, '_>) -> bool {
+    root.children
+        .last()
+        .and_then(|document| document.body.content.as_deref())
+        .and_then(last_descendant_block_scalar)
+        .is_some_and(|block| block.chomping == Chomping::Clip && ends_at_file_end(block, f))
+}
+
+fn ends_at_file_end(block: &BlockScalar, f: &YamlFormatter<'_, '_>) -> bool {
+    block.content_start < block.content_end
+        && block.content_end as usize == f.context().source_text().len()
 }
 
 /// The block scalar the node's last descendant resolves to, if any.

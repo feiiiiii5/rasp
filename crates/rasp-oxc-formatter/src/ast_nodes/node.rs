@@ -23,7 +23,7 @@ pub struct AstNode<'parent, 'a, T> {
     pub(super) inner: &'a T,
     pub(super) parent: AstNodes<'parent, 'a>,
     /// The start position of the following sibling node, or 0 if none.
-    pub(super) following_span_start: u32,
+    pub(crate) following_span_start: u32,
 }
 
 // Not derived, to not require `T: Copy`

@@ -9,6 +9,7 @@ use crate::{
         trivia::{FormatTrailingComments, format_leading_comments},
     },
     options::Semicolons,
+    source_text::SourceTextExt,
     utils::{
         format_node_without_trailing_comments::format_content_without_comments_after,
         statement_span, suppressed::write_suppressed_content, typecast::cast_target_end,
@@ -305,6 +306,7 @@ pub fn write_suppressed_statement<'a>(
 ) -> bool {
     let span = statement_span(stmt.as_ref());
     if !f.comments().is_node_suppressed(span, || suppressed_statement_content_end(stmt.as_ref(), f))
+        && !has_suppression_comment_before_else(stmt.as_ref(), f)
     {
         return false;
     }
@@ -325,6 +327,22 @@ pub fn write_suppressed_statement<'a>(
     let separator = content_end.is_some() && f.context_mut().take_separator_at(stmt.span().end);
     write_suppressed_content(span, content_end, StatementTerminator(separator), f);
     true
+}
+
+fn has_suppression_comment_before_else(stmt: &Statement<'_>, f: &JsFormatter<'_, '_>) -> bool {
+    let Statement::IfStatement(stmt) = stmt else { return false };
+    let comments = f.comments();
+    if stmt.alternate.is_none() || comments.unprinted_comments().is_empty() {
+        return false;
+    }
+    let content_end = suppressed_statement_content_end(&stmt.consequent, f)
+        .unwrap_or_else(|| stmt.consequent.span().end);
+    let is_block = matches!(stmt.consequent, Statement::BlockStatement(_));
+    comments.comments_before_character(content_end, b'e').iter().any(|comment| {
+        comments.is_suppression_comment(comment)
+            && (is_block
+                || f.source_text().contains_newline_between(content_end, comment.span.start))
+    })
 }
 
 fn prints_source_terminator(stmt: &Statement<'_>) -> bool {

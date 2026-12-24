@@ -19,6 +19,7 @@ mod printer;
 mod session;
 mod source;
 pub mod spec;
+mod string_width;
 mod write;
 
 // `builders` is the crate's public building-block namespace
@@ -54,6 +55,7 @@ pub use session::embedded::{
 pub use session::placeholder::{Placeholder, PlaceholderPiece};
 pub use session::{FormatSession, InputKind, SessionServices, StringEmbedder, TailwindSorter};
 pub use source::{SourceText, SpanCursor, rebase_labels, restore_crlf_labels};
+pub use string_width::string_width;
 pub use write::Format;
 pub use write::arguments::{Argument, Arguments};
 pub use write::buffer::ScratchBuffer;

@@ -1,0 +1,16 @@
+x = (a<b>) & c;
+x = c | (a<b>);
+x = (a<b>) == c;
+x = (a<b>) ** c;
+x = (a<b>) + c;
+x = c - (d + a<b>);
+x = (a<b>) instanceof c;
+x = c instanceof a<b>;
+x = c in a<b>;
+x = c instanceof (-a<b>);
+x = (-a<b>) & c;
+x = (typeof a<b>) === "u";
+x = c & (<T>a<b>);
+x = (a<b>) || c;
+x = !(a<b> && c);
+item: (Cell<A>) & Row;

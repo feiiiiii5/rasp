@@ -1,13 +1,19 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
-import { doctor } from "../../../../src/data/doctor.ts";
 import { siteRoot } from "../lib/shared.ts";
+import type { Result } from "lighthouse";
 import type { PreviewServer } from "vite";
 import { preview } from "vite";
 import type { FormFactor } from "../lib/audit.ts";
 import { categories } from "../lib/audit.ts";
-import { categoryOf, score, scoresBelow, slug } from "../lib/format.ts";
+import {
+  categoryOf,
+  metricsAbove,
+  score,
+  scoresBelow,
+  slug,
+} from "../lib/format.ts";
 import { readOptions } from "../lib/options.ts";
 import type { PageRun, SiteSection } from "../lib/reports.ts";
 import { pageReport, runIndex, summaryReport } from "../lib/reports.ts";
@@ -17,7 +23,7 @@ import {
   discoverSites,
   localRoutes,
   sitemapRoutes,
-  templateRoutes,
+  shardRoutes,
   validateRequestedRoutes,
 } from "../lib/sites.ts";
 import {
@@ -95,24 +101,27 @@ async function auditedSites(started: PreviewServer[]): Promise<AuditedSite[]> {
   return audited;
 }
 
+const missedTargets = (lhr: Result) => [
+  ...scoresBelow(lhr, categories, options.minimumScores),
+  ...metricsAbove(lhr, options.maximumMetrics),
+];
+
 const servers: PreviewServer[] = [];
 const sites = await auditedSites(servers);
 const jobs: PendingJob[] = sites.flatMap((site) =>
-  (options.routes.length === 0
-    ? templateRoutes([...new Set(site.routes)], doctor.rules)
-    : [...new Set(site.routes)].filter((route) =>
-        options.routes.includes(route),
-      )
-  )
-    .toSorted((a, b) => a.localeCompare(b))
-    .flatMap((route) =>
-      formFactors.map((formFactor) => ({
-        site,
-        route,
-        formFactor,
-        attempt: 1,
-      })),
-    ),
+  shardRoutes(
+    options.routes.length === 0
+      ? site.routes
+      : site.routes.filter((route) => options.routes.includes(route)),
+    options.shard,
+  ).flatMap((route) =>
+    formFactors.map((formFactor) => ({
+      site,
+      route,
+      formFactor,
+      attempt: 1,
+    })),
+  ),
 );
 if (jobs.length === 0) {
   await closeAll(servers);
@@ -175,14 +184,11 @@ try {
         process.stdout.write(
           `[${completed}/${total}] ${site.domain}${route} ${formFactor}: ${categories.map((category) => score(categoryOf(lhr, category).score).replaceAll("*", "")).join(" / ")}\n`,
         );
-        if (
-          job.attempt < maximumAttempts &&
-          scoresBelow(lhr, categories, options.minimumScores).length > 0
-        ) {
+        if (job.attempt < maximumAttempts && missedTargets(lhr).length > 0) {
           jobs.push({ ...job, attempt: job.attempt + 1 });
           total += 1;
           process.stdout.write(
-            `${site.domain}${route} ${formFactor} is below its minimum, auditing again (attempt ${job.attempt + 1} of ${maximumAttempts})\n`,
+            `${site.domain}${route} ${formFactor} misses a target, auditing again (attempt ${job.attempt + 1} of ${maximumAttempts})\n`,
           );
         }
       }
@@ -240,7 +246,7 @@ for (const failure of failed) {
 const belowTarget = sections.flatMap(({ domain, results }) =>
   results.flatMap(({ route, runs: pageRuns }) =>
     pageRuns.flatMap(({ formFactor, lhr }) =>
-      scoresBelow(lhr, categories, options.minimumScores).map(
+      missedTargets(lhr).map(
         (failure) => `${domain}${route} ${formFactor} ${failure}`,
       ),
     ),
@@ -278,7 +284,7 @@ writeFileSync(
 );
 writeFileSync(
   join(outputDirectory, "run.json"),
-  `${JSON.stringify({ id: runId, sites: siteNames, pages: pageCount, formFactors, failed: failed.length, minimumScores: options.minimumScores, belowTarget }, null, 2)}\n`,
+  `${JSON.stringify({ id: runId, sites: siteNames, pages: pageCount, formFactors, failed: failed.length, minimumScores: options.minimumScores, maximumMetrics: options.maximumMetrics, belowTarget }, null, 2)}\n`,
 );
 writeFileSync(join(reportsDirectory, "README.md"), runIndex(reportsDirectory));
 process.stdout.write(

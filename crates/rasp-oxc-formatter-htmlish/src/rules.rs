@@ -25,6 +25,10 @@ pub struct DialectRules {
     /// so an element of those and no whitespace keeps its edges glued (DIVERGENCES.md#comment-only-element-edges);
     /// `jsx` drops the line breaks printed there.
     pub empty_slot_counts_as_comment: bool,
+    pub reads_styles: bool,
+    /// Astro's `html` and `none`: an element without content ends as text does, so its parent's end tag glues to it
+    /// (`<b></b></a⏎>`), as `prettier-plugin-astro` prints it; the HTML parser's breaks before (`<b></b⏎></a>`).
+    pub empty_element_ends_as_text: bool,
 
     // Names: how they match and print
     /// Known attribute names match case-insensitively (Prettier's HTML parser lowercases them;
@@ -48,9 +52,6 @@ pub struct DialectRules {
     /// Astro: a JS `<script src>` body is code, which its compiler reads as TSX (a syntax error fails the build), though nothing runs it;
     /// elsewhere no one reads it, and it prints as written.
     pub reads_script_src_body: bool,
-    /// Astro's `html` and `none`: markup in an expression prints as HTML, as `prettier-plugin-astro` prints it there,
-    /// hugging the code around it in no parens when it breaks (`=> <li>…</li>`); `jsx` prints it as JSX's, in parens (`=> (⏎  <li>…</li>⏎)`).
-    pub expression_markup_as_html: bool,
     /// Astro: a component's prop value prints as written, a string its compiler reads as JS's (its escapes, no character reference).
     pub component_props_as_written: bool,
 
@@ -84,6 +85,8 @@ impl DialectRules {
         standalone: bool,
         compress_html: AstroCompressHtml,
     ) -> Self {
+        let is_astro_html =
+            variant == HtmlishVariant::Astro && compress_html != AstroCompressHtml::Jsx;
         Self {
             keeps_element_gap_kind: variant == HtmlishVariant::Vue,
             jsx_template: variant == HtmlishVariant::Astro
@@ -95,10 +98,9 @@ impl DialectRules {
             },
             names_ignore_case: matches!(variant, HtmlishVariant::Html | HtmlishVariant::Xhtml)
                 || (variant == HtmlishVariant::Vue && !sfc),
-            empty_slot_counts_as_comment: variant == HtmlishVariant::Astro
-                && compress_html != AstroCompressHtml::Jsx,
-            expression_markup_as_html: variant == HtmlishVariant::Astro
-                && compress_html != AstroCompressHtml::Jsx,
+            empty_slot_counts_as_comment: is_astro_html,
+            reads_styles: matches!(variant, HtmlishVariant::Html | HtmlishVariant::Xhtml),
+            empty_element_ends_as_text: is_astro_html,
             component_props_as_written: variant == HtmlishVariant::Astro,
             js_script_language: if variant == HtmlishVariant::Astro { "tsx" } else { "js" },
             reads_script_src_body: variant == HtmlishVariant::Astro,

@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
-import { headline } from "../data/benchmarks";
 import Install from "../components/Install.astro";
+import RangePlot from "../components/RangePlot.astro";
 import Terminal from "../components/Terminal.astro";
 import {
   description,
@@ -10,6 +10,7 @@ import {
   siteUrl,
   tagline,
 } from "../data/site";
+import { claims, summary } from "../data/benchmarks";
 
 const replaces = [
   {
@@ -64,13 +65,6 @@ const replaces = [
   },
 ];
 
-const stats = [
-  { value: String(reference.commands.length), label: "commands" },
-  { value: String(reference.rules.length), label: "native rules" },
-  { value: "1", label: "config file" },
-  { value: "0", label: "plugins to install" },
-];
-
 const features = [
   {
     title: "One binary",
@@ -82,7 +76,7 @@ const features = [
   },
   {
     title: "Parallel by default",
-    body: "Files are walked with ripgrep's walker across every core, honoring .gitignore and .raspignore.",
+    body: "Files are walked across every core, honoring .gitignore and .raspignore.",
   },
   {
     title: "Safe autofix",
@@ -98,6 +92,9 @@ const features = [
   },
 ];
 
+const measured = claims.filter((claim) =>
+  ["claim-fmt", "claim-lint", "claim-even"].includes(claim.id),
+);
 const groups: { title: string; names: string[] }[] = [
   {
     title: "Keep code clean",
@@ -157,87 +154,84 @@ const commandGroups = [
   description={description}
   jsonLd={jsonLd}
 >
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <a class="pill" href={`${repoUrl}/releases`}>
-        <span class="dot" aria-hidden="true"></span>rasp {reference.version} is
-        out<span aria-hidden="true">&rarr;</span>
-      </a>
+  <section class="wrap hero">
+    <div class="intro">
       <h1>{tagline}</h1>
-      <p class="sub">
+      <p>
         Formatters, linters, search, dead code, spelling and git hooks in one
         Rust binary with one config file, for every language in your repository.
       </p>
-      <div class="ctas">
-        <a class="btn primary" href="/docs/">
+      <Install />
+      <div class="actions">
+        <a class="button primary" href="/docs/">
           Get started
         </a>
-        <a class="btn" href="/docs/overview/">
+        <a class="button" href="/docs/overview/">
           What is rasp
         </a>
-        <a class="btn" href={repoUrl}>
-          Star on GitHub
-        </a>
       </div>
-      <Install />
+      <p class="release">
+        <a href={`${repoUrl}/releases`}>rasp {reference.version}</a>, MIT
+        licensed, <a href={repoUrl}>source on GitHub</a>
+      </p>
     </div>
-  </section>
-
-  <section class="wrap demo" aria-labelledby="demo-title">
-    <h2 id="demo-title" class="visually-hidden">
-      A real run
-    </h2>
     <Terminal />
-    <p class="note">
-      Recorded from the rasp {reference.version} binary on a sample project when
-      this site was built.
-    </p>
-  </section>
-
-  <section class="wrap" aria-label="rasp at a glance">
-    <div class="stats">
-      {stats.map((stat) => (
-        <div>
-          <strong>{stat.value}</strong>
-          <span>{stat.label}</span>
-        </div>
-      ))}
-    </div>
   </section>
 
   <section class="wrap section" aria-labelledby="replaces-title">
-    <p class="kicker">Simplify</p>
-    <h2 id="replaces-title">Replace the toolchain, keep the behavior</h2>
-    <p class="section-sub">
-      rasp matches the output of the tools it replaces, checked by parity tests
-      that run the real tools in CI. Your existing configs keep working.
-    </p>
-    <div class="replace">
+    <div class="section-head">
+      <h2 id="replaces-title">Replace the toolchain, keep the behavior</h2>
+      <p>
+        rasp matches the output of the tools it replaces, checked by parity
+        tests that run the real tools in CI. Your existing configs keep working.
+      </p>
+    </div>
+    <dl class="replaces">
       {replaces.map((group) => (
-        <div class="replace-card">
-          <div class="replace-head">
-            <h3>{group.title}</h3>
-            <code>{group.command}</code>
-          </div>
-          <ul>
-            {group.tools.map((tool) => (
-              <li>{tool}</li>
-            ))}
-          </ul>
+        <div>
+          <dt>
+            {group.title} <code>{group.command}</code>
+          </dt>
+          <dd>{group.tools.join(", ")}</dd>
         </div>
       ))}
+    </dl>
+  </section>
+
+  <section class="wrap section" aria-labelledby="measured-title">
+    <div class="section-head">
+      <h2 id="measured-title">
+        Measured on {summary.repo_count} public repositories
+      </h2>
+      <p>
+        Each bar covers the middle half of the repositories and the line marks
+        the median. Blue means rasp is faster at the median, orange that it is
+        slower. <a href="/benchmarks/#method">How it is measured</a>
+      </p>
+    </div>
+    <div class="measured">
+      <RangePlot label="Speed of rasp against each tool on the same files" />
+      <ul class="claims">
+        {measured.map((claim) => (
+          <li>
+            {claim.text}{" "}
+            <a href={`/benchmarks/${claim.evidence}`}>See the evidence</a>
+          </li>
+        ))}
+        <li>
+          <a href="/benchmarks/">See the benchmarks</a>
+        </li>
+      </ul>
     </div>
   </section>
 
   <section class="wrap section" aria-labelledby="features-title">
-    <p class="kicker">Fast</p>
-    <h2 id="features-title">Built to stay out of the way</h2>
-    <p class="proof">
-      {headline.join(" ")} <a href="/benchmarks/">See the benchmarks</a>
-    </p>
-    <div class="grid">
+    <div class="section-head">
+      <h2 id="features-title">Built to stay out of the way</h2>
+    </div>
+    <div class="features">
       {features.map((feature) => (
-        <div class="cell">
+        <div>
           <h3>{feature.title}</h3>
           <p>{feature.body}</p>
         </div>
@@ -246,13 +240,18 @@ const commandGroups = [
   </section>
 
   <section class="wrap section" aria-labelledby="commands-title">
-    <p class="kicker">Commands</p>
-    <h2 id="commands-title">Everything a repository needs</h2>
+    <div class="section-head">
+      <h2 id="commands-title">Everything a repository needs</h2>
+      <p>
+        {reference.commands.length} commands, one config file and no plugins to
+        install.
+      </p>
+    </div>
     <div class="groups">
       {commandGroups.map((group) => (
-        <div class="group">
+        <div>
           <h3>{group.title}</h3>
-          <ul>
+          <ul class="list">
             {group.commands.map((command) => (
               <li>
                 <a href={`/docs/commands/${command.name}/`}>
@@ -268,393 +267,271 @@ const commandGroups = [
   </section>
 
   <section class="wrap section" aria-labelledby="rules-title">
-    <p class="kicker">Rules</p>
-    <h2 id="rules-title">
-      {reference.rules.length} native rules, every language
-    </h2>
-    <p class="section-sub">
-      A language-aware lexer means strings and docstrings never trip the comment
-      rules. Sensible by default with <code>preset = "recommended"</code>,
-      unforgiving with <code>preset = "strict"</code>.
-    </p>
-    <div class="rules">
-      {reference.rules.map((rule) => (
-        <a class="rule" href={`/docs/rules/${rule.id}/`}>
-          <code>{rule.id}</code>
-          <span>{rule.summary}</span>
-        </a>
-      ))}
+    <div class="section-head">
+      <h2 id="rules-title">
+        {reference.rules.length} native rules, every language
+      </h2>
+      <p>
+        A language-aware lexer means strings and docstrings never trip the
+        comment rules. Sensible by default with{" "}
+        <code>preset = "recommended"</code>, unforgiving with{" "}
+        <code>preset = "strict"</code>.
+      </p>
     </div>
+    <ul class="list rules">
+      {reference.rules.map((rule) => (
+        <li>
+          <a href={`/docs/rules/${rule.id}/`}>
+            <code>{rule.id}</code>
+            <span>{rule.summary}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 
-  <section class="wrap section split" aria-labelledby="agents-title">
-    <div>
-      <p class="kicker">Agents</p>
+  <section class="wrap section agents" aria-labelledby="agents-title">
+    <div class="section-head">
       <h2 id="agents-title">Made for coding agents</h2>
-      <p class="section-sub">
+      <p>
         One command wires rasp into Claude Code, Codex, Cursor, Gemini and four
         more agents. Every edit is checked and safely fixed, and the agent
         cannot stop while errors remain.
       </p>
-      <a class="btn" href="/docs/agents/">
+      <a class="button" href="/docs/agents/">
         Agent docs
       </a>
     </div>
-    <pre
-      class="agents-code"
-      tabindex="0"
-    ><code><span class="d">$</span> rasp init --agents
-<span class="d"># .claude/settings.json</span>
+    <div class="code-block">
+      <pre tabindex="0"><code><span class="o-dim">$</span> rasp init --agents
+<span class="o-dim"># .claude/settings.json</span>
 PostToolUse   rasp hook claude post-tool
 Stop          rasp hook claude stop
 SessionStart  rasp hook claude session-start
-<span class="d"># .mcp.json</span>
+<span class="o-dim"># .mcp.json</span>
 rasp mcp      {reference.mcpTools.map((tool) => tool.name).join(", ")}</code></pre>
+    </div>
   </section>
 
-  <section class="wrap cta" aria-labelledby="cta-title">
-    <h2 id="cta-title">Clean up your repo in one command</h2>
-    <p>
-      <code>rasp init</code> installs the tools your languages need,{" "}
-      <code>rasp init --ci github</code> adds a CI workflow and{" "}
-      <code>rasp init --agents</code> wires up coding agents.
-    </p>
-    <div class="ctas">
-      <a class="btn primary" href="/docs/">
-        Read the docs
-      </a>
-      <a class="btn" href="/docs/configuration/">
-        Configuration
-      </a>
+  <section class="wrap section" aria-labelledby="cta-title">
+    <div class="section-head closing">
+      <h2 id="cta-title">Clean up your repo in one command</h2>
+      <p>
+        <code>rasp init</code> installs the tools your languages need,{" "}
+        <code>rasp init --ci github</code> adds a CI workflow and{" "}
+        <code>rasp init --agents</code> wires up coding agents.
+      </p>
+      <div class="actions">
+        <a class="button primary" href="/docs/">
+          Read the docs
+        </a>
+        <a class="button" href="/docs/configuration/">
+          Configuration
+        </a>
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
   .hero {
-    position: relative;
-    overflow: hidden;
-    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px 48px;
+    padding-top: 40px;
   }
-  .hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(var(--line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 64px 64px;
-    background-position: center top;
-    mask-image: radial-gradient(
-      ellipse 70% 60% at 50% 0%,
-      #000 30%,
-      transparent 80%
-    );
-    -webkit-mask-image: radial-gradient(
-      ellipse 70% 60% at 50% 0%,
-      #000 30%,
-      transparent 80%
-    );
-    opacity: 0.6;
-  }
-  .hero-inner {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding-top: 72px;
-    padding-bottom: 72px;
-  }
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: var(--muted);
-    text-decoration: none;
-    border: 1px solid var(--line-2);
-    border-radius: 999px;
-    padding: 5px 12px 5px 10px;
-    background: var(--bg);
-  }
-  .pill:hover {
-    color: var(--text);
-    border-color: var(--faint);
-  }
-  .pill .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--green);
+  .intro > p {
+    max-width: 36rem;
+    margin: 0 0 24px;
+    color: var(--muted-foreground);
+    font-size: 18px;
+    line-height: 1.6;
   }
   h1 {
-    font-size: clamp(38px, 8vw, 76px);
-    max-width: 15ch;
-    margin: 24px 0 20px;
-    letter-spacing: -0.055em;
-    line-height: 1.02;
+    max-width: 14ch;
+    margin: 0 0 16px;
+    font-size: clamp(36px, 5vw, 56px);
+    letter-spacing: -0.045em;
+    line-height: 1.05;
   }
-  .sub {
-    color: var(--muted);
-    font-size: clamp(16px, 2vw, 19px);
-    max-width: 640px;
-    margin: 0 0 32px;
-  }
-  .ctas {
+  .actions {
     display: flex;
-    gap: 12px;
     flex-wrap: wrap;
-    justify-content: center;
-    margin-bottom: 40px;
+    gap: 8px;
+    margin: 20px 0 0;
   }
-  .hero :global(.install) {
-    width: 100%;
-  }
-  .demo {
-    max-width: 1080px;
-    margin-top: -1px;
-    padding-top: 56px;
-  }
-  .note {
-    color: var(--faint);
-    font-size: 13px;
-    text-align: center;
-    margin: 14px 0 0;
-  }
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 72px;
-    border-top: 1px solid var(--line);
-    border-left: 1px solid var(--line);
-  }
-  .stats div {
-    display: grid;
-    gap: 2px;
-    padding: 24px;
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
-  .stats strong {
-    font-size: clamp(32px, 5vw, 44px);
-    font-weight: 600;
-    letter-spacing: -0.05em;
-    line-height: 1.1;
-  }
-  .stats span {
-    color: var(--muted);
+  .intro > .release {
+    margin: 20px 0 0;
     font-size: 14px;
   }
-  @media (min-width: 768px) {
-    .stats {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+  .wrap a:not(.button) {
+    text-underline-offset: 3px;
   }
   .section {
-    padding-top: 112px;
+    padding-top: 80px;
   }
-  .kicker {
-    margin: 0 0 10px;
-    font-family: var(--mono);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--faint);
+  .section-head {
+    max-width: 43rem;
+    margin-bottom: 28px;
   }
-  .section h2,
-  .cta h2 {
-    font-size: clamp(28px, 4.4vw, 44px);
-    margin: 0 0 14px;
-    letter-spacing: -0.045em;
-    max-width: 22ch;
+  h2 {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 30px);
+    letter-spacing: -0.03em;
   }
-  .section-sub {
-    color: var(--muted);
-    font-size: 17px;
-    max-width: 640px;
-    margin: 0 0 36px;
+  .section-head p {
+    margin: 10px 0 0;
+    color: var(--muted-foreground);
   }
-  .replace {
+  .section-head p a {
+    color: var(--foreground);
+  }
+  .section-head > .button {
+    margin-top: 20px;
+  }
+  .replaces {
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+  .replaces div {
     display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 2px 32px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
   }
-  .replace-card {
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 22px;
-    background: var(--bg);
-  }
-  .replace-head {
+  dt {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 14px;
+    gap: 16px;
+    font-weight: 500;
   }
-  .replace-head h3 {
+  dt code {
+    font-weight: 400;
+  }
+  dd {
     margin: 0;
-    font-size: 17px;
-    letter-spacing: -0.02em;
+    color: var(--muted-foreground);
   }
-  .replace-head code {
-    font-size: 12px;
-    color: var(--muted);
+  .measured {
+    display: grid;
+    gap: 8px 64px;
   }
-  .replace-card ul {
-    list-style: none;
+  .measured :global(.ranges) {
+    margin: 0;
+  }
+  .claims {
+    display: grid;
+    align-content: start;
+    gap: 16px;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    list-style: none;
   }
-  .replace-card li {
-    font-size: 13px;
-    color: var(--muted);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 2px 8px;
-    background: var(--bg-2);
-  }
-  .proof {
-    max-width: 760px;
-    margin: 0 0 24px;
-    color: var(--muted);
-  }
-  .grid {
+  .features {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-    border-top: 1px solid var(--line);
-    border-left: 1px solid var(--line);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 28px 48px;
   }
-  .cell {
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    padding: 28px;
+  h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    letter-spacing: -0.01em;
   }
-  .cell h3 {
-    font-size: 17px;
-    margin: 0 0 8px;
-    letter-spacing: -0.02em;
-  }
-  .cell p {
-    color: var(--muted);
+  .features p {
     margin: 0;
+    color: var(--muted-foreground);
     font-size: 15px;
   }
   .groups {
     display: grid;
-    gap: 40px 48px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 36px 64px;
   }
-  .group h3 {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--faint);
-    margin: 0 0 6px;
-    letter-spacing: 0;
+  .groups h3 {
+    margin-bottom: 8px;
   }
-  .group ul {
-    list-style: none;
+  .list {
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--border);
+    list-style: none;
   }
-  .group a {
+  .list a {
     display: grid;
-    gap: 2px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--line);
-    text-decoration: none;
-  }
-  .group a:hover code {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .group code,
-  .rule code {
-    font-size: 13px;
-    background: none;
-    border: 0;
-    padding: 0;
-    color: var(--text);
-  }
-  .group span,
-  .rule span {
-    color: var(--muted);
+    gap: 0 24px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
     font-size: 14px;
-  }
-  .rules {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-    column-gap: 48px;
-    border-top: 1px solid var(--line);
-  }
-  .rule {
-    display: grid;
-    gap: 2px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
     text-decoration: none;
   }
-  .rule:hover code {
+  .list code {
+    padding: 0;
+    background: none;
+    font-size: 13px;
+    line-height: 23px;
+  }
+  .list a:hover code {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .split {
-    display: grid;
-    gap: 40px;
-    align-items: center;
+  .list span {
+    color: var(--muted-foreground);
   }
-  @media (min-width: 960px) {
-    .split {
-      grid-template-columns: 1fr 1.2fr;
+  @media (min-width: 640px) {
+    .list a {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+    .rules a {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+    .replaces div {
+      grid-template-columns: 17rem minmax(0, 1fr);
+    }
+    dt {
+      display: grid;
+      grid-template-columns: 8.5rem auto;
+      justify-content: start;
     }
   }
-  .agents-code {
-    font-size: 13px;
-  }
-  .agents-code .d {
-    color: var(--faint);
-  }
-  .cta {
-    margin-top: 128px;
-    padding: 64px 24px;
-    text-align: center;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--bg-2);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .cta h2 {
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .cta p {
-    color: var(--muted);
-    margin: 0 0 28px;
-    max-width: 520px;
-  }
-  .cta .ctas {
-    margin-bottom: 0;
-  }
-  .wrap.cta {
-    width: calc(100% - 40px);
-  }
-  @media (min-width: 768px) {
-    .wrap.cta {
-      width: calc(100% - 64px);
+  @media (min-width: 1024px) {
+    .hero {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding-top: 72px;
     }
-  }
-  @media (min-width: 1280px) {
-    .wrap.cta {
-      width: calc(100% - 96px);
-      max-width: calc(var(--max) - 96px);
+    .section {
+      padding-top: 104px;
+    }
+    .measured {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    }
+    .groups {
+      display: block;
+      columns: 2;
+      column-gap: 64px;
+    }
+    .groups > div {
+      margin-bottom: 36px;
+      break-inside: avoid;
+    }
+    .features {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 64px;
+    }
+    .rules a {
+      height: 100%;
+    }
+    .agents {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 56px;
+      align-items: center;
+    }
+    .agents .section-head {
+      margin: 0;
     }
   }
 </style>

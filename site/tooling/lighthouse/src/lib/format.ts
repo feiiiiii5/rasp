@@ -146,6 +146,21 @@ export function scoresBelow(
   });
 }
 
+export function metricsAbove(
+  lhr: Result,
+  maximumMetrics: Record<string, number>,
+): string[] {
+  return Object.entries(maximumMetrics).flatMap(([id, maximum]) => {
+    const audit = lhr.audits[id];
+    const actual = audit?.numericValue;
+    return actual === undefined || actual >= maximum
+      ? [
+          `${audit?.title ?? id}: ${actual === undefined ? "n/a" : Number(actual.toFixed(3))} is not under ${maximum}`,
+        ]
+      : [];
+  });
+}
+
 export function failingAudits(lhr: Result, category: string): AuditResult[] {
   return categoryOf(lhr, category)
     .auditRefs.filter((reference) => reference.group !== "metrics")

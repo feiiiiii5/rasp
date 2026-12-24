@@ -1,0 +1,203 @@
+@mixin a {
+  @if $a {
+    b: c;
+  }
+
+  // one
+
+  // two
+
+  /* three */
+
+  @else if $b {
+    b: c;
+  } // tail
+
+  // x
+  @else if $b {
+    b: c;
+  } /* tail */
+
+  @else if $b {
+    b: c;
+  }
+  // d
+
+  @else {
+    b: c;
+  }
+}
+@if not($a) {
+  a {
+    b: c;
+  }
+}
+@if not($a) {
+  a {
+    b: c;
+  }
+}
+@if not $a {
+  a {
+    b: c;
+  }
+}
+@if $a and not($b) {
+  a {
+    b: c;
+  }
+}
+@if $a and not ($b) {
+  a {
+    b: c;
+  }
+}
+@if ($a and not ($b)) {
+  a {
+    b: c;
+  }
+}
+@if ($a and not($b)) {
+  a {
+    b: c;
+  }
+}
+@while not($b) {
+  a {
+    b: c;
+  }
+}
+@include x(
+  not($b),
+  not ($b),
+  -$x,
+  -$x,
+  $a: - $x,
+  $b: - 2px,
+  $c: -2px,
+  $d: + $x
+);
+$x: not($b);
+$x: not ($b);
+$x: (
+  a: not($b),
+  b: - $x,
+  c: - 1px,
+  d: - f(1),
+  e: - ($a),
+);
+@if not($a) {
+  a {
+    b: c;
+  }
+} @else if not ($b) {
+  a {
+    b: c;
+  }
+} @else if not($b) {
+  a {
+    b: c;
+  }
+}
+@if not($a) and ($b) {
+  a {
+    b: c;
+  }
+} @else if not ($b) or not ($c) {
+  a {
+    b: c;
+  }
+}
+@while not($a) {
+  a {
+    b: c;
+  }
+}
+@function a() {
+  @return not($b);
+  @return not($b);
+  @return -$x;
+  @return -$x;
+  @return not($b) or not ($c);
+}
+.a {
+  b: not ($c);
+  b: -$x;
+  b: a - $x;
+}
+@if not(-$a) {
+  a {
+    b: c;
+  }
+}
+@if -$b == $a {
+  a {
+    b: c;
+  }
+}
+@if ($a) {
+  a {
+    b: c;
+  }
+}
+@if ($a) and ($b) {
+  a {
+    b: c;
+  }
+}
+@if ($a) and ($b) {
+  a {
+    b: c;
+  }
+} @else if($a) and ($b) {
+  a {
+    b: c;
+  }
+}
+.a {
+  @if $a {
+    b: c;
+  } @else if($a) {
+    b: c;
+  } @else if($a == 1) {
+    b: c;
+  } @else if($a) and ($b) {
+    b: c;
+  } @else if($a) or $b {
+    b: c;
+  } @else if($a) == $b {
+    b: c;
+  }
+}
+
+@if $config and
+  map.has-key($config, theme-type) and not
+  list.index((light, dark, color-scheme), map.get($config, theme-type))
+{
+  a {
+    b: c;
+  }
+}
+.a {
+  @if not($toggle-button-foreground-focus) and
+    $toggle-button-background-focus-hover
+  {
+    b: c;
+  }
+}
+.a {
+  @if not($icon-disabled-color-of-the-button) and
+    not($label-disabled-color-of-the-button) and
+    $label-color
+  {
+    b: c;
+  }
+}
+
+@if ($a) or not $b {
+  a: b;
+}
+
+@if ($x * a) and not 50% {
+  a: b;
+}

@@ -20,6 +20,14 @@ pub fn skip_files_with(skip: SkipFile) {
     _ = SKIP_FILE.set(skip);
 }
 
+pub type SkipFolder = fn(&Path) -> bool;
+
+static SKIP_FOLDER: OnceLock<SkipFolder> = OnceLock::new();
+
+pub fn skip_folders_with(skip: SkipFolder) {
+    _ = SKIP_FOLDER.set(skip);
+}
+
 #[derive(Debug, Clone)]
 pub struct Extensions(pub Vec<&'static str>);
 
@@ -33,11 +41,13 @@ pub struct Walk {
     inner: ignore::WalkParallel,
     /// The file extensions to include during the traversal.
     extensions: Extensions,
+    skip_folder: Option<SkipFolder>,
 }
 
 struct WalkBuilder {
     sender: mpsc::Sender<Vec<Arc<OsStr>>>,
     extensions: Extensions,
+    skip_folder: Option<SkipFolder>,
 }
 
 impl<'s> ignore::ParallelVisitorBuilder<'s> for WalkBuilder {
@@ -46,6 +56,7 @@ impl<'s> ignore::ParallelVisitorBuilder<'s> for WalkBuilder {
             paths: vec![],
             sender: self.sender.clone(),
             extensions: self.extensions.clone(),
+            skip_folder: self.skip_folder,
         })
     }
 }
@@ -54,6 +65,7 @@ struct WalkCollector {
     paths: Vec<Arc<OsStr>>,
     sender: mpsc::Sender<Vec<Arc<OsStr>>>,
     extensions: Extensions,
+    skip_folder: Option<SkipFolder>,
 }
 
 impl Drop for WalkCollector {
@@ -71,6 +83,12 @@ impl ignore::ParallelVisitor for WalkCollector {
                 // <https://github.com/BurntSushi/ripgrep/issues/3099#issuecomment-3052460027>
                 if entry.file_type().is_some_and(|ty| ty.is_dir())
                     && (entry.file_name() == ".git" || entry.file_name() == ".jj")
+                {
+                    return ignore::WalkState::Skip;
+                }
+                if entry.depth() > 0
+                    && entry.file_type().is_some_and(|ty| ty.is_dir())
+                    && self.skip_folder.is_some_and(|skip| skip(entry.path()))
                 {
                     return ignore::WalkState::Skip;
                 }
@@ -123,12 +141,14 @@ impl Walk {
             // Use the same thread count as rayon (controlled by `--threads`)
             .threads(rayon::current_num_threads())
             .build_parallel();
-        Self { inner, extensions: Extensions::default() }
+        let skip_folder = SKIP_FOLDER.get().copied().filter(|_| !options.no_ignore.cli);
+        Self { inner, extensions: Extensions::default(), skip_folder }
     }
 
     pub fn paths(self) -> Vec<Arc<OsStr>> {
         let (sender, receiver) = mpsc::channel::<Vec<Arc<OsStr>>>();
-        let mut builder = WalkBuilder { sender, extensions: self.extensions };
+        let mut builder =
+            WalkBuilder { sender, extensions: self.extensions, skip_folder: self.skip_folder };
         self.inner.visit(&mut builder);
         drop(builder);
         receiver.into_iter().flatten().collect()

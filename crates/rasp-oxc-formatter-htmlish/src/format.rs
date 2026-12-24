@@ -201,7 +201,14 @@ fn parse_root<'a>(
         Some(fm) => allocator.alloc_str(&blank_front_matter(unblanked, fm.raw.len())),
         None => unblanked,
     };
-    let root = Parser::new(allocator, source, dialect).with_options(options).parse();
+    let parse = |dialect| Parser::new(allocator, source, dialect).with_options(options).parse();
+    let root = parse(dialect).or_else(|diagnostic| {
+        if dialect == Dialect::Html {
+            parse(Dialect::Xhtml).map_err(|_| diagnostic)
+        } else {
+            Err(diagnostic)
+        }
+    });
     let root = root.map_err(|diagnostic| {
         let mut err = OxcDiagnostic::error(format!("Syntax error: {diagnostic}"))
             .with_label(oxc_span::Span::new(diagnostic.span.start, diagnostic.span.end));

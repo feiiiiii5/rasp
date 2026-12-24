@@ -190,3 +190,50 @@ fn a_shared_local_action_is_reported_in_every_workflow_that_uses_it() {
         .collect();
     assert_eq!(reported, names);
 }
+
+#[test]
+fn problems_of_a_local_action_are_reported_where_a_workflow_first_uses_it() {
+    if official("RASP_PARITY_ACTIONLINT", "actionlint").is_none()
+        || official("RASP_PARITY_SHELLCHECK", "shellcheck").is_none()
+    {
+        return;
+    }
+    let (_dir, root) = project();
+    let write = |rel: &str, text: &str| {
+        let path = root.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    };
+    write(
+        ".github/actions/plan/action.yml",
+        "name: Plan\ninputs:\n  to:\n    description: Where\n    required: true\nruns:\n  using: composite\n  steps:\n    - run: ls\n      shell: bash\n",
+    );
+    write(".github/workflows/called.yml", "on: [workflow_call\n");
+    let jobs: Vec<String> = ["a", "b", "c", "d", "e", "f"]
+        .map(|job| {
+            format!(
+                "  {job}:\n    runs-on: ubuntu-latest\n    steps:\n      # - uses: ./.github/actions/plan\n      - name: Plan\n        uses: ./.github/actions/plan\n        with:\n          to: x\n  call-{job}:\n    uses: ./.github/workflows/called.yml\n"
+            )
+        })
+        .to_vec();
+    let text = format!(
+        "on: push\njobs:\n{}  last:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: ./.github/actions/plan\n",
+        jobs.concat()
+    );
+    write(".github/workflows/local.yml", &text);
+    for _ in 0..6 {
+        let found: Vec<(u64, u64, String)> = rasp_findings(&root)
+            .into_iter()
+            .filter(|(path, ..)| path == ".github/workflows/local.yml")
+            .map(|(_, line, column, rule)| (line, column, rule))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                (8, 15, "actionlint/action".to_owned()),
+                (12, 11, "actionlint/workflow-call".to_owned()),
+                (66, 15, "actionlint/action".to_owned()),
+            ]
+        );
+    }
+}
